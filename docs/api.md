@@ -120,6 +120,8 @@ When multiple config files are loaded, route `id` is prefixed as `configFile::na
 
 HTTP routes also carry `passHostHeader`, `tlsDomains`, `tlsOptionsProfile`, `insecureSkipVerify`, `serverName`, `streaming` and `serviceType`.
 
+Disabled routes return the same fields, read from the saved configuration.
+
 A route whose service is composite additionally carries `compositeChildren` - one
 `{name, url, weight, percent}` per backend, with `url` filled only for children Traefik Manager
 generated - and `serviceOwned`, true when Traefik Manager manages the service so the route form can
