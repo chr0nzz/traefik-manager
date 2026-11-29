@@ -71,3 +71,13 @@ def test_passthrough_drops_the_domains(box):
 
 def test_turning_tls_off_removes_the_block(box):
     assert 'tls' not in _edit(box, useTls='')['mail']
+
+
+def test_a_no_tls_resolver_is_never_written_as_a_resolver_name(box):
+    tls = _edit(box, certResolver=['', '__disabled__'])['mail']['tls']
+    assert tls == {'options': 'modern', 'domains': TLS['domains']}
+
+
+def test_a_new_tcp_route_with_tls_and_no_resolver_gets_an_empty_block(box):
+    routers = _edit(box, isEdit='false', originalId='', serviceName='fresh', certResolver=['', '__disabled__'])
+    assert routers['fresh']['tls'] == {}
