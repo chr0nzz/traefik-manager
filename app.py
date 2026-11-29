@@ -2847,8 +2847,7 @@ def api_static_config_save():
         logger.info(f"Static config saved by {request.remote_addr}: {safe_path}")
         add_notification('success', _i18n.lazy_gettext('Static config saved'))
         threading.Thread(target=lambda: _git_push_if_enabled('static config save'), daemon=True).start()
-        _eps = _new_doc.get('entryPoints', _new_doc.get('entrypoints')) if isinstance(_new_doc, dict) else None
-        _warnings = [_http3_udp_clash_text(c) for c in _http3_udp_clashes(_eps)]
+        _warnings = _static_save_warnings(_new_doc)
         if _warnings:
             return jsonify({'ok': True, 'warnings': _warnings})
         return jsonify({'ok': True})
@@ -3535,6 +3534,28 @@ def _http3_udp_clash_text(clash) -> str:
     return gettext('%(h3)s serves HTTP/3 on UDP port %(port)s, which the UDP entrypoint %(udp)s also listens on, '
                    'so Traefik would not start. Change one of the ports or turn off HTTP/3 on %(h3)s.',
                    h3=h3_name, udp=udp_name, port=port)
+
+
+def _static_save_warnings(doc) -> list:
+    if not isinstance(doc, dict):
+        return []
+    eps = doc.get('entryPoints', doc.get('entrypoints'))
+    return [_http3_udp_clash_text(c) for c in _http3_udp_clashes(eps)]
+
+
+def _with_static_warnings(reply: bytes, sent) -> bytes:
+    import json as _json
+    content = sent.get('content') if isinstance(sent, dict) else None
+    if not isinstance(content, str):
+        return reply
+    try:
+        warnings = _static_save_warnings(SafeYAML(typ='safe').load(content))
+        body = _json.loads(reply)
+    except Exception:
+        return reply
+    if not warnings or not isinstance(body, dict) or body.get('ok') is not True:
+        return reply
+    return _json.dumps({**body, 'warnings': warnings}).encode()
 
 
 def _parse_cidr_input(raw) -> list:
@@ -8578,7 +8599,10 @@ def api_agents_proxy(agent_id, path):
         for key, value in resp.headers.items():
             if key.lower().startswith('x-') and key.lower() not in _PROXY_HEADER_DENY:
                 out_headers[key] = value
-        return _agent_err.localize_bytes(resp.content, content_type), resp.status_code, out_headers
+        content = _agent_err.localize_bytes(resp.content, content_type)
+        if request.method == 'POST' and agent_path == '/api/static' and resp.status_code < 400:
+            content = _with_static_warnings(content, kwargs.get('json'))
+        return content, resp.status_code, out_headers
     except requests.exceptions.SSLError as e:
         return jsonify({'error': _agent_unreachable_error(
             e, agent, gettext('Cannot reach agent - check URL and network'))}), 502

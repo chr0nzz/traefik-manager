@@ -295,7 +295,11 @@ async function saveStaticPopout() {
 }
 
 let _staticRestartNeeded = false;
-let _staticSaveWarnings = [];
+let _staticSaveWarnings = {};
+
+function _staticServerKey() {
+    return _activeAgent ? String(_activeAgent.id) : '';
+}
 
 function _renderStaticStateBar() {
     const bar = document.getElementById('staticStateBar');
@@ -313,7 +317,7 @@ function _renderStaticStateBar() {
         bar.className = 'static-state-bar static-state-restart';
         bar.style.display = 'flex';
         bar.innerHTML = `<i class="ph-bold ph-warning-circle"></i>
-            <span class="static-state-text">${th('Saved. Traefik is still running the previous config.')}${_staticSaveWarnings.map(w => `<span class="static-state-warning">${_esc(w)}</span>`).join('')}</span>
+            <span class="static-state-text">${th('Saved. Traefik is still running the previous config.')}${(_staticSaveWarnings[_staticServerKey()] || []).map(w => `<span class="static-state-warning">${_esc(w)}</span>`).join('')}</span>
             <button onclick="triggerTraefikRestart()" class="btn-secondary text-xs static-state-restart-btn">${th('Restart Traefik')}</button>`;
         return;
     }
@@ -339,6 +343,7 @@ function _showStaticRestartBanner() {
 
 function _hideStaticRestartBanner() {
     _staticRestartNeeded = false;
+    delete _staticSaveWarnings[_staticServerKey()];
     _renderStaticStateBar();
 }
 
@@ -348,6 +353,7 @@ async function discardStaticChanges() {
 
 async function saveStaticConfig() {
     const content = _staticMonaco ? _staticMonaco.getValue() : _staticRawContent;
+    const server = _staticServerKey();
     try {
         const fetchFn = _activeAgent
             ? () => agentFetch('/api/static', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content }) })
@@ -360,7 +366,7 @@ async function saveStaticConfig() {
             _staticOriginalContent = content;
             _staticSaved = true;
             _staticSectionEdits = false;
-            _staticSaveWarnings = Array.isArray(data.warnings) ? data.warnings.map(String) : [];
+            _staticSaveWarnings[server] = Array.isArray(data.warnings) ? data.warnings.map(String) : [];
             _clearStaticPending();
             _showStaticRestartBanner();
             showToast(t('Static config saved'), 'success');

@@ -205,3 +205,63 @@ def test_the_raw_editor_does_not_warn_without_a_clash(client, static_file):
     content = _entry_points(websecure=(':443', True), quic=(':8443/udp', False))
     res = client.post('/api/static/config', headers=HDR, json={'content': content})
     assert res.status_code == 200 and 'warnings' not in res.get_json()
+
+
+CLASH = "entryPoints:\n  websecure:\n    address: ':443'\n    http3: {}\n  quic:\n    address: ':443/udp'\n"
+
+
+class _Reply:
+    headers = {'content-type': 'application/json', 'X-Agent': 'edge'}
+
+    def __init__(self, status, content):
+        self.status_code = status
+        self.content = content
+
+
+def _agent_post(client, monkeypatch, content, status=200, reply=b'{"ok": true}', path='static'):
+    import app as A
+    sent = []
+    monkeypatch.setattr(A, '_agent_by_id', lambda i: {'id': i, 'name': 'edge', 'url': 'http://a', 'api_key': 'k'})
+    monkeypatch.setattr(A, '_agent_request', lambda agent, method, p, **kw: sent.append((method, p, kw)) or _Reply(status, reply))
+    monkeypatch.setattr(A, '_git_push_agent_if_enabled', lambda *a: None)
+    res = client.post('/api/agents/proxy/a1/' + path, headers=HDR, json={'content': content})
+    assert sent == [('POST', '/api/' + path, {'json': {'content': content}})]
+    assert res.headers['X-Agent'] == 'edge'
+    return res
+
+
+@pytest.mark.parametrize('content', [CLASH, CLASH.replace('entryPoints', 'entrypoints')])
+def test_an_agent_raw_save_with_a_clash_warns(client, monkeypatch, content):
+    res = _agent_post(client, monkeypatch, content)
+    assert res.status_code == 200
+    body = res.get_json()
+    assert body['ok'] is True
+    assert len(body['warnings']) == 1 and 'websecure' in body['warnings'][0] and 'quic' in body['warnings'][0]
+
+
+@pytest.mark.parametrize('content', [
+    CLASH.replace(':443/udp', ':8443/udp'), 'entryPoints: [unclosed', '- a list\n', '', None, 7])
+def test_an_agent_raw_save_without_a_clash_is_passed_through(client, monkeypatch, content):
+    assert _agent_post(client, monkeypatch, content).data == b'{"ok": true}'
+
+
+@pytest.mark.parametrize('status,reply', [
+    (400, b'{"error": "no"}'), (500, b'boom'), (200, b'not json'), (200, b'[]'), (200, b'{"ok": false}')])
+def test_an_agent_reply_that_is_not_a_success_is_unchanged(client, monkeypatch, status, reply):
+    res = _agent_post(client, monkeypatch, CLASH, status, reply)
+    assert res.status_code == status and res.data == reply
+
+
+def test_other_agent_posts_are_unchanged(client, monkeypatch):
+    assert _agent_post(client, monkeypatch, CLASH, path='static/restart').data == b'{"ok": true}'
+
+
+def test_a_warning_is_shown_only_for_the_server_that_was_saved():
+    import shutil
+    import subprocess
+    if not shutil.which('node'):
+        pytest.skip('node is not installed')
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    r = subprocess.run(['node', os.path.join(root, 'scripts', 'test_static_save_warnings.mjs')],
+                       capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stdout + r.stderr

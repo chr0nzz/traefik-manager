@@ -2045,6 +2045,8 @@ Proxy a request to the agent's API. TM injects the `X-Api-Key` header, so a brow
 
 Accepts `GET`, `POST`, `PUT`, `DELETE` and `PATCH`. Method, query string and body are forwarded; the agent's status code and body come back as-is.
 
+A successful `POST` to `static` can also carry `warnings`, as for [`POST /api/static/config`](#post-api-static-config).
+
 The agent's `X-*` response headers are passed back too, except `x-api-key`, `x-csrf-token`, `x-frame-options` and `x-powered-by`. This is how `X-CS-Alert-Limit` and `X-CS-Alert-Capped` reach the browser.
 
 For example, `GET /api/agents/proxy/abc123/traefik/routers` proxies to `GET https://agent-host:8090/api/traefik/routers`.
