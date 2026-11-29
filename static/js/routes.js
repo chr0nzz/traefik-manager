@@ -252,7 +252,8 @@ function _detectServiceRef(app, proto, svcList) {
     if (!raw || bare === app.name + '-service') return { refMode: false, raw: '' };
     const pool = window._lastRenderedApps || (typeof APP_DATA !== 'undefined' ? APP_DATA : []) || [];
     const refs = pool.filter(a => a.protocol === proto && ((a.service_name || '').split('@')[0]) === bare).length;
-    return { refMode: !svcList.includes(bare) || refs > 1, raw };
+    const savedService = app.enabled === false && (app.servers || []).length > 0;
+    return { refMode: (!svcList.includes(bare) && !savedService) || refs > 1, raw };
 }
 
 function setProtocol(proto) {
@@ -2527,7 +2528,7 @@ function renderDetailPanel(app, protocol, liveRouter, liveService, entrypoints, 
         </div>`;
     }).join('') || `<div class="flow-box text-center"><div class="text-xs font-bold uppercase tracking-wider mb-1" style="color:var(--muted)">${th('Entry Point')}</div><div class="text-sm" style="color:var(--muted)">-</div></div>`;
 
-    const hasTls = liveRouter ? !!(liveRouter.tls) : !!(app.entryPoints && app.entryPoints.includes('https'));
+    const hasTls = liveRouter ? !!(liveRouter.tls) : !!app.tls;
     const tlsInfo = hasTls ? '<div class="mt-1.5 d-flat d-on"><i class="ph-bold ph-shield-check"></i> TLS</div>' : '';
 
     const serversList = liveService ? (liveService.loadBalancer?.servers || []) : [];
@@ -2569,7 +2570,8 @@ function renderDetailPanel(app, protocol, liveRouter, liveService, entrypoints, 
     ];
 
     
-    const tlsData = liveRouter ? liveRouter.tls : (hasTls ? { certResolver: 'cloudflare' } : null);
+    const savedTls = app.tls && typeof app.tls === 'object' ? app.tls : { options: app.tlsOptionsProfile };
+    const tlsData = liveRouter ? liveRouter.tls : (hasTls ? { ...savedTls, certResolver: app.certResolver } : null);
     let tlsSection = '';
     if (protocol === 'http' || protocol === 'tcp') {
         const tlsRows = [

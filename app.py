@@ -5687,6 +5687,56 @@ def _put_service_back(config: dict, proto: str, svc_name: str, svc) -> bool:
     return True
 
 
+def _seed_disabled_route(config: dict, snapshot: dict, name: str, agent=None) -> dict:
+    proto    = snapshot.get('protocol', 'http')
+    router   = snapshot.get('router')
+    service  = snapshot.get('service')
+    svc_name = _svc_key(router.get('service', '')) if isinstance(router, dict) else ''
+    cf       = snapshot.get('configFile', '')
+    svc_cf   = snapshot.get('serviceConfigFile', cf)
+    block    = config.setdefault(proto, {})
+    routers  = block.setdefault('routers', {})
+    services = block.setdefault('services', {})
+    seeded   = {'proto': proto, 'name': name, 'service': svc_name,
+                'had_services': {p: set((config.get(p) or {}).get('services') or {})
+                                 for p in ('http', 'tcp', 'udp')},
+                'had_router': name in routers}
+    if isinstance(router, dict):
+        routers.setdefault(name, copy.deepcopy(router))
+    elsewhere = False
+    if svc_cf and svc_cf != cf and not agent:
+        svc_path  = _resolve_config_path(svc_cf)
+        svc_other = load_config(svc_path) if svc_path else {}
+        elsewhere = svc_name in ((svc_other.get(proto) or {}).get('services') or {})
+    if svc_name and isinstance(service, dict) and service and not elsewhere:
+        services.setdefault(svc_name, copy.deepcopy(service))
+    return seeded
+
+
+def _take_disabled_route(config: dict, snapshot: dict, seeded: dict, proto: str, name: str,
+                         service_name: str, config_file: str, others=()) -> dict:
+    svc_key  = _svc_key(service_name)
+    section  = config.get(proto) or {}
+    router   = dict((section.get('routers') or {}).pop(name, {}))
+    services = section.get('services') or {}
+    same_svc = proto == seeded['proto'] and svc_key == seeded['service']
+    service  = dict(services.get(svc_key) or {})
+    if svc_key in services and (svc_key not in seeded['had_services'].get(proto, ())
+                                or not _service_shared(config, svc_key, name, others)):
+        del services[svc_key]
+    old_section = config.get(seeded['proto']) or {}
+    if not seeded['had_router']:
+        (old_section.get('routers') or {}).pop(seeded['name'], None)
+    if seeded['service'] not in seeded['had_services'].get(seeded['proto'], ()):
+        (old_section.get('services') or {}).pop(seeded['service'], None)
+    old_cf = snapshot.get('configFile', '')
+    svc_cf = snapshot.get('serviceConfigFile', old_cf)
+    if not service and same_svc:
+        service = dict(snapshot.get('service') or {})
+    return {'protocol': proto, 'router': router, 'service': service, 'configFile': config_file,
+            'serviceConfigFile': svc_cf if same_svc and svc_cf != old_cf else config_file}
+
+
 def _toggle_route(route_id: str, enable: bool):
     settings = load_settings()
     disabled = settings.get('disabled_routes', {})
@@ -6684,8 +6734,14 @@ def save_entry():
                 return jsonify({'ok': False, 'message': _msg}), 400
             flash(_msg, "error")
             return redirect(url_for('index'))
+        _old_dkey  = f"agent_{agent_id}::{original_id}" if agent else original_id
+        _snapshot  = None
+        if is_edit and original_id:
+            _snapshot = copy.deepcopy(load_settings().get('disabled_routes', {}).get(_old_dkey))
+        _was_disabled = isinstance(_snapshot, dict)
         _existing_is_composite = _router_resolves_to_composite(
-            request.form.get('originalName', '').strip() or svc_name, agent)
+            request.form.get('originalName', '').strip() or svc_name, agent) \
+            or (_was_disabled and bool(_svc_own.composite_type(_snapshot.get('service'))))
         if not target_ip and not _has_backends_json and not service_ref \
                 and not _existing_is_composite:
             _msg = gettext('A backend host is required for %(protocol)s routes. '
@@ -6723,6 +6779,10 @@ def save_entry():
         plain_original_id = orig_parts[1] if len(orig_parts) > 1 else original_id
         orig_cfg_file = orig_parts[0] if len(orig_parts) > 1 else cfg_filename
 
+        _seeded = None
+        if _was_disabled:
+            _seeded = _seed_disabled_route(config, _snapshot, plain_original_id, agent)
+
         _ledger            = settings.get('managed_middlewares', {})
         _ledger_changed    = False
         hdr_name           = f"{router_name}-headers"
@@ -6747,7 +6807,7 @@ def save_entry():
         _prev_tcp_mws = None
         if is_edit and plain_original_id:
             _prev_src = config
-            if orig_cfg_file != cfg_filename:
+            if orig_cfg_file != cfg_filename and not _was_disabled:
                 if agent:
                     _prev_src = _agent_load_configs(agent).get(orig_cfg_file, {})
                 else:
@@ -6781,6 +6841,8 @@ def save_entry():
                     _ref_cfgs = list(_agent_load_configs(agent).values())
                 else:
                     _ref_cfgs = [load_config(_p) for _p in env.CONFIG_PATHS]
+                if _was_disabled:
+                    _ref_cfgs.append(config)
                 if not any(service_ref in ((_c.get(protocol) or {}).get('services') or {}) for _c in _ref_cfgs):
                     _msg = gettext("Service '%(service)s' does not exist for %(protocol)s routes.",
                                    service=service_ref, protocol=protocol.upper())
@@ -7108,25 +7170,21 @@ def save_entry():
 
         if _ledger_changed:
             _save_edit_dicts(managed_middlewares=_ledger)
-        _was_disabled = False
-        if is_edit and original_id:
-            _disabled_now = load_settings().get('disabled_routes', {})
-            _old_dkey = f"agent_{agent_id}::{original_id}" if agent else original_id
-            _was_disabled = _old_dkey in _disabled_now
         if _was_disabled:
-            _sec = config.get(protocol, {})
-            _kept_router = dict(_sec.get('routers', {}).pop(router_name, {}))
-            _kept_svc = {}
-            if not _service_shared(config, service_name, router_name):
-                _kept_svc = dict(_sec.get('services', {}).pop(service_name, {}))
-            else:
-                _kept_svc = dict(_sec.get('services', {}).get(service_name, {}))
+            _stored_cf = cfg_filename if agent else (
+                os.path.basename(target_path) if (env.MULTI_CONFIG or ACTIVE_CONFIG_DIR) else '')
+            _others  = _other_configs(agent, cfg_filename if agent else target_path)
+            _updated = _take_disabled_route(config, _snapshot, _seeded, protocol, router_name,
+                                            service_name, _stored_cf, _others)
+            if not agent:
+                _tpl_map = _file_template_map(target_path)
+                _updated['router']  = _restore_go_templates(_updated['router'], _tpl_map)
+                _updated['service'] = _restore_go_templates(_updated['service'], _tpl_map)
             disabled = dict(load_settings().get('disabled_routes', {}))
             disabled.pop(_old_dkey, None)
-            _new_rid = f"{cfg_filename}::{router_name}" if agent else router_name
+            _new_rid = f"{cfg_filename}::{router_name}" if agent or '::' in original_id else router_name
             _new_dkey = f"agent_{agent_id}::{_new_rid}" if agent else _new_rid
-            disabled[_new_dkey] = {'protocol': protocol, 'router': _kept_router,
-                                   'service': _kept_svc, 'configFile': cfg_filename}
+            disabled[_new_dkey] = _updated
             _save_disabled_routes(load_settings(), disabled)
         if agent:
             _agent_write_config(agent, cfg_filename, config)
@@ -8111,33 +8169,10 @@ def _agent_routes_payload(agent, agent_id):
     for store_key, rdata in load_settings().get('disabled_routes', {}).items():
         if not store_key.startswith(prefix):
             continue
-        rid      = store_key[len(prefix):]
-        rname    = rid.split('::', 1)[1] if '::' in rid else rid
-        proto    = rdata.get('protocol', 'http')
-        router   = rdata.get('router', {})
-        svc_name = router.get('service', '')
-        svc      = rdata.get('service', {})
-        cf       = rdata.get('configFile', '')
-        servers  = svc.get('loadBalancer', {}).get('servers', [])
-        if proto == 'http':
-            target = servers[0].get('url', 'N/A') if servers else 'N/A'
-            apps.append({'id': rid, 'name': rname, 'rule': router.get('rule', ''),
-                         'service_name': svc_name, 'target': target,
-                         'middlewares': router.get('middlewares', []),
-                         'entryPoints': router.get('entryPoints', []),
-                         'protocol': 'http', 'tls': bool(router.get('tls')), 'enabled': False,
-                         'passHostHeader': svc.get('loadBalancer', {}).get('passHostHeader', True),
-                         'serviceType': _service_type(svc),
-                         'configFile': cf, 'provider': 'file', 'entrypointMiddlewares': []})
-        else:
-            target = servers[0].get('address', 'N/A') if servers else 'N/A'
-            apps.append({'id': rid, 'name': rname, 'rule': router.get('rule', ''),
-                         'service_name': svc_name, 'target': target,
-                         'middlewares': router.get('middlewares', []) if proto == 'tcp' else [],
-                         'entryPoints': router.get('entryPoints', []),
-                         'protocol': proto, 'tls': bool(router.get('tls')) if proto == 'tcp' else False,
-                         'serviceType': _service_type(svc),
-                         'enabled': False, 'configFile': cf, 'provider': 'file'})
+        row = _rb.disabled_app(store_key[len(prefix):], rdata, all_configs, combined_http,
+                               combined_tcp, combined_udp, agent_id=agent_id)
+        if row:
+            apps.append(row)
 
     _mm_ledger       = load_settings().get('managed_middlewares', {})
     _http_mw_by_file = {fn: ((cfg.get('http') or {}).get('middlewares') or {}) for fn, cfg in all_configs.items()}

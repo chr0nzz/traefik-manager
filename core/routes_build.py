@@ -384,6 +384,40 @@ def _build_apps(config, config_file='', extra_http_svcs=None, extra_tcp_svcs=Non
                      'configFile': config_file, 'provider': 'file'})
     return apps
 
+def disabled_app(route_id, snapshot, configs, extra_http_svcs=None, extra_tcp_svcs=None, extra_udp_svcs=None, agent_id=''):
+    snapshot = cfg_mod.as_dict(snapshot)
+    proto    = snapshot.get('protocol', 'http')
+    if proto not in ('http', 'tcp'):
+        proto = 'udp'
+    router   = cfg_mod.as_dict(snapshot.get('router'))
+    rname    = route_id.split('::', 1)[1] if '::' in route_id else route_id
+    cf       = snapshot.get('configFile') or ''
+    svc_cf   = snapshot.get('serviceConfigFile') or cf
+    if len(configs) == 1:
+        only   = next(iter(configs))
+        cf     = cf if cf in configs else only
+        svc_cf = svc_cf if svc_cf in configs else only
+
+    def section(name):
+        return cfg_mod.as_dict(cfg_mod.as_dict(configs.get(name)).get(proto))
+
+    svc_key  = cfg_mod.svc_key(router.get('service', ''))
+    stored   = cfg_mod.as_dict(section(svc_cf).get('services')).get(svc_key)
+    service  = stored if stored is not None else snapshot.get('service')
+    block    = {'routers': {rname: router}, 'services': {svc_key: service} if svc_key and service else {}}
+    if proto == 'http':
+        block['serversTransports'] = cfg_mod.as_dict(section(cf).get('serversTransports'))
+    rows = _build_apps({proto: block}, cf, extra_http_svcs, extra_tcp_svcs, extra_udp_svcs, agent_id=agent_id)
+    if not rows:
+        return None
+    row = rows[0]
+    row['id']      = route_id
+    row['enabled'] = False
+    if proto == 'http':
+        row['entrypointMiddlewares'] = []
+    return row
+
+
 def _build_middlewares(config, config_file=''):
     middlewares = []
     for mname, mdata in config.get('http', {}).get('middlewares', {}).items():
@@ -579,6 +613,13 @@ def _build_all_apps(include_external=True, include_internal=False, complete=None
                     ep_mws.append(mw)
         app['entrypointMiddlewares'] = ep_mws
     settings = settings_mod.load_settings()
+    file_configs = dict(loaded)
+    for route_id, rdata in settings.get('disabled_routes', {}).items():
+        if route_id.startswith('agent_'):
+            continue
+        row = disabled_app(route_id, rdata, file_configs, combined_http, combined_tcp, combined_udp)
+        if row:
+            all_apps.append(row)
     _mm_ledger = settings.get('managed_middlewares', {})
     _http_mw_by_file = {cf: ((cfg.get('http') or {}).get('middlewares') or {}) for cf, cfg in loaded}
     for app in all_apps:
@@ -600,42 +641,4 @@ def _build_all_apps(include_external=True, include_internal=False, complete=None
             'state':   hdr_state,
             'toggles': decoded if decoded is not None else _headers_preset_defaults(),
         }
-    for route_id, rdata in settings.get('disabled_routes', {}).items():
-        if route_id.startswith('agent_'):
-            continue
-        rname    = route_id.split('::', 1)[1] if '::' in route_id else route_id
-        proto    = rdata.get('protocol', 'http')
-        router   = rdata.get('router', {})
-        svc_name = router.get('service', '')
-        svc      = rdata.get('service', {})
-        cf       = rdata.get('configFile', '')
-        if proto == 'http':
-            servers    = svc.get('loadBalancer', {}).get('servers', [])
-            target_url = _server_field(servers, 'url')
-            all_apps.append({'id': route_id, 'name': rname, 'rule': router.get('rule', ''),
-                             'service_name': svc_name, 'target': target_url,
-                             'middlewares': router.get('middlewares', []),
-                             'entryPoints': router.get('entryPoints', []),
-                             'protocol': 'http', 'tls': 'tls' in router and router.get('tls') is not False, 'enabled': False,
-                             'passHostHeader': svc.get('loadBalancer', {}).get('passHostHeader', True),
-                             'serviceType': _service_type(svc),
-                             'configFile': cf, 'provider': 'file', 'entrypointMiddlewares': []})
-        elif proto == 'tcp':
-            servers = svc.get('loadBalancer', {}).get('servers', [])
-            target  = _server_field(servers, 'address')
-            all_apps.append({'id': route_id, 'name': rname, 'rule': router.get('rule', ''),
-                             'service_name': svc_name, 'target': target,
-                             'middlewares': router.get('middlewares', []), 'entryPoints': router.get('entryPoints', []),
-                             'protocol': 'tcp', 'tls': None if ('tls' not in router or router.get('tls') is False) else cfg_mod.as_dict(router.get('tls')), 'enabled': False,
-                             'serviceType': _service_type(svc),
-                             'configFile': cf, 'provider': 'file'})
-        else:
-            servers = svc.get('loadBalancer', {}).get('servers', [])
-            target  = _server_field(servers, 'address')
-            all_apps.append({'id': route_id, 'name': rname, 'rule': '',
-                             'service_name': svc_name, 'target': target,
-                             'middlewares': [], 'entryPoints': router.get('entryPoints', []),
-                             'protocol': 'udp', 'tls': False, 'enabled': False,
-                             'serviceType': _service_type(svc),
-                             'configFile': cf, 'provider': 'file'})
     return all_apps, all_middlewares
