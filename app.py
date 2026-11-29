@@ -6770,7 +6770,7 @@ def save_entry():
         tls_passthrough   = request.form.get('tlsPassthrough') == 'true'
         mws_tcp_raw       = request.form.get('middlewaresTcp')
         tcp_cert_raw      = (_all_resolvers[1] if len(_all_resolvers) > 1 else '').strip()
-        tcp_cert_resolver = '' if (tcp_cert_raw in ('__none__', 'none')) else (tcp_cert_raw or (resolvers[0] if resolvers else ''))
+        tcp_cert_resolver = '' if (tcp_cert_raw in ('__none__', 'none', '__disabled__')) else (tcp_cert_raw or (resolvers[0] if resolvers else ''))
         config_file_raw = request.form.get('configFile', '').strip()
         agent_id        = request.form.get('agent_id', '').strip()
         agent           = _agent_by_id(agent_id) if agent_id else None
