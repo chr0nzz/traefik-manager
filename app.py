@@ -6877,6 +6877,7 @@ def save_entry():
 
         _prev_tcp_mws = None
         _prev_tcp_tls = {}
+        _prev_http_domains = []
         if is_edit and plain_original_id:
             _prev_src = config
             if orig_cfg_file != cfg_filename and not _was_disabled:
@@ -6886,6 +6887,8 @@ def save_entry():
                     _prev_path = _resolve_config_path(orig_cfg_file)
                     _prev_src = load_config(_prev_path) if _prev_path else {}
             _prev_tcp_mws = _prev_src.get('tcp', {}).get('routers', {}).get(plain_original_id, {}).get('middlewares')
+            _prev_http_domains = _cfg.as_dict(_prev_src.get('http', {}).get('routers', {}).get(plain_original_id, {}).get('tls')).get('domains')
+            _prev_http_domains = list(_prev_http_domains) if isinstance(_prev_http_domains, list) else []
             _prev_tcp_tls = _cfg.as_dict(_prev_src.get('tcp', {}).get('routers', {}).get(plain_original_id, {}).get('tls'))
             for sec in ('http', 'tcp', 'udp'):
                 prev_router = _prev_src.get(sec, {}).get('routers', {}).get(plain_original_id)
@@ -7046,7 +7049,9 @@ def save_entry():
                     domain_entry = {'main': tls_main}
                     if tls_sans:
                         domain_entry['sans'] = tls_sans
-                    tls_entry['domains'] = [domain_entry]
+                    tls_entry['domains'] = [domain_entry] + [
+                        copy.deepcopy(d) for d in _prev_http_domains[1:]
+                        if not (isinstance(d, dict) and d.get('main') == tls_main)]
                 tls_opts_profile = request.form.get('tlsOptionsProfile', '').strip()
                 if tls_opts_profile:
                     tls_entry['options'] = tls_opts_profile
