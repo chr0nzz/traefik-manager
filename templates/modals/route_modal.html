@@ -13,6 +13,7 @@
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <input type="hidden" name="isEdit" id="isEdit" value="false">
                 <input type="hidden" name="originalId" id="originalId" value="">
+                <input type="hidden" name="cloneOf" id="cloneOf" value="">
                 <input type="hidden" name="protocol" id="protocolHidden" value="http">
                 <input type="hidden" name="configFile" id="configFile" value="">
                 <div id="configFileSelectWrap" {% if not multi_config and not config_dir_set %}style="display:none"{% endif %}>

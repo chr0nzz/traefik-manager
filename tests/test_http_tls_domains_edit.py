@@ -99,3 +99,84 @@ def test_a_disabled_route_keeps_every_domain(client):
     snaps = list(load_settings()['disabled_routes'].values())
     assert len(snaps) == 1
     assert snaps[0]['router']['tls'] == TLS
+
+
+def _clone(box, **extra):
+    form = dict(isEdit='false', originalId='', cloneOf='web', serviceName='web-copy')
+    form.update(extra)
+    return _edit(box, **form)
+
+
+def test_cloning_a_route_copies_every_domain(box):
+    routers = _clone(box)
+    assert routers['web-copy']['tls'] == TLS
+    assert routers['web']['tls'] == TLS
+
+
+def test_a_clone_with_the_domains_turned_off_has_none(box):
+    assert _clone(box, tlsWildcardMain='', tlsWildcardSans='')['web-copy']['tls'] == {'certResolver': 'letsencrypt'}
+
+
+def test_a_clone_of_a_missing_route_still_saves(box):
+    assert _clone(box, cloneOf='gone')['web-copy']['tls']['domains'] == DOMAINS[:1]
+
+
+def test_clone_of_is_ignored_on_an_edit(box):
+    tls = _edit(box, cloneOf='gone')['web']['tls']
+    assert tls == TLS
+
+
+@pytest.mark.parametrize('kind', ['host', 'agent'])
+def test_cloning_a_tcp_route_copies_domains_and_options(kind, client, monkeypatch):
+    import app as A
+    tls = {**TLS, 'options': 'modern'}
+    cfg = {'tcp': {'routers': {'mail': {'rule': 'HostSNI(`mail.example.com`)', 'service': 'mail-service',
+                                        'tls': copy.deepcopy(tls)}},
+                   'services': {'mail-service': {'loadBalancer': {'servers': [{'address': '10.0.0.5:465'}]}}}}}
+    files = {'dynamic.yml': cfg}
+    agent_id = ''
+    if kind == 'host':
+        write_config(json.dumps(cfg))
+    else:
+        agent_id = 'a1'
+        store.save_agents_file([{'id': 'a1', 'name': 'edge', 'url': 'http://a1:8090', 'api_key': 'k'}])
+        monkeypatch.setattr(A, '_agent_load_configs', lambda agent: copy.deepcopy(files))
+        monkeypatch.setattr(A, '_agent_write_config',
+                            lambda agent, name, c: files.__setitem__(name, copy.deepcopy(c)))
+    r = post_form(client, '/save', isEdit='false', cloneOf='mail', serviceName='mail-copy', protocol='tcp',
+                  agent_id=agent_id, tcpRule='HostSNI(`m2.example.com`)', entryPoints=['', 'smtps'],
+                  targetIp=['', '10.0.0.5', ''], targetPort=['', '465', ''],
+                  certResolver=['', 'letsencrypt'], useTls='true', tlsPassthrough='')
+    assert r.status_code < 400, r.get_data(as_text=True)
+    routers = (read_config() if kind == 'host' else files['dynamic.yml'])['tcp']['routers']
+    store.save_agents_file([])
+    assert routers['mail-copy']['tls'] == tls
+    assert routers['mail']['tls'] == tls
+
+
+def test_cloning_a_disabled_route_copies_every_domain(client):
+    write_config(json.dumps(_config()))
+    row = next(a for a in client.get('/api/routes').get_json()['apps'] if a['name'] == 'web')
+    client.post(f"/api/routes/{row['id']}/toggle", json={'enable': False},
+                headers={'X-CSRF-Token': 'testtoken', 'X-Requested-With': 'fetch'})
+    r = post_form(client, '/save', isEdit='false', cloneOf=row['id'], serviceName='web-copy', protocol='http',
+                  httpRule='Host(`c.example.com`)', entryPoints=['https', ''], scheme='http',
+                  targetIp=['10.0.0.5', '', ''], targetPort=['81', '', ''], passHostHeader='true',
+                  certResolver=['letsencrypt', ''], tlsWildcardMain='example.com', tlsWildcardSans='*.example.com')
+    assert r.status_code < 400, r.get_data(as_text=True)
+    assert read_config()['http']['routers']['web-copy']['tls'] == TLS
+
+
+def test_the_form_sends_where_a_clone_came_from():
+    import os
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    html = open(os.path.join(root, 'templates/modals/route_modal.html'), encoding='utf-8').read()
+    js = open(os.path.join(root, 'static/js/routes.js'), encoding='utf-8').read()
+    assert 'name="cloneOf" id="cloneOf"' in html
+    clone = js[js.index('async function cloneRoute('):js.index('let _routeMenuCard')]
+    assert "getElementById('cloneOf').value = app.id" in clone
+    assert clone.index('_resetRouteForm()') < clone.index("getElementById('cloneOf')")
+    for name in ('function _resetRouteForm(', 'async function handleEdit('):
+        body = js[js.index(name):]
+        body = body[:body.index('\n}\n')]
+        assert "getElementById('cloneOf').value = ''" in body, name

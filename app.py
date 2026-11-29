@@ -5784,6 +5784,24 @@ def _seed_disabled_route(config: dict, snapshot: dict, name: str, agent=None) ->
     return seeded
 
 
+def _clone_source_tls(route_id: str, proto: str, agent, config: dict, cfg_filename: str) -> dict:
+    src_file, _, name = route_id.rpartition('::')
+    key  = f"agent_{agent['id']}::{route_id}" if agent else route_id
+    snap = load_settings().get('disabled_routes', {}).get(key)
+    if isinstance(snap, dict):
+        router = snap.get('router') if snap.get('protocol', 'http') == proto else None
+        return _cfg.as_dict(_cfg.as_dict(router).get('tls'))
+    src = config
+    if src_file and src_file != cfg_filename:
+        if agent:
+            src = _agent_load_configs(agent).get(src_file, {})
+        else:
+            path = _resolve_config_path(src_file)
+            src  = load_config(path) if path else {}
+    routers = _cfg.as_dict(_cfg.as_dict(_cfg.as_dict(src).get(proto)).get('routers'))
+    return _cfg.as_dict(_cfg.as_dict(routers.get(name)).get('tls'))
+
+
 def _take_disabled_route(config: dict, snapshot: dict, seeded: dict, proto: str, name: str,
                          service_name: str, config_file: str, others=()) -> dict:
     svc_key  = _svc_key(service_name)
@@ -6898,6 +6916,15 @@ def save_entry():
                 if prev_svc and prev_svc in _prev_src.get(sec, {}).get('services', {}):
                     service_name = prev_svc
                 break
+
+        clone_of = request.form.get('cloneOf', '').strip()
+        if clone_of and not is_edit:
+            _src_tls = _clone_source_tls(clone_of, protocol, agent, config, cfg_filename)
+            if protocol == 'tcp':
+                _prev_tcp_tls = _src_tls
+            elif protocol == 'http':
+                _prev_http_domains = _src_tls.get('domains')
+                _prev_http_domains = list(_prev_http_domains) if isinstance(_prev_http_domains, list) else []
 
         if not service_ref and is_edit and plain_original_id:
             for sec in ('http', 'tcp', 'udp'):

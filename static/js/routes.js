@@ -512,6 +512,7 @@ function _resetRouteForm() {
     _applyServiceTypeNotice('loadBalancer');
     _resetLbAdvanced();
     document.getElementById('originalId').value = '';
+    document.getElementById('cloneOf').value = '';
     ['serviceName','subdomain','targetIp','targetPort','middlewares','tcpRule','httpRule','backendServerName'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
@@ -2043,6 +2044,7 @@ async function cloneRoute(btn) {
     _routeWasComposite = false;
     _resetRouteForm();
     document.getElementById('modalTitle').innerText = t('Clone Route');
+    document.getElementById('cloneOf').value = app.id;
     document.getElementById('serviceName').value = (app.name || '') + '-copy';
     _populateBackends(app.protocol || 'http', app.servers);
     _applyLbAdvanced(app);
@@ -2145,6 +2147,7 @@ async function handleEdit(btn) {
     const app = JSON.parse(btn.getAttribute('data-app'));
     document.getElementById('isEdit').value = 'true';
     document.getElementById('originalId').value = app.id;
+    document.getElementById('cloneOf').value = '';
     document.getElementById('modalTitle').innerText = t('Edit {name}', { name: app.name });
     document.getElementById('serviceName').value = app.name;
     document.getElementById('configFile').value = app.configFile || '';
