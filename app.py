@@ -6805,6 +6805,7 @@ def save_entry():
                 return redirect(url_for('index'))
 
         _prev_tcp_mws = None
+        _prev_tcp_tls = {}
         if is_edit and plain_original_id:
             _prev_src = config
             if orig_cfg_file != cfg_filename and not _was_disabled:
@@ -6814,6 +6815,7 @@ def save_entry():
                     _prev_path = _resolve_config_path(orig_cfg_file)
                     _prev_src = load_config(_prev_path) if _prev_path else {}
             _prev_tcp_mws = _prev_src.get('tcp', {}).get('routers', {}).get(plain_original_id, {}).get('middlewares')
+            _prev_tcp_tls = _cfg.as_dict(_prev_src.get('tcp', {}).get('routers', {}).get(plain_original_id, {}).get('tls'))
             for sec in ('http', 'tcp', 'udp'):
                 prev_router = _prev_src.get(sec, {}).get('routers', {}).get(plain_original_id)
                 if not isinstance(prev_router, dict):
@@ -7128,6 +7130,8 @@ def save_entry():
                 router_entry['tls'] = {'passthrough': True}
             elif use_tls_tcp:
                 router_entry['tls'] = {'certResolver': tcp_cert_resolver} if tcp_cert_resolver else {}
+                router_entry['tls'].update({k: copy.deepcopy(_prev_tcp_tls[k])
+                                            for k in ('domains', 'options') if k in _prev_tcp_tls})
             if service_ref:
                 _merge_router(config['tcp']['routers'], router_name, router_entry,
                               ('rule', 'entryPoints', 'service', 'middlewares', 'tls'))
