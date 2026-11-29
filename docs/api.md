@@ -176,6 +176,7 @@ shape. The key only takes effect when present, so older clients cannot flatten a
 | `isEdit` | boolean | `true` when updating an existing route |
 | `originalId` | string | Original route ID when renaming |
 | `cloneOf` | string | ID of the route a new one is cloned from, on the same server. Copies the TLS settings the form does not show: the other `tls.domains` entries on HTTP, `tls.domains` and `tls.options` on TCP. Ignored on an edit |
+| `cloneOfFile` | string | Config file of the `cloneOf` route, used when its ID has no `file::` prefix. Without either, the target file is searched first, then the others |
 
 #### Multiple backends
 

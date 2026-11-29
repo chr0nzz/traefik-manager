@@ -5784,21 +5784,30 @@ def _seed_disabled_route(config: dict, snapshot: dict, name: str, agent=None) ->
     return seeded
 
 
-def _clone_source_tls(route_id: str, proto: str, agent, config: dict, cfg_filename: str) -> dict:
-    src_file, _, name = route_id.rpartition('::')
+def _clone_source_tls(route_id: str, proto: str, agent, config: dict, cfg_filename: str, src_file: str = '') -> dict:
+    id_file, _, name = route_id.rpartition('::')
     key  = f"agent_{agent['id']}::{route_id}" if agent else route_id
     snap = load_settings().get('disabled_routes', {}).get(key)
     if isinstance(snap, dict):
         router = snap.get('router') if snap.get('protocol', 'http') == proto else None
         return _cfg.as_dict(_cfg.as_dict(router).get('tls'))
-    src = config
+
+    def routers_of(cfg):
+        return _cfg.as_dict(_cfg.as_dict(_cfg.as_dict(cfg).get(proto)).get('routers'))
+
+    src_file = id_file or src_file
+    routers  = {}
     if src_file and src_file != cfg_filename:
         if agent:
-            src = _agent_load_configs(agent).get(src_file, {})
+            routers = routers_of(_agent_load_configs(agent).get(src_file))
         else:
-            path = _resolve_config_path(src_file)
-            src  = load_config(path) if path else {}
-    routers = _cfg.as_dict(_cfg.as_dict(_cfg.as_dict(src).get(proto)).get('routers'))
+            path    = _resolve_config_path(src_file)
+            routers = routers_of(load_config(path)) if path else {}
+    else:
+        routers = routers_of(config)
+        if not src_file and name not in routers:
+            others  = _agent_load_configs(agent).values() if agent else map(load_config, env.CONFIG_PATHS)
+            routers = next((r for r in map(routers_of, others) if name in r), {})
     return _cfg.as_dict(_cfg.as_dict(routers.get(name)).get('tls'))
 
 
@@ -6919,7 +6928,8 @@ def save_entry():
 
         clone_of = request.form.get('cloneOf', '').strip()
         if clone_of and not is_edit:
-            _src_tls = _clone_source_tls(clone_of, protocol, agent, config, cfg_filename)
+            _src_tls = _clone_source_tls(clone_of, protocol, agent, config, cfg_filename,
+                                         request.form.get('cloneOfFile', '').strip())
             if protocol == 'tcp':
                 _prev_tcp_tls = _src_tls
             elif protocol == 'http':

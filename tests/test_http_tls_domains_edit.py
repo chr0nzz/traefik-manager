@@ -154,6 +154,96 @@ def test_cloning_a_tcp_route_copies_domains_and_options(kind, client, monkeypatc
     assert routers['mail']['tls'] == tls
 
 
+TCP_TLS = {**TLS, 'options': 'modern'}
+
+
+def _source(proto):
+    if proto == 'http':
+        return _config()
+    return {'tcp': {'routers': {'web': {'rule': 'HostSNI(`web.example.com`)', 'service': 'web-service',
+                                        'tls': copy.deepcopy(TCP_TLS)}},
+                    'services': {'web-service': {'loadBalancer': {'servers': [{'address': '10.0.0.5:465'}]}}}}}
+
+
+def _decoy(proto):
+    cfg = _source(proto)
+    cfg[proto]['routers']['web']['tls'] = {'certResolver': 'decoy', 'options': 'decoy', 'domains': [
+        {'main': 'decoy.com'}, {'main': 'decoy.org'}]}
+    return cfg
+
+
+@pytest.fixture(params=['host', 'agent'])
+def two_files(request, client, monkeypatch, tmp_path):
+    import app as A
+    from core import env
+    names = ('dynamic.yml', 'other.yml')
+    if request.param == 'host':
+        paths = [str(tmp_path / n) for n in names]
+        monkeypatch.setattr(env, 'CONFIG_PATHS', paths)
+        monkeypatch.setattr(env, 'CONFIG_PATH', paths[0])
+        monkeypatch.setattr(env, 'refresh_config_paths', lambda: None)
+
+        def put(name, cfg):
+            (tmp_path / name).write_text(json.dumps(cfg))
+
+        def get(name):
+            return A.load_config(str(tmp_path / name))
+        agent_id = ''
+    else:
+        files = {}
+        agent_id = 'a1'
+        put = files.__setitem__
+        get = files.__getitem__
+        store.save_agents_file([{'id': 'a1', 'name': 'edge', 'url': 'http://a1:8090', 'api_key': 'k'}])
+        monkeypatch.setattr(A, '_agent_load_configs', lambda agent: copy.deepcopy(files))
+        monkeypatch.setattr(A, '_agent_write_config',
+                            lambda agent, name, c: files.__setitem__(name, copy.deepcopy(c)))
+    for name in names:
+        put(name, {})
+
+    def clone(proto, **extra):
+        form = dict(isEdit='false', cloneOf='web', serviceName='web-copy', protocol=proto, agent_id=agent_id,
+                    configFile='other.yml', httpRule='Host(`c.example.com`)', tcpRule='HostSNI(`c.example.com`)',
+                    entryPoints=['https', 'smtps'], scheme='http', targetIp=['10.0.0.5', '10.0.0.5', ''],
+                    targetPort=['80', '465', ''], passHostHeader='true', certResolver=['letsencrypt', 'letsencrypt'],
+                    useTls='true', tlsPassthrough='', tlsWildcardMain='example.com', tlsWildcardSans='*.example.com')
+        form.update(extra)
+        r = post_form(client, '/save', **form)
+        assert r.status_code < 400, r.get_data(as_text=True)
+        return json.loads(json.dumps(get('other.yml')))[proto]['routers']['web-copy']['tls']
+    yield put, clone
+    store.save_agents_file([])
+
+
+@pytest.mark.parametrize('proto,want', [('http', TLS), ('tcp', TCP_TLS)])
+@pytest.mark.parametrize('source', [{'cloneOfFile': 'dynamic.yml'}, {}, {'cloneOf': 'dynamic.yml::web'}])
+def test_a_clone_into_another_file_copies_the_tls_settings(two_files, proto, want, source):
+    put, clone = two_files
+    put('dynamic.yml', _source(proto))
+    assert clone(proto, **source) == want
+
+
+@pytest.mark.parametrize('proto,want', [('http', TLS), ('tcp', TCP_TLS)])
+def test_a_router_of_the_same_name_in_the_target_file_is_not_the_source(two_files, proto, want):
+    put, clone = two_files
+    put('dynamic.yml', _source(proto))
+    put('other.yml', _decoy(proto))
+    assert clone(proto, cloneOfFile='dynamic.yml') == want
+
+
+def test_the_file_in_the_route_id_wins_over_clone_of_file(two_files):
+    put, clone = two_files
+    put('dynamic.yml', _source('tcp'))
+    put('other.yml', _decoy('tcp'))
+    assert clone('tcp', cloneOf='dynamic.yml::web', cloneOfFile='other.yml') == TCP_TLS
+
+
+def test_a_source_file_that_does_not_exist_still_saves(two_files):
+    put, clone = two_files
+    put('dynamic.yml', _source('http'))
+    assert clone('http', cloneOfFile='gone.yml')['domains'] == DOMAINS[:1]
+
+
 def test_cloning_a_disabled_route_copies_every_domain(client):
     write_config(json.dumps(_config()))
     row = next(a for a in client.get('/api/routes').get_json()['apps'] if a['name'] == 'web')
@@ -174,9 +264,13 @@ def test_the_form_sends_where_a_clone_came_from():
     js = open(os.path.join(root, 'static/js/routes.js'), encoding='utf-8').read()
     assert 'name="cloneOf" id="cloneOf"' in html
     clone = js[js.index('async function cloneRoute('):js.index('let _routeMenuCard')]
+    assert 'name="cloneOfFile" id="cloneOfFile"' in html
     assert "getElementById('cloneOf').value = app.id" in clone
+    assert "getElementById('cloneOfFile').value = app.configFile || ''" in clone
+    assert clone.index('_resetRouteForm()') < clone.index("getElementById('cloneOfFile')")
     assert clone.index('_resetRouteForm()') < clone.index("getElementById('cloneOf')")
     for name in ('function _resetRouteForm(', 'async function handleEdit('):
         body = js[js.index(name):]
         body = body[:body.index('\n}\n')]
         assert "getElementById('cloneOf').value = ''" in body, name
+        assert "getElementById('cloneOfFile').value = ''" in body, name
