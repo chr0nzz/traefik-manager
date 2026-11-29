@@ -168,13 +168,15 @@ shape. The key only takes effect when present, so older clients cannot flatten a
 | `backendServerName` | string | Hostname written as `serverName` on the `<serviceName>-transport` serversTransport (SNI sent to the backend). An empty value removes it; omitting the field leaves it unchanged. HTTP only |
 | `certResolver` | string | ACME resolver name, repeated per protocol. Use `none` to write `tls: {}` with no resolver (external certs), or `__disabled__` to write no `tls` block at all. On TCP `useTls` decides that, so `__disabled__` there means `none` |
 | `useTls` / `tlsPassthrough` | boolean | TCP only. `tlsPassthrough` wins and writes `tls: {passthrough: true}`. Editing a route with `useTls` keeps its `tls.domains` and `tls.options` |
-| `tlsWildcardMain` | string | Main domain for `tls.domains` (e.g. `example.com`). Use with DNS challenge resolvers for wildcard certs |
+| `tlsWildcardMain` | string | Main domain for `tls.domains` (e.g. `example.com`). Use with DNS challenge resolvers for wildcard certs. On an edit it replaces the first entry and keeps the others; leaving it empty removes `tls.domains` |
 | `tlsWildcardSans` | string | Newline-separated SANs for `tls.domains` (e.g. `*.example.com`) |
 | `tlsOptionsProfile` | string | `tls.options` profile name to attach to the router. HTTP only |
 | `configFile` | string | Target config file (multi-config only) |
 | `agent_id` | string | Write to this agent instead of the Host |
 | `isEdit` | boolean | `true` when updating an existing route |
 | `originalId` | string | Original route ID when renaming |
+| `cloneOf` | string | ID of the route a new one is cloned from, on the same server. Copies the TLS settings the form does not show: the other `tls.domains` entries on HTTP, `tls.domains` and `tls.options` on TCP. Ignored on an edit |
+| `cloneOfFile` | string | Config file of the `cloneOf` route, used when its ID has no `file::` prefix. Without either, the target file is searched first, then the others |
 
 #### Multiple backends
 

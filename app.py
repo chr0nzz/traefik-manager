@@ -5784,6 +5784,33 @@ def _seed_disabled_route(config: dict, snapshot: dict, name: str, agent=None) ->
     return seeded
 
 
+def _clone_source_tls(route_id: str, proto: str, agent, config: dict, cfg_filename: str, src_file: str = '') -> dict:
+    id_file, _, name = route_id.rpartition('::')
+    key  = f"agent_{agent['id']}::{route_id}" if agent else route_id
+    snap = load_settings().get('disabled_routes', {}).get(key)
+    if isinstance(snap, dict):
+        router = snap.get('router') if snap.get('protocol', 'http') == proto else None
+        return _cfg.as_dict(_cfg.as_dict(router).get('tls'))
+
+    def routers_of(cfg):
+        return _cfg.as_dict(_cfg.as_dict(_cfg.as_dict(cfg).get(proto)).get('routers'))
+
+    src_file = id_file or src_file
+    routers  = {}
+    if src_file and src_file != cfg_filename:
+        if agent:
+            routers = routers_of(_agent_load_configs(agent).get(src_file))
+        else:
+            path    = _resolve_config_path(src_file)
+            routers = routers_of(load_config(path)) if path else {}
+    else:
+        routers = routers_of(config)
+        if not src_file and name not in routers:
+            others  = _agent_load_configs(agent).values() if agent else map(load_config, env.CONFIG_PATHS)
+            routers = next((r for r in map(routers_of, others) if name in r), {})
+    return _cfg.as_dict(_cfg.as_dict(routers.get(name)).get('tls'))
+
+
 def _take_disabled_route(config: dict, snapshot: dict, seeded: dict, proto: str, name: str,
                          service_name: str, config_file: str, others=()) -> dict:
     svc_key  = _svc_key(service_name)
@@ -6877,6 +6904,7 @@ def save_entry():
 
         _prev_tcp_mws = None
         _prev_tcp_tls = {}
+        _prev_http_domains = []
         if is_edit and plain_original_id:
             _prev_src = config
             if orig_cfg_file != cfg_filename and not _was_disabled:
@@ -6886,6 +6914,8 @@ def save_entry():
                     _prev_path = _resolve_config_path(orig_cfg_file)
                     _prev_src = load_config(_prev_path) if _prev_path else {}
             _prev_tcp_mws = _prev_src.get('tcp', {}).get('routers', {}).get(plain_original_id, {}).get('middlewares')
+            _prev_http_domains = _cfg.as_dict(_prev_src.get('http', {}).get('routers', {}).get(plain_original_id, {}).get('tls')).get('domains')
+            _prev_http_domains = list(_prev_http_domains) if isinstance(_prev_http_domains, list) else []
             _prev_tcp_tls = _cfg.as_dict(_prev_src.get('tcp', {}).get('routers', {}).get(plain_original_id, {}).get('tls'))
             for sec in ('http', 'tcp', 'udp'):
                 prev_router = _prev_src.get(sec, {}).get('routers', {}).get(plain_original_id)
@@ -6895,6 +6925,16 @@ def save_entry():
                 if prev_svc and prev_svc in _prev_src.get(sec, {}).get('services', {}):
                     service_name = prev_svc
                 break
+
+        clone_of = request.form.get('cloneOf', '').strip()
+        if clone_of and not is_edit:
+            _src_tls = _clone_source_tls(clone_of, protocol, agent, config, cfg_filename,
+                                         request.form.get('cloneOfFile', '').strip())
+            if protocol == 'tcp':
+                _prev_tcp_tls = _src_tls
+            elif protocol == 'http':
+                _prev_http_domains = _src_tls.get('domains')
+                _prev_http_domains = list(_prev_http_domains) if isinstance(_prev_http_domains, list) else []
 
         if not service_ref and is_edit and plain_original_id:
             for sec in ('http', 'tcp', 'udp'):
@@ -7046,7 +7086,9 @@ def save_entry():
                     domain_entry = {'main': tls_main}
                     if tls_sans:
                         domain_entry['sans'] = tls_sans
-                    tls_entry['domains'] = [domain_entry]
+                    tls_entry['domains'] = [domain_entry] + [
+                        copy.deepcopy(d) for d in _prev_http_domains[1:]
+                        if not (isinstance(d, dict) and d.get('main') == tls_main)]
                 tls_opts_profile = request.form.get('tlsOptionsProfile', '').strip()
                 if tls_opts_profile:
                     tls_entry['options'] = tls_opts_profile

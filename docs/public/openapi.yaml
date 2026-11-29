@@ -1036,6 +1036,8 @@ paths:
                 configFile: { type: string, description: "Target config file basename (multi-config only)" }
                 isEdit: { type: boolean }
                 originalId: { type: string }
+                cloneOf: { type: string, description: "ID of the route a new one is cloned from. Copies TLS settings the form does not show. Ignored on an edit." }
+                cloneOfFile: { type: string, description: "Config file of the cloneOf route, used when its ID has no file:: prefix." }
       responses:
         "200":
           description: Success
