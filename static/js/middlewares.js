@@ -258,8 +258,8 @@ function buildYamlFromWizard() {
 
     } else if (key === 'forwardAuthGatekeeper') {
         const url    = _val('wizGkUrl').replace(/\/+$/, '');
-        const policy = _val('wizGkPolicy');
-        const addr   = url ? url + '/auth/verify' + (policy ? '?policy=' + policy : '') : '';
+        const rule   = _val('wizGkRule');
+        const addr   = url ? url + '/auth/verify' + (rule ? '?rule=' + rule : '') : '';
         const trust  = _chk('wizGkTrust', false);
         const auth   = _chk('wizGkAuthorization', false);
         const hdrs   = _lines('wizGkHeaders');

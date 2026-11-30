@@ -144,9 +144,10 @@
                             <p class="text-xs mt-1" style="color:var(--muted)">{{ _('%(auth_verify)s is appended automatically', auth_verify=tag('code', '/auth/verify', class_='font-mono')) }}</p>
                         </div>
                         <div>
-                            <label>{{ _('Policy %(optional)s', optional=tag('span', _('(optional)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
-                            <input type="text" id="wizGkPolicy" class="input-field" placeholder="admin">
-                            <p class="text-xs mt-1" style="color:var(--muted)">{{ _('Appends %(policy_name)s to the verify URL', policy_name=tag('code', '?policy=name', class_='font-mono')) }}</p>
+                            <label>{{ _('Rule %(optional)s', optional=tag('span', _('(optional)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
+                            <input type="text" id="wizGkRule" class="input-field" placeholder="admin">
+                            <p class="text-xs mt-1" style="color:var(--muted)">{{ _('Appends %(policy_name)s to the verify URL', policy_name=tag('code', '?rule=name', class_='font-mono')) }}</p>
+                            <p class="text-xs mt-1" style="color:var(--muted)">{{ _('Needs Gatekeeper v1.0.2 or newer. Older versions ignore the rule and let in everyone who is signed in.') }}</p>
                         </div>
                         <div class="flex items-center gap-2">
                             <input type="checkbox" id="wizGkTrust" class="rounded" style="accent-color:var(--blue)">
