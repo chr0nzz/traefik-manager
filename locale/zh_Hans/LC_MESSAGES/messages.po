@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
 "POT-Creation-Date: 2026-11-30 09:20-0500\n"
-"PO-Revision-Date: 2026-11-25 07:24+0000\n"
+"PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
 "projects/traefik-manager/web-app/zh_Hans/>\n"
@@ -17,6 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "Generated-By: Babel 2.18.0\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 #. Used in the browser
 #, python-brace-format
@@ -126,6 +127,8 @@ msgid ""
 "also listens on, so Traefik would not start. Change one of the ports or turn "
 "off HTTP/3 on %(h3)s."
 msgstr ""
+"%(h3)s 在 UDP 端口 %(port)s 上提供 HTTP/3，而 UDP 入口点 %(udp)s 也监听此端口"
+"，因此 Traefik 将无法启动。更改其中一个端口，或关闭 %(h3)s 上的 HTTP/3。"
 
 #, python-format
 msgid ""
@@ -699,7 +702,7 @@ msgstr "对该仓库具有写入权限的个人访问令牌。加密存储，设
 msgid ""
 "A retry expression cannot be used when buffering is off for requests or "
 "responses"
-msgstr ""
+msgstr "对请求或响应关闭缓冲时，不能使用重试表达式"
 
 #, python-format
 msgid ""
@@ -1694,15 +1697,15 @@ msgstr "后端 URL"
 
 #. Used in the browser
 msgid "Backend certificate names"
-msgstr ""
+msgstr "后端证书名称"
 
 #, python-format
 msgid "Backend certificate names %(one_per_line)s"
-msgstr ""
+msgstr "后端证书名称 %(one_per_line)s"
 
 #, python-format
 msgid "Backend certificate names must be hostnames or URIs, got %(value)s"
-msgstr ""
+msgstr "后端证书名称必须是主机名或 URI，当前为 %(value)s"
 
 #. Used in the browser
 #, python-brace-format
@@ -1764,11 +1767,11 @@ msgstr "后端服务"
 
 #. Used in the browser
 msgid "Backend timeouts"
-msgstr ""
+msgstr "后端超时"
 
 #, python-format
 msgid "Backend timeouts %(optional)s"
-msgstr ""
+msgstr "后端超时 %(optional)s"
 
 #. Used in the browser
 #, python-brace-format
@@ -4126,6 +4129,8 @@ msgid ""
 "Entrypoint address must be a port such as :443, optionally with a host and /"
 "tcp or /udp, got %(value)s"
 msgstr ""
+"入口点地址必须是端口（例如 :443），可选择附带主机以及 /tcp 或 /udp，当前为 %"
+"(value)s"
 
 #. Used in the browser
 msgid "Entrypoint labels"
@@ -6102,7 +6107,7 @@ msgstr "每主机最大空闲连接数 {optional}"
 
 #, python-format
 msgid "Max recorded body %(bytes)s"
-msgstr ""
+msgstr "最大记录正文 %(bytes)s"
 
 msgid "Maximum of 10 API keys reached"
 msgstr "已达到 API 密钥上限（10 个）"
@@ -6393,15 +6398,16 @@ msgid ""
 "Needs Gatekeeper v1.0.2 or newer. Older versions ignore the rule and let in "
 "everyone who is signed in."
 msgstr ""
+"需要 Gatekeeper v1.0.2 或更高版本。旧版本会忽略此规则，并放行所有已登录的用户"
+"。"
 
 msgid ""
 "Needs Traefik 3.8 or newer. Records carry every header, including "
 "Authorization and Cookie. Treat the tap services and their storage as "
 "holding secrets."
 msgstr ""
-"Needs Traefik 3.8 or newer. Records carry every header, including "
-"Authorisation and Cookie. Treat the tap services and their storage as "
-"holding secrets."
+"需要 Traefik 3.8 或更高版本。记录包含所有标头，包括 Authorization 和 Cookie。"
+"应将 Tap 服务及其存储视为包含机密信息。"
 
 #. Used in the browser
 #, python-brace-format
@@ -7822,11 +7828,11 @@ msgstr "插件信息"
 
 #. Used in the browser
 msgid "Plugin engine"
-msgstr ""
+msgstr "插件引擎"
 
 #, python-format
 msgid "Plugin engine must be v1 or v2, got %(value)s"
-msgstr ""
+msgstr "插件引擎必须是 v1 或 v2，当前为 %(value)s"
 
 #, python-format
 msgid "Plugin installed: %(names)s"
@@ -8290,14 +8296,14 @@ msgid "Recommended"
 msgstr "推荐"
 
 msgid "Record requests"
-msgstr ""
+msgstr "记录请求"
 
 #. Used in the browser
 msgid "Record requests, responses or both"
-msgstr ""
+msgstr "记录请求、响应或两者"
 
 msgid "Record responses"
-msgstr ""
+msgstr "记录响应"
 
 #. Used in the browser
 msgctxt "option"
@@ -8370,7 +8376,7 @@ msgid ""
 msgstr "拒绝未提供 SNI 或 SNI 不匹配的连接。需要非通配符证书。"
 
 msgid "Reject the request when the record cannot be sent"
-msgstr ""
+msgstr "无法发送记录时拒绝请求"
 
 msgid "Release Notes"
 msgstr "发行说明"
@@ -8671,7 +8677,7 @@ msgstr "请求失败"
 
 #, python-format
 msgid "Request headers to include %(one_per_line)s"
-msgstr ""
+msgstr "要包含的请求标头 %(one_per_line)s"
 
 msgid "Request wildcard certificate"
 msgstr "申请通配符证书"
@@ -8897,7 +8903,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "Reuse the private key on renewal"
-msgstr ""
+msgstr "续期时重复使用私钥"
 
 #. Used in the browser
 msgid "Review the limit and save"
@@ -9158,7 +9164,7 @@ msgstr "路由器优先级 %(optional)s"
 
 #, python-format
 msgid "Router timeouts %(optional)s"
-msgstr ""
+msgstr "路由器超时 %(optional)s"
 
 msgid ""
 "Router, service and middleware health read from Traefik itself, not from a "
@@ -9266,7 +9272,7 @@ msgstr "规则"
 
 #, python-format
 msgid "Rule %(optional)s"
-msgstr ""
+msgstr "规则 %(optional)s"
 
 msgid "Rule (SNI)"
 msgstr "规则（SNI）"
@@ -9666,7 +9672,7 @@ msgstr "选择提供者…"
 
 #. Used in the browser
 msgid "Select the service the records are sent to"
-msgstr ""
+msgstr "选择接收记录的服务"
 
 msgid "Select unused"
 msgstr "选择未使用项"
@@ -10470,16 +10476,16 @@ msgstr ""
 "访问日志。"
 
 msgid "Stream requests without buffering"
-msgstr ""
+msgstr "流式传输请求，不缓冲"
 
 msgid "Stream responses without buffering"
-msgstr ""
+msgstr "流式传输响应，不缓冲"
 
 msgid "Stream routers"
 msgstr "流路由器"
 
 msgid "Stream the request body to the mirrors"
-msgstr ""
+msgstr "将请求正文流式传输到镜像"
 
 msgid "Strip Prefix"
 msgstr "去除前缀"
@@ -10714,7 +10720,7 @@ msgstr ""
 "用的一项设置，在动态配置下更改。"
 
 msgid "Tap (Traefik 3.8+)"
-msgstr ""
+msgstr "Tap（Traefik 3.8+）"
 
 #. Used in the browser
 msgctxt "label"
@@ -11218,7 +11224,7 @@ msgid "The public address where TMA is running on the remote server."
 msgstr "TMA 在远程服务器上运行的公开地址。"
 
 msgid "The read timeout of a router must not be longer than its write timeout"
-msgstr ""
+msgstr "路由器的读取超时不得长于其写入超时"
 
 #. Used in the browser
 msgid ""
@@ -11779,37 +11785,45 @@ msgid ""
 "Traefik 3.8+. Closes the connection to the backend when nothing is read or "
 "written for this long. Adds forwardingTimeouts via a named serversTransport."
 msgstr ""
+"Traefik 3.8+。在此时长内没有读取或写入任何数据时，关闭与后端的连接。通过命名"
+"的 serversTransport 添加 forwardingTimeouts。"
 
 #. Used in the browser
 msgid ""
 "Traefik 3.8+. On by default. Turn it off to get a new key with every renewal."
-msgstr ""
+msgstr "Traefik 3.8+。默认开启。关闭后，每次续期都会获取新密钥。"
 
 msgid ""
 "Traefik 3.8+. Replaces the entry point's respondingTimeouts for this route. "
 "0 means no timeout. Leave the write timeout empty or 0 on routes that stream "
 "responses."
 msgstr ""
+"Traefik 3.8+。为此路由替换入口点的 respondingTimeouts。0 表示不超时。在流式传"
+"输响应的路由上，将写入超时留空或设为 0。"
 
 #. Used in the browser
 msgid ""
 "Traefik 3.8+. Runs plugins that do not pick an engine themselves. A plugin "
 "it cannot run fails when Traefik starts, so test first."
 msgstr ""
+"Traefik 3.8+。运行未自行选择引擎的插件。此引擎无法运行的插件会在 Traefik 启动"
+"时失败，因此请先测试。"
 
 msgid ""
 "Traefik 3.8+. The backend certificate must carry one of these names. A value "
 "with a colon is matched as a URI, anything else as a DNS name. Adds "
 "peerCertSANs via a named serversTransport."
 msgstr ""
+"Traefik 3.8+。后端证书必须包含这些名称之一。带冒号的值按 URI 匹配，其他值按 "
+"DNS 名称匹配。通过命名的 serversTransport 添加 peerCertSANs。"
 
 msgid "Traefik 3.8+. The body is not held in memory first."
-msgstr ""
+msgstr "Traefik 3.8+。正文不会先保存在内存中。"
 
 msgid ""
 "Traefik 3.8+. The size limit of that direction is not enforced, and a retry "
 "expression cannot be used."
-msgstr ""
+msgstr "Traefik 3.8+。该方向的大小限制不会生效，且不能使用重试表达式。"
 
 #. Used in the browser
 msgid "Traefik API URL must start with http:// or https://"
@@ -12319,9 +12333,7 @@ msgstr "不支持的 git 仓库 URL 协议"
 msgid ""
 "Unsynchronized write to the sticky round tripper shared by concurrent HTTP/2 "
 "streams"
-msgstr ""
-"Unsynchronised write to the sticky round tripper shared by concurrent HTTP/2 "
-"streams"
+msgstr "对并发 HTTP/2 流共享的粘性 round tripper 的写入未同步"
 
 msgctxt "button"
 msgid "Unused"
@@ -12704,11 +12716,11 @@ msgstr "X-XSS-Protection"
 
 #. Used in the browser
 msgid "Yaegi v1 (default)"
-msgstr ""
+msgstr "Yaegi v1（默认）"
 
 #. Used in the browser
 msgid "Yaegi v2 (experimental)"
-msgstr ""
+msgstr "Yaegi v2（实验性）"
 
 #. Used in the browser
 msgctxt "label"
@@ -13435,7 +13447,7 @@ msgid "e.g. plex"
 msgstr "例如 plex"
 
 msgid "empty: body not recorded"
-msgstr ""
+msgstr "留空：不记录正文"
 
 #. Used in the browser
 msgctxt "label"
@@ -14587,7 +14599,7 @@ msgstr "{ago} 读取"
 #. Used in the browser
 #, python-brace-format
 msgid "read {read}, write {write}"
-msgstr ""
+msgstr "读取 {read}，写入 {write}"
 
 #. Used in the browser
 #, python-brace-format
@@ -14595,7 +14607,7 @@ msgid "read {timeout}"
 msgstr "读取 {timeout}"
 
 msgid "read, e.g. 30s"
-msgstr ""
+msgstr "读取，例如 30s"
 
 #. Used in the browser
 msgid "read-only"
@@ -15335,7 +15347,7 @@ msgid "write (0)"
 msgstr "写入（0）"
 
 msgid "write, e.g. 60s"
-msgstr ""
+msgstr "写入，例如 60s"
 
 #. Used in the browser
 msgctxt "label"
