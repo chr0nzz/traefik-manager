@@ -1390,7 +1390,7 @@ Edit one named section of the static config without writing raw YAML. **Nothing 
 |---|---|---|
 | `entrypoints` | `add`, `edit`, `remove` | `address`, `redirect_to`, `http3`, `http3_advertised_port`, `as_default`, `middlewares`, `tls_enabled`, `tls_cert_resolver`, `tls_options`, `trusted_ips`, `proxy_trusted_ips`, `read_timeout`, `write_timeout`, `idle_timeout`, `underscore_headers`, `headers_strategy_key` |
 | `resolvers` | `add`, `edit`, `remove` | `email`, `storage`, `challenge_type`, `provider`, `http_entrypoint`, `ca_server`, `key_type`, `eab_kid`, `eab_hmac`, `dns_resolvers`, `dns_delay`, `dns_disable_checks`, `reuse_private_key` (Traefik 3.8+, left unchanged when omitted) |
-| `plugins` | `add`, `edit`, `remove` | `moduleName`, `version`, `local` |
+| `plugins` | `add`, `edit`, `remove` | `moduleName`, `version`, `local`. `edit` keeps the plugin's other keys such as `settings`; `hash` is removed when the module or version changes |
 | `api` | `set` | `enabled`, `dashboard`, `insecure`, `debug` |
 | `log` | `set` | `level`, `log_format`, `log_file`, `log_max_size`, `log_max_backups`, `log_max_age`, `log_compress`, `accessLog`, `accessLogPath`, `al_format`, `al_buffering`, `al_status_codes`, `al_min_duration`, `al_headers_mode` |
 | `providers` | `set` | `docker`, `dockerEndpoint`, `dockerExposedByDefault`, `dockerWatch`, `file`, `fileDirectory`, `fileWatch`, `providers_throttle` |
@@ -1590,6 +1590,9 @@ backend. The response carries `inUseBy` (router names) and `parents` (service na
 with no backends, and then delete the service; a generated child another service still uses is kept.
 The response then lists what went under `deleted.routers` and `deleted.services`.
 
+Also `409` while an `errors` or `tap` middleware sends to it, with the middleware names under
+`middlewares`. `force` does not override this: change the middleware first.
+
 Without `force`, also `409` while one of its generated children is still used elsewhere. `403` if
 Traefik Manager does not manage it, `404` if it does not exist.
 
@@ -1729,7 +1732,7 @@ Returns `502` if the download fails.
 
 ### `POST /api/plugins/install`
 
-Install a Traefik plugin by pasting the YAML from its plugin page. `static_yaml` must contain an `experimental.plugins` (or top-level `plugins`) block and is merged into the static config. `middleware_yaml` optionally creates the middleware that uses it.
+Install a Traefik plugin by pasting the YAML from its plugin page. `static_yaml` must contain an `experimental.plugins` (or top-level `plugins`) block and is merged into the static config. `settings` and `hash` are taken from the snippet, and a plugin that is already there keeps its `settings` when the snippet has none. `middleware_yaml` optionally creates the middleware that uses it.
 
 | Field | Description |
 |---|---|
