@@ -1585,6 +1585,9 @@ backend. The response carries `inUseBy` (router names) and `parents` (service na
 with no backends, and then delete the service; a generated child another service still uses is kept.
 The response then lists what went under `deleted.routers` and `deleted.services`.
 
+Also `409` while an `errors` or `tap` middleware sends to it, with the middleware names under
+`middlewares`. `force` does not override this: change the middleware first.
+
 Without `force`, also `409` while one of its generated children is still used elsewhere. `403` if
 Traefik Manager does not manage it, `404` if it does not exist.
 
