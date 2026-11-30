@@ -166,6 +166,9 @@ shape. The key only takes effect when present, so older clients cannot flatten a
 | `passHostHeader` | boolean | Send `true` to keep the host header. Omitting the field writes `passHostHeader: false` into the service |
 | `insecureSkipVerify` | boolean | `true` writes a `<serviceName>-transport` serversTransport that skips backend certificate checks |
 | `backendServerName` | string | Hostname written as `serverName` on the `<serviceName>-transport` serversTransport (SNI sent to the backend). An empty value removes it; omitting the field leaves it unchanged. HTTP only |
+| `routerReadTimeout` / `routerWriteTimeout` | string | `respondingTimeouts` of the router (Traefik 3.8+), e.g. `30s`. An empty value removes it; omitting both fields leaves them unchanged. The read timeout must not be longer than the write timeout. HTTP only |
+| `backendReadTimeout` / `backendWriteTimeout` | string | `readTimeout` and `writeTimeout` under `forwardingTimeouts` on the `<serviceName>-transport` serversTransport (Traefik 3.8+). Empty removes it; omitting both leaves them unchanged. HTTP only |
+| `peerCertSans` | string | Newline-separated names the backend certificate must carry, written as `peerCertSANs` on the same transport (Traefik 3.8+). A value with a colon is a `URI`, anything else a `DNSName`. Empty removes it; omitting it leaves it unchanged. HTTP only |
 | `certResolver` | string | ACME resolver name, repeated per protocol. Use `none` to write `tls: {}` with no resolver (external certs), or `__disabled__` to write no `tls` block at all. On TCP `useTls` decides that, so `__disabled__` there means `none` |
 | `useTls` / `tlsPassthrough` | boolean | TCP only. `tlsPassthrough` wins and writes `tls: {passthrough: true}`. Editing a route with `useTls` keeps its `tls.domains` and `tls.options` |
 | `tlsWildcardMain` | string | Main domain for `tls.domains` (e.g. `example.com`). Use with DNS challenge resolvers for wildcard certs. On an edit it replaces the first entry and keeps the others; leaving it empty removes `tls.domains` |
@@ -1386,14 +1389,14 @@ Edit one named section of the static config without writing raw YAML. **Nothing 
 | Section | Actions | Main `data` fields |
 |---|---|---|
 | `entrypoints` | `add`, `edit`, `remove` | `address`, `redirect_to`, `http3`, `http3_advertised_port`, `as_default`, `middlewares`, `tls_enabled`, `tls_cert_resolver`, `tls_options`, `trusted_ips`, `proxy_trusted_ips`, `read_timeout`, `write_timeout`, `idle_timeout`, `underscore_headers`, `headers_strategy_key` |
-| `resolvers` | `add`, `edit`, `remove` | `email`, `storage`, `challenge_type`, `provider`, `http_entrypoint`, `ca_server`, `key_type`, `eab_kid`, `eab_hmac`, `dns_resolvers`, `dns_delay`, `dns_disable_checks` |
+| `resolvers` | `add`, `edit`, `remove` | `email`, `storage`, `challenge_type`, `provider`, `http_entrypoint`, `ca_server`, `key_type`, `eab_kid`, `eab_hmac`, `dns_resolvers`, `dns_delay`, `dns_disable_checks`, `reuse_private_key` (Traefik 3.8+, left unchanged when omitted) |
 | `plugins` | `add`, `edit`, `remove` | `moduleName`, `version`, `local`. `edit` keeps the plugin's other keys such as `settings`; `hash` is removed when the module or version changes |
 | `api` | `set` | `enabled`, `dashboard`, `insecure`, `debug` |
 | `log` | `set` | `level`, `log_format`, `log_file`, `log_max_size`, `log_max_backups`, `log_max_age`, `log_compress`, `accessLog`, `accessLogPath`, `al_format`, `al_buffering`, `al_status_codes`, `al_min_duration`, `al_headers_mode` |
 | `providers` | `set` | `docker`, `dockerEndpoint`, `dockerExposedByDefault`, `dockerWatch`, `file`, `fileDirectory`, `fileWatch`, `providers_throttle` |
 | `providers` | `add`, `edit`, `remove` | `name` = provider type key, `yaml_config` = YAML body |
 | `observability` | `set` | `ping`, `prometheus`, `prom_ep_labels`, `prom_router_labels`, `prom_svc_labels` |
-| `system` | `set` | `check_new_version`, `send_usage`, `global_alias_headers`, `rule_syntax`, `st_insecure`, `st_root_cas`, `st_max_idle`, `st_dial`, `st_resp_header`, `st_idle_conn` |
+| `system` | `set` | `check_new_version`, `send_usage`, `global_alias_headers`, `rule_syntax`, `plugin_runtime` (empty or `v2`, Traefik 3.8+, left unchanged when omitted), `st_insecure`, `st_root_cas`, `st_max_idle`, `st_dial`, `st_resp_header`, `st_idle_conn` |
 
 Returns `{ "ok": true, "raw": "...", "parsed": { } }`. `400` for an unknown section, a missing field, or an invalid duration, CIDR or number.
 
@@ -1555,6 +1558,8 @@ carry its own weight. A `service` backend is referenced by name and never copied
 follow automatically.
 
 `healthCheck` is accepted when `type` is `loadBalancer`: `{ "enabled": true, "path": "/up", "interval": "10s", "timeout": "3s", "unhealthyInterval": "1m", "method": "HEAD", "status": 204, "scheme": "https", "port": 8080, "hostname": "probe.local", "mode": "grpc", "followRedirects": false, "headers": { "X-Probe": "tm" } }`. Every field is optional; with no `path` Traefik probes the server root. `enabled: false` removes the block. Omit the key entirely and an existing health check is left untouched.
+
+`streamBody` is accepted when `type` is `mirroring` (Traefik 3.8+): `true` writes it, `false` removes it, omitted leaves it unchanged.
 
 `type` is `loadBalancer`, `weighted`, `mirroring` or `failover`. For `mirroring` use `percent`
 instead of `weight`; the first backend is the one that serves. `failover` takes exactly two

@@ -279,6 +279,24 @@ def is_streaming_timeouts(timeouts) -> bool:
         str(timeouts.get(key)) == value for key, value in STREAMING_TIMEOUTS.items())
 
 
+def _text(value) -> str:
+    return '' if value is None else str(value)
+
+
+def _route_38_fields(router: dict, transport: dict) -> dict:
+    router_t  = cfg_mod.as_dict(router.get('respondingTimeouts'))
+    backend_t = cfg_mod.as_dict(transport.get('forwardingTimeouts'))
+    sans = transport.get('peerCertSANs')
+    return {
+        'routerReadTimeout':   _text(router_t.get('readTimeout')),
+        'routerWriteTimeout':  _text(router_t.get('writeTimeout')),
+        'backendReadTimeout':  _text(backend_t.get('readTimeout')),
+        'backendWriteTimeout': _text(backend_t.get('writeTimeout')),
+        'peerCertSans': [str(s['value']) for s in (sans if isinstance(sans, list) else [])
+                         if isinstance(s, dict) and s.get('value')],
+    }
+
+
 def _build_apps(config, config_file='', extra_http_svcs=None, extra_tcp_svcs=None, extra_udp_svcs=None, api_svc_urls=None, agent_id=''):
     apps = []
     http_config = config.get('http') or {}
@@ -325,6 +343,7 @@ def _build_apps(config, config_file='', extra_http_svcs=None, extra_tcp_svcs=Non
                      'insecureSkipVerify': insecure,
                      'serverName': str(transport_cfg.get('serverName') or ''),
                      'streaming': streaming,
+                     **_route_38_fields(rdata, transport_cfg),
                      'servers': [str(s.get('url', '')) for s in (lb.get('servers') or []) if isinstance(s, dict) and s.get('url')],
                      'sticky': (lb.get('sticky') or {}).get('cookie', {}) if isinstance(lb.get('sticky'), dict) else {},
                      'stickyEnabled': isinstance(lb.get('sticky'), dict),

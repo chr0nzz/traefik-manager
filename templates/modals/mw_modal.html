@@ -81,6 +81,7 @@
                                 <option value="contentType">{{ _('Content Type') }}</option>
                                 <option value="grpcWeb">gRPC-Web</option>
                                 <option value="passTLSClientCert">{{ _('Pass TLS Client Cert') }}</option>
+                                <option value="tap" id="mwTplTap" hidden disabled>{{ _('Tap (Traefik 3.8+)') }}</option>
                             </optgroup>
                             <optgroup label="My Templates" id="mwCustomOptgroup" style="display:none"></optgroup>
                         </select>
@@ -441,6 +442,78 @@ X-Forwarded-Name: name</textarea>
                         </div>
                     </div>
 
+                    <div id="mwWiz-tap" class="mw-wiz-form space-y-3" style="display:none">
+                        <p class="text-xs p-2 rounded-lg" style="background:rgba(240,180,0,0.1);border:1px solid rgba(240,180,0,0.3);color:var(--text)">{{ _('Needs Traefik 3.8 or newer. Records carry every header, including Authorization and Cookie. Treat the tap services and their storage as holding secrets.') }}</p>
+                        <div class="rounded-lg p-3 space-y-2.5" style="background:var(--input-bg);border:1px solid var(--border)">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="wizTapReqOn" checked class="rounded" style="accent-color:var(--blue)" onchange="document.getElementById('wizTapReqBody').style.display=this.checked?'':'none'">
+                                <span class="text-sm" style="color:var(--text)">{{ _('Record requests') }}</span>
+                            </div>
+                            <div id="wizTapReqBody" class="space-y-2.5">
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label>{{ pgettext('setting', 'Service') }}</label>
+                                        <select id="wizTapReqService" class="input-field text-sm"></select>
+                                    </div>
+                                    <div>
+                                        <label>{{ pgettext('setting', 'Path') }}</label>
+                                        <input type="text" id="wizTapReqPath" class="input-field font-mono text-sm" placeholder="/">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label>{{ pgettext('setting', 'Timeout') }}</label>
+                                        <input type="text" id="wizTapReqTimeout" class="input-field text-sm" placeholder="10s">
+                                    </div>
+                                    <div>
+                                        <label>{{ _('Max recorded body %(bytes)s', bytes=tag('span', _('(bytes)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
+                                        <input type="number" min="-1" id="wizTapReqBodySize" class="input-field text-sm" placeholder="{{ _('empty: body not recorded') }}">
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <input type="checkbox" id="wizTapReqReject" class="rounded" style="accent-color:var(--blue)">
+                                    <span class="text-sm" style="color:var(--text)">{{ _('Reject the request when the record cannot be sent') }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="rounded-lg p-3 space-y-2.5" style="background:var(--input-bg);border:1px solid var(--border)">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="wizTapResOn" class="rounded" style="accent-color:var(--blue)" onchange="document.getElementById('wizTapResBody').style.display=this.checked?'':'none'">
+                                <span class="text-sm" style="color:var(--text)">{{ _('Record responses') }}</span>
+                            </div>
+                            <div id="wizTapResBody" class="space-y-2.5" style="display:none">
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label>{{ pgettext('setting', 'Service') }}</label>
+                                        <select id="wizTapResService" class="input-field text-sm"></select>
+                                    </div>
+                                    <div>
+                                        <label>{{ pgettext('setting', 'Path') }}</label>
+                                        <input type="text" id="wizTapResPath" class="input-field font-mono text-sm" placeholder="/">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label>{{ pgettext('setting', 'Timeout') }}</label>
+                                        <input type="text" id="wizTapResTimeout" class="input-field text-sm" placeholder="10s">
+                                    </div>
+                                    <div>
+                                        <label>{{ _('Max recorded body %(bytes)s', bytes=tag('span', _('(bytes)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
+                                        <input type="number" min="-1" id="wizTapResBodySize" class="input-field text-sm" placeholder="{{ _('empty: body not recorded') }}">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label>{{ _('Request headers to include %(one_per_line)s', one_per_line=tag('span', _('(one per line)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
+                                    <textarea id="wizTapResHeaders" class="input-field font-mono text-xs" rows="2" placeholder="X-Request-Id"></textarea>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <input type="checkbox" id="wizTapResReject" class="rounded" style="accent-color:var(--blue)">
+                                    <span class="text-sm" style="color:var(--text)">{{ _('Reject the request when the record cannot be sent') }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div id="mwWiz-contentType" class="mw-wiz-form space-y-3" style="display:none">
                         <div class="flex items-center gap-2">
                             <input type="checkbox" id="wizCtAutoDetect" class="rounded" style="accent-color:var(--blue)">
@@ -544,6 +617,17 @@ X-Forwarded-Name: name</textarea>
                         <div>
                             <label>{{ _('Retry Expression %(optional)s', optional=tag('span', _('(optional)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
                             <input type="text" id="wizBufRetry" class="input-field font-mono text-sm" placeholder="IsNetworkError() &amp;&amp; Attempts() &lt; 2">
+                        </div>
+                        <div id="wizBuf38" class="space-y-2" style="display:none">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="wizBufNoReq" class="rounded" style="accent-color:var(--blue)">
+                                <span class="text-sm" style="color:var(--text)">{{ _('Stream requests without buffering') }}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="wizBufNoRes" class="rounded" style="accent-color:var(--blue)">
+                                <span class="text-sm" style="color:var(--text)">{{ _('Stream responses without buffering') }}</span>
+                            </div>
+                            <p class="text-xs" style="color:var(--muted)">{{ _('Traefik 3.8+. The size limit of that direction is not enforced, and a retry expression cannot be used.') }}</p>
                         </div>
                     </div>
 

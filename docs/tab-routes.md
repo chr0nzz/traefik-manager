@@ -86,6 +86,9 @@ Click **Add Route** in the top bar. Fields marked with a protocol apply to that 
 | TLS Options Profile | Appears once TLS is on. Assigns a named `tls.options` profile from the [TLS Options tab](tab-tls-options.md) to this router. Leave blank for Traefik's defaults. |
 | Skip TLS Verification | *(HTTP)* Adds `insecureSkipVerify: true` on a `<service>-transport` serversTransport, for backends with self-signed certificates (Proxmox, Kasm). Flags the card with a warning shield. |
 | Backend server name (SNI) | *(HTTP)* Adds `serverName` on the same `<service>-transport`. Traefik sends it as SNI and checks the backend certificate against it, for backends that pick their certificate by name or serve one issued for a different name than the target address. Leave it empty to remove the key. |
+| Router timeouts | *(HTTP, Traefik 3.8+)* Replaces the entry point's `respondingTimeouts` for this route. The read timeout must not be longer than the write timeout. Leave the write timeout empty or `0` on routes that stream responses. |
+| Backend timeouts | *(HTTP, Traefik 3.8+)* `readTimeout` and `writeTimeout` under `forwardingTimeouts` on the `<service>-transport`: the connection to the backend closes when nothing is read or written for that long. |
+| Backend certificate names | *(HTTP, Traefik 3.8+)* One per line, written as `peerCertSANs` on the same transport. A value with a colon is matched as a URI, anything else as a DNS name. |
 | Security headers preset | *(HTTP)* Generates a tool-managed `<route>-headers` middleware and attaches it. See [Security headers preset](#security-headers-preset). |
 | Optimize for streaming | *(HTTP)* Sets long `forwardingTimeouts` and forces `passHostHeader`, for media servers. See [Streaming preset](#streaming-preset). |
 | Config File | Shown when multiple config files are mounted (`CONFIG_DIR` / `CONFIG_PATHS`). Pick an existing file, or **+ New file…** to name one - it is created in `CONFIG_DIR`, with `.yml` added if you omit it. |
@@ -134,6 +137,8 @@ A definition shown from another file that itself points at something missing - a
 Every file that changes is backed up first, and dependencies are written before the route, so a router is never pointing at a definition that does not exist yet. TLS options are shown as a reference only - they are managed on the [TLS Options tab](tab-tls-options.md).
 
 Remote agents behave the same way. An agent older than v1.15.0 does not collect referenced definitions at all, so its route YAML holds just the router and service, as it did before.
+
+The Traefik 3.8+ fields appear when the server runs Traefik 3.8 or newer, or when the route already uses them. Older versions reject a config file that contains them.
 
 ## Security headers preset
 
