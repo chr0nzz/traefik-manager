@@ -41,6 +41,30 @@ def child_names(svc_def) -> list:
     return out
 
 
+def middleware_service_refs(mw_def) -> list:
+    if not isinstance(mw_def, dict):
+        return []
+    blocks = [mw_def.get('errors')]
+    tap = mw_def.get('tap')
+    if isinstance(tap, dict):
+        blocks += [tap.get('request'), tap.get('response')]
+    return [b for b in blocks
+            if isinstance(b, dict) and isinstance(b.get('service'), str) and b['service'].strip()]
+
+
+def middlewares_using(config, name: str) -> list:
+    out = []
+    http = (config or {}).get('http')
+    middlewares = http.get('middlewares') if isinstance(http, dict) else None
+    for mw_name, mw_def in (middlewares.items() if isinstance(middlewares, dict) else ()):
+        for block in middleware_service_refs(mw_def):
+            bare, _, provider = block['service'].strip().partition('@')
+            if bare == name and provider in ('', 'file'):
+                out.append(str(mw_name))
+                break
+    return out
+
+
 def ledger_entry(svc_def, config_file: str = '') -> dict:
     return {
         'kind':     LEDGER_KIND,

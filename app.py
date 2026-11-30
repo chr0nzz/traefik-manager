@@ -1785,6 +1785,10 @@ def _service_referenced_by(configs, name: str) -> list:
     return out
 
 
+def _service_middlewares_using(configs, name: str) -> list:
+    return sorted({mw for cfg in configs for mw in _svc_own.middlewares_using(cfg, name)})
+
+
 def _service_home_path(name: str) -> str:
     bare = str(name or '').split('@')[0]
     if not bare:
@@ -1819,6 +1823,7 @@ def _children_still_in_use(configs, parent: str, keep) -> list:
                 continue
             users = _service_routers_using(configs, child)
             owners = [o for o in _service_referenced_by(configs, child) if o != parent]
+            owners += _service_middlewares_using(configs, child)
             if users or owners:
                 blocked.append((child, sorted(set(users + owners))))
     return blocked
@@ -1828,6 +1833,12 @@ def _in_use_error(blocked):
     child, users = blocked[0]
     return jsonify({'ok': False,
                     'error': gettext('%(child)s is still used by %(users)s', child=child, users=_name_list(users))}), 409
+
+
+def _in_use_by_middleware_error(name, middlewares):
+    return jsonify({'ok': False, 'middlewares': middlewares,
+                    'error': gettext('%(child)s is still used by %(users)s', child=name,
+                                     users=_name_list(middlewares))}), 409
 
 
 def _error_param(exc):
@@ -1995,6 +2006,9 @@ def api_service_delete(name):
     agent_configs = _agent_load_configs(agent) if agent else {}
     configs  = list(agent_configs.values()) if agent else [load_config(p) for p in env.CONFIG_PATHS]
     force    = str(request.args.get('force') or '').strip().lower() in ('1', 'true', 'yes')
+    mw_users = _service_middlewares_using(configs, bare)
+    if mw_users:
+        return _in_use_by_middleware_error(bare, mw_users)
     used_by  = sorted(set(_service_routers_using(configs, bare)))
     parents  = sorted(set(_service_referenced_by(configs, bare)))
     if (used_by or parents) and not force:
@@ -2048,6 +2062,9 @@ def api_service_delete(name):
                 if res:
                     touched.add(idx)
                 if res == 'emptied':
+                    mw_users = _service_middlewares_using(configs, pname)
+                    if mw_users:
+                        return _in_use_by_middleware_error(pname, mw_users)
                     victims.add(pname)
                     frontier.append(pname)
     for victim in victims:
@@ -5706,7 +5723,9 @@ def _other_configs(agent=None, current='', cache=None):
     return _LazyConfigs(_loader(p) for p in env.CONFIG_PATHS if p != current)
 
 
-def _service_used_in(cfg: dict, target: str, exclude_router: str = '') -> bool:
+def _service_used_in(cfg: dict, target: str, exclude_router: str = '', middlewares: bool = True) -> bool:
+    if middlewares and _svc_own.middlewares_using(cfg, target):
+        return True
     for sec in ('http', 'tcp', 'udp'):
         sec_cfg = cfg.get(sec) or {}
         for rn, rd in (sec_cfg.get('routers') or {}).items():
@@ -5723,13 +5742,14 @@ def _service_used_in(cfg: dict, target: str, exclude_router: str = '') -> bool:
     return False
 
 
-def _service_shared(config: dict, svc_name: str, exclude_router: str, others=()) -> bool:
+def _service_shared(config: dict, svc_name: str, exclude_router: str, others=(),
+                    middlewares: bool = True) -> bool:
     target = _svc_key(svc_name)
-    if _service_used_in(config, target, exclude_router):
+    if _service_used_in(config, target, exclude_router, middlewares):
         return True
     if _service_in_disabled_snapshots(target, exclude_router):
         return True
-    return any(_service_used_in(cfg, target) for cfg in others)
+    return any(_service_used_in(cfg, target, middlewares=middlewares) for cfg in others)
 
 
 def _disabled_key(disabled, full_id, plain_id, prefix=''):
@@ -6336,9 +6356,8 @@ def _missing_route_references(new_data, config, target_path, untouched=()):
             if isinstance(chain, dict):
                 for raw in _to_list(chain.get('middlewares')):
                     check(proto, 'middlewares', raw)
-            errors = mw.get('errors')
-            if isinstance(errors, dict):
-                check(proto, 'services', errors.get('service'))
+            for block in _svc_own.middleware_service_refs(mw):
+                check(proto, 'services', block['service'])
     return missing
 
 
@@ -6353,9 +6372,7 @@ def _definition_reference_warnings(out, origins, config, target_path):
             chain = mw.get('chain')
             if isinstance(chain, dict):
                 refs += [(proto, 'middlewares', r) for r in _to_list(chain.get('middlewares'))]
-            errors = mw.get('errors')
-            if isinstance(errors, dict):
-                refs.append((proto, 'services', errors.get('service')))
+            refs += [(proto, 'services', block['service']) for block in _svc_own.middleware_service_refs(mw)]
             for scope, kind, raw in refs:
                 missing = _file_reference(raw)
                 if not missing or _reference_exists(out, config, target_path, scope, kind, missing):
@@ -6944,7 +6961,8 @@ def save_entry():
                 _prev_ref = (prev_router.get('service') or '').strip()
                 if _prev_ref and _prev_ref != f"{plain_original_id}-service":
                     _ref_in_svcs = _svc_key(_prev_ref) in (_prev_src.get(sec, {}).get('services') or {})
-                    if not _ref_in_svcs or _service_shared(_prev_src, _prev_ref, plain_original_id):
+                    if not _ref_in_svcs or _service_shared(
+                            _prev_src, _prev_ref, plain_original_id, middlewares=False):
                         service_ref = _prev_ref
                 break
 
@@ -6980,7 +6998,8 @@ def save_entry():
                     del old_routers[plain_original_id]
                 if (old_svc and 'services' in s and old_svc in s['services']
                         and not service_ref
-                        and not _service_shared(old_config, old_svc, plain_original_id)):
+                        and not _service_shared(old_config, old_svc, plain_original_id,
+                                                middlewares=old_svc != service_name)):
                     del s['services'][old_svc]
             old_transport_name = f"{plain_original_id}-transport"
             http_sec = old_config.get('http', {})
@@ -7601,6 +7620,12 @@ def _retarget_service(config, old: str, new: str) -> bool:
                 if isinstance(child, dict) and str(child.get('name') or '').split('@')[0] == bare:
                     child['name'] = new
                     changed = True
+    for mw_def in ((config.get('http') or {}).get('middlewares') or {}).values():
+        for block in _svc_own.middleware_service_refs(mw_def):
+            name, _, provider = block['service'].strip().partition('@')
+            if name == bare and provider in ('', 'file'):
+                block['service'] = new
+                changed = True
     return changed
 
 

@@ -99,6 +99,8 @@ With a remote agent selected, the same actions write to that agent's config file
 
 Deleting a service a route still points at, or that another service lists as a backend, is refused and the message names them. Confirm and Traefik Manager deletes those routes, removes the service from the parents that listed it, deletes any parent left with no backends, and then deletes the service. A generated child another service still uses is kept.
 
+A service that an `errors` or `tap` middleware uses cannot be deleted until the middleware is changed. Deleting or disabling a route keeps its service while such a middleware uses it, and renaming the service updates the middleware.
+
 A weighted, mirroring or failover service cannot use itself as a backend, directly or through another service. Traefik expands such a loop forever on load and runs out of memory, so the save is refused before anything is written.
 
 ## Notes
