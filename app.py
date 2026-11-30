@@ -2890,6 +2890,18 @@ def api_traefik_runtime():
             return jsonify({'method': method, 'runtime': 'native', 'container': None})
     return jsonify({'method': method, 'runtime': 'unknown', 'container': None})
 
+def _plugin_entry(previous, module_name, version='', local=False):
+    entry = previous if isinstance(previous, dict) else {}
+    if entry.get('moduleName') != module_name or entry.get('version', '') != version:
+        entry.pop('hash', None)
+    entry['moduleName'] = module_name
+    if local:
+        entry.pop('version', None)
+    else:
+        entry['version'] = version
+    return entry
+
+
 @app.route('/api/static/section', methods=['POST'])
 @csrf_protect
 @login_required
@@ -3124,15 +3136,18 @@ def api_static_section_update():
                 plugins.pop(name, None)
                 local.pop(name, None)
             else:
-                if action == 'edit' and old_name != name:
-                    plugins.pop(old_name, None)
-                    local.pop(old_name, None)
-                if payload.get('local'):
-                    plugins.pop(name, None)
-                    local[name] = {'moduleName': payload.get('moduleName', '')}
-                else:
-                    local.pop(name, None)
-                    plugins[name] = {'moduleName': payload.get('moduleName', ''), 'version': payload.get('version', '')}
+                previous = None
+                if action == 'edit':
+                    previous = plugins.get(old_name)
+                    if not isinstance(previous, dict):
+                        previous = local.get(old_name)
+                    if old_name != name:
+                        plugins.pop(old_name, None)
+                        local.pop(old_name, None)
+                is_local = bool(payload.get('local'))
+                (plugins if is_local else local).pop(name, None)
+                (local if is_local else plugins)[name] = _plugin_entry(
+                    previous, payload.get('moduleName', ''), '' if is_local else payload.get('version', ''), is_local)
             if plugins:
                 exp['plugins'] = plugins
             else:
@@ -3883,10 +3898,12 @@ def api_plugins_install():
         if 'plugins' not in config['experimental']:
             config['experimental']['plugins'] = {}
         for plugin_name, plugin_data in plugins_block.items():
-            config['experimental']['plugins'][plugin_name] = {
-                'moduleName': plugin_data.get('moduleName', ''),
-                'version': plugin_data.get('version', ''),
-            }
+            entry = _plugin_entry(config['experimental']['plugins'].get(plugin_name),
+                                  plugin_data.get('moduleName', ''), plugin_data.get('version', ''))
+            for key in ('settings', 'hash'):
+                if plugin_data.get(key):
+                    entry[key] = plugin_data[key]
+            config['experimental']['plugins'][plugin_name] = entry
         stream = StringIO()
         _ry.dump(config, stream)
         if agent:
