@@ -32,9 +32,8 @@ What it does:
    dark and light (`capture.mjs` - 40 views per theme). Certificate removal is
    shot as far as the confirmation, which is then cancelled, so nothing is
    deleted and Traefik is never restarted.
-4. Resizes to 1920x1080, installs into `docs/public/images/` under the
-   existing names, and rebuilds both README carousel GIFs
-   (`install_images.py`).
+4. Resizes to 1920x1080 and installs into `docs/public/images/` under the
+   existing names (`install_images.py`).
 
 Not covered: all mobile screenshots. Everything runs in throwaway containers
 and a temp dir; review the git diff before committing.

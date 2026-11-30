@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="docs/public/images/icon.png" width="128" height="128" alt="Traefik Manager">
+<a href="https://traefik-manager.xyzlab.dev/"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/images/hero-dark.svg">
+  <img src="docs/public/images/hero-light.svg" width="830" alt="Traefik Manager: run Traefik, skip the YAML. A clean, self-hosted web UI for your Traefik reverse proxy." />
+</picture></a>
 
 # Traefik Manager
 
@@ -23,12 +26,7 @@ Routes, middlewares, Services, Plugins, certificates, crowdsec and logs, without
 
 <sub>Built for homelabbers who love Traefik but hate editing YAML at 2am.</sub>
 
-<p align="center">
-<a href="https://traefik-manager.xyzlab.dev/ui-examples.html"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/public/images/readme-carousel-dark.gif">
-  <img src="docs/public/images/readme-carousel-light.gif" width="85%" alt="Traefik Manager" />
-</picture></a>
-</p>
+**[Screenshots](https://traefik-manager.xyzlab.dev/ui-examples.html)**
 
 </div>
 
