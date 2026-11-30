@@ -47,6 +47,8 @@ Every template switches to **Wizard** mode - a structured form with labeled fiel
 
 The Forward Auth wizards (including Authentik, Authelia, and Gatekeeper) fill **Max Response Body Size** (`maxResponseBodySize`, Traefik 3.7+) with `4096` to cap the auth server's response. Traefik warns on every forward auth middleware without it. An existing middleware missing the limit shows a warning icon on its card; clicking it opens the editor with the line added for you to review and save. See [Traefik Security Hardening](hardening.md) for the recommended hardening middlewares and options.
 
+The **Forward Auth (Gatekeeper)** wizard adds **Rule** to the verify URL as `?rule=name`. This needs Gatekeeper v1.0.2 or newer. Older versions ignore it and let in everyone who is signed in: use `?policy=name` there in YAML mode. Existing middlewares with `?policy=` keep working.
+
 The **Custom Error Pages** wizard picks the service that serves the page from the services already
 defined in your config, so create that service first. Use `{status}` in the query to substitute the
 response code.

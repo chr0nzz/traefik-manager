@@ -4,9 +4,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Traefik Manager 1.15\n"
+"Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-11-25 13:27-0500\n"
+"POT-Creation-Date: 2026-11-29 20:01-0500\n"
 "PO-Revision-Date: 2026-11-25 15:37+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -6646,6 +6646,11 @@ msgctxt "tooltip"
 msgid "Navigation"
 msgstr "ناوبری"
 
+msgid ""
+"Needs Gatekeeper v1.0.2 or newer. Older versions ignore the rule and let in "
+"everyone who is signed in."
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid "Needs {missing}"
@@ -8216,10 +8221,6 @@ msgstr "افزونه‌ها {staticPluginCount}"
 msgid "Poison Pill"
 msgstr "Poison Pill"
 
-#, python-format
-msgid "Policy %(optional)s"
-msgstr "سیاست %(optional)s"
-
 msgid "Poll the servers"
 msgstr "سرکشی به سرورها"
 
@@ -9644,6 +9645,10 @@ msgstr "قانون"
 msgctxt "setting"
 msgid "Rule"
 msgstr "قانون"
+
+#, python-format
+msgid "Rule %(optional)s"
+msgstr ""
 
 msgid "Rule (SNI)"
 msgstr "قانون (SNI)"
