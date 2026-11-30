@@ -44,13 +44,5 @@ static/vendor/
 static/css/tailwind.css
 agent/agent
 
-/.openclaw/
-/.openclaw-cli-images/
-/.claude/
-/.codex/
-/.agents/
-/AGENTS.md
-/CLAUDE.md
-/GEMINI.md
 /logs/
 /media/
