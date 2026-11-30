@@ -271,6 +271,14 @@ def _service_type(svc_def) -> str:
                 return t
     return 'loadBalancer'
 
+STREAMING_TIMEOUTS = {'dialTimeout': '30s', 'responseHeaderTimeout': '0s', 'idleConnTimeout': '90s'}
+
+
+def is_streaming_timeouts(timeouts) -> bool:
+    return isinstance(timeouts, dict) and all(
+        str(timeouts.get(key)) == value for key, value in STREAMING_TIMEOUTS.items())
+
+
 def _build_apps(config, config_file='', extra_http_svcs=None, extra_tcp_svcs=None, extra_udp_svcs=None, api_svc_urls=None, agent_id=''):
     apps = []
     http_config = config.get('http') or {}
@@ -304,7 +312,7 @@ def _build_apps(config, config_file='', extra_http_svcs=None, extra_tcp_svcs=Non
         transports_cfg = http_config.get('serversTransports') or {}
         transport_cfg  = cfg_mod.as_dict(transports_cfg.get(transport_name)) if transport_name else {}
         insecure  = bool(transport_cfg.get('insecureSkipVerify', False))
-        streaming = 'forwardingTimeouts' in transport_cfg
+        streaming = is_streaming_timeouts(transport_cfg.get('forwardingTimeouts'))
         apps.append({'id': app_id, 'name': rname, 'rule': rdata.get('rule', ''),
                      'service_name': svc_name, 'target': target_url,
                      'middlewares': _to_list(rdata.get('middlewares')),

@@ -5612,8 +5612,14 @@ def _healthcheck_block(hc):
     return block
 
 
-def _streaming_forwarding_timeouts() -> dict:
-    return {'dialTimeout': '30s', 'responseHeaderTimeout': '0s', 'idleConnTimeout': '90s'}
+def _with_streaming_timeouts(current, on: bool) -> dict:
+    timeouts = dict(current) if isinstance(current, dict) else {}
+    if on:
+        timeouts.update(_rb.STREAMING_TIMEOUTS)
+    elif _rb.is_streaming_timeouts(timeouts):
+        for key in _rb.STREAMING_TIMEOUTS:
+            timeouts.pop(key)
+    return timeouts
 
 
 def _headers_toggles_from_form(form) -> dict:
@@ -7155,8 +7161,9 @@ def save_entry():
                         else:
                             tp.pop('serverName', None)
                     if stream_preset_present:
-                        if stream_preset_on:
-                            tp['forwardingTimeouts'] = _streaming_forwarding_timeouts()
+                        _timeouts = _with_streaming_timeouts(tp.get('forwardingTimeouts'), stream_preset_on)
+                        if _timeouts:
+                            tp['forwardingTimeouts'] = _timeouts
                         else:
                             tp.pop('forwardingTimeouts', None)
                     if tp:
