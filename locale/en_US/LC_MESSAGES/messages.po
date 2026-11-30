@@ -7,16 +7,17 @@ msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
 "POT-Creation-Date: 2026-11-30 09:20-0500\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"PO-Revision-Date: 2026-11-30 15:43+0000\n"
+"Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United States) <https://hosted.weblate.org/projects/"
 "traefik-manager/web-app/en_US/>\n"
 "Language: en_US\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
 "Generated-By: Babel 2.18.0\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 #. Used in the browser
 #, python-brace-format
@@ -4144,17 +4145,7 @@ msgid_plural ""
 "many it pruned. Subscribed blocklist rows are left out on purpose because "
 "they describe the internet rather than your host."
 msgstr[0] ""
-"Every card above summarises the {retained} alert the LAPI still retains, not "
-"every attack this host has ever seen. The oldest alert here is the edge of "
-"retention, not the start of activity, and CrowdSec does not report how many "
-"it pruned. Subscribed blocklist rows are left out on purpose because they "
-"describe the internet rather than your host."
 msgstr[1] ""
-"Every card above summarises the {retained} alerts the LAPI still retains, "
-"not every attack this host has ever seen. The oldest alert here is the edge "
-"of retention, not the start of activity, and CrowdSec does not report how "
-"many it pruned. Subscribed blocklist rows are left out on purpose because "
-"they describe the internet rather than your host."
 
 #. Used in the browser
 #, python-brace-format
@@ -4883,7 +4874,7 @@ msgid "Git repo not initialized"
 msgstr ""
 
 msgid "Git repository reset - re-initialize by pushing again"
-msgstr "Git repository reset - re-initialise by pushing again"
+msgstr ""
 
 #, python-format
 msgid "Git restore failed: %(error)s"
@@ -6253,9 +6244,6 @@ msgid ""
 "Authorization and Cookie. Treat the tap services and their storage as "
 "holding secrets."
 msgstr ""
-"Needs Traefik 3.8 or newer. Records carry every header, including "
-"Authorisation and Cookie. Treat the tap services and their storage as "
-"holding secrets."
 
 #. Used in the browser
 #, python-brace-format
@@ -11094,15 +11082,7 @@ msgid_plural ""
 "start of activity. Traefik does not report the file total, so the share of "
 "overall traffic is unknown. {parsed} of {fetched} lines parsed."
 msgstr[0] ""
-"These numbers summarise the last {fetched} line of the access log, not all "
-"traffic. The oldest line here is the edge of the fetched window, not the "
-"start of activity. Traefik does not report the file total, so the share of "
-"overall traffic is unknown. {parsed} of {fetched} line parsed."
 msgstr[1] ""
-"These numbers summarise the last {fetched} lines of the access log, not all "
-"traffic. The oldest line here is the edge of the fetched window, not the "
-"start of activity. Traefik does not report the file total, so the share of "
-"overall traffic is unknown. {parsed} of {fetched} lines parsed."
 
 #, python-format
 msgid ""
@@ -11830,7 +11810,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "Unauthorized"
-msgstr "Unauthorised"
+msgstr ""
 
 #. Used in the browser
 msgid "Unavailable For Legal Reasons"
@@ -11923,8 +11903,6 @@ msgid ""
 "Unsynchronized write to the sticky round tripper shared by concurrent HTTP/2 "
 "streams"
 msgstr ""
-"Unsynchronised write to the sticky round tripper shared by concurrent HTTP/2 "
-"streams"
 
 msgctxt "button"
 msgid "Unused"

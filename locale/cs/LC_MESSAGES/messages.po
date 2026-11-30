@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
 "POT-Creation-Date: 2026-11-30 09:20-0500\n"
-"PO-Revision-Date: 2026-11-25 07:24+0000\n"
+"PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
 "web-app/cs/>\n"
@@ -17,6 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=((n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2);\n"
 "Generated-By: Babel 2.18.0\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 #. Used in the browser
 #, python-brace-format
@@ -141,6 +142,9 @@ msgid ""
 "also listens on, so Traefik would not start. Change one of the ports or turn "
 "off HTTP/3 on %(h3)s."
 msgstr ""
+"Vstupní bod %(h3)s poskytuje HTTP/3 na UDP portu %(port)s, na kterém "
+"naslouchá i UDP vstupní bod %(udp)s, takže by se Traefik nespustil. Změňte "
+"jeden z portů nebo vypněte HTTP/3 na vstupním bodu %(h3)s."
 
 #, python-format
 msgid ""
@@ -780,6 +784,8 @@ msgid ""
 "A retry expression cannot be used when buffering is off for requests or "
 "responses"
 msgstr ""
+"Výraz pro opakování nelze použít, když je bufferování požadavků nebo "
+"odpovědí vypnuto"
 
 #, python-format
 msgid ""
@@ -1819,15 +1825,17 @@ msgstr "URL backendu"
 
 #. Used in the browser
 msgid "Backend certificate names"
-msgstr ""
+msgstr "Názvy v certifikátu backendu"
 
 #, python-format
 msgid "Backend certificate names %(one_per_line)s"
-msgstr ""
+msgstr "Názvy v certifikátu backendu %(one_per_line)s"
 
 #, python-format
 msgid "Backend certificate names must be hostnames or URIs, got %(value)s"
 msgstr ""
+"Názvy v certifikátu backendu musí být názvy hostitelů nebo URI, zadáno %"
+"(value)s"
 
 #. Used in the browser
 #, python-brace-format
@@ -1907,11 +1915,11 @@ msgstr "Backendová služba"
 
 #. Used in the browser
 msgid "Backend timeouts"
-msgstr ""
+msgstr "Časové limity backendu"
 
 #, python-format
 msgid "Backend timeouts %(optional)s"
-msgstr ""
+msgstr "Časové limity backendu %(optional)s"
 
 #. Used in the browser
 #, python-brace-format
@@ -4398,6 +4406,8 @@ msgid ""
 "Entrypoint address must be a port such as :443, optionally with a host and /"
 "tcp or /udp, got %(value)s"
 msgstr ""
+"Adresa vstupního bodu musí být port, například :443, volitelně s hostem a /"
+"tcp nebo /udp, zadáno %(value)s"
 
 #. Used in the browser
 msgid "Entrypoint labels"
@@ -6454,7 +6464,7 @@ msgstr "Max. nečinných spojení na hostitele {optional}"
 
 #, python-format
 msgid "Max recorded body %(bytes)s"
-msgstr ""
+msgstr "Max. zaznamenané tělo %(bytes)s"
 
 msgid "Maximum of 10 API keys reached"
 msgstr "Dosažen maximální počet 10 API klíčů"
@@ -6749,12 +6759,17 @@ msgid ""
 "Needs Gatekeeper v1.0.2 or newer. Older versions ignore the rule and let in "
 "everyone who is signed in."
 msgstr ""
+"Vyžaduje Gatekeeper v1.0.2 nebo novější. Starší verze pravidlo ignorují a "
+"vpustí každého, kdo je přihlášen."
 
 msgid ""
 "Needs Traefik 3.8 or newer. Records carry every header, including "
 "Authorization and Cookie. Treat the tap services and their storage as "
 "holding secrets."
 msgstr ""
+"Vyžaduje Traefik 3.8 nebo novější. Záznamy obsahují všechny hlavičky včetně "
+"Authorization a Cookie. Se službami pro tap a jejich úložištěm zacházejte "
+"jako s místy, která obsahují tajné údaje."
 
 #. Used in the browser
 #, python-brace-format
@@ -8259,11 +8274,11 @@ msgstr "Informace o pluginu"
 
 #. Used in the browser
 msgid "Plugin engine"
-msgstr ""
+msgstr "Engine pluginů"
 
 #, python-format
 msgid "Plugin engine must be v1 or v2, got %(value)s"
-msgstr ""
+msgstr "Engine pluginů musí být v1 nebo v2, zadáno %(value)s"
 
 #, python-format
 msgid "Plugin installed: %(names)s"
@@ -8756,14 +8771,14 @@ msgid "Recommended"
 msgstr "Doporučeno"
 
 msgid "Record requests"
-msgstr ""
+msgstr "Zaznamenávat požadavky"
 
 #. Used in the browser
 msgid "Record requests, responses or both"
-msgstr ""
+msgstr "Zaznamenávejte požadavky, odpovědi nebo obojí"
 
 msgid "Record responses"
-msgstr ""
+msgstr "Zaznamenávat odpovědi"
 
 #. Used in the browser
 msgctxt "option"
@@ -8840,7 +8855,7 @@ msgstr ""
 "bez wildcard."
 
 msgid "Reject the request when the record cannot be sent"
-msgstr ""
+msgstr "Odmítnout požadavek, když záznam nelze odeslat"
 
 msgid "Release Notes"
 msgstr "Poznámky k vydání"
@@ -9173,7 +9188,7 @@ msgstr "Požadavek se nezdařil"
 
 #, python-format
 msgid "Request headers to include %(one_per_line)s"
-msgstr ""
+msgstr "Hlavičky požadavku k zahrnutí %(one_per_line)s"
 
 msgid "Request wildcard certificate"
 msgstr "Vyžádat wildcard certifikát"
@@ -9419,7 +9434,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "Reuse the private key on renewal"
-msgstr ""
+msgstr "Při obnovení znovu použít privátní klíč"
 
 #. Used in the browser
 msgid "Review the limit and save"
@@ -9709,7 +9724,7 @@ msgstr "Priorita routeru %(optional)s"
 
 #, python-format
 msgid "Router timeouts %(optional)s"
-msgstr ""
+msgstr "Časové limity routeru %(optional)s"
 
 msgid ""
 "Router, service and middleware health read from Traefik itself, not from a "
@@ -9821,7 +9836,7 @@ msgstr "Pravidlo"
 
 #, python-format
 msgid "Rule %(optional)s"
-msgstr ""
+msgstr "Pravidlo %(optional)s"
 
 msgid "Rule (SNI)"
 msgstr "Pravidlo (SNI)"
@@ -10230,7 +10245,7 @@ msgstr "Vyberte poskytovatele…"
 
 #. Used in the browser
 msgid "Select the service the records are sent to"
-msgstr ""
+msgstr "Vyberte službu, na kterou se záznamy odesílají"
 
 msgid "Select unused"
 msgstr "Vybrat nepoužívané"
@@ -11091,16 +11106,16 @@ msgstr ""
 "připojte soubor logu do tohoto kontejneru."
 
 msgid "Stream requests without buffering"
-msgstr ""
+msgstr "Streamovat požadavky bez bufferování"
 
 msgid "Stream responses without buffering"
-msgstr ""
+msgstr "Streamovat odpovědi bez bufferování"
 
 msgid "Stream routers"
 msgstr "Stream routery"
 
 msgid "Stream the request body to the mirrors"
-msgstr ""
+msgstr "Streamovat tělo požadavku do zrcadel"
 
 msgid "Strip Prefix"
 msgstr "Odebrat prefix"
@@ -11343,7 +11358,7 @@ msgstr ""
 "v části Dynamická konfigurace."
 
 msgid "Tap (Traefik 3.8+)"
-msgstr ""
+msgstr "Tap (Traefik 3.8+)"
 
 #. Used in the browser
 msgctxt "label"
@@ -11906,7 +11921,7 @@ msgid "The public address where TMA is running on the remote server."
 msgstr "Veřejná adresa, na které na vzdáleném serveru běží TMA."
 
 msgid "The read timeout of a router must not be longer than its write timeout"
-msgstr ""
+msgstr "Časový limit čtení routeru nesmí být delší než jeho časový limit zápisu"
 
 #. Used in the browser
 msgid ""
@@ -12592,37 +12607,52 @@ msgid ""
 "Traefik 3.8+. Closes the connection to the backend when nothing is read or "
 "written for this long. Adds forwardingTimeouts via a named serversTransport."
 msgstr ""
+"Traefik 3.8+. Zavře spojení s backendem, když se po tuto dobu nic nepřečte "
+"ani nezapíše. Přidá forwardingTimeouts přes pojmenovaný serversTransport."
 
 #. Used in the browser
 msgid ""
 "Traefik 3.8+. On by default. Turn it off to get a new key with every renewal."
 msgstr ""
+"Traefik 3.8+. Ve výchozím stavu zapnuto. Vypněte, chcete-li při každém "
+"obnovení získat nový klíč."
 
 msgid ""
 "Traefik 3.8+. Replaces the entry point's respondingTimeouts for this route. "
 "0 means no timeout. Leave the write timeout empty or 0 on routes that stream "
 "responses."
 msgstr ""
+"Traefik 3.8+. Nahradí pro tuto trasu respondingTimeouts vstupního bodu. 0 "
+"znamená bez časového limitu. U tras, které streamují odpovědi, nechte časový "
+"limit zápisu prázdný nebo 0."
 
 #. Used in the browser
 msgid ""
 "Traefik 3.8+. Runs plugins that do not pick an engine themselves. A plugin "
 "it cannot run fails when Traefik starts, so test first."
 msgstr ""
+"Traefik 3.8+. Spouští pluginy, které si engine samy nevybírají. Plugin, "
+"který engine nedokáže spustit, selže při startu Traefiku, proto jej nejdříve "
+"vyzkoušejte."
 
 msgid ""
 "Traefik 3.8+. The backend certificate must carry one of these names. A value "
 "with a colon is matched as a URI, anything else as a DNS name. Adds "
 "peerCertSANs via a named serversTransport."
 msgstr ""
+"Traefik 3.8+. Certifikát backendu musí obsahovat jeden z těchto názvů. "
+"Hodnota s dvojtečkou se porovnává jako URI, cokoli jiného jako název DNS. "
+"Přidá peerCertSANs přes pojmenovaný serversTransport."
 
 msgid "Traefik 3.8+. The body is not held in memory first."
-msgstr ""
+msgstr "Traefik 3.8+. Tělo se předem neukládá do paměti."
 
 msgid ""
 "Traefik 3.8+. The size limit of that direction is not enforced, and a retry "
 "expression cannot be used."
 msgstr ""
+"Traefik 3.8+. Limit velikosti v daném směru se nevynucuje a výraz pro "
+"opakování nelze použít."
 
 #. Used in the browser
 msgid "Traefik API URL must start with http:// or https://"
@@ -13579,11 +13609,11 @@ msgstr "X-XSS-Protection"
 
 #. Used in the browser
 msgid "Yaegi v1 (default)"
-msgstr ""
+msgstr "Yaegi v1 (výchozí)"
 
 #. Used in the browser
 msgid "Yaegi v2 (experimental)"
-msgstr ""
+msgstr "Yaegi v2 (experimentální)"
 
 #. Used in the browser
 msgctxt "label"
@@ -14331,7 +14361,7 @@ msgid "e.g. plex"
 msgstr "např. plex"
 
 msgid "empty: body not recorded"
-msgstr ""
+msgstr "prázdné: tělo se nezaznamenává"
 
 #. Used in the browser
 msgctxt "label"
@@ -15517,7 +15547,7 @@ msgstr "načteno {ago}"
 #. Used in the browser
 #, python-brace-format
 msgid "read {read}, write {write}"
-msgstr ""
+msgstr "čtení {read}, zápis {write}"
 
 #. Used in the browser
 #, python-brace-format
@@ -15525,7 +15555,7 @@ msgid "read {timeout}"
 msgstr "read {timeout}"
 
 msgid "read, e.g. 30s"
-msgstr ""
+msgstr "čtení, např. 30s"
 
 #. Used in the browser
 msgid "read-only"
@@ -16282,7 +16312,7 @@ msgid "write (0)"
 msgstr "zápis (0)"
 
 msgid "write, e.g. 60s"
-msgstr ""
+msgstr "zápis, např. 60s"
 
 #. Used in the browser
 msgctxt "label"
