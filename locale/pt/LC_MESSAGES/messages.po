@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
 "POT-Creation-Date: 2026-11-30 09:20-0500\n"
-"PO-Revision-Date: 2026-11-25 07:24+0000\n"
+"PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese <https://hosted.weblate.org/projects/traefik-"
 "manager/web-app/pt/>\n"
@@ -17,6 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
 "Generated-By: Babel 2.18.0\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 #. Used in the browser
 #, python-brace-format
@@ -139,6 +140,9 @@ msgid ""
 "also listens on, so Traefik would not start. Change one of the ports or turn "
 "off HTTP/3 on %(h3)s."
 msgstr ""
+"%(h3)s serve HTTP/3 na porta UDP %(port)s, na qual o entrypoint UDP %(udp)s "
+"também escuta, pelo que o Traefik não arrancaria. Alterar uma das portas ou "
+"desativar o HTTP/3 em %(h3)s."
 
 #, python-format
 msgid ""
@@ -760,6 +764,8 @@ msgid ""
 "A retry expression cannot be used when buffering is off for requests or "
 "responses"
 msgstr ""
+"Não é possível usar uma expressão de repetição quando o armazenamento em "
+"buffer está desativado para pedidos ou respostas"
 
 #, python-format
 msgid ""
@@ -1808,15 +1814,17 @@ msgstr "URL do backend"
 
 #. Used in the browser
 msgid "Backend certificate names"
-msgstr ""
+msgstr "Nomes do certificado do backend"
 
 #, python-format
 msgid "Backend certificate names %(one_per_line)s"
-msgstr ""
+msgstr "Nomes do certificado do backend %(one_per_line)s"
 
 #, python-format
 msgid "Backend certificate names must be hostnames or URIs, got %(value)s"
 msgstr ""
+"Os nomes do certificado do backend têm de ser nomes de host ou URIs, valor "
+"recebido: %(value)s"
 
 #. Used in the browser
 #, python-brace-format
@@ -1892,11 +1900,11 @@ msgstr "Serviço de backend"
 
 #. Used in the browser
 msgid "Backend timeouts"
-msgstr ""
+msgstr "Tempos limite do backend"
 
 #, python-format
 msgid "Backend timeouts %(optional)s"
-msgstr ""
+msgstr "Tempos limite do backend %(optional)s"
 
 #. Used in the browser
 #, python-brace-format
@@ -4391,6 +4399,8 @@ msgid ""
 "Entrypoint address must be a port such as :443, optionally with a host and /"
 "tcp or /udp, got %(value)s"
 msgstr ""
+"O endereço do entrypoint tem de ser uma porta como :443, opcionalmente com "
+"um host e /tcp ou /udp, valor recebido: %(value)s"
 
 #. Used in the browser
 msgid "Entrypoint labels"
@@ -6459,7 +6469,7 @@ msgstr "Máximo de ligações inativas por anfitrião {optional}"
 
 #, python-format
 msgid "Max recorded body %(bytes)s"
-msgstr ""
+msgstr "Corpo máximo registado %(bytes)s"
 
 msgid "Maximum of 10 API keys reached"
 msgstr "Atingido o máximo de 10 chaves de API"
@@ -6756,15 +6766,17 @@ msgid ""
 "Needs Gatekeeper v1.0.2 or newer. Older versions ignore the rule and let in "
 "everyone who is signed in."
 msgstr ""
+"Requer o Gatekeeper v1.0.2 ou mais recente. As versões mais antigas ignoram "
+"a regra e deixam entrar qualquer pessoa com sessão iniciada."
 
 msgid ""
 "Needs Traefik 3.8 or newer. Records carry every header, including "
 "Authorization and Cookie. Treat the tap services and their storage as "
 "holding secrets."
 msgstr ""
-"Needs Traefik 3.8 or newer. Records carry every header, including "
-"Authorisation and Cookie. Treat the tap services and their storage as "
-"holding secrets."
+"Requer o Traefik 3.8 ou mais recente. Os registos contêm todos os "
+"cabeçalhos, incluindo Authorization e Cookie. Tratar os serviços de Tap e o "
+"respetivo armazenamento como contendo segredos."
 
 #. Used in the browser
 #, python-brace-format
@@ -8290,11 +8302,11 @@ msgstr "Informações do plugin"
 
 #. Used in the browser
 msgid "Plugin engine"
-msgstr ""
+msgstr "Motor de plugins"
 
 #, python-format
 msgid "Plugin engine must be v1 or v2, got %(value)s"
-msgstr ""
+msgstr "O motor de plugins tem de ser v1 ou v2, valor recebido: %(value)s"
 
 #, python-format
 msgid "Plugin installed: %(names)s"
@@ -8794,14 +8806,14 @@ msgid "Recommended"
 msgstr "Recomendado"
 
 msgid "Record requests"
-msgstr ""
+msgstr "Registar pedidos"
 
 #. Used in the browser
 msgid "Record requests, responses or both"
-msgstr ""
+msgstr "Registar pedidos, respostas ou ambos"
 
 msgid "Record responses"
-msgstr ""
+msgstr "Registar respostas"
 
 #. Used in the browser
 msgctxt "option"
@@ -8878,7 +8890,7 @@ msgstr ""
 "sem wildcard."
 
 msgid "Reject the request when the record cannot be sent"
-msgstr ""
+msgstr "Rejeitar o pedido quando não é possível enviar o registo"
 
 msgid "Release Notes"
 msgstr "Notas de versão"
@@ -9200,7 +9212,7 @@ msgstr "O pedido falhou"
 
 #, python-format
 msgid "Request headers to include %(one_per_line)s"
-msgstr ""
+msgstr "Cabeçalhos do pedido a incluir %(one_per_line)s"
 
 msgid "Request wildcard certificate"
 msgstr "Pedir certificado wildcard"
@@ -9446,7 +9458,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "Reuse the private key on renewal"
-msgstr ""
+msgstr "Reutilizar a chave privada na renovação"
 
 #. Used in the browser
 msgid "Review the limit and save"
@@ -9737,7 +9749,7 @@ msgstr "Prioridade do router %(optional)s"
 
 #, python-format
 msgid "Router timeouts %(optional)s"
-msgstr ""
+msgstr "Tempos limite do router %(optional)s"
 
 msgid ""
 "Router, service and middleware health read from Traefik itself, not from a "
@@ -9856,7 +9868,7 @@ msgstr "Regra"
 
 #, python-format
 msgid "Rule %(optional)s"
-msgstr ""
+msgstr "Regra %(optional)s"
 
 msgid "Rule (SNI)"
 msgstr "Regra (SNI)"
@@ -10267,7 +10279,7 @@ msgstr "Selecionar fornecedor…"
 
 #. Used in the browser
 msgid "Select the service the records are sent to"
-msgstr ""
+msgstr "Selecionar o serviço para o qual os registos são enviados"
 
 msgid "Select unused"
 msgstr "Selecionar não utilizados"
@@ -11119,16 +11131,16 @@ msgstr ""
 "acesso no Traefik e montar o ficheiro de log neste contentor."
 
 msgid "Stream requests without buffering"
-msgstr ""
+msgstr "Transmitir pedidos sem armazenamento em buffer"
 
 msgid "Stream responses without buffering"
-msgstr ""
+msgstr "Transmitir respostas sem armazenamento em buffer"
 
 msgid "Stream routers"
 msgstr "Routers de stream"
 
 msgid "Stream the request body to the mirrors"
-msgstr ""
+msgstr "Transmitir o corpo do pedido para os espelhos"
 
 msgid "Strip Prefix"
 msgstr "Remover prefixo"
@@ -11371,7 +11383,7 @@ msgstr ""
 "segurança, alterá-la em Configuração dinâmica."
 
 msgid "Tap (Traefik 3.8+)"
-msgstr ""
+msgstr "Tap (Traefik 3.8+)"
 
 #. Used in the browser
 msgctxt "label"
@@ -11945,6 +11957,8 @@ msgstr "O endereço público onde o TMA está a ser executado no servidor remoto
 
 msgid "The read timeout of a router must not be longer than its write timeout"
 msgstr ""
+"O tempo limite de leitura de um router não pode ser superior ao respetivo "
+"tempo limite de escrita"
 
 #. Used in the browser
 msgid ""
@@ -12617,37 +12631,53 @@ msgid ""
 "Traefik 3.8+. Closes the connection to the backend when nothing is read or "
 "written for this long. Adds forwardingTimeouts via a named serversTransport."
 msgstr ""
+"Traefik 3.8+. Fecha a ligação ao backend quando nada é lido ou escrito "
+"durante este tempo. Adiciona forwardingTimeouts através de um "
+"serversTransport com nome."
 
 #. Used in the browser
 msgid ""
 "Traefik 3.8+. On by default. Turn it off to get a new key with every renewal."
 msgstr ""
+"Traefik 3.8+. Ativado por predefinição. Desativar para obter uma chave nova "
+"em cada renovação."
 
 msgid ""
 "Traefik 3.8+. Replaces the entry point's respondingTimeouts for this route. "
 "0 means no timeout. Leave the write timeout empty or 0 on routes that stream "
 "responses."
 msgstr ""
+"Traefik 3.8+. Substitui os respondingTimeouts do entrypoint para esta rota. "
+"0 significa sem tempo limite. Deixar o tempo limite de escrita vazio ou a 0 "
+"em rotas que transmitem respostas em stream."
 
 #. Used in the browser
 msgid ""
 "Traefik 3.8+. Runs plugins that do not pick an engine themselves. A plugin "
 "it cannot run fails when Traefik starts, so test first."
 msgstr ""
+"Traefik 3.8+. Executa os plugins que não escolhem eles próprios um motor. Um "
+"plugin que este motor não consiga executar falha quando o Traefik arranca, "
+"por isso é preciso testar primeiro."
 
 msgid ""
 "Traefik 3.8+. The backend certificate must carry one of these names. A value "
 "with a colon is matched as a URI, anything else as a DNS name. Adds "
 "peerCertSANs via a named serversTransport."
 msgstr ""
+"Traefik 3.8+. O certificado do backend tem de conter um destes nomes. Um "
+"valor com dois pontos é comparado como URI, qualquer outro como nome DNS. "
+"Adiciona peerCertSANs através de um serversTransport com nome."
 
 msgid "Traefik 3.8+. The body is not held in memory first."
-msgstr ""
+msgstr "Traefik 3.8+. O corpo não é primeiro guardado em memória."
 
 msgid ""
 "Traefik 3.8+. The size limit of that direction is not enforced, and a retry "
 "expression cannot be used."
 msgstr ""
+"Traefik 3.8+. O limite de tamanho desse sentido não é aplicado e não é "
+"possível usar uma expressão de repetição."
 
 #. Used in the browser
 msgid "Traefik API URL must start with http:// or https://"
@@ -13201,8 +13231,8 @@ msgid ""
 "Unsynchronized write to the sticky round tripper shared by concurrent HTTP/2 "
 "streams"
 msgstr ""
-"Unsynchronised write to the sticky round tripper shared by concurrent HTTP/2 "
-"streams"
+"Escrita não sincronizada no round tripper persistente partilhado por streams "
+"HTTP/2 simultâneos"
 
 msgctxt "button"
 msgid "Unused"
@@ -13607,11 +13637,11 @@ msgstr "X-XSS-Protection"
 
 #. Used in the browser
 msgid "Yaegi v1 (default)"
-msgstr ""
+msgstr "Yaegi v1 (predefinido)"
 
 #. Used in the browser
 msgid "Yaegi v2 (experimental)"
-msgstr ""
+msgstr "Yaegi v2 (experimental)"
 
 #. Used in the browser
 msgctxt "label"
@@ -14363,7 +14393,7 @@ msgid "e.g. plex"
 msgstr "p. ex. plex"
 
 msgid "empty: body not recorded"
-msgstr ""
+msgstr "vazio: corpo não registado"
 
 #. Used in the browser
 msgctxt "label"
@@ -15544,7 +15574,7 @@ msgstr "lido {ago}"
 #. Used in the browser
 #, python-brace-format
 msgid "read {read}, write {write}"
-msgstr ""
+msgstr "leitura {read}, escrita {write}"
 
 #. Used in the browser
 #, python-brace-format
@@ -15552,7 +15582,7 @@ msgid "read {timeout}"
 msgstr "leitura {timeout}"
 
 msgid "read, e.g. 30s"
-msgstr ""
+msgstr "leitura, p. ex. 30s"
 
 #. Used in the browser
 msgid "read-only"
@@ -16313,7 +16343,7 @@ msgid "write (0)"
 msgstr "escrita (0)"
 
 msgid "write, e.g. 60s"
-msgstr ""
+msgstr "escrita, p. ex. 60s"
 
 #. Used in the browser
 msgctxt "label"

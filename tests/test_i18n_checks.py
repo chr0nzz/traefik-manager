@@ -556,6 +556,42 @@ def test_english_catalogues_hold_only_the_spellings_that_differ():
     assert tmi18n.sync_spellings(catalog, 'en_GB') == 0
 
 
+def test_a_header_name_in_a_sentence_is_not_respelled():
+    text = 'Records carry every header, including Authorization and Cookie'
+    assert tmi18n.respell(text, 'en_GB') == text
+    assert tmi18n.respell('Authorization failed', 'en_GB') == 'Authorisation failed'
+
+
+def test_the_british_spelling_does_not_reach_the_other_catalogues(tmp_path, monkeypatch):
+    from babel.messages.catalog import Catalog
+    template = Catalog(project=tmi18n.PROJECT)
+    template.add('Optimize the route for streaming media')
+    monkeypatch.setattr(tmi18n, 'build_template', lambda root: (template, []))
+    monkeypatch.setattr(tmi18n, 'app_series', lambda root: '1.16')
+    for identifier in ('de', 'en_GB', 'en_US', 'fr'):
+        path = tmp_path / 'locale' / identifier / 'LC_MESSAGES' / 'messages.po'
+        path.parent.mkdir(parents=True)
+        tmi18n._write(str(path), Catalog(locale=identifier, project=tmi18n.PROJECT))
+    assert tmi18n.update_catalogues(str(tmp_path)) == []
+
+    def string(identifier):
+        path = tmp_path / 'locale' / identifier / 'LC_MESSAGES' / 'messages.po'
+        return tmi18n.read_catalog(str(path), locale=identifier).get('Optimize the route for streaming media').string
+    assert string('en_GB') == 'Optimise the route for streaming media'
+    assert [string(i) for i in ('de', 'en_US', 'fr')] == ['', '', '']
+
+
+@pytest.mark.parametrize('identifier,text,leaks', [
+    ('fr', 'Optimise the route for streaming media', True), ('en_US', 'Optimise the route for streaming media', True),
+    ('en_GB', 'Optimise the route for streaming media', False), ('fr', 'Optimiser la route', False)])
+def test_the_check_finds_a_leaked_spelling(identifier, text, leaks):
+    from babel.messages.catalog import Catalog
+    catalog = Catalog(locale=identifier)
+    catalog.add('Optimize the route for streaming media', text)
+    catalog.add('Visualizations', 'Visualisations' if identifier == 'fr' else '')
+    assert bool(tmi18n.leaked_spellings(catalog, identifier)) is leaks
+
+
 def test_other_languages_are_not_respelled():
     assert tmi18n.is_source_variant('en_GB') and tmi18n.is_source_variant('en_US')
     assert not tmi18n.is_source_variant('de') and not tmi18n.is_source_variant('zh_Hans')

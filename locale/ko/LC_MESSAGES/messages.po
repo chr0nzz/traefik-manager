@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
 "POT-Creation-Date: 2026-11-30 09:20-0500\n"
-"PO-Revision-Date: 2026-11-25 07:24+0000\n"
+"PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
 "web-app/ko/>\n"
@@ -17,6 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "Generated-By: Babel 2.18.0\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 #. Used in the browser
 #, python-brace-format
@@ -147,6 +148,9 @@ msgid ""
 "also listens on, so Traefik would not start. Change one of the ports or turn "
 "off HTTP/3 on %(h3)s."
 msgstr ""
+"%(h3)s 엔트리포인트는 UDP 포트 %(port)s에서 HTTP/3를 제공하는데 UDP "
+"엔트리포인트 %(udp)s도 같은 포트에서 수신하므로 Traefik이 시작되지 않습니다. "
+"포트 중 하나를 변경하거나 %(h3)s 엔트리포인트의 HTTP/3를 끄세요."
 
 #, python-format
 msgid ""
@@ -739,7 +743,7 @@ msgstr ""
 msgid ""
 "A retry expression cannot be used when buffering is off for requests or "
 "responses"
-msgstr ""
+msgstr "요청 또는 응답의 버퍼링이 꺼져 있으면 재시도 표현식을 사용할 수 없습니다"
 
 #, python-format
 msgid ""
@@ -1764,15 +1768,15 @@ msgstr "백엔드 URL"
 
 #. Used in the browser
 msgid "Backend certificate names"
-msgstr ""
+msgstr "백엔드 인증서 이름"
 
 #, python-format
 msgid "Backend certificate names %(one_per_line)s"
-msgstr ""
+msgstr "백엔드 인증서 이름 %(one_per_line)s"
 
 #, python-format
 msgid "Backend certificate names must be hostnames or URIs, got %(value)s"
-msgstr ""
+msgstr "백엔드 인증서 이름은 호스트 이름 또는 URI여야 합니다. 입력값: %(value)s"
 
 #. Used in the browser
 #, python-brace-format
@@ -1834,11 +1838,11 @@ msgstr "백엔드 서비스"
 
 #. Used in the browser
 msgid "Backend timeouts"
-msgstr ""
+msgstr "백엔드 시간 제한"
 
 #, python-format
 msgid "Backend timeouts %(optional)s"
-msgstr ""
+msgstr "백엔드 시간 제한 %(optional)s"
 
 #. Used in the browser
 #, python-brace-format
@@ -4263,6 +4267,8 @@ msgid ""
 "Entrypoint address must be a port such as :443, optionally with a host and /"
 "tcp or /udp, got %(value)s"
 msgstr ""
+"엔트리포인트 주소는 :443과 같은 포트여야 하며 호스트와 /tcp 또는 /udp를 "
+"선택적으로 포함할 수 있습니다. 입력값: %(value)s"
 
 #. Used in the browser
 msgid "Entrypoint labels"
@@ -6285,7 +6291,7 @@ msgstr "호스트당 최대 유휴 연결 수 {optional}"
 
 #, python-format
 msgid "Max recorded body %(bytes)s"
-msgstr ""
+msgstr "기록할 최대 본문 %(bytes)s"
 
 msgid "Maximum of 10 API keys reached"
 msgstr "API 키 최대 개수(10개)에 도달했습니다"
@@ -6577,15 +6583,17 @@ msgid ""
 "Needs Gatekeeper v1.0.2 or newer. Older versions ignore the rule and let in "
 "everyone who is signed in."
 msgstr ""
+"Gatekeeper v1.0.2 이상이 필요합니다. 이전 버전은 규칙을 무시하고 로그인한 "
+"모든 사용자를 들여보냅니다."
 
 msgid ""
 "Needs Traefik 3.8 or newer. Records carry every header, including "
 "Authorization and Cookie. Treat the tap services and their storage as "
 "holding secrets."
 msgstr ""
-"Needs Traefik 3.8 or newer. Records carry every header, including "
-"Authorisation and Cookie. Treat the tap services and their storage as "
-"holding secrets."
+"Traefik 3.8 이상이 필요합니다. 기록에는 Authorization 및 Cookie를 포함한 "
+"모든 헤더가 담깁니다. tap 서비스와 해당 저장소는 비밀 정보를 보관하는 것으로 "
+"취급하세요."
 
 #. Used in the browser
 #, python-brace-format
@@ -8065,11 +8073,11 @@ msgstr "플러그인 정보"
 
 #. Used in the browser
 msgid "Plugin engine"
-msgstr ""
+msgstr "플러그인 엔진"
 
 #, python-format
 msgid "Plugin engine must be v1 or v2, got %(value)s"
-msgstr ""
+msgstr "플러그인 엔진은 v1 또는 v2여야 합니다. 입력값: %(value)s"
 
 #, python-format
 msgid "Plugin installed: %(names)s"
@@ -8559,14 +8567,14 @@ msgid "Recommended"
 msgstr "권장"
 
 msgid "Record requests"
-msgstr ""
+msgstr "요청 기록"
 
 #. Used in the browser
 msgid "Record requests, responses or both"
-msgstr ""
+msgstr "요청, 응답 또는 둘 다 기록하도록 선택하세요"
 
 msgid "Record responses"
-msgstr ""
+msgstr "응답 기록"
 
 #. Used in the browser
 msgctxt "option"
@@ -8643,7 +8651,7 @@ msgstr ""
 "합니다."
 
 msgid "Reject the request when the record cannot be sent"
-msgstr ""
+msgstr "기록을 전송할 수 없으면 요청 거부"
 
 msgid "Release Notes"
 msgstr "릴리스 노트"
@@ -8957,7 +8965,7 @@ msgstr "요청 실패"
 
 #, python-format
 msgid "Request headers to include %(one_per_line)s"
-msgstr ""
+msgstr "포함할 요청 헤더 %(one_per_line)s"
 
 msgid "Request wildcard certificate"
 msgstr "와일드카드 인증서 요청"
@@ -9192,7 +9200,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "Reuse the private key on renewal"
-msgstr ""
+msgstr "갱신 시 개인 키 재사용"
 
 #. Used in the browser
 msgid "Review the limit and save"
@@ -9463,7 +9471,7 @@ msgstr "라우터 우선순위 %(optional)s"
 
 #, python-format
 msgid "Router timeouts %(optional)s"
-msgstr ""
+msgstr "라우터 시간 제한 %(optional)s"
 
 msgid ""
 "Router, service and middleware health read from Traefik itself, not from a "
@@ -9577,7 +9585,7 @@ msgstr "규칙"
 
 #, python-format
 msgid "Rule %(optional)s"
-msgstr ""
+msgstr "규칙 %(optional)s"
 
 msgid "Rule (SNI)"
 msgstr "규칙(SNI)"
@@ -9983,7 +9991,7 @@ msgstr "프로바이더 선택…"
 
 #. Used in the browser
 msgid "Select the service the records are sent to"
-msgstr ""
+msgstr "기록을 전송할 서비스를 선택하세요"
 
 msgid "Select unused"
 msgstr "미사용 항목 선택"
@@ -10806,16 +10814,16 @@ msgstr ""
 "Traefik 액세스 로그를 실시간으로 스트리밍할 수 있습니다."
 
 msgid "Stream requests without buffering"
-msgstr ""
+msgstr "버퍼링 없이 요청 스트리밍"
 
 msgid "Stream responses without buffering"
-msgstr ""
+msgstr "버퍼링 없이 응답 스트리밍"
 
 msgid "Stream routers"
 msgstr "스트림 라우터"
 
 msgid "Stream the request body to the mirrors"
-msgstr ""
+msgstr "요청 본문을 미러로 스트리밍"
 
 msgid "Strip Prefix"
 msgstr "접두사 제거"
@@ -11058,7 +11066,7 @@ msgstr ""
 "요."
 
 msgid "Tap (Traefik 3.8+)"
-msgstr ""
+msgstr "Tap(Traefik 3.8+)"
 
 #. Used in the browser
 msgctxt "label"
@@ -11617,7 +11625,7 @@ msgid "The public address where TMA is running on the remote server."
 msgstr "원격 서버에서 TMA가 실행 중인 공개 주소입니다."
 
 msgid "The read timeout of a router must not be longer than its write timeout"
-msgstr ""
+msgstr "라우터의 읽기 시간 제한은 쓰기 시간 제한보다 길 수 없습니다"
 
 #. Used in the browser
 msgid ""
@@ -12243,37 +12251,52 @@ msgid ""
 "Traefik 3.8+. Closes the connection to the backend when nothing is read or "
 "written for this long. Adds forwardingTimeouts via a named serversTransport."
 msgstr ""
+"Traefik 3.8+. 이 시간 동안 읽기나 쓰기가 없으면 백엔드 연결을 닫습니다. "
+"이름이 지정된 serversTransport를 통해 forwardingTimeouts를 추가합니다."
 
 #. Used in the browser
 msgid ""
 "Traefik 3.8+. On by default. Turn it off to get a new key with every renewal."
 msgstr ""
+"Traefik 3.8+. 기본적으로 켜져 있습니다. 갱신할 때마다 새 키를 받으려면 "
+"끄세요."
 
 msgid ""
 "Traefik 3.8+. Replaces the entry point's respondingTimeouts for this route. "
 "0 means no timeout. Leave the write timeout empty or 0 on routes that stream "
 "responses."
 msgstr ""
+"Traefik 3.8+. 이 라우트에서 엔트리포인트의 respondingTimeouts를 대체합니다. "
+"0은 시간 제한이 없음을 뜻합니다. 응답을 스트리밍하는 라우트에서는 쓰기 시간 "
+"제한을 비워 두거나 0으로 두세요."
 
 #. Used in the browser
 msgid ""
 "Traefik 3.8+. Runs plugins that do not pick an engine themselves. A plugin "
 "it cannot run fails when Traefik starts, so test first."
 msgstr ""
+"Traefik 3.8+. 자체적으로 엔진을 지정하지 않은 플러그인을 실행합니다. 이 "
+"엔진이 실행할 수 없는 플러그인은 Traefik 시작 시 실패하므로 먼저 "
+"테스트하세요."
 
 msgid ""
 "Traefik 3.8+. The backend certificate must carry one of these names. A value "
 "with a colon is matched as a URI, anything else as a DNS name. Adds "
 "peerCertSANs via a named serversTransport."
 msgstr ""
+"Traefik 3.8+. 백엔드 인증서에 이 이름 중 하나가 있어야 합니다. 콜론이 있는 "
+"값은 URI로, 그 외의 값은 DNS 이름으로 비교합니다. 이름이 지정된 "
+"serversTransport를 통해 peerCertSANs를 추가합니다."
 
 msgid "Traefik 3.8+. The body is not held in memory first."
-msgstr ""
+msgstr "Traefik 3.8+. 본문을 먼저 메모리에 보관하지 않습니다."
 
 msgid ""
 "Traefik 3.8+. The size limit of that direction is not enforced, and a retry "
 "expression cannot be used."
 msgstr ""
+"Traefik 3.8+. 해당 방향의 크기 제한이 적용되지 않으며 재시도 표현식을 사용할 "
+"수 없습니다."
 
 #. Used in the browser
 msgid "Traefik API URL must start with http:// or https://"
@@ -13211,11 +13234,11 @@ msgstr "X-XSS-Protection"
 
 #. Used in the browser
 msgid "Yaegi v1 (default)"
-msgstr ""
+msgstr "Yaegi v1(기본값)"
 
 #. Used in the browser
 msgid "Yaegi v2 (experimental)"
-msgstr ""
+msgstr "Yaegi v2(실험적)"
 
 #. Used in the browser
 msgctxt "label"
@@ -13953,7 +13976,7 @@ msgid "e.g. plex"
 msgstr "예: plex"
 
 msgid "empty: body not recorded"
-msgstr ""
+msgstr "비워 두면 본문을 기록하지 않음"
 
 #. Used in the browser
 msgctxt "label"
@@ -15122,7 +15145,7 @@ msgstr "{ago} 읽음"
 #. Used in the browser
 #, python-brace-format
 msgid "read {read}, write {write}"
-msgstr ""
+msgstr "읽기 {read}, 쓰기 {write}"
 
 #. Used in the browser
 #, python-brace-format
@@ -15130,7 +15153,7 @@ msgid "read {timeout}"
 msgstr "읽기 {timeout}"
 
 msgid "read, e.g. 30s"
-msgstr ""
+msgstr "읽기, 예: 30s"
 
 #. Used in the browser
 msgid "read-only"
@@ -15874,7 +15897,7 @@ msgid "write (0)"
 msgstr "쓰기 (0)"
 
 msgid "write, e.g. 60s"
-msgstr ""
+msgstr "쓰기, 예: 60s"
 
 #. Used in the browser
 msgctxt "label"
