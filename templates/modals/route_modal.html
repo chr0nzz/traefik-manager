@@ -214,6 +214,37 @@
                         </div>
                         <input type="text" name="backendServerName" id="backendServerName" class="input-field font-mono text-sm" placeholder="backend.example.com" autocomplete="off" spellcheck="false">
                     </div>
+                    <div id="httpRouterTimeouts38" style="display:none">
+                        <div class="flex items-center justify-between mb-1">
+                            <label style="margin:0">{{ _('Router timeouts %(optional)s', optional=tag('span', _('(optional)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
+                            <span class="tm-info-btn" data-tip="{{ _("Traefik 3.8+. Replaces the entry point's respondingTimeouts for this route. 0 means no timeout. Leave the write timeout empty or 0 on routes that stream responses.") }}"><i class="ph-bold ph-info"></i></span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <input type="text" name="routerReadTimeout" id="routerReadTimeout" class="input-field text-sm" placeholder="{{ _('read, e.g. 30s') }}" disabled>
+                            <input type="text" name="routerWriteTimeout" id="routerWriteTimeout" class="input-field text-sm" placeholder="{{ _('write, e.g. 60s') }}" disabled>
+                        </div>
+                    </div>
+                    <div id="httpBackend38Row">
+                        <div id="httpBackend38" class="space-y-4" style="display:none">
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label style="margin:0">{{ _('Backend timeouts %(optional)s', optional=tag('span', _('(optional)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
+                                    <span class="tm-info-btn" data-tip="{{ _('Traefik 3.8+. Closes the connection to the backend when nothing is read or written for this long. Adds forwardingTimeouts via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <input type="text" name="backendReadTimeout" id="backendReadTimeout" class="input-field text-sm" placeholder="{{ _('read, e.g. 30s') }}" disabled>
+                                    <input type="text" name="backendWriteTimeout" id="backendWriteTimeout" class="input-field text-sm" placeholder="{{ _('write, e.g. 60s') }}" disabled>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label style="margin:0">{{ _('Backend certificate names %(one_per_line)s', one_per_line=tag('span', _('(one per line)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
+                                    <span class="tm-info-btn" data-tip="{{ _('Traefik 3.8+. The backend certificate must carry one of these names. A value with a colon is matched as a URI, anything else as a DNS name. Adds peerCertSANs via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
+                                </div>
+                                <textarea name="peerCertSans" id="peerCertSans" class="input-field font-mono text-sm" rows="2" placeholder="backend.example.com&#10;spiffe://example.org/backend" spellcheck="false" disabled></textarea>
+                            </div>
+                        </div>
+                    </div>
                     <div id="headersPresetSection">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">

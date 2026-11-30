@@ -1030,6 +1030,11 @@ paths:
                 middlewares: { type: string, description: "Comma-separated middleware names" }
                 scheme: { type: string, enum: [http, https], default: "http" }
                 passHostHeader: { type: boolean, default: true }
+                routerReadTimeout: { type: string, description: "respondingTimeouts.readTimeout of the router. Traefik 3.8+, HTTP only." }
+                routerWriteTimeout: { type: string, description: "respondingTimeouts.writeTimeout of the router. Traefik 3.8+, HTTP only." }
+                backendReadTimeout: { type: string, description: "forwardingTimeouts.readTimeout on the route's serversTransport. Traefik 3.8+, HTTP only." }
+                backendWriteTimeout: { type: string, description: "forwardingTimeouts.writeTimeout on the route's serversTransport. Traefik 3.8+, HTTP only." }
+                peerCertSans: { type: string, description: "Newline-separated peerCertSANs on the route's serversTransport. Traefik 3.8+, HTTP only." }
                 certResolver: { type: string, description: "ACME resolver name. Use `none` or `__none__` for external/custom certs (writes `tls: {}` with no resolver)." }
                 tlsWildcardMain: { type: string, description: "Main domain for tls.domains (e.g. example.com). Use with DNS challenge resolvers for wildcard certs." }
                 tlsWildcardSans: { type: string, description: "Newline-separated SANs for tls.domains (e.g. *.example.com)." }

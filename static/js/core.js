@@ -1806,3 +1806,22 @@ function closeSideNavDrawer() {
     document.documentElement.classList.remove('tm-drawer-open');
     document.body.style.overflow = '';
 }
+
+async function _traefikVersionParts() {
+    const server = (typeof _activeAgent !== 'undefined' && _activeAgent) ? _activeAgent.id : '';
+    const data = await agentFetch('/api/traefik/version').then(r => (r.ok ? r.json() : null)).catch(() => null);
+    const now = (typeof _activeAgent !== 'undefined' && _activeAgent) ? _activeAgent.id : '';
+    if (server !== now) return null;
+    const m = String((data && data.Version) || '').match(/(\d+)\.(\d+)\.(\d+)/);
+    return m ? [+m[1], +m[2], +m[3]] : null;
+}
+
+function _atLeast38(parts) {
+    return !!parts && (parts[0] > 3 || (parts[0] === 3 && parts[1] >= 8));
+}
+
+function _gate38(el, open) {
+    if (!el) return;
+    el.style.display = open ? '' : 'none';
+    el.querySelectorAll('input, select, textarea').forEach(f => { f.disabled = !open; });
+}

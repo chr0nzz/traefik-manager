@@ -795,6 +795,20 @@ function switchStaticSection(section) {
     if (head) head.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 
+const _static38Seq = {};
+
+async function _syncStatic38(boxId, fieldId, value, standard) {
+    const box = document.getElementById(boxId);
+    const field = document.getElementById(fieldId);
+    if (!box || !field) return;
+    const seq = _static38Seq[boxId] = (_static38Seq[boxId] || 0) + 1;
+    if (field.type === 'checkbox') field.checked = value;
+    else field.value = value;
+    _gate38(box, value !== standard);
+    const parts = await _traefikVersionParts();
+    if (seq === _static38Seq[boxId]) _gate38(box, value !== standard || _atLeast38(parts));
+}
+
 function _semverParts(v) {
     const m = String(v || '').match(/(\d+)\.(\d+)\.(\d+)/);
     return m ? [+m[1], +m[2], +m[3]] : null;
@@ -1021,6 +1035,7 @@ function _resetStaticForm(section) {
         ['sfResName','sfResEmail','sfResProvider','sfResCaServer','sfResEabKid','sfResEabHmac','sfResDnsResolvers','sfResDnsDelay'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
         const kt = document.getElementById('sfResKeyType'); if (kt) kt.value = '';
         const nc = document.getElementById('sfResDnsNoCheck'); if (nc) nc.checked = false;
+        _syncStatic38('sfResReuse38', 'sfResReuseKey', true, true);
         const st = document.getElementById('sfResStorage'); if (st) st.value = '/acme.json';
         const ch = document.getElementById('sfResChallenge'); if (ch) ch.value = 'dnsChallenge';
         onStaticChallengeChange();
@@ -1088,6 +1103,7 @@ function _prefillStaticForm(section, name) {
         const prop = dns.propagation || {};
         document.getElementById('sfResDnsDelay').value = prop.delayBeforeChecks !== undefined && prop.delayBeforeChecks !== null ? String(prop.delayBeforeChecks) : '';
         const ncEl = document.getElementById('sfResDnsNoCheck'); if (ncEl) ncEl.checked = !!prop.disableChecks;
+        _syncStatic38('sfResReuse38', 'sfResReuseKey', acme.reusePrivateKey !== false, true);
         onStaticChallengeChange();
     } else if (section === 'plugins') {
         const exp = d.experimental || {};
@@ -1170,6 +1186,8 @@ async function submitStaticSection(section) {
             dns_resolvers: document.getElementById('sfResDnsResolvers')?.value || '',
             dns_delay: document.getElementById('sfResDnsDelay')?.value.trim() || '',
             dns_disable_checks: document.getElementById('sfResDnsNoCheck')?.checked || false };
+        const reuse = document.getElementById('sfResReuseKey');
+        if (reuse && !reuse.disabled) payload.reuse_private_key = reuse.checked;
     } else if (section === 'plugins') {
         name    = document.getElementById('sfPluginName').value.trim();
         payload = { moduleName: document.getElementById('sfPluginModule').value.trim(), version: document.getElementById('sfPluginVersion').value.trim(), local: document.getElementById('sfPluginLocal')?.checked || false };
@@ -1572,6 +1590,8 @@ function _renderStaticSystem(globalData, coreData, serversTransport) {
     else _showEpHeaderField();
     const rs = document.getElementById('sfRuleSyntax');
     if (rs) rs.value = (coreData || {}).defaultRuleSyntax === 'v2' ? 'v2' : '';
+    const runtime = ((_staticParsedData || {}).experimental || {}).defaultRuntimeVersion === 'v2' ? 'v2' : '';
+    _syncStatic38('sfRuntime38', 'sfPluginRuntime', runtime, '');
     const st = serversTransport || {};
     _setStaticToggle('stInsecure', !!st.insecureSkipVerify);
     const cas = document.getElementById('sfStRootCAs');
@@ -1870,6 +1890,8 @@ async function saveStaticSingleSection(section) {
             check_new_version: _staticToggleState('checkNewVersion'),
             send_usage: _staticToggleState('sendUsage'),
             rule_syntax: document.getElementById('sfRuleSyntax')?.value || '',
+            ...(document.getElementById('sfPluginRuntime')?.disabled === false
+                ? { plugin_runtime: document.getElementById('sfPluginRuntime').value } : {}),
             st_insecure: _staticToggleState('stInsecure'),
             st_root_cas: document.getElementById('sfStRootCAs')?.value || '',
             st_max_idle: document.getElementById('sfStMaxIdle')?.value.trim() || '',
@@ -2217,6 +2239,13 @@ function _buildStaticClassicHTML() {
                     </div>
                 </div>
             </div>
+            <div id="sfResReuse38" style="display:none">
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" id="sfResReuseKey" class="rounded" style="accent-color:var(--blue)" checked disabled>
+                    <span class="text-xs" style="color:var(--text)">${th('Reuse the private key on renewal')}</span>
+                </div>
+                <p class="text-xs mt-1" style="color:var(--muted)">${th('Traefik 3.8+. On by default. Turn it off to get a new key with every renewal.')}</p>
+            </div>
             <div class="flex gap-2 justify-end pt-1">
                 <button onclick="closeStaticForm('resolvers')" class="btn-secondary text-xs">${thc('button', 'Cancel')}</button>
                 <button onclick="submitStaticSection('resolvers')" class="btn-primary text-xs" id="sfResBtn">${th('Add Resolver')}</button>
@@ -2450,6 +2479,14 @@ function _buildStaticClassicHTML() {
                     <option value="v2">${th('v2 (compatibility)')}</option>
                 </select>
                 <p class="text-xs mt-1" style="color:var(--muted)">${th('Only change this while migrating rules written for Traefik v2.')}</p>
+            </div>
+            <div id="sfRuntime38" style="display:none">
+                <label class="text-xs block mb-1" style="color:var(--muted)">${th('Plugin engine')}</label>
+                <select id="sfPluginRuntime" class="input-field text-sm" disabled>
+                    <option value="">${th('Yaegi v1 (default)')}</option>
+                    <option value="v2">${th('Yaegi v2 (experimental)')}</option>
+                </select>
+                <p class="text-xs mt-1" style="color:var(--muted)">${th('Traefik 3.8+. Runs plugins that do not pick an engine themselves. A plugin it cannot run fails when Traefik starts, so test first.')}</p>
             </div>
             <div>
                 <p class="text-xs font-semibold uppercase tracking-wide mb-2" style="color:var(--muted)">${th('Servers transport defaults')}</p>

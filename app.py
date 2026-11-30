@@ -1887,6 +1887,9 @@ def api_service_save():
     hc_sent  = 'healthCheck' in data and kind == 'loadBalancer'
     lb_extra = {'healthCheck': _healthcheck_block(data.get('healthCheck'))} if hc_sent else None
     block, owned, _names = _composite.build(name, kind, children, lb_extra=lb_extra)
+    stream_sent = 'streamBody' in data and kind == 'mirroring'
+    if block and stream_sent and data.get('streamBody'):
+        block['mirroring']['streamBody'] = True
     if not block:
         return jsonify({'ok': False, 'error': gettext('Add at least one backend')}), 400
     clash = _stream_service_proto(name) or (_stream_service_proto(original) if original else '')
@@ -1956,7 +1959,8 @@ def api_service_save():
                 if _k not in _HC_KNOWN:
                     _new_hc.setdefault(_k, _v)
     _composite.merge_into(section, name, block, owned,
-                          extra_authored=('healthCheck',) if hc_sent else ())
+                          extra_authored=(('healthCheck',) if hc_sent else ())
+                          + (('streamBody',) if stream_sent else ()))
     for gone in _composite.drop_orphan_children(section, name, set(owned)):
         ledger.pop(_svc_ledger_key(gone, agent_id), None)
     if kind in _composite.TYPES:
@@ -3114,6 +3118,11 @@ def api_static_section_update():
                     return jsonify({'error': gettext('EAB needs both the key ID and the HMAC')}), 400
                 else:
                     acme.pop('eab', None)
+                if 'reuse_private_key' in payload:
+                    if payload.get('reuse_private_key'):
+                        acme.pop('reusePrivateKey', None)
+                    else:
+                        acme['reusePrivateKey'] = False
                 existing_res['acme'] = acme
                 resolvers[name] = existing_res
         elif section == 'plugins':
@@ -3407,6 +3416,19 @@ def api_static_section_update():
                 config['global'] = g_blk
             else:
                 config.pop('global', None)
+            if 'plugin_runtime' in payload:
+                runtime = str(payload.get('plugin_runtime') or '').strip().lower()
+                if runtime not in ('', 'v1', 'v2'):
+                    return jsonify({'error': gettext('Plugin engine must be v1 or v2, got %(value)s', value=runtime)}), 400
+                exp_blk = config.get('experimental') if isinstance(config.get('experimental'), dict) else {}
+                if runtime == 'v2':
+                    exp_blk['defaultRuntimeVersion'] = 'v2'
+                else:
+                    exp_blk.pop('defaultRuntimeVersion', None)
+                if exp_blk:
+                    config['experimental'] = exp_blk
+                else:
+                    config.pop('experimental', None)
             core_blk = config.get('core') if isinstance(config.get('core'), dict) else {}
             if str(payload.get('rule_syntax', '')).strip() == 'v2':
                 core_blk['defaultRuleSyntax'] = 'v2'
@@ -5612,6 +5634,69 @@ def _healthcheck_block(hc):
     return block
 
 
+_ROUTE_38_TIMEOUTS = {
+    'router':  (('readTimeout', 'routerReadTimeout'), ('writeTimeout', 'routerWriteTimeout')),
+    'backend': (('readTimeout', 'backendReadTimeout'), ('writeTimeout', 'backendWriteTimeout')),
+}
+
+
+def _duration_seconds(value) -> float:
+    text = str(value)
+    if text.isdigit():
+        return float(text)
+    units = {'ns': 1e-9, 'us': 1e-6, 'µs': 1e-6, 'ms': 1e-3, 's': 1, 'm': 60, 'h': 3600}
+    return sum(float(n) * units[u] for n, _frac, u in re.findall(r'(\d+(\.\d+)?)(ns|us|µs|ms|s|m|h)', text))
+
+
+def _route_38_from_form(form) -> tuple:
+    out = {}
+    for group, fields in _ROUTE_38_TIMEOUTS.items():
+        if not any(field in form for _key, field in fields):
+            continue
+        values = {}
+        for key, field in fields:
+            raw = form.get(field, '').strip()
+            if not raw:
+                continue
+            if not _is_valid_duration(raw):
+                return {}, gettext('Invalid duration for %(yaml_key)s: %(value)s', yaml_key=key, value=repr(raw))
+            values[key] = int(raw) if raw.isdigit() else raw
+        out[group] = values
+    router = out.get('router') or {}
+    write  = _duration_seconds(router.get('writeTimeout', 0))
+    if 'readTimeout' in router and 0 < write < _duration_seconds(router['readTimeout']):
+        return {}, gettext('The read timeout of a router must not be longer than its write timeout')
+    if 'peerCertSans' in form:
+        sans = []
+        for value in (line.strip() for line in form.get('peerCertSans', '').splitlines()):
+            if not value:
+                continue
+            if ':' not in value and not _SNI_NAME_RE.match(value):
+                return {}, gettext('Backend certificate names must be hostnames or URIs, got %(value)s', value=repr(value))
+            sans.append({'type': 'URI' if ':' in value else 'DNSName', 'value': value})
+        out['sans'] = sans
+    return out, ''
+
+
+def _apply_transport_38(transport: dict, fields: dict) -> None:
+    if 'backend' in fields:
+        timeouts = dict(_cfg.as_dict(transport.get('forwardingTimeouts')))
+        for key, _field in _ROUTE_38_TIMEOUTS['backend']:
+            if key in fields['backend']:
+                timeouts[key] = fields['backend'][key]
+            else:
+                timeouts.pop(key, None)
+        if timeouts:
+            transport['forwardingTimeouts'] = timeouts
+        else:
+            transport.pop('forwardingTimeouts', None)
+    if 'sans' in fields:
+        if fields['sans']:
+            transport['peerCertSANs'] = fields['sans']
+        else:
+            transport.pop('peerCertSANs', None)
+
+
 def _with_streaming_timeouts(current, on: bool) -> dict:
     timeouts = dict(current) if isinstance(current, dict) else {}
     if on:
@@ -7061,6 +7146,12 @@ def save_entry():
                     return jsonify({'ok': False, 'message': _sni_msg}), 400
                 flash(_sni_msg, "error")
                 return redirect(url_for('index'))
+            _f38, _f38_msg = _route_38_from_form(request.form)
+            if _f38_msg:
+                if fetch:
+                    return jsonify({'ok': False, 'message': _f38_msg}), 400
+                flash(_f38_msg, "error")
+                return redirect(url_for('index'))
             config.setdefault('http', {}).setdefault('routers', {})
             config['http'].setdefault('services', {})
             if hdr_preset_present:
@@ -7084,6 +7175,9 @@ def save_entry():
             r = {'rule': rule, 'entryPoints': http_eps, 'service': service_name}
             if mws:
                 r['middlewares'] = mws
+            _router_38 = ('respondingTimeouts',) if 'router' in _f38 else ()
+            if _f38.get('router'):
+                r['respondingTimeouts'] = _f38['router']
             if not no_tls:
                 tls_entry = {'certResolver': cert_resolver} if cert_resolver else {}
                 tls_main  = request.form.get('tlsWildcardMain', '').strip()
@@ -7101,7 +7195,7 @@ def save_entry():
                 r['tls'] = tls_entry
             if service_ref:
                 _merge_router(config['http']['routers'], router_name, r,
-                              ('rule', 'entryPoints', 'service', 'middlewares', 'tls'))
+                              ('rule', 'entryPoints', 'service', 'middlewares', 'tls') + _router_38)
                 _orphan_tp = f"{svc_name}-transport"
                 _transports = config.get('http', {}).get('serversTransports', {})
                 if _orphan_tp in _transports:
@@ -7166,6 +7260,7 @@ def save_entry():
                             tp['forwardingTimeouts'] = _timeouts
                         else:
                             tp.pop('forwardingTimeouts', None)
+                    _apply_transport_38(tp, _f38)
                     if tp:
                         config['http'].setdefault('serversTransports', {})[transport_name] = tp
                         lb['serversTransport'] = transport_name
@@ -7181,7 +7276,7 @@ def save_entry():
                             _ledger_changed = True
                 _http_managed = ('rule', 'entryPoints', 'service', 'middlewares', 'tls', 'priority') \
                     if _managed_backends else ('rule', 'entryPoints', 'service', 'middlewares', 'tls')
-                _merge_router(config['http']['routers'], router_name, r, _http_managed)
+                _merge_router(config['http']['routers'], router_name, r, _http_managed + _router_38)
                 _svc_section = config['http']['services']
                 if _composite_posted:
                     _loop = _composite.find_cycle(_svc_section, service_name, _be.get('children'))

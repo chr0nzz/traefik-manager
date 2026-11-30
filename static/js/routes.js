@@ -145,7 +145,7 @@ let currentProto = 'http';
 
 const _svcRefMode = { http: false, tcp: false, udp: false };
 const _SVC_MANUAL_IDS = {
-    http: ['httpBackendsHead', 'httpTargetGrid', 'httpBackendRows', 'httpBackendsHint', 'httpLbAdvanced', 'httpSkipVerifyRow', 'httpServerNameRow'],
+    http: ['httpBackendsHead', 'httpTargetGrid', 'httpBackendRows', 'httpBackendsHint', 'httpLbAdvanced', 'httpSkipVerifyRow', 'httpServerNameRow', 'httpBackend38Row'],
     tcp:  ['tcpTargetGrid', 'tcpBackendRows', 'tcpBackendsFoot', 'tcpPriorityRow'],
     udp:  ['udpTargetGrid', 'udpBackendRows', 'udpBackendsFoot'],
 };
@@ -486,6 +486,28 @@ function _resetStreamingPreset() {
     _renderStreamingState(false);
 }
 
+const _ROUTE_38 = {
+    httpRouterTimeouts38: ['routerReadTimeout', 'routerWriteTimeout'],
+    httpBackend38: ['backendReadTimeout', 'backendWriteTimeout', 'peerCertSans'],
+};
+let _route38Seq = 0;
+
+async function _applyRoute38(app) {
+    const seq = ++_route38Seq;
+    const values = app || {};
+    const gate = supported => Object.entries(_ROUTE_38).forEach(([box, ids]) => {
+        const used = ids.some(id => { const v = values[id]; return Array.isArray(v) ? v.length : v; });
+        _gate38(document.getElementById(box), supported || used);
+    });
+    Object.values(_ROUTE_38).flat().forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = Array.isArray(values[id]) ? values[id].join('\n') : (values[id] || '');
+    });
+    gate(false);
+    const parts = await _traefikVersionParts();
+    if (seq === _route38Seq) gate(_atLeast38(parts));
+}
+
 function _applyStreamingPreset(on) {
     const section = document.getElementById('streamingPresetSection');
     if (!section) return;
@@ -512,6 +534,7 @@ function _resetRouteForm() {
     _applyServiceTypeNotice('loadBalancer');
     _resetLbAdvanced();
     document.getElementById('originalId').value = '';
+    _applyRoute38(null);
     document.getElementById('cloneOf').value = '';
     document.getElementById('cloneOfFile').value = '';
     ['serviceName','subdomain','targetIp','targetPort','middlewares','tcpRule','httpRule','backendServerName'].forEach(id => {
@@ -2083,6 +2106,7 @@ async function cloneRoute(btn) {
         if (insecureChk) insecureChk.checked = !!app.insecureSkipVerify;
         const sniEl = document.getElementById('backendServerName');
         if (sniEl) sniEl.value = app.serverName || '';
+        _applyRoute38(app);
         const tlsDomains = app.tlsDomains || [];
         const chk = document.getElementById('wildcardCheckbox');
         if (tlsDomains.length && chk) {
@@ -2156,6 +2180,7 @@ async function handleEdit(btn) {
     const app = JSON.parse(btn.getAttribute('data-app'));
     document.getElementById('isEdit').value = 'true';
     document.getElementById('originalId').value = app.id;
+    _applyRoute38(null);
     document.getElementById('cloneOf').value = '';
     document.getElementById('cloneOfFile').value = '';
     document.getElementById('modalTitle').innerText = t('Edit {name}', { name: app.name });
@@ -2194,6 +2219,7 @@ async function handleEdit(btn) {
         if (insecureChk) insecureChk.checked = !!app.insecureSkipVerify;
         const sniEl = document.getElementById('backendServerName');
         if (sniEl) sniEl.value = app.serverName || '';
+        _applyRoute38(app);
         const tlsDomains = app.tlsDomains || [];
         const wChk = document.getElementById('wildcardCheckbox');
         if (tlsDomains.length && wChk) {
@@ -2654,6 +2680,8 @@ function renderDetailPanel(app, protocol, liveRouter, liveService, entrypoints, 
         [t('Pass Host Header'), svcPassHostHeader, false],
         ...(app.insecureSkipVerify ? [[t('Skip TLS Verification'), _dBool(true), true]] : []),
         ...(app.serverName ? [[t('Backend server name (SNI)'), app.serverName, false]] : []),
+        ...(app.backendReadTimeout || app.backendWriteTimeout ? [[t('Backend timeouts'), t('read {read}, write {write}', { read: app.backendReadTimeout || '-', write: app.backendWriteTimeout || '-' }), false]] : []),
+        ...((app.peerCertSans || []).length ? [[t('Backend certificate names'), app.peerCertSans.join(', '), false]] : []),
         ...(app.containerAddr ? [[tc('label', 'Container'), app.containerAddr, false]] : []),
         ...svcServerRows,
     ];

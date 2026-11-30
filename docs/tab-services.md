@@ -56,6 +56,8 @@ An HTTP `@file` service opened from its card or detail panel shows an **Edit** b
 wrote it. Editing keeps settings the form does not manage - `sticky`, `service.middlewares`,
 mirror body options - and only replaces what you changed.
 
+On Traefik 3.8 and newer a mirroring service can stream the request body to the mirrors (`streamBody`).
+
 ### Health check
 
 A plain load balancer has a **Health check** section covering every field Traefik takes: path,
