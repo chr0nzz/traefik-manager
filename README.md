@@ -1,9 +1,11 @@
 <div align="center">
 
+<p align="center">
 <a href="https://traefik-manager.xyzlab.dev/"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/public/images/hero-dark.svg">
   <img src="docs/public/images/hero-light.svg" width="830" alt="Traefik Manager: run Traefik, skip the YAML. A clean, self-hosted web UI for your Traefik reverse proxy." />
 </picture></a>
+</p>
 
 # Traefik Manager
 
