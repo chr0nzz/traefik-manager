@@ -18,15 +18,17 @@ def _agent_by_id(agent_id: str):
 _DECODE_ROUNDS = 8
 
 
-def _path_segments(path: str) -> list:
-    cleaned = re.sub(r'[\x00-\x20\x7f]', '', path.replace('\\', '/'))
-    parts = [p.split(';', 1)[0] for p in cleaned.split('/')]
-    return posixpath.normpath('/' + '/'.join(p for p in parts if p)).lower().strip('/').split('/')
+def _path_readings(path: str):
+    cleaned = re.sub(r'[\x00-\x20\x7f]', '', path)
+    for text in (path, cleaned, cleaned.replace('\\', '/')):
+        parts = [p for p in text.lower().split('/') if p]
+        for segments in (parts, [p.split(';', 1)[0] for p in parts]):
+            yield [p for p in segments if p not in ('', '.')]
+            yield posixpath.normpath('/' + '/'.join(segments)).strip('/').split('/')
 
 
 def _names_agent_keys(path: str) -> bool:
-    segments = _path_segments(path)
-    return ('api', 'keys') in zip(segments, segments[1:])
+    return any(('api', 'keys') in zip(segments, segments[1:]) for segments in _path_readings(path))
 
 
 def targets_agent_keys(agent: dict, path: str) -> bool:

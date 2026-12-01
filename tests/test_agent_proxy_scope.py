@@ -17,7 +17,7 @@ KEY_PATHS = [
     '../api/keys', '..//api//keys', '%6beys', 'k%65ys', '%256beys', '%25256beys', '%2fkeys', 'x%2f..%2fkeys',
     'x/%2e%2e/keys', 'x/%252e%252e/keys', '%2e%2fkeys', 'keys%2fabc', 'keys%252fabc', 'keys%3fx=1', 'keys%253fx',
     'keys%23x', 'Keys', 'KEYS/abc', 'keys;a=b', 'x%5c..%5ckeys', 'keys%20', 'keys%09', 'keys%00', 'ke%0ays',
-    'keys/../keys', '../../api/keys', 'static/../keys?x=1', '%2e%2e/api/keys',
+    'keys/../keys', 'keys//..;%20', '../api/keys//..;%20', 'keys%2f..%5capi', 'keys%2f%2f%5c%2e%2e//', 'keys/..;/configs', '../../api/keys', 'static/../keys?x=1', '%2e%2e/api/keys',
 ]
 OTHER_PATHS = ['traefik/routers', 'configs', 'static/status', 'restore/keys.yml.20260101_000000.bak',
                'routes/keys/raw', 'traefik/router/http/keys', 'monkeys', 'backup/git/commit/abc/diff',
