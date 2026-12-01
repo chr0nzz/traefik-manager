@@ -86,9 +86,18 @@ The TOTP secret is encrypted at rest using Fernet symmetric encryption. The encr
 ## API keys
 
 API keys are used by the mobile app and scripts to access the API without a browser session. A key
-grants the same access as a signed-in session - there are no per-key scopes - so a valid key can
-create, edit and delete routes, middlewares and services. Treat keys like passwords and revoke any
-you no longer use.
+can create, edit and delete routes, middlewares and services, and there are no per-key scopes.
+Treat keys like passwords and revoke any you no longer use.
+
+These need a browser session, an API key gets `403`:
+
+| Action | Endpoint |
+|---|---|
+| Turn sign-in on or off | `POST /api/auth/toggle` |
+| Acknowledge external auth | `POST /api/auth/external-ack` |
+| Save OIDC settings | `POST /api/auth/oidc` |
+| Complete a forced password change | `/force-change-password` |
+| Manage an agent's own API keys | `/api/agents/proxy/{id}/keys` |
 
 - Up to **10 keys** can exist simultaneously, each with a **device name** for identification
 - Each key is **hashed with SHA-256** - the plaintext is shown once at creation and never stored
@@ -106,8 +115,6 @@ X-Api-Key: your-key-here
 ## CSRF protection
 
 All state-changing requests (POST, PUT, PATCH, DELETE) require a CSRF token when using session authentication. The token is embedded in every HTML page and is generated once per session.
-
-API keys cannot turn sign-in on or off, acknowledge external auth, save OIDC settings or complete a forced password change. Those need a browser session.
 
 API key requests are exempt from CSRF checks only when a **valid** key is provided. A request with a missing or invalid key still requires a CSRF token.
 
