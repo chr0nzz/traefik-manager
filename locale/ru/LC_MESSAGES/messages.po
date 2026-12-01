@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-11-30 09:20-0500\n"
+"POT-Creation-Date: 2026-12-01 10:07-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -18,7 +18,6 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "Generated-By: Babel 2.18.0\n"
-"X-Generator: Weblate 2026.12.dev0\n"
 
 #. Used in the browser
 #, python-brace-format
@@ -917,6 +916,9 @@ msgstr "API-ключ отозван."
 #. Used in the browser
 msgid "API key rotated - update your agent"
 msgstr "API-ключ перевыпущен: обновите агент"
+
+msgid "API keys cannot change sign-in settings. Use the web interface."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -1862,8 +1864,8 @@ msgstr "Имена в сертификате бэкенда %(one_per_line)s"
 #, python-format
 msgid "Backend certificate names must be hostnames or URIs, got %(value)s"
 msgstr ""
-"Имена в сертификате бэкенда должны быть именами хостов или URI, получено %"
-"(value)s"
+"Имена в сертификате бэкенда должны быть именами хостов или URI, получено "
+"%(value)s"
 
 #. Used in the browser
 #, python-brace-format

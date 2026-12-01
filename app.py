@@ -188,6 +188,7 @@ _is_authenticated      = _auth._is_authenticated
 _check_inactivity      = _auth._check_inactivity
 _check_api_key         = _auth._check_api_key
 login_required         = _auth.login_required
+session_only           = _auth.session_only
 _CsrfError = _auth._CsrfError
 _git_repo_dir              = _git._git_repo_dir
 _valid_git_url             = _git._valid_git_url
@@ -1296,6 +1297,7 @@ def logout():
 
 @app.route('/force-change-password', methods=['GET', 'POST'])
 @login_required
+@session_only
 def force_change_password():
     settings = load_settings()
     if not settings.get('must_change_password', False):
@@ -1432,6 +1434,7 @@ def api_change_password():
 @app.route('/api/auth/toggle', methods=['POST'])
 @csrf_protect
 @login_required
+@session_only
 def api_auth_toggle():
 
     data    = request.get_json()
@@ -1453,6 +1456,7 @@ def api_auth_toggle():
 @app.route('/api/auth/external-ack', methods=['POST'])
 @csrf_protect
 @login_required
+@session_only
 def api_auth_external_ack():
     data = request.get_json(silent=True) or {}
     ack  = bool(data.get('auth_external_ack'))
@@ -8252,6 +8256,7 @@ def api_get_oidc():
 @app.route('/api/auth/oidc', methods=['POST'])
 @csrf_protect
 @login_required
+@session_only
 def api_save_oidc():
     try:
         data = request.get_json(silent=True) or {}

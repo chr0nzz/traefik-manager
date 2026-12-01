@@ -107,6 +107,8 @@ X-Api-Key: your-key-here
 
 All state-changing requests (POST, PUT, PATCH, DELETE) require a CSRF token when using session authentication. The token is embedded in every HTML page and is generated once per session.
 
+API keys cannot turn sign-in on or off, acknowledge external auth, save OIDC settings or complete a forced password change. Those need a browser session.
+
 API key requests are exempt from CSRF checks only when a **valid** key is provided. A request with a missing or invalid key still requires a CSRF token.
 
 ---
