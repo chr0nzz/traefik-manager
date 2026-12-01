@@ -15,7 +15,8 @@ def client(timeout=None):
 
 
 def refused(error) -> bool:
-    return getattr(getattr(error, 'response', None), 'status_code', None) == 403
+    return any(getattr(getattr(e, 'response', None), 'status_code', None) == 403
+               for e in (error, error.__context__))
 
 
 def restart(container: str):

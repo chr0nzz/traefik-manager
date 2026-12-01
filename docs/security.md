@@ -205,7 +205,7 @@ The Static Config editor lets you edit `traefik.yml` directly from the UI and re
 | `poison-pill` | TM writes a signal file to a shared volume - no Docker API access at all |
 | `socket` | TM has direct access to the Docker socket - broadest access |
 
-Poison pill grants the least access. The socket proxy needs TM 1.16.0 or newer for the documented settings; TM and agents show a notice when the proxy allows more than that. Direct socket access allows TM to interact with any container on the host.
+Poison pill grants the least access. The socket proxy needs TM 1.16.0 or newer for the documented settings; TM and agents show a notice when the proxy also lists containers, and check nothing else. Direct socket access allows TM to interact with any container on the host.
 
 If you do not use the Static Config editor, do not mount `traefik.yml` read-write and do not set `RESTART_METHOD`.
 

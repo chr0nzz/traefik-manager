@@ -71,4 +71,40 @@ given = 'unset';
 await ctx._waitForReconnect(false, (failed) => { given = failed; });
 check('a caller sees no error when the restart worked', given === undefined);
 
+function noticeContext(agent, reply) {
+    const els = {};
+    const el = (id) => (els[id] ||= { id, innerHTML: '', style: {}, querySelector: () => null });
+    const esc = (s, p = {}) => Object.entries(p).reduce((out, [k, v]) => out.replace(`{${k}}`, v), s);
+    const ctx = {
+        els, window: {}, console, _activeAgent: agent, _staticSaved: true, _staticMonaco: null, _providerMonaco: null,
+        _traefikRuntime: null, _staticRawContent: '', _staticOriginalContent: '', _staticSectionEdits: false,
+        _staticPendingChanges: false, _staticLoadedFor: null, _scCounts: {},
+        document: { getElementById: el, querySelector: () => null, querySelectorAll: () => [] },
+        t: esc, th: esc, tmHtml: (s) => s, _esc: (s) => s, _jsArg: (s) => JSON.stringify(s), _netErrText: (e, f) => f + e,
+        encodeURIComponent, requestAnimationFrame: () => {}, _updateStaticTabArrows: () => {},
+        _clearStaticPending: () => {}, _hideStaticRestartBanner: () => {}, _scLoadCounts: async () => ({}),
+        _buildStaticTabHTML: () => '', initStaticDirtyTracking: () => {}, _renderStaticSections: () => {},
+        _renderEpRuntimeWarning: () => {}, _applyStaticSettingsView: () => {}, _scApplyNoteState: () => {},
+        fetch: async (url) => ({ ok: true, status: 200, json: async () => url.startsWith('/api/traefik/runtime') ? reply : { raw: '', parsed: {} } }),
+        agentFetch: async () => ({ ok: true, json: async () => reply }),
+    };
+    vm.createContext(ctx);
+    for (const head of ['function _scNotice(', 'function _renderDockerProxyNotice(', 'async function _loadStaticFromDisk(']) {
+        vm.runInContext(grab(head), ctx);
+    }
+    return ctx;
+}
+
+const agentReply = { restart_method: 'proxy', traefik_container: 'traefik' };
+const hostReply = { method: 'proxy', runtime: 'docker', container: 'traefik' };
+for (const [who, agent, base] of [['agent', { id: 'a1' }, agentReply], ['Host', null, hostReply]]) {
+    for (const open of [true, false, undefined]) {
+        ctx = noticeContext(agent, { ...base, proxy_too_open: open });
+        await ctx._loadStaticFromDisk();
+        const html = ctx.els.staticProxyNotice ? ctx.els.staticProxyNotice.innerHTML : '';
+        check(`${who} notice with proxy_too_open ${open}`, open === true ? html.includes('CONTAINERS=0') && html.includes('ALLOW_RESTARTS=1') : html === '');
+    }
+}
+check('the page has a place for the notice', src.includes('<div id="staticProxyNotice"></div>'));
+
 process.exit(fails ? 1 : 0);

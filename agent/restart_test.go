@@ -1,9 +1,12 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
+	"log"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -115,5 +118,21 @@ func waitFor(t *testing.T, ok func() bool) {
 			t.Fatal("timed out")
 		}
 		time.Sleep(20 * time.Millisecond)
+	}
+}
+
+func TestStartupWarningFollowsWhatTheProxyAllows(t *testing.T) {
+	open := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("[]")) }))
+	defer open.Close()
+	var hits atomic.Int32
+	closed := restrictedProxy(t, http.StatusNoContent, &hits)
+	for host, want := range map[string]bool{open.URL: true, closed.URL: false} {
+		var out bytes.Buffer
+		log.SetOutput(&out)
+		(&App{cfg: &Config{RestartMethod: "proxy", DockerHost: host}}).warnIfProxyTooOpen()
+		log.SetOutput(os.Stderr)
+		if got := strings.Contains(out.String(), "allows more than restarting Traefik"); got != want {
+			t.Fatalf("%s: want %v, got %q", host, want, out.String())
+		}
 	}
 }

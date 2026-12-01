@@ -1,6 +1,8 @@
 import http.server
 import logging
 import os
+import subprocess
+import sys
 import threading
 
 import pytest
@@ -62,11 +64,26 @@ def test_restart_does_not_inspect_the_container(proxy, monkeypatch, method):
     assert not [p for m, p in proxy.seen if m == 'GET' and 'containers' in p]
 
 
-@pytest.mark.parametrize('code', [403, 404, 500])
-def test_a_refused_restart_is_reported(proxy, code):
+@pytest.mark.parametrize('code,hint', [(403, 'ALLOW_RESTARTS=1'), (404, 'TRAEFIK_CONTAINER'), (500, 'TRAEFIK_CONTAINER')])
+def test_a_refused_restart_is_reported(proxy, client, code, hint):
     proxy.restart_code = code
-    ok, err = tm.trigger_traefik_restart()
-    assert ok is False and 'TRAEFIK_CONTAINER' in err
+    with tm.app.test_request_context():
+        ok, err = tm.trigger_traefik_restart()
+    assert ok is False and hint in err
+    r = client.post('/api/static/restart', headers={'X-CSRF-Token': 'testtoken'})
+    assert r.status_code == 500 and hint in r.get_json()['error']
+
+
+@pytest.mark.parametrize('listing', [True, False])
+def test_the_startup_warning_follows_what_the_proxy_allows(proxy, tmp_path, listing):
+    proxy.listing = listing
+    (tmp_path / 'dynamic.yml').write_text('http: {}\n')
+    env = {**os.environ, 'SETTINGS_PATH': str(tmp_path / 'manager.yml'), 'CONFIG_PATHS': str(tmp_path / 'dynamic.yml'),
+           'BACKUP_DIR': str(tmp_path / 'backups')}
+    proc = subprocess.run([sys.executable, '-c', 'import core.monitor as m; m.start = lambda: False; import app'],
+                          cwd=ROOT, env=env, capture_output=True, text=True, timeout=120)
+    assert proc.returncode == 0, proc.stderr
+    assert ('allows more than restarting Traefik' in proc.stdout + proc.stderr) is listing
 
 
 def test_refused_labels_are_logged_with_the_settings_to_use(proxy, caplog, monkeypatch):

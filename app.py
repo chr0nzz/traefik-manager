@@ -2727,14 +2727,18 @@ def openapi_yaml():
         return send_from_directory('static', 'openapi.yaml')
 
 
-def _restart_via_docker() -> bool:
+def _restart_via_docker() -> str:
     try:
         _docker_api.restart(_get_traefik_container())
         logger.info(f"Restarted Traefik container: {_get_traefik_container()!r}")
-        return True
+        return ''
     except Exception as e:
         logger.error(f"Docker restart failed: {e}")
-        return False
+        if _docker_api.refused(e):
+            return gettext('Docker restart failed: %(detail)s', detail=gettext(
+                'the Docker socket proxy refused the restart, set ALLOW_RESTARTS=1 and POST=1 on it'))
+        return gettext('Docker restart failed - check DOCKER_HOST and TRAEFIK_CONTAINER (%(container)s)',
+                       container=repr(_get_traefik_container()))
 
 def _restart_via_signal_file() -> bool:
     try:
@@ -2751,9 +2755,8 @@ def _restart_via_signal_file() -> bool:
 def trigger_traefik_restart() -> tuple:
     method = _get_restart_method()
     if method in ('proxy', 'socket'):
-        ok = _restart_via_docker()
-        return ok, ('' if ok else gettext('Docker restart failed - check DOCKER_HOST and TRAEFIK_CONTAINER (%(container)s)',
-                                          container=repr(_get_traefik_container())))
+        err = _restart_via_docker()
+        return not err, err
     if method == 'poison-pill':
         ok = _restart_via_signal_file()
         return ok, ('' if ok else gettext('Signal file write failed - check SIGNAL_FILE_PATH (%(path)s)',
