@@ -34,20 +34,16 @@ def targets_agent_keys(agent: dict, path: str) -> bool:
     full = base + '/' + path.lstrip('/')
     try:
         sent = urlsplit(requests.Request('GET', full).prepare().url).path
-        prefix = urlsplit(base).path
     except (ValueError, requests.exceptions.RequestException):
         return True
-    for current in (prefix + '/' + path, sent):
-        for _ in range(_DECODE_ROUNDS):
-            if any(_names_agent_keys(p) for p in (current, re.split(r'[?#]', current, maxsplit=1)[0])):
-                return True
-            decoded = unquote(current)
-            if decoded == current:
-                break
-            current = decoded
-        else:
+    for _ in range(_DECODE_ROUNDS):
+        if any(_names_agent_keys(p) for p in (sent, re.split(r'[?#]', sent, maxsplit=1)[0])):
             return True
-    return False
+        decoded = unquote(sent)
+        if decoded == sent:
+            return False
+        sent = decoded
+    return True
 
 
 def _agent_request(agent: dict, method: str, path: str, **kwargs):

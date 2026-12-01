@@ -99,6 +99,12 @@ def test_the_refusal_explains_itself(agent, anon_client):
     assert r.status_code == 403 and 'agent keys' in r.get_json()['error']
 
 
+def test_the_path_judged_is_the_one_sent():
+    assert agents_http.targets_agent_keys({'url': 'http://a:8090/api/keys?x='}, '/api/configs') is True
+    assert agents_http.targets_agent_keys({'url': 'http://a:8090/?x='}, '/api/keys') is False
+    assert agents_http.targets_agent_keys({'url': 'http://a:8090/api'}, '/keys') is True
+
+
 def test_endless_encoding_is_refused():
     path = '/api/' + '%' + '25' * 30 + '41'
     assert agents_http.targets_agent_keys({'url': 'http://a:8090'}, path) is True
