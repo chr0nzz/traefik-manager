@@ -86,7 +86,8 @@ The TOTP secret is encrypted at rest using Fernet symmetric encryption. The encr
 ## API keys
 
 API keys are used by the mobile app and scripts to access the API without a browser session. A key
-grants the same access as a signed-in session - there are no per-key scopes - so a valid key can
+grants the same access as a signed-in session, apart from managing an agent's own API keys, which
+needs a session. There are no per-key scopes, so a valid key can
 create, edit and delete routes, middlewares and services. Treat keys like passwords and revoke any
 you no longer use.
 

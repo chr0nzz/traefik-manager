@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-11-30 09:20-0500\n"
+"POT-Creation-Date: 2026-12-01 10:15-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/traefik-manager/"
@@ -17,7 +17,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
 "Generated-By: Babel 2.18.0\n"
-"X-Generator: Weblate 2026.12.dev0\n"
 
 #. Used in the browser
 #, python-brace-format
@@ -891,6 +890,9 @@ msgstr "Clé d’API révoquée."
 #. Used in the browser
 msgid "API key rotated - update your agent"
 msgstr "La clé d’API a été renouvelée - mettez à jour votre agent"
+
+msgid "API keys cannot manage agent keys. Use the web interface."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -12853,8 +12855,8 @@ msgid ""
 "it cannot run fails when Traefik starts, so test first."
 msgstr ""
 "Traefik 3.8+. Exécute les plugins qui ne choisissent pas eux-mêmes de "
-"moteur. Un plugin qu’il ne peut pas exécuter échoue au démarrage de Traefik "
-": testez donc au préalable."
+"moteur. Un plugin qu’il ne peut pas exécuter échoue au démarrage de "
+"Traefik : testez donc au préalable."
 
 msgid ""
 "Traefik 3.8+. The backend certificate must carry one of these names. A value "

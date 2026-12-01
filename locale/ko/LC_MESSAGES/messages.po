@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-11-30 09:20-0500\n"
+"POT-Creation-Date: 2026-12-01 10:15-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -17,7 +17,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "Generated-By: Babel 2.18.0\n"
-"X-Generator: Weblate 2026.12.dev0\n"
 
 #. Used in the browser
 #, python-brace-format
@@ -148,9 +147,9 @@ msgid ""
 "also listens on, so Traefik would not start. Change one of the ports or turn "
 "off HTTP/3 on %(h3)s."
 msgstr ""
-"%(h3)s 엔트리포인트는 UDP 포트 %(port)s에서 HTTP/3를 제공하는데 UDP "
-"엔트리포인트 %(udp)s도 같은 포트에서 수신하므로 Traefik이 시작되지 않습니다. "
-"포트 중 하나를 변경하거나 %(h3)s 엔트리포인트의 HTTP/3를 끄세요."
+"%(h3)s 엔트리포인트는 UDP 포트 %(port)s에서 HTTP/3를 제공하는데 UDP 엔트리포"
+"인트 %(udp)s도 같은 포트에서 수신하므로 Traefik이 시작되지 않습니다. 포트 중 "
+"하나를 변경하거나 %(h3)s 엔트리포인트의 HTTP/3를 끄세요."
 
 #, python-format
 msgid ""
@@ -743,7 +742,8 @@ msgstr ""
 msgid ""
 "A retry expression cannot be used when buffering is off for requests or "
 "responses"
-msgstr "요청 또는 응답의 버퍼링이 꺼져 있으면 재시도 표현식을 사용할 수 없습니다"
+msgstr ""
+"요청 또는 응답의 버퍼링이 꺼져 있으면 재시도 표현식을 사용할 수 없습니다"
 
 #, python-format
 msgid ""
@@ -855,6 +855,9 @@ msgstr "API 키를 폐기했습니다."
 #. Used in the browser
 msgid "API key rotated - update your agent"
 msgstr "API 키 교체됨 - 에이전트를 업데이트하세요"
+
+msgid "API keys cannot manage agent keys. Use the web interface."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -1776,7 +1779,8 @@ msgstr "백엔드 인증서 이름 %(one_per_line)s"
 
 #, python-format
 msgid "Backend certificate names must be hostnames or URIs, got %(value)s"
-msgstr "백엔드 인증서 이름은 호스트 이름 또는 URI여야 합니다. 입력값: %(value)s"
+msgstr ""
+"백엔드 인증서 이름은 호스트 이름 또는 URI여야 합니다. 입력값: %(value)s"
 
 #. Used in the browser
 #, python-brace-format
@@ -4267,8 +4271,8 @@ msgid ""
 "Entrypoint address must be a port such as :443, optionally with a host and /"
 "tcp or /udp, got %(value)s"
 msgstr ""
-"엔트리포인트 주소는 :443과 같은 포트여야 하며 호스트와 /tcp 또는 /udp를 "
-"선택적으로 포함할 수 있습니다. 입력값: %(value)s"
+"엔트리포인트 주소는 :443과 같은 포트여야 하며 호스트와 /tcp 또는 /udp를 선택"
+"적으로 포함할 수 있습니다. 입력값: %(value)s"
 
 #. Used in the browser
 msgid "Entrypoint labels"
@@ -6583,17 +6587,17 @@ msgid ""
 "Needs Gatekeeper v1.0.2 or newer. Older versions ignore the rule and let in "
 "everyone who is signed in."
 msgstr ""
-"Gatekeeper v1.0.2 이상이 필요합니다. 이전 버전은 규칙을 무시하고 로그인한 "
-"모든 사용자를 들여보냅니다."
+"Gatekeeper v1.0.2 이상이 필요합니다. 이전 버전은 규칙을 무시하고 로그인한 모"
+"든 사용자를 들여보냅니다."
 
 msgid ""
 "Needs Traefik 3.8 or newer. Records carry every header, including "
 "Authorization and Cookie. Treat the tap services and their storage as "
 "holding secrets."
 msgstr ""
-"Traefik 3.8 이상이 필요합니다. 기록에는 Authorization 및 Cookie를 포함한 "
-"모든 헤더가 담깁니다. tap 서비스와 해당 저장소는 비밀 정보를 보관하는 것으로 "
-"취급하세요."
+"Traefik 3.8 이상이 필요합니다. 기록에는 Authorization 및 Cookie를 포함한 모"
+"든 헤더가 담깁니다. tap 서비스와 해당 저장소는 비밀 정보를 보관하는 것으로 취"
+"급하세요."
 
 #. Used in the browser
 #, python-brace-format
@@ -12251,41 +12255,40 @@ msgid ""
 "Traefik 3.8+. Closes the connection to the backend when nothing is read or "
 "written for this long. Adds forwardingTimeouts via a named serversTransport."
 msgstr ""
-"Traefik 3.8+. 이 시간 동안 읽기나 쓰기가 없으면 백엔드 연결을 닫습니다. "
-"이름이 지정된 serversTransport를 통해 forwardingTimeouts를 추가합니다."
+"Traefik 3.8+. 이 시간 동안 읽기나 쓰기가 없으면 백엔드 연결을 닫습니다. 이름"
+"이 지정된 serversTransport를 통해 forwardingTimeouts를 추가합니다."
 
 #. Used in the browser
 msgid ""
 "Traefik 3.8+. On by default. Turn it off to get a new key with every renewal."
 msgstr ""
-"Traefik 3.8+. 기본적으로 켜져 있습니다. 갱신할 때마다 새 키를 받으려면 "
-"끄세요."
+"Traefik 3.8+. 기본적으로 켜져 있습니다. 갱신할 때마다 새 키를 받으려면 끄세"
+"요."
 
 msgid ""
 "Traefik 3.8+. Replaces the entry point's respondingTimeouts for this route. "
 "0 means no timeout. Leave the write timeout empty or 0 on routes that stream "
 "responses."
 msgstr ""
-"Traefik 3.8+. 이 라우트에서 엔트리포인트의 respondingTimeouts를 대체합니다. "
-"0은 시간 제한이 없음을 뜻합니다. 응답을 스트리밍하는 라우트에서는 쓰기 시간 "
-"제한을 비워 두거나 0으로 두세요."
+"Traefik 3.8+. 이 라우트에서 엔트리포인트의 respondingTimeouts를 대체합니다. 0"
+"은 시간 제한이 없음을 뜻합니다. 응답을 스트리밍하는 라우트에서는 쓰기 시간 제"
+"한을 비워 두거나 0으로 두세요."
 
 #. Used in the browser
 msgid ""
 "Traefik 3.8+. Runs plugins that do not pick an engine themselves. A plugin "
 "it cannot run fails when Traefik starts, so test first."
 msgstr ""
-"Traefik 3.8+. 자체적으로 엔진을 지정하지 않은 플러그인을 실행합니다. 이 "
-"엔진이 실행할 수 없는 플러그인은 Traefik 시작 시 실패하므로 먼저 "
-"테스트하세요."
+"Traefik 3.8+. 자체적으로 엔진을 지정하지 않은 플러그인을 실행합니다. 이 엔진"
+"이 실행할 수 없는 플러그인은 Traefik 시작 시 실패하므로 먼저 테스트하세요."
 
 msgid ""
 "Traefik 3.8+. The backend certificate must carry one of these names. A value "
 "with a colon is matched as a URI, anything else as a DNS name. Adds "
 "peerCertSANs via a named serversTransport."
 msgstr ""
-"Traefik 3.8+. 백엔드 인증서에 이 이름 중 하나가 있어야 합니다. 콜론이 있는 "
-"값은 URI로, 그 외의 값은 DNS 이름으로 비교합니다. 이름이 지정된 "
+"Traefik 3.8+. 백엔드 인증서에 이 이름 중 하나가 있어야 합니다. 콜론이 있는 값"
+"은 URI로, 그 외의 값은 DNS 이름으로 비교합니다. 이름이 지정된 "
 "serversTransport를 통해 peerCertSANs를 추가합니다."
 
 msgid "Traefik 3.8+. The body is not held in memory first."
