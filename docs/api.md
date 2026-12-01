@@ -1978,7 +1978,9 @@ Register a new agent. `name` and `url` are required, and most other agent fields
 
 Update an agent's config fields (name, URL, paths, restart method, Traefik API basic auth, CrowdSec, git backup, visible tabs, `install_method`). Send only the fields you want to change. Secrets sent as `""` or `"***"` keep their stored value, including `traefik_api_password`. `name` is trimmed to 100 characters.
 
-`404` for an unknown id. `400` for an empty `name`, for a `url` with no scheme or no host, or if the git branch collides with the Host's or another agent's.
+Changing `url` (after trimming and dropping trailing slashes) needs `current_api_key`, the agent's current API key, in the same request. It is not stored and is ignored when the URL is unchanged.
+
+`403` with `code` `agent_key_required` (no key sent) or `agent_key_invalid` (wrong key), and nothing is saved. `429` after 10 wrong keys per hour from one address for one agent. `404` for an unknown id. `400` for an empty `name`, for a `url` with no scheme or no host, or if the git branch collides with the Host's or another agent's.
 
 ::: warning
 `traefik_api_password` is stored unencrypted in `agents.yml`. The agent API key, CrowdSec API key, CrowdSec machine password and git token are all encrypted; this one is not.
@@ -2004,7 +2006,7 @@ Check connectivity to an agent by calling its `/health`.
 { "ok": true, "latency_ms": 12, "version": "1.5.1", "status": 200 }
 ```
 
-If the agent is unreachable, `ok` is `false`, `latency_ms` is `-1` and `error` names the cause, such as `connection refused`, `DNS name agent.example.com does not resolve`, `connection timed out` or `TLS handshake failed (wrong version number)`. A certificate Traefik Manager does not trust returns `TLS verification failed - the agent certificate is not trusted by Traefik Manager` with the verification reason in parentheses, such as `self-signed certificate` or `unable to get local issuer certificate`.
+If the agent is unreachable, `ok` is `false`, `latency_ms` is `-1` and `error` names the cause, such as `connection refused`, `DNS name agent.example.com does not resolve`, `connection timed out` or `TLS handshake failed (wrong version number)`. A certificate Traefik Manager does not trust returns `TLS verification failed - the agent certificate is not trusted by Traefik Manager` with the verification reason in parentheses, such as `self-signed certificate` or `unable to get local issuer certificate`. An agent URL that answers with a redirect returns `ok: false` with an error asking for the final URL; redirects are not followed.
 
 ---
 

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-11-30 09:20-0500\n"
+"POT-Creation-Date: 2026-12-01 10:10-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/traefik-manager/"
@@ -17,7 +17,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "Generated-By: Babel 2.18.0\n"
-"X-Generator: Weblate 2026.12.dev0\n"
 
 #. Used in the browser
 #, python-brace-format
@@ -1830,8 +1829,8 @@ msgstr "Namen in het backendcertificaat %(one_per_line)s"
 #, python-format
 msgid "Backend certificate names must be hostnames or URIs, got %(value)s"
 msgstr ""
-"Namen in het backendcertificaat moeten hostnamen of URI’s zijn, ontvangen: %"
-"(value)s"
+"Namen in het backendcertificaat moeten hostnamen of URI’s zijn, ontvangen: "
+"%(value)s"
 
 #. Used in the browser
 #, python-brace-format
@@ -4332,6 +4331,9 @@ msgstr "Voer de 6-cijferige code in."
 #. Used in the browser
 msgid "Enter the Traefik API URL."
 msgstr "Voer de Traefik-API-URL in."
+
+msgid "Enter the current agent API key to change the URL."
+msgstr ""
 
 msgid "Enter the current code from your authenticator app."
 msgstr "Voer de huidige code uit je authenticator-app in."
@@ -11579,6 +11581,15 @@ msgstr ""
 "Het Traefik-entrypoint waaraan de router wordt gekoppeld, zoals benoemd in "
 "je statische configuratie - meestal %(websecure)s of %(https)s."
 
+msgid "The agent API key is incorrect."
+msgstr ""
+
+#, python-format
+msgid ""
+"The agent URL answers with a redirect (HTTP %(status)s). Set it to the final "
+"URL, for example https:// instead of http://"
+msgstr ""
+
 #, python-format
 msgid ""
 "The agent reads CrowdSec from its %(own_container_environment)s, not from "
@@ -12576,6 +12587,9 @@ msgstr "Te veel mislukte tweefactorcodes. Probeer het later opnieuw."
 
 msgid "Too many requests to the agent, try again in a moment"
 msgstr "Te veel verzoeken aan de agent, probeer het zo opnieuw"
+
+msgid "Too many wrong agent API keys. Try again later."
+msgstr ""
 
 msgid "Too many wrong codes. Enter your password again."
 msgstr "Te veel foute codes. Voer je wachtwoord opnieuw in."

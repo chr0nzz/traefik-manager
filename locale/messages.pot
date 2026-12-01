@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-11-30 09:20-0500\n"
+"POT-Creation-Date: 2026-12-01 10:10-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3997,6 +3997,9 @@ msgstr ""
 
 #. Used in the browser
 msgid "Enter the Traefik API URL."
+msgstr ""
+
+msgid "Enter the current agent API key to change the URL."
 msgstr ""
 
 msgid "Enter the current code from your authenticator app."
@@ -10619,6 +10622,15 @@ msgid ""
 "config - commonly %(websecure)s or %(https)s."
 msgstr ""
 
+msgid "The agent API key is incorrect."
+msgstr ""
+
+#, python-format
+msgid ""
+"The agent URL answers with a redirect (HTTP %(status)s). Set it to the "
+"final URL, for example https:// instead of http://"
+msgstr ""
+
 #, python-format
 msgid ""
 "The agent reads CrowdSec from its %(own_container_environment)s, not from"
@@ -11381,6 +11393,9 @@ msgid "Too many failed two-factor codes. Try again later."
 msgstr ""
 
 msgid "Too many requests to the agent, try again in a moment"
+msgstr ""
+
+msgid "Too many wrong agent API keys. Try again later."
 msgstr ""
 
 msgid "Too many wrong codes. Enter your password again."

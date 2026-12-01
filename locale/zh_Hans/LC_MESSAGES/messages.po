@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-11-30 09:20-0500\n"
+"POT-Creation-Date: 2026-12-01 10:10-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -17,7 +17,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "Generated-By: Babel 2.18.0\n"
-"X-Generator: Weblate 2026.12.dev0\n"
 
 #. Used in the browser
 #, python-brace-format
@@ -127,8 +126,8 @@ msgid ""
 "also listens on, so Traefik would not start. Change one of the ports or turn "
 "off HTTP/3 on %(h3)s."
 msgstr ""
-"%(h3)s 在 UDP 端口 %(port)s 上提供 HTTP/3，而 UDP 入口点 %(udp)s 也监听此端口"
-"，因此 Traefik 将无法启动。更改其中一个端口，或关闭 %(h3)s 上的 HTTP/3。"
+"%(h3)s 在 UDP 端口 %(port)s 上提供 HTTP/3，而 UDP 入口点 %(udp)s 也监听此端"
+"口，因此 Traefik 将无法启动。更改其中一个端口，或关闭 %(h3)s 上的 HTTP/3。"
 
 #, python-format
 msgid ""
@@ -4078,6 +4077,9 @@ msgstr "请输入 6 位验证码。"
 msgid "Enter the Traefik API URL."
 msgstr "请输入 Traefik API URL。"
 
+msgid "Enter the current agent API key to change the URL."
+msgstr ""
+
 msgid "Enter the current code from your authenticator app."
 msgstr "输入身份验证器应用中的当前验证码。"
 
@@ -4129,8 +4131,8 @@ msgid ""
 "Entrypoint address must be a port such as :443, optionally with a host and /"
 "tcp or /udp, got %(value)s"
 msgstr ""
-"入口点地址必须是端口（例如 :443），可选择附带主机以及 /tcp 或 /udp，当前为 %"
-"(value)s"
+"入口点地址必须是端口（例如 :443），可选择附带主机以及 /tcp 或 /udp，当前为 "
+"%(value)s"
 
 #. Used in the browser
 msgid "Entrypoint labels"
@@ -6398,8 +6400,8 @@ msgid ""
 "Needs Gatekeeper v1.0.2 or newer. Older versions ignore the rule and let in "
 "everyone who is signed in."
 msgstr ""
-"需要 Gatekeeper v1.0.2 或更高版本。旧版本会忽略此规则，并放行所有已登录的用户"
-"。"
+"需要 Gatekeeper v1.0.2 或更高版本。旧版本会忽略此规则，并放行所有已登录的用"
+"户。"
 
 msgid ""
 "Needs Traefik 3.8 or newer. Records carry every header, including "
@@ -10921,6 +10923,15 @@ msgstr ""
 "要将路由器挂载到的 Traefik 入口点，名称与静态配置中一致：通常为 "
 "%(websecure)s 或 %(https)s。"
 
+msgid "The agent API key is incorrect."
+msgstr ""
+
+#, python-format
+msgid ""
+"The agent URL answers with a redirect (HTTP %(status)s). Set it to the final "
+"URL, for example https:// instead of http://"
+msgstr ""
+
 #, python-format
 msgid ""
 "The agent reads CrowdSec from its %(own_container_environment)s, not from "
@@ -11750,6 +11761,9 @@ msgstr "双重验证码错误次数过多。请稍后重试。"
 
 msgid "Too many requests to the agent, try again in a moment"
 msgstr "对 Agent 的请求过多，请稍后重试"
+
+msgid "Too many wrong agent API keys. Try again later."
+msgstr ""
 
 msgid "Too many wrong codes. Enter your password again."
 msgstr "错误验证码次数过多。重新输入您的密码。"

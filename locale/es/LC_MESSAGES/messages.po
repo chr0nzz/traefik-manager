@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-11-30 09:20-0500\n"
+"POT-Creation-Date: 2026-12-01 10:10-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -17,7 +17,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "Generated-By: Babel 2.18.0\n"
-"X-Generator: Weblate 2026.12.dev0\n"
 
 #. Used in the browser
 #, python-brace-format
@@ -4338,6 +4337,9 @@ msgstr "Introduce el código de 6 dígitos."
 #. Used in the browser
 msgid "Enter the Traefik API URL."
 msgstr "Introduce la URL de la API de Traefik."
+
+msgid "Enter the current agent API key to change the URL."
+msgstr ""
 
 msgid "Enter the current code from your authenticator app."
 msgstr "Introduce el código actual de tu app de autenticación."
@@ -11608,6 +11610,15 @@ msgstr ""
 "El entrypoint de Traefik al que se vincula el router, con el nombre de tu "
 "configuración estática: normalmente %(websecure)s o %(https)s."
 
+msgid "The agent API key is incorrect."
+msgstr ""
+
+#, python-format
+msgid ""
+"The agent URL answers with a redirect (HTTP %(status)s). Set it to the final "
+"URL, for example https:// instead of http://"
+msgstr ""
+
 #, python-format
 msgid ""
 "The agent reads CrowdSec from its %(own_container_environment)s, not from "
@@ -12611,6 +12622,9 @@ msgstr ""
 
 msgid "Too many requests to the agent, try again in a moment"
 msgstr "Demasiadas solicitudes al agente, inténtalo de nuevo en un momento"
+
+msgid "Too many wrong agent API keys. Try again later."
+msgstr ""
 
 msgid "Too many wrong codes. Enter your password again."
 msgstr "Demasiados códigos incorrectos. Vuelve a introducir tu contraseña."
