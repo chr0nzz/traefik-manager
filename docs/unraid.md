@@ -133,7 +133,7 @@ Edit `traefik.yml` from the UI: entrypoints, certificate resolvers, providers, p
 
 ### Method 1: Socket proxy (recommended)
 
-Run a Docker socket proxy container (e.g. `tecnativa/docker-socket-proxy:v0.5.0`) and point Traefik Manager at it:
+Run a Docker socket proxy container (e.g. `tecnativa/docker-socket-proxy:3.4`) and point Traefik Manager at it:
 
 | Variable | Value |
 |---|---|

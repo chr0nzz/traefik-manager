@@ -135,6 +135,23 @@ def test_a_refused_lookup_still_reads_as_docker_with_the_poison_pill(proxy, clie
     assert client.get('/api/traefik/runtime').get_json()['runtime'] == 'docker'
 
 
+def test_every_proxy_example_pins_the_same_image():
+    import re
+    pinned = set()
+    for base, _, names in [*os.walk(os.path.join(ROOT, 'docs')), *os.walk(os.path.join(ROOT, 'static', 'js'))]:
+        if any(part in ('node_modules', 'dist', 'cache') for part in base.split(os.sep)):
+            continue
+        for name in names:
+            if not name.endswith(('.md', '.js', '.vue')):
+                continue
+            with open(os.path.join(base, name), encoding='utf-8') as fh:
+                text = fh.read()
+            for ref in re.findall(r"image: '?tecnativa/docker-socket-proxy([^\s'\\]*)", text):
+                assert re.fullmatch(r':3\.4@sha256:[0-9a-f]{64}', ref), (name, ref)
+                pinned.add(ref)
+    assert len(pinned) == 1
+
+
 def test_every_proxy_example_uses_the_restart_only_settings():
     found = [os.path.join('docs', n) for n in os.listdir(os.path.join(ROOT, 'docs')) if n.endswith('.md')]
     found += [os.path.join('static', 'js', n) for n in os.listdir(os.path.join(ROOT, 'static', 'js')) if n.endswith('.js')]

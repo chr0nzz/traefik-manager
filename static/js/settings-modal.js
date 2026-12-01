@@ -3126,7 +3126,7 @@ function agentCfgChanged() {
     if (proxyName) compose += `\n    networks:\n      - ${proxyNet}`;
 
     if (proxyName) {
-        compose += `\n\n  ${proxyName}:\n    image: tecnativa/docker-socket-proxy:v0.5.0\n    restart: unless-stopped\n    environment:\n      ALLOW_RESTARTS: 1\n      POST: 1\n      CONTAINERS: 0\n      EVENTS: 0\n    volumes:\n      - /var/run/docker.sock:/var/run/docker.sock:ro\n    networks:\n      - ${proxyNet}`;
+        compose += `\n\n  ${proxyName}:\n    image: tecnativa/docker-socket-proxy:3.4@sha256:027f9fa5ee70be5836eeaa10ce889d7a83f34a8db16a7f412818b92997e0beab\n    restart: unless-stopped\n    environment:\n      ALLOW_RESTARTS: 1\n      POST: 1\n      CONTAINERS: 0\n      EVENTS: 0\n    volumes:\n      - /var/run/docker.sock:/var/run/docker.sock:ro\n    networks:\n      - ${proxyNet}`;
         if (proxyPort !== '2375') compose += `\n    expose:\n      - "${proxyPort}"`;
     }
 

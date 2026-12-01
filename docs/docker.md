@@ -155,7 +155,7 @@ Traefik Manager restarts Traefik through a Docker socket proxy. These settings n
 ```yaml
 services:
   socket-proxy:
-    image: tecnativa/docker-socket-proxy:v0.5.0
+    image: tecnativa/docker-socket-proxy:3.4@sha256:027f9fa5ee70be5836eeaa10ce889d7a83f34a8db16a7f412818b92997e0beab
     container_name: socket-proxy
     restart: unless-stopped
     environment:
