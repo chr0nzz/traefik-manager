@@ -149,3 +149,10 @@ def test_every_proxy_example_uses_the_restart_only_settings():
         if 'ALLOW_RESTARTS' in text:
             checked += 1
     assert checked >= 6
+
+
+def test_tm_cli_finds_restart_support_in_the_image():
+    import pathlib
+    import re
+    source = pathlib.Path(__file__).resolve().parent.parent / 'core' / 'docker_api.py'
+    assert re.search(r'^def restart\(container', source.read_text(), re.M)
