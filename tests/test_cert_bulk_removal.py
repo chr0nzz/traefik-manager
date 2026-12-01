@@ -52,7 +52,7 @@ def test_the_restart_screen_can_hand_back_instead_of_reloading():
     assert 'location.reload()' in body, 'the static config editor still needs the full reload'
     certs = _read('static', 'js', 'certs.js')
     send = certs[certs.index('async function _sendCertRemoval('):certs.index('async function _loadCertUsage(')]
-    assert '_waitForReconnect(false, () => back(body.removed))' in send
+    assert '_waitForReconnect(false, (failed) => {' in send and 'if (!failed) { back(body.removed); return; }' in send
     assert 'refreshCertsTab()' in send, 'the tab still shows the certificate that was just removed otherwise'
     assert 'location.reload' not in send
 
