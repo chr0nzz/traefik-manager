@@ -89,6 +89,8 @@ API keys are used by the mobile app and scripts to access the API without a brow
 can create, edit and delete routes, middlewares and services, and there are no per-key scopes.
 Treat keys like passwords and revoke any you no longer use.
 
+A key can also edit, add and remove agents, rotate an agent's key and restore backups. Traefik Manager sends configuration files to the agents it manages, and those files can contain credentials such as basic auth hashes.
+
 These need a browser session, an API key gets `403`:
 
 | Action | Endpoint |
