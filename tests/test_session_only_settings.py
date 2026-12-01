@@ -74,6 +74,6 @@ def test_an_invalid_key_is_still_unauthenticated(keyed):
 
 
 def test_without_sign_in_a_browser_still_changes_settings(keyed, client):
-    settings_mod.update_settings(auth_enabled=False)
+    settings_mod.update_settings(auth_enabled=False, oidc_enabled=False)
     assert post_json(client, '/api/auth/external-ack', {'auth_external_ack': True}).status_code == 200
     assert post_json(client, '/api/auth/toggle', {'auth_enabled': True}).status_code == 200
