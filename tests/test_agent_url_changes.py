@@ -2,6 +2,9 @@ import hashlib
 import http.server
 import json
 import logging
+import os
+import shutil
+import subprocess
 import threading
 
 import pytest
@@ -11,6 +14,7 @@ from core import agents_http, monitor
 from core import settings as settings_mod
 from tests.conftest import tm
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEY = 'tm-agent-url-key'
 OLD = 'http://a1:8090'
 NEW = 'https://elsewhere.example.com'
@@ -53,6 +57,7 @@ def put(request, client, keyed):
     ({'current_api_key': '***'}, 'agent_key_invalid'),
     ({'current_api_key': 'clé'}, 'agent_key_invalid'),
     ({'current_api_key': ['right-key']}, 'agent_key_invalid'),
+    ({'current_api_key': '\ud800'}, 'agent_key_invalid'),
 ])
 def test_a_new_url_without_the_right_key_saves_nothing(put, extra, code):
     before = _stored()
@@ -108,6 +113,29 @@ def test_wrong_keys_are_limited_without_blocking_other_edits(put):
     assert put({'url': NEW, 'current_api_key': 'right-key'}).status_code == 429
     assert put({'name': 'still editable', 'url': OLD}).status_code == 200
     assert _stored()['url'] == OLD
+
+
+def test_an_odd_wrong_key_counts_towards_the_limit(put):
+    for _ in range(10):
+        assert put({'url': NEW, 'current_api_key': '\ud800'}).status_code == 403
+    assert put({'url': NEW, 'current_api_key': 'right-key'}).status_code == 429
+
+
+@pytest.mark.parametrize('body', [[], ['url'], 'url', '', 5, 0, True, False])
+def test_a_body_that_is_not_an_object_is_refused(put, body):
+    before = _stored()
+    r = put(body)
+    assert r.status_code == 400 and r.get_json()['error']
+    assert _stored() == before
+
+
+def test_an_agent_url_edit_sends_the_key_only_when_the_url_changed():
+    node = shutil.which('node')
+    if not node:
+        pytest.skip('node is not installed, run scripts/test_agent_url_key.mjs where it is')
+    proc = subprocess.run([node, os.path.join(ROOT, 'scripts', 'test_agent_url_key.mjs')], cwd=ROOT,
+                          capture_output=True, text=True, timeout=120)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
 
 
 class _Redirecting(http.server.BaseHTTPRequestHandler):

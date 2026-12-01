@@ -8632,7 +8632,7 @@ def _agent_url_change_refusal(target: dict, data: dict):
         return jsonify({'ok': False, 'code': 'agent_key_required',
                         'error': gettext('Enter the current agent API key to change the URL.')}), 403
     stored = str(target.get('api_key') or '').strip()
-    if not stored or not hmac.compare_digest(given.encode(), stored.encode()):
+    if not stored or not hmac.compare_digest(given.encode('utf-8', 'surrogatepass'), stored.encode('utf-8', 'surrogatepass')):
         logger.warning(f"Agent URL change refused for {request.remote_addr}, the agent key does not match")
         return jsonify({'ok': False, 'code': 'agent_key_invalid',
                         'error': gettext('The agent API key is incorrect.')}), 403
@@ -8661,7 +8661,10 @@ _agent_key_failure_limit = limiter.shared_limit(
 @login_required
 @_agents_locked
 def api_agents_update(agent_id):
-    data    = request.get_json(silent=True) or {}
+    data    = request.get_json(silent=True)
+    if data is not None and not isinstance(data, dict):
+        return jsonify({'ok': False, 'error': gettext('Invalid request body')}), 400
+    data    = data or {}
     agents  = load_agents()
     if 'url' in data:
         url_err = _agent_url_error(str(data.get('url', '')).strip())
