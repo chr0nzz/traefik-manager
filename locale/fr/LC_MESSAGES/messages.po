@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-11-30 09:20-0500\n"
+"POT-Creation-Date: 2026-12-01 10:05-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/traefik-manager/"
@@ -17,7 +17,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
 "Generated-By: Babel 2.18.0\n"
-"X-Generator: Weblate 2026.12.dev0\n"
 
 #. Used in the browser
 #, python-brace-format
@@ -9456,6 +9455,11 @@ msgstr "Redémarrer Traefik pour activer"
 msgid "Restart failed (HTTP {status})"
 msgstr "Échec du redémarrage (HTTP {status})"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Restart failed: {error}"
+msgstr ""
+
 msgid "Restart method"
 msgstr "Méthode de redémarrage"
 
@@ -10705,6 +10709,13 @@ msgstr "Définissez votre mot de passe permanent"
 #. Used in the browser
 #, python-brace-format
 msgid ""
+"Set {containers}, {restarts} and {post} on the socket proxy, then recreate "
+"it."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
 "Set {crowdsec_machine_id} and {crowdsec_machine_password} alongside the "
 "bouncer key. The two credentials are complementary rather than tiered: "
 "CrowdSec refuses the machine token on {v1_decisions}, so both must be "
@@ -11723,6 +11734,10 @@ msgstr ""
 "Le mot de passe Docker et Swarm, le jeton Knative et les en-têtes du "
 "fournisseur HTTP ne sont pas masqués dans les journaux de débogage, les "
 "dumps de support et les statistiques d’utilisation"
+
+#. Used in the browser
+msgid "The Docker socket proxy allows more than a restart needs"
+msgstr ""
 
 #, python-format
 msgid ""
@@ -12853,8 +12868,8 @@ msgid ""
 "it cannot run fails when Traefik starts, so test first."
 msgstr ""
 "Traefik 3.8+. Exécute les plugins qui ne choisissent pas eux-mêmes de "
-"moteur. Un plugin qu’il ne peut pas exécuter échoue au démarrage de Traefik "
-": testez donc au préalable."
+"moteur. Un plugin qu’il ne peut pas exécuter échoue au démarrage de "
+"Traefik : testez donc au préalable."
 
 msgid ""
 "Traefik 3.8+. The backend certificate must carry one of these names. A value "

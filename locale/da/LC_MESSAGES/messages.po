@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-11-30 09:20-0500\n"
+"POT-Creation-Date: 2026-12-01 10:05-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -17,7 +17,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "Generated-By: Babel 2.18.0\n"
-"X-Generator: Weblate 2026.12.dev0\n"
 
 #. Used in the browser
 #, python-brace-format
@@ -9236,6 +9235,11 @@ msgstr "Genstart Traefik for at aktivere"
 msgid "Restart failed (HTTP {status})"
 msgstr "Genstart mislykkedes (HTTP {status})"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Restart failed: {error}"
+msgstr ""
+
 msgid "Restart method"
 msgstr "Genstartsmetode"
 
@@ -10443,6 +10447,13 @@ msgstr "Angiv din permanente adgangskode"
 #. Used in the browser
 #, python-brace-format
 msgid ""
+"Set {containers}, {restarts} and {post} on the socket proxy, then recreate "
+"it."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
 "Set {crowdsec_machine_id} and {crowdsec_machine_password} alongside the "
 "bouncer key. The two credentials are complementary rather than tiered: "
 "CrowdSec refuses the machine token on {v1_decisions}, so both must be "
@@ -11418,6 +11429,10 @@ msgid ""
 msgstr ""
 "Docker- og Swarm-adgangskoden, Knative-tokenet og HTTP-providerens headers "
 "maskeres ikke i debuglogs, supportdumps og brugsstatistik"
+
+#. Used in the browser
+msgid "The Docker socket proxy allows more than a restart needs"
+msgstr ""
 
 #, python-format
 msgid ""

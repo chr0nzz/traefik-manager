@@ -363,7 +363,12 @@ async function _sendCertRemoval(list, server) {
             return;
         }
         if (canWait) {
-            _waitForReconnect(false, () => back(body.removed));
+            _waitForReconnect(false, (failed) => {
+                if (!failed) { back(body.removed); return; }
+                const removed = body.removed || list.length;
+                stop(tn('Removed {n} certificate, but Traefik did not restart: {error}. The change is undone until it does.', 'Removed {n} certificates, but Traefik did not restart: {error}. The change is undone until it does.', removed, { error: failed }));
+                refreshCertsTab();
+            });
             return;
         }
         back(body.removed);

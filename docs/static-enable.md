@@ -89,11 +89,13 @@ services:
       - socket-proxy-net
 
   socket-proxy:
-    image: tecnativa/docker-socket-proxy
+    image: tecnativa/docker-socket-proxy:v0.5.0
     restart: unless-stopped
     environment:
-      CONTAINERS: 1
+      ALLOW_RESTARTS: 1
       POST: 1
+      CONTAINERS: 0
+      EVENTS: 0
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
@@ -103,6 +105,8 @@ networks:
   socket-proxy-net:
     internal: true
 ```
+
+These settings need Traefik Manager 1.16.0 or newer. The proxy allows restarting, stopping and killing any container, but not creating containers. `traefik-manager.*` container labels cannot be read through it, so set `STATIC_CONFIG_PATH`, `TRAEFIK_CONTAINER` and `RESTART_METHOD` explicitly.
 
 Docker Compose merges this with your existing `docker-compose.yml` on every `up`.
 

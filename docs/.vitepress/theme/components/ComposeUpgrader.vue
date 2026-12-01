@@ -82,12 +82,14 @@ function upgrade() {
       }
 
       doc.services['socket-proxy'] = {
-        image: 'tecnativa/docker-socket-proxy',
+        image: 'tecnativa/docker-socket-proxy:v0.5.0',
         container_name: 'socket-proxy',
         restart: 'unless-stopped',
         environment: {
-          CONTAINERS: 1,
+          ALLOW_RESTARTS: 1,
           POST: 1,
+          CONTAINERS: 0,
+          EVENTS: 0,
         },
         volumes: ['/var/run/docker.sock:/var/run/docker.sock:ro'],
         networks: ['socket-proxy-net'],

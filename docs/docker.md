@@ -150,17 +150,19 @@ Mount `traefik.yml` read-write (no `:ro`), set `STATIC_CONFIG_PATH`, and set `RE
 
 ### Method 1: Socket proxy (recommended)
 
-A Docker socket proxy limits Traefik Manager to container restart operations.
+Traefik Manager restarts Traefik through a Docker socket proxy. These settings need Traefik Manager 1.16.0 or newer. The proxy allows restarting, stopping and killing any container, but not creating containers. `traefik-manager.*` container labels cannot be read through it, so set `STATIC_CONFIG_PATH`, `TRAEFIK_CONTAINER` and `RESTART_METHOD` explicitly.
 
 ```yaml
 services:
   socket-proxy:
-    image: ghcr.io/tecnativa/docker-socket-proxy:latest
+    image: tecnativa/docker-socket-proxy:v0.5.0
     container_name: socket-proxy
     restart: unless-stopped
     environment:
-      - CONTAINERS=1
+      - ALLOW_RESTARTS=1
       - POST=1
+      - CONTAINERS=0
+      - EVENTS=0
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
