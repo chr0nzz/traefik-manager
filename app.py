@@ -5149,6 +5149,9 @@ def api_get_settings():
     s.pop('traefik_api_password', None)
     s.pop('otp_secret', None)
     s.pop('agents', None)
+    s.pop('api_keys', None)
+    s.pop('api_key_hash', None)
+    s.pop('admin_password_fp', None)
     s['traefik_api_password_set'] = bool(load_settings().get('traefik_api_password', ''))
     s['auth_enabled']             = _auth_enabled()
     s['oidc_active']            = _oidc_active()
@@ -5278,7 +5281,8 @@ def api_save_settings():
         result = load_settings()
         for _k in ('password_hash', 'oidc_client_secret', 'crowdsec_api_key',
                    'crowdsec_machine_password', 'traefik_api_password', 'git_backup_token',
-                   'webhook_password', 'otp_secret', 'agents'):
+                   'webhook_password', 'otp_secret', 'agents', 'api_keys', 'api_key_hash',
+                   'admin_password_fp'):
             result.pop(_k, None)
         result['notification_channels'] = _redact_channels(result.get('notification_channels'))
         return jsonify({'success': True, 'settings': result})
@@ -8868,6 +8872,9 @@ def api_agents_proxy(agent_id, path):
         elif request.data:
             kwargs['data'] = request.data
         agent_path = '/api/' + path.lstrip('/')
+        if _check_api_key() and _agen.targets_agent_keys(agent, agent_path):
+            logger.warning(f"API key request for agent keys refused from {request.remote_addr}")
+            return jsonify({'ok': False, 'error': gettext('API keys cannot manage agent keys. Use the web interface.')}), 403
         if request.query_string:
             kwargs['params'] = request.query_string
         resp = _agent_request(agent, request.method, agent_path, **kwargs)

@@ -2569,6 +2569,8 @@ paths:
 
         The agent's status code and body are returned as-is. Method, query string and
         JSON body are forwarded; GET, POST, PUT, DELETE and PATCH are accepted.
+
+        The agent's `keys` endpoints need a session.
       parameters:
         - name: agent_id
           in: path
@@ -2583,6 +2585,8 @@ paths:
       responses:
         "200":
           description: Whatever the agent returned
+        "403":
+          description: An API key was used for the agent's `keys` endpoints
         "404":
           description: Agent not found
         "502":

@@ -1,4 +1,7 @@
+import posixpath
+import re
 from io import StringIO
+from urllib.parse import unquote, urlsplit
 
 import requests
 
@@ -25,6 +28,39 @@ def _agent_by_id(agent_id: str):
         if a.get('id') == agent_id:
             return a
     return None
+
+_DECODE_ROUNDS = 8
+
+
+def _path_readings(path: str):
+    cleaned = re.sub(r'[\x00-\x20\x7f]', '', path)
+    for text in (path, cleaned, cleaned.replace('\\', '/')):
+        parts = [p for p in text.lower().split('/') if p]
+        for segments in (parts, [p.split(';', 1)[0] for p in parts]):
+            yield [p for p in segments if p not in ('', '.')]
+            yield posixpath.normpath('/' + '/'.join(segments)).strip('/').split('/')
+
+
+def _names_agent_keys(path: str) -> bool:
+    return any(('api', 'keys') in zip(segments, segments[1:]) for segments in _path_readings(path))
+
+
+def targets_agent_keys(agent: dict, path: str) -> bool:
+    base = str(agent.get('url', '')).rstrip('/')
+    full = base + '/' + path.lstrip('/')
+    try:
+        sent = urlsplit(requests.Request('GET', full).prepare().url).path
+    except (ValueError, requests.exceptions.RequestException):
+        return True
+    for _ in range(_DECODE_ROUNDS):
+        if any(_names_agent_keys(p) for p in (sent, re.split(r'[?#]', sent, maxsplit=1)[0])):
+            return True
+        decoded = unquote(sent)
+        if decoded == sent:
+            return False
+        sent = decoded
+    return True
+
 
 def _agent_request(agent: dict, method: str, path: str, **kwargs):
     url = agent['url'].rstrip('/') + '/' + path.lstrip('/')
