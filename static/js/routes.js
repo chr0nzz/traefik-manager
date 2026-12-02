@@ -508,6 +508,14 @@ async function _applyRoute38(app) {
     if (seq === _route38Seq) gate(_atLeast38(parts));
 }
 
+function _routerTimeoutRows(app, liveRouter) {
+    const live = (liveRouter && typeof liveRouter.respondingTimeouts === 'object' && liveRouter.respondingTimeouts) || {};
+    const read = String((app && app.routerReadTimeout) || live.readTimeout || '');
+    const write = String((app && app.routerWriteTimeout) || live.writeTimeout || '');
+    if (!read && !write) return [];
+    return [[t('Router timeouts'), t('read {read}, write {write}', { read: read || '-', write: write || '-' }), false]];
+}
+
 function _applyStreamingPreset(on) {
     const section = document.getElementById('streamingPresetSection');
     if (!section) return;
@@ -2605,6 +2613,7 @@ function renderDetailPanel(app, protocol, liveRouter, liveService, entrypoints, 
         [t('Entry Points'), _dList(routerEPs), true],
         [tc('label', 'Service'), app.service_name || '-', false],
         [tc('label', 'Priority'), String(priority), false],
+        ...(protocol === 'http' ? _routerTimeoutRows(app, liveRouter) : []),
     ];
 
     

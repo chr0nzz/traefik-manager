@@ -50,6 +50,11 @@ Route, service and middleware names accept anything Traefik does, except `@ / , 
 
 Click a card, or **More - View Details**. The panel shows a traffic flow diagram (entry points, router, service), then Router Details, TLS, Middlewares and Service sections, filled from the Traefik API where it is reachable. Middleware chips open the middleware they name.
 
+| Section | Traefik 3.8 rows, shown when set |
+|---|---|
+| Router Details | Router timeouts |
+| Service | Backend timeouts, backend server name (SNI), backend certificate names |
+
 When Traefik is not serving the route, a banner says why: the API is unreachable, Traefik has loaded nothing at all from the file provider (usually the two containers do not share the config path, or `providers.file` is not watching it), or Traefik is serving other file routes but not this one.
 
 If the routes cannot be loaded for the selected server at all, the Routes and Middlewares grids are emptied and a banner names that server and the error, so nothing left on screen belongs to the server you switched away from.
