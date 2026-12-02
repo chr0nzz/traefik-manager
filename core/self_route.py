@@ -1,7 +1,7 @@
 import os
 import threading
 
-from core import config, env, locks
+from core import config, docker_api, env, locks
 from core.env import logger
 
 SELF_ROUTE_FILENAME = 'traefik-manager-self.yml'
@@ -105,8 +105,7 @@ def _detect_self_route_domain() -> str:
 
 def _detect_self_route_from_own_labels() -> tuple[str, str]:
     try:
-        import docker as _docker
-        client = _docker.from_env()
+        client = docker_api.client()
         own_id = os.environ.get('HOSTNAME', '')
         for c in client.containers.list():
             if not (c.id.startswith(own_id) or 'traefik-manager' in c.name):
@@ -123,8 +122,9 @@ def _detect_self_route_from_own_labels() -> tuple[str, str]:
                     svc_url = v
             if domain:
                 return domain, svc_url or 'http://traefik-manager:5000'
-    except Exception:
-        pass
+    except Exception as e:
+        if docker_api.refused(e):
+            logger.info("The Docker API refused to list containers, so the Traefik Manager route is not detected from labels")
     return '', ''
 
 

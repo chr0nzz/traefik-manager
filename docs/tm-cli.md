@@ -6,25 +6,123 @@ Install Traefik and Traefik Manager with a single interactive command. It instal
 curl -fsSL https://get-traefik.xyzlab.dev | bash
 ```
 
-`tm` lands in `/usr/local/bin`. Re-running the one-liner updates `tm` and opens `tm install`, which detects an existing install and offers to update or reconfigure it. Installs made by the old `setup.sh` are adopted automatically: run any `tm` command in the install directory (or pass `--dir`) for Docker installs; the Linux service and binary agent are picked up by any `tm` command when no Docker install is found, or by `tm install` with the same mode. Their secrets stay where they are until the first `tm reconfigure`, which moves them to `.env` (or the agent env file for the binary agent).
+`tm` lands in `/usr/local/bin`. Re-running the one-liner updates `tm` and opens `tm install`, which detects an existing install and offers to update or reconfigure it. Installs made by the old `setup.sh` are adopted automatically: run any `tm` command in the install directory (or pass `--dir`) for Docker installs; the Linux service and binary agent are picked up by any `tm` command when no other install and no `tm-state.yml` is found, or by `tm install` with the same mode. See [Finding the install](#finding-the-install). Their secrets stay where they are until the first `tm reconfigure`, which moves them to `.env` (or the agent env file for the binary agent).
 
 ## Managing the install
 
 | Command | What it does |
 |---|---|
-| `tm status` | Mode, directory, services, URLs, health, release channel |
-| `tm update` | Pulls images, `git pull`, or downloads the agent binary, then restarts. On a Linux service install it skips reinstalling dependencies and rebuilding assets when git reports no change, `--force` does it anyway. `--channel beta` and `--channel stable` switch release channel, see [Beta releases](beta.md) |
+| `tm status` | Mode, directory, Traefik and CrowdSec versions, services, URLs, health, release channel |
+| `tm update [app\|traefik\|crowdsec]` | Updates the install and the Traefik and CrowdSec tm manages, then restarts. On a Linux service install it skips reinstalling dependencies and rebuilding assets when git reports no change, `--force` does it anyway. `--channel beta` and `--channel stable` switch release channel, see [Release channel](#release-channel). See [Updating Traefik and CrowdSec](#updating-traefik-and-crowdsec) and [Update result](#update-result) |
 | `tm logs [service]` | Follows the logs (`--no-follow`, `-n <lines>`) |
 | `tm restart`, `tm start`, `tm stop` | Whole install, or one service |
 | `tm password` | Prints the temporary password from the logs |
 | `tm reconfigure [--section <id>]` | Re-runs the wizard pre-filled, regenerates the files it wrote, restarts (`--list` shows the sections) |
 | `tm add crowdsec` | Adds CrowdSec to an existing install |
-| `tm doctor` | Checks Docker, ports, DNS, `acme.json`, health endpoints, CrowdSec |
+| `tm doctor` | Checks Docker, ports, DNS, `acme.json`, socket proxy settings, health endpoints, CrowdSec |
 | `tm uninstall` | Stops the services and removes the files tm wrote, keeping any you changed. `--purge` also removes configs, data and volumes |
 | `tm uninstall --self` | Removes `tm` itself. Any installs keep running, they just stop being managed |
 | `tm self-update` | Updates `tm` itself |
 
 Commands find the install from `--dir` or `TM_DIR`, then the current directory, then the installs `tm` already knows about.
+
+### Finding the install
+
+| Found through | Used when |
+|---|---|
+| `--dir`, `TM_DIR` | Always. Check the directory first when it belongs to another user |
+| Current directory | The directory, `.tm`, `.tm/state.yml` and `docker-compose.yml` belong to you or root, are not symbolic links, and only their owner can change them. Group write is accepted for the owner's private group. Otherwise `tm` stops and asks for `--dir` |
+| `~/.config/tm/installs.yml`, `TM_REGISTRY` | The file belongs to you or root and only its owner can change it. Otherwise `tm` stops and asks for `--dir` |
+| `/etc/traefik-manager/tm-state.yml`, `/etc/traefik-manager-agent/tm-state.yml` | Your list of installs is empty. The same rules apply |
+
+| Case | What to do |
+|---|---|
+| `sudo tm` in a directory that belongs to your user | Pass `--dir`: `sudo tm update --dir ~/traefik-stack` |
+| Docker install moved to another directory | Change `dir` in its `.tm/state.yml`. The file is only used for the directory it is in |
+| Compose file on a host with a Linux service or agent binary | Not adopted while that install's `tm-state.yml` cannot be used: fix or move that file first |
+| Compose file in the directory the Linux service runs from | `tm` uses the Linux service install, from its `tm-state.yml` or, when there is none, from the systemd unit. A `tm-state.yml` that names another directory is refused |
+
+### Update result
+
+`tm update` exits with code 1 when the app it just updated is not running, keeps restarting, or stopped answering on its own port. It waits up to 90 seconds, saves its state, prints the status and rolls nothing back: check `tm logs`. An app that runs but that `tm` cannot reach is not an error.
+
+A Linux service update that fails during the build is finished by the next `tm update`, also when git reports no change.
+
+### Release channel
+
+| Rule | Detail |
+|---|---|
+| Switch | `tm update --channel beta` or `tm update --channel stable`, also with `tm update app`. Not with `--check`, `traefik` or `crowdsec` |
+| Saved | As soon as the image tag or branch is switched, also when the update fails afterwards |
+| Beta installs from tm 1.16.0 or older | Run `tm update --channel beta` once, so the channel is saved |
+
+See [Beta](beta.md).
+
+### Linux service user
+
+A Linux service install builds as the user that owns the install directory and runs the service, never as root.
+
+| Case | What tm does |
+|---|---|
+| New install as root with `native.service_user: false` | Refused: run `tm` as the user it should run as, without `sudo`, or set `native.service_user: true` |
+| Directory tm gives to the service user | Used when it does not exist yet, or already belongs to that user. No symbolic links in the path, parent directories owned by root and not writable by others |
+| Existing install directory | Used when empty, or a checkout of the Traefik Manager repository |
+| Install directory owner and service user differ, or one is root | `tm update` stops and prints the steps to change the user |
+| `native.service_user` changed while the service runs as another user | Refused, with the same steps |
+| `traefik-manager.service` missing | Written again only for the user that owns the install directory |
+
+`tm` does not move an install to another user. Follow [Changing the service user](https://github.com/chr0nzz/tm-cli#changing-the-service-user) in the tm CLI README, then run `tm reconfigure --section user`.
+
+### Socket proxy
+
+`restart.method: proxy` adds a `socket-proxy` service to `full`, `tm-docker` and `agent-docker-traefik`:
+
+| Setting | Value |
+|---|---|
+| Image | `tecnativa/docker-socket-proxy:3.4`, pinned by digest |
+| `ALLOW_RESTARTS` | `1` |
+| `POST` | `1` |
+| `CONTAINERS` | `0` |
+| `EVENTS` | `0` |
+
+| Install | What to do |
+|---|---|
+| Created by an earlier tm | Update Traefik Manager to 1.16.0 or newer, then run `tm reconfigure`. `tm doctor` and `tm status` show when this applies |
+| Traefik Manager older than 1.16.0 | `tm install` and `tm reconfigure` pull the newer image first and stop if it is still older |
+| Your own proxy, shared with other services | Check what they need before changing it |
+
+### Updating Traefik and CrowdSec
+
+| Command | What it does |
+|---|---|
+| `tm update` | App, Traefik and CrowdSec |
+| `tm update app` | Traefik Manager or the agent only |
+| `tm update traefik` | Traefik only |
+| `tm update crowdsec` | CrowdSec only |
+| `tm update --check` | Shows installed and latest versions, changes nothing |
+
+| Install | Traefik | CrowdSec |
+|---|---|---|
+| Docker modes | Pulls and recreates the `traefik` service | Pulls and recreates the `crowdsec` service |
+| Traefik + Traefik Manager (Linux services) | Replaces `/usr/local/bin/traefik` | Upgrades the `crowdsec` package |
+| Traefik Manager only (Linux service), agent binary | After `--adopt` | When tm installed it, or after `--adopt` |
+
+| Flag | What it does |
+|---|---|
+| `--adopt` | Records a native Traefik (systemd unit and binary) or CrowdSec that tm did not install, so tm updates it |
+| `--major` | Lets Traefik move to a new major version. Without it tm stays on the newest release of the installed major |
+| `--pin v3.8` | Keeps Traefik on a line (`v3`, `v3.8`) or an exact version (`v3.8.1`). `--unpin` removes it |
+| `--hub` | Also runs `cscli hub update` and `cscli hub upgrade` |
+
+| Step | Traefik binary | CrowdSec package |
+|---|---|---|
+| Download | Release from GitHub, SHA-256 verified | apt, dnf, yum or zypper, only the `crowdsec` package. On Arch run `pacman -Syu` |
+| Keep | `traefik.prev`, with its owner and file capabilities | - |
+| Restart | The unit tm recorded | `crowdsec`, when the version changed |
+| Check | `/ping` within 30 seconds, or the unit staying active when Traefik has no ping endpoint | `cscli lapi status` |
+| On failure | Restores `traefik.prev` | Reports the error |
+
+A Docker image pinned to a tag in `docker-compose.yml` is pulled at that tag, and `tm update` says so.
 
 ### Removing tm
 
@@ -309,7 +407,7 @@ Unlike mode 1, Traefik Manager itself gets no hostname and no Traefik route. Rea
 
 ### What tm installs
 
-- Downloads the latest Traefik release for this architecture, verifies its SHA-256, and installs `/usr/local/bin/traefik`. The version is recorded so `tm update` can compare
+- Downloads the latest Traefik release for this architecture, verifies its SHA-256, and installs `/usr/local/bin/traefik`, which `tm update` keeps up to date
 - Creates the `traefik-manager` system user. Traefik and Traefik Manager both run as it, which is what makes certificate removal work here: `acme.json` stays mode 600 and is owned by the user that writes it
 - Writes `traefik.service` (with a systemd watchdog) and `traefik-manager.service`, plus `traefik-restart.path` and `traefik-restart.service` when a restart is needed
 - Adds `/etc/logrotate.d/traefik`, rotating the access log daily and keeping 14
@@ -358,7 +456,7 @@ tm restart
 
 ### Updating
 
-`tm update` pulls the app as the `traefik-manager` user, reinstalls dependencies, rebuilds the assets and restarts the service. It then checks for a newer Traefik release, keeps the old binary as `traefik.prev`, and rolls back to it if Traefik stops answering `/ping` within 30 seconds.
+`tm update` pulls the app as the `traefik-manager` user, reinstalls dependencies, rebuilds the assets and restarts the service. It then updates Traefik and CrowdSec, see [Updating Traefik and CrowdSec](#updating-traefik-and-crowdsec).
 
 ### Uninstalling
 
@@ -479,7 +577,7 @@ Numbered sections (General, Service user, Dynamic config, Optional mounts) end w
 - **Install directory** - where the app is cloned (default: `/opt/traefik-manager`)
 - **Data directory** - config and backups (default: `/var/lib/traefik-manager`)
 - **Port** - default: 5000
-- **Dedicated system user** - creates a `traefik-manager` system user to run the service (recommended)
+- **Dedicated system user** - creates a `traefik-manager` system user to run the service (recommended). Changing it later is manual, see [Linux service user](#linux-service-user)
 - **Dynamic config layout** - single file (default: `/etc/traefik/dynamic.yml`) or directory (default: `/etc/traefik/conf.d`)
 
 **Optional mounts** - asks for host paths to each:

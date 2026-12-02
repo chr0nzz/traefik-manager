@@ -24,7 +24,7 @@ What it does:
    staggered expiries (two of them for domains no router serves, so **Select
    unused** has something to find), and a generated JSON access log
    (`gen_data.py`).
-2. Boots Traefik v3.6 + Traefik Manager on a private docker network so live
+2. Boots Traefik v3.8 + Traefik Manager on a private docker network so live
    stats, entry points and router status are real. Traefik gets a copy of the
    dynamic config without `certResolver` so no router shows an ACME error.
 3. Logs in through the real login page (password `screenshots`) and drives
@@ -32,9 +32,8 @@ What it does:
    dark and light (`capture.mjs` - 40 views per theme). Certificate removal is
    shot as far as the confirmation, which is then cancelled, so nothing is
    deleted and Traefik is never restarted.
-4. Resizes to 1920x1080, installs into `docs/public/images/` under the
-   existing names, and rebuilds both README carousel GIFs
-   (`install_images.py`).
+4. Resizes to 1920x1080 and installs into `docs/public/images/` under the
+   existing names (`install_images.py`).
 
 Not covered: all mobile screenshots. Everything runs in throwaway containers
 and a temp dir; review the git diff before committing.

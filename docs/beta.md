@@ -16,6 +16,12 @@ tm update --channel beta
 
 `tm` remembers the channel, so a plain `tm update` keeps you where you are. `tm status` shows which channel an install is on, which is worth including in a bug report.
 
+::: warning Already on beta
+An install switched to beta with tm 1.16.0 or older: after updating `tm`, run `tm update --channel beta` once so the channel is saved.
+:::
+
+`--channel` works with `tm update` and `tm update app`. See [Release channel](tm-cli.md#release-channel).
+
 Agents are separate installs: run the same command on each agent host you want on beta.
 
 ### By hand

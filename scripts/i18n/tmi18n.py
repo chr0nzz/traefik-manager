@@ -1,3 +1,4 @@
+import copy
 import html
 import io
 import json
@@ -188,7 +189,8 @@ SPELLING_RULES = {
     ),
 }
 SPELLING_WORD_RE = re.compile(r'(?<![\w./])[A-Za-z]+(?![\w/])')
-SPELLING_KEEP_RES = (BRACE_RE, PRINTF_RE, URL_RE, re.compile(r'\b(?:[A-Z][A-Za-z]*-)*[A-Z][A-Za-z]* header\b'))
+SPELLING_KEEP_RES = (BRACE_RE, PRINTF_RE, URL_RE, re.compile(r'\b(?:[A-Z][A-Za-z]*-)*[A-Z][A-Za-z]* header\b'),
+                     re.compile(r'(?<=[a-z,] )Authorization\b'))
 
 
 def is_source_variant(identifier):
@@ -254,6 +256,24 @@ def spelling_changes(catalog, identifier):
     return changes
 
 
+def leaked_spellings(catalog, identifier):
+    found = []
+    for message in catalog:
+        if not message.id or message.fuzzy:
+            continue
+        texts = _msgid_texts(message)
+        forms = [f for f in _msgstr_forms(message) if f]
+        if not forms or not (is_source_variant(identifier) or len(texts[0].split()) > 3):
+            continue
+        own = {respell(text, identifier) for text in texts}
+        for variant in SPELLING_RULES:
+            other = {respell(text, variant) for text in texts} - set(texts) - own
+            if variant != identifier and any(form in other for form in forms):
+                found.append(message)
+                break
+    return found
+
+
 def sync_spellings(catalog, identifier):
     changes = spelling_changes(catalog, identifier)
     for message, wanted in changes:
@@ -311,7 +331,7 @@ def update_catalogues(root=ROOT, init=()):
         variant = is_source_variant(identifier)
         if message_set(catalog) == message_set(template) and not needs_header and not (variant and spelling_changes(catalog, identifier)):
             continue
-        catalog.update(template, no_fuzzy_matching=True, update_header_comment=False)
+        catalog.update(copy.deepcopy(template), no_fuzzy_matching=True, update_header_comment=False)
         catalog.project = PROJECT
         catalog.version = app_series(root)
         catalog.msgid_bugs_address = BUGS_ADDRESS
@@ -508,6 +528,8 @@ def check_catalogue(path, identifier, template=None):
         if not message.id or message.fuzzy:
             continue
         problems.extend(check_message(message, num_plurals, rel))
+    for message in leaked_spellings(catalog, identifier):
+        problems.append(Problem(rel, f'"{_msgid_texts(message)[0][:60]}" holds the spelling of another English catalogue'))
 
     if template is not None:
         have, want = message_set(catalog), message_set(template)

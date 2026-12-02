@@ -51,3 +51,14 @@ unraid/
 Thumbs.db
 README.md
 LICENSE
+
+.openclaw/
+.openclaw-cli-images/
+.claude/
+.codex/
+.agents/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+logs/
+media/

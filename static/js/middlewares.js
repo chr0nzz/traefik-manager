@@ -47,6 +47,7 @@ function openMwModal() {
 }
 
 function _openMwPanel() {
+    _syncMw38();
     document.getElementById('mwModal').classList.add('open');
     document.getElementById('mwBackdrop').classList.add('open');
     if (!setDetailDockOpen(true)) document.body.style.overflow = 'hidden';
@@ -154,7 +155,7 @@ function _faWithLimit(yaml) {
     return lines.join('\n');
 }
 
-const _wizardTemplates = new Set(['basicAuth','digestAuth','forwardAuth','forwardAuthAuthentik','forwardAuthAuthelia','forwardAuthGatekeeper','oidcAuth','ipAllowList','ipAllowListPrivate','rateLimit','secureHeaders','corsHeaders','encodedCharacters','redirectScheme','redirectRegex','stripPrefix','addPrefix','replacePath','compress','retry','circuitBreaker','buffering','chain','inFlightReq','stripPrefixRegex','replacePathRegex','errors','contentType','grpcWeb','passTLSClientCert']);
+const _wizardTemplates = new Set(['basicAuth','digestAuth','forwardAuth','forwardAuthAuthentik','forwardAuthAuthelia','forwardAuthGatekeeper','oidcAuth','ipAllowList','ipAllowListPrivate','rateLimit','secureHeaders','corsHeaders','encodedCharacters','redirectScheme','redirectRegex','stripPrefix','addPrefix','replacePath','compress','retry','circuitBreaker','buffering','chain','inFlightReq','stripPrefixRegex','replacePathRegex','errors','contentType','grpcWeb','passTLSClientCert','tap']);
 
 const _wizKeyMap = {
     forwardAuthAuthentik: 'forwardAuth', forwardAuthAuthelia: 'forwardAuth',
@@ -169,8 +170,8 @@ function _wizIpStrategySync() {
     if (exRow)    exRow.style.display    = mode === 'excluded' ? '' : 'none';
 }
 
-async function _populateMwErrorService() {
-    const sel = document.getElementById('wizErrService');
+async function _populateMwErrorService(id = 'wizErrService') {
+    const sel = document.getElementById(id);
     if (!sel) return;
     sel.innerHTML = `<option value="">${th('Loading services…')}</option>`;
     let svcs = [];
@@ -192,6 +193,13 @@ function _showMwWizard(tpl) {
         sec.querySelectorAll('input[type=checkbox]').forEach(el => { el.checked = el.defaultChecked; });
     }
     if (key === 'errors') _populateMwErrorService();
+    if (key === 'tap') {
+        ['Req', 'Res'].forEach(p => {
+            _populateMwErrorService('wizTap' + p + 'Service');
+            const body = document.getElementById('wizTap' + p + 'Body');
+            if (body) body.style.display = document.getElementById('wizTap' + p + 'On').checked ? '' : 'none';
+        });
+    }
     if (key === 'passTLSClientCert') {
         const info = document.getElementById('wizPtcInfoFields');
         if (info) info.style.display = 'none';
@@ -258,8 +266,8 @@ function buildYamlFromWizard() {
 
     } else if (key === 'forwardAuthGatekeeper') {
         const url    = _val('wizGkUrl').replace(/\/+$/, '');
-        const policy = _val('wizGkPolicy');
-        const addr   = url ? url + '/auth/verify' + (policy ? '?policy=' + policy : '') : '';
+        const rule   = _val('wizGkRule');
+        const addr   = url ? url + '/auth/verify' + (rule ? '?rule=' + rule : '') : '';
         const trust  = _chk('wizGkTrust', false);
         const auth   = _chk('wizGkAuthorization', false);
         const hdrs   = _lines('wizGkHeaders');
@@ -410,6 +418,25 @@ function buildYamlFromWizard() {
         const retryExpr = _val('wizBufRetry');
         yaml = 'buffering:\n  maxRequestBodyBytes: ' + _val('wizBufReq','10485760') + '\n  maxResponseBodyBytes: ' + _val('wizBufRes','10485760');
         if (retryExpr) yaml += '\n  retryExpression: ' + _q(retryExpr) + '';
+        if (_chk('wizBufNoReq')) yaml += '\n  disableRequestBuffer: true';
+        if (_chk('wizBufNoRes')) yaml += '\n  disableResponseBuffer: true';
+
+    } else if (key === 'tap') {
+        const direction = (name, p) => {
+            if (!_chk('wizTap' + p + 'On')) return '';
+            const path = _val('wizTap' + p + 'Path'), timeout = _val('wizTap' + p + 'Timeout'), size = _val('wizTap' + p + 'BodySize');
+            let out = '\n  ' + name + ':\n    service: ' + _q(_val('wizTap' + p + 'Service'));
+            if (path) out += '\n    path: ' + _q(path);
+            if (timeout) out += '\n    timeout: ' + _q(timeout);
+            if (/^-?\d+$/.test(size)) out += '\n    recordBody: true\n    maxRecordBodySize: ' + size;
+            if (p === 'Res') {
+                const headers = _lines('wizTapResHeaders');
+                if (headers.length) out += '\n    requestHeaders:\n' + headers.map(h => '      - ' + _q(h)).join('\n');
+            }
+            if (_chk('wizTap' + p + 'Reject')) out += '\n    rejectOnRecordError: true';
+            return out;
+        };
+        yaml = 'tap:' + direction('request', 'Req') + direction('response', 'Res');
 
     } else if (key === 'chain') {
         const mws = _lines('wizChMiddlewares');
@@ -423,6 +450,31 @@ function buildYamlFromWizard() {
         document.getElementById('middlewareContent').value = yaml;
         if (_mwMonacoEditor) _mwMonacoEditor.setValue(yaml);
     }
+}
+
+function _wizardProblem(tpl) {
+    const val = id => (document.getElementById(id)?.value || '').trim();
+    const on = id => !!document.getElementById(id)?.checked;
+    if (tpl === 'buffering' && val('wizBufRetry') && (on('wizBufNoReq') || on('wizBufNoRes'))) {
+        return t('A retry expression cannot be used when buffering is off for requests or responses');
+    }
+    if (tpl === 'tap') {
+        const parts = ['Req', 'Res'].filter(p => on('wizTap' + p + 'On'));
+        if (!parts.length) return t('Record requests, responses or both');
+        if (parts.some(p => !val('wizTap' + p + 'Service'))) return t('Select the service the records are sent to');
+    }
+    return '';
+}
+
+async function _syncMw38() {
+    const tap = document.getElementById('mwTplTap');
+    const buf = document.getElementById('wizBuf38');
+    const gate = open => {
+        _gate38(buf, open);
+        if (tap) tap.hidden = tap.disabled = !open;
+    };
+    gate(false);
+    gate(_atLeast38(await _traefikVersionParts()));
 }
 
 function onMwConfigFileChange(sel) {
@@ -464,6 +516,8 @@ async function saveMwAjax(event) {
             const url = (document.getElementById('wizGkUrl')?.value || '').trim();
             if (!url) { showToast(t('Gatekeeper URL is required'), 'error'); return; }
         }
+        const wizProblem = _wizardProblem(tpl);
+        if (wizProblem) { showToast(wizProblem, 'error'); return; }
         buildYamlFromWizard();
     } else {
         const content = _mwMonacoEditor ? _mwMonacoEditor.getValue() : (document.getElementById('middlewareContent')?.value || '');

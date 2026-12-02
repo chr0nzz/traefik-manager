@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Traefik Manager 1.15\n"
+"Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-11-25 13:27-0500\n"
-"PO-Revision-Date: 2026-11-25 07:24+0000\n"
+"POT-Creation-Date: 2026-12-02 14:54-0500\n"
+"PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
 "web-app/cs/>\n"
@@ -134,6 +134,16 @@ msgstr "Soubor %(file)s není platné UTF-8, nic nebylo změněno"
 msgid ""
 "%(file)s was rewritten by something else while it was being saved. Try again."
 msgstr "Soubor %(file)s během ukládání přepsalo něco jiného. Zkuste to znovu."
+
+#, python-format
+msgid ""
+"%(h3)s serves HTTP/3 on UDP port %(port)s, which the UDP entrypoint %(udp)s "
+"also listens on, so Traefik would not start. Change one of the ports or turn "
+"off HTTP/3 on %(h3)s."
+msgstr ""
+"Vstupní bod %(h3)s poskytuje HTTP/3 na UDP portu %(port)s, na kterém "
+"naslouchá i UDP vstupní bod %(udp)s, takže by se Traefik nespustil. Změňte "
+"jeden z portů nebo vypněte HTTP/3 na vstupním bodu %(h3)s."
 
 #, python-format
 msgid ""
@@ -768,6 +778,14 @@ msgstr ""
 "Osobní přístupový token s právem zápisu do tohoto jednoho repozitáře. Uloží "
 "se šifrovaně a po nastavení se už nikdy nezobrazí."
 
+#. Used in the browser
+msgid ""
+"A retry expression cannot be used when buffering is off for requests or "
+"responses"
+msgstr ""
+"Výraz pro opakování nelze použít, když je bufferování požadavků nebo "
+"odpovědí vypnuto"
+
 #, python-format
 msgid ""
 "A secret was written to %(files)s in plain text. It has been encrypted in "
@@ -879,6 +897,12 @@ msgstr "API klíč odvolán."
 #. Used in the browser
 msgid "API key rotated - update your agent"
 msgstr "API klíč rotován: aktualizujte agenta"
+
+msgid "API keys cannot change sign-in settings. Use the web interface."
+msgstr ""
+
+msgid "API keys cannot manage agent keys. Use the web interface."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -1805,6 +1829,20 @@ msgid "Backend URL"
 msgstr "URL backendu"
 
 #. Used in the browser
+msgid "Backend certificate names"
+msgstr "Názvy v certifikátu backendu"
+
+#, python-format
+msgid "Backend certificate names %(one_per_line)s"
+msgstr "Názvy v certifikátu backendu %(one_per_line)s"
+
+#, python-format
+msgid "Backend certificate names must be hostnames or URIs, got %(value)s"
+msgstr ""
+"Názvy v certifikátu backendu musí být názvy hostitelů nebo URI, zadáno "
+"%(value)s"
+
+#. Used in the browser
 #, python-brace-format
 msgid "Backend degraded - {up} of {n} server up"
 msgid_plural "Backend degraded - {up} of {n} servers up"
@@ -1879,6 +1917,14 @@ msgstr "Název backendového serveru musí být název hostitele, zadáno %(valu
 
 msgid "Backend service"
 msgstr "Backendová služba"
+
+#. Used in the browser
+msgid "Backend timeouts"
+msgstr "Časové limity backendu"
+
+#, python-format
+msgid "Backend timeouts %(optional)s"
+msgstr "Časové limity backendu %(optional)s"
 
 #. Used in the browser
 #, python-brace-format
@@ -4306,6 +4352,9 @@ msgstr "Zadejte 6místný kód."
 msgid "Enter the Traefik API URL."
 msgstr "Zadejte URL API Traefiku."
 
+msgid "Enter the current agent API key to change the URL."
+msgstr ""
+
 msgid "Enter the current code from your authenticator app."
 msgstr "Zadejte aktuální kód z ověřovací aplikace."
 
@@ -4365,6 +4414,8 @@ msgid ""
 "Entrypoint address must be a port such as :443, optionally with a host and /"
 "tcp or /udp, got %(value)s"
 msgstr ""
+"Adresa vstupního bodu musí být port, například :443, volitelně s hostem a /"
+"tcp nebo /udp, zadáno %(value)s"
 
 #. Used in the browser
 msgid "Entrypoint labels"
@@ -6419,6 +6470,10 @@ msgstr "Max. nečinných spojení musí být celé číslo, zadáno %(max_idle)s
 msgid "Max idle conns per host {optional}"
 msgstr "Max. nečinných spojení na hostitele {optional}"
 
+#, python-format
+msgid "Max recorded body %(bytes)s"
+msgstr "Max. zaznamenané tělo %(bytes)s"
+
 msgid "Maximum of 10 API keys reached"
 msgstr "Dosažen maximální počet 10 API klíčů"
 
@@ -6707,6 +6762,22 @@ msgstr "Navigace"
 msgctxt "tooltip"
 msgid "Navigation"
 msgstr "Navigace"
+
+msgid ""
+"Needs Gatekeeper v1.0.2 or newer. Older versions ignore the rule and let in "
+"everyone who is signed in."
+msgstr ""
+"Vyžaduje Gatekeeper v1.0.2 nebo novější. Starší verze pravidlo ignorují a "
+"vpustí každého, kdo je přihlášen."
+
+msgid ""
+"Needs Traefik 3.8 or newer. Records carry every header, including "
+"Authorization and Cookie. Treat the tap services and their storage as "
+"holding secrets."
+msgstr ""
+"Vyžaduje Traefik 3.8 nebo novější. Záznamy obsahují všechny hlavičky včetně "
+"Authorization a Cookie. Se službami pro tap a jejich úložištěm zacházejte "
+"jako s místy, která obsahují tajné údaje."
 
 #. Used in the browser
 #, python-brace-format
@@ -8209,6 +8280,14 @@ msgstr "Plugin se používá"
 msgid "Plugin Info"
 msgstr "Informace o pluginu"
 
+#. Used in the browser
+msgid "Plugin engine"
+msgstr "Engine pluginů"
+
+#, python-format
+msgid "Plugin engine must be v1 or v2, got %(value)s"
+msgstr "Engine pluginů musí být v1 nebo v2, zadáno %(value)s"
+
 #, python-format
 msgid "Plugin installed: %(names)s"
 msgstr "Nainstalován plugin: %(names)s"
@@ -8282,10 +8361,6 @@ msgstr "Pluginy {staticPluginCount}"
 
 msgid "Poison Pill"
 msgstr "Poison Pill"
-
-#, python-format
-msgid "Policy %(optional)s"
-msgstr "Zásady %(optional)s"
 
 msgid "Poll the servers"
 msgstr "Dotazovat servery"
@@ -8703,6 +8778,16 @@ msgstr "Přijímá JSON, který si dále upravíte sami."
 msgid "Recommended"
 msgstr "Doporučeno"
 
+msgid "Record requests"
+msgstr "Zaznamenávat požadavky"
+
+#. Used in the browser
+msgid "Record requests, responses or both"
+msgstr "Zaznamenávejte požadavky, odpovědi nebo obojí"
+
+msgid "Record responses"
+msgstr "Zaznamenávat odpovědi"
+
 #. Used in the browser
 msgctxt "option"
 msgid "Redact"
@@ -8776,6 +8861,9 @@ msgid ""
 msgstr ""
 "Odmítnout spojení bez SNI nebo s neodpovídajícím SNI. Vyžaduje certifikáty "
 "bez wildcard."
+
+msgid "Reject the request when the record cannot be sent"
+msgstr "Odmítnout požadavek, když záznam nelze odeslat"
 
 msgid "Release Notes"
 msgstr "Poznámky k vydání"
@@ -9106,6 +9194,10 @@ msgstr "Časový limit požadavku"
 msgid "Request failed"
 msgstr "Požadavek se nezdařil"
 
+#, python-format
+msgid "Request headers to include %(one_per_line)s"
+msgstr "Hlavičky požadavku k zahrnutí %(one_per_line)s"
+
 msgid "Request wildcard certificate"
 msgstr "Vyžádat wildcard certifikát"
 
@@ -9217,6 +9309,11 @@ msgstr "Pro aktivaci restartujte Traefik"
 #, python-brace-format
 msgid "Restart failed (HTTP {status})"
 msgstr "Restart se nezdařil (HTTP {status})"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Restart failed: {error}"
+msgstr ""
 
 msgid "Restart method"
 msgstr "Způsob restartu"
@@ -9347,6 +9444,10 @@ msgstr ""
 "Znovupoužitelný YAML, ze kterého můžete vytvořit middleware. Vyberte ho v "
 "%(template)s ve formuláři middleware. Šablony jsou sdílené napříč všemi "
 "servery, nejen tím, který je zde vybraný."
+
+#. Used in the browser
+msgid "Reuse the private key on renewal"
+msgstr "Při obnovení znovu použít privátní klíč"
 
 #. Used in the browser
 msgid "Review the limit and save"
@@ -9634,6 +9735,14 @@ msgstr "Název routeru je povinný"
 msgid "Router priority %(optional)s"
 msgstr "Priorita routeru %(optional)s"
 
+#. Used in the browser
+msgid "Router timeouts"
+msgstr ""
+
+#, python-format
+msgid "Router timeouts %(optional)s"
+msgstr "Časové limity routeru %(optional)s"
+
 msgid ""
 "Router, service and middleware health read from Traefik itself, not from a "
 "cached copy."
@@ -9741,6 +9850,10 @@ msgstr "Pravidlo"
 msgctxt "setting"
 msgid "Rule"
 msgstr "Pravidlo"
+
+#, python-format
+msgid "Rule %(optional)s"
+msgstr "Pravidlo %(optional)s"
 
 msgid "Rule (SNI)"
 msgstr "Pravidlo (SNI)"
@@ -10147,6 +10260,10 @@ msgstr "Vyberte alespoň jeden zdroj"
 msgid "Select provider…"
 msgstr "Vyberte poskytovatele…"
 
+#. Used in the browser
+msgid "Select the service the records are sent to"
+msgstr "Vyberte službu, na kterou se záznamy odesílají"
+
 msgid "Select unused"
 msgstr "Vybrat nepoužívané"
 
@@ -10418,6 +10535,13 @@ msgstr "Nastavte si heslo"
 
 msgid "Set your permanent password"
 msgstr "Nastavte si trvalé heslo"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Set {containers}, {restarts} and {post} on the socket proxy, then recreate "
+"it."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -11005,8 +11129,17 @@ msgstr ""
 "Streamujte živé access logy Traefiku: zapněte v Traefiku access log a "
 "připojte soubor logu do tohoto kontejneru."
 
+msgid "Stream requests without buffering"
+msgstr "Streamovat požadavky bez bufferování"
+
+msgid "Stream responses without buffering"
+msgstr "Streamovat odpovědi bez bufferování"
+
 msgid "Stream routers"
 msgstr "Stream routery"
+
+msgid "Stream the request body to the mirrors"
+msgstr "Streamovat tělo požadavku do zrcadel"
 
 msgid "Strip Prefix"
 msgstr "Odebrat prefix"
@@ -11248,6 +11381,9 @@ msgstr ""
 "acme.json. Doba uchování je jedno nastavení pro oba druhy záloh, změníte ji "
 "v části Dynamická konfigurace."
 
+msgid "Tap (Traefik 3.8+)"
+msgstr "Tap (Traefik 3.8+)"
+
 #. Used in the browser
 msgctxt "label"
 msgid "Target"
@@ -11408,6 +11544,10 @@ msgstr ""
 "Heslo pro Docker a Swarm, token Knative a hlavičky poskytovatele HTTP nejsou "
 "skryty v debug logech, výpisech pro podporu a statistikách použití"
 
+#. Used in the browser
+msgid "The Docker socket proxy allows more than a restart needs"
+msgstr ""
+
 #, python-format
 msgid ""
 "The Host can back this agent up to its own repository instead, on a separate "
@@ -11452,6 +11592,15 @@ msgid ""
 msgstr ""
 "Vstupní bod Traefiku, ke kterému se router připojí, pojmenovaný jako ve vaší "
 "statické konfiguraci, obvykle %(websecure)s nebo %(https)s."
+
+msgid "The agent API key is incorrect."
+msgstr ""
+
+#, python-format
+msgid ""
+"The agent URL answers with a redirect (HTTP %(status)s). Set it to the final "
+"URL, for example https:// instead of http://"
+msgstr ""
 
 #, python-format
 msgid ""
@@ -11807,6 +11956,10 @@ msgstr ""
 
 msgid "The public address where TMA is running on the remote server."
 msgstr "Veřejná adresa, na které na vzdáleném serveru běží TMA."
+
+msgid "The read timeout of a router must not be longer than its write timeout"
+msgstr ""
+"Časový limit čtení routeru nesmí být delší než jeho časový limit zápisu"
 
 #. Used in the browser
 msgid ""
@@ -12458,6 +12611,9 @@ msgstr "Příliš mnoho chybných dvoufázových kódů. Zkuste to později."
 msgid "Too many requests to the agent, try again in a moment"
 msgstr "Příliš mnoho požadavků na agenta, zkuste to za chvíli znovu"
 
+msgid "Too many wrong agent API keys. Try again later."
+msgstr ""
+
 msgid "Too many wrong codes. Enter your password again."
 msgstr "Příliš mnoho chybných kódů. Zadejte znovu heslo."
 
@@ -12487,6 +12643,57 @@ msgstr "Trasování {otlp}"
 msgctxt "notification category"
 msgid "Traefik"
 msgstr "Traefik"
+
+msgid ""
+"Traefik 3.8+. Closes the connection to the backend when nothing is read or "
+"written for this long. Adds forwardingTimeouts via a named serversTransport."
+msgstr ""
+"Traefik 3.8+. Zavře spojení s backendem, když se po tuto dobu nic nepřečte "
+"ani nezapíše. Přidá forwardingTimeouts přes pojmenovaný serversTransport."
+
+#. Used in the browser
+msgid ""
+"Traefik 3.8+. On by default. Turn it off to get a new key with every renewal."
+msgstr ""
+"Traefik 3.8+. Ve výchozím stavu zapnuto. Vypněte, chcete-li při každém "
+"obnovení získat nový klíč."
+
+msgid ""
+"Traefik 3.8+. Replaces the entry point's respondingTimeouts for this route. "
+"0 means no timeout. Leave the write timeout empty or 0 on routes that stream "
+"responses."
+msgstr ""
+"Traefik 3.8+. Nahradí pro tuto trasu respondingTimeouts vstupního bodu. 0 "
+"znamená bez časového limitu. U tras, které streamují odpovědi, nechte časový "
+"limit zápisu prázdný nebo 0."
+
+#. Used in the browser
+msgid ""
+"Traefik 3.8+. Runs plugins that do not pick an engine themselves. A plugin "
+"it cannot run fails when Traefik starts, so test first."
+msgstr ""
+"Traefik 3.8+. Spouští pluginy, které si engine samy nevybírají. Plugin, "
+"který engine nedokáže spustit, selže při startu Traefiku, proto jej nejdříve "
+"vyzkoušejte."
+
+msgid ""
+"Traefik 3.8+. The backend certificate must carry one of these names. A value "
+"with a colon is matched as a URI, anything else as a DNS name. Adds "
+"peerCertSANs via a named serversTransport."
+msgstr ""
+"Traefik 3.8+. Certifikát backendu musí obsahovat jeden z těchto názvů. "
+"Hodnota s dvojtečkou se porovnává jako URI, cokoli jiného jako název DNS. "
+"Přidá peerCertSANs přes pojmenovaný serversTransport."
+
+msgid "Traefik 3.8+. The body is not held in memory first."
+msgstr "Traefik 3.8+. Tělo se předem neukládá do paměti."
+
+msgid ""
+"Traefik 3.8+. The size limit of that direction is not enforced, and a retry "
+"expression cannot be used."
+msgstr ""
+"Traefik 3.8+. Limit velikosti v daném směru se nevynucuje a výraz pro "
+"opakování nelze použít."
 
 #. Used in the browser
 msgid "Traefik API URL must start with http:// or https://"
@@ -13442,6 +13649,14 @@ msgid "X-XSS-Protection"
 msgstr "X-XSS-Protection"
 
 #. Used in the browser
+msgid "Yaegi v1 (default)"
+msgstr "Yaegi v1 (výchozí)"
+
+#. Used in the browser
+msgid "Yaegi v2 (experimental)"
+msgstr "Yaegi v2 (experimentální)"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Yes"
 msgstr "Ano"
@@ -14185,6 +14400,9 @@ msgstr "např. my-app"
 
 msgid "e.g. plex"
 msgstr "např. plex"
+
+msgid "empty: body not recorded"
+msgstr "prázdné: tělo se nezaznamenává"
 
 #. Used in the browser
 msgctxt "label"
@@ -15369,8 +15587,16 @@ msgstr "načteno {ago}"
 
 #. Used in the browser
 #, python-brace-format
+msgid "read {read}, write {write}"
+msgstr "čtení {read}, zápis {write}"
+
+#. Used in the browser
+#, python-brace-format
 msgid "read {timeout}"
 msgstr "read {timeout}"
+
+msgid "read, e.g. 30s"
+msgstr "čtení, např. 30s"
 
 #. Used in the browser
 msgid "read-only"
@@ -15687,6 +15913,11 @@ msgstr ""
 #. Used in the browser
 msgid "the CLF access log has no Host field"
 msgstr "access log ve formátu CLF nemá pole Host"
+
+msgid ""
+"the Docker socket proxy refused the restart, set ALLOW_RESTARTS=1 and POST=1 "
+"on it"
+msgstr ""
 
 #. Used in the browser
 msgid "the access log carries no user agent"
@@ -16125,6 +16356,9 @@ msgstr[2] "nejhorší {b}: {n} alertů"
 #. Used in the browser
 msgid "write (0)"
 msgstr "zápis (0)"
+
+msgid "write, e.g. 60s"
+msgstr "zápis, např. 60s"
 
 #. Used in the browser
 msgctxt "label"

@@ -43,3 +43,6 @@ docs/.vitepress/cache
 static/vendor/
 static/css/tailwind.css
 agent/agent
+
+/logs/
+/media/

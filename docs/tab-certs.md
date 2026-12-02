@@ -64,7 +64,7 @@ Traefik reads `acme.json` once at startup and rewrites the whole file whenever i
 :::tabs
 == Socket proxy (recommended)
 
-Traefik Manager talks to a small proxy that only exposes container restart, so it never sees the full Docker socket. Add both services:
+Traefik Manager restarts Traefik through a small proxy and never connects to the Docker socket itself. Add both services:
 
 ```yaml
 services:
@@ -78,11 +78,13 @@ services:
       - socket-proxy-net
 
   socket-proxy:
-    image: tecnativa/docker-socket-proxy
+    image: tecnativa/docker-socket-proxy:3.4@sha256:027f9fa5ee70be5836eeaa10ce889d7a83f34a8db16a7f412818b92997e0beab
     restart: unless-stopped
     environment:
-      CONTAINERS: 1
+      ALLOW_RESTARTS: 1
       POST: 1
+      CONTAINERS: 0
+      EVENTS: 0
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
@@ -93,7 +95,7 @@ networks:
     internal: true
 ```
 
-`CONTAINERS: 1` and `POST: 1` are the only permissions needed. The `internal: true` network keeps the proxy off the internet.
+These settings need Traefik Manager 1.16.0 or newer. The proxy allows restarting, stopping and killing any container, but not creating containers. `traefik-manager.*` container labels cannot be read through it, so set `STATIC_CONFIG_PATH`, `TRAEFIK_CONTAINER` and `RESTART_METHOD` explicitly. The `internal: true` network keeps the proxy off the internet.
 
 == Poison pill
 

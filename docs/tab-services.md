@@ -56,6 +56,8 @@ An HTTP `@file` service opened from its card or detail panel shows an **Edit** b
 wrote it. Editing keeps settings the form does not manage - `sticky`, `service.middlewares`,
 mirror body options - and only replaces what you changed.
 
+On Traefik 3.8 and newer a mirroring service can stream the request body to the mirrors (`streamBody`).
+
 ### Health check
 
 A plain load balancer has a **Health check** section covering every field Traefik takes: path,
@@ -98,6 +100,8 @@ Creating, editing and deleting write to your dynamic config files, so those need
 With a remote agent selected, the same actions write to that agent's config files instead, and ownership is recorded against that server.
 
 Deleting a service a route still points at, or that another service lists as a backend, is refused and the message names them. Confirm and Traefik Manager deletes those routes, removes the service from the parents that listed it, deletes any parent left with no backends, and then deletes the service. A generated child another service still uses is kept.
+
+A service that an `errors` or `tap` middleware uses cannot be deleted until the middleware is changed. Deleting or disabling a route keeps its service while such a middleware uses it, and renaming the service updates the middleware.
 
 A weighted, mirroring or failover service cannot use itself as a backend, directly or through another service. Traefik expands such a loop forever on load and runs out of memory, so the save is refused before anything is written.
 

@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Traefik Manager 1.15\n"
+"Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-11-25 13:27-0500\n"
-"PO-Revision-Date: 2026-11-25 07:24+0000\n"
+"POT-Creation-Date: 2026-12-02 14:54-0500\n"
+"PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
 "projects/traefik-manager/web-app/zh_Hans/>\n"
@@ -119,6 +119,15 @@ msgstr "%(file)s 不是有效的 UTF-8，未做任何更改"
 msgid ""
 "%(file)s was rewritten by something else while it was being saved. Try again."
 msgstr "%(file)s 在保存期间被其他程序重写。请重试。"
+
+#, python-format
+msgid ""
+"%(h3)s serves HTTP/3 on UDP port %(port)s, which the UDP entrypoint %(udp)s "
+"also listens on, so Traefik would not start. Change one of the ports or turn "
+"off HTTP/3 on %(h3)s."
+msgstr ""
+"%(h3)s 在 UDP 端口 %(port)s 上提供 HTTP/3，而 UDP 入口点 %(udp)s 也监听此端"
+"口，因此 Traefik 将无法启动。更改其中一个端口，或关闭 %(h3)s 上的 HTTP/3。"
 
 #, python-format
 msgid ""
@@ -688,6 +697,12 @@ msgid ""
 "encrypted, and never shown again after setup."
 msgstr "对该仓库具有写入权限的个人访问令牌。加密存储，设置后不再显示。"
 
+#. Used in the browser
+msgid ""
+"A retry expression cannot be used when buffering is off for requests or "
+"responses"
+msgstr "对请求或响应关闭缓冲时，不能使用重试表达式"
+
 #, python-format
 msgid ""
 "A secret was written to %(files)s in plain text. It has been encrypted in "
@@ -795,6 +810,12 @@ msgstr "API 密钥已吊销。"
 #. Used in the browser
 msgid "API key rotated - update your agent"
 msgstr "API 密钥已轮换：请更新 Agent"
+
+msgid "API keys cannot change sign-in settings. Use the web interface."
+msgstr ""
+
+msgid "API keys cannot manage agent keys. Use the web interface."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -1680,6 +1701,18 @@ msgid "Backend URL"
 msgstr "后端 URL"
 
 #. Used in the browser
+msgid "Backend certificate names"
+msgstr "后端证书名称"
+
+#, python-format
+msgid "Backend certificate names %(one_per_line)s"
+msgstr "后端证书名称 %(one_per_line)s"
+
+#, python-format
+msgid "Backend certificate names must be hostnames or URIs, got %(value)s"
+msgstr "后端证书名称必须是主机名或 URI，当前为 %(value)s"
+
+#. Used in the browser
 #, python-brace-format
 msgid "Backend degraded - {up} of {n} server up"
 msgid_plural "Backend degraded - {up} of {n} servers up"
@@ -1736,6 +1769,14 @@ msgstr "后端服务器名称必须是主机名，实际为 %(value)s"
 
 msgid "Backend service"
 msgstr "后端服务"
+
+#. Used in the browser
+msgid "Backend timeouts"
+msgstr "后端超时"
+
+#, python-format
+msgid "Backend timeouts %(optional)s"
+msgstr "后端超时 %(optional)s"
 
 #. Used in the browser
 #, python-brace-format
@@ -4042,6 +4083,9 @@ msgstr "请输入 6 位验证码。"
 msgid "Enter the Traefik API URL."
 msgstr "请输入 Traefik API URL。"
 
+msgid "Enter the current agent API key to change the URL."
+msgstr ""
+
 msgid "Enter the current code from your authenticator app."
 msgstr "输入身份验证器应用中的当前验证码。"
 
@@ -4093,6 +4137,8 @@ msgid ""
 "Entrypoint address must be a port such as :443, optionally with a host and /"
 "tcp or /udp, got %(value)s"
 msgstr ""
+"入口点地址必须是端口（例如 :443），可选择附带主机以及 /tcp 或 /udp，当前为 "
+"%(value)s"
 
 #. Used in the browser
 msgid "Entrypoint labels"
@@ -6067,6 +6113,10 @@ msgstr "最大空闲连接数必须为整数，当前为 %(max_idle)s"
 msgid "Max idle conns per host {optional}"
 msgstr "每主机最大空闲连接数 {optional}"
 
+#, python-format
+msgid "Max recorded body %(bytes)s"
+msgstr "最大记录正文 %(bytes)s"
+
 msgid "Maximum of 10 API keys reached"
 msgstr "已达到 API 密钥上限（10 个）"
 
@@ -6351,6 +6401,21 @@ msgstr "导航"
 msgctxt "tooltip"
 msgid "Navigation"
 msgstr "导航"
+
+msgid ""
+"Needs Gatekeeper v1.0.2 or newer. Older versions ignore the rule and let in "
+"everyone who is signed in."
+msgstr ""
+"需要 Gatekeeper v1.0.2 或更高版本。旧版本会忽略此规则，并放行所有已登录的用"
+"户。"
+
+msgid ""
+"Needs Traefik 3.8 or newer. Records carry every header, including "
+"Authorization and Cookie. Treat the tap services and their storage as "
+"holding secrets."
+msgstr ""
+"需要 Traefik 3.8 或更高版本。记录包含所有标头，包括 Authorization 和 Cookie。"
+"应将 Tap 服务及其存储视为包含机密信息。"
 
 #. Used in the browser
 #, python-brace-format
@@ -7769,6 +7834,14 @@ msgstr "插件正在使用中"
 msgid "Plugin Info"
 msgstr "插件信息"
 
+#. Used in the browser
+msgid "Plugin engine"
+msgstr "插件引擎"
+
+#, python-format
+msgid "Plugin engine must be v1 or v2, got %(value)s"
+msgstr "插件引擎必须是 v1 或 v2，当前为 %(value)s"
+
 #, python-format
 msgid "Plugin installed: %(names)s"
 msgstr "已安装插件：%(names)s"
@@ -7838,10 +7911,6 @@ msgstr "插件 {staticPluginCount}"
 
 msgid "Poison Pill"
 msgstr "Poison Pill"
-
-#, python-format
-msgid "Policy %(optional)s"
-msgstr "策略 %(optional)s"
 
 msgid "Poll the servers"
 msgstr "轮询服务器"
@@ -8234,6 +8303,16 @@ msgstr "接收 JSON 正文，您可以在下游自行调整。"
 msgid "Recommended"
 msgstr "推荐"
 
+msgid "Record requests"
+msgstr "记录请求"
+
+#. Used in the browser
+msgid "Record requests, responses or both"
+msgstr "记录请求、响应或两者"
+
+msgid "Record responses"
+msgstr "记录响应"
+
 #. Used in the browser
 msgctxt "option"
 msgid "Redact"
@@ -8303,6 +8382,9 @@ msgid ""
 "Reject connections with no or mismatched SNI. Requires non-wildcard "
 "certificates."
 msgstr "拒绝未提供 SNI 或 SNI 不匹配的连接。需要非通配符证书。"
+
+msgid "Reject the request when the record cannot be sent"
+msgstr "无法发送记录时拒绝请求"
 
 msgid "Release Notes"
 msgstr "发行说明"
@@ -8601,6 +8683,10 @@ msgstr "请求超时"
 msgid "Request failed"
 msgstr "请求失败"
 
+#, python-format
+msgid "Request headers to include %(one_per_line)s"
+msgstr "要包含的请求标头 %(one_per_line)s"
+
 msgid "Request wildcard certificate"
 msgstr "申请通配符证书"
 
@@ -8708,6 +8794,11 @@ msgstr "重启 Traefik 以生效"
 #, python-brace-format
 msgid "Restart failed (HTTP {status})"
 msgstr "重启失败（HTTP {status}）"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Restart failed: {error}"
+msgstr ""
 
 msgid "Restart method"
 msgstr "重启方式"
@@ -8822,6 +8913,10 @@ msgid ""
 msgstr ""
 "可作为中间件起点的可复用 YAML。在中间件表单的 %(template)s 下选择。模板在所有"
 "服务器间共享，而不仅限于此处选中的服务器。"
+
+#. Used in the browser
+msgid "Reuse the private key on renewal"
+msgstr "续期时重复使用私钥"
 
 #. Used in the browser
 msgid "Review the limit and save"
@@ -9080,6 +9175,14 @@ msgstr "路由器名称为必填项"
 msgid "Router priority %(optional)s"
 msgstr "路由器优先级 %(optional)s"
 
+#. Used in the browser
+msgid "Router timeouts"
+msgstr ""
+
+#, python-format
+msgid "Router timeouts %(optional)s"
+msgstr "路由器超时 %(optional)s"
+
 msgid ""
 "Router, service and middleware health read from Traefik itself, not from a "
 "cached copy."
@@ -9183,6 +9286,10 @@ msgstr "规则"
 msgctxt "setting"
 msgid "Rule"
 msgstr "规则"
+
+#, python-format
+msgid "Rule %(optional)s"
+msgstr "规则 %(optional)s"
 
 msgid "Rule (SNI)"
 msgstr "规则（SNI）"
@@ -9580,6 +9687,10 @@ msgstr "至少选择一个来源"
 msgid "Select provider…"
 msgstr "选择提供者…"
 
+#. Used in the browser
+msgid "Select the service the records are sent to"
+msgstr "选择接收记录的服务"
+
 msgid "Select unused"
 msgstr "选择未使用项"
 
@@ -9847,6 +9958,13 @@ msgstr "设置密码"
 
 msgid "Set your permanent password"
 msgstr "设置永久密码"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Set {containers}, {restarts} and {post} on the socket proxy, then recreate "
+"it."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -10381,8 +10499,17 @@ msgstr ""
 "在 Traefik 中启用访问日志，并将日志文件挂载到此容器中，即可实时查看 Traefik "
 "访问日志。"
 
+msgid "Stream requests without buffering"
+msgstr "流式传输请求，不缓冲"
+
+msgid "Stream responses without buffering"
+msgstr "流式传输响应，不缓冲"
+
 msgid "Stream routers"
 msgstr "流路由器"
+
+msgid "Stream the request body to the mirrors"
+msgstr "将请求正文流式传输到镜像"
 
 msgid "Strip Prefix"
 msgstr "去除前缀"
@@ -10616,6 +10743,9 @@ msgstr ""
 "在 Traefik Manager 从 acme.json 中移除证书之前自动创建。保留期限是两种备份共"
 "用的一项设置，在动态配置下更改。"
 
+msgid "Tap (Traefik 3.8+)"
+msgstr "Tap（Traefik 3.8+）"
+
 #. Used in the browser
 msgctxt "label"
 msgid "Target"
@@ -10774,6 +10904,10 @@ msgstr ""
 "Docker 和 Swarm 密码、Knative 令牌以及 HTTP 提供者标头未在调试日志、支持转储"
 "和使用统计中脱敏"
 
+#. Used in the browser
+msgid "The Docker socket proxy allows more than a restart needs"
+msgstr ""
+
 #, python-format
 msgid ""
 "The Host can back this agent up to its own repository instead, on a separate "
@@ -10814,6 +10948,15 @@ msgid ""
 msgstr ""
 "要将路由器挂载到的 Traefik 入口点，名称与静态配置中一致：通常为 "
 "%(websecure)s 或 %(https)s。"
+
+msgid "The agent API key is incorrect."
+msgstr ""
+
+#, python-format
+msgid ""
+"The agent URL answers with a redirect (HTTP %(status)s). Set it to the final "
+"URL, for example https:// instead of http://"
+msgstr ""
 
 #, python-format
 msgid ""
@@ -11116,6 +11259,9 @@ msgstr "代理在到达后端前重定向到了 %(host)s，后端重置了连接
 
 msgid "The public address where TMA is running on the remote server."
 msgstr "TMA 在远程服务器上运行的公开地址。"
+
+msgid "The read timeout of a router must not be longer than its write timeout"
+msgstr "路由器的读取超时不得长于其写入超时"
 
 #. Used in the browser
 msgid ""
@@ -11642,6 +11788,9 @@ msgstr "双重验证码错误次数过多。请稍后重试。"
 msgid "Too many requests to the agent, try again in a moment"
 msgstr "对 Agent 的请求过多，请稍后重试"
 
+msgid "Too many wrong agent API keys. Try again later."
+msgstr ""
+
 msgid "Too many wrong codes. Enter your password again."
 msgstr "错误验证码次数过多。重新输入您的密码。"
 
@@ -11671,6 +11820,50 @@ msgstr "追踪 {otlp}"
 msgctxt "notification category"
 msgid "Traefik"
 msgstr "Traefik"
+
+msgid ""
+"Traefik 3.8+. Closes the connection to the backend when nothing is read or "
+"written for this long. Adds forwardingTimeouts via a named serversTransport."
+msgstr ""
+"Traefik 3.8+。在此时长内没有读取或写入任何数据时，关闭与后端的连接。通过命名"
+"的 serversTransport 添加 forwardingTimeouts。"
+
+#. Used in the browser
+msgid ""
+"Traefik 3.8+. On by default. Turn it off to get a new key with every renewal."
+msgstr "Traefik 3.8+。默认开启。关闭后，每次续期都会获取新密钥。"
+
+msgid ""
+"Traefik 3.8+. Replaces the entry point's respondingTimeouts for this route. "
+"0 means no timeout. Leave the write timeout empty or 0 on routes that stream "
+"responses."
+msgstr ""
+"Traefik 3.8+。为此路由替换入口点的 respondingTimeouts。0 表示不超时。在流式传"
+"输响应的路由上，将写入超时留空或设为 0。"
+
+#. Used in the browser
+msgid ""
+"Traefik 3.8+. Runs plugins that do not pick an engine themselves. A plugin "
+"it cannot run fails when Traefik starts, so test first."
+msgstr ""
+"Traefik 3.8+。运行未自行选择引擎的插件。此引擎无法运行的插件会在 Traefik 启动"
+"时失败，因此请先测试。"
+
+msgid ""
+"Traefik 3.8+. The backend certificate must carry one of these names. A value "
+"with a colon is matched as a URI, anything else as a DNS name. Adds "
+"peerCertSANs via a named serversTransport."
+msgstr ""
+"Traefik 3.8+。后端证书必须包含这些名称之一。带冒号的值按 URI 匹配，其他值按 "
+"DNS 名称匹配。通过命名的 serversTransport 添加 peerCertSANs。"
+
+msgid "Traefik 3.8+. The body is not held in memory first."
+msgstr "Traefik 3.8+。正文不会先保存在内存中。"
+
+msgid ""
+"Traefik 3.8+. The size limit of that direction is not enforced, and a retry "
+"expression cannot be used."
+msgstr "Traefik 3.8+。该方向的大小限制不会生效，且不能使用重试表达式。"
 
 #. Used in the browser
 msgid "Traefik API URL must start with http:// or https://"
@@ -12180,9 +12373,7 @@ msgstr "不支持的 git 仓库 URL 协议"
 msgid ""
 "Unsynchronized write to the sticky round tripper shared by concurrent HTTP/2 "
 "streams"
-msgstr ""
-"Unsynchronised write to the sticky round tripper shared by concurrent HTTP/2 "
-"streams"
+msgstr "对并发 HTTP/2 流共享的粘性 round tripper 的写入未同步"
 
 msgctxt "button"
 msgid "Unused"
@@ -12562,6 +12753,14 @@ msgstr "X-Frame-Options（deny）"
 msgctxt "label"
 msgid "X-XSS-Protection"
 msgstr "X-XSS-Protection"
+
+#. Used in the browser
+msgid "Yaegi v1 (default)"
+msgstr "Yaegi v1（默认）"
+
+#. Used in the browser
+msgid "Yaegi v2 (experimental)"
+msgstr "Yaegi v2（实验性）"
 
 #. Used in the browser
 msgctxt "label"
@@ -13286,6 +13485,9 @@ msgstr "例如 my-app"
 
 msgid "e.g. plex"
 msgstr "例如 plex"
+
+msgid "empty: body not recorded"
+msgstr "留空：不记录正文"
 
 #. Used in the browser
 msgctxt "label"
@@ -14436,8 +14638,16 @@ msgstr "{ago} 读取"
 
 #. Used in the browser
 #, python-brace-format
+msgid "read {read}, write {write}"
+msgstr "读取 {read}，写入 {write}"
+
+#. Used in the browser
+#, python-brace-format
 msgid "read {timeout}"
 msgstr "读取 {timeout}"
+
+msgid "read, e.g. 30s"
+msgstr "读取，例如 30s"
 
 #. Used in the browser
 msgid "read-only"
@@ -14748,6 +14958,11 @@ msgstr "该列表只包含您自己配置文件中的对象，其余对象请打
 #. Used in the browser
 msgid "the CLF access log has no Host field"
 msgstr "CLF 访问日志没有 Host 字段"
+
+msgid ""
+"the Docker socket proxy refused the restart, set ALLOW_RESTARTS=1 and POST=1 "
+"on it"
+msgstr ""
 
 #. Used in the browser
 msgid "the access log carries no user agent"
@@ -15175,6 +15390,9 @@ msgstr[0] "最严重：{b}，{n} 条告警"
 #. Used in the browser
 msgid "write (0)"
 msgstr "写入（0）"
+
+msgid "write, e.g. 60s"
+msgstr "写入，例如 60s"
 
 #. Used in the browser
 msgctxt "label"

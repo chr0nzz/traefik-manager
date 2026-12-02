@@ -145,7 +145,7 @@ let currentProto = 'http';
 
 const _svcRefMode = { http: false, tcp: false, udp: false };
 const _SVC_MANUAL_IDS = {
-    http: ['httpBackendsHead', 'httpTargetGrid', 'httpBackendRows', 'httpBackendsHint', 'httpLbAdvanced', 'httpSkipVerifyRow', 'httpServerNameRow'],
+    http: ['httpBackendsHead', 'httpTargetGrid', 'httpBackendRows', 'httpBackendsHint', 'httpLbAdvanced', 'httpSkipVerifyRow', 'httpServerNameRow', 'httpBackend38Row'],
     tcp:  ['tcpTargetGrid', 'tcpBackendRows', 'tcpBackendsFoot', 'tcpPriorityRow'],
     udp:  ['udpTargetGrid', 'udpBackendRows', 'udpBackendsFoot'],
 };
@@ -252,7 +252,8 @@ function _detectServiceRef(app, proto, svcList) {
     if (!raw || bare === app.name + '-service') return { refMode: false, raw: '' };
     const pool = window._lastRenderedApps || (typeof APP_DATA !== 'undefined' ? APP_DATA : []) || [];
     const refs = pool.filter(a => a.protocol === proto && ((a.service_name || '').split('@')[0]) === bare).length;
-    return { refMode: !svcList.includes(bare) || refs > 1, raw };
+    const savedService = app.enabled === false && (app.servers || []).length > 0;
+    return { refMode: (!svcList.includes(bare) && !savedService) || refs > 1, raw };
 }
 
 function setProtocol(proto) {
@@ -485,6 +486,36 @@ function _resetStreamingPreset() {
     _renderStreamingState(false);
 }
 
+const _ROUTE_38 = {
+    httpRouterTimeouts38: ['routerReadTimeout', 'routerWriteTimeout'],
+    httpBackend38: ['backendReadTimeout', 'backendWriteTimeout', 'peerCertSans'],
+};
+let _route38Seq = 0;
+
+async function _applyRoute38(app) {
+    const seq = ++_route38Seq;
+    const values = app || {};
+    const gate = supported => Object.entries(_ROUTE_38).forEach(([box, ids]) => {
+        const used = ids.some(id => { const v = values[id]; return Array.isArray(v) ? v.length : v; });
+        _gate38(document.getElementById(box), supported || used);
+    });
+    Object.values(_ROUTE_38).flat().forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = Array.isArray(values[id]) ? values[id].join('\n') : (values[id] || '');
+    });
+    gate(false);
+    const parts = await _traefikVersionParts();
+    if (seq === _route38Seq) gate(_atLeast38(parts));
+}
+
+function _routerTimeoutRows(app, liveRouter) {
+    const live = (liveRouter && typeof liveRouter.respondingTimeouts === 'object' && liveRouter.respondingTimeouts) || {};
+    const read = String((app && app.routerReadTimeout) || live.readTimeout || '');
+    const write = String((app && app.routerWriteTimeout) || live.writeTimeout || '');
+    if (!read && !write) return [];
+    return [[t('Router timeouts'), t('read {read}, write {write}', { read: read || '-', write: write || '-' }), false]];
+}
+
 function _applyStreamingPreset(on) {
     const section = document.getElementById('streamingPresetSection');
     if (!section) return;
@@ -511,6 +542,9 @@ function _resetRouteForm() {
     _applyServiceTypeNotice('loadBalancer');
     _resetLbAdvanced();
     document.getElementById('originalId').value = '';
+    _applyRoute38(null);
+    document.getElementById('cloneOf').value = '';
+    document.getElementById('cloneOfFile').value = '';
     ['serviceName','subdomain','targetIp','targetPort','middlewares','tcpRule','httpRule','backendServerName'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
@@ -521,8 +555,7 @@ function _resetRouteForm() {
     setTcpTlsMode('none', document.getElementById('tcpTlsNone'));
     const crHttp = document.getElementById('certResolver');
     if (crHttp) { crHttp.value = (!_activeAgent && availableCertResolvers.length > 0) ? availableCertResolvers[0] : '__disabled__'; toggleWildcardSection(crHttp.value); }
-    const crTcp = document.getElementById('certResolverTcp');
-    if (crTcp) crTcp.value = (!_activeAgent && availableCertResolvers.length > 0) ? availableCertResolvers[0] : '__disabled__';
+    _setTcpResolver(_defaultResolver());
     const wcChk = document.getElementById('wildcardCheckbox'); if (wcChk) wcChk.checked = false;
     const mainEl = document.getElementById('tlsWildcardMain'); if (mainEl) mainEl.value = '';
     const sansEl = document.getElementById('tlsWildcardSans'); if (sansEl) sansEl.value = '';
@@ -1140,6 +1173,15 @@ function _ensureResolverOption(sel, value) {
     sel.value = value;
 }
 
+function _defaultResolver() {
+    return (!_activeAgent && availableCertResolvers.length > 0) ? availableCertResolvers[0] : '';
+}
+
+function _setTcpResolver(value) {
+    const none = !value || value === '__disabled__' || value === 'none';
+    _ensureResolverOption(document.getElementById('certResolverTcp'), none ? '__none__' : value);
+}
+
 let _cachedEntrypoints = null;
 let _cachedCertResolvers = null;
 let _inflightEntrypoints = null;
@@ -1183,11 +1225,11 @@ function _fillResolverSelects(list) {
         if (!sel) return;
         const cur = sel.value;
         sel.innerHTML = '';
-        sel.add(new Option(t('No TLS'), '__disabled__'));
+        if (id === 'certResolver') sel.add(new Option(t('No TLS'), '__disabled__'));
         (list || []).forEach(r => sel.add(new Option(r, r)));
         sel.add(new Option(t('None (external / custom cert)'), '__none__'));
         if (cur) _ensureResolverOption(sel, cur);
-        else sel.value = '__disabled__';
+        else sel.value = id === 'certResolver' ? '__disabled__' : '__none__';
     });
     const crHttp = document.getElementById('certResolver');
     if (crHttp) toggleWildcardSection(crHttp.value);
@@ -2042,6 +2084,8 @@ async function cloneRoute(btn) {
     _routeWasComposite = false;
     _resetRouteForm();
     document.getElementById('modalTitle').innerText = t('Clone Route');
+    document.getElementById('cloneOf').value = app.id;
+    document.getElementById('cloneOfFile').value = app.configFile || '';
     document.getElementById('serviceName').value = (app.name || '') + '-copy';
     _populateBackends(app.protocol || 'http', app.servers);
     _applyLbAdvanced(app);
@@ -2070,6 +2114,7 @@ async function cloneRoute(btn) {
         if (insecureChk) insecureChk.checked = !!app.insecureSkipVerify;
         const sniEl = document.getElementById('backendServerName');
         if (sniEl) sniEl.value = app.serverName || '';
+        _applyRoute38(app);
         const tlsDomains = app.tlsDomains || [];
         const chk = document.getElementById('wildcardCheckbox');
         if (tlsDomains.length && chk) {
@@ -2092,8 +2137,7 @@ async function cloneRoute(btn) {
         document.getElementById('targetPortTcp').value = target[1] || '';
         const tlsMode = app.tls ? (app.tls.passthrough ? 'passthrough' : 'tls') : 'none';
         setTcpTlsMode(tlsMode, document.getElementById(tlsMode === 'passthrough' ? 'tcpTlsPassthrough' : tlsMode === 'tls' ? 'tcpTlsTls' : 'tcpTlsNone'));
-        const crTcp = document.getElementById('certResolverTcp');
-        if (crTcp && app.certResolver) _ensureResolverOption(crTcp, app.certResolver);
+        _setTcpResolver(app.tls ? app.certResolver : _defaultResolver());
     } else if (proto === 'udp') {
         const target = (app.target || '').split(':');
         document.getElementById('targetIpUdp').value = target[0] || '';
@@ -2144,6 +2188,9 @@ async function handleEdit(btn) {
     const app = JSON.parse(btn.getAttribute('data-app'));
     document.getElementById('isEdit').value = 'true';
     document.getElementById('originalId').value = app.id;
+    _applyRoute38(null);
+    document.getElementById('cloneOf').value = '';
+    document.getElementById('cloneOfFile').value = '';
     document.getElementById('modalTitle').innerText = t('Edit {name}', { name: app.name });
     document.getElementById('serviceName').value = app.name;
     document.getElementById('configFile').value = app.configFile || '';
@@ -2180,6 +2227,7 @@ async function handleEdit(btn) {
         if (insecureChk) insecureChk.checked = !!app.insecureSkipVerify;
         const sniEl = document.getElementById('backendServerName');
         if (sniEl) sniEl.value = app.serverName || '';
+        _applyRoute38(app);
         const tlsDomains = app.tlsDomains || [];
         const wChk = document.getElementById('wildcardCheckbox');
         if (tlsDomains.length && wChk) {
@@ -2202,8 +2250,7 @@ async function handleEdit(btn) {
         document.getElementById('targetPortTcp').value = target[1] || '';
         const tlsMode2 = app.tls ? (app.tls.passthrough ? 'passthrough' : 'tls') : 'none';
         setTcpTlsMode(tlsMode2, document.getElementById(tlsMode2 === 'passthrough' ? 'tcpTlsPassthrough' : tlsMode2 === 'tls' ? 'tcpTlsTls' : 'tcpTlsNone'));
-        const crTcp = document.getElementById('certResolverTcp');
-        if (crTcp && app.certResolver) _ensureResolverOption(crTcp, app.certResolver);
+        _setTcpResolver(app.tls ? app.certResolver : _defaultResolver());
     } else if (proto === 'udp') {
         const target = (app.target || '').split(':');
         document.getElementById('targetIpUdp').value = target[0] || '';
@@ -2527,7 +2574,7 @@ function renderDetailPanel(app, protocol, liveRouter, liveService, entrypoints, 
         </div>`;
     }).join('') || `<div class="flow-box text-center"><div class="text-xs font-bold uppercase tracking-wider mb-1" style="color:var(--muted)">${th('Entry Point')}</div><div class="text-sm" style="color:var(--muted)">-</div></div>`;
 
-    const hasTls = liveRouter ? !!(liveRouter.tls) : !!(app.entryPoints && app.entryPoints.includes('https'));
+    const hasTls = liveRouter ? !!(liveRouter.tls) : !!app.tls;
     const tlsInfo = hasTls ? '<div class="mt-1.5 d-flat d-on"><i class="ph-bold ph-shield-check"></i> TLS</div>' : '';
 
     const serversList = liveService ? (liveService.loadBalancer?.servers || []) : [];
@@ -2566,10 +2613,12 @@ function renderDetailPanel(app, protocol, liveRouter, liveService, entrypoints, 
         [t('Entry Points'), _dList(routerEPs), true],
         [tc('label', 'Service'), app.service_name || '-', false],
         [tc('label', 'Priority'), String(priority), false],
+        ...(protocol === 'http' ? _routerTimeoutRows(app, liveRouter) : []),
     ];
 
     
-    const tlsData = liveRouter ? liveRouter.tls : (hasTls ? { certResolver: 'cloudflare' } : null);
+    const savedTls = app.tls && typeof app.tls === 'object' ? app.tls : { options: app.tlsOptionsProfile };
+    const tlsData = liveRouter ? liveRouter.tls : (hasTls ? { ...savedTls, certResolver: app.certResolver } : null);
     let tlsSection = '';
     if (protocol === 'http' || protocol === 'tcp') {
         const tlsRows = [
@@ -2640,6 +2689,8 @@ function renderDetailPanel(app, protocol, liveRouter, liveService, entrypoints, 
         [t('Pass Host Header'), svcPassHostHeader, false],
         ...(app.insecureSkipVerify ? [[t('Skip TLS Verification'), _dBool(true), true]] : []),
         ...(app.serverName ? [[t('Backend server name (SNI)'), app.serverName, false]] : []),
+        ...(app.backendReadTimeout || app.backendWriteTimeout ? [[t('Backend timeouts'), t('read {read}, write {write}', { read: app.backendReadTimeout || '-', write: app.backendWriteTimeout || '-' }), false]] : []),
+        ...((app.peerCertSans || []).length ? [[t('Backend certificate names'), app.peerCertSans.join(', '), false]] : []),
         ...(app.containerAddr ? [[tc('label', 'Container'), app.containerAddr, false]] : []),
         ...svcServerRows,
     ];

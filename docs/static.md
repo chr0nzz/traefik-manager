@@ -34,12 +34,12 @@ Traefik's static configuration controls settings that cannot be changed at runti
 | Section               | Description                                                                                                                                          |
 | -----------------------| ------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Entrypoints           | Port (a bare port such as `8080` is saved as `:8080`, and an address Traefik cannot listen on is refused), protocol, optional HTTP-to-HTTPS redirect, [HTTP/3](#http3), the [Alias Headers](hardening.md#header-alias-spoofing) strategy (Traefik 3.7.12+, or Underscore Headers on 3.7.6 to 3.7.11), trusted IPs for forwarded headers (`forwardedHeaders.trustedIPs` / `insecure`, one CIDR per line), PROXY protocol trust (`proxyProtocol.trustedIPs` / `insecure`), an entrypoint-wide middleware chain (`http.middlewares`), TLS-by-default (`http.tls` with cert resolver and TLS options), `asDefault`, and responding timeouts (read / write / idle). |
-| Certificate Resolvers | ACME email, storage path, DNS / HTTP / TLS challenge type, custom CA server, key type, external account binding (EAB), and DNS propagation controls (check resolvers, delay, disable checks). |
+| Certificate Resolvers | ACME email, storage path, DNS / HTTP / TLS challenge type, custom CA server, key type, external account binding (EAB), and DNS propagation controls (check resolvers, delay, disable checks). On Traefik 3.8+, whether a renewal reuses the private key. |
 | Plugins               | Remote plugins (module + version) and local plugins from the `plugins-local` directory. The [Plugins tab](tab-plugins.md) offers the richer install flow. |
 | API                   | Enable or disable the Traefik API and Dashboard, insecure mode, and debug mode. |
 | Logging               | Traefik log: level, text/JSON format, optional log file with rotation (max size, backups, age, compression). Access log: file path, CLF/JSON format, buffering, status-code and min-duration filters, retry-only mode, and header keep/redact. |
 | Observability         | Ping health endpoint, Prometheus metrics with entrypoint / router / service label toggles, and OTLP tracing (service name, sample rate, collector endpoint). Other metrics backends configured in YAML are left untouched. |
-| System                | Traefik version check, anonymous usage statistics, the global [Alias Headers](hardening.md#header-alias-spoofing) default (Traefik 3.7.17+), the default rule syntax (v3 / v2 compatibility), and servers transport defaults - backend TLS verification skip, root CAs, max idle connections, forwarding timeouts. |
+| System                | Traefik version check, anonymous usage statistics, the global [Alias Headers](hardening.md#header-alias-spoofing) default (Traefik 3.7.17+), the default rule syntax (v3 / v2 compatibility), the plugin engine (Yaegi v1, or the experimental v2, on Traefik 3.8+), and servers transport defaults - backend TLS verification skip, root CAs, max idle connections, forwarding timeouts. |
 | Providers             | Docker and File providers via dedicated toggles, the providers throttle duration, and other provider types via the **+ Provider** button. |
 
 Edits merge into the existing entry, so keys the forms do not manage survive a save.
@@ -105,7 +105,7 @@ Ticking the box is not enough on its own. HTTP/3 also needs:
 - **UDP published on the same port.** A Docker mapping such as `443:443` only covers TCP, so add `443:443/udp` as well. The compose file written by the [tm CLI installer](tm-cli.md) also publishes `443:443/udp` when you answer yes to its HTTP/3 question, which it asks when TLS is on.
 - **UDP open in every firewall** between clients and Traefik, including the host firewall and any port forward on your router.
 - **TLS on the router.** Only routers with TLS can be reached over HTTP/3. Other routers keep working over TCP.
-- **No UDP entrypoint on the same port.** Traefik does not start when a `/udp` entrypoint listens on the port an HTTP/3 entrypoint uses.
+- **No UDP entrypoint on the same port.** Traefik does not start when a `/udp` entrypoint listens on the port an HTTP/3 entrypoint uses. The entrypoint form refuses to save that combination. The raw YAML editor still saves it, so a broken config can be repaired by hand, and shows a warning next to **Restart Traefik**. Entrypoints bound to different IP addresses, such as `1.2.3.4:443` and `5.6.7.8:443/udp`, do not clash. `reusePort` on both does not help: Traefik then starts, but the kernel splits incoming UDP between HTTP/3 and the UDP router, so both lose traffic.
 
 A working setup publishes both protocols:
 
@@ -216,7 +216,7 @@ See below for the compose additions required by each method.
 
 ### Socket proxy (recommended)
 
-Runs a `tecnativa/docker-socket-proxy` sidecar. TM connects to the proxy, which only exposes container restart - TM never sees the full Docker socket.
+Runs a `tecnativa/docker-socket-proxy` sidecar. TM restarts Traefik through the proxy and never connects to the Docker socket itself.
 
 ```yaml
 services:
@@ -231,11 +231,13 @@ services:
       - socket-proxy-net
 
   socket-proxy:
-    image: tecnativa/docker-socket-proxy
+    image: tecnativa/docker-socket-proxy:3.4@sha256:027f9fa5ee70be5836eeaa10ce889d7a83f34a8db16a7f412818b92997e0beab
     restart: unless-stopped
     environment:
-      CONTAINERS: 1
+      ALLOW_RESTARTS: 1
       POST: 1
+      CONTAINERS: 0
+      EVENTS: 0
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
@@ -246,7 +248,9 @@ networks:
     internal: true
 ```
 
-**Pros:** Minimal socket exposure, no changes to Traefik's compose.
+These settings need Traefik Manager 1.16.0 or newer. The proxy allows restarting, stopping and killing any container, but not creating containers. `traefik-manager.*` container labels cannot be read through it, so set `STATIC_CONFIG_PATH`, `TRAEFIK_CONTAINER` and `RESTART_METHOD` explicitly. To keep Docker out of reach entirely, use the poison pill.
+
+**Pros:** No direct socket access, no changes to Traefik's compose.
 **Cons:** One extra container.
 
 ---

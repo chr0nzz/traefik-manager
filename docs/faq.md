@@ -112,7 +112,7 @@ Three things: mount `traefik.yml` read-write (no `:ro`), set `STATIC_CONFIG_PATH
 
 | `RESTART_METHOD` | How Traefik is restarted |
 |---|---|
-| `proxy` (default) | Restarts `TRAEFIK_CONTAINER` through a `docker-socket-proxy` sidecar at `DOCKER_HOST`. Traefik Manager never sees the full socket |
+| `proxy` (default) | Restarts `TRAEFIK_CONTAINER` through a `docker-socket-proxy` sidecar at `DOCKER_HOST`. Traefik Manager never connects to the socket itself, but the proxy can restart, stop and kill any container |
 | `socket` | The same restart call, against the Docker socket directly |
 | `poison-pill` | Writes `SIGNAL_FILE_PATH`. Traefik's own healthcheck finds the file and kills the container, and its restart policy brings it back |
 

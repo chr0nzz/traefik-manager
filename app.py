@@ -84,6 +84,7 @@ from flask_babel import gettext
 from core import i18n as _i18n
 from core import crowdsec as _crowd
 from core import certs as _certs
+from core import docker_api as _docker_api
 _parse_cert_expiry           = _certs._parse_cert_expiry
 _certs_from_tls_configs      = _certs._certs_from_tls_configs
 from core import self_route as _self_r
@@ -188,6 +189,7 @@ _is_authenticated      = _auth._is_authenticated
 _check_inactivity      = _auth._check_inactivity
 _check_api_key         = _auth._check_api_key
 login_required         = _auth.login_required
+session_only           = _auth.session_only
 _CsrfError = _auth._CsrfError
 _git_repo_dir              = _git._git_repo_dir
 _valid_git_url             = _git._valid_git_url
@@ -601,8 +603,7 @@ def _sync_admin_password_fingerprint():
 
 def _read_traefik_labels():
     try:
-        import docker as _docker
-        client = _docker.from_env()
+        client = _docker_api.client()
         container_name = os.environ.get('TRAEFIK_CONTAINER', 'traefik')
         for c in client.containers.list():
             labels = c.labels or {}
@@ -615,10 +616,12 @@ def _read_traefik_labels():
                     os.environ['TRAEFIK_CONTAINER'] = c.name
                 logger.info(f"Static config: read labels from Traefik container {c.name!r}")
                 break
-    except Exception:
-        pass
+    except Exception as e:
+        if _docker_api.refused(e):
+            _docker_api.log_labels_unreadable()
 
 _read_traefik_labels()
+_docker_api.warn_if_proxy_too_open()
 
 _s = load_settings()
 _static_path  = _get_static_config_path()
@@ -672,6 +675,11 @@ def _inject_theme():
 @app.errorhandler(_CsrfError)
 def _handle_csrf_error(e):
     return jsonify({'ok': False, 'message': gettext('Session expired - please refresh the page.')}), 403
+
+
+@app.errorhandler(_agen.AgentRedirect)
+def _handle_agent_redirect(e):
+    return jsonify({'ok': False, 'error': _agen.redirect_error(e.status)}), 502
 
 
 @app.errorhandler(401)
@@ -1296,6 +1304,7 @@ def logout():
 
 @app.route('/force-change-password', methods=['GET', 'POST'])
 @login_required
+@session_only
 def force_change_password():
     settings = load_settings()
     if not settings.get('must_change_password', False):
@@ -1432,6 +1441,7 @@ def api_change_password():
 @app.route('/api/auth/toggle', methods=['POST'])
 @csrf_protect
 @login_required
+@session_only
 def api_auth_toggle():
 
     data    = request.get_json()
@@ -1453,6 +1463,7 @@ def api_auth_toggle():
 @app.route('/api/auth/external-ack', methods=['POST'])
 @csrf_protect
 @login_required
+@session_only
 def api_auth_external_ack():
     data = request.get_json(silent=True) or {}
     ack  = bool(data.get('auth_external_ack'))
@@ -1785,6 +1796,10 @@ def _service_referenced_by(configs, name: str) -> list:
     return out
 
 
+def _service_middlewares_using(configs, name: str) -> list:
+    return sorted({mw for cfg in configs for mw in _svc_own.middlewares_using(cfg, name)})
+
+
 def _service_home_path(name: str) -> str:
     bare = str(name or '').split('@')[0]
     if not bare:
@@ -1819,6 +1834,7 @@ def _children_still_in_use(configs, parent: str, keep) -> list:
                 continue
             users = _service_routers_using(configs, child)
             owners = [o for o in _service_referenced_by(configs, child) if o != parent]
+            owners += _service_middlewares_using(configs, child)
             if users or owners:
                 blocked.append((child, sorted(set(users + owners))))
     return blocked
@@ -1828,6 +1844,12 @@ def _in_use_error(blocked):
     child, users = blocked[0]
     return jsonify({'ok': False,
                     'error': gettext('%(child)s is still used by %(users)s', child=child, users=_name_list(users))}), 409
+
+
+def _in_use_by_middleware_error(name, middlewares):
+    return jsonify({'ok': False, 'middlewares': middlewares,
+                    'error': gettext('%(child)s is still used by %(users)s', child=name,
+                                     users=_name_list(middlewares))}), 409
 
 
 def _error_param(exc):
@@ -1887,6 +1909,9 @@ def api_service_save():
     hc_sent  = 'healthCheck' in data and kind == 'loadBalancer'
     lb_extra = {'healthCheck': _healthcheck_block(data.get('healthCheck'))} if hc_sent else None
     block, owned, _names = _composite.build(name, kind, children, lb_extra=lb_extra)
+    stream_sent = 'streamBody' in data and kind == 'mirroring'
+    if block and stream_sent and data.get('streamBody'):
+        block['mirroring']['streamBody'] = True
     if not block:
         return jsonify({'ok': False, 'error': gettext('Add at least one backend')}), 400
     clash = _stream_service_proto(name) or (_stream_service_proto(original) if original else '')
@@ -1956,7 +1981,8 @@ def api_service_save():
                 if _k not in _HC_KNOWN:
                     _new_hc.setdefault(_k, _v)
     _composite.merge_into(section, name, block, owned,
-                          extra_authored=('healthCheck',) if hc_sent else ())
+                          extra_authored=(('healthCheck',) if hc_sent else ())
+                          + (('streamBody',) if stream_sent else ()))
     for gone in _composite.drop_orphan_children(section, name, set(owned)):
         ledger.pop(_svc_ledger_key(gone, agent_id), None)
     if kind in _composite.TYPES:
@@ -1995,6 +2021,9 @@ def api_service_delete(name):
     agent_configs = _agent_load_configs(agent) if agent else {}
     configs  = list(agent_configs.values()) if agent else [load_config(p) for p in env.CONFIG_PATHS]
     force    = str(request.args.get('force') or '').strip().lower() in ('1', 'true', 'yes')
+    mw_users = _service_middlewares_using(configs, bare)
+    if mw_users:
+        return _in_use_by_middleware_error(bare, mw_users)
     used_by  = sorted(set(_service_routers_using(configs, bare)))
     parents  = sorted(set(_service_referenced_by(configs, bare)))
     if (used_by or parents) and not force:
@@ -2048,6 +2077,9 @@ def api_service_delete(name):
                 if res:
                     touched.add(idx)
                 if res == 'emptied':
+                    mw_users = _service_middlewares_using(configs, pname)
+                    if mw_users:
+                        return _in_use_by_middleware_error(pname, mw_users)
                     victims.add(pname)
                     frontier.append(pname)
     for victim in victims:
@@ -2704,17 +2736,18 @@ def openapi_yaml():
         return send_from_directory('static', 'openapi.yaml')
 
 
-def _restart_via_docker() -> bool:
+def _restart_via_docker() -> str:
     try:
-        import docker as _docker
-        client = _docker.from_env()
-        container = client.containers.get(_get_traefik_container())
-        container.restart()
+        _docker_api.restart(_get_traefik_container())
         logger.info(f"Restarted Traefik container: {_get_traefik_container()!r}")
-        return True
+        return ''
     except Exception as e:
         logger.error(f"Docker restart failed: {e}")
-        return False
+        if _docker_api.refused(e):
+            return gettext('Docker restart failed: %(detail)s', detail=gettext(
+                'the Docker socket proxy refused the restart, set ALLOW_RESTARTS=1 and POST=1 on it'))
+        return gettext('Docker restart failed - check DOCKER_HOST and TRAEFIK_CONTAINER (%(container)s)',
+                       container=repr(_get_traefik_container()))
 
 def _restart_via_signal_file() -> bool:
     try:
@@ -2731,9 +2764,8 @@ def _restart_via_signal_file() -> bool:
 def trigger_traefik_restart() -> tuple:
     method = _get_restart_method()
     if method in ('proxy', 'socket'):
-        ok = _restart_via_docker()
-        return ok, ('' if ok else gettext('Docker restart failed - check DOCKER_HOST and TRAEFIK_CONTAINER (%(container)s)',
-                                          container=repr(_get_traefik_container())))
+        err = _restart_via_docker()
+        return not err, err
     if method == 'poison-pill':
         ok = _restart_via_signal_file()
         return ok, ('' if ok else gettext('Signal file write failed - check SIGNAL_FILE_PATH (%(path)s)',
@@ -2847,6 +2879,9 @@ def api_static_config_save():
         logger.info(f"Static config saved by {request.remote_addr}: {safe_path}")
         add_notification('success', _i18n.lazy_gettext('Static config saved'))
         threading.Thread(target=lambda: _git_push_if_enabled('static config save'), daemon=True).start()
+        _warnings = _static_save_warnings(_new_doc)
+        if _warnings:
+            return jsonify({'ok': True, 'warnings': _warnings})
         return jsonify({'ok': True})
     except Exception as e:
         logger.exception("Failed to write static config")
@@ -2876,16 +2911,29 @@ def api_traefik_runtime():
     method = _get_restart_method()
     container = _get_traefik_container()
     if method in ('proxy', 'socket'):
-        return jsonify({'method': method, 'runtime': 'docker', 'container': container})
+        return jsonify({'method': method, 'runtime': 'docker', 'container': container,
+                        'proxy_too_open': _docker_api.proxy_too_open()})
     if method == 'poison-pill':
         try:
-            import docker as _docker
-            client = _docker.from_env()
-            client.containers.get(container)
+            _docker_api.client().containers.get(container)
             return jsonify({'method': method, 'runtime': 'docker', 'container': container})
-        except Exception:
+        except Exception as e:
+            if _docker_api.refused(e):
+                return jsonify({'method': method, 'runtime': 'docker', 'container': container})
             return jsonify({'method': method, 'runtime': 'native', 'container': None})
     return jsonify({'method': method, 'runtime': 'unknown', 'container': None})
+
+def _plugin_entry(previous, module_name, version='', local=False):
+    entry = previous if isinstance(previous, dict) else {}
+    if entry.get('moduleName') != module_name or entry.get('version', '') != version:
+        entry.pop('hash', None)
+    entry['moduleName'] = module_name
+    if local:
+        entry.pop('version', None)
+    else:
+        entry['version'] = version
+    return entry
+
 
 @app.route('/api/static/section', methods=['POST'])
 @csrf_protect
@@ -3038,6 +3086,9 @@ def api_static_section_update():
                 else:
                     ep.pop('proxyProtocol', None)
                 eps[name] = ep
+                clashes = _http3_udp_clashes(eps, name)
+                if clashes:
+                    return jsonify({'error': _http3_udp_clash_text(clashes[0])}), 400
         elif section == 'resolvers':
             resolvers = config.setdefault('certificatesResolvers', {})
             if action == 'remove':
@@ -3108,6 +3159,11 @@ def api_static_section_update():
                     return jsonify({'error': gettext('EAB needs both the key ID and the HMAC')}), 400
                 else:
                     acme.pop('eab', None)
+                if 'reuse_private_key' in payload:
+                    if payload.get('reuse_private_key'):
+                        acme.pop('reusePrivateKey', None)
+                    else:
+                        acme['reusePrivateKey'] = False
                 existing_res['acme'] = acme
                 resolvers[name] = existing_res
         elif section == 'plugins':
@@ -3118,15 +3174,18 @@ def api_static_section_update():
                 plugins.pop(name, None)
                 local.pop(name, None)
             else:
-                if action == 'edit' and old_name != name:
-                    plugins.pop(old_name, None)
-                    local.pop(old_name, None)
-                if payload.get('local'):
-                    plugins.pop(name, None)
-                    local[name] = {'moduleName': payload.get('moduleName', '')}
-                else:
-                    local.pop(name, None)
-                    plugins[name] = {'moduleName': payload.get('moduleName', ''), 'version': payload.get('version', '')}
+                previous = None
+                if action == 'edit':
+                    previous = plugins.get(old_name)
+                    if not isinstance(previous, dict):
+                        previous = local.get(old_name)
+                    if old_name != name:
+                        plugins.pop(old_name, None)
+                        local.pop(old_name, None)
+                is_local = bool(payload.get('local'))
+                (plugins if is_local else local).pop(name, None)
+                (local if is_local else plugins)[name] = _plugin_entry(
+                    previous, payload.get('moduleName', ''), '' if is_local else payload.get('version', ''), is_local)
             if plugins:
                 exp['plugins'] = plugins
             else:
@@ -3401,6 +3460,19 @@ def api_static_section_update():
                 config['global'] = g_blk
             else:
                 config.pop('global', None)
+            if 'plugin_runtime' in payload:
+                runtime = str(payload.get('plugin_runtime') or '').strip().lower()
+                if runtime not in ('', 'v1', 'v2'):
+                    return jsonify({'error': gettext('Plugin engine must be v1 or v2, got %(value)s', value=runtime)}), 400
+                exp_blk = config.get('experimental') if isinstance(config.get('experimental'), dict) else {}
+                if runtime == 'v2':
+                    exp_blk['defaultRuntimeVersion'] = 'v2'
+                else:
+                    exp_blk.pop('defaultRuntimeVersion', None)
+                if exp_blk:
+                    config['experimental'] = exp_blk
+                else:
+                    config.pop('experimental', None)
             core_blk = config.get('core') if isinstance(config.get('core'), dict) else {}
             if str(payload.get('rule_syntax', '')).strip() == 'v2':
                 core_blk['defaultRuleSyntax'] = 'v2'
@@ -3485,6 +3557,71 @@ def _is_valid_cidr(cidr: str) -> bool:
         return True
     except ValueError:
         return False
+
+
+_WILDCARD_HOSTS = ('', '0.0.0.0', '::')
+
+
+def _ep_listen(ep) -> tuple | None:
+    if not isinstance(ep, dict):
+        return None
+    m = _EP_ADDRESS_RE.match(str(ep.get('address') or '').strip())
+    if not m:
+        return None
+    host = (m.group(1) or '').strip('[]').lower()
+    try:
+        host = ipaddress.ip_address(host).compressed
+    except ValueError:
+        pass
+    return host, int(m.group(2)), (m.group(3) or 'tcp').lower()
+
+
+def _http3_udp_clashes(entry_points, name: str | None = None) -> list:
+    if not isinstance(entry_points, dict):
+        return []
+    h3, udp = [], []
+    for ep_name, ep in entry_points.items():
+        listen = _ep_listen(ep)
+        if not listen:
+            continue
+        if listen[2] == 'udp':
+            udp.append((str(ep_name), listen))
+        elif isinstance(ep.get('http3'), dict):
+            h3.append((str(ep_name), listen))
+    return [(h_name, u_name, h_listen[1])
+            for h_name, h_listen in h3 for u_name, u_listen in udp
+            if h_listen[1] == u_listen[1]
+            and (h_listen[0] in _WILDCARD_HOSTS or u_listen[0] in _WILDCARD_HOSTS or h_listen[0] == u_listen[0])
+            and (name is None or name in (h_name, u_name))]
+
+
+def _http3_udp_clash_text(clash) -> str:
+    h3_name, udp_name, port = clash
+    return gettext('%(h3)s serves HTTP/3 on UDP port %(port)s, which the UDP entrypoint %(udp)s also listens on, '
+                   'so Traefik would not start. Change one of the ports or turn off HTTP/3 on %(h3)s.',
+                   h3=h3_name, udp=udp_name, port=port)
+
+
+def _static_save_warnings(doc) -> list:
+    if not isinstance(doc, dict):
+        return []
+    eps = doc.get('entryPoints', doc.get('entrypoints'))
+    return [_http3_udp_clash_text(c) for c in _http3_udp_clashes(eps)]
+
+
+def _with_static_warnings(reply: bytes, sent) -> bytes:
+    import json as _json
+    content = sent.get('content') if isinstance(sent, dict) else None
+    if not isinstance(content, str):
+        return reply
+    try:
+        warnings = _static_save_warnings(SafeYAML(typ='safe').load(content))
+        body = _json.loads(reply)
+    except Exception:
+        return reply
+    if not warnings or not isinstance(body, dict) or body.get('ok') is not True:
+        return reply
+    return _json.dumps({**body, 'warnings': warnings}).encode()
 
 
 def _parse_cidr_input(raw) -> list:
@@ -3812,10 +3949,12 @@ def api_plugins_install():
         if 'plugins' not in config['experimental']:
             config['experimental']['plugins'] = {}
         for plugin_name, plugin_data in plugins_block.items():
-            config['experimental']['plugins'][plugin_name] = {
-                'moduleName': plugin_data.get('moduleName', ''),
-                'version': plugin_data.get('version', ''),
-            }
+            entry = _plugin_entry(config['experimental']['plugins'].get(plugin_name),
+                                  plugin_data.get('moduleName', ''), plugin_data.get('version', ''))
+            for key in ('settings', 'hash'):
+                if plugin_data.get(key):
+                    entry[key] = plugin_data[key]
+            config['experimental']['plugins'][plugin_name] = entry
         stream = StringIO()
         _ry.dump(config, stream)
         if agent:
@@ -5010,6 +5149,9 @@ def api_get_settings():
     s.pop('traefik_api_password', None)
     s.pop('otp_secret', None)
     s.pop('agents', None)
+    s.pop('api_keys', None)
+    s.pop('api_key_hash', None)
+    s.pop('admin_password_fp', None)
     s['traefik_api_password_set'] = bool(load_settings().get('traefik_api_password', ''))
     s['auth_enabled']             = _auth_enabled()
     s['oidc_active']            = _oidc_active()
@@ -5139,7 +5281,8 @@ def api_save_settings():
         result = load_settings()
         for _k in ('password_hash', 'oidc_client_secret', 'crowdsec_api_key',
                    'crowdsec_machine_password', 'traefik_api_password', 'git_backup_token',
-                   'webhook_password', 'otp_secret', 'agents'):
+                   'webhook_password', 'otp_secret', 'agents', 'api_keys', 'api_key_hash',
+                   'admin_password_fp'):
             result.pop(_k, None)
         result['notification_channels'] = _redact_channels(result.get('notification_channels'))
         return jsonify({'success': True, 'settings': result})
@@ -5541,8 +5684,77 @@ def _healthcheck_block(hc):
     return block
 
 
-def _streaming_forwarding_timeouts() -> dict:
-    return {'dialTimeout': '30s', 'responseHeaderTimeout': '0s', 'idleConnTimeout': '90s'}
+_ROUTE_38_TIMEOUTS = {
+    'router':  (('readTimeout', 'routerReadTimeout'), ('writeTimeout', 'routerWriteTimeout')),
+    'backend': (('readTimeout', 'backendReadTimeout'), ('writeTimeout', 'backendWriteTimeout')),
+}
+
+
+def _duration_seconds(value) -> float:
+    text = str(value)
+    if text.isdigit():
+        return float(text)
+    units = {'ns': 1e-9, 'us': 1e-6, 'µs': 1e-6, 'ms': 1e-3, 's': 1, 'm': 60, 'h': 3600}
+    return sum(float(n) * units[u] for n, _frac, u in re.findall(r'(\d+(\.\d+)?)(ns|us|µs|ms|s|m|h)', text))
+
+
+def _route_38_from_form(form) -> tuple:
+    out = {}
+    for group, fields in _ROUTE_38_TIMEOUTS.items():
+        if not any(field in form for _key, field in fields):
+            continue
+        values = {}
+        for key, field in fields:
+            raw = form.get(field, '').strip()
+            if not raw:
+                continue
+            if not _is_valid_duration(raw):
+                return {}, gettext('Invalid duration for %(yaml_key)s: %(value)s', yaml_key=key, value=repr(raw))
+            values[key] = int(raw) if raw.isdigit() else raw
+        out[group] = values
+    router = out.get('router') or {}
+    write  = _duration_seconds(router.get('writeTimeout', 0))
+    if 'readTimeout' in router and 0 < write < _duration_seconds(router['readTimeout']):
+        return {}, gettext('The read timeout of a router must not be longer than its write timeout')
+    if 'peerCertSans' in form:
+        sans = []
+        for value in (line.strip() for line in form.get('peerCertSans', '').splitlines()):
+            if not value:
+                continue
+            if ':' not in value and not _SNI_NAME_RE.match(value):
+                return {}, gettext('Backend certificate names must be hostnames or URIs, got %(value)s', value=repr(value))
+            sans.append({'type': 'URI' if ':' in value else 'DNSName', 'value': value})
+        out['sans'] = sans
+    return out, ''
+
+
+def _apply_transport_38(transport: dict, fields: dict) -> None:
+    if 'backend' in fields:
+        timeouts = dict(_cfg.as_dict(transport.get('forwardingTimeouts')))
+        for key, _field in _ROUTE_38_TIMEOUTS['backend']:
+            if key in fields['backend']:
+                timeouts[key] = fields['backend'][key]
+            else:
+                timeouts.pop(key, None)
+        if timeouts:
+            transport['forwardingTimeouts'] = timeouts
+        else:
+            transport.pop('forwardingTimeouts', None)
+    if 'sans' in fields:
+        if fields['sans']:
+            transport['peerCertSANs'] = fields['sans']
+        else:
+            transport.pop('peerCertSANs', None)
+
+
+def _with_streaming_timeouts(current, on: bool) -> dict:
+    timeouts = dict(current) if isinstance(current, dict) else {}
+    if on:
+        timeouts.update(_rb.STREAMING_TIMEOUTS)
+    elif _rb.is_streaming_timeouts(timeouts):
+        for key in _rb.STREAMING_TIMEOUTS:
+            timeouts.pop(key)
+    return timeouts
 
 
 def _headers_toggles_from_form(form) -> dict:
@@ -5635,7 +5847,9 @@ def _other_configs(agent=None, current='', cache=None):
     return _LazyConfigs(_loader(p) for p in env.CONFIG_PATHS if p != current)
 
 
-def _service_used_in(cfg: dict, target: str, exclude_router: str = '') -> bool:
+def _service_used_in(cfg: dict, target: str, exclude_router: str = '', middlewares: bool = True) -> bool:
+    if middlewares and _svc_own.middlewares_using(cfg, target):
+        return True
     for sec in ('http', 'tcp', 'udp'):
         sec_cfg = cfg.get(sec) or {}
         for rn, rd in (sec_cfg.get('routers') or {}).items():
@@ -5652,13 +5866,14 @@ def _service_used_in(cfg: dict, target: str, exclude_router: str = '') -> bool:
     return False
 
 
-def _service_shared(config: dict, svc_name: str, exclude_router: str, others=()) -> bool:
+def _service_shared(config: dict, svc_name: str, exclude_router: str, others=(),
+                    middlewares: bool = True) -> bool:
     target = _svc_key(svc_name)
-    if _service_used_in(config, target, exclude_router):
+    if _service_used_in(config, target, exclude_router, middlewares):
         return True
     if _service_in_disabled_snapshots(target, exclude_router):
         return True
-    return any(_service_used_in(cfg, target) for cfg in others)
+    return any(_service_used_in(cfg, target, middlewares=middlewares) for cfg in others)
 
 
 def _disabled_key(disabled, full_id, plain_id, prefix=''):
@@ -5685,6 +5900,83 @@ def _put_service_back(config: dict, proto: str, svc_name: str, svc) -> bool:
         return False
     services[svc_name] = svc
     return True
+
+
+def _seed_disabled_route(config: dict, snapshot: dict, name: str, agent=None) -> dict:
+    proto    = snapshot.get('protocol', 'http')
+    router   = snapshot.get('router')
+    service  = snapshot.get('service')
+    svc_name = _svc_key(router.get('service', '')) if isinstance(router, dict) else ''
+    cf       = snapshot.get('configFile', '')
+    svc_cf   = snapshot.get('serviceConfigFile', cf)
+    block    = config.setdefault(proto, {})
+    routers  = block.setdefault('routers', {})
+    services = block.setdefault('services', {})
+    seeded   = {'proto': proto, 'name': name, 'service': svc_name,
+                'had_services': {p: set((config.get(p) or {}).get('services') or {})
+                                 for p in ('http', 'tcp', 'udp')},
+                'had_router': name in routers}
+    if isinstance(router, dict):
+        routers.setdefault(name, copy.deepcopy(router))
+    elsewhere = False
+    if svc_cf and svc_cf != cf and not agent:
+        svc_path  = _resolve_config_path(svc_cf)
+        svc_other = load_config(svc_path) if svc_path else {}
+        elsewhere = svc_name in ((svc_other.get(proto) or {}).get('services') or {})
+    if svc_name and isinstance(service, dict) and service and not elsewhere:
+        services.setdefault(svc_name, copy.deepcopy(service))
+    return seeded
+
+
+def _clone_source_tls(route_id: str, proto: str, agent, config: dict, cfg_filename: str, src_file: str = '') -> dict:
+    id_file, _, name = route_id.rpartition('::')
+    key  = f"agent_{agent['id']}::{route_id}" if agent else route_id
+    snap = load_settings().get('disabled_routes', {}).get(key)
+    if isinstance(snap, dict):
+        router = snap.get('router') if snap.get('protocol', 'http') == proto else None
+        return _cfg.as_dict(_cfg.as_dict(router).get('tls'))
+
+    def routers_of(cfg):
+        return _cfg.as_dict(_cfg.as_dict(_cfg.as_dict(cfg).get(proto)).get('routers'))
+
+    src_file = id_file or src_file
+    routers  = {}
+    if src_file and src_file != cfg_filename:
+        if agent:
+            routers = routers_of(_agent_load_configs(agent).get(src_file))
+        else:
+            path    = _resolve_config_path(src_file)
+            routers = routers_of(load_config(path)) if path else {}
+    else:
+        routers = routers_of(config)
+        if not src_file and name not in routers:
+            others  = _agent_load_configs(agent).values() if agent else map(load_config, env.CONFIG_PATHS)
+            routers = next((r for r in map(routers_of, others) if name in r), {})
+    return _cfg.as_dict(_cfg.as_dict(routers.get(name)).get('tls'))
+
+
+def _take_disabled_route(config: dict, snapshot: dict, seeded: dict, proto: str, name: str,
+                         service_name: str, config_file: str, others=()) -> dict:
+    svc_key  = _svc_key(service_name)
+    section  = config.get(proto) or {}
+    router   = dict((section.get('routers') or {}).pop(name, {}))
+    services = section.get('services') or {}
+    same_svc = proto == seeded['proto'] and svc_key == seeded['service']
+    service  = dict(services.get(svc_key) or {})
+    if svc_key in services and (svc_key not in seeded['had_services'].get(proto, ())
+                                or not _service_shared(config, svc_key, name, others)):
+        del services[svc_key]
+    old_section = config.get(seeded['proto']) or {}
+    if not seeded['had_router']:
+        (old_section.get('routers') or {}).pop(seeded['name'], None)
+    if seeded['service'] not in seeded['had_services'].get(seeded['proto'], ()):
+        (old_section.get('services') or {}).pop(seeded['service'], None)
+    old_cf = snapshot.get('configFile', '')
+    svc_cf = snapshot.get('serviceConfigFile', old_cf)
+    if not service and same_svc:
+        service = dict(snapshot.get('service') or {})
+    return {'protocol': proto, 'router': router, 'service': service, 'configFile': config_file,
+            'serviceConfigFile': svc_cf if same_svc and svc_cf != old_cf else config_file}
 
 
 def _toggle_route(route_id: str, enable: bool):
@@ -6188,9 +6480,8 @@ def _missing_route_references(new_data, config, target_path, untouched=()):
             if isinstance(chain, dict):
                 for raw in _to_list(chain.get('middlewares')):
                     check(proto, 'middlewares', raw)
-            errors = mw.get('errors')
-            if isinstance(errors, dict):
-                check(proto, 'services', errors.get('service'))
+            for block in _svc_own.middleware_service_refs(mw):
+                check(proto, 'services', block['service'])
     return missing
 
 
@@ -6205,9 +6496,7 @@ def _definition_reference_warnings(out, origins, config, target_path):
             chain = mw.get('chain')
             if isinstance(chain, dict):
                 refs += [(proto, 'middlewares', r) for r in _to_list(chain.get('middlewares'))]
-            errors = mw.get('errors')
-            if isinstance(errors, dict):
-                refs.append((proto, 'services', errors.get('service')))
+            refs += [(proto, 'services', block['service']) for block in _svc_own.middleware_service_refs(mw)]
             for scope, kind, raw in refs:
                 missing = _file_reference(raw)
                 if not missing or _reference_exists(out, config, target_path, scope, kind, missing):
@@ -6649,7 +6938,7 @@ def save_entry():
         tls_passthrough   = request.form.get('tlsPassthrough') == 'true'
         mws_tcp_raw       = request.form.get('middlewaresTcp')
         tcp_cert_raw      = (_all_resolvers[1] if len(_all_resolvers) > 1 else '').strip()
-        tcp_cert_resolver = '' if (tcp_cert_raw in ('__none__', 'none')) else (tcp_cert_raw or (resolvers[0] if resolvers else ''))
+        tcp_cert_resolver = '' if (tcp_cert_raw in ('__none__', 'none', '__disabled__')) else (tcp_cert_raw or (resolvers[0] if resolvers else ''))
         config_file_raw = request.form.get('configFile', '').strip()
         agent_id        = request.form.get('agent_id', '').strip()
         agent           = _agent_by_id(agent_id) if agent_id else None
@@ -6684,8 +6973,14 @@ def save_entry():
                 return jsonify({'ok': False, 'message': _msg}), 400
             flash(_msg, "error")
             return redirect(url_for('index'))
+        _old_dkey  = f"agent_{agent_id}::{original_id}" if agent else original_id
+        _snapshot  = None
+        if is_edit and original_id:
+            _snapshot = copy.deepcopy(load_settings().get('disabled_routes', {}).get(_old_dkey))
+        _was_disabled = isinstance(_snapshot, dict)
         _existing_is_composite = _router_resolves_to_composite(
-            request.form.get('originalName', '').strip() or svc_name, agent)
+            request.form.get('originalName', '').strip() or svc_name, agent) \
+            or (_was_disabled and bool(_svc_own.composite_type(_snapshot.get('service'))))
         if not target_ip and not _has_backends_json and not service_ref \
                 and not _existing_is_composite:
             _msg = gettext('A backend host is required for %(protocol)s routes. '
@@ -6723,6 +7018,10 @@ def save_entry():
         plain_original_id = orig_parts[1] if len(orig_parts) > 1 else original_id
         orig_cfg_file = orig_parts[0] if len(orig_parts) > 1 else cfg_filename
 
+        _seeded = None
+        if _was_disabled:
+            _seeded = _seed_disabled_route(config, _snapshot, plain_original_id, agent)
+
         _ledger            = settings.get('managed_middlewares', {})
         _ledger_changed    = False
         hdr_name           = f"{router_name}-headers"
@@ -6745,15 +7044,20 @@ def save_entry():
                 return redirect(url_for('index'))
 
         _prev_tcp_mws = None
+        _prev_tcp_tls = {}
+        _prev_http_domains = []
         if is_edit and plain_original_id:
             _prev_src = config
-            if orig_cfg_file != cfg_filename:
+            if orig_cfg_file != cfg_filename and not _was_disabled:
                 if agent:
                     _prev_src = _agent_load_configs(agent).get(orig_cfg_file, {})
                 else:
                     _prev_path = _resolve_config_path(orig_cfg_file)
                     _prev_src = load_config(_prev_path) if _prev_path else {}
             _prev_tcp_mws = _prev_src.get('tcp', {}).get('routers', {}).get(plain_original_id, {}).get('middlewares')
+            _prev_http_domains = _cfg.as_dict(_prev_src.get('http', {}).get('routers', {}).get(plain_original_id, {}).get('tls')).get('domains')
+            _prev_http_domains = list(_prev_http_domains) if isinstance(_prev_http_domains, list) else []
+            _prev_tcp_tls = _cfg.as_dict(_prev_src.get('tcp', {}).get('routers', {}).get(plain_original_id, {}).get('tls'))
             for sec in ('http', 'tcp', 'udp'):
                 prev_router = _prev_src.get(sec, {}).get('routers', {}).get(plain_original_id)
                 if not isinstance(prev_router, dict):
@@ -6763,6 +7067,16 @@ def save_entry():
                     service_name = prev_svc
                 break
 
+        clone_of = request.form.get('cloneOf', '').strip()
+        if clone_of and not is_edit:
+            _src_tls = _clone_source_tls(clone_of, protocol, agent, config, cfg_filename,
+                                         request.form.get('cloneOfFile', '').strip())
+            if protocol == 'tcp':
+                _prev_tcp_tls = _src_tls
+            elif protocol == 'http':
+                _prev_http_domains = _src_tls.get('domains')
+                _prev_http_domains = list(_prev_http_domains) if isinstance(_prev_http_domains, list) else []
+
         if not service_ref and is_edit and plain_original_id:
             for sec in ('http', 'tcp', 'udp'):
                 prev_router = _prev_src.get(sec, {}).get('routers', {}).get(plain_original_id)
@@ -6771,7 +7085,8 @@ def save_entry():
                 _prev_ref = (prev_router.get('service') or '').strip()
                 if _prev_ref and _prev_ref != f"{plain_original_id}-service":
                     _ref_in_svcs = _svc_key(_prev_ref) in (_prev_src.get(sec, {}).get('services') or {})
-                    if not _ref_in_svcs or _service_shared(_prev_src, _prev_ref, plain_original_id):
+                    if not _ref_in_svcs or _service_shared(
+                            _prev_src, _prev_ref, plain_original_id, middlewares=False):
                         service_ref = _prev_ref
                 break
 
@@ -6781,6 +7096,8 @@ def save_entry():
                     _ref_cfgs = list(_agent_load_configs(agent).values())
                 else:
                     _ref_cfgs = [load_config(_p) for _p in env.CONFIG_PATHS]
+                if _was_disabled:
+                    _ref_cfgs.append(config)
                 if not any(service_ref in ((_c.get(protocol) or {}).get('services') or {}) for _c in _ref_cfgs):
                     _msg = gettext("Service '%(service)s' does not exist for %(protocol)s routes.",
                                    service=service_ref, protocol=protocol.upper())
@@ -6805,7 +7122,8 @@ def save_entry():
                     del old_routers[plain_original_id]
                 if (old_svc and 'services' in s and old_svc in s['services']
                         and not service_ref
-                        and not _service_shared(old_config, old_svc, plain_original_id)):
+                        and not _service_shared(old_config, old_svc, plain_original_id,
+                                                middlewares=old_svc != service_name)):
                     del s['services'][old_svc]
             old_transport_name = f"{plain_original_id}-transport"
             http_sec = old_config.get('http', {})
@@ -6880,6 +7198,12 @@ def save_entry():
                     return jsonify({'ok': False, 'message': _sni_msg}), 400
                 flash(_sni_msg, "error")
                 return redirect(url_for('index'))
+            _f38, _f38_msg = _route_38_from_form(request.form)
+            if _f38_msg:
+                if fetch:
+                    return jsonify({'ok': False, 'message': _f38_msg}), 400
+                flash(_f38_msg, "error")
+                return redirect(url_for('index'))
             config.setdefault('http', {}).setdefault('routers', {})
             config['http'].setdefault('services', {})
             if hdr_preset_present:
@@ -6903,6 +7227,9 @@ def save_entry():
             r = {'rule': rule, 'entryPoints': http_eps, 'service': service_name}
             if mws:
                 r['middlewares'] = mws
+            _router_38 = ('respondingTimeouts',) if 'router' in _f38 else ()
+            if _f38.get('router'):
+                r['respondingTimeouts'] = _f38['router']
             if not no_tls:
                 tls_entry = {'certResolver': cert_resolver} if cert_resolver else {}
                 tls_main  = request.form.get('tlsWildcardMain', '').strip()
@@ -6911,14 +7238,16 @@ def save_entry():
                     domain_entry = {'main': tls_main}
                     if tls_sans:
                         domain_entry['sans'] = tls_sans
-                    tls_entry['domains'] = [domain_entry]
+                    tls_entry['domains'] = [domain_entry] + [
+                        copy.deepcopy(d) for d in _prev_http_domains[1:]
+                        if not (isinstance(d, dict) and d.get('main') == tls_main)]
                 tls_opts_profile = request.form.get('tlsOptionsProfile', '').strip()
                 if tls_opts_profile:
                     tls_entry['options'] = tls_opts_profile
                 r['tls'] = tls_entry
             if service_ref:
                 _merge_router(config['http']['routers'], router_name, r,
-                              ('rule', 'entryPoints', 'service', 'middlewares', 'tls'))
+                              ('rule', 'entryPoints', 'service', 'middlewares', 'tls') + _router_38)
                 _orphan_tp = f"{svc_name}-transport"
                 _transports = config.get('http', {}).get('serversTransports', {})
                 if _orphan_tp in _transports:
@@ -6978,10 +7307,12 @@ def save_entry():
                         else:
                             tp.pop('serverName', None)
                     if stream_preset_present:
-                        if stream_preset_on:
-                            tp['forwardingTimeouts'] = _streaming_forwarding_timeouts()
+                        _timeouts = _with_streaming_timeouts(tp.get('forwardingTimeouts'), stream_preset_on)
+                        if _timeouts:
+                            tp['forwardingTimeouts'] = _timeouts
                         else:
                             tp.pop('forwardingTimeouts', None)
+                    _apply_transport_38(tp, _f38)
                     if tp:
                         config['http'].setdefault('serversTransports', {})[transport_name] = tp
                         lb['serversTransport'] = transport_name
@@ -6997,7 +7328,7 @@ def save_entry():
                             _ledger_changed = True
                 _http_managed = ('rule', 'entryPoints', 'service', 'middlewares', 'tls', 'priority') \
                     if _managed_backends else ('rule', 'entryPoints', 'service', 'middlewares', 'tls')
-                _merge_router(config['http']['routers'], router_name, r, _http_managed)
+                _merge_router(config['http']['routers'], router_name, r, _http_managed + _router_38)
                 _svc_section = config['http']['services']
                 if _composite_posted:
                     _loop = _composite.find_cycle(_svc_section, service_name, _be.get('children'))
@@ -7066,6 +7397,8 @@ def save_entry():
                 router_entry['tls'] = {'passthrough': True}
             elif use_tls_tcp:
                 router_entry['tls'] = {'certResolver': tcp_cert_resolver} if tcp_cert_resolver else {}
+                router_entry['tls'].update({k: copy.deepcopy(_prev_tcp_tls[k])
+                                            for k in ('domains', 'options') if k in _prev_tcp_tls})
             if service_ref:
                 _merge_router(config['tcp']['routers'], router_name, router_entry,
                               ('rule', 'entryPoints', 'service', 'middlewares', 'tls'))
@@ -7108,25 +7441,21 @@ def save_entry():
 
         if _ledger_changed:
             _save_edit_dicts(managed_middlewares=_ledger)
-        _was_disabled = False
-        if is_edit and original_id:
-            _disabled_now = load_settings().get('disabled_routes', {})
-            _old_dkey = f"agent_{agent_id}::{original_id}" if agent else original_id
-            _was_disabled = _old_dkey in _disabled_now
         if _was_disabled:
-            _sec = config.get(protocol, {})
-            _kept_router = dict(_sec.get('routers', {}).pop(router_name, {}))
-            _kept_svc = {}
-            if not _service_shared(config, service_name, router_name):
-                _kept_svc = dict(_sec.get('services', {}).pop(service_name, {}))
-            else:
-                _kept_svc = dict(_sec.get('services', {}).get(service_name, {}))
+            _stored_cf = cfg_filename if agent else (
+                os.path.basename(target_path) if (env.MULTI_CONFIG or ACTIVE_CONFIG_DIR) else '')
+            _others  = _other_configs(agent, cfg_filename if agent else target_path)
+            _updated = _take_disabled_route(config, _snapshot, _seeded, protocol, router_name,
+                                            service_name, _stored_cf, _others)
+            if not agent:
+                _tpl_map = _file_template_map(target_path)
+                _updated['router']  = _restore_go_templates(_updated['router'], _tpl_map)
+                _updated['service'] = _restore_go_templates(_updated['service'], _tpl_map)
             disabled = dict(load_settings().get('disabled_routes', {}))
             disabled.pop(_old_dkey, None)
-            _new_rid = f"{cfg_filename}::{router_name}" if agent else router_name
+            _new_rid = f"{cfg_filename}::{router_name}" if agent or '::' in original_id else router_name
             _new_dkey = f"agent_{agent_id}::{_new_rid}" if agent else _new_rid
-            disabled[_new_dkey] = {'protocol': protocol, 'router': _kept_router,
-                                   'service': _kept_svc, 'configFile': cfg_filename}
+            disabled[_new_dkey] = _updated
             _save_disabled_routes(load_settings(), disabled)
         if agent:
             _agent_write_config(agent, cfg_filename, config)
@@ -7426,6 +7755,12 @@ def _retarget_service(config, old: str, new: str) -> bool:
                 if isinstance(child, dict) and str(child.get('name') or '').split('@')[0] == bare:
                     child['name'] = new
                     changed = True
+    for mw_def in ((config.get('http') or {}).get('middlewares') or {}).values():
+        for block in _svc_own.middleware_service_refs(mw_def):
+            name, _, provider = block['service'].strip().partition('@')
+            if name == bare and provider in ('', 'file'):
+                block['service'] = new
+                changed = True
     return changed
 
 
@@ -7933,6 +8268,7 @@ def api_get_oidc():
 @app.route('/api/auth/oidc', methods=['POST'])
 @csrf_protect
 @login_required
+@session_only
 def api_save_oidc():
     try:
         data = request.get_json(silent=True) or {}
@@ -8111,33 +8447,10 @@ def _agent_routes_payload(agent, agent_id):
     for store_key, rdata in load_settings().get('disabled_routes', {}).items():
         if not store_key.startswith(prefix):
             continue
-        rid      = store_key[len(prefix):]
-        rname    = rid.split('::', 1)[1] if '::' in rid else rid
-        proto    = rdata.get('protocol', 'http')
-        router   = rdata.get('router', {})
-        svc_name = router.get('service', '')
-        svc      = rdata.get('service', {})
-        cf       = rdata.get('configFile', '')
-        servers  = svc.get('loadBalancer', {}).get('servers', [])
-        if proto == 'http':
-            target = servers[0].get('url', 'N/A') if servers else 'N/A'
-            apps.append({'id': rid, 'name': rname, 'rule': router.get('rule', ''),
-                         'service_name': svc_name, 'target': target,
-                         'middlewares': router.get('middlewares', []),
-                         'entryPoints': router.get('entryPoints', []),
-                         'protocol': 'http', 'tls': bool(router.get('tls')), 'enabled': False,
-                         'passHostHeader': svc.get('loadBalancer', {}).get('passHostHeader', True),
-                         'serviceType': _service_type(svc),
-                         'configFile': cf, 'provider': 'file', 'entrypointMiddlewares': []})
-        else:
-            target = servers[0].get('address', 'N/A') if servers else 'N/A'
-            apps.append({'id': rid, 'name': rname, 'rule': router.get('rule', ''),
-                         'service_name': svc_name, 'target': target,
-                         'middlewares': router.get('middlewares', []) if proto == 'tcp' else [],
-                         'entryPoints': router.get('entryPoints', []),
-                         'protocol': proto, 'tls': bool(router.get('tls')) if proto == 'tcp' else False,
-                         'serviceType': _service_type(svc),
-                         'enabled': False, 'configFile': cf, 'provider': 'file'})
+        row = _rb.disabled_app(store_key[len(prefix):], rdata, all_configs, combined_http,
+                               combined_tcp, combined_udp, agent_id=agent_id)
+        if row:
+            apps.append(row)
 
     _mm_ledger       = load_settings().get('managed_middlewares', {})
     _http_mw_by_file = {fn: ((cfg.get('http') or {}).get('middlewares') or {}) for fn, cfg in all_configs.items()}
@@ -8167,6 +8480,8 @@ def _agent_routes_payload(agent, agent_id):
 
 
 def _agent_unreachable_error(exc, agent, fallback):
+    if isinstance(exc, _agen.AgentRedirect):
+        return _agen.redirect_error(exc.status)
     verify = _reach.cert_verify_reason(exc)
     if verify:
         return gettext('TLS verification failed - the agent certificate is not trusted '
@@ -8321,12 +8636,47 @@ def _agent_url_error(url: str) -> str:
     return ''
 
 
+def _agent_url_change_refusal(target: dict, data: dict):
+    if not target or 'url' not in data or data['url'] == str(target.get('url', '')).strip().rstrip('/'):
+        return None
+    given = str(data.get('current_api_key') or '').strip()
+    if not given:
+        return jsonify({'ok': False, 'code': 'agent_key_required',
+                        'error': gettext('Enter the current agent API key to change the URL.')}), 403
+    stored = str(target.get('api_key') or '').strip()
+    if not stored or not hmac.compare_digest(given.encode('utf-8', 'surrogatepass'), stored.encode('utf-8', 'surrogatepass')):
+        logger.warning(f"Agent URL change refused for {request.remote_addr}, the agent key does not match")
+        return jsonify({'ok': False, 'code': 'agent_key_invalid',
+                        'error': gettext('The agent API key is incorrect.')}), 403
+    return None
+
+
+def _sends_agent_key() -> bool:
+    data = request.get_json(silent=True)
+    return isinstance(data, dict) and bool(data.get('current_api_key'))
+
+
+def _wrong_agent_key(response) -> bool:
+    return response.status_code == 403 and (response.get_json(silent=True) or {}).get('code') == 'agent_key_invalid'
+
+
+_agent_key_failure_limit = limiter.shared_limit(
+    '10 per hour', scope='agent-key-failures',
+    key_func=lambda: f"{get_remote_address()}/{(request.view_args or {}).get('agent_id', '')}",
+    methods=['PUT'], deduct_when=_wrong_agent_key, exempt_when=lambda: not _sends_agent_key(),
+    error_message=lambda: gettext('Too many wrong agent API keys. Try again later.'))
+
+
 @app.route('/api/agents/<agent_id>', methods=['PUT'])
+@_agent_key_failure_limit
 @csrf_protect
 @login_required
 @_agents_locked
 def api_agents_update(agent_id):
-    data    = request.get_json(silent=True) or {}
+    data    = request.get_json(silent=True)
+    if data is not None and not isinstance(data, dict):
+        return jsonify({'ok': False, 'error': gettext('Invalid request body')}), 400
+    data    = data or {}
     agents  = load_agents()
     if 'url' in data:
         url_err = _agent_url_error(str(data.get('url', '')).strip())
@@ -8338,6 +8688,9 @@ def api_agents_update(agent_id):
         if not data['name']:
             return jsonify({'ok': False, 'error': gettext('Name must not be empty.')}), 400
     target  = next((a for a in agents if a.get('id') == agent_id), {})
+    refusal = _agent_url_change_refusal(target, data)
+    if refusal:
+        return refusal
     renames_derived_branch = ('name' in data
                               and target.get('git_host_backup')
                               and not str(target.get('git_host_branch') or '').strip())
@@ -8480,8 +8833,11 @@ def api_agents_health(agent_id):
         return jsonify({'error': gettext('Agent not found')}), 404
     try:
         t0   = time.time()
-        resp = requests.get(agent['url'].rstrip('/') + '/health', timeout=5)
+        resp = requests.get(agent['url'].rstrip('/') + '/health', timeout=5, allow_redirects=False)
         ms   = int((time.time() - t0) * 1000)
+        if 300 <= resp.status_code < 400:
+            return jsonify({'ok': False, 'latency_ms': ms, 'status': resp.status_code,
+                            'error': _agen.redirect_error(resp.status_code)})
         body = resp.json() if resp.headers.get('content-type', '').startswith('application/json') else {}
         return jsonify({'ok': resp.status_code == 200, 'latency_ms': ms, 'version': body.get('version', ''), 'status': resp.status_code})
     except requests.exceptions.SSLError as e:
@@ -8516,6 +8872,9 @@ def api_agents_proxy(agent_id, path):
         elif request.data:
             kwargs['data'] = request.data
         agent_path = '/api/' + path.lstrip('/')
+        if _check_api_key() and _agen.targets_agent_keys(agent, agent_path):
+            logger.warning(f"API key request for agent keys refused from {request.remote_addr}")
+            return jsonify({'ok': False, 'error': gettext('API keys cannot manage agent keys. Use the web interface.')}), 403
         if request.query_string:
             kwargs['params'] = request.query_string
         resp = _agent_request(agent, request.method, agent_path, **kwargs)
@@ -8528,7 +8887,10 @@ def api_agents_proxy(agent_id, path):
         for key, value in resp.headers.items():
             if key.lower().startswith('x-') and key.lower() not in _PROXY_HEADER_DENY:
                 out_headers[key] = value
-        return _agent_err.localize_bytes(resp.content, content_type), resp.status_code, out_headers
+        content = _agent_err.localize_bytes(resp.content, content_type)
+        if request.method == 'POST' and agent_path == '/api/static' and resp.status_code < 400:
+            content = _with_static_warnings(content, kwargs.get('json'))
+        return content, resp.status_code, out_headers
     except requests.exceptions.SSLError as e:
         return jsonify({'error': _agent_unreachable_error(
             e, agent, gettext('Cannot reach agent - check URL and network'))}), 502

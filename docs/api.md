@@ -10,7 +10,7 @@ Every TM instance has a built-in API reference with live **Try It** at `/api`, o
 
 ## Authentication
 
-**API key** *(recommended)* - generate a key in **Settings → Authentication → API Keys** and pass it as a header. API keys bypass CSRF checks entirely.
+**API key** *(recommended)* - generate a key in **Settings → Authentication → API Keys** and pass it as a header. API keys bypass CSRF checks entirely. Turning sign-in on or off, the external auth acknowledgement and saving OIDC need a session.
 
 ```
 X-Api-Key: your-api-key
@@ -120,6 +120,8 @@ When multiple config files are loaded, route `id` is prefixed as `configFile::na
 
 HTTP routes also carry `passHostHeader`, `tlsDomains`, `tlsOptionsProfile`, `insecureSkipVerify`, `serverName`, `streaming` and `serviceType`.
 
+Disabled routes return the same fields, read from the saved configuration.
+
 A route whose service is composite additionally carries `compositeChildren` - one
 `{name, url, weight, percent}` per backend, with `url` filled only for children Traefik Manager
 generated - and `serviceOwned`, true when Traefik Manager manages the service so the route form can
@@ -164,15 +166,20 @@ shape. The key only takes effect when present, so older clients cannot flatten a
 | `passHostHeader` | boolean | Send `true` to keep the host header. Omitting the field writes `passHostHeader: false` into the service |
 | `insecureSkipVerify` | boolean | `true` writes a `<serviceName>-transport` serversTransport that skips backend certificate checks |
 | `backendServerName` | string | Hostname written as `serverName` on the `<serviceName>-transport` serversTransport (SNI sent to the backend). An empty value removes it; omitting the field leaves it unchanged. HTTP only |
-| `certResolver` | string | ACME resolver name, repeated per protocol. Use `none` to write `tls: {}` with no resolver (external certs), or `__disabled__` to write no `tls` block at all |
-| `useTls` / `tlsPassthrough` | boolean | TCP only. `tlsPassthrough` wins and writes `tls: {passthrough: true}` |
-| `tlsWildcardMain` | string | Main domain for `tls.domains` (e.g. `example.com`). Use with DNS challenge resolvers for wildcard certs |
+| `routerReadTimeout` / `routerWriteTimeout` | string | `respondingTimeouts` of the router (Traefik 3.8+), e.g. `30s`. An empty value removes it; omitting both fields leaves them unchanged. The read timeout must not be longer than the write timeout. HTTP only |
+| `backendReadTimeout` / `backendWriteTimeout` | string | `readTimeout` and `writeTimeout` under `forwardingTimeouts` on the `<serviceName>-transport` serversTransport (Traefik 3.8+). Empty removes it; omitting both leaves them unchanged. HTTP only |
+| `peerCertSans` | string | Newline-separated names the backend certificate must carry, written as `peerCertSANs` on the same transport (Traefik 3.8+). A value with a colon is a `URI`, anything else a `DNSName`. Empty removes it; omitting it leaves it unchanged. HTTP only |
+| `certResolver` | string | ACME resolver name, repeated per protocol. Use `none` to write `tls: {}` with no resolver (external certs), or `__disabled__` to write no `tls` block at all. On TCP `useTls` decides that, so `__disabled__` there means `none` |
+| `useTls` / `tlsPassthrough` | boolean | TCP only. `tlsPassthrough` wins and writes `tls: {passthrough: true}`. Editing a route with `useTls` keeps its `tls.domains` and `tls.options` |
+| `tlsWildcardMain` | string | Main domain for `tls.domains` (e.g. `example.com`). Use with DNS challenge resolvers for wildcard certs. On an edit it replaces the first entry and keeps the others; leaving it empty removes `tls.domains` |
 | `tlsWildcardSans` | string | Newline-separated SANs for `tls.domains` (e.g. `*.example.com`) |
 | `tlsOptionsProfile` | string | `tls.options` profile name to attach to the router. HTTP only |
 | `configFile` | string | Target config file (multi-config only) |
 | `agent_id` | string | Write to this agent instead of the Host |
 | `isEdit` | boolean | `true` when updating an existing route |
 | `originalId` | string | Original route ID when renaming |
+| `cloneOf` | string | ID of the route a new one is cloned from, on the same server. Copies the TLS settings the form does not show: the other `tls.domains` entries on HTTP, `tls.domains` and `tls.options` on TCP. Ignored on an edit |
+| `cloneOfFile` | string | Config file of the `cloneOf` route, used when its ID has no `file::` prefix. Without either, the target file is searched first, then the others |
 
 #### Multiple backends
 
@@ -1182,7 +1189,7 @@ Sign out every other browser session. The caller stays signed in, and API keys k
 
 ### `POST /api/auth/toggle`
 
-Enable or disable password authentication. The response carries `reauth_required` when the change means the current session must log in again.
+Enable or disable password authentication. The response carries `reauth_required` when the change means the current session must log in again. Session only: a valid API key gets `403`.
 
 ```json
 { "auth_enabled": false }
@@ -1262,7 +1269,7 @@ Get current OIDC configuration. The client secret is replaced by `oidc_client_se
 
 ### `POST /api/auth/oidc`
 
-Save OIDC configuration. This is a full replace: omitted fields fall back to their defaults. Leave `oidc_client_secret` blank to keep the existing secret.
+Save OIDC configuration. This is a full replace: omitted fields fall back to their defaults. Leave `oidc_client_secret` blank to keep the existing secret. Session only: a valid API key gets `403`.
 
 | Field | Description |
 |---|---|
@@ -1291,7 +1298,7 @@ Test connectivity to an OIDC provider's discovery endpoint. Credentials are not 
 
 ### `POST /api/auth/external-ack`
 
-Acknowledge that an external provider (a Traefik forward-auth middleware, for example) already protects this instance, which hides the "no authentication" banner.
+Acknowledge that an external provider (a Traefik forward-auth middleware, for example) already protects this instance, which hides the "no authentication" banner. Session only: a valid API key gets `403`.
 
 ```json
 { "auth_external_ack": true }
@@ -1341,6 +1348,8 @@ Validate and write an updated static config. A timestamped backup is created bef
 
 Returns `400` with `{ "error": "..." }` for empty content, invalid YAML or no configured path, and `403` if the path resolves outside the allowed directories.
 
+When the saved config has an HTTP/3 entrypoint and a `/udp` entrypoint on the same UDP port and address, which Traefik will not start with, the file is still written and the response lists the clashes: `{ "ok": true, "warnings": ["..."] }`.
+
 ---
 
 ### `POST /api/static/restart`
@@ -1380,16 +1389,18 @@ Edit one named section of the static config without writing raw YAML. **Nothing 
 | Section | Actions | Main `data` fields |
 |---|---|---|
 | `entrypoints` | `add`, `edit`, `remove` | `address`, `redirect_to`, `http3`, `http3_advertised_port`, `as_default`, `middlewares`, `tls_enabled`, `tls_cert_resolver`, `tls_options`, `trusted_ips`, `proxy_trusted_ips`, `read_timeout`, `write_timeout`, `idle_timeout`, `underscore_headers`, `headers_strategy_key` |
-| `resolvers` | `add`, `edit`, `remove` | `email`, `storage`, `challenge_type`, `provider`, `http_entrypoint`, `ca_server`, `key_type`, `eab_kid`, `eab_hmac`, `dns_resolvers`, `dns_delay`, `dns_disable_checks` |
-| `plugins` | `add`, `edit`, `remove` | `moduleName`, `version`, `local` |
+| `resolvers` | `add`, `edit`, `remove` | `email`, `storage`, `challenge_type`, `provider`, `http_entrypoint`, `ca_server`, `key_type`, `eab_kid`, `eab_hmac`, `dns_resolvers`, `dns_delay`, `dns_disable_checks`, `reuse_private_key` (Traefik 3.8+, left unchanged when omitted) |
+| `plugins` | `add`, `edit`, `remove` | `moduleName`, `version`, `local`. `edit` keeps the plugin's other keys such as `settings`; `hash` is removed when the module or version changes |
 | `api` | `set` | `enabled`, `dashboard`, `insecure`, `debug` |
 | `log` | `set` | `level`, `log_format`, `log_file`, `log_max_size`, `log_max_backups`, `log_max_age`, `log_compress`, `accessLog`, `accessLogPath`, `al_format`, `al_buffering`, `al_status_codes`, `al_min_duration`, `al_headers_mode` |
 | `providers` | `set` | `docker`, `dockerEndpoint`, `dockerExposedByDefault`, `dockerWatch`, `file`, `fileDirectory`, `fileWatch`, `providers_throttle` |
 | `providers` | `add`, `edit`, `remove` | `name` = provider type key, `yaml_config` = YAML body |
 | `observability` | `set` | `ping`, `prometheus`, `prom_ep_labels`, `prom_router_labels`, `prom_svc_labels` |
-| `system` | `set` | `check_new_version`, `send_usage`, `global_alias_headers`, `rule_syntax`, `st_insecure`, `st_root_cas`, `st_max_idle`, `st_dial`, `st_resp_header`, `st_idle_conn` |
+| `system` | `set` | `check_new_version`, `send_usage`, `global_alias_headers`, `rule_syntax`, `plugin_runtime` (empty or `v2`, Traefik 3.8+, left unchanged when omitted), `st_insecure`, `st_root_cas`, `st_max_idle`, `st_dial`, `st_resp_header`, `st_idle_conn` |
 
 Returns `{ "ok": true, "raw": "...", "parsed": { } }`. `400` for an unknown section, a missing field, or an invalid duration, CIDR or number.
+
+On `entrypoints`, a save that would leave the saved entrypoint and another one listening on the same UDP port and address, one with HTTP/3 and the other a `/udp` entrypoint, returns `400`, because Traefik does not start with both. Clashes between other entrypoints are left to the raw editor's warning.
 
 On `system`, `global_alias_headers` sets `global.aliasHeadersStrategy` (Traefik 3.7.17+): `keep`, `delete` or `reject`, or empty to remove it. Leave the key out to keep whatever is in the file; older clients do, and the web UI and the mobile apps do on older Traefik or when the version cannot be read. Any other value returns `400`.
 
@@ -1548,6 +1559,8 @@ follow automatically.
 
 `healthCheck` is accepted when `type` is `loadBalancer`: `{ "enabled": true, "path": "/up", "interval": "10s", "timeout": "3s", "unhealthyInterval": "1m", "method": "HEAD", "status": 204, "scheme": "https", "port": 8080, "hostname": "probe.local", "mode": "grpc", "followRedirects": false, "headers": { "X-Probe": "tm" } }`. Every field is optional; with no `path` Traefik probes the server root. `enabled: false` removes the block. Omit the key entirely and an existing health check is left untouched.
 
+`streamBody` is accepted when `type` is `mirroring` (Traefik 3.8+): `true` writes it, `false` removes it, omitted leaves it unchanged.
+
 `type` is `loadBalancer`, `weighted`, `mirroring` or `failover`. For `mirroring` use `percent`
 instead of `weight`; the first backend is the one that serves. `failover` takes exactly two
 backends and refuses a third with `400`. Pass `originalName` to rename a managed service, which
@@ -1576,6 +1589,9 @@ backend. The response carries `inUseBy` (router names) and `parents` (service na
 `?force=1` to delete those routers, remove the service from those parents, delete any parent left
 with no backends, and then delete the service; a generated child another service still uses is kept.
 The response then lists what went under `deleted.routers` and `deleted.services`.
+
+Also `409` while an `errors` or `tap` middleware sends to it, with the middleware names under
+`middlewares`. `force` does not override this: change the middleware first.
 
 Without `force`, also `409` while one of its generated children is still used elsewhere. `403` if
 Traefik Manager does not manage it, `404` if it does not exist.
@@ -1645,10 +1661,10 @@ Liveness probe. The only `/api/` endpoint that needs no authentication, so it ca
 How Traefik Manager expects to reach Traefik in order to restart it. The Static Config editor uses it to tailor its "new entrypoints need a port mapping" guidance.
 
 ```json
-{ "method": "proxy", "runtime": "docker", "container": "traefik" }
+{ "method": "proxy", "runtime": "docker", "container": "traefik", "proxy_too_open": false }
 ```
 
-`runtime` is `docker`, `native` or `unknown`. With `RESTART_METHOD=poison-pill` it probes the Docker API and reports `native` when the container cannot be seen.
+`runtime` is `docker`, `native` or `unknown`. With `RESTART_METHOD=poison-pill` it probes the Docker API and reports `native` when the container cannot be seen. `proxy_too_open` is returned for `proxy` and `socket`: `true` when the socket proxy also lists containers.
 
 ---
 
@@ -1716,7 +1732,7 @@ Returns `502` if the download fails.
 
 ### `POST /api/plugins/install`
 
-Install a Traefik plugin by pasting the YAML from its plugin page. `static_yaml` must contain an `experimental.plugins` (or top-level `plugins`) block and is merged into the static config. `middleware_yaml` optionally creates the middleware that uses it.
+Install a Traefik plugin by pasting the YAML from its plugin page. `static_yaml` must contain an `experimental.plugins` (or top-level `plugins`) block and is merged into the static config. `settings` and `hash` are taken from the snippet, and a plugin that is already there keeps its `settings` when the snippet has none. `middleware_yaml` optionally creates the middleware that uses it.
 
 | Field | Description |
 |---|---|
@@ -1962,7 +1978,9 @@ Register a new agent. `name` and `url` are required, and most other agent fields
 
 Update an agent's config fields (name, URL, paths, restart method, Traefik API basic auth, CrowdSec, git backup, visible tabs, `install_method`). Send only the fields you want to change. Secrets sent as `""` or `"***"` keep their stored value, including `traefik_api_password`. `name` is trimmed to 100 characters.
 
-`404` for an unknown id. `400` for an empty `name`, for a `url` with no scheme or no host, or if the git branch collides with the Host's or another agent's.
+Changing `url` (after trimming and dropping trailing slashes) needs `current_api_key`, the agent's current API key, in the same request. It is not stored and is ignored when the URL is unchanged.
+
+`403` with `code` `agent_key_required` (no key sent) or `agent_key_invalid` (wrong key), and nothing is saved. `429` after 10 wrong keys per hour from one address for one agent. `404` for an unknown id. `400` for an empty `name`, for a `url` with no scheme or no host, or if the git branch collides with the Host's or another agent's.
 
 ::: warning
 `traefik_api_password` is stored unencrypted in `agents.yml`. The agent API key, CrowdSec API key, CrowdSec machine password and git token are all encrypted; this one is not.
@@ -1988,7 +2006,7 @@ Check connectivity to an agent by calling its `/health`.
 { "ok": true, "latency_ms": 12, "version": "1.5.1", "status": 200 }
 ```
 
-If the agent is unreachable, `ok` is `false`, `latency_ms` is `-1` and `error` names the cause, such as `connection refused`, `DNS name agent.example.com does not resolve`, `connection timed out` or `TLS handshake failed (wrong version number)`. A certificate Traefik Manager does not trust returns `TLS verification failed - the agent certificate is not trusted by Traefik Manager` with the verification reason in parentheses, such as `self-signed certificate` or `unable to get local issuer certificate`.
+If the agent is unreachable, `ok` is `false`, `latency_ms` is `-1` and `error` names the cause, such as `connection refused`, `DNS name agent.example.com does not resolve`, `connection timed out` or `TLS handshake failed (wrong version number)`. A certificate Traefik Manager does not trust returns `TLS verification failed - the agent certificate is not trusted by Traefik Manager` with the verification reason in parentheses, such as `self-signed certificate` or `unable to get local issuer certificate`. An agent URL that answers with a redirect returns `ok: false` with an error asking for the final URL; redirects are not followed.
 
 ---
 
@@ -2040,6 +2058,10 @@ Collected from the resolvers already used by that server's routers (via its Trae
 Proxy a request to the agent's API. TM injects the `X-Api-Key` header, so a browser or the mobile app reaches an agent without ever holding its key.
 
 Accepts `GET`, `POST`, `PUT`, `DELETE` and `PATCH`. Method, query string and body are forwarded; the agent's status code and body come back as-is.
+
+The agent's `keys` endpoints need a session: a valid TM API key gets `403`.
+
+A successful `POST` to `static` can also carry `warnings`, as for [`POST /api/static/config`](#post-api-static-config).
 
 The agent's `X-*` response headers are passed back too, except `x-api-key`, `x-csrf-token`, `x-frame-options` and `x-powered-by`. This is how `X-CS-Alert-Limit` and `X-CS-Alert-Capped` reach the browser.
 

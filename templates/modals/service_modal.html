@@ -36,6 +36,13 @@
                 </div>
                 <div id="svcRows"></div>
             </div>
+            <div id="svcStream38" style="display:none">
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" id="svcStreamBody" class="rounded" style="accent-color:var(--blue)" disabled>
+                    <label for="svcStreamBody" class="text-sm" style="margin:0;color:var(--text)">{{ _('Stream the request body to the mirrors') }}</label>
+                </div>
+                <p class="text-xs mt-1" style="color:var(--muted)">{{ _('Traefik 3.8+. The body is not held in memory first.') }}</p>
+            </div>
             <div id="svcHealthSection">
                 <button type="button" onclick="toggleSvcHealth()" class="text-xs flex items-center gap-1" style="background:none;border:none;cursor:pointer;padding:0;color:var(--muted)">
                     <i id="svcHealthChevron" class="ph-bold ph-caret-right text-xs"></i>

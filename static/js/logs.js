@@ -230,7 +230,7 @@ function parseLogLine(raw) {
         } catch (_) {}
     }
     const full = raw.match(
-        /^(\S+) \S+ \S+ \[([^\]]+)\] "(\S+) (\S+)[^"]*" (\d+|-) (\S+) "[^"]*" "[^"]*" \S+ "([^"]*)" "([^"]*)" (\S+)/
+        /^(\S+) \S+ \S+ \[([^\]]+)\] "(\S+) (\S+)(?: [^"]*)?" (\d+|-) (\S+) ".*" \S+ "([^"]*)" "([^"]*)" (\S+)\s*$/
     );
     if (full) return { format:'clf', ip:full[1], date:full[2], method:full[3], path:full[4],
         status: parseInt(full[5]) || 0, origin: null, size: full[6],

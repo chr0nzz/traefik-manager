@@ -295,6 +295,11 @@ async function saveStaticPopout() {
 }
 
 let _staticRestartNeeded = false;
+let _staticSaveWarnings = {};
+
+function _staticServerKey() {
+    return _activeAgent ? String(_activeAgent.id) : '';
+}
 
 function _renderStaticStateBar() {
     const bar = document.getElementById('staticStateBar');
@@ -312,7 +317,7 @@ function _renderStaticStateBar() {
         bar.className = 'static-state-bar static-state-restart';
         bar.style.display = 'flex';
         bar.innerHTML = `<i class="ph-bold ph-warning-circle"></i>
-            <span class="static-state-text">${th('Saved. Traefik is still running the previous config.')}</span>
+            <span class="static-state-text">${th('Saved. Traefik is still running the previous config.')}${(_staticSaveWarnings[_staticServerKey()] || []).map(w => `<span class="static-state-warning">${_esc(w)}</span>`).join('')}</span>
             <button onclick="triggerTraefikRestart()" class="btn-secondary text-xs static-state-restart-btn">${th('Restart Traefik')}</button>`;
         return;
     }
@@ -338,6 +343,7 @@ function _showStaticRestartBanner() {
 
 function _hideStaticRestartBanner() {
     _staticRestartNeeded = false;
+    delete _staticSaveWarnings[_staticServerKey()];
     _renderStaticStateBar();
 }
 
@@ -347,6 +353,7 @@ async function discardStaticChanges() {
 
 async function saveStaticConfig() {
     const content = _staticMonaco ? _staticMonaco.getValue() : _staticRawContent;
+    const server = _staticServerKey();
     try {
         const fetchFn = _activeAgent
             ? () => agentFetch('/api/static', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content }) })
@@ -359,6 +366,7 @@ async function saveStaticConfig() {
             _staticOriginalContent = content;
             _staticSaved = true;
             _staticSectionEdits = false;
+            _staticSaveWarnings[server] = Array.isArray(data.warnings) ? data.warnings.map(String) : [];
             _clearStaticPending();
             _showStaticRestartBanner();
             showToast(t('Static config saved'), 'success');
@@ -684,6 +692,16 @@ function _hideRestartOverlay() {
     if (el) el.style.display = 'none';
 }
 
+async function _agentRestartError(agentId) {
+    try {
+        const res = await fetch(`/api/agents/proxy/${encodeURIComponent(agentId)}/static/status`,
+            { signal: AbortSignal.timeout(6000) });
+        return res.ok ? (await res.json()).restart_error || '' : '';
+    } catch(e) {
+        return '';
+    }
+}
+
 async function _waitForReconnect(immediate = false, onBack = null) {
     setTimeout(() => {
         const btn = document.getElementById('traefikRestartManualReload');
@@ -700,6 +718,13 @@ async function _waitForReconnect(immediate = false, onBack = null) {
     };
     if (!immediate) {
         await new Promise(r => setTimeout(r, 1500));
+        const failed = agentId ? await _agentRestartError(agentId) : '';
+        if (failed) {
+            _hideRestartOverlay();
+            if (typeof onBack === 'function') onBack(failed);
+            else showToast(t('Restart failed: {error}', { error: failed }), 'error');
+            return failed;
+        }
         let wentDown = false;
         for (let i = 0; i < 8 && !wentDown; i++) {
             await new Promise(r => setTimeout(r, 1000));
@@ -731,7 +756,10 @@ async function triggerTraefikRestart() {
         if (data.ok) {
             _hideStaticRestartBanner();
             _staticSaved = false;
-            _waitForReconnect(false);
+            if (await _waitForReconnect(false)) {
+                _staticSaved = true;
+                _showStaticRestartBanner();
+            }
         } else if (res.status === 502 || res.status === 504) {
             _hideStaticRestartBanner();
             _staticSaved = false;
@@ -785,6 +813,20 @@ function switchStaticSection(section) {
     _staticActiveSection = section;
     const head = document.getElementById('scHead-' + section);
     if (head) head.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+
+const _static38Seq = {};
+
+async function _syncStatic38(boxId, fieldId, value, standard) {
+    const box = document.getElementById(boxId);
+    const field = document.getElementById(fieldId);
+    if (!box || !field) return;
+    const seq = _static38Seq[boxId] = (_static38Seq[boxId] || 0) + 1;
+    if (field.type === 'checkbox') field.checked = value;
+    else field.value = value;
+    _gate38(box, value !== standard);
+    const parts = await _traefikVersionParts();
+    if (seq === _static38Seq[boxId]) _gate38(box, value !== standard || _atLeast38(parts));
 }
 
 function _semverParts(v) {
@@ -1013,6 +1055,7 @@ function _resetStaticForm(section) {
         ['sfResName','sfResEmail','sfResProvider','sfResCaServer','sfResEabKid','sfResEabHmac','sfResDnsResolvers','sfResDnsDelay'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
         const kt = document.getElementById('sfResKeyType'); if (kt) kt.value = '';
         const nc = document.getElementById('sfResDnsNoCheck'); if (nc) nc.checked = false;
+        _syncStatic38('sfResReuse38', 'sfResReuseKey', true, true);
         const st = document.getElementById('sfResStorage'); if (st) st.value = '/acme.json';
         const ch = document.getElementById('sfResChallenge'); if (ch) ch.value = 'dnsChallenge';
         onStaticChallengeChange();
@@ -1080,6 +1123,7 @@ function _prefillStaticForm(section, name) {
         const prop = dns.propagation || {};
         document.getElementById('sfResDnsDelay').value = prop.delayBeforeChecks !== undefined && prop.delayBeforeChecks !== null ? String(prop.delayBeforeChecks) : '';
         const ncEl = document.getElementById('sfResDnsNoCheck'); if (ncEl) ncEl.checked = !!prop.disableChecks;
+        _syncStatic38('sfResReuse38', 'sfResReuseKey', acme.reusePrivateKey !== false, true);
         onStaticChallengeChange();
     } else if (section === 'plugins') {
         const exp = d.experimental || {};
@@ -1162,6 +1206,8 @@ async function submitStaticSection(section) {
             dns_resolvers: document.getElementById('sfResDnsResolvers')?.value || '',
             dns_delay: document.getElementById('sfResDnsDelay')?.value.trim() || '',
             dns_disable_checks: document.getElementById('sfResDnsNoCheck')?.checked || false };
+        const reuse = document.getElementById('sfResReuseKey');
+        if (reuse && !reuse.disabled) payload.reuse_private_key = reuse.checked;
     } else if (section === 'plugins') {
         name    = document.getElementById('sfPluginName').value.trim();
         payload = { moduleName: document.getElementById('sfPluginModule').value.trim(), version: document.getElementById('sfPluginVersion').value.trim(), local: document.getElementById('sfPluginLocal')?.checked || false };
@@ -1564,6 +1610,8 @@ function _renderStaticSystem(globalData, coreData, serversTransport) {
     else _showEpHeaderField();
     const rs = document.getElementById('sfRuleSyntax');
     if (rs) rs.value = (coreData || {}).defaultRuleSyntax === 'v2' ? 'v2' : '';
+    const runtime = ((_staticParsedData || {}).experimental || {}).defaultRuntimeVersion === 'v2' ? 'v2' : '';
+    _syncStatic38('sfRuntime38', 'sfPluginRuntime', runtime, '');
     const st = serversTransport || {};
     _setStaticToggle('stInsecure', !!st.insecureSkipVerify);
     const cas = document.getElementById('sfStRootCAs');
@@ -1862,6 +1910,8 @@ async function saveStaticSingleSection(section) {
             check_new_version: _staticToggleState('checkNewVersion'),
             send_usage: _staticToggleState('sendUsage'),
             rule_syntax: document.getElementById('sfRuleSyntax')?.value || '',
+            ...(document.getElementById('sfPluginRuntime')?.disabled === false
+                ? { plugin_runtime: document.getElementById('sfPluginRuntime').value } : {}),
             st_insecure: _staticToggleState('stInsecure'),
             st_root_cas: document.getElementById('sfStRootCAs')?.value || '',
             st_max_idle: document.getElementById('sfStMaxIdle')?.value.trim() || '',
@@ -1986,7 +2036,7 @@ function _buildStaticOnePage() {
                 + _scHeadActions() + '</div>'
                 + '<div class="sc-fold-body">' + panel.outerHTML + '</div></div>';
     });
-    return '<div id="staticVerdict"></div>'
+    return '<div id="staticVerdict"></div><div id="staticProxyNotice"></div>'
         + SC_GROUPS.map(([label, keys]) => {
             const body = keys.map(k => byKey[k] || '').join('');
             return body ? `<div class="sc-grp">${_esc(label)}</div>${body}` : '';
@@ -2208,6 +2258,13 @@ function _buildStaticClassicHTML() {
                         <span class="text-xs" style="color:var(--text)">${th('Disable propagation checks')}</span>
                     </div>
                 </div>
+            </div>
+            <div id="sfResReuse38" style="display:none">
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" id="sfResReuseKey" class="rounded" style="accent-color:var(--blue)" checked disabled>
+                    <span class="text-xs" style="color:var(--text)">${th('Reuse the private key on renewal')}</span>
+                </div>
+                <p class="text-xs mt-1" style="color:var(--muted)">${th('Traefik 3.8+. On by default. Turn it off to get a new key with every renewal.')}</p>
             </div>
             <div class="flex gap-2 justify-end pt-1">
                 <button onclick="closeStaticForm('resolvers')" class="btn-secondary text-xs">${thc('button', 'Cancel')}</button>
@@ -2443,6 +2500,14 @@ function _buildStaticClassicHTML() {
                 </select>
                 <p class="text-xs mt-1" style="color:var(--muted)">${th('Only change this while migrating rules written for Traefik v2.')}</p>
             </div>
+            <div id="sfRuntime38" style="display:none">
+                <label class="text-xs block mb-1" style="color:var(--muted)">${th('Plugin engine')}</label>
+                <select id="sfPluginRuntime" class="input-field text-sm" disabled>
+                    <option value="">${th('Yaegi v1 (default)')}</option>
+                    <option value="v2">${th('Yaegi v2 (experimental)')}</option>
+                </select>
+                <p class="text-xs mt-1" style="color:var(--muted)">${th('Traefik 3.8+. Runs plugins that do not pick an engine themselves. A plugin it cannot run fails when Traefik starts, so test first.')}</p>
+            </div>
             <div>
                 <p class="text-xs font-semibold uppercase tracking-wide mb-2" style="color:var(--muted)">${th('Servers transport defaults')}</p>
                 <div class="tab-toggle-row" onclick="staticToggle('stInsecure')">
@@ -2586,6 +2651,15 @@ function _renderEpRuntimeWarning() {
     _scApplyNoteState();
 }
 
+function _renderDockerProxyNotice() {
+    const el = document.getElementById('staticProxyNotice');
+    if (!el || !_traefikRuntime || !_traefikRuntime.proxy_too_open) return;
+    const code = (s) => tmHtml(`<code class="font-mono" style="background:var(--input-bg);padding:1px 4px;border-radius:3px">${s}</code>`);
+    el.innerHTML = _scNotice('dockerproxy', th('The Docker socket proxy allows more than a restart needs'),
+        th('Set {containers}, {restarts} and {post} on the socket proxy, then recreate it.', { containers: code('CONTAINERS=0'), restarts: code('ALLOW_RESTARTS=1'), post: code('POST=1') }));
+    _scApplyNoteState();
+}
+
 async function _loadStaticFromDisk() {
     const wrapper = document.getElementById('staticSettingsContent');
     if (!wrapper) return;
@@ -2605,7 +2679,7 @@ async function _loadStaticFromDisk() {
         if (_activeAgent) {
             const st = results[1];
             if (st && ['proxy', 'socket'].includes(st.restart_method)) {
-                _traefikRuntime = { method: st.restart_method, runtime: 'docker', container: st.traefik_container || '' };
+                _traefikRuntime = { method: st.restart_method, runtime: 'docker', container: st.traefik_container || '', proxy_too_open: st.proxy_too_open === true };
             }
         } else if (results[1]) {
             _traefikRuntime = results[1];
@@ -2652,6 +2726,7 @@ async function _loadStaticFromDisk() {
         initStaticDirtyTracking();
         _renderStaticSections(data.parsed || {});
         _renderEpRuntimeWarning();
+        _renderDockerProxyNotice();
         _applyStaticSettingsView();
         requestAnimationFrame(_updateStaticTabArrows);
     } catch(e) {
@@ -2729,6 +2804,7 @@ function rerenderStaticBody() {
     initStaticDirtyTracking();
     _renderStaticSections(_staticParsedData);
     _renderEpRuntimeWarning();
+    _renderDockerProxyNotice();
     _renderStaticStateBar();
     filterStatic();
     _applyStaticSettingsView();

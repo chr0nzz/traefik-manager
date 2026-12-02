@@ -14,7 +14,7 @@ Each agent card in Settings - Agents carries three buttons on the right:
 | Control | Action |
 |---|---|
 | Key icon | Manage API keys for this agent |
-| Gear icon | Agent Settings - edit the name and URL, verify the connection, rotate the key, and configure Traefik, paths, restart method, git backup and CrowdSec |
+| Gear icon | Agent Settings - edit the name and URL (a new URL needs the current agent API key), verify the connection, rotate the key, and configure Traefik, paths, restart method, git backup and CrowdSec |
 | Trash icon | Remove the agent from TM. Its git clone under the Host's `BACKUP_DIR` and its per-agent entries in `manager.yml` go with it (see [Storage](#storage)); the agent service on the remote machine keeps running |
 
 When a remote agent is active:
@@ -162,7 +162,7 @@ Only the host path has to match. Traefik may keep its copy read-only; the agent'
 
 - The agent's mount must be **writable** - no `:ro`. A `.bak` is written to the agent's backup directory before every save. Single-file bind mounts are supported.
 - The Off / Settings / Tab choice appears under **Settings - Interface** while that agent is the active server, and only when the agent reports the file as readable. Recreate the agent after adding the env var, then check again.
-- To restart Traefik after a save, set `RESTART_METHOD` on the agent. `proxy` needs `TRAEFIK_CONTAINER` plus `DOCKER_HOST` pointing at a docker socket proxy (e.g. `tcp://socket-proxy:2375`) with `CONTAINERS=1` and `POST=1`, reachable from the agent's network.
+- To restart Traefik after a save, set `RESTART_METHOD` on the agent. `proxy` needs `TRAEFIK_CONTAINER` plus `DOCKER_HOST` pointing at a docker socket proxy (e.g. `tcp://socket-proxy:2375`) with `ALLOW_RESTARTS=1`, `POST=1`, `CONTAINERS=0` and `EVENTS=0` (agent 1.16.0 or newer), reachable from the agent's network.
 - Agents get the same section editing as the Host: entrypoints, providers, cert resolvers, API and dashboard, logging, observability and system sections, plugin cards, the trusted-IPs helper and the raw YAML editor.
 - Setting `STATIC_CONFIG_PATH` also enables plugin management in the agent's **Plugins** tab.
 
@@ -468,6 +468,10 @@ With an agent active, Settings - Backups shows that agent's backup data:
 See [API Reference - Agent](api-agent.md) for the full endpoint list.
 
 ## Troubleshooting
+
+**"The agent URL answers with a redirect"**
+
+Traefik Manager does not follow redirects to an agent. Open Agent Settings and set the URL to the address the redirect points to, usually `https://` instead of `http://`.
 
 **Switched to an agent but the Routes/Services tabs are empty ("No routes found")**
 

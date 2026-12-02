@@ -1,6 +1,11 @@
 <div align="center">
 
-<img src="docs/public/images/icon.png" width="128" height="128" alt="Traefik Manager">
+<p align="center">
+<a href="https://traefik-manager.xyzlab.dev/"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/images/hero-dark.svg">
+  <img src="docs/public/images/hero-light.svg" width="830" alt="Traefik Manager: run Traefik, skip the YAML. A clean, self-hosted web UI for your Traefik reverse proxy." />
+</picture></a>
+</p>
 
 # Traefik Manager
 
@@ -23,12 +28,7 @@ Routes, middlewares, Services, Plugins, certificates, crowdsec and logs, without
 
 <sub>Built for homelabbers who love Traefik but hate editing YAML at 2am.</sub>
 
-<p align="center">
-<a href="https://traefik-manager.xyzlab.dev/ui-examples.html"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/public/images/readme-carousel-dark.gif">
-  <img src="docs/public/images/readme-carousel-light.gif" width="85%" alt="Traefik Manager" />
-</picture></a>
-</p>
+**[Screenshots](https://traefik-manager.xyzlab.dev/ui-examples.html)**
 
 </div>
 
@@ -249,9 +249,9 @@ Thanks as well to everyone who has opened an issue or a discussion - several fea
 
 <div align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/chr0nzz/chr0nzz/main/profile/star-history-traefik-manager-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/chr0nzz/chr0nzz/main/profile/star-history-traefik-manager-light.svg" />
-  <img src="https://raw.githubusercontent.com/chr0nzz/chr0nzz/main/profile/star-history-traefik-manager-dark.svg" alt="star history" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/chr0nzz/chr0nzz/main/profile/stars-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/chr0nzz/chr0nzz/main/profile/stars-light.svg" />
+  <img src="https://raw.githubusercontent.com/chr0nzz/chr0nzz/main/profile/stars-dark.svg" alt="star history" />
 </picture>
 
 <p align="center">

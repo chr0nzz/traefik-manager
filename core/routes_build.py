@@ -271,6 +271,32 @@ def _service_type(svc_def) -> str:
                 return t
     return 'loadBalancer'
 
+STREAMING_TIMEOUTS = {'dialTimeout': '30s', 'responseHeaderTimeout': '0s', 'idleConnTimeout': '90s'}
+
+
+def is_streaming_timeouts(timeouts) -> bool:
+    return isinstance(timeouts, dict) and all(
+        str(timeouts.get(key)) == value for key, value in STREAMING_TIMEOUTS.items())
+
+
+def _text(value) -> str:
+    return '' if value is None else str(value)
+
+
+def _route_38_fields(router: dict, transport: dict) -> dict:
+    router_t  = cfg_mod.as_dict(router.get('respondingTimeouts'))
+    backend_t = cfg_mod.as_dict(transport.get('forwardingTimeouts'))
+    sans = transport.get('peerCertSANs')
+    return {
+        'routerReadTimeout':   _text(router_t.get('readTimeout')),
+        'routerWriteTimeout':  _text(router_t.get('writeTimeout')),
+        'backendReadTimeout':  _text(backend_t.get('readTimeout')),
+        'backendWriteTimeout': _text(backend_t.get('writeTimeout')),
+        'peerCertSans': [str(s['value']) for s in (sans if isinstance(sans, list) else [])
+                         if isinstance(s, dict) and s.get('value')],
+    }
+
+
 def _build_apps(config, config_file='', extra_http_svcs=None, extra_tcp_svcs=None, extra_udp_svcs=None, api_svc_urls=None, agent_id=''):
     apps = []
     http_config = config.get('http') or {}
@@ -304,7 +330,7 @@ def _build_apps(config, config_file='', extra_http_svcs=None, extra_tcp_svcs=Non
         transports_cfg = http_config.get('serversTransports') or {}
         transport_cfg  = cfg_mod.as_dict(transports_cfg.get(transport_name)) if transport_name else {}
         insecure  = bool(transport_cfg.get('insecureSkipVerify', False))
-        streaming = 'forwardingTimeouts' in transport_cfg
+        streaming = is_streaming_timeouts(transport_cfg.get('forwardingTimeouts'))
         apps.append({'id': app_id, 'name': rname, 'rule': rdata.get('rule', ''),
                      'service_name': svc_name, 'target': target_url,
                      'middlewares': _to_list(rdata.get('middlewares')),
@@ -317,6 +343,7 @@ def _build_apps(config, config_file='', extra_http_svcs=None, extra_tcp_svcs=Non
                      'insecureSkipVerify': insecure,
                      'serverName': str(transport_cfg.get('serverName') or ''),
                      'streaming': streaming,
+                     **_route_38_fields(rdata, transport_cfg),
                      'servers': [str(s.get('url', '')) for s in (lb.get('servers') or []) if isinstance(s, dict) and s.get('url')],
                      'sticky': (lb.get('sticky') or {}).get('cookie', {}) if isinstance(lb.get('sticky'), dict) else {},
                      'stickyEnabled': isinstance(lb.get('sticky'), dict),
@@ -383,6 +410,40 @@ def _build_apps(config, config_file='', extra_http_svcs=None, extra_tcp_svcs=Non
                      'servers': [str(s.get('address', '')) for s in (cfg_mod.as_dict(cfg_mod.as_dict(udp_svcs.get(svc_key)).get('loadBalancer')).get('servers') or []) if isinstance(s, dict) and s.get('address')],
                      'configFile': config_file, 'provider': 'file'})
     return apps
+
+def disabled_app(route_id, snapshot, configs, extra_http_svcs=None, extra_tcp_svcs=None, extra_udp_svcs=None, agent_id=''):
+    snapshot = cfg_mod.as_dict(snapshot)
+    proto    = snapshot.get('protocol', 'http')
+    if proto not in ('http', 'tcp'):
+        proto = 'udp'
+    router   = cfg_mod.as_dict(snapshot.get('router'))
+    rname    = route_id.split('::', 1)[1] if '::' in route_id else route_id
+    cf       = snapshot.get('configFile') or ''
+    svc_cf   = snapshot.get('serviceConfigFile') or cf
+    if len(configs) == 1:
+        only   = next(iter(configs))
+        cf     = cf if cf in configs else only
+        svc_cf = svc_cf if svc_cf in configs else only
+
+    def section(name):
+        return cfg_mod.as_dict(cfg_mod.as_dict(configs.get(name)).get(proto))
+
+    svc_key  = cfg_mod.svc_key(router.get('service', ''))
+    stored   = cfg_mod.as_dict(section(svc_cf).get('services')).get(svc_key)
+    service  = stored if stored is not None else snapshot.get('service')
+    block    = {'routers': {rname: router}, 'services': {svc_key: service} if svc_key and service else {}}
+    if proto == 'http':
+        block['serversTransports'] = cfg_mod.as_dict(section(cf).get('serversTransports'))
+    rows = _build_apps({proto: block}, cf, extra_http_svcs, extra_tcp_svcs, extra_udp_svcs, agent_id=agent_id)
+    if not rows:
+        return None
+    row = rows[0]
+    row['id']      = route_id
+    row['enabled'] = False
+    if proto == 'http':
+        row['entrypointMiddlewares'] = []
+    return row
+
 
 def _build_middlewares(config, config_file=''):
     middlewares = []
@@ -579,6 +640,13 @@ def _build_all_apps(include_external=True, include_internal=False, complete=None
                     ep_mws.append(mw)
         app['entrypointMiddlewares'] = ep_mws
     settings = settings_mod.load_settings()
+    file_configs = dict(loaded)
+    for route_id, rdata in settings.get('disabled_routes', {}).items():
+        if route_id.startswith('agent_'):
+            continue
+        row = disabled_app(route_id, rdata, file_configs, combined_http, combined_tcp, combined_udp)
+        if row:
+            all_apps.append(row)
     _mm_ledger = settings.get('managed_middlewares', {})
     _http_mw_by_file = {cf: ((cfg.get('http') or {}).get('middlewares') or {}) for cf, cfg in loaded}
     for app in all_apps:
@@ -600,42 +668,4 @@ def _build_all_apps(include_external=True, include_internal=False, complete=None
             'state':   hdr_state,
             'toggles': decoded if decoded is not None else _headers_preset_defaults(),
         }
-    for route_id, rdata in settings.get('disabled_routes', {}).items():
-        if route_id.startswith('agent_'):
-            continue
-        rname    = route_id.split('::', 1)[1] if '::' in route_id else route_id
-        proto    = rdata.get('protocol', 'http')
-        router   = rdata.get('router', {})
-        svc_name = router.get('service', '')
-        svc      = rdata.get('service', {})
-        cf       = rdata.get('configFile', '')
-        if proto == 'http':
-            servers    = svc.get('loadBalancer', {}).get('servers', [])
-            target_url = _server_field(servers, 'url')
-            all_apps.append({'id': route_id, 'name': rname, 'rule': router.get('rule', ''),
-                             'service_name': svc_name, 'target': target_url,
-                             'middlewares': router.get('middlewares', []),
-                             'entryPoints': router.get('entryPoints', []),
-                             'protocol': 'http', 'tls': 'tls' in router and router.get('tls') is not False, 'enabled': False,
-                             'passHostHeader': svc.get('loadBalancer', {}).get('passHostHeader', True),
-                             'serviceType': _service_type(svc),
-                             'configFile': cf, 'provider': 'file', 'entrypointMiddlewares': []})
-        elif proto == 'tcp':
-            servers = svc.get('loadBalancer', {}).get('servers', [])
-            target  = _server_field(servers, 'address')
-            all_apps.append({'id': route_id, 'name': rname, 'rule': router.get('rule', ''),
-                             'service_name': svc_name, 'target': target,
-                             'middlewares': router.get('middlewares', []), 'entryPoints': router.get('entryPoints', []),
-                             'protocol': 'tcp', 'tls': None if ('tls' not in router or router.get('tls') is False) else cfg_mod.as_dict(router.get('tls')), 'enabled': False,
-                             'serviceType': _service_type(svc),
-                             'configFile': cf, 'provider': 'file'})
-        else:
-            servers = svc.get('loadBalancer', {}).get('servers', [])
-            target  = _server_field(servers, 'address')
-            all_apps.append({'id': route_id, 'name': rname, 'rule': '',
-                             'service_name': svc_name, 'target': target,
-                             'middlewares': [], 'entryPoints': router.get('entryPoints', []),
-                             'protocol': 'udp', 'tls': False, 'enabled': False,
-                             'serviceType': _service_type(svc),
-                             'configFile': cf, 'provider': 'file'})
     return all_apps, all_middlewares

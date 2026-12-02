@@ -43,13 +43,19 @@ Every template switches to **Wizard** mode - a structured form with labeled fiel
 | Auth | Basic Auth, Digest Auth, Forward Auth, Forward Auth (Authentik), Forward Auth (Authelia), Forward Auth (Gatekeeper), OIDC Auth (traefik-oidc-auth) |
 | Security | IP Allow List, IP Allow List (Private Ranges), Rate Limit, Secure Headers, CORS Headers, Encoded Characters (Traefik 3.7+) |
 | Routing | Redirect to HTTPS, Redirect Regex, Strip Prefix, Strip Prefix Regex, Add Prefix, Replace Path, Replace Path Regex |
-| Advanced | Gzip Compress, Retry, Circuit Breaker, Buffering, Middleware Chain, In-Flight Limit, Custom Error Pages, Content Type, gRPC-Web, Pass TLS Client Cert |
+| Advanced | Gzip Compress, Retry, Circuit Breaker, Buffering, Middleware Chain, In-Flight Limit, Custom Error Pages, Content Type, gRPC-Web, Pass TLS Client Cert, Tap (Traefik 3.8+) |
 
 The Forward Auth wizards (including Authentik, Authelia, and Gatekeeper) fill **Max Response Body Size** (`maxResponseBodySize`, Traefik 3.7+) with `4096` to cap the auth server's response. Traefik warns on every forward auth middleware without it. An existing middleware missing the limit shows a warning icon on its card; clicking it opens the editor with the line added for you to review and save. See [Traefik Security Hardening](hardening.md) for the recommended hardening middlewares and options.
+
+The **Forward Auth (Gatekeeper)** wizard adds **Rule** to the verify URL as `?rule=name`. This needs Gatekeeper v1.0.2 or newer. Older versions ignore it and let in everyone who is signed in: use `?policy=name` there in YAML mode. Existing middlewares with `?policy=` keep working.
 
 The **Custom Error Pages** wizard picks the service that serves the page from the services already
 defined in your config, so create that service first. Use `{status}` in the query to substitute the
 response code.
+
+The **Buffering** wizard can stream requests, responses or both without buffering (`disableRequestBuffer`, `disableResponseBuffer`) on Traefik 3.8 and newer. The size limit of that direction is then not enforced, and a retry expression cannot be used.
+
+The **Tap** wizard, offered when the server runs Traefik 3.8 or newer, sends a copy of requests, responses or both to a service as JSON records. Records carry every header, including `Authorization` and `Cookie`. Leave the body size empty to record no body, or use `-1` for no limit.
 
 The **Pass TLS Client Cert** wizard covers the whole certificate (`pem`) and the four most used
 `info` fields. Traefik supports more, use YAML mode for the rest.

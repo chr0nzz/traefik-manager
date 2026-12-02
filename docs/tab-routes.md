@@ -50,6 +50,11 @@ Route, service and middleware names accept anything Traefik does, except `@ / , 
 
 Click a card, or **More - View Details**. The panel shows a traffic flow diagram (entry points, router, service), then Router Details, TLS, Middlewares and Service sections, filled from the Traefik API where it is reachable. Middleware chips open the middleware they name.
 
+| Section | Traefik 3.8 rows, shown when set |
+|---|---|
+| Router Details | Router timeouts |
+| Service | Backend timeouts, backend server name (SNI), backend certificate names |
+
 When Traefik is not serving the route, a banner says why: the API is unreachable, Traefik has loaded nothing at all from the file provider (usually the two containers do not share the config path, or `providers.file` is not watching it), or Traefik is serving other file routes but not this one.
 
 If the routes cannot be loaded for the selected server at all, the Routes and Middlewares grids are emptied and a banner names that server and the error, so nothing left on screen belongs to the server you switched away from.
@@ -82,10 +87,13 @@ Click **Add Route** in the top bar. Fields marked with a protocol apply to that 
 | Pass Host Header | *(HTTP)* Enabled by default. Disable if the backend needs to see its own hostname instead of the original `Host` header; writes `passHostHeader: false` on the service. |
 | TLS Mode | *(TCP)* **No TLS**, **TLS** (reveals Cert Resolver), or **Passthrough**, which writes `tls.passthrough: true` |
 | Cert Resolver | *(HTTP, TCP)* **No TLS** (default, HTTP) omits the `tls` key; a **named resolver** issues a certificate via ACME; **None (external / custom cert)** writes `tls: {}` for certificates managed in `tls.yml` or elsewhere. Named resolvers come from the Cert Resolver field in Settings plus your static config's `certificatesResolvers`, so a custom resolver needs no re-typing. A remote agent contributes its own resolvers. |
-| Request wildcard certificate | Appears once TLS is on. Adds a `tls.domains` block, prefilled with `main: yourdomain.com` and `sans: *.yourdomain.com` from the selected domain. While both still hold those prefilled values, switching the domain refills them from the new one; once you edit either field, your values are kept. Both are editable, so a route can pre-issue any certificate: put one domain per line under Extra domains. A wildcard needs a DNS challenge resolver (Cloudflare, Route 53, etc.). |
+| Request wildcard certificate | Appears once TLS is on. Adds a `tls.domains` block, prefilled with `main: yourdomain.com` and `sans: *.yourdomain.com` from the selected domain. While both still hold those prefilled values, switching the domain refills them from the new one; once you edit either field, your values are kept. Both are editable, so a route can pre-issue any certificate: put one domain per line under Extra domains. The form edits the first `tls.domains` entry and keeps the others. A wildcard needs a DNS challenge resolver (Cloudflare, Route 53, etc.). |
 | TLS Options Profile | Appears once TLS is on. Assigns a named `tls.options` profile from the [TLS Options tab](tab-tls-options.md) to this router. Leave blank for Traefik's defaults. |
 | Skip TLS Verification | *(HTTP)* Adds `insecureSkipVerify: true` on a `<service>-transport` serversTransport, for backends with self-signed certificates (Proxmox, Kasm). Flags the card with a warning shield. |
 | Backend server name (SNI) | *(HTTP)* Adds `serverName` on the same `<service>-transport`. Traefik sends it as SNI and checks the backend certificate against it, for backends that pick their certificate by name or serve one issued for a different name than the target address. Leave it empty to remove the key. |
+| Router timeouts | *(HTTP, Traefik 3.8+)* Replaces the entry point's `respondingTimeouts` for this route. The read timeout must not be longer than the write timeout. Leave the write timeout empty or `0` on routes that stream responses. |
+| Backend timeouts | *(HTTP, Traefik 3.8+)* `readTimeout` and `writeTimeout` under `forwardingTimeouts` on the `<service>-transport`: the connection to the backend closes when nothing is read or written for that long. |
+| Backend certificate names | *(HTTP, Traefik 3.8+)* One per line, written as `peerCertSANs` on the same transport. A value with a colon is matched as a URI, anything else as a DNS name. |
 | Security headers preset | *(HTTP)* Generates a tool-managed `<route>-headers` middleware and attaches it. See [Security headers preset](#security-headers-preset). |
 | Optimize for streaming | *(HTTP)* Sets long `forwardingTimeouts` and forces `passHostHeader`, for media servers. See [Streaming preset](#streaming-preset). |
 | Config File | Shown when multiple config files are mounted (`CONFIG_DIR` / `CONFIG_PATHS`). Pick an existing file, or **+ New file…** to name one - it is created in `CONFIG_DIR`, with `.yml` added if you omit it. |
@@ -135,6 +143,8 @@ Every file that changes is backed up first, and dependencies are written before 
 
 Remote agents behave the same way. An agent older than v1.15.0 does not collect referenced definitions at all, so its route YAML holds just the router and service, as it did before.
 
+The Traefik 3.8+ fields appear when the server runs Traefik 3.8 or newer, or when the route already uses them. Older versions reject a config file that contains them.
+
 ## Security headers preset
 
 The **Security headers preset** toggle in the HTTP route form generates a middleware that sets a `Permissions-Policy` and the common security headers, so you don't have to hand-write one. It works on the Host and on remote agents alike - on an agent the middleware is written to that agent's config. When enabled on save it:
@@ -175,7 +185,7 @@ serversTransports:
       idleConnTimeout: "90s"
 ```
 
-It shares the same `<service>-transport` as [Skip TLS Verification](#creating-a-route), so the two compose: turning one off leaves the other's key in place, and the transport is removed only when both are off. Turning streaming off removes just the `forwardingTimeouts` key.
+It shares the same `<service>-transport` as [Skip TLS Verification](#creating-a-route), so the two compose: turning one off leaves the other's key in place, and the transport is removed only when both are off. Turning streaming off removes just those three timeouts. Other timeouts such as `readTimeout`, and any values that differ from the preset, are kept, and the toggle only shows on when all three match.
 
 Streaming works best **without response buffering** - if a `buffering` or `compress` middleware is attached to the route, the form warns you to remove it. Entry-point `respondingTimeouts` are global and static, so they are not changed here; adjust them in the [Static Config editor](./static) if long transcodes still cut off.
 

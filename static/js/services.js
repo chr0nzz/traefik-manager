@@ -650,6 +650,18 @@ function _svcNeedsHealthCheck(s) {
     return !lb.healthCheck && (lb.servers || []).length > 1 && _svcEditable(s);
 }
 
+let _svc38 = false;
+let _svc38Seq = 0;
+
+async function _syncSvc38() {
+    const seq = ++_svc38Seq;
+    _svc38 = false;
+    const parts = await _traefikVersionParts();
+    if (seq !== _svc38Seq) return;
+    _svc38 = _atLeast38(parts);
+    _svcTypeChanged();
+}
+
 function _svcTypeChanged() {
     const kind = document.getElementById('svcType')?.value || 'weighted';
     const hint = document.getElementById('svcTypeHint');
@@ -662,6 +674,8 @@ function _svcTypeChanged() {
     const plain = kind === 'loadBalancer';
     const hcSection = document.getElementById('svcHealthSection');
     if (hcSection) hcSection.style.display = plain ? '' : 'none';
+    _gate38(document.getElementById('svcStream38'),
+            kind === 'mirroring' && (_svc38 || !!document.getElementById('svcStreamBody')?.checked));
     const addBtn = document.querySelector('#svcRows')?.previousElementSibling?.querySelector('button');
     if (addBtn) {
         const over = kind === 'failover' && document.querySelectorAll('#svcRows .svc-row').length >= 2;
@@ -761,6 +775,9 @@ async function openServiceModal(existing) {
     set('svcOriginalName', existing ? _svcBareName(existing.name) : '');
     set('svcName', existing ? _svcBareName(existing.name) : '');
     set('svcType', existing ? (_compositeTypeOf(existing) || 'loadBalancer') : 'loadBalancer');
+    const stream = document.getElementById('svcStreamBody');
+    if (stream) stream.checked = !!(existing && existing.mirroring && existing.mirroring.streamBody);
+    _syncSvc38();
     const err = document.getElementById('svcError');
     if (err) err.style.display = 'none';
     const title = document.getElementById('svcModalTitle');
@@ -851,6 +868,7 @@ async function saveServiceModal() {
     const name = (document.getElementById('svcName')?.value || '').trim();
     const children = _collectServiceRows();
     const healthCheck = _collectHealthCheck();
+    const stream = document.getElementById('svcStreamBody');
     if (!name) return show(t('Give the service a name.'));
     if (!children.length) return show(t('Add at least one backend.'));
     const btn = document.getElementById('svcSaveBtn');
@@ -868,6 +886,7 @@ async function saveServiceModal() {
                 configFile: _svcTargetConfigFile(),
                 agent_id: _activeAgent ? _activeAgent.id : '',
                 children,
+                ...(stream && !stream.disabled ? { streamBody: stream.checked } : {}),
             }),
         });
         const body = await res.json();
