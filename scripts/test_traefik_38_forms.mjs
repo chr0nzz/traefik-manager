@@ -64,6 +64,16 @@ version = '3.8.0'; routeForm(); const first = apply({ routerReadTimeout: '5s' })
 await Promise.all([first, second]);
 check('the last route opened wins', els.routerReadTimeout.value, '9s');
 
+const rows = new Function('const t = (s, v) => s.replace(/\\{(\\w+)\\}/g, (_, k) => v[k]);\n'
+    + grab(routes, 'function _routerTimeoutRows(') + '\nreturn _routerTimeoutRows')();
+check('no router timeouts, no row', rows({}, null), []);
+check('router timeouts from the file', rows({ routerReadTimeout: '30s', routerWriteTimeout: '0s' }, null),
+    [['Router timeouts', 'read 30s, write 0s', false]]);
+check('router timeouts from Traefik for other providers', rows({}, { respondingTimeouts: { readTimeout: '15s' } }),
+    [['Router timeouts', 'read 15s, write -', false]]);
+check('the file value wins', rows({ routerReadTimeout: '5s' }, { respondingTimeouts: { readTimeout: '15s' } }),
+    [['Router timeouts', 'read 5s, write -', false]]);
+
 const builder = make('const _wizardTemplates = new Set(["buffering","tap"]); const _wizKeyMap = {}; let _mwMonacoEditor = null;'
     + grab(mw, 'function buildYamlFromWizard(') + grab(mw, 'function _wizardProblem('), '{ buildYamlFromWizard, _wizardProblem }');
 function wizard(tpl, values, checks) {

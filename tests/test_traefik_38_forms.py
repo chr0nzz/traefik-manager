@@ -41,3 +41,9 @@ def test_edit_clone_and_reset_fill_the_fields():
     for head in ('function _resetRouteForm(', 'async function handleEdit('):
         body = js[js.index(head):]
         assert '_applyRoute38(null);' in body[:body.index('\n}\n')], head
+
+
+def test_the_route_detail_shows_router_timeouts():
+    js = _read('static', 'js', 'routes.js')
+    body = js[js.index('function renderDetailPanel('):]
+    assert '_routerTimeoutRows(app, liveRouter)' in body[:body.index('\n}\n')]
