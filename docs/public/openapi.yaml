@@ -366,6 +366,7 @@ paths:
               properties:
                 auth_enabled: { type: boolean }
       responses:
+        "403": { description: "API keys cannot change sign-in settings" }
         "200":
           description: Success
           content:
@@ -550,6 +551,7 @@ paths:
                 oidc_allowed_groups: { type: string }
                 oidc_groups_claim: { type: string }
       responses:
+        "403": { description: "API keys cannot change sign-in settings" }
         "200":
           description: Success
           content:
@@ -2342,6 +2344,9 @@ paths:
         repository, and `git_host_branch` must be unique: a branch already used by
         the Host or by another agent is rejected with 400, since two servers sharing
         a branch would overwrite each other's configs.
+
+        Changing `url` needs `current_api_key`. URLs are compared after trimming and
+        dropping trailing slashes.
       parameters:
         - name: agent_id
           in: path
@@ -2351,7 +2356,15 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/Agent" }
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/Agent"
+                - type: object
+                  properties:
+                    current_api_key:
+                      type: string
+                      writeOnly: true
+                      description: The agent's current API key. Required only when `url` changes, never stored.
       responses:
         "200":
           description: Updated
@@ -2367,8 +2380,20 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "403":
+          description: The URL changed and `current_api_key` is missing (`code` `agent_key_required`) or wrong (`code` `agent_key_invalid`). Nothing is saved.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: false }
+                  code: { type: string, enum: [agent_key_required, agent_key_invalid] }
+                  error: { type: string }
         "404":
           description: Agent not found
+        "429":
+          description: Too many wrong agent API keys
     delete:
       tags: [Agents]
       summary: Remove an agent
@@ -2544,6 +2569,8 @@ paths:
 
         The agent's status code and body are returned as-is. Method, query string and
         JSON body are forwarded; GET, POST, PUT, DELETE and PATCH are accepted.
+
+        The agent's `keys` endpoints need a session.
       parameters:
         - name: agent_id
           in: path
@@ -2558,6 +2585,8 @@ paths:
       responses:
         "200":
           description: Whatever the agent returned
+        "403":
+          description: An API key was used for the agent's `keys` endpoints
         "404":
           description: Agent not found
         "502":
@@ -3085,6 +3114,7 @@ paths:
                   method: { type: string, example: proxy }
                   runtime: { type: string, enum: [docker, native, unknown] }
                   container: { type: [string, "null"], example: traefik }
+                  proxy_too_open: { type: boolean, description: "Only for `proxy` and `socket`: the Docker socket proxy also lists containers" }
 
   /api/tools/htpasswd:
     post:
@@ -3178,6 +3208,7 @@ paths:
               properties:
                 auth_external_ack: { type: boolean }
       responses:
+        "403": { description: "API keys cannot change sign-in settings" }
         "401": { $ref: '#/components/responses/Unauthorized' }
         "400": { description: "A password or OIDC is active, so there is nothing to acknowledge" }
         "200": { description: Saved }

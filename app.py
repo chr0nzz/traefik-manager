@@ -84,6 +84,7 @@ from flask_babel import gettext
 from core import i18n as _i18n
 from core import crowdsec as _crowd
 from core import certs as _certs
+from core import docker_api as _docker_api
 _parse_cert_expiry           = _certs._parse_cert_expiry
 _certs_from_tls_configs      = _certs._certs_from_tls_configs
 from core import self_route as _self_r
@@ -188,6 +189,7 @@ _is_authenticated      = _auth._is_authenticated
 _check_inactivity      = _auth._check_inactivity
 _check_api_key         = _auth._check_api_key
 login_required         = _auth.login_required
+session_only           = _auth.session_only
 _CsrfError = _auth._CsrfError
 _git_repo_dir              = _git._git_repo_dir
 _valid_git_url             = _git._valid_git_url
@@ -601,8 +603,7 @@ def _sync_admin_password_fingerprint():
 
 def _read_traefik_labels():
     try:
-        import docker as _docker
-        client = _docker.from_env()
+        client = _docker_api.client()
         container_name = os.environ.get('TRAEFIK_CONTAINER', 'traefik')
         for c in client.containers.list():
             labels = c.labels or {}
@@ -615,10 +616,12 @@ def _read_traefik_labels():
                     os.environ['TRAEFIK_CONTAINER'] = c.name
                 logger.info(f"Static config: read labels from Traefik container {c.name!r}")
                 break
-    except Exception:
-        pass
+    except Exception as e:
+        if _docker_api.refused(e):
+            _docker_api.log_labels_unreadable()
 
 _read_traefik_labels()
+_docker_api.warn_if_proxy_too_open()
 
 _s = load_settings()
 _static_path  = _get_static_config_path()
@@ -672,6 +675,11 @@ def _inject_theme():
 @app.errorhandler(_CsrfError)
 def _handle_csrf_error(e):
     return jsonify({'ok': False, 'message': gettext('Session expired - please refresh the page.')}), 403
+
+
+@app.errorhandler(_agen.AgentRedirect)
+def _handle_agent_redirect(e):
+    return jsonify({'ok': False, 'error': _agen.redirect_error(e.status)}), 502
 
 
 @app.errorhandler(401)
@@ -1296,6 +1304,7 @@ def logout():
 
 @app.route('/force-change-password', methods=['GET', 'POST'])
 @login_required
+@session_only
 def force_change_password():
     settings = load_settings()
     if not settings.get('must_change_password', False):
@@ -1432,6 +1441,7 @@ def api_change_password():
 @app.route('/api/auth/toggle', methods=['POST'])
 @csrf_protect
 @login_required
+@session_only
 def api_auth_toggle():
 
     data    = request.get_json()
@@ -1453,6 +1463,7 @@ def api_auth_toggle():
 @app.route('/api/auth/external-ack', methods=['POST'])
 @csrf_protect
 @login_required
+@session_only
 def api_auth_external_ack():
     data = request.get_json(silent=True) or {}
     ack  = bool(data.get('auth_external_ack'))
@@ -2725,17 +2736,18 @@ def openapi_yaml():
         return send_from_directory('static', 'openapi.yaml')
 
 
-def _restart_via_docker() -> bool:
+def _restart_via_docker() -> str:
     try:
-        import docker as _docker
-        client = _docker.from_env()
-        container = client.containers.get(_get_traefik_container())
-        container.restart()
+        _docker_api.restart(_get_traefik_container())
         logger.info(f"Restarted Traefik container: {_get_traefik_container()!r}")
-        return True
+        return ''
     except Exception as e:
         logger.error(f"Docker restart failed: {e}")
-        return False
+        if _docker_api.refused(e):
+            return gettext('Docker restart failed: %(detail)s', detail=gettext(
+                'the Docker socket proxy refused the restart, set ALLOW_RESTARTS=1 and POST=1 on it'))
+        return gettext('Docker restart failed - check DOCKER_HOST and TRAEFIK_CONTAINER (%(container)s)',
+                       container=repr(_get_traefik_container()))
 
 def _restart_via_signal_file() -> bool:
     try:
@@ -2752,9 +2764,8 @@ def _restart_via_signal_file() -> bool:
 def trigger_traefik_restart() -> tuple:
     method = _get_restart_method()
     if method in ('proxy', 'socket'):
-        ok = _restart_via_docker()
-        return ok, ('' if ok else gettext('Docker restart failed - check DOCKER_HOST and TRAEFIK_CONTAINER (%(container)s)',
-                                          container=repr(_get_traefik_container())))
+        err = _restart_via_docker()
+        return not err, err
     if method == 'poison-pill':
         ok = _restart_via_signal_file()
         return ok, ('' if ok else gettext('Signal file write failed - check SIGNAL_FILE_PATH (%(path)s)',
@@ -2900,14 +2911,15 @@ def api_traefik_runtime():
     method = _get_restart_method()
     container = _get_traefik_container()
     if method in ('proxy', 'socket'):
-        return jsonify({'method': method, 'runtime': 'docker', 'container': container})
+        return jsonify({'method': method, 'runtime': 'docker', 'container': container,
+                        'proxy_too_open': _docker_api.proxy_too_open()})
     if method == 'poison-pill':
         try:
-            import docker as _docker
-            client = _docker.from_env()
-            client.containers.get(container)
+            _docker_api.client().containers.get(container)
             return jsonify({'method': method, 'runtime': 'docker', 'container': container})
-        except Exception:
+        except Exception as e:
+            if _docker_api.refused(e):
+                return jsonify({'method': method, 'runtime': 'docker', 'container': container})
             return jsonify({'method': method, 'runtime': 'native', 'container': None})
     return jsonify({'method': method, 'runtime': 'unknown', 'container': None})
 
@@ -5137,6 +5149,9 @@ def api_get_settings():
     s.pop('traefik_api_password', None)
     s.pop('otp_secret', None)
     s.pop('agents', None)
+    s.pop('api_keys', None)
+    s.pop('api_key_hash', None)
+    s.pop('admin_password_fp', None)
     s['traefik_api_password_set'] = bool(load_settings().get('traefik_api_password', ''))
     s['auth_enabled']             = _auth_enabled()
     s['oidc_active']            = _oidc_active()
@@ -5266,7 +5281,8 @@ def api_save_settings():
         result = load_settings()
         for _k in ('password_hash', 'oidc_client_secret', 'crowdsec_api_key',
                    'crowdsec_machine_password', 'traefik_api_password', 'git_backup_token',
-                   'webhook_password', 'otp_secret', 'agents'):
+                   'webhook_password', 'otp_secret', 'agents', 'api_keys', 'api_key_hash',
+                   'admin_password_fp'):
             result.pop(_k, None)
         result['notification_channels'] = _redact_channels(result.get('notification_channels'))
         return jsonify({'success': True, 'settings': result})
@@ -8252,6 +8268,7 @@ def api_get_oidc():
 @app.route('/api/auth/oidc', methods=['POST'])
 @csrf_protect
 @login_required
+@session_only
 def api_save_oidc():
     try:
         data = request.get_json(silent=True) or {}
@@ -8463,6 +8480,8 @@ def _agent_routes_payload(agent, agent_id):
 
 
 def _agent_unreachable_error(exc, agent, fallback):
+    if isinstance(exc, _agen.AgentRedirect):
+        return _agen.redirect_error(exc.status)
     verify = _reach.cert_verify_reason(exc)
     if verify:
         return gettext('TLS verification failed - the agent certificate is not trusted '
@@ -8617,12 +8636,47 @@ def _agent_url_error(url: str) -> str:
     return ''
 
 
+def _agent_url_change_refusal(target: dict, data: dict):
+    if not target or 'url' not in data or data['url'] == str(target.get('url', '')).strip().rstrip('/'):
+        return None
+    given = str(data.get('current_api_key') or '').strip()
+    if not given:
+        return jsonify({'ok': False, 'code': 'agent_key_required',
+                        'error': gettext('Enter the current agent API key to change the URL.')}), 403
+    stored = str(target.get('api_key') or '').strip()
+    if not stored or not hmac.compare_digest(given.encode('utf-8', 'surrogatepass'), stored.encode('utf-8', 'surrogatepass')):
+        logger.warning(f"Agent URL change refused for {request.remote_addr}, the agent key does not match")
+        return jsonify({'ok': False, 'code': 'agent_key_invalid',
+                        'error': gettext('The agent API key is incorrect.')}), 403
+    return None
+
+
+def _sends_agent_key() -> bool:
+    data = request.get_json(silent=True)
+    return isinstance(data, dict) and bool(data.get('current_api_key'))
+
+
+def _wrong_agent_key(response) -> bool:
+    return response.status_code == 403 and (response.get_json(silent=True) or {}).get('code') == 'agent_key_invalid'
+
+
+_agent_key_failure_limit = limiter.shared_limit(
+    '10 per hour', scope='agent-key-failures',
+    key_func=lambda: f"{get_remote_address()}/{(request.view_args or {}).get('agent_id', '')}",
+    methods=['PUT'], deduct_when=_wrong_agent_key, exempt_when=lambda: not _sends_agent_key(),
+    error_message=lambda: gettext('Too many wrong agent API keys. Try again later.'))
+
+
 @app.route('/api/agents/<agent_id>', methods=['PUT'])
+@_agent_key_failure_limit
 @csrf_protect
 @login_required
 @_agents_locked
 def api_agents_update(agent_id):
-    data    = request.get_json(silent=True) or {}
+    data    = request.get_json(silent=True)
+    if data is not None and not isinstance(data, dict):
+        return jsonify({'ok': False, 'error': gettext('Invalid request body')}), 400
+    data    = data or {}
     agents  = load_agents()
     if 'url' in data:
         url_err = _agent_url_error(str(data.get('url', '')).strip())
@@ -8634,6 +8688,9 @@ def api_agents_update(agent_id):
         if not data['name']:
             return jsonify({'ok': False, 'error': gettext('Name must not be empty.')}), 400
     target  = next((a for a in agents if a.get('id') == agent_id), {})
+    refusal = _agent_url_change_refusal(target, data)
+    if refusal:
+        return refusal
     renames_derived_branch = ('name' in data
                               and target.get('git_host_backup')
                               and not str(target.get('git_host_branch') or '').strip())
@@ -8776,8 +8833,11 @@ def api_agents_health(agent_id):
         return jsonify({'error': gettext('Agent not found')}), 404
     try:
         t0   = time.time()
-        resp = requests.get(agent['url'].rstrip('/') + '/health', timeout=5)
+        resp = requests.get(agent['url'].rstrip('/') + '/health', timeout=5, allow_redirects=False)
         ms   = int((time.time() - t0) * 1000)
+        if 300 <= resp.status_code < 400:
+            return jsonify({'ok': False, 'latency_ms': ms, 'status': resp.status_code,
+                            'error': _agen.redirect_error(resp.status_code)})
         body = resp.json() if resp.headers.get('content-type', '').startswith('application/json') else {}
         return jsonify({'ok': resp.status_code == 200, 'latency_ms': ms, 'version': body.get('version', ''), 'status': resp.status_code})
     except requests.exceptions.SSLError as e:
@@ -8812,6 +8872,9 @@ def api_agents_proxy(agent_id, path):
         elif request.data:
             kwargs['data'] = request.data
         agent_path = '/api/' + path.lstrip('/')
+        if _check_api_key() and _agen.targets_agent_keys(agent, agent_path):
+            logger.warning(f"API key request for agent keys refused from {request.remote_addr}")
+            return jsonify({'ok': False, 'error': gettext('API keys cannot manage agent keys. Use the web interface.')}), 403
         if request.query_string:
             kwargs['params'] = request.query_string
         resp = _agent_request(agent, request.method, agent_path, **kwargs)

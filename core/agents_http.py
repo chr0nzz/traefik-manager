@@ -1,9 +1,26 @@
+import posixpath
+import re
 from io import StringIO
+from urllib.parse import unquote, urlsplit
 
 import requests
 
-from core import config
+from core import config, i18n
 from core import settings as settings_mod
+
+
+class AgentRedirect(requests.exceptions.ConnectionError):
+    def __init__(self, status: int):
+        super().__init__(status)
+        self.status = status
+
+    def __str__(self):
+        return str(redirect_error(self.status))
+
+
+def redirect_error(status: int):
+    return i18n.lazy_gettext('The agent URL answers with a redirect (HTTP %(status)s). Set it to the final URL, '
+                             'for example https:// instead of http://', status=status)
 
 
 def _agent_by_id(agent_id: str):
@@ -12,11 +29,48 @@ def _agent_by_id(agent_id: str):
             return a
     return None
 
+_DECODE_ROUNDS = 8
+
+
+def _path_readings(path: str):
+    cleaned = re.sub(r'[\x00-\x20\x7f]', '', path)
+    for text in (path, cleaned, cleaned.replace('\\', '/')):
+        parts = [p for p in text.lower().split('/') if p]
+        for segments in (parts, [p.split(';', 1)[0] for p in parts]):
+            yield [p for p in segments if p not in ('', '.')]
+            yield posixpath.normpath('/' + '/'.join(segments)).strip('/').split('/')
+
+
+def _names_agent_keys(path: str) -> bool:
+    return any(('api', 'keys') in zip(segments, segments[1:]) for segments in _path_readings(path))
+
+
+def targets_agent_keys(agent: dict, path: str) -> bool:
+    base = str(agent.get('url', '')).rstrip('/')
+    full = base + '/' + path.lstrip('/')
+    try:
+        sent = urlsplit(requests.Request('GET', full).prepare().url).path
+    except (ValueError, requests.exceptions.RequestException):
+        return True
+    for _ in range(_DECODE_ROUNDS):
+        if any(_names_agent_keys(p) for p in (sent, re.split(r'[?#]', sent, maxsplit=1)[0])):
+            return True
+        decoded = unquote(sent)
+        if decoded == sent:
+            return False
+        sent = decoded
+    return True
+
+
 def _agent_request(agent: dict, method: str, path: str, **kwargs):
     url = agent['url'].rstrip('/') + '/' + path.lstrip('/')
     headers = kwargs.pop('headers', {})
     headers['X-Api-Key'] = str(agent.get('api_key', '') or '').strip()
-    return requests.request(method, url, headers=headers, timeout=15, **kwargs)
+    kwargs['allow_redirects'] = False
+    resp = requests.request(method, url, headers=headers, timeout=15, **kwargs)
+    if 300 <= resp.status_code < 400:
+        raise AgentRedirect(resp.status_code)
+    return resp
 
 def _agent_load_configs(agent: dict) -> dict:
     resp = _agent_request(agent, 'GET', '/api/configs')

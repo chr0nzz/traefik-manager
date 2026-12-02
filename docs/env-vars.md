@@ -501,7 +501,7 @@ Environment=SETTINGS_PATH=/var/lib/traefik-manager/manager.yml
 
 ## Static Config & Restart
 
-If TM can reach the Docker socket, it reads the `traefik-manager.restart-method` and `traefik-manager.static-config` labels off your Traefik container at startup and uses them for any of these variables you left unset.
+If TM can reach the Docker socket, it reads the `traefik-manager.restart-method` and `traefik-manager.static-config` labels off your Traefik container at startup and uses them for any of these variables you left unset. A socket proxy with `CONTAINERS=0` does not expose labels: set the variables instead.
 
 ### `STATIC_CONFIG_PATH`
 

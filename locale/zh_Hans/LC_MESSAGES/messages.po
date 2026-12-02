@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-02 09:38-0500\n"
+"POT-Creation-Date: 2026-12-02 14:54-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -810,6 +810,12 @@ msgstr "API 密钥已吊销。"
 #. Used in the browser
 msgid "API key rotated - update your agent"
 msgstr "API 密钥已轮换：请更新 Agent"
+
+msgid "API keys cannot change sign-in settings. Use the web interface."
+msgstr ""
+
+msgid "API keys cannot manage agent keys. Use the web interface."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -4076,6 +4082,9 @@ msgstr "请输入 6 位验证码。"
 #. Used in the browser
 msgid "Enter the Traefik API URL."
 msgstr "请输入 Traefik API URL。"
+
+msgid "Enter the current agent API key to change the URL."
+msgstr ""
 
 msgid "Enter the current code from your authenticator app."
 msgstr "输入身份验证器应用中的当前验证码。"
@@ -8786,6 +8795,11 @@ msgstr "重启 Traefik 以生效"
 msgid "Restart failed (HTTP {status})"
 msgstr "重启失败（HTTP {status}）"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Restart failed: {error}"
+msgstr ""
+
 msgid "Restart method"
 msgstr "重启方式"
 
@@ -9948,6 +9962,13 @@ msgstr "设置永久密码"
 #. Used in the browser
 #, python-brace-format
 msgid ""
+"Set {containers}, {restarts} and {post} on the socket proxy, then recreate "
+"it."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
 "Set {crowdsec_machine_id} and {crowdsec_machine_password} alongside the "
 "bouncer key. The two credentials are complementary rather than tiered: "
 "CrowdSec refuses the machine token on {v1_decisions}, so both must be "
@@ -10883,6 +10904,10 @@ msgstr ""
 "Docker 和 Swarm 密码、Knative 令牌以及 HTTP 提供者标头未在调试日志、支持转储"
 "和使用统计中脱敏"
 
+#. Used in the browser
+msgid "The Docker socket proxy allows more than a restart needs"
+msgstr ""
+
 #, python-format
 msgid ""
 "The Host can back this agent up to its own repository instead, on a separate "
@@ -10923,6 +10948,15 @@ msgid ""
 msgstr ""
 "要将路由器挂载到的 Traefik 入口点，名称与静态配置中一致：通常为 "
 "%(websecure)s 或 %(https)s。"
+
+msgid "The agent API key is incorrect."
+msgstr ""
+
+#, python-format
+msgid ""
+"The agent URL answers with a redirect (HTTP %(status)s). Set it to the final "
+"URL, for example https:// instead of http://"
+msgstr ""
 
 #, python-format
 msgid ""
@@ -11753,6 +11787,9 @@ msgstr "双重验证码错误次数过多。请稍后重试。"
 
 msgid "Too many requests to the agent, try again in a moment"
 msgstr "对 Agent 的请求过多，请稍后重试"
+
+msgid "Too many wrong agent API keys. Try again later."
+msgstr ""
 
 msgid "Too many wrong codes. Enter your password again."
 msgstr "错误验证码次数过多。重新输入您的密码。"
@@ -14921,6 +14958,11 @@ msgstr "该列表只包含您自己配置文件中的对象，其余对象请打
 #. Used in the browser
 msgid "the CLF access log has no Host field"
 msgstr "CLF 访问日志没有 Host 字段"
+
+msgid ""
+"the Docker socket proxy refused the restart, set ALLOW_RESTARTS=1 and POST=1 "
+"on it"
+msgstr ""
 
 #. Used in the browser
 msgid "the access log carries no user agent"

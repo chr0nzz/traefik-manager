@@ -10,7 +10,7 @@ Every TM instance has a built-in API reference with live **Try It** at `/api`, o
 
 ## Authentication
 
-**API key** *(recommended)* - generate a key in **Settings → Authentication → API Keys** and pass it as a header. API keys bypass CSRF checks entirely.
+**API key** *(recommended)* - generate a key in **Settings → Authentication → API Keys** and pass it as a header. API keys bypass CSRF checks entirely. Turning sign-in on or off, the external auth acknowledgement and saving OIDC need a session.
 
 ```
 X-Api-Key: your-api-key
@@ -1189,7 +1189,7 @@ Sign out every other browser session. The caller stays signed in, and API keys k
 
 ### `POST /api/auth/toggle`
 
-Enable or disable password authentication. The response carries `reauth_required` when the change means the current session must log in again.
+Enable or disable password authentication. The response carries `reauth_required` when the change means the current session must log in again. Session only: a valid API key gets `403`.
 
 ```json
 { "auth_enabled": false }
@@ -1269,7 +1269,7 @@ Get current OIDC configuration. The client secret is replaced by `oidc_client_se
 
 ### `POST /api/auth/oidc`
 
-Save OIDC configuration. This is a full replace: omitted fields fall back to their defaults. Leave `oidc_client_secret` blank to keep the existing secret.
+Save OIDC configuration. This is a full replace: omitted fields fall back to their defaults. Leave `oidc_client_secret` blank to keep the existing secret. Session only: a valid API key gets `403`.
 
 | Field | Description |
 |---|---|
@@ -1298,7 +1298,7 @@ Test connectivity to an OIDC provider's discovery endpoint. Credentials are not 
 
 ### `POST /api/auth/external-ack`
 
-Acknowledge that an external provider (a Traefik forward-auth middleware, for example) already protects this instance, which hides the "no authentication" banner.
+Acknowledge that an external provider (a Traefik forward-auth middleware, for example) already protects this instance, which hides the "no authentication" banner. Session only: a valid API key gets `403`.
 
 ```json
 { "auth_external_ack": true }
@@ -1661,10 +1661,10 @@ Liveness probe. The only `/api/` endpoint that needs no authentication, so it ca
 How Traefik Manager expects to reach Traefik in order to restart it. The Static Config editor uses it to tailor its "new entrypoints need a port mapping" guidance.
 
 ```json
-{ "method": "proxy", "runtime": "docker", "container": "traefik" }
+{ "method": "proxy", "runtime": "docker", "container": "traefik", "proxy_too_open": false }
 ```
 
-`runtime` is `docker`, `native` or `unknown`. With `RESTART_METHOD=poison-pill` it probes the Docker API and reports `native` when the container cannot be seen.
+`runtime` is `docker`, `native` or `unknown`. With `RESTART_METHOD=poison-pill` it probes the Docker API and reports `native` when the container cannot be seen. `proxy_too_open` is returned for `proxy` and `socket`: `true` when the socket proxy also lists containers.
 
 ---
 
@@ -1978,7 +1978,9 @@ Register a new agent. `name` and `url` are required, and most other agent fields
 
 Update an agent's config fields (name, URL, paths, restart method, Traefik API basic auth, CrowdSec, git backup, visible tabs, `install_method`). Send only the fields you want to change. Secrets sent as `""` or `"***"` keep their stored value, including `traefik_api_password`. `name` is trimmed to 100 characters.
 
-`404` for an unknown id. `400` for an empty `name`, for a `url` with no scheme or no host, or if the git branch collides with the Host's or another agent's.
+Changing `url` (after trimming and dropping trailing slashes) needs `current_api_key`, the agent's current API key, in the same request. It is not stored and is ignored when the URL is unchanged.
+
+`403` with `code` `agent_key_required` (no key sent) or `agent_key_invalid` (wrong key), and nothing is saved. `429` after 10 wrong keys per hour from one address for one agent. `404` for an unknown id. `400` for an empty `name`, for a `url` with no scheme or no host, or if the git branch collides with the Host's or another agent's.
 
 ::: warning
 `traefik_api_password` is stored unencrypted in `agents.yml`. The agent API key, CrowdSec API key, CrowdSec machine password and git token are all encrypted; this one is not.
@@ -2004,7 +2006,7 @@ Check connectivity to an agent by calling its `/health`.
 { "ok": true, "latency_ms": 12, "version": "1.5.1", "status": 200 }
 ```
 
-If the agent is unreachable, `ok` is `false`, `latency_ms` is `-1` and `error` names the cause, such as `connection refused`, `DNS name agent.example.com does not resolve`, `connection timed out` or `TLS handshake failed (wrong version number)`. A certificate Traefik Manager does not trust returns `TLS verification failed - the agent certificate is not trusted by Traefik Manager` with the verification reason in parentheses, such as `self-signed certificate` or `unable to get local issuer certificate`.
+If the agent is unreachable, `ok` is `false`, `latency_ms` is `-1` and `error` names the cause, such as `connection refused`, `DNS name agent.example.com does not resolve`, `connection timed out` or `TLS handshake failed (wrong version number)`. A certificate Traefik Manager does not trust returns `TLS verification failed - the agent certificate is not trusted by Traefik Manager` with the verification reason in parentheses, such as `self-signed certificate` or `unable to get local issuer certificate`. An agent URL that answers with a redirect returns `ok: false` with an error asking for the final URL; redirects are not followed.
 
 ---
 
@@ -2056,6 +2058,8 @@ Collected from the resolvers already used by that server's routers (via its Trae
 Proxy a request to the agent's API. TM injects the `X-Api-Key` header, so a browser or the mobile app reaches an agent without ever holding its key.
 
 Accepts `GET`, `POST`, `PUT`, `DELETE` and `PATCH`. Method, query string and body are forwarded; the agent's status code and body come back as-is.
+
+The agent's `keys` endpoints need a session: a valid TM API key gets `403`.
 
 A successful `POST` to `static` can also carry `warnings`, as for [`POST /api/static/config`](#post-api-static-config).
 
