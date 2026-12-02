@@ -201,11 +201,11 @@ The Static Config editor lets you edit `traefik.yml` directly from the UI and re
 
 | Method | Access granted |
 |---|---|
-| `proxy` (default, recommended) | TM connects to a socket proxy sidecar limited to container restart operations only |
+| `proxy` (default, recommended) | TM connects to a socket proxy sidecar. With the [documented settings](static.md#restart-methods) it can restart, stop and kill any container, but not create one or read container details |
 | `poison-pill` | TM writes a signal file to a shared volume - no Docker API access at all |
 | `socket` | TM has direct access to the Docker socket - broadest access |
 
-The socket proxy and poison-pill methods limit the blast radius if TM is compromised. Direct socket access allows TM to interact with any container on the host.
+Poison pill grants the least access. The socket proxy needs TM 1.16.0 or newer for the documented settings; TM and agents show a notice when the proxy also lists containers, and check nothing else. Direct socket access allows TM to interact with any container on the host.
 
 If you do not use the Static Config editor, do not mount `traefik.yml` read-write and do not set `RESTART_METHOD`.
 

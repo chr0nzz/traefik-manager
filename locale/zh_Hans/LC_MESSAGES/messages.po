@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-11-30 09:20-0500\n"
+"POT-Creation-Date: 2026-12-01 11:17-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -17,7 +17,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "Generated-By: Babel 2.18.0\n"
-"X-Generator: Weblate 2026.12.dev0\n"
 
 #. Used in the browser
 #, python-brace-format
@@ -127,8 +126,8 @@ msgid ""
 "also listens on, so Traefik would not start. Change one of the ports or turn "
 "off HTTP/3 on %(h3)s."
 msgstr ""
-"%(h3)s 在 UDP 端口 %(port)s 上提供 HTTP/3，而 UDP 入口点 %(udp)s 也监听此端口"
-"，因此 Traefik 将无法启动。更改其中一个端口，或关闭 %(h3)s 上的 HTTP/3。"
+"%(h3)s 在 UDP 端口 %(port)s 上提供 HTTP/3，而 UDP 入口点 %(udp)s 也监听此端"
+"口，因此 Traefik 将无法启动。更改其中一个端口，或关闭 %(h3)s 上的 HTTP/3。"
 
 #, python-format
 msgid ""
@@ -4129,8 +4128,8 @@ msgid ""
 "Entrypoint address must be a port such as :443, optionally with a host and /"
 "tcp or /udp, got %(value)s"
 msgstr ""
-"入口点地址必须是端口（例如 :443），可选择附带主机以及 /tcp 或 /udp，当前为 %"
-"(value)s"
+"入口点地址必须是端口（例如 :443），可选择附带主机以及 /tcp 或 /udp，当前为 "
+"%(value)s"
 
 #. Used in the browser
 msgid "Entrypoint labels"
@@ -6398,8 +6397,8 @@ msgid ""
 "Needs Gatekeeper v1.0.2 or newer. Older versions ignore the rule and let in "
 "everyone who is signed in."
 msgstr ""
-"需要 Gatekeeper v1.0.2 或更高版本。旧版本会忽略此规则，并放行所有已登录的用户"
-"。"
+"需要 Gatekeeper v1.0.2 或更高版本。旧版本会忽略此规则，并放行所有已登录的用"
+"户。"
 
 msgid ""
 "Needs Traefik 3.8 or newer. Records carry every header, including "
@@ -8787,6 +8786,11 @@ msgstr "重启 Traefik 以生效"
 msgid "Restart failed (HTTP {status})"
 msgstr "重启失败（HTTP {status}）"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Restart failed: {error}"
+msgstr ""
+
 msgid "Restart method"
 msgstr "重启方式"
 
@@ -9945,6 +9949,13 @@ msgstr "设置永久密码"
 #. Used in the browser
 #, python-brace-format
 msgid ""
+"Set {containers}, {restarts} and {post} on the socket proxy, then recreate "
+"it."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
 "Set {crowdsec_machine_id} and {crowdsec_machine_password} alongside the "
 "bouncer key. The two credentials are complementary rather than tiered: "
 "CrowdSec refuses the machine token on {v1_decisions}, so both must be "
@@ -10879,6 +10890,10 @@ msgid ""
 msgstr ""
 "Docker 和 Swarm 密码、Knative 令牌以及 HTTP 提供者标头未在调试日志、支持转储"
 "和使用统计中脱敏"
+
+#. Used in the browser
+msgid "The Docker socket proxy allows more than a restart needs"
+msgstr ""
 
 #, python-format
 msgid ""
@@ -14918,6 +14933,11 @@ msgstr "该列表只包含您自己配置文件中的对象，其余对象请打
 #. Used in the browser
 msgid "the CLF access log has no Host field"
 msgstr "CLF 访问日志没有 Host 字段"
+
+msgid ""
+"the Docker socket proxy refused the restart, set ALLOW_RESTARTS=1 and POST=1 "
+"on it"
+msgstr ""
 
 #. Used in the browser
 msgid "the access log carries no user agent"

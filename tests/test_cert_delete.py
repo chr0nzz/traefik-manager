@@ -253,7 +253,7 @@ def test_the_docs_say_how_to_turn_it_on():
     assert ':::tabs' in section, 'every other mount in these docs shows Docker and Linux side by side'
     assert 'tecnativa/docker-socket-proxy' in section, \
         'naming the proxy method without the sidecar leaves people with nothing to run'
-    assert 'CONTAINERS: 1' in section and 'internal: true' in section
+    assert 'ALLOW_RESTARTS: 1' in section and 'CONTAINERS: 0' in section and 'internal: true' in section
     assert 'Already using the Static Config editor' in section, \
         'most people already have a restart method and only need the mount change'
     assert re.search(r'- \S*acme\.json:/app/acme\.json:rw', section), \

@@ -56,7 +56,7 @@ env -> crypto, config -> agents_store -> settings -> auth, backups, notification
 | `updates` | Release checks for Traefik Manager and Traefik |
 | `service_ownership` | The `svc::` ledger: what Traefik Manager wrote and may rewrite |
 | `composite_services` | Building and merging weighted, mirroring and failover services |
-| `geoip`, `crowdsec`, `certs`, `self_route` | Feature-specific helpers |
+| `geoip`, `crowdsec`, `certs`, `self_route`, `docker_api` | Feature-specific helpers |
 
 Two conventions exist because breaking them caused real bugs:
 

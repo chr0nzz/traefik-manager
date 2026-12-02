@@ -133,7 +133,7 @@ Edit `traefik.yml` from the UI: entrypoints, certificate resolvers, providers, p
 
 ### Method 1: Socket proxy (recommended)
 
-Run a Docker socket proxy container (e.g. `ghcr.io/tecnativa/docker-socket-proxy`) and point Traefik Manager at it:
+Run a Docker socket proxy container (e.g. `tecnativa/docker-socket-proxy:3.4`) and point Traefik Manager at it:
 
 | Variable | Value |
 |---|---|
@@ -141,7 +141,7 @@ Run a Docker socket proxy container (e.g. `ghcr.io/tecnativa/docker-socket-proxy
 | `DOCKER_HOST` | `tcp://socket-proxy:2375` |
 | `TRAEFIK_CONTAINER` | `traefik` |
 
-Both containers must be on the same Docker network. In the socket proxy container, set `CONTAINERS=1` and `POST=1`.
+Both containers must be on the same Docker network. In the socket proxy container, set `ALLOW_RESTARTS=1`, `POST=1`, `CONTAINERS=0` and `EVENTS=0`. These settings need Traefik Manager 1.16.0 or newer. The proxy allows restarting, stopping and killing any container, but not creating containers. `traefik-manager.*` container labels cannot be read through it, so set `STATIC_CONFIG_PATH`, `TRAEFIK_CONTAINER` and `RESTART_METHOD` explicitly.
 
 ### Method 2: Poison pill
 
