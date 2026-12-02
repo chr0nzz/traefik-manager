@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-01 10:07-0500\n"
+"POT-Creation-Date: 2026-12-02 14:23-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United States) <https://hosted.weblate.org/projects/"
@@ -8536,6 +8536,11 @@ msgstr ""
 msgid "Restart failed (HTTP {status})"
 msgstr ""
 
+#. Used in the browser
+#, python-brace-format
+msgid "Restart failed: {error}"
+msgstr ""
+
 msgid "Restart method"
 msgstr ""
 
@@ -9662,6 +9667,13 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid ""
+"Set {containers}, {restarts} and {post} on the socket proxy, then recreate "
+"it."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
 "Set {crowdsec_machine_id} and {crowdsec_machine_password} alongside the "
 "bouncer key. The two credentials are complementary rather than tiered: "
 "CrowdSec refuses the machine token on {v1_decisions}, so both must be "
@@ -10571,6 +10583,10 @@ msgstr ""
 msgid ""
 "The Docker and Swarm password, the Knative token and the HTTP provider "
 "headers are not redacted from debug logs, support dumps and usage statistics"
+msgstr ""
+
+#. Used in the browser
+msgid "The Docker socket proxy allows more than a restart needs"
 msgstr ""
 
 #, python-format
@@ -14476,6 +14492,11 @@ msgstr ""
 
 #. Used in the browser
 msgid "the CLF access log has no Host field"
+msgstr ""
+
+msgid ""
+"the Docker socket proxy refused the restart, set ALLOW_RESTARTS=1 and POST=1 "
+"on it"
 msgstr ""
 
 #. Used in the browser

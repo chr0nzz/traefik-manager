@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-01 10:07-0500\n"
+"POT-Creation-Date: 2026-12-02 14:23-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
@@ -9304,6 +9304,11 @@ msgstr "Pro aktivaci restartujte Traefik"
 msgid "Restart failed (HTTP {status})"
 msgstr "Restart se nezdařil (HTTP {status})"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Restart failed: {error}"
+msgstr ""
+
 msgid "Restart method"
 msgstr "Způsob restartu"
 
@@ -10524,6 +10529,13 @@ msgstr "Nastavte si trvalé heslo"
 #. Used in the browser
 #, python-brace-format
 msgid ""
+"Set {containers}, {restarts} and {post} on the socket proxy, then recreate "
+"it."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
 "Set {crowdsec_machine_id} and {crowdsec_machine_password} alongside the "
 "bouncer key. The two credentials are complementary rather than tiered: "
 "CrowdSec refuses the machine token on {v1_decisions}, so both must be "
@@ -11521,6 +11533,10 @@ msgid ""
 msgstr ""
 "Heslo pro Docker a Swarm, token Knative a hlavičky poskytovatele HTTP nejsou "
 "skryty v debug logech, výpisech pro podporu a statistikách použití"
+
+#. Used in the browser
+msgid "The Docker socket proxy allows more than a restart needs"
+msgstr ""
 
 #, python-format
 msgid ""
@@ -15875,6 +15891,11 @@ msgstr ""
 #. Used in the browser
 msgid "the CLF access log has no Host field"
 msgstr "access log ve formátu CLF nemá pole Host"
+
+msgid ""
+"the Docker socket proxy refused the restart, set ALLOW_RESTARTS=1 and POST=1 "
+"on it"
+msgstr ""
 
 #. Used in the browser
 msgid "the access log carries no user agent"

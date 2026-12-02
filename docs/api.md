@@ -1661,10 +1661,10 @@ Liveness probe. The only `/api/` endpoint that needs no authentication, so it ca
 How Traefik Manager expects to reach Traefik in order to restart it. The Static Config editor uses it to tailor its "new entrypoints need a port mapping" guidance.
 
 ```json
-{ "method": "proxy", "runtime": "docker", "container": "traefik" }
+{ "method": "proxy", "runtime": "docker", "container": "traefik", "proxy_too_open": false }
 ```
 
-`runtime` is `docker`, `native` or `unknown`. With `RESTART_METHOD=poison-pill` it probes the Docker API and reports `native` when the container cannot be seen.
+`runtime` is `docker`, `native` or `unknown`. With `RESTART_METHOD=poison-pill` it probes the Docker API and reports `native` when the container cannot be seen. `proxy_too_open` is returned for `proxy` and `socket`: `true` when the socket proxy also lists containers.
 
 ---
 

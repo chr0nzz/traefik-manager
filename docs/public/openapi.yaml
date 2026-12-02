@@ -3087,6 +3087,7 @@ paths:
                   method: { type: string, example: proxy }
                   runtime: { type: string, enum: [docker, native, unknown] }
                   container: { type: [string, "null"], example: traefik }
+                  proxy_too_open: { type: boolean, description: "Only for `proxy` and `socket`: the Docker socket proxy also lists containers" }
 
   /api/tools/htpasswd:
     post:
