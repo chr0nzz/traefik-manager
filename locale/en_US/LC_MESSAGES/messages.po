@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-01 11:17-0500\n"
+"POT-Creation-Date: 2026-12-02 14:23-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United States) <https://hosted.weblate.org/projects/"
@@ -799,6 +799,9 @@ msgstr ""
 
 #. Used in the browser
 msgid "API key rotated - update your agent"
+msgstr ""
+
+msgid "API keys cannot change sign-in settings. Use the web interface."
 msgstr ""
 
 #. Used in the browser
