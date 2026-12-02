@@ -10,7 +10,7 @@ Every TM instance has a built-in API reference with live **Try It** at `/api`, o
 
 ## Authentication
 
-**API key** *(recommended)* - generate a key in **Settings → Authentication → API Keys** and pass it as a header. API keys bypass CSRF checks entirely.
+**API key** *(recommended)* - generate a key in **Settings → Authentication → API Keys** and pass it as a header. API keys bypass CSRF checks entirely. Turning sign-in on or off, the external auth acknowledgement and saving OIDC need a session.
 
 ```
 X-Api-Key: your-api-key
@@ -1189,7 +1189,7 @@ Sign out every other browser session. The caller stays signed in, and API keys k
 
 ### `POST /api/auth/toggle`
 
-Enable or disable password authentication. The response carries `reauth_required` when the change means the current session must log in again.
+Enable or disable password authentication. The response carries `reauth_required` when the change means the current session must log in again. Session only: a valid API key gets `403`.
 
 ```json
 { "auth_enabled": false }
@@ -1269,7 +1269,7 @@ Get current OIDC configuration. The client secret is replaced by `oidc_client_se
 
 ### `POST /api/auth/oidc`
 
-Save OIDC configuration. This is a full replace: omitted fields fall back to their defaults. Leave `oidc_client_secret` blank to keep the existing secret.
+Save OIDC configuration. This is a full replace: omitted fields fall back to their defaults. Leave `oidc_client_secret` blank to keep the existing secret. Session only: a valid API key gets `403`.
 
 | Field | Description |
 |---|---|
@@ -1298,7 +1298,7 @@ Test connectivity to an OIDC provider's discovery endpoint. Credentials are not 
 
 ### `POST /api/auth/external-ack`
 
-Acknowledge that an external provider (a Traefik forward-auth middleware, for example) already protects this instance, which hides the "no authentication" banner.
+Acknowledge that an external provider (a Traefik forward-auth middleware, for example) already protects this instance, which hides the "no authentication" banner. Session only: a valid API key gets `403`.
 
 ```json
 { "auth_external_ack": true }
@@ -1661,10 +1661,10 @@ Liveness probe. The only `/api/` endpoint that needs no authentication, so it ca
 How Traefik Manager expects to reach Traefik in order to restart it. The Static Config editor uses it to tailor its "new entrypoints need a port mapping" guidance.
 
 ```json
-{ "method": "proxy", "runtime": "docker", "container": "traefik" }
+{ "method": "proxy", "runtime": "docker", "container": "traefik", "proxy_too_open": false }
 ```
 
-`runtime` is `docker`, `native` or `unknown`. With `RESTART_METHOD=poison-pill` it probes the Docker API and reports `native` when the container cannot be seen.
+`runtime` is `docker`, `native` or `unknown`. With `RESTART_METHOD=poison-pill` it probes the Docker API and reports `native` when the container cannot be seen. `proxy_too_open` is returned for `proxy` and `socket`: `true` when the socket proxy also lists containers.
 
 ---
 

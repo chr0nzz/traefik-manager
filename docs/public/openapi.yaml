@@ -366,6 +366,7 @@ paths:
               properties:
                 auth_enabled: { type: boolean }
       responses:
+        "403": { description: "API keys cannot change sign-in settings" }
         "200":
           description: Success
           content:
@@ -550,6 +551,7 @@ paths:
                 oidc_allowed_groups: { type: string }
                 oidc_groups_claim: { type: string }
       responses:
+        "403": { description: "API keys cannot change sign-in settings" }
         "200":
           description: Success
           content:
@@ -3108,6 +3110,7 @@ paths:
                   method: { type: string, example: proxy }
                   runtime: { type: string, enum: [docker, native, unknown] }
                   container: { type: [string, "null"], example: traefik }
+                  proxy_too_open: { type: boolean, description: "Only for `proxy` and `socket`: the Docker socket proxy also lists containers" }
 
   /api/tools/htpasswd:
     post:
@@ -3201,6 +3204,7 @@ paths:
               properties:
                 auth_external_ack: { type: boolean }
       responses:
+        "403": { description: "API keys cannot change sign-in settings" }
         "401": { $ref: '#/components/responses/Unauthorized' }
         "400": { description: "A password or OIDC is active, so there is nothing to acknowledge" }
         "200": { description: Saved }

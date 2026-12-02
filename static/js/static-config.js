@@ -692,6 +692,16 @@ function _hideRestartOverlay() {
     if (el) el.style.display = 'none';
 }
 
+async function _agentRestartError(agentId) {
+    try {
+        const res = await fetch(`/api/agents/proxy/${encodeURIComponent(agentId)}/static/status`,
+            { signal: AbortSignal.timeout(6000) });
+        return res.ok ? (await res.json()).restart_error || '' : '';
+    } catch(e) {
+        return '';
+    }
+}
+
 async function _waitForReconnect(immediate = false, onBack = null) {
     setTimeout(() => {
         const btn = document.getElementById('traefikRestartManualReload');
@@ -708,6 +718,13 @@ async function _waitForReconnect(immediate = false, onBack = null) {
     };
     if (!immediate) {
         await new Promise(r => setTimeout(r, 1500));
+        const failed = agentId ? await _agentRestartError(agentId) : '';
+        if (failed) {
+            _hideRestartOverlay();
+            if (typeof onBack === 'function') onBack(failed);
+            else showToast(t('Restart failed: {error}', { error: failed }), 'error');
+            return failed;
+        }
         let wentDown = false;
         for (let i = 0; i < 8 && !wentDown; i++) {
             await new Promise(r => setTimeout(r, 1000));
@@ -739,7 +756,10 @@ async function triggerTraefikRestart() {
         if (data.ok) {
             _hideStaticRestartBanner();
             _staticSaved = false;
-            _waitForReconnect(false);
+            if (await _waitForReconnect(false)) {
+                _staticSaved = true;
+                _showStaticRestartBanner();
+            }
         } else if (res.status === 502 || res.status === 504) {
             _hideStaticRestartBanner();
             _staticSaved = false;
@@ -2016,7 +2036,7 @@ function _buildStaticOnePage() {
                 + _scHeadActions() + '</div>'
                 + '<div class="sc-fold-body">' + panel.outerHTML + '</div></div>';
     });
-    return '<div id="staticVerdict"></div>'
+    return '<div id="staticVerdict"></div><div id="staticProxyNotice"></div>'
         + SC_GROUPS.map(([label, keys]) => {
             const body = keys.map(k => byKey[k] || '').join('');
             return body ? `<div class="sc-grp">${_esc(label)}</div>${body}` : '';
@@ -2631,6 +2651,15 @@ function _renderEpRuntimeWarning() {
     _scApplyNoteState();
 }
 
+function _renderDockerProxyNotice() {
+    const el = document.getElementById('staticProxyNotice');
+    if (!el || !_traefikRuntime || !_traefikRuntime.proxy_too_open) return;
+    const code = (s) => tmHtml(`<code class="font-mono" style="background:var(--input-bg);padding:1px 4px;border-radius:3px">${s}</code>`);
+    el.innerHTML = _scNotice('dockerproxy', th('The Docker socket proxy allows more than a restart needs'),
+        th('Set {containers}, {restarts} and {post} on the socket proxy, then recreate it.', { containers: code('CONTAINERS=0'), restarts: code('ALLOW_RESTARTS=1'), post: code('POST=1') }));
+    _scApplyNoteState();
+}
+
 async function _loadStaticFromDisk() {
     const wrapper = document.getElementById('staticSettingsContent');
     if (!wrapper) return;
@@ -2650,7 +2679,7 @@ async function _loadStaticFromDisk() {
         if (_activeAgent) {
             const st = results[1];
             if (st && ['proxy', 'socket'].includes(st.restart_method)) {
-                _traefikRuntime = { method: st.restart_method, runtime: 'docker', container: st.traefik_container || '' };
+                _traefikRuntime = { method: st.restart_method, runtime: 'docker', container: st.traefik_container || '', proxy_too_open: st.proxy_too_open === true };
             }
         } else if (results[1]) {
             _traefikRuntime = results[1];
@@ -2697,6 +2726,7 @@ async function _loadStaticFromDisk() {
         initStaticDirtyTracking();
         _renderStaticSections(data.parsed || {});
         _renderEpRuntimeWarning();
+        _renderDockerProxyNotice();
         _applyStaticSettingsView();
         requestAnimationFrame(_updateStaticTabArrows);
     } catch(e) {
@@ -2774,6 +2804,7 @@ function rerenderStaticBody() {
     initStaticDirtyTracking();
     _renderStaticSections(_staticParsedData);
     _renderEpRuntimeWarning();
+    _renderDockerProxyNotice();
     _renderStaticStateBar();
     filterStatic();
     _applyStaticSettingsView();

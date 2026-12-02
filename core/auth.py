@@ -3,7 +3,8 @@ import secrets
 import time
 from functools import wraps
 
-from flask import abort, redirect, request, session, url_for
+from flask import abort, jsonify, redirect, request, session, url_for
+from flask_babel import gettext
 
 from core import rate_store as rate_store_mod
 from core import settings as settings_mod
@@ -166,5 +167,14 @@ def login_required(f):
             if request.headers.get('X-Api-Key') or request.path.startswith('/api/'):
                 abort(401)
             return redirect(url_for('login', next=request.path))
+        return f(*args, **kwargs)
+    return decorated
+
+def session_only(f):
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        if _check_api_key():
+            logger.warning(f"API key request to {request.path} refused from {request.remote_addr}")
+            return jsonify({'ok': False, 'error': gettext('API keys cannot change sign-in settings. Use the web interface.')}), 403
         return f(*args, **kwargs)
     return decorated

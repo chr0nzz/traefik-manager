@@ -397,6 +397,8 @@ func (a *App) staticStatusHandler(w http.ResponseWriter, r *http.Request) {
 		"path":              a.cfg.StaticConfigPath,
 		"restart_method":    a.cfg.RestartMethod,
 		"traefik_container": a.cfg.TraefikContainer,
+		"proxy_too_open":    a.proxyTooOpen(),
+		"restart_error":     a.restart.lastError(),
 	})
 }
 
@@ -418,15 +420,9 @@ func (a *App) staticRestartHandler(w http.ResponseWriter, r *http.Request) {
 			jsonErrorCode(w, "docker_restart_failed", map[string]any{"detail": err.Error()}, "docker restart failed: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
+		a.restart.set("")
 		jsonOK(w, map[string]any{"ok": true, "restarting": true})
-		go func() {
-			time.Sleep(400 * time.Millisecond)
-			ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
-			defer cancel()
-			if err := a.dockerRestart(ctx); err != nil {
-				a.failuref("restart", "Traefik restart failed: %v", err)
-			}
-		}()
+		go a.delayedRestart("Traefik restart failed: %v")
 
 	default:
 		jsonErrorCode(w, "restart_method_missing", nil, "RESTART_METHOD not configured or unsupported", http.StatusBadRequest)
@@ -478,6 +474,16 @@ func (a *App) dockerPreflight(ctx context.Context) error {
 	return nil
 }
 
+func (a *App) delayedRestart(message string) {
+	time.Sleep(400 * time.Millisecond)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+	if err := a.dockerRestart(ctx); err != nil {
+		a.restart.set(err.Error())
+		a.failuref("restart", message, err)
+	}
+}
+
 func (a *App) dockerRestart(ctx context.Context) error {
 	apiPath := "/containers/" + a.traefikContainer() + "/restart?t=10"
 	client, baseURL := a.dockerClient()
@@ -491,10 +497,16 @@ func (a *App) dockerRestart(ctx context.Context) error {
 		return err
 	}
 	resp.Body.Close()
-	if resp.StatusCode != http.StatusNoContent {
+	switch resp.StatusCode {
+	case http.StatusNoContent:
+		return nil
+	case http.StatusNotFound:
+		return fmt.Errorf("container %q not found", a.traefikContainer())
+	case http.StatusForbidden:
+		return fmt.Errorf("the Docker socket proxy refused the restart, set ALLOW_RESTARTS=1 and POST=1 on it")
+	default:
 		return fmt.Errorf("docker API returned %s", resp.Status)
 	}
-	return nil
 }
 
 var (
@@ -3126,14 +3138,8 @@ func (a *App) restartAfterCertChange(r *http.Request) bool {
 			a.failuref("restart", "Traefik restart after a certificate change failed: %v", err)
 			return false
 		}
-		go func() {
-			time.Sleep(400 * time.Millisecond)
-			ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
-			defer cancel()
-			if err := a.dockerRestart(ctx); err != nil {
-				a.failuref("restart", "Traefik restart after a certificate change failed: %v", err)
-			}
-		}()
+		a.restart.set("")
+		go a.delayedRestart("Traefik restart after a certificate change failed: %v")
 		return true
 	}
 	return false
