@@ -23,3 +23,10 @@ def test_the_login_page_falls_back_to_the_server_default(anon_client):
     _set_default('light')
     line = _theme_line(anon_client.get('/login').get_data(as_text=True))
     assert line == "localStorage.getItem('tm-theme') || 'light' || 'dark'"
+
+
+def test_no_script_on_the_login_page_puts_the_server_default_first(anon_client):
+    _set_default('dark')
+    html = anon_client.get('/login').get_data(as_text=True)
+    assert "applyTheme(localStorage.getItem(THEME_KEY) || 'dark' || 'dark');" in html
+    assert not re.search(r"'(dark|light|system)' \|\| localStorage", html)

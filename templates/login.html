@@ -955,7 +955,7 @@ function cycleTheme() {
     localStorage.setItem(THEME_KEY, next);
     applyTheme(next);
 }
-applyTheme('{{ default_theme }}' || localStorage.getItem(THEME_KEY) || 'dark');
+applyTheme(localStorage.getItem(THEME_KEY) || '{{ default_theme }}' || 'dark');
 
 function _passwordError(pw, label) {
     label = label || t('Password');
