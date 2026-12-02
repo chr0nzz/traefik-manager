@@ -39,7 +39,8 @@ def _get_csrf_token() -> str:
 def _check_csrf():
     token = request.form.get('csrf_token', '') or request.headers.get('X-CSRF-Token', '')
     if request.is_json:
-        token = (request.get_json(silent=True) or {}).get('csrf_token', '') or token
+        body = request.get_json(silent=True)
+        token = (body.get('csrf_token', '') if isinstance(body, dict) else '') or token
     expected = session.get('csrf_token', '')
     if not expected or not secrets.compare_digest(str(token), str(expected)):
         logger.warning(f"CSRF check failed from {request.remote_addr}")

@@ -677,6 +677,11 @@ def _handle_csrf_error(e):
     return jsonify({'ok': False, 'message': gettext('Session expired - please refresh the page.')}), 403
 
 
+@app.errorhandler(_agen.AgentRedirect)
+def _handle_agent_redirect(e):
+    return jsonify({'ok': False, 'error': _agen.redirect_error(e.status)}), 502
+
+
 @app.errorhandler(401)
 def _handle_unauthorized(e):
     if request.path.startswith('/api/'):
@@ -8471,6 +8476,8 @@ def _agent_routes_payload(agent, agent_id):
 
 
 def _agent_unreachable_error(exc, agent, fallback):
+    if isinstance(exc, _agen.AgentRedirect):
+        return _agen.redirect_error(exc.status)
     verify = _reach.cert_verify_reason(exc)
     if verify:
         return gettext('TLS verification failed - the agent certificate is not trusted '
@@ -8625,12 +8632,47 @@ def _agent_url_error(url: str) -> str:
     return ''
 
 
+def _agent_url_change_refusal(target: dict, data: dict):
+    if not target or 'url' not in data or data['url'] == str(target.get('url', '')).strip().rstrip('/'):
+        return None
+    given = str(data.get('current_api_key') or '').strip()
+    if not given:
+        return jsonify({'ok': False, 'code': 'agent_key_required',
+                        'error': gettext('Enter the current agent API key to change the URL.')}), 403
+    stored = str(target.get('api_key') or '').strip()
+    if not stored or not hmac.compare_digest(given.encode('utf-8', 'surrogatepass'), stored.encode('utf-8', 'surrogatepass')):
+        logger.warning(f"Agent URL change refused for {request.remote_addr}, the agent key does not match")
+        return jsonify({'ok': False, 'code': 'agent_key_invalid',
+                        'error': gettext('The agent API key is incorrect.')}), 403
+    return None
+
+
+def _sends_agent_key() -> bool:
+    data = request.get_json(silent=True)
+    return isinstance(data, dict) and bool(data.get('current_api_key'))
+
+
+def _wrong_agent_key(response) -> bool:
+    return response.status_code == 403 and (response.get_json(silent=True) or {}).get('code') == 'agent_key_invalid'
+
+
+_agent_key_failure_limit = limiter.shared_limit(
+    '10 per hour', scope='agent-key-failures',
+    key_func=lambda: f"{get_remote_address()}/{(request.view_args or {}).get('agent_id', '')}",
+    methods=['PUT'], deduct_when=_wrong_agent_key, exempt_when=lambda: not _sends_agent_key(),
+    error_message=lambda: gettext('Too many wrong agent API keys. Try again later.'))
+
+
 @app.route('/api/agents/<agent_id>', methods=['PUT'])
+@_agent_key_failure_limit
 @csrf_protect
 @login_required
 @_agents_locked
 def api_agents_update(agent_id):
-    data    = request.get_json(silent=True) or {}
+    data    = request.get_json(silent=True)
+    if data is not None and not isinstance(data, dict):
+        return jsonify({'ok': False, 'error': gettext('Invalid request body')}), 400
+    data    = data or {}
     agents  = load_agents()
     if 'url' in data:
         url_err = _agent_url_error(str(data.get('url', '')).strip())
@@ -8642,6 +8684,9 @@ def api_agents_update(agent_id):
         if not data['name']:
             return jsonify({'ok': False, 'error': gettext('Name must not be empty.')}), 400
     target  = next((a for a in agents if a.get('id') == agent_id), {})
+    refusal = _agent_url_change_refusal(target, data)
+    if refusal:
+        return refusal
     renames_derived_branch = ('name' in data
                               and target.get('git_host_backup')
                               and not str(target.get('git_host_branch') or '').strip())
@@ -8784,8 +8829,11 @@ def api_agents_health(agent_id):
         return jsonify({'error': gettext('Agent not found')}), 404
     try:
         t0   = time.time()
-        resp = requests.get(agent['url'].rstrip('/') + '/health', timeout=5)
+        resp = requests.get(agent['url'].rstrip('/') + '/health', timeout=5, allow_redirects=False)
         ms   = int((time.time() - t0) * 1000)
+        if 300 <= resp.status_code < 400:
+            return jsonify({'ok': False, 'latency_ms': ms, 'status': resp.status_code,
+                            'error': _agen.redirect_error(resp.status_code)})
         body = resp.json() if resp.headers.get('content-type', '').startswith('application/json') else {}
         return jsonify({'ok': resp.status_code == 200, 'latency_ms': ms, 'version': body.get('version', ''), 'status': resp.status_code})
     except requests.exceptions.SSLError as e:

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-02 14:23-0500\n"
+"POT-Creation-Date: 2026-12-02 14:24-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -4296,6 +4296,9 @@ msgstr "کد ۶ رقمی را وارد کنید."
 #. Used in the browser
 msgid "Enter the Traefik API URL."
 msgstr "URL مربوط به Traefik API را وارد کنید."
+
+msgid "Enter the current agent API key to change the URL."
+msgstr ""
 
 msgid "Enter the current code from your authenticator app."
 msgstr "کد فعلی برنامه احراز هویت خود را وارد کنید."
@@ -11468,6 +11471,15 @@ msgstr ""
 "نقطه ورود Traefik برای اتصال روتر، با همان نامی که در پیکربندی ایستای شما "
 "آمده است - معمولاً %(websecure)s یا %(https)s."
 
+msgid "The agent API key is incorrect."
+msgstr ""
+
+#, python-format
+msgid ""
+"The agent URL answers with a redirect (HTTP %(status)s). Set it to the final "
+"URL, for example https:// instead of http://"
+msgstr ""
+
 #, python-format
 msgid ""
 "The agent reads CrowdSec from its %(own_container_environment)s, not from "
@@ -12439,6 +12451,9 @@ msgstr "کدهای ناموفق احراز دومرحله‌ای بیش از ح�
 
 msgid "Too many requests to the agent, try again in a moment"
 msgstr "درخواست‌های بیش از حد به ایجنت، چند لحظه دیگر دوباره تلاش کنید"
+
+msgid "Too many wrong agent API keys. Try again later."
+msgstr ""
 
 msgid "Too many wrong codes. Enter your password again."
 msgstr "کدهای اشتباه بیش از حد. گذرواژه خود را دوباره وارد کنید."

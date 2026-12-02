@@ -2680,6 +2680,7 @@ async function openAgentSetup(id, titleOverride) {
             _agEditOrig = { name: a.name || '', url: a.url || '' };
             document.getElementById('agEditName').value = _agEditOrig.name;
             document.getElementById('agEditUrl').value  = _agEditOrig.url;
+            document.getElementById('agEditKey').value  = '';
             _agentIdentityChanged();
             document.getElementById('agCfgTraefikApiUser').value = a.traefik_api_user || '';
             document.getElementById('agCfgTraefikApiPassword').value =
@@ -2755,11 +2756,19 @@ function hideAgentComposeConfig() {
     document.getElementById('agentSummaryView').style.display = '';
 }
 
+function _agentUrlChanged(url) {
+    const norm = (u) => u.trim().replace(/\/+$/, '');
+    return norm(url) !== norm(_agEditOrig.url);
+}
+
 function _agentIdentityChanged() {
     const name = document.getElementById('agEditName').value.trim();
     const url  = document.getElementById('agEditUrl').value.trim();
     const btn  = document.getElementById('agEditSaveBtn');
-    if (btn) btn.disabled = !name || !url || (name === _agEditOrig.name && url === _agEditOrig.url);
+    const key  = document.getElementById('agEditKey').value.trim();
+    const moved = _agentUrlChanged(url);
+    document.getElementById('agEditKeyFld').style.display = moved ? '' : 'none';
+    if (btn) btn.disabled = !name || !url || (name === _agEditOrig.name && url === _agEditOrig.url) || (moved && !key);
     const msg = document.getElementById('agEditMsg');
     if (msg) msg.textContent = '';
 }
@@ -2770,12 +2779,14 @@ async function saveAgentIdentity() {
     const url  = document.getElementById('agEditUrl').value.trim();
     const msg  = document.getElementById('agEditMsg');
     const btn  = document.getElementById('agEditSaveBtn');
+    const body = { name, url };
+    if (_agentUrlChanged(url)) body.current_api_key = document.getElementById('agEditKey').value.trim();
     btn.disabled = true;
     try {
         const res = await fetch('/api/agents/' + _agentWizId, {
             method: 'PUT',
             headers: { ..._csrfHeaders(), 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, url }),
+            body: JSON.stringify(body),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.ok) {
@@ -2785,6 +2796,8 @@ async function saveAgentIdentity() {
             return;
         }
         _agEditOrig = { name, url };
+        document.getElementById('agEditKey').value = '';
+        _agentIdentityChanged();
         msg.textContent = tc('label', 'Saved');
         msg.style.color = 'var(--green)';
         refreshAgentRegistry();

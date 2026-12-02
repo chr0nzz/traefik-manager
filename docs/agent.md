@@ -14,7 +14,7 @@ Each agent card in Settings - Agents carries three buttons on the right:
 | Control | Action |
 |---|---|
 | Key icon | Manage API keys for this agent |
-| Gear icon | Agent Settings - edit the name and URL, verify the connection, rotate the key, and configure Traefik, paths, restart method, git backup and CrowdSec |
+| Gear icon | Agent Settings - edit the name and URL (a new URL needs the current agent API key), verify the connection, rotate the key, and configure Traefik, paths, restart method, git backup and CrowdSec |
 | Trash icon | Remove the agent from TM. Its git clone under the Host's `BACKUP_DIR` and its per-agent entries in `manager.yml` go with it (see [Storage](#storage)); the agent service on the remote machine keeps running |
 
 When a remote agent is active:
@@ -468,6 +468,10 @@ With an agent active, Settings - Backups shows that agent's backup data:
 See [API Reference - Agent](api-agent.md) for the full endpoint list.
 
 ## Troubleshooting
+
+**"The agent URL answers with a redirect"**
+
+Traefik Manager does not follow redirects to an agent. Open Agent Settings and set the URL to the address the redirect points to, usually `https://` instead of `http://`.
 
 **Switched to an agent but the Routes/Services tabs are empty ("No routes found")**
 

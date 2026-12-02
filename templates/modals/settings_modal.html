@@ -1606,6 +1606,11 @@ tm add crowdsec  add CrowdSec to this agent</pre>
                                             <div class="sc-set-d">{{ _('Where this agent is reachable from Traefik Manager.') }}</div>
                                             <input id="agEditUrl" type="text" class="input-field text-sm" oninput="_agentIdentityChanged()">
                                         </div>
+                                        <div class="sc-fld" id="agEditKeyFld" style="display:none;">
+                                            <div class="sc-set-n">{{ _('API key') }}</div>
+                                            <div class="sc-set-d">{{ _('Enter the current agent API key to change the URL.') }}</div>
+                                            <input id="agEditKey" type="password" class="input-field text-sm" autocomplete="off" oninput="_agentIdentityChanged()">
+                                        </div>
                                         <div class="flex items-center gap-2">
                                             <button onclick="saveAgentIdentity()" id="agEditSaveBtn" class="nav-btn text-xs" disabled><i class="ph-bold ph-floppy-disk"></i> {{ pgettext('button', 'Save') }}</button>
                                             <span id="agEditMsg" class="text-xs" style="color:var(--muted)"></span>

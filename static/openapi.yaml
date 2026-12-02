@@ -2344,6 +2344,9 @@ paths:
         repository, and `git_host_branch` must be unique: a branch already used by
         the Host or by another agent is rejected with 400, since two servers sharing
         a branch would overwrite each other's configs.
+
+        Changing `url` needs `current_api_key`. URLs are compared after trimming and
+        dropping trailing slashes.
       parameters:
         - name: agent_id
           in: path
@@ -2353,7 +2356,15 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/Agent" }
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/Agent"
+                - type: object
+                  properties:
+                    current_api_key:
+                      type: string
+                      writeOnly: true
+                      description: The agent's current API key. Required only when `url` changes, never stored.
       responses:
         "200":
           description: Updated
@@ -2369,8 +2380,20 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "403":
+          description: The URL changed and `current_api_key` is missing (`code` `agent_key_required`) or wrong (`code` `agent_key_invalid`). Nothing is saved.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: false }
+                  code: { type: string, enum: [agent_key_required, agent_key_invalid] }
+                  error: { type: string }
         "404":
           description: Agent not found
+        "429":
+          description: Too many wrong agent API keys
     delete:
       tags: [Agents]
       summary: Remove an agent
