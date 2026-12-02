@@ -348,7 +348,10 @@ async function _sendCertRemoval(list, server) {
         if (!res.ok || !body.ok) {
             if (body.partial && body.restarted && canWait) {
                 showToast(body.error || t('Certificate removal stopped partway'), 'error');
-                _waitForReconnect(false, () => refreshCertsTab());
+                _waitForReconnect(false, (failed) => {
+                    if (failed) stop(t('Restart failed: {error}', { error: failed }));
+                    refreshCertsTab();
+                });
                 return;
             }
             stop(body.error || t('Could not remove the certificate'));
@@ -363,7 +366,12 @@ async function _sendCertRemoval(list, server) {
             return;
         }
         if (canWait) {
-            _waitForReconnect(false, () => back(body.removed));
+            _waitForReconnect(false, (failed) => {
+                if (!failed) { back(body.removed); return; }
+                const removed = body.removed || list.length;
+                stop(tn('Removed {n} certificate, but Traefik did not restart: {error}. The change is undone until it does.', 'Removed {n} certificates, but Traefik did not restart: {error}. The change is undone until it does.', removed, { error: failed }));
+                refreshCertsTab();
+            });
             return;
         }
         back(body.removed);

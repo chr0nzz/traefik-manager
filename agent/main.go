@@ -55,6 +55,7 @@ type Config struct {
 
 type App struct {
 	cfg        *Config
+	restart    restartState
 	rl         *perIPLimiter
 	httpClient *http.Client
 	csClient   *http.Client
@@ -189,6 +190,8 @@ func main() {
 		app.events.record("storage", fmt.Sprintf("%s at %s is not writable (%s)",
 			problem.Label, problem.Path, problem.Err))
 	}
+
+	go app.warnIfProxyTooOpen()
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", app.healthHandler)

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-01 10:15-0500\n"
+"POT-Creation-Date: 2026-12-02 14:38-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/traefik-manager/"
@@ -893,6 +893,9 @@ msgstr "API-Schlüssel widerrufen."
 #. Used in the browser
 msgid "API key rotated - update your agent"
 msgstr "API-Schlüssel rotiert - aktualisiere deinen Agent"
+
+msgid "API keys cannot change sign-in settings. Use the web interface."
+msgstr ""
 
 msgid "API keys cannot manage agent keys. Use the web interface."
 msgstr ""
@@ -4361,6 +4364,9 @@ msgstr "Gib den 6-stelligen Code ein."
 #. Used in the browser
 msgid "Enter the Traefik API URL."
 msgstr "Gib die Traefik-API-URL ein."
+
+msgid "Enter the current agent API key to change the URL."
+msgstr ""
 
 msgid "Enter the current code from your authenticator app."
 msgstr "Gib den aktuellen Code aus deiner Authenticator-App ein."
@@ -9361,6 +9367,11 @@ msgstr "Traefik zum Aktivieren neu starten"
 msgid "Restart failed (HTTP {status})"
 msgstr "Neustart fehlgeschlagen (HTTP {status})"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Restart failed: {error}"
+msgstr ""
+
 msgid "Restart method"
 msgstr "Neustart-Methode"
 
@@ -10590,6 +10601,13 @@ msgstr "Dauerhaftes Passwort festlegen"
 #. Used in the browser
 #, python-brace-format
 msgid ""
+"Set {containers}, {restarts} and {post} on the socket proxy, then recreate "
+"it."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
 "Set {crowdsec_machine_id} and {crowdsec_machine_password} alongside the "
 "bouncer key. The two credentials are complementary rather than tiered: "
 "CrowdSec refuses the machine token on {v1_decisions}, so both must be "
@@ -11592,6 +11610,10 @@ msgstr ""
 "Providers werden in Debug-Logs, Support-Dumps und Nutzungsstatistiken nicht "
 "geschwärzt"
 
+#. Used in the browser
+msgid "The Docker socket proxy allows more than a restart needs"
+msgstr ""
+
 #, python-format
 msgid ""
 "The Host can back this agent up to its own repository instead, on a separate "
@@ -11638,6 +11660,15 @@ msgid ""
 msgstr ""
 "Der Traefik-Entrypoint, an den der Router gebunden wird, wie in deiner "
 "statischen Konfiguration benannt - meist %(websecure)s oder %(https)s."
+
+msgid "The agent API key is incorrect."
+msgstr ""
+
+#, python-format
+msgid ""
+"The agent URL answers with a redirect (HTTP %(status)s). Set it to the final "
+"URL, for example https:// instead of http://"
+msgstr ""
 
 #, python-format
 msgid ""
@@ -12646,6 +12677,9 @@ msgstr "Zu viele fehlgeschlagene Zwei-Faktor-Codes. Versuche es später erneut."
 
 msgid "Too many requests to the agent, try again in a moment"
 msgstr "Zu viele Anfragen an den Agent, versuche es gleich noch einmal"
+
+msgid "Too many wrong agent API keys. Try again later."
+msgstr ""
 
 msgid "Too many wrong codes. Enter your password again."
 msgstr "Zu viele falsche Codes. Gib dein Passwort erneut ein."
@@ -15957,6 +15991,11 @@ msgstr ""
 #. Used in the browser
 msgid "the CLF access log has no Host field"
 msgstr "das CLF-Access-Log hat kein Host-Feld"
+
+msgid ""
+"the Docker socket proxy refused the restart, set ALLOW_RESTARTS=1 and POST=1 "
+"on it"
+msgstr ""
 
 #. Used in the browser
 msgid "the access log carries no user agent"

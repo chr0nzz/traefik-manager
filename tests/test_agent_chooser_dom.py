@@ -252,12 +252,13 @@ def test_opening_an_agent_lands_on_the_summary():
 
 def test_identity_is_editable_on_the_edit_screen():
     html = _modal()
-    for i in ('agEditName', 'agEditUrl', 'agEditSaveBtn'):
+    for i in ('agEditName', 'agEditUrl', 'agEditKey', 'agEditSaveBtn'):
         assert 'id="%s"' % i in html, i
     js = _js()
     assert 'async function saveAgentIdentity' in js
     body = js.split('async function saveAgentIdentity', 1)[1].split('\n}\n', 1)[0]
-    assert "JSON.stringify({ name, url })" in body
+    assert "const body = { name, url }" in body
+    assert "if (_agentUrlChanged(url)) body.current_api_key" in body, 'the key is only sent when the URL changed'
 
 
 def test_the_agent_list_no_longer_edits_identity_inline():

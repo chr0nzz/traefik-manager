@@ -206,7 +206,10 @@ def _agents():
 
 def _agent_up(agent) -> bool:
     try:
-        resp = requests.get(str(agent.get('url') or '').rstrip('/') + '/health', timeout=AGENT_TIMEOUT)
+        resp = requests.get(str(agent.get('url') or '').rstrip('/') + '/health', timeout=AGENT_TIMEOUT,
+                            allow_redirects=False)
+        if 300 <= resp.status_code < 400:
+            logger.warning(f"Agent {agent.get('name', '')}: {agents_http_mod.redirect_error(resp.status_code)}")
         return resp.status_code == 200
     except Exception as e:
         logger.debug(f"Agent health check failed for {agent.get('name', '')}: {e}")

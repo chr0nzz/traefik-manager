@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-01 10:15-0500\n"
+"POT-Creation-Date: 2026-12-02 14:38-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -855,6 +855,9 @@ msgstr "API 키를 폐기했습니다."
 #. Used in the browser
 msgid "API key rotated - update your agent"
 msgstr "API 키 교체됨 - 에이전트를 업데이트하세요"
+
+msgid "API keys cannot change sign-in settings. Use the web interface."
+msgstr ""
 
 msgid "API keys cannot manage agent keys. Use the web interface."
 msgstr ""
@@ -4217,6 +4220,9 @@ msgstr "6자리 코드를 입력하세요."
 #. Used in the browser
 msgid "Enter the Traefik API URL."
 msgstr "Traefik API URL을 입력하세요."
+
+msgid "Enter the current agent API key to change the URL."
+msgstr ""
 
 msgid "Enter the current code from your authenticator app."
 msgstr "인증 앱의 현재 코드를 입력하세요."
@@ -9082,6 +9088,11 @@ msgstr "활성화하려면 Traefik 다시 시작"
 msgid "Restart failed (HTTP {status})"
 msgstr "다시 시작 실패(HTTP {status})"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Restart failed: {error}"
+msgstr ""
+
 msgid "Restart method"
 msgstr "다시 시작 방법"
 
@@ -10271,6 +10282,13 @@ msgstr "영구 비밀번호 설정"
 #. Used in the browser
 #, python-brace-format
 msgid ""
+"Set {containers}, {restarts} and {post} on the socket proxy, then recreate "
+"it."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
 "Set {crowdsec_machine_id} and {crowdsec_machine_password} alongside the "
 "bouncer key. The two credentials are complementary rather than tiered: "
 "CrowdSec refuses the machine token on {v1_decisions}, so both must be "
@@ -11233,6 +11251,10 @@ msgstr ""
 "Docker 및 Swarm 비밀번호, Knative 토큰, HTTP 프로바이더 헤더가 디버그 로그, "
 "지원 덤프, 사용 통계에서 가려지지 않습니다"
 
+#. Used in the browser
+msgid "The Docker socket proxy allows more than a restart needs"
+msgstr ""
+
 #, python-format
 msgid ""
 "The Host can back this agent up to its own repository instead, on a separate "
@@ -11277,6 +11299,15 @@ msgid ""
 msgstr ""
 "라우터를 연결할 Traefik 엔트리포인트로, 정적 구성에 정의된 이름입니다. 일반적"
 "으로 %(websecure)s 또는 %(https)s입니다."
+
+msgid "The agent API key is incorrect."
+msgstr ""
+
+#, python-format
+msgid ""
+"The agent URL answers with a redirect (HTTP %(status)s). Set it to the final "
+"URL, for example https:// instead of http://"
+msgstr ""
 
 #, python-format
 msgid ""
@@ -12220,6 +12251,9 @@ msgstr "2단계 인증 코드 입력에 너무 많이 실패했습니다. 나중
 
 msgid "Too many requests to the agent, try again in a moment"
 msgstr "에이전트에 대한 요청이 너무 많습니다. 잠시 후 다시 시도하세요"
+
+msgid "Too many wrong agent API keys. Try again later."
+msgstr ""
 
 msgid "Too many wrong codes. Enter your password again."
 msgstr "잘못된 코드를 너무 많이 입력했습니다. 비밀번호를 다시 입력하세요."
@@ -15468,6 +15502,11 @@ msgstr ""
 #. Used in the browser
 msgid "the CLF access log has no Host field"
 msgstr "CLF 액세스 로그에는 Host 필드가 없습니다"
+
+msgid ""
+"the Docker socket proxy refused the restart, set ALLOW_RESTARTS=1 and POST=1 "
+"on it"
+msgstr ""
 
 #. Used in the browser
 msgid "the access log carries no user agent"

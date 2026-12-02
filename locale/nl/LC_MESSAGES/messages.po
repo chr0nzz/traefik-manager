@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-01 10:15-0500\n"
+"POT-Creation-Date: 2026-12-02 14:38-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/traefik-manager/"
@@ -884,6 +884,9 @@ msgstr "API-sleutel ingetrokken."
 #. Used in the browser
 msgid "API key rotated - update your agent"
 msgstr "API-sleutel geroteerd - werk je agent bij"
+
+msgid "API keys cannot change sign-in settings. Use the web interface."
+msgstr ""
 
 msgid "API keys cannot manage agent keys. Use the web interface."
 msgstr ""
@@ -4334,6 +4337,9 @@ msgstr "Voer de 6-cijferige code in."
 #. Used in the browser
 msgid "Enter the Traefik API URL."
 msgstr "Voer de Traefik-API-URL in."
+
+msgid "Enter the current agent API key to change the URL."
+msgstr ""
 
 msgid "Enter the current code from your authenticator app."
 msgstr "Voer de huidige code uit je authenticator-app in."
@@ -9314,6 +9320,11 @@ msgstr "Traefik herstarten om te activeren"
 msgid "Restart failed (HTTP {status})"
 msgstr "Herstarten mislukt (HTTP {status})"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Restart failed: {error}"
+msgstr ""
+
 msgid "Restart method"
 msgstr "Herstartmethode"
 
@@ -10538,6 +10549,13 @@ msgstr "Stel je definitieve wachtwoord in"
 #. Used in the browser
 #, python-brace-format
 msgid ""
+"Set {containers}, {restarts} and {post} on the socket proxy, then recreate "
+"it."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
 "Set {crowdsec_machine_id} and {crowdsec_machine_password} alongside the "
 "bouncer key. The two credentials are complementary rather than tiered: "
 "CrowdSec refuses the machine token on {v1_decisions}, so both must be "
@@ -11534,6 +11552,10 @@ msgstr ""
 "provider worden niet afgeschermd in debuglogs, supportdumps en "
 "gebruiksstatistieken"
 
+#. Used in the browser
+msgid "The Docker socket proxy allows more than a restart needs"
+msgstr ""
+
 #, python-format
 msgid ""
 "The Host can back this agent up to its own repository instead, on a separate "
@@ -11580,6 +11602,15 @@ msgid ""
 msgstr ""
 "Het Traefik-entrypoint waaraan de router wordt gekoppeld, zoals benoemd in "
 "je statische configuratie - meestal %(websecure)s of %(https)s."
+
+msgid "The agent API key is incorrect."
+msgstr ""
+
+#, python-format
+msgid ""
+"The agent URL answers with a redirect (HTTP %(status)s). Set it to the final "
+"URL, for example https:// instead of http://"
+msgstr ""
 
 #, python-format
 msgid ""
@@ -12578,6 +12609,9 @@ msgstr "Te veel mislukte tweefactorcodes. Probeer het later opnieuw."
 
 msgid "Too many requests to the agent, try again in a moment"
 msgstr "Te veel verzoeken aan de agent, probeer het zo opnieuw"
+
+msgid "Too many wrong agent API keys. Try again later."
+msgstr ""
 
 msgid "Too many wrong codes. Enter your password again."
 msgstr "Te veel foute codes. Voer je wachtwoord opnieuw in."
@@ -15881,6 +15915,11 @@ msgstr ""
 #. Used in the browser
 msgid "the CLF access log has no Host field"
 msgstr "de CLF-toegangslog heeft geen Host-veld"
+
+msgid ""
+"the Docker socket proxy refused the restart, set ALLOW_RESTARTS=1 and POST=1 "
+"on it"
+msgstr ""
 
 #. Used in the browser
 msgid "the access log carries no user agent"

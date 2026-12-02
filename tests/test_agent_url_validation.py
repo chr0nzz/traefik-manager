@@ -39,7 +39,7 @@ def test_a_rejected_url_is_never_coerced_to_empty(client, one_agent):
 @pytest.mark.parametrize('good', ['http://a2:8090', 'https://agent.example.com',
                                   'http://10.0.0.5:8090/'])
 def test_a_reachable_url_is_accepted(client, one_agent, good):
-    r = _put(client, one_agent, {'url': good})
+    r = _put(client, one_agent, {'url': good, 'current_api_key': 'k1'})
     assert r.status_code < 400, r.get_data(as_text=True)
     assert store.load_agents()[0]['url'] == good.rstrip('/')
 
