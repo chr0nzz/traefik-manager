@@ -62,8 +62,9 @@ def test_mobile_endpoints_still_accept_a_key(keyed, path):
     assert keyed.post(path, json={'device_name': 'phone'}, headers=HEADERS).status_code != 403
 
 
-def test_a_session_still_saves(keyed, client):
-    assert post_json(client, '/api/auth/oidc', {'oidc_enabled': False, 'oidc_provider_url': 'https://id.example.com'}).status_code == 200
+def test_a_session_still_saves(keyed, client, confirm_password):
+    assert post_json(client, '/api/auth/oidc', {'oidc_enabled': False, 'oidc_provider_url': 'https://id.example.com',
+                                                **confirm_password}).status_code == 200
     assert settings_mod.load_settings()['oidc_provider_url'] == 'https://id.example.com'
     assert post_json(client, '/api/auth/toggle', {'auth_enabled': True}).status_code == 200
 
