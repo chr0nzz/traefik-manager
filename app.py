@@ -1625,7 +1625,9 @@ def api_apikey_generate():
 @csrf_protect
 @login_required
 def api_apikey_revoke():
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        data = {}
     key_id = str(data.get('id', '') or '').strip()
     preview = str(data.get('preview', '') or '').strip()
     if not key_id and not preview:

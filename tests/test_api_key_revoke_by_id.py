@@ -84,6 +84,13 @@ def test_a_request_without_id_or_preview_is_refused(client):
     assert post_json(client, '/api/auth/apikey/revoke', {}).status_code == 400
 
 
+@pytest.mark.parametrize('body', ['[1]', '["id"]', '"id"', '5', 'null'])
+def test_a_body_that_is_not_an_object_is_refused(client, body):
+    r = client.post('/api/auth/apikey/revoke', data=body, content_type='application/json',
+                    headers={'X-CSRF-Token': 'testtoken', 'X-Requested-With': 'fetch'})
+    assert r.status_code == 400, r.status_code
+
+
 def test_new_keys_get_a_unique_id(client):
     for name in ('one', 'two'):
         r = post_json(client, '/api/auth/apikey/generate', {'device_name': name})
