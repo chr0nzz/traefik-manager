@@ -26,6 +26,7 @@ MESSAGES = {
     'static_config_missing': lambda p: gettext('STATIC_CONFIG_PATH not configured'),
     'static_config_unreadable': lambda p: gettext('Cannot read static config: %(detail)s', detail=p['detail']),
     'invalid_yaml': lambda p: gettext('Invalid YAML: %(error)s', error=p['detail']),
+    'restart_rate_limited': lambda p: gettext('Traefik was restarted several times in a row. Try again in %(seconds)s s.', seconds=p['seconds']),
     'signal_file_missing': lambda p: gettext('SIGNAL_FILE_PATH not configured'),
     'signal_file_write_failed': lambda p: gettext('Failed to write the signal file: %(detail)s', detail=p['detail']),
     'docker_restart_failed': lambda p: gettext('Docker restart failed: %(detail)s', detail=p['detail']),

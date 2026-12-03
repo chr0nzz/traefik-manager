@@ -19,6 +19,7 @@ type Config struct {
 	APIKey                    string
 	Port                      string
 	RateLimit                 int
+	RestartLimit              int
 	TraefikAPIURL             string
 	TraefikAPIUser            string
 	TraefikAPIPassword        string
@@ -56,6 +57,7 @@ type Config struct {
 type App struct {
 	cfg        *Config
 	restart    restartState
+	restarts   restartLimiter
 	rl         *perIPLimiter
 	httpClient *http.Client
 	csClient   *http.Client
@@ -131,6 +133,7 @@ func loadConfig() *Config {
 		APIKey:                    strings.TrimSpace(os.Getenv("TMA_API_KEY")),
 		Port:                      envOr("TMA_PORT", "8090"),
 		RateLimit:                 envInt("TMA_RATE_LIMIT", 300),
+		RestartLimit:              envInt("TMA_RESTART_LIMIT", 3),
 		TraefikAPIURL:             envOr("TRAEFIK_API_URL", "http://traefik:8080"),
 		TraefikAPIUser:            os.Getenv("TRAEFIK_API_USER"),
 		TraefikAPIPassword:        os.Getenv("TRAEFIK_API_PASSWORD"),

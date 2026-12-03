@@ -403,6 +403,17 @@ func (a *App) staticStatusHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) staticRestartHandler(w http.ResponseWriter, r *http.Request) {
+	caller := restartCaller(r)
+	if wait := a.restarts.wait(caller, a.cfg.RestartLimit); wait > 0 {
+		seconds := int((wait + time.Second - 1) / time.Second)
+		if seconds < 1 {
+			seconds = 1
+		}
+		w.Header().Set("Retry-After", strconv.Itoa(seconds))
+		jsonErrorCode(w, "restart_rate_limited", map[string]any{"seconds": seconds},
+			fmt.Sprintf("Traefik was restarted several times in a row. Try again in %d s.", seconds), http.StatusTooManyRequests)
+		return
+	}
 	switch a.cfg.RestartMethod {
 	case "poison-pill":
 		if a.cfg.SignalFilePath == "" {
@@ -413,6 +424,7 @@ func (a *App) staticRestartHandler(w http.ResponseWriter, r *http.Request) {
 			jsonErrorCode(w, "signal_file_write_failed", map[string]any{"detail": err.Error()}, "failed to write signal file: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
+		a.restarts.record(caller, a.cfg.RestartLimit)
 		jsonOK(w, map[string]any{"ok": true, "restarting": true})
 
 	case "socket", "proxy":
@@ -421,6 +433,7 @@ func (a *App) staticRestartHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		a.restart.set("")
+		a.restarts.record(caller, a.cfg.RestartLimit)
 		jsonOK(w, map[string]any{"ok": true, "restarting": true})
 		go a.delayedRestart("Traefik restart failed: %v")
 

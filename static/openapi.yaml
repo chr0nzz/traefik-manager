@@ -2093,6 +2093,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/OkResponse" }
+        "429":
+          description: RESTART_LIMIT reached. `retry_after` and the `Retry-After` header give the wait in seconds
         "500":
           description: Restart failed or not configured
 

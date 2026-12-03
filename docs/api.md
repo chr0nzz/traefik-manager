@@ -1356,6 +1356,12 @@ When the saved config has an HTTP/3 entrypoint and a `/udp` entrypoint on the sa
 
 Trigger a Traefik restart using the configured `RESTART_METHOD`. Returns `500` with the reason when the restart could not be triggered.
 
+At most `RESTART_LIMIT` (default `3 per minute`) restarts per address. Past it the answer is `429` with a `Retry-After` header:
+
+```json
+{ "ok": false, "code": "restart_rate_limited", "retry_after": 42, "error": "..." }
+```
+
 ---
 
 ### `GET /api/static/status`

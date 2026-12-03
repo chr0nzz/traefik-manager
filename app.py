@@ -3,6 +3,8 @@ import copy
 import os
 import re
 import time
+import math
+import posixpath
 import base64
 import hashlib
 import hmac
@@ -2887,12 +2889,53 @@ def api_static_config_save():
         logger.exception("Failed to write static config")
         return jsonify({'error': str(e)}), 500
 
+def _restart_limits():
+    from limits import parse_many
+    try:
+        return parse_many(env.RESTART_LIMIT) if env.RESTART_LIMIT else []
+    except Exception:
+        return []
+
+
+def _restart_wait(key: str) -> int:
+    for item in _restart_limits():
+        try:
+            if not limiter.limiter.test(item, 'traefik-restart', key):
+                reset, _left = limiter.limiter.get_window_stats(item, 'traefik-restart', key)
+                return max(1, int(math.ceil(reset - time.time())))
+        except Exception as e:
+            logger.debug(f"Restart limit check skipped: {e}")
+    return 0
+
+
+def _restart_count(key: str):
+    for item in _restart_limits():
+        try:
+            limiter.limiter.hit(item, 'traefik-restart', key)
+        except Exception as e:
+            logger.debug(f"Restart limit not recorded: {e}")
+
+
+def _restart_refused(wait: int):
+    logger.warning(f"Traefik restart refused for {request.remote_addr}: restart limit reached, retry in {wait}s")
+    resp = jsonify({'ok': False, 'code': 'restart_rate_limited', 'retry_after': wait,
+                    'error': gettext('Traefik was restarted several times in a row. Try again in %(seconds)s s.',
+                                     seconds=wait)})
+    resp.headers['Retry-After'] = str(wait)
+    return resp, 429
+
+
 @app.route('/api/static/restart', methods=['POST'])
 @csrf_protect
 @login_required
 def api_static_restart():
+    caller = get_remote_address()
+    wait = _restart_wait(caller)
+    if wait:
+        return _restart_refused(wait)
     ok, err = trigger_traefik_restart()
     if ok:
+        _restart_count(caller)
         logger.info(f"Traefik restarted via static config by {request.remote_addr}")
         add_notification('warning', _i18n.lazy_gettext('Traefik restarted'), category='traefik')
         return jsonify({'ok': True})
@@ -8877,7 +8920,15 @@ def api_agents_proxy(agent_id, path):
             return jsonify({'ok': False, 'error': gettext('API keys cannot manage agent keys. Use the web interface.')}), 403
         if request.query_string:
             kwargs['params'] = request.query_string
+        restart_key = ''
+        if request.method == 'POST' and posixpath.normpath(agent_path) == '/api/static/restart':
+            restart_key = f"{get_remote_address()}/{agent_id}"
+            wait = _restart_wait(restart_key)
+            if wait:
+                return _restart_refused(wait)
         resp = _agent_request(agent, request.method, agent_path, **kwargs)
+        if restart_key and resp.status_code < 400:
+            _restart_count(restart_key)
         if (request.method in ('POST', 'PUT', 'DELETE') and resp.status_code < 400
                 and not agent_path.startswith('/api/backup/git')
                 and any(agent_path.startswith(x) for x in ('/api/configs', '/api/routes', '/api/middlewares', '/api/static', '/api/restore/', '/api/backup/'))):

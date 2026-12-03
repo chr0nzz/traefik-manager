@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"log"
+	"net"
 	"net/http"
 	"strings"
 	"sync"
@@ -13,6 +14,74 @@ const (
 	proxyCheckTTL     = 5 * time.Minute
 	proxyCheckTimeout = 3 * time.Second
 )
+
+const restartWindow = time.Minute
+
+type restartLimiter struct {
+	mu   sync.Mutex
+	seen map[string][]time.Time
+	now  func() time.Time
+}
+
+func (l *restartLimiter) clock() time.Time {
+	if l.now != nil {
+		return l.now()
+	}
+	return time.Now()
+}
+
+func (l *restartLimiter) recent(caller string, now time.Time) []time.Time {
+	kept := l.seen[caller][:0]
+	for _, t := range l.seen[caller] {
+		if now.Sub(t) < restartWindow {
+			kept = append(kept, t)
+		}
+	}
+	if len(kept) == 0 {
+		delete(l.seen, caller)
+		return nil
+	}
+	l.seen[caller] = kept
+	return kept
+}
+
+func (l *restartLimiter) wait(caller string, limit int) time.Duration {
+	if limit <= 0 {
+		return 0
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.seen == nil {
+		return 0
+	}
+	now := l.clock()
+	recent := l.recent(caller, now)
+	if len(recent) < limit {
+		return 0
+	}
+	return restartWindow - now.Sub(recent[len(recent)-limit])
+}
+
+func (l *restartLimiter) record(caller string, limit int) {
+	if limit <= 0 {
+		return
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.seen == nil || len(l.seen) >= maxLimiterEntries {
+		l.seen = map[string][]time.Time{}
+	}
+	now := l.clock()
+	l.seen[caller] = append(l.recent(caller, now), now)
+}
+
+func restartCaller(r *http.Request) string {
+	ip, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return r.RemoteAddr
+	}
+	return ip
+}
 
 type restartState struct {
 	mu        sync.Mutex

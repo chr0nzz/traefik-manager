@@ -363,6 +363,7 @@ Instead of configuring `GIT_BACKUP_*` on every agent, enable **Use Host Reposito
 |---|---|---|
 | `TMA_PORT` | `8090` | Listening port |
 | `TMA_RATE_LIMIT` | `300` | Requests per minute per IP on `/api/` (0 = disabled) |
+| `TMA_RESTART_LIMIT` | `3` | Traefik restarts per minute per IP. Only restarts that worked count (0 = disabled) |
 | `TMA_DEBUG` | `false` | Log each failed Traefik API call (request URL and returned status) to the journal. Turn it on when a tab shows "could not load" and you need to see why, for example a `401` from an authenticated API |
 
 `TMA_PORT` and `TMA_RATE_LIMIT` can also be set in **Settings - Agents - gear icon - Configure manually**, along with the paths, restart method and git backup fields. The generated Docker Compose only includes them when you enter a non-default value. Saving there rewrites the compose text only: the running agent keeps its current values until it is redeployed or reconfigured with `tm reconfigure`.
