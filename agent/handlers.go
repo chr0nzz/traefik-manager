@@ -345,6 +345,39 @@ func (a *App) staticWriteHandler(w http.ResponseWriter, r *http.Request) {
 		jsonErrorCode(w, "invalid_body", nil, "invalid request body", http.StatusBadRequest)
 		return
 	}
+	if strings.TrimSpace(body.Content) == "" {
+		jsonErrorCode(w, "content_required", nil, "no content provided", http.StatusBadRequest)
+		return
+	}
+	var doc any
+	if err := yaml.Unmarshal([]byte(body.Content), &doc); err != nil {
+		jsonErrorCode(w, "invalid_yaml", map[string]any{"detail": err.Error()}, "invalid YAML: "+err.Error(), http.StatusBadRequest)
+		return
+	}
+	a.cfgMu.Lock()
+	defer a.cfgMu.Unlock()
+	var before any
+	if old, err := os.ReadFile(a.cfg.StaticConfigPath); err == nil {
+		yaml.Unmarshal(old, &before)
+	}
+	after := staticPlugins(doc)
+	for name := range staticPlugins(before) {
+		if _, kept := after[name]; kept {
+			continue
+		}
+		if users := a.middlewaresUsingPlugin(name); len(users) > 0 {
+			list := nameList(users, 5)
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusConflict)
+			body := map[string]any{"code": "plugin_in_use"}
+			body["ok"] = false
+			body["params"] = map[string]any{"name": name, "users": list}
+			body["error"] = name + " is still used by " + list + ". Delete those middlewares first"
+			body["inUseBy"] = users
+			json.NewEncoder(w).Encode(body)
+			return
+		}
+	}
 	if err := a.createFileBak(a.cfg.StaticConfigPath, ""); err != nil {
 		a.failuref("backup", "pre-write backup of %s failed: %v", a.cfg.StaticConfigPath, err)
 		jsonErrorCode(w, "backup_failed_nothing_written", map[string]any{"detail": err.Error()}, "backup failed, nothing was written: "+err.Error(), http.StatusInternalServerError)
@@ -355,6 +388,57 @@ func (a *App) staticWriteHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	jsonOK(w, map[string]any{"ok": true})
+}
+
+func staticPlugins(doc any) map[string]bool {
+	out := map[string]bool{}
+	root, _ := doc.(map[string]any)
+	exp, _ := root["experimental"].(map[string]any)
+	plugins, _ := exp["plugins"].(map[string]any)
+	for name, v := range plugins {
+		if _, ok := v.(map[string]any); ok {
+			out[name] = true
+		}
+	}
+	return out
+}
+
+func (a *App) middlewaresUsingPlugin(name string) []string {
+	seen := map[string]bool{}
+	for _, path := range a.configFiles() {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			continue
+		}
+		var cfg map[string]any
+		if yaml.Unmarshal(data, &cfg) != nil {
+			continue
+		}
+		for _, section := range []string{"http", "tcp"} {
+			sec, _ := cfg[section].(map[string]any)
+			mws, _ := sec["middlewares"].(map[string]any)
+			for mname, mdata := range mws {
+				m, _ := mdata.(map[string]any)
+				plugin, _ := m["plugin"].(map[string]any)
+				if _, ok := plugin[name]; ok {
+					seen[mname] = true
+				}
+			}
+		}
+	}
+	out := make([]string, 0, len(seen))
+	for n := range seen {
+		out = append(out, n)
+	}
+	sort.Strings(out)
+	return out
+}
+
+func nameList(names []string, limit int) string {
+	if len(names) <= limit {
+		return strings.Join(names, ", ")
+	}
+	return strings.Join(names[:limit], ", ") + fmt.Sprintf(" (+%d)", len(names)-limit)
 }
 
 func (a *App) pluginsHandler(w http.ResponseWriter, r *http.Request) {
