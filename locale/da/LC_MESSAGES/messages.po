@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-02 14:54-0500\n"
+"POT-Creation-Date: 2026-12-03 01:51-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1483,6 +1483,9 @@ msgstr "Alle plugins er opdaterede"
 
 msgid "Allow any authenticated account"
 msgstr "Tillad enhver godkendt konto"
+
+msgid "Allow certificate removal"
+msgstr ""
 
 msgid "Allow encoded backslash"
 msgstr "Tillad kodet backslash"
@@ -6633,6 +6636,12 @@ msgid ""
 msgstr ""
 "Montér din Traefik-{traefik_yml} med læse- og skriveadgang for at redigere "
 "entrypoints, certifikat-resolvere, plugins og providere herfra."
+
+#, python-format
+msgid ""
+"Mounts %(acme_json)s read-write so certificates can be removed from this "
+"agent. Also needs a restart method."
+msgstr ""
 
 #. Used in the browser
 msgid "Moved Permanently"
