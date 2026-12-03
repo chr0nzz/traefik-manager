@@ -4,7 +4,6 @@ import os
 import re
 import time
 import math
-import posixpath
 import base64
 import hashlib
 import hmac
@@ -2889,31 +2888,44 @@ def api_static_config_save():
         logger.exception("Failed to write static config")
         return jsonify({'error': str(e)}), 500
 
-def _restart_limits():
+def _restart_limits(text: str):
     from limits import parse_many
     try:
-        return parse_many(env.RESTART_LIMIT) if env.RESTART_LIMIT else []
+        return parse_many(text) if text else []
     except Exception:
         return []
 
 
-def _restart_wait(key: str) -> int:
-    for item in _restart_limits():
-        try:
-            if not limiter.limiter.test(item, 'traefik-restart', key):
-                reset, _left = limiter.limiter.get_window_stats(item, 'traefik-restart', key)
-                return max(1, int(math.ceil(reset - time.time())))
-        except Exception as e:
-            logger.debug(f"Restart limit check skipped: {e}")
-    return 0
+def _restart_take(scope: str):
+    caller = get_remote_address()
+    taken, wait = [], 0
+    with _restart_lock:
+        for text, key in ((env.RESTART_LIMIT, f"{caller}/{scope}"), (env.RESTART_TOTAL_LIMIT, f"all/{scope}")):
+            for item in _restart_limits(text):
+                try:
+                    ok = limiter.limiter.hit(item, 'traefik-restart', key)
+                except Exception as e:
+                    logger.debug(f"Restart limit check skipped: {e}")
+                    continue
+                taken.append((item, key))
+                if not ok:
+                    reset, _left = limiter.limiter.get_window_stats(item, 'traefik-restart', key)
+                    wait = max(wait, max(1, int(math.ceil(reset - time.time()))))
+        if wait:
+            _restart_release(taken)
+            return None, wait
+    return taken, 0
 
 
-def _restart_count(key: str):
-    for item in _restart_limits():
+def _restart_release(taken):
+    for item, key in taken or []:
         try:
-            limiter.limiter.hit(item, 'traefik-restart', key)
+            limiter.limiter.storage.incr(item.key_for('traefik-restart', key), item.get_expiry(), amount=-1)
         except Exception as e:
-            logger.debug(f"Restart limit not recorded: {e}")
+            logger.debug(f"Restart limit not released: {e}")
+
+
+_restart_lock = threading.Lock()
 
 
 def _restart_refused(wait: int):
@@ -2929,16 +2941,19 @@ def _restart_refused(wait: int):
 @csrf_protect
 @login_required
 def api_static_restart():
-    caller = get_remote_address()
-    wait = _restart_wait(caller)
+    taken, wait = _restart_take('host')
     if wait:
         return _restart_refused(wait)
-    ok, err = trigger_traefik_restart()
+    try:
+        ok, err = trigger_traefik_restart()
+    except BaseException:
+        _restart_release(taken)
+        raise
     if ok:
-        _restart_count(caller)
         logger.info(f"Traefik restarted via static config by {request.remote_addr}")
         add_notification('warning', _i18n.lazy_gettext('Traefik restarted'), category='traefik')
         return jsonify({'ok': True})
+    _restart_release(taken)
     logger.error(f"Traefik restart failed for {request.remote_addr} (RESTART_METHOD {_get_restart_method()!r})")
     return jsonify({'ok': False, 'error': err}), 500
 
@@ -4258,10 +4273,15 @@ def api_certs_delete():
     if not state['available']:
         return jsonify({'error': state['reason'] or gettext('Certificates cannot be edited here')}), 403
 
+    taken, wait = _restart_take('host')
+    if wait:
+        return _restart_refused(wait)
     try:
         removed, saved = _acme.remove_many(state['paths'], wanted)
     except _acme.AcmeStorePartial as e:
         ok, err = trigger_traefik_restart()
+        if not ok:
+            _restart_release(taken)
         logger.error(f"Certificate removal stopped partway: {e}")
         add_notification('error', _i18n.lazy_gettext('Certificate removal stopped partway: %(error)s',
                                                  error=_error_param(e)), category='traefik')
@@ -4269,14 +4289,22 @@ def api_certs_delete():
                         'backup': os.path.basename(e.backup or ''),
                         'restarted': ok, 'restart_error': '' if ok else err}), 500
     except _acme.AcmeStoreError as e:
+        _restart_release(taken)
         return jsonify({'error': e.shown()}), e.status
     except OSError as e:
+        _restart_release(taken)
         logger.exception("acme.json write failed")
         return jsonify({'error': gettext('Could not write acme.json: %(error)s', error=e)}), 500
+    except BaseException:
+        _restart_release(taken)
+        raise
     if not removed:
+        _restart_release(taken)
         return jsonify({'error': gettext('No matching certificate was found')}), 404
 
     ok, err = trigger_traefik_restart()
+    if not ok:
+        _restart_release(taken)
     logger.info(f"Removed {removed} certificate(s) from acme.json, backup at {saved}")
     add_notification('warning', _i18n.lazy_ngettext('%(num)d certificate removed from acme.json',
                                                     '%(num)d certificates removed from acme.json', removed),
@@ -5072,13 +5100,22 @@ def api_restore(filename):
             state = _host_cert_manage_state()
             if not state['available']:
                 return jsonify({'error': state['reason'] or gettext('acme.json cannot be written here')}), 403
-            with open(path, 'rb') as fh:
-                body = fh.read()
-            with _acme.store_lock():
-                current = _acme.snapshot(acme_target)
-                _acme.backup(acme_target, current, acme_key)
-                _acme.write_bytes_in_place(acme_target, body, restore=current)
-            ok, err = trigger_traefik_restart()
+            taken, wait = _restart_take('host')
+            if wait:
+                return _restart_refused(wait)
+            try:
+                with open(path, 'rb') as fh:
+                    body = fh.read()
+                with _acme.store_lock():
+                    current = _acme.snapshot(acme_target)
+                    _acme.backup(acme_target, current, acme_key)
+                    _acme.write_bytes_in_place(acme_target, body, restore=current)
+                ok, err = trigger_traefik_restart()
+            except BaseException:
+                _restart_release(taken)
+                raise
+            if not ok:
+                _restart_release(taken)
             logger.info(f"Restored: {filename} -> {acme_target}")
             add_notification('warning', _i18n.lazy_gettext('Certificate store restored: %(file)s', file=filename),
                              category='backup')
@@ -8920,15 +8957,18 @@ def api_agents_proxy(agent_id, path):
             return jsonify({'ok': False, 'error': gettext('API keys cannot manage agent keys. Use the web interface.')}), 403
         if request.query_string:
             kwargs['params'] = request.query_string
-        restart_key = ''
-        if request.method == 'POST' and posixpath.normpath(agent_path) == '/api/static/restart':
-            restart_key = f"{get_remote_address()}/{agent_id}"
-            wait = _restart_wait(restart_key)
+        restart_taken = None
+        if request.method == 'POST' and _agen.targets_restart(agent, agent_path):
+            restart_taken, wait = _restart_take(f"agent/{agent.get('id', agent_id)}")
             if wait:
                 return _restart_refused(wait)
-        resp = _agent_request(agent, request.method, agent_path, **kwargs)
-        if restart_key and resp.status_code < 400:
-            _restart_count(restart_key)
+        try:
+            resp = _agent_request(agent, request.method, agent_path, **kwargs)
+        except BaseException:
+            _restart_release(restart_taken)
+            raise
+        if restart_taken and resp.status_code >= 400:
+            _restart_release(restart_taken)
         if (request.method in ('POST', 'PUT', 'DELETE') and resp.status_code < 400
                 and not agent_path.startswith('/api/backup/git')
                 and any(agent_path.startswith(x) for x in ('/api/configs', '/api/routes', '/api/middlewares', '/api/static', '/api/restore/', '/api/backup/'))):

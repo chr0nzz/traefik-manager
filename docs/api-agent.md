@@ -35,7 +35,7 @@ TM handles authentication automatically when proxying calls through `/api/agents
 | GET | `/api/traefik/version` | Traefik version |
 | GET | `/api/traefik/logs` | Last N access log lines (requires `ACCESS_LOG_PATH`) - `?lines=100`, a positive whole number capped at 1000 |
 | GET | `/api/traefik/certs/status` | Whether this agent can remove certificates: `available`, `writable`, `restart_method`, `reason`, `paths` |
-| POST | `/api/traefik/certs/delete` | Remove entries from `acme.json` and restart Traefik - body: `{"certs": [{"resolver": "...", "main": "..."}]}`. Refused unless the mount is writable and `RESTART_METHOD` is set |
+| POST | `/api/traefik/certs/delete` | Remove entries from `acme.json` and restart Traefik - body: `{"certs": [{"resolver": "...", "main": "..."}]}`. Refused unless the mount is writable and `RESTART_METHOD` is set. Counts toward the restart limit (`429`) |
 | GET | `/api/traefik/certs` | Certificates from acme.json (requires `ACME_JSON_PATH`) |
 | GET | `/api/traefik/plugins` | Plugins declared in the agent's static config (requires `STATIC_CONFIG_PATH`) |
 | GET | `/api/configs` | Read dynamic config file(s) |
@@ -43,7 +43,7 @@ TM handles authentication automatically when proxying calls through `/api/agents
 | GET | `/api/static` | Read static config (requires `STATIC_CONFIG_PATH`) |
 | POST | `/api/static` | Write static config - body: `{"content": "<yaml>"}` |
 | GET | `/api/static/status` | Restart method info, `proxy_too_open` (the socket proxy also lists containers) and `restart_error` (why the last restart failed, empty when it did not) |
-| POST | `/api/static/restart` | Restart Traefik (requires `RESTART_METHOD`). At most `TMA_RESTART_LIMIT` per minute per IP, then `429` with `Retry-After` |
+| POST | `/api/static/restart` | Restart Traefik (requires `RESTART_METHOD`). At most `TMA_RESTART_LIMIT` per minute per IP and `TMA_RESTART_TOTAL_LIMIT` in total, then `429` with `Retry-After` |
 | GET | `/api/crowdsec/decisions` | CrowdSec active decisions (requires CrowdSec config) |
 | POST | `/api/crowdsec/decisions` | Add a decision - body: `{"value": "<ip>", "type": "ban", "duration": "24h", "reason": "..."}`; `type` is `ban`, `captcha` or `bypass` |
 | GET | `/api/crowdsec/alerts` | CrowdSec recent alerts - `?limit=N` (0 to 100000, defaults to `CROWDSEC_ALERT_LIMIT`), `?full=1` forces a full resync of the alert cache. Returns `X-CS-Alert-Limit` and `X-CS-Alert-Capped` (`1` when the response hit the limit) |
@@ -52,7 +52,7 @@ TM handles authentication automatically when proxying calls through `/api/agents
 | DELETE | `/api/crowdsec/decisions/<id>` | Unban an IP |
 | GET | `/api/backups` | List local `.bak` backup files |
 | POST | `/api/backup/create` | Create `.bak` backups for all config files (one per file) |
-| POST | `/api/restore/<filename>` | Restore a config file or certificate store from a `.bak` backup |
+| POST | `/api/restore/<filename>` | Restore a config file or certificate store from a `.bak` backup. A certificate store restore counts toward the restart limit (`429`) |
 | POST | `/api/backup/delete/<filename>` | Delete a `.bak` backup file |
 | GET | `/api/backup/git/status` | Git backup status |
 | POST | `/api/backup/git/push` | Manual git push |

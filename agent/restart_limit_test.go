@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"strconv"
+	"sync"
 	"testing"
 	"time"
 )
@@ -85,5 +86,103 @@ func TestRestartLimitDefault(t *testing.T) {
 	t.Setenv("TMA_API_KEY", "k")
 	if got := loadConfig().RestartLimit; got != 3 {
 		t.Fatalf("default restart limit %d", got)
+	}
+}
+
+func TestRestartTotalCapCoversEveryCaller(t *testing.T) {
+	a, _ := pillApp(t, 3)
+	a.cfg.RestartTotalLimit = 4
+	for i := 0; i < 4; i++ {
+		if got := restartFrom(a, "10.0.1."+strconv.Itoa(i)+":5000").Code; got != 200 {
+			t.Fatalf("restart %d refused with %d", i, got)
+		}
+	}
+	if got := restartFrom(a, "10.0.1.99:5000").Code; got != http.StatusTooManyRequests {
+		t.Fatalf("a fresh address must not get past the total cap, got %d", got)
+	}
+}
+
+func TestSimultaneousRestartsStayWithinLimit(t *testing.T) {
+	a, _ := pillApp(t, 3)
+	a.cfg.RestartTotalLimit = 3
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	ok := 0
+	for i := 0; i < 40; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			if restartFrom(a, "10.0.2."+strconv.Itoa(i%2)+":5000").Code == 200 {
+				mu.Lock()
+				ok++
+				mu.Unlock()
+			}
+		}(i)
+	}
+	wg.Wait()
+	if ok != 3 {
+		t.Fatalf("want exactly 3 restarts, got %d", ok)
+	}
+}
+
+func TestFailedRestartFreesItsSlot(t *testing.T) {
+	a, _ := pillApp(t, 1)
+	good := a.cfg.SignalFilePath
+	a.cfg.SignalFilePath = filepath.Join(t.TempDir(), "missing", "restart.sig")
+	if got := restartFrom(a, "10.0.0.1:5000").Code; got != http.StatusInternalServerError {
+		t.Fatalf("want a failed restart, got %d", got)
+	}
+	a.cfg.SignalFilePath = good
+	if got := restartFrom(a, "10.0.0.1:5000").Code; got != 200 {
+		t.Fatalf("a failed restart used up the limit, got %d", got)
+	}
+}
+
+func TestCertRemovalUsesTheRestartLimit(t *testing.T) {
+	dir := t.TempDir()
+	store := filepath.Join(dir, "acme.json")
+	writeStore(t, store, "a.example.com", "b.example.com", "c.example.com")
+	a := deleteApp(dir, store)
+	a.cfg.RestartLimit = 2
+	for i := 0; i < 3; i++ {
+		if got := postDelete(a, "missing.example.com").Code; got != http.StatusNotFound {
+			t.Fatalf("want 404, got %d", got)
+		}
+	}
+	for _, d := range []string{"a.example.com", "b.example.com"} {
+		if w := postDelete(a, d); w.Code != 200 {
+			t.Fatalf("removal refused: %d %s", w.Code, w.Body.String())
+		}
+	}
+	w := postDelete(a, "c.example.com")
+	if w.Code != http.StatusTooManyRequests {
+		t.Fatalf("want 429, got %d", w.Code)
+	}
+	if got := storeDomains(t, store); len(got) != 1 || got[0] != "c.example.com" {
+		t.Fatalf("a refused removal changed the store: %v", got)
+	}
+}
+
+func TestCertRestoreUsesTheRestartLimit(t *testing.T) {
+	a, root := restoreApp(t, "poison-pill", "acme.json")
+	a.cfg.RestartLimit = 1
+	writeBak(t, a, "acme.json.20260914_101010.bak", restoredStore)
+	if w := postRestore(a, "acme.json.20260914_101010.bak"); w.Code != 200 {
+		t.Fatalf("restore refused: %d %s", w.Code, w.Body.String())
+	}
+	store := filepath.Join(root, "acme.json")
+	writeStore(t, store, "live.example.com")
+	if w := postRestore(a, "acme.json.20260914_101010.bak"); w.Code != http.StatusTooManyRequests {
+		t.Fatalf("want 429, got %d", w.Code)
+	}
+	if got := storeDomains(t, store); len(got) != 1 || got[0] != "live.example.com" {
+		t.Fatalf("a refused restore changed the store: %v", got)
+	}
+}
+
+func TestRestartTotalLimitDefault(t *testing.T) {
+	t.Setenv("TMA_API_KEY", "k")
+	if got := loadConfig().RestartTotalLimit; got != 10 {
+		t.Fatalf("default total restart limit %d", got)
 	}
 }

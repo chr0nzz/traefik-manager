@@ -813,6 +813,7 @@ paths:
                   restarted: { type: boolean }
         "400": { description: Nothing was selected }
         "403": { description: Read only, or no restart method }
+        "429": { description: Restart limit reached. `retry_after` and the `Retry-After` header give the wait in seconds }
         "404": { description: No matching certificate }
   /api/certs/usage:
     get:
@@ -1749,6 +1750,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SuccessResponse" }
+        "429":
+          description: Certificate store restore refused, restart limit reached
 
   /api/backup/delete/{filename}:
     post:
@@ -2094,7 +2097,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/OkResponse" }
         "429":
-          description: RESTART_LIMIT reached. `retry_after` and the `Retry-After` header give the wait in seconds
+          description: RESTART_LIMIT or RESTART_TOTAL_LIMIT reached. `retry_after` and the `Retry-After` header give the wait in seconds
         "500":
           description: Restart failed or not configured
 

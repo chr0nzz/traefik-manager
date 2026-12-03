@@ -464,7 +464,7 @@ When nothing could be read, the response also carries an `error` string.
 
 ### Restoring a certificate store
 
-`POST /api/restore/<filename>` also accepts an `acme.json` backup, which `GET /api/backups` reports with `kind: certs`. It writes the file back in place, keeps mode `600` and restarts Traefik, and answers `403` when the mount is read only or no restart method is set. When two stores share a file name, their backups carry the store's folder, for example `a-acme.json.20260914_101010.bak`, and restore into that store. An older backup that matches more than one store answers `409`.
+`POST /api/restore/<filename>` also accepts an `acme.json` backup, which `GET /api/backups` reports with `kind: certs`. It writes the file back in place, keeps mode `600` and restarts Traefik, and answers `403` when the mount is read only or no restart method is set, `429` when the restart limit is reached. When two stores share a file name, their backups carry the store's folder, for example `a-acme.json.20260914_101010.bak`, and restore into that store. An older backup that matches more than one store answers `409`.
 
 ### `GET /api/certs/manage`
 
@@ -486,7 +486,7 @@ Remove certificate entries from `acme.json` and restart Traefik. Requires `avail
 { "server": "", "certs": [{ "resolver": "letsencrypt", "main": "old.example.com" }] }
 ```
 
-Answers `{"ok": true, "removed": 1, "backup": "acme.json.20260912_191028.bak", "restarted": true}`. `403` when the mount is read-only or no restart method is set; `404` when nothing matched.
+Answers `{"ok": true, "removed": 1, "backup": "acme.json.20260912_191028.bak", "restarted": true}`. `403` when the mount is read-only or no restart method is set; `404` when nothing matched; `429` when the restart limit is reached (see `POST /api/static/restart`).
 
 ### `GET /api/certs/usage`
 
@@ -1356,7 +1356,7 @@ When the saved config has an HTTP/3 entrypoint and a `/udp` entrypoint on the sa
 
 Trigger a Traefik restart using the configured `RESTART_METHOD`. Returns `500` with the reason when the restart could not be triggered.
 
-At most `RESTART_LIMIT` (default `3 per minute`) restarts per address. Past it the answer is `429` with a `Retry-After` header:
+At most `RESTART_LIMIT` (default `3 per minute`) restarts per address and `RESTART_TOTAL_LIMIT` (default `10 per minute`) in total. Agent restarts through the proxy have their own total per agent. Past it the answer is `429` with a `Retry-After` header:
 
 ```json
 { "ok": false, "code": "restart_rate_limited", "retry_after": 42, "error": "..." }

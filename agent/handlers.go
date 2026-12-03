@@ -403,17 +403,12 @@ func (a *App) staticStatusHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) staticRestartHandler(w http.ResponseWriter, r *http.Request) {
-	caller := restartCaller(r)
-	if wait := a.restarts.wait(caller, a.cfg.RestartLimit); wait > 0 {
-		seconds := int((wait + time.Second - 1) / time.Second)
-		if seconds < 1 {
-			seconds = 1
-		}
-		w.Header().Set("Retry-After", strconv.Itoa(seconds))
-		jsonErrorCode(w, "restart_rate_limited", map[string]any{"seconds": seconds},
-			fmt.Sprintf("Traefik was restarted several times in a row. Try again in %d s.", seconds), http.StatusTooManyRequests)
+	slot, ok := a.takeRestart(w, r)
+	if !ok {
 		return
 	}
+	restarted := false
+	defer func() { slot.settle(restarted) }()
 	switch a.cfg.RestartMethod {
 	case "poison-pill":
 		if a.cfg.SignalFilePath == "" {
@@ -424,7 +419,7 @@ func (a *App) staticRestartHandler(w http.ResponseWriter, r *http.Request) {
 			jsonErrorCode(w, "signal_file_write_failed", map[string]any{"detail": err.Error()}, "failed to write signal file: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
-		a.restarts.record(caller, a.cfg.RestartLimit)
+		restarted = true
 		jsonOK(w, map[string]any{"ok": true, "restarting": true})
 
 	case "socket", "proxy":
@@ -433,7 +428,7 @@ func (a *App) staticRestartHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		a.restart.set("")
-		a.restarts.record(caller, a.cfg.RestartLimit)
+		restarted = true
 		jsonOK(w, map[string]any{"ok": true, "restarting": true})
 		go a.delayedRestart("Traefik restart failed: %v")
 
@@ -1226,6 +1221,12 @@ func (a *App) restoreCertStore(w http.ResponseWriter, r *http.Request, path stri
 		jsonErrorCode(w, "backup_not_json", nil, "this backup is not valid JSON, nothing was restored", http.StatusBadRequest)
 		return
 	}
+	slot, ok := a.takeRestart(w, r)
+	if !ok {
+		return
+	}
+	restarted := false
+	defer func() { slot.settle(restarted) }()
 	acmeMu.Lock()
 	defer acmeMu.Unlock()
 	if !acmeWritable(path) {
@@ -1250,7 +1251,7 @@ func (a *App) restoreCertStore(w http.ResponseWriter, r *http.Request, path stri
 		jsonErrorCode(w, "restore_failed", map[string]any{"detail": err.Error()}, "restore failed: "+err.Error(), status)
 		return
 	}
-	restarted := a.restartAfterCertChange(r)
+	restarted = a.restartAfterCertChange(r)
 	jsonOK(w, map[string]any{"ok": true, "restarted": restarted})
 }
 
@@ -2813,6 +2814,12 @@ func (a *App) certsDeleteHandler(w http.ResponseWriter, r *http.Request) {
 			wanted[c.Resolver+"\x00"+c.Main] = true
 		}
 	}
+	slot, ok := a.takeRestart(w, r)
+	if !ok {
+		return
+	}
+	restarted := false
+	defer func() { slot.settle(restarted) }()
 	acmeMu.Lock()
 	defer acmeMu.Unlock()
 	for _, path := range paths {
@@ -2842,7 +2849,7 @@ func (a *App) certsDeleteHandler(w http.ResponseWriter, r *http.Request) {
 		count, bak, err := acmeApply(p.path, wanted, p.raw, a)
 		if err != nil {
 			if removed > 0 {
-				restarted := a.restartAfterCertChange(r)
+				restarted = a.restartAfterCertChange(r)
 				msg := fmt.Sprintf("removed %d certificate(s), then stopped at %s: %v", removed, filepath.Base(p.path), err)
 				a.failuref("certs", "%s", msg)
 				w.Header().Set("Content-Type", "application/json")
@@ -2866,7 +2873,7 @@ func (a *App) certsDeleteHandler(w http.ResponseWriter, r *http.Request) {
 		jsonErrorCode(w, "no_matching_cert", nil, "no matching certificate was found", http.StatusNotFound)
 		return
 	}
-	restarted := a.restartAfterCertChange(r)
+	restarted = a.restartAfterCertChange(r)
 	jsonOK(w, map[string]any{"ok": true, "removed": removed, "backup": filepath.Base(saved), "restarted": restarted})
 }
 

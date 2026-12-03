@@ -1,4 +1,6 @@
 import json
+import os
+import threading
 
 import pytest
 
@@ -17,6 +19,7 @@ def restarts(monkeypatch):
         return (True, '') if calls['ok'] else (False, 'docker said no')
     monkeypatch.setattr(tm, 'trigger_traefik_restart', fake)
     monkeypatch.setattr(tm.env, 'RESTART_LIMIT', '3 per minute', raising=False)
+    monkeypatch.setattr(tm.env, 'RESTART_TOTAL_LIMIT', '10 per minute', raising=False)
     return calls
 
 
@@ -80,21 +83,184 @@ class _Resp:
         self.headers = {'content-type': 'application/json'}
 
 
+class _Agent(list):
+    status = 200
+
+
 @pytest.fixture
 def agent(monkeypatch):
-    seen = []
+    seen = _Agent()
     monkeypatch.setattr(tm, '_agent_by_id', lambda agent_id: AGENT if agent_id == 'a1' else None)
-    monkeypatch.setattr(tm, '_agent_request', lambda a, method, path, **kw: seen.append(path) or _Resp())
+    monkeypatch.setattr(tm, '_agent_request', lambda a, method, path, **kw: seen.append(path) or _Resp(seen.status))
     monkeypatch.setattr(tm.env, 'RESTART_LIMIT', '3 per minute', raising=False)
+    monkeypatch.setattr(tm.env, 'RESTART_TOTAL_LIMIT', '10 per minute', raising=False)
     return seen
 
 
-@pytest.mark.parametrize('path', ['static/restart', 'static//restart', 'static/./restart'])
+def _agent_restart(client, path='static/restart', addr='198.51.100.9', headers=None):
+    return client.post(f'/api/agents/proxy/a1/{path}', headers={**HDR, **(headers or {})}, json={},
+                       environ_base={'REMOTE_ADDR': addr})
+
+
+@pytest.mark.parametrize('path', ['static/restart', 'static//restart', 'static/./restart',
+                                  'static%252Frestart', 'static/restart%3F', 'static/restart%3Fx=1',
+                                  'static/restart%23', 'static%25252Frestart', 'static%252F.%252Frestart',
+                                  'static/restart;x'])
 def test_agent_restarts_through_the_proxy_are_limited_too(client, agent, path):
-    codes = [client.post(f'/api/agents/proxy/a1/{path}', headers=HDR, json={},
-                         environ_base={'REMOTE_ADDR': '198.51.100.9'}).status_code for _ in range(4)]
+    codes = [_agent_restart(client, path).status_code for _ in range(4)]
     assert codes == [200, 200, 200, 429], codes
     assert len(agent) == 3
+
+
+def test_a_failed_agent_restart_does_not_count(client, agent):
+    agent.status = 500
+    codes = [_agent_restart(client).status_code for _ in range(5)]
+    assert codes == [500] * 5, codes
+    agent.status = 200
+    codes = [_agent_restart(client).status_code for _ in range(4)]
+    assert codes == [200, 200, 200, 429], codes
+
+
+def test_an_unreachable_agent_does_not_count(client, agent, monkeypatch):
+    import requests
+
+    def down(*a, **kw):
+        raise requests.exceptions.ConnectionError('down')
+    monkeypatch.setattr(tm, '_agent_request', down)
+    codes = [_agent_restart(client).status_code for _ in range(5)]
+    assert codes == [502] * 5, codes
+    monkeypatch.setattr(tm, '_agent_request', lambda a, method, path, **kw: _Resp())
+    assert _agent_restart(client).status_code == 200
+
+
+def test_each_agent_has_its_own_total(client, agent, monkeypatch):
+    other = {**AGENT, 'id': 'a2'}
+    monkeypatch.setattr(tm, '_agent_by_id', lambda agent_id: {'a1': AGENT, 'a2': other}.get(agent_id))
+    for _ in range(3):
+        assert _agent_restart(client).status_code == 200
+    assert _agent_restart(client).status_code == 429
+    r = client.post('/api/agents/proxy/a2/static/restart', headers=HDR, json={},
+                    environ_base={'REMOTE_ADDR': '198.51.100.9'})
+    assert r.status_code == 200
+
+
+def test_rotating_forwarded_for_hits_the_total_cap(client, restarts, monkeypatch):
+    monkeypatch.setattr(tm.env, 'RESTART_TOTAL_LIMIT', '4 per minute', raising=False)
+    codes = [client.post('/api/static/restart', headers={**HDR, 'X-Forwarded-For': f'203.0.113.{i}'},
+                         environ_base={'REMOTE_ADDR': '10.0.0.5'}).status_code for i in range(8)]
+    assert codes == [200] * 4 + [429] * 4, codes
+    assert restarts['n'] == 4
+
+
+def test_rotating_forwarded_for_hits_the_total_cap_for_agents(client, agent, monkeypatch):
+    monkeypatch.setattr(tm.env, 'RESTART_TOTAL_LIMIT', '4 per minute', raising=False)
+    codes = [_agent_restart(client, addr='10.0.0.5', headers={'X-Forwarded-For': f'203.0.113.{i}'}).status_code
+             for i in range(8)]
+    assert codes == [200] * 4 + [429] * 4, codes
+    assert len(agent) == 4
+
+
+def test_simultaneous_restarts_stay_within_the_limit(client, restarts, monkeypatch):
+    gate = threading.Event()
+
+    def slow():
+        gate.wait(5)
+        restarts['n'] += 1
+        return True, ''
+    monkeypatch.setattr(tm, 'trigger_traefik_restart', slow)
+    codes = []
+
+    def one():
+        with tm.app.test_client() as c:
+            with c.session_transaction() as sess:
+                sess['authenticated'] = True
+                sess['csrf_token'] = 'testtoken'
+            codes.append(c.post('/api/static/restart', headers=HDR,
+                                environ_base={'REMOTE_ADDR': '198.51.100.7'}).status_code)
+    threads = [threading.Thread(target=one) for _ in range(12)]
+    for t in threads:
+        t.start()
+    for _ in range(50):
+        if codes.count(429) == 9:
+            break
+        threading.Event().wait(0.1)
+    gate.set()
+    for t in threads:
+        t.join(10)
+    assert sorted(codes) == [200] * 3 + [429] * 9, codes
+
+
+@pytest.fixture
+def host_certs(tmp_path, monkeypatch, restarts):
+    store = tmp_path / 'acme.json'
+    store.write_text(json.dumps({'le': {'Account': {'Email': 'a@b.c'}, 'Certificates': [
+        {'domain': {'main': f'{n}.example.com'}, 'certificate': 'C', 'key': 'K'} for n in 'abcde']}}))
+    store.chmod(0o600)
+    monkeypatch.setattr(tm, '_host_cert_manage_state', lambda: {
+        'available': True, 'writable': True, 'restart_method': 'poison-pill', 'reason': '', 'paths': [str(store)]})
+    monkeypatch.setattr(tm.env, 'RESTART_LIMIT', '2 per minute', raising=False)
+    return store
+
+
+def _domains(store):
+    return [c['domain']['main'] for c in json.loads(store.read_text())['le']['Certificates']]
+
+
+def _drop(client, name):
+    return client.post('/api/certs/delete', headers=HDR, json={'certs': [{'resolver': 'le', 'main': name}]},
+                       environ_base={'REMOTE_ADDR': '198.51.100.7'})
+
+
+def test_certificate_removal_uses_the_restart_limit(client, host_certs, restarts):
+    from core import env as env_mod
+    try:
+        for _ in range(3):
+            assert _drop(client, 'missing.example.com').status_code == 404
+        assert _drop(client, 'a.example.com').status_code == 200
+        assert _drop(client, 'b.example.com').status_code == 200
+        r = _drop(client, 'c.example.com')
+        assert r.status_code == 429, r.get_json()
+        assert 'c.example.com' in _domains(host_certs), 'a refused removal changed the store'
+        assert restarts['n'] == 2
+    finally:
+        for f in os.listdir(env_mod.BACKUP_DIR):
+            if f.startswith('acme.json.'):
+                os.remove(os.path.join(env_mod.BACKUP_DIR, f))
+
+
+def test_a_failed_restart_after_removal_does_not_count(client, host_certs, restarts):
+    from core import env as env_mod
+    restarts['ok'] = False
+    try:
+        for n in 'abc':
+            assert _drop(client, f'{n}.example.com').status_code == 200
+        restarts['ok'] = True
+        assert _drop(client, 'd.example.com').status_code == 200
+    finally:
+        for f in os.listdir(env_mod.BACKUP_DIR):
+            if f.startswith('acme.json.'):
+                os.remove(os.path.join(env_mod.BACKUP_DIR, f))
+
+
+def test_certificate_restore_uses_the_restart_limit(client, host_certs, restarts):
+    from core import env as env_mod
+    name = 'acme.json.20260914_101010.bak'
+    saved = {'le': {'Certificates': [{'domain': {'main': 'restored.example.com'}}]}}
+    os.makedirs(env_mod.BACKUP_DIR, exist_ok=True)
+    with open(os.path.join(env_mod.BACKUP_DIR, name), 'w') as fh:
+        json.dump(saved, fh)
+    try:
+        for _ in range(2):
+            r = client.post('/api/restore/' + name, headers=HDR, environ_base={'REMOTE_ADDR': '198.51.100.7'})
+            assert r.status_code == 200, r.get_json()
+        host_certs.write_text(json.dumps({'le': {'Certificates': [{'domain': {'main': 'live.example.com'}}]}}))
+        r = client.post('/api/restore/' + name, headers=HDR, environ_base={'REMOTE_ADDR': '198.51.100.7'})
+        assert r.status_code == 429, r.get_json()
+        assert _domains(host_certs) == ['live.example.com'], 'a refused restore changed the store'
+    finally:
+        for f in os.listdir(env_mod.BACKUP_DIR):
+            if f.startswith('acme.json.'):
+                os.remove(os.path.join(env_mod.BACKUP_DIR, f))
 
 
 def test_other_agent_posts_are_not_counted(client, agent):

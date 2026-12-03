@@ -45,7 +45,20 @@ def _names_agent_keys(path: str) -> bool:
     return any(('api', 'keys') in zip(segments, segments[1:]) for segments in _path_readings(path))
 
 
+def _names_restart(path: str) -> bool:
+    return any(('api', 'static', 'restart') in zip(segments, segments[1:], segments[2:])
+               for segments in _path_readings(path))
+
+
 def targets_agent_keys(agent: dict, path: str) -> bool:
+    return _sent_path_matches(agent, path, _names_agent_keys)
+
+
+def targets_restart(agent: dict, path: str) -> bool:
+    return _sent_path_matches(agent, path, _names_restart)
+
+
+def _sent_path_matches(agent: dict, path: str, names) -> bool:
     base = str(agent.get('url', '')).rstrip('/')
     full = base + '/' + path.lstrip('/')
     try:
@@ -53,7 +66,7 @@ def targets_agent_keys(agent: dict, path: str) -> bool:
     except (ValueError, requests.exceptions.RequestException):
         return True
     for _ in range(_DECODE_ROUNDS):
-        if any(_names_agent_keys(p) for p in (sent, re.split(r'[?#]', sent, maxsplit=1)[0])):
+        if any(names(p) for p in (sent, re.split(r'[?#]', sent, maxsplit=1)[0])):
             return True
         decoded = unquote(sent)
         if decoded == sent:
