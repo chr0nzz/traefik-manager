@@ -39,7 +39,7 @@ TM handles authentication automatically when proxying calls through `/api/agents
 | GET | `/api/traefik/certs` | Certificates from acme.json (requires `ACME_JSON_PATH`) |
 | GET | `/api/traefik/plugins` | Plugins declared in the agent's static config (requires `STATIC_CONFIG_PATH`) |
 | GET | `/api/configs` | Read dynamic config file(s) |
-| POST | `/api/configs` | Write a dynamic config file (creates a `.bak` first, and refuses to write if that fails) - body: `{"name": "...", "content": "<yaml>"}` |
+| POST | `/api/configs` | Write a dynamic config file (creates a `.bak` first, and refuses to write if that fails) - body: `{"name": "...", "content": "<yaml>"}`. The name must end in `.yml` or `.yaml` |
 | GET | `/api/static` | Read static config (requires `STATIC_CONFIG_PATH`) |
 | POST | `/api/static` | Write static config - body: `{"content": "<yaml>"}` |
 | GET | `/api/static/status` | Restart method info, `proxy_too_open` (the socket proxy also lists containers) and `restart_error` (why the last restart failed, empty when it did not) |
@@ -104,9 +104,10 @@ Response (no auth required):
 
 | Status | Meaning |
 |---|---|
-| 400 | Bad request (invalid body or filename, `RESTART_METHOD` not configured) |
+| 400 | Bad request (invalid body or filename, `RESTART_METHOD` not configured). Config files must end in `.yml` or `.yaml` |
 | 401 | Missing or invalid API key |
 | 404 | Endpoint not available: the static config and CrowdSec endpoints when their path or LAPI is unset. Plugins, certs and logs instead answer `200` with an `error` field and an empty list |
+| 413 | Request body larger than `TMA_MAX_BODY_MB` |
 | 429 | Rate limit exceeded |
 | 500 | Internal error |
 | 502 | Cannot reach Traefik or the CrowdSec LAPI |
