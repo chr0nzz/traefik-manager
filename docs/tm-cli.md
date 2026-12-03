@@ -542,7 +542,7 @@ mounts:
 restart: {method: poison-pill, traefik_systemd: true, traefik_service: traefik}
 crowdsec: {mode: connect, lapi_url: http://127.0.0.1:8081}
 network: {traefik_api_port: "8080"}
-access: {port: "5955"}
+access: {port: "5955", middlewares: [tailnet-only@file]}
 ```
 
 | Part | Linux service Traefik |
@@ -561,9 +561,10 @@ access: {port: "5955"}
 | Key | Rule |
 |---|---|
 | `access.port` | `1` to `65535`, digits only. `access.via_traefik` does not apply |
+| `access.middlewares` | Middlewares on the `traefik-manager.yml` route, for example `[tailnet-only@file]`. Letters, digits, `-`, `_`, optional `@provider`. At most 16, each up to 128 characters. Needs `hosts.manager` and `config.layout: directory`. Refused in other layouts |
 | `config.dir`, `config.path`, mount paths | Clean absolute paths, no `..`, `:` or `%` |
 | `restart.method` | `poison-pill` or `none` |
-| `restart.traefik_service` | A service name: `traefik` or `traefik.service` |
+| `restart.traefik_service` | A service name: `traefik`, `traefik.service` or `traefik@main` |
 | `restart.signal_file` | Default `/var/lib/traefik-manager/signals/restart.sig`, not in a system directory |
 
 | Directory | tm |
@@ -576,6 +577,9 @@ access: {port: "5955"}
 | File | tm |
 |---|---|
 | `traefik.yml`, `acme.json`, access log | Must exist as regular files, refuses otherwise (`--dry-run` warns) |
+| `traefik.yml` not writable by `traefik-manager` | Refuses with the fix: `sudo chgrp traefik-manager <path> && sudo chmod g+rw <path>`. Never changes the file |
+| `acme.json`, access log not readable by `traefik-manager` | Warns with the fix. `acme.json` must stay mode 600 for Traefik |
+| `traefik-manager.yml` changed since tm wrote it, or not written by tm | Install and reconfigure refuse to replace it. Uninstall leaves it |
 
 | Know before use | |
 |---|---|
@@ -584,7 +588,15 @@ access: {port: "5955"}
 
 The route uses the TLS entry point and resolver found in the Traefik static config. Without one: `websecure` and `letsencrypt` with `tls.method: http`, `web` otherwise. With `config.layout: single` no route is written. `traefik-restart.path` and `traefik-restart.service` are written only when missing.
 
-`tm doctor` checks the host network, published ports, the loopback bind, the restart watcher and that the container user can write the dynamic config and signal directories.
+`tm doctor` checks the host network, published ports, the loopback bind, the restart watcher, that the container user can write the dynamic config and signal directories and `traefik.yml`, and can read `acme.json` and the access log.
+
+| Traefik and CrowdSec | tm |
+|---|---|
+| Install | Records the Traefik binary and unit of `restart.traefik_service`, and CrowdSec (package and unit) when `crowdsec.mode` is `connect` and `crowdsec.service` exists. Never installs CrowdSec |
+| Existing install | `sudo tm update --adopt --check` records both and shows them |
+| `tm update`, `tm update traefik`, `tm update crowdsec` | App through compose, Traefik binary and CrowdSec package as on a Linux service install. `--pin`, `--major`, `--hub` apply |
+| `tm status`, `tm update --check` | Show the Traefik and CrowdSec units and versions |
+| `tm restart` | Restarts the container, then the recorded units. `tm restart traefik` or `tm restart crowdsec` restarts one |
 
 ### Directory structure
 
