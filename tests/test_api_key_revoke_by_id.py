@@ -91,9 +91,9 @@ def test_a_body_that_is_not_an_object_is_refused(client, body):
     assert r.status_code == 400, r.status_code
 
 
-def test_new_keys_get_a_unique_id(client):
+def test_new_keys_get_a_unique_id(client, confirm_password):
     for name in ('one', 'two'):
-        r = post_json(client, '/api/auth/apikey/generate', {'device_name': name})
+        r = post_json(client, '/api/auth/apikey/generate', {'device_name': name, **confirm_password})
         assert r.status_code == 200, r.get_data(as_text=True)
     ids = [k['id'] for k in _keys()]
     assert len(ids) == 2 and len(set(ids)) == 2
