@@ -626,7 +626,6 @@ _docker_api.warn_if_proxy_too_open()
 _s = load_settings()
 _static_path  = _get_static_config_path()
 _restart_meth = _get_restart_method()
-_oidc_on      = bool(_s.get('oidc_issuer'))
 logger.info("===========================================")
 logger.info(f"Traefik Manager v{APP_VERSION}")
 if env.MULTI_CONFIG:
@@ -647,7 +646,7 @@ logger.info(f"Domains:        {_s['domains']}")
 logger.info(f"Cert Resolver:  {_s['cert_resolver'] or 'not set'}")
 logger.info(f"Auth Enabled:   {_auth_enabled()}")
 if _s.get('oidc_enabled'):
-    logger.info(f"OIDC:           enabled ({_s.get('oidc_issuer', '')})")
+    logger.info(f"OIDC:           enabled ({_s.get('oidc_provider_url', '')})")
 if not _auth_enabled() and not _s.get('oidc_enabled'):
     if _s.get('auth_external_ack'):
         logger.info("Auth:           delegated to an external provider (acknowledged in Settings)")
