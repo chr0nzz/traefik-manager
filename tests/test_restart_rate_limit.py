@@ -407,3 +407,29 @@ def test_an_old_slot_given_back_in_a_new_window_does_not_add_a_restart(client, r
     assert codes == [429, 429], codes
     assert restarts['n'] == 3
 
+
+def test_an_unreachable_agent_gives_the_certificate_removal_slot_back(client, old_agent, monkeypatch):
+    import requests
+    seen, _reply = old_agent
+
+    def down(*a, **kw):
+        raise requests.exceptions.ConnectionError('down')
+    monkeypatch.setattr(tm, '_agent_request', down)
+    assert [_agent_cert_drop(client).status_code for _ in range(4)] == [502] * 4
+    monkeypatch.setattr(tm, '_agent_request',
+                        lambda a, method, path, **kw: seen.append(path) or _CertResp(
+                            200, {'ok': True, 'removed': 1, 'restarted': True}))
+    assert [_agent_cert_drop(client).status_code for _ in range(3)] == [200, 200, 200]
+    assert len(seen) == 3
+
+
+@pytest.mark.parametrize('name', ['dynamic.yml.20260914_101010.bak', 'traefik.yaml.20260914_101010.bak',
+                                  'rules.toml.bak'])
+def test_a_config_restore_is_not_refused_when_certificate_changes_used_the_limit(client, old_agent, name):
+    seen, reply = old_agent
+    assert [_agent_cert_drop(client, addr='198.51.100.44').status_code for _ in range(4)] == [200, 200, 200, 429]
+    reply['body'] = {'ok': True}
+    r = client.post(f'/api/agents/proxy/a1/restore/{name}', headers=HDR, json={},
+                    environ_base={'REMOTE_ADDR': '198.51.100.44'})
+    assert r.status_code == 200, r.get_json()
+    assert seen[-1].endswith(name)
