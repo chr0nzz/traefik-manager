@@ -2931,6 +2931,15 @@ def _restart_release(taken):
 _restart_lock = threading.Lock()
 
 
+def _agent_restarted(resp) -> bool:
+    import json as _json
+    try:
+        body = _json.loads(resp.content or b'{}')
+    except (TypeError, ValueError):
+        return False
+    return isinstance(body, dict) and body.get('restarted') is True
+
+
 def _restart_refused(wait: int):
     logger.warning(f"Traefik restart refused for {request.remote_addr}: restart limit reached, retry in {wait}s")
     resp = jsonify({'ok': False, 'code': 'restart_rate_limited', 'retry_after': wait,
@@ -4265,9 +4274,21 @@ def api_certs_delete():
         agent = _agent_by_id(server)
         if not agent:
             return jsonify({'error': gettext('Unknown server')}), 404
+        taken, wait = _restart_take(f"agent/{agent.get('id', server)}")
+        if wait:
+            return _restart_refused(wait)
         try:
             resp = _agent_request(agent, 'POST', '/api/traefik/certs/delete',
                                   json={'certs': [{'resolver': r, 'main': m} for r, m in wanted]})
+        except Exception as e:
+            _restart_release(taken)
+            return jsonify({'error': str(e)}), 502
+        except BaseException:
+            _restart_release(taken)
+            raise
+        if not _agent_restarted(resp):
+            _restart_release(taken)
+        try:
             return jsonify(_agent_err.localize(resp.json() or {})), resp.status_code
         except Exception as e:
             return jsonify({'error': str(e)}), 502
@@ -8961,7 +8982,8 @@ def api_agents_proxy(agent_id, path):
         if request.query_string:
             kwargs['params'] = request.query_string
         restart_taken = None
-        if request.method == 'POST' and _agen.targets_restart(agent, agent_path):
+        cert_change = request.method == 'POST' and _agen.targets_cert_change(agent, agent_path)
+        if cert_change or (request.method == 'POST' and _agen.targets_restart(agent, agent_path)):
             restart_taken, wait = _restart_take(f"agent/{agent.get('id', agent_id)}")
             if wait:
                 return _restart_refused(wait)
@@ -8970,7 +8992,7 @@ def api_agents_proxy(agent_id, path):
         except BaseException:
             _restart_release(restart_taken)
             raise
-        if restart_taken and resp.status_code >= 400:
+        if restart_taken and (not _agent_restarted(resp) if cert_change else resp.status_code >= 400):
             _restart_release(restart_taken)
         if (request.method in ('POST', 'PUT', 'DELETE') and resp.status_code < 400
                 and not agent_path.startswith('/api/backup/git')

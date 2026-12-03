@@ -50,6 +50,31 @@ def _names_restart(path: str) -> bool:
                for segments in _path_readings(path))
 
 
+_CONFIG_SUFFIXES = ('.yml', '.yaml', '.toml')
+
+
+def _bak_base_name(name: str) -> str:
+    base = name[:-len('.bak')] if name.endswith('.bak') else name
+    idx = base.rfind('.')
+    if idx >= 0 and len(base) - idx == 16:
+        return base[:idx]
+    return base
+
+
+def _names_cert_change(path: str) -> bool:
+    for segments in _path_readings(path):
+        if ('api', 'traefik', 'certs', 'delete') in zip(segments, segments[1:], segments[2:], segments[3:]):
+            return True
+        for first, second, name in zip(segments, segments[1:], segments[2:]):
+            if (first, second) == ('api', 'restore') and not _bak_base_name(name).endswith(_CONFIG_SUFFIXES):
+                return True
+    return False
+
+
+def targets_cert_change(agent: dict, path: str) -> bool:
+    return _sent_path_matches(agent, path, _names_cert_change)
+
+
 def targets_agent_keys(agent: dict, path: str) -> bool:
     return _sent_path_matches(agent, path, _names_agent_keys)
 

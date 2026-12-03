@@ -270,6 +270,13 @@ def test_other_agent_posts_are_not_counted(client, agent):
         assert r.status_code == 200
 
 
+def test_a_refused_caller_does_not_use_up_the_total(client, restarts, monkeypatch):
+    monkeypatch.setattr(tm.env, 'RESTART_LIMIT', '2 per minute', raising=False)
+    monkeypatch.setattr(tm.env, 'RESTART_TOTAL_LIMIT', '4 per minute', raising=False)
+    assert [_restart(client, '198.51.100.20').status_code for _ in range(2)] == [200, 200]
+    assert [_restart(client, '198.51.100.20').status_code for _ in range(5)] == [429] * 5
+    assert [_restart(client, '198.51.100.21').status_code for _ in range(2)] == [200, 200]
+
 
 def test_a_give_back_after_the_window_does_not_add_a_slot(client, restarts, monkeypatch):
     import time as _time
@@ -294,6 +301,82 @@ def test_the_shared_store_never_counts_below_zero(tmp_path, monkeypatch):
     assert store.incr('k', 60) == 1
 
 
+class _CertResp:
+    def __init__(self, status, body):
+        self.status_code = status
+        self.content = json.dumps(body).encode()
+        self.headers = {'content-type': 'application/json'}
+
+    def json(self):
+        return json.loads(self.content)
+
+
+@pytest.fixture
+def old_agent(monkeypatch):
+    seen = []
+    reply = {'status': 200, 'body': {'ok': True, 'removed': 1, 'restarted': True}}
+    monkeypatch.setattr(tm, '_agent_by_id', lambda agent_id: AGENT if agent_id == 'a1' else None)
+    monkeypatch.setattr(tm, '_agent_request',
+                        lambda a, method, path, **kw: seen.append(path) or _CertResp(reply['status'], reply['body']))
+    monkeypatch.setattr(tm.env, 'RESTART_LIMIT', '3 per minute', raising=False)
+    monkeypatch.setattr(tm.env, 'RESTART_TOTAL_LIMIT', '10 per minute', raising=False)
+    return seen, reply
+
+
+def _agent_cert_drop(client, addr='198.51.100.40'):
+    return client.post('/api/certs/delete', headers=HDR,
+                       json={'server': 'a1', 'certs': [{'resolver': 'le', 'main': 'a.example.com'}]},
+                       environ_base={'REMOTE_ADDR': addr})
+
+
+def test_agent_certificate_removal_is_counted_on_the_host(client, old_agent):
+    seen, _reply = old_agent
+    codes = [_agent_cert_drop(client).status_code for _ in range(4)]
+    assert codes == [200, 200, 200, 429], codes
+    assert len(seen) == 3
+
+
+def test_agent_certificate_removal_without_a_restart_does_not_count(client, old_agent):
+    seen, reply = old_agent
+    reply['status'], reply['body'] = 404, {'error': 'no matching certificate was found'}
+    assert [_agent_cert_drop(client).status_code for _ in range(4)] == [404] * 4
+    reply['status'], reply['body'] = 200, {'ok': True, 'removed': 1, 'restarted': False}
+    assert [_agent_cert_drop(client).status_code for _ in range(4)] == [200] * 4
+    reply['body'] = {'ok': True, 'removed': 1, 'restarted': True}
+    assert [_agent_cert_drop(client).status_code for _ in range(4)] == [200, 200, 200, 429]
+
+
+@pytest.mark.parametrize('path', ['restore/acme.json.20260914_101010.bak', 'restore/certs.20260914_101010.bak',
+                                  'restore%252Facme.json.20260914_101010.bak', 'restore/./ACME.JSON.bak',
+                                  'traefik/certs/delete', 'traefik//certs/delete', 'traefik%252Fcerts%252Fdelete'])
+def test_agent_certificate_changes_through_the_proxy_are_counted_on_the_host(client, old_agent, path):
+    seen, reply = old_agent
+    reply['body'] = {'ok': True, 'restarted': True}
+    codes = [client.post(f'/api/agents/proxy/a1/{path}', headers=HDR, json={},
+                         environ_base={'REMOTE_ADDR': '198.51.100.41'}).status_code for _ in range(4)]
+    assert codes == [200, 200, 200, 429], codes
+    assert len(seen) == 3
+
+
+@pytest.mark.parametrize('name', ['dynamic.yml.20260914_101010.bak', 'traefik.yaml.20260914_101010.bak',
+                                  'rules.toml.bak'])
+def test_agent_config_restores_are_not_counted(client, old_agent, name):
+    seen, reply = old_agent
+    reply['body'] = {'ok': True}
+    codes = [client.post(f'/api/agents/proxy/a1/restore/{name}', headers=HDR, json={},
+                         environ_base={'REMOTE_ADDR': '198.51.100.42'}).status_code for _ in range(5)]
+    assert codes == [200] * 5, codes
+
+
+def test_an_agent_restore_that_did_not_restart_does_not_count(client, old_agent):
+    seen, reply = old_agent
+    reply['status'], reply['body'] = 403, {'error': 'acme.json is mounted read only'}
+    path = '/api/agents/proxy/a1/restore/acme.json.20260914_101010.bak'
+    codes = [client.post(path, headers=HDR, json={}, environ_base={'REMOTE_ADDR': '198.51.100.43'}).status_code
+             for _ in range(5)]
+    assert codes == [403] * 5, codes
+
+
 def test_an_expired_slot_is_not_given_back(client, restarts, monkeypatch):
     import time as _time
     with tm.app.test_request_context(environ_base={'REMOTE_ADDR': '198.51.100.31'}):
@@ -305,12 +388,3 @@ def test_an_expired_slot_is_not_given_back(client, restarts, monkeypatch):
     monkeypatch.setattr(storage, 'incr', lambda key, expiry, amount=1: calls.append(amount) or real_incr(key, expiry, amount))
     tm._restart_release(taken)
     assert calls == [], calls
-
-
-
-def test_a_refused_caller_does_not_use_up_the_total(client, restarts, monkeypatch):
-    monkeypatch.setattr(tm.env, 'RESTART_LIMIT', '2 per minute', raising=False)
-    monkeypatch.setattr(tm.env, 'RESTART_TOTAL_LIMIT', '4 per minute', raising=False)
-    assert [_restart(client, '198.51.100.20').status_code for _ in range(2)] == [200, 200]
-    assert [_restart(client, '198.51.100.20').status_code for _ in range(5)] == [429] * 5
-    assert [_restart(client, '198.51.100.21').status_code for _ in range(2)] == [200, 200]
