@@ -187,6 +187,23 @@ func TestRestartTotalLimitDefault(t *testing.T) {
 	}
 }
 
+func TestRestartLimitOffWords(t *testing.T) {
+	t.Setenv("TMA_API_KEY", "k")
+	for _, word := range []string{"off", "OFF", "false", "none", " off ", "0"} {
+		t.Setenv("TMA_RESTART_LIMIT", word)
+		t.Setenv("TMA_RESTART_TOTAL_LIMIT", word)
+		cfg := loadConfig()
+		if cfg.RestartLimit != 0 || cfg.RestartTotalLimit != 0 {
+			t.Fatalf("%q must disable the limits, got %d and %d", word, cfg.RestartLimit, cfg.RestartTotalLimit)
+		}
+	}
+	t.Setenv("TMA_RESTART_LIMIT", "5")
+	t.Setenv("TMA_RESTART_TOTAL_LIMIT", "junk")
+	cfg := loadConfig()
+	if cfg.RestartLimit != 5 || cfg.RestartTotalLimit != 10 {
+		t.Fatalf("got %d and %d", cfg.RestartLimit, cfg.RestartTotalLimit)
+	}
+}
 
 func TestGiveBackAfterTheWindowAddsNoSlot(t *testing.T) {
 	a, now := pillApp(t, 3)
