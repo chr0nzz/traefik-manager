@@ -478,6 +478,15 @@ Whether this server can remove certificates from `acme.json`. Pass `?server=<age
 | `reason` | Why it is not available |
 | `paths` | acme.json files that would be edited |
 
+For an agent, `reason` also covers the agent itself:
+
+| Agent answer | `reason` |
+|---|---|
+| `404` | The agent is too old to manage certificates |
+| `401` | The agent refused the API key |
+| Other error | The agent's error, or the HTTP status |
+| No answer | Cannot reach agent |
+
 ### `POST /api/certs/delete`
 
 Remove certificate entries from `acme.json` and restart Traefik. Requires `available` above.

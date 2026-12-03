@@ -4177,15 +4177,30 @@ def api_certs_manage():
     agent = _agent_by_id(server)
     if not agent:
         return jsonify({'error': gettext('Unknown server')}), 404
+    unavailable = {'available': False, 'writable': False, 'restart_method': '', 'paths': []}
     try:
         resp = _agent_request(agent, 'GET', '/api/traefik/certs/status')
-        if resp.status_code != 200:
-            return jsonify({'available': False, 'writable': False, 'restart_method': '',
-                            'reason': gettext('this agent is too old to manage certificates'), 'paths': []})
-        state = _agent_err.localize(resp.json() or {})
     except Exception as e:
-        return jsonify({'available': False, 'writable': False, 'restart_method': '',
-                        'reason': str(e), 'paths': []})
+        return jsonify({**unavailable, 'reason': gettext('Cannot reach agent: %(error)s', error=e)})
+    if resp.status_code == 404:
+        return jsonify({**unavailable, 'reason': gettext('this agent is too old to manage certificates')})
+    if resp.status_code == 401:
+        return jsonify({**unavailable, 'reason': gettext('The agent refused the API key')})
+    if resp.status_code != 200:
+        try:
+            body = _agent_err.localize(resp.json() or {})
+            detail = body.get('error') if isinstance(body, dict) else ''
+        except Exception:
+            detail = ''
+        if not isinstance(detail, str) or not detail:
+            detail = gettext('the agent answered HTTP %(status)s', status=resp.status_code)
+        return jsonify({**unavailable, 'reason': detail})
+    try:
+        state = _agent_err.localize(resp.json() or {})
+    except Exception:
+        return jsonify({**unavailable, 'reason': gettext('the agent answered HTTP %(status)s', status=resp.status_code)})
+    if not isinstance(state, dict):
+        return jsonify({**unavailable, 'reason': gettext('the agent answered HTTP %(status)s', status=resp.status_code)})
     state['available'] = bool(state.get('available'))
     return jsonify(state)
 
