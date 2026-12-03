@@ -140,7 +140,7 @@ func loadConfig() *Config {
 		ACMEJSONPath:              os.Getenv("ACME_JSON_PATH"),
 		AccessLogPath:             os.Getenv("ACCESS_LOG_PATH"),
 		PluginsDir:                os.Getenv("PLUGINS_DIR"),
-		RestartMethod:             os.Getenv("RESTART_METHOD"),
+		RestartMethod:             strings.ToLower(strings.TrimSpace(os.Getenv("RESTART_METHOD"))),
 		TraefikContainer:          envOr("TRAEFIK_CONTAINER", "traefik"),
 		DockerHost:                os.Getenv("DOCKER_HOST"),
 		SignalFilePath:            os.Getenv("SIGNAL_FILE_PATH"),

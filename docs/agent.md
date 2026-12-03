@@ -309,7 +309,7 @@ A directory is read **one level deep**, not recursively. Point it at the folder 
 
 | Variable | Default | Description |
 |---|---|---|
-| `RESTART_METHOD` | - | `proxy`, `poison-pill`, or `socket`. `socket` talks to `/var/run/docker.sock`, so mount it into the agent |
+| `RESTART_METHOD` | - | `proxy`, `poison-pill`, or `socket` (any case). `socket` talks to `/var/run/docker.sock`, so mount it into the agent |
 | `TRAEFIK_CONTAINER` | `traefik` | Container name (used by `proxy` and `socket`) |
 | `DOCKER_HOST` | - | e.g. `tcp://socket-proxy:2375` (used by `proxy`) |
 | `SIGNAL_FILE_PATH` | - | e.g. `/signals/restart.sig` (used by `poison-pill`) |
