@@ -460,6 +460,7 @@ paths:
                     items:
                       type: object
                       properties:
+                        id: { type: string, example: "k3f9a0c2d1b4e5f60" }
                         name: { type: string, example: "My Phone" }
                         preview: { type: string, example: "abcd1234...ef56" }
                         created_at: { type: string, example: "2026-04-03 12:00" }
@@ -493,22 +494,28 @@ paths:
     post:
       tags: [Authentication]
       summary: Revoke API key
-      description: Revoke a specific API key by its preview string.
+      description: Revoke one API key by its `id`. `preview` is still accepted for older clients and is refused with 409 when more than one key shares it.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [preview]
               properties:
-                preview: { type: string, example: "abcd1234...ef56" }
+                id: { type: string, example: "k3f9a0c2d1b4e5f60" }
+                preview: { type: string, example: "abcd1234...ef56", deprecated: true }
       responses:
         "200":
           description: Success
           content:
             application/json:
               schema: { $ref: "#/components/schemas/OkResponse" }
+        "400":
+          description: Neither id nor preview given
+        "404":
+          description: No key has this id
+        "409":
+          description: More than one key has this preview
 
   /api/auth/oidc:
     get:
