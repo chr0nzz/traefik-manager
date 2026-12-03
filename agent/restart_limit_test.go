@@ -208,3 +208,21 @@ func TestGiveBackAfterTheWindowAddsNoSlot(t *testing.T) {
 		t.Fatalf("want 200 x3 then 429, got %v", codes)
 	}
 }
+
+func TestRefusedCallerDoesNotUseUpTheTotal(t *testing.T) {
+	a, _ := pillApp(t, 2)
+	a.cfg.RestartTotalLimit = 4
+	for i := 0; i < 2; i++ {
+		restartFrom(a, "10.0.4.1:5000")
+	}
+	for i := 0; i < 5; i++ {
+		if got := restartFrom(a, "10.0.4.1:5000").Code; got != http.StatusTooManyRequests {
+			t.Fatalf("want 429, got %d", got)
+		}
+	}
+	for i := 0; i < 2; i++ {
+		if got := restartFrom(a, "10.0.4.2:5000").Code; got != 200 {
+			t.Fatalf("another caller was refused after a refused caller, got %d", got)
+		}
+	}
+}

@@ -305,3 +305,12 @@ def test_an_expired_slot_is_not_given_back(client, restarts, monkeypatch):
     monkeypatch.setattr(storage, 'incr', lambda key, expiry, amount=1: calls.append(amount) or real_incr(key, expiry, amount))
     tm._restart_release(taken)
     assert calls == [], calls
+
+
+
+def test_a_refused_caller_does_not_use_up_the_total(client, restarts, monkeypatch):
+    monkeypatch.setattr(tm.env, 'RESTART_LIMIT', '2 per minute', raising=False)
+    monkeypatch.setattr(tm.env, 'RESTART_TOTAL_LIMIT', '4 per minute', raising=False)
+    assert [_restart(client, '198.51.100.20').status_code for _ in range(2)] == [200, 200]
+    assert [_restart(client, '198.51.100.20').status_code for _ in range(5)] == [429] * 5
+    assert [_restart(client, '198.51.100.21').status_code for _ in range(2)] == [200, 200]
