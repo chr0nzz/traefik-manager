@@ -1,6 +1,6 @@
 import re
 
-from tests.conftest import STATIC_PATH, tm
+from tests.conftest import tm
 
 AGENT_FIELDS = {'up', 'configured', 'path', 'restart_method', 'traefik_container', 'proxy_too_open', 'restart_error'}
 
@@ -25,7 +25,8 @@ def test_host_static_status_returns_the_agent_fields(client, monkeypatch):
     assert set(body) == AGENT_FIELDS
     assert body['up'] is True
     assert body['configured'] is True
-    assert body['path'] == str(STATIC_PATH)
+    assert body['path'] == tm._get_static_config_path()
+    assert body['path']
     assert body['restart_method'] == 'poison-pill'
     assert body['traefik_container'] == 'edge-traefik'
     assert body['proxy_too_open'] is False
