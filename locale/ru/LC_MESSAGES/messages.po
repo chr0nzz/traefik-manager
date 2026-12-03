@@ -7,8 +7,9 @@ msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
 "POT-Creation-Date: 2026-12-02 14:54-0500\n"
-"PO-Revision-Date: 2026-11-30 15:42+0000\n"
-"Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-04 04:57+0000\n"
+"Last-Translator: Ellinor “Ell” Dexter "
+"<ellinordex@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/traefik-manager/"
 "web-app/ru/>\n"
 "Language: ru\n"
@@ -18,6 +19,7 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "Generated-By: Babel 2.18.0\n"
+"X-Generator: Weblate 2026.12.1.dev0\n"
 
 #. Used in the browser
 #, python-brace-format
@@ -919,9 +921,13 @@ msgstr "API-ключ перевыпущен: обновите агент"
 
 msgid "API keys cannot change sign-in settings. Use the web interface."
 msgstr ""
+"С помощью API-ключей нельзя изменить настройки входа. Используйте веб-"
+"интерфейс."
 
 msgid "API keys cannot manage agent keys. Use the web interface."
 msgstr ""
+"С помощью API-ключей нельзя управлять ключами агентов. Используйте веб-"
+"интерфейс."
 
 #. Used in the browser
 #, python-brace-format
@@ -4407,7 +4413,7 @@ msgid "Enter the Traefik API URL."
 msgstr "Введите URL Traefik API."
 
 msgid "Enter the current agent API key to change the URL."
-msgstr ""
+msgstr "Введите текущий API-ключ агента, чтобы изменить URL-адрес."
 
 msgid "Enter the current code from your authenticator app."
 msgstr "Введите текущий код из приложения-аутентификатора."
@@ -9398,7 +9404,7 @@ msgstr "Не удалось перезапустить (HTTP {status})"
 #. Used in the browser
 #, python-brace-format
 msgid "Restart failed: {error}"
-msgstr ""
+msgstr "Не удалось выполнить перезапуск: {error}"
 
 msgid "Restart method"
 msgstr "Способ перезапуска"
@@ -9829,7 +9835,7 @@ msgstr "Приоритет роутера %(optional)s"
 
 #. Used in the browser
 msgid "Router timeouts"
-msgstr ""
+msgstr "Превышения времени ожидания роутера"
 
 #, python-format
 msgid "Router timeouts %(optional)s"
