@@ -286,7 +286,7 @@ def test_a_give_back_after_the_window_does_not_add_a_slot(client, restarts, monk
     real = _time.time
     monkeypatch.setattr(_time, 'time', lambda: real() + 61)
     tm._restart_release(taken)
-    for item, key in taken:
+    for item, key, _expires in taken:
         assert tm.limiter.limiter.storage.get(item.key_for('traefik-restart', key)) >= 0
     codes = [_restart(client, '198.51.100.30').status_code for _ in range(4)]
     assert codes == [200, 200, 200, 429], codes
@@ -388,3 +388,22 @@ def test_an_expired_slot_is_not_given_back(client, restarts, monkeypatch):
     monkeypatch.setattr(storage, 'incr', lambda key, expiry, amount=1: calls.append(amount) or real_incr(key, expiry, amount))
     tm._restart_release(taken)
     assert calls == [], calls
+
+
+def test_an_old_slot_given_back_in_a_new_window_does_not_add_a_restart(client, restarts, monkeypatch):
+    import time as _time
+    old = []
+    for _ in range(2):
+        with tm.app.test_request_context(environ_base={'REMOTE_ADDR': '198.51.100.32'}):
+            taken, wait = tm._restart_take('host')
+        assert taken and not wait
+        old.append(taken)
+    real = _time.time
+    monkeypatch.setattr(_time, 'time', lambda: real() + 61)
+    assert [_restart(client, '198.51.100.32').status_code for _ in range(3)] == [200, 200, 200]
+    for taken in old:
+        tm._restart_release(taken)
+    codes = [_restart(client, '198.51.100.32').status_code for _ in range(2)]
+    assert codes == [429, 429], codes
+    assert restarts['n'] == 3
+

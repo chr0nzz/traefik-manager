@@ -2907,7 +2907,11 @@ def _restart_take(scope: str):
                 except Exception as e:
                     logger.debug(f"Restart limit check skipped: {e}")
                     continue
-                taken.append((item, key))
+                try:
+                    expires = limiter.limiter.storage.get_expiry(item.key_for('traefik-restart', key))
+                except Exception:
+                    expires = None
+                taken.append((item, key, expires))
                 if not ok:
                     reset, _left = limiter.limiter.get_window_stats(item, 'traefik-restart', key)
                     wait = max(wait, max(1, int(math.ceil(reset - time.time()))))
@@ -2918,9 +2922,11 @@ def _restart_take(scope: str):
 
 
 def _restart_release(taken):
-    for item, key in taken or []:
+    for item, key, expires in taken or []:
         try:
             stored = item.key_for('traefik-restart', key)
+            if expires is None or limiter.limiter.storage.get_expiry(stored) != expires:
+                continue
             if limiter.limiter.storage.get(stored) <= 0:
                 continue
             limiter.limiter.storage.incr(stored, item.get_expiry(), amount=-1)
