@@ -560,16 +560,27 @@ access: {port: "5955"}
 
 | Key | Rule |
 |---|---|
-| `access.port` | A port number. `access.via_traefik` does not apply |
-| `config.dir`, `config.path` | Clean absolute paths, no `..`, no `:` |
+| `access.port` | `1` to `65535`, digits only. `access.via_traefik` does not apply |
+| `config.dir`, `config.path`, mount paths | Clean absolute paths, no `..`, `:` or `%` |
 | `restart.method` | `poison-pill` or `none` |
+| `restart.traefik_service` | A service name: `traefik` or `traefik.service` |
 | `restart.signal_file` | Default `/var/lib/traefik-manager/signals/restart.sig`, not in a system directory |
 
 | Directory | tm |
 |---|---|
 | `config.dir`, signal directory, missing | Creates them for `traefik-manager` |
 | Same, existing | Uses them when `traefik-manager` can write them, refuses otherwise. Never changes their owner |
-| `config/`, `backups/` | Gives them to `traefik-manager` when tm creates them |
+| Any of them, writable by every user, or a symbolic link | Refuses |
+| `config/`, `backups/` | Gives them to `traefik-manager` when tm creates them, leaves existing ones as they are |
+
+| File | tm |
+|---|---|
+| `traefik.yml`, `acme.json`, access log | Must exist as regular files, refuses otherwise (`--dry-run` warns) |
+
+| Know before use | |
+|---|---|
+| Host network | The container reaches every service on the host loopback (Traefik API, CrowdSec LAPI, others). Any local user reaches `127.0.0.1:<access.port>` directly, around Traefik middlewares: keep Traefik Manager auth on, auth off behind forward-auth is not safe here |
+| Traefik as root | Write access to `traefik.yml` (`mounts.static_config`) is effectively root on the host |
 
 The route uses the TLS entry point and resolver found in the Traefik static config. Without one: `websecure` and `letsencrypt` with `tls.method: http`, `web` otherwise. With `config.layout: single` no route is written. `traefik-restart.path` and `traefik-restart.service` are written only when missing.
 
