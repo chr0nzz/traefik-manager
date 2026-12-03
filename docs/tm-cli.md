@@ -490,7 +490,7 @@ Numbered sections (General, Network, Access, Dynamic config, Optional mounts) en
 
 **Install directory** - default: `~/traefik-manager`
 
-**Network** - connect to an existing Traefik Docker network (default: `traefik-net`) or create a new one (default: `traefik-manager-net`)
+**Network** - first asks how Traefik runs: Docker or Linux service. With Docker, connect to an existing Traefik Docker network (default: `traefik-net`) or create a new one (default: `traefik-manager-net`). With a Linux service, see [Traefik as a Linux service](#traefik-as-a-linux-service)
 
 **Access**
 
@@ -522,6 +522,58 @@ To add static config support later, either run `tm reconfigure --section mounts`
 Both ask for the alert limit. The bouncer plugin is offered only when the static config mount is on, since the plugin is declared in `traefik.yml`. See [the bouncer plugin](#crowdsec-bouncer-plugin) under mode 1.
 
 To add CrowdSec to an existing install, run `tm add crowdsec`.
+
+### Traefik as a Linux service
+
+Set `restart.traefik_systemd: true` (or pick Linux service in the wizard) when Traefik runs as a systemd service on the same server.
+
+```yaml
+mode: tm-docker
+dir: /opt/traefik-manager
+hosts: {manager: manager.example.com}
+config: {layout: directory, dir: /etc/traefik/dynamic}
+mounts:
+  access_logs: true
+  access_log_path: /var/log/traefik/access.log
+  certs: true
+  acme_path: /var/lib/traefik/acme.json
+  static_config: true
+  static_config_path: /etc/traefik/traefik.yml
+restart: {method: poison-pill, traefik_systemd: true, traefik_service: traefik}
+crowdsec: {mode: connect, lapi_url: http://127.0.0.1:8081}
+network: {traefik_api_port: "8080"}
+access: {port: "5955"}
+```
+
+| Part | Linux service Traefik |
+|---|---|
+| Network | `network_mode: host`, no `ports:`, no compose network |
+| Listens on | `127.0.0.1:<access.port>` only |
+| Reached through | `traefik-manager.yml` route in `config.dir`, written when `hosts.manager` is set |
+| Dynamic config | `config.dir` mounted at `/app/config/dynamic` |
+| Static config | `traefik.yml` mounted read-write when a restart method is set |
+| `acme.json`, access log | Read-only (`acme.json` read-write with certificate removal) |
+| Restart | Signal directory mounted at `/signals`, `traefik-restart.path` restarts the Traefik service |
+| Runs as | The `traefik-manager` user (created when missing) |
+| Traefik API | `http://127.0.0.1:<network.traefik_api_port>` |
+| CrowdSec | `connect` only. `machine_id` defaults to `traefik-manager` when `CROWDSEC_MACHINE_PASSWORD` is set |
+
+| Key | Rule |
+|---|---|
+| `access.port` | A port number. `access.via_traefik` does not apply |
+| `config.dir`, `config.path` | Clean absolute paths, no `..`, no `:` |
+| `restart.method` | `poison-pill` or `none` |
+| `restart.signal_file` | Default `/var/lib/traefik-manager/signals/restart.sig`, not in a system directory |
+
+| Directory | tm |
+|---|---|
+| `config.dir`, signal directory, missing | Creates them for `traefik-manager` |
+| Same, existing | Uses them when `traefik-manager` can write them, refuses otherwise. Never changes their owner |
+| `config/`, `backups/` | Gives them to `traefik-manager` when tm creates them |
+
+The route uses the TLS entry point and resolver found in the Traefik static config. Without one: `websecure` and `letsencrypt` with `tls.method: http`, `web` otherwise. With `config.layout: single` no route is written. `traefik-restart.path` and `traefik-restart.service` are written only when missing.
+
+`tm doctor` checks the host network, published ports, the loopback bind, the restart watcher and that the container user can write the dynamic config and signal directories.
 
 ### Directory structure
 
