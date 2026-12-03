@@ -129,6 +129,34 @@
     </div>
 </div>
 
+<div id="tmConfirmOverlay" style="display:none;position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,0.5);backdrop-filter:blur(3px);align-items:center;justify-content:center;">
+    <form id="tmConfirmForm" autocomplete="off" style="max-width:440px;width:90%;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,0.4);">
+        <div style="display:flex;align-items:center;gap:10px;padding:18px 22px 0">
+            <i class="ph-bold ph-lock-key" style="font-size:18px;color:var(--blue);flex-shrink:0"></i>
+            <p class="font-semibold text-sm" style="color:var(--text);margin:0">{{ _('Confirm it is you') }}</p>
+        </div>
+        <div style="padding:10px 22px 0">
+            <p class="text-sm" style="color:var(--muted);line-height:1.6;margin:0" id="tmConfirmMsg"></p>
+        </div>
+        <div id="tmConfirmPasswordWrap" style="display:none;padding:16px 22px 0">
+            <label for="tmConfirmPassword" class="text-xs block mb-1.5" style="color:var(--muted)">{{ _('Password') }}</label>
+            <input type="password" id="tmConfirmPassword" class="input-field" autocomplete="current-password" spellcheck="false">
+        </div>
+        <div id="tmConfirmOtpWrap" style="display:none;padding:12px 22px 0">
+            <label for="tmConfirmOtp" class="text-xs block mb-1.5" style="color:var(--muted)">{{ _('Two-factor code') }}</label>
+            <input type="text" id="tmConfirmOtp" class="input-field font-mono" inputmode="numeric" autocomplete="one-time-code" maxlength="10" spellcheck="false">
+        </div>
+        <div id="tmConfirmReauthWrap" style="display:none;padding:14px 22px 0">
+            <a id="tmConfirmReauth" href="#" class="btn-secondary text-xs" style="display:inline-flex;align-items:center;gap:6px"><i class="ph-bold ph-sign-in"></i>{{ _('Sign in again') }}</a>
+        </div>
+        <p id="tmConfirmErr" class="text-xs" role="alert" style="display:none;color:var(--red);margin:0;padding:12px 22px 0"></p>
+        <div class="flex gap-2 justify-end" style="padding:18px 22px;margin-top:4px">
+            <button type="button" id="tmConfirmCancel" class="btn-secondary text-xs">{{ pgettext('button', 'Cancel') }}</button>
+            <button type="submit" id="tmConfirmOk" class="btn-primary text-xs">{{ pgettext('button', 'Confirm') }}</button>
+        </div>
+    </form>
+</div>
+
 <div id="staticYamlPopout" style="display:none;position:fixed;inset:0;z-index:9998;background:var(--bg);flex-direction:column;">
     <div class="flex items-center justify-between px-6 py-3.5" style="border-bottom:1px solid var(--border);flex-shrink:0;">
         <div class="flex items-center gap-2">

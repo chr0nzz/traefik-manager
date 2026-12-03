@@ -793,11 +793,12 @@ async function toggleAuth() {
     }
 
     try {
-        const res  = await fetch('/api/auth/toggle', {
+        const res  = await tmConfirmedFetch('/api/auth/toggle', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': _csrfHeaders()['X-CSRF-Token'] },
             body: JSON.stringify({ auth_enabled: newState })
         });
+        if (!res) return;
         if (!res.ok) { showToast(await _errText(res, t('Failed to update auth')), 'error'); return; }
         const data = await res.json();
         if (data.success) {
@@ -2110,7 +2111,8 @@ async function otpToggleFlow() {
     if (_otpEnabled) {
         if (!await _confirm(t('Disable two-factor authentication?'), t('Disable 2FA'), tc('button', 'Disable'))) return;
         try {
-            const res  = await fetch('/api/auth/otp/disable', { method: 'POST', headers: _csrfHeaders() });
+            const res  = await tmConfirmedFetch('/api/auth/otp/disable', { method: 'POST', headers: _csrfHeaders() });
+            if (!res) return;
             if (!res.ok) { showToast(await _errText(res, t('Could not disable 2FA')), 'error'); return; }
             const data = await res.json();
             if (data.success) { showToast(t('2FA disabled'), 'success'); loadOtpStatus(); }
@@ -2418,11 +2420,12 @@ async function createAgentKey() {
     btn.disabled = true; btn.textContent = tc('button', 'Creating…');
     errEl.style.display = 'none';
     try {
-        const res  = await fetch('/api/agents/proxy/' + _keysAgentId + '/keys', {
+        const res  = await tmConfirmedFetch('/api/agents/proxy/' + _keysAgentId + '/keys', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', ..._csrfHeaders() },
             body: JSON.stringify({ name })
         });
+        if (!res) { btn.disabled = false; btn.textContent = tc('button', 'Create'); return; }
         if (!res.ok) { errEl.textContent = await _errText(res, t('Failed to create key')); errEl.style.display = ''; btn.disabled = false; btn.textContent = tc('button', 'Create'); return; }
         const data = await res.json();
         if (!data.ok) { errEl.textContent = data.error || data.message || t('Failed to create key'); errEl.style.display = ''; btn.disabled = false; btn.textContent = tc('button', 'Create'); return; }
@@ -2511,11 +2514,12 @@ async function createActiveAgentKey() {
     btn.disabled = true; btn.textContent = tc('button', 'Creating…');
     errEl.style.display = 'none';
     try {
-        const res  = await fetch('/api/agents/proxy/' + _activeAgent.id + '/keys', {
+        const res  = await tmConfirmedFetch('/api/agents/proxy/' + _activeAgent.id + '/keys', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', ..._csrfHeaders() },
             body: JSON.stringify({ name })
         });
+        if (!res) { btn.disabled = false; btn.textContent = tc('button', 'Create'); return; }
         if (!res.ok) { errEl.textContent = await _errText(res, t('Failed to create key')); errEl.style.display = ''; btn.disabled = false; btn.textContent = tc('button', 'Create'); return; }
         const data = await res.json();
         if (!data.ok) { errEl.textContent = data.error || data.message || t('Failed to create key'); errEl.style.display = ''; btn.disabled = false; btn.textContent = tc('button', 'Create'); return; }
@@ -2560,7 +2564,8 @@ async function pingAgent(id, url) {
 async function deleteAgent(id, name) {
     if (!await _confirm(t('Remove agent "{name}"? This only removes it from TM settings - the agent service on the remote server is unaffected.', { name }), t('Remove Agent'), tc('button', 'Remove'))) return;
     try {
-        const res  = await fetch('/api/agents/' + id, { method: 'DELETE', headers: _csrfHeaders() });
+        const res  = await tmConfirmedFetch('/api/agents/' + id, { method: 'DELETE', headers: _csrfHeaders() });
+        if (!res) return;
         if (!res.ok) { showToast(await _errText(res, t('Remove failed')), 'error'); return; }
         const data = await res.json();
         if (data.ok) { showToast(t('Agent removed'), 'success'); loadAgentsList(); }
@@ -2883,7 +2888,8 @@ async function agentWizStep1Next() {
     const btn = document.getElementById('agentWizStep1Btn');
     btn.disabled = true; btn.innerHTML = `<i class="ph-light ph-spinner-gap animate-spin text-xs"></i> ${thc('label', 'Creating…')}`;
     try {
-        const res  = await fetch('/api/agents', { method: 'POST', headers: { ..._csrfHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ name, url, install_method: _agentAddMode === 'cli' ? 'cli' : 'manual' }) });
+        const res  = await tmConfirmedFetch('/api/agents', { method: 'POST', headers: { ..._csrfHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ name, url, install_method: _agentAddMode === 'cli' ? 'cli' : 'manual' }) });
+        if (!res) return;
         if (!res.ok) { err.textContent = await _errText(res, t('Failed to create agent')); err.style.display = ''; return; }
         const data = await res.json();
         if (!data.ok) { err.textContent = data.error || data.message || t('Failed to create agent'); err.style.display = ''; return; }
@@ -2958,9 +2964,14 @@ async function rotateAgentKey() {
     btn.disabled = true;
     btn.innerHTML = '<i class="ph-bold ph-spinner-gap animate-spin text-xs"></i>';
     try {
-        const res = await fetch('/api/agents/' + _agentWizId + '/rotate-key', {
+        const res = await tmConfirmedFetch('/api/agents/' + _agentWizId + '/rotate-key', {
             method: 'POST', headers: { ..._csrfHeaders() }
         });
+        if (!res) {
+            btn.disabled = false;
+            btn.innerHTML = `<i class="ph-bold ph-arrows-clockwise text-xs"></i> ${th('Rotate Key')}`;
+            return;
+        }
         let data = {};
         try { data = await res.json(); } catch(je) { data = {}; }
         if (!res.ok) throw new Error(data.error || data.message || await _errText(res, t('Rotation failed')));

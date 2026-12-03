@@ -79,6 +79,7 @@ from core import agents_http as _agen
 from core import agent_errors as _agent_err
 from core import git as _git
 from core import auth as _auth
+from core import confirm as _confirm
 from core import routes_build as _rb
 from flask_babel import gettext
 from core import i18n as _i18n
@@ -372,6 +373,29 @@ _otp_failure_limit = limiter.shared_limit(
     key_func=lambda: 'account', methods=['POST'], deduct_when=_failed_sign_in,
     exempt_when=lambda: not env.OTP_FAILURE_LIMIT,
     error_message=lambda: gettext('Too many failed two-factor codes. Try again later.'))
+
+
+_confirm_attempt_limit = limiter.shared_limit(
+    '5 per minute', scope='confirm-failures', key_func=get_remote_address,
+    deduct_when=lambda response: _confirm.failed(),
+    exempt_when=lambda: not _confirm.sent(),
+    on_breach=_confirm.rate_limited)
+
+_confirm_password_limit = limiter.shared_limit(
+    lambda: env.LOGIN_FAILURE_LIMIT or env.DEFAULT_LOGIN_FAILURE_LIMIT, scope='login-failures',
+    key_func=lambda: 'account', deduct_when=lambda response: _confirm.failed('password'),
+    exempt_when=lambda: not env.LOGIN_FAILURE_LIMIT or not _confirm.sent(),
+    on_breach=_confirm.rate_limited)
+
+_confirm_otp_limit = limiter.shared_limit(
+    lambda: env.OTP_FAILURE_LIMIT or env.DEFAULT_OTP_FAILURE_LIMIT, scope='otp-failures',
+    key_func=lambda: 'account', deduct_when=lambda response: _confirm.failed('otp'),
+    exempt_when=lambda: not env.OTP_FAILURE_LIMIT or not _confirm.sent(),
+    on_breach=_confirm.rate_limited)
+
+
+def _confirm_limited(f):
+    return _confirm_attempt_limit(_confirm_password_limit(_confirm_otp_limit(f)))
 
 
 def _setup_checks_a_code() -> bool:
@@ -1439,6 +1463,7 @@ def api_change_password():
 
 
 @app.route('/api/auth/toggle', methods=['POST'])
+@_confirm_limited
 @csrf_protect
 @login_required
 @session_only
@@ -1446,6 +1471,10 @@ def api_auth_toggle():
 
     data    = request.get_json()
     enabled = bool((data or {}).get('auth_enabled', True))
+    if not enabled:
+        refusal = _confirm.check('auth_disable')
+        if refusal:
+            return refusal
     settings = load_settings()
     save_settings(
         domains=settings['domains'],
@@ -1559,9 +1588,13 @@ def api_otp_enable():
 
 
 @app.route('/api/auth/otp/disable', methods=['POST'])
+@_confirm_limited
 @csrf_protect
 @login_required
 def api_otp_disable():
+    refusal = _confirm.check('otp_disable')
+    if refusal:
+        return refusal
     _settings.bump_session_epoch(otp_secret='', otp_enabled=False)
     if session.get('authenticated'):
         _auth._stamp_session()
@@ -1593,7 +1626,8 @@ def api_otp_status():
 
 
 @app.route('/api/auth/apikey/generate', methods=['POST'])
-@limiter.limit("5 per hour")
+@limiter.limit("5 per hour", deduct_when=lambda response: response.status_code == 200)
+@_confirm_limited
 @csrf_protect
 @login_required
 def api_apikey_generate():
@@ -1601,6 +1635,9 @@ def api_apikey_generate():
     device_name = str(data.get('device_name', '')).strip()[:50]
     if not device_name:
         return jsonify({'ok': False, 'error': gettext('device_name is required')}), 400
+    refusal = _confirm.check('apikey_create')
+    if refusal:
+        return refusal
     settings = load_settings()
     api_keys = settings.get('api_keys', [])
     if len(api_keys) >= 10:
@@ -1646,6 +1683,7 @@ def api_apikey_status():
         'enabled': len(api_keys) > 0,
         'keys': [{'name': k['name'], 'preview': k['preview'], 'created_at': k.get('created_at', '')} for k in api_keys],
         'count': len(api_keys),
+        'confirm': _confirm.capability(settings=settings),
     })
 
 
@@ -8049,6 +8087,8 @@ def oidc_login():
     }
     if silent:
         auth_params['prompt'] = 'none'
+    elif request.args.get('reauth') == '1':
+        auth_params['prompt'] = 'login'
     params = urlencode(auth_params)
     return redirect(f"{cfg['authorization_endpoint']}?{params}")
 
@@ -8568,12 +8608,15 @@ def api_agents_list():
 
 
 @app.route('/api/agents', methods=['POST'])
+@_confirm_limited
 @csrf_protect
 @login_required
 @_agents_locked
 def api_agents_create():
     import uuid as _uuid
     data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({'error': gettext('Invalid request body')}), 400
     name = str(data.get('name', '')).strip()[:100]
     url  = str(data.get('url', '')).strip().rstrip('/')
     if not name or not url:
@@ -8581,6 +8624,9 @@ def api_agents_create():
     url_err = _agent_url_error(url)
     if url_err:
         return jsonify({'error': url_err}), 400
+    refusal = _confirm.check('agent_create')
+    if refusal:
+        return refusal
     raw_key = secrets.token_urlsafe(32)
     agent = {
         'id':         str(_uuid.uuid4()),
@@ -8788,10 +8834,14 @@ def _forget_agent_settings(agent_id: str) -> bool:
 
 
 @app.route('/api/agents/<agent_id>', methods=['DELETE'])
+@_confirm_limited
 @csrf_protect
 @login_required
 @_agents_locked
 def api_agents_delete(agent_id):
+    refusal = _confirm.check('agent_delete')
+    if refusal:
+        return refusal
     before = load_agents()
     agents = [a for a in before if a.get('id') != agent_id]
     if len(agents) == len(before):
@@ -8803,6 +8853,7 @@ def api_agents_delete(agent_id):
 
 
 @app.route('/api/agents/<agent_id>/rotate-key', methods=['POST'])
+@_confirm_limited
 @csrf_protect
 @login_required
 @_agents_locked
@@ -8812,6 +8863,9 @@ def api_agents_rotate_key(agent_id):
         idx    = next((i for i, a in enumerate(agents) if a.get('id') == agent_id), None)
         if idx is None:
             return jsonify({'error': gettext('Agent not found')}), 404
+        refusal = _confirm.check('agent_rotate_key')
+        if refusal:
+            return refusal
         raw_key = secrets.token_urlsafe(32)
         agents[idx] = dict(agents[idx])
         agents[idx]['api_key'] = raw_key
@@ -8859,6 +8913,7 @@ _PROXY_HEADER_DENY = frozenset({
 
 
 @app.route('/api/agents/proxy/<agent_id>/<path:path>', methods=['GET', 'POST', 'PUT', 'DELETE', 'PATCH'])
+@_confirm_limited
 @csrf_protect
 @login_required
 def api_agents_proxy(agent_id, path):
@@ -8868,13 +8923,18 @@ def api_agents_proxy(agent_id, path):
     try:
         kwargs = {}
         if request.content_type and 'json' in request.content_type:
-            kwargs['json'] = request.get_json(silent=True)
+            kwargs['json'] = _confirm.strip_fields(request.get_json(silent=True))
         elif request.data:
             kwargs['data'] = request.data
         agent_path = '/api/' + path.lstrip('/')
-        if _check_api_key() and _agen.targets_agent_keys(agent, agent_path):
+        targets_keys = _agen.targets_agent_keys(agent, agent_path)
+        if _check_api_key() and targets_keys:
             logger.warning(f"API key request for agent keys refused from {request.remote_addr}")
             return jsonify({'ok': False, 'error': gettext('API keys cannot manage agent keys. Use the web interface.')}), 403
+        if targets_keys and request.method in ('POST', 'PUT', 'PATCH'):
+            refusal = _confirm.check('agent_key_create')
+            if refusal:
+                return refusal
         if request.query_string:
             kwargs['params'] = request.query_string
         resp = _agent_request(agent, request.method, agent_path, **kwargs)

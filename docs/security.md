@@ -33,6 +33,29 @@ Set `COOKIE_SECURE=true` whenever TM is accessed over HTTPS. Without it, browser
 
 Logging out clears the session. Changing or resetting the password, turning off two-factor, or changing `ADMIN_PASSWORD` and restarting signs out every other session. **Settings - Authentication - Password & 2FA** can also sign out every other session on demand. API keys are not affected.
 
+### Confirming sensitive actions
+
+These actions ask for the password again, plus the 2FA code when 2FA is on:
+
+| Action |
+|---|
+| Turn 2FA off |
+| Turn sign-in off |
+| Create an API key |
+| Add or remove an agent |
+| Replace an agent's key |
+| Create an agent key |
+
+| Signed in with | Confirmation |
+|---|---|
+| Password | Password, plus the 2FA code when 2FA is on |
+| `ADMIN_PASSWORD` | That password, no code (as at sign-in) |
+| OIDC | Not needed within 5 minutes of signing in. Later: **Sign in again**, or the password when password sign-in is on |
+| API key | Optional for now and checked when sent. Planned to be required from v1.17.0 |
+| Sign-in off | Not needed |
+
+Wrong confirmations share the sign-in limits, see [Rate limiting](#rate-limiting). The API details are in [Confirmation](api.md#confirmation).
+
 ---
 
 ## Authentication modes
@@ -144,6 +167,7 @@ When an external provider such as Authentik, Authelia, or Keycloak already prote
 | Backup restore | 10 / min per IP |
 | Setup connection tests (CrowdSec, git) | 10 / min per IP |
 | API key generation | 5 / hour per IP |
+| Wrong confirmations | 5 / min per IP, and they count towards `LOGIN_FAILURE_LIMIT` and `OTP_FAILURE_LIMIT` |
 | GeoIP database update | 6 / hour per IP |
 | All other endpoints | Unlimited |
 

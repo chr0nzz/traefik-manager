@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-02 14:54-0500\n"
+"POT-Creation-Date: 2026-12-03 02:06-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2759,6 +2759,9 @@ msgctxt "label"
 msgid "Confirm"
 msgstr "확인"
 
+msgid "Confirm it is you"
+msgstr ""
+
 msgid "Confirm new password"
 msgstr "새 비밀번호 확인"
 
@@ -4234,8 +4237,17 @@ msgstr ""
 "이 원격 에이전트의 이름과 URL을 입력하세요. URL은 이 Traefik Manager 인스턴스"
 "에서 TMA에 접근할 수 있는 주소입니다."
 
+msgid "Enter your password and two-factor code to confirm this action."
+msgstr ""
+
 msgid "Enter your password to access Traefik Manager."
 msgstr "Traefik Manager에 접근하려면 비밀번호를 입력하세요."
+
+msgid "Enter your password to confirm this action."
+msgstr ""
+
+msgid "Enter your two-factor code to confirm this action."
+msgstr ""
 
 #. Used in the browser
 msgid "Entry Point"
@@ -10536,6 +10548,12 @@ msgstr "다른 세션 로그아웃"
 msgid "Sign in"
 msgstr "로그인"
 
+msgid "Sign in again"
+msgstr ""
+
+msgid "Sign in again to confirm this action."
+msgstr ""
+
 #, python-format
 msgid "Sign in with %(oidc_display_name)s"
 msgstr "%(oidc_display_name)s 계정으로 로그인"
@@ -11570,6 +11588,9 @@ msgstr ""
 "가 대상 주소와 다른 이름의 인증서를 제공할 때 사용하세요. 이름이 지정된 "
 "serversTransport를 통해 serverName을 추가합니다."
 
+msgid "The password or two-factor code is incorrect."
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The port clients use for HTTP/3 when it differs from the one Traefik listens "
@@ -12032,6 +12053,11 @@ msgstr ""
 msgid "This Browser"
 msgstr "이 브라우저"
 
+msgid ""
+"This action cannot be confirmed with an API key on this server. Use the web "
+"interface."
+msgstr ""
+
 #, python-format
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
@@ -12246,6 +12272,9 @@ msgstr "BotFather가 발급한 토큰입니다. 암호화되어 저장됩니다.
 #. Used in the browser
 msgid "Too Many Requests"
 msgstr "요청이 너무 많음"
+
+msgid "Too many failed confirmations. Try again later."
+msgstr ""
 
 msgid "Too many failed sign-in attempts. Try again later."
 msgstr "로그인 시도에 너무 많이 실패했습니다. 나중에 다시 시도하세요."
@@ -12731,6 +12760,12 @@ msgid "Two-factor authentication"
 msgstr "2단계 인증"
 
 msgid ""
+"Two-factor authentication is on, but its secret cannot be read, so this "
+"action cannot be confirmed. Restore the secret encryption key, or set "
+"ADMIN_PASSWORD."
+msgstr ""
+
+msgid ""
 "Two-factor authentication is switched on for this account, but its secret "
 "cannot be read, so the code cannot be checked. Signing in with only a "
 "password is refused. Restore the secret encryption key, or set "
@@ -12740,6 +12775,9 @@ msgstr ""
 "습니다. 비밀번호만으로 로그인하는 것은 거부됩니다. 비밀 암호화 키를 복원하거"
 "나 ADMIN_PASSWORD를 설정해 액세스를 복구하세요. 자세한 내용은 서버 로그를 확"
 "인하세요."
+
+msgid "Two-factor code"
+msgstr ""
 
 #. Used in the browser
 msgctxt "label"

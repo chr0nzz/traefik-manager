@@ -76,8 +76,8 @@ def test_a_key_next_to_a_session_is_refused(agent, client):
 
 
 @pytest.mark.parametrize('method', ['get', 'post'])
-def test_a_session_keeps_agent_keys(agent, client, method):
-    r = getattr(client, method)('/api/agents/proxy/a1/keys', headers={'X-CSRF-Token': 'testtoken'})
+def test_a_session_keeps_agent_keys(agent, client, method, confirm_password):
+    r = getattr(client, method)('/api/agents/proxy/a1/keys', json=confirm_password, headers={'X-CSRF-Token': 'testtoken'})
     assert r.status_code == 200 and agent.hits[0].endswith('/api/keys')
 
 

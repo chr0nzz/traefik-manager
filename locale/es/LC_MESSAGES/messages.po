@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-02 14:54-0500\n"
+"POT-Creation-Date: 2026-12-03 02:06-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2851,6 +2851,9 @@ msgctxt "label"
 msgid "Confirm"
 msgstr "Confirmar"
 
+msgid "Confirm it is you"
+msgstr ""
+
 msgid "Confirm new password"
 msgstr "Confirmar nueva contraseña"
 
@@ -4357,8 +4360,17 @@ msgstr ""
 "Introduce el nombre y la URL de este agente remoto. La URL es donde TMA es "
 "accesible desde esta instancia de Traefik Manager."
 
+msgid "Enter your password and two-factor code to confirm this action."
+msgstr ""
+
 msgid "Enter your password to access Traefik Manager."
 msgstr "Introduce tu contraseña para acceder a Traefik Manager."
+
+msgid "Enter your password to confirm this action."
+msgstr ""
+
+msgid "Enter your two-factor code to confirm this action."
+msgstr ""
 
 #. Used in the browser
 msgid "Entry Point"
@@ -10858,6 +10870,12 @@ msgstr "Cerrar las demás sesiones"
 msgid "Sign in"
 msgstr "Iniciar sesión"
 
+msgid "Sign in again"
+msgstr ""
+
+msgid "Sign in again to confirm this action."
+msgstr ""
+
 #, python-format
 msgid "Sign in with %(oidc_display_name)s"
 msgstr "Iniciar sesión con %(oidc_display_name)s"
@@ -11915,6 +11933,9 @@ msgstr ""
 "distinto de la dirección de destino. Añade serverName mediante un "
 "serversTransport con nombre."
 
+msgid "The password or two-factor code is incorrect."
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The port clients use for HTTP/3 when it differs from the one Traefik listens "
@@ -12411,6 +12432,11 @@ msgstr ""
 msgid "This Browser"
 msgstr "Este navegador"
 
+msgid ""
+"This action cannot be confirmed with an API key on this server. Use the web "
+"interface."
+msgstr ""
+
 #, python-format
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
@@ -12636,6 +12662,9 @@ msgstr "Token emitido por BotFather. Se guarda cifrado."
 #. Used in the browser
 msgid "Too Many Requests"
 msgstr "Demasiadas solicitudes"
+
+msgid "Too many failed confirmations. Try again later."
+msgstr ""
 
 msgid "Too many failed sign-in attempts. Try again later."
 msgstr ""
@@ -13142,6 +13171,12 @@ msgid "Two-factor authentication"
 msgstr "Autenticación de doble factor"
 
 msgid ""
+"Two-factor authentication is on, but its secret cannot be read, so this "
+"action cannot be confirmed. Restore the secret encryption key, or set "
+"ADMIN_PASSWORD."
+msgstr ""
+
+msgid ""
 "Two-factor authentication is switched on for this account, but its secret "
 "cannot be read, so the code cannot be checked. Signing in with only a "
 "password is refused. Restore the secret encryption key, or set "
@@ -13152,6 +13187,9 @@ msgstr ""
 "rechaza iniciar sesión solo con la contraseña. Restaura la clave de cifrado "
 "de secretos o define ADMIN_PASSWORD para recuperar el acceso. Consulta el "
 "log del servidor para ver los detalles."
+
+msgid "Two-factor code"
+msgstr ""
 
 #. Used in the browser
 msgctxt "label"

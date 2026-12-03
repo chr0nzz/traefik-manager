@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-02 14:54-0500\n"
+"POT-Creation-Date: 2026-12-03 02:06-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2850,6 +2850,9 @@ msgctxt "label"
 msgid "Confirm"
 msgstr "Bevestigen"
 
+msgid "Confirm it is you"
+msgstr ""
+
 msgid "Confirm new password"
 msgstr "Nieuw wachtwoord bevestigen"
 
@@ -4351,8 +4354,17 @@ msgstr ""
 "Voer de naam en URL voor deze externe agent in. De URL is waar TMA "
 "bereikbaar is vanaf deze Traefik Manager-instantie."
 
+msgid "Enter your password and two-factor code to confirm this action."
+msgstr ""
+
 msgid "Enter your password to access Traefik Manager."
 msgstr "Voer je wachtwoord in om Traefik Manager te openen."
+
+msgid "Enter your password to confirm this action."
+msgstr ""
+
+msgid "Enter your two-factor code to confirm this action."
+msgstr ""
 
 #. Used in the browser
 msgid "Entry Point"
@@ -10825,6 +10837,12 @@ msgstr "Andere sessies uitloggen"
 msgid "Sign in"
 msgstr "Inloggen"
 
+msgid "Sign in again"
+msgstr ""
+
+msgid "Sign in again to confirm this action."
+msgstr ""
+
 #, python-format
 msgid "Sign in with %(oidc_display_name)s"
 msgstr "Inloggen met %(oidc_display_name)s"
@@ -11884,6 +11902,9 @@ msgstr ""
 "andere naam aanbiedt dan het doeladres. Voegt serverName toe via een "
 "benoemde serversTransport."
 
+msgid "The password or two-factor code is incorrect."
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The port clients use for HTTP/3 when it differs from the one Traefik listens "
@@ -12379,6 +12400,11 @@ msgstr ""
 msgid "This Browser"
 msgstr "Deze browser"
 
+msgid ""
+"This action cannot be confirmed with an API key on this server. Use the web "
+"interface."
+msgstr ""
+
 #, python-format
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
@@ -12604,6 +12630,9 @@ msgstr "Token uitgegeven door BotFather. Versleuteld opgeslagen."
 #. Used in the browser
 msgid "Too Many Requests"
 msgstr "Te veel verzoeken"
+
+msgid "Too many failed confirmations. Try again later."
+msgstr ""
 
 msgid "Too many failed sign-in attempts. Try again later."
 msgstr "Te veel mislukte inlogpogingen. Probeer het later opnieuw."
@@ -13104,6 +13133,12 @@ msgid "Two-factor authentication"
 msgstr "Tweefactorauthenticatie"
 
 msgid ""
+"Two-factor authentication is on, but its secret cannot be read, so this "
+"action cannot be confirmed. Restore the secret encryption key, or set "
+"ADMIN_PASSWORD."
+msgstr ""
+
+msgid ""
 "Two-factor authentication is switched on for this account, but its secret "
 "cannot be read, so the code cannot be checked. Signing in with only a "
 "password is refused. Restore the secret encryption key, or set "
@@ -13114,6 +13149,9 @@ msgstr ""
 "met alleen een wachtwoord wordt geweigerd. Herstel de versleutelingssleutel "
 "voor geheimen, of stel ADMIN_PASSWORD in om weer toegang te krijgen. Zie de "
 "serverlog voor details."
+
+msgid "Two-factor code"
+msgstr ""
 
 #. Used in the browser
 msgctxt "label"

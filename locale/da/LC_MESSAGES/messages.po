@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-02 14:54-0500\n"
+"POT-Creation-Date: 2026-12-03 02:06-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2820,6 +2820,9 @@ msgctxt "label"
 msgid "Confirm"
 msgstr "Bekræft"
 
+msgid "Confirm it is you"
+msgstr ""
+
 msgid "Confirm new password"
 msgstr "Bekræft ny adgangskode"
 
@@ -4314,8 +4317,17 @@ msgstr ""
 "Indtast navn og URL for denne fjernagent. URL'en er der, hvor TMA kan nås "
 "fra denne Traefik Manager-instans."
 
+msgid "Enter your password and two-factor code to confirm this action."
+msgstr ""
+
 msgid "Enter your password to access Traefik Manager."
 msgstr "Indtast din adgangskode for at få adgang til Traefik Manager."
+
+msgid "Enter your password to confirm this action."
+msgstr ""
+
+msgid "Enter your two-factor code to confirm this action."
+msgstr ""
 
 #. Used in the browser
 msgid "Entry Point"
@@ -10720,6 +10732,12 @@ msgstr "Log andre sessioner ud"
 msgid "Sign in"
 msgstr "Log ind"
 
+msgid "Sign in again"
+msgstr ""
+
+msgid "Sign in again to confirm this action."
+msgstr ""
+
 #, python-format
 msgid "Sign in with %(oidc_display_name)s"
 msgstr "Log ind med %(oidc_display_name)s"
@@ -11764,6 +11782,9 @@ msgstr ""
 "Brug det, når backenden leverer sit certifikat til et andet navn end "
 "måladressen. Tilføjer serverName via en navngivet serversTransport."
 
+msgid "The password or two-factor code is incorrect."
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The port clients use for HTTP/3 when it differs from the one Traefik listens "
@@ -12249,6 +12270,11 @@ msgstr ""
 msgid "This Browser"
 msgstr "Denne browser"
 
+msgid ""
+"This action cannot be confirmed with an API key on this server. Use the web "
+"interface."
+msgstr ""
+
 #, python-format
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
@@ -12470,6 +12496,9 @@ msgstr "Token udstedt af BotFather. Gemmes krypteret."
 #. Used in the browser
 msgid "Too Many Requests"
 msgstr "For mange forespørgsler"
+
+msgid "Too many failed confirmations. Try again later."
+msgstr ""
 
 msgid "Too many failed sign-in attempts. Try again later."
 msgstr "For mange mislykkede loginforsøg. Prøv igen senere."
@@ -12966,6 +12995,12 @@ msgid "Two-factor authentication"
 msgstr "Tofaktorgodkendelse"
 
 msgid ""
+"Two-factor authentication is on, but its secret cannot be read, so this "
+"action cannot be confirmed. Restore the secret encryption key, or set "
+"ADMIN_PASSWORD."
+msgstr ""
+
+msgid ""
 "Two-factor authentication is switched on for this account, but its secret "
 "cannot be read, so the code cannot be checked. Signing in with only a "
 "password is refused. Restore the secret encryption key, or set "
@@ -12975,6 +13010,9 @@ msgstr ""
 "ikke læses, så koden kan ikke kontrolleres. Login med kun adgangskode "
 "afvises. Gendan krypteringsnøglen til hemmeligheden, eller angiv "
 "ADMIN_PASSWORD for at genvinde adgang. Se serverloggen for detaljer."
+
+msgid "Two-factor code"
+msgstr ""
 
 #. Used in the browser
 msgctxt "label"
