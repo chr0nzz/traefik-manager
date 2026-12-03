@@ -468,10 +468,18 @@ func (a *App) dockerPreflight(ctx context.Context) error {
 		return fmt.Errorf("cannot reach the Docker API: %w", err)
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode == http.StatusNotFound {
+	switch {
+	case resp.StatusCode >= 200 && resp.StatusCode < 300:
+		return nil
+	case resp.StatusCode == http.StatusForbidden:
+		return nil
+	case resp.StatusCode == http.StatusNotFound:
 		return fmt.Errorf("container %q not found", a.traefikContainer())
+	case resp.StatusCode == http.StatusUnauthorized:
+		return fmt.Errorf("the Docker API refused the request (%s), check DOCKER_HOST", resp.Status)
+	default:
+		return fmt.Errorf("the Docker API returned %s, check DOCKER_HOST and TRAEFIK_CONTAINER", resp.Status)
 	}
-	return nil
 }
 
 func (a *App) delayedRestart(message string) {
