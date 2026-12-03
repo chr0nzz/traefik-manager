@@ -57,6 +57,7 @@ These actions take a confirmation in the JSON body of the same request:
 | Remove an agent | [`DELETE /api/agents/{id}`](#delete-api-agents-id) |
 | Replace an agent's key | [`POST /api/agents/{id}/rotate-key`](#post-api-agents-id-rotate-key) |
 | Create an agent key | `POST /api/agents/proxy/{id}/keys` |
+| Change who can sign in with OIDC | [`POST /api/auth/oidc`](#post-api-auth-oidc) when it turns OIDC on or off, or changes the provider, client, secret, allowed emails, groups, groups claim or allow-any while OIDC is on |
 
 | Field | Value |
 |---|---|
@@ -1288,7 +1289,7 @@ List active API keys. Full keys are never returned after generation.
     "otp": true,
     "recent_sign_in": false,
     "recent_seconds": 300,
-    "actions": ["otp_disable", "auth_disable", "apikey_create", "agent_create", "agent_delete", "agent_rotate_key", "agent_key_create"]
+    "actions": ["otp_disable", "auth_disable", "apikey_create", "agent_create", "agent_delete", "agent_rotate_key", "agent_key_create", "oidc_change"]
   }
 }
 ```
@@ -1335,7 +1336,7 @@ Get current OIDC configuration. The client secret is replaced by `oidc_client_se
 
 ### `POST /api/auth/oidc`
 
-Save OIDC configuration. This is a full replace: omitted fields fall back to their defaults. Leave `oidc_client_secret` blank to keep the existing secret. Session only: a valid API key gets `403`.
+Save OIDC configuration. This is a full replace: omitted fields fall back to their defaults. Leave `oidc_client_secret` blank to keep the existing secret. Session only: a valid API key gets `403`. Changes to who can sign in need a [confirmation](#confirmation); the display name and auto sign-in do not.
 
 | Field | Description |
 |---|---|

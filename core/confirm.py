@@ -24,6 +24,7 @@ ACTIONS = (
     'agent_delete',
     'agent_rotate_key',
     'agent_key_create',
+    'oidc_change',
 )
 CODES = (
     'confirm_required',
@@ -74,6 +75,8 @@ def _oidc_session(is_key: bool) -> bool:
 
 
 def _signed_in_recently() -> bool:
+    if session.get('oidc_silent'):
+        return False
     raw = session.get('login_time')
     if not isinstance(raw, str) or not raw:
         return False

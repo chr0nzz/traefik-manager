@@ -371,7 +371,7 @@ def test_the_capability_is_published_for_api_keys(world):
     info = body['confirm']
     assert info['version'] == 1 and info['required'] is False and info['password'] is True
     assert info['otp'] is False and info['recent_sign_in'] is False
-    assert set(info['actions']) == set(ALL)
+    assert set(info['actions']) == set(ALL) | {'oidc_change'}
 
 
 def test_the_capability_reports_two_factor(two_factor, world):
@@ -414,8 +414,8 @@ def test_signing_in_again_asks_the_provider_for_a_fresh_login(world, monkeypatch
         plain = tm.app.test_client().get('/auth/oidc/login')
     finally:
         settings_mod.update_settings(oidc_provider_url='', oidc_client_id='')
-    assert 'prompt=login' in again.headers['Location']
-    assert 'prompt=' not in plain.headers['Location']
+    assert 'prompt=login' in again.headers['Location'] and 'max_age=0' in again.headers['Location']
+    assert 'prompt=' not in plain.headers['Location'] and 'max_age' not in plain.headers['Location']
 
 
 def test_asking_for_confirmation_does_not_use_up_the_key_budget(world):
@@ -425,3 +425,93 @@ def test_asking_for_confirmation_does_not_use_up_the_key_budget(world):
         assert _call(c, 'apikey_create', {'confirm_password': CONFIRM_PASSWORD}).status_code == 200
     settings_mod.update_settings(api_keys=[])
     assert _call(c, 'apikey_create', {'confirm_password': CONFIRM_PASSWORD}).status_code == 429
+
+
+OIDC_ON = {'oidc_enabled': True, 'oidc_provider_url': 'https://idp.example.com', 'oidc_client_id': 'tm',
+           'oidc_allowed_emails': 'a@example.com', 'oidc_groups_claim': 'groups'}
+
+
+def _save_oidc(c, body):
+    return c.post('/api/auth/oidc', json=body, headers={'X-CSRF-Token': 'testtoken'})
+
+
+@pytest.fixture
+def oidc_saved(world):
+    settings_mod.update_settings(**OIDC_ON, oidc_allow_any_authenticated=False, oidc_allowed_groups='')
+    yield
+    settings_mod.update_settings(oidc_enabled=False, oidc_provider_url='', oidc_client_id='',
+                                 oidc_allowed_emails='', oidc_allowed_groups='')
+
+
+@pytest.mark.parametrize('change', [
+    {'oidc_provider_url': 'https://evil.example.com'},
+    {'oidc_client_id': 'other'},
+    {'oidc_client_secret': 'new-secret'},
+    {'oidc_allowed_emails': 'x@evil.example.com'},
+    {'oidc_allowed_groups': 'everyone'},
+    {'oidc_allow_any_authenticated': True},
+    {'oidc_groups_claim': 'roles'},
+    {'oidc_enabled': False},
+])
+def test_changing_who_can_sign_in_through_oidc_needs_confirmation(oidc_saved, change):
+    before = settings_mod.load_settings()
+    _refused(_save_oidc(_session(), dict(OIDC_ON, **change)), 'confirm_required')
+    after = settings_mod.load_settings()
+    for key in ('oidc_enabled', 'oidc_provider_url', 'oidc_client_id', 'oidc_allowed_emails',
+                'oidc_allowed_groups', 'oidc_allow_any_authenticated', 'oidc_groups_claim', 'oidc_client_secret'):
+        assert after.get(key) == before.get(key), key
+    r = _save_oidc(_session(), dict(OIDC_ON, **change, confirm_password=CONFIRM_PASSWORD))
+    assert r.status_code == 200, r.get_data(as_text=True)
+
+
+def test_turning_oidc_on_needs_confirmation(world):
+    _refused(_save_oidc(_session(), OIDC_ON), 'confirm_required')
+    assert settings_mod.load_settings()['oidc_enabled'] is False
+
+
+def test_cosmetic_oidc_changes_need_no_confirmation(oidc_saved):
+    r = _save_oidc(_session(), dict(OIDC_ON, oidc_display_name='Company SSO', oidc_auto_login=True))
+    assert r.status_code == 200
+    assert settings_mod.load_settings()['oidc_display_name'] == 'Company SSO'
+
+
+def test_saving_a_disabled_oidc_draft_needs_no_confirmation(world):
+    r = _save_oidc(_session(), dict(OIDC_ON, oidc_enabled=False))
+    assert r.status_code == 200
+
+
+def test_oidc_only_cannot_be_switched_off_without_a_fresh_sign_in(oidc_saved):
+    settings_mod.update_settings(auth_enabled=False)
+    _refused(_save_oidc(_oidc_session(confirm_mod.RECENT_SECONDS + 60), dict(OIDC_ON, oidc_enabled=False)),
+             'confirm_required')
+    assert settings_mod.load_settings()['oidc_enabled'] is True
+    assert _save_oidc(_oidc_session(10), dict(OIDC_ON, oidc_enabled=False)).status_code == 200
+
+
+def test_a_wrong_password_on_oidc_settings_counts(oidc_saved):
+    c = _session('198.51.100.30')
+    for _ in range(5):
+        _refused(_save_oidc(c, dict(OIDC_ON, oidc_client_id='x', confirm_password=WRONG)), 'confirm_invalid')
+    _refused(_save_oidc(c, dict(OIDC_ON, oidc_client_id='x', confirm_password=CONFIRM_PASSWORD)),
+             'confirm_rate_limited', 429)
+
+
+def test_a_silent_oidc_sign_in_is_not_recent(oidc_only, world):
+    c = _oidc_session(10)
+    with c.session_transaction() as s:
+        s['oidc_silent'] = True
+    _refused(_call(c, 'apikey_create'), 'confirm_required')
+
+
+@pytest.mark.parametrize('ctype', ['Application/JSON', 'application/json; charset=utf-8',
+                                   'application/vnd.api+json', 'APPLICATION/JSON'])
+def test_the_agent_never_receives_the_confirmation_in_any_casing(world, ctype):
+    body = json.dumps({'name': 'extra', 'confirm_password': CONFIRM_PASSWORD})
+    r = _session().post('/api/agents/proxy/a1/keys', data=body, content_type=ctype,
+                        headers={'X-CSRF-Token': 'testtoken'})
+    assert r.status_code == 200, r.get_data(as_text=True)
+    assert CONFIRM_PASSWORD.encode() not in world.hits[0][2]
+    for path in ('configs', 'routes'):
+        _session().post(f'/api/agents/proxy/a1/{path}', data=body, content_type=ctype,
+                        headers={'X-CSRF-Token': 'testtoken'})
+    assert all(CONFIRM_PASSWORD.encode() not in hit[2] for hit in world.hits)

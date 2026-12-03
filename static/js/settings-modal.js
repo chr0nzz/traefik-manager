@@ -2219,11 +2219,12 @@ async function oidcToggleEnabled() {
     const any   = document.getElementById('oidcAllowAny')?.checked || false;
     const auto  = document.getElementById('oidcAutoLogin')?.checked || false;
     try {
-        const res = await fetch('/api/auth/oidc', {
+        const res = await tmConfirmedFetch('/api/auth/oidc', {
             method: 'POST',
             headers: {'Content-Type': 'application/json', 'X-CSRF-Token': _csrfHeaders()['X-CSRF-Token']},
             body: JSON.stringify({ oidc_enabled: !isOn, oidc_provider_url: url, oidc_client_id: id, oidc_client_secret: sec, oidc_display_name: disp, oidc_allowed_emails: ae, oidc_allowed_groups: ag, oidc_groups_claim: gc, oidc_allow_any_authenticated: any, oidc_auto_login: auto })
         });
+        if (!res) return;
         if (!res.ok) { showToast(await _errText(res, t('Failed to update OIDC')), 'error'); return; }
         const data = await res.json();
         if (data.ok) {
@@ -2253,11 +2254,12 @@ async function saveOidcConfig() {
     const label = document.getElementById('oidcStatusLabel');
     const isOn  = !!label && label.dataset.state === 'on';
     try {
-        const res = await fetch('/api/auth/oidc', {
+        const res = await tmConfirmedFetch('/api/auth/oidc', {
             method: 'POST',
             headers: {'Content-Type': 'application/json', 'X-CSRF-Token': _csrfHeaders()['X-CSRF-Token']},
             body: JSON.stringify({ oidc_enabled: isOn, oidc_provider_url: url, oidc_client_id: id, oidc_client_secret: sec, oidc_display_name: disp, oidc_allowed_emails: ae, oidc_allowed_groups: ag, oidc_groups_claim: gc, oidc_allow_any_authenticated: any, oidc_auto_login: auto })
         });
+        if (!res) return;
         if (!res.ok) { showToast(await _errText(res, t('Failed to save OIDC config')), 'error'); return; }
         const data = await res.json();
         if (data.ok) {

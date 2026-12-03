@@ -8048,6 +8048,7 @@ def oidc_login():
     silent = request.args.get('silent') == '1'
     if silent:
         session['oidc_auto_tried'] = True
+    session['oidc_silent'] = silent
     if not s.get('oidc_enabled'):
         return redirect(url_for('login'))
     provider_url = s.get('oidc_provider_url', '').rstrip('/')
@@ -8089,6 +8090,7 @@ def oidc_login():
         auth_params['prompt'] = 'none'
     elif request.args.get('reauth') == '1':
         auth_params['prompt'] = 'login'
+        auth_params['max_age'] = '0'
     params = urlencode(auth_params)
     return redirect(f"{cfg['authorization_endpoint']}?{params}")
 
@@ -8281,7 +8283,10 @@ def oidc_callback():
         logger.warning(f"OIDC login denied for {email!r} - no matching group")
         flash(gettext('Your account is not authorized to access this application.'), "error")
         return redirect(url_for('login'))
-    _start_session(False, {'oidc_email': email, 'oidc_name': name, 'auth_method': 'oidc'},
+    oidc_extra = {'oidc_email': email, 'oidc_name': name, 'auth_method': 'oidc'}
+    if session.get('oidc_silent'):
+        oidc_extra['oidc_silent'] = True
+    _start_session(False, oidc_extra,
                    note=_i18n.lazy_gettext('OIDC login: %(email)s from %(ip)s', email=email, ip=request.remote_addr))
     logger.info(f"OIDC login success for {email!r} from {request.remote_addr}")
     return redirect(url_for('index'))
@@ -8305,14 +8310,38 @@ def api_get_oidc():
     })
 
 
+def _oidc_sign_in_changes(s: dict, data: dict) -> bool:
+    was_on = bool(s.get('oidc_enabled'))
+    now_on = bool(data.get('oidc_enabled', False))
+    if was_on != now_on:
+        return True
+    if not now_on:
+        return False
+    secret = str(data.get('oidc_client_secret', '')).strip()
+    if secret and secret != s.get('oidc_client_secret', ''):
+        return True
+    fields = (('oidc_provider_url', ''), ('oidc_client_id', ''), ('oidc_allowed_emails', ''),
+              ('oidc_allowed_groups', ''), ('oidc_groups_claim', 'groups'))
+    for name, default in fields:
+        if str(data.get(name, default)).strip() != str(s.get(name, default) or default).strip():
+            return True
+    return bool(data.get('oidc_allow_any_authenticated', False)) != bool(s.get('oidc_allow_any_authenticated', False))
+
+
 @app.route('/api/auth/oidc', methods=['POST'])
+@_confirm_limited
 @csrf_protect
 @login_required
 @session_only
 def api_save_oidc():
     try:
-        data = request.get_json(silent=True) or {}
+        data = request.get_json(silent=True)
+        data = data if isinstance(data, dict) else {}
         s    = load_settings()
+        if _oidc_sign_in_changes(s, data):
+            refusal = _confirm.check('oidc_change')
+            if refusal:
+                return refusal
         secret_raw = str(data.get('oidc_client_secret', '')).strip()
         if not secret_raw:
             secret_raw = s.get('oidc_client_secret', '')
@@ -8922,8 +8951,10 @@ def api_agents_proxy(agent_id, path):
         return jsonify({'error': gettext('Agent not found')}), 404
     try:
         kwargs = {}
-        if request.content_type and 'json' in request.content_type:
+        if request.is_json:
             kwargs['json'] = _confirm.strip_fields(request.get_json(silent=True))
+        elif request.content_type and 'json' in request.content_type:
+            kwargs['json'] = None
         elif request.data:
             kwargs['data'] = request.data
         agent_path = '/api/' + path.lstrip('/')

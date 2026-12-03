@@ -45,12 +45,13 @@ These actions ask for the password again, plus the 2FA code when 2FA is on:
 | Add or remove an agent |
 | Replace an agent's key |
 | Create an agent key |
+| Change who can sign in with OIDC |
 
 | Signed in with | Confirmation |
 |---|---|
 | Password | Password, plus the 2FA code when 2FA is on |
 | `ADMIN_PASSWORD` | That password, no code (as at sign-in) |
-| OIDC | Not needed within 5 minutes of signing in. Later: **Sign in again**, or the password when password sign-in is on |
+| OIDC | Not needed within 5 minutes of signing in through the provider's login page (automatic sign-in does not count). Later: **Sign in again**, or the password when password sign-in is on |
 | API key | Optional for now and checked when sent. Planned to be required from v1.17.0 |
 | Sign-in off | Not needed |
 

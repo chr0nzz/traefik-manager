@@ -111,7 +111,7 @@ components:
           type: array
           items:
             type: string
-            enum: [otp_disable, auth_disable, apikey_create, agent_create, agent_delete, agent_rotate_key, agent_key_create]
+            enum: [otp_disable, auth_disable, apikey_create, agent_create, agent_delete, agent_rotate_key, agent_key_create, oidc_change]
 
     ConfirmRefusal:
       type: object
@@ -602,24 +602,30 @@ paths:
     post:
       tags: [Authentication]
       summary: Save OIDC config
-      description: Save OIDC configuration. Leave `oidc_client_secret` blank to keep the existing secret.
+      description: |
+        Save OIDC configuration. Leave `oidc_client_secret` blank to keep the existing secret.
+        Turning OIDC on or off, or changing the provider, client, secret, allowed emails,
+        groups, groups claim or allow-any while it is on, needs a confirmation.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                oidc_enabled: { type: boolean }
-                oidc_provider_url: { type: string }
-                oidc_client_id: { type: string }
-                oidc_client_secret: { type: string }
-                oidc_display_name: { type: string }
-                oidc_allowed_emails: { type: string }
-                oidc_allowed_groups: { type: string }
-                oidc_groups_claim: { type: string }
+              allOf:
+                - type: object
+                  properties:
+                    oidc_enabled: { type: boolean }
+                    oidc_provider_url: { type: string }
+                    oidc_client_id: { type: string }
+                    oidc_client_secret: { type: string }
+                    oidc_display_name: { type: string }
+                    oidc_allowed_emails: { type: string }
+                    oidc_allowed_groups: { type: string }
+                    oidc_groups_claim: { type: string }
+                - $ref: "#/components/schemas/Confirmation"
       responses:
-        "403": { description: "API keys cannot change sign-in settings" }
+        "403": { description: "API keys cannot change sign-in settings, or the confirmation was refused (`code` set, see ConfirmRefusal)" }
+        "429": { $ref: "#/components/responses/ConfirmRateLimited" }
         "200":
           description: Success
           content:

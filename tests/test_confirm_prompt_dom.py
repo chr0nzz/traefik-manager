@@ -31,6 +31,8 @@ def test_the_prompt_driver_passes():
     (('static', 'js', 'settings-modal.js'), "tmConfirmedFetch('/api/agents/' + _agentWizId + '/rotate-key'"),
     (('static', 'js', 'settings-modal.js'), "tmConfirmedFetch('/api/agents/proxy/' + _keysAgentId + '/keys'"),
     (('static', 'js', 'settings-modal.js'), "tmConfirmedFetch('/api/agents/proxy/' + _activeAgent.id + '/keys'"),
+    (('static', 'js', 'settings-modal.js'), "tmConfirmedFetch('/api/auth/oidc', {\n            method: 'POST',\n            headers: {'Content-Type': 'application/json', 'X-CSRF-Token': _csrfHeaders()['X-CSRF-Token']},\n            body: JSON.stringify({ oidc_enabled: !isOn"),
+    (('static', 'js', 'settings-modal.js'), "tmConfirmedFetch('/api/auth/oidc', {\n            method: 'POST',\n            headers: {'Content-Type': 'application/json', 'X-CSRF-Token': _csrfHeaders()['X-CSRF-Token']},\n            body: JSON.stringify({ oidc_enabled: isOn"),
 ])
 def test_every_sensitive_call_can_prompt(path, fragment):
     src = _read(*path)
@@ -41,7 +43,8 @@ def test_every_sensitive_call_can_prompt(path, fragment):
 
 def test_no_sensitive_call_skips_the_prompt():
     js = _read('static', 'js', 'settings-modal.js') + _read('static', 'js', 'settings.js')
-    for path in ("'/api/auth/otp/disable'", "'/api/auth/apikey/generate'", "'/rotate-key'", "'/api/auth/toggle'"):
+    for path in ("'/api/auth/otp/disable'", "'/api/auth/apikey/generate'", "'/rotate-key'", "'/api/auth/toggle'",
+                 "'/api/auth/oidc', {"):
         for line in js.splitlines():
             if path in line and 'fetch(' in line:
                 assert 'tmConfirmedFetch(' in line, line
