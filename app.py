@@ -2903,7 +2903,16 @@ def api_static_restart():
 @login_required
 def api_static_status():
     data = traefik_api_get('/api/overview')
-    return jsonify({'up': data is not None})
+    method = _get_restart_method()
+    return jsonify({
+        'up':                data is not None,
+        'configured':        bool(_get_static_config_path()),
+        'path':              _get_static_config_path() or '',
+        'restart_method':    method,
+        'traefik_container': _get_traefik_container(),
+        'proxy_too_open':    _docker_api.proxy_too_open() if method in ('proxy', 'socket') else False,
+        'restart_error':     '',
+    })
 
 @app.route('/api/traefik/runtime')
 @login_required

@@ -391,8 +391,29 @@ func (a *App) pluginsHandler(w http.ResponseWriter, r *http.Request) {
 	jsonOK(w, map[string]any{"plugins": plugins})
 }
 
+func (a *App) traefikUp(ctx context.Context) bool {
+	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(a.cfg.TraefikAPIURL, "/")+"/api/overview", nil)
+	if err != nil {
+		return false
+	}
+	a.applyTraefikAuth(req)
+	client := a.httpClient
+	if client == nil {
+		client = http.DefaultClient
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return false
+	}
+	resp.Body.Close()
+	return resp.StatusCode == http.StatusOK
+}
+
 func (a *App) staticStatusHandler(w http.ResponseWriter, r *http.Request) {
 	jsonOK(w, map[string]any{
+		"up":                a.traefikUp(r.Context()),
 		"configured":        a.cfg.StaticConfigPath != "",
 		"path":              a.cfg.StaticConfigPath,
 		"restart_method":    a.cfg.RestartMethod,
