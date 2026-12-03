@@ -1233,7 +1233,7 @@ List active API keys. Full keys are never returned after generation.
 {
   "enabled": true,
   "count": 2,
-  "keys": [{ "name": "My Phone", "preview": "abcd1234...ef56", "created_at": "2026-04-03 12:00" }]
+  "keys": [{ "id": "k3f9a0c2d1b4e5f60", "name": "My Phone", "preview": "abcd1234...ef56", "created_at": "2026-04-03 12:00" }]
 }
 ```
 
@@ -1253,11 +1253,16 @@ Response: `{ "ok": true, "key": "8Kv2v1s...URL-safe token" }`
 
 ### `POST /api/auth/apikey/revoke`
 
-Revoke an API key by its preview string.
+Revoke an API key by its `id` from the status list.
 
 ```json
-{ "preview": "abcd1234...ef56" }
+{ "id": "k3f9a0c2d1b4e5f60" }
 ```
+
+| Body | Result |
+|---|---|
+| `id` | Revokes that key. `404` when no key has it |
+| `preview` only | Older clients. Revokes the key with that preview. `409` when more than one key shares it |
 
 ---
 

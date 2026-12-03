@@ -1,5 +1,7 @@
 import functools
+import hashlib
 import os
+import re
 import threading
 
 from core import agents_store, config, crypto, env, i18n, locks
@@ -412,9 +414,13 @@ def _load_settings(blob) -> dict:
             merged['managed_middlewares'] = dict(data['managed_middlewares'])
         if 'api_keys' in data and isinstance(data['api_keys'], list):
             keys = []
+            seen = set()
             for k in data['api_keys']:
                 if isinstance(k, dict) and k.get('name') and k.get('hash') and k.get('preview'):
+                    key_id = api_key_id(k, seen)
+                    seen.add(key_id)
                     keys.append({
+                        'id':         key_id,
                         'name':       str(k['name'])[:50],
                         'hash':       str(k['hash']),
                         'preview':    str(k['preview']),
@@ -423,6 +429,7 @@ def _load_settings(blob) -> dict:
             merged['api_keys'] = keys
         elif 'api_key_hash' in data and str(data['api_key_hash']).strip():
             merged['api_keys'] = [{
+                'id':         api_key_id({'hash': str(data['api_key_hash']).strip()}, set()),
                 'name':       'Default',
                 'hash':       str(data['api_key_hash']).strip(),
                 'preview':    str(data.get('api_key_preview', '')).strip(),
@@ -868,6 +875,22 @@ def _get_access_log_path() -> str:
 
 def _get_static_config_path() -> str:
     return _configured_path('static')
+
+API_KEY_ID_RE = re.compile(r'^[A-Za-z0-9_-]{8,64}$')
+
+
+def api_key_id(entry: dict, taken: set) -> str:
+    current = str(entry.get('id') or '')
+    if API_KEY_ID_RE.match(current) and current not in taken:
+        return current
+    seed = str(entry.get('hash', ''))
+    n = 0
+    while True:
+        candidate = 'k' + hashlib.sha256(f'{seed}#{n}'.encode()).hexdigest()[:16]
+        if candidate not in taken:
+            return candidate
+        n += 1
+
 
 def _get_restart_method() -> str:
     return os.environ.get('RESTART_METHOD', 'proxy').lower()

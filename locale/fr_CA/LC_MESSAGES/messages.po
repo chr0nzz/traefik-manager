@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-02 14:54-0500\n"
+"POT-Creation-Date: 2026-12-03 01:53-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French (Canada) <https://hosted.weblate.org/projects/traefik-"
@@ -6745,6 +6745,9 @@ msgstr "Plus"
 #. Used in the browser
 msgid "More filters"
 msgstr "Plus de filtres"
+
+msgid "More than one key has this preview, revoke it by id"
+msgstr ""
 
 #. Used in the browser
 msgid ""
@@ -14878,6 +14881,9 @@ msgstr "base GeoIP de l’hôte"
 msgid "http provider"
 msgstr "fournisseur http"
 
+msgid "id is required"
+msgstr ""
+
 #. Used in the browser
 msgctxt "label"
 msgid "idle"
@@ -15758,9 +15764,6 @@ msgstr "en clair"
 #. Used in the browser
 msgid "plugins"
 msgstr "plugins"
-
-msgid "preview is required"
-msgstr "preview est requis"
 
 #. Used in the browser
 msgid "private"
