@@ -116,10 +116,11 @@ A Linux service install builds as the user that owns the install directory and r
 
 | Step | Traefik binary | CrowdSec package |
 |---|---|---|
+| Before | Binary and every parent folder owned by root, not writable by group or others, no symbolic link. A binary from a package (`dpkg`, `rpm`, `pacman`) is refused: update it with the package manager | - |
 | Download | Release from GitHub, SHA-256 verified | apt, dnf, yum or zypper, only the `crowdsec` package. On Arch run `pacman -Syu` |
 | Keep | `traefik.prev`, with its owner and file capabilities | - |
 | Restart | The unit tm recorded | `crowdsec`, when the version changed |
-| Check | `/ping` within 30 seconds, or the unit staying active when Traefik has no ping endpoint | `cscli lapi status` |
+| Check | `/ping` within 30 seconds, only on `127.0.0.0/8`, `::1` or `localhost`. Otherwise, or without a ping endpoint, the unit staying active | `cscli lapi status` |
 | On failure | Restores `traefik.prev` | Reports the error |
 
 A Docker image pinned to a tag in `docker-compose.yml` is pulled at that tag, and `tm update` says so.
@@ -585,6 +586,7 @@ access: {port: "5955", middlewares: [tailnet-only@file]}
 |---|---|
 | Host network | The container reaches every service on the host loopback (Traefik API, CrowdSec LAPI, others). Any local user reaches `127.0.0.1:<access.port>` directly, around Traefik middlewares: keep Traefik Manager auth on, auth off behind forward-auth is not safe here |
 | Traefik as root | Write access to `traefik.yml` (`mounts.static_config`) is effectively root on the host |
+| `access.middlewares` | Guards the route through Traefik, not Traefik Manager itself: Traefik Manager writes the dynamic config folder and can change or drop them |
 
 The route uses the TLS entry point and resolver found in the Traefik static config. Without one: `websecure` and `letsencrypt` with `tls.method: http`, `web` otherwise. With `config.layout: single` no route is written. `traefik-restart.path` and `traefik-restart.service` are written only when missing.
 
