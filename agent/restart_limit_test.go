@@ -186,3 +186,25 @@ func TestRestartTotalLimitDefault(t *testing.T) {
 		t.Fatalf("default total restart limit %d", got)
 	}
 }
+
+
+func TestGiveBackAfterTheWindowAddsNoSlot(t *testing.T) {
+	a, now := pillApp(t, 3)
+	a.cfg.RestartTotalLimit = 3
+	slot, wait := a.restarts.take("10.0.3.1", 3, 3)
+	if slot == nil || wait != 0 {
+		t.Fatal("first slot refused")
+	}
+	*now = now.Add(restartWindow + time.Second)
+	var codes []int
+	for i := 0; i < 2; i++ {
+		codes = append(codes, restartFrom(a, "10.0.3.1:5000").Code)
+	}
+	slot.settle(false)
+	for i := 0; i < 2; i++ {
+		codes = append(codes, restartFrom(a, "10.0.3.1:5000").Code)
+	}
+	if codes[0] != 200 || codes[1] != 200 || codes[2] != 200 || codes[3] != http.StatusTooManyRequests {
+		t.Fatalf("want 200 x3 then 429, got %v", codes)
+	}
+}

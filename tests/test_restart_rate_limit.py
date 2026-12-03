@@ -268,3 +268,40 @@ def test_other_agent_posts_are_not_counted(client, agent):
         r = client.post('/api/agents/proxy/a1/static', headers=HDR, data=json.dumps({'content': 'a: 1'}),
                         content_type='application/json', environ_base={'REMOTE_ADDR': '198.51.100.9'})
         assert r.status_code == 200
+
+
+
+def test_a_give_back_after_the_window_does_not_add_a_slot(client, restarts, monkeypatch):
+    import time as _time
+    with tm.app.test_request_context(environ_base={'REMOTE_ADDR': '198.51.100.30'}):
+        taken, wait = tm._restart_take('host')
+    assert taken and not wait
+    real = _time.time
+    monkeypatch.setattr(_time, 'time', lambda: real() + 61)
+    tm._restart_release(taken)
+    for item, key in taken:
+        assert tm.limiter.limiter.storage.get(item.key_for('traefik-restart', key)) >= 0
+    codes = [_restart(client, '198.51.100.30').status_code for _ in range(4)]
+    assert codes == [200, 200, 200, 429], codes
+
+
+def test_the_shared_store_never_counts_below_zero(tmp_path, monkeypatch):
+    from core import rate_store
+    monkeypatch.setattr(rate_store.env, 'CONFIG_DIR', str(tmp_path))
+    store = rate_store.SharedStorage()
+    assert store.incr('k', 60, amount=-1) == 0
+    assert store.get('k') == 0
+    assert store.incr('k', 60) == 1
+
+
+def test_an_expired_slot_is_not_given_back(client, restarts, monkeypatch):
+    import time as _time
+    with tm.app.test_request_context(environ_base={'REMOTE_ADDR': '198.51.100.31'}):
+        taken, _wait = tm._restart_take('host')
+    real_time, storage = _time.time, tm.limiter.limiter.storage
+    monkeypatch.setattr(_time, 'time', lambda: real_time() + 61)
+    calls = []
+    real_incr = storage.incr
+    monkeypatch.setattr(storage, 'incr', lambda key, expiry, amount=1: calls.append(amount) or real_incr(key, expiry, amount))
+    tm._restart_release(taken)
+    assert calls == [], calls

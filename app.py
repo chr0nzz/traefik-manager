@@ -2920,7 +2920,10 @@ def _restart_take(scope: str):
 def _restart_release(taken):
     for item, key in taken or []:
         try:
-            limiter.limiter.storage.incr(item.key_for('traefik-restart', key), item.get_expiry(), amount=-1)
+            stored = item.key_for('traefik-restart', key)
+            if limiter.limiter.storage.get(stored) <= 0:
+                continue
+            limiter.limiter.storage.incr(stored, item.get_expiry(), amount=-1)
         except Exception as e:
             logger.debug(f"Restart limit not released: {e}")
 
