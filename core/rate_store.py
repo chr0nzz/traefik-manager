@@ -86,9 +86,10 @@ class SharedStorage(Storage):
         def op():
             data = self._read()
             count, expires = data.get(key, [0, time.time() + expiry])
-            data[key] = [count + amount, expires]
+            count = max(0, count + amount) if amount < 0 else count + amount
+            data[key] = [count, expires]
             self._write(data)
-            return count + amount
+            return count
         return self._shared(op, lambda: self._memory.incr(key, expiry, amount))
 
     def get(self, key):

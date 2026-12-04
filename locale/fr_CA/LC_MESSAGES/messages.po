@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-04 00:42-0500\n"
+"POT-Creation-Date: 2026-12-04 00:58-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French (Canada) <https://hosted.weblate.org/projects/traefik-"
@@ -13289,6 +13289,11 @@ msgid "Traefik version badge, highlights when an update is available."
 msgstr ""
 "Badge de version de Traefik, mis en évidence lorsqu’une mise à jour est "
 "disponible."
+
+#, python-format
+msgid ""
+"Traefik was restarted several times in a row. Try again in %(seconds)s s."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format

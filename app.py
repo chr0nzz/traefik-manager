@@ -3,6 +3,7 @@ import copy
 import os
 import re
 import time
+import math
 import base64
 import hashlib
 import hmac
@@ -2939,15 +2940,90 @@ def api_static_config_save():
         logger.exception("Failed to write static config")
         return jsonify({'error': str(e)}), 500
 
+def _restart_limits(text: str):
+    from limits import parse_many
+    try:
+        return parse_many(text) if text else []
+    except Exception:
+        return []
+
+
+def _restart_take(scope: str):
+    caller = get_remote_address()
+    taken, wait = [], 0
+    with _restart_lock:
+        for text, key in ((env.RESTART_LIMIT, f"{caller}/{scope}"), (env.RESTART_TOTAL_LIMIT, f"all/{scope}")):
+            for item in _restart_limits(text):
+                try:
+                    ok = limiter.limiter.hit(item, 'traefik-restart', key)
+                except Exception as e:
+                    logger.debug(f"Restart limit check skipped: {e}")
+                    continue
+                try:
+                    expires = limiter.limiter.storage.get_expiry(item.key_for('traefik-restart', key))
+                except Exception:
+                    expires = None
+                taken.append((item, key, expires))
+                if not ok:
+                    reset, _left = limiter.limiter.get_window_stats(item, 'traefik-restart', key)
+                    wait = max(wait, max(1, int(math.ceil(reset - time.time()))))
+        if wait:
+            _restart_release(taken)
+            return None, wait
+    return taken, 0
+
+
+def _restart_release(taken):
+    for item, key, expires in taken or []:
+        try:
+            stored = item.key_for('traefik-restart', key)
+            if expires is None or limiter.limiter.storage.get_expiry(stored) != expires:
+                continue
+            if limiter.limiter.storage.get(stored) <= 0:
+                continue
+            limiter.limiter.storage.incr(stored, item.get_expiry(), amount=-1)
+        except Exception as e:
+            logger.debug(f"Restart limit not released: {e}")
+
+
+_restart_lock = threading.Lock()
+
+
+def _agent_restarted(resp) -> bool:
+    import json as _json
+    try:
+        body = _json.loads(resp.content or b'{}')
+    except (TypeError, ValueError):
+        return False
+    return isinstance(body, dict) and body.get('restarted') is True
+
+
+def _restart_refused(wait: int):
+    logger.warning(f"Traefik restart refused for {request.remote_addr}: restart limit reached, retry in {wait}s")
+    resp = jsonify({'ok': False, 'code': 'restart_rate_limited', 'retry_after': wait,
+                    'error': gettext('Traefik was restarted several times in a row. Try again in %(seconds)s s.',
+                                     seconds=wait)})
+    resp.headers['Retry-After'] = str(wait)
+    return resp, 429
+
+
 @app.route('/api/static/restart', methods=['POST'])
 @csrf_protect
 @login_required
 def api_static_restart():
-    ok, err = trigger_traefik_restart()
+    taken, wait = _restart_take('host')
+    if wait:
+        return _restart_refused(wait)
+    try:
+        ok, err = trigger_traefik_restart()
+    except BaseException:
+        _restart_release(taken)
+        raise
     if ok:
         logger.info(f"Traefik restarted via static config by {request.remote_addr}")
         add_notification('warning', _i18n.lazy_gettext('Traefik restarted'), category='traefik')
         return jsonify({'ok': True})
+    _restart_release(taken)
     logger.error(f"Traefik restart failed for {request.remote_addr} (RESTART_METHOD {_get_restart_method()!r})")
     return jsonify({'ok': False, 'error': err}), 500
 
@@ -4280,9 +4356,21 @@ def api_certs_delete():
         agent = _agent_by_id(server)
         if not agent:
             return jsonify({'error': gettext('Unknown server')}), 404
+        taken, wait = _restart_take(f"agent/{agent.get('id', server)}")
+        if wait:
+            return _restart_refused(wait)
         try:
             resp = _agent_request(agent, 'POST', '/api/traefik/certs/delete',
                                   json={'certs': [{'resolver': r, 'main': m} for r, m in wanted]})
+        except Exception as e:
+            _restart_release(taken)
+            return jsonify({'error': str(e)}), 502
+        except BaseException:
+            _restart_release(taken)
+            raise
+        if not _agent_restarted(resp):
+            _restart_release(taken)
+        try:
             return jsonify(_agent_err.localize(resp.json() or {})), resp.status_code
         except Exception as e:
             return jsonify({'error': str(e)}), 502
@@ -4291,10 +4379,15 @@ def api_certs_delete():
     if not state['available']:
         return jsonify({'error': state['reason'] or gettext('Certificates cannot be edited here')}), 403
 
+    taken, wait = _restart_take('host')
+    if wait:
+        return _restart_refused(wait)
     try:
         removed, saved = _acme.remove_many(state['paths'], wanted)
     except _acme.AcmeStorePartial as e:
         ok, err = trigger_traefik_restart()
+        if not ok:
+            _restart_release(taken)
         logger.error(f"Certificate removal stopped partway: {e}")
         add_notification('error', _i18n.lazy_gettext('Certificate removal stopped partway: %(error)s',
                                                  error=_error_param(e)), category='traefik')
@@ -4302,14 +4395,22 @@ def api_certs_delete():
                         'backup': os.path.basename(e.backup or ''),
                         'restarted': ok, 'restart_error': '' if ok else err}), 500
     except _acme.AcmeStoreError as e:
+        _restart_release(taken)
         return jsonify({'error': e.shown()}), e.status
     except OSError as e:
+        _restart_release(taken)
         logger.exception("acme.json write failed")
         return jsonify({'error': gettext('Could not write acme.json: %(error)s', error=e)}), 500
+    except BaseException:
+        _restart_release(taken)
+        raise
     if not removed:
+        _restart_release(taken)
         return jsonify({'error': gettext('No matching certificate was found')}), 404
 
     ok, err = trigger_traefik_restart()
+    if not ok:
+        _restart_release(taken)
     logger.info(f"Removed {removed} certificate(s) from acme.json, backup at {saved}")
     add_notification('warning', _i18n.lazy_ngettext('%(num)d certificate removed from acme.json',
                                                     '%(num)d certificates removed from acme.json', removed),
@@ -5105,13 +5206,22 @@ def api_restore(filename):
             state = _host_cert_manage_state()
             if not state['available']:
                 return jsonify({'error': state['reason'] or gettext('acme.json cannot be written here')}), 403
-            with open(path, 'rb') as fh:
-                body = fh.read()
-            with _acme.store_lock():
-                current = _acme.snapshot(acme_target)
-                _acme.backup(acme_target, current, acme_key)
-                _acme.write_bytes_in_place(acme_target, body, restore=current)
-            ok, err = trigger_traefik_restart()
+            taken, wait = _restart_take('host')
+            if wait:
+                return _restart_refused(wait)
+            try:
+                with open(path, 'rb') as fh:
+                    body = fh.read()
+                with _acme.store_lock():
+                    current = _acme.snapshot(acme_target)
+                    _acme.backup(acme_target, current, acme_key)
+                    _acme.write_bytes_in_place(acme_target, body, restore=current)
+                ok, err = trigger_traefik_restart()
+            except BaseException:
+                _restart_release(taken)
+                raise
+            if not ok:
+                _restart_release(taken)
             logger.info(f"Restored: {filename} -> {acme_target}")
             add_notification('warning', _i18n.lazy_gettext('Certificate store restored: %(file)s', file=filename),
                              category='backup')
@@ -9007,7 +9117,19 @@ def api_agents_proxy(agent_id, path):
                 return refusal
         if request.query_string:
             kwargs['params'] = request.query_string
-        resp = _agent_request(agent, request.method, agent_path, **kwargs)
+        restart_taken = None
+        cert_change = request.method == 'POST' and _agen.targets_cert_change(agent, agent_path)
+        if cert_change or (request.method == 'POST' and _agen.targets_restart(agent, agent_path)):
+            restart_taken, wait = _restart_take(f"agent/{agent.get('id', agent_id)}")
+            if wait:
+                return _restart_refused(wait)
+        try:
+            resp = _agent_request(agent, request.method, agent_path, **kwargs)
+        except BaseException:
+            _restart_release(restart_taken)
+            raise
+        if restart_taken and (not _agent_restarted(resp) if cert_change else resp.status_code >= 400):
+            _restart_release(restart_taken)
         if (request.method in ('POST', 'PUT', 'DELETE') and resp.status_code < 400
                 and not agent_path.startswith('/api/backup/git')
                 and any(agent_path.startswith(x) for x in ('/api/configs', '/api/routes', '/api/middlewares', '/api/static', '/api/restore/', '/api/backup/'))):
