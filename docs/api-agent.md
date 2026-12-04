@@ -39,11 +39,11 @@ TM handles authentication automatically when proxying calls through `/api/agents
 | GET | `/api/traefik/certs` | Certificates from acme.json (requires `ACME_JSON_PATH`) |
 | GET | `/api/traefik/plugins` | Plugins declared in the agent's static config (requires `STATIC_CONFIG_PATH`) |
 | GET | `/api/configs` | Read dynamic config file(s) |
-| POST | `/api/configs` | Write a dynamic config file (creates a `.bak` first, and refuses to write if that fails) - body: `{"name": "...", "content": "<yaml>"}` |
+| POST | `/api/configs` | Write a dynamic config file (creates a `.bak` first, and refuses to write if that fails) - body: `{"name": "...", "content": "<yaml>"}`. The name must end in `.yml` or `.yaml` |
 | GET | `/api/static` | Read static config (requires `STATIC_CONFIG_PATH`) |
-| POST | `/api/static` | Write static config - body: `{"content": "<yaml>"}` |
+| POST | `/api/static` | Write static config - body: `{"content": "<yaml>"}`. Answers `400` for empty or invalid YAML, and `409` with `inUseBy` when a removed plugin is still used by a middleware |
 | GET | `/api/static/status` | `up` (Traefik API answers), `configured`, `path`, `restart_method`, `traefik_container`, `proxy_too_open` (the socket proxy also lists containers) and `restart_error` (why the last restart failed, empty when it did not) |
-| POST | `/api/static/restart` | Restart Traefik (requires `RESTART_METHOD`) |
+| POST | `/api/static/restart` | Restart Traefik (requires `RESTART_METHOD`). Answers `500` when the Docker API cannot find the container or returns an error. A `403` from a restart-only socket proxy is accepted, the outcome shows in `restart_error` |
 | GET | `/api/crowdsec/decisions` | CrowdSec active decisions (requires CrowdSec config) |
 | POST | `/api/crowdsec/decisions` | Add a decision - body: `{"value": "<ip>", "type": "ban", "duration": "24h", "reason": "..."}`; `type` is `ban`, `captcha` or `bypass` |
 | GET | `/api/crowdsec/alerts` | CrowdSec recent alerts - `?limit=N` (0 to 100000, defaults to `CROWDSEC_ALERT_LIMIT`), `?full=1` forces a full resync of the alert cache. Returns `X-CS-Alert-Limit` and `X-CS-Alert-Capped` (`1` when the response hit the limit) |
@@ -104,9 +104,10 @@ Response (no auth required):
 
 | Status | Meaning |
 |---|---|
-| 400 | Bad request (invalid body or filename, `RESTART_METHOD` not configured) |
+| 400 | Bad request (invalid body or filename, `RESTART_METHOD` not configured). Config files must end in `.yml` or `.yaml` |
 | 401 | Missing or invalid API key |
 | 404 | Endpoint not available: the static config and CrowdSec endpoints when their path or LAPI is unset. Plugins, certs and logs instead answer `200` with an `error` field and an empty list |
+| 413 | Request body larger than `TMA_MAX_BODY_MB` |
 | 429 | Rate limit exceeded |
 | 500 | Internal error |
 | 502 | Cannot reach Traefik or the CrowdSec LAPI |
