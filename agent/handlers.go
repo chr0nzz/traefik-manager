@@ -235,7 +235,7 @@ func (a *App) configsReadHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		for _, e := range entries {
 			name := e.Name()
-			if e.IsDir() || (!strings.HasSuffix(name, ".yml") && !strings.HasSuffix(name, ".yaml")) {
+			if e.IsDir() || !yamlFileName(name) {
 				continue
 			}
 			data, err := os.ReadFile(filepath.Join(cfgPath, name))
@@ -267,7 +267,7 @@ func (a *App) configsWriteHandler(w http.ResponseWriter, r *http.Request) {
 	info, err := os.Stat(cfgPath)
 	var targetPath string
 	if err == nil && info.IsDir() {
-		if _, ok := safeBaseName(body.Name); !ok {
+		if _, ok := safeBaseName(body.Name); !ok || !yamlFileName(body.Name) {
 			jsonErrorCode(w, "invalid_file_name", nil, "invalid file name", http.StatusBadRequest)
 			return
 		}
@@ -1478,6 +1478,10 @@ func (a *App) gitStage(dynDir, staticDir string) {
 	if a.cfg.StaticConfigPath != "" {
 		copyFile(a.cfg.StaticConfigPath, staticDir)
 	}
+}
+
+func yamlFileName(name string) bool {
+	return strings.HasSuffix(name, ".yml") || strings.HasSuffix(name, ".yaml")
 }
 
 func dynamicConfigName(name string) bool {
