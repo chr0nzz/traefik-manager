@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-02 14:54-0500\n"
+"POT-Creation-Date: 2026-12-03 01:45-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French (Canada) <https://hosted.weblate.org/projects/traefik-"
@@ -12182,6 +12182,11 @@ msgid "The read timeout of a router must not be longer than its write timeout"
 msgstr ""
 "Le délai de lecture d’un routeur ne doit pas être plus long que son délai "
 "d’écriture"
+
+#, python-format
+msgid ""
+"The request is larger than the agent accepts (%(limit)s MB, TMA_MAX_BODY_MB)"
+msgstr ""
 
 #. Used in the browser
 msgid ""

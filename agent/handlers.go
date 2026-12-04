@@ -235,7 +235,7 @@ func (a *App) configsReadHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		for _, e := range entries {
 			name := e.Name()
-			if e.IsDir() || (!strings.HasSuffix(name, ".yml") && !strings.HasSuffix(name, ".yaml")) {
+			if e.IsDir() || !yamlFileName(name) {
 				continue
 			}
 			data, err := os.ReadFile(filepath.Join(cfgPath, name))
@@ -267,7 +267,7 @@ func (a *App) configsWriteHandler(w http.ResponseWriter, r *http.Request) {
 	info, err := os.Stat(cfgPath)
 	var targetPath string
 	if err == nil && info.IsDir() {
-		if _, ok := safeBaseName(body.Name); !ok {
+		if _, ok := safeBaseName(body.Name); !ok || !yamlFileName(body.Name) {
 			jsonErrorCode(w, "invalid_file_name", nil, "invalid file name", http.StatusBadRequest)
 			return
 		}
@@ -520,16 +520,28 @@ func (a *App) traefikContainer() string {
 	return "traefik"
 }
 
-func (a *App) dockerClient() (*http.Client, string) {
-	dockerHost := a.cfg.DockerHost
-	if a.cfg.RestartMethod == "socket" || dockerHost == "" {
-		return &http.Client{
-			Transport: &http.Transport{
-				DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
-					return net.Dial("unix", "/var/run/docker.sock")
-				},
+func unixDockerClient(socket string) *http.Client {
+	return &http.Client{
+		Transport: &http.Transport{
+			DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+				var d net.Dialer
+				return d.DialContext(ctx, "unix", socket)
 			},
-		}, "http://localhost"
+		},
+	}
+}
+
+func (a *App) dockerClient() (*http.Client, string) {
+	dockerHost := strings.TrimSpace(a.cfg.DockerHost)
+	if a.cfg.RestartMethod == "socket" || dockerHost == "" {
+		return unixDockerClient("/var/run/docker.sock"), "http://localhost"
+	}
+	if strings.HasPrefix(dockerHost, "unix://") {
+		socket := strings.TrimPrefix(dockerHost, "unix://")
+		if socket == "" {
+			socket = "/var/run/docker.sock"
+		}
+		return unixDockerClient(socket), "http://localhost"
 	}
 	h := strings.TrimRight(dockerHost, "/")
 	if strings.HasPrefix(h, "tcp://") {
@@ -552,10 +564,18 @@ func (a *App) dockerPreflight(ctx context.Context) error {
 		return fmt.Errorf("cannot reach the Docker API: %w", err)
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode == http.StatusNotFound {
+	switch {
+	case resp.StatusCode >= 200 && resp.StatusCode < 300:
+		return nil
+	case resp.StatusCode == http.StatusForbidden:
+		return nil
+	case resp.StatusCode == http.StatusNotFound:
 		return fmt.Errorf("container %q not found", a.traefikContainer())
+	case resp.StatusCode == http.StatusUnauthorized:
+		return fmt.Errorf("the Docker API refused the request (%s), check DOCKER_HOST", resp.Status)
+	default:
+		return fmt.Errorf("the Docker API returned %s, check DOCKER_HOST and TRAEFIK_CONTAINER", resp.Status)
 	}
-	return nil
 }
 
 func (a *App) delayedRestart(message string) {
@@ -1542,6 +1562,10 @@ func (a *App) gitStage(dynDir, staticDir string) {
 	if a.cfg.StaticConfigPath != "" {
 		copyFile(a.cfg.StaticConfigPath, staticDir)
 	}
+}
+
+func yamlFileName(name string) bool {
+	return strings.HasSuffix(name, ".yml") || strings.HasSuffix(name, ".yaml")
 }
 
 func dynamicConfigName(name string) bool {

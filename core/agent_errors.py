@@ -20,6 +20,7 @@ MESSAGES = {
     'config_dir_unreadable': lambda p: gettext('Cannot read the config directory'),
     'config_file_unreadable': lambda p: gettext('Cannot read the config file'),
     'invalid_body': lambda p: gettext('Invalid request body'),
+    'body_too_large': lambda p: gettext('The request is larger than the agent accepts (%(limit)s MB, TMA_MAX_BODY_MB)', limit=p['limit']),
     'invalid_file_name': lambda p: gettext('Invalid file name'),
     'backup_failed_nothing_written': lambda p: gettext('Backup failed, nothing was written: %(detail)s', detail=p['detail']),
     'write_failed': lambda p: gettext('Write failed: %(detail)s', detail=p['detail']),
