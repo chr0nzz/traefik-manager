@@ -626,7 +626,6 @@ _docker_api.warn_if_proxy_too_open()
 _s = load_settings()
 _static_path  = _get_static_config_path()
 _restart_meth = _get_restart_method()
-_oidc_on      = bool(_s.get('oidc_issuer'))
 logger.info("===========================================")
 logger.info(f"Traefik Manager v{APP_VERSION}")
 if env.MULTI_CONFIG:
@@ -647,7 +646,7 @@ logger.info(f"Domains:        {_s['domains']}")
 logger.info(f"Cert Resolver:  {_s['cert_resolver'] or 'not set'}")
 logger.info(f"Auth Enabled:   {_auth_enabled()}")
 if _s.get('oidc_enabled'):
-    logger.info(f"OIDC:           enabled ({_s.get('oidc_issuer', '')})")
+    logger.info(f"OIDC:           enabled ({_s.get('oidc_provider_url', '')})")
 if not _auth_enabled() and not _s.get('oidc_enabled'):
     if _s.get('auth_external_ack'):
         logger.info("Auth:           delegated to an external provider (acknowledged in Settings)")
@@ -2903,7 +2902,16 @@ def api_static_restart():
 @login_required
 def api_static_status():
     data = traefik_api_get('/api/overview')
-    return jsonify({'up': data is not None})
+    method = _get_restart_method()
+    return jsonify({
+        'up':                data is not None,
+        'configured':        bool(_get_static_config_path()),
+        'path':              _get_static_config_path() or '',
+        'restart_method':    method,
+        'traefik_container': _get_traefik_container(),
+        'proxy_too_open':    _docker_api.proxy_too_open() if method in ('proxy', 'socket') else False,
+        'restart_error':     '',
+    })
 
 @app.route('/api/traefik/runtime')
 @login_required
@@ -4177,15 +4185,30 @@ def api_certs_manage():
     agent = _agent_by_id(server)
     if not agent:
         return jsonify({'error': gettext('Unknown server')}), 404
+    unavailable = {'available': False, 'writable': False, 'restart_method': '', 'paths': []}
     try:
         resp = _agent_request(agent, 'GET', '/api/traefik/certs/status')
-        if resp.status_code != 200:
-            return jsonify({'available': False, 'writable': False, 'restart_method': '',
-                            'reason': gettext('this agent is too old to manage certificates'), 'paths': []})
-        state = _agent_err.localize(resp.json() or {})
     except Exception as e:
-        return jsonify({'available': False, 'writable': False, 'restart_method': '',
-                        'reason': str(e), 'paths': []})
+        return jsonify({**unavailable, 'reason': gettext('Cannot reach agent: %(error)s', error=e)})
+    if resp.status_code == 404:
+        return jsonify({**unavailable, 'reason': gettext('this agent is too old to manage certificates')})
+    if resp.status_code == 401:
+        return jsonify({**unavailable, 'reason': gettext('The agent refused the API key')})
+    if resp.status_code != 200:
+        try:
+            body = _agent_err.localize(resp.json() or {})
+            detail = body.get('error') if isinstance(body, dict) else ''
+        except Exception:
+            detail = ''
+        if not isinstance(detail, str) or not detail:
+            detail = gettext('the agent answered HTTP %(status)s', status=resp.status_code)
+        return jsonify({**unavailable, 'reason': detail})
+    try:
+        state = _agent_err.localize(resp.json() or {})
+    except Exception:
+        return jsonify({**unavailable, 'reason': gettext('the agent answered HTTP %(status)s', status=resp.status_code)})
+    if not isinstance(state, dict):
+        return jsonify({**unavailable, 'reason': gettext('the agent answered HTTP %(status)s', status=resp.status_code)})
     state['available'] = bool(state.get('available'))
     return jsonify(state)
 

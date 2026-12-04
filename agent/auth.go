@@ -25,6 +25,21 @@ func (a *App) authMiddleware(next http.Handler) http.Handler {
 	})
 }
 
+func (a *App) bodyLimitMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		limit := a.cfg.MaxBodyBytes
+		if limit <= 0 {
+			limit = 10 << 20
+		}
+		if r.ContentLength > limit {
+			jsonErrorCode(w, "body_too_large", map[string]any{"limit": limit >> 20}, "request body too large", http.StatusRequestEntityTooLarge)
+			return
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, limit)
+		next.ServeHTTP(w, r)
+	})
+}
+
 func (a *App) rateLimitMiddleware(next http.Handler) http.Handler {
 	if a.cfg.RateLimit == 0 {
 		return next

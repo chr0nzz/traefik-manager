@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-03 01:51-0500\n"
+"POT-Creation-Date: 2026-12-04 00:26-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/traefik-manager/"
@@ -11990,6 +11990,11 @@ msgid "The read timeout of a router must not be longer than its write timeout"
 msgstr ""
 "De leestime-out van een router mag niet langer zijn dan de schrijftime-out"
 
+#, python-format
+msgid ""
+"The request is larger than the agent accepts (%(limit)s MB, TMA_MAX_BODY_MB)"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The requests selected right now carry no router name. Clear the filters to "
@@ -15945,6 +15950,10 @@ msgid ""
 msgstr ""
 "de toegangslog is leeg, Traefik heeft geen verzoek afgehandeld sinds de "
 "laatste rotatie"
+
+#, python-format
+msgid "the agent answered HTTP %(status)s"
+msgstr ""
 
 #. Used in the browser
 msgid "the decision scenario is not the same question"

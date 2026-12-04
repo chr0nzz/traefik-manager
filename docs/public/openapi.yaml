@@ -2099,8 +2099,8 @@ paths:
   /api/static/status:
     get:
       tags: [Static Config]
-      summary: Traefik up?
-      description: Check whether Traefik is currently up. Used by the reconnect overlay after a restart.
+      summary: Traefik and restart status
+      description: Whether Traefik is up, plus the static config and restart settings. Agents answer with the same fields.
       responses:
         "200":
           description: Status
@@ -2110,6 +2110,12 @@ paths:
                 type: object
                 properties:
                   up: { type: boolean }
+                  configured: { type: boolean, description: STATIC_CONFIG_PATH is set }
+                  path: { type: string }
+                  restart_method: { type: string }
+                  traefik_container: { type: string }
+                  proxy_too_open: { type: boolean }
+                  restart_error: { type: string, description: Why the last restart failed. Always empty on the Host }
 
   /api/static/section:
     post:
