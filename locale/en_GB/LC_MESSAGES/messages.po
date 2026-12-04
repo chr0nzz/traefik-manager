@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-03 02:06-0500\n"
+"POT-Creation-Date: 2026-12-04 00:42-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United Kingdom) <https://hosted.weblate.org/projects/"
@@ -1360,6 +1360,9 @@ msgid "All plugins current"
 msgstr ""
 
 msgid "Allow any authenticated account"
+msgstr ""
+
+msgid "Allow certificate removal"
 msgstr ""
 
 msgid "Allow encoded backslash"
@@ -6168,6 +6171,9 @@ msgstr ""
 msgid "More filters"
 msgstr ""
 
+msgid "More than one key has this preview, revoke it by id"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "More than one server and no health check - Traefik reports them all as up "
@@ -6193,6 +6199,12 @@ msgstr ""
 msgid ""
 "Mount your Traefik {traefik_yml} read-write to edit entrypoints, certificate "
 "resolvers, plugins and providers from here."
+msgstr ""
+
+#, python-format
+msgid ""
+"Mounts %(acme_json)s read-write so certificates can be removed from this "
+"agent. Also needs a restart method."
 msgstr ""
 
 #. Used in the browser
@@ -10950,6 +10962,11 @@ msgstr ""
 msgid "The read timeout of a router must not be longer than its write timeout"
 msgstr ""
 
+#, python-format
+msgid ""
+"The request is larger than the agent accepts (%(limit)s MB, TMA_MAX_BODY_MB)"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The requests selected right now carry no router name. Clear the filters to "
@@ -13309,6 +13326,9 @@ msgstr ""
 msgid "http provider"
 msgstr ""
 
+msgid "id is required"
+msgstr ""
+
 #. Used in the browser
 msgctxt "label"
 msgid "idle"
@@ -14176,9 +14196,6 @@ msgstr ""
 msgid "plugins"
 msgstr ""
 
-msgid "preview is required"
-msgstr ""
-
 #. Used in the browser
 msgid "private"
 msgstr ""
@@ -14592,6 +14609,10 @@ msgstr ""
 msgid ""
 "the access log is empty, Traefik has not served a request since it was last "
 "rotated"
+msgstr ""
+
+#, python-format
+msgid "the agent answered HTTP %(status)s"
 msgstr ""
 
 #. Used in the browser

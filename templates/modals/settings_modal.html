@@ -1750,6 +1750,13 @@ tm add crowdsec                                    add CrowdSec to this agent</p
                                             <div class="sc-set-n">{{ _('ACME / certs path %(optional)s', optional=tag('span', _('optional'), style_='color:var(--muted);font-weight:400')) }}</div>
                                             <input id="agCfgAcmePath" type="text" class="input-field text-xs" placeholder="/etc/traefik/acme.json" oninput="agentCfgChanged()">
                                         </div>
+                                        <div class="sc-set">
+                                            <div class="sc-set-l">
+                                                <div class="sc-set-n">{{ _('Allow certificate removal') }}</div>
+                                                <div class="sc-set-d">{{ _('Mounts %(acme_json)s read-write so certificates can be removed from this agent. Also needs a restart method.', acme_json=tag('code', 'acme.json')) }}</div>
+                                            </div>
+                                            <div class="sc-set-v"><div class="toggle-switch" id="agCfgAcmeWritable" onclick="this.classList.toggle('on');agentCfgChanged()"><div class="toggle-knob"></div></div></div>
+                                        </div>
                                         <div class="sc-fld">
                                             <div class="sc-set-n">{{ _('Access log path %(optional)s', optional=tag('span', _('optional'), style_='color:var(--muted);font-weight:400')) }}</div>
                                             <input id="agCfgLogPath" type="text" class="input-field text-xs" placeholder="/var/log/traefik/access.log" oninput="agentCfgChanged()">

@@ -2695,6 +2695,7 @@ async function openAgentSetup(id, titleOverride) {
             document.getElementById('agCfgGitCommitMessage').value = a.git_backup_commit_message || '';
             const tlsEl = document.getElementById('agCfgInsecureTLS');
             if (tlsEl) { tlsEl.classList.toggle('on', !!a.traefik_insecure_skip_verify); }
+            document.getElementById('agCfgAcmeWritable')?.classList.toggle('on', !!a.acme_writable);
             document.getElementById('agCfgConfigPath').value = a.config_path || '';
             if (a.static_config_path) document.getElementById('agCfgStaticPath').value  = a.static_config_path;
             if (a.backup_dir)         document.getElementById('agCfgBackupDir').value   = a.backup_dir;
@@ -2863,6 +2864,7 @@ function resetAgentWizardCfgFields() {
     document.getElementById('agCfgCsClientKey').value  = '';
     document.getElementById('agCfgCsCaCert').value     = '';
     document.getElementById('agCfgInsecureTLS')?.classList.remove('on');
+    document.getElementById('agCfgAcmeWritable')?.classList.remove('on');
     selectRestartMethod('', document.querySelector('#restartMethodChips .agent-chip'));
 }
 
@@ -3024,6 +3026,7 @@ function buildAgentCfgPayload() {
         traefik_api_url:          document.getElementById('agCfgTraefikUrl').value.trim(),
         cert_resolver:            document.getElementById('agCfgCertResolver').value.trim(),
         traefik_insecure_skip_verify: document.getElementById('agCfgInsecureTLS')?.classList.contains('on') || false,
+        acme_writable:            document.getElementById('agCfgAcmeWritable')?.classList.contains('on') || false,
         config_path:        document.getElementById('agCfgConfigPath').value.trim(),
         static_config_path: document.getElementById('agCfgStaticPath').value.trim(),
         backup_dir:         document.getElementById('agCfgBackupDir').value.trim(),
@@ -3085,6 +3088,7 @@ function agentCfgChanged() {
     const gitAuto   = document.getElementById('agCfgGitAutoPush').checked;
 
     const insecureTLS = document.getElementById('agCfgInsecureTLS')?.classList.contains('on');
+    const acmeWritable = document.getElementById('agCfgAcmeWritable')?.classList.contains('on');
     const agentPort   = document.getElementById('agCfgPort')?.value.trim() || '8090';
     const rateLimit   = document.getElementById('agCfgRateLimit')?.value.trim();
     const keepCount   = document.getElementById('agCfgKeepCount')?.value.trim();
@@ -3128,7 +3132,7 @@ function agentCfgChanged() {
     if (staticPath)  volLines.push(`      - ${staticPath}:${staticPath}`);
     if (backupDir)   volLines.push(`      - ${backupDir}:/app/backups`);
     else             volLines.push(`      - tma_backups:/app/backups`);
-    if (acmePath)    volLines.push(`      - ${acmePath}:${acmePath}:ro`);
+    if (acmePath)    volLines.push(`      - ${acmePath}:${acmePath}${acmeWritable ? '' : ':ro'}`);
     if (logPath)     volLines.push(`      - ${logPath}:${logPath}:ro`);
     if (pluginsDir)  volLines.push(`      - ${pluginsDir}:${pluginsDir}:ro`);
     if (csCc)        volLines.push(`      - ${csCc}:${csCc}:ro`);

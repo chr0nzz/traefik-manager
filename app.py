@@ -650,7 +650,6 @@ _docker_api.warn_if_proxy_too_open()
 _s = load_settings()
 _static_path  = _get_static_config_path()
 _restart_meth = _get_restart_method()
-_oidc_on      = bool(_s.get('oidc_issuer'))
 logger.info("===========================================")
 logger.info(f"Traefik Manager v{APP_VERSION}")
 if env.MULTI_CONFIG:
@@ -671,7 +670,7 @@ logger.info(f"Domains:        {_s['domains']}")
 logger.info(f"Cert Resolver:  {_s['cert_resolver'] or 'not set'}")
 logger.info(f"Auth Enabled:   {_auth_enabled()}")
 if _s.get('oidc_enabled'):
-    logger.info(f"OIDC:           enabled ({_s.get('oidc_issuer', '')})")
+    logger.info(f"OIDC:           enabled ({_s.get('oidc_provider_url', '')})")
 if not _auth_enabled() and not _s.get('oidc_enabled'):
     if _s.get('auth_external_ack'):
         logger.info("Auth:           delegated to an external provider (acknowledged in Settings)")
@@ -1645,6 +1644,7 @@ def api_apikey_generate():
     key = secrets.token_urlsafe(32)
     preview = key[:8] + '...' + key[-4:]
     api_keys.append({
+        'id':         _settings.api_key_id({'hash': secrets.token_hex(16)}, {k.get('id') for k in api_keys}),
         'name':       device_name,
         'hash':       _hash_api_key(key),
         'preview':    preview,
@@ -1661,16 +1661,29 @@ def api_apikey_generate():
 @csrf_protect
 @login_required
 def api_apikey_revoke():
-    data = request.get_json(silent=True) or {}
-    preview = str(data.get('preview', '')).strip()
-    if not preview:
-        return jsonify({'ok': False, 'error': gettext('preview is required')}), 400
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        data = {}
+    key_id = str(data.get('id', '') or '').strip()
+    preview = str(data.get('preview', '') or '').strip()
+    if not key_id and not preview:
+        return jsonify({'ok': False, 'error': gettext('id is required')}), 400
     settings = load_settings()
-    api_keys = [k for k in settings.get('api_keys', []) if k.get('preview') != preview]
+    current = settings.get('api_keys', [])
+    if key_id:
+        matched = [k for k in current if k.get('id') == key_id]
+        if not matched:
+            return jsonify({'ok': False, 'error': gettext('Key not found')}), 404
+    else:
+        matched = [k for k in current if k.get('preview') == preview]
+        if len(matched) > 1:
+            return jsonify({'ok': False, 'error': gettext('More than one key has this preview, revoke it by id')}), 409
+    api_keys = [k for k in current if k not in matched]
     update_settings(otp_secret=settings['otp_secret'],
                     otp_enabled=settings['otp_enabled'],
                     api_keys=api_keys)
-    logger.info(f"API key revoked by {request.remote_addr}")
+    for k in matched:
+        logger.info(f"API key {k.get('name', '')!r} revoked by {request.remote_addr}")
     return jsonify({'ok': True})
 
 
@@ -1681,7 +1694,8 @@ def api_apikey_status():
     api_keys = settings.get('api_keys', [])
     return jsonify({
         'enabled': len(api_keys) > 0,
-        'keys': [{'name': k['name'], 'preview': k['preview'], 'created_at': k.get('created_at', '')} for k in api_keys],
+        'keys': [{'id': k.get('id', ''), 'name': k['name'], 'preview': k['preview'], 'created_at': k.get('created_at', '')}
+                 for k in api_keys],
         'count': len(api_keys),
         'confirm': _confirm.capability(settings=settings),
     })
@@ -2941,7 +2955,16 @@ def api_static_restart():
 @login_required
 def api_static_status():
     data = traefik_api_get('/api/overview')
-    return jsonify({'up': data is not None})
+    method = _get_restart_method()
+    return jsonify({
+        'up':                data is not None,
+        'configured':        bool(_get_static_config_path()),
+        'path':              _get_static_config_path() or '',
+        'restart_method':    method,
+        'traefik_container': _get_traefik_container(),
+        'proxy_too_open':    _docker_api.proxy_too_open() if method in ('proxy', 'socket') else False,
+        'restart_error':     '',
+    })
 
 @app.route('/api/traefik/runtime')
 @login_required
@@ -4215,15 +4238,30 @@ def api_certs_manage():
     agent = _agent_by_id(server)
     if not agent:
         return jsonify({'error': gettext('Unknown server')}), 404
+    unavailable = {'available': False, 'writable': False, 'restart_method': '', 'paths': []}
     try:
         resp = _agent_request(agent, 'GET', '/api/traefik/certs/status')
-        if resp.status_code != 200:
-            return jsonify({'available': False, 'writable': False, 'restart_method': '',
-                            'reason': gettext('this agent is too old to manage certificates'), 'paths': []})
-        state = _agent_err.localize(resp.json() or {})
     except Exception as e:
-        return jsonify({'available': False, 'writable': False, 'restart_method': '',
-                        'reason': str(e), 'paths': []})
+        return jsonify({**unavailable, 'reason': gettext('Cannot reach agent: %(error)s', error=e)})
+    if resp.status_code == 404:
+        return jsonify({**unavailable, 'reason': gettext('this agent is too old to manage certificates')})
+    if resp.status_code == 401:
+        return jsonify({**unavailable, 'reason': gettext('The agent refused the API key')})
+    if resp.status_code != 200:
+        try:
+            body = _agent_err.localize(resp.json() or {})
+            detail = body.get('error') if isinstance(body, dict) else ''
+        except Exception:
+            detail = ''
+        if not isinstance(detail, str) or not detail:
+            detail = gettext('the agent answered HTTP %(status)s', status=resp.status_code)
+        return jsonify({**unavailable, 'reason': detail})
+    try:
+        state = _agent_err.localize(resp.json() or {})
+    except Exception:
+        return jsonify({**unavailable, 'reason': gettext('the agent answered HTTP %(status)s', status=resp.status_code)})
+    if not isinstance(state, dict):
+        return jsonify({**unavailable, 'reason': gettext('the agent answered HTTP %(status)s', status=resp.status_code)})
     state['available'] = bool(state.get('available'))
     return jsonify(state)
 
@@ -8670,6 +8708,7 @@ def api_agents_create():
         'backup_keep_count':     str(data.get('backup_keep_count', '')).strip(),
         'static_config_path':    str(data.get('static_config_path', '')).strip(),
         'acme_json_path':        str(data.get('acme_json_path', '')).strip(),
+        'acme_writable':         bool(data.get('acme_writable', False)),
         'access_log_path':       str(data.get('access_log_path', '')).strip(),
         'plugins_dir':           str(data.get('plugins_dir', '')).strip(),
         'restart_method':        str(data.get('restart_method', '')).strip(),
@@ -8791,7 +8830,7 @@ def api_agents_update(agent_id):
                 'name', 'url', 'traefik_api_url', 'traefik_insecure_skip_verify',
                 'cert_resolver',
                 'config_path', 'static_config_path',
-                'acme_json_path', 'access_log_path', 'plugins_dir', 'backup_dir', 'backup_keep_count',
+                'acme_json_path', 'acme_writable', 'access_log_path', 'plugins_dir', 'backup_dir', 'backup_keep_count',
                 'restart_method', 'traefik_container', 'docker_host', 'signal_file_path',
                 'crowdsec_lapi_url', 'crowdsec_machine_id',
                 'crowdsec_client_cert', 'crowdsec_client_key', 'crowdsec_ca_cert',

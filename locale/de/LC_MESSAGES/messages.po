@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-03 02:06-0500\n"
+"POT-Creation-Date: 2026-12-04 00:42-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1515,6 +1515,9 @@ msgstr "Alle Plugins aktuell"
 
 msgid "Allow any authenticated account"
 msgstr "Jedes angemeldete Konto zulassen"
+
+msgid "Allow certificate removal"
+msgstr ""
 
 msgid "Allow encoded backslash"
 msgstr "Kodierten Backslash zulassen"
@@ -6694,6 +6697,9 @@ msgstr "Mehr"
 msgid "More filters"
 msgstr "Weitere Filter"
 
+msgid "More than one key has this preview, revoke it by id"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "More than one server and no health check - Traefik reports them all as up "
@@ -6729,6 +6735,12 @@ msgid ""
 msgstr ""
 "Binde die {traefik_yml} von Traefik mit Lese- und Schreibzugriff ein, um "
 "Entrypoints, Zertifikats-Resolver, Plugins und Provider hier zu bearbeiten."
+
+#, python-format
+msgid ""
+"Mounts %(acme_json)s read-write so certificates can be removed from this "
+"agent. Also needs a restart method."
+msgstr ""
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -12063,6 +12075,11 @@ msgstr ""
 "Das Lese-Timeout eines Routers darf nicht länger sein als sein Schreib-"
 "Timeout"
 
+#, python-format
+msgid ""
+"The request is larger than the agent accepts (%(limit)s MB, TMA_MAX_BODY_MB)"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The requests selected right now carry no router name. Clear the filters to "
@@ -14745,6 +14762,9 @@ msgstr "Host-GeoIP-DB"
 msgid "http provider"
 msgstr "HTTP-Provider"
 
+msgid "id is required"
+msgstr ""
+
 #. Used in the browser
 msgctxt "label"
 msgid "idle"
@@ -15625,9 +15645,6 @@ msgstr "Klartext"
 msgid "plugins"
 msgstr "Plugins"
 
-msgid "preview is required"
-msgstr "preview ist erforderlich"
-
 #. Used in the browser
 msgid "private"
 msgstr "privat"
@@ -16050,6 +16067,10 @@ msgid ""
 msgstr ""
 "das Access-Log ist leer, Traefik hat seit der letzten Rotation keine Anfrage "
 "bedient"
+
+#, python-format
+msgid "the agent answered HTTP %(status)s"
+msgstr ""
 
 #. Used in the browser
 msgid "the decision scenario is not the same question"

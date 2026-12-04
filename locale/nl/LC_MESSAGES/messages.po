@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-03 02:06-0500\n"
+"POT-Creation-Date: 2026-12-04 00:42-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1501,6 +1501,9 @@ msgstr "Alle plug-ins actueel"
 
 msgid "Allow any authenticated account"
 msgstr "Elk geauthenticeerd account toestaan"
+
+msgid "Allow certificate removal"
+msgstr ""
 
 msgid "Allow encoded backslash"
 msgstr "Gecodeerde backslash toestaan"
@@ -6661,6 +6664,9 @@ msgstr "Meer"
 msgid "More filters"
 msgstr "Meer filters"
 
+msgid "More than one key has this preview, revoke it by id"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "More than one server and no health check - Traefik reports them all as up "
@@ -6696,6 +6702,12 @@ msgid ""
 msgstr ""
 "Koppel {traefik_yml} van je Traefik met lees- en schrijfrechten om hier "
 "entrypoints, certificaatresolvers, plug-ins en providers te bewerken."
+
+#, python-format
+msgid ""
+"Mounts %(acme_json)s read-write so certificates can be removed from this "
+"agent. Also needs a restart method."
+msgstr ""
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -12002,6 +12014,11 @@ msgid "The read timeout of a router must not be longer than its write timeout"
 msgstr ""
 "De leestime-out van een router mag niet langer zijn dan de schrijftime-out"
 
+#, python-format
+msgid ""
+"The request is larger than the agent accepts (%(limit)s MB, TMA_MAX_BODY_MB)"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The requests selected right now carry no router name. Clear the filters to "
@@ -14671,6 +14688,9 @@ msgstr "GeoIP-DB van de host"
 msgid "http provider"
 msgstr "http-provider"
 
+msgid "id is required"
+msgstr ""
+
 #. Used in the browser
 msgctxt "label"
 msgid "idle"
@@ -15549,9 +15569,6 @@ msgstr "platte tekst"
 msgid "plugins"
 msgstr "plug-ins"
 
-msgid "preview is required"
-msgstr "preview is verplicht"
-
 #. Used in the browser
 msgid "private"
 msgstr "privé"
@@ -15974,6 +15991,10 @@ msgid ""
 msgstr ""
 "de toegangslog is leeg, Traefik heeft geen verzoek afgehandeld sinds de "
 "laatste rotatie"
+
+#, python-format
+msgid "the agent answered HTTP %(status)s"
+msgstr ""
 
 #. Used in the browser
 msgid "the decision scenario is not the same question"

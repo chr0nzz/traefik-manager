@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-03 02:06-0500\n"
+"POT-Creation-Date: 2026-12-04 00:42-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1483,6 +1483,9 @@ msgstr "Alle plugins er opdaterede"
 
 msgid "Allow any authenticated account"
 msgstr "Tillad enhver godkendt konto"
+
+msgid "Allow certificate removal"
+msgstr ""
 
 msgid "Allow encoded backslash"
 msgstr "Tillad kodet backslash"
@@ -6610,6 +6613,9 @@ msgstr "Mere"
 msgid "More filters"
 msgstr "Flere filtre"
 
+msgid "More than one key has this preview, revoke it by id"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "More than one server and no health check - Traefik reports them all as up "
@@ -6645,6 +6651,12 @@ msgid ""
 msgstr ""
 "Montér din Traefik-{traefik_yml} med læse- og skriveadgang for at redigere "
 "entrypoints, certifikat-resolvere, plugins og providere herfra."
+
+#, python-format
+msgid ""
+"Mounts %(acme_json)s read-write so certificates can be removed from this "
+"agent. Also needs a restart method."
+msgstr ""
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -11881,6 +11893,11 @@ msgstr "Den offentlige adresse, hvor TMA kører på fjernserveren."
 msgid "The read timeout of a router must not be longer than its write timeout"
 msgstr "En routers læse-timeout må ikke være længere end dens skrive-timeout"
 
+#, python-format
+msgid ""
+"The request is larger than the agent accepts (%(limit)s MB, TMA_MAX_BODY_MB)"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The requests selected right now carry no router name. Clear the filters to "
@@ -14517,6 +14534,9 @@ msgstr "værtens GeoIP-DB"
 msgid "http provider"
 msgstr "http-provider"
 
+msgid "id is required"
+msgstr ""
+
 #. Used in the browser
 msgctxt "label"
 msgid "idle"
@@ -15395,9 +15415,6 @@ msgstr "klartekst"
 msgid "plugins"
 msgstr "plugins"
 
-msgid "preview is required"
-msgstr "preview er påkrævet"
-
 #. Used in the browser
 msgid "private"
 msgstr "privat"
@@ -15818,6 +15835,10 @@ msgid ""
 msgstr ""
 "adgangsloggen er tom, Traefik har ikke betjent en forespørgsel, siden den "
 "sidst blev roteret"
+
+#, python-format
+msgid "the agent answered HTTP %(status)s"
+msgstr ""
 
 #. Used in the browser
 msgid "the decision scenario is not the same question"

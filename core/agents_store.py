@@ -35,6 +35,7 @@ def parse_agent_dict(a: dict) -> dict:
         'backup_keep_count':            str(a.get('backup_keep_count', '')).strip(),
         'static_config_path':           str(a.get('static_config_path', '')).strip(),
         'acme_json_path':               str(a.get('acme_json_path', '')).strip(),
+        'acme_writable':                bool(a.get('acme_writable', False)),
         'access_log_path':              str(a.get('access_log_path', '')).strip(),
         'plugins_dir':                  str(a.get('plugins_dir', '')).strip(),
         'restart_method':               str(a.get('restart_method', '')).strip(),
