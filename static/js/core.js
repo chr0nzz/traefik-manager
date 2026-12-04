@@ -464,6 +464,12 @@ async function _errText(res, fallback) {
         return t('Cannot reach the agent. Check that it is running and reachable.');
     }
     if (res && res.status === 401) { tabCacheClear(); return t('Session expired. Sign in again.'); }
+    if (res && (res.status === 403 || res.status === 429)) {
+        try {
+            const data = await res.clone().json();
+            if (data && _TM_CONFIRM_CODES.includes(data.code) && data.error) return String(data.error).slice(0, 300);
+        } catch (e) {}
+    }
     if (res && res.status === 403) return t('Not allowed. Your session may have expired.');
     if (res && res.status === 404) return t('{fallback} (not found)', { fallback });
     try {
@@ -472,6 +478,115 @@ async function _errText(res, fallback) {
         if (detail) return String(detail).slice(0, 300);
     } catch (e) {}
     return res && res.status ? `${fallback} (HTTP ${res.status})` : fallback;
+}
+
+
+const _TM_CONFIRM_CODES = ['confirm_required', 'confirm_otp_required', 'confirm_invalid', 'confirm_unavailable', 'confirm_rate_limited'];
+
+async function _tmConfirmRefusal(res) {
+    if (!res || (res.status !== 403 && res.status !== 429)) return null;
+    try {
+        const data = await res.clone().json();
+        return data && _TM_CONFIRM_CODES.includes(data.code) ? data : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function _tmAskConfirmation(first, submit) {
+    return new Promise(resolve => {
+        const overlay = document.getElementById('tmConfirmOverlay');
+        const form    = document.getElementById('tmConfirmForm');
+        const msg     = document.getElementById('tmConfirmMsg');
+        const pwWrap  = document.getElementById('tmConfirmPasswordWrap');
+        const pw      = document.getElementById('tmConfirmPassword');
+        const otpWrap = document.getElementById('tmConfirmOtpWrap');
+        const otp     = document.getElementById('tmConfirmOtp');
+        const reWrap  = document.getElementById('tmConfirmReauthWrap');
+        const reauth  = document.getElementById('tmConfirmReauth');
+        const err     = document.getElementById('tmConfirmErr');
+        const ok      = document.getElementById('tmConfirmOk');
+        const cancel  = document.getElementById('tmConfirmCancel');
+        if (!overlay || !form) { resolve(null); return; }
+        let info = first.confirm || {};
+        let busy = false;
+        const paint = (data, showError) => {
+            info = data.confirm || info;
+            const canType = !!info.password;
+            if (msg && (!showError || !canType)) msg.textContent = String(data.error || '');
+            if (pwWrap)  pwWrap.style.display  = canType ? '' : 'none';
+            if (otpWrap) otpWrap.style.display = canType && (info.otp || data.code === 'confirm_otp_required') ? '' : 'none';
+            if (reWrap)  reWrap.style.display  = info.recent_sign_in ? '' : 'none';
+            if (ok)      ok.style.display      = canType ? '' : 'none';
+            if (err) {
+                err.textContent   = showError ? String(data.error || '') : '';
+                err.style.display = showError && data.error ? '' : 'none';
+            }
+        };
+        const close = (value) => {
+            overlay.style.display = 'none';
+            if (pw)  pw.value  = '';
+            if (otp) otp.value = '';
+            form.onsubmit = null;
+            if (cancel) cancel.onclick = null;
+            document.removeEventListener('keydown', onKey);
+            resolve(value);
+        };
+        const onKey = e => { if (e.key === 'Escape' && !busy) close(null); };
+        if (reauth) reauth.href = tmUrl('/auth/oidc/login?reauth=1');
+        paint(first, false);
+        if (pw)  pw.value  = '';
+        if (otp) otp.value = '';
+        overlay.style.display = 'flex';
+        setTimeout(() => { if (pwWrap && pwWrap.style.display !== 'none' && pw) pw.focus(); }, 60);
+        document.addEventListener('keydown', onKey);
+        if (cancel) cancel.onclick = () => { if (!busy) close(null); };
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            if (busy || !pw || !pw.value) return;
+            busy = true;
+            if (ok) ok.disabled = true;
+            const extra = { confirm_password: pw.value };
+            if (otp && otpWrap && otpWrap.style.display !== 'none') extra.confirm_otp = otp.value.trim();
+            let res = null;
+            try {
+                res = await submit(extra);
+            } catch (ex) {
+                busy = false;
+                if (ok) ok.disabled = false;
+                close(Promise.reject(ex));
+                return;
+            }
+            busy = false;
+            if (ok) ok.disabled = false;
+            const again = await _tmConfirmRefusal(res);
+            if (again && again.code !== 'confirm_unavailable') {
+                paint(again, true);
+                if (otp) otp.value = '';
+                if (again.code === 'confirm_invalid' && pw) { pw.value = ''; pw.focus(); }
+                else if (otp && otpWrap.style.display !== 'none') otp.focus();
+                return;
+            }
+            close(res);
+        };
+    });
+}
+
+async function tmConfirmedFetch(url, init) {
+    const base = init || {};
+    let body = {};
+    if (typeof base.body === 'string' && base.body) {
+        try { body = JSON.parse(base.body) || {}; } catch (e) { body = {}; }
+    }
+    const send = (extra) => fetch(url, {
+        ...base,
+        headers: { ...(base.headers || {}), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...body, ...(extra || {}) }),
+    });
+    const res = await send(null);
+    const refusal = await _tmConfirmRefusal(res);
+    if (!refusal || refusal.code === 'confirm_rate_limited' || refusal.code === 'confirm_invalid') return res;
+    return _tmAskConfirmation(refusal, send);
 }
 
 

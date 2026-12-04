@@ -2903,6 +2903,9 @@ msgctxt "label"
 msgid "Confirm"
 msgstr "Подтвердить"
 
+msgid "Confirm it is you"
+msgstr ""
+
 msgid "Confirm new password"
 msgstr "Подтвердите новый пароль"
 
@@ -4422,8 +4425,17 @@ msgstr ""
 "Введите имя и URL этого удалённого агента. По этому URL TMA доступен с этого "
 "экземпляра Traefik Manager."
 
+msgid "Enter your password and two-factor code to confirm this action."
+msgstr ""
+
 msgid "Enter your password to access Traefik Manager."
 msgstr "Введите пароль для доступа к Traefik Manager."
+
+msgid "Enter your password to confirm this action."
+msgstr ""
+
+msgid "Enter your two-factor code to confirm this action."
+msgstr ""
 
 #. Used in the browser
 msgid "Entry Point"
@@ -10935,6 +10947,12 @@ msgstr "Завершить другие сессии"
 msgid "Sign in"
 msgstr "Войти"
 
+msgid "Sign in again"
+msgstr ""
+
+msgid "Sign in again to confirm this action."
+msgstr ""
+
 #, python-format
 msgid "Sign in with %(oidc_display_name)s"
 msgstr "Войти через %(oidc_display_name)s"
@@ -11985,6 +12003,9 @@ msgstr ""
 "отличного от адреса назначения. Добавляет serverName через именованный "
 "serversTransport."
 
+msgid "The password or two-factor code is incorrect."
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The port clients use for HTTP/3 when it differs from the one Traefik listens "
@@ -12501,6 +12522,11 @@ msgstr ""
 msgid "This Browser"
 msgstr "Этот браузер"
 
+msgid ""
+"This action cannot be confirmed with an API key on this server. Use the web "
+"interface."
+msgstr ""
+
 #, python-format
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
@@ -12732,6 +12758,9 @@ msgstr "Токен, выданный BotFather. Хранится в зашифр
 #. Used in the browser
 msgid "Too Many Requests"
 msgstr "Слишком много запросов"
+
+msgid "Too many failed confirmations. Try again later."
+msgstr ""
 
 msgid "Too many failed sign-in attempts. Try again later."
 msgstr "Слишком много неудачных попыток входа. Повторите попытку позже."
@@ -13242,6 +13271,12 @@ msgid "Two-factor authentication"
 msgstr "Двухфакторная аутентификация"
 
 msgid ""
+"Two-factor authentication is on, but its secret cannot be read, so this "
+"action cannot be confirmed. Restore the secret encryption key, or set "
+"ADMIN_PASSWORD."
+msgstr ""
+
+msgid ""
 "Two-factor authentication is switched on for this account, but its secret "
 "cannot be read, so the code cannot be checked. Signing in with only a "
 "password is refused. Restore the secret encryption key, or set "
@@ -13251,6 +13286,9 @@ msgstr ""
 "не удаётся прочитать, поэтому код проверить нельзя. Вход только по паролю "
 "запрещён. Восстановите ключ шифрования секретов или задайте ADMIN_PASSWORD, "
 "чтобы вернуть доступ. Подробности в логе сервера."
+
+msgid "Two-factor code"
+msgstr ""
 
 #. Used in the browser
 msgctxt "label"

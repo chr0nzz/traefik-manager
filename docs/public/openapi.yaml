@@ -66,8 +66,61 @@ components:
               ok: { type: boolean, example: false }
               error: { type: string, example: Not authenticated }
               auth_required: { type: boolean, example: true }
+    ConfirmRefused:
+      description: |
+        The confirmation is missing, wrong or not possible for this caller. Nothing changed.
+        See the Confirmation schema.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ConfirmRefusal" }
+    ConfirmRateLimited:
+      description: Too many wrong confirmations. Requests without a confirmation are not counted.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              ok: { type: boolean, example: false }
+              code: { type: string, enum: [confirm_rate_limited] }
+              error: { type: string }
 
   schemas:
+    Confirmation:
+      type: object
+      description: |
+        Confirmation for a sensitive action, sent in the JSON body of the same request.
+        Browser sessions signed in with a password must send it. OIDC sessions need
+        it only after 5 minutes. API keys may send it, and it is checked when sent;
+        planned to be required from v1.17.0. Not needed with sign-in off. TM never
+        forwards these fields to an agent.
+      properties:
+        confirm_password: { type: string, description: "Admin password, or ADMIN_PASSWORD when set." }
+        confirm_otp: { type: string, description: "Current 2FA code, when 2FA is on and ADMIN_PASSWORD is not set.", example: "123456" }
+
+    ConfirmInfo:
+      type: object
+      description: What the confirmation looks like for the caller. Missing before v1.16.1.
+      properties:
+        version: { type: integer, example: 1 }
+        required: { type: boolean, description: "A missing confirmation is refused for this caller." }
+        password: { type: boolean, description: "confirm_password is accepted." }
+        otp: { type: boolean, description: "confirm_otp is needed with the password." }
+        recent_sign_in: { type: boolean, description: "A sign-in within recent_seconds counts (OIDC browser sessions)." }
+        recent_seconds: { type: integer, example: 300 }
+        actions:
+          type: array
+          items:
+            type: string
+            enum: [otp_disable, auth_disable, apikey_create, agent_create, agent_delete, agent_rotate_key, agent_key_create, oidc_change]
+
+    ConfirmRefusal:
+      type: object
+      properties:
+        ok: { type: boolean, example: false }
+        code: { type: string, enum: [confirm_required, confirm_otp_required, confirm_invalid, confirm_unavailable] }
+        error: { type: string }
+        confirm: { $ref: "#/components/schemas/ConfirmInfo" }
+
     OkResponse:
       type: object
       properties:
@@ -356,17 +409,20 @@ paths:
     post:
       tags: [Authentication]
       summary: Toggle password authentication
-      description: Enable or disable password authentication entirely.
+      description: Enable or disable password authentication entirely. Turning it off needs a confirmation.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                auth_enabled: { type: boolean }
+              allOf:
+                - type: object
+                  properties:
+                    auth_enabled: { type: boolean }
+                - $ref: "#/components/schemas/Confirmation"
       responses:
-        "403": { description: "API keys cannot change sign-in settings" }
+        "403": { description: "API keys cannot change sign-in settings, or the confirmation was refused (`code` set, see ConfirmRefusal)" }
+        "429": { $ref: "#/components/responses/ConfirmRateLimited" }
         "200":
           description: Success
           content:
@@ -433,12 +489,19 @@ paths:
     post:
       tags: [Authentication]
       summary: Disable TOTP
+      description: Needs a confirmation.
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Confirmation" }
       responses:
         "200":
           description: Success
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SuccessResponse" }
+        "403": { $ref: "#/components/responses/ConfirmRefused" }
+        "429": { $ref: "#/components/responses/ConfirmRateLimited" }
 
   /api/auth/apikey/status:
     get:
@@ -464,22 +527,27 @@ paths:
                         name: { type: string, example: "My Phone" }
                         preview: { type: string, example: "abcd1234...ef56" }
                         created_at: { type: string, example: "2026-04-03 12:00" }
+                  confirm: { $ref: "#/components/schemas/ConfirmInfo" }
 
   /api/auth/apikey/generate:
     post:
       tags: [Authentication]
       summary: Generate API key
-      description: Generate a new API key for a named device. Up to 10 keys can exist. Rate-limited to 5/hour. The full key is returned once - store it securely.
+      description: Generate a new API key for a named device. Up to 10 keys can exist. Rate-limited to 5/hour. The full key is returned once - store it securely. Needs a confirmation.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              required: [device_name]
-              properties:
-                device_name: { type: string, example: "My Phone" }
+              allOf:
+                - type: object
+                  required: [device_name]
+                  properties:
+                    device_name: { type: string, example: "My Phone" }
+                - $ref: "#/components/schemas/Confirmation"
       responses:
+        "403": { $ref: "#/components/responses/ConfirmRefused" }
+        "429": { description: "Rate limited: 5 keys per hour, or too many wrong confirmations (`code` `confirm_rate_limited`)" }
         "200":
           description: Generated key
           content:
@@ -541,24 +609,30 @@ paths:
     post:
       tags: [Authentication]
       summary: Save OIDC config
-      description: Save OIDC configuration. Leave `oidc_client_secret` blank to keep the existing secret.
+      description: |
+        Save OIDC configuration. Leave `oidc_client_secret` blank to keep the existing secret.
+        Turning OIDC on or off, or changing the provider, client, secret, allowed emails,
+        groups, groups claim or allow-any while it is on, needs a confirmation.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                oidc_enabled: { type: boolean }
-                oidc_provider_url: { type: string }
-                oidc_client_id: { type: string }
-                oidc_client_secret: { type: string }
-                oidc_display_name: { type: string }
-                oidc_allowed_emails: { type: string }
-                oidc_allowed_groups: { type: string }
-                oidc_groups_claim: { type: string }
+              allOf:
+                - type: object
+                  properties:
+                    oidc_enabled: { type: boolean }
+                    oidc_provider_url: { type: string }
+                    oidc_client_id: { type: string }
+                    oidc_client_secret: { type: string }
+                    oidc_display_name: { type: string }
+                    oidc_allowed_emails: { type: string }
+                    oidc_allowed_groups: { type: string }
+                    oidc_groups_claim: { type: string }
+                - $ref: "#/components/schemas/Confirmation"
       responses:
-        "403": { description: "API keys cannot change sign-in settings" }
+        "403": { description: "API keys cannot change sign-in settings, or the confirmation was refused (`code` set, see ConfirmRefusal)" }
+        "429": { $ref: "#/components/responses/ConfirmRateLimited" }
         "200":
           description: Success
           content:
@@ -2319,22 +2393,26 @@ paths:
       description: |
         Register a remote server. An API key is generated server-side and returned
         **once** as `api_key_raw` - it is redacted on every later read, so store it
-        when you receive it. Use it as the agent's `TMA_API_KEY`.
+        when you receive it. Use it as the agent's `TMA_API_KEY`. Needs a confirmation.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              required: [name, url]
-              properties:
-                name: { type: string, example: "vps-frankfurt" }
-                url: { type: string, example: "https://agent.example.com:8090" }
-                install_method: { type: string, enum: [cli, manual], default: manual }
-                traefik_api_url: { type: string }
-                config_path: { type: string }
-                domains: { type: array, items: { type: string } }
+              allOf:
+                - type: object
+                  required: [name, url]
+                  properties:
+                    name: { type: string, example: "vps-frankfurt" }
+                    url: { type: string, example: "https://agent.example.com:8090" }
+                    install_method: { type: string, enum: [cli, manual], default: manual }
+                    traefik_api_url: { type: string }
+                    config_path: { type: string }
+                    domains: { type: array, items: { type: string } }
+                - $ref: "#/components/schemas/Confirmation"
       responses:
+        "403": { $ref: "#/components/responses/ConfirmRefused" }
+        "429": { $ref: "#/components/responses/ConfirmRateLimited" }
         "200":
           description: Created
           content:
@@ -2419,18 +2497,24 @@ paths:
         Removes the registration from this instance, along with the Host's per-agent git
         clone and that agent's disabled-route and managed-middleware entries in
         `manager.yml`. Idempotent: an unknown id also returns 200. The agent itself keeps
-        running; stop it separately.
+        running; stop it separately. Needs a confirmation, sent as a JSON body.
       parameters:
         - name: agent_id
           in: path
           required: true
           schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Confirmation" }
       responses:
         "200":
           description: Removed
           content:
             application/json:
               schema: { $ref: "#/components/schemas/OkResponse" }
+        "403": { $ref: "#/components/responses/ConfirmRefused" }
+        "429": { $ref: "#/components/responses/ConfirmRateLimited" }
 
   /api/agents/{agent_id}/health:
     get:
@@ -2471,13 +2555,19 @@ paths:
         `api_key_raw`.
 
         The old key stops working immediately, so the agent cannot be reached until
-        its `TMA_API_KEY` is updated and it is restarted.
+        its `TMA_API_KEY` is updated and it is restarted. Needs a confirmation.
       parameters:
         - name: agent_id
           in: path
           required: true
           schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Confirmation" }
       responses:
+        "403": { $ref: "#/components/responses/ConfirmRefused" }
+        "429": { $ref: "#/components/responses/ConfirmRateLimited" }
         "200":
           description: Rotated
           content:
@@ -2588,7 +2678,8 @@ paths:
         The agent's status code and body are returned as-is. Method, query string and
         JSON body are forwarded; GET, POST, PUT, DELETE and PATCH are accepted.
 
-        The agent's `keys` endpoints need a session.
+        The agent's `keys` endpoints need a session. Creating an agent key needs a
+        confirmation (Confirmation schema), which is not forwarded to the agent.
       parameters:
         - name: agent_id
           in: path

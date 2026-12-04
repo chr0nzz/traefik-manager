@@ -104,11 +104,12 @@ async function generateApiKey() {
     if (!deviceName) { showToast(t('Enter a device name first.'), 'error'); return; }
     const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
     try {
-        const res = await fetch('/api/auth/apikey/generate', {
+        const res = await tmConfirmedFetch('/api/auth/apikey/generate', {
             method: 'POST',
             headers: { 'X-Requested-With': 'fetch', 'X-CSRF-Token': token, 'Content-Type': 'application/json' },
             body: JSON.stringify({ device_name: deviceName })
         });
+        if (!res) return;
         if (!res.ok) { showToast(await _errText(res, t('Failed to generate key.')), 'error'); return; }
         const json = await res.json();
         if (json.ok) {

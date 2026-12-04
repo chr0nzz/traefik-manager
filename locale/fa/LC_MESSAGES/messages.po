@@ -2827,6 +2827,9 @@ msgctxt "label"
 msgid "Confirm"
 msgstr "تأیید"
 
+msgid "Confirm it is you"
+msgstr ""
+
 msgid "Confirm new password"
 msgstr "تأیید گذرواژه جدید"
 
@@ -4316,8 +4319,17 @@ msgstr ""
 "نام و URL این ایجنت راه دور را وارد کنید. URL آدرسی است که TMA از این نمونه "
 "Traefik Manager در آن در دسترس است."
 
+msgid "Enter your password and two-factor code to confirm this action."
+msgstr ""
+
 msgid "Enter your password to access Traefik Manager."
 msgstr "برای دسترسی به Traefik Manager گذرواژه خود را وارد کنید."
+
+msgid "Enter your password to confirm this action."
+msgstr ""
+
+msgid "Enter your two-factor code to confirm this action."
+msgstr ""
 
 #. Used in the browser
 msgid "Entry Point"
@@ -10717,6 +10729,12 @@ msgstr "خروج از نشست‌های دیگر"
 msgid "Sign in"
 msgstr "ورود"
 
+msgid "Sign in again"
+msgstr ""
+
+msgid "Sign in again to confirm this action."
+msgstr ""
+
 #, python-format
 msgid "Sign in with %(oidc_display_name)s"
 msgstr "ورود با %(oidc_display_name)s"
@@ -11756,6 +11774,9 @@ msgstr ""
 "بک‌اند گواهی خود را برای نامی غیر از آدرس مقصد ارائه می‌دهد از آن استفاده "
 "کنید. serverName را از طریق یک serversTransport نام‌دار اضافه می‌کند."
 
+msgid "The password or two-factor code is incorrect."
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The port clients use for HTTP/3 when it differs from the one Traefik listens "
@@ -12245,6 +12266,11 @@ msgstr ""
 msgid "This Browser"
 msgstr "این مرورگر"
 
+msgid ""
+"This action cannot be confirmed with an API key on this server. Use the web "
+"interface."
+msgstr ""
+
 #, python-format
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
@@ -12466,6 +12492,9 @@ msgstr "توکن صادرشده توسط BotFather. به‌صورت رمزنگا
 #. Used in the browser
 msgid "Too Many Requests"
 msgstr "درخواست‌های بیش از حد"
+
+msgid "Too many failed confirmations. Try again later."
+msgstr ""
 
 msgid "Too many failed sign-in attempts. Try again later."
 msgstr "تلاش‌های ناموفق ورود بیش از حد است. بعداً دوباره تلاش کنید."
@@ -12964,6 +12993,12 @@ msgid "Two-factor authentication"
 msgstr "احراز هویت دومرحله‌ای"
 
 msgid ""
+"Two-factor authentication is on, but its secret cannot be read, so this "
+"action cannot be confirmed. Restore the secret encryption key, or set "
+"ADMIN_PASSWORD."
+msgstr ""
+
+msgid ""
 "Two-factor authentication is switched on for this account, but its secret "
 "cannot be read, so the code cannot be checked. Signing in with only a "
 "password is refused. Restore the secret encryption key, or set "
@@ -12973,6 +13008,9 @@ msgstr ""
 "بنابراین کد قابل بررسی نیست. ورود فقط با گذرواژه رد می‌شود. کلید رمزنگاری راز "
 "را بازیابی کنید یا برای بازیابی دسترسی ADMIN_PASSWORD را تنظیم کنید. برای "
 "جزئیات، لاگ سرور را ببینید."
+
+msgid "Two-factor code"
+msgstr ""
 
 #. Used in the browser
 msgctxt "label"
