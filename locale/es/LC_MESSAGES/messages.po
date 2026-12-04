@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-03 01:59-0500\n"
+"POT-Creation-Date: 2026-12-04 00:58-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1499,6 +1499,9 @@ msgstr "Todos los plugins al día"
 
 msgid "Allow any authenticated account"
 msgstr "Permitir cualquier cuenta autenticada"
+
+msgid "Allow certificate removal"
+msgstr ""
 
 msgid "Allow encoded backslash"
 msgstr "Permitir barra invertida codificada"
@@ -6661,6 +6664,9 @@ msgstr "Más"
 msgid "More filters"
 msgstr "Más filtros"
 
+msgid "More than one key has this preview, revoke it by id"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "More than one server and no health check - Traefik reports them all as up "
@@ -6695,6 +6701,12 @@ msgid ""
 msgstr ""
 "Monta el {traefik_yml} de Traefik en lectura y escritura para editar "
 "entrypoints, resolvers de certificados, plugins y proveedores desde aquí."
+
+#, python-format
+msgid ""
+"Mounts %(acme_json)s read-write so certificates can be removed from this "
+"agent. Also needs a restart method."
+msgstr ""
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -12013,6 +12025,11 @@ msgstr ""
 "El tiempo de espera de lectura de un router no debe ser mayor que el de "
 "escritura"
 
+#, python-format
+msgid ""
+"The request is larger than the agent accepts (%(limit)s MB, TMA_MAX_BODY_MB)"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The requests selected right now carry no router name. Clear the filters to "
@@ -14677,6 +14694,9 @@ msgstr "base de datos GeoIP del host"
 msgid "http provider"
 msgstr "proveedor http"
 
+msgid "id is required"
+msgstr ""
+
 #. Used in the browser
 msgctxt "label"
 msgid "idle"
@@ -15554,9 +15574,6 @@ msgstr "texto plano"
 msgid "plugins"
 msgstr "plugins"
 
-msgid "preview is required"
-msgstr "preview es obligatorio"
-
 #. Used in the browser
 msgid "private"
 msgstr "privada"
@@ -15979,6 +15996,10 @@ msgid ""
 msgstr ""
 "el registro de acceso está vacío, Traefik no ha atendido ninguna solicitud "
 "desde su última rotación"
+
+#, python-format
+msgid "the agent answered HTTP %(status)s"
+msgstr ""
 
 #. Used in the browser
 msgid "the decision scenario is not the same question"

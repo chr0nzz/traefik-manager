@@ -28,7 +28,7 @@ When a remote agent is active:
 - **Plugins** - Lists and manages the plugins declared under `experimental.plugins` in the agent's static config (requires `STATIC_CONFIG_PATH`). Install from a pasted snippet, edit and remove all work against the agent's `traefik.yml`; the generated middleware snippet is written to the agent config file you pick in the install form (default `plugin-middlewares.yml`).
 - **Backups** (Settings - Backups) - Shows the agent's local `.bak` files. The agent creates one automatically before every config write, and you can create a manual backup at any time. In the Git sub-tab, **Use Host Repository** has the Host push this agent's config to the Host's git repository on a dedicated branch (no agent-side git config needed); otherwise the agent stays autonomous via its `GIT_BACKUP_*` env vars. The Static Config sub-tab appears when the agent has `STATIC_CONFIG_PATH` set (or already has static backups) and lists the `traefik.yml` backups separately from the route config backups.
 - **Logs** - Shows the agent's access log when `ACCESS_LOG_PATH` is set on the agent. The installer sets it when it deploys Traefik alongside the agent.
-- **Certificates** - Shows certs from the agent's `acme.json` when `ACME_JSON_PATH` is set, and marks the ones nothing uses. The installer sets it when it deploys Traefik alongside the agent. To remove certificates on this server, mount its `acme.json` read-write and give the agent a `RESTART_METHOD`; the Certs tab reads both from the agent rather than assuming.
+- **Certificates** - Shows certs from the agent's `acme.json` when `ACME_JSON_PATH` is set, and marks the ones nothing uses. The installer sets it when it deploys Traefik alongside the agent. To remove certificates on this server, mount its `acme.json` read-write and give the agent a `RESTART_METHOD`; the Certs tab reads both from the agent rather than assuming. In the agent wizard, turn on **Allow certificate removal** to get a read-write mount in the generated compose.
 - **CrowdSec** - If the agent has `CROWDSEC_LAPI_URL` plus a bouncer key, machine credentials, or both, the CrowdSec tab shows that server's attack surface: who is hitting it, from which networks, which scenarios fired, what they were going after, and the bans in force. The Host needs no access to that CrowdSec instance - every call is proxied through the agent. See [CrowdSec on an agent](#crowdsec-on-an-agent).
 - **Settings sidebar** - Authentication, Connection, Notifications and the CrowdSec credentials sub-tab are hidden while an agent is active; they only apply to the Host. An **API Keys** entry appears under Remote for the agent's own keys. CrowdSec on an agent is configured with env vars on the agent itself, not from the Host UI.
 
@@ -309,9 +309,9 @@ A directory is read **one level deep**, not recursively. Point it at the folder 
 
 | Variable | Default | Description |
 |---|---|---|
-| `RESTART_METHOD` | - | `proxy`, `poison-pill`, or `socket`. `socket` talks to `/var/run/docker.sock`, so mount it into the agent |
+| `RESTART_METHOD` | - | `proxy`, `poison-pill`, or `socket` (any case). `socket` talks to `/var/run/docker.sock`, so mount it into the agent |
 | `TRAEFIK_CONTAINER` | `traefik` | Container name (used by `proxy` and `socket`) |
-| `DOCKER_HOST` | - | e.g. `tcp://socket-proxy:2375` (used by `proxy`) |
+| `DOCKER_HOST` | - | e.g. `tcp://socket-proxy:2375` or `unix:///var/run/docker.sock` (used by `proxy`) |
 | `SIGNAL_FILE_PATH` | - | e.g. `/signals/restart.sig` (used by `poison-pill`) |
 
 ### Running as a non-root user
@@ -363,6 +363,7 @@ Instead of configuring `GIT_BACKUP_*` on every agent, enable **Use Host Reposito
 |---|---|---|
 | `TMA_PORT` | `8090` | Listening port |
 | `TMA_RATE_LIMIT` | `300` | Requests per minute per IP on `/api/` (0 = disabled) |
+| `TMA_MAX_BODY_MB` | `10` | Largest request body the agent accepts, in MB (1 to 1024) |
 | `TMA_RESTART_LIMIT` | `3` | Traefik restarts per minute per IP, including certificate removals and `acme.json` restores. Only restarts that worked count. Calls through Traefik Manager share its IP and one count (0, `off`, `false` or `none` = disabled) |
 | `TMA_RESTART_TOTAL_LIMIT` | `10` | Traefik restarts per minute across all IPs (0, `off`, `false` or `none` = disabled) |
 | `TMA_DEBUG` | `false` | Log each failed Traefik API call (request URL and returned status) to the journal. Turn it on when a tab shows "could not load" and you need to see why, for example a `401` from an authenticated API |

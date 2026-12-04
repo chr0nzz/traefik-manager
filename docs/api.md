@@ -478,6 +478,15 @@ Whether this server can remove certificates from `acme.json`. Pass `?server=<age
 | `reason` | Why it is not available |
 | `paths` | acme.json files that would be edited |
 
+For an agent, `reason` also covers the agent itself:
+
+| Agent answer | `reason` |
+|---|---|
+| `404` | The agent is too old to manage certificates |
+| `401` | The agent refused the API key |
+| Other error | The agent's error, or the HTTP status |
+| No answer | Cannot reach agent |
+
 ### `POST /api/certs/delete`
 
 Remove certificate entries from `acme.json` and restart Traefik. Requires `available` above.
@@ -1233,7 +1242,7 @@ List active API keys. Full keys are never returned after generation.
 {
   "enabled": true,
   "count": 2,
-  "keys": [{ "name": "My Phone", "preview": "abcd1234...ef56", "created_at": "2026-04-03 12:00" }]
+  "keys": [{ "id": "k3f9a0c2d1b4e5f60", "name": "My Phone", "preview": "abcd1234...ef56", "created_at": "2026-04-03 12:00" }]
 }
 ```
 
@@ -1253,11 +1262,16 @@ Response: `{ "ok": true, "key": "8Kv2v1s...URL-safe token" }`
 
 ### `POST /api/auth/apikey/revoke`
 
-Revoke an API key by its preview string.
+Revoke an API key by its `id` from the status list.
 
 ```json
-{ "preview": "abcd1234...ef56" }
+{ "id": "k3f9a0c2d1b4e5f60" }
 ```
+
+| Body | Result |
+|---|---|
+| `id` | Revokes that key. `404` when no key has it |
+| `preview` only | Older clients. Revokes the key with that preview. `409` when more than one key shares it |
 
 ---
 
@@ -1366,11 +1380,26 @@ At most `RESTART_LIMIT` (default `3 per minute`) restarts per address and `RESTA
 
 ### `GET /api/static/status`
 
-Check whether Traefik is currently up. Used by the reconnect overlay after a restart.
+Whether Traefik is up, plus the static config and restart settings. Agents answer with the same fields.
 
 ```json
-{ "up": true }
+{
+  "up": true,
+  "configured": true,
+  "path": "/app/traefik.yml",
+  "restart_method": "proxy",
+  "traefik_container": "traefik",
+  "proxy_too_open": false,
+  "restart_error": ""
+}
 ```
+
+| Field | |
+|---|---|
+| `up` | Traefik API answers |
+| `configured` | `STATIC_CONFIG_PATH` is set |
+| `proxy_too_open` | The socket proxy also lists containers |
+| `restart_error` | Why the last restart failed. Agents only, always empty on the Host |
 
 ---
 

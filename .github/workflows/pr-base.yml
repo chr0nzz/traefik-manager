@@ -1,0 +1,22 @@
+name: PR base branch check
+
+on:
+  pull_request:
+    types: [opened, reopened, edited, synchronize]
+
+permissions: {}
+
+jobs:
+  enforce-dev-base:
+    if: github.actor != github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the base branch
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          if [ "$BASE" = "main" ]; then
+            echo "::error::This PR targets main, but all contributions go to dev. Retarget it: Edit (next to the PR title), then change the base branch to dev. No need to close or recreate the PR."
+            exit 1
+          fi
+          echo "PR targets $BASE - OK"

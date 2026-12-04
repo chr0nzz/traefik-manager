@@ -460,6 +460,7 @@ paths:
                     items:
                       type: object
                       properties:
+                        id: { type: string, example: "k3f9a0c2d1b4e5f60" }
                         name: { type: string, example: "My Phone" }
                         preview: { type: string, example: "abcd1234...ef56" }
                         created_at: { type: string, example: "2026-04-03 12:00" }
@@ -493,22 +494,28 @@ paths:
     post:
       tags: [Authentication]
       summary: Revoke API key
-      description: Revoke a specific API key by its preview string.
+      description: Revoke one API key by its `id`. `preview` is still accepted for older clients and is refused with 409 when more than one key shares it.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [preview]
               properties:
-                preview: { type: string, example: "abcd1234...ef56" }
+                id: { type: string, example: "k3f9a0c2d1b4e5f60" }
+                preview: { type: string, example: "abcd1234...ef56", deprecated: true }
       responses:
         "200":
           description: Success
           content:
             application/json:
               schema: { $ref: "#/components/schemas/OkResponse" }
+        "400":
+          description: Neither id nor preview given
+        "404":
+          description: No key has this id
+        "409":
+          description: More than one key has this preview
 
   /api/auth/oidc:
     get:
@@ -2104,8 +2111,8 @@ paths:
   /api/static/status:
     get:
       tags: [Static Config]
-      summary: Traefik up?
-      description: Check whether Traefik is currently up. Used by the reconnect overlay after a restart.
+      summary: Traefik and restart status
+      description: Whether Traefik is up, plus the static config and restart settings. Agents answer with the same fields.
       responses:
         "200":
           description: Status
@@ -2115,6 +2122,12 @@ paths:
                 type: object
                 properties:
                   up: { type: boolean }
+                  configured: { type: boolean, description: STATIC_CONFIG_PATH is set }
+                  path: { type: string }
+                  restart_method: { type: string }
+                  traefik_container: { type: string }
+                  proxy_too_open: { type: boolean }
+                  restart_error: { type: string, description: Why the last restart failed. Always empty on the Host }
 
   /api/static/section:
     post:
