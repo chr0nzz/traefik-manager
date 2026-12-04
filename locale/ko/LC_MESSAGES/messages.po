@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-03 01:48-0500\n"
+"POT-Creation-Date: 2026-12-04 00:10-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -11665,6 +11665,11 @@ msgstr "원격 서버에서 TMA가 실행 중인 공개 주소입니다."
 
 msgid "The read timeout of a router must not be longer than its write timeout"
 msgstr "라우터의 읽기 시간 제한은 쓰기 시간 제한보다 길 수 없습니다"
+
+#, python-format
+msgid ""
+"The request is larger than the agent accepts (%(limit)s MB, TMA_MAX_BODY_MB)"
+msgstr ""
 
 #. Used in the browser
 msgid ""

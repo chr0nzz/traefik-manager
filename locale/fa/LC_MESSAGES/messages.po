@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-03 01:48-0500\n"
+"POT-Creation-Date: 2026-12-04 00:10-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -11836,6 +11836,11 @@ msgstr "آدرس عمومی که TMA روی سرور راه دور در آن ا�
 
 msgid "The read timeout of a router must not be longer than its write timeout"
 msgstr "مهلت خواندن یک روتر نباید از مهلت نوشتن آن طولانی‌تر باشد"
+
+#, python-format
+msgid ""
+"The request is larger than the agent accepts (%(limit)s MB, TMA_MAX_BODY_MB)"
+msgstr ""
 
 #. Used in the browser
 msgid ""
