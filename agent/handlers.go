@@ -436,16 +436,28 @@ func (a *App) traefikContainer() string {
 	return "traefik"
 }
 
-func (a *App) dockerClient() (*http.Client, string) {
-	dockerHost := a.cfg.DockerHost
-	if a.cfg.RestartMethod == "socket" || dockerHost == "" {
-		return &http.Client{
-			Transport: &http.Transport{
-				DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
-					return net.Dial("unix", "/var/run/docker.sock")
-				},
+func unixDockerClient(socket string) *http.Client {
+	return &http.Client{
+		Transport: &http.Transport{
+			DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+				var d net.Dialer
+				return d.DialContext(ctx, "unix", socket)
 			},
-		}, "http://localhost"
+		},
+	}
+}
+
+func (a *App) dockerClient() (*http.Client, string) {
+	dockerHost := strings.TrimSpace(a.cfg.DockerHost)
+	if a.cfg.RestartMethod == "socket" || dockerHost == "" {
+		return unixDockerClient("/var/run/docker.sock"), "http://localhost"
+	}
+	if strings.HasPrefix(dockerHost, "unix://") {
+		socket := strings.TrimPrefix(dockerHost, "unix://")
+		if socket == "" {
+			socket = "/var/run/docker.sock"
+		}
+		return unixDockerClient(socket), "http://localhost"
 	}
 	h := strings.TrimRight(dockerHost, "/")
 	if strings.HasPrefix(h, "tcp://") {
