@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-04 00:26-0500\n"
+"POT-Creation-Date: 2026-12-04 00:42-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -6733,6 +6733,9 @@ msgstr "Ещё"
 #. Used in the browser
 msgid "More filters"
 msgstr "Другие фильтры"
+
+msgid "More than one key has this preview, revoke it by id"
+msgstr ""
 
 #. Used in the browser
 msgid ""
@@ -14762,6 +14765,9 @@ msgstr "база GeoIP хоста"
 msgid "http provider"
 msgstr "провайдер http"
 
+msgid "id is required"
+msgstr ""
+
 #. Used in the browser
 msgctxt "label"
 msgid "idle"
@@ -15643,9 +15649,6 @@ msgstr "без TLS"
 #. Used in the browser
 msgid "plugins"
 msgstr "плагины"
-
-msgid "preview is required"
-msgstr "preview обязателен"
 
 #. Used in the browser
 msgid "private"

@@ -1607,6 +1607,7 @@ def api_apikey_generate():
     key = secrets.token_urlsafe(32)
     preview = key[:8] + '...' + key[-4:]
     api_keys.append({
+        'id':         _settings.api_key_id({'hash': secrets.token_hex(16)}, {k.get('id') for k in api_keys}),
         'name':       device_name,
         'hash':       _hash_api_key(key),
         'preview':    preview,
@@ -1623,16 +1624,29 @@ def api_apikey_generate():
 @csrf_protect
 @login_required
 def api_apikey_revoke():
-    data = request.get_json(silent=True) or {}
-    preview = str(data.get('preview', '')).strip()
-    if not preview:
-        return jsonify({'ok': False, 'error': gettext('preview is required')}), 400
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        data = {}
+    key_id = str(data.get('id', '') or '').strip()
+    preview = str(data.get('preview', '') or '').strip()
+    if not key_id and not preview:
+        return jsonify({'ok': False, 'error': gettext('id is required')}), 400
     settings = load_settings()
-    api_keys = [k for k in settings.get('api_keys', []) if k.get('preview') != preview]
+    current = settings.get('api_keys', [])
+    if key_id:
+        matched = [k for k in current if k.get('id') == key_id]
+        if not matched:
+            return jsonify({'ok': False, 'error': gettext('Key not found')}), 404
+    else:
+        matched = [k for k in current if k.get('preview') == preview]
+        if len(matched) > 1:
+            return jsonify({'ok': False, 'error': gettext('More than one key has this preview, revoke it by id')}), 409
+    api_keys = [k for k in current if k not in matched]
     update_settings(otp_secret=settings['otp_secret'],
                     otp_enabled=settings['otp_enabled'],
                     api_keys=api_keys)
-    logger.info(f"API key revoked by {request.remote_addr}")
+    for k in matched:
+        logger.info(f"API key {k.get('name', '')!r} revoked by {request.remote_addr}")
     return jsonify({'ok': True})
 
 
@@ -1643,7 +1657,8 @@ def api_apikey_status():
     api_keys = settings.get('api_keys', [])
     return jsonify({
         'enabled': len(api_keys) > 0,
-        'keys': [{'name': k['name'], 'preview': k['preview'], 'created_at': k.get('created_at', '')} for k in api_keys],
+        'keys': [{'id': k.get('id', ''), 'name': k['name'], 'preview': k['preview'], 'created_at': k.get('created_at', '')}
+                 for k in api_keys],
         'count': len(api_keys),
     })
 
