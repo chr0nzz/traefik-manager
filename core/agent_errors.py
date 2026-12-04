@@ -29,6 +29,7 @@ MESSAGES = {
     'invalid_yaml': lambda p: gettext('Invalid YAML: %(error)s', error=p['detail']),
     'content_required': lambda p: gettext('No content provided'),
     'plugin_in_use': lambda p: gettext('%(name)s is still used by %(users)s. Delete those middlewares first', name=p['name'], users=p['users']),
+    'restart_rate_limited': lambda p: gettext('Traefik was restarted several times in a row. Try again in %(seconds)s s.', seconds=p['seconds']),
     'signal_file_missing': lambda p: gettext('SIGNAL_FILE_PATH not configured'),
     'signal_file_write_failed': lambda p: gettext('Failed to write the signal file: %(detail)s', detail=p['detail']),
     'docker_restart_failed': lambda p: gettext('Docker restart failed: %(detail)s', detail=p['detail']),

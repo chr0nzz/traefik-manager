@@ -20,6 +20,8 @@ type Config struct {
 	Port                      string
 	RateLimit                 int
 	MaxBodyBytes              int64
+	RestartLimit              int
+	RestartTotalLimit         int
 	TraefikAPIURL             string
 	TraefikAPIUser            string
 	TraefikAPIPassword        string
@@ -57,6 +59,7 @@ type Config struct {
 type App struct {
 	cfg        *Config
 	restart    restartState
+	restarts   restartLimiter
 	rl         *perIPLimiter
 	httpClient *http.Client
 	csClient   *http.Client
@@ -116,6 +119,14 @@ func envInt(key string, def int) int {
 	return def
 }
 
+func envLimit(key string, def int) int {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv(key))) {
+	case "off", "false", "none":
+		return 0
+	}
+	return envInt(key, def)
+}
+
 func envBool(key string, def bool) bool {
 	v := strings.ToLower(os.Getenv(key))
 	if v == "true" || v == "1" || v == "yes" {
@@ -133,6 +144,8 @@ func loadConfig() *Config {
 		Port:                      envOr("TMA_PORT", "8090"),
 		RateLimit:                 envInt("TMA_RATE_LIMIT", 300),
 		MaxBodyBytes:              int64(envIntRange("TMA_MAX_BODY_MB", 10, 1, 1024)) << 20,
+		RestartLimit:              envLimit("TMA_RESTART_LIMIT", 3),
+		RestartTotalLimit:         envLimit("TMA_RESTART_TOTAL_LIMIT", 10),
 		TraefikAPIURL:             envOr("TRAEFIK_API_URL", "http://traefik:8080"),
 		TraefikAPIUser:            os.Getenv("TRAEFIK_API_USER"),
 		TraefikAPIPassword:        os.Getenv("TRAEFIK_API_PASSWORD"),
