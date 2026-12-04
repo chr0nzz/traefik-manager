@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-03 01:53-0500\n"
+"POT-Creation-Date: 2026-12-04 00:42-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1506,6 +1506,9 @@ msgstr "Všechny pluginy aktuální"
 
 msgid "Allow any authenticated account"
 msgstr "Povolit jakýkoli ověřený účet"
+
+msgid "Allow certificate removal"
+msgstr ""
 
 msgid "Allow encoded backslash"
 msgstr "Povolit kódované zpětné lomítko"
@@ -6692,6 +6695,12 @@ msgid ""
 msgstr ""
 "Připojte svůj Traefik {traefik_yml} pro čtení i zápis, abyste odsud mohli "
 "upravovat vstupní body, resolvery certifikátů, pluginy a poskytovatele."
+
+#, python-format
+msgid ""
+"Mounts %(acme_json)s read-write so certificates can be removed from this "
+"agent. Also needs a restart method."
+msgstr ""
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -11964,6 +11973,11 @@ msgid "The read timeout of a router must not be longer than its write timeout"
 msgstr ""
 "Časový limit čtení routeru nesmí být delší než jeho časový limit zápisu"
 
+#, python-format
+msgid ""
+"The request is larger than the agent accepts (%(limit)s MB, TMA_MAX_BODY_MB)"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The requests selected right now carry no router name. Clear the filters to "
@@ -15932,6 +15946,10 @@ msgid ""
 "rotated"
 msgstr ""
 "access log je prázdný, Traefik od poslední rotace neobsloužil žádný požadavek"
+
+#, python-format
+msgid "the agent answered HTTP %(status)s"
+msgstr ""
 
 #. Used in the browser
 msgid "the decision scenario is not the same question"

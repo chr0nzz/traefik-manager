@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-03 01:53-0500\n"
+"POT-Creation-Date: 2026-12-04 00:42-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1532,6 +1532,9 @@ msgstr "Все плагины актуальны"
 
 msgid "Allow any authenticated account"
 msgstr "Разрешить любой аутентифицированный аккаунт"
+
+msgid "Allow certificate removal"
+msgstr ""
 
 msgid "Allow encoded backslash"
 msgstr "Разрешить закодированный обратный слеш"
@@ -6769,6 +6772,12 @@ msgid ""
 msgstr ""
 "Смонтируйте {traefik_yml} вашего Traefik для чтения и записи, чтобы изменять "
 "отсюда точки входа, резолверы сертификатов, плагины и провайдеры."
+
+#, python-format
+msgid ""
+"Mounts %(acme_json)s read-write so certificates can be removed from this "
+"agent. Also needs a restart method."
+msgstr ""
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -12071,6 +12080,11 @@ msgstr "Публичный адрес, по которому TMA работае�
 msgid "The read timeout of a router must not be longer than its write timeout"
 msgstr "Тайм-аут чтения роутера не должен быть больше его тайм-аута записи"
 
+#, python-format
+msgid ""
+"The request is larger than the agent accepts (%(limit)s MB, TMA_MAX_BODY_MB)"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The requests selected right now carry no router name. Clear the filters to "
@@ -16057,6 +16071,10 @@ msgid ""
 msgstr ""
 "журнал доступа пуст, Traefik не обработал ни одного запроса с последней "
 "ротации"
+
+#, python-format
+msgid "the agent answered HTTP %(status)s"
+msgstr ""
 
 #. Used in the browser
 msgid "the decision scenario is not the same question"
