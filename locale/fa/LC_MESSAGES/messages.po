@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-04 00:10-0500\n"
+"POT-Creation-Date: 2026-12-04 00:26-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1493,6 +1493,9 @@ msgstr "همه افزونه‌ها به‌روز هستند"
 
 msgid "Allow any authenticated account"
 msgstr "اجازه به هر حساب احراز هویت‌شده"
+
+msgid "Allow certificate removal"
+msgstr ""
 
 msgid "Allow encoded backslash"
 msgstr "اجازه به بک‌اسلش کدگذاری‌شده"
@@ -6620,6 +6623,12 @@ msgid ""
 msgstr ""
 "فایل {traefik_yml} مربوط به Traefik را به‌صورت خواندنی-نوشتنی mount کنید تا "
 "نقاط ورود، ریزالورهای گواهی، افزونه‌ها و ارائه‌دهنده‌ها را از اینجا ویرایش کنید."
+
+#, python-format
+msgid ""
+"Mounts %(acme_json)s read-write so certificates can be removed from this "
+"agent. Also needs a restart method."
+msgstr ""
 
 #. Used in the browser
 msgid "Moved Permanently"

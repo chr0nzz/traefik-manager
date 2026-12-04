@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-04 00:10-0500\n"
+"POT-Creation-Date: 2026-12-04 00:26-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1362,6 +1362,9 @@ msgid "All plugins current"
 msgstr ""
 
 msgid "Allow any authenticated account"
+msgstr ""
+
+msgid "Allow certificate removal"
 msgstr ""
 
 msgid "Allow encoded backslash"
@@ -6184,6 +6187,12 @@ msgstr ""
 msgid ""
 "Mount your Traefik {traefik_yml} read-write to edit entrypoints, "
 "certificate resolvers, plugins and providers from here."
+msgstr ""
+
+#, python-format
+msgid ""
+"Mounts %(acme_json)s read-write so certificates can be removed from this "
+"agent. Also needs a restart method."
 msgstr ""
 
 #. Used in the browser
