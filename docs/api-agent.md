@@ -42,7 +42,7 @@ TM handles authentication automatically when proxying calls through `/api/agents
 | POST | `/api/configs` | Write a dynamic config file (creates a `.bak` first, and refuses to write if that fails) - body: `{"name": "...", "content": "<yaml>"}`. The name must end in `.yml` or `.yaml` |
 | GET | `/api/static` | Read static config (requires `STATIC_CONFIG_PATH`) |
 | POST | `/api/static` | Write static config - body: `{"content": "<yaml>"}`. Answers `400` for empty or invalid YAML, and `409` with `inUseBy` when a removed plugin is still used by a middleware |
-| GET | `/api/static/status` | Restart method info, `proxy_too_open` (the socket proxy also lists containers) and `restart_error` (why the last restart failed, empty when it did not) |
+| GET | `/api/static/status` | `up` (Traefik API answers), `configured`, `path`, `restart_method`, `traefik_container`, `proxy_too_open` (the socket proxy also lists containers) and `restart_error` (why the last restart failed, empty when it did not) |
 | POST | `/api/static/restart` | Restart Traefik (requires `RESTART_METHOD`). Answers `500` when the Docker API cannot find the container or returns an error. A `403` from a restart-only socket proxy is accepted, the outcome shows in `restart_error` |
 | GET | `/api/crowdsec/decisions` | CrowdSec active decisions (requires CrowdSec config) |
 | POST | `/api/crowdsec/decisions` | Add a decision - body: `{"value": "<ip>", "type": "ban", "duration": "24h", "reason": "..."}`; `type` is `ban`, `captcha` or `bypass` |

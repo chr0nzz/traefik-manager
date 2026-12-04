@@ -1360,11 +1360,26 @@ Trigger a Traefik restart using the configured `RESTART_METHOD`. Returns `500` w
 
 ### `GET /api/static/status`
 
-Check whether Traefik is currently up. Used by the reconnect overlay after a restart.
+Whether Traefik is up, plus the static config and restart settings. Agents answer with the same fields.
 
 ```json
-{ "up": true }
+{
+  "up": true,
+  "configured": true,
+  "path": "/app/traefik.yml",
+  "restart_method": "proxy",
+  "traefik_container": "traefik",
+  "proxy_too_open": false,
+  "restart_error": ""
+}
 ```
+
+| Field | |
+|---|---|
+| `up` | Traefik API answers |
+| `configured` | `STATIC_CONFIG_PATH` is set |
+| `proxy_too_open` | The socket proxy also lists containers |
+| `restart_error` | Why the last restart failed. Agents only, always empty on the Host |
 
 ---
 
