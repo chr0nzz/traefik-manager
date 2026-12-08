@@ -2948,42 +2948,54 @@ def _restart_limits(text: str):
         return []
 
 
-def _restart_take(scope: str):
+def _restart_keys(scope: str):
     caller = get_remote_address()
+    for text, key in ((env.RESTART_LIMIT, f"{caller}/{scope}"), (env.RESTART_TOTAL_LIMIT, f"all/{scope}")):
+        for item in _restart_limits(text):
+            yield item, key
+
+
+def _restart_take(scope: str):
     taken, wait = [], 0
     with _restart_lock:
-        for text, key in ((env.RESTART_LIMIT, f"{caller}/{scope}"), (env.RESTART_TOTAL_LIMIT, f"all/{scope}")):
-            for item in _restart_limits(text):
-                try:
-                    ok = limiter.limiter.hit(item, 'traefik-restart', key)
-                except Exception as e:
-                    logger.debug(f"Restart limit check skipped: {e}")
-                    continue
-                try:
-                    expires = limiter.limiter.storage.get_expiry(item.key_for('traefik-restart', key))
-                except Exception:
-                    expires = None
-                taken.append((item, key, expires))
-                if not ok:
-                    reset, _left = limiter.limiter.get_window_stats(item, 'traefik-restart', key)
-                    wait = max(wait, max(1, int(math.ceil(reset - time.time()))))
+        for item, key in _restart_keys(scope):
+            try:
+                ok = limiter.limiter.hit(item, 'traefik-restart', key)
+            except Exception as e:
+                logger.debug(f"Restart limit check skipped: {e}")
+                continue
+            try:
+                expires = limiter.limiter.storage.get_expiry(item.key_for('traefik-restart', key))
+            except Exception:
+                expires = None
+            taken.append((item, key, expires))
+            if not ok:
+                reset, _left = limiter.limiter.get_window_stats(item, 'traefik-restart', key)
+                wait = max(wait, max(1, int(math.ceil(reset - time.time()))))
         if wait:
-            _restart_release(taken)
+            _restart_give_back(taken)
             return None, wait
     return taken, 0
 
 
-def _restart_release(taken):
+def _restart_give_back(taken):
+    give_back = getattr(limiter.limiter.storage, 'give_back', None)
+    if give_back is None:
+        return
     for item, key, expires in taken or []:
+        if expires is None:
+            continue
         try:
-            stored = item.key_for('traefik-restart', key)
-            if expires is None or limiter.limiter.storage.get_expiry(stored) != expires:
-                continue
-            if limiter.limiter.storage.get(stored) <= 0:
-                continue
-            limiter.limiter.storage.incr(stored, item.get_expiry(), amount=-1)
+            give_back(item.key_for('traefik-restart', key), expires)
         except Exception as e:
             logger.debug(f"Restart limit not released: {e}")
+
+
+def _restart_release(taken):
+    if not taken:
+        return
+    with _restart_lock:
+        _restart_give_back(taken)
 
 
 _restart_lock = threading.Lock()

@@ -19,6 +19,7 @@ class SharedStorage(Storage):
     def __init__(self, uri=None, wrap_exceptions=False, **options):
         super().__init__(uri, wrap_exceptions=wrap_exceptions, **options)
         self._memory = MemoryStorage()
+        self._memory_lock = threading.Lock()
         self._failed = False
 
     @property
@@ -90,7 +91,35 @@ class SharedStorage(Storage):
             data[key] = [count, expires]
             self._write(data)
             return count
-        return self._shared(op, lambda: self._memory.incr(key, expiry, amount))
+        return self._shared(op, lambda: self._memory_incr(key, expiry, amount))
+
+    def _memory_incr(self, key, expiry, amount):
+        if amount >= 0:
+            return self._memory.incr(key, expiry, amount)
+        with self._memory_lock:
+            current = self._memory.get(key)
+            taken = min(-amount, max(0, current))
+            if taken:
+                self._memory.storage[key] -= taken
+            return self._memory.get(key)
+
+    def give_back(self, key, expires):
+        def op():
+            data = self._read()
+            entry = data.get(key)
+            if not entry or entry[1] != expires or entry[0] <= 0:
+                return False
+            data[key] = [entry[0] - 1, entry[1]]
+            self._write(data)
+            return True
+
+        def memory():
+            with self._memory_lock:
+                if self._memory.get(key) <= 0 or self._memory.get_expiry(key) != expires:
+                    return False
+                self._memory.storage[key] -= 1
+                return True
+        return self._shared(op, memory)
 
     def get(self, key):
         if self._failed:
