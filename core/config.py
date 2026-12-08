@@ -301,18 +301,28 @@ def sanitize_go_templates(raw):
     return re.sub(r'\{\{[^}]*\}\}', _replace, raw), mapping
 
 
-def restore_go_templates(obj, mapping):
+def restore_go_templates(obj, mapping, _seen=None):
     if not mapping:
         return obj
     if isinstance(obj, str):
         for ph, orig in mapping.items():
             obj = obj.replace(ph, orig)
         return obj
+    if not isinstance(obj, (dict, list)):
+        return obj
+    seen = {} if _seen is None else _seen
+    if id(obj) in seen:
+        return seen[id(obj)]
     if isinstance(obj, dict):
-        return {k: restore_go_templates(v, mapping) for k, v in obj.items()}
-    if isinstance(obj, list):
-        return [restore_go_templates(item, mapping) for item in obj]
-    return obj
+        out = {}
+        seen[id(obj)] = out
+        for k, v in obj.items():
+            out[k] = restore_go_templates(v, mapping, seen)
+        return out
+    out = []
+    seen[id(obj)] = out
+    out.extend(restore_go_templates(item, mapping, seen) for item in obj)
+    return out
 
 
 _PROTO_SECTIONS = {

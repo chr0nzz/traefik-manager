@@ -177,3 +177,36 @@ def test_agent_routes_still_need_a_session(anon_client, agent, monkeypatch):
     r = anon_client.get('/api/agents/a1/routes')
     assert r.status_code in (401, 302)
     assert calls == []
+
+
+def _alias_bomb(levels=7):
+    lines = ['a0: &a0 ["{{ env \\"X\\" }}", b, c, d, e, f, g, h, i, j]']
+    for i in range(1, levels + 1):
+        refs = ', '.join([f'*a{i - 1}'] * 10)
+        lines.append(f'a{i}: &a{i} [{refs}]')
+    return '\n'.join(lines) + '\n' + GOOD
+
+
+def test_agent_alias_bomb_with_a_template_is_not_expanded(client, agent, monkeypatch):
+    import time
+    text = _alias_bomb()
+    start = time.monotonic()
+    parsed = cfg_mod.parse_config_text('bomb.yml', text)
+    assert time.monotonic() - start < 2
+    assert parsed.display['a0'][0] == '{{ env "X" }}'
+    assert parsed.display['a7'][0] is parsed.display['a7'][1]
+
+    def answer(method, url, **kw):
+        if url.endswith('/api/configs'):
+            return _Resp(200, {'files': [{'name': 'bomb.yml', 'content': text}]})
+        return _Resp(200, {'http': [], 'tcp': [], 'udp': [], 'complete': True})
+    monkeypatch.setattr(requests, 'request', answer)
+    start = time.monotonic()
+    r = client.get('/api/agents/a1/routes')
+    assert time.monotonic() - start < 5
+    assert r.status_code == 200
+    assert {'good', 'gooddb'} <= _names_any(r.get_json())
+
+
+def _names_any(body):
+    return {a['name'] for a in body['apps']}
