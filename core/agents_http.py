@@ -121,6 +121,13 @@ def _agent_load_configs(agent: dict) -> dict:
             result[f['name']] = {}
     return result
 
+def _agent_parsed_configs(agent: dict) -> list:
+    resp = _agent_request(agent, 'GET', '/api/configs')
+    resp.raise_for_status()
+    files = (resp.json() or {}).get('files') or []
+    return [config.parse_config_text(str(f.get('name') or ''), f.get('content'))
+            for f in files if isinstance(f, dict)]
+
 def _agent_write_config(agent: dict, filename: str, config_dict: dict):
     stream = StringIO()
     config.yaml.dump(config.strip_empty_sections(config_dict) if config_dict else {}, stream)

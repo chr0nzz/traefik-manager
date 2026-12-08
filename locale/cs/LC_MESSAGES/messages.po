@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-04 00:58-0500\n"
+"POT-Creation-Date: 2026-12-08 09:46-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
@@ -376,6 +376,10 @@ msgstr "%(product)s: je k dispozici verze v%(version)s, aktualizujte nyní"
 #, python-format
 msgid "%(provider)s routers found, the %(provider)s tab is now shown"
 msgstr "Nalezeny routery %(provider)s, karta %(provider)s se nyní zobrazuje"
+
+#, python-format
+msgid "%(section)s is not a map, so it is not shown"
+msgstr ""
 
 #, python-format
 msgid "%(server)s: %(message)s"
@@ -3114,6 +3118,9 @@ msgid ""
 msgstr ""
 "Routery, služby ani middleware se nepodařilo přečíst. Zkontrolujte "
 "TRAEFIK_API_URL a že je zapnuto api.insecure nebo trasa api@internal."
+
+msgid "Could not read this file"
+msgstr ""
 
 #. Used in the browser
 msgid "Could not remove the certificate"
@@ -11793,6 +11800,9 @@ msgid ""
 msgstr ""
 "Níže uvedený přehled vypisuje aktivní decisions, nikoli alerty, které je "
 "způsobily"
+
+msgid "The file is not a map of sections, so nothing in it is shown"
+msgstr ""
 
 #. Used in the browser
 msgid ""
