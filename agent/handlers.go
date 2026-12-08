@@ -175,14 +175,30 @@ func (a *App) traefikFetchProto(ctx context.Context, traefikPath string) (json.R
 	return json.RawMessage(out), nil
 }
 
+func (a *App) traefikFetchProtos(ctx context.Context, paths ...string) ([]json.RawMessage, []error) {
+	bodies := make([]json.RawMessage, len(paths))
+	errs := make([]error, len(paths))
+	var wg sync.WaitGroup
+	for i, p := range paths {
+		wg.Add(1)
+		go func(i int, p string) {
+			defer wg.Done()
+			bodies[i], errs[i] = a.traefikFetchProto(ctx, p)
+		}(i, p)
+	}
+	wg.Wait()
+	return bodies, errs
+}
+
 func (a *App) routersHandler(w http.ResponseWriter, r *http.Request) {
-	httpR, err := a.traefikFetchProto(r.Context(), "/api/http/routers")
+	bodies, errs := a.traefikFetchProtos(r.Context(), "/api/http/routers", "/api/tcp/routers", "/api/udp/routers")
+	httpR, err := bodies[0], errs[0]
 	if err != nil {
 		jsonErrorCode(w, "traefik_unavailable_at", map[string]any{"url": a.cfg.TraefikAPIURL, "detail": err.Error()}, "traefik unavailable at "+a.cfg.TraefikAPIURL+": "+err.Error(), http.StatusBadGateway)
 		return
 	}
-	tcpR, tcpErr := a.traefikFetchProto(r.Context(), "/api/tcp/routers")
-	udpR, udpErr := a.traefikFetchProto(r.Context(), "/api/udp/routers")
+	tcpR, tcpErr := bodies[1], errs[1]
+	udpR, udpErr := bodies[2], errs[2]
 	out := map[string]any{"http": httpR, "tcp": tcpR, "udp": udpR, "complete": tcpErr == nil && udpErr == nil}
 	if tcpErr != nil {
 		out["tcp_error"] = tcpErr.Error()
@@ -194,13 +210,13 @@ func (a *App) routersHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) servicesHandler(w http.ResponseWriter, r *http.Request) {
-	httpS, err := a.traefikFetchProto(r.Context(), "/api/http/services")
+	bodies, errs := a.traefikFetchProtos(r.Context(), "/api/http/services", "/api/tcp/services", "/api/udp/services")
+	httpS, err := bodies[0], errs[0]
 	if err != nil {
 		jsonErrorCode(w, "traefik_unavailable_at", map[string]any{"url": a.cfg.TraefikAPIURL, "detail": err.Error()}, "traefik unavailable at "+a.cfg.TraefikAPIURL+": "+err.Error(), http.StatusBadGateway)
 		return
 	}
-	tcpS, _ := a.traefikFetchProto(r.Context(), "/api/tcp/services")
-	udpS, _ := a.traefikFetchProto(r.Context(), "/api/udp/services")
+	tcpS, udpS := bodies[1], bodies[2]
 	jsonOK(w, map[string]json.RawMessage{"http": httpS, "tcp": tcpS, "udp": udpS})
 }
 
