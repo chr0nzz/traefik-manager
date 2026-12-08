@@ -15,6 +15,7 @@ import ipaddress
 import requests
 import urllib3
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 import click
 from flask import (Flask, render_template, request, redirect,
@@ -6305,17 +6306,19 @@ def _collect_file_services(configs):
 @app.route('/api/routes')
 @login_required
 def api_routes():
-    apps, middlewares = _build_all_apps(include_external=False, live_tls=True)
+    parsed = _rb.parse_config_files()
+    apps, middlewares = _build_all_apps(include_external=False, live_tls=True, parsed=parsed)
     return jsonify({'apps': apps, 'middlewares': middlewares,
-                    'configErrors': _get_config_parse_errors(),
-                    'services': _collect_file_services(load_config(_p) for _p in env.CONFIG_PATHS)})
+                    'configErrors': _cfg.parse_errors_from(parsed),
+                    'services': _collect_file_services(_p.services_view() for _p in parsed)})
 
 
 @app.route('/api/routes/all')
 @login_required
 def api_routes_all():
-    apps, middlewares = _build_all_apps(include_external=True, include_internal=True)
-    services = _collect_file_services(load_config(_p) for _p in env.CONFIG_PATHS)
+    parsed = _rb.parse_config_files()
+    apps, middlewares = _build_all_apps(include_external=True, include_internal=True, parsed=parsed)
+    services = _collect_file_services(_p.services_view() for _p in parsed)
     return jsonify({'apps': apps, 'middlewares': middlewares, 'services': services})
 
 
@@ -8629,12 +8632,23 @@ def api_mw_templates_delete(template_id):
 
 
 def _agent_routes_payload(agent, agent_id):
-    all_configs = _agent_load_configs(agent)
+    pool = ThreadPoolExecutor(max_workers=3)
+    try:
+        configs_job = pool.submit(_agent_load_configs, agent)
+        routers_job = pool.submit(_agent_request, agent, 'GET', '/api/traefik/routers')
+        services_job = pool.submit(_agent_request, agent, 'GET', '/api/traefik/services')
+        return _agent_routes_from(agent, agent_id, configs_job, routers_job, services_job)
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+
+
+def _agent_routes_from(agent, agent_id, configs_job, routers_job, services_job):
+    all_configs = configs_job.result()
 
     config_errors = []
     try:
-        r_resp = _agent_request(agent, 'GET', '/api/traefik/routers')
-        s_resp = _agent_request(agent, 'GET', '/api/traefik/services')
+        r_resp = routers_job.result()
+        s_resp = services_job.result()
         all_routers  = r_resp.json()  if r_resp.ok  else {}
         all_services = s_resp.json()  if s_resp.ok  else {}
         if r_resp.ok and all_routers.get('complete') is False:
@@ -8668,13 +8682,15 @@ def _agent_routes_payload(agent, agent_id):
             combined_udp.setdefault(k, v)
 
     apps, middlewares = [], []
+    owned_ledger = _rb._owned_ledger()
     for fname, config in all_configs.items():
         apps.extend(_build_apps(config, config_file=fname,
                                 extra_http_svcs=combined_http,
                                 extra_tcp_svcs=combined_tcp,
                                 extra_udp_svcs=combined_udp,
                                 api_svc_urls=svc_urls,
-                                agent_id=agent_id))
+                                agent_id=agent_id,
+                                owned_ledger=owned_ledger))
         middlewares.extend(_build_middlewares(config, config_file=fname))
 
     apps.extend(_build_external_routes(all_routers, svc_urls))
@@ -8686,7 +8702,7 @@ def _agent_routes_payload(agent, agent_id):
         if not store_key.startswith(prefix):
             continue
         row = _rb.disabled_app(store_key[len(prefix):], rdata, all_configs, combined_http,
-                               combined_tcp, combined_udp, agent_id=agent_id)
+                               combined_tcp, combined_udp, agent_id=agent_id, owned_ledger=owned_ledger)
         if row:
             apps.append(row)
 

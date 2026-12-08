@@ -450,6 +450,71 @@ def _load_config_display(path):
     return restore_go_templates(data, mapping) if mapping else data
 
 
+_SERVICE_SECTIONS = ('http', 'tcp', 'udp')
+
+
+class ParsedConfigFile:
+    __slots__ = ('path', 'exists', 'display', 'error', '_strict_exc', '_services')
+
+    def __init__(self, path):
+        self.path = path
+        self.exists = False
+        self.display = {}
+        self.error = None
+        self._strict_exc = None
+        self._services = {}
+
+    def services_view(self) -> dict:
+        if self._strict_exc is not None:
+            raise self._strict_exc
+        return self._services
+
+
+def _parse_error_line(exc) -> str:
+    msg = str(exc)
+    return next((l.strip() for l in msg.splitlines() if l.strip()), msg)
+
+
+def parse_config_file(path) -> ParsedConfigFile:
+    out = ParsedConfigFile(path)
+    if not os.path.exists(path):
+        return out
+    out.exists = True
+    with open(path, 'r') as f:
+        raw = f.read()
+    sanitized, mapping = sanitize_go_templates(raw)
+    try:
+        data = yaml.load(sanitized)
+    except Exception as e:
+        out.error = _parse_error_line(e)
+        out._strict_exc = e
+        _y2 = YAML()
+        _y2.allow_duplicate_keys = True
+        try:
+            data = _y2.load(sanitized)
+        except Exception:
+            return out
+        if data and isinstance(data, dict):
+            normalize_empty_sections(data)
+            out.display = restore_go_templates(data, mapping) if mapping else data
+        return out
+    if not data or not isinstance(data, dict):
+        return out
+    normalize_empty_sections(data)
+    try:
+        out._services = {sec: {'services': list(((data.get(sec) or {}).get('services') or {}))}
+                         for sec in _SERVICE_SECTIONS}
+    except Exception as e:
+        out._strict_exc = e
+    out.display = restore_go_templates(data, mapping) if mapping else data
+    return out
+
+
+def parse_errors_from(parsed) -> list:
+    return [{'file': os.path.basename(p.path), 'error': p.error}
+            for p in parsed if p.exists and p.error is not None]
+
+
 def _get_config_parse_errors():
     errors = []
     for p in env.CONFIG_PATHS:
