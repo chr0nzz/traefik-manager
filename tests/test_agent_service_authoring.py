@@ -18,6 +18,16 @@ class _FakeAgent:
         import copy
         return copy.deepcopy(self.files)
 
+    def parsed(self, agent):
+        from io import StringIO
+        from core import config as cfg_mod
+        out = []
+        for name, cfg in self.load(agent).items():
+            stream = StringIO()
+            cfg_mod.yaml.dump(cfg, stream)
+            out.append(cfg_mod.parse_config_text(name, stream.getvalue()))
+        return out
+
     def write(self, agent, filename, cfg):
         import copy
         self.files[filename] = copy.deepcopy(cfg)
@@ -29,6 +39,7 @@ def _install(monkeypatch):
     fake = _FakeAgent()
     import app as A
     monkeypatch.setattr(A, '_agent_load_configs', fake.load)
+    monkeypatch.setattr(A, '_agent_parsed_configs', fake.parsed)
     monkeypatch.setattr(A, '_agent_write_config', fake.write)
     return fake
 

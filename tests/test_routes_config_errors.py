@@ -180,7 +180,7 @@ def test_agent_routes_still_need_a_session(anon_client, agent, monkeypatch):
 
 
 def _alias_bomb(levels=7):
-    lines = ['a0: &a0 ["{{ env \\"X\\" }}", b, c, d, e, f, g, h, i, j]']
+    lines = ['a0: &a0 ["{{ .Name }}", b, c, d, e, f, g, h, i, j]']
     for i in range(1, levels + 1):
         refs = ', '.join([f'*a{i - 1}'] * 10)
         lines.append(f'a{i}: &a{i} [{refs}]')
@@ -193,7 +193,7 @@ def test_agent_alias_bomb_with_a_template_is_not_expanded(client, agent, monkeyp
     start = time.monotonic()
     parsed = cfg_mod.parse_config_text('bomb.yml', text)
     assert time.monotonic() - start < 2
-    assert parsed.display['a0'][0] == '{{ env "X" }}'
+    assert parsed.display['a0'][0] == '{{ .Name }}'
     assert parsed.display['a7'][0] is parsed.display['a7'][1]
 
     def answer(method, url, **kw):
