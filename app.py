@@ -229,6 +229,7 @@ _fetch_traefik_routers_and_services = _trae._fetch_traefik_routers_and_services
 _agent_by_id                 = _agen._agent_by_id
 _agent_request               = _agen._agent_request
 _agent_load_configs          = _agen._agent_load_configs
+_agent_parsed_configs        = _agen._agent_parsed_configs
 _agent_write_config          = _agen._agent_write_config
 _notifications = _noti._notifications
 _notif_lock    = _noti._notif_lock
@@ -6319,7 +6320,8 @@ def api_routes_all():
     parsed = _rb.parse_config_files()
     apps, middlewares = _build_all_apps(include_external=True, include_internal=True, parsed=parsed)
     services = _collect_file_services(_p.services_view() for _p in parsed)
-    return jsonify({'apps': apps, 'middlewares': middlewares, 'services': services})
+    return jsonify({'apps': apps, 'middlewares': middlewares, 'services': services,
+                    'configErrors': _cfg.parse_errors_from(parsed)})
 
 
 @app.route('/api/configs')
@@ -8634,7 +8636,7 @@ def api_mw_templates_delete(template_id):
 def _agent_routes_payload(agent, agent_id):
     pool = ThreadPoolExecutor(max_workers=3)
     try:
-        configs_job = pool.submit(_agent_load_configs, agent)
+        configs_job = pool.submit(_agent_parsed_configs, agent)
         routers_job = pool.submit(_agent_request, agent, 'GET', '/api/traefik/routers')
         services_job = pool.submit(_agent_request, agent, 'GET', '/api/traefik/services')
         return _agent_routes_from(agent, agent_id, configs_job, routers_job, services_job)
@@ -8643,9 +8645,10 @@ def _agent_routes_payload(agent, agent_id):
 
 
 def _agent_routes_from(agent, agent_id, configs_job, routers_job, services_job):
-    all_configs = configs_job.result()
+    parsed = configs_job.result()
+    all_configs = {p.path: p.display for p in parsed}
 
-    config_errors = []
+    config_errors = _cfg.parse_errors_from(parsed)
     try:
         r_resp = routers_job.result()
         s_resp = services_job.result()

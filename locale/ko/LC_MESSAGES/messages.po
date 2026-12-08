@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-04 00:58-0500\n"
+"POT-Creation-Date: 2026-12-08 09:46-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -354,6 +354,10 @@ msgstr "%(product)s v%(version)s 사용 가능 - 지금 업데이트"
 #, python-format
 msgid "%(provider)s routers found, the %(provider)s tab is now shown"
 msgstr "%(provider)s 라우터를 찾아 %(provider)s 탭을 표시합니다"
+
+#, python-format
+msgid "%(section)s is not a map, so it is not shown"
+msgstr ""
 
 #, python-format
 msgid "%(server)s: %(message)s"
@@ -3012,6 +3016,9 @@ msgid ""
 msgstr ""
 "라우터, 서비스 또는 미들웨어를 읽지 못했습니다. TRAEFIK_API_URL을 확인하고 "
 "api.insecure 또는 api@internal 라우트가 활성화되어 있는지 확인하세요."
+
+msgid "Could not read this file"
+msgstr ""
 
 #. Used in the browser
 msgid "Could not remove the certificate"
@@ -11497,6 +11504,9 @@ msgid ""
 "The feed below is listing active decisions rather than the alerts that "
 "caused them"
 msgstr "아래 피드에는 조치를 일으킨 경고 대신 활성 조치가 표시됩니다"
+
+msgid "The file is not a map of sections, so nothing in it is shown"
+msgstr ""
 
 #. Used in the browser
 msgid ""

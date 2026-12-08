@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-04 00:58-0500\n"
+"POT-Creation-Date: 2026-12-08 09:46-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -320,6 +320,10 @@ msgstr "%(product)s v%(version)s 已可用：立即更新"
 #, python-format
 msgid "%(provider)s routers found, the %(provider)s tab is now shown"
 msgstr "发现 %(provider)s 路由器，现已显示 %(provider)s 标签页"
+
+#, python-format
+msgid "%(section)s is not a map, so it is not shown"
+msgstr ""
 
 #, python-format
 msgid "%(server)s: %(message)s"
@@ -2911,6 +2915,9 @@ msgid ""
 msgstr ""
 "无法读取路由器、服务或中间件。请检查 TRAEFIK_API_URL，并确认已启用 "
 "api.insecure 或 api@internal 路由。"
+
+msgid "Could not read this file"
+msgstr ""
 
 #. Used in the browser
 msgid "Could not remove the certificate"
@@ -11126,6 +11133,9 @@ msgid ""
 "The feed below is listing active decisions rather than the alerts that "
 "caused them"
 msgstr "下方的信息流列出的是活动决策，而非引发它们的告警"
+
+msgid "The file is not a map of sections, so nothing in it is shown"
+msgstr ""
 
 #. Used in the browser
 msgid ""

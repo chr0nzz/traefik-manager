@@ -67,20 +67,21 @@ def _legacy_routes():
 def _legacy_routes_all():
     apps, middlewares = rb._build_all_apps(include_external=True, include_internal=True)
     return {'apps': apps, 'middlewares': middlewares,
-            'services': A._collect_file_services(cfg_mod.load_config(p) for p in env.CONFIG_PATHS)}
+            'services': A._collect_file_services(cfg_mod.load_config(p) for p in env.CONFIG_PATHS),
+            'configErrors': cfg_mod._get_config_parse_errors()}
 
 
 def _same(client, path, legacy):
-    try:
-        expected = json.loads(A.app.json.dumps(legacy()))
-    except Exception:
-        expected = None
+    expected = json.loads(A.app.json.dumps(legacy()))
     r = client.get(path)
-    if expected is None:
-        assert r.status_code == 500
-    else:
-        assert r.status_code == 200
-        assert r.get_json() == expected
+    assert r.status_code == 200
+    assert r.get_json() == expected
+
+
+def _reported(client, path):
+    r = client.get(path)
+    assert r.status_code == 200
+    assert [e['file'] for e in r.get_json()['configErrors']] == ['f2.yml']
 
 
 def test_routes_parse_each_config_file_once(client, files, monkeypatch):
@@ -131,10 +132,15 @@ def test_routes_match_the_previous_response(client, files, monkeypatch, case):
         import os
         os.unlink(target)
     else:
+        with open(target) as f:
+            text = edits[case](f.read())
         with open(target, 'w') as f:
-            f.write(edits[case](open(target).read()))
-    _same(client, '/api/routes', _legacy_routes)
-    _same(client, '/api/routes/all', _legacy_routes_all)
+            f.write(text)
+    for path, legacy in (('/api/routes', _legacy_routes), ('/api/routes/all', _legacy_routes_all)):
+        if case in ('broken', 'duplicate', 'services_list', 'bad_section'):
+            _reported(client, path)
+        else:
+            _same(client, path, legacy)
 
 
 def test_routes_report_the_same_parse_errors_as_before(files):

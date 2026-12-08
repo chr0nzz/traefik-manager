@@ -141,6 +141,16 @@ All managed routes and middlewares from every loaded config file.
 
 `services` lists the service names defined in the config files, per protocol - what `serviceRef` accepts.
 
+`configErrors` lists problems in the config files. Routes from the other files are still returned.
+
+| Problem | `error` | From that file |
+|---|---|---|
+| YAML does not parse | First line of the parser error | Nothing |
+| Duplicate key | First line of the parser error | Everything, read with the first value of each key |
+| `http`, `tcp`, `udp`, `tls` or a section in them (`routers`, `services`, ...) is not a map | `<section> is not a map, so it is not shown` | Everything except that section |
+| The file is not a map | `The file is not a map of sections, so nothing in it is shown` | Nothing |
+| The file cannot be read | `Could not read this file` | Nothing |
+
 When multiple config files are loaded, route `id` is prefixed as `configFile::name`. Strip the prefix before using the name as a YAML key.
 
 **Route object**
@@ -179,7 +189,7 @@ edit it. For a composite, `passHostHeader` and friends are read from the first g
 
 ### `GET /api/routes/all`
 
-Same shape as `GET /api/routes`, minus `configErrors`, and nothing is filtered out: routes from other Traefik providers (Docker, Kubernetes, and the rest) are enriched from the live Traefik API, and Traefik's own `@internal` routers are included.
+Same shape as `GET /api/routes`, and nothing is filtered out: routes from other Traefik providers (Docker, Kubernetes, and the rest) are enriched from the live Traefik API, and Traefik's own `@internal` routers are included.
 
 Use this for everything Traefik is serving, and `/api/routes` for only what this instance manages in its own config files.
 
@@ -2139,7 +2149,7 @@ Routes and middlewares on that agent, in the same shape as [`GET /api/routes`](#
 }
 ```
 
-If the agent's Traefik API is unreachable, routes from its config files are still returned and the failure appears in `configErrors`.
+If the agent's Traefik API is unreachable, routes from its config files are still returned and the failure appears in `configErrors`. Config files that fail to parse are listed there too, as on [`GET /api/routes`](#get-api-routes).
 
 If the agent itself cannot be reached, returns `502` with an `error` that names the cause, such as `Cannot reach agent (connection refused)` or `Cannot reach agent (DNS name agent.example.com does not resolve)`. A certificate Traefik Manager does not trust returns `TLS verification failed - the agent certificate is not trusted by Traefik Manager` with the verification reason in parentheses. An agent that accepts the connection but does not answer in time returns `504`.
 

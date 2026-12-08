@@ -1016,6 +1016,9 @@ paths:
 
         `id` is prefixed as `configFile::name` when multiple config files are loaded (e.g. `routes.yml::my-app`).
         Strip the prefix before using the name as a YAML key.
+
+        A config file that fails to parse, or a section in it that is not a map, is left out
+        and listed in `configErrors`. Routes from the other files are still returned.
       responses:
         "200":
           description: Routes and middlewares
@@ -1030,6 +1033,13 @@ paths:
                   middlewares:
                     type: array
                     items: { $ref: "#/components/schemas/Middleware" }
+                  configErrors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        file: { type: string }
+                        error: { type: string }
 
   /api/routes/{route_id}/toggle:
     post:
@@ -2591,7 +2601,8 @@ paths:
         so a client can render either without special-casing.
 
         If the agent's Traefik API cannot be reached, routes from its config files
-        are still returned and the failure is reported in `configErrors`.
+        are still returned and the failure is reported in `configErrors`. A config file
+        that fails to parse is listed there too, as on `/api/routes`.
       parameters:
         - name: agent_id
           in: path
@@ -2976,7 +2987,7 @@ paths:
 
         Use this when you want a complete picture of everything Traefik is serving. Use
         `/api/routes` when you only want the routes this instance manages in its dynamic
-        config files. Unlike `/api/routes`, this endpoint does not return `configErrors`.
+        config files. Config file errors are listed in `configErrors`, as on `/api/routes`.
       responses:
         "200":
           description: All routes and middlewares
@@ -2991,6 +3002,13 @@ paths:
                   middlewares:
                     type: array
                     items: { $ref: "#/components/schemas/Middleware" }
+                  configErrors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        file: { type: string }
+                        error: { type: string }
 
   /api/diagnostics/client-ip:
     get:
