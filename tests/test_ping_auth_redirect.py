@@ -75,12 +75,27 @@ def test_a_dead_backend_behind_forward_auth_is_down(probe):
         front.close()
 
 
-def test_a_backend_that_cannot_be_reached_is_reported_unverified_not_down(probe):
+@pytest.fixture
+def no_dns(monkeypatch):
+    real = socket.getaddrinfo
+    asked = []
+
+    def lookup(host, *args, **kwargs):
+        if str(host).rstrip('.').endswith('.invalid'):
+            asked.append(host)
+            raise socket.gaierror(socket.EAI_NONAME, 'Name or service not known')
+        return real(host, *args, **kwargs)
+    monkeypatch.setattr(socket, 'getaddrinfo', lookup)
+    return asked
+
+
+def test_a_backend_that_cannot_be_reached_is_reported_unverified_not_down(probe, no_dns):
     front = _Server(302, 'https://auth.example.com/outpost')
     try:
         r = probe(front.url, 'http://no-such-host.invalid:8080')
         assert r['ok'] is True and r['unverified'] is True, r
         assert 'auth.example.com' in r['note'] and 'no-such-host' in r['note'], r['note']
+        assert no_dns, 'the backend name must be looked up through the stubbed resolver'
         r2 = probe(front.url)
         assert r2['ok'] is True and r2['unverified'] is True and 'no address to check' in r2['note'], r2
     finally:
