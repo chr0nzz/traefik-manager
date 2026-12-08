@@ -433,3 +433,51 @@ def test_a_config_restore_is_not_refused_when_certificate_changes_used_the_limit
                     environ_base={'REMOTE_ADDR': '198.51.100.44'})
     assert r.status_code == 200, r.get_json()
     assert seen[-1].endswith(name)
+
+
+def test_the_memory_fallback_never_counts_below_zero(tmp_path, monkeypatch):
+    from core import rate_store
+    monkeypatch.setattr(rate_store.env, 'CONFIG_DIR', str(tmp_path / 'missing' / 'config'))
+    store = rate_store.SharedStorage()
+    assert store.incr('k', 60, amount=-1) == 0
+    assert store.get('k') == 0
+    assert store.incr('k', 60) == 1
+
+
+def test_a_window_ending_during_a_give_back_adds_no_restart(client, restarts, monkeypatch, tmp_path):
+    import time as _time
+    monkeypatch.setattr(tm.env, 'CONFIG_DIR', str(tmp_path / 'missing' / 'config'))
+    storage = tm.limiter.limiter.storage
+    with tm.app.test_request_context(environ_base={'REMOTE_ADDR': '198.51.100.33'}):
+        taken, wait = tm._restart_take('host')
+    assert taken and not wait
+    real = _time.time
+    later = {'on': False}
+    monkeypatch.setattr(_time, 'time', lambda: real() + (61 if later['on'] else 0))
+    real_get = storage.get
+
+    def get_then_end_window(key):
+        value = real_get(key)
+        later['on'] = True
+        return value
+    monkeypatch.setattr(storage, 'get', get_then_end_window)
+    tm._restart_release(taken)
+    later['on'] = True
+    monkeypatch.setattr(storage, 'get', real_get)
+    for item, key, _expires in taken:
+        assert storage._memory.get(item.key_for('traefik-restart', key)) >= 0
+    codes = [_restart(client, '198.51.100.33').status_code for _ in range(4)]
+    assert codes == [200, 200, 200, 429], codes
+
+
+def test_an_agent_that_reports_a_restart_on_an_uncounted_path_is_counted(client, old_agent):
+    seen, reply = old_agent
+    reply['body'] = {'ok': True, 'restarted': True}
+    for _ in range(3):
+        r = client.post('/api/agents/proxy/a1/restore/certs.yml.20260914_101010.bak', headers=HDR, json={},
+                        environ_base={'REMOTE_ADDR': '198.51.100.45'})
+        assert r.status_code == 200, r.get_json()
+    r = client.post('/api/agents/proxy/a1/traefik/certs/delete', headers=HDR, json={},
+                    environ_base={'REMOTE_ADDR': '198.51.100.45'})
+    assert r.status_code == 429, r.get_json()
+    assert len(seen) == 3
