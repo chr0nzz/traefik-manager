@@ -22,6 +22,7 @@ curl -fsSL https://get-traefik.xyzlab.dev | bash
 | `tm doctor` | Checks Docker, ports, DNS, `acme.json`, socket proxy settings, health endpoints, CrowdSec |
 | `tm uninstall` | Stops the services and removes the files tm wrote, keeping any you changed. `--purge` also removes configs, data and volumes |
 | `tm uninstall --self` | Removes `tm` itself. Any installs keep running, they just stop being managed |
+| `tm forget [dir]` | Removes an install from the list `tm` knows about. Its files and services stay. Pass `--dir` later to use it again |
 | `tm self-update` | Updates `tm` itself |
 
 Commands find the install from `--dir` or `TM_DIR`, then the current directory, then the installs `tm` already knows about.
@@ -34,6 +35,8 @@ Commands find the install from `--dir` or `TM_DIR`, then the current directory, 
 | Current directory | The directory, `.tm`, `.tm/state.yml` and `docker-compose.yml` belong to you or root, are not symbolic links, and only their owner can change them. Group write is accepted for the owner's private group. Otherwise `tm` stops and asks for `--dir` |
 | `~/.config/tm/installs.yml`, `TM_REGISTRY` | The file belongs to you or root and only its owner can change it. Otherwise `tm` stops and asks for `--dir` |
 | `/etc/traefik-manager/tm-state.yml`, `/etc/traefik-manager-agent/tm-state.yml` | Your list of installs is empty. The same rules apply |
+
+With several known installs, `tm` asks which one to use, or which one to stop listing. Without a terminal it lists them and stops: pass `--dir`, or run `tm forget --dir <dir>`. For an agent binary or native install, `--dir` is the directory of its state file, for example `--dir /etc/traefik-manager-agent`. A forgotten install stays off the list, also when the list is empty, until a `tm` command with `--dir` changes it.
 
 | Case | What to do |
 |---|---|
