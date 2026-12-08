@@ -2978,6 +2978,15 @@ def _restart_take(scope: str):
     return taken, 0
 
 
+def _restart_note(scope: str):
+    with _restart_lock:
+        for item, key in _restart_keys(scope):
+            try:
+                limiter.limiter.hit(item, 'traefik-restart', key)
+            except Exception as e:
+                logger.debug(f"Restart not counted: {e}")
+
+
 def _restart_give_back(taken):
     give_back = getattr(limiter.limiter.storage, 'give_back', None)
     if give_back is None:
@@ -9142,6 +9151,8 @@ def api_agents_proxy(agent_id, path):
             raise
         if restart_taken and (not _agent_restarted(resp) if cert_change else resp.status_code >= 400):
             _restart_release(restart_taken)
+        elif restart_taken is None and request.method != 'GET' and _agent_restarted(resp):
+            _restart_note(f"agent/{agent.get('id', agent_id)}")
         if (request.method in ('POST', 'PUT', 'DELETE') and resp.status_code < 400
                 and not agent_path.startswith('/api/backup/git')
                 and any(agent_path.startswith(x) for x in ('/api/configs', '/api/routes', '/api/middlewares', '/api/static', '/api/restore/', '/api/backup/'))):

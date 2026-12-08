@@ -469,3 +469,15 @@ def test_a_window_ending_during_a_give_back_adds_no_restart(client, restarts, mo
     codes = [_restart(client, '198.51.100.33').status_code for _ in range(4)]
     assert codes == [200, 200, 200, 429], codes
 
+
+def test_an_agent_that_reports_a_restart_on_an_uncounted_path_is_counted(client, old_agent):
+    seen, reply = old_agent
+    reply['body'] = {'ok': True, 'restarted': True}
+    for _ in range(3):
+        r = client.post('/api/agents/proxy/a1/restore/certs.yml.20260914_101010.bak', headers=HDR, json={},
+                        environ_base={'REMOTE_ADDR': '198.51.100.45'})
+        assert r.status_code == 200, r.get_json()
+    r = client.post('/api/agents/proxy/a1/traefik/certs/delete', headers=HDR, json={},
+                    environ_base={'REMOTE_ADDR': '198.51.100.45'})
+    assert r.status_code == 429, r.get_json()
+    assert len(seen) == 3
