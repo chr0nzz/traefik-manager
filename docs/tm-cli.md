@@ -36,7 +36,7 @@ Commands find the install from `--dir` or `TM_DIR`, then the current directory, 
 | `~/.config/tm/installs.yml`, `TM_REGISTRY` | The file belongs to you or root and only its owner can change it. Otherwise `tm` stops and asks for `--dir` |
 | `/etc/traefik-manager/tm-state.yml`, `/etc/traefik-manager-agent/tm-state.yml` | Your list of installs is empty. The same rules apply |
 
-With several known installs, `tm` asks which one to use, or which one to stop listing. Without a terminal it lists them and stops: pass `--dir`, or run `tm forget --dir <dir>`. For an agent binary or native install, `--dir` is the directory of its state file, for example `--dir /etc/traefik-manager-agent`.
+With several known installs, `tm` asks which one to use, or which one to stop listing. Without a terminal it lists them and stops: pass `--dir`, or run `tm forget --dir <dir>`. For an agent binary or native install, `--dir` is the directory of its state file, for example `--dir /etc/traefik-manager-agent`. A forgotten install stays off the list, also when the list is empty, until a `tm` command with `--dir` changes it.
 
 | Case | What to do |
 |---|---|
