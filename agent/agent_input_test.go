@@ -228,6 +228,7 @@ func TestJSONStringCostMatchesTheEncoder(t *testing.T) {
 	}
 	cases = append(cases, string(all))
 	for _, s := range cases {
+		s = validLogLine(s)
 		var buf bytes.Buffer
 		if err := json.NewEncoder(&buf).Encode(s); err != nil {
 			t.Fatal(err)
@@ -235,6 +236,15 @@ func TestJSONStringCostMatchesTheEncoder(t *testing.T) {
 		if want := buf.Len() - 3; jsonStringCost(s) != want {
 			t.Fatalf("%q: cost %d want %d", s, jsonStringCost(s), want)
 		}
+	}
+}
+
+func TestValidLogLineReplacesEachInvalidByte(t *testing.T) {
+	if got := validLogLine("a\xff\xfeb\xc3"); got != "a\uFFFD\uFFFDb\uFFFD" {
+		t.Fatalf("got %q", got)
+	}
+	if got := validLogLine("caf\u00e9"); got != "caf\u00e9" {
+		t.Fatalf("got %q", got)
 	}
 }
 

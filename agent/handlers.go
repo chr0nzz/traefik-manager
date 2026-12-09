@@ -2388,6 +2388,24 @@ func (a *App) logsHandler(w http.ResponseWriter, r *http.Request) {
 	jsonOK(w, map[string]any{"lines": tailLogLines(f, info.Size(), linesReq, logMaxBytes)})
 }
 
+func validLogLine(s string) string {
+	if utf8.ValidString(s) {
+		return s
+	}
+	var b strings.Builder
+	b.Grow(len(s) + 8)
+	for i := 0; i < len(s); {
+		r, size := utf8.DecodeRuneInString(s[i:])
+		if r == utf8.RuneError && size == 1 {
+			b.WriteString("\uFFFD")
+		} else {
+			b.WriteString(s[i : i+size])
+		}
+		i += size
+	}
+	return b.String()
+}
+
 func jsonStringCost(s string) int {
 	n := 0
 	for i := 0; i < len(s); {
@@ -2422,7 +2440,7 @@ func tailLogLines(f io.ReaderAt, size int64, limit int, maxBytes int) []string {
 	used := 0
 	done := limit < 1
 	emit := func(raw []byte) {
-		line := strings.TrimSpace(string(raw))
+		line := validLogLine(strings.TrimSpace(string(raw)))
 		if line == "" {
 			return
 		}
