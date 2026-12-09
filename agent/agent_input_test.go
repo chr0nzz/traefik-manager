@@ -160,6 +160,84 @@ func TestLogsStopsAtTheByteCap(t *testing.T) {
 	}
 }
 
+func TestLogsEncodedSizeStaysWithinTheCap(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "access.log")
+	line := bytes.Repeat([]byte{0xff}, 1000)
+	var b bytes.Buffer
+	for i := 0; i < 25000; i++ {
+		b.Write(line)
+		b.WriteByte('\n')
+	}
+	if err := os.WriteFile(path, b.Bytes(), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	w := getLogs(&App{cfg: &Config{AccessLogPath: path}}, "?lines=50000")
+	lines := logLines(t, w)
+	if len(lines) == 0 || len(lines) != logMaxBytes/3000 {
+		t.Fatalf("got %d lines", len(lines))
+	}
+	if w.Body.Len() > logMaxBytes+3*logMaxLines+(1<<16) {
+		t.Fatalf("response is %d bytes", w.Body.Len())
+	}
+}
+
+func TestLogsHTMLCharactersCountAsEscaped(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "access.log")
+	line := strings.Repeat("<>&", 1000)
+	var b strings.Builder
+	for i := 0; i < 2000; i++ {
+		b.WriteString(line)
+		b.WriteString("\n")
+	}
+	if err := os.WriteFile(path, []byte(b.String()), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	w := getLogs(&App{cfg: &Config{AccessLogPath: path}}, "?lines=50000")
+	if n := len(logLines(t, w)); n != logMaxBytes/18000 {
+		t.Fatalf("got %d lines", n)
+	}
+	if w.Body.Len() > logMaxBytes+3*logMaxLines+(1<<16) {
+		t.Fatalf("response is %d bytes", w.Body.Len())
+	}
+}
+
+func TestLogsASCIILinesKeepTheirCount(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "access.log")
+	var b strings.Builder
+	for i := 0; i < 60000; i++ {
+		fmt.Fprintf(&b, "%05d %s\n", i, strings.Repeat("a", 300))
+	}
+	if err := os.WriteFile(path, []byte(b.String()), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	lines := logLines(t, getLogs(&App{cfg: &Config{AccessLogPath: path}}, "?lines=50000"))
+	if len(lines) != 50000 || !strings.HasPrefix(lines[0], "10000 ") || !strings.HasPrefix(lines[49999], "59999 ") {
+		t.Fatalf("got %d lines", len(lines))
+	}
+}
+
+func TestJSONStringCostMatchesTheEncoder(t *testing.T) {
+	cases := []string{
+		"", "plain", "\"q\" \\ /", "<a href=x>&amp;</a>", "\b\f\n\r\t\x00\x01\x1f\x7f",
+		"caf\u00e9 \u4e2d \U0001F600", "\u2028\u2029", "\xff\xfe bad \xc3", "\xe2\x82", "\xed\xa0\x80",
+		string(bytes.Repeat([]byte{0xff}, 1000)),
+	}
+	all := make([]byte, 256)
+	for i := range all {
+		all[i] = byte(i)
+	}
+	cases = append(cases, string(all))
+	for _, s := range cases {
+		var buf bytes.Buffer
+		if err := json.NewEncoder(&buf).Encode(s); err != nil {
+			t.Fatal(err)
+		}
+		if want := buf.Len() - 3; jsonStringCost(s) != want {
+			t.Fatalf("%q: cost %d want %d", s, jsonStringCost(s), want)
+		}
+	}
+}
+
 func TestLogsOneHugeLineIsNotBuffered(t *testing.T) {
 	data := []byte("small\n" + strings.Repeat("y", 3000))
 	got := tailLogLines(bytes.NewReader(data), int64(len(data)), 10, 1000)

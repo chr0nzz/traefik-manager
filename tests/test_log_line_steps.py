@@ -222,6 +222,33 @@ def test_byte_cap_counts_every_line(tmp_path, monkeypatch):
     assert [g[:3] for g in got] == ['007', '008', '009']
 
 
+def test_host_encoded_size_stays_within_the_cap(client, tmp_path, monkeypatch):
+    p = tmp_path / 'access.log'
+    p.write_bytes((b'\xff' * 1000 + b'\n') * 25000)
+    monkeypatch.setenv('ACCESS_LOG_PATH', str(p))
+    settings_mod.update_settings(log_line_steps=[5000, 10000, 25000, 50000])
+    r = client.get('/api/traefik/logs?lines=50000')
+    assert len(r.get_json()['lines']) == log_tail.MAX_BYTES // 6000
+    assert len(r.get_data()) < log_tail.MAX_BYTES + 3 * 50000 + (1 << 16)
+
+
+@pytest.mark.parametrize('text', ['\u00e9' * 500, '"\\' * 500, '\x01\x1f\x7f' * 300, '\U0001F600' * 300, '<>&' * 300], ids=['latin', 'quotes', 'control', 'emoji', 'html'])
+def test_line_cost_is_the_encoded_size(tmp_path, text):
+    p = tmp_path / 'access.log'
+    p.write_text((text + '\n') * 50, encoding='utf-8')
+    got = log_tail.tail_lines(str(p), 100, max_bytes=20000)
+    encoded = len(json.dumps(text)) - 2
+    assert len(got) == min(50, 20000 // encoded)
+
+
+def test_host_ascii_lines_keep_their_count(client, tmp_path, monkeypatch):
+    monkeypatch.setenv('ACCESS_LOG_PATH', _write_lines(tmp_path, 60000, width=300))
+    settings_mod.update_settings(log_line_steps=[5000, 10000, 25000, 50000])
+    lines = client.get('/api/traefik/logs?lines=50000').get_json()['lines']
+    assert len(lines) == 50000
+    assert lines[0].startswith('line 10000 ') and lines[-1].startswith('line 59999 ')
+
+
 def test_one_huge_line_is_not_buffered(tmp_path):
     p = tmp_path / 'access.log'
     p.write_bytes(b'small\n' + b'z' * 3000)

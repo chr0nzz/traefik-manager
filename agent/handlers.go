@@ -25,6 +25,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"gopkg.in/yaml.v3"
 )
@@ -2387,6 +2388,35 @@ func (a *App) logsHandler(w http.ResponseWriter, r *http.Request) {
 	jsonOK(w, map[string]any{"lines": tailLogLines(f, info.Size(), linesReq, logMaxBytes)})
 }
 
+func jsonStringCost(s string) int {
+	n := 0
+	for i := 0; i < len(s); {
+		b := s[i]
+		if b < utf8.RuneSelf {
+			switch {
+			case b == '"' || b == '\\' || b == '\b' || b == '\f' || b == '\n' || b == '\r' || b == '\t':
+				n += 2
+			case b < 0x20 || b == '<' || b == '>' || b == '&':
+				n += 6
+			default:
+				n++
+			}
+			i++
+			continue
+		}
+		r, size := utf8.DecodeRuneInString(s[i:])
+		if r == utf8.RuneError && size == 1 {
+			n += 3
+		} else if r == '\u2028' || r == '\u2029' {
+			n += 6
+		} else {
+			n += size
+		}
+		i += size
+	}
+	return n
+}
+
 func tailLogLines(f io.ReaderAt, size int64, limit int, maxBytes int) []string {
 	collected := []string{}
 	used := 0
@@ -2396,11 +2426,12 @@ func tailLogLines(f io.ReaderAt, size int64, limit int, maxBytes int) []string {
 		if line == "" {
 			return
 		}
-		if used+len(raw) > maxBytes {
+		cost := jsonStringCost(line)
+		if used+cost > maxBytes {
 			done = true
 			return
 		}
-		used += len(raw)
+		used += cost
 		collected = append(collected, line)
 		if len(collected) >= limit {
 			done = true

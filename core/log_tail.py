@@ -1,3 +1,5 @@
+from json.encoder import encode_basestring_ascii
+
 READ_CHUNK = 65536
 MAX_BYTES = 20 * 1024 * 1024
 
@@ -11,11 +13,13 @@ def tail_lines(path: str, limit: int, max_bytes: int = None) -> list:
     def emit(raw: bytes) -> None:
         if not raw.strip():
             return
-        if state['used'] + len(raw) > max_bytes:
+        line = raw.decode('utf-8', errors='replace').rstrip()
+        cost = len(encode_basestring_ascii(line)) - 2
+        if state['used'] + cost > max_bytes:
             state['done'] = True
             return
-        state['used'] += len(raw)
-        out.append(raw.decode('utf-8', errors='replace').rstrip())
+        state['used'] += cost
+        out.append(line)
         if len(out) >= limit:
             state['done'] = True
 
