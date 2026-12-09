@@ -598,6 +598,7 @@ async function openSettingsModal(panel) {
         document.getElementById('toggle-route-check')?.classList.toggle('on', _routeCheckState);
         const rcSel = document.getElementById('routeCheckInterval');
         if (rcSel) rcSel.value = String(data.route_check_interval || 300);
+        _lgStepsFill(data.log_line_steps);
         const csKeyHint = document.getElementById('crowdsecKeySetHint');
         if (csKeyHint) csKeyHint.classList.toggle('hidden', !data.crowdsec_api_key_set);
         const csMidEl = document.getElementById('settingsCrowdSecMachineId');
@@ -1656,6 +1657,53 @@ async function loadBackups() {
         if (staticList) staticList.innerHTML = `<p class="text-sm px-1" style="color:var(--red)">${msg}</p>`;
         if (certList)   certList.innerHTML   = `<p class="text-sm px-1" style="color:var(--red)">${msg}</p>`;
     }
+}
+
+const LG_STEPS_DEFAULT = [100, 200, 500, 1000];
+const LG_STEPS_WARN_AT = 10000;
+
+function _lgStepsFill(steps) {
+    const list = Array.isArray(steps) && steps.length === LG_STEPS_DEFAULT.length ? steps : LG_STEPS_DEFAULT;
+    list.forEach((n, i) => _setVal('logLineStep' + i, n));
+    lgStepsWarn();
+}
+
+function _lgStepsRead() {
+    return LG_STEPS_DEFAULT.map((_, i) => (document.getElementById('logLineStep' + i)?.value || '').trim());
+}
+
+function lgStepsWarn() {
+    const warn = document.getElementById('logLineStepsWarn');
+    if (!warn) return;
+    const high = _lgStepsRead().some(v => Number(v) >= LG_STEPS_WARN_AT);
+    warn.classList.toggle('hidden', !high);
+}
+
+function resetLogLineSteps() {
+    _lgStepsFill(LG_STEPS_DEFAULT);
+}
+
+async function saveLogLineSteps() {
+    const btn = document.getElementById('logLineStepsBtn');
+    if (btn) { btn.disabled = true; btn.innerHTML = `<i class="ph-light ph-spinner-gap animate-spin text-xs"></i> ${thc('label', 'Saving…')}`; }
+    try {
+        const res = await fetch('/api/settings/log-lines', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ..._csrfHeaders() },
+            body: JSON.stringify({ steps: _lgStepsRead() }),
+        });
+        if (res.ok) {
+            const data = await res.json();
+            _lgStepsFill(data.steps);
+            if (typeof lgSetLineSteps === 'function') lgSetLineSteps(data.steps);
+            showToast(t('Log line counts saved'), 'success');
+        } else {
+            showToast(await _errText(res, t('Failed to save log line counts')), 'error');
+        }
+    } catch (e) {
+        showToast(_netErrText(e, t('Failed to save log line counts')), 'error');
+    }
+    if (btn) { btn.disabled = false; btn.innerHTML = `<i class="ph-bold ph-floppy-disk"></i> ${thc('label', 'Save')}`; }
 }
 
 async function saveBackupKeepCount(sourceId) {

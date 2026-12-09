@@ -88,6 +88,7 @@ from `manager.yml` and restart.
 |---|---|---|---|
 | `ACME_JSON_PATH` | `/app/acme.json` | Fallback `acme_json_path` | Path to `acme.json` for the Certificates tab. Accepts several files comma-separated, or a directory. Read-only unless you mount it read-write to remove certificates |
 | `ACCESS_LOG_PATH` | `/app/logs/access.log` | Fallback `access_log_path` | Path to access log for the Logs tab |
+| `LOG_LINE_STEPS` | `100,200,500,1000` | Seeds `log_line_steps` | The four Logs tab line count buttons, comma separated, each 1 to 50000 |
 | `PLUGINS_DIR` | _(unset)_ | - | Adds Traefik's plugins directory to the paths TM is allowed to read. Not needed for the Plugins tab, which reads `experimental.plugins` from the static config |
 | `GEOIP_DB_PATH` | _(auto-downloaded)_ | Fallback `geoip_db_path` | Path to a custom GeoIP `.mmdb` for [IP geolocation](geoip.md) |
 | `CROWDSEC_LAPI_URL` | _(unset)_ | Fallback `crowdsec_lapi_url` | CrowdSec LAPI base URL (e.g. `http://crowdsec:8080`) |
@@ -691,6 +692,29 @@ environment:
 volumes:
   - traefik_logs:/traefik-logs:ro
 ```
+
+---
+
+### `LOG_LINE_STEPS`
+
+**Default:** `100,200,500,1000`  
+**Seeds:** `log_line_steps`
+
+The four line count buttons on the **Logs** tab. Four different whole numbers from 1 to 50000, comma separated. An invalid value is ignored with a warning in the log. Also **Settings - System Monitoring - Logs**.
+
+:::tabs
+== Docker / Podman
+```yaml
+environment:
+  - LOG_LINE_STEPS=5000,10000,25000,50000
+```
+== Linux (systemd)
+```ini
+Environment=LOG_LINE_STEPS=5000,10000,25000,50000
+```
+:::
+
+At 50000 lines, up to 15 MB of data loads at each refresh.
 
 ---
 

@@ -51,6 +51,7 @@ _load_config_display         = _cfg._load_config_display
 _get_config_parse_errors     = _cfg._get_config_parse_errors
 from core import agents_store as _ag
 from core import settings as _settings
+from core import log_tail as _log_tail
 OPTIONAL_TABS     = _settings.OPTIONAL_TABS
 load_settings     = _settings.load_settings
 save_settings     = _settings.save_settings
@@ -4469,7 +4470,7 @@ def api_logs():
         return jsonify({'error': gettext('Invalid lines parameter')}), 400
     if lines_req < 1:
         return jsonify({'error': gettext('Invalid lines parameter')}), 400
-    lines_req = min(lines_req, 1000)
+    lines_req = min(lines_req, _settings.log_line_cap())
     log_path = _readable_config_path(_get_access_log_path())
     if not log_path or not os.path.exists(log_path):
         refused = _settings.refused_path('log')
@@ -4477,25 +4478,7 @@ def api_logs():
             return jsonify({'error': gettext('Access log path refused: %(refused)s', refused=_i18n.shown(refused)), 'lines': []})
         return jsonify({'error': gettext('Access log not found. Set ACCESS_LOG_PATH env var or configure the path in Settings.'), 'lines': []})
     try:
-        lines = []
-        buf_size = 8192
-        with open(log_path, 'rb') as f:
-            f.seek(0, 2)
-            remaining = f.tell()
-            partial = b''
-            while remaining > 0 and sum(1 for ln in lines if ln.strip()) < lines_req:
-                chunk = min(buf_size, remaining)
-                remaining -= chunk
-                f.seek(remaining)
-                data = f.read(chunk) + partial
-                split = data.split(b'\n')
-                partial = split[0]
-                lines = split[1:] + lines
-            if partial:
-                lines = [partial] + lines
-        kept = [ln for ln in lines if ln.strip()]
-        result = [ln.decode('utf-8', errors='replace').rstrip() for ln in kept[-lines_req:]]
-        return jsonify({'lines': result})
+        return jsonify({'lines': _log_tail.tail_lines(log_path, lines_req)})
     except Exception as e:
         return jsonify({'error': str(e), 'lines': []})
 
@@ -5676,6 +5659,8 @@ def api_routes_health():
 @login_required
 def api_save_route_health():
     data     = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({'error': gettext('Invalid request body')}), 400
     existing = load_settings()
     enabled  = bool(data['enabled']) if 'enabled' in data else existing.get('route_check_enabled', True)
     try:
@@ -5689,6 +5674,26 @@ def api_save_route_health():
                     route_check_interval=interval)
     return jsonify({'ok': True, 'enabled': enabled, 'interval': interval})
 
+
+
+@app.route('/api/settings/log-lines', methods=['POST'])
+@csrf_protect
+@login_required
+def api_save_log_lines():
+    data  = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        data = {}
+    steps, err = _settings.parse_log_line_steps(data.get('steps'))
+    if not steps:
+        if err == 'duplicate':
+            msg = gettext('Each line count must be different')
+        elif err == 'range':
+            msg = gettext('Each line count must be a whole number from 1 to %(max)s', max=_settings.LOG_LINE_MAX)
+        else:
+            msg = gettext('Give %(count)s line counts', count=_settings.LOG_LINE_STEPS_COUNT)
+        return jsonify({'ok': False, 'error': msg}), 400
+    update_settings(log_line_steps=steps)
+    return jsonify({'ok': True, 'steps': steps})
 
 _CGNAT_NETWORK = ipaddress.ip_network('100.64.0.0/10')
 

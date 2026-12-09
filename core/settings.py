@@ -96,6 +96,57 @@ UI_PREF_KEYS = (UI_PREF_BOOLS + UI_PREF_VIEWS + UI_PREF_SCOPES + UI_PREF_DENSITY
                 + UI_PREF_LAYOUTS + UI_PREF_PLACEMENTS + UI_PREF_SECTION_LISTS)
 
 
+LOG_LINE_STEPS_DEFAULT = (100, 200, 500, 1000)
+LOG_LINE_STEPS_COUNT = len(LOG_LINE_STEPS_DEFAULT)
+LOG_LINE_MAX = 50000
+LOG_LINE_FLOOR = 1000
+_STEP_RE = re.compile(r'^[0-9]{1,6}$')
+
+
+def parse_log_line_steps(value):
+    if isinstance(value, str):
+        items = [p.strip() for p in value.split(',')]
+    elif isinstance(value, (list, tuple)):
+        items = list(value)
+    else:
+        return None, 'count'
+    if len(items) != LOG_LINE_STEPS_COUNT:
+        return None, 'count'
+    steps = []
+    for item in items:
+        if isinstance(item, bool):
+            return None, 'range'
+        if isinstance(item, int):
+            n = item
+        elif isinstance(item, str) and _STEP_RE.match(item.strip()):
+            n = int(item.strip())
+        else:
+            return None, 'range'
+        if n < 1 or n > LOG_LINE_MAX:
+            return None, 'range'
+        steps.append(n)
+    if len(set(steps)) != len(steps):
+        return None, 'duplicate'
+    return sorted(steps), ''
+
+
+def _env_log_line_steps() -> list:
+    raw = os.environ.get('LOG_LINE_STEPS', '').strip()
+    if raw:
+        steps, err = parse_log_line_steps(raw)
+        if steps:
+            return steps
+        logger.warning(f"LOG_LINE_STEPS ignored ({err}): give {LOG_LINE_STEPS_COUNT} different whole numbers from 1 to {LOG_LINE_MAX}, comma separated")
+    return list(LOG_LINE_STEPS_DEFAULT)
+
+
+def log_line_cap(settings: dict = None) -> int:
+    steps = (settings if settings is not None else load_settings()).get('log_line_steps')
+    steps, _err = parse_log_line_steps(steps)
+    top = max(steps) if steps else max(LOG_LINE_STEPS_DEFAULT)
+    return min(LOG_LINE_MAX, max(LOG_LINE_FLOOR, top))
+
+
 def sanitize_visible_tabs(tabs) -> dict:
     if not isinstance(tabs, dict):
         return {}
@@ -333,6 +384,7 @@ def _load_settings(blob) -> dict:
         'agents':                    [],
         'agent_api_rate_limit':      int(os.environ.get('AGENT_API_RATE_LIMIT', 30)),
         'backup_keep_count':         int(os.environ.get('BACKUP_KEEP_COUNT', 0)),
+        'log_line_steps':            _env_log_line_steps(),
     }
     if blob is None:
         if os.path.exists(env.SETTINGS_PATH):
@@ -556,6 +608,10 @@ def _load_settings(blob) -> dict:
                 merged['backup_keep_count'] = max(0, int(data['backup_keep_count']))
             except Exception:
                 pass
+        if 'log_line_steps' in data:
+            steps, _err = parse_log_line_steps(data['log_line_steps'])
+            if steps:
+                merged['log_line_steps'] = steps
         return merged
     except Exception as e:
         logger.warning(f"Could not load manager.yml, using defaults: {e}")
@@ -594,7 +650,7 @@ def _write_settings(domains, cert_resolver, traefik_api_url,
                   default_theme=None, default_language=None, ui_prefs=None,
                   geoip_enabled=None, geoip_db_path=None,
                   route_check_enabled=None, route_check_interval=None,
-                  provider_tabs_seen=None):
+                  provider_tabs_seen=None, log_line_steps=None):
     if visible_tabs is None:
         visible_tabs = {t: False for t in OPTIONAL_TABS}
     _cur = load_settings()
@@ -719,6 +775,11 @@ def _write_settings(domains, cert_resolver, traefik_api_url,
         agent_api_rate_limit = _cur.get('agent_api_rate_limit', int(os.environ.get('AGENT_API_RATE_LIMIT', 30)))
     if backup_keep_count is None:
         backup_keep_count = _cur.get('backup_keep_count', int(os.environ.get('BACKUP_KEEP_COUNT', 0)))
+    if log_line_steps is None:
+        log_line_steps = _cur.get('log_line_steps')
+    log_line_steps, _err = parse_log_line_steps(log_line_steps)
+    if not log_line_steps:
+        log_line_steps = _cur.get('log_line_steps') or list(LOG_LINE_STEPS_DEFAULT)
     otp_secret = crypto.encrypt_secret(otp_secret)
     oidc_client_secret_enc = crypto.encrypt_secret(oidc_client_secret) if oidc_client_secret else ''
     os.makedirs(os.path.dirname(env.SETTINGS_PATH), exist_ok=True)
@@ -795,6 +856,7 @@ def _write_settings(domains, cert_resolver, traefik_api_url,
         'git_backup_auto_push':      git_backup_auto_push,
         'agent_api_rate_limit':      agent_api_rate_limit,
         'backup_keep_count':         backup_keep_count,
+        'log_line_steps':            [int(n) for n in log_line_steps],
     })
     try:
         with config.open_private(tmp, env.SETTINGS_PATH) as f:

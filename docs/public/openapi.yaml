@@ -967,11 +967,11 @@ paths:
     get:
       tags: [Traefik]
       summary: Access logs
-      description: Tail Traefik access logs. Requires `ACCESS_LOG_PATH` to be set.
+      description: Tail Traefik access logs. Requires `ACCESS_LOG_PATH` to be set. A larger `lines` is lowered to the largest `log_line_steps` value (at least 1000, at most 50000). Line data stops at 20 MB.
       parameters:
         - name: lines
           in: query
-          schema: { type: integer, minimum: 1, maximum: 1000, default: 100 }
+          schema: { type: integer, minimum: 1, maximum: 50000, default: 100 }
       responses:
         "200":
           description: Log lines
@@ -1559,6 +1559,36 @@ paths:
         "401": { $ref: '#/components/responses/Unauthorized' }
         "400": { description: Interval is not one of the allowed values }
         "200": { description: Saved }
+  /api/settings/log-lines:
+    post:
+      tags: [Settings]
+      summary: Set the four Logs tab line count buttons
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [steps]
+              properties:
+                steps:
+                  type: array
+                  minItems: 4
+                  maxItems: 4
+                  uniqueItems: true
+                  items: { type: integer, minimum: 1, maximum: 50000 }
+      responses:
+        "401": { $ref: '#/components/responses/Unauthorized' }
+        "400": { description: Not 4 different whole numbers from 1 to 50000 }
+        "200":
+          description: Saved, sorted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  steps: { type: array, items: { type: integer } }
   /api/settings/geoip:
     post:
       tags: [Settings]

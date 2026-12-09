@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-08 09:46-0500\n"
+"POT-Creation-Date: 2026-12-09 00:22-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/"
@@ -1677,6 +1677,9 @@ msgstr ""
 "Ative e gerencie perfis pela aba Opções TLS em Configurações - Interface - "
 "Abas."
 
+msgid "At 50,000 lines, up to 15 MB of data loads at each refresh."
+msgstr ""
+
 msgid "At least 8 characters"
 msgstr "Pelo menos 8 caracteres"
 
@@ -2189,6 +2192,10 @@ msgstr "Seleção em massa"
 msgctxt "setting"
 msgid "Burst"
 msgstr "Burst"
+
+#, python-format
+msgid "Button %(n)s"
+msgstr ""
 
 msgid "Button that switches the interface language."
 msgstr "Botão que troca o idioma da interface."
@@ -3553,6 +3560,9 @@ msgstr "Sintaxe de regra padrão"
 msgid "Default theme"
 msgstr "Tema padrão"
 
+msgid "Defaults: 100, 200, 500, 1000."
+msgstr ""
+
 msgid "Defaults: port 8090, 300 requests per minute per IP."
 msgstr "Padrões: porta 8090, 300 requisições por minuto por IP."
 
@@ -4128,6 +4138,13 @@ msgstr "ID da chave EAB {optional}"
 
 msgid "EAB needs both the key ID and the HMAC"
 msgstr "O EAB precisa do ID da chave e do HMAC"
+
+#, python-format
+msgid "Each line count must be a whole number from 1 to %(max)s"
+msgstr ""
+
+msgid "Each line count must be different"
+msgstr ""
 
 msgid ""
 "Each of these adds a tab to the navigation. Turn on what you use - an unused "
@@ -4795,6 +4812,10 @@ msgid "Failed to save channel"
 msgstr "Falha ao salvar o canal"
 
 #. Used in the browser
+msgid "Failed to save log line counts"
+msgstr ""
+
+#. Used in the browser
 msgid "Failed to save retention"
 msgstr "Falha ao salvar a retenção"
 
@@ -5338,6 +5359,10 @@ msgstr "Configurações do Git salvas"
 #, python-format
 msgid "GitHub returned HTTP %(status_code)d"
 msgstr "O GitHub retornou HTTP %(status_code)d"
+
+#, python-format
+msgid "Give %(count)s line counts"
+msgstr ""
 
 msgid "Give it a name"
 msgstr "Dê um nome"
@@ -6167,6 +6192,12 @@ msgctxt "tooltip"
 msgid "Light"
 msgstr "Claro"
 
+msgid "Line counts"
+msgstr ""
+
+msgid "Lines per button"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "Lines that no access log format matched. They are listed below but excluded "
@@ -6336,6 +6367,10 @@ msgstr "Formato do log"
 #. Used in the browser
 msgid "Log Level"
 msgstr "Nível de log"
+
+#. Used in the browser
+msgid "Log line counts saved"
+msgstr ""
 
 #. Used in the browser
 msgid "Log request failed"
@@ -10813,6 +10848,13 @@ msgstr "Nada exibido para {where}: {message}. Nada abaixo é de outro servidor."
 msgid "Showing only {k} {v}. Click to clear this filter."
 msgstr "Mostrando só {k} {v}. Clique para limpar este filtro."
 
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Showing the newest {shown} of {count} lines. Refine the filter to see older "
+"ones."
+msgstr ""
+
 msgid "Shown on the login button: \"Sign in with …\""
 msgstr "Exibido no botão de login: \"Entrar com …\""
 
@@ -11801,6 +11843,11 @@ msgstr ""
 #. Used in the browser
 msgid "The first backend serves; the second takes over if it fails."
 msgstr "O primeiro backend atende; o segundo assume se ele falhar."
+
+msgid ""
+"The four buttons on the Logs tab. Agents before 1.16.1 return at most 1000 "
+"lines."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -13639,6 +13686,12 @@ msgstr ""
 "móvel e scripts, e login único OIDC. Se um provedor de forward-auth já fica "
 "na frente do Traefik Manager, você pode deixar o login integrado desativado "
 "e reconhecer o banner."
+
+#, python-format
+msgid ""
+"Whole numbers from 1 to 50000, all different, sorted on save. The "
+"%(log_line_steps)s env var sets the starting values."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format

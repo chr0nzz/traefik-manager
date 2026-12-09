@@ -43,6 +43,10 @@
                     <span style="display:flex;align-items:center;gap:12px;padding-inline-start:20px;"><i class="ph-bold ph-shield" style="color:var(--muted)"></i>CrowdSec</span>
                     <i class="ph-bold ph-caret-right" style="color:var(--muted)"></i>
                 </button>
+                <button class="settings-mobile-row is-child" onclick="openSettingsChild('system', 'logs')">
+                    <span style="display:flex;align-items:center;gap:12px;padding-inline-start:20px;"><i class="ph-bold ph-terminal" style="color:var(--muted)"></i>{{ pgettext('setting', 'Logs') }}</span>
+                    <i class="ph-bold ph-caret-right" style="color:var(--muted)"></i>
+                </button>
                 <button class="settings-mobile-row" id="msb-notifications-mobile" onclick="switchSettingsPanel('notifications')">
                     <span style="display:flex;align-items:center;gap:12px;"><i class="ph-bold ph-bell" style="color:var(--muted)"></i>{{ pgettext('button', 'Notifications') }}</span>
                     <i class="ph-bold ph-caret-right" style="color:var(--muted)"></i>
@@ -174,6 +178,7 @@
                     <button type="button" class="modal-sidebar-btn is-child" id="msc-system-tabs" onclick="openSettingsChild('system', 'tabs')"><i class="ph-bold ph-monitor"></i> {{ _('Tab Visibility') }}</button>
                     <button type="button" class="modal-sidebar-btn is-child" id="msc-system-paths" onclick="openSettingsChild('system', 'paths')"><i class="ph-bold ph-folder-open"></i> {{ _('File Paths') }}</button>
                     <button type="button" class="modal-sidebar-btn is-child" id="msc-system-crowdsec" onclick="openSettingsChild('system', 'crowdsec')"><i class="ph-bold ph-shield"></i> CrowdSec</button>
+                    <button type="button" class="modal-sidebar-btn is-child" id="msc-system-logs" onclick="openSettingsChild('system', 'logs')"><i class="ph-bold ph-terminal"></i> {{ pgettext('setting', 'Logs') }}</button>
                 </div>
                 <button class="modal-sidebar-btn" id="msb-notifications" onclick="switchSettingsPanel('notifications', this)">
                     <i class="ph-bold ph-bell"></i> {{ pgettext('button', 'Notifications') }}
@@ -419,6 +424,9 @@
                             <button class="auth-sub-tab" id="system-tab-crowdsec" onclick="switchSystemTab('crowdsec', this)">
                                 <i class="ph-bold ph-shield-slash"></i> CrowdSec
                             </button>
+                            <button class="auth-sub-tab" id="system-tab-logs" onclick="switchSystemTab('logs', this)">
+                                <i class="ph-bold ph-terminal"></i> {{ pgettext('setting', 'Logs') }}
+                            </button>
                         </div>
 
                         <div id="system-sub-tabs" class="auth-sub-panel sig-root sc-root" style="display:flex;">
@@ -553,6 +561,36 @@
                                         </button></div>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+
+                        <div id="system-sub-logs" class="auth-sub-panel sig-root sc-root" style="display:none;">
+                            <div>
+                                <div class="sc-sec-head"><i class="ph-bold ph-rows sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{ _('Line counts') }}</span><span class="tm-info-btn" data-tip="{{ _('The four buttons on the Logs tab. Agents before 1.16.1 return at most 1000 lines.') }}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span></div>
+                                <div class="sc-panel">
+                                    <div class="sc-fld">
+                                        <div class="sc-set-n">{{ _('Lines per button') }}</div>
+                                        <div class="sc-set-d">{{ _('Whole numbers from 1 to 50000, all different, sorted on save. The %(log_line_steps)s env var sets the starting values.', log_line_steps=tag('code', 'LOG_LINE_STEPS', class_='font-mono')) }}</div>
+                                        <div class="grid grid-cols-4 gap-2">
+                                            <input type="number" id="logLineStep0" class="input-field" min="1" max="50000" step="1" inputmode="numeric" aria-label="{{ _('Button %(n)s', n=1) }}" oninput="lgStepsWarn()">
+                                            <input type="number" id="logLineStep1" class="input-field" min="1" max="50000" step="1" inputmode="numeric" aria-label="{{ _('Button %(n)s', n=2) }}" oninput="lgStepsWarn()">
+                                            <input type="number" id="logLineStep2" class="input-field" min="1" max="50000" step="1" inputmode="numeric" aria-label="{{ _('Button %(n)s', n=3) }}" oninput="lgStepsWarn()">
+                                            <input type="number" id="logLineStep3" class="input-field" min="1" max="50000" step="1" inputmode="numeric" aria-label="{{ _('Button %(n)s', n=4) }}" oninput="lgStepsWarn()">
+                                        </div>
+                                    </div>
+                                    <div class="sc-set">
+                                        <div class="sc-set-l">
+                                            <div class="sc-set-d">{{ _('Defaults: 100, 200, 500, 1000.') }}</div>
+                                        </div>
+                                        <div class="sc-set-v flex items-center gap-2">
+                                            <button onclick="resetLogLineSteps()" class="nav-btn text-xs"><i class="ph-bold ph-arrow-counter-clockwise"></i> {{ pgettext('button', 'Reset') }}</button>
+                                            <button onclick="saveLogLineSteps()" id="logLineStepsBtn" class="nav-btn text-xs"><i class="ph-bold ph-floppy-disk"></i> {{ pgettext('button', 'Save') }}</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="logLineStepsWarn" class="hidden text-xs px-3 py-2 rounded-md" style="background:rgba(240,136,62,0.1);border:1px solid rgba(240,136,62,0.3);color:var(--orange)">
+                                <i class="ph-bold ph-warning me-1"></i>{{ _('At 50,000 lines, up to 15 MB of data loads at each refresh.') }}
                             </div>
                         </div>
 

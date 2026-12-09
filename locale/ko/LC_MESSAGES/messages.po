@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-08 09:46-0500\n"
+"POT-Creation-Date: 2026-12-09 00:22-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1641,6 +1641,9 @@ msgstr ""
 "이 라우터에 tls.options 프로필(예: 최소 버전, 암호 스위트)을 지정합니다. 설"
 "정 - 인터페이스 - 탭의 TLS 옵션 탭에서 프로필을 활성화하고 관리하세요."
 
+msgid "At 50,000 lines, up to 15 MB of data loads at each refresh."
+msgstr ""
+
 msgid "At least 8 characters"
 msgstr "8자 이상"
 
@@ -2123,6 +2126,10 @@ msgstr "일괄 선택"
 msgctxt "setting"
 msgid "Burst"
 msgstr "버스트"
+
+#, python-format
+msgid "Button %(n)s"
+msgstr ""
 
 msgid "Button that switches the interface language."
 msgstr "인터페이스 언어를 전환하는 버튼입니다."
@@ -3451,6 +3458,9 @@ msgstr "기본 규칙 구문"
 msgid "Default theme"
 msgstr "기본 테마"
 
+msgid "Defaults: 100, 200, 500, 1000."
+msgstr ""
+
 msgid "Defaults: port 8090, 300 requests per minute per IP."
 msgstr "기본값: 포트 8090, IP당 분당 요청 300개."
 
@@ -4016,6 +4026,13 @@ msgstr "EAB 키 ID {optional}"
 
 msgid "EAB needs both the key ID and the HMAC"
 msgstr "EAB에는 키 ID와 HMAC이 모두 필요합니다"
+
+#, python-format
+msgid "Each line count must be a whole number from 1 to %(max)s"
+msgstr ""
+
+msgid "Each line count must be different"
+msgstr ""
 
 msgid ""
 "Each of these adds a tab to the navigation. Turn on what you use - an unused "
@@ -4664,6 +4681,10 @@ msgid "Failed to save channel"
 msgstr "채널을 저장하지 못했습니다"
 
 #. Used in the browser
+msgid "Failed to save log line counts"
+msgstr ""
+
+#. Used in the browser
 msgid "Failed to save retention"
 msgstr "보존 설정을 저장하지 못했습니다"
 
@@ -5191,6 +5212,10 @@ msgstr "Git 설정 저장됨"
 #, python-format
 msgid "GitHub returned HTTP %(status_code)d"
 msgstr "GitHub 응답: HTTP %(status_code)d"
+
+#, python-format
+msgid "Give %(count)s line counts"
+msgstr ""
 
 msgid "Give it a name"
 msgstr "이름 지정"
@@ -6010,6 +6035,12 @@ msgctxt "tooltip"
 msgid "Light"
 msgstr "라이트"
 
+msgid "Line counts"
+msgstr ""
+
+msgid "Lines per button"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "Lines that no access log format matched. They are listed below but excluded "
@@ -6176,6 +6207,10 @@ msgstr "로그 형식"
 #. Used in the browser
 msgid "Log Level"
 msgstr "로그 레벨"
+
+#. Used in the browser
+msgid "Log line counts saved"
+msgstr ""
 
 #. Used in the browser
 msgid "Log request failed"
@@ -10551,6 +10586,13 @@ msgstr ""
 msgid "Showing only {k} {v}. Click to clear this filter."
 msgstr "{k} {v}만 표시 중입니다. 클릭하여 이 필터를 지우세요."
 
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Showing the newest {shown} of {count} lines. Refine the filter to see older "
+"ones."
+msgstr ""
+
 msgid "Shown on the login button: \"Sign in with …\""
 msgstr "로그인 버튼에 표시됨: \"… 계정으로 로그인\""
 
@@ -11525,6 +11567,11 @@ msgstr ""
 msgid "The first backend serves; the second takes over if it fails."
 msgstr ""
 "첫 번째 백엔드가 요청을 처리하고, 실패하면 두 번째 백엔드가 대신합니다."
+
+msgid ""
+"The four buttons on the Logs tab. Agents before 1.16.1 return at most 1000 "
+"lines."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -13298,6 +13345,12 @@ msgstr ""
 "과 스크립트용 API 키, OIDC 싱글 사인온을 다룹니다. Traefik Manager 앞에 이미 "
 "forward-auth 프로바이더가 있다면 기본 제공 로그인을 끄고 배너를 확인 처리할 "
 "수 있습니다."
+
+#, python-format
+msgid ""
+"Whole numbers from 1 to 50000, all different, sorted on save. The "
+"%(log_line_steps)s env var sets the starting values."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
