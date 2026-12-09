@@ -128,6 +128,14 @@ def test_save_endpoint_refuses_bad_values(client, steps, msg):
     assert settings_mod.load_settings()['log_line_steps'] == DEFAULT
 
 
+@pytest.mark.parametrize('body', [[1], [100, 200, 500, 1000], 'x', 5, True])
+def test_save_endpoint_refuses_a_body_that_is_not_an_object(client, body):
+    r = client.post('/api/settings/log-lines', json=body, headers=HDR)
+    assert r.status_code == 400
+    assert r.get_json() == {'ok': False, 'error': 'Give 4 line counts'}
+    assert settings_mod.load_settings()['log_line_steps'] == DEFAULT
+
+
 def test_save_endpoint_needs_a_session(anon_client):
     r = anon_client.post('/api/settings/log-lines', json={'steps': [1, 2, 3, 4]}, headers=HDR)
     assert r.status_code in (401, 403)

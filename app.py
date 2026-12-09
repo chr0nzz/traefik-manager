@@ -5659,6 +5659,8 @@ def api_routes_health():
 @login_required
 def api_save_route_health():
     data     = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({'error': gettext('Invalid request body')}), 400
     existing = load_settings()
     enabled  = bool(data['enabled']) if 'enabled' in data else existing.get('route_check_enabled', True)
     try:
@@ -5678,7 +5680,9 @@ def api_save_route_health():
 @csrf_protect
 @login_required
 def api_save_log_lines():
-    data  = request.get_json(silent=True) or {}
+    data  = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        data = {}
     steps, err = _settings.parse_log_line_steps(data.get('steps'))
     if not steps:
         if err == 'duplicate':
