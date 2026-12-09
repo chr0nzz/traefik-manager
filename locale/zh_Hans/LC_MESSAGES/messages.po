@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-08 09:46-0500\n"
+"POT-Creation-Date: 2026-12-09 00:22-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -1569,6 +1569,9 @@ msgstr ""
 "为此路由器分配 tls.options 配置档（例如最低版本、加密套件）。在设置 - 界面 - "
 "标签页中的 TLS 选项标签页启用并管理配置档。"
 
+msgid "At 50,000 lines, up to 15 MB of data loads at each refresh."
+msgstr ""
+
 msgid "At least 8 characters"
 msgstr "至少 8 个字符"
 
@@ -2044,6 +2047,10 @@ msgstr "批量选择"
 msgctxt "setting"
 msgid "Burst"
 msgstr "突发量"
+
+#, python-format
+msgid "Button %(n)s"
+msgstr ""
 
 msgid "Button that switches the interface language."
 msgstr "用于切换界面语言的按钮。"
@@ -3340,6 +3347,9 @@ msgstr "默认规则语法"
 msgid "Default theme"
 msgstr "默认主题"
 
+msgid "Defaults: 100, 200, 500, 1000."
+msgstr ""
+
 msgid "Defaults: port 8090, 300 requests per minute per IP."
 msgstr "默认值：端口 8090，每个 IP 每分钟 300 个请求。"
 
@@ -3882,6 +3892,13 @@ msgstr "EAB 密钥 ID {optional}"
 
 msgid "EAB needs both the key ID and the HMAC"
 msgstr "EAB 需要同时提供密钥 ID 和 HMAC"
+
+#, python-format
+msgid "Each line count must be a whole number from 1 to %(max)s"
+msgstr ""
+
+msgid "Each line count must be different"
+msgstr ""
 
 msgid ""
 "Each of these adds a tab to the navigation. Turn on what you use - an unused "
@@ -4516,6 +4533,10 @@ msgid "Failed to save channel"
 msgstr "保存渠道失败"
 
 #. Used in the browser
+msgid "Failed to save log line counts"
+msgstr ""
+
+#. Used in the browser
 msgid "Failed to save retention"
 msgstr "保存保留策略失败"
 
@@ -5031,6 +5052,10 @@ msgstr "Git 设置已保存"
 #, python-format
 msgid "GitHub returned HTTP %(status_code)d"
 msgstr "GitHub 返回 HTTP %(status_code)d"
+
+#, python-format
+msgid "Give %(count)s line counts"
+msgstr ""
 
 msgid "Give it a name"
 msgstr "请为其命名"
@@ -5828,6 +5853,12 @@ msgctxt "tooltip"
 msgid "Light"
 msgstr "浅色"
 
+msgid "Line counts"
+msgstr ""
+
+msgid "Lines per button"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "Lines that no access log format matched. They are listed below but excluded "
@@ -5992,6 +6023,10 @@ msgstr "日志格式"
 #. Used in the browser
 msgid "Log Level"
 msgstr "日志级别"
+
+#. Used in the browser
+msgid "Log line counts saved"
+msgstr ""
 
 #. Used in the browser
 msgid "Log request failed"
@@ -10220,6 +10255,13 @@ msgstr "{where} 无内容可显示：{message}。下方没有来自其他服务�
 msgid "Showing only {k} {v}. Click to clear this filter."
 msgstr "仅显示 {k} {v}。点击以清除此筛选。"
 
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Showing the newest {shown} of {count} lines. Refine the filter to see older "
+"ones."
+msgstr ""
+
 msgid "Shown on the login button: \"Sign in with …\""
 msgstr "显示在登录按钮上：“使用 … 登录”"
 
@@ -11150,6 +11192,11 @@ msgstr "第一个后端提供服务；其余后端按百分比接收副本。"
 #. Used in the browser
 msgid "The first backend serves; the second takes over if it fails."
 msgstr "第一个后端提供服务；若其故障，第二个后端接管。"
+
+msgid ""
+"The four buttons on the Logs tab. Agents before 1.16.1 return at most 1000 "
+"lines."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -12780,6 +12827,12 @@ msgstr ""
 "谁可以进入，以及如何进入。内置密码、双重验证、供移动应用和脚本使用的 API 密"
 "钥，以及 OIDC 单点登录。如果 Traefik Manager 前面已有 forward-auth 提供者，可"
 "以关闭内置登录并确认横幅。"
+
+#, python-format
+msgid ""
+"Whole numbers from 1 to 50000, all different, sorted on save. The "
+"%(log_line_steps)s env var sets the starting values."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format

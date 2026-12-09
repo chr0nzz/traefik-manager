@@ -584,9 +584,9 @@ Tail Traefik access logs. Requires an access log path, from `ACCESS_LOG_PATH` or
 
 | Query param | Default | Max |
 |---|---|---|
-| `lines` | `100` | `1000` |
+| `lines` | `100` | Largest `log_line_steps` value, at least `1000`, at most `50000` |
 
-`lines` must be a positive whole number, otherwise the request answers `400`.
+`lines` must be a positive whole number, otherwise the request answers `400`. A larger value is lowered to the max. Line data stops at 20 MB; older lines past it are left out.
 
 ```json
 { "lines": ["..."] }
@@ -863,6 +863,22 @@ Returns `{ "success": true, "status": { } }` carrying the same payload as `GET /
 ```
 
 Both fields optional. `interval` is seconds and must be one of `60`, `300`, `900`, `1800`, otherwise `400`. Returns `{ "ok": true, "enabled": true, "interval": 300 }`.
+
+---
+
+### `POST /api/settings/log-lines`
+
+```json
+{ "steps": [5000, 10000, 25000, 50000] }
+```
+
+Sets the four Logs tab line count buttons. Saved sorted. Returns `{ "ok": true, "steps": [...] }`.
+
+| `400` error | When |
+|---|---|
+| `Give 4 line counts` | Not a list of 4 |
+| `Each line count must be a whole number from 1 to 50000` | A value is not a whole number in range |
+| `Each line count must be different` | Duplicates |
 
 ---
 

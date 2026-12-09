@@ -1,12 +1,14 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -126,8 +128,89 @@ func TestLogsDefaultsTo100(t *testing.T) {
 	}
 }
 
-func TestLogsCapsAt1000(t *testing.T) {
-	if n := len(logLines(t, getLogs(logsApp(t, 1200), "?lines=5000"))); n != 1000 {
+func TestLogsCapsAt50000(t *testing.T) {
+	if n := len(logLines(t, getLogs(logsApp(t, 50200), "?lines=99999"))); n != 50000 {
 		t.Fatalf("got %d lines", n)
+	}
+}
+
+func TestLogsAllowsMoreThan1000(t *testing.T) {
+	if n := len(logLines(t, getLogs(logsApp(t, 6000), "?lines=5000"))); n != 5000 {
+		t.Fatalf("got %d lines", n)
+	}
+}
+
+func TestLogsStopsAtTheByteCap(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "access.log")
+	line := strings.Repeat("x", 1<<20)
+	var b strings.Builder
+	for i := 0; i < 25; i++ {
+		b.WriteString(line)
+		b.WriteString("\n")
+	}
+	if err := os.WriteFile(path, []byte(b.String()), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	w := getLogs(&App{cfg: &Config{AccessLogPath: path}}, "?lines=100")
+	if n := len(logLines(t, w)); n != logMaxBytes/(1<<20) {
+		t.Fatalf("got %d lines", n)
+	}
+	if w.Body.Len() > logMaxBytes+(1<<16) {
+		t.Fatalf("response is %d bytes", w.Body.Len())
+	}
+}
+
+func TestLogsOneHugeLineIsNotBuffered(t *testing.T) {
+	data := []byte("small\n" + strings.Repeat("y", 3000))
+	got := tailLogLines(bytes.NewReader(data), int64(len(data)), 10, 1000)
+	if len(got) != 0 {
+		t.Fatalf("got %q", got)
+	}
+}
+
+func referenceTail(data []byte, limit int) []string {
+	var all []string
+	for _, part := range strings.Split(string(data), "\n") {
+		if line := strings.TrimSpace(part); line != "" {
+			all = append(all, line)
+		}
+	}
+	if len(all) > limit {
+		all = all[len(all)-limit:]
+	}
+	return all
+}
+
+func TestTailMatchesAFullRead(t *testing.T) {
+	cases := map[string]string{
+		"empty":            "",
+		"only newlines":    "\n\n\n",
+		"one line":         "one",
+		"no trailing":      "a\nb\nc",
+		"trailing":         "a\nb\nc\n",
+		"blank lines":      "a\n\n  \nb\n\n\nc\n\n",
+		"crlf":             "a\r\nb\r\n\r\nc\r\n",
+		"leading space":    "  a  \n\tb\t\n",
+		"long and short":   strings.Repeat("z", 50) + "\nq\n" + strings.Repeat("w", 23) + "\n",
+		"first line kept":  "first\nsecond\nthird\n",
+		"many short lines": strings.Repeat("ab\n", 200),
+	}
+	saved := logReadChunk
+	defer func() { logReadChunk = saved }()
+	for _, chunk := range []int{1, 2, 3, 7, 64, 65536} {
+		logReadChunk = chunk
+		for name, body := range cases {
+			for _, limit := range []int{1, 2, 3, 5, 1000} {
+				data := []byte(body)
+				got := tailLogLines(bytes.NewReader(data), int64(len(data)), limit, logMaxBytes)
+				want := referenceTail(data, limit)
+				if len(want) == 0 {
+					want = []string{}
+				}
+				if !reflect.DeepEqual(got, want) {
+					t.Fatalf("%s chunk=%d limit=%d: got %q want %q", name, chunk, limit, got, want)
+				}
+			}
+		}
 	}
 }

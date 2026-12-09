@@ -19,6 +19,7 @@
     <script>
         window.TM_DEFAULT_THEME = '{{ default_theme }}' || 'dark';
         window.TM_UI_PREFS = {{ ui_prefs | tojson }};
+        window.TM_LOG_LINE_STEPS = {{ settings.log_line_steps | tojson }};
         window.TM_LANGUAGE = {{ language_setting | tojson }};
         window.TM_LANGUAGE_TAGS = {{ language_options | map(attribute='tag') | list | tojson }};
         (function() {

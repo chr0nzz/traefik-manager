@@ -2348,6 +2348,13 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 	jsonOK(w, map[string]any{"ok": true})
 }
 
+const (
+	logMaxLines = 50000
+	logMaxBytes = 20 << 20
+)
+
+var logReadChunk = 64 << 10
+
 func (a *App) logsHandler(w http.ResponseWriter, r *http.Request) {
 	linesReq := 100
 	if values, present := r.URL.Query()["lines"]; present {
@@ -2357,8 +2364,8 @@ func (a *App) logsHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		linesReq = n
-		if linesReq > 1000 {
-			linesReq = 1000
+		if linesReq > logMaxLines {
+			linesReq = logMaxLines
 		}
 	}
 	if a.cfg.AccessLogPath == "" {
@@ -2372,38 +2379,84 @@ func (a *App) logsHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer f.Close()
 
-	info, _ := f.Stat()
-	size := info.Size()
-	const bufSize = 8192
-	var collected []string
-	remaining := size
-	partial := []byte{}
-	for remaining > 0 && len(collected) < linesReq {
-		chunk := int64(bufSize)
-		if chunk > remaining {
-			chunk = remaining
+	info, err := f.Stat()
+	if err != nil {
+		jsonOK(w, map[string]any{"error": "Access log not found at " + a.cfg.AccessLogPath, "code": "access_log_not_found", "params": map[string]any{"path": a.cfg.AccessLogPath}, "lines": []any{}})
+		return
+	}
+	jsonOK(w, map[string]any{"lines": tailLogLines(f, info.Size(), linesReq, logMaxBytes)})
+}
+
+func tailLogLines(f io.ReaderAt, size int64, limit int, maxBytes int) []string {
+	collected := []string{}
+	used := 0
+	done := limit < 1
+	emit := func(raw []byte) {
+		line := strings.TrimSpace(string(raw))
+		if line == "" {
+			return
 		}
-		remaining -= chunk
-		buf := make([]byte, chunk)
-		f.Seek(remaining, io.SeekStart)
-		f.Read(buf)
-		data := append(buf, partial...)
-		parts := bytes.Split(data, []byte("\n"))
-		partial = parts[0]
-		for i := len(parts) - 1; i >= 1; i-- {
-			line := strings.TrimSpace(string(parts[i]))
-			if line != "" {
-				collected = append([]string{line}, collected...)
-				if len(collected) >= linesReq {
-					break
-				}
+		if used+len(raw) > maxBytes {
+			done = true
+			return
+		}
+		used += len(raw)
+		collected = append(collected, line)
+		if len(collected) >= limit {
+			done = true
+		}
+	}
+	var carry [][]byte
+	carryLen := 0
+	joinCarry := func() []byte {
+		out := make([]byte, 0, carryLen)
+		for i := len(carry) - 1; i >= 0; i-- {
+			out = append(out, carry[i]...)
+		}
+		return out
+	}
+	pos := size
+	for pos > 0 && !done {
+		chunk := int64(logReadChunk)
+		if chunk > pos {
+			chunk = pos
+		}
+		pos -= chunk
+		block := make([]byte, chunk)
+		if n, _ := f.ReadAt(block, pos); int64(n) != chunk {
+			break
+		}
+		cut := bytes.LastIndexByte(block, '\n')
+		if cut < 0 {
+			carry = append(carry, block)
+			carryLen += len(block)
+			if carryLen > maxBytes {
+				done = true
 			}
+			continue
 		}
+		carry = append(carry, block[cut+1:])
+		carryLen += len(block) - cut - 1
+		emit(joinCarry())
+		end := cut
+		for !done {
+			start := bytes.LastIndexByte(block[:end], '\n')
+			if start < 0 {
+				break
+			}
+			emit(block[start+1 : end])
+			end = start
+		}
+		carry = [][]byte{block[:end]}
+		carryLen = end
 	}
-	if len(collected) > linesReq {
-		collected = collected[len(collected)-linesReq:]
+	if !done && carryLen > 0 {
+		emit(joinCarry())
 	}
-	jsonOK(w, map[string]any{"lines": collected})
+	for i, j := 0, len(collected)-1; i < j; i, j = i+1, j-1 {
+		collected[i], collected[j] = collected[j], collected[i]
+	}
+	return collected
 }
 
 func (a *App) gitResetHandler(w http.ResponseWriter, r *http.Request) {

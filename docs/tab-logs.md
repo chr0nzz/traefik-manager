@@ -22,7 +22,13 @@ The **clear** button in the toolbar resets every card filter, the country select
 
 ### Live tailing
 
-The **play** button in the toolbar turns on auto refresh. It refetches every 10 seconds at 100 or 200 lines, and every 30 seconds at 500 or 1000.
+The **play** button in the toolbar turns on auto refresh. The interval follows the selected line count:
+
+| Lines | Refetch every |
+|---|---|
+| under 500 | 10 seconds |
+| 500 to 9999 | 30 seconds |
+| 10000 or more | 60 seconds |
 
 It only polls while you are looking: it stops when you switch tabs, pauses when the browser tab is in the background, and skips a tick while you are typing in the filter box. Your filters, the country selection and your scroll position survive each refresh. The setting is remembered and off by default; the runtime footer always states it, either `auto refresh off` or `auto refresh every 10s`.
 
@@ -57,7 +63,21 @@ Filters compose with the search box and the country filter, and nothing is ever 
 
 ### Honest scope
 
-The panel only ever describes the last N lines of the access log, chosen with the 100 / 200 / 500 / 1000 buttons. Traefik does not report the file's total length, so the panel does not claim a share of overall traffic - the funnel on the right says `sample, not all traffic` and the oldest line shown is the edge of the fetched window, not the start of activity. Lines that fail to parse are counted separately and listed in full below rather than silently discarded.
+The panel only ever describes the last N lines of the access log, chosen with the line count buttons (see [Line count buttons](#line-count-buttons)). Traefik does not report the file's total length, so the panel does not claim a share of overall traffic - the funnel on the right says `sample, not all traffic` and the oldest line shown is the edge of the fetched window, not the start of activity. Lines that fail to parse are counted separately and listed in full below rather than silently discarded.
+
+### Line count buttons
+
+The four buttons default to 100 / 200 / 500 / 1000. Change them in **Settings - System Monitoring - Logs**, or seed them with [`LOG_LINE_STEPS`](env-vars.md#log-line-steps).
+
+| Limit | Value |
+|---|---|
+| Each button | whole number, 1 to 50000, all different |
+| Lines per request, Host | largest button, never under 1000 or over 50000 |
+| Lines per request, agent | 50000 (agents before 1.16.1: 1000) |
+| Line data per request | 20 MB, older lines are dropped past it |
+| Rows listed | newest 2000, the panel and the map still count every line |
+
+At 50000 lines, up to 15 MB of data loads at each refresh.
 
 ### Compact mode
 

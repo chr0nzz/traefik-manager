@@ -95,6 +95,7 @@ def _reset_settings():
         setup_complete=True,
         session_epoch=0,
         admin_password_fp='',
+        log_line_steps=[100, 200, 500, 1000],
     )
 
 
