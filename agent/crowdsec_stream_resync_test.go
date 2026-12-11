@@ -409,3 +409,71 @@ func TestAgentGoDurationsMatchTheHost(t *testing.T) {
 		}
 	}
 }
+
+func TestAgentValueDeleteKeepsDecisionsAddedInTheSamePayload(t *testing.T) {
+	useFakeClock(t)
+	csCacheApply(csStreamPayload{New: []json.RawMessage{json.RawMessage(lapiDec(1, "1.1.1.1", "CAPI", "4h", "ban"))}}, csNow())
+	csCacheApply(csStreamPayload{
+		New:     []json.RawMessage{json.RawMessage(lapiDec(2, "1.1.1.1", "CAPI", "4h", "ban"))},
+		Deleted: []json.RawMessage{json.RawMessage(`{"value":"1.1.1.1","type":"ban"}`)},
+	}, csNow())
+	if _, ok := csCache.items[1]; ok {
+		t.Fatal("the older decision should be removed by value")
+	}
+	if _, ok := csCache.items[2]; !ok {
+		t.Fatal("a decision added in the same payload was removed by a value delete")
+	}
+}
+
+func TestAgentUnreadableDeleteIDDoesNotFallBackToValue(t *testing.T) {
+	useFakeClock(t)
+	csCacheApply(csStreamPayload{New: []json.RawMessage{
+		json.RawMessage(lapiDec(1, "1.1.1.1", "CAPI", "4h", "ban")),
+		json.RawMessage(lapiDec(2, "1.1.1.1", "CAPI", "4h", "ban")),
+	}}, csNow())
+	csCacheApply(csStreamPayload{Deleted: []json.RawMessage{
+		json.RawMessage(`{"id":"77","value":"1.1.1.1","type":"ban"}`),
+		json.RawMessage(`{"id":0,"value":"1.1.1.1","type":"ban"}`),
+		json.RawMessage(`{"id":-3,"value":"1.1.1.1","type":"ban"}`),
+		json.RawMessage(`{"id":1.5,"value":"1.1.1.1","type":"ban"}`),
+	}}, csNow())
+	if len(csCache.items) != 2 {
+		t.Fatalf("an unreadable id wiped decisions by value: %d left", len(csCache.items))
+	}
+	csCacheApply(csStreamPayload{Deleted: []json.RawMessage{json.RawMessage(`{"id":null,"value":"1.1.1.1","type":"ban"}`)}}, csNow())
+	if len(csCache.items) != 0 {
+		t.Fatalf("a null id should fall back to a value delete: %d left", len(csCache.items))
+	}
+}
+
+func TestAgentExpiryCountsFromWhenTheLapiAnswered(t *testing.T) {
+	clock := useFakeClock(t)
+	var slow sync.Mutex
+	delay := 20 * time.Second
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		slow.Lock()
+		d := delay
+		delay = 0
+		slow.Unlock()
+		clock.advance(d)
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Query().Get("startup") == "true" {
+			fmt.Fprintf(w, `{"new":[%s],"deleted":[]}`, lapiDec(1, "1.1.1.1", "crowdsec", "30s", "ban"))
+			return
+		}
+		fmt.Fprint(w, `{"new":[],"deleted":[]}`)
+	}))
+	t.Cleanup(srv.Close)
+	a := &App{cfg: &Config{CrowdSecLAPIURL: srv.URL, CrowdSecAPIKey: "k"}, csClient: srv.Client()}
+	if rows, _, err := a.csDecisionsStream(context.Background(), false); err != nil || len(rows) != 1 {
+		t.Fatalf("startup: %d %v", len(rows), err)
+	}
+	clock.advance(15 * time.Second)
+	if rows, _, err := a.csDecisionsStream(context.Background(), false); err != nil || len(rows) != 1 {
+		t.Fatalf("decision expired early: %d %v", len(rows), err)
+	}
+	clock.advance(20 * time.Second)
+	if rows, _, err := a.csDecisionsStream(context.Background(), false); err != nil || len(rows) != 0 {
+		t.Fatalf("decision kept past expiry: %d %v", len(rows), err)
+	}
+}

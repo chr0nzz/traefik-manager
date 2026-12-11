@@ -2566,6 +2566,7 @@ func csCacheReset() {
 
 type csDecisionMeta struct {
 	id       int64
+	hasID    bool
 	value    string
 	typ      string
 	duration string
@@ -2591,7 +2592,10 @@ func csParseDecision(raw json.RawMessage) csDecisionMeta {
 		return csDecisionMeta{}
 	}
 	var m csDecisionMeta
-	_ = json.Unmarshal(d.ID, &m.id)
+	m.hasID = len(d.ID) > 0 && string(d.ID) != "null"
+	if json.Unmarshal(d.ID, &m.id) != nil {
+		m.id = 0
+	}
 	m.value, _ = csJSONString(d.Value)
 	m.typ, _ = csJSONString(d.Type)
 	m.duration, m.hasDur = csJSONString(d.Duration)
@@ -2631,12 +2635,14 @@ func csCacheApply(payload csStreamPayload, now time.Time) {
 	if csCache.expires == nil {
 		csCache.expires = map[int64]time.Time{}
 	}
+	added := map[int64]bool{}
 	for _, raw := range payload.New {
 		m := csParseDecision(raw)
 		if m.id == 0 {
 			continue
 		}
 		csCache.items[m.id] = raw
+		added[m.id] = true
 		if exp, ok := csDecisionExpiry(m, now); ok {
 			csCache.expires[m.id] = exp
 		} else {
@@ -2646,9 +2652,11 @@ func csCacheApply(payload csStreamPayload, now time.Time) {
 	var byValue map[[2]string][]int64
 	for _, raw := range payload.Deleted {
 		m := csParseDecision(raw)
-		if m.id != 0 {
-			delete(csCache.items, m.id)
-			delete(csCache.expires, m.id)
+		if m.hasID {
+			if m.id > 0 {
+				delete(csCache.items, m.id)
+				delete(csCache.expires, m.id)
+			}
 			continue
 		}
 		if m.value == "" {
@@ -2657,6 +2665,9 @@ func csCacheApply(payload csStreamPayload, now time.Time) {
 		if byValue == nil {
 			byValue = map[[2]string][]int64{}
 			for id, item := range csCache.items {
+				if added[id] {
+					continue
+				}
 				im := csParseDecision(item)
 				if im.value != "" {
 					key := [2]string{im.value, im.typ}
@@ -2712,7 +2723,7 @@ func (a *App) csDecisionsStream(ctx context.Context, forceFull bool) ([]json.Raw
 		csCache.items = map[int64]json.RawMessage{}
 		csCache.expires = map[int64]time.Time{}
 	}
-	csCacheApply(payload, now)
+	csCacheApply(payload, csNow())
 	csCache.fp = fp
 	csCache.ready = true
 	csCache.sync = now

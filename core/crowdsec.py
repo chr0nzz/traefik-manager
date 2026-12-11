@@ -384,7 +384,7 @@ def cs_stream_reset():
 
 _CS_DURATION_UNITS = {'ns': 1e-9, 'us': 1e-6, '\u00b5s': 1e-6, '\u03bcs': 1e-6, 'ms': 1e-3,
                       's': 1.0, 'm': 60.0, 'h': 3600.0}
-_CS_DURATION_PART = re.compile(r'(\d+(?:\.\d*)?|\.\d+)(ns|us|\u00b5s|\u03bcs|ms|s|m|h)')
+_CS_DURATION_PART = re.compile(r'([0-9]+(?:\.[0-9]*)?|\.[0-9]+)(ns|us|\u00b5s|\u03bcs|ms|s|m|h)')
 CS_DURATION_MAX_LEN = 64
 
 
@@ -424,11 +424,12 @@ def _cs_expiry(decision: dict, now_ts: float):
 
 def _cs_prune(items: dict, expires: dict, now_ts: float) -> bool:
     gone = [k for k, exp in expires.items()
-            if isinstance(exp, bool) or not isinstance(exp, (int, float)) or exp <= now_ts]
+            if isinstance(exp, bool) or not isinstance(exp, (int, float)) or not math.isfinite(exp)
+            or exp <= now_ts]
     removed = False
     for k in gone:
         exp = expires.pop(k, None)
-        if isinstance(exp, (int, float)) and not isinstance(exp, bool) and k in items:
+        if isinstance(exp, (int, float)) and not isinstance(exp, bool) and math.isfinite(exp) and k in items:
             items.pop(k, None)
             removed = True
     return removed
@@ -442,6 +443,7 @@ def _cs_apply_stream(payload, items: dict, expires: dict, now_ts: float) -> bool
     if not isinstance(deleted, list):
         deleted = []
     changed = False
+    added = set()
     for d in new:
         if not isinstance(d, dict):
             continue
@@ -450,6 +452,7 @@ def _cs_apply_stream(payload, items: dict, expires: dict, now_ts: float) -> bool
             continue
         key = str(did)
         items[key] = d
+        added.add(key)
         exp = _cs_expiry(d, now_ts)
         if exp is None:
             expires.pop(key, None)
@@ -473,7 +476,7 @@ def _cs_apply_stream(payload, items: dict, expires: dict, now_ts: float) -> bool
         if by_value is None:
             by_value = {}
             for k, v in items.items():
-                if isinstance(v, dict) and isinstance(v.get('value'), str):
+                if k not in added and isinstance(v, dict) and isinstance(v.get('value'), str):
                     by_value.setdefault((v['value'], v.get('type')), []).append(k)
         for k in by_value.pop((val, d.get('type')), ()):
             if items.pop(k, None) is not None:
@@ -544,6 +547,7 @@ def cs_decisions_stream(force_full: bool = False):
             else:
                 items   = doc['items']
                 expires = doc.get('expires') if isinstance(doc.get('expires'), dict) else {}
+            now_ts = datetime.now(timezone.utc).timestamp()
             changed = _cs_apply_stream(payload, items, expires, now_ts) or full
             if _cs_write_due(doc, now, changed):
                 full_synced = now if full else doc.get('full_synced')

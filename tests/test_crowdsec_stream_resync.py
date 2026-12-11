@@ -227,7 +227,7 @@ def test_go_durations_parse(raw, want):
 
 
 @pytest.mark.parametrize('raw', [None, '', ' ', 'abc', '1', '1x', '1h 2m', 'h1', '1hh', '--1s', '9' * 65 + 's',
-                                 1, 1.5, True, '1e3s', 'NaNs', 'infh'])
+                                 1, 1.5, True, '1e3s', 'NaNs', 'infh', '\u0661h', '\uff11s'])
 def test_bad_go_durations_return_none(raw):
     assert cs._cs_duration_seconds(raw) is None
 
@@ -309,3 +309,45 @@ def test_an_old_format_alerts_file_triggers_a_full_fetch(monkeypatch):
     assert 'since=' not in calls[0]
     assert [r['id'] for r in rows] == [7]
     assert os.path.exists(cs._cs_alerts_path())
+
+
+def test_a_value_delete_does_not_remove_a_decision_added_in_the_same_payload():
+    items = {'1': _dec(1, '1.1.1.1')}
+    expires = {}
+    payload = {'new': [_dec(2, '1.1.1.1')], 'deleted': [{'value': '1.1.1.1', 'type': 'ban'}]}
+    assert cs._cs_apply_stream(payload, items, expires, T0) is True
+    assert sorted(items) == ['2']
+
+
+def test_an_unreadable_delete_id_does_not_fall_back_to_a_value_delete():
+    items = {'1': _dec(1, '1.1.1.1'), '2': _dec(2, '1.1.1.1')}
+    expires = {}
+    payload = {'new': [], 'deleted': [{'id': 'x', 'value': '1.1.1.1', 'type': 'ban'},
+                                      {'id': 0, 'value': '1.1.1.1', 'type': 'ban'}]}
+    cs._cs_apply_stream(payload, items, expires, T0)
+    assert sorted(items) == ['1', '2']
+
+
+def test_non_finite_expiries_keep_the_item():
+    items = {'1': _dec(1, '1.1.1.1'), '2': _dec(2, '2.2.2.2'), '3': _dec(3, '3.3.3.3')}
+    expires = {'1': float('nan'), '2': float('-inf'), '3': T0 - 1}
+    assert cs._cs_prune(items, expires, T0) is True
+    assert sorted(items) == ['1', '2']
+    assert expires == {}
+
+
+def test_expiry_counts_from_when_the_lapi_answered(monkeypatch):
+    lapi = _Lapi()
+
+    def slow(method, path, **kw):
+        _Clock.ts += 20
+        return lapi(method, path, **kw)
+
+    monkeypatch.setattr(cs, '_cs_request_strict', slow)
+    lapi.add(_dec(1, '1.1.1.1', duration='30s'))
+    assert _values(cs.cs_decisions_stream()[0]) == ['1.1.1.1']
+    monkeypatch.setattr(cs, '_cs_request_strict', lapi)
+    _Clock.ts += 15
+    assert _values(cs.cs_decisions_stream()[0]) == ['1.1.1.1']
+    _Clock.ts += 20
+    assert cs.cs_decisions_stream()[0] == []
