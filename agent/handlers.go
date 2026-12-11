@@ -2519,14 +2519,18 @@ func (a *App) gitResetHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 type csStreamCache struct {
-	mu    sync.Mutex
-	items map[int64]json.RawMessage
-	fp    string
-	ready bool
-	sync  time.Time
+	mu       sync.Mutex
+	items    map[int64]json.RawMessage
+	expires  map[int64]time.Time
+	fp       string
+	ready    bool
+	sync     time.Time
+	fullSync time.Time
 }
 
-var csCache = &csStreamCache{items: map[int64]json.RawMessage{}}
+var csCache = &csStreamCache{items: map[int64]json.RawMessage{}, expires: map[int64]time.Time{}}
+
+var csNow = time.Now
 
 const csStreamResync = time.Hour
 
@@ -2554,8 +2558,131 @@ func csCacheReset() {
 	csCache.mu.Lock()
 	defer csCache.mu.Unlock()
 	csCache.items = map[int64]json.RawMessage{}
+	csCache.expires = map[int64]time.Time{}
 	csCache.ready = false
 	csCache.sync = time.Time{}
+	csCache.fullSync = time.Time{}
+}
+
+type csDecisionMeta struct {
+	id       int64
+	hasID    bool
+	value    string
+	typ      string
+	duration string
+	hasDur   bool
+}
+
+func csJSONString(raw json.RawMessage) (string, bool) {
+	var s string
+	if len(raw) == 0 || json.Unmarshal(raw, &s) != nil {
+		return "", false
+	}
+	return s, true
+}
+
+func csParseDecision(raw json.RawMessage) csDecisionMeta {
+	var d struct {
+		ID       json.RawMessage `json:"id"`
+		Value    json.RawMessage `json:"value"`
+		Type     json.RawMessage `json:"type"`
+		Duration json.RawMessage `json:"duration"`
+	}
+	if json.Unmarshal(raw, &d) != nil {
+		return csDecisionMeta{}
+	}
+	var m csDecisionMeta
+	m.hasID = len(d.ID) > 0 && string(d.ID) != "null"
+	if json.Unmarshal(d.ID, &m.id) != nil {
+		m.id = 0
+	}
+	m.value, _ = csJSONString(d.Value)
+	m.typ, _ = csJSONString(d.Type)
+	m.duration, m.hasDur = csJSONString(d.Duration)
+	return m
+}
+
+func csDecisionExpiry(m csDecisionMeta, now time.Time) (time.Time, bool) {
+	if !m.hasDur || m.duration == "" {
+		return time.Time{}, false
+	}
+	d, err := time.ParseDuration(strings.TrimSpace(m.duration))
+	if err != nil {
+		return time.Time{}, false
+	}
+	return now.Add(d), true
+}
+
+func csCachePrune(now time.Time) bool {
+	removed := false
+	for id, exp := range csCache.expires {
+		if exp.After(now) {
+			continue
+		}
+		delete(csCache.expires, id)
+		if _, ok := csCache.items[id]; ok {
+			delete(csCache.items, id)
+			removed = true
+		}
+	}
+	return removed
+}
+
+func csCacheApply(payload csStreamPayload, now time.Time) {
+	if csCache.items == nil {
+		csCache.items = map[int64]json.RawMessage{}
+	}
+	if csCache.expires == nil {
+		csCache.expires = map[int64]time.Time{}
+	}
+	added := map[int64]bool{}
+	for _, raw := range payload.New {
+		m := csParseDecision(raw)
+		if m.id == 0 {
+			continue
+		}
+		csCache.items[m.id] = raw
+		added[m.id] = true
+		if exp, ok := csDecisionExpiry(m, now); ok {
+			csCache.expires[m.id] = exp
+		} else {
+			delete(csCache.expires, m.id)
+		}
+	}
+	var byValue map[[2]string][]int64
+	for _, raw := range payload.Deleted {
+		m := csParseDecision(raw)
+		if m.hasID {
+			if m.id > 0 {
+				delete(csCache.items, m.id)
+				delete(csCache.expires, m.id)
+			}
+			continue
+		}
+		if m.value == "" {
+			continue
+		}
+		if byValue == nil {
+			byValue = map[[2]string][]int64{}
+			for id, item := range csCache.items {
+				if added[id] {
+					continue
+				}
+				im := csParseDecision(item)
+				if im.value != "" {
+					key := [2]string{im.value, im.typ}
+					byValue[key] = append(byValue[key], id)
+				}
+			}
+		}
+		key := [2]string{m.value, m.typ}
+		for _, id := range byValue[key] {
+			delete(csCache.items, id)
+			delete(csCache.expires, id)
+		}
+		delete(byValue, key)
+	}
+	csCachePrune(now)
 }
 
 func (a *App) csDecisionsStream(ctx context.Context, forceFull bool) ([]json.RawMessage, string, error) {
@@ -2563,8 +2690,9 @@ func (a *App) csDecisionsStream(ctx context.Context, forceFull bool) ([]json.Raw
 	csCache.mu.Lock()
 	defer csCache.mu.Unlock()
 
+	now := csNow()
 	full := forceFull || !csCache.ready || csCache.fp != fp ||
-		(!csCache.sync.IsZero() && time.Since(csCache.sync) > csStreamResync)
+		csCache.fullSync.IsZero() || now.Sub(csCache.fullSync) > csStreamResync
 	path := "/v1/decisions/stream"
 	if full {
 		path += "?startup=true"
@@ -2572,6 +2700,7 @@ func (a *App) csDecisionsStream(ctx context.Context, forceFull bool) ([]json.Raw
 	resp, err := a.csRequest(ctx, http.MethodGet, path, nil, false)
 	if err != nil {
 		if csCache.ready && csCache.fp == fp {
+			csCachePrune(now)
 			return csCacheItems(), csStaleMode(csCacheDecisionAge(), err), nil
 		}
 		return nil, "", err
@@ -2581,6 +2710,7 @@ func (a *App) csDecisionsStream(ctx context.Context, forceFull bool) ([]json.Raw
 		body, _ := io.ReadAll(resp.Body)
 		lapiErr := fmt.Errorf("LAPI %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
 		if csCache.ready && csCache.fp == fp && resp.StatusCode >= 500 {
+			csCachePrune(now)
 			return csCacheItems(), csStaleMode(csCacheDecisionAge(), lapiErr), nil
 		}
 		return nil, "", lapiErr
@@ -2591,21 +2721,14 @@ func (a *App) csDecisionsStream(ctx context.Context, forceFull bool) ([]json.Raw
 	}
 	if full {
 		csCache.items = map[int64]json.RawMessage{}
+		csCache.expires = map[int64]time.Time{}
 	}
-	for _, raw := range payload.New {
-		if id := decID(raw); id != 0 {
-			csCache.items[id] = raw
-		}
-	}
-	for _, raw := range payload.Deleted {
-		if id := decID(raw); id != 0 {
-			delete(csCache.items, id)
-		}
-	}
+	csCacheApply(payload, csNow())
 	csCache.fp = fp
 	csCache.ready = true
-	csCache.sync = time.Now()
+	csCache.sync = now
 	if full {
+		csCache.fullSync = now
 		return csCacheItems(), "full", nil
 	}
 	return csCacheItems(), "delta", nil
@@ -2615,7 +2738,7 @@ func csCacheDecisionAge() time.Duration {
 	if csCache.sync.IsZero() {
 		return 0
 	}
-	return time.Since(csCache.sync)
+	return csNow().Sub(csCache.sync)
 }
 
 func csCacheItems() []json.RawMessage {
@@ -2671,12 +2794,13 @@ func csFilterActive(rows []json.RawMessage, now time.Time) []json.RawMessage {
 }
 
 type csAlertCacheData struct {
-	mu     sync.Mutex
-	items  map[int64]json.RawMessage
-	fp     string
-	limit  int
-	ready  bool
-	synced time.Time
+	mu         sync.Mutex
+	items      map[int64]json.RawMessage
+	fp         string
+	limit      int
+	ready      bool
+	synced     time.Time
+	fullSynced time.Time
 }
 
 var csAlertCache = &csAlertCacheData{items: map[int64]json.RawMessage{}}
@@ -2691,6 +2815,7 @@ func csAlertCacheReset() {
 	csAlertCache.limit = 0
 	csAlertCache.ready = false
 	csAlertCache.synced = time.Time{}
+	csAlertCache.fullSynced = time.Time{}
 }
 
 func csAlertItems() []json.RawMessage {
@@ -2723,7 +2848,7 @@ func (a *App) csAlerts(ctx context.Context, limit int, forceFull bool) ([]json.R
 	csAlertCache.mu.Lock()
 	defer csAlertCache.mu.Unlock()
 
-	now := time.Now()
+	now := csNow()
 	age := time.Duration(0)
 	if !csAlertCache.synced.IsZero() {
 		age = now.Sub(csAlertCache.synced)
@@ -2734,7 +2859,8 @@ func (a *App) csAlerts(ctx context.Context, limit int, forceFull bool) ([]json.R
 		return csAlertItems(), "cache", 200, nil
 	}
 
-	full := forceFull || !readyForFP || age > csStreamResync
+	full := forceFull || !readyForFP || csAlertCache.fullSynced.IsZero() ||
+		now.Sub(csAlertCache.fullSynced) > csStreamResync
 	path := fmt.Sprintf("/v1/alerts?limit=%d&with_decisions=false", limit)
 	if !full {
 		path = fmt.Sprintf("/v1/alerts?since=%ds&limit=%d&with_decisions=false", int(age.Seconds())+60, limit)
@@ -2776,6 +2902,7 @@ func (a *App) csAlerts(ctx context.Context, limit int, forceFull bool) ([]json.R
 	csAlertCache.ready = true
 	csAlertCache.synced = now
 	if full {
+		csAlertCache.fullSynced = now
 		return csAlertItems(), "full", 200, nil
 	}
 	return csAlertItems(), "delta", 200, nil
