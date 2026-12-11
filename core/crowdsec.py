@@ -1,6 +1,8 @@
 import hashlib
 import json
+import math
 import os
+import re
 import threading
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -24,7 +26,8 @@ CS_STREAM_RESYNC_SECONDS = 3600
 CS_STREAM_WRITE_SECONDS = 300
 CS_STREAM_FRESH_DEFAULT = 5
 _cs_stream_lock = threading.Lock()
-_cs_stream_cache = {'fp': '', 'items': {}, 'synced': None, 'ready': False, 'streamable': True}
+_cs_stream_cache = {'fp': '', 'items': {}, 'expires': {}, 'synced': None, 'full_synced': None, 'ready': False,
+                    'streamable': True}
 
 CS_CONNECT_TIMEOUT_DEFAULT = 5
 CS_READ_TIMEOUT_DEFAULT = 20
@@ -277,10 +280,20 @@ def _cs_file_lock(blocking: bool = True, path: str = None):
                 pass
 
 
+def _cs_parse_ts(raw):
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)) or not math.isfinite(raw) or raw <= 0:
+        return None
+    try:
+        return datetime.fromtimestamp(float(raw), timezone.utc)
+    except (ValueError, OSError, OverflowError):
+        return None
+
+
 def _cs_shared_read(fp: str, known: dict = None, path: str = None, match: dict = None) -> dict:
     match = match or {}
     path  = path or _cs_stream_path()
-    empty = {'fp': fp, 'items': {}, 'synced': None, 'ready': False, 'owner': 0, 'stamp': None}
+    empty = {'fp': fp, 'items': {}, 'expires': {}, 'synced': None, 'full_synced': None, 'ready': False,
+             'owner': 0, 'stamp': None}
     empty.update(match)
     try:
         st = os.stat(path)
@@ -302,16 +315,23 @@ def _cs_shared_read(fp: str, known: dict = None, path: str = None, match: dict =
         synced = datetime.fromtimestamp(float(doc.get('synced') or 0), timezone.utc)
     except (TypeError, ValueError, OSError, OverflowError):
         return empty
-    result = {'fp': fp, 'items': doc['items'], 'synced': synced, 'ready': True,
+    expires = doc.get('expires')
+    result = {'fp': fp, 'items': doc['items'], 'expires': expires if isinstance(expires, dict) else {},
+              'synced': synced, 'full_synced': _cs_parse_ts(doc.get('full_synced')), 'ready': True,
               'owner': doc.get('owner') or 0, 'stamp': stamp}
     result.update(match)
     return result
 
 
-def _cs_shared_write(fp: str, items: dict, synced: datetime, path: str = None, extra: dict = None):
+def _cs_shared_write(fp: str, items: dict, synced: datetime, path: str = None, extra: dict = None,
+                     full_synced: datetime = None, expires: dict = None):
     path = path or _cs_stream_path()
     tmp  = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
     doc  = {'fp': fp, 'synced': synced.timestamp(), 'owner': os.getpid(), 'items': items}
+    if full_synced is not None:
+        doc['full_synced'] = full_synced.timestamp()
+    if expires is not None:
+        doc['expires'] = expires
     doc.update(extra or {})
     try:
         with open(tmp, 'w') as f:
@@ -327,10 +347,22 @@ def _cs_shared_write(fp: str, items: dict, synced: datetime, path: str = None, e
                 pass
 
 
-def _cs_mirror(doc: dict):
-    _cs_stream_cache.update({'fp': doc['fp'], 'items': doc['items'],
-                             'synced': doc['synced'], 'ready': doc['ready']})
+def _cs_mirror(doc: dict, now_ts: float = None):
+    expires = doc.get('expires')
+    if not isinstance(expires, dict):
+        expires = {}
+    _cs_prune(doc['items'], expires, now_ts if now_ts is not None else datetime.now(timezone.utc).timestamp())
+    _cs_stream_cache.update({'fp': doc['fp'], 'items': doc['items'], 'expires': expires,
+                             'synced': doc['synced'], 'full_synced': doc.get('full_synced'),
+                             'ready': doc['ready']})
     return list(doc['items'].values())
+
+
+def _cs_resync_due(doc: dict, now: datetime) -> bool:
+    full_synced = doc.get('full_synced')
+    if not isinstance(full_synced, datetime):
+        return True
+    return (now - full_synced).total_seconds() > CS_STREAM_RESYNC_SECONDS
 
 
 def _cs_fresh(doc: dict, now: datetime) -> bool:
@@ -341,7 +373,8 @@ def _cs_fresh(doc: dict, now: datetime) -> bool:
 
 def cs_stream_reset():
     with _cs_stream_lock:
-        _cs_stream_cache.update({'fp': '', 'items': {}, 'synced': None, 'ready': False, 'streamable': True})
+        _cs_stream_cache.update({'fp': '', 'items': {}, 'expires': {}, 'synced': None, 'full_synced': None,
+                                 'ready': False, 'streamable': True})
         with _cs_file_lock():
             try:
                 os.unlink(_cs_stream_path())
@@ -349,23 +382,106 @@ def cs_stream_reset():
                 pass
 
 
-def _cs_apply_stream(payload, base: dict):
-    items = dict(base)
-    for d in (payload.get('new') or []):
+_CS_DURATION_UNITS = {'ns': 1e-9, 'us': 1e-6, '\u00b5s': 1e-6, '\u03bcs': 1e-6, 'ms': 1e-3,
+                      's': 1.0, 'm': 60.0, 'h': 3600.0}
+_CS_DURATION_PART = re.compile(r'(\d+(?:\.\d*)?|\.\d+)(ns|us|\u00b5s|\u03bcs|ms|s|m|h)')
+CS_DURATION_MAX_LEN = 64
+
+
+def _cs_duration_seconds(raw):
+    if not isinstance(raw, str):
+        return None
+    text = raw.strip()
+    if not text or len(text) > CS_DURATION_MAX_LEN:
+        return None
+    sign = 1.0
+    if text[0] in '+-':
+        sign = -1.0 if text[0] == '-' else 1.0
+        text = text[1:]
+    if text == '0':
+        return 0.0
+    if not text:
+        return None
+    total = 0.0
+    pos = 0
+    while pos < len(text):
+        m = _CS_DURATION_PART.match(text, pos)
+        if not m:
+            return None
+        total += float(m.group(1)) * _CS_DURATION_UNITS[m.group(2)]
+        pos = m.end()
+    total *= sign
+    return total if math.isfinite(total) else None
+
+
+def _cs_expiry(decision: dict, now_ts: float):
+    secs = _cs_duration_seconds(decision.get('duration'))
+    if secs is None:
+        return None
+    exp = now_ts + secs
+    return exp if math.isfinite(exp) else None
+
+
+def _cs_prune(items: dict, expires: dict, now_ts: float) -> bool:
+    gone = [k for k, exp in expires.items()
+            if isinstance(exp, bool) or not isinstance(exp, (int, float)) or exp <= now_ts]
+    removed = False
+    for k in gone:
+        exp = expires.pop(k, None)
+        if isinstance(exp, (int, float)) and not isinstance(exp, bool) and k in items:
+            items.pop(k, None)
+            removed = True
+    return removed
+
+
+def _cs_apply_stream(payload, items: dict, expires: dict, now_ts: float) -> bool:
+    new     = payload.get('new') or []
+    deleted = payload.get('deleted') or []
+    if not isinstance(new, list):
+        new = []
+    if not isinstance(deleted, list):
+        deleted = []
+    changed = False
+    for d in new:
+        if not isinstance(d, dict):
+            continue
         did = d.get('id')
-        if did is not None:
-            items[str(did)] = d
-    for d in (payload.get('deleted') or []):
-        did = d.get('id')
-        if did is not None:
-            items.pop(str(did), None)
+        if did is None:
+            continue
+        key = str(did)
+        items[key] = d
+        exp = _cs_expiry(d, now_ts)
+        if exp is None:
+            expires.pop(key, None)
         else:
-            val = d.get('value')
-            if val:
-                for k, v in list(items.items()):
-                    if v.get('value') == val and v.get('type') == d.get('type'):
-                        items.pop(k, None)
-    return items
+            expires[key] = exp
+        changed = True
+    by_value = None
+    for d in deleted:
+        if not isinstance(d, dict):
+            continue
+        did = d.get('id')
+        if did is not None:
+            key = str(did)
+            if items.pop(key, None) is not None:
+                changed = True
+            expires.pop(key, None)
+            continue
+        val = d.get('value')
+        if not val or not isinstance(val, str):
+            continue
+        if by_value is None:
+            by_value = {}
+            for k, v in items.items():
+                if isinstance(v, dict) and isinstance(v.get('value'), str):
+                    by_value.setdefault((v['value'], v.get('type')), []).append(k)
+        for k in by_value.pop((val, d.get('type')), ()):
+            if items.pop(k, None) is not None:
+                changed = True
+            expires.pop(k, None)
+    if _cs_prune(items, expires, now_ts):
+        changed = True
+    return changed
 
 
 CS_STALE_AFTER_SECONDS = 900
@@ -402,38 +518,43 @@ def cs_decisions_stream(force_full: bool = False):
     fp  = _cs_fingerprint()
     now = datetime.now(timezone.utc)
     with _cs_stream_lock:
+        now_ts = now.timestamp()
         doc = _cs_shared_read(fp)
         if not force_full and _cs_fresh(doc, now):
-            return _cs_mirror(doc), 'cache'
+            return _cs_mirror(doc, now_ts), 'cache'
         with _cs_file_lock(blocking=not doc['ready']) as held:
             doc = _cs_shared_read(fp, known=doc)
             if doc['ready'] and (not held or (not force_full and _cs_fresh(doc, now))):
-                return _cs_mirror(doc), 'cache'
+                return _cs_mirror(doc, now_ts), 'cache'
             if not held:
                 raise CrowdSecUnavailable(_i18n.lazy_gettext('The CrowdSec decision cache is being refreshed'))
-            stale = bool(doc['synced'] and (now - doc['synced']).total_seconds() > CS_STREAM_RESYNC_SECONDS)
-            full  = force_full or not doc['ready'] or stale
-            path  = '/v1/decisions/stream?startup=true' if full else '/v1/decisions/stream'
+            full = force_full or not doc['ready'] or _cs_resync_due(doc, now)
+            path = '/v1/decisions/stream?startup=true' if full else '/v1/decisions/stream'
             try:
                 payload = _cs_request_strict('GET', path)
             except CrowdSecUnavailable as e:
                 if doc['ready']:
                     age = int((now - doc['synced']).total_seconds()) if doc['synced'] else None
-                    return _cs_mirror(doc), _cs_stale_mode(age, e)
+                    return _cs_mirror(doc, now_ts), _cs_stale_mode(age, e)
                 raise
             if not isinstance(payload, dict):
                 raise CrowdSecUnavailable(_i18n.lazy_gettext('LAPI stream returned an unexpected payload'))
-            items = _cs_apply_stream(payload, {} if full else doc['items'])
-            changed = full or bool(payload.get('new') or payload.get('deleted'))
+            if full:
+                items, expires = {}, {}
+            else:
+                items   = doc['items']
+                expires = doc.get('expires') if isinstance(doc.get('expires'), dict) else {}
+            changed = _cs_apply_stream(payload, items, expires, now_ts) or full
             if _cs_write_due(doc, now, changed):
-                _cs_shared_write(fp, items, now)
-                doc = {'fp': fp, 'items': items, 'synced': now, 'ready': True,
-                       'owner': os.getpid(), 'stamp': None}
-            return _cs_mirror(doc), ('full' if full else 'delta')
+                full_synced = now if full else doc.get('full_synced')
+                _cs_shared_write(fp, items, now, full_synced=full_synced, expires=expires)
+                doc = {'fp': fp, 'items': items, 'expires': expires, 'synced': now, 'full_synced': full_synced,
+                       'ready': True, 'owner': os.getpid(), 'stamp': None}
+            return _cs_mirror(doc, now_ts), ('full' if full else 'delta')
 
 
 _cs_alert_lock = threading.Lock()
-_cs_alert_cache = {'fp': '', 'limit': -1, 'items': {}, 'synced': None, 'ready': False}
+_cs_alert_cache = {'fp': '', 'limit': -1, 'items': {}, 'synced': None, 'full_synced': None, 'ready': False}
 
 
 def _cs_alerts_path() -> str:
@@ -483,13 +604,15 @@ def _cs_alert_fetch(path: str) -> list:
 
 def _cs_alert_mirror(doc: dict):
     _cs_alert_cache.update({'fp': doc['fp'], 'limit': doc.get('limit', -1), 'items': doc['items'],
-                            'synced': doc['synced'], 'ready': doc['ready']})
+                            'synced': doc['synced'], 'full_synced': doc.get('full_synced'),
+                            'ready': doc['ready']})
     return sorted(doc['items'].values(), key=lambda a: a.get('id') or 0, reverse=True)
 
 
 def cs_alerts_reset():
     with _cs_alert_lock:
-        _cs_alert_cache.update({'fp': '', 'limit': -1, 'items': {}, 'synced': None, 'ready': False})
+        _cs_alert_cache.update({'fp': '', 'limit': -1, 'items': {}, 'synced': None, 'full_synced': None,
+                                'ready': False})
         with _cs_file_lock(path=_cs_alerts_path()):
             try:
                 os.unlink(_cs_alerts_path())
@@ -511,8 +634,7 @@ def cs_alerts(limit: int, force_full: bool = False):
                 return _cs_alert_mirror(doc), 'cache'
             if not held:
                 raise CrowdSecUnavailable(_i18n.lazy_gettext('The CrowdSec alert cache is being refreshed'))
-            stale = bool(doc['synced'] and (now - doc['synced']).total_seconds() > CS_STREAM_RESYNC_SECONDS)
-            full  = force_full or not doc['ready'] or stale
+            full = force_full or not doc['ready'] or _cs_resync_due(doc, now)
             try:
                 if full:
                     rows  = _cs_alert_fetch(f'/v1/alerts?limit={limit}&with_decisions=false')
@@ -534,8 +656,9 @@ def cs_alerts(limit: int, force_full: bool = False):
                 raise
             changed = full or set(items) != set(doc['items'])
             if _cs_write_due(doc, now, changed):
-                _cs_shared_write(fp, items, now, path=path, extra={'limit': limit})
-                doc = {'fp': fp, 'items': items, 'synced': now, 'ready': True,
+                full_synced = now if full else doc.get('full_synced')
+                _cs_shared_write(fp, items, now, path=path, extra={'limit': limit}, full_synced=full_synced)
+                doc = {'fp': fp, 'items': items, 'synced': now, 'full_synced': full_synced, 'ready': True,
                        'owner': os.getpid(), 'stamp': None, 'limit': limit}
             return _cs_alert_mirror(doc), ('full' if full else 'delta')
 
