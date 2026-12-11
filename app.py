@@ -3,6 +3,7 @@ import copy
 import os
 import re
 import time
+import math
 import base64
 import hashlib
 import hmac
@@ -14,6 +15,7 @@ import ipaddress
 import requests
 import urllib3
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 import click
 from flask import (Flask, render_template, request, redirect,
@@ -49,6 +51,7 @@ _load_config_display         = _cfg._load_config_display
 _get_config_parse_errors     = _cfg._get_config_parse_errors
 from core import agents_store as _ag
 from core import settings as _settings
+from core import log_tail as _log_tail
 OPTIONAL_TABS     = _settings.OPTIONAL_TABS
 load_settings     = _settings.load_settings
 save_settings     = _settings.save_settings
@@ -79,6 +82,7 @@ from core import agents_http as _agen
 from core import agent_errors as _agent_err
 from core import git as _git
 from core import auth as _auth
+from core import confirm as _confirm
 from core import routes_build as _rb
 from flask_babel import gettext
 from core import i18n as _i18n
@@ -226,6 +230,7 @@ _fetch_traefik_routers_and_services = _trae._fetch_traefik_routers_and_services
 _agent_by_id                 = _agen._agent_by_id
 _agent_request               = _agen._agent_request
 _agent_load_configs          = _agen._agent_load_configs
+_agent_parsed_configs        = _agen._agent_parsed_configs
 _agent_write_config          = _agen._agent_write_config
 _notifications = _noti._notifications
 _notif_lock    = _noti._notif_lock
@@ -372,6 +377,29 @@ _otp_failure_limit = limiter.shared_limit(
     key_func=lambda: 'account', methods=['POST'], deduct_when=_failed_sign_in,
     exempt_when=lambda: not env.OTP_FAILURE_LIMIT,
     error_message=lambda: gettext('Too many failed two-factor codes. Try again later.'))
+
+
+_confirm_attempt_limit = limiter.shared_limit(
+    '5 per minute', scope='confirm-failures', key_func=get_remote_address,
+    deduct_when=lambda response: _confirm.failed(),
+    exempt_when=lambda: not _confirm.sent(),
+    on_breach=_confirm.rate_limited)
+
+_confirm_password_limit = limiter.shared_limit(
+    lambda: env.LOGIN_FAILURE_LIMIT or env.DEFAULT_LOGIN_FAILURE_LIMIT, scope='login-failures',
+    key_func=lambda: 'account', deduct_when=lambda response: _confirm.failed('password'),
+    exempt_when=lambda: not env.LOGIN_FAILURE_LIMIT or not _confirm.sent(),
+    on_breach=_confirm.rate_limited)
+
+_confirm_otp_limit = limiter.shared_limit(
+    lambda: env.OTP_FAILURE_LIMIT or env.DEFAULT_OTP_FAILURE_LIMIT, scope='otp-failures',
+    key_func=lambda: 'account', deduct_when=lambda response: _confirm.failed('otp'),
+    exempt_when=lambda: not env.OTP_FAILURE_LIMIT or not _confirm.sent(),
+    on_breach=_confirm.rate_limited)
+
+
+def _confirm_limited(f):
+    return _confirm_attempt_limit(_confirm_password_limit(_confirm_otp_limit(f)))
 
 
 def _setup_checks_a_code() -> bool:
@@ -626,7 +654,6 @@ _docker_api.warn_if_proxy_too_open()
 _s = load_settings()
 _static_path  = _get_static_config_path()
 _restart_meth = _get_restart_method()
-_oidc_on      = bool(_s.get('oidc_issuer'))
 logger.info("===========================================")
 logger.info(f"Traefik Manager v{APP_VERSION}")
 if env.MULTI_CONFIG:
@@ -647,7 +674,7 @@ logger.info(f"Domains:        {_s['domains']}")
 logger.info(f"Cert Resolver:  {_s['cert_resolver'] or 'not set'}")
 logger.info(f"Auth Enabled:   {_auth_enabled()}")
 if _s.get('oidc_enabled'):
-    logger.info(f"OIDC:           enabled ({_s.get('oidc_issuer', '')})")
+    logger.info(f"OIDC:           enabled ({_s.get('oidc_provider_url', '')})")
 if not _auth_enabled() and not _s.get('oidc_enabled'):
     if _s.get('auth_external_ack'):
         logger.info("Auth:           delegated to an external provider (acknowledged in Settings)")
@@ -1439,6 +1466,7 @@ def api_change_password():
 
 
 @app.route('/api/auth/toggle', methods=['POST'])
+@_confirm_limited
 @csrf_protect
 @login_required
 @session_only
@@ -1446,6 +1474,10 @@ def api_auth_toggle():
 
     data    = request.get_json()
     enabled = bool((data or {}).get('auth_enabled', True))
+    if not enabled:
+        refusal = _confirm.check('auth_disable')
+        if refusal:
+            return refusal
     settings = load_settings()
     save_settings(
         domains=settings['domains'],
@@ -1559,9 +1591,13 @@ def api_otp_enable():
 
 
 @app.route('/api/auth/otp/disable', methods=['POST'])
+@_confirm_limited
 @csrf_protect
 @login_required
 def api_otp_disable():
+    refusal = _confirm.check('otp_disable')
+    if refusal:
+        return refusal
     _settings.bump_session_epoch(otp_secret='', otp_enabled=False)
     if session.get('authenticated'):
         _auth._stamp_session()
@@ -1593,7 +1629,8 @@ def api_otp_status():
 
 
 @app.route('/api/auth/apikey/generate', methods=['POST'])
-@limiter.limit("5 per hour")
+@limiter.limit("5 per hour", deduct_when=lambda response: response.status_code == 200)
+@_confirm_limited
 @csrf_protect
 @login_required
 def api_apikey_generate():
@@ -1601,6 +1638,9 @@ def api_apikey_generate():
     device_name = str(data.get('device_name', '')).strip()[:50]
     if not device_name:
         return jsonify({'ok': False, 'error': gettext('device_name is required')}), 400
+    refusal = _confirm.check('apikey_create')
+    if refusal:
+        return refusal
     settings = load_settings()
     api_keys = settings.get('api_keys', [])
     if len(api_keys) >= 10:
@@ -1608,6 +1648,7 @@ def api_apikey_generate():
     key = secrets.token_urlsafe(32)
     preview = key[:8] + '...' + key[-4:]
     api_keys.append({
+        'id':         _settings.api_key_id({'hash': secrets.token_hex(16)}, {k.get('id') for k in api_keys}),
         'name':       device_name,
         'hash':       _hash_api_key(key),
         'preview':    preview,
@@ -1624,16 +1665,29 @@ def api_apikey_generate():
 @csrf_protect
 @login_required
 def api_apikey_revoke():
-    data = request.get_json(silent=True) or {}
-    preview = str(data.get('preview', '')).strip()
-    if not preview:
-        return jsonify({'ok': False, 'error': gettext('preview is required')}), 400
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        data = {}
+    key_id = str(data.get('id', '') or '').strip()
+    preview = str(data.get('preview', '') or '').strip()
+    if not key_id and not preview:
+        return jsonify({'ok': False, 'error': gettext('id is required')}), 400
     settings = load_settings()
-    api_keys = [k for k in settings.get('api_keys', []) if k.get('preview') != preview]
+    current = settings.get('api_keys', [])
+    if key_id:
+        matched = [k for k in current if k.get('id') == key_id]
+        if not matched:
+            return jsonify({'ok': False, 'error': gettext('Key not found')}), 404
+    else:
+        matched = [k for k in current if k.get('preview') == preview]
+        if len(matched) > 1:
+            return jsonify({'ok': False, 'error': gettext('More than one key has this preview, revoke it by id')}), 409
+    api_keys = [k for k in current if k not in matched]
     update_settings(otp_secret=settings['otp_secret'],
                     otp_enabled=settings['otp_enabled'],
                     api_keys=api_keys)
-    logger.info(f"API key revoked by {request.remote_addr}")
+    for k in matched:
+        logger.info(f"API key {k.get('name', '')!r} revoked by {request.remote_addr}")
     return jsonify({'ok': True})
 
 
@@ -1644,8 +1698,10 @@ def api_apikey_status():
     api_keys = settings.get('api_keys', [])
     return jsonify({
         'enabled': len(api_keys) > 0,
-        'keys': [{'name': k['name'], 'preview': k['preview'], 'created_at': k.get('created_at', '')} for k in api_keys],
+        'keys': [{'id': k.get('id', ''), 'name': k['name'], 'preview': k['preview'], 'created_at': k.get('created_at', '')}
+                 for k in api_keys],
         'count': len(api_keys),
+        'confirm': _confirm.capability(settings=settings),
     })
 
 
@@ -2887,15 +2943,111 @@ def api_static_config_save():
         logger.exception("Failed to write static config")
         return jsonify({'error': str(e)}), 500
 
+def _restart_limits(text: str):
+    from limits import parse_many
+    try:
+        return parse_many(text) if text else []
+    except Exception:
+        return []
+
+
+def _restart_keys(scope: str):
+    caller = get_remote_address()
+    for text, key in ((env.RESTART_LIMIT, f"{caller}/{scope}"), (env.RESTART_TOTAL_LIMIT, f"all/{scope}")):
+        for item in _restart_limits(text):
+            yield item, key
+
+
+def _restart_take(scope: str):
+    taken, wait = [], 0
+    with _restart_lock:
+        for item, key in _restart_keys(scope):
+            try:
+                ok = limiter.limiter.hit(item, 'traefik-restart', key)
+            except Exception as e:
+                logger.debug(f"Restart limit check skipped: {e}")
+                continue
+            try:
+                expires = limiter.limiter.storage.get_expiry(item.key_for('traefik-restart', key))
+            except Exception:
+                expires = None
+            taken.append((item, key, expires))
+            if not ok:
+                reset, _left = limiter.limiter.get_window_stats(item, 'traefik-restart', key)
+                wait = max(wait, max(1, int(math.ceil(reset - time.time()))))
+        if wait:
+            _restart_give_back(taken)
+            return None, wait
+    return taken, 0
+
+
+def _restart_note(scope: str):
+    with _restart_lock:
+        for item, key in _restart_keys(scope):
+            try:
+                limiter.limiter.hit(item, 'traefik-restart', key)
+            except Exception as e:
+                logger.debug(f"Restart not counted: {e}")
+
+
+def _restart_give_back(taken):
+    give_back = getattr(limiter.limiter.storage, 'give_back', None)
+    if give_back is None:
+        return
+    for item, key, expires in taken or []:
+        if expires is None:
+            continue
+        try:
+            give_back(item.key_for('traefik-restart', key), expires)
+        except Exception as e:
+            logger.debug(f"Restart limit not released: {e}")
+
+
+def _restart_release(taken):
+    if not taken:
+        return
+    with _restart_lock:
+        _restart_give_back(taken)
+
+
+_restart_lock = threading.Lock()
+
+
+def _agent_restarted(resp) -> bool:
+    import json as _json
+    try:
+        body = _json.loads(resp.content or b'{}')
+    except (TypeError, ValueError):
+        return False
+    return isinstance(body, dict) and body.get('restarted') is True
+
+
+def _restart_refused(wait: int):
+    logger.warning(f"Traefik restart refused for {request.remote_addr}: restart limit reached, retry in {wait}s")
+    resp = jsonify({'ok': False, 'code': 'restart_rate_limited', 'retry_after': wait,
+                    'error': gettext('Traefik was restarted several times in a row. Try again in %(seconds)s s.',
+                                     seconds=wait)})
+    resp.headers['Retry-After'] = str(wait)
+    return resp, 429
+
+
 @app.route('/api/static/restart', methods=['POST'])
 @csrf_protect
 @login_required
 def api_static_restart():
-    ok, err = trigger_traefik_restart()
+    taken, wait = _restart_take('host')
+    if wait:
+        return _restart_refused(wait)
+    try:
+        ok, err = trigger_traefik_restart()
+    except BaseException:
+        _restart_release(taken)
+        raise
     if ok:
         logger.info(f"Traefik restarted via static config by {request.remote_addr}")
         add_notification('warning', _i18n.lazy_gettext('Traefik restarted'), category='traefik')
         return jsonify({'ok': True})
+    _restart_release(taken)
     logger.error(f"Traefik restart failed for {request.remote_addr} (RESTART_METHOD {_get_restart_method()!r})")
     return jsonify({'ok': False, 'error': err}), 500
 
@@ -2903,7 +3055,16 @@ def api_static_restart():
 @login_required
 def api_static_status():
     data = traefik_api_get('/api/overview')
-    return jsonify({'up': data is not None})
+    method = _get_restart_method()
+    return jsonify({
+        'up':                data is not None,
+        'configured':        bool(_get_static_config_path()),
+        'path':              _get_static_config_path() or '',
+        'restart_method':    method,
+        'traefik_container': _get_traefik_container(),
+        'proxy_too_open':    _docker_api.proxy_too_open() if method in ('proxy', 'socket') else False,
+        'restart_error':     '',
+    })
 
 @app.route('/api/traefik/runtime')
 @login_required
@@ -4177,15 +4338,30 @@ def api_certs_manage():
     agent = _agent_by_id(server)
     if not agent:
         return jsonify({'error': gettext('Unknown server')}), 404
+    unavailable = {'available': False, 'writable': False, 'restart_method': '', 'paths': []}
     try:
         resp = _agent_request(agent, 'GET', '/api/traefik/certs/status')
-        if resp.status_code != 200:
-            return jsonify({'available': False, 'writable': False, 'restart_method': '',
-                            'reason': gettext('this agent is too old to manage certificates'), 'paths': []})
-        state = _agent_err.localize(resp.json() or {})
     except Exception as e:
-        return jsonify({'available': False, 'writable': False, 'restart_method': '',
-                        'reason': str(e), 'paths': []})
+        return jsonify({**unavailable, 'reason': gettext('Cannot reach agent: %(error)s', error=e)})
+    if resp.status_code == 404:
+        return jsonify({**unavailable, 'reason': gettext('this agent is too old to manage certificates')})
+    if resp.status_code == 401:
+        return jsonify({**unavailable, 'reason': gettext('The agent refused the API key')})
+    if resp.status_code != 200:
+        try:
+            body = _agent_err.localize(resp.json() or {})
+            detail = body.get('error') if isinstance(body, dict) else ''
+        except Exception:
+            detail = ''
+        if not isinstance(detail, str) or not detail:
+            detail = gettext('the agent answered HTTP %(status)s', status=resp.status_code)
+        return jsonify({**unavailable, 'reason': detail})
+    try:
+        state = _agent_err.localize(resp.json() or {})
+    except Exception:
+        return jsonify({**unavailable, 'reason': gettext('the agent answered HTTP %(status)s', status=resp.status_code)})
+    if not isinstance(state, dict):
+        return jsonify({**unavailable, 'reason': gettext('the agent answered HTTP %(status)s', status=resp.status_code)})
     state['available'] = bool(state.get('available'))
     return jsonify(state)
 
@@ -4204,9 +4380,21 @@ def api_certs_delete():
         agent = _agent_by_id(server)
         if not agent:
             return jsonify({'error': gettext('Unknown server')}), 404
+        taken, wait = _restart_take(f"agent/{agent.get('id', server)}")
+        if wait:
+            return _restart_refused(wait)
         try:
             resp = _agent_request(agent, 'POST', '/api/traefik/certs/delete',
                                   json={'certs': [{'resolver': r, 'main': m} for r, m in wanted]})
+        except Exception as e:
+            _restart_release(taken)
+            return jsonify({'error': str(e)}), 502
+        except BaseException:
+            _restart_release(taken)
+            raise
+        if not _agent_restarted(resp):
+            _restart_release(taken)
+        try:
             return jsonify(_agent_err.localize(resp.json() or {})), resp.status_code
         except Exception as e:
             return jsonify({'error': str(e)}), 502
@@ -4215,10 +4403,15 @@ def api_certs_delete():
     if not state['available']:
         return jsonify({'error': state['reason'] or gettext('Certificates cannot be edited here')}), 403
 
+    taken, wait = _restart_take('host')
+    if wait:
+        return _restart_refused(wait)
     try:
         removed, saved = _acme.remove_many(state['paths'], wanted)
     except _acme.AcmeStorePartial as e:
         ok, err = trigger_traefik_restart()
+        if not ok:
+            _restart_release(taken)
         logger.error(f"Certificate removal stopped partway: {e}")
         add_notification('error', _i18n.lazy_gettext('Certificate removal stopped partway: %(error)s',
                                                  error=_error_param(e)), category='traefik')
@@ -4226,14 +4419,22 @@ def api_certs_delete():
                         'backup': os.path.basename(e.backup or ''),
                         'restarted': ok, 'restart_error': '' if ok else err}), 500
     except _acme.AcmeStoreError as e:
+        _restart_release(taken)
         return jsonify({'error': e.shown()}), e.status
     except OSError as e:
+        _restart_release(taken)
         logger.exception("acme.json write failed")
         return jsonify({'error': gettext('Could not write acme.json: %(error)s', error=e)}), 500
+    except BaseException:
+        _restart_release(taken)
+        raise
     if not removed:
+        _restart_release(taken)
         return jsonify({'error': gettext('No matching certificate was found')}), 404
 
     ok, err = trigger_traefik_restart()
+    if not ok:
+        _restart_release(taken)
     logger.info(f"Removed {removed} certificate(s) from acme.json, backup at {saved}")
     add_notification('warning', _i18n.lazy_ngettext('%(num)d certificate removed from acme.json',
                                                     '%(num)d certificates removed from acme.json', removed),
@@ -4269,7 +4470,7 @@ def api_logs():
         return jsonify({'error': gettext('Invalid lines parameter')}), 400
     if lines_req < 1:
         return jsonify({'error': gettext('Invalid lines parameter')}), 400
-    lines_req = min(lines_req, 1000)
+    lines_req = min(lines_req, _settings.log_line_cap())
     log_path = _readable_config_path(_get_access_log_path())
     if not log_path or not os.path.exists(log_path):
         refused = _settings.refused_path('log')
@@ -4277,25 +4478,7 @@ def api_logs():
             return jsonify({'error': gettext('Access log path refused: %(refused)s', refused=_i18n.shown(refused)), 'lines': []})
         return jsonify({'error': gettext('Access log not found. Set ACCESS_LOG_PATH env var or configure the path in Settings.'), 'lines': []})
     try:
-        lines = []
-        buf_size = 8192
-        with open(log_path, 'rb') as f:
-            f.seek(0, 2)
-            remaining = f.tell()
-            partial = b''
-            while remaining > 0 and sum(1 for ln in lines if ln.strip()) < lines_req:
-                chunk = min(buf_size, remaining)
-                remaining -= chunk
-                f.seek(remaining)
-                data = f.read(chunk) + partial
-                split = data.split(b'\n')
-                partial = split[0]
-                lines = split[1:] + lines
-            if partial:
-                lines = [partial] + lines
-        kept = [ln for ln in lines if ln.strip()]
-        result = [ln.decode('utf-8', errors='replace').rstrip() for ln in kept[-lines_req:]]
-        return jsonify({'lines': result})
+        return jsonify({'lines': _log_tail.tail_lines(log_path, lines_req)})
     except Exception as e:
         return jsonify({'error': str(e), 'lines': []})
 
@@ -5029,13 +5212,22 @@ def api_restore(filename):
             state = _host_cert_manage_state()
             if not state['available']:
                 return jsonify({'error': state['reason'] or gettext('acme.json cannot be written here')}), 403
-            with open(path, 'rb') as fh:
-                body = fh.read()
-            with _acme.store_lock():
-                current = _acme.snapshot(acme_target)
-                _acme.backup(acme_target, current, acme_key)
-                _acme.write_bytes_in_place(acme_target, body, restore=current)
-            ok, err = trigger_traefik_restart()
+            taken, wait = _restart_take('host')
+            if wait:
+                return _restart_refused(wait)
+            try:
+                with open(path, 'rb') as fh:
+                    body = fh.read()
+                with _acme.store_lock():
+                    current = _acme.snapshot(acme_target)
+                    _acme.backup(acme_target, current, acme_key)
+                    _acme.write_bytes_in_place(acme_target, body, restore=current)
+                ok, err = trigger_traefik_restart()
+            except BaseException:
+                _restart_release(taken)
+                raise
+            if not ok:
+                _restart_release(taken)
             logger.info(f"Restored: {filename} -> {acme_target}")
             add_notification('warning', _i18n.lazy_gettext('Certificate store restored: %(file)s', file=filename),
                              category='backup')
@@ -5467,6 +5659,8 @@ def api_routes_health():
 @login_required
 def api_save_route_health():
     data     = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({'error': gettext('Invalid request body')}), 400
     existing = load_settings()
     enabled  = bool(data['enabled']) if 'enabled' in data else existing.get('route_check_enabled', True)
     try:
@@ -5480,6 +5674,26 @@ def api_save_route_health():
                     route_check_interval=interval)
     return jsonify({'ok': True, 'enabled': enabled, 'interval': interval})
 
+
+
+@app.route('/api/settings/log-lines', methods=['POST'])
+@csrf_protect
+@login_required
+def api_save_log_lines():
+    data  = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        data = {}
+    steps, err = _settings.parse_log_line_steps(data.get('steps'))
+    if not steps:
+        if err == 'duplicate':
+            msg = gettext('Each line count must be different')
+        elif err == 'range':
+            msg = gettext('Each line count must be a whole number from 1 to %(max)s', max=_settings.LOG_LINE_MAX)
+        else:
+            msg = gettext('Give %(count)s line counts', count=_settings.LOG_LINE_STEPS_COUNT)
+        return jsonify({'ok': False, 'error': msg}), 400
+    update_settings(log_line_steps=steps)
+    return jsonify({'ok': True, 'steps': steps})
 
 _CGNAT_NETWORK = ipaddress.ip_network('100.64.0.0/10')
 
@@ -6098,18 +6312,21 @@ def _collect_file_services(configs):
 @app.route('/api/routes')
 @login_required
 def api_routes():
-    apps, middlewares = _build_all_apps(include_external=False, live_tls=True)
+    parsed = _rb.parse_config_files()
+    apps, middlewares = _build_all_apps(include_external=False, live_tls=True, parsed=parsed)
     return jsonify({'apps': apps, 'middlewares': middlewares,
-                    'configErrors': _get_config_parse_errors(),
-                    'services': _collect_file_services(load_config(_p) for _p in env.CONFIG_PATHS)})
+                    'configErrors': _cfg.parse_errors_from(parsed),
+                    'services': _collect_file_services(_p.services_view() for _p in parsed)})
 
 
 @app.route('/api/routes/all')
 @login_required
 def api_routes_all():
-    apps, middlewares = _build_all_apps(include_external=True, include_internal=True)
-    services = _collect_file_services(load_config(_p) for _p in env.CONFIG_PATHS)
-    return jsonify({'apps': apps, 'middlewares': middlewares, 'services': services})
+    parsed = _rb.parse_config_files()
+    apps, middlewares = _build_all_apps(include_external=True, include_internal=True, parsed=parsed)
+    services = _collect_file_services(_p.services_view() for _p in parsed)
+    return jsonify({'apps': apps, 'middlewares': middlewares, 'services': services,
+                    'configErrors': _cfg.parse_errors_from(parsed)})
 
 
 @app.route('/api/configs')
@@ -8010,6 +8227,7 @@ def oidc_login():
     silent = request.args.get('silent') == '1'
     if silent:
         session['oidc_auto_tried'] = True
+    session['oidc_silent'] = silent
     if not s.get('oidc_enabled'):
         return redirect(url_for('login'))
     provider_url = s.get('oidc_provider_url', '').rstrip('/')
@@ -8049,6 +8267,9 @@ def oidc_login():
     }
     if silent:
         auth_params['prompt'] = 'none'
+    elif request.args.get('reauth') == '1':
+        auth_params['prompt'] = 'login'
+        auth_params['max_age'] = '0'
     params = urlencode(auth_params)
     return redirect(f"{cfg['authorization_endpoint']}?{params}")
 
@@ -8241,7 +8462,10 @@ def oidc_callback():
         logger.warning(f"OIDC login denied for {email!r} - no matching group")
         flash(gettext('Your account is not authorized to access this application.'), "error")
         return redirect(url_for('login'))
-    _start_session(False, {'oidc_email': email, 'oidc_name': name, 'auth_method': 'oidc'},
+    oidc_extra = {'oidc_email': email, 'oidc_name': name, 'auth_method': 'oidc'}
+    if session.get('oidc_silent'):
+        oidc_extra['oidc_silent'] = True
+    _start_session(False, oidc_extra,
                    note=_i18n.lazy_gettext('OIDC login: %(email)s from %(ip)s', email=email, ip=request.remote_addr))
     logger.info(f"OIDC login success for {email!r} from {request.remote_addr}")
     return redirect(url_for('index'))
@@ -8265,14 +8489,38 @@ def api_get_oidc():
     })
 
 
+def _oidc_sign_in_changes(s: dict, data: dict) -> bool:
+    was_on = bool(s.get('oidc_enabled'))
+    now_on = bool(data.get('oidc_enabled', False))
+    if was_on != now_on:
+        return True
+    if not now_on:
+        return False
+    secret = str(data.get('oidc_client_secret', '')).strip()
+    if secret and secret != s.get('oidc_client_secret', ''):
+        return True
+    fields = (('oidc_provider_url', ''), ('oidc_client_id', ''), ('oidc_allowed_emails', ''),
+              ('oidc_allowed_groups', ''), ('oidc_groups_claim', 'groups'))
+    for name, default in fields:
+        if str(data.get(name, default)).strip() != str(s.get(name, default) or default).strip():
+            return True
+    return bool(data.get('oidc_allow_any_authenticated', False)) != bool(s.get('oidc_allow_any_authenticated', False))
+
+
 @app.route('/api/auth/oidc', methods=['POST'])
+@_confirm_limited
 @csrf_protect
 @login_required
 @session_only
 def api_save_oidc():
     try:
-        data = request.get_json(silent=True) or {}
+        data = request.get_json(silent=True)
+        data = data if isinstance(data, dict) else {}
         s    = load_settings()
+        if _oidc_sign_in_changes(s, data):
+            refusal = _confirm.check('oidc_change')
+            if refusal:
+                return refusal
         secret_raw = str(data.get('oidc_client_secret', '')).strip()
         if not secret_raw:
             secret_raw = s.get('oidc_client_secret', '')
@@ -8391,12 +8639,24 @@ def api_mw_templates_delete(template_id):
 
 
 def _agent_routes_payload(agent, agent_id):
-    all_configs = _agent_load_configs(agent)
-
-    config_errors = []
+    pool = ThreadPoolExecutor(max_workers=3)
     try:
-        r_resp = _agent_request(agent, 'GET', '/api/traefik/routers')
-        s_resp = _agent_request(agent, 'GET', '/api/traefik/services')
+        configs_job = pool.submit(_agent_parsed_configs, agent)
+        routers_job = pool.submit(_agent_request, agent, 'GET', '/api/traefik/routers')
+        services_job = pool.submit(_agent_request, agent, 'GET', '/api/traefik/services')
+        return _agent_routes_from(agent, agent_id, configs_job, routers_job, services_job)
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+
+
+def _agent_routes_from(agent, agent_id, configs_job, routers_job, services_job):
+    parsed = configs_job.result()
+    all_configs = {p.path: p.display for p in parsed}
+
+    config_errors = _cfg.parse_errors_from(parsed)
+    try:
+        r_resp = routers_job.result()
+        s_resp = services_job.result()
         all_routers  = r_resp.json()  if r_resp.ok  else {}
         all_services = s_resp.json()  if s_resp.ok  else {}
         if r_resp.ok and all_routers.get('complete') is False:
@@ -8430,13 +8690,15 @@ def _agent_routes_payload(agent, agent_id):
             combined_udp.setdefault(k, v)
 
     apps, middlewares = [], []
+    owned_ledger = _rb._owned_ledger()
     for fname, config in all_configs.items():
         apps.extend(_build_apps(config, config_file=fname,
                                 extra_http_svcs=combined_http,
                                 extra_tcp_svcs=combined_tcp,
                                 extra_udp_svcs=combined_udp,
                                 api_svc_urls=svc_urls,
-                                agent_id=agent_id))
+                                agent_id=agent_id,
+                                owned_ledger=owned_ledger))
         middlewares.extend(_build_middlewares(config, config_file=fname))
 
     apps.extend(_build_external_routes(all_routers, svc_urls))
@@ -8448,7 +8710,7 @@ def _agent_routes_payload(agent, agent_id):
         if not store_key.startswith(prefix):
             continue
         row = _rb.disabled_app(store_key[len(prefix):], rdata, all_configs, combined_http,
-                               combined_tcp, combined_udp, agent_id=agent_id)
+                               combined_tcp, combined_udp, agent_id=agent_id, owned_ledger=owned_ledger)
         if row:
             apps.append(row)
 
@@ -8568,12 +8830,15 @@ def api_agents_list():
 
 
 @app.route('/api/agents', methods=['POST'])
+@_confirm_limited
 @csrf_protect
 @login_required
 @_agents_locked
 def api_agents_create():
     import uuid as _uuid
     data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({'error': gettext('Invalid request body')}), 400
     name = str(data.get('name', '')).strip()[:100]
     url  = str(data.get('url', '')).strip().rstrip('/')
     if not name or not url:
@@ -8581,6 +8846,9 @@ def api_agents_create():
     url_err = _agent_url_error(url)
     if url_err:
         return jsonify({'error': url_err}), 400
+    refusal = _confirm.check('agent_create')
+    if refusal:
+        return refusal
     raw_key = secrets.token_urlsafe(32)
     agent = {
         'id':         str(_uuid.uuid4()),
@@ -8595,6 +8863,7 @@ def api_agents_create():
         'backup_keep_count':     str(data.get('backup_keep_count', '')).strip(),
         'static_config_path':    str(data.get('static_config_path', '')).strip(),
         'acme_json_path':        str(data.get('acme_json_path', '')).strip(),
+        'acme_writable':         bool(data.get('acme_writable', False)),
         'access_log_path':       str(data.get('access_log_path', '')).strip(),
         'plugins_dir':           str(data.get('plugins_dir', '')).strip(),
         'restart_method':        str(data.get('restart_method', '')).strip(),
@@ -8716,7 +8985,7 @@ def api_agents_update(agent_id):
                 'name', 'url', 'traefik_api_url', 'traefik_insecure_skip_verify',
                 'cert_resolver',
                 'config_path', 'static_config_path',
-                'acme_json_path', 'access_log_path', 'plugins_dir', 'backup_dir', 'backup_keep_count',
+                'acme_json_path', 'acme_writable', 'access_log_path', 'plugins_dir', 'backup_dir', 'backup_keep_count',
                 'restart_method', 'traefik_container', 'docker_host', 'signal_file_path',
                 'crowdsec_lapi_url', 'crowdsec_machine_id',
                 'crowdsec_client_cert', 'crowdsec_client_key', 'crowdsec_ca_cert',
@@ -8788,10 +9057,14 @@ def _forget_agent_settings(agent_id: str) -> bool:
 
 
 @app.route('/api/agents/<agent_id>', methods=['DELETE'])
+@_confirm_limited
 @csrf_protect
 @login_required
 @_agents_locked
 def api_agents_delete(agent_id):
+    refusal = _confirm.check('agent_delete')
+    if refusal:
+        return refusal
     before = load_agents()
     agents = [a for a in before if a.get('id') != agent_id]
     if len(agents) == len(before):
@@ -8803,6 +9076,7 @@ def api_agents_delete(agent_id):
 
 
 @app.route('/api/agents/<agent_id>/rotate-key', methods=['POST'])
+@_confirm_limited
 @csrf_protect
 @login_required
 @_agents_locked
@@ -8812,6 +9086,9 @@ def api_agents_rotate_key(agent_id):
         idx    = next((i for i, a in enumerate(agents) if a.get('id') == agent_id), None)
         if idx is None:
             return jsonify({'error': gettext('Agent not found')}), 404
+        refusal = _confirm.check('agent_rotate_key')
+        if refusal:
+            return refusal
         raw_key = secrets.token_urlsafe(32)
         agents[idx] = dict(agents[idx])
         agents[idx]['api_key'] = raw_key
@@ -8859,6 +9136,7 @@ _PROXY_HEADER_DENY = frozenset({
 
 
 @app.route('/api/agents/proxy/<agent_id>/<path:path>', methods=['GET', 'POST', 'PUT', 'DELETE', 'PATCH'])
+@_confirm_limited
 @csrf_protect
 @login_required
 def api_agents_proxy(agent_id, path):
@@ -8867,17 +9145,38 @@ def api_agents_proxy(agent_id, path):
         return jsonify({'error': gettext('Agent not found')}), 404
     try:
         kwargs = {}
-        if request.content_type and 'json' in request.content_type:
-            kwargs['json'] = request.get_json(silent=True)
+        if request.is_json:
+            kwargs['json'] = _confirm.strip_fields(request.get_json(silent=True))
+        elif request.content_type and 'json' in request.content_type:
+            kwargs['json'] = None
         elif request.data:
             kwargs['data'] = request.data
         agent_path = '/api/' + path.lstrip('/')
-        if _check_api_key() and _agen.targets_agent_keys(agent, agent_path):
+        targets_keys = _agen.targets_agent_keys(agent, agent_path)
+        if _check_api_key() and targets_keys:
             logger.warning(f"API key request for agent keys refused from {request.remote_addr}")
             return jsonify({'ok': False, 'error': gettext('API keys cannot manage agent keys. Use the web interface.')}), 403
+        if targets_keys and request.method in ('POST', 'PUT', 'PATCH'):
+            refusal = _confirm.check('agent_key_create')
+            if refusal:
+                return refusal
         if request.query_string:
             kwargs['params'] = request.query_string
-        resp = _agent_request(agent, request.method, agent_path, **kwargs)
+        restart_taken = None
+        cert_change = request.method == 'POST' and _agen.targets_cert_change(agent, agent_path)
+        if cert_change or (request.method == 'POST' and _agen.targets_restart(agent, agent_path)):
+            restart_taken, wait = _restart_take(f"agent/{agent.get('id', agent_id)}")
+            if wait:
+                return _restart_refused(wait)
+        try:
+            resp = _agent_request(agent, request.method, agent_path, **kwargs)
+        except BaseException:
+            _restart_release(restart_taken)
+            raise
+        if restart_taken and (not _agent_restarted(resp) if cert_change else resp.status_code >= 400):
+            _restart_release(restart_taken)
+        elif restart_taken is None and request.method != 'GET' and _agent_restarted(resp):
+            _restart_note(f"agent/{agent.get('id', agent_id)}")
         if (request.method in ('POST', 'PUT', 'DELETE') and resp.status_code < 400
                 and not agent_path.startswith('/api/backup/git')
                 and any(agent_path.startswith(x) for x in ('/api/configs', '/api/routes', '/api/middlewares', '/api/static', '/api/restore/', '/api/backup/'))):

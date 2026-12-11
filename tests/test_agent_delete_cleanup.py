@@ -1,5 +1,7 @@
 import os
 
+import pytest
+
 import core.agents_store as store
 import core.env as env
 import core.git as git_mod
@@ -25,8 +27,13 @@ def _settings_with(**over):
     settings_mod.save_settings(**base)
 
 
+@pytest.fixture(autouse=True)
+def _confirm(confirm_password):
+    return confirm_password
+
+
 def _delete(client, agent_id):
-    return client.delete('/api/agents/' + agent_id,
+    return client.delete('/api/agents/' + agent_id, json={'confirm_password': 'Confirm-pass-1234'},
                          headers={'X-CSRF-Token': 'testtoken', 'X-Requested-With': 'fetch'})
 
 

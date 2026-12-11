@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-02 14:54-0500\n"
+"POT-Creation-Date: 2026-12-09 00:22-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -391,6 +391,10 @@ msgstr "%(product)s: доступна версия v%(version)s, обновит�
 #, python-format
 msgid "%(provider)s routers found, the %(provider)s tab is now shown"
 msgstr "Найдены роутеры %(provider)s, вкладка %(provider)s теперь отображается"
+
+#, python-format
+msgid "%(section)s is not a map, so it is not shown"
+msgstr ""
 
 #, python-format
 msgid "%(server)s: %(message)s"
@@ -1533,6 +1537,9 @@ msgstr "Все плагины актуальны"
 msgid "Allow any authenticated account"
 msgstr "Разрешить любой аутентифицированный аккаунт"
 
+msgid "Allow certificate removal"
+msgstr ""
+
 msgid "Allow encoded backslash"
 msgstr "Разрешить закодированный обратный слеш"
 
@@ -1715,6 +1722,9 @@ msgstr ""
 "Назначает этому роутеру профиль tls.options (например, минимальная версия, "
 "шифры). Включайте профили и управляйте ими на вкладке «Параметры TLS» в "
 "разделе Настройки - Интерфейс - Вкладки."
+
+msgid "At 50,000 lines, up to 15 MB of data loads at each refresh."
+msgstr ""
 
 msgid "At least 8 characters"
 msgstr "Не менее 8 символов"
@@ -2238,6 +2248,10 @@ msgstr "Массовый выбор"
 msgctxt "setting"
 msgid "Burst"
 msgstr "Всплеск"
+
+#, python-format
+msgid "Button %(n)s"
+msgstr ""
 
 msgid "Button that switches the interface language."
 msgstr "Кнопка, переключающая язык интерфейса."
@@ -2900,6 +2914,9 @@ msgctxt "label"
 msgid "Confirm"
 msgstr "Подтвердить"
 
+msgid "Confirm it is you"
+msgstr ""
+
 msgid "Confirm new password"
 msgstr "Подтвердите новый пароль"
 
@@ -3150,6 +3167,9 @@ msgid ""
 msgstr ""
 "Не удалось прочитать роутеры, сервисы или middleware. Проверьте "
 "TRAEFIK_API_URL и что включён api.insecure или маршрут api@internal."
+
+msgid "Could not read this file"
+msgstr ""
 
 #. Used in the browser
 msgid "Could not remove the certificate"
@@ -3600,6 +3620,9 @@ msgstr "Синтаксис правил по умолчанию"
 
 msgid "Default theme"
 msgstr "Тема по умолчанию"
+
+msgid "Defaults: 100, 200, 500, 1000."
+msgstr ""
 
 msgid "Defaults: port 8090, 300 requests per minute per IP."
 msgstr "По умолчанию: порт 8090, 300 запросов в минуту на IP."
@@ -4183,6 +4206,13 @@ msgstr "ID ключа EAB {optional}"
 msgid "EAB needs both the key ID and the HMAC"
 msgstr "Для EAB нужны и ID ключа, и HMAC"
 
+#, python-format
+msgid "Each line count must be a whole number from 1 to %(max)s"
+msgstr ""
+
+msgid "Each line count must be different"
+msgstr ""
+
 msgid ""
 "Each of these adds a tab to the navigation. Turn on what you use - an unused "
 "tab is just noise. All of them can be toggled later under Settings, so "
@@ -4419,8 +4449,17 @@ msgstr ""
 "Введите имя и URL этого удалённого агента. По этому URL TMA доступен с этого "
 "экземпляра Traefik Manager."
 
+msgid "Enter your password and two-factor code to confirm this action."
+msgstr ""
+
 msgid "Enter your password to access Traefik Manager."
 msgstr "Введите пароль для доступа к Traefik Manager."
+
+msgid "Enter your password to confirm this action."
+msgstr ""
+
+msgid "Enter your two-factor code to confirm this action."
+msgstr ""
 
 #. Used in the browser
 msgid "Entry Point"
@@ -4848,6 +4887,10 @@ msgstr "Не удалось сохранить конфигурацию OIDC"
 #. Used in the browser
 msgid "Failed to save channel"
 msgstr "Не удалось сохранить канал"
+
+#. Used in the browser
+msgid "Failed to save log line counts"
+msgstr ""
 
 #. Used in the browser
 msgid "Failed to save retention"
@@ -5394,6 +5437,10 @@ msgstr "Настройки Git сохранены"
 #, python-format
 msgid "GitHub returned HTTP %(status_code)d"
 msgstr "GitHub вернул HTTP %(status_code)d"
+
+#, python-format
+msgid "Give %(count)s line counts"
+msgstr ""
 
 msgid "Give it a name"
 msgstr "Укажите имя"
@@ -6230,6 +6277,12 @@ msgctxt "tooltip"
 msgid "Light"
 msgstr "Светлая"
 
+msgid "Line counts"
+msgstr ""
+
+msgid "Lines per button"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "Lines that no access log format matched. They are listed below but excluded "
@@ -6399,6 +6452,10 @@ msgstr "Формат логов"
 #. Used in the browser
 msgid "Log Level"
 msgstr "Уровень логирования"
+
+#. Used in the browser
+msgid "Log line counts saved"
+msgstr ""
 
 #. Used in the browser
 msgid "Log request failed"
@@ -6731,6 +6788,9 @@ msgstr "Ещё"
 msgid "More filters"
 msgstr "Другие фильтры"
 
+msgid "More than one key has this preview, revoke it by id"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "More than one server and no health check - Traefik reports them all as up "
@@ -6766,6 +6826,12 @@ msgid ""
 msgstr ""
 "Смонтируйте {traefik_yml} вашего Traefik для чтения и записи, чтобы изменять "
 "отсюда точки входа, резолверы сертификатов, плагины и провайдеры."
+
+#, python-format
+msgid ""
+"Mounts %(acme_json)s read-write so certificates can be removed from this "
+"agent. Also needs a restart method."
+msgstr ""
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -10907,6 +10973,13 @@ msgstr ""
 msgid "Showing only {k} {v}. Click to clear this filter."
 msgstr "Показано только: {k} {v}. Нажмите, чтобы снять этот фильтр."
 
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Showing the newest {shown} of {count} lines. Refine the filter to see older "
+"ones."
+msgstr ""
+
 msgid "Shown on the login button: \"Sign in with …\""
 msgstr "Отображается на кнопке входа: «Войти через …»"
 
@@ -10922,6 +10995,12 @@ msgstr "Завершить другие сессии"
 
 msgid "Sign in"
 msgstr "Войти"
+
+msgid "Sign in again"
+msgstr ""
+
+msgid "Sign in again to confirm this action."
+msgstr ""
 
 #, python-format
 msgid "Sign in with %(oidc_display_name)s"
@@ -11871,6 +11950,9 @@ msgid ""
 "caused them"
 msgstr "Лента ниже показывает активные decisions, а не вызвавшие их алерты"
 
+msgid "The file is not a map of sections, so nothing in it is shown"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The first backend serves every request; the rest receive a copy by "
@@ -11886,6 +11968,11 @@ msgstr "Первый бэкенд обслуживает, остальные п�
 #. Used in the browser
 msgid "The first backend serves; the second takes over if it fails."
 msgstr "Первый бэкенд обслуживает, второй подхватывает при его отказе."
+
+msgid ""
+"The four buttons on the Logs tab. Agents before 1.16.1 return at most 1000 "
+"lines."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -11972,6 +12059,9 @@ msgstr ""
 "бэкенда. Используйте его, когда бэкенд отдаёт сертификат для имени, "
 "отличного от адреса назначения. Добавляет serverName через именованный "
 "serversTransport."
+
+msgid "The password or two-factor code is incorrect."
+msgstr ""
 
 #. Used in the browser
 msgid ""
@@ -12067,6 +12157,11 @@ msgstr "Публичный адрес, по которому TMA работае�
 
 msgid "The read timeout of a router must not be longer than its write timeout"
 msgstr "Тайм-аут чтения роутера не должен быть больше его тайм-аута записи"
+
+#, python-format
+msgid ""
+"The request is larger than the agent accepts (%(limit)s MB, TMA_MAX_BODY_MB)"
+msgstr ""
 
 #. Used in the browser
 msgid ""
@@ -12484,6 +12579,11 @@ msgstr ""
 msgid "This Browser"
 msgstr "Этот браузер"
 
+msgid ""
+"This action cannot be confirmed with an API key on this server. Use the web "
+"interface."
+msgstr ""
+
 #, python-format
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
@@ -12715,6 +12815,9 @@ msgstr "Токен, выданный BotFather. Хранится в зашифр
 #. Used in the browser
 msgid "Too Many Requests"
 msgstr "Слишком много запросов"
+
+msgid "Too many failed confirmations. Try again later."
+msgstr ""
 
 msgid "Too many failed sign-in attempts. Try again later."
 msgstr "Слишком много неудачных попыток входа. Повторите попытку позже."
@@ -13135,6 +13238,11 @@ msgstr "Версия Traefik"
 msgid "Traefik version badge, highlights when an update is available."
 msgstr "Значок версии Traefik, выделяется, когда доступно обновление."
 
+#, python-format
+msgid ""
+"Traefik was restarted several times in a row. Try again in %(seconds)s s."
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -13220,6 +13328,12 @@ msgid "Two-factor authentication"
 msgstr "Двухфакторная аутентификация"
 
 msgid ""
+"Two-factor authentication is on, but its secret cannot be read, so this "
+"action cannot be confirmed. Restore the secret encryption key, or set "
+"ADMIN_PASSWORD."
+msgstr ""
+
+msgid ""
 "Two-factor authentication is switched on for this account, but its secret "
 "cannot be read, so the code cannot be checked. Signing in with only a "
 "password is refused. Restore the secret encryption key, or set "
@@ -13229,6 +13343,9 @@ msgstr ""
 "не удаётся прочитать, поэтому код проверить нельзя. Вход только по паролю "
 "запрещён. Восстановите ключ шифрования секретов или задайте ADMIN_PASSWORD, "
 "чтобы вернуть доступ. Подробности в логе сервера."
+
+msgid "Two-factor code"
+msgstr ""
 
 #. Used in the browser
 msgctxt "label"
@@ -13725,6 +13842,12 @@ msgstr ""
 "для мобильного приложения и скриптов, а также единый вход через OIDC. Если "
 "перед Traefik Manager уже стоит провайдер forward-auth, встроенный вход "
 "можно не включать и подтвердить баннер."
+
+#, python-format
+msgid ""
+"Whole numbers from 1 to 50000, all different, sorted on save. The "
+"%(log_line_steps)s env var sets the starting values."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -14748,6 +14871,9 @@ msgstr "база GeoIP хоста"
 msgid "http provider"
 msgstr "провайдер http"
 
+msgid "id is required"
+msgstr ""
+
 #. Used in the browser
 msgctxt "label"
 msgid "idle"
@@ -15630,9 +15756,6 @@ msgstr "без TLS"
 msgid "plugins"
 msgstr "плагины"
 
-msgid "preview is required"
-msgstr "preview обязателен"
-
 #. Used in the browser
 msgid "private"
 msgstr "частный"
@@ -16054,6 +16177,10 @@ msgid ""
 msgstr ""
 "журнал доступа пуст, Traefik не обработал ни одного запроса с последней "
 "ротации"
+
+#, python-format
+msgid "the agent answered HTTP %(status)s"
+msgstr ""
 
 #. Used in the browser
 msgid "the decision scenario is not the same question"

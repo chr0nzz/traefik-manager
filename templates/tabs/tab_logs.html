@@ -4,11 +4,8 @@
             <i class="ph-bold ph-magnifying-glass absolute start-3 top-1/2 -translate-y-1/2 text-sm" style="color:var(--muted)"></i>
             <input type="text" id="logSearch" oninput="filterLogs()" placeholder="{{ _('Filter logs…') }}" class="input-field ps-9">
         </div>
-        <div class="flex gap-1 p-1 rounded-lg fb-secondary" style="background:var(--input-bg);border:1px solid var(--border)">
-            <button onclick="setLogLines(100)"  id="log-100"  class="proto-btn active-http text-xs px-3 py-1.5">100</button>
-            <button onclick="setLogLines(200)"  id="log-200"  class="proto-btn text-xs px-3 py-1.5">200</button>
-            <button onclick="setLogLines(500)"  id="log-500"  class="proto-btn text-xs px-3 py-1.5">500</button>
-            <button onclick="setLogLines(1000)" id="log-1000" class="proto-btn text-xs px-3 py-1.5">1000</button>
+        <div id="logLineSteps" class="flex gap-1 p-1 rounded-lg fb-secondary" style="background:var(--input-bg);border:1px solid var(--border)">
+            {% for n in settings.log_line_steps %}<button type="button" onclick="setLogLines({{ n|int }})" id="log-{{ n|int }}" class="proto-btn{% if loop.first %} active-http{% endif %} text-xs px-3 py-1.5">{{ n|int }}</button>{% endfor %}
         </div>
         <div class="flex gap-1 p-1 rounded-lg" style="background:var(--input-bg); border:1px solid var(--border)">
             <button onclick="clearLogFilters()" class="proto-btn text-xs px-3 py-1.5" title="{{ _('Clear every filter, the country selection and the search box') }}"><i class="ph-bold ph-x-circle"></i></button>

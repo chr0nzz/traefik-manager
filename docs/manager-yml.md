@@ -489,6 +489,18 @@ static_config_path: /etc/traefik/traefik.yml
 
 ---
 
+### `log_line_steps`
+
+**Type:** list of 4 integers - **Default:** `[100, 200, 500, 1000]` - **Env:** `LOG_LINE_STEPS`
+
+The Logs tab line count buttons. Each 1 to 50000, all different, saved sorted. The largest sets the Host's max for `GET /api/traefik/logs` (never under 1000). An invalid value falls back to the default. Set in **Settings - System Monitoring - Logs**.
+
+```yaml
+log_line_steps: [5000, 10000, 25000, 50000]
+```
+
+---
+
 ## Backups
 
 ### `backup_keep_count`

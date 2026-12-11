@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-02 14:54-0500\n"
+"POT-Creation-Date: 2026-12-09 00:22-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -320,6 +320,10 @@ msgstr "%(product)s v%(version)s 已可用：立即更新"
 #, python-format
 msgid "%(provider)s routers found, the %(provider)s tab is now shown"
 msgstr "发现 %(provider)s 路由器，现已显示 %(provider)s 标签页"
+
+#, python-format
+msgid "%(section)s is not a map, so it is not shown"
+msgstr ""
 
 #, python-format
 msgid "%(server)s: %(message)s"
@@ -1400,6 +1404,9 @@ msgstr "所有插件均为最新"
 msgid "Allow any authenticated account"
 msgstr "允许任何已认证账户"
 
+msgid "Allow certificate removal"
+msgstr ""
+
 msgid "Allow encoded backslash"
 msgstr "允许编码的反斜杠"
 
@@ -1561,6 +1568,9 @@ msgid ""
 msgstr ""
 "为此路由器分配 tls.options 配置档（例如最低版本、加密套件）。在设置 - 界面 - "
 "标签页中的 TLS 选项标签页启用并管理配置档。"
+
+msgid "At 50,000 lines, up to 15 MB of data loads at each refresh."
+msgstr ""
 
 msgid "At least 8 characters"
 msgstr "至少 8 个字符"
@@ -2037,6 +2047,10 @@ msgstr "批量选择"
 msgctxt "setting"
 msgid "Burst"
 msgstr "突发量"
+
+#, python-format
+msgid "Button %(n)s"
+msgstr ""
 
 msgid "Button that switches the interface language."
 msgstr "用于切换界面语言的按钮。"
@@ -2665,6 +2679,9 @@ msgctxt "label"
 msgid "Confirm"
 msgstr "确认"
 
+msgid "Confirm it is you"
+msgstr ""
+
 msgid "Confirm new password"
 msgstr "确认新密码"
 
@@ -2905,6 +2922,9 @@ msgid ""
 msgstr ""
 "无法读取路由器、服务或中间件。请检查 TRAEFIK_API_URL，并确认已启用 "
 "api.insecure 或 api@internal 路由。"
+
+msgid "Could not read this file"
+msgstr ""
 
 #. Used in the browser
 msgid "Could not remove the certificate"
@@ -3326,6 +3346,9 @@ msgstr "默认规则语法"
 
 msgid "Default theme"
 msgstr "默认主题"
+
+msgid "Defaults: 100, 200, 500, 1000."
+msgstr ""
 
 msgid "Defaults: port 8090, 300 requests per minute per IP."
 msgstr "默认值：端口 8090，每个 IP 每分钟 300 个请求。"
@@ -3870,6 +3893,13 @@ msgstr "EAB 密钥 ID {optional}"
 msgid "EAB needs both the key ID and the HMAC"
 msgstr "EAB 需要同时提供密钥 ID 和 HMAC"
 
+#, python-format
+msgid "Each line count must be a whole number from 1 to %(max)s"
+msgstr ""
+
+msgid "Each line count must be different"
+msgstr ""
+
 msgid ""
 "Each of these adds a tab to the navigation. Turn on what you use - an unused "
 "tab is just noise. All of them can be toggled later under Settings, so "
@@ -4096,8 +4126,17 @@ msgstr ""
 "输入此远程 Agent 的名称和 URL。该 URL 是此 Traefik Manager 实例访问 TMA 的地"
 "址。"
 
+msgid "Enter your password and two-factor code to confirm this action."
+msgstr ""
+
 msgid "Enter your password to access Traefik Manager."
 msgstr "输入密码以访问 Traefik Manager。"
+
+msgid "Enter your password to confirm this action."
+msgstr ""
+
+msgid "Enter your two-factor code to confirm this action."
+msgstr ""
 
 #. Used in the browser
 msgid "Entry Point"
@@ -4492,6 +4531,10 @@ msgstr "保存 OIDC 配置失败"
 #. Used in the browser
 msgid "Failed to save channel"
 msgstr "保存渠道失败"
+
+#. Used in the browser
+msgid "Failed to save log line counts"
+msgstr ""
 
 #. Used in the browser
 msgid "Failed to save retention"
@@ -5009,6 +5052,10 @@ msgstr "Git 设置已保存"
 #, python-format
 msgid "GitHub returned HTTP %(status_code)d"
 msgstr "GitHub 返回 HTTP %(status_code)d"
+
+#, python-format
+msgid "Give %(count)s line counts"
+msgstr ""
 
 msgid "Give it a name"
 msgstr "请为其命名"
@@ -5806,6 +5853,12 @@ msgctxt "tooltip"
 msgid "Light"
 msgstr "浅色"
 
+msgid "Line counts"
+msgstr ""
+
+msgid "Lines per button"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "Lines that no access log format matched. They are listed below but excluded "
@@ -5970,6 +6023,10 @@ msgstr "日志格式"
 #. Used in the browser
 msgid "Log Level"
 msgstr "日志级别"
+
+#. Used in the browser
+msgid "Log line counts saved"
+msgstr ""
 
 #. Used in the browser
 msgid "Log request failed"
@@ -6296,6 +6353,9 @@ msgstr "更多"
 msgid "More filters"
 msgstr "更多筛选条件"
 
+msgid "More than one key has this preview, revoke it by id"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "More than one server and no health check - Traefik reports them all as up "
@@ -6329,6 +6389,12 @@ msgid ""
 msgstr ""
 "将您的 Traefik {traefik_yml} 以读写方式挂载，即可在此编辑入口点、证书解析器、"
 "插件和提供者。"
+
+#, python-format
+msgid ""
+"Mounts %(acme_json)s read-write so certificates can be removed from this "
+"agent. Also needs a restart method."
+msgstr ""
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -10189,6 +10255,13 @@ msgstr "{where} 无内容可显示：{message}。下方没有来自其他服务�
 msgid "Showing only {k} {v}. Click to clear this filter."
 msgstr "仅显示 {k} {v}。点击以清除此筛选。"
 
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Showing the newest {shown} of {count} lines. Refine the filter to see older "
+"ones."
+msgstr ""
+
 msgid "Shown on the login button: \"Sign in with …\""
 msgstr "显示在登录按钮上：“使用 … 登录”"
 
@@ -10204,6 +10277,12 @@ msgstr "退出其他会话"
 
 msgid "Sign in"
 msgstr "登录"
+
+msgid "Sign in again"
+msgstr ""
+
+msgid "Sign in again to confirm this action."
+msgstr ""
 
 #, python-format
 msgid "Sign in with %(oidc_display_name)s"
@@ -11097,6 +11176,9 @@ msgid ""
 "caused them"
 msgstr "下方的信息流列出的是活动决策，而非引发它们的告警"
 
+msgid "The file is not a map of sections, so nothing in it is shown"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The first backend serves every request; the rest receive a copy by "
@@ -11110,6 +11192,11 @@ msgstr "第一个后端提供服务；其余后端按百分比接收副本。"
 #. Used in the browser
 msgid "The first backend serves; the second takes over if it fails."
 msgstr "第一个后端提供服务；若其故障，第二个后端接管。"
+
+msgid ""
+"The four buttons on the Logs tab. Agents before 1.16.1 return at most 1000 "
+"lines."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -11183,6 +11270,9 @@ msgid ""
 msgstr ""
 "Traefik 作为 SNI 发送并用于校验后端证书的名称。当后端为不同于目标地址的名称提"
 "供证书时使用。通过命名的 serversTransport 添加 serverName。"
+
+msgid "The password or two-factor code is incorrect."
+msgstr ""
 
 #. Used in the browser
 msgid ""
@@ -11262,6 +11352,11 @@ msgstr "TMA 在远程服务器上运行的公开地址。"
 
 msgid "The read timeout of a router must not be longer than its write timeout"
 msgstr "路由器的读取超时不得长于其写入超时"
+
+#, python-format
+msgid ""
+"The request is larger than the agent accepts (%(limit)s MB, TMA_MAX_BODY_MB)"
+msgstr ""
 
 #. Used in the browser
 msgid ""
@@ -11582,6 +11677,11 @@ msgstr ""
 msgid "This Browser"
 msgstr "此浏览器"
 
+msgid ""
+"This action cannot be confirmed with an API key on this server. Use the web "
+"interface."
+msgstr ""
+
 #, python-format
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
@@ -11778,6 +11878,9 @@ msgstr "由 BotFather 签发的令牌。加密存储。"
 #. Used in the browser
 msgid "Too Many Requests"
 msgstr "请求过多"
+
+msgid "Too many failed confirmations. Try again later."
+msgstr ""
 
 msgid "Too many failed sign-in attempts. Try again later."
 msgstr "登录失败次数过多。请稍后重试。"
@@ -12153,6 +12256,11 @@ msgstr "Traefik 版本"
 msgid "Traefik version badge, highlights when an update is available."
 msgstr "Traefik 版本徽章，有可用更新时高亮显示。"
 
+#, python-format
+msgid ""
+"Traefik was restarted several times in a row. Try again in %(seconds)s s."
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -12237,6 +12345,12 @@ msgid "Two-factor authentication"
 msgstr "双重验证"
 
 msgid ""
+"Two-factor authentication is on, but its secret cannot be read, so this "
+"action cannot be confirmed. Restore the secret encryption key, or set "
+"ADMIN_PASSWORD."
+msgstr ""
+
+msgid ""
 "Two-factor authentication is switched on for this account, but its secret "
 "cannot be read, so the code cannot be checked. Signing in with only a "
 "password is refused. Restore the secret encryption key, or set "
@@ -12245,6 +12359,9 @@ msgstr ""
 "此账户已开启双重验证，但无法读取其密钥，因此无法校验验证码。仅凭密码登录将被"
 "拒绝。请恢复密钥加密密钥，或设置 ADMIN_PASSWORD 以恢复访问。详情请查看服务器"
 "日志。"
+
+msgid "Two-factor code"
+msgstr ""
 
 #. Used in the browser
 msgctxt "label"
@@ -12710,6 +12827,12 @@ msgstr ""
 "谁可以进入，以及如何进入。内置密码、双重验证、供移动应用和脚本使用的 API 密"
 "钥，以及 OIDC 单点登录。如果 Traefik Manager 前面已有 forward-auth 提供者，可"
 "以关闭内置登录并确认横幅。"
+
+#, python-format
+msgid ""
+"Whole numbers from 1 to 50000, all different, sorted on save. The "
+"%(log_line_steps)s env var sets the starting values."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -13696,6 +13819,9 @@ msgstr "主机 GeoIP 数据库"
 msgid "http provider"
 msgstr "HTTP 提供者"
 
+msgid "id is required"
+msgstr ""
+
 #. Used in the browser
 msgctxt "label"
 msgid "idle"
@@ -14558,9 +14684,6 @@ msgstr "明文"
 msgid "plugins"
 msgstr "插件"
 
-msgid "preview is required"
-msgstr "preview 为必填项"
-
 #. Used in the browser
 msgid "private"
 msgstr "私有"
@@ -14973,6 +15096,10 @@ msgid ""
 "the access log is empty, Traefik has not served a request since it was last "
 "rotated"
 msgstr "访问日志为空，自上次轮转以来 Traefik 未处理过任何请求"
+
+#, python-format
+msgid "the agent answered HTTP %(status)s"
+msgstr ""
 
 #. Used in the browser
 msgid "the decision scenario is not the same question"

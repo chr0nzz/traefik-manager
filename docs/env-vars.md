@@ -88,6 +88,7 @@ from `manager.yml` and restart.
 |---|---|---|---|
 | `ACME_JSON_PATH` | `/app/acme.json` | Fallback `acme_json_path` | Path to `acme.json` for the Certificates tab. Accepts several files comma-separated, or a directory. Read-only unless you mount it read-write to remove certificates |
 | `ACCESS_LOG_PATH` | `/app/logs/access.log` | Fallback `access_log_path` | Path to access log for the Logs tab |
+| `LOG_LINE_STEPS` | `100,200,500,1000` | Seeds `log_line_steps` | The four Logs tab line count buttons, comma separated, each 1 to 50000 |
 | `PLUGINS_DIR` | _(unset)_ | - | Adds Traefik's plugins directory to the paths TM is allowed to read. Not needed for the Plugins tab, which reads `experimental.plugins` from the static config |
 | `GEOIP_DB_PATH` | _(auto-downloaded)_ | Fallback `geoip_db_path` | Path to a custom GeoIP `.mmdb` for [IP geolocation](geoip.md) |
 | `CROWDSEC_LAPI_URL` | _(unset)_ | Fallback `crowdsec_lapi_url` | CrowdSec LAPI base URL (e.g. `http://crowdsec:8080`) |
@@ -115,6 +116,8 @@ from `manager.yml` and restart.
 | `INACTIVITY_TIMEOUT_MINUTES` | `120` | - | Log out after this many minutes of inactivity |
 | `LOGIN_FAILURE_LIMIT` | `30 per minute;200 per hour` | - | Wrong passwords allowed across all addresses before login is paused. Empty or `off` disables |
 | `OTP_FAILURE_LIMIT` | `10 per minute;30 per hour` | - | Wrong 2FA codes allowed across all addresses before the code step is paused. Empty or `off` disables |
+| `RESTART_LIMIT` | `3 per minute` | - | Traefik restarts allowed per address, also through an agent of any version. Certificate removals and `acme.json` restores count too, on the host and on agents. Only restarts that worked count. Answers `429` with the wait. Empty or `off` disables |
+| `RESTART_TOTAL_LIMIT` | `10 per minute` | - | Traefik restarts allowed across all addresses, counted separately for the host and each agent. Same rules as `RESTART_LIMIT` |
 | `OTP_ENCRYPTION_KEY` | _(auto-generated)_ | - | Fernet key for every secret stored encrypted in `manager.yml` |
 | `PROXY_FIX_HOPS` | `1` | - | Number of trusted proxy hops in front of Traefik Manager for `X-Forwarded-For` |
 | `TRUSTED_PROXIES` | loopback, private and CGNAT ranges | - | Addresses allowed to set `X-Forwarded-For`, `-Proto` and `-Host`. `*` trusts every peer |
@@ -689,6 +692,29 @@ environment:
 volumes:
   - traefik_logs:/traefik-logs:ro
 ```
+
+---
+
+### `LOG_LINE_STEPS`
+
+**Default:** `100,200,500,1000`  
+**Seeds:** `log_line_steps`
+
+The four line count buttons on the **Logs** tab. Four different whole numbers from 1 to 50000, comma separated. An invalid value is ignored with a warning in the log. Also **Settings - System Monitoring - Logs**.
+
+:::tabs
+== Docker / Podman
+```yaml
+environment:
+  - LOG_LINE_STEPS=5000,10000,25000,50000
+```
+== Linux (systemd)
+```ini
+Environment=LOG_LINE_STEPS=5000,10000,25000,50000
+```
+:::
+
+At 50000 lines, up to 15 MB of data loads at each refresh.
 
 ---
 

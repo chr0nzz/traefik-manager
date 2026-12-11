@@ -110,8 +110,19 @@ class _Agent(_Host):
         write_config('http:\n  routers: {}\n')
         store.save_agents_file([{'id': 'a1', 'name': 'edge', 'url': 'http://a1:8090', 'api_key': 'k'}])
         monkeypatch.setattr(A, '_agent_load_configs', lambda agent: copy.deepcopy(self.files))
+        monkeypatch.setattr(A, '_agent_parsed_configs', self._parsed)
         monkeypatch.setattr(A, '_agent_write_config', self._write)
         monkeypatch.setattr(A, '_agent_request', self._down)
+
+    def _parsed(self, agent):
+        from io import StringIO
+        from core import config as cfg_mod
+        out = []
+        for name, cfg in copy.deepcopy(self.files).items():
+            stream = StringIO()
+            cfg_mod.yaml.dump(cfg, stream)
+            out.append(cfg_mod.parse_config_text(name, stream.getvalue()))
+        return out
 
     def _write(self, agent, name, cfg):
         self.files[name] = json.loads(json.dumps(cfg, default=str))

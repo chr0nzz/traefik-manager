@@ -5,7 +5,7 @@ import threading
 import time
 
 GITHUB_REPO = "chr0nzz/traefik-manager"
-APP_VERSION = "1.16.0"
+APP_VERSION = "1.16.1"
 
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").upper()
 logging.basicConfig(
@@ -80,6 +80,8 @@ def peer_is_trusted(addr) -> bool:
 
 DEFAULT_LOGIN_FAILURE_LIMIT = '30 per minute;200 per hour'
 DEFAULT_OTP_FAILURE_LIMIT = '10 per minute;30 per hour'
+DEFAULT_RESTART_LIMIT = '3 per minute'
+DEFAULT_RESTART_TOTAL_LIMIT = '10 per minute'
 
 
 def failure_limit(name, default) -> str:
@@ -101,6 +103,8 @@ def failure_limit(name, default) -> str:
 
 LOGIN_FAILURE_LIMIT = failure_limit('LOGIN_FAILURE_LIMIT', DEFAULT_LOGIN_FAILURE_LIMIT)
 OTP_FAILURE_LIMIT = failure_limit('OTP_FAILURE_LIMIT', DEFAULT_OTP_FAILURE_LIMIT)
+RESTART_LIMIT = failure_limit('RESTART_LIMIT', DEFAULT_RESTART_LIMIT)
+RESTART_TOTAL_LIMIT = failure_limit('RESTART_TOTAL_LIMIT', DEFAULT_RESTART_TOTAL_LIMIT)
 
 BACKUP_DIR         = os.environ.get('BACKUP_DIR',    '/app/backups')
 SETTINGS_PATH      = os.environ.get('SETTINGS_PATH', '/app/config/manager.yml')

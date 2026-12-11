@@ -25,6 +25,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"gopkg.in/yaml.v3"
 )
@@ -175,14 +176,30 @@ func (a *App) traefikFetchProto(ctx context.Context, traefikPath string) (json.R
 	return json.RawMessage(out), nil
 }
 
+func (a *App) traefikFetchProtos(ctx context.Context, paths ...string) ([]json.RawMessage, []error) {
+	bodies := make([]json.RawMessage, len(paths))
+	errs := make([]error, len(paths))
+	var wg sync.WaitGroup
+	for i, p := range paths {
+		wg.Add(1)
+		go func(i int, p string) {
+			defer wg.Done()
+			bodies[i], errs[i] = a.traefikFetchProto(ctx, p)
+		}(i, p)
+	}
+	wg.Wait()
+	return bodies, errs
+}
+
 func (a *App) routersHandler(w http.ResponseWriter, r *http.Request) {
-	httpR, err := a.traefikFetchProto(r.Context(), "/api/http/routers")
+	bodies, errs := a.traefikFetchProtos(r.Context(), "/api/http/routers", "/api/tcp/routers", "/api/udp/routers")
+	httpR, err := bodies[0], errs[0]
 	if err != nil {
 		jsonErrorCode(w, "traefik_unavailable_at", map[string]any{"url": a.cfg.TraefikAPIURL, "detail": err.Error()}, "traefik unavailable at "+a.cfg.TraefikAPIURL+": "+err.Error(), http.StatusBadGateway)
 		return
 	}
-	tcpR, tcpErr := a.traefikFetchProto(r.Context(), "/api/tcp/routers")
-	udpR, udpErr := a.traefikFetchProto(r.Context(), "/api/udp/routers")
+	tcpR, tcpErr := bodies[1], errs[1]
+	udpR, udpErr := bodies[2], errs[2]
 	out := map[string]any{"http": httpR, "tcp": tcpR, "udp": udpR, "complete": tcpErr == nil && udpErr == nil}
 	if tcpErr != nil {
 		out["tcp_error"] = tcpErr.Error()
@@ -194,13 +211,13 @@ func (a *App) routersHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) servicesHandler(w http.ResponseWriter, r *http.Request) {
-	httpS, err := a.traefikFetchProto(r.Context(), "/api/http/services")
+	bodies, errs := a.traefikFetchProtos(r.Context(), "/api/http/services", "/api/tcp/services", "/api/udp/services")
+	httpS, err := bodies[0], errs[0]
 	if err != nil {
 		jsonErrorCode(w, "traefik_unavailable_at", map[string]any{"url": a.cfg.TraefikAPIURL, "detail": err.Error()}, "traefik unavailable at "+a.cfg.TraefikAPIURL+": "+err.Error(), http.StatusBadGateway)
 		return
 	}
-	tcpS, _ := a.traefikFetchProto(r.Context(), "/api/tcp/services")
-	udpS, _ := a.traefikFetchProto(r.Context(), "/api/udp/services")
+	tcpS, udpS := bodies[1], bodies[2]
 	jsonOK(w, map[string]json.RawMessage{"http": httpS, "tcp": tcpS, "udp": udpS})
 }
 
@@ -235,7 +252,7 @@ func (a *App) configsReadHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		for _, e := range entries {
 			name := e.Name()
-			if e.IsDir() || (!strings.HasSuffix(name, ".yml") && !strings.HasSuffix(name, ".yaml")) {
+			if e.IsDir() || !yamlFileName(name) {
 				continue
 			}
 			data, err := os.ReadFile(filepath.Join(cfgPath, name))
@@ -267,7 +284,7 @@ func (a *App) configsWriteHandler(w http.ResponseWriter, r *http.Request) {
 	info, err := os.Stat(cfgPath)
 	var targetPath string
 	if err == nil && info.IsDir() {
-		if _, ok := safeBaseName(body.Name); !ok {
+		if _, ok := safeBaseName(body.Name); !ok || !yamlFileName(body.Name) {
 			jsonErrorCode(w, "invalid_file_name", nil, "invalid file name", http.StatusBadRequest)
 			return
 		}
@@ -345,6 +362,39 @@ func (a *App) staticWriteHandler(w http.ResponseWriter, r *http.Request) {
 		jsonErrorCode(w, "invalid_body", nil, "invalid request body", http.StatusBadRequest)
 		return
 	}
+	if strings.TrimSpace(body.Content) == "" {
+		jsonErrorCode(w, "content_required", nil, "no content provided", http.StatusBadRequest)
+		return
+	}
+	var doc any
+	if err := yaml.Unmarshal([]byte(body.Content), &doc); err != nil {
+		jsonErrorCode(w, "invalid_yaml", map[string]any{"detail": err.Error()}, "invalid YAML: "+err.Error(), http.StatusBadRequest)
+		return
+	}
+	a.cfgMu.Lock()
+	defer a.cfgMu.Unlock()
+	var before any
+	if old, err := os.ReadFile(a.cfg.StaticConfigPath); err == nil {
+		yaml.Unmarshal(old, &before)
+	}
+	after := staticPlugins(doc)
+	for name := range staticPlugins(before) {
+		if _, kept := after[name]; kept {
+			continue
+		}
+		if users := a.middlewaresUsingPlugin(name); len(users) > 0 {
+			list := nameList(users, 5)
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusConflict)
+			body := map[string]any{"code": "plugin_in_use"}
+			body["ok"] = false
+			body["params"] = map[string]any{"name": name, "users": list}
+			body["error"] = name + " is still used by " + list + ". Delete those middlewares first"
+			body["inUseBy"] = users
+			json.NewEncoder(w).Encode(body)
+			return
+		}
+	}
 	if err := a.createFileBak(a.cfg.StaticConfigPath, ""); err != nil {
 		a.failuref("backup", "pre-write backup of %s failed: %v", a.cfg.StaticConfigPath, err)
 		jsonErrorCode(w, "backup_failed_nothing_written", map[string]any{"detail": err.Error()}, "backup failed, nothing was written: "+err.Error(), http.StatusInternalServerError)
@@ -355,6 +405,57 @@ func (a *App) staticWriteHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	jsonOK(w, map[string]any{"ok": true})
+}
+
+func staticPlugins(doc any) map[string]bool {
+	out := map[string]bool{}
+	root, _ := doc.(map[string]any)
+	exp, _ := root["experimental"].(map[string]any)
+	plugins, _ := exp["plugins"].(map[string]any)
+	for name, v := range plugins {
+		if _, ok := v.(map[string]any); ok {
+			out[name] = true
+		}
+	}
+	return out
+}
+
+func (a *App) middlewaresUsingPlugin(name string) []string {
+	seen := map[string]bool{}
+	for _, path := range a.configFiles() {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			continue
+		}
+		var cfg map[string]any
+		if yaml.Unmarshal(data, &cfg) != nil {
+			continue
+		}
+		for _, section := range []string{"http", "tcp"} {
+			sec, _ := cfg[section].(map[string]any)
+			mws, _ := sec["middlewares"].(map[string]any)
+			for mname, mdata := range mws {
+				m, _ := mdata.(map[string]any)
+				plugin, _ := m["plugin"].(map[string]any)
+				if _, ok := plugin[name]; ok {
+					seen[mname] = true
+				}
+			}
+		}
+	}
+	out := make([]string, 0, len(seen))
+	for n := range seen {
+		out = append(out, n)
+	}
+	sort.Strings(out)
+	return out
+}
+
+func nameList(names []string, limit int) string {
+	if len(names) <= limit {
+		return strings.Join(names, ", ")
+	}
+	return strings.Join(names[:limit], ", ") + fmt.Sprintf(" (+%d)", len(names)-limit)
 }
 
 func (a *App) pluginsHandler(w http.ResponseWriter, r *http.Request) {
@@ -391,8 +492,29 @@ func (a *App) pluginsHandler(w http.ResponseWriter, r *http.Request) {
 	jsonOK(w, map[string]any{"plugins": plugins})
 }
 
+func (a *App) traefikUp(ctx context.Context) bool {
+	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(a.cfg.TraefikAPIURL, "/")+"/api/overview", nil)
+	if err != nil {
+		return false
+	}
+	a.applyTraefikAuth(req)
+	client := a.httpClient
+	if client == nil {
+		client = http.DefaultClient
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return false
+	}
+	resp.Body.Close()
+	return resp.StatusCode == http.StatusOK
+}
+
 func (a *App) staticStatusHandler(w http.ResponseWriter, r *http.Request) {
 	jsonOK(w, map[string]any{
+		"up":                a.traefikUp(r.Context()),
 		"configured":        a.cfg.StaticConfigPath != "",
 		"path":              a.cfg.StaticConfigPath,
 		"restart_method":    a.cfg.RestartMethod,
@@ -403,6 +525,12 @@ func (a *App) staticStatusHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) staticRestartHandler(w http.ResponseWriter, r *http.Request) {
+	slot, ok := a.takeRestart(w, r)
+	if !ok {
+		return
+	}
+	restarted := false
+	defer func() { slot.settle(restarted) }()
 	switch a.cfg.RestartMethod {
 	case "poison-pill":
 		if a.cfg.SignalFilePath == "" {
@@ -413,6 +541,7 @@ func (a *App) staticRestartHandler(w http.ResponseWriter, r *http.Request) {
 			jsonErrorCode(w, "signal_file_write_failed", map[string]any{"detail": err.Error()}, "failed to write signal file: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
+		restarted = true
 		jsonOK(w, map[string]any{"ok": true, "restarting": true})
 
 	case "socket", "proxy":
@@ -421,6 +550,7 @@ func (a *App) staticRestartHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		a.restart.set("")
+		restarted = true
 		jsonOK(w, map[string]any{"ok": true, "restarting": true})
 		go a.delayedRestart("Traefik restart failed: %v")
 
@@ -436,16 +566,28 @@ func (a *App) traefikContainer() string {
 	return "traefik"
 }
 
-func (a *App) dockerClient() (*http.Client, string) {
-	dockerHost := a.cfg.DockerHost
-	if a.cfg.RestartMethod == "socket" || dockerHost == "" {
-		return &http.Client{
-			Transport: &http.Transport{
-				DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
-					return net.Dial("unix", "/var/run/docker.sock")
-				},
+func unixDockerClient(socket string) *http.Client {
+	return &http.Client{
+		Transport: &http.Transport{
+			DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+				var d net.Dialer
+				return d.DialContext(ctx, "unix", socket)
 			},
-		}, "http://localhost"
+		},
+	}
+}
+
+func (a *App) dockerClient() (*http.Client, string) {
+	dockerHost := strings.TrimSpace(a.cfg.DockerHost)
+	if a.cfg.RestartMethod == "socket" || dockerHost == "" {
+		return unixDockerClient("/var/run/docker.sock"), "http://localhost"
+	}
+	if strings.HasPrefix(dockerHost, "unix://") {
+		socket := strings.TrimPrefix(dockerHost, "unix://")
+		if socket == "" {
+			socket = "/var/run/docker.sock"
+		}
+		return unixDockerClient(socket), "http://localhost"
 	}
 	h := strings.TrimRight(dockerHost, "/")
 	if strings.HasPrefix(h, "tcp://") {
@@ -468,10 +610,18 @@ func (a *App) dockerPreflight(ctx context.Context) error {
 		return fmt.Errorf("cannot reach the Docker API: %w", err)
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode == http.StatusNotFound {
+	switch {
+	case resp.StatusCode >= 200 && resp.StatusCode < 300:
+		return nil
+	case resp.StatusCode == http.StatusForbidden:
+		return nil
+	case resp.StatusCode == http.StatusNotFound:
 		return fmt.Errorf("container %q not found", a.traefikContainer())
+	case resp.StatusCode == http.StatusUnauthorized:
+		return fmt.Errorf("the Docker API refused the request (%s), check DOCKER_HOST", resp.Status)
+	default:
+		return fmt.Errorf("the Docker API returned %s, check DOCKER_HOST and TRAEFIK_CONTAINER", resp.Status)
 	}
-	return nil
 }
 
 func (a *App) delayedRestart(message string) {
@@ -1213,6 +1363,12 @@ func (a *App) restoreCertStore(w http.ResponseWriter, r *http.Request, path stri
 		jsonErrorCode(w, "backup_not_json", nil, "this backup is not valid JSON, nothing was restored", http.StatusBadRequest)
 		return
 	}
+	slot, ok := a.takeRestart(w, r)
+	if !ok {
+		return
+	}
+	restarted := false
+	defer func() { slot.settle(restarted) }()
 	acmeMu.Lock()
 	defer acmeMu.Unlock()
 	if !acmeWritable(path) {
@@ -1237,7 +1393,7 @@ func (a *App) restoreCertStore(w http.ResponseWriter, r *http.Request, path stri
 		jsonErrorCode(w, "restore_failed", map[string]any{"detail": err.Error()}, "restore failed: "+err.Error(), status)
 		return
 	}
-	restarted := a.restartAfterCertChange(r)
+	restarted = a.restartAfterCertChange(r)
 	jsonOK(w, map[string]any{"ok": true, "restarted": restarted})
 }
 
@@ -1458,6 +1614,10 @@ func (a *App) gitStage(dynDir, staticDir string) {
 	if a.cfg.StaticConfigPath != "" {
 		copyFile(a.cfg.StaticConfigPath, staticDir)
 	}
+}
+
+func yamlFileName(name string) bool {
+	return strings.HasSuffix(name, ".yml") || strings.HasSuffix(name, ".yaml")
 }
 
 func dynamicConfigName(name string) bool {
@@ -2189,6 +2349,13 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 	jsonOK(w, map[string]any{"ok": true})
 }
 
+const (
+	logMaxLines = 50000
+	logMaxBytes = 20 << 20
+)
+
+var logReadChunk = 64 << 10
+
 func (a *App) logsHandler(w http.ResponseWriter, r *http.Request) {
 	linesReq := 100
 	if values, present := r.URL.Query()["lines"]; present {
@@ -2198,8 +2365,8 @@ func (a *App) logsHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		linesReq = n
-		if linesReq > 1000 {
-			linesReq = 1000
+		if linesReq > logMaxLines {
+			linesReq = logMaxLines
 		}
 	}
 	if a.cfg.AccessLogPath == "" {
@@ -2213,38 +2380,132 @@ func (a *App) logsHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer f.Close()
 
-	info, _ := f.Stat()
-	size := info.Size()
-	const bufSize = 8192
-	var collected []string
-	remaining := size
-	partial := []byte{}
-	for remaining > 0 && len(collected) < linesReq {
-		chunk := int64(bufSize)
-		if chunk > remaining {
-			chunk = remaining
+	info, err := f.Stat()
+	if err != nil {
+		jsonOK(w, map[string]any{"error": "Access log not found at " + a.cfg.AccessLogPath, "code": "access_log_not_found", "params": map[string]any{"path": a.cfg.AccessLogPath}, "lines": []any{}})
+		return
+	}
+	jsonOK(w, map[string]any{"lines": tailLogLines(f, info.Size(), linesReq, logMaxBytes)})
+}
+
+func validLogLine(s string) string {
+	if utf8.ValidString(s) {
+		return s
+	}
+	var b strings.Builder
+	b.Grow(len(s) + 8)
+	for i := 0; i < len(s); {
+		r, size := utf8.DecodeRuneInString(s[i:])
+		if r == utf8.RuneError && size == 1 {
+			b.WriteString("\uFFFD")
+		} else {
+			b.WriteString(s[i : i+size])
 		}
-		remaining -= chunk
-		buf := make([]byte, chunk)
-		f.Seek(remaining, io.SeekStart)
-		f.Read(buf)
-		data := append(buf, partial...)
-		parts := bytes.Split(data, []byte("\n"))
-		partial = parts[0]
-		for i := len(parts) - 1; i >= 1; i-- {
-			line := strings.TrimSpace(string(parts[i]))
-			if line != "" {
-				collected = append([]string{line}, collected...)
-				if len(collected) >= linesReq {
-					break
-				}
+		i += size
+	}
+	return b.String()
+}
+
+func jsonStringCost(s string) int {
+	n := 0
+	for i := 0; i < len(s); {
+		b := s[i]
+		if b < utf8.RuneSelf {
+			switch {
+			case b == '"' || b == '\\' || b == '\b' || b == '\f' || b == '\n' || b == '\r' || b == '\t':
+				n += 2
+			case b < 0x20 || b == '<' || b == '>' || b == '&':
+				n += 6
+			default:
+				n++
 			}
+			i++
+			continue
+		}
+		r, size := utf8.DecodeRuneInString(s[i:])
+		if r == utf8.RuneError && size == 1 {
+			n += 3
+		} else if r == '\u2028' || r == '\u2029' {
+			n += 6
+		} else {
+			n += size
+		}
+		i += size
+	}
+	return n
+}
+
+func tailLogLines(f io.ReaderAt, size int64, limit int, maxBytes int) []string {
+	collected := []string{}
+	used := 0
+	done := limit < 1
+	emit := func(raw []byte) {
+		line := validLogLine(strings.TrimSpace(string(raw)))
+		if line == "" {
+			return
+		}
+		cost := jsonStringCost(line)
+		if used+cost > maxBytes {
+			done = true
+			return
+		}
+		used += cost
+		collected = append(collected, line)
+		if len(collected) >= limit {
+			done = true
 		}
 	}
-	if len(collected) > linesReq {
-		collected = collected[len(collected)-linesReq:]
+	var carry [][]byte
+	carryLen := 0
+	joinCarry := func() []byte {
+		out := make([]byte, 0, carryLen)
+		for i := len(carry) - 1; i >= 0; i-- {
+			out = append(out, carry[i]...)
+		}
+		return out
 	}
-	jsonOK(w, map[string]any{"lines": collected})
+	pos := size
+	for pos > 0 && !done {
+		chunk := int64(logReadChunk)
+		if chunk > pos {
+			chunk = pos
+		}
+		pos -= chunk
+		block := make([]byte, chunk)
+		if n, _ := f.ReadAt(block, pos); int64(n) != chunk {
+			break
+		}
+		cut := bytes.LastIndexByte(block, '\n')
+		if cut < 0 {
+			carry = append(carry, block)
+			carryLen += len(block)
+			if carryLen > maxBytes {
+				done = true
+			}
+			continue
+		}
+		carry = append(carry, block[cut+1:])
+		carryLen += len(block) - cut - 1
+		emit(joinCarry())
+		end := cut
+		for !done {
+			start := bytes.LastIndexByte(block[:end], '\n')
+			if start < 0 {
+				break
+			}
+			emit(block[start+1 : end])
+			end = start
+		}
+		carry = [][]byte{block[:end]}
+		carryLen = end
+	}
+	if !done && carryLen > 0 {
+		emit(joinCarry())
+	}
+	for i, j := 0, len(collected)-1; i < j; i, j = i+1, j-1 {
+		collected[i], collected[j] = collected[j], collected[i]
+	}
+	return collected
 }
 
 func (a *App) gitResetHandler(w http.ResponseWriter, r *http.Request) {
@@ -2800,6 +3061,12 @@ func (a *App) certsDeleteHandler(w http.ResponseWriter, r *http.Request) {
 			wanted[c.Resolver+"\x00"+c.Main] = true
 		}
 	}
+	slot, ok := a.takeRestart(w, r)
+	if !ok {
+		return
+	}
+	restarted := false
+	defer func() { slot.settle(restarted) }()
 	acmeMu.Lock()
 	defer acmeMu.Unlock()
 	for _, path := range paths {
@@ -2829,7 +3096,7 @@ func (a *App) certsDeleteHandler(w http.ResponseWriter, r *http.Request) {
 		count, bak, err := acmeApply(p.path, wanted, p.raw, a)
 		if err != nil {
 			if removed > 0 {
-				restarted := a.restartAfterCertChange(r)
+				restarted = a.restartAfterCertChange(r)
 				msg := fmt.Sprintf("removed %d certificate(s), then stopped at %s: %v", removed, filepath.Base(p.path), err)
 				a.failuref("certs", "%s", msg)
 				w.Header().Set("Content-Type", "application/json")
@@ -2853,7 +3120,7 @@ func (a *App) certsDeleteHandler(w http.ResponseWriter, r *http.Request) {
 		jsonErrorCode(w, "no_matching_cert", nil, "no matching certificate was found", http.StatusNotFound)
 		return
 	}
-	restarted := a.restartAfterCertChange(r)
+	restarted = a.restartAfterCertChange(r)
 	jsonOK(w, map[string]any{"ok": true, "removed": removed, "backup": filepath.Base(saved), "restarted": restarted})
 }
 

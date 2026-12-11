@@ -598,6 +598,7 @@ async function openSettingsModal(panel) {
         document.getElementById('toggle-route-check')?.classList.toggle('on', _routeCheckState);
         const rcSel = document.getElementById('routeCheckInterval');
         if (rcSel) rcSel.value = String(data.route_check_interval || 300);
+        _lgStepsFill(data.log_line_steps);
         const csKeyHint = document.getElementById('crowdsecKeySetHint');
         if (csKeyHint) csKeyHint.classList.toggle('hidden', !data.crowdsec_api_key_set);
         const csMidEl = document.getElementById('settingsCrowdSecMachineId');
@@ -793,11 +794,12 @@ async function toggleAuth() {
     }
 
     try {
-        const res  = await fetch('/api/auth/toggle', {
+        const res  = await tmConfirmedFetch('/api/auth/toggle', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': _csrfHeaders()['X-CSRF-Token'] },
             body: JSON.stringify({ auth_enabled: newState })
         });
+        if (!res) return;
         if (!res.ok) { showToast(await _errText(res, t('Failed to update auth')), 'error'); return; }
         const data = await res.json();
         if (data.success) {
@@ -1657,6 +1659,53 @@ async function loadBackups() {
     }
 }
 
+const LG_STEPS_DEFAULT = [100, 200, 500, 1000];
+const LG_STEPS_WARN_AT = 10000;
+
+function _lgStepsFill(steps) {
+    const list = Array.isArray(steps) && steps.length === LG_STEPS_DEFAULT.length ? steps : LG_STEPS_DEFAULT;
+    list.forEach((n, i) => _setVal('logLineStep' + i, n));
+    lgStepsWarn();
+}
+
+function _lgStepsRead() {
+    return LG_STEPS_DEFAULT.map((_, i) => (document.getElementById('logLineStep' + i)?.value || '').trim());
+}
+
+function lgStepsWarn() {
+    const warn = document.getElementById('logLineStepsWarn');
+    if (!warn) return;
+    const high = _lgStepsRead().some(v => Number(v) >= LG_STEPS_WARN_AT);
+    warn.classList.toggle('hidden', !high);
+}
+
+function resetLogLineSteps() {
+    _lgStepsFill(LG_STEPS_DEFAULT);
+}
+
+async function saveLogLineSteps() {
+    const btn = document.getElementById('logLineStepsBtn');
+    if (btn) { btn.disabled = true; btn.innerHTML = `<i class="ph-light ph-spinner-gap animate-spin text-xs"></i> ${thc('label', 'Saving…')}`; }
+    try {
+        const res = await fetch('/api/settings/log-lines', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ..._csrfHeaders() },
+            body: JSON.stringify({ steps: _lgStepsRead() }),
+        });
+        if (res.ok) {
+            const data = await res.json();
+            _lgStepsFill(data.steps);
+            if (typeof lgSetLineSteps === 'function') lgSetLineSteps(data.steps);
+            showToast(t('Log line counts saved'), 'success');
+        } else {
+            showToast(await _errText(res, t('Failed to save log line counts')), 'error');
+        }
+    } catch (e) {
+        showToast(_netErrText(e, t('Failed to save log line counts')), 'error');
+    }
+    if (btn) { btn.disabled = false; btn.innerHTML = `<i class="ph-bold ph-floppy-disk"></i> ${thc('label', 'Save')}`; }
+}
+
 async function saveBackupKeepCount(sourceId) {
     const input = document.getElementById(sourceId || 'backupKeepCount');
     if (!input) return;
@@ -2110,7 +2159,8 @@ async function otpToggleFlow() {
     if (_otpEnabled) {
         if (!await _confirm(t('Disable two-factor authentication?'), t('Disable 2FA'), tc('button', 'Disable'))) return;
         try {
-            const res  = await fetch('/api/auth/otp/disable', { method: 'POST', headers: _csrfHeaders() });
+            const res  = await tmConfirmedFetch('/api/auth/otp/disable', { method: 'POST', headers: _csrfHeaders() });
+            if (!res) return;
             if (!res.ok) { showToast(await _errText(res, t('Could not disable 2FA')), 'error'); return; }
             const data = await res.json();
             if (data.success) { showToast(t('2FA disabled'), 'success'); loadOtpStatus(); }
@@ -2217,11 +2267,12 @@ async function oidcToggleEnabled() {
     const any   = document.getElementById('oidcAllowAny')?.checked || false;
     const auto  = document.getElementById('oidcAutoLogin')?.checked || false;
     try {
-        const res = await fetch('/api/auth/oidc', {
+        const res = await tmConfirmedFetch('/api/auth/oidc', {
             method: 'POST',
             headers: {'Content-Type': 'application/json', 'X-CSRF-Token': _csrfHeaders()['X-CSRF-Token']},
             body: JSON.stringify({ oidc_enabled: !isOn, oidc_provider_url: url, oidc_client_id: id, oidc_client_secret: sec, oidc_display_name: disp, oidc_allowed_emails: ae, oidc_allowed_groups: ag, oidc_groups_claim: gc, oidc_allow_any_authenticated: any, oidc_auto_login: auto })
         });
+        if (!res) return;
         if (!res.ok) { showToast(await _errText(res, t('Failed to update OIDC')), 'error'); return; }
         const data = await res.json();
         if (data.ok) {
@@ -2251,11 +2302,12 @@ async function saveOidcConfig() {
     const label = document.getElementById('oidcStatusLabel');
     const isOn  = !!label && label.dataset.state === 'on';
     try {
-        const res = await fetch('/api/auth/oidc', {
+        const res = await tmConfirmedFetch('/api/auth/oidc', {
             method: 'POST',
             headers: {'Content-Type': 'application/json', 'X-CSRF-Token': _csrfHeaders()['X-CSRF-Token']},
             body: JSON.stringify({ oidc_enabled: isOn, oidc_provider_url: url, oidc_client_id: id, oidc_client_secret: sec, oidc_display_name: disp, oidc_allowed_emails: ae, oidc_allowed_groups: ag, oidc_groups_claim: gc, oidc_allow_any_authenticated: any, oidc_auto_login: auto })
         });
+        if (!res) return;
         if (!res.ok) { showToast(await _errText(res, t('Failed to save OIDC config')), 'error'); return; }
         const data = await res.json();
         if (data.ok) {
@@ -2418,11 +2470,12 @@ async function createAgentKey() {
     btn.disabled = true; btn.textContent = tc('button', 'Creating…');
     errEl.style.display = 'none';
     try {
-        const res  = await fetch('/api/agents/proxy/' + _keysAgentId + '/keys', {
+        const res  = await tmConfirmedFetch('/api/agents/proxy/' + _keysAgentId + '/keys', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', ..._csrfHeaders() },
             body: JSON.stringify({ name })
         });
+        if (!res) { btn.disabled = false; btn.textContent = tc('button', 'Create'); return; }
         if (!res.ok) { errEl.textContent = await _errText(res, t('Failed to create key')); errEl.style.display = ''; btn.disabled = false; btn.textContent = tc('button', 'Create'); return; }
         const data = await res.json();
         if (!data.ok) { errEl.textContent = data.error || data.message || t('Failed to create key'); errEl.style.display = ''; btn.disabled = false; btn.textContent = tc('button', 'Create'); return; }
@@ -2511,11 +2564,12 @@ async function createActiveAgentKey() {
     btn.disabled = true; btn.textContent = tc('button', 'Creating…');
     errEl.style.display = 'none';
     try {
-        const res  = await fetch('/api/agents/proxy/' + _activeAgent.id + '/keys', {
+        const res  = await tmConfirmedFetch('/api/agents/proxy/' + _activeAgent.id + '/keys', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', ..._csrfHeaders() },
             body: JSON.stringify({ name })
         });
+        if (!res) { btn.disabled = false; btn.textContent = tc('button', 'Create'); return; }
         if (!res.ok) { errEl.textContent = await _errText(res, t('Failed to create key')); errEl.style.display = ''; btn.disabled = false; btn.textContent = tc('button', 'Create'); return; }
         const data = await res.json();
         if (!data.ok) { errEl.textContent = data.error || data.message || t('Failed to create key'); errEl.style.display = ''; btn.disabled = false; btn.textContent = tc('button', 'Create'); return; }
@@ -2560,7 +2614,8 @@ async function pingAgent(id, url) {
 async function deleteAgent(id, name) {
     if (!await _confirm(t('Remove agent "{name}"? This only removes it from TM settings - the agent service on the remote server is unaffected.', { name }), t('Remove Agent'), tc('button', 'Remove'))) return;
     try {
-        const res  = await fetch('/api/agents/' + id, { method: 'DELETE', headers: _csrfHeaders() });
+        const res  = await tmConfirmedFetch('/api/agents/' + id, { method: 'DELETE', headers: _csrfHeaders() });
+        if (!res) return;
         if (!res.ok) { showToast(await _errText(res, t('Remove failed')), 'error'); return; }
         const data = await res.json();
         if (data.ok) { showToast(t('Agent removed'), 'success'); loadAgentsList(); }
@@ -2688,6 +2743,7 @@ async function openAgentSetup(id, titleOverride) {
             document.getElementById('agCfgGitCommitMessage').value = a.git_backup_commit_message || '';
             const tlsEl = document.getElementById('agCfgInsecureTLS');
             if (tlsEl) { tlsEl.classList.toggle('on', !!a.traefik_insecure_skip_verify); }
+            document.getElementById('agCfgAcmeWritable')?.classList.toggle('on', !!a.acme_writable);
             document.getElementById('agCfgConfigPath').value = a.config_path || '';
             if (a.static_config_path) document.getElementById('agCfgStaticPath').value  = a.static_config_path;
             if (a.backup_dir)         document.getElementById('agCfgBackupDir').value   = a.backup_dir;
@@ -2856,6 +2912,7 @@ function resetAgentWizardCfgFields() {
     document.getElementById('agCfgCsClientKey').value  = '';
     document.getElementById('agCfgCsCaCert').value     = '';
     document.getElementById('agCfgInsecureTLS')?.classList.remove('on');
+    document.getElementById('agCfgAcmeWritable')?.classList.remove('on');
     selectRestartMethod('', document.querySelector('#restartMethodChips .agent-chip'));
 }
 
@@ -2883,7 +2940,8 @@ async function agentWizStep1Next() {
     const btn = document.getElementById('agentWizStep1Btn');
     btn.disabled = true; btn.innerHTML = `<i class="ph-light ph-spinner-gap animate-spin text-xs"></i> ${thc('label', 'Creating…')}`;
     try {
-        const res  = await fetch('/api/agents', { method: 'POST', headers: { ..._csrfHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ name, url, install_method: _agentAddMode === 'cli' ? 'cli' : 'manual' }) });
+        const res  = await tmConfirmedFetch('/api/agents', { method: 'POST', headers: { ..._csrfHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ name, url, install_method: _agentAddMode === 'cli' ? 'cli' : 'manual' }) });
+        if (!res) return;
         if (!res.ok) { err.textContent = await _errText(res, t('Failed to create agent')); err.style.display = ''; return; }
         const data = await res.json();
         if (!data.ok) { err.textContent = data.error || data.message || t('Failed to create agent'); err.style.display = ''; return; }
@@ -2958,9 +3016,14 @@ async function rotateAgentKey() {
     btn.disabled = true;
     btn.innerHTML = '<i class="ph-bold ph-spinner-gap animate-spin text-xs"></i>';
     try {
-        const res = await fetch('/api/agents/' + _agentWizId + '/rotate-key', {
+        const res = await tmConfirmedFetch('/api/agents/' + _agentWizId + '/rotate-key', {
             method: 'POST', headers: { ..._csrfHeaders() }
         });
+        if (!res) {
+            btn.disabled = false;
+            btn.innerHTML = `<i class="ph-bold ph-arrows-clockwise text-xs"></i> ${th('Rotate Key')}`;
+            return;
+        }
         let data = {};
         try { data = await res.json(); } catch(je) { data = {}; }
         if (!res.ok) throw new Error(data.error || data.message || await _errText(res, t('Rotation failed')));
@@ -3011,6 +3074,7 @@ function buildAgentCfgPayload() {
         traefik_api_url:          document.getElementById('agCfgTraefikUrl').value.trim(),
         cert_resolver:            document.getElementById('agCfgCertResolver').value.trim(),
         traefik_insecure_skip_verify: document.getElementById('agCfgInsecureTLS')?.classList.contains('on') || false,
+        acme_writable:            document.getElementById('agCfgAcmeWritable')?.classList.contains('on') || false,
         config_path:        document.getElementById('agCfgConfigPath').value.trim(),
         static_config_path: document.getElementById('agCfgStaticPath').value.trim(),
         backup_dir:         document.getElementById('agCfgBackupDir').value.trim(),
@@ -3072,6 +3136,7 @@ function agentCfgChanged() {
     const gitAuto   = document.getElementById('agCfgGitAutoPush').checked;
 
     const insecureTLS = document.getElementById('agCfgInsecureTLS')?.classList.contains('on');
+    const acmeWritable = document.getElementById('agCfgAcmeWritable')?.classList.contains('on');
     const agentPort   = document.getElementById('agCfgPort')?.value.trim() || '8090';
     const rateLimit   = document.getElementById('agCfgRateLimit')?.value.trim();
     const keepCount   = document.getElementById('agCfgKeepCount')?.value.trim();
@@ -3115,7 +3180,7 @@ function agentCfgChanged() {
     if (staticPath)  volLines.push(`      - ${staticPath}:${staticPath}`);
     if (backupDir)   volLines.push(`      - ${backupDir}:/app/backups`);
     else             volLines.push(`      - tma_backups:/app/backups`);
-    if (acmePath)    volLines.push(`      - ${acmePath}:${acmePath}:ro`);
+    if (acmePath)    volLines.push(`      - ${acmePath}:${acmePath}${acmeWritable ? '' : ':ro'}`);
     if (logPath)     volLines.push(`      - ${logPath}:${logPath}:ro`);
     if (pluginsDir)  volLines.push(`      - ${pluginsDir}:${pluginsDir}:ro`);
     if (csCc)        volLines.push(`      - ${csCc}:${csCc}:ro`);

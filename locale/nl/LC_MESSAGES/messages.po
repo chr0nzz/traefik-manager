@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-02 14:54-0500\n"
+"POT-Creation-Date: 2026-12-09 00:22-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/traefik-manager/"
@@ -364,6 +364,10 @@ msgstr "%(product)s v%(version)s is beschikbaar - werk nu bij"
 msgid "%(provider)s routers found, the %(provider)s tab is now shown"
 msgstr ""
 "%(provider)s-routers gevonden, het tabblad %(provider)s wordt nu getoond"
+
+#, python-format
+msgid "%(section)s is not a map, so it is not shown"
+msgstr ""
 
 #, python-format
 msgid "%(server)s: %(message)s"
@@ -1502,6 +1506,9 @@ msgstr "Alle plug-ins actueel"
 msgid "Allow any authenticated account"
 msgstr "Elk geauthenticeerd account toestaan"
 
+msgid "Allow certificate removal"
+msgstr ""
+
 msgid "Allow encoded backslash"
 msgstr "Gecodeerde backslash toestaan"
 
@@ -1679,6 +1686,9 @@ msgstr ""
 "Wijst een tls.options-profiel toe aan deze router (bijv. minimale versie, "
 "ciphers). Schakel profielen in en beheer ze via het tabblad TLS-opties in "
 "Instellingen - Interface - Tabbladen."
+
+msgid "At 50,000 lines, up to 15 MB of data loads at each refresh."
+msgstr ""
 
 msgid "At least 8 characters"
 msgstr "Minstens 8 tekens"
@@ -2192,6 +2202,10 @@ msgstr "Bulkselectie"
 msgctxt "setting"
 msgid "Burst"
 msgstr "Burst"
+
+#, python-format
+msgid "Button %(n)s"
+msgstr ""
 
 msgid "Button that switches the interface language."
 msgstr "Knop die de interfacetaal wisselt."
@@ -2850,6 +2864,9 @@ msgctxt "label"
 msgid "Confirm"
 msgstr "Bevestigen"
 
+msgid "Confirm it is you"
+msgstr ""
+
 msgid "Confirm new password"
 msgstr "Nieuw wachtwoord bevestigen"
 
@@ -3100,6 +3117,9 @@ msgid ""
 msgstr ""
 "Routers, services of middlewares konden niet worden gelezen. Controleer "
 "TRAEFIK_API_URL en of api.insecure of een api@internal-route is ingeschakeld."
+
+msgid "Could not read this file"
+msgstr ""
 
 #. Used in the browser
 msgid "Could not remove the certificate"
@@ -3542,6 +3562,9 @@ msgstr "Standaardregelsyntaxis"
 
 msgid "Default theme"
 msgstr "Standaardthema"
+
+msgid "Defaults: 100, 200, 500, 1000."
+msgstr ""
 
 msgid "Defaults: port 8090, 300 requests per minute per IP."
 msgstr "Standaard: poort 8090, 300 verzoeken per minuut per IP."
@@ -4118,6 +4141,13 @@ msgstr "EAB-sleutel-ID {optional}"
 msgid "EAB needs both the key ID and the HMAC"
 msgstr "EAB vereist zowel de sleutel-ID als de HMAC"
 
+#, python-format
+msgid "Each line count must be a whole number from 1 to %(max)s"
+msgstr ""
+
+msgid "Each line count must be different"
+msgstr ""
+
 msgid ""
 "Each of these adds a tab to the navigation. Turn on what you use - an unused "
 "tab is just noise. All of them can be toggled later under Settings, so "
@@ -4351,8 +4381,17 @@ msgstr ""
 "Voer de naam en URL voor deze externe agent in. De URL is waar TMA "
 "bereikbaar is vanaf deze Traefik Manager-instantie."
 
+msgid "Enter your password and two-factor code to confirm this action."
+msgstr ""
+
 msgid "Enter your password to access Traefik Manager."
 msgstr "Voer je wachtwoord in om Traefik Manager te openen."
+
+msgid "Enter your password to confirm this action."
+msgstr ""
+
+msgid "Enter your two-factor code to confirm this action."
+msgstr ""
 
 #. Used in the browser
 msgid "Entry Point"
@@ -4775,6 +4814,10 @@ msgstr "OIDC-configuratie opslaan mislukt"
 #. Used in the browser
 msgid "Failed to save channel"
 msgstr "Kanaal opslaan mislukt"
+
+#. Used in the browser
+msgid "Failed to save log line counts"
+msgstr ""
 
 #. Used in the browser
 msgid "Failed to save retention"
@@ -5313,6 +5356,10 @@ msgstr "Git-instellingen opgeslagen"
 #, python-format
 msgid "GitHub returned HTTP %(status_code)d"
 msgstr "GitHub gaf HTTP %(status_code)d terug"
+
+#, python-format
+msgid "Give %(count)s line counts"
+msgstr ""
 
 msgid "Give it a name"
 msgstr "Geef het een naam"
@@ -6149,6 +6196,12 @@ msgctxt "tooltip"
 msgid "Light"
 msgstr "Licht"
 
+msgid "Line counts"
+msgstr ""
+
+msgid "Lines per button"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "Lines that no access log format matched. They are listed below but excluded "
@@ -6318,6 +6371,10 @@ msgstr "Logformaat"
 #. Used in the browser
 msgid "Log Level"
 msgstr "Logniveau"
+
+#. Used in the browser
+msgid "Log line counts saved"
+msgstr ""
 
 #. Used in the browser
 msgid "Log request failed"
@@ -6649,6 +6706,9 @@ msgstr "Meer"
 msgid "More filters"
 msgstr "Meer filters"
 
+msgid "More than one key has this preview, revoke it by id"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "More than one server and no health check - Traefik reports them all as up "
@@ -6684,6 +6744,12 @@ msgid ""
 msgstr ""
 "Koppel {traefik_yml} van je Traefik met lees- en schrijfrechten om hier "
 "entrypoints, certificaatresolvers, plug-ins en providers te bewerken."
+
+#, python-format
+msgid ""
+"Mounts %(acme_json)s read-write so certificates can be removed from this "
+"agent. Also needs a restart method."
+msgstr ""
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -10809,6 +10875,13 @@ msgstr ""
 msgid "Showing only {k} {v}. Click to clear this filter."
 msgstr "Alleen {k} {v} getoond. Klik om dit filter te wissen."
 
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Showing the newest {shown} of {count} lines. Refine the filter to see older "
+"ones."
+msgstr ""
+
 msgid "Shown on the login button: \"Sign in with …\""
 msgstr "Getoond op de inlogknop: “Inloggen met …”"
 
@@ -10824,6 +10897,12 @@ msgstr "Andere sessies uitloggen"
 
 msgid "Sign in"
 msgstr "Inloggen"
+
+msgid "Sign in again"
+msgstr ""
+
+msgid "Sign in again to confirm this action."
+msgstr ""
 
 #, python-format
 msgid "Sign in with %(oidc_display_name)s"
@@ -11778,6 +11857,9 @@ msgstr ""
 "De feed hieronder toont actieve decisions in plaats van de alerts die ze "
 "veroorzaakten"
 
+msgid "The file is not a map of sections, so nothing in it is shown"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The first backend serves every request; the rest receive a copy by "
@@ -11795,6 +11877,11 @@ msgstr ""
 #. Used in the browser
 msgid "The first backend serves; the second takes over if it fails."
 msgstr "De eerste backend bedient; de tweede neemt het over als die uitvalt."
+
+msgid ""
+"The four buttons on the Logs tab. Agents before 1.16.1 return at most 1000 "
+"lines."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -11883,6 +11970,9 @@ msgstr ""
 "wordt gecontroleerd. Gebruik dit als de backend zijn certificaat voor een "
 "andere naam aanbiedt dan het doeladres. Voegt serverName toe via een "
 "benoemde serversTransport."
+
+msgid "The password or two-factor code is incorrect."
+msgstr ""
 
 #. Used in the browser
 msgid ""
@@ -11980,6 +12070,11 @@ msgstr "Het openbare adres waarop TMA draait op de externe server."
 msgid "The read timeout of a router must not be longer than its write timeout"
 msgstr ""
 "De leestime-out van een router mag niet langer zijn dan de schrijftime-out"
+
+#, python-format
+msgid ""
+"The request is larger than the agent accepts (%(limit)s MB, TMA_MAX_BODY_MB)"
+msgstr ""
 
 #. Used in the browser
 msgid ""
@@ -12379,6 +12474,11 @@ msgstr ""
 msgid "This Browser"
 msgstr "Deze browser"
 
+msgid ""
+"This action cannot be confirmed with an API key on this server. Use the web "
+"interface."
+msgstr ""
+
 #, python-format
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
@@ -12604,6 +12704,9 @@ msgstr "Token uitgegeven door BotFather. Versleuteld opgeslagen."
 #. Used in the browser
 msgid "Too Many Requests"
 msgstr "Te veel verzoeken"
+
+msgid "Too many failed confirmations. Try again later."
+msgstr ""
 
 msgid "Too many failed sign-in attempts. Try again later."
 msgstr "Te veel mislukte inlogpogingen. Probeer het later opnieuw."
@@ -13017,6 +13120,11 @@ msgstr "Traefik-versie"
 msgid "Traefik version badge, highlights when an update is available."
 msgstr "Traefik-versiebadge, licht op als er een update beschikbaar is."
 
+#, python-format
+msgid ""
+"Traefik was restarted several times in a row. Try again in %(seconds)s s."
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -13104,6 +13212,12 @@ msgid "Two-factor authentication"
 msgstr "Tweefactorauthenticatie"
 
 msgid ""
+"Two-factor authentication is on, but its secret cannot be read, so this "
+"action cannot be confirmed. Restore the secret encryption key, or set "
+"ADMIN_PASSWORD."
+msgstr ""
+
+msgid ""
 "Two-factor authentication is switched on for this account, but its secret "
 "cannot be read, so the code cannot be checked. Signing in with only a "
 "password is refused. Restore the secret encryption key, or set "
@@ -13114,6 +13228,9 @@ msgstr ""
 "met alleen een wachtwoord wordt geweigerd. Herstel de versleutelingssleutel "
 "voor geheimen, of stel ADMIN_PASSWORD in om weer toegang te krijgen. Zie de "
 "serverlog voor details."
+
+msgid "Two-factor code"
+msgstr ""
 
 #. Used in the browser
 msgctxt "label"
@@ -13608,6 +13725,12 @@ msgstr ""
 "voor de mobiele app en scripts, en OIDC single sign-on. Als er al een "
 "forward-auth-provider voor Traefik Manager staat, kun je de ingebouwde login "
 "uit laten en de banner bevestigen."
+
+#, python-format
+msgid ""
+"Whole numbers from 1 to 50000, all different, sorted on save. The "
+"%(log_line_steps)s env var sets the starting values."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -14633,6 +14756,9 @@ msgstr "GeoIP-DB van de host"
 msgid "http provider"
 msgstr "http-provider"
 
+msgid "id is required"
+msgstr ""
+
 #. Used in the browser
 msgctxt "label"
 msgid "idle"
@@ -15511,9 +15637,6 @@ msgstr "platte tekst"
 msgid "plugins"
 msgstr "plug-ins"
 
-msgid "preview is required"
-msgstr "preview is verplicht"
-
 #. Used in the browser
 msgid "private"
 msgstr "privé"
@@ -15936,6 +16059,10 @@ msgid ""
 msgstr ""
 "de toegangslog is leeg, Traefik heeft geen verzoek afgehandeld sinds de "
 "laatste rotatie"
+
+#, python-format
+msgid "the agent answered HTTP %(status)s"
+msgstr ""
 
 #. Used in the browser
 msgid "the decision scenario is not the same question"

@@ -93,11 +93,11 @@ def test_other_fields_need_nothing(put):
     assert _stored()['docker_host'] == 'tcp://p:2375' and 'unknown' not in _stored()
 
 
-def test_an_agent_without_a_readable_key_refuses_until_rotated(client):
+def test_an_agent_without_a_readable_key_refuses_until_rotated(client, confirm_password):
     store.save_agents_file([{'id': 'a1', 'name': 'alpha', 'url': OLD, 'api_key': ''}])
     r = client.put('/api/agents/a1', json={'url': NEW, 'current_api_key': 'x'}, headers={'X-CSRF-Token': 'testtoken'})
     assert r.status_code == 403
-    rotated = client.post('/api/agents/a1/rotate-key', headers={'X-CSRF-Token': 'testtoken'}).get_json()
+    rotated = client.post('/api/agents/a1/rotate-key', json=confirm_password, headers={'X-CSRF-Token': 'testtoken'}).get_json()
     key = rotated['agent']['api_key_raw']
     r = client.put('/api/agents/a1', json={'url': NEW, 'current_api_key': key}, headers={'X-CSRF-Token': 'testtoken'})
     assert r.status_code == 200 and _stored()['url'] == NEW

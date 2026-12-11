@@ -66,9 +66,9 @@ def test_a_cli_reset_signs_out_every_session(app_module):
     assert signed_in.get(PROBE).status_code == 401
 
 
-def test_turning_off_two_factor_signs_out_other_sessions(app_module):
+def test_turning_off_two_factor_signs_out_other_sessions(app_module, confirm_password):
     caller, other = _signed_in(app_module), _signed_in(app_module)
-    assert caller.post('/api/auth/otp/disable', headers=HDR).status_code == 200
+    assert caller.post('/api/auth/otp/disable', json=confirm_password, headers=HDR).status_code == 200
     assert other.get(PROBE).status_code == 401
     assert caller.get(PROBE).status_code == 200
 

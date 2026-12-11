@@ -13,12 +13,15 @@ import (
 	"time"
 )
 
-const Version = "1.16.0"
+const Version = "1.16.1"
 
 type Config struct {
 	APIKey                    string
 	Port                      string
 	RateLimit                 int
+	MaxBodyBytes              int64
+	RestartLimit              int
+	RestartTotalLimit         int
 	TraefikAPIURL             string
 	TraefikAPIUser            string
 	TraefikAPIPassword        string
@@ -56,6 +59,7 @@ type Config struct {
 type App struct {
 	cfg        *Config
 	restart    restartState
+	restarts   restartLimiter
 	rl         *perIPLimiter
 	httpClient *http.Client
 	csClient   *http.Client
@@ -115,6 +119,14 @@ func envInt(key string, def int) int {
 	return def
 }
 
+func envLimit(key string, def int) int {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv(key))) {
+	case "off", "false", "none":
+		return 0
+	}
+	return envInt(key, def)
+}
+
 func envBool(key string, def bool) bool {
 	v := strings.ToLower(os.Getenv(key))
 	if v == "true" || v == "1" || v == "yes" {
@@ -131,6 +143,9 @@ func loadConfig() *Config {
 		APIKey:                    strings.TrimSpace(os.Getenv("TMA_API_KEY")),
 		Port:                      envOr("TMA_PORT", "8090"),
 		RateLimit:                 envInt("TMA_RATE_LIMIT", 300),
+		MaxBodyBytes:              int64(envIntRange("TMA_MAX_BODY_MB", 10, 1, 1024)) << 20,
+		RestartLimit:              envLimit("TMA_RESTART_LIMIT", 3),
+		RestartTotalLimit:         envLimit("TMA_RESTART_TOTAL_LIMIT", 10),
 		TraefikAPIURL:             envOr("TRAEFIK_API_URL", "http://traefik:8080"),
 		TraefikAPIUser:            os.Getenv("TRAEFIK_API_USER"),
 		TraefikAPIPassword:        os.Getenv("TRAEFIK_API_PASSWORD"),
@@ -140,7 +155,7 @@ func loadConfig() *Config {
 		ACMEJSONPath:              os.Getenv("ACME_JSON_PATH"),
 		AccessLogPath:             os.Getenv("ACCESS_LOG_PATH"),
 		PluginsDir:                os.Getenv("PLUGINS_DIR"),
-		RestartMethod:             os.Getenv("RESTART_METHOD"),
+		RestartMethod:             strings.ToLower(strings.TrimSpace(os.Getenv("RESTART_METHOD"))),
 		TraefikContainer:          envOr("TRAEFIK_CONTAINER", "traefik"),
 		DockerHost:                os.Getenv("DOCKER_HOST"),
 		SignalFilePath:            os.Getenv("SIGNAL_FILE_PATH"),
@@ -195,7 +210,7 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", app.healthHandler)
-	mux.Handle("/api/", app.rateLimitMiddleware(app.authMiddleware(http.HandlerFunc(app.router))))
+	mux.Handle("/api/", app.rateLimitMiddleware(app.authMiddleware(app.bodyLimitMiddleware(http.HandlerFunc(app.router)))))
 
 	log.Printf("TMA v%s listening on :%s (traefik=%s, insecure-tls=%v, traefik-auth=%v, debug=%v)", Version, cfg.Port, cfg.TraefikAPIURL, cfg.TraefikInsecureSkipVerify, cfg.TraefikAPIUser != "", cfg.Debug)
 	if err := http.ListenAndServe(":"+cfg.Port, mux); err != nil {

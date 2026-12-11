@@ -301,18 +301,28 @@ def sanitize_go_templates(raw):
     return re.sub(r'\{\{[^}]*\}\}', _replace, raw), mapping
 
 
-def restore_go_templates(obj, mapping):
+def restore_go_templates(obj, mapping, _seen=None):
     if not mapping:
         return obj
     if isinstance(obj, str):
         for ph, orig in mapping.items():
             obj = obj.replace(ph, orig)
         return obj
+    if not isinstance(obj, (dict, list)):
+        return obj
+    seen = {} if _seen is None else _seen
+    if id(obj) in seen:
+        return seen[id(obj)]
     if isinstance(obj, dict):
-        return {k: restore_go_templates(v, mapping) for k, v in obj.items()}
-    if isinstance(obj, list):
-        return [restore_go_templates(item, mapping) for item in obj]
-    return obj
+        out = {}
+        seen[id(obj)] = out
+        for k, v in obj.items():
+            out[k] = restore_go_templates(v, mapping, seen)
+        return out
+    out = []
+    seen[id(obj)] = out
+    out.extend(restore_go_templates(item, mapping, seen) for item in obj)
+    return out
 
 
 _PROTO_SECTIONS = {
@@ -429,40 +439,111 @@ def as_dict(val):
     return val if isinstance(val, dict) else {}
 
 
-def _load_config_display(path):
-    if not os.path.exists(path):
-        return {}
-    with open(path, 'r') as f:
-        raw = f.read()
+def drop_malformed_sections(data: dict) -> list:
+    dropped = []
+    for proto, sections in _PROTO_SECTIONS.items():
+        if proto not in data:
+            continue
+        block = data[proto]
+        if not isinstance(block, dict):
+            del data[proto]
+            dropped.append(proto)
+            continue
+        for section in sections:
+            if section in block and not isinstance(block[section], dict):
+                del block[section]
+                dropped.append(f'{proto}.{section}')
+    return dropped
+
+
+_TOP_LEVEL = ''
+_SERVICE_SECTIONS = ('http', 'tcp', 'udp')
+
+
+class ParsedConfigFile:
+    __slots__ = ('path', 'exists', 'display', 'error', 'dropped')
+
+    def __init__(self, path):
+        self.path = path
+        self.exists = False
+        self.display = {}
+        self.error = None
+        self.dropped = []
+
+    def services_view(self) -> dict:
+        return {sec: {'services': list(as_dict(self.display.get(sec)).get('services') or {})}
+                for sec in _SERVICE_SECTIONS}
+
+
+def _parse_error_line(exc) -> str:
+    msg = str(exc)
+    return next((l.strip() for l in msg.splitlines() if l.strip()), msg)
+
+
+def _parse_into(out: ParsedConfigFile, raw: str) -> ParsedConfigFile:
     sanitized, mapping = sanitize_go_templates(raw)
     try:
         data = yaml.load(sanitized)
-    except Exception:
-        _y2 = YAML()
-        _y2.allow_duplicate_keys = True
+    except Exception as e:
+        out.error = _parse_error_line(e)
+        lenient = YAML()
+        lenient.allow_duplicate_keys = True
         try:
-            data = _y2.load(sanitized)
+            data = lenient.load(sanitized)
         except Exception:
-            return {}
-    if not data or not isinstance(data, dict):
-        return {}
+            return out
+    if data is None:
+        return out
+    if not isinstance(data, dict):
+        out.dropped = [_TOP_LEVEL]
+        return out
     normalize_empty_sections(data)
-    return restore_go_templates(data, mapping) if mapping else data
+    out.dropped = drop_malformed_sections(data)
+    out.display = restore_go_templates(data, mapping) if mapping else data
+    return out
+
+
+def parse_config_file(path) -> ParsedConfigFile:
+    out = ParsedConfigFile(path)
+    if not os.path.exists(path):
+        return out
+    out.exists = True
+    try:
+        with open(path, 'r') as f:
+            raw = f.read()
+    except (OSError, UnicodeDecodeError):
+        out.error = gettext('Could not read this file')
+        return out
+    return _parse_into(out, raw)
+
+
+def parse_config_text(name: str, raw) -> ParsedConfigFile:
+    out = ParsedConfigFile(name)
+    out.exists = True
+    return _parse_into(out, raw if isinstance(raw, str) else '')
+
+
+def _load_config_display(path):
+    return parse_config_file(path).display
+
+
+def _dropped_text(section: str) -> str:
+    if section == _TOP_LEVEL:
+        return gettext('The file is not a map of sections, so nothing in it is shown')
+    return gettext('%(section)s is not a map, so it is not shown', section=section)
+
+
+def parse_errors_from(parsed) -> list:
+    errors = []
+    for p in parsed:
+        if not p.exists:
+            continue
+        name = os.path.basename(p.path)
+        if p.error is not None:
+            errors.append({'file': name, 'error': p.error})
+        errors.extend({'file': name, 'error': _dropped_text(s)} for s in p.dropped)
+    return errors
 
 
 def _get_config_parse_errors():
-    errors = []
-    for p in env.CONFIG_PATHS:
-        if not os.path.exists(p):
-            continue
-        try:
-            with open(p, 'r') as f:
-                raw = f.read()
-            sanitized, _ = sanitize_go_templates(raw)
-            _y = YAML()
-            _y.load(sanitized)
-        except Exception as e:
-            msg = str(e)
-            first_line = next((l.strip() for l in msg.splitlines() if l.strip()), msg)
-            errors.append({'file': os.path.basename(p), 'error': first_line})
-    return errors
+    return parse_errors_from(parse_config_file(p) for p in env.CONFIG_PATHS)

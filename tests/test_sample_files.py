@@ -37,7 +37,7 @@ def _agent_env_vars():
     found = set()
     for path in glob.glob(os.path.join(ROOT, 'agent', '*.go')):
         src = _read(os.path.relpath(path, ROOT))
-        found |= set(re.findall(r'(?:envOr|envInt|envIntRange|envBool|os\.Getenv)\(\s*"([A-Z][A-Z0-9_]*)"', src))
+        found |= set(re.findall(r'(?:envOr|envInt|envIntRange|envLimit|envBool|os\.Getenv)\(\s*"([A-Z][A-Z0-9_]*)"', src))
     return found - RUNTIME_SUPPLIED
 
 

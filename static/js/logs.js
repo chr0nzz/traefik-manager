@@ -11,14 +11,46 @@ let _lgAgeTimer = null;
 let _lgSearchTimer = null;
 let _lgLoadError = '';
 
-const LG_LINE_STEPS = [100, 200, 500, 1000];
+const LG_LINE_STEPS_DEFAULT = [100, 200, 500, 1000];
+const LG_LINE_MAX   = 50000;
 const LG_CELL_CAP   = 240;
 const LG_ROW_CAP    = 6;
+const LG_RENDER_CAP = 2000;
 
-document.addEventListener('DOMContentLoaded', () => LG_LINE_STEPS.forEach(v => {
-    const btn = document.getElementById('log-' + v);
-    if (btn) btn.textContent = tmDigits(v);
-}));
+function _lgCleanSteps(steps) {
+    if (!Array.isArray(steps) || steps.length !== LG_LINE_STEPS_DEFAULT.length) return LG_LINE_STEPS_DEFAULT.slice();
+    const out = steps.map(Number);
+    if (out.some(n => !Number.isInteger(n) || n < 1 || n > LG_LINE_MAX) || new Set(out).size !== out.length) return LG_LINE_STEPS_DEFAULT.slice();
+    return out.sort((a, b) => a - b);
+}
+
+let LG_LINE_STEPS = _lgCleanSteps(window.TM_LOG_LINE_STEPS);
+_currentLogLines = LG_LINE_STEPS[0];
+
+function _lgPaintSteps() {
+    const box = document.getElementById('logLineSteps');
+    if (!box) return;
+    box.replaceChildren(...LG_LINE_STEPS.map(v => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'log-' + v;
+        btn.className = 'proto-btn text-xs px-3 py-1.5' + (v === _currentLogLines ? ' active-http' : '');
+        btn.textContent = tmDigits(v);
+        btn.addEventListener('click', () => setLogLines(v));
+        return btn;
+    }));
+}
+
+document.addEventListener('DOMContentLoaded', _lgPaintSteps);
+
+function lgSetLineSteps(steps) {
+    LG_LINE_STEPS = _lgCleanSteps(steps);
+    window.TM_LOG_LINE_STEPS = LG_LINE_STEPS.slice();
+    const moved = LG_LINE_STEPS.indexOf(_currentLogLines) < 0;
+    if (moved) _currentLogLines = LG_LINE_STEPS[0];
+    _lgPaintSteps();
+    if (moved && _lgTabLive()) refreshLogs();
+}
 
 function setLogLines(n) {
     _currentLogLines = n;
@@ -32,7 +64,7 @@ let _lgAutoTimer = null;
 
 function _lgAutoOn() { return typeof tmPref === 'function' && tmPref('logsAutoRefresh') === true; }
 
-function _lgAutoInterval() { return _currentLogLines >= 500 ? 30000 : 10000; }
+function _lgAutoInterval() { return _currentLogLines >= 10000 ? 60000 : _currentLogLines >= 500 ? 30000 : 10000; }
 
 function _lgTabLive() {
     const t = document.getElementById('tab-logs');
@@ -1347,7 +1379,8 @@ function renderLogs() {
 
     const statusColor = s => !s ? 'var(--muted)' : s >= 500 ? 'var(--red)' : s >= 400 ? 'var(--yellow)' : 'var(--green)';
 
-    const cards = feed.map(({ raw, e }, i) => {
+    const shown = feed.length > LG_RENDER_CAP ? feed.slice(0, LG_RENDER_CAP) : feed;
+    const cards = shown.map(({ raw, e }, i) => {
         if (!e) {
             return `<div class="sig-ep-row lg-raw" data-health="idle" title="${_esc(t('No access log format matched this line'))}"><span class="sig-ep-id"><span class="sig-ep-name">${_esc(raw)}</span></span><span class="sig-ep-flags"><span class="sig-idle-txt">${thc('label', 'unparsed')}</span></span></div>`;
         }
@@ -1377,8 +1410,11 @@ function renderLogs() {
     const emptyTxt = (q || _logCountryFilter || _lgActiveFacets().length)
         ? t('Nothing matches the active filters. Use the clear button in the panel above.')
         : (fetched ? t('No line in this window could be read as a log entry.') : t('No log lines in the fetched window.'));
+    const capNote = shown.length < feed.length
+        ? '<p class="lg-note">' + _esc(t('Showing the newest {shown} of {count} lines. Refine the filter to see older ones.', { shown: _sdNum(shown.length), count: _sdNum(feed.length) })) + '</p>'
+        : '';
     const body = visible.length
-        ? '<div class="sig-ep-rows lg-feed-rows">' + cards + '</div>'
+        ? '<div class="sig-ep-rows lg-feed-rows">' + cards + '</div>' + capNote
         : `<div class="atk-empty"><i class="ph-fill ph-receipt"></i><div class="atk-empty-t">${th('Nothing to show')}</div><p class="lg-note">${_esc(emptyTxt)}</p></div>`;
 
     container.innerHTML = `${geoPanel}<div class="sig-root"><section class="sig-ep lg-feed"><div class="sig-ep-head"><i class="ph-fill ph-receipt sig-ep-headic"></i><span class="sc-sec-label">${th('Access log')}</span><span class="d-n">${tmDigits(_sdNum(visible.length))}</span><span class="sc-sec-rule"></span><span class="sig-idle-txt">${thn('{visible_count} of {fetched} line', '{visible_count} of {fetched} lines', fetched, { visible_count: _sdNum(visible.length), fetched: _sdNum(fetched) })}</span></div>${body}</section></div>`;

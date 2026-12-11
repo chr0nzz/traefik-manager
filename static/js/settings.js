@@ -92,10 +92,10 @@ function _renderApiKeyList(keys) {
     list.innerHTML = keys.map(k => `
         <div class="sc-set">
             <div class="sc-set-l">
-                <div class="sc-set-n">${k.name.replace(/</g,'&lt;')}</div>
-                <div class="sc-set-d"><code class="font-mono" style="letter-spacing:.05em">${k.preview}</code></div>
+                <div class="sc-set-n">${_esc(k.name)}</div>
+                <div class="sc-set-d"><code class="font-mono" style="letter-spacing:.05em">${_esc(k.preview)}</code></div>
             </div>
-            <div class="sc-set-v"><button onclick="revokeApiKey(${_jsArg(k.preview)})" class="nav-btn text-xs" style="color:var(--red);border-color:rgba(248,81,73,0.3);flex-shrink:0;"><i class="ph-bold ph-x"></i> ${thc('button', 'Revoke')}</button></div>
+            <div class="sc-set-v"><button onclick="revokeApiKey(${_jsArg(k.id || '')}, ${_jsArg(k.preview)})" class="nav-btn text-xs" style="color:var(--red);border-color:rgba(248,81,73,0.3);flex-shrink:0;"><i class="ph-bold ph-x"></i> ${thc('button', 'Revoke')}</button></div>
         </div>`).join('');
 }
 
@@ -104,11 +104,12 @@ async function generateApiKey() {
     if (!deviceName) { showToast(t('Enter a device name first.'), 'error'); return; }
     const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
     try {
-        const res = await fetch('/api/auth/apikey/generate', {
+        const res = await tmConfirmedFetch('/api/auth/apikey/generate', {
             method: 'POST',
             headers: { 'X-Requested-With': 'fetch', 'X-CSRF-Token': token, 'Content-Type': 'application/json' },
             body: JSON.stringify({ device_name: deviceName })
         });
+        if (!res) return;
         if (!res.ok) { showToast(await _errText(res, t('Failed to generate key.')), 'error'); return; }
         const json = await res.json();
         if (json.ok) {
@@ -123,14 +124,14 @@ async function generateApiKey() {
     } catch(e) { showToast(_netErrText(e, t('Failed to generate key.')), 'error'); }
 }
 
-async function revokeApiKey(preview) {
+async function revokeApiKey(id, preview) {
     if (!await _confirm(t('Revoke this API key?'), t('Revoke API Key'), tc('button', 'Revoke'))) return;
     const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
     try {
         const res = await fetch('/api/auth/apikey/revoke', {
             method: 'POST',
             headers: { 'X-Requested-With': 'fetch', 'X-CSRF-Token': token, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ preview })
+            body: JSON.stringify(id ? { id } : { preview })
         });
         if (!res.ok) { showToast(await _errText(res, t('Failed to revoke key.')), 'error'); return; }
         const json = await res.json();

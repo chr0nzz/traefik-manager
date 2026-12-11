@@ -95,7 +95,21 @@ def _reset_settings():
         setup_complete=True,
         session_epoch=0,
         admin_password_fp='',
+        log_line_steps=[100, 200, 500, 1000],
     )
+
+
+CONFIRM_PASSWORD = 'Confirm-pass-1234'
+_CONFIRM_HASH = []
+
+
+@pytest.fixture
+def confirm_password():
+    import bcrypt
+    if not _CONFIRM_HASH:
+        _CONFIRM_HASH.append(bcrypt.hashpw(CONFIRM_PASSWORD.encode(), bcrypt.gensalt(4)).decode())
+    tm.update_settings(password_hash=_CONFIRM_HASH[0])
+    return {'confirm_password': CONFIRM_PASSWORD}
 
 
 @pytest.fixture

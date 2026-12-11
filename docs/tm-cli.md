@@ -22,6 +22,7 @@ curl -fsSL https://get-traefik.xyzlab.dev | bash
 | `tm doctor` | Checks Docker, ports, DNS, `acme.json`, socket proxy settings, health endpoints, CrowdSec |
 | `tm uninstall` | Stops the services and removes the files tm wrote, keeping any you changed. `--purge` also removes configs, data and volumes |
 | `tm uninstall --self` | Removes `tm` itself. Any installs keep running, they just stop being managed |
+| `tm forget [dir]` | Removes an install from the list `tm` knows about. Its files and services stay. Pass `--dir` later to use it again |
 | `tm self-update` | Updates `tm` itself |
 
 Commands find the install from `--dir` or `TM_DIR`, then the current directory, then the installs `tm` already knows about.
@@ -34,6 +35,8 @@ Commands find the install from `--dir` or `TM_DIR`, then the current directory, 
 | Current directory | The directory, `.tm`, `.tm/state.yml` and `docker-compose.yml` belong to you or root, are not symbolic links, and only their owner can change them. Group write is accepted for the owner's private group. Otherwise `tm` stops and asks for `--dir` |
 | `~/.config/tm/installs.yml`, `TM_REGISTRY` | The file belongs to you or root and only its owner can change it. Otherwise `tm` stops and asks for `--dir` |
 | `/etc/traefik-manager/tm-state.yml`, `/etc/traefik-manager-agent/tm-state.yml` | Your list of installs is empty. The same rules apply |
+
+With several known installs, `tm` asks which one to use, or which one to stop listing. Without a terminal it lists them and stops: pass `--dir`, or run `tm forget --dir <dir>`. For an agent binary or native install, `--dir` is the directory of its state file, for example `--dir /etc/traefik-manager-agent`. A forgotten install stays off the list, also when the list is empty, until a `tm` command with `--dir` changes it.
 
 | Case | What to do |
 |---|---|
@@ -116,10 +119,11 @@ A Linux service install builds as the user that owns the install directory and r
 
 | Step | Traefik binary | CrowdSec package |
 |---|---|---|
+| Before | Binary and every parent folder owned by root, not writable by group or others, no symbolic link. A binary from a package (`dpkg`, `rpm`, `pacman`) is refused: update it with the package manager | - |
 | Download | Release from GitHub, SHA-256 verified | apt, dnf, yum or zypper, only the `crowdsec` package. On Arch run `pacman -Syu` |
 | Keep | `traefik.prev`, with its owner and file capabilities | - |
 | Restart | The unit tm recorded | `crowdsec`, when the version changed |
-| Check | `/ping` within 30 seconds, or the unit staying active when Traefik has no ping endpoint | `cscli lapi status` |
+| Check | `/ping` within 30 seconds, only on `127.0.0.0/8`, `::1` or `localhost`. Otherwise, or without a ping endpoint, the unit staying active | `cscli lapi status` |
 | On failure | Restores `traefik.prev` | Reports the error |
 
 A Docker image pinned to a tag in `docker-compose.yml` is pulled at that tag, and `tm update` says so.
@@ -490,7 +494,7 @@ Numbered sections (General, Network, Access, Dynamic config, Optional mounts) en
 
 **Install directory** - default: `~/traefik-manager`
 
-**Network** - connect to an existing Traefik Docker network (default: `traefik-net`) or create a new one (default: `traefik-manager-net`)
+**Network** - first asks how Traefik runs: Docker or Linux service. With Docker, connect to an existing Traefik Docker network (default: `traefik-net`) or create a new one (default: `traefik-manager-net`). With a Linux service, see [Traefik as a Linux service](#traefik-as-a-linux-service)
 
 **Access**
 
@@ -522,6 +526,82 @@ To add static config support later, either run `tm reconfigure --section mounts`
 Both ask for the alert limit. The bouncer plugin is offered only when the static config mount is on, since the plugin is declared in `traefik.yml`. See [the bouncer plugin](#crowdsec-bouncer-plugin) under mode 1.
 
 To add CrowdSec to an existing install, run `tm add crowdsec`.
+
+### Traefik as a Linux service
+
+Set `restart.traefik_systemd: true` (or pick Linux service in the wizard) when Traefik runs as a systemd service on the same server.
+
+```yaml
+mode: tm-docker
+dir: /opt/traefik-manager
+hosts: {manager: manager.example.com}
+config: {layout: directory, dir: /etc/traefik/dynamic}
+mounts:
+  access_logs: true
+  access_log_path: /var/log/traefik/access.log
+  certs: true
+  acme_path: /var/lib/traefik/acme.json
+  static_config: true
+  static_config_path: /etc/traefik/traefik.yml
+restart: {method: poison-pill, traefik_systemd: true, traefik_service: traefik}
+crowdsec: {mode: connect, lapi_url: http://127.0.0.1:8081}
+network: {traefik_api_port: "8080"}
+access: {port: "5955", middlewares: [tailnet-only@file]}
+```
+
+| Part | Linux service Traefik |
+|---|---|
+| Network | `network_mode: host`, no `ports:`, no compose network |
+| Listens on | `127.0.0.1:<access.port>` only |
+| Reached through | `traefik-manager.yml` route in `config.dir`, written when `hosts.manager` is set |
+| Dynamic config | `config.dir` mounted at `/app/config/dynamic` |
+| Static config | `traefik.yml` mounted read-write when a restart method is set |
+| `acme.json`, access log | Read-only (`acme.json` read-write with certificate removal) |
+| Restart | Signal directory mounted at `/signals`, `traefik-restart.path` restarts the Traefik service |
+| Runs as | The `traefik-manager` user (created when missing) |
+| Traefik API | `http://127.0.0.1:<network.traefik_api_port>` |
+| CrowdSec | `connect` only. `machine_id` defaults to `traefik-manager` when `CROWDSEC_MACHINE_PASSWORD` is set |
+
+| Key | Rule |
+|---|---|
+| `access.port` | `1` to `65535`, digits only. `access.via_traefik` does not apply |
+| `access.middlewares` | Middlewares on the `traefik-manager.yml` route, for example `[tailnet-only@file]`. Letters, digits, `-`, `_`, optional `@provider`. At most 16, each up to 128 characters. Needs `hosts.manager` and `config.layout: directory`. Refused in other layouts |
+| `config.dir`, `config.path`, mount paths | Clean absolute paths, no `..`, `:` or `%` |
+| `restart.method` | `poison-pill` or `none` |
+| `restart.traefik_service` | A service name: `traefik`, `traefik.service` or `traefik@main` |
+| `restart.signal_file` | Default `/var/lib/traefik-manager/signals/restart.sig`, not in a system directory |
+
+| Directory | tm |
+|---|---|
+| `config.dir`, signal directory, missing | Creates them for `traefik-manager` |
+| Same, existing | Uses them when `traefik-manager` can write them, refuses otherwise. Never changes their owner |
+| Any of them, writable by every user, or a symbolic link | Refuses |
+| `config/`, `backups/` | Gives them to `traefik-manager` when tm creates them, leaves existing ones as they are |
+
+| File | tm |
+|---|---|
+| `traefik.yml`, `acme.json`, access log | Must exist as regular files, refuses otherwise (`--dry-run` warns) |
+| `traefik.yml` not writable by `traefik-manager` | Refuses with the fix: `sudo chgrp traefik-manager <path> && sudo chmod g+rw <path>`. Never changes the file |
+| `acme.json`, access log not readable by `traefik-manager` | Warns with the fix. `acme.json` must stay mode 600 for Traefik |
+| `traefik-manager.yml` changed since tm wrote it, or not written by tm | Install and reconfigure refuse to replace it. Uninstall leaves it |
+
+| Know before use | |
+|---|---|
+| Host network | The container reaches every service on the host loopback (Traefik API, CrowdSec LAPI, others). Any local user reaches `127.0.0.1:<access.port>` directly, around Traefik middlewares: keep Traefik Manager auth on, auth off behind forward-auth is not safe here |
+| Traefik as root | Write access to `traefik.yml` (`mounts.static_config`) is effectively root on the host |
+| `access.middlewares` | Guards the route through Traefik, not Traefik Manager itself: Traefik Manager writes the dynamic config folder and can change or drop them |
+
+The route uses the TLS entry point and resolver found in the Traefik static config. Without one: `websecure` and `letsencrypt` with `tls.method: http`, `web` otherwise. With `config.layout: single` no route is written. `traefik-restart.path` and `traefik-restart.service` are written only when missing.
+
+`tm doctor` checks the host network, published ports, the loopback bind, the restart watcher, that the container user can write the dynamic config and signal directories and `traefik.yml`, and can read `acme.json` and the access log.
+
+| Traefik and CrowdSec | tm |
+|---|---|
+| Install | Records the Traefik binary and unit of `restart.traefik_service`, and CrowdSec (package and unit) when `crowdsec.mode` is `connect` and `crowdsec.service` exists. Never installs CrowdSec |
+| Existing install | `sudo tm update --adopt --check` records both and shows them |
+| `tm update`, `tm update traefik`, `tm update crowdsec` | App through compose, Traefik binary and CrowdSec package as on a Linux service install. `--pin`, `--major`, `--hub` apply |
+| `tm status`, `tm update --check` | Show the Traefik and CrowdSec units and versions |
+| `tm restart` | Restarts the container, then the recorded units. `tm restart traefik` or `tm restart crowdsec` restarts one |
 
 ### Directory structure
 

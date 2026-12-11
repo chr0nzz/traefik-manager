@@ -277,6 +277,17 @@ def test_settings_endpoint_saves_toggle_and_interval(client, app_module):
     assert shown['route_check_enabled'] is False and shown['route_check_interval'] == 900
 
 
+@pytest.mark.parametrize('body', [[1], ['enabled'], 'x', 5, True])
+def test_settings_endpoint_refuses_a_body_that_is_not_an_object(client, app_module, body):
+    before = app_module.load_settings()
+    r = client.post('/api/settings/route-health', json=body, headers=HDR)
+    assert r.status_code == 400
+    assert r.get_json() == {'error': 'Invalid request body'}
+    after = app_module.load_settings()
+    assert after['route_check_enabled'] == before['route_check_enabled']
+    assert after['route_check_interval'] == before['route_check_interval']
+
+
 def test_the_check_is_registered_with_the_monitor(app_module):
     from core import monitor
     names = [name for name, _i, _fn in monitor._checks]

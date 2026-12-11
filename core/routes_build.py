@@ -1,5 +1,6 @@
 import ipaddress
 import os
+from concurrent.futures import ThreadPoolExecutor
 from io import StringIO
 
 from core import config as cfg_mod
@@ -57,12 +58,22 @@ def _merge_router(section: dict, name: str, new: dict, managed: tuple) -> None:
         return
     _apply_managed_keys(existing, new, managed)
 
-def _service_is_owned(name: str, svc_def, agent_id: str = '') -> bool:
-    from core import service_ownership as own_mod
+_LOAD_LEDGER = object()
+
+
+def _owned_ledger():
     from core import settings as settings_mod
     try:
-        ledger = settings_mod.load_settings().get('managed_middlewares') or {}
+        return settings_mod.load_settings().get('managed_middlewares') or {}
     except Exception:
+        return None
+
+
+def _service_is_owned(name: str, svc_def, agent_id: str = '', ledger=_LOAD_LEDGER) -> bool:
+    from core import service_ownership as own_mod
+    if ledger is _LOAD_LEDGER:
+        ledger = _owned_ledger()
+    if ledger is None:
         return False
     return own_mod.is_owned(str(name).split('@')[0], svc_def, ledger, agent_id)
 
@@ -297,8 +308,15 @@ def _route_38_fields(router: dict, transport: dict) -> dict:
     }
 
 
-def _build_apps(config, config_file='', extra_http_svcs=None, extra_tcp_svcs=None, extra_udp_svcs=None, api_svc_urls=None, agent_id=''):
+def _build_apps(config, config_file='', extra_http_svcs=None, extra_tcp_svcs=None, extra_udp_svcs=None, api_svc_urls=None, agent_id='',
+                owned_ledger=_LOAD_LEDGER):
     apps = []
+    ledger_box = [owned_ledger]
+
+    def ledger():
+        if ledger_box[0] is _LOAD_LEDGER:
+            ledger_box[0] = _owned_ledger()
+        return ledger_box[0]
     http_config = config.get('http') or {}
     http_svcs = dict(http_config.get('services') or {})
     if extra_http_svcs:
@@ -351,7 +369,7 @@ def _build_apps(config, config_file='', extra_http_svcs=None, extra_tcp_svcs=Non
                      'priority': rdata.get('priority'),
                      'serviceType': _service_type(http_svcs.get(svc_key)),
                      'compositeChildren': _composite_children_rows(http_svcs, http_svcs.get(svc_key)),
-                     'serviceOwned': _service_is_owned(svc_key, http_svcs.get(svc_key), agent_id),
+                     'serviceOwned': _service_is_owned(svc_key, http_svcs.get(svc_key), agent_id, ledger()),
                      'configFile': config_file, 'provider': 'file'})
     tcp_config = config.get('tcp') or {}
     tcp_svcs = dict(tcp_config.get('services') or {})
@@ -411,7 +429,8 @@ def _build_apps(config, config_file='', extra_http_svcs=None, extra_tcp_svcs=Non
                      'configFile': config_file, 'provider': 'file'})
     return apps
 
-def disabled_app(route_id, snapshot, configs, extra_http_svcs=None, extra_tcp_svcs=None, extra_udp_svcs=None, agent_id=''):
+def disabled_app(route_id, snapshot, configs, extra_http_svcs=None, extra_tcp_svcs=None, extra_udp_svcs=None, agent_id='',
+                 owned_ledger=_LOAD_LEDGER):
     snapshot = cfg_mod.as_dict(snapshot)
     proto    = snapshot.get('protocol', 'http')
     if proto not in ('http', 'tcp'):
@@ -434,7 +453,8 @@ def disabled_app(route_id, snapshot, configs, extra_http_svcs=None, extra_tcp_sv
     block    = {'routers': {rname: router}, 'services': {svc_key: service} if svc_key and service else {}}
     if proto == 'http':
         block['serversTransports'] = cfg_mod.as_dict(section(cf).get('serversTransports'))
-    rows = _build_apps({proto: block}, cf, extra_http_svcs, extra_tcp_svcs, extra_udp_svcs, agent_id=agent_id)
+    rows = _build_apps({proto: block}, cf, extra_http_svcs, extra_tcp_svcs, extra_udp_svcs, agent_id=agent_id,
+                       owned_ledger=owned_ledger)
     if not rows:
         return None
     row = rows[0]
@@ -595,11 +615,26 @@ def _entrypoint_mw_map() -> dict:
     except Exception:
         return {}
 
-def _build_all_apps(include_external=True, include_internal=False, complete=None, live_tls=False):
+def fetch_live_routers(protos) -> dict:
+    protos = tuple(protos)
+    with ThreadPoolExecutor(max_workers=len(protos)) as pool:
+        futures = [pool.submit(traefik_mod.traefik_api_get_all, f'/api/{proto}/routers') for proto in protos]
+        return {proto: fut.result() or [] for proto, fut in zip(protos, futures)}
+
+
+def parse_config_files() -> list:
     env.refresh_config_paths()
+    return [cfg_mod.parse_config_file(p) for p in env.CONFIG_PATHS]
+
+
+def _build_all_apps(include_external=True, include_internal=False, complete=None, live_tls=False, parsed=None):
     all_apps = []
     all_middlewares = []
-    loaded = [(os.path.basename(p) if (env.MULTI_CONFIG or env.ACTIVE_CONFIG_DIR) else '', cfg_mod._load_config_display(p)) for p in env.CONFIG_PATHS]
+    if parsed is None:
+        env.refresh_config_paths()
+        loaded = [(os.path.basename(p) if (env.MULTI_CONFIG or env.ACTIVE_CONFIG_DIR) else '', cfg_mod._load_config_display(p)) for p in env.CONFIG_PATHS]
+    else:
+        loaded = [(os.path.basename(p.path) if (env.MULTI_CONFIG or env.ACTIVE_CONFIG_DIR) else '', p.display) for p in parsed]
     combined_http = {}
     combined_tcp  = {}
     combined_udp  = {}
@@ -619,15 +654,17 @@ def _build_all_apps(include_external=True, include_internal=False, complete=None
         all_routers = all_services = {}
         api_svc_urls  = {}
         router_ep_map = {}
+    owned_ledger = _owned_ledger()
     for cf, config in loaded:
-        all_apps.extend(_build_apps(config, cf, combined_http, combined_tcp, combined_udp, api_svc_urls))
+        all_apps.extend(_build_apps(config, cf, combined_http, combined_tcp, combined_udp, api_svc_urls,
+                                    owned_ledger=owned_ledger))
         all_middlewares.extend(_build_middlewares(config, cf))
     if include_external:
         all_apps.extend(_build_external_routes(all_routers, api_svc_urls, include_internal=include_internal))
     if not all_routers and any('{{' in str(app.get('rule') or '') for app in all_apps):
-        all_routers = traefik_mod._fetch_traefik_routers_and_services()[0] or {}
+        all_routers = fetch_live_routers(('http', 'tcp', 'udp'))
     if not all_routers and live_tls and any(not a.get('tls') and a.get('protocol') in ('http', 'tcp') for a in all_apps):
-        all_routers = {proto: traefik_mod.traefik_api_get_all(f'/api/{proto}/routers') or [] for proto in ('http', 'tcp')}
+        all_routers = fetch_live_routers(('http', 'tcp'))
     apply_live_rules(all_apps, all_routers)
     apply_live_tls(all_apps, all_routers)
     for app in all_apps:
@@ -644,7 +681,8 @@ def _build_all_apps(include_external=True, include_internal=False, complete=None
     for route_id, rdata in settings.get('disabled_routes', {}).items():
         if route_id.startswith('agent_'):
             continue
-        row = disabled_app(route_id, rdata, file_configs, combined_http, combined_tcp, combined_udp)
+        row = disabled_app(route_id, rdata, file_configs, combined_http, combined_tcp, combined_udp,
+                           owned_ledger=owned_ledger)
         if row:
             all_apps.append(row)
     _mm_ledger = settings.get('managed_middlewares', {})

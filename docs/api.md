@@ -44,6 +44,54 @@ Requests authenticated with an API key always get English, whatever the settings
 Before v1.15.0 every message was English. Nothing changes for API key clients; branch on the status code and fields such as `ok`, not on the wording.
 :::
 
+### Confirmation
+
+These actions take a confirmation in the JSON body of the same request:
+
+| Action | Endpoint |
+|---|---|
+| Turn 2FA off | [`POST /api/auth/otp/disable`](#post-api-auth-otp-disable) |
+| Turn sign-in off | [`POST /api/auth/toggle`](#post-api-auth-toggle) with `auth_enabled: false` |
+| Create an API key | [`POST /api/auth/apikey/generate`](#post-api-auth-apikey-generate) |
+| Add an agent | [`POST /api/agents`](#post-api-agents) |
+| Remove an agent | [`DELETE /api/agents/{id}`](#delete-api-agents-id) |
+| Replace an agent's key | [`POST /api/agents/{id}/rotate-key`](#post-api-agents-id-rotate-key) |
+| Create an agent key | `POST /api/agents/proxy/{id}/keys` |
+| Change who can sign in with OIDC | [`POST /api/auth/oidc`](#post-api-auth-oidc) when it turns OIDC on or off, or changes the provider, client, secret, allowed emails, groups, groups claim or allow-any while OIDC is on |
+
+| Field | Value |
+|---|---|
+| `confirm_password` | The admin password (`ADMIN_PASSWORD` when it is set) |
+| `confirm_otp` | The current 2FA code, when 2FA is on and `ADMIN_PASSWORD` is not set |
+
+```json
+{ "device_name": "My Phone", "confirm_password": "...", "confirm_otp": "123456" }
+```
+
+| Caller | Without a confirmation |
+|---|---|
+| Browser session, password sign-in | Refused |
+| Browser session, OIDC sign-in | Accepted within 5 minutes of signing in. Later: sign in again, or send the password when password sign-in is on |
+| API key | Accepted and logged. A confirmation that is sent is checked |
+| Sign-in off | Accepted, nothing to confirm |
+
+Refusals are `403` with `{ "ok": false, "code": "...", "error": "...", "confirm": {...} }`:
+
+| `code` | Meaning |
+|---|---|
+| `confirm_required` | No confirmation sent |
+| `confirm_otp_required` | 2FA is on and `confirm_otp` is missing |
+| `confirm_invalid` | Password or code is wrong |
+| `confirm_unavailable` | This caller cannot confirm here, for example an API key with password sign-in off |
+
+Wrong confirmations are limited to 5 per minute per address (`429`, `code` `confirm_rate_limited`) and count towards `LOGIN_FAILURE_LIMIT` and `OTP_FAILURE_LIMIT`. Requests without a confirmation are not counted. TM never forwards the two fields to an agent.
+
+[`GET /api/auth/apikey/status`](#get-api-auth-apikey-status) returns the `confirm` object for the caller. It is missing on versions before v1.16.1.
+
+::: warning Planned for v1.17.0
+API keys will need the confirmation for these actions too. Send it now when `confirm.password` is `true`.
+:::
+
 ---
 
 ## Response format
@@ -93,6 +141,16 @@ All managed routes and middlewares from every loaded config file.
 
 `services` lists the service names defined in the config files, per protocol - what `serviceRef` accepts.
 
+`configErrors` lists problems in the config files. Routes from the other files are still returned.
+
+| Problem | `error` | From that file |
+|---|---|---|
+| YAML does not parse | First line of the parser error | Nothing |
+| Duplicate key | First line of the parser error | Everything, read with the first value of each key |
+| `http`, `tcp`, `udp`, `tls` or a section in them (`routers`, `services`, ...) is not a map | `<section> is not a map, so it is not shown` | Everything except that section |
+| The file is not a map | `The file is not a map of sections, so nothing in it is shown` | Nothing |
+| The file cannot be read | `Could not read this file` | Nothing |
+
 When multiple config files are loaded, route `id` is prefixed as `configFile::name`. Strip the prefix before using the name as a YAML key.
 
 **Route object**
@@ -131,7 +189,7 @@ edit it. For a composite, `passHostHeader` and friends are read from the first g
 
 ### `GET /api/routes/all`
 
-Same shape as `GET /api/routes`, minus `configErrors`, and nothing is filtered out: routes from other Traefik providers (Docker, Kubernetes, and the rest) are enriched from the live Traefik API, and Traefik's own `@internal` routers are included.
+Same shape as `GET /api/routes`, and nothing is filtered out: routes from other Traefik providers (Docker, Kubernetes, and the rest) are enriched from the live Traefik API, and Traefik's own `@internal` routers are included.
 
 Use this for everything Traefik is serving, and `/api/routes` for only what this instance manages in its own config files.
 
@@ -464,7 +522,7 @@ When nothing could be read, the response also carries an `error` string.
 
 ### Restoring a certificate store
 
-`POST /api/restore/<filename>` also accepts an `acme.json` backup, which `GET /api/backups` reports with `kind: certs`. It writes the file back in place, keeps mode `600` and restarts Traefik, and answers `403` when the mount is read only or no restart method is set. When two stores share a file name, their backups carry the store's folder, for example `a-acme.json.20260914_101010.bak`, and restore into that store. An older backup that matches more than one store answers `409`.
+`POST /api/restore/<filename>` also accepts an `acme.json` backup, which `GET /api/backups` reports with `kind: certs`. It writes the file back in place, keeps mode `600` and restarts Traefik, and answers `403` when the mount is read only or no restart method is set, `429` when the restart limit is reached. When two stores share a file name, their backups carry the store's folder, for example `a-acme.json.20260914_101010.bak`, and restore into that store. An older backup that matches more than one store answers `409`.
 
 ### `GET /api/certs/manage`
 
@@ -478,6 +536,15 @@ Whether this server can remove certificates from `acme.json`. Pass `?server=<age
 | `reason` | Why it is not available |
 | `paths` | acme.json files that would be edited |
 
+For an agent, `reason` also covers the agent itself:
+
+| Agent answer | `reason` |
+|---|---|
+| `404` | The agent is too old to manage certificates |
+| `401` | The agent refused the API key |
+| Other error | The agent's error, or the HTTP status |
+| No answer | Cannot reach agent |
+
 ### `POST /api/certs/delete`
 
 Remove certificate entries from `acme.json` and restart Traefik. Requires `available` above.
@@ -486,7 +553,7 @@ Remove certificate entries from `acme.json` and restart Traefik. Requires `avail
 { "server": "", "certs": [{ "resolver": "letsencrypt", "main": "old.example.com" }] }
 ```
 
-Answers `{"ok": true, "removed": 1, "backup": "acme.json.20260912_191028.bak", "restarted": true}`. `403` when the mount is read-only or no restart method is set; `404` when nothing matched.
+Answers `{"ok": true, "removed": 1, "backup": "acme.json.20260912_191028.bak", "restarted": true}`. `403` when the mount is read-only or no restart method is set; `404` when nothing matched; `429` when the restart limit is reached (see `POST /api/static/restart`).
 
 ### `GET /api/certs/usage`
 
@@ -517,9 +584,9 @@ Tail Traefik access logs. Requires an access log path, from `ACCESS_LOG_PATH` or
 
 | Query param | Default | Max |
 |---|---|---|
-| `lines` | `100` | `1000` |
+| `lines` | `100` | Largest `log_line_steps` value, at least `1000`, at most `50000` |
 
-`lines` must be a positive whole number, otherwise the request answers `400`.
+`lines` must be a positive whole number, otherwise the request answers `400`. A larger value is lowered to the max. Line data stops at 20 MB; older lines past it are left out.
 
 ```json
 { "lines": ["..."] }
@@ -796,6 +863,22 @@ Returns `{ "success": true, "status": { } }` carrying the same payload as `GET /
 ```
 
 Both fields optional. `interval` is seconds and must be one of `60`, `300`, `900`, `1800`, otherwise `400`. Returns `{ "ok": true, "enabled": true, "interval": 300 }`.
+
+---
+
+### `POST /api/settings/log-lines`
+
+```json
+{ "steps": [5000, 10000, 25000, 50000] }
+```
+
+Sets the four Logs tab line count buttons. Saved sorted. Returns `{ "ok": true, "steps": [...] }`.
+
+| `400` error | When |
+|---|---|
+| `Give 4 line counts` | Not a list of 4 |
+| `Each line count must be a whole number from 1 to 50000` | A value is not a whole number in range |
+| `Each line count must be different` | Duplicates |
 
 ---
 
@@ -1189,7 +1272,7 @@ Sign out every other browser session. The caller stays signed in, and API keys k
 
 ### `POST /api/auth/toggle`
 
-Enable or disable password authentication. The response carries `reauth_required` when the change means the current session must log in again. Session only: a valid API key gets `403`.
+Enable or disable password authentication. The response carries `reauth_required` when the change means the current session must log in again. Session only: a valid API key gets `403`. Turning it off needs a [confirmation](#confirmation).
 
 ```json
 { "auth_enabled": false }
@@ -1221,7 +1304,7 @@ Confirm and activate TOTP using a code from the authenticator app.
 
 ### `POST /api/auth/otp/disable`
 
-Disable TOTP.
+Disable TOTP. Needs a [confirmation](#confirmation).
 
 ---
 
@@ -1233,15 +1316,34 @@ List active API keys. Full keys are never returned after generation.
 {
   "enabled": true,
   "count": 2,
-  "keys": [{ "name": "My Phone", "preview": "abcd1234...ef56", "created_at": "2026-04-03 12:00" }]
+  "keys": [{ "id": "k3f9a0c2d1b4e5f60", "name": "My Phone", "preview": "abcd1234...ef56", "created_at": "2026-04-03 12:00" }],
+  "confirm": {
+    "version": 1,
+    "required": false,
+    "password": true,
+    "otp": true,
+    "recent_sign_in": false,
+    "recent_seconds": 300,
+    "actions": ["otp_disable", "auth_disable", "apikey_create", "agent_create", "agent_delete", "agent_rotate_key", "agent_key_create", "oidc_change"]
+  }
 }
 ```
+
+`confirm` describes the [confirmation](#confirmation) for the caller:
+
+| Field | Meaning |
+|---|---|
+| `required` | A missing confirmation is refused for this caller |
+| `password` | `confirm_password` is accepted |
+| `otp` | `confirm_otp` is needed with the password |
+| `recent_sign_in` | A sign-in within `recent_seconds` counts (OIDC browser sessions) |
+| `actions` | Actions that take a confirmation |
 
 ---
 
 ### `POST /api/auth/apikey/generate`
 
-Generate a new API key. `device_name` is required and truncated to 50 characters. Up to 10 keys can exist. Rate-limited to 5/hour. The full key is returned once - store it securely.
+Generate a new API key. `device_name` is required and truncated to 50 characters. Up to 10 keys can exist. Rate-limited to 5/hour. The full key is returned once - store it securely. Needs a [confirmation](#confirmation).
 
 ```json
 { "device_name": "My Phone" }
@@ -1253,11 +1355,16 @@ Response: `{ "ok": true, "key": "8Kv2v1s...URL-safe token" }`
 
 ### `POST /api/auth/apikey/revoke`
 
-Revoke an API key by its preview string.
+Revoke an API key by its `id` from the status list.
 
 ```json
-{ "preview": "abcd1234...ef56" }
+{ "id": "k3f9a0c2d1b4e5f60" }
 ```
+
+| Body | Result |
+|---|---|
+| `id` | Revokes that key. `404` when no key has it |
+| `preview` only | Older clients. Revokes the key with that preview. `409` when more than one key shares it |
 
 ---
 
@@ -1269,7 +1376,7 @@ Get current OIDC configuration. The client secret is replaced by `oidc_client_se
 
 ### `POST /api/auth/oidc`
 
-Save OIDC configuration. This is a full replace: omitted fields fall back to their defaults. Leave `oidc_client_secret` blank to keep the existing secret. Session only: a valid API key gets `403`.
+Save OIDC configuration. This is a full replace: omitted fields fall back to their defaults. Leave `oidc_client_secret` blank to keep the existing secret. Session only: a valid API key gets `403`. Changes to who can sign in need a [confirmation](#confirmation); the display name and auto sign-in do not.
 
 | Field | Description |
 |---|---|
@@ -1356,15 +1463,36 @@ When the saved config has an HTTP/3 entrypoint and a `/udp` entrypoint on the sa
 
 Trigger a Traefik restart using the configured `RESTART_METHOD`. Returns `500` with the reason when the restart could not be triggered.
 
+At most `RESTART_LIMIT` (default `3 per minute`) restarts per address and `RESTART_TOTAL_LIMIT` (default `10 per minute`) in total. Agent restarts through the proxy have their own total per agent. Past it the answer is `429` with a `Retry-After` header:
+
+```json
+{ "ok": false, "code": "restart_rate_limited", "retry_after": 42, "error": "..." }
+```
+
 ---
 
 ### `GET /api/static/status`
 
-Check whether Traefik is currently up. Used by the reconnect overlay after a restart.
+Whether Traefik is up, plus the static config and restart settings. Agents answer with the same fields.
 
 ```json
-{ "up": true }
+{
+  "up": true,
+  "configured": true,
+  "path": "/app/traefik.yml",
+  "restart_method": "proxy",
+  "traefik_container": "traefik",
+  "proxy_too_open": false,
+  "restart_error": ""
+}
 ```
+
+| Field | |
+|---|---|
+| `up` | Traefik API answers |
+| `configured` | `STATIC_CONFIG_PATH` is set |
+| `proxy_too_open` | The socket proxy also lists containers |
+| `restart_error` | Why the last restart failed. Agents only, always empty on the Host |
 
 ---
 
@@ -1945,6 +2073,8 @@ Register a new agent. `name` and `url` are required, and most other agent fields
 
 `install_method` records which path added the agent: `"cli"` for the tm CLI install, `"manual"` for the compose generator. Anything else is stored as `"manual"`.
 
+Needs a [confirmation](#confirmation).
+
 **Request body**
 
 ```json
@@ -1992,7 +2122,7 @@ Changing `url` (after trimming and dropping trailing slashes) needs `current_api
 
 Remove an agent from TM, along with the Host's per-agent git clone at `{BACKUP_DIR}/git-agent-<id>` and that agent's `disabled_routes` and `managed_middlewares` entries in `manager.yml`. Does not stop the agent service on the remote server.
 
-Idempotent: an unknown id returns `200` with `{"ok": true}`, not `404`.
+Idempotent: an unknown id returns `200` with `{"ok": true}`, not `404`. Needs a [confirmation](#confirmation), sent as a JSON body.
 
 ---
 
@@ -2012,7 +2142,7 @@ If the agent is unreachable, `ok` is `false`, `latency_ms` is `-1` and `error` n
 
 ### `POST /api/agents/{id}/rotate-key`
 
-Generate a new API key for an agent. The new key is returned once as `api_key_raw`.
+Generate a new API key for an agent. The new key is returned once as `api_key_raw`. Needs a [confirmation](#confirmation).
 
 ```json
 { "ok": true, "agent": { "id": "uuid", "api_key": "***", "api_key_raw": "the-new-key" } }
@@ -2035,7 +2165,7 @@ Routes and middlewares on that agent, in the same shape as [`GET /api/routes`](#
 }
 ```
 
-If the agent's Traefik API is unreachable, routes from its config files are still returned and the failure appears in `configErrors`.
+If the agent's Traefik API is unreachable, routes from its config files are still returned and the failure appears in `configErrors`. Config files that fail to parse are listed there too, as on [`GET /api/routes`](#get-api-routes).
 
 If the agent itself cannot be reached, returns `502` with an `error` that names the cause, such as `Cannot reach agent (connection refused)` or `Cannot reach agent (DNS name agent.example.com does not resolve)`. A certificate Traefik Manager does not trust returns `TLS verification failed - the agent certificate is not trusted by Traefik Manager` with the verification reason in parentheses. An agent that accepts the connection but does not answer in time returns `504`.
 
@@ -2059,7 +2189,7 @@ Proxy a request to the agent's API. TM injects the `X-Api-Key` header, so a brow
 
 Accepts `GET`, `POST`, `PUT`, `DELETE` and `PATCH`. Method, query string and body are forwarded; the agent's status code and body come back as-is.
 
-The agent's `keys` endpoints need a session: a valid TM API key gets `403`.
+The agent's `keys` endpoints need a session: a valid TM API key gets `403`. Creating an agent key needs a [confirmation](#confirmation).
 
 A successful `POST` to `static` can also carry `warnings`, as for [`POST /api/static/config`](#post-api-static-config).
 
