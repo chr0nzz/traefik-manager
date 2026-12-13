@@ -1093,6 +1093,7 @@ paths:
                 targetIp: { type: string, description: "Single backend host. Ignored when the matching backendsJson* field is sent." }
                 targetPort: { type: string }
                 serviceRef: { type: string, description: "Name of an existing service for the router to point at. When sent, no <name>-service is created and the backend fields are ignored. Sent empty it is a 400." }
+                detachServiceRef: { type: string, enum: ["true"], description: "On an edit, a router pointing at another provider's service (svc@docker) gets its own <name>-service from the posted backends. Ignored when serviceRef is sent and for file services." }
                 backendsJsonHttp:
                   type: string
                   description: |

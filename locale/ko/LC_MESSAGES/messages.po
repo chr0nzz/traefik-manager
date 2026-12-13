@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-09 00:22-0500\n"
+"POT-Creation-Date: 2026-12-13 18:13-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -12127,6 +12127,13 @@ msgstr ""
 msgid "This Browser"
 msgstr "이 브라우저"
 
+#, python-format
+msgid ""
+"This IP changes when the container is recreated. Use the container name if "
+"Traefik shares a Docker network with it, or set the label %(label)s on the "
+"container instead."
+msgstr ""
+
 msgid ""
 "This action cannot be confirmed with an API key on this server. Use the web "
 "interface."
@@ -12722,6 +12729,11 @@ msgid "Traefik security advisory"
 msgstr "Traefik 보안 권고"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Traefik sends traffic to {address}"
+msgstr ""
+
+#. Used in the browser
 msgid "Traefik serves these itself. The dashboard, API and ping live here"
 msgstr ""
 "Traefik이 직접 제공하는 항목입니다. 대시보드, API, ping이 여기에 있습니다"
@@ -13058,6 +13070,9 @@ msgstr "호스트 저장소 사용"
 
 msgid "Use a service"
 msgstr "서비스 사용"
+
+msgid "Use another port"
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format

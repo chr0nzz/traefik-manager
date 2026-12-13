@@ -144,6 +144,9 @@ function filterRoutes() {
 let currentProto = 'http';
 
 const _svcRefMode = { http: false, tcp: false, udp: false };
+const _svcDetach = { http: false, tcp: false, udp: false };
+const _SVC_LIVE_HOST_RE = /^(?:[A-Za-z0-9_.-]{1,253}|\[[0-9A-Fa-f:.]{2,45}\])$/;
+const _SVC_LIVE_MAX = 20;
 const _SVC_MANUAL_IDS = {
     http: ['httpBackendsHead', 'httpTargetGrid', 'httpBackendRows', 'httpBackendsHint', 'httpLbAdvanced', 'httpSkipVerifyRow', 'httpServerNameRow', 'httpBackend38Row'],
     tcp:  ['tcpTargetGrid', 'tcpBackendRows', 'tcpBackendsFoot', 'tcpPriorityRow'],
@@ -163,6 +166,9 @@ function setServiceRefMode(proto, on, opts) {
     if (rBtn) rBtn.classList.toggle(activeCls, !!on);
     const refEl = document.getElementById(proto + 'RefBackend');
     if (refEl) refEl.style.display = on ? '' : 'none';
+    _svcDetach[proto] = false;
+    const hint = document.getElementById(proto + 'PortShortcutHint');
+    if (hint) hint.style.display = 'none';
     _SVC_MANUAL_IDS[proto].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = on ? 'none' : '';
@@ -184,7 +190,8 @@ async function _ensureServicesList() {
             ['http', 'tcp', 'udp'].forEach(pr => {
                 out.live[pr] = (live[pr] || []).map(sv => ({
                     name: String(sv.name || ''),
-                    provider: sv.provider || String(sv.name || '').split('@')[1] || ''
+                    provider: sv.provider || String(sv.name || '').split('@')[1] || '',
+                    servers: _liveServersOf(pr, sv)
                 })).filter(sv => sv.name && sv.provider && sv.provider !== 'file');
             });
             out.liveLoaded = true;
@@ -238,11 +245,109 @@ function _updateRefTarget(proto) {
     const pool = window._lastRenderedApps || (typeof APP_DATA !== 'undefined' ? APP_DATA : []) || [];
     const owner = pool.find(a => a.protocol === proto && ((a.service_name || '').split('@')[0]) === bare
         && a.target && a.target !== 'N/A');
-    if (owner) {
+    if (_renderRefLive(proto)) {
+        el.style.display = 'none';
+    } else if (owner) {
         el.textContent = '\u2192 ' + owner.target + ((owner.servers || []).length > 1 ? ' ' + t('(+{count} more)', { count: owner.servers.length - 1 }) : '');
         el.style.display = '';
     } else {
         el.style.display = 'none';
+    }
+}
+
+function _svcLivePort(raw) {
+    const s = String(raw == null ? '' : raw);
+    if (!/^\d{1,5}$/.test(s)) return '';
+    const n = Number(s);
+    return n >= 1 && n <= 65535 ? String(n) : '';
+}
+
+function _liveServerOf(proto, raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    if (proto === 'http') {
+        const url = typeof raw.url === 'string' ? raw.url.trim() : '';
+        if (!url || url.length > 300) return null;
+        let u;
+        try { u = new URL(url); } catch (e) { return null; }
+        const scheme = u.protocol === 'http:' ? 'http' : u.protocol === 'https:' ? 'https' : '';
+        if (!scheme || u.username || u.password || u.search || u.hash || (u.pathname && u.pathname !== '/')) return null;
+        const port = u.port ? _svcLivePort(u.port) : (scheme === 'https' ? '443' : '80');
+        if (!port || !_SVC_LIVE_HOST_RE.test(u.hostname)) return null;
+        return { scheme, host: u.hostname, port };
+    }
+    const addr = typeof raw.address === 'string' ? raw.address.trim() : '';
+    if (!addr || addr.length > 300) return null;
+    const i = addr.lastIndexOf(':');
+    if (i < 1) return null;
+    const host = addr.slice(0, i);
+    const port = _svcLivePort(addr.slice(i + 1));
+    if (!port || !_SVC_LIVE_HOST_RE.test(host)) return null;
+    return { host, port };
+}
+
+function _liveServersOf(proto, sv) {
+    const lb = sv && sv.loadBalancer && typeof sv.loadBalancer === 'object' ? sv.loadBalancer : {};
+    const list = Array.isArray(lb.servers) ? lb.servers.slice(0, _SVC_LIVE_MAX) : [];
+    return list.map(s => _liveServerOf(proto, s)).filter(Boolean);
+}
+
+function _liveServerText(s) {
+    return (s.scheme ? s.scheme + '://' : '') + s.host + ':' + s.port;
+}
+
+function _refLiveService(proto) {
+    const sel = _svcRefSelect(proto);
+    const name = sel ? (sel.value || '') : '';
+    if (!name) return null;
+    const live = (((window._tmServices || {}).live || {})[proto] || []);
+    const sv = live.find(s => s.name === name);
+    return sv && sv.provider !== 'file' && sv.provider !== 'internal' && (sv.servers || []).length ? sv : null;
+}
+
+function _renderRefLive(proto) {
+    const box = document.getElementById(proto + 'RefLive');
+    const txt = document.getElementById(proto + 'RefLiveText');
+    if (!box || !txt) return false;
+    const sv = _refLiveService(proto);
+    if (!sv) {
+        box.style.display = 'none';
+        txt.textContent = '';
+        return false;
+    }
+    const n = sv.servers.length;
+    txt.textContent = t('Traefik sends traffic to {address}', { address: _liveServerText(sv.servers[0]) })
+        + (n > 1 ? ' ' + t('(+{count} more)', { count: n - 1 }) : '');
+    box.style.display = '';
+    return true;
+}
+
+function _useAnotherPort(proto) {
+    const sv = _refLiveService(proto);
+    if (!sv) return;
+    const servers = sv.servers.slice(0, _SVC_LIVE_MAX);
+    setServiceRefMode(proto, false);
+    _clearBackendRows(proto);
+    if (proto === 'http') _resetBackendKinds();
+    const ids = proto === 'http' ? ['targetIp', 'targetPort'] :
+                proto === 'tcp'  ? ['targetIpTcp', 'targetPortTcp'] : ['targetIpUdp', 'targetPortUdp'];
+    const hostEl = document.getElementById(ids[0]);
+    const portEl = document.getElementById(ids[1]);
+    const first = servers[0];
+    if (hostEl) hostEl.value = first.host;
+    if (portEl) portEl.value = first.port;
+    if (proto === 'http') {
+        const sc = document.getElementById('scheme');
+        if (sc) sc.value = first.scheme;
+    }
+    servers.slice(1).forEach(s => addBackendRow(proto, { scheme: s.scheme, host: s.host, port: s.port }));
+    _svcDetach[proto] = true;
+    const label = document.getElementById(proto + 'PortShortcutLabel');
+    if (label) label.textContent = 'traefik.' + proto + '.services.' + sv.name.split('@')[0] + '.loadbalancer.server.port';
+    const hint = document.getElementById(proto + 'PortShortcutHint');
+    if (hint) hint.style.display = '';
+    if (portEl) {
+        portEl.focus();
+        if (typeof portEl.select === 'function') portEl.select();
     }
 }
 
@@ -714,6 +819,8 @@ async function saveRouteAjax(event) {
         if (_svcRefMode[currentProto]) {
             const _refSel = _svcRefSelect(currentProto);
             fd.append('serviceRef', _refSel ? _refSel.value : '');
+        } else if (_svcDetach[currentProto] && document.getElementById('isEdit').value === 'true') {
+            fd.append('detachServiceRef', 'true');
         }
         if (_activeAgent) fd.append('agent_id', _activeAgent.id);
         const res = await fetch(form.action, { method:'POST', headers:{'X-Requested-With':'fetch'}, body: fd });

@@ -92,6 +92,10 @@
                             <label>{{ _('Backend service') }}</label>
                             <select id="serviceRefHttp" class="input-field" onchange="_updateRefTarget('http')"></select>
                             <div id="httpRefTarget" class="text-xs mt-1" style="color:var(--muted);font-family:monospace;display:none"></div>
+                            <div id="httpRefLive" class="flex items-center justify-between gap-2 mt-1" style="display:none">
+                                <span id="httpRefLiveText" class="text-xs" style="color:var(--muted);font-family:monospace;word-break:break-all"></span>
+                                <button type="button" onclick="_useAnotherPort('http')" class="btn-secondary text-xs" style="height:24px;padding:0 8px;flex-shrink:0"><i class="ph-bold ph-arrows-left-right text-xs"></i> {{ _('Use another port') }}</button>
+                            </div>
                             <p class="text-xs mt-1" style="color:var(--muted)">{{ _('This route will reference the selected service. Backends, sticky sessions and health checks are managed where the service is defined.') }}</p>
                         </div>
                         <div id="httpBackendsHead" class="flex items-center justify-between mb-1">
@@ -116,6 +120,7 @@
                             <input type="number" class="input-field bk-weight text-sm" value="1" min="0" title="{{ pgettext('tooltip', 'Weight') }}" style="display:none">
                         </div>
                         <div id="httpBackendRows"></div>
+                        <p id="httpPortShortcutHint" class="text-xs mt-1" style="display:none;color:var(--yellow);word-break:break-word"><i class="ph-bold ph-warning"></i> {{ _('This IP changes when the container is recreated. Use the container name if Traefik shares a Docker network with it, or set the label %(label)s on the container instead.', label=tag('code', '', id='httpPortShortcutLabel', class_='font-mono')) }}</p>
                         <div id="httpCompositeRow" class="flex items-center gap-2 mt-2" style="display:none">
                             <span class="text-xs" style="color:var(--muted)">{{ _('Combine backends as') }}</span>
                             <select id="httpCompositeType" class="input-field text-sm" style="width:150px" onchange="_bkCompositeChanged()">
@@ -354,6 +359,10 @@
                         <label>{{ _('Backend service') }}</label>
                         <select id="serviceRefTcp" class="input-field" onchange="_updateRefTarget('tcp')"></select>
                         <div id="tcpRefTarget" class="text-xs mt-1" style="color:var(--muted);font-family:monospace;display:none"></div>
+                        <div id="tcpRefLive" class="flex items-center justify-between gap-2 mt-1" style="display:none">
+                            <span id="tcpRefLiveText" class="text-xs" style="color:var(--muted);font-family:monospace;word-break:break-all"></span>
+                            <button type="button" onclick="_useAnotherPort('tcp')" class="btn-secondary text-xs" style="height:24px;padding:0 8px;flex-shrink:0"><i class="ph-bold ph-arrows-left-right text-xs"></i> {{ _('Use another port') }}</button>
+                        </div>
                         <p class="text-xs mt-1" style="color:var(--muted)">{{ _('This route will reference the selected service. Backends, sticky sessions and health checks are managed where the service is defined.') }}</p>
                     </div>
                     <div id="tcpTargetGrid" class="grid grid-cols-2 gap-3">
@@ -367,6 +376,7 @@
                         </div>
                     </div>
                     <div id="tcpBackendRows"></div>
+                    <p id="tcpPortShortcutHint" class="text-xs mt-1" style="display:none;color:var(--yellow);word-break:break-word"><i class="ph-bold ph-warning"></i> {{ _('This IP changes when the container is recreated. Use the container name if Traefik shares a Docker network with it, or set the label %(label)s on the container instead.', label=tag('code', '', id='tcpPortShortcutLabel', class_='font-mono')) }}</p>
                     <div id="tcpBackendsFoot" class="flex items-center justify-between mt-1">
                         <p class="text-xs" style="color:var(--muted)">{{ _('Add more backends to load-balance across several servers.') }}</p>
                         <button type="button" onclick="addBackendRow('tcp')" class="btn-secondary text-xs" style="height:24px;padding:0 8px"><i class="ph-bold ph-plus text-xs"></i> {{ _('Add backend') }}</button>
@@ -421,6 +431,10 @@
                         <label>{{ _('Backend service') }}</label>
                         <select id="serviceRefUdp" class="input-field" onchange="_updateRefTarget('udp')"></select>
                         <div id="udpRefTarget" class="text-xs mt-1" style="color:var(--muted);font-family:monospace;display:none"></div>
+                        <div id="udpRefLive" class="flex items-center justify-between gap-2 mt-1" style="display:none">
+                            <span id="udpRefLiveText" class="text-xs" style="color:var(--muted);font-family:monospace;word-break:break-all"></span>
+                            <button type="button" onclick="_useAnotherPort('udp')" class="btn-secondary text-xs" style="height:24px;padding:0 8px;flex-shrink:0"><i class="ph-bold ph-arrows-left-right text-xs"></i> {{ _('Use another port') }}</button>
+                        </div>
                         <p class="text-xs mt-1" style="color:var(--muted)">{{ _('This route will reference the selected service. Backends, sticky sessions and health checks are managed where the service is defined.') }}</p>
                     </div>
                     <div id="udpTargetGrid" class="grid grid-cols-2 gap-3">
@@ -434,6 +448,7 @@
                         </div>
                     </div>
                     <div id="udpBackendRows"></div>
+                    <p id="udpPortShortcutHint" class="text-xs mt-1" style="display:none;color:var(--yellow);word-break:break-word"><i class="ph-bold ph-warning"></i> {{ _('This IP changes when the container is recreated. Use the container name if Traefik shares a Docker network with it, or set the label %(label)s on the container instead.', label=tag('code', '', id='udpPortShortcutLabel', class_='font-mono')) }}</p>
                     <div id="udpBackendsFoot" class="flex items-center justify-between mt-1">
                         <p class="text-xs" style="color:var(--muted)">{{ _('Add more backends to load-balance across several servers.') }}</p>
                         <button type="button" onclick="addBackendRow('udp')" class="btn-secondary text-xs" style="height:24px;padding:0 8px"><i class="ph-bold ph-plus text-xs"></i> {{ _('Add backend') }}</button>

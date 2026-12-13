@@ -46,6 +46,16 @@ stops publishing it.
 such as a redirect: Traefik answers these itself, so there is no backend to check and the route is
 not health checked. Traefik has no noop service for TCP or UDP.
 
+### Wrong backend port on a Docker service
+
+Without a port label, Traefik sends traffic to the lowest port the container exposes (Owncast: `1935` instead of `8080`). Picking a service from another provider shows the address Traefik uses.
+
+| Fix | How |
+|---|---|
+| **Use another port** | Next to the address. Switches to **Build backends** with the scheme, IP and port filled in. Type the right port and save. The route gets its own `<name>-service`. HTTP, TCP and UDP |
+| Container name | Replace the IP with the container name when Traefik shares a Docker network with it. The IP changes when the container is recreated |
+| Port label | Set `traefik.http.services.<name>.loadbalancer.server.port=8080` on the container and keep **Use a service** |
+
 Route, service and middleware names accept anything Traefik does, except `@ / , : { }` and names over 100 characters. Spaces and brackets are fine.
 
 Click a card, or **More - View Details**. The panel shows a traffic flow diagram (entry points, router, service), then Router Details, TLS, Middlewares and Service sections, filled from the Traefik API where it is reachable. Middleware chips open the middleware they name.
@@ -231,7 +241,7 @@ Behavior worth knowing:
 - Deleting the route that originally created a shared service keeps the service as long as another router points at it.
 - Editing a route that references a shared service keeps the reference; backends, sticky sessions and health checks are managed where the service is defined - through the route that owns it, or in YAML.
 - Older clients editing a referenced route cannot convert it into an owned service - the reference is preserved server-side.
-- Hand-written cross-provider references such as `service: whoami@docker` are preserved on edit, but the picker does not create them.
+- Hand-written cross-provider references such as `service: whoami@docker` are preserved on edit. **Use another port** is the only way the form turns one into an owned service.
 
 ## Deleting a route
 

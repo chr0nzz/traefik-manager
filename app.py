@@ -7294,12 +7294,17 @@ def save_entry():
                 _prev_http_domains = _src_tls.get('domains')
                 _prev_http_domains = list(_prev_http_domains) if isinstance(_prev_http_domains, list) else []
 
+        _detach_ref = request.form.get('detachServiceRef') == 'true'
         if not service_ref and is_edit and plain_original_id:
             for sec in ('http', 'tcp', 'udp'):
                 prev_router = _prev_src.get(sec, {}).get('routers', {}).get(plain_original_id)
                 if not isinstance(prev_router, dict):
                     continue
                 _prev_ref = (prev_router.get('service') or '').strip()
+                _prev_provider = _prev_ref.partition('@')[2]
+                if _detach_ref and sec == protocol and _prev_provider and _prev_provider != 'file':
+                    service_name = f"{svc_name}-service"
+                    break
                 if _prev_ref and _prev_ref != f"{plain_original_id}-service":
                     _ref_in_svcs = _svc_key(_prev_ref) in (_prev_src.get(sec, {}).get('services') or {})
                     if not _ref_in_svcs or _service_shared(
