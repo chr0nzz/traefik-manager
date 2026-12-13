@@ -1,4 +1,4 @@
-const CACHE_NAME = 'traefik-manager-v1.16.2';
+const CACHE_NAME = 'traefik-manager-v1.16.3';
 
 const STATIC_ASSETS = [];
 
