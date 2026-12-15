@@ -133,6 +133,7 @@ _merge_router                  = _rb._merge_router
 _merge_service                 = _rb._merge_service
 from core import composite_services as _composite
 from core import service_ownership as _svc_own
+from core import transport_tls as _tp_tls
 
 
 def _router_resolves_to_composite(router_name: str, agent=None) -> bool:
@@ -3634,11 +3635,21 @@ def api_static_section_update():
                     config['experimental'] = exp_blk
                 else:
                     config.pop('experimental', None)
+            try:
+                st_tls = _tp_tls.parse(payload, _STATIC_TP_TLS_KEYS['st'])
+                tcp_st_tls = _tp_tls.parse(payload, _STATIC_TP_TLS_KEYS['tcp_st'])
+            except _tp_tls.Invalid as tls_err:
+                return jsonify({'error': _tp_tls_message(tls_err)}), 400
             core_blk = config.get('core') if isinstance(config.get('core'), dict) else {}
             if str(payload.get('rule_syntax', '')).strip() == 'v2':
                 core_blk['defaultRuleSyntax'] = 'v2'
             else:
                 core_blk.pop('defaultRuleSyntax', None)
+            if 'strict_http_st' in payload:
+                if payload.get('strict_http_st') is True:
+                    core_blk['strictHTTPServersTransport'] = True
+                else:
+                    core_blk.pop('strictHTTPServersTransport', None)
             if core_blk:
                 config['core'] = core_blk
             else:
@@ -3673,10 +3684,33 @@ def api_static_section_update():
                 st['forwardingTimeouts'] = fwd_t
             else:
                 st.pop('forwardingTimeouts', None)
+            try:
+                _tp_tls.check_against(st, st_tls)
+            except _tp_tls.Invalid as tls_err:
+                return jsonify({'error': _tp_tls_message(tls_err)}), 400
+            _tp_tls.apply(st, st_tls)
             if st:
                 config['serversTransport'] = st
             else:
                 config.pop('serversTransport', None)
+            if tcp_st_tls:
+                tcp_st = config.get('tcpServersTransport') if isinstance(config.get('tcpServersTransport'), dict) else {}
+                tcp_tls = tcp_st.get('tls') if isinstance(tcp_st.get('tls'), dict) else {}
+                try:
+                    _tp_tls.check_against(tcp_tls, tcp_st_tls)
+                except _tp_tls.Invalid as tls_err:
+                    return jsonify({'error': _tp_tls_message(tls_err)}), 400
+                tcp_before = dict(tcp_tls)
+                _tp_tls.apply(tcp_tls, tcp_st_tls)
+                if tcp_tls != tcp_before:
+                    if tcp_tls:
+                        tcp_st['tls'] = tcp_tls
+                    else:
+                        tcp_st.pop('tls', None)
+                    if tcp_st:
+                        config['tcpServersTransport'] = tcp_st
+                    else:
+                        config.pop('tcpServersTransport', None)
         else:
             return jsonify({'error': gettext('Unknown section: %(section)s', section=repr(section))}), 400
         stream = StringIO()
@@ -5942,6 +5976,24 @@ def _route_38_from_form(form) -> tuple:
     return out, ''
 
 
+_STATIC_TP_TLS_KEYS = {
+    prefix: {'cipherSuites': f'{prefix}_cipher_suites', 'minVersion': f'{prefix}_min_version',
+             'maxVersion': f'{prefix}_max_version', 'curvePreferences': f'{prefix}_curve_preferences'}
+    for prefix in ('st', 'tcp_st')
+}
+
+_ROUTE_TP_TLS_KEYS = {'cipherSuites': 'stCipherSuites', 'minVersion': 'stMinVersion',
+                      'maxVersion': 'stMaxVersion', 'curvePreferences': 'stCurvePreferences'}
+
+
+def _tp_tls_message(err) -> str:
+    if err.code == 'not_list':
+        return gettext('%(field)s must be a list of names', field=err.field)
+    if err.code == 'min_above_max':
+        return gettext('The minimum TLS version must not be above the maximum TLS version')
+    return gettext('Unknown value for %(field)s: %(value)s', field=err.field, value=repr(err.value))
+
+
 def _apply_transport_38(transport: dict, fields: dict) -> None:
     if 'backend' in fields:
         timeouts = dict(_cfg.as_dict(transport.get('forwardingTimeouts')))
@@ -7421,6 +7473,16 @@ def save_entry():
                 flash(_sni_msg, "error")
                 return redirect(url_for('index'))
             _f38, _f38_msg = _route_38_from_form(request.form)
+            if not _f38_msg:
+                _tls_tp_name = f"{svc_name}-transport"
+                _tls_tp_key = f"agent_{agent_id}::tp::{_tls_tp_name}" if agent else f"tp::{_tls_tp_name}"
+                _tls_tp_old = _cfg.as_dict(_cfg.as_dict(config.get('http')).get('serversTransports')).get(_tls_tp_name)
+                try:
+                    _ftls = _tp_tls.parse(request.form, _ROUTE_TP_TLS_KEYS)
+                    if isinstance(_tls_tp_old, dict) and _tls_tp_key in _ledger:
+                        _tp_tls.check_against(_tls_tp_old, _ftls)
+                except _tp_tls.Invalid as _tls_err:
+                    _f38_msg = _tp_tls_message(_tls_err)
             if _f38_msg:
                 if fetch:
                     return jsonify({'ok': False, 'message': _f38_msg}), 400
@@ -7535,6 +7597,7 @@ def save_entry():
                         else:
                             tp.pop('forwardingTimeouts', None)
                     _apply_transport_38(tp, _f38)
+                    _tp_tls.apply(tp, _ftls)
                     if tp:
                         config['http'].setdefault('serversTransports', {})[transport_name] = tp
                         lb['serversTransport'] = transport_name

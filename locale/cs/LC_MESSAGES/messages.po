@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-13 18:13-0500\n"
+"POT-Creation-Date: 2026-12-15 11:00-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
@@ -77,6 +77,10 @@ msgstr "%(child)s stále používá %(users)s a je stále backendem pro %(parent
 #, python-format
 msgid "%(claimed)s already belongs to %(claimed2)s. Pick a different name"
 msgstr "%(claimed)s již patří k %(claimed2)s. Zvolte jiný název"
+
+#, python-format
+msgid "%(field)s must be a list of names"
+msgstr ""
 
 #, python-format
 msgid ""
@@ -476,6 +480,7 @@ msgstr "(žádné)"
 msgid "(one CIDR or IP per line)"
 msgstr "(jeden CIDR nebo IP na řádek)"
 
+#. Used in the browser
 msgid "(one per line)"
 msgstr "(jeden na řádek)"
 
@@ -1835,6 +1840,14 @@ msgid "Back to the alert stream, the primary view"
 msgstr "Zpět na proud alertů, hlavní zobrazení"
 
 #. Used in the browser
+msgid "Backend TLS versions"
+msgstr ""
+
+#, python-format
+msgid "Backend TLS versions %(optional)s"
+msgstr ""
+
+#. Used in the browser
 msgid "Backend URL"
 msgstr "URL backendu"
 
@@ -1851,6 +1864,22 @@ msgid "Backend certificate names must be hostnames or URIs, got %(value)s"
 msgstr ""
 "Názvy v certifikátu backendu musí být názvy hostitelů nebo URI, zadáno "
 "%(value)s"
+
+#. Used in the browser
+msgid "Backend cipher suites"
+msgstr ""
+
+#, python-format
+msgid "Backend cipher suites %(one_per_line)s"
+msgstr ""
+
+#. Used in the browser
+msgid "Backend curve preferences"
+msgstr ""
+
+#, python-format
+msgid "Backend curve preferences %(one_per_line)s"
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -1960,6 +1989,10 @@ msgstr "Backendy"
 msgctxt "setting"
 msgid "Backends"
 msgstr "Backendy"
+
+#. Used in the browser
+msgid "Backends without TLS 1.3 or a post-quantum key exchange are refused."
+msgstr ""
 
 #, python-format
 msgid "Backup created (%(num)d file)"
@@ -2133,6 +2166,10 @@ msgstr "Za proxy: vyloučit IP proxy"
 
 msgid "Behind proxies - trusted hop depth"
 msgstr "Za proxy: hloubka důvěryhodných skoků"
+
+#. Used in the browser
+msgid "Below Traefik 3.8.2, set a maximum TLS version too"
+msgstr ""
 
 #. Used in the browser
 msgid "Bot Token"
@@ -3547,6 +3584,7 @@ msgstr "Decisions se nepodařilo přečíst"
 msgid "Decisions were not read"
 msgstr "Decisions se nepodařilo načíst"
 
+#. Used in the browser
 msgctxt "option"
 msgid "Default"
 msgstr "Výchozí"
@@ -6511,6 +6549,7 @@ msgstr "Max. tělo odpovědi %(bytes)s"
 msgid "Max Response Body Size %(bytes_optional_traefik)s"
 msgstr "Max. velikost těla odpovědi %(bytes_optional_traefik)s"
 
+#. Used in the browser
 msgid "Max TLS Version"
 msgstr "Max. verze TLS"
 
@@ -6530,6 +6569,9 @@ msgstr "Max. nečinných spojení na hostitele {optional}"
 #, python-format
 msgid "Max recorded body %(bytes)s"
 msgstr "Max. zaznamenané tělo %(bytes)s"
+
+msgid "Max: default"
+msgstr ""
 
 msgid "Maximum of 10 API keys reached"
 msgstr "Dosažen maximální počet 10 API klíčů"
@@ -6643,6 +6685,7 @@ msgstr "Middleware {span}"
 msgid "Min Response Body Bytes %(responses_smaller_than)s"
 msgstr "Min. tělo odpovědi v bajtech %(responses_smaller_than)s"
 
+#. Used in the browser
 msgid "Min TLS Version"
 msgstr "Min. verze TLS"
 
@@ -6654,6 +6697,9 @@ msgstr "Min. verze"
 #, python-brace-format
 msgid "Min duration filter {optional}"
 msgstr "Filtr minimální doby {optional}"
+
+msgid "Min: default"
+msgstr ""
 
 msgid "Minimum severity"
 msgstr "Minimální závažnost"
@@ -11220,6 +11266,10 @@ msgstr "Stream routery"
 msgid "Stream the request body to the mirrors"
 msgstr "Streamovat tělo požadavku do zrcadel"
 
+#. Used in the browser
+msgid "Strict HTTP servers transports"
+msgstr ""
+
 msgid "Strip Prefix"
 msgstr "Odebrat prefix"
 
@@ -11323,6 +11373,10 @@ msgstr "TCP / UDP routery"
 
 msgid "TCP middlewares support only ipAllowList and inFlightConn"
 msgstr "TCP middleware podporují jen ipAllowList a inFlightConn"
+
+#. Used in the browser
+msgid "TCP servers transport defaults"
+msgstr ""
 
 #. Used in the browser
 msgctxt "label"
@@ -11941,6 +11995,9 @@ msgstr ""
 "Úryvek middleware obsahuje zástupné symboly šablony (%(example)s), které je "
 "třeba před uložením nahradit skutečnými hodnotami. Upravte middleware v "
 "editoru a nahraďte všechny zástupné symboly %(marker)s."
+
+msgid "The minimum TLS version must not be above the maximum TLS version"
+msgstr ""
 
 msgid ""
 "The name Traefik sends as SNI and checks the backend certificate against. "
@@ -12755,6 +12812,17 @@ msgid "Traefik"
 msgstr "Traefik"
 
 msgid ""
+"Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
+"defaults. Adds cipherSuites via a named serversTransport."
+msgstr ""
+
+msgid ""
+"Traefik 3.7+. The TLS versions Traefik accepts from the backend. Below "
+"Traefik 3.8.2, set a maximum too. Adds minVersion and maxVersion via a named "
+"serversTransport."
+msgstr ""
+
+msgid ""
 "Traefik 3.8+. Closes the connection to the backend when nothing is read or "
 "written for this long. Adds forwardingTimeouts via a named serversTransport."
 msgstr ""
@@ -12804,6 +12872,30 @@ msgid ""
 msgstr ""
 "Traefik 3.8+. Limit velikosti v daném směru se nevynucuje a výraz pro "
 "opakování nelze použít."
+
+#. Used in the browser
+msgid ""
+"Traefik 3.8.2+. Routers whose servers transport has invalid TLS options are "
+"put in error instead of using the default TLS settings. Recommended."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Traefik 3.8.2+. TLS settings for TCP backends with TLS on, when the service "
+"has no servers transport of its own."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Traefik 3.8.2+. TLS settings for backends of HTTP services without their own "
+"servers transport."
+msgstr ""
+
+msgid ""
+"Traefik 3.8.2+. The key exchanges Traefik offers the backend, e.g. "
+"X25519MLKEM768. Leave empty to use Traefik defaults. Adds curvePreferences "
+"via a named serversTransport."
+msgstr ""
 
 #. Used in the browser
 msgid "Traefik API URL must start with http:// or https://"
@@ -13316,6 +13408,10 @@ msgstr "Neznámá sekce: %(section)s"
 
 msgid "Unknown server"
 msgstr "Neznámý server"
+
+#, python-format
+msgid "Unknown value for %(field)s: %(value)s"
+msgstr ""
 
 #. Used in the browser
 msgid ""
@@ -15011,6 +15107,11 @@ msgstr "middleware"
 #. Used in the browser
 msgid "middlewares could not be read from the Traefik API"
 msgstr "middleware nelze načíst z API Traefiku"
+
+#. Used in the browser
+#, python-brace-format
+msgid "min {min}, max {max}"
+msgstr ""
 
 #, python-format
 msgid "min_severity must be one of: %(channel_severities)s"

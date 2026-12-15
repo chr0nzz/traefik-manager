@@ -176,7 +176,7 @@ When multiple config files are loaded, route `id` is prefixed as `configFile::na
 | `configFile` | string | Source config file |
 | `provider` | string | `file` for managed routes, otherwise the Traefik provider it was discovered from |
 
-HTTP routes also carry `passHostHeader`, `tlsDomains`, `tlsOptionsProfile`, `insecureSkipVerify`, `serverName`, `streaming` and `serviceType`.
+HTTP routes also carry `passHostHeader`, `tlsDomains`, `tlsOptionsProfile`, `insecureSkipVerify`, `serverName`, `streaming`, `serviceType`, and the transport TLS fields `stMinVersion`, `stMaxVersion`, `stCipherSuites` and `stCurvePreferences` (lists for the last two).
 
 Disabled routes return the same fields, read from the saved configuration.
 
@@ -228,6 +228,9 @@ shape. The key only takes effect when present, so older clients cannot flatten a
 | `routerReadTimeout` / `routerWriteTimeout` | string | `respondingTimeouts` of the router (Traefik 3.8+), e.g. `30s`. An empty value removes it; omitting both fields leaves them unchanged. The read timeout must not be longer than the write timeout. HTTP only |
 | `backendReadTimeout` / `backendWriteTimeout` | string | `readTimeout` and `writeTimeout` under `forwardingTimeouts` on the `<serviceName>-transport` serversTransport (Traefik 3.8+). Empty removes it; omitting both leaves them unchanged. HTTP only |
 | `peerCertSans` | string | Newline-separated names the backend certificate must carry, written as `peerCertSANs` on the same transport (Traefik 3.8+). A value with a colon is a `URI`, anything else a `DNSName`. Empty removes it; omitting it leaves it unchanged. HTTP only |
+| `stMinVersion` / `stMaxVersion` | string | `minVersion` / `maxVersion` on the same transport (Traefik 3.7+): `VersionTLS10` to `VersionTLS13`. The minimum must not be above the maximum. Empty removes it; omitting it leaves it unchanged. HTTP only |
+| `stCipherSuites` | string | Newline-separated `cipherSuites` on the same transport (Traefik 3.7+). Names as in Traefik's TLS options. Duplicates are dropped, unknown names refused. Empty removes it; omitting it leaves it unchanged. HTTP only |
+| `stCurvePreferences` | string | Newline-separated `curvePreferences` on the same transport (Traefik 3.8.2+), e.g. `X25519MLKEM768`. Duplicates are dropped, unknown names refused. Empty removes it; omitting it leaves it unchanged. HTTP only |
 | `certResolver` | string | ACME resolver name, repeated per protocol. Use `none` to write `tls: {}` with no resolver (external certs), or `__disabled__` to write no `tls` block at all. On TCP `useTls` decides that, so `__disabled__` there means `none` |
 | `useTls` / `tlsPassthrough` | boolean | TCP only. `tlsPassthrough` wins and writes `tls: {passthrough: true}`. Editing a route with `useTls` keeps its `tls.domains` and `tls.options` |
 | `tlsWildcardMain` | string | Main domain for `tls.domains` (e.g. `example.com`). Use with DNS challenge resolvers for wildcard certs. On an edit it replaces the first entry and keeps the others; leaving it empty removes `tls.domains` |
@@ -1525,9 +1528,9 @@ Edit one named section of the static config without writing raw YAML. **Nothing 
 | `providers` | `set` | `docker`, `dockerEndpoint`, `dockerExposedByDefault`, `dockerWatch`, `file`, `fileDirectory`, `fileWatch`, `providers_throttle` |
 | `providers` | `add`, `edit`, `remove` | `name` = provider type key, `yaml_config` = YAML body |
 | `observability` | `set` | `ping`, `prometheus`, `prom_ep_labels`, `prom_router_labels`, `prom_svc_labels` |
-| `system` | `set` | `check_new_version`, `send_usage`, `global_alias_headers`, `rule_syntax`, `plugin_runtime` (empty or `v2`, Traefik 3.8+, left unchanged when omitted), `st_insecure`, `st_root_cas`, `st_max_idle`, `st_dial`, `st_resp_header`, `st_idle_conn` |
+| `system` | `set` | `check_new_version`, `send_usage`, `global_alias_headers`, `rule_syntax`, `plugin_runtime` (empty or `v2`, Traefik 3.8+, left unchanged when omitted), `st_insecure`, `st_root_cas`, `st_max_idle`, `st_dial`, `st_resp_header`, `st_idle_conn`, and on Traefik 3.8.2+ `strict_http_st` (boolean), `st_min_version`, `st_max_version`, `st_cipher_suites`, `st_curve_preferences` for the default HTTP transport and the same with `tcp_st_` for `tcpServersTransport.tls` (versions as strings, the others as lists of names). Each of these is left unchanged when omitted and removed when empty |
 
-Returns `{ "ok": true, "raw": "...", "parsed": { } }`. `400` for an unknown section, a missing field, or an invalid duration, CIDR or number.
+Returns `{ "ok": true, "raw": "...", "parsed": { } }`. `400` for an unknown section, a missing field, an invalid duration, CIDR or number, or an unknown TLS version, cipher suite or curve.
 
 On `entrypoints`, a save that would leave the saved entrypoint and another one listening on the same UDP port and address, one with HTTP/3 and the other a `/udp` entrypoint, returns `400`, because Traefik does not start with both. Clashes between other entrypoints are left to the raw editor's warning.
 

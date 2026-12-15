@@ -249,6 +249,45 @@
                                 <textarea name="peerCertSans" id="peerCertSans" class="input-field font-mono text-sm" rows="2" placeholder="backend.example.com&#10;spiffe://example.org/backend" spellcheck="false" disabled></textarea>
                             </div>
                         </div>
+                        <div id="httpBackendTls" class="space-y-4 mt-4" style="display:none">
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label style="margin:0">{{ _('Backend TLS versions %(optional)s', optional=tag('span', _('(optional)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
+                                    <span class="tm-info-btn" data-tip="{{ _('Traefik 3.7+. The TLS versions Traefik accepts from the backend. Below Traefik 3.8.2, set a maximum too. Adds minVersion and maxVersion via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <select name="stMinVersion" id="stMinVersion" class="input-field text-sm" aria-label="{{ _('Min TLS Version') }}" disabled>
+                                        <option value="">{{ _('Min: default') }}</option>
+                                        <option value="VersionTLS10">TLS 1.0</option>
+                                        <option value="VersionTLS11">TLS 1.1</option>
+                                        <option value="VersionTLS12">TLS 1.2</option>
+                                        <option value="VersionTLS13">TLS 1.3</option>
+                                    </select>
+                                    <select name="stMaxVersion" id="stMaxVersion" class="input-field text-sm" aria-label="{{ _('Max TLS Version') }}" disabled>
+                                        <option value="">{{ _('Max: default') }}</option>
+                                        <option value="VersionTLS10">TLS 1.0</option>
+                                        <option value="VersionTLS11">TLS 1.1</option>
+                                        <option value="VersionTLS12">TLS 1.2</option>
+                                        <option value="VersionTLS13">TLS 1.3</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label style="margin:0">{{ _('Backend cipher suites %(one_per_line)s', one_per_line=tag('span', _('(one per line)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
+                                    <span class="tm-info-btn" data-tip="{{ _('Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik defaults. Adds cipherSuites via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
+                                </div>
+                                <textarea name="stCipherSuites" id="stCipherSuites" class="input-field font-mono text-xs" rows="2" placeholder="TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384&#10;TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305" spellcheck="false" style="resize:vertical" disabled></textarea>
+                            </div>
+                            <div id="httpBackendCurves" style="display:none">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label style="margin:0">{{ _('Backend curve preferences %(one_per_line)s', one_per_line=tag('span', _('(one per line)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
+                                    <span class="tm-info-btn" data-tip="{{ _('Traefik 3.8.2+. The key exchanges Traefik offers the backend, e.g. X25519MLKEM768. Leave empty to use Traefik defaults. Adds curvePreferences via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
+                                </div>
+                                <textarea name="stCurvePreferences" id="stCurvePreferences" class="input-field font-mono text-xs" rows="2" placeholder="X25519MLKEM768&#10;X25519" spellcheck="false" style="resize:vertical" disabled></textarea>
+                            </div>
+                            <p id="stTlsWarn" class="text-xs" style="display:none;color:var(--yellow, #d4a017)"><i class="ph-bold ph-warning"></i> {{ _('Backends without TLS 1.3 or a post-quantum key exchange are refused.') }}</p>
+                        </div>
                     </div>
                     <div id="headersPresetSection">
                         <div class="flex items-center justify-between">
