@@ -117,6 +117,27 @@ UDP routers have no rule: they route by entry point only.
 A router with a `tls` block only matches HTTPS connections. Plain http on an entry point such as `web` gets `404 page not found`, even when that entry point is listed on the route. For an http-only route, for example behind another reverse proxy, set Cert Resolver to **No TLS**. The form warns when TLS is on and a plain http entry point (port 80, or named `web` or `http`, with no TLS or redirect of its own) is selected.
 :::
 
+### Option tabs
+
+On HTTP routes, the fields after Pass Host Header sit in tabs. TCP and UDP routes have no tabs.
+
+| Tab | Fields |
+|---|---|
+| Backend TLS | Skip TLS Verification, Backend server name (SNI), Backend certificate names, Backend TLS versions, cipher suites, curve preferences |
+| Timeouts | Router timeouts, Backend timeouts, Optimize for streaming |
+| Headers | Security headers preset |
+| Certificate | Request wildcard certificate, Cert Resolver, TLS Options Profile |
+
+| Behaviour | |
+|---|---|
+| Dot | Shown on a tab when a field in it has a value |
+| New route | All tabs closed |
+| Edit or clone | Opens the first tab with a value |
+| Click the open tab | Closes it |
+| Disabled tab | Every field in it needs a newer Traefik; the tab shows the version |
+| Hidden tab | Nothing in it applies, for example Backend TLS when the route uses a service |
+| Saving | Fields in closed tabs are saved too |
+
 ## Editing a route
 
 Click the pencil icon on any route card, or open the detail panel and click **Edit**.

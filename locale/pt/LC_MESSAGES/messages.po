@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-15 11:54-0500\n"
+"POT-Creation-Date: 2026-12-15 12:33-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese <https://hosted.weblate.org/projects/traefik-"
@@ -1832,6 +1832,9 @@ msgstr "Voltar"
 msgid "Back to the alert stream, the primary view"
 msgstr "Voltar ao fluxo de alertas, a vista principal"
 
+msgid "Backend TLS"
+msgstr ""
+
 #. Used in the browser
 msgid "Backend TLS versions"
 msgstr ""
@@ -2378,6 +2381,9 @@ msgstr ""
 "por vírgulas. Os resolvers já usados pelas rotas deste servidor são "
 "detetados automaticamente a partir da respetiva API do Traefik, por isso "
 "isto só é necessário para um resolver que ainda nenhuma rota usa."
+
+msgid "Certificate"
+msgstr ""
 
 #. Used in the browser
 msgid "Certificate Resolver"
@@ -6762,6 +6768,9 @@ msgstr "Mais"
 #. Used in the browser
 msgid "More filters"
 msgstr "Mais filtros"
+
+msgid "More route options"
+msgstr ""
 
 msgid "More than one key has this preview, revoke it by id"
 msgstr ""
@@ -12757,6 +12766,9 @@ msgctxt "setting"
 msgid "Timeout"
 msgstr "Tempo limite"
 
+msgid "Timeouts"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -13257,6 +13269,11 @@ msgstr ""
 #, python-format
 msgid ""
 "Traefik was restarted several times in a row. Try again in %(seconds)s s."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik {version}+"
 msgstr ""
 
 #. Used in the browser
@@ -14865,6 +14882,9 @@ msgid ""
 msgstr ""
 "os cabeçalhos de upgrade h2c reencaminhados para o backend permitem a um "
 "cliente passar em túnel por toda a cadeia de middlewares"
+
+msgid "has values"
+msgstr ""
 
 #. Used in the browser
 msgid "health check"
