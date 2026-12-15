@@ -84,7 +84,7 @@ Click **Add Route** in the top bar. Fields marked with a protocol apply to that 
 | Field | Description |
 |---|---|
 | Protocol | HTTP, TCP, or UDP |
-| Route / Service Name | Unique identifier, used as the router and service key in the config file |
+| Route / Service Name | Unique identifier, used as the router and service key in the config file. Saving a new or renamed route under a name another route of the same protocol already uses, in any config file of that server, is refused |
 | Rule Mode | *(HTTP)* **Simple** (default) builds a `Host()` rule from the Subdomain + Domain chips. **Advanced rule** takes any valid Traefik rule (`PathPrefix`, `HostRegexp`, compound rules with `&&` / `\|\|`). A route opens in Simple only when the simple form can write its rule back exactly; any other rule opens in Advanced. The two are kept apart: the Advanced field always holds the route's rule as it is, and only the mode selected when you save is written, so switching to Simple and back never changes the rule. Simple mode warns when the rule does not fit it, since saving there replaces it. The rule field grows to show a long rule in full and can be resized; Enter still saves the route. |
 | Subdomain + Domain(s) | *(HTTP, Simple mode)* The chip list combines the Domains from Settings - Connection with domains auto-detected from your existing routes, and a **+** chip takes any other domain on the spot. Clicking a domain switches the route to it; Ctrl or Shift click selects more than one, and clicking a selected chip deselects it. A route needs at least one domain when you save, unless the Subdomain is a full hostname. Each chip has an **x**: on a Settings domain it removes that domain from Settings - Connection - Domains and saves it, on a **+** domain it just drops the chip. A domain that only comes from an existing route shows a lock instead, with a tooltip naming the route that keeps it. Several domains generate a multi-host rule: ``Host(`sub.d1.com`) \|\| Host(`sub.d2.com`)``. A Subdomain containing a dot is used as the full hostname. The domain list is a form convenience - it never affects your Traefik configuration. |
 | Rule (SNI) | *(TCP)* A raw SNI rule, e.g. ``HostSNI(`db.example.com`)``. Use ``HostSNI(`*`)`` to match all TLS, or leave it empty for passthrough. |
@@ -116,6 +116,27 @@ UDP routers have no rule: they route by entry point only.
 ::: warning A route with TLS does not answer plain http
 A router with a `tls` block only matches HTTPS connections. Plain http on an entry point such as `web` gets `404 page not found`, even when that entry point is listed on the route. For an http-only route, for example behind another reverse proxy, set Cert Resolver to **No TLS**. The form warns when TLS is on and a plain http entry point (port 80, or named `web` or `http`, with no TLS or redirect of its own) is selected.
 :::
+
+### Option tabs
+
+On HTTP routes, the fields after Pass Host Header sit in tabs. TCP and UDP routes have no tabs.
+
+| Tab | Fields |
+|---|---|
+| Backend TLS | Skip TLS Verification, Backend server name (SNI), Backend certificate names, Backend TLS versions, cipher suites, curve preferences |
+| Timeouts | Router timeouts, Backend timeouts, Optimize for streaming |
+| Headers | Security headers preset |
+| Certificate | Request wildcard certificate, Cert Resolver, TLS Options Profile |
+
+| Behaviour | |
+|---|---|
+| Dot | Shown on a tab when a field in it has a value |
+| New route | All tabs closed |
+| Edit or clone | Opens the first tab with a value |
+| Click the open tab | Closes it |
+| Disabled tab | Every field in it needs a newer Traefik; the tab shows the version |
+| Hidden tab | Nothing in it applies, for example Backend TLS when the route uses a service |
+| Saving | Fields in closed tabs are saved too |
 
 ## Editing a route
 

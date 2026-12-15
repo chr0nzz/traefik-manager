@@ -205,6 +205,13 @@
                         </div>
                         <span class="tm-info-btn" data-tip="{{ _('Forward the original Host header to the backend. Disable if the backend needs to see its own hostname.') }}"><i class="ph-bold ph-info"></i></span>
                     </div>
+                    <div id="routeTabs" class="route-tabs" role="tablist" aria-label="{{ _('More route options') }}">
+                        <button type="button" class="proto-btn proto-btn-sm route-tab" id="routeTabTls" role="tab" aria-selected="false" aria-expanded="false" aria-controls="routePanelTls" tabindex="0" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)">{{ _('Backend TLS') }}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{ _('has values') }}</span><span class="route-tab-hint"></span></button>
+                        <button type="button" class="proto-btn proto-btn-sm route-tab" id="routeTabTimeouts" role="tab" aria-selected="false" aria-expanded="false" aria-controls="routePanelTimeouts" tabindex="-1" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)">{{ _('Timeouts') }}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{ _('has values') }}</span><span class="route-tab-hint"></span></button>
+                        <button type="button" class="proto-btn proto-btn-sm route-tab" id="routeTabHeaders" role="tab" aria-selected="false" aria-expanded="false" aria-controls="routePanelHeaders" tabindex="-1" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)">{{ pgettext('setting', 'Headers') }}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{ _('has values') }}</span><span class="route-tab-hint"></span></button>
+                        <button type="button" class="proto-btn proto-btn-sm route-tab" id="routeTabCert" role="tab" aria-selected="false" aria-expanded="false" aria-controls="routePanelCert" tabindex="-1" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)">{{ _('Certificate') }}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{ _('has values') }}</span><span class="route-tab-hint"></span></button>
+                    </div>
+                    <div id="routePanelTls" class="route-tab-panel route-tab-off" role="tabpanel" aria-labelledby="routeTabTls">
                     <div id="httpSkipVerifyRow" class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <input type="checkbox" name="insecureSkipVerify" id="insecureSkipVerify" value="true" class="rounded" style="accent-color:var(--blue)">
@@ -219,28 +226,8 @@
                         </div>
                         <input type="text" name="backendServerName" id="backendServerName" class="input-field font-mono text-sm" placeholder="backend.example.com" autocomplete="off" spellcheck="false">
                     </div>
-                    <div id="httpRouterTimeouts38" style="display:none">
-                        <div class="flex items-center justify-between mb-1">
-                            <label style="margin:0">{{ _('Router timeouts %(optional)s', optional=tag('span', _('(optional)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
-                            <span class="tm-info-btn" data-tip="{{ _("Traefik 3.8+. Replaces the entry point's respondingTimeouts for this route. 0 means no timeout. Leave the write timeout empty or 0 on routes that stream responses.") }}"><i class="ph-bold ph-info"></i></span>
-                        </div>
-                        <div class="grid grid-cols-2 gap-3">
-                            <input type="text" name="routerReadTimeout" id="routerReadTimeout" class="input-field text-sm" placeholder="{{ _('read, e.g. 30s') }}" disabled>
-                            <input type="text" name="routerWriteTimeout" id="routerWriteTimeout" class="input-field text-sm" placeholder="{{ _('write, e.g. 60s') }}" disabled>
-                        </div>
-                    </div>
-                    <div id="httpBackend38Row">
-                        <div id="httpBackend38" class="space-y-4" style="display:none">
-                            <div>
-                                <div class="flex items-center justify-between mb-1">
-                                    <label style="margin:0">{{ _('Backend timeouts %(optional)s', optional=tag('span', _('(optional)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
-                                    <span class="tm-info-btn" data-tip="{{ _('Traefik 3.8+. Closes the connection to the backend when nothing is read or written for this long. Adds forwardingTimeouts via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
-                                </div>
-                                <div class="grid grid-cols-2 gap-3">
-                                    <input type="text" name="backendReadTimeout" id="backendReadTimeout" class="input-field text-sm" placeholder="{{ _('read, e.g. 30s') }}" disabled>
-                                    <input type="text" name="backendWriteTimeout" id="backendWriteTimeout" class="input-field text-sm" placeholder="{{ _('write, e.g. 60s') }}" disabled>
-                                </div>
-                            </div>
+                    <div id="httpBackend38Row" class="route-tab-stack">
+                        <div id="httpBackendSans38" style="display:none" data-gate="3.8">
                             <div>
                                 <div class="flex items-center justify-between mb-1">
                                     <label style="margin:0">{{ _('Backend certificate names %(one_per_line)s', one_per_line=tag('span', _('(one per line)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
@@ -249,7 +236,7 @@
                                 <textarea name="peerCertSans" id="peerCertSans" class="input-field font-mono text-sm" rows="2" placeholder="backend.example.com&#10;spiffe://example.org/backend" spellcheck="false" disabled></textarea>
                             </div>
                         </div>
-                        <div id="httpBackendTls" class="space-y-4 mt-4" style="display:none">
+                        <div id="httpBackendTls" class="space-y-4" style="display:none" data-gate="3.7">
                             <div>
                                 <div class="flex items-center justify-between mb-1">
                                     <label style="margin:0">{{ _('Backend TLS versions %(optional)s', optional=tag('span', _('(optional)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
@@ -279,7 +266,7 @@
                                 </div>
                                 <textarea name="stCipherSuites" id="stCipherSuites" class="input-field font-mono text-xs" rows="2" placeholder="TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384&#10;TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305" spellcheck="false" style="resize:vertical" disabled></textarea>
                             </div>
-                            <div id="httpBackendCurves" style="display:none">
+                            <div id="httpBackendCurves" style="display:none" data-gate="3.7.22">
                                 <div class="flex items-center justify-between mb-1">
                                     <label style="margin:0">{{ _('Backend curve preferences %(one_per_line)s', one_per_line=tag('span', _('(one per line)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
                                     <span class="tm-info-btn" data-tip="{{ _('Traefik 3.7.22+ or 3.8.2+. The key exchanges Traefik offers the backend, e.g. X25519MLKEM768. Leave empty to use Traefik defaults. Adds curvePreferences via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
@@ -289,6 +276,49 @@
                             <p id="stTlsWarn" class="text-xs" style="display:none;color:var(--yellow, #d4a017)"><i class="ph-bold ph-warning"></i> {{ _('Backends without TLS 1.3 or a post-quantum key exchange are refused.') }}</p>
                         </div>
                     </div>
+                    </div>
+                    <div id="routePanelTimeouts" class="route-tab-panel route-tab-off" role="tabpanel" aria-labelledby="routeTabTimeouts">
+                    <div id="httpRouterTimeouts38" style="display:none" data-gate="3.8">
+                        <div class="flex items-center justify-between mb-1">
+                            <label style="margin:0">{{ _('Router timeouts %(optional)s', optional=tag('span', _('(optional)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
+                            <span class="tm-info-btn" data-tip="{{ _("Traefik 3.8+. Replaces the entry point's respondingTimeouts for this route. 0 means no timeout. Leave the write timeout empty or 0 on routes that stream responses.") }}"><i class="ph-bold ph-info"></i></span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <input type="text" name="routerReadTimeout" id="routerReadTimeout" class="input-field text-sm" placeholder="{{ _('read, e.g. 30s') }}" disabled>
+                            <input type="text" name="routerWriteTimeout" id="routerWriteTimeout" class="input-field text-sm" placeholder="{{ _('write, e.g. 60s') }}" disabled>
+                        </div>
+                    </div>
+                    <div id="httpBackendTimeoutsRow">
+                        <div id="httpBackend38" style="display:none" data-gate="3.8">
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label style="margin:0">{{ _('Backend timeouts %(optional)s', optional=tag('span', _('(optional)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
+                                    <span class="tm-info-btn" data-tip="{{ _('Traefik 3.8+. Closes the connection to the backend when nothing is read or written for this long. Adds forwardingTimeouts via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <input type="text" name="backendReadTimeout" id="backendReadTimeout" class="input-field text-sm" placeholder="{{ _('read, e.g. 30s') }}" disabled>
+                                    <input type="text" name="backendWriteTimeout" id="backendWriteTimeout" class="input-field text-sm" placeholder="{{ _('write, e.g. 60s') }}" disabled>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="streamingPresetSection">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="streamingEnabled" onchange="_onStreamingToggle(this.checked)" class="rounded" style="accent-color:var(--blue)">
+                                <span class="text-sm" style="color:var(--text)">{{ _('Optimize for streaming (Jellyfin / Emby / Plex)') }}</span>
+                            </div>
+                            <span class="tm-info-btn" data-tip="{{ _("Sets forwardingTimeouts on the service's serversTransport (unlimited response-header timeout for long transcodes) and forces passHostHeader. Composes with Skip TLS Verification on the same transport.") }}"><i class="ph-bold ph-info"></i></span>
+                        </div>
+                        <input type="hidden" name="streamingPresetPresent" id="streamingPresetPresent" value="">
+                        <input type="hidden" name="streamingPresetEnabled" id="streamingPresetEnabled" value="false">
+                        <div id="streamingNote" class="text-xs mt-2 p-2 rounded-lg" style="display:none;background:var(--input-bg);border:1px solid var(--border);color:var(--muted)">
+                            {% set streaming_transport %}<code><span id="streamingTpName"></span></code>{% endset %}{{ _('Forces %(pass_host_header)s and sets long %(forwarding_timeouts)s on %(transport)s. Entry-point %(responding_timeouts)s are global and static - adjust them in the Static Config editor if long transcodes still cut off.', pass_host_header=tag('code', 'passHostHeader'), forwarding_timeouts=tag('code', 'forwardingTimeouts'), transport=streaming_transport, responding_timeouts=tag('code', 'respondingTimeouts')) }}
+                            <span id="streamingBufWarn" style="display:none;color:var(--yellow, #d4a017)">{{ _('%(line_break)s⚠ A %(buffering)s/%(compress)s middleware is attached - remove it for smooth streaming and seeking.', line_break=tag('br'), buffering=tag('code', 'buffering'), compress=tag('code', 'compress')) }}</span>
+                        </div>
+                    </div>
+                    </div>
+                    <div id="routePanelHeaders" class="route-tab-panel route-tab-off" role="tabpanel" aria-labelledby="routeTabHeaders">
                     <div id="headersPresetSection">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
@@ -324,21 +354,8 @@
                             </div>
                         </div>
                     </div>
-                    <div id="streamingPresetSection">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <input type="checkbox" id="streamingEnabled" onchange="_onStreamingToggle(this.checked)" class="rounded" style="accent-color:var(--blue)">
-                                <span class="text-sm" style="color:var(--text)">{{ _('Optimize for streaming (Jellyfin / Emby / Plex)') }}</span>
-                            </div>
-                            <span class="tm-info-btn" data-tip="{{ _("Sets forwardingTimeouts on the service's serversTransport (unlimited response-header timeout for long transcodes) and forces passHostHeader. Composes with Skip TLS Verification on the same transport.") }}"><i class="ph-bold ph-info"></i></span>
-                        </div>
-                        <input type="hidden" name="streamingPresetPresent" id="streamingPresetPresent" value="">
-                        <input type="hidden" name="streamingPresetEnabled" id="streamingPresetEnabled" value="false">
-                        <div id="streamingNote" class="text-xs mt-2 p-2 rounded-lg" style="display:none;background:var(--input-bg);border:1px solid var(--border);color:var(--muted)">
-                            {% set streaming_transport %}<code><span id="streamingTpName"></span></code>{% endset %}{{ _('Forces %(pass_host_header)s and sets long %(forwarding_timeouts)s on %(transport)s. Entry-point %(responding_timeouts)s are global and static - adjust them in the Static Config editor if long transcodes still cut off.', pass_host_header=tag('code', 'passHostHeader'), forwarding_timeouts=tag('code', 'forwardingTimeouts'), transport=streaming_transport, responding_timeouts=tag('code', 'respondingTimeouts')) }}
-                            <span id="streamingBufWarn" style="display:none;color:var(--yellow, #d4a017)">{{ _('%(line_break)s⚠ A %(buffering)s/%(compress)s middleware is attached - remove it for smooth streaming and seeking.', line_break=tag('br'), buffering=tag('code', 'buffering'), compress=tag('code', 'compress')) }}</span>
-                        </div>
                     </div>
+                    <div id="routePanelCert" class="route-tab-panel route-tab-off" role="tabpanel" aria-labelledby="routeTabCert">
                     <div id="wildcardCheckboxRow" style="display:none" class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <input type="checkbox" id="wildcardCheckbox" onchange="_onWildcardToggle(this.checked)" class="rounded" style="accent-color:var(--blue)">
@@ -381,6 +398,7 @@
                         <select name="tlsOptionsProfile" id="tlsOptionsProfileSelect" class="input-field">
                             <option value="">{{ _('None (default)') }}</option>
                         </select>
+                    </div>
                     </div>
                 </div>
 

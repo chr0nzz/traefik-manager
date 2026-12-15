@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-15 12:45-0500\n"
+"POT-Creation-Date: 2026-12-15 13:02-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/traefik-manager/"
@@ -787,6 +787,10 @@ msgid ""
 msgstr ""
 "Ein Retry-Ausdruck kann nicht verwendet werden, wenn die Pufferung für "
 "Anfragen oder Antworten ausgeschaltet ist"
+
+#, python-format
+msgid "A route named %(name)s already exists"
+msgstr ""
 
 #, python-format
 msgid ""
@@ -1851,6 +1855,9 @@ msgstr "Zurück"
 msgid "Back to the alert stream, the primary view"
 msgstr "Zurück zum Alert-Stream, der Hauptansicht"
 
+msgid "Backend TLS"
+msgstr ""
+
 #. Used in the browser
 msgid "Backend TLS versions"
 msgstr ""
@@ -2395,6 +2402,9 @@ msgstr ""
 "kommagetrennt. Resolver, die von Routen dieses Servers bereits verwendet "
 "werden, werden automatisch über seine Traefik-API erkannt, daher ist dies "
 "nur für einen Resolver nötig, den noch keine Route verwendet."
+
+msgid "Certificate"
+msgstr ""
 
 #. Used in the browser
 msgid "Certificate Resolver"
@@ -6780,6 +6790,9 @@ msgstr "Mehr"
 #. Used in the browser
 msgid "More filters"
 msgstr "Weitere Filter"
+
+msgid "More route options"
+msgstr ""
 
 msgid "More than one key has this preview, revoke it by id"
 msgstr ""
@@ -12816,6 +12829,9 @@ msgctxt "setting"
 msgid "Timeout"
 msgstr "Timeout"
 
+msgid "Timeouts"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -13310,6 +13326,11 @@ msgstr "Traefik-Versionsbadge, hervorgehoben, wenn ein Update verfügbar ist."
 #, python-format
 msgid ""
 "Traefik was restarted several times in a row. Try again in %(seconds)s s."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik {version}+"
 msgstr ""
 
 #. Used in the browser
@@ -14925,6 +14946,9 @@ msgid ""
 msgstr ""
 "h2c-Upgrade-Header, die an das Backend weitergeleitet werden, lassen einen "
 "Client an der gesamten Middleware-Kette vorbei tunneln"
+
+msgid "has values"
+msgstr ""
 
 #. Used in the browser
 msgid "health check"

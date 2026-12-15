@@ -1145,6 +1145,7 @@ paths:
       responses:
         "200":
           description: Success
+        "409": { description: Another route of the same protocol already uses that name }
 
   /delete/{route_id}:
     post:

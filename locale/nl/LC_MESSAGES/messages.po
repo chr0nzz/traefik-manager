@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-15 12:45-0500\n"
+"POT-Creation-Date: 2026-12-15 13:02-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/traefik-manager/"
@@ -779,6 +779,10 @@ msgid ""
 msgstr ""
 "Een retry-expressie kan niet worden gebruikt als buffering uit staat voor "
 "verzoeken of antwoorden"
+
+#, python-format
+msgid "A route named %(name)s already exists"
+msgstr ""
 
 #, python-format
 msgid ""
@@ -1835,6 +1839,9 @@ msgstr "Terug"
 msgid "Back to the alert stream, the primary view"
 msgstr "Terug naar de alertstroom, de hoofdweergave"
 
+msgid "Backend TLS"
+msgstr ""
+
 #. Used in the browser
 msgid "Backend TLS versions"
 msgstr ""
@@ -2378,6 +2385,9 @@ msgstr ""
 "door komma’s. Resolvers die de routes van deze server al gebruiken, worden "
 "automatisch gedetecteerd via de Traefik-API, dus dit is alleen nodig voor "
 "een resolver die nog geen route gebruikt."
+
+msgid "Certificate"
+msgstr ""
 
 #. Used in the browser
 msgid "Certificate Resolver"
@@ -6747,6 +6757,9 @@ msgstr "Meer"
 #. Used in the browser
 msgid "More filters"
 msgstr "Meer filters"
+
+msgid "More route options"
+msgstr ""
 
 msgid "More than one key has this preview, revoke it by id"
 msgstr ""
@@ -12748,6 +12761,9 @@ msgctxt "setting"
 msgid "Timeout"
 msgstr "Time-out"
 
+msgid "Timeouts"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -13239,6 +13255,11 @@ msgstr "Traefik-versiebadge, licht op als er een update beschikbaar is."
 #, python-format
 msgid ""
 "Traefik was restarted several times in a row. Try again in %(seconds)s s."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik {version}+"
 msgstr ""
 
 #. Used in the browser
@@ -14850,6 +14871,9 @@ msgid ""
 msgstr ""
 "h2c-upgradeheaders die naar de backend worden doorgestuurd, laten een client "
 "langs de hele middlewareketen tunnelen"
+
+msgid "has values"
+msgstr ""
 
 #. Used in the browser
 msgid "health check"
