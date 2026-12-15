@@ -79,7 +79,7 @@ def test_mirroring_and_failover_can_be_authored(client):
 def test_removing_every_child_reverts_to_a_plain_load_balancer(client):
     _save(client, 'api', backendsJsonHttp=_children(_manual('10.0.0.10:80'), _manual('10.0.0.11:80')))
     assert 'weighted' in _svc('api-service')
-    _save(client, 'api', backendsJsonHttp=json.dumps({'children': []}))
+    _save(client, 'api', isEdit='true', originalId='api', backendsJsonHttp=json.dumps({'children': []}))
     parent = _svc('api-service')
     assert 'weighted' not in parent
     assert parent['loadBalancer']['servers'] == [{'url': 'http://10.0.0.1:8080'}]
@@ -91,7 +91,7 @@ def test_shrinking_the_row_count_drops_the_orphaned_child(client):
     _save(client, 'api', backendsJsonHttp=_children(_manual('a:80'), _manual('b:80'),
                                                     _manual('c:80')))
     assert _svc('api-backend-3') is not None
-    _save(client, 'api', backendsJsonHttp=_children(_manual('a:80')))
+    _save(client, 'api', isEdit='true', originalId='api', backendsJsonHttp=_children(_manual('a:80')))
     assert _svc('api-backend-2') is None
     assert _svc('api-backend-3') is None
     assert _svc('api-backend-1') is not None
@@ -101,7 +101,7 @@ def test_a_legacy_client_posting_no_children_key_does_not_destroy_the_composite(
     _save(client, 'api', backendsJsonHttp=_children(_manual('10.0.0.10:80', 9),
                                                     _manual('10.0.0.11:80', 1)))
     before = read_config()['http']['services']['api-service']['weighted']
-    _save(client, 'api', backendsJsonHttp=json.dumps({'servers': [{'url': 'http://10.0.0.1:8080'}]}))
+    _save(client, 'api', isEdit='true', originalId='api', backendsJsonHttp=json.dumps({'servers': [{'url': 'http://10.0.0.1:8080'}]}))
     after = read_config()['http']['services'].get('api-service', {})
     assert 'weighted' in after, \
         'a client that never knew about children must not flatten the route'
@@ -110,7 +110,7 @@ def test_a_legacy_client_posting_no_children_key_does_not_destroy_the_composite(
 
 def test_a_client_posting_no_backends_json_at_all_does_not_destroy_the_composite(client):
     _save(client, 'api', backendsJsonHttp=_children(_manual('10.0.0.10:80')))
-    _save(client, 'api')
+    _save(client, 'api', isEdit='true', originalId='api')
     assert 'weighted' in read_config()['http']['services']['api-service']
 
 
@@ -118,7 +118,7 @@ def test_a_mobile_shaped_edit_of_a_composite_is_not_rejected(client):
     _save(client, 'api', backendsJsonHttp=_children(_manual('10.0.0.10:80')))
     r = post_form(client, "/save", serviceName='api', subdomain='api.example.com',
                   protocol='http', scheme='http', targetIp='', targetPort='',
-                  certResolver='letsencrypt', originalName='api')
+                  certResolver='letsencrypt', originalName='api', isEdit='true', originalId='api')
     assert r.status_code < 400, 'mobile posts no backendsJson and no target for a composite'
 
 
@@ -241,7 +241,7 @@ def test_a_referenced_service_is_never_listed_as_owned(client):
 def test_owned_children_disappear_when_the_composite_is_reverted(client):
     _save(client, 'api', backendsJsonHttp=_children(_manual('a:80')))
     assert client.get('/api/traefik/services').get_json()['ownedChildren'] == ['api-backend-1']
-    _save(client, 'api', backendsJsonHttp=json.dumps({'children': []}))
+    _save(client, 'api', isEdit='true', originalId='api', backendsJsonHttp=json.dumps({'children': []}))
     assert client.get('/api/traefik/services').get_json()['ownedChildren'] == []
 
 
@@ -358,7 +358,7 @@ def test_adopting_touches_no_yaml(client):
 def test_an_adopted_service_keeps_settings_we_do_not_author(client):
     write_config(HAND_WRITTEN)
     _own(client, 'hand-pool', True)
-    _save(client, 'hand', originalName='hand',
+    _save(client, 'hand', originalName='hand', isEdit='true', originalId='hand',
           backendsJsonHttp=_children(_manual('10.0.0.9:80')))
     weighted = read_config()['http']['services']['hand-pool']['weighted']
     assert weighted['sticky'] == {'cookie': {'name': 'lb'}}, \
