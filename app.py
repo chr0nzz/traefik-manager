@@ -2756,7 +2756,7 @@ def api_ping():
     auth = (u, p) if u and p else None
     try:
         t0   = _t.monotonic()
-        resp = http_ua.get(f"{settings['traefik_api_url']}/ping", timeout=3, auth=auth, verify=_traefik_verify())
+        resp = http_ua.get(f"{settings['traefik_api_url']}/ping", timeout=3, auth=auth, verify=_traefik_verify(), allow_redirects=False)
         ms   = round((_t.monotonic() - t0) * 1000)
         if resp.status_code == 200:
             return jsonify({'ok': True, 'latency_ms': ms})

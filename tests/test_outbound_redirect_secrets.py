@@ -375,3 +375,39 @@ def test_git_network_calls_do_not_follow_redirects(code, tmp_path):
     assert not any(SECRET in s for s in sent), 'credentials must not reach the redirect target'
     assert rc != 0
     assert SECRET not in out + err
+
+
+def _traefik_settings(monkeypatch, base):
+    import core.traefik as traefik_mod
+    real = settings_mod.load_settings
+
+    def fake():
+        out = dict(real())
+        out.update({'traefik_api_url': base, 'traefik_api_user': 'u', 'traefik_api_password': SECRET})
+        return out
+
+    monkeypatch.setattr(settings_mod, 'load_settings', fake)
+    monkeypatch.setattr(traefik_mod.settings_mod, 'load_settings', fake)
+    import app as app_module
+    monkeypatch.setattr(app_module, 'load_settings', fake)
+
+
+@pytest.mark.parametrize('code', CODES)
+def test_traefik_api_requests_do_not_follow_redirects(code, client, sink, origin_for, monkeypatch, caplog):
+    import core.traefik as traefik_mod
+    origin = origin_for(code)
+    _traefik_settings(monkeypatch, origin.url)
+    with caplog.at_level('WARNING', logger='traefik-manager'):
+        assert traefik_mod.traefik_api_get('/api/overview') is None
+    assert any('redirects are not followed' in r.getMessage() and SECRET not in r.getMessage() for r in caplog.records)
+    r = client.get('/api/traefik/ping')
+    assert r.status_code == 503
+    assert sink.seen == []
+
+
+def test_traefik_api_requests_still_work(client, sink, monkeypatch):
+    import core.traefik as traefik_mod
+    _traefik_settings(monkeypatch, sink.url)
+    assert traefik_mod.traefik_api_get('/api/overview') == SINK_BODY
+    assert client.get('/api/traefik/ping').status_code == 200
+    assert len(sink.seen) == 2
