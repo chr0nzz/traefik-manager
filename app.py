@@ -8362,7 +8362,7 @@ def _oidc_discovery(provider_url: str) -> dict:
         raise ValueError('discovery document is not a JSON object')
     if not _oidc_issuer_matches(cfg.get('issuer'), provider_url):
         if _oidc_entra_tenant(cfg.get('issuer'), provider_url):
-            logger.info("OIDC accepted the Microsoft Entra issuer %s for %s, the tenant ID URL is recommended",
+            logger.info("OIDC accepted the Microsoft Entra issuer %r for %r, the tenant ID URL is recommended",
                         cfg.get('issuer'), provider_url)
             return cfg
         raise ValueError(f"discovery issuer {cfg.get('issuer')!r} does not match the provider URL {provider_url!r}")
