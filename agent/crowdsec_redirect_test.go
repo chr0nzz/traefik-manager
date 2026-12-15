@@ -31,7 +31,7 @@ func redirectSink(t *testing.T) (*httptest.Server, *int32) {
 func redirectOrigin(t *testing.T, code int, target string) *httptest.Server {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, target+r.URL.Path, code)
+		http.Redirect(w, r, target+r.URL.RequestURI(), code)
 	}))
 	t.Cleanup(srv.Close)
 	return srv

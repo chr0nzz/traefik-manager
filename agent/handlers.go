@@ -91,7 +91,7 @@ func (a *App) traefikProxy(w http.ResponseWriter, r *http.Request, traefikPath s
 		return
 	}
 	a.applyTraefikAuth(req)
-	resp, err := a.httpClient.Do(req)
+	resp, err := a.traefikClient().Do(req)
 	if err != nil {
 		a.debugf("traefik proxy %s failed: %v", target, err)
 		jsonErrorCode(w, "traefik_unavailable", map[string]any{"detail": err.Error()}, "traefik unavailable: "+err.Error(), http.StatusBadGateway)
@@ -119,7 +119,7 @@ func (a *App) traefikFetchPage(ctx context.Context, target string) (json.RawMess
 		return nil, 0, err
 	}
 	a.applyTraefikAuth(req)
-	resp, err := a.httpClient.Do(req)
+	resp, err := a.traefikClient().Do(req)
 	if err != nil {
 		a.debugf("traefik fetch %s failed: %v", target, err)
 		return nil, 0, err
@@ -501,11 +501,7 @@ func (a *App) traefikUp(ctx context.Context) bool {
 		return false
 	}
 	a.applyTraefikAuth(req)
-	client := a.httpClient
-	if client == nil {
-		client = http.DefaultClient
-	}
-	resp, err := client.Do(req)
+	resp, err := a.traefikClient().Do(req)
 	if err != nil {
 		return false
 	}
@@ -709,6 +705,16 @@ var errRedirectRefused = errors.New("redirect not followed")
 
 func refuseRedirect(*http.Request, []*http.Request) error {
 	return errRedirectRefused
+}
+
+func (a *App) traefikClient() *http.Client {
+	base := http.DefaultClient
+	if a.httpClient != nil {
+		base = a.httpClient
+	}
+	c := *base
+	c.CheckRedirect = refuseRedirect
+	return &c
 }
 
 func (a *App) cs() *http.Client {
@@ -1481,7 +1487,7 @@ func (a *App) gitAskpassScript() (string, error) {
 }
 
 func (a *App) gitRun(args []string, cwd string, creds ...gitCreds) (string, string, int) {
-	full := append([]string{"-c", "protocol.ext.allow=never", "-c", "protocol.file.allow=user", "-c", "protocol.fd.allow=user", "-c", "credential.helper="}, args...)
+	full := append([]string{"-c", "protocol.ext.allow=never", "-c", "protocol.file.allow=user", "-c", "protocol.fd.allow=user", "-c", "credential.helper=", "-c", "http.followRedirects=false"}, args...)
 	cmd := exec.Command("git", full...)
 	if cwd == "" {
 		cwd = a.gitRepoDir()

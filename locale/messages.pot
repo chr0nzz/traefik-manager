@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-15 11:09-0500\n"
+"POT-Creation-Date: 2026-12-15 12:07-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11013,6 +11013,12 @@ msgstr ""
 
 #. Used in the browser
 msgid "The primary view"
+msgstr ""
+
+#, python-format
+msgid ""
+"The provider URL must match the issuer in the discovery document: "
+"%(issuer)s"
 msgstr ""
 
 #, python-format

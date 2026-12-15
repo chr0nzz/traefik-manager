@@ -193,6 +193,7 @@ def _start_oidc(client, monkeypatch, token_endpoint, methods):
         oidc_client_id='tm-client', oidc_client_secret=SECRET,
     )
     cfg = {
+        'issuer': 'https://idp.example.com',
         'authorization_endpoint': 'https://idp.example.com/authorize',
         'token_endpoint': token_endpoint,
         'token_endpoint_auth_methods_supported': methods,
@@ -220,3 +221,157 @@ def test_oidc_token_request_does_not_follow_redirects(code, methods, client, sin
     resp = client.get(f'/auth/oidc/callback?code=abc&state={state}')
     assert resp.status_code == 302
     assert sink.seen == [], 'the redirect target must not be contacted'
+
+
+def _discovery_handler(seen, issuer_of):
+    class Provider(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def _base(self):
+            return f'http://127.0.0.1:{self.server.server_address[1]}'
+
+        def _answer(self):
+            length = int(self.headers.get('Content-Length') or 0)
+            body = self.rfile.read(length).decode('utf-8', 'replace') if length else ''
+            seen.append({'path': self.path, 'headers': dict(self.headers), 'body': body})
+            base = self._base()
+            if '/.well-known/openid-configuration' in self.path:
+                out = {'issuer': issuer_of(base), 'authorization_endpoint': base + '/authorize',
+                       'token_endpoint': base + '/token',
+                       'token_endpoint_auth_methods_supported': ['client_secret_post']}
+            else:
+                out = SINK_BODY
+            data = json.dumps(out).encode()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        do_GET = do_POST = _answer
+
+    return Provider
+
+
+@pytest.fixture
+def provider_for():
+    made = []
+
+    def make(issuer_of=lambda base: base):
+        seen = []
+        srv = _Server(_discovery_handler(seen, issuer_of))
+        srv.url = f'http://127.0.0.1:{srv.port}'
+        srv.seen = seen
+        made.append(srv)
+        return srv
+
+    yield make
+    for srv in made:
+        srv.close()
+
+
+def _oidc_settings(provider_url):
+    s = settings_mod.load_settings()
+    settings_mod.save_settings(
+        domains=s['domains'], cert_resolver=s['cert_resolver'],
+        traefik_api_url=s['traefik_api_url'], auth_enabled=True,
+        password_hash=s['password_hash'], visible_tabs=s['visible_tabs'],
+        setup_complete=True, oidc_enabled=True,
+        oidc_provider_url=provider_url,
+        oidc_client_id='tm-client', oidc_client_secret=SECRET,
+    )
+
+
+def _callback(client):
+    with client.session_transaction() as sess:
+        sess['oidc_state'] = 'state-value'
+        sess['oidc_nonce'] = 'nonce-value'
+        sess['oidc_verifier'] = 'verifier-value'
+    return client.get('/auth/oidc/callback?code=abc&state=state-value')
+
+
+@pytest.mark.parametrize('code', CODES)
+def test_oidc_discovery_does_not_follow_redirects(code, client, provider_for):
+    other = provider_for()
+    origin = _Server(_origin_handler(code, other.url))
+    try:
+        _oidc_settings(f'http://127.0.0.1:{origin.port}')
+        login = client.get('/auth/oidc/login')
+        resp = _callback(client)
+    finally:
+        origin.close()
+    assert not _leaked(other.seen)
+    assert other.seen == [], 'the redirect target must not be contacted'
+    assert '/login' in login.headers.get('Location', '')
+    assert resp.status_code == 302 and '/login' in resp.headers.get('Location', '')
+
+
+def test_oidc_discovery_requires_a_matching_issuer(client, provider_for):
+    elsewhere = provider_for()
+    provider = provider_for(issuer_of=lambda base: elsewhere.url)
+    _oidc_settings(provider.url)
+    login = client.get('/auth/oidc/login')
+    _callback(client)
+    assert '/login' in login.headers.get('Location', '')
+    assert [r['path'] for r in provider.seen] == ['/.well-known/openid-configuration'] * 2, provider.seen
+    assert not _leaked(provider.seen)
+
+
+@pytest.mark.parametrize('stored, issued', [('', ''), ('/', ''), ('', '/')])
+def test_oidc_discovery_accepts_the_issuer_with_or_without_a_trailing_slash(stored, issued, client, provider_for):
+    provider = provider_for(issuer_of=lambda base: base + '/realms/x' + issued)
+    _oidc_settings(provider.url + '/realms/x' + stored)
+    login = client.get('/auth/oidc/login')
+    assert login.headers.get('Location', '').startswith(provider.url + '/authorize?')
+    _callback(client)
+    assert [r['path'] for r in provider.seen][-1] == '/token'
+    assert _leaked(provider.seen)
+
+
+def test_oidc_test_button_reports_an_issuer_mismatch(client, provider_for, monkeypatch):
+    import app as app_module
+    monkeypatch.setattr(app_module, '_ssrf_ok', lambda url: True)
+    from tests.conftest import post_json
+    provider = provider_for(issuer_of=lambda base: 'https://other.example.com')
+    body = post_json(client, '/api/auth/oidc/test', {'provider_url': provider.url}).get_json()
+    assert body['ok'] is False and 'other.example.com' in body['error']
+
+
+def _git_sink(seen):
+    class GitSink(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            auth = self.headers.get('Authorization') or ''
+            seen.append(auth)
+            if not auth:
+                self.send_response(401)
+                self.send_header('WWW-Authenticate', 'Basic realm="x"')
+            else:
+                self.send_response(404)
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+
+    return GitSink
+
+
+@pytest.mark.parametrize('code', (301, 302, 307, 308))
+def test_git_network_calls_do_not_follow_redirects(code, tmp_path):
+    import base64
+
+    from core import git as git_mod
+    seen = []
+    sink = _Server(_git_sink(seen))
+    origin = _Server(_origin_handler(code, f'http://127.0.0.1:{sink.port}'))
+    try:
+        out, err, rc = git_mod._git_run(['ls-remote', '--', f'http://127.0.0.1:{origin.port}/repo.git'],
+                                        cwd=str(tmp_path), credentials={'username': 'u', 'token': SECRET})
+    finally:
+        origin.close()
+        sink.close()
+    sent = [base64.b64decode(a.split()[1]).decode() for a in seen if a.startswith('Basic ')]
+    assert not any(SECRET in s for s in sent), 'credentials must not reach the redirect target'
+    assert rc != 0
+    assert SECRET not in out + err

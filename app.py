@@ -8289,6 +8289,22 @@ def _oidc_redirect_uri() -> str:
     return env.OIDC_REDIRECT_URI or url_for('oidc_callback', _external=True)
 
 
+def _oidc_issuer_matches(issuer, provider_url) -> bool:
+    return bool(issuer) and str(issuer).rstrip('/') == str(provider_url or '').rstrip('/')
+
+
+def _oidc_discovery(provider_url: str) -> dict:
+    disc = http_ua.get(f"{provider_url}/.well-known/openid-configuration", timeout=5, allow_redirects=False)
+    if disc.status_code >= 300:
+        raise requests.HTTPError(f'discovery answered HTTP {disc.status_code}', response=disc)
+    cfg = disc.json()
+    if not isinstance(cfg, dict):
+        raise ValueError('discovery document is not a JSON object')
+    if not _oidc_issuer_matches(cfg.get('issuer'), provider_url):
+        raise ValueError(f"discovery issuer {cfg.get('issuer')!r} does not match the provider URL {provider_url!r}")
+    return cfg
+
+
 @app.route('/auth/oidc/login')
 @limiter.limit("10 per minute")
 def oidc_login():
@@ -8303,9 +8319,7 @@ def oidc_login():
     if not provider_url:
         return redirect(url_for('login'))
     try:
-        disc = http_ua.get(f"{provider_url}/.well-known/openid-configuration", timeout=5)
-        disc.raise_for_status()
-        cfg = disc.json()
+        cfg = _oidc_discovery(provider_url)
     except Exception:
         logger.exception("OIDC discovery failed")
         flash(gettext('OIDC provider unavailable. Try again later.'), "error")
@@ -8374,9 +8388,7 @@ def oidc_callback():
         return redirect(url_for('login'))
     provider_url = s.get('oidc_provider_url', '').rstrip('/')
     try:
-        disc = http_ua.get(f"{provider_url}/.well-known/openid-configuration", timeout=5)
-        disc.raise_for_status()
-        cfg = disc.json()
+        cfg = _oidc_discovery(provider_url)
     except Exception:
         logger.exception("OIDC discovery failed in callback")
         flash(gettext('OIDC provider unavailable.'), "error")
@@ -8433,12 +8445,12 @@ def oidc_callback():
                 if retry.status_code < 300:
                     logger.info("OIDC token exchange succeeded on the second method")
                     token_resp = retry
-                    if token_resp.status_code >= 400:
-                        logger.error(
-                            "OIDC rejected both client authentication methods. "
-                            "TM sent client_id=%r, a secret of %d characters, to %s. "
-                            "Compare that client_id and secret length against the provider.",
-                            client_id, len(client_secret), cfg['token_endpoint'])
+                else:
+                    logger.error(
+                        "OIDC rejected both client authentication methods. "
+                        "TM sent client_id=%r, a secret of %d characters, to %s. "
+                        "Compare that client_id and secret length against the provider.",
+                        client_id, len(client_secret), cfg['token_endpoint'])
         if token_resp.status_code >= 300:
             detail = ''
             try:
@@ -8637,6 +8649,10 @@ def api_test_oidc():
                                ssrf=_ssrf_ok)
         resp.raise_for_status()
         cfg = resp.json()
+        if not _oidc_issuer_matches(cfg.get('issuer'), url):
+            return jsonify({'ok': False, 'error': gettext(
+                'The provider URL must match the issuer in the discovery document: %(issuer)s',
+                issuer=str(cfg.get('issuer') or '-'))})
         return jsonify({
             'ok': True,
             'issuer': cfg.get('issuer', url),
