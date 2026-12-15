@@ -187,11 +187,12 @@ def test_agent_redirects_are_still_refused(server):
 
 _BARE = re.compile(r'\brequests\s*\.\s*(get|post|put|patch|delete|head|options|request|Session|session)\b'
                    r'|\burlopen\b|\burllib\.request\b|\bhttp\.client\.HTTPS?Connection\b'
-                   r'|\bhttpx\b|\baiohttp\b')
+                   r'|\bhttpx\b|\baiohttp\b'
+                   r'|\bfrom\s+requests\s+import\b|\bimport\s+requests\s+as\b|\bgetattr\(\s*requests\b')
 
 
 def test_no_outbound_call_bypasses_the_user_agent_helper():
-    sources = [ROOT / 'app.py'] + sorted((ROOT / 'core').glob('*.py'))
+    sources = [ROOT / 'app.py'] + sorted((ROOT / 'core').rglob('*.py'))
     found = []
     for path in sources:
         if path.name == 'http_ua.py':
