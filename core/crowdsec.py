@@ -10,6 +10,7 @@ from urllib.parse import quote
 
 import requests
 
+from core import http_ua
 from core import env
 from core import i18n as _i18n
 from core import settings as settings_mod
@@ -139,9 +140,9 @@ def _cs_request_strict(method: str, path: str, lapi: str = None, key: str = None
     if key:
         headers['X-Api-Key'] = key
     try:
-        resp = requests.request(method, f"{lapi}{path}",
-                                headers=headers,
-                                timeout=cs_timeout(), **_cs_tls_kwargs(), **kwargs)
+        resp = http_ua.request(method, f"{lapi}{path}",
+                               headers=headers,
+                               timeout=cs_timeout(), **_cs_tls_kwargs(), **kwargs)
         resp.raise_for_status()
     except requests.HTTPError as e:
         status = e.response.status_code if e.response is not None else '?'
@@ -177,9 +178,9 @@ def _cs_jwt(lapi: str = None) -> str:
         payload['machine_id'] = mid
         payload['password'] = pw
     try:
-        resp = requests.post(f"{lapi}/v1/watchers/login",
-                             json=payload,
-                             timeout=cs_timeout(), **_cs_tls_kwargs())
+        resp = http_ua.post(f"{lapi}/v1/watchers/login",
+                            json=payload,
+                            timeout=cs_timeout(), **_cs_tls_kwargs())
         resp.raise_for_status()
         body  = resp.json() or {}
         token = body.get('token', '')
@@ -203,9 +204,9 @@ def cs_jwt_reset():
 
 
 def _cs_machine_send(lapi: str, token: str, method: str, path: str, **kwargs):
-    return requests.request(method, f"{lapi}{path}",
-                            headers={'Authorization': f'Bearer {token}', 'Accept': 'application/json'},
-                            timeout=cs_timeout(), **_cs_tls_kwargs(), **kwargs)
+    return http_ua.request(method, f"{lapi}{path}",
+                           headers={'Authorization': f'Bearer {token}', 'Accept': 'application/json'},
+                           timeout=cs_timeout(), **_cs_tls_kwargs(), **kwargs)
 
 
 def _cs_machine_request(method: str, path: str, **kwargs):
@@ -580,7 +581,7 @@ def _cs_alert_fetch(path: str) -> list:
     else:
         headers = {'X-Api-Key': _cs_api_key(), 'Accept': 'application/json'}
     try:
-        resp = requests.get(f"{lapi}{path}", headers=headers, timeout=cs_timeout(), **_cs_tls_kwargs())
+        resp = http_ua.get(f"{lapi}{path}", headers=headers, timeout=cs_timeout(), **_cs_tls_kwargs())
     except Exception as e:
         raise CrowdSecUnavailable(_i18n.lazy_gettext('CrowdSec LAPI unreachable: %(error)s', error=e), 0) from e
     if resp.status_code == 401 and _cs_has_machine():
@@ -590,7 +591,7 @@ def _cs_alert_fetch(path: str) -> list:
         if token:
             headers = {'Authorization': f'Bearer {token}', 'Accept': 'application/json'}
             try:
-                resp = requests.get(f"{lapi}{path}", headers=headers, timeout=cs_timeout(), **_cs_tls_kwargs())
+                resp = http_ua.get(f"{lapi}{path}", headers=headers, timeout=cs_timeout(), **_cs_tls_kwargs())
             except Exception as e:
                 raise CrowdSecUnavailable(_i18n.lazy_gettext('CrowdSec LAPI unreachable: %(error)s', error=e),
                                           0) from e

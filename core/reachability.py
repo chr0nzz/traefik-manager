@@ -11,6 +11,7 @@ from urllib.parse import urljoin, urlparse
 import requests
 from urllib3 import exceptions as _u3
 
+from core import http_ua
 from core import i18n as _i18n
 
 POOL_WORKERS = 6
@@ -79,7 +80,7 @@ def ssrf_ok(url: str) -> bool:
 
 def safe_get(url: str, *, ssrf=None, getter=None, **kwargs):
     ssrf = ssrf or ssrf_ok
-    getter = getter or requests.get
+    getter = getter or http_ua.get
     kwargs['allow_redirects'] = False
     target = url
     for _ in range(MAX_REDIRECT_HOPS + 1):
@@ -146,7 +147,7 @@ def _head(target, head, get=None):
 
 def _clients(head, get):
     if head is None:
-        return requests.head, get or requests.get
+        return http_ua.health_head, get or http_ua.health_get
     return head, get
 
 

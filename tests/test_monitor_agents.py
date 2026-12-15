@@ -81,7 +81,7 @@ def mon(monkeypatch, tmp_path):
     monkeypatch.setattr(traefik_mod, 'traefik_api_get', lambda path: {'ok': True})
     monkeypatch.setattr(geoip_mod, '_geoip_enabled', lambda: False)
     monkeypatch.setattr(monitor, '_agents', lambda: fleet.agents)
-    monkeypatch.setattr(monitor.requests, 'get', fleet.health_get)
+    monkeypatch.setattr(monitor.http_ua.requests, 'get', fleet.health_get)
     monkeypatch.setattr(monitor.agents_http_mod, '_agent_request', fleet.request)
     monitor._state.clear()
     yield monitor, sent, fleet

@@ -1,7 +1,7 @@
 import time
 
-import requests
 
+from core import http_ua
 from core import env, i18n
 from core import monitor as monitor_mod
 from core import traefik as traefik_mod
@@ -66,8 +66,8 @@ def release_info(repo: str) -> dict:
     info = {'tag': '', 'url': '', 'notes': '', 'error': ''}
     ttl = RELEASE_CACHE_TTL
     try:
-        resp = requests.get(GITHUB_LATEST.format(repo=repo), timeout=UPDATE_TIMEOUT,
-                            headers={'Accept': 'application/vnd.github.v3+json'})
+        resp = http_ua.get(GITHUB_LATEST.format(repo=repo), timeout=UPDATE_TIMEOUT,
+                           headers={'Accept': 'application/vnd.github.v3+json'})
         if resp.status_code == 200:
             data = resp.json() or {}
             info['tag'] = _strip_v(data.get('tag_name'))
