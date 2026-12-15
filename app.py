@@ -8331,6 +8331,44 @@ def _oidc_redirect_uri() -> str:
     return env.OIDC_REDIRECT_URI or url_for('oidc_callback', _external=True)
 
 
+def _oidc_issuer_matches(issuer, provider_url) -> bool:
+    return bool(issuer) and str(issuer).rstrip('/') == str(provider_url or '').rstrip('/')
+
+
+_ENTRA_HOSTS = ('login.microsoftonline.com',)
+_ENTRA_GUID = r'([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})'
+_ENTRA_ISSUER = re.compile(rf'https://login\.microsoftonline\.com/{_ENTRA_GUID}/v2\.0|https://sts\.windows\.net/{_ENTRA_GUID}/')
+
+
+def _oidc_entra_tenant(issuer, provider_url) -> str:
+    if not isinstance(issuer, str):
+        return ''
+    try:
+        parsed = urlparse(str(provider_url or ''))
+    except ValueError:
+        return ''
+    if parsed.scheme != 'https' or parsed.netloc.lower() not in _ENTRA_HOSTS:
+        return ''
+    match = _ENTRA_ISSUER.fullmatch(issuer)
+    return (match.group(1) or match.group(2)) if match else ''
+
+
+def _oidc_discovery(provider_url: str) -> dict:
+    disc = http_ua.get(f"{provider_url}/.well-known/openid-configuration", timeout=5, allow_redirects=False)
+    if disc.status_code >= 300:
+        raise requests.HTTPError(f'discovery answered HTTP {disc.status_code}', response=disc)
+    cfg = disc.json()
+    if not isinstance(cfg, dict):
+        raise ValueError('discovery document is not a JSON object')
+    if not _oidc_issuer_matches(cfg.get('issuer'), provider_url):
+        if _oidc_entra_tenant(cfg.get('issuer'), provider_url):
+            logger.info("OIDC accepted the Microsoft Entra issuer %r for %r, the tenant ID URL is recommended",
+                        cfg.get('issuer'), provider_url)
+            return cfg
+        raise ValueError(f"discovery issuer {cfg.get('issuer')!r} does not match the provider URL {provider_url!r}")
+    return cfg
+
+
 @app.route('/auth/oidc/login')
 @limiter.limit("10 per minute")
 def oidc_login():
@@ -8345,9 +8383,7 @@ def oidc_login():
     if not provider_url:
         return redirect(url_for('login'))
     try:
-        disc = http_ua.get(f"{provider_url}/.well-known/openid-configuration", timeout=5)
-        disc.raise_for_status()
-        cfg = disc.json()
+        cfg = _oidc_discovery(provider_url)
     except Exception:
         logger.exception("OIDC discovery failed")
         flash(gettext('OIDC provider unavailable. Try again later.'), "error")
@@ -8416,9 +8452,7 @@ def oidc_callback():
         return redirect(url_for('login'))
     provider_url = s.get('oidc_provider_url', '').rstrip('/')
     try:
-        disc = http_ua.get(f"{provider_url}/.well-known/openid-configuration", timeout=5)
-        disc.raise_for_status()
-        cfg = disc.json()
+        cfg = _oidc_discovery(provider_url)
     except Exception:
         logger.exception("OIDC discovery failed in callback")
         flash(gettext('OIDC provider unavailable.'), "error")
@@ -8439,16 +8473,19 @@ def oidc_callback():
                 f"{quote(client_id, safe='')}:{quote(client_secret, safe='')}".encode()
             ).decode()
             return http_ua.post(cfg['token_endpoint'], data=payload,
-                                headers={'Authorization': f'Basic {basic}'}, timeout=8)
+                                headers={'Authorization': f'Basic {basic}'}, timeout=8,
+                                allow_redirects=False)
 
         def _post_body():
             return http_ua.post(
                 cfg['token_endpoint'],
-                data=dict(payload, client_id=client_id, client_secret=client_secret), timeout=8)
+                data=dict(payload, client_id=client_id, client_secret=client_secret), timeout=8,
+                allow_redirects=False)
 
         if not client_secret:
             token_resp = http_ua.post(
-                cfg['token_endpoint'], data=dict(payload, client_id=client_id), timeout=8)
+                cfg['token_endpoint'], data=dict(payload, client_id=client_id), timeout=8,
+                allow_redirects=False)
         else:
             basic_only = ('client_secret_basic' in supported
                           and 'client_secret_post' not in supported)
@@ -8469,16 +8506,16 @@ def oidc_callback():
                     'client_secret_basic' if basic_only else 'client_secret_post',
                     token_resp.status_code)
                 retry = order[1]()
-                if retry.status_code < 400:
+                if retry.status_code < 300:
                     logger.info("OIDC token exchange succeeded on the second method")
                     token_resp = retry
-                    if token_resp.status_code >= 400:
-                        logger.error(
-                            "OIDC rejected both client authentication methods. "
-                            "TM sent client_id=%r, a secret of %d characters, to %s. "
-                            "Compare that client_id and secret length against the provider.",
-                            client_id, len(client_secret), cfg['token_endpoint'])
-        if token_resp.status_code >= 400:
+                else:
+                    logger.error(
+                        "OIDC rejected both client authentication methods. "
+                        "TM sent client_id=%r, a secret of %d characters, to %s. "
+                        "Compare that client_id and secret length against the provider.",
+                        client_id, len(client_secret), cfg['token_endpoint'])
+        if token_resp.status_code >= 300:
             detail = ''
             try:
                 body = token_resp.json()
@@ -8676,6 +8713,24 @@ def api_test_oidc():
                                ssrf=_ssrf_ok)
         resp.raise_for_status()
         cfg = resp.json()
+        if not isinstance(cfg, dict):
+            raise ValueError('discovery document is not a JSON object')
+        tenant = ''
+        if not _oidc_issuer_matches(cfg.get('issuer'), url):
+            if getattr(resp, 'url', '') == f"{url}/.well-known/openid-configuration":
+                tenant = _oidc_entra_tenant(cfg.get('issuer'), url)
+        if tenant:
+            return jsonify({
+                'ok': True,
+                'issuer': cfg.get('issuer'),
+                'checked': 'discovery only',
+                'note': gettext('Provider reachable. Using https://login.microsoftonline.com/%(tenant)s/v2.0 '
+                                'as the Provider URL is recommended.', tenant=tenant),
+            })
+        if not _oidc_issuer_matches(cfg.get('issuer'), url):
+            return jsonify({'ok': False, 'error': gettext(
+                'The provider URL must match the issuer in the discovery document: %(issuer)s',
+                issuer=str(cfg.get('issuer') or '-'))})
         return jsonify({
             'ok': True,
             'issuer': cfg.get('issuer', url),

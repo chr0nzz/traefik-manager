@@ -35,7 +35,7 @@ Go to **Settings → Authentication → OIDC / SSO** and fill in:
 
 | Field | Description |
 |-------|-------------|
-| Provider URL | Base URL of your OIDC provider (without `/.well-known/...`) |
+| Provider URL | Issuer URL of your OIDC provider (without `/.well-known/...`). Must match the `issuer` in its discovery document, apart from a trailing `/` (see Microsoft Entra ID below). Redirects are not followed |
 | Client ID | The client ID from your provider |
 | Client Secret | The client secret (stored encrypted at rest) |
 | Display Name | Label shown on the login button, e.g. `Keycloak` |
@@ -90,6 +90,12 @@ Notes:
 | Provider URL | `https://accounts.google.com` |
 | Groups Claim Key | *(leave default - Google does not expose groups)* |
 | Allowed Emails | Restrict to your domain or specific addresses |
+
+### Microsoft Entra ID
+
+| Field | Value |
+|---|---|
+| Provider URL | `https://login.microsoftonline.com/<tenant-id>/v2.0` with the directory ID (recommended). Domain tenant URLs such as `https://login.microsoftonline.com/contoso.com` also work. `common` and `organizations` are not supported |
 
 ### Keycloak
 

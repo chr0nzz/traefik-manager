@@ -121,6 +121,11 @@ def _cs_has_machine() -> bool:
     return bool(_cs_machine_id() and _cs_machine_password()) or _cs_has_cert()
 
 
+def _refuse_redirect(resp):
+    if 300 <= resp.status_code < 400:
+        raise requests.HTTPError(f'HTTP {resp.status_code}: redirect not followed', response=resp)
+
+
 class CrowdSecUnavailable(Exception):
     def __init__(self, message, status=0):
         super().__init__(message)
@@ -139,10 +144,12 @@ def _cs_request_strict(method: str, path: str, lapi: str = None, key: str = None
     headers = {'Accept': 'application/json'}
     if key:
         headers['X-Api-Key'] = key
+    kwargs['allow_redirects'] = False
     try:
         resp = http_ua.request(method, f"{lapi}{path}",
                                headers=headers,
                                timeout=cs_timeout(), **_cs_tls_kwargs(), **kwargs)
+        _refuse_redirect(resp)
         resp.raise_for_status()
     except requests.HTTPError as e:
         status = e.response.status_code if e.response is not None else '?'
@@ -179,8 +186,9 @@ def _cs_jwt(lapi: str = None) -> str:
         payload['password'] = pw
     try:
         resp = http_ua.post(f"{lapi}/v1/watchers/login",
-                            json=payload,
+                            json=payload, allow_redirects=False,
                             timeout=cs_timeout(), **_cs_tls_kwargs())
+        _refuse_redirect(resp)
         resp.raise_for_status()
         body  = resp.json() or {}
         token = body.get('token', '')
@@ -206,7 +214,7 @@ def cs_jwt_reset():
 def _cs_machine_send(lapi: str, token: str, method: str, path: str, **kwargs):
     return http_ua.request(method, f"{lapi}{path}",
                            headers={'Authorization': f'Bearer {token}', 'Accept': 'application/json'},
-                           timeout=cs_timeout(), **_cs_tls_kwargs(), **kwargs)
+                           timeout=cs_timeout(), **_cs_tls_kwargs(), **dict(kwargs, allow_redirects=False))
 
 
 def _cs_machine_request(method: str, path: str, **kwargs):
@@ -223,6 +231,7 @@ def _cs_machine_request(method: str, path: str, **kwargs):
             if not token:
                 return None
             resp = _cs_machine_send(lapi, token, method, path, **kwargs)
+        _refuse_redirect(resp)
         resp.raise_for_status()
         return resp.json() if resp.content else {}
     except Exception as e:
@@ -581,7 +590,8 @@ def _cs_alert_fetch(path: str) -> list:
     else:
         headers = {'X-Api-Key': _cs_api_key(), 'Accept': 'application/json'}
     try:
-        resp = http_ua.get(f"{lapi}{path}", headers=headers, timeout=cs_timeout(), **_cs_tls_kwargs())
+        resp = http_ua.get(f"{lapi}{path}", headers=headers, timeout=cs_timeout(),
+                           allow_redirects=False, **_cs_tls_kwargs())
     except Exception as e:
         raise CrowdSecUnavailable(_i18n.lazy_gettext('CrowdSec LAPI unreachable: %(error)s', error=e), 0) from e
     if resp.status_code == 401 and _cs_has_machine():
@@ -591,11 +601,12 @@ def _cs_alert_fetch(path: str) -> list:
         if token:
             headers = {'Authorization': f'Bearer {token}', 'Accept': 'application/json'}
             try:
-                resp = http_ua.get(f"{lapi}{path}", headers=headers, timeout=cs_timeout(), **_cs_tls_kwargs())
+                resp = http_ua.get(f"{lapi}{path}", headers=headers, timeout=cs_timeout(),
+                                   allow_redirects=False, **_cs_tls_kwargs())
             except Exception as e:
                 raise CrowdSecUnavailable(_i18n.lazy_gettext('CrowdSec LAPI unreachable: %(error)s', error=e),
                                           0) from e
-    if not resp.ok:
+    if resp.status_code >= 300:
         try:
             body = resp.json()
             msg  = body.get('message') or body.get('error') or resp.text

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-15 12:33-0500\n"
+"POT-Creation-Date: 2026-12-15 13:02-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -8165,6 +8165,12 @@ msgstr "提供者可访问，签发者：{issuer}。登录时才会检查凭据�
 msgid "Provider reachable. Credentials are not verified until you sign in."
 msgstr "提供者可访问。凭据要到您登录时才会验证。"
 
+#, python-format
+msgid ""
+"Provider reachable. Using https://login.microsoftonline.com/%(tenant)s/v2.0 "
+"as the Provider URL is recommended."
+msgstr ""
+
 msgid "Provider tabs"
 msgstr "提供者标签页"
 
@@ -11352,6 +11358,11 @@ msgstr ""
 #. Used in the browser
 msgid "The primary view"
 msgstr "主视图"
+
+#, python-format
+msgid ""
+"The provider URL must match the issuer in the discovery document: %(issuer)s"
+msgstr ""
 
 #, python-format
 msgid "The proxy answered %(code)s, the backend is not reachable"

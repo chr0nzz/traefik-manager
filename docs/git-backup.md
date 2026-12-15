@@ -35,7 +35,7 @@ Supported platforms: GitHub, Gitea, Forgejo, GitLab, and any Git host accessible
 | Field | Description |
 |---|---|
 | Enable Git Backup | Master toggle for git backup |
-| Repository URL | Full HTTPS URL, e.g. `https://github.com/user/traefik-backups.git` |
+| Repository URL | Full HTTPS URL, e.g. `https://github.com/user/traefik-backups.git`. Redirects are not followed: after moving or renaming the repository, enter its new URL |
 | Branch | Branch to push to (default: `main`) |
 | Username | Your Git username (required for most hosts) |
 | Token / Password | The access token you generated |

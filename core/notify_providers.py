@@ -85,7 +85,7 @@ def _http_error(resp):
 
 
 def _result(resp):
-    if resp.status_code >= 400:
+    if resp.status_code >= 300:
         return False, _http_error(resp)
     return True, ''
 
@@ -141,7 +141,8 @@ def _send_gotify(channel, type_, title, msg, ts):
         'priority': GOTIFY_PRIORITIES.get(type_, 3),
     }
     resp = http_ua.post(gotify_url(_field(channel, 'url')), json=payload,
-                        headers={'X-Gotify-Key': _field(channel, 'token')}, timeout=TIMEOUT)
+                        headers={'X-Gotify-Key': _field(channel, 'token')}, timeout=TIMEOUT,
+                        allow_redirects=False)
     return _result(resp)
 
 
@@ -187,8 +188,9 @@ def _pushover_errors(resp):
 
 
 def _send_pushover(channel, type_, title, msg, ts):
-    resp = http_ua.post(PUSHOVER_URL, data=_pushover_body(channel, type_, title, msg), timeout=TIMEOUT)
-    if resp.status_code >= 400:
+    resp = http_ua.post(PUSHOVER_URL, data=_pushover_body(channel, type_, title, msg), timeout=TIMEOUT,
+                        allow_redirects=False)
+    if resp.status_code >= 300:
         detail = _pushover_errors(resp)
         return False, detail or _http_error(resp)
     remaining = ''
@@ -202,7 +204,8 @@ def _send_pushover(channel, type_, title, msg, ts):
 def _send_pushbullet(channel, type_, title, msg, ts):
     payload = {'type': 'note', 'title': _title_of(title), 'body': msg}
     resp = http_ua.post(PUSHBULLET_URL, json=payload,
-                        headers={'Access-Token': _field(channel, 'token')}, timeout=TIMEOUT)
+                        headers={'Access-Token': _field(channel, 'token')}, timeout=TIMEOUT,
+                        allow_redirects=False)
     return _result(resp)
 
 
@@ -231,7 +234,7 @@ def _send_telegram(channel, type_, title, msg, ts):
     if type_ in ('info', 'success'):
         payload['disable_notification'] = True
     resp = http_ua.post(f'https://api.telegram.org/bot{token}/sendMessage',
-                        json=payload, timeout=TIMEOUT)
+                        json=payload, timeout=TIMEOUT, allow_redirects=False)
     return _result(resp)
 
 
