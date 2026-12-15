@@ -27,7 +27,7 @@ def _traefik_stub(monkeypatch, rows):
             headers['X-Next-Page'] = str(page + 1)
         return _Resp(rows[start:start + per_page], headers=headers)
 
-    monkeypatch.setattr(traefik_mod.requests, 'get', fake_get)
+    monkeypatch.setattr(traefik_mod.http_ua.requests, 'get', fake_get)
     return urls
 
 
@@ -138,5 +138,5 @@ def test_traefik_api_get_all_keeps_a_non_list_answer_whole(monkeypatch):
     def fake_get(url, **kwargs):
         return _Resp({'http': {'routers': {'total': 3}}})
 
-    monkeypatch.setattr(traefik_mod.requests, 'get', fake_get)
+    monkeypatch.setattr(traefik_mod.http_ua.requests, 'get', fake_get)
     assert traefik_mod.traefik_api_get_all('/api/overview') == {'http': {'routers': {'total': 3}}}

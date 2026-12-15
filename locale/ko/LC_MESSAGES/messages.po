@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-15 11:22-0500\n"
+"POT-Creation-Date: 2026-12-15 12:33-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -753,6 +753,10 @@ msgid ""
 "responses"
 msgstr ""
 "요청 또는 응답의 버퍼링이 꺼져 있으면 재시도 표현식을 사용할 수 없습니다"
+
+#, python-format
+msgid "A route named %(name)s already exists"
+msgstr ""
 
 #, python-format
 msgid ""

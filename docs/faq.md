@@ -193,6 +193,16 @@ It writes to a fixed set of paths, and backs up every config file before it touc
 
 The access log is only ever read. Leave `STATIC_CONFIG_PATH` unset and Traefik's own config file is never opened for writing; mount `acme.json` `:ro` and the certificate store never is either.
 
+### What User-Agent do Traefik Manager's requests use? {#user-agent}
+
+| Sender | User-Agent |
+|---|---|
+| Traefik Manager | `traefik-manager/<version>` |
+| Route and backend checks | `traefik-manager/<version> (health check)` |
+| Agent | `traefik-manager-agent/<version>` |
+
+Match `(health check)` to filter route checks out of access logs, or the `traefik-manager` prefix to match every request.
+
 ### How do I set the theme without opening the UI?
 
 Set `default_theme` in `manager.yml` to `dark`, `light` or `system`. There is no environment variable for it.

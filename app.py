@@ -27,6 +27,7 @@ from ruamel.yaml import YAML as SafeYAML
 from ruamel.yaml.scalarstring import DoubleQuotedScalarString
 from io import StringIO
 
+from core import http_ua
 from core import env
 from core.env import GITHUB_REPO, APP_VERSION, logger, PROXY_FIX_HOPS
 from core import crypto
@@ -154,6 +155,39 @@ def _router_resolves_to_composite(router_name: str, agent=None) -> bool:
             svc_def = ((cfg.get(section) or {}).get('services') or {}).get(svc)
             if _svc_own.composite_type(svc_def):
                 return True
+    return False
+
+
+def _route_name_taken(name: str, protocol: str, agent=None, agent_id: str = '',
+                      extra_path=None, skip_disabled_key: str = '') -> bool:
+    if agent:
+        configs = list(_agent_load_configs(agent).values())
+    else:
+        env.refresh_config_paths()
+        paths = list(env.CONFIG_PATHS)
+        if extra_path and extra_path not in paths:
+            paths.append(extra_path)
+        configs = [load_config(p) for p in paths]
+    for cfg in configs:
+        routers = ((cfg.get(protocol) or {}) if isinstance(cfg, dict) else {}).get('routers') or {}
+        if isinstance(routers, dict) and name in routers:
+            return True
+    prefix = f"agent_{agent_id}::" if agent else ''
+    for key, snap in (load_settings().get('disabled_routes') or {}).items():
+        if key == skip_disabled_key or not isinstance(snap, dict):
+            continue
+        if agent:
+            if not key.startswith(prefix):
+                continue
+            key = key[len(prefix):]
+        elif key.startswith('agent_'):
+            continue
+        rname = key.split('::', 1)[1] if '::' in key else key
+        snap_proto = snap.get('protocol', 'http')
+        if snap_proto not in ('http', 'tcp'):
+            snap_proto = 'udp'
+        if rname == name and snap_proto == protocol:
+            return True
     return False
 
 
@@ -1284,9 +1318,9 @@ def setup_test_crowdsec():
     if not _ssrf_ok(url):
         return jsonify({'ok': False, 'error': gettext('Target address not allowed')}), 400
     try:
-        resp = requests.get(f"{url.rstrip('/')}/v1/decisions",
-                            headers={'X-Api-Key': key, 'Accept': 'application/json'},
-                            timeout=5, allow_redirects=False)
+        resp = http_ua.get(f"{url.rstrip('/')}/v1/decisions",
+                           headers={'X-Api-Key': key, 'Accept': 'application/json'},
+                           timeout=5, allow_redirects=False)
         if resp.status_code in (401, 403):
             return jsonify({'ok': False, 'error': gettext('Reached the LAPI, but the key was refused')})
         resp.raise_for_status()
@@ -2669,10 +2703,10 @@ def api_route_ping():
     self_domain = (settings.get('self_route') or {}).get('domain', '').strip().lower()
     if self_domain and host.lower() == self_domain:
         return jsonify({'ok': True, 'latency_ms': 0, 'status_code': 200, 'self': True})
-    pool = _reach.pool_health(request.args.getlist('servers'), ssrf=_ssrf_ok, head=requests.head, get=requests.get)
+    pool = _reach.pool_health(request.args.getlist('servers'), ssrf=_ssrf_ok, head=http_ua.health_head, get=http_ua.health_get)
     if pool:
         return jsonify(_reach.pool_result(pool))
-    return jsonify(_reach.probe(url, fallback, ssrf=_ssrf_ok, head=requests.head, get=requests.get))
+    return jsonify(_reach.probe(url, fallback, ssrf=_ssrf_ok, head=http_ua.health_head, get=http_ua.health_get))
 
 def _apr1_hash(password: str, salt: str) -> str:
     import hashlib
@@ -2722,7 +2756,7 @@ def api_ping():
     auth = (u, p) if u and p else None
     try:
         t0   = _t.monotonic()
-        resp = requests.get(f"{settings['traefik_api_url']}/ping", timeout=3, auth=auth, verify=_traefik_verify())
+        resp = http_ua.get(f"{settings['traefik_api_url']}/ping", timeout=3, auth=auth, verify=_traefik_verify())
         ms   = round((_t.monotonic() - t0) * 1000)
         if resp.status_code == 200:
             return jsonify({'ok': True, 'latency_ms': ms})
@@ -4022,8 +4056,8 @@ def api_setup_test_connection():
     p = str(data.get('password', '')).strip()
     auth = (u, p) if u and p else None
     try:
-        resp = requests.get(f"{url}/api/version", timeout=4, auth=auth,
-                            verify=_traefik_verify(), allow_redirects=False)
+        resp = http_ua.get(f"{url}/api/version", timeout=4, auth=auth,
+                           verify=_traefik_verify(), allow_redirects=False)
         if resp.status_code == 200:
             info = resp.json()
             return jsonify({'ok': True, 'version': info.get('Version', '?')})
@@ -4074,7 +4108,7 @@ def api_plugin_catalog():
     now = time.time()
     if now - _PLUGIN_CATALOG['ts'] > 86400:
         try:
-            r = requests.get('https://plugins.traefik.io/api/services/plugins', timeout=8)
+            r = http_ua.get('https://plugins.traefik.io/api/services/plugins', timeout=8)
             r.raise_for_status()
             items = r.json()
             catalog = {}
@@ -5562,8 +5596,8 @@ def api_settings_test_connection():
     auth = (u, p) if u and p else None
     logger.info(f"Connection test to {url!r} by {request.remote_addr}")
     try:
-        resp = requests.get(f"{url}/api/version", timeout=4, auth=auth,
-                            verify=_traefik_verify(), allow_redirects=False)
+        resp = http_ua.get(f"{url}/api/version", timeout=4, auth=auth,
+                           verify=_traefik_verify(), allow_redirects=False)
         if resp.status_code == 200:
             info = resp.json()
             return jsonify({'ok': True, 'version': info.get('Version', '?')})
@@ -6490,7 +6524,7 @@ def dashboard_icon(slug):
     if os.path.exists(miss_path):
         return ('', 404)
     try:
-        r = requests.get(f'https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/{slug}.png', timeout=2)
+        r = http_ua.get(f'https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/{slug}.png', timeout=2)
         if r.status_code == 200 and 'image' in r.headers.get('content-type', ''):
             with open(cache_path, 'wb') as wf:
                 wf.write(r.content)
@@ -7286,6 +7320,15 @@ def save_entry():
         orig_parts = original_id.split('::', 1)
         plain_original_id = orig_parts[1] if len(orig_parts) > 1 else original_id
         orig_cfg_file = orig_parts[0] if len(orig_parts) > 1 else cfg_filename
+
+        _renaming = not (is_edit and plain_original_id) or plain_original_id != router_name
+        if _renaming and _route_name_taken(router_name, protocol, agent, agent_id,
+                                           target_path, _old_dkey if is_edit else ''):
+            _msg = gettext('A route named %(name)s already exists', name=router_name)
+            if fetch:
+                return jsonify({'ok': False, 'message': _msg}), 409
+            flash(_msg, "error")
+            return redirect(url_for('index'))
 
         _seeded = None
         if _was_disabled:
@@ -8302,7 +8345,7 @@ def oidc_login():
     if not provider_url:
         return redirect(url_for('login'))
     try:
-        disc = requests.get(f"{provider_url}/.well-known/openid-configuration", timeout=5)
+        disc = http_ua.get(f"{provider_url}/.well-known/openid-configuration", timeout=5)
         disc.raise_for_status()
         cfg = disc.json()
     except Exception:
@@ -8373,7 +8416,7 @@ def oidc_callback():
         return redirect(url_for('login'))
     provider_url = s.get('oidc_provider_url', '').rstrip('/')
     try:
-        disc = requests.get(f"{provider_url}/.well-known/openid-configuration", timeout=5)
+        disc = http_ua.get(f"{provider_url}/.well-known/openid-configuration", timeout=5)
         disc.raise_for_status()
         cfg = disc.json()
     except Exception:
@@ -8395,16 +8438,16 @@ def oidc_callback():
             basic = base64.b64encode(
                 f"{quote(client_id, safe='')}:{quote(client_secret, safe='')}".encode()
             ).decode()
-            return requests.post(cfg['token_endpoint'], data=payload,
-                                 headers={'Authorization': f'Basic {basic}'}, timeout=8)
+            return http_ua.post(cfg['token_endpoint'], data=payload,
+                                headers={'Authorization': f'Basic {basic}'}, timeout=8)
 
         def _post_body():
-            return requests.post(
+            return http_ua.post(
                 cfg['token_endpoint'],
                 data=dict(payload, client_id=client_id, client_secret=client_secret), timeout=8)
 
         if not client_secret:
-            token_resp = requests.post(
+            token_resp = http_ua.post(
                 cfg['token_endpoint'], data=dict(payload, client_id=client_id), timeout=8)
         else:
             basic_only = ('client_secret_basic' in supported
@@ -8479,9 +8522,9 @@ def oidc_callback():
     userinfo = {}
     if access_token and cfg.get('userinfo_endpoint') and (need_email or need_groups):
         try:
-            userinfo_resp = requests.get(cfg['userinfo_endpoint'],
-                                         headers={'Authorization': f'Bearer {access_token}'},
-                                         timeout=(3, 5))
+            userinfo_resp = http_ua.get(cfg['userinfo_endpoint'],
+                                        headers={'Authorization': f'Bearer {access_token}'},
+                                        timeout=(3, 5))
             userinfo_resp.raise_for_status()
             userinfo = userinfo_resp.json()
         except Exception as e:
@@ -9178,7 +9221,7 @@ def api_agents_health(agent_id):
         return jsonify({'error': gettext('Agent not found')}), 404
     try:
         t0   = time.time()
-        resp = requests.get(agent['url'].rstrip('/') + '/health', timeout=5, allow_redirects=False)
+        resp = http_ua.get(agent['url'].rstrip('/') + '/health', timeout=5, allow_redirects=False)
         ms   = int((time.time() - t0) * 1000)
         if 300 <= resp.status_code < 400:
             return jsonify({'ok': False, 'latency_ms': ms, 'status': resp.status_code,

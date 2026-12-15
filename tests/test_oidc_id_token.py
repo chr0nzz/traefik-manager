@@ -56,7 +56,7 @@ def _serve_jwks(monkeypatch):
         def raise_for_status(self):
             return None
 
-    monkeypatch.setattr('core.oidc_tokens.requests.get', lambda *a, **k: _JwksResp())
+    monkeypatch.setattr('core.http_ua.requests.get', lambda *a, **k: _JwksResp())
     yield
     oidc_tokens.reset_cache()
 
@@ -228,7 +228,7 @@ def test_the_key_fetch_looks_like_traefik_manager_not_a_bot(monkeypatch):
         seen.update({'url': url, 'headers': headers or {}, 'timeout': timeout})
         return _Resp()
 
-    monkeypatch.setattr('core.oidc_tokens.requests.get', _get)
+    monkeypatch.setattr('core.http_ua.requests.get', _get)
     oidc_tokens.reset_cache()
     oidc_tokens.verify(_token(), _cfg(), CLIENT_ID, CLIENT_SECRET)
     assert seen['url'] == JWKS_URI and seen['timeout'], 'the key fetch needs a timeout'
@@ -255,7 +255,7 @@ def test_the_keys_are_cached_and_refetched_when_the_key_id_is_new(monkeypatch):
         calls.append(url)
         return _Resp(_jwks(kid='rotated') if len(calls) > 1 else _jwks(kid='old'))
 
-    monkeypatch.setattr('core.oidc_tokens.requests.get', _get)
+    monkeypatch.setattr('core.http_ua.requests.get', _get)
     oidc_tokens.reset_cache()
     with pytest.raises(oidc_tokens.IdTokenError):
         oidc_tokens.verify(_token(kid='missing'), _cfg(), CLIENT_ID, CLIENT_SECRET)

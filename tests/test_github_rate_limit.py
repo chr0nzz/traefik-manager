@@ -28,7 +28,7 @@ class _Github:
     def __init__(self, monkeypatch):
         self.hits = []
         self.reply = _Resp(200, {'tag_name': 'v1.0.0'})
-        monkeypatch.setattr(updates.requests, 'get', self._get)
+        monkeypatch.setattr(updates.http_ua.requests, 'get', self._get)
 
     def _get(self, url, **kw):
         self.hits.append(url)
@@ -38,7 +38,7 @@ class _Github:
         def boom(url, **kw):
             self.hits.append(url)
             raise OSError('no route to host')
-        monkeypatch.setattr(updates.requests, 'get', boom)
+        monkeypatch.setattr(updates.http_ua.requests, 'get', boom)
 
 
 def _expire(repo, ttl=None):

@@ -2,14 +2,13 @@ import threading
 import time
 
 import jwt
-import requests
 
-from core.env import APP_VERSION, logger
+from core import http_ua
+from core.env import logger
 
 LEEWAY = 60
 JWKS_CACHE_SECONDS = 600
 JWKS_TIMEOUT = (3, 5)
-USER_AGENT = f'traefik-manager/{APP_VERSION}'
 HMAC_ALGS = ('HS256', 'HS384', 'HS512')
 DEFAULT_ALGS = ('RS256', 'RS384', 'RS512', 'ES256', 'ES384', 'ES512', 'PS256', 'PS384', 'PS512')
 
@@ -27,8 +26,8 @@ def reset_cache() -> None:
 
 
 def _fetch_jwks(jwks_uri: str) -> dict:
-    resp = requests.get(jwks_uri, timeout=JWKS_TIMEOUT,
-                        headers={'User-Agent': USER_AGENT, 'Accept': 'application/json'})
+    resp = http_ua.get(jwks_uri, timeout=JWKS_TIMEOUT,
+                       headers={'Accept': 'application/json'})
     resp.raise_for_status()
     data = resp.json()
     if not isinstance(data, dict) or not data.get('keys'):

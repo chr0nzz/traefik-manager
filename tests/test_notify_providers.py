@@ -1,5 +1,6 @@
 import pytest
 
+from core import http_ua
 from core import notify_providers as np
 
 
@@ -106,7 +107,8 @@ def test_ntfy_headers_and_plain_body(post):
     call = post.last
     assert call['data'] == b'cert expiring'
     assert call['headers'] == {'X-Title': 'Traefik Manager - Certificates',
-                               'X-Priority': '4', 'X-Tags': 'warning'}
+                               'X-Priority': '4', 'X-Tags': 'warning',
+                               'User-Agent': http_ua.USER_AGENT}
     assert 'json' not in call
 
 
@@ -132,7 +134,7 @@ def test_gotify_url_headers_and_priority(post):
     assert (ok, err) == (True, '')
     call = post.last
     assert call['url'] == 'https://gotify.test/message'
-    assert call['headers'] == {'X-Gotify-Key': 'AppTok'}
+    assert call['headers'] == {'X-Gotify-Key': 'AppTok', 'User-Agent': http_ua.USER_AGENT}
     assert call['json'] == {'title': 'Backup', 'message': 'disk full', 'priority': 8}
     assert call['timeout'] == 5
 
@@ -231,7 +233,7 @@ def test_pushbullet_header_and_body(post):
     assert (ok, err) == (True, '')
     call = post.last
     assert call['url'] == 'https://api.pushbullet.com/v2/pushes'
-    assert call['headers'] == {'Access-Token': 'o.abc'}
+    assert call['headers'] == {'Access-Token': 'o.abc', 'User-Agent': http_ua.USER_AGENT}
     assert call['json'] == {'type': 'note', 'title': 'Deploy', 'body': 'done'}
     assert call['timeout'] == 5
 
