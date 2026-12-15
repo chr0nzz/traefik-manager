@@ -697,12 +697,12 @@ function _applyStreamingPreset(on) {
 }
 
 const _ROUTE_TABS = [
-    { tab: 'routeTabTls', panels: ['routePanelTls', 'routePanelTlsCerts'],
+    { tab: 'routeTabTls', panels: ['routePanelTls'],
       fields: ['insecureSkipVerify', 'backendServerName', 'peerCertSans', 'stMinVersion', 'stMaxVersion', 'stCipherSuites', 'stCurvePreferences'] },
-    { tab: 'routeTabTimeouts', panels: ['routePanelTimeouts', 'routePanelStreaming'],
+    { tab: 'routeTabTimeouts', panels: ['routePanelTimeouts'],
       fields: ['routerReadTimeout', 'routerWriteTimeout', 'backendReadTimeout', 'backendWriteTimeout', 'streamingEnabled'] },
     { tab: 'routeTabHeaders', panels: ['routePanelHeaders'], fields: ['hpEnabled'] },
-    { tab: 'routeTabCert', panels: ['routePanelCert'], fields: ['wildcardCheckbox', 'tlsOptionsProfileSelect'] },
+    { tab: 'routeTabCert', panels: ['routePanelCert'], fields: ['wildcardCheckbox', 'certResolver', 'tlsOptionsProfileSelect'] },
 ];
 let _routeTabOpen = '';
 let _routeTabSeq = 0;
@@ -719,6 +719,7 @@ function _routeTabShown(el, stop) {
 function _routeTabFieldSet(el) {
     if (!el || el.disabled) return false;
     if (el.type === 'checkbox') return !!el.checked;
+    if (el.id === 'certResolver') return el.value !== ((!_activeAgent && availableCertResolvers.length > 0) ? availableCertResolvers[0] : '__disabled__');
     return String(el.value || '').trim() !== '';
 }
 
@@ -792,11 +793,30 @@ function _routeTabReveal(el) {
     _routeTabsPaint();
 }
 
+function _routeTabKeepInView(tab) {
+    const def = _ROUTE_TABS.find(d => d.tab === tab.id);
+    const panel = def && document.getElementById(def.panels[0]);
+    if (!panel || typeof getComputedStyle !== 'function') return;
+    let box = panel.parentElement;
+    while (box && box !== document.body) {
+        const overflow = getComputedStyle(box).overflowY;
+        if ((overflow === 'auto' || overflow === 'scroll') && box.scrollHeight > box.clientHeight) break;
+        box = box.parentElement;
+    }
+    if (!box || box === document.body || typeof box.scrollBy !== 'function') return;
+    const view = box.getBoundingClientRect();
+    const over = panel.getBoundingClientRect().bottom - view.bottom;
+    if (over <= 0) return;
+    const room = tab.parentElement.getBoundingClientRect().top - view.top;
+    box.scrollBy({ top: Math.min(over, Math.max(0, room)), behavior: 'smooth' });
+}
+
 function _routeTabClick(btn) {
     if (!_routeTabUsable(btn)) return;
     _routeTabPicked = true;
     _routeTabOpen = _routeTabOpen === btn.id ? '' : btn.id;
     _routeTabsPaint();
+    if (_routeTabOpen) _routeTabKeepInView(btn);
 }
 
 function _routeTabKey(event) {
