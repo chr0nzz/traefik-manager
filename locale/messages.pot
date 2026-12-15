@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-15 11:09-0500\n"
+"POT-Creation-Date: 2026-12-15 11:54-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -708,6 +708,10 @@ msgstr ""
 msgid ""
 "A retry expression cannot be used when buffering is off for requests or "
 "responses"
+msgstr ""
+
+#, python-format
+msgid "A route named %(name)s already exists"
 msgstr ""
 
 #, python-format

@@ -157,6 +157,39 @@ def _router_resolves_to_composite(router_name: str, agent=None) -> bool:
     return False
 
 
+def _route_name_taken(name: str, protocol: str, agent=None, agent_id: str = '',
+                      extra_path=None, skip_disabled_key: str = '') -> bool:
+    if agent:
+        configs = list(_agent_load_configs(agent).values())
+    else:
+        env.refresh_config_paths()
+        paths = list(env.CONFIG_PATHS)
+        if extra_path and extra_path not in paths:
+            paths.append(extra_path)
+        configs = [load_config(p) for p in paths]
+    for cfg in configs:
+        routers = ((cfg.get(protocol) or {}) if isinstance(cfg, dict) else {}).get('routers') or {}
+        if isinstance(routers, dict) and name in routers:
+            return True
+    prefix = f"agent_{agent_id}::" if agent else ''
+    for key, snap in (load_settings().get('disabled_routes') or {}).items():
+        if key == skip_disabled_key or not isinstance(snap, dict):
+            continue
+        if agent:
+            if not key.startswith(prefix):
+                continue
+            key = key[len(prefix):]
+        elif key.startswith('agent_'):
+            continue
+        rname = key.split('::', 1)[1] if '::' in key else key
+        snap_proto = snap.get('protocol', 'http')
+        if snap_proto not in ('http', 'tcp'):
+            snap_proto = 'udp'
+        if rname == name and snap_proto == protocol:
+            return True
+    return False
+
+
 def _svc_ledger_key(name, agent_id=''):
     return _svc_own.ledger_key(name, agent_id)
 _json_plain                    = _rb._json_plain
@@ -7286,6 +7319,15 @@ def save_entry():
         orig_parts = original_id.split('::', 1)
         plain_original_id = orig_parts[1] if len(orig_parts) > 1 else original_id
         orig_cfg_file = orig_parts[0] if len(orig_parts) > 1 else cfg_filename
+
+        _renaming = not (is_edit and plain_original_id) or plain_original_id != router_name
+        if _renaming and _route_name_taken(router_name, protocol, agent, agent_id,
+                                           target_path, _old_dkey if is_edit else ''):
+            _msg = gettext('A route named %(name)s already exists', name=router_name)
+            if fetch:
+                return jsonify({'ok': False, 'message': _msg}), 409
+            flash(_msg, "error")
+            return redirect(url_for('index'))
 
         _seeded = None
         if _was_disabled:
