@@ -10,6 +10,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -704,11 +705,20 @@ func (a *App) csGetJWT(ctx context.Context) (string, error) {
 	return csJWT, nil
 }
 
+var errRedirectRefused = errors.New("redirect not followed")
+
+func refuseRedirect(*http.Request, []*http.Request) error {
+	return errRedirectRefused
+}
+
 func (a *App) cs() *http.Client {
+	base := http.DefaultClient
 	if a.csClient != nil {
-		return a.csClient
+		base = a.csClient
 	}
-	return http.DefaultClient
+	c := *base
+	c.CheckRedirect = refuseRedirect
+	return &c
 }
 
 func (a *App) csHasCert() bool {

@@ -8397,16 +8397,19 @@ def oidc_callback():
                 f"{quote(client_id, safe='')}:{quote(client_secret, safe='')}".encode()
             ).decode()
             return http_ua.post(cfg['token_endpoint'], data=payload,
-                                headers={'Authorization': f'Basic {basic}'}, timeout=8)
+                                headers={'Authorization': f'Basic {basic}'}, timeout=8,
+                                allow_redirects=False)
 
         def _post_body():
             return http_ua.post(
                 cfg['token_endpoint'],
-                data=dict(payload, client_id=client_id, client_secret=client_secret), timeout=8)
+                data=dict(payload, client_id=client_id, client_secret=client_secret), timeout=8,
+                allow_redirects=False)
 
         if not client_secret:
             token_resp = http_ua.post(
-                cfg['token_endpoint'], data=dict(payload, client_id=client_id), timeout=8)
+                cfg['token_endpoint'], data=dict(payload, client_id=client_id), timeout=8,
+                allow_redirects=False)
         else:
             basic_only = ('client_secret_basic' in supported
                           and 'client_secret_post' not in supported)
@@ -8427,7 +8430,7 @@ def oidc_callback():
                     'client_secret_basic' if basic_only else 'client_secret_post',
                     token_resp.status_code)
                 retry = order[1]()
-                if retry.status_code < 400:
+                if retry.status_code < 300:
                     logger.info("OIDC token exchange succeeded on the second method")
                     token_resp = retry
                     if token_resp.status_code >= 400:
@@ -8436,7 +8439,7 @@ def oidc_callback():
                             "TM sent client_id=%r, a secret of %d characters, to %s. "
                             "Compare that client_id and secret length against the provider.",
                             client_id, len(client_secret), cfg['token_endpoint'])
-        if token_resp.status_code >= 400:
+        if token_resp.status_code >= 300:
             detail = ''
             try:
                 body = token_resp.json()
