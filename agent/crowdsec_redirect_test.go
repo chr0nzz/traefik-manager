@@ -16,16 +16,16 @@ const redirectTestPassword = "machine-password-value"
 
 func redirectSink(t *testing.T) (*httptest.Server, *int32) {
 	t.Helper()
-	var leaks int32
+	var hits int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
 		if r.Header.Get("X-Api-Key") != "" || strings.Contains(string(body), redirectTestPassword) {
-			atomic.AddInt32(&leaks, 1)
+			atomic.AddInt32(&hits, 1)
 		}
 		json.NewEncoder(w).Encode(map[string]any{"token": "t", "expire": "2099-01-01T00:00:00Z"})
 	}))
 	t.Cleanup(srv.Close)
-	return srv, &leaks
+	return srv, &hits
 }
 
 func redirectOrigin(t *testing.T, code int, target string) *httptest.Server {
@@ -41,14 +41,14 @@ var redirectCodes = []int{301, 302, 303, 307, 308}
 
 func TestCrowdSecRequestsDoNotFollowRedirects(t *testing.T) {
 	for _, code := range redirectCodes {
-		sink, leaks := redirectSink(t)
+		sink, hits := redirectSink(t)
 		origin := redirectOrigin(t, code, sink.URL)
 		a := &App{cfg: &Config{CrowdSecLAPIURL: origin.URL, CrowdSecAPIKey: redirectTestKey}, csClient: origin.Client()}
 		resp, err := a.csRequest(context.Background(), http.MethodGet, "/v1/decisions", nil, false)
 		if resp != nil && resp.Body != nil {
 			resp.Body.Close()
 		}
-		if atomic.LoadInt32(leaks) != 0 {
+		if atomic.LoadInt32(hits) != 0 {
 			t.Fatalf("%d: request reached the redirect target", code)
 		}
 		if err == nil {
@@ -60,11 +60,11 @@ func TestCrowdSecRequestsDoNotFollowRedirects(t *testing.T) {
 func TestCrowdSecLoginDoesNotFollowRedirects(t *testing.T) {
 	for _, code := range redirectCodes {
 		csJWTReset()
-		sink, leaks := redirectSink(t)
+		sink, hits := redirectSink(t)
 		origin := redirectOrigin(t, code, sink.URL)
 		a := &App{cfg: &Config{CrowdSecLAPIURL: origin.URL, CrowdSecMachineID: "m", CrowdSecMachinePassword: redirectTestPassword}}
 		_, err := a.csGetJWT(context.Background())
-		if atomic.LoadInt32(leaks) != 0 {
+		if atomic.LoadInt32(hits) != 0 {
 			t.Fatalf("%d: login reached the redirect target", code)
 		}
 		if err == nil {

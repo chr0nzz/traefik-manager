@@ -14,10 +14,10 @@ const outboundTestSecret = "outbound-secret-value"
 
 func credentialSink(t *testing.T, challenge bool) (*httptest.Server, *int32) {
 	t.Helper()
-	var leaks int32
+	var hits int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if _, pass, ok := r.BasicAuth(); ok && pass == outboundTestSecret {
-			atomic.AddInt32(&leaks, 1)
+			atomic.AddInt32(&hits, 1)
 		}
 		if challenge && r.Header.Get("Authorization") == "" {
 			w.Header().Set("WWW-Authenticate", `Basic realm="x"`)
@@ -27,12 +27,12 @@ func credentialSink(t *testing.T, challenge bool) (*httptest.Server, *int32) {
 		w.Write([]byte(`{}`))
 	}))
 	t.Cleanup(srv.Close)
-	return srv, &leaks
+	return srv, &hits
 }
 
 func TestTraefikRequestsDoNotFollowRedirects(t *testing.T) {
 	for _, code := range redirectCodes {
-		sink, leaks := credentialSink(t, false)
+		sink, hits := credentialSink(t, false)
 		origin := redirectOrigin(t, code, sink.URL)
 		a := &App{cfg: &Config{TraefikAPIURL: origin.URL, TraefikAPIUser: outboundTestUser, TraefikAPIPassword: outboundTestSecret},
 			httpClient: &http.Client{}}
@@ -40,7 +40,7 @@ func TestTraefikRequestsDoNotFollowRedirects(t *testing.T) {
 		_, _, fetchErr := a.traefikFetchPage(context.Background(), origin.URL+"/api/http/routers")
 		rec := httptest.NewRecorder()
 		a.traefikProxy(rec, httptest.NewRequest(http.MethodGet, "/x", nil), "/api/http/routers/r")
-		if n := atomic.LoadInt32(leaks); n != 0 {
+		if n := atomic.LoadInt32(hits); n != 0 {
 			t.Fatalf("%d: credentials reached the redirect target %d times", code, n)
 		}
 		if up {
@@ -56,25 +56,25 @@ func TestTraefikRequestsDoNotFollowRedirects(t *testing.T) {
 }
 
 func TestTraefikRequestsStillWork(t *testing.T) {
-	sink, leaks := credentialSink(t, false)
+	sink, hits := credentialSink(t, false)
 	a := &App{cfg: &Config{TraefikAPIURL: sink.URL, TraefikAPIUser: outboundTestUser, TraefikAPIPassword: outboundTestSecret},
 		httpClient: &http.Client{}}
 	if !a.traefikUp(context.Background()) {
 		t.Fatal("Traefik should be up")
 	}
-	if atomic.LoadInt32(leaks) != 1 {
+	if atomic.LoadInt32(hits) != 1 {
 		t.Fatal("credentials should reach the configured Traefik")
 	}
 }
 
 func TestGitNetworkCallsDoNotFollowRedirects(t *testing.T) {
 	for _, code := range []int{301, 302, 307, 308} {
-		sink, leaks := credentialSink(t, true)
+		sink, hits := credentialSink(t, true)
 		origin := redirectOrigin(t, code, sink.URL)
 		a := &App{cfg: &Config{BackupDir: t.TempDir()}}
 		_, errOut, rc := a.gitRun([]string{"ls-remote", "--", origin.URL + "/repo.git"}, t.TempDir(),
 			gitCreds{username: outboundTestUser, token: outboundTestSecret})
-		if n := atomic.LoadInt32(leaks); n != 0 {
+		if n := atomic.LoadInt32(hits); n != 0 {
 			t.Fatalf("%d: credentials reached the redirect target %d times", code, n)
 		}
 		if rc == 0 {
