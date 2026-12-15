@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-15 11:09-0500\n"
+"POT-Creation-Date: 2026-12-15 11:22-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -1711,6 +1711,9 @@ msgstr "返回"
 msgid "Back to the alert stream, the primary view"
 msgstr "返回告警流（主视图）"
 
+msgid "Backend TLS"
+msgstr ""
+
 #. Used in the browser
 msgid "Backend TLS versions"
 msgstr ""
@@ -2218,6 +2221,9 @@ msgid ""
 msgstr ""
 "此服务器 Traefik 的证书解析器名称，以逗号分隔。此服务器路由已使用的解析器会通"
 "过其 Traefik API 自动检测，因此仅在某个解析器尚未被任何路由使用时才需要填写。"
+
+msgid "Certificate"
+msgstr ""
 
 #. Used in the browser
 msgid "Certificate Resolver"
@@ -6394,6 +6400,9 @@ msgstr "更多"
 #. Used in the browser
 msgid "More filters"
 msgstr "更多筛选条件"
+
+msgid "More route options"
+msgstr ""
 
 msgid "More than one key has this preview, revoke it by id"
 msgstr ""
@@ -11911,6 +11920,9 @@ msgctxt "setting"
 msgid "Timeout"
 msgstr "超时"
 
+msgid "Timeouts"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -12364,6 +12376,11 @@ msgstr "Traefik 版本徽章，有可用更新时高亮显示。"
 #, python-format
 msgid ""
 "Traefik was restarted several times in a row. Try again in %(seconds)s s."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik {version}+"
 msgstr ""
 
 #. Used in the browser
@@ -13904,6 +13921,9 @@ msgid ""
 "h2c upgrade headers forwarded to the backend let a client tunnel past the "
 "whole middleware chain"
 msgstr "转发到后端的 h2c 升级标头可让客户端绕过整个中间件链"
+
+msgid "has values"
+msgstr ""
 
 #. Used in the browser
 msgid "health check"

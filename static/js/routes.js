@@ -148,7 +148,7 @@ const _svcDetach = { http: false, tcp: false, udp: false };
 const _SVC_LIVE_HOST_RE = /^(?:[A-Za-z0-9_.-]{1,253}|\[[0-9A-Fa-f:.]{2,45}\])$/;
 const _SVC_LIVE_MAX = 20;
 const _SVC_MANUAL_IDS = {
-    http: ['httpBackendsHead', 'httpTargetGrid', 'httpBackendRows', 'httpBackendsHint', 'httpLbAdvanced', 'httpSkipVerifyRow', 'httpServerNameRow', 'httpBackend38Row'],
+    http: ['httpBackendsHead', 'httpTargetGrid', 'httpBackendRows', 'httpBackendsHint', 'httpLbAdvanced', 'httpSkipVerifyRow', 'httpServerNameRow', 'httpBackendTimeoutsRow', 'httpBackend38Row'],
     tcp:  ['tcpTargetGrid', 'tcpBackendRows', 'tcpBackendsFoot', 'tcpPriorityRow'],
     udp:  ['udpTargetGrid', 'udpBackendRows', 'udpBackendsFoot'],
 };
@@ -595,6 +595,7 @@ const _ROUTE_38 = {
     httpRouterTimeouts38: ['routerReadTimeout', 'routerWriteTimeout'],
     httpBackend38: ['backendReadTimeout', 'backendWriteTimeout', 'peerCertSans'],
 };
+const _ROUTE_38_TWIN = { httpBackend38: 'httpBackendSans38' };
 let _route38Seq = 0;
 const _ROUTE_TP_TLS = ['stMinVersion', 'stMaxVersion', 'stCipherSuites', 'stCurvePreferences'];
 let _routeTpTlsFull = false;
@@ -652,6 +653,7 @@ async function _applyRoute38(app) {
     const gate = supported => Object.entries(_ROUTE_38).forEach(([box, ids]) => {
         const used = ids.some(id => { const v = values[id]; return Array.isArray(v) ? v.length : v; });
         _gate38(document.getElementById(box), supported || used);
+        _gate38(document.getElementById(_ROUTE_38_TWIN[box]), supported || used);
     });
     Object.values(_ROUTE_38).flat().forEach(id => {
         const el = document.getElementById(id);
@@ -692,6 +694,158 @@ function _applyStreamingPreset(on) {
     document.getElementById('streamingPresetPresent').value = 'true';
     document.getElementById('streamingPresetEnabled').value = on ? 'true' : 'false';
     _renderStreamingState(!!on);
+}
+
+const _ROUTE_TABS = [
+    { tab: 'routeTabTls', panels: ['routePanelTls', 'routePanelTlsCerts'],
+      fields: ['insecureSkipVerify', 'backendServerName', 'peerCertSans', 'stMinVersion', 'stMaxVersion', 'stCipherSuites', 'stCurvePreferences'] },
+    { tab: 'routeTabTimeouts', panels: ['routePanelTimeouts', 'routePanelStreaming'],
+      fields: ['routerReadTimeout', 'routerWriteTimeout', 'backendReadTimeout', 'backendWriteTimeout', 'streamingEnabled'] },
+    { tab: 'routeTabHeaders', panels: ['routePanelHeaders'], fields: ['hpEnabled'] },
+    { tab: 'routeTabCert', panels: ['routePanelCert'], fields: ['wildcardCheckbox', 'certResolver', 'tlsOptionsProfileSelect'] },
+];
+let _routeTabOpen = '';
+let _routeTabSeq = 0;
+let _routeTabPicked = false;
+let _routeTabWired = false;
+
+function _routeTabShown(el, stop) {
+    for (let node = el; node && node !== stop; node = node.parentElement) {
+        if (node.hidden || (node.style && node.style.display === 'none')) return false;
+    }
+    return true;
+}
+
+function _routeTabFieldSet(el) {
+    if (!el || el.disabled) return false;
+    if (el.type === 'checkbox') return !!el.checked;
+    if (el.id === 'certResolver') return el.value !== ((!_activeAgent && availableCertResolvers.length > 0) ? availableCertResolvers[0] : '__disabled__');
+    return String(el.value || '').trim() !== '';
+}
+
+function _routeTabMinGate(gates) {
+    const key = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
+    return gates.slice().sort((a, b) => {
+        const x = key(a), y = key(b);
+        for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0);
+        return 0;
+    })[0] || '';
+}
+
+function _routeTabState(def) {
+    let visible = false;
+    const gates = [];
+    def.panels.map(id => document.getElementById(id)).filter(Boolean).forEach(panel => {
+        panel.querySelectorAll('input, select, textarea').forEach(el => {
+            if (el.type !== 'hidden' && _routeTabShown(el, panel)) visible = true;
+        });
+        panel.querySelectorAll('[data-gate]').forEach(el => {
+            if (el.style.display === 'none' && _routeTabShown(el.parentElement, panel)) gates.push(el.dataset.gate);
+        });
+    });
+    return { visible, gate: visible ? '' : _routeTabMinGate(gates), set: def.fields.some(id => _routeTabFieldSet(document.getElementById(id))) };
+}
+
+function _routeTabUsable(tab) {
+    return !!tab && tab.style.display !== 'none' && tab.getAttribute('aria-disabled') !== 'true';
+}
+
+function _routeTabsPaint() {
+    const tabs = _ROUTE_TABS.map(def => document.getElementById(def.tab)).filter(Boolean);
+    const focusTab = tabs.find(tab => tab.id === _routeTabOpen) || tabs.find(_routeTabUsable) || tabs[0];
+    _ROUTE_TABS.forEach(def => {
+        const tab = document.getElementById(def.tab);
+        if (!tab) return;
+        const open = def.tab === _routeTabOpen;
+        tab.classList.toggle('active', open);
+        tab.setAttribute('aria-selected', open ? 'true' : 'false');
+        tab.setAttribute('aria-expanded', open ? 'true' : 'false');
+        tab.tabIndex = tab === focusTab ? 0 : -1;
+        def.panels.forEach(id => {
+            const panel = document.getElementById(id);
+            if (panel) panel.classList.toggle('route-tab-off', !open);
+        });
+    });
+}
+
+function _routeTabsRefresh() {
+    _ROUTE_TABS.forEach(def => {
+        const tab = document.getElementById(def.tab);
+        if (!tab) return;
+        const state = _routeTabState(def);
+        tab.style.display = (state.visible || state.gate) ? '' : 'none';
+        tab.setAttribute('aria-disabled', state.visible ? 'false' : 'true');
+        tab.classList.toggle('has-values', state.set);
+        const hint = tab.querySelector('.route-tab-hint');
+        if (hint) hint.textContent = state.gate ? t('Traefik {version}+', { version: state.gate }) : '';
+        if (!state.visible && _routeTabOpen === def.tab) _routeTabOpen = '';
+    });
+    _routeTabsPaint();
+}
+
+function _routeTabReveal(el) {
+    const def = el && _ROUTE_TABS.find(d => d.panels.some(id => {
+        const panel = document.getElementById(id);
+        return panel && panel.contains(el);
+    }));
+    if (!def || _routeTabOpen === def.tab) return;
+    _routeTabOpen = def.tab;
+    _routeTabsPaint();
+}
+
+function _routeTabClick(btn) {
+    if (!_routeTabUsable(btn)) return;
+    _routeTabPicked = true;
+    _routeTabOpen = _routeTabOpen === btn.id ? '' : btn.id;
+    _routeTabsPaint();
+}
+
+function _routeTabKey(event) {
+    const rtl = document.documentElement.dir === 'rtl';
+    const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[event.key];
+    if (!step && event.key !== 'Home' && event.key !== 'End') return;
+    const tabs = _ROUTE_TABS.map(def => document.getElementById(def.tab)).filter(tab => tab && tab.style.display !== 'none');
+    if (!tabs.length) return;
+    event.preventDefault();
+    const at = tabs.indexOf(event.currentTarget);
+    const next = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs[tabs.length - 1]
+        : tabs[((at < 0 ? 0 : at) + step + tabs.length) % tabs.length];
+    tabs.forEach(tab => { tab.tabIndex = tab === next ? 0 : -1; });
+    next.focus();
+}
+
+function _routeTabsWire() {
+    if (_routeTabWired) return;
+    _routeTabWired = true;
+    const refresh = () => _routeTabsRefresh();
+    const observer = typeof MutationObserver === 'function' ? new MutationObserver(refresh) : null;
+    _ROUTE_TABS.forEach(def => def.panels.forEach(id => {
+        const panel = document.getElementById(id);
+        if (!panel) return;
+        panel.addEventListener('input', refresh);
+        panel.addEventListener('change', refresh);
+        panel.addEventListener('invalid', event => _routeTabReveal(event.target), true);
+        if (observer) observer.observe(panel, { subtree: true, attributes: true, attributeFilter: ['style', 'disabled', 'hidden'] });
+    }));
+}
+
+function _routeTabsReset() {
+    _routeTabsWire();
+    _routeTabOpen = '';
+    _routeTabPicked = false;
+    _routeTabsRefresh();
+    return ++_routeTabSeq;
+}
+
+function _routeTabsLoaded(seq, autoOpen) {
+    if (seq !== _routeTabSeq) return;
+    _routeTabsRefresh();
+    if (!autoOpen || _routeTabPicked || _routeTabOpen) return;
+    const first = _ROUTE_TABS.map(def => document.getElementById(def.tab))
+        .find(tab => _routeTabUsable(tab) && tab.classList.contains('has-values'));
+    if (!first) return;
+    _routeTabOpen = first.id;
+    _routeTabsPaint();
 }
 
 function _resetRouteForm() {
@@ -777,8 +931,10 @@ async function _fillRouteSelects(app, proto, opts) {
 async function openModal() {
     _routeWasComposite = false;
     _resetRouteForm();
+    const tabSeq = _routeTabsReset();
     _openRoutePanel();
     await _fillRouteSelects(null, 'http');
+    _routeTabsLoaded(tabSeq, false);
 }
 
 function _openRoutePanel() {
@@ -868,6 +1024,7 @@ async function saveRouteAjax(event) {
     const tpTlsProblem = _routeTpTlsProblem();
     if (tpTlsProblem) {
         showToast(tpTlsProblem, 'error');
+        _routeTabReveal(document.getElementById('stMaxVersion'));
         document.getElementById('stMaxVersion')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
         return;
     }
@@ -2310,8 +2467,10 @@ async function cloneRoute(btn) {
         document.getElementById('targetIpUdp').value = target[0] || '';
         document.getElementById('targetPortUdp').value = target[1] || '';
     }
+    const tabSeq = _routeTabsReset();
     _openRoutePanel();
     await _fillRouteSelects(app, proto, { lock: false });
+    _routeTabsLoaded(tabSeq, true);
 }
 
 let _routeMenuCard = null;
@@ -2423,8 +2582,10 @@ async function handleEdit(btn) {
         document.getElementById('targetIpUdp').value = target[0] || '';
         document.getElementById('targetPortUdp').value = target[1] || '';
     }
+    const tabSeq = _routeTabsReset();
     _openRoutePanel();
     await _fillRouteSelects(app, proto, { lock: true });
+    _routeTabsLoaded(tabSeq, true);
 }
 
 let _routeViewMode = tmPref('routeViewMode');
