@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-09 00:22-0500\n"
+"POT-Creation-Date: 2026-12-13 18:13-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/traefik-manager/"
@@ -12683,6 +12683,13 @@ msgstr ""
 msgid "This Browser"
 msgstr "Ce navigateur"
 
+#, python-format
+msgid ""
+"This IP changes when the container is recreated. Use the container name if "
+"Traefik shares a Docker network with it, or set the label %(label)s on the "
+"container instead."
+msgstr ""
+
 msgid ""
 "This action cannot be confirmed with an API key on this server. Use the web "
 "interface."
@@ -13317,6 +13324,11 @@ msgid "Traefik security advisory"
 msgstr "Avis de sécurité Traefik"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Traefik sends traffic to {address}"
+msgstr ""
+
+#. Used in the browser
 msgid "Traefik serves these itself. The dashboard, API and ping live here"
 msgstr ""
 "Traefik les sert lui-même. Le tableau de bord, l’API et le ping se trouvent "
@@ -13662,6 +13674,9 @@ msgstr "Utiliser le dépôt de l’hôte"
 
 msgid "Use a service"
 msgstr "Utiliser un service"
+
+msgid "Use another port"
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format

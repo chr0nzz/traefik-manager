@@ -215,6 +215,7 @@ shape. The key only takes effect when present, so older clients cannot flatten a
 | `targetIp` | string | Backend host, repeated per protocol - see below. Ignored when the matching `backendsJson*` field is sent |
 | `targetPort` | string | Backend port, repeated per protocol |
 | `serviceRef` | string | Reference an existing service instead of creating `<name>-service`. Writes only the router; target and load-balancing fields are ignored. A bare name must exist in the file config for that protocol (400 otherwise); a provider-qualified name (`svc@docker`) is written verbatim |
+| `detachServiceRef` | string | `true` on an edit: a router pointing at another provider's service (`svc@docker`) gets its own `<name>-service` from the posted backends. Ignored when `serviceRef` is sent and for file services |
 | `backendsJsonHttp` | string (JSON) | HTTP service definition - see [Multiple backends](#multiple-backends) below |
 | `backendsJsonTcp` | string (JSON) | TCP service definition |
 | `backendsJsonUdp` | string (JSON) | UDP service definition |
@@ -270,7 +271,7 @@ A save whose `backendsJson*` yields at least one valid server row is authoritati
 ::: tip Editing from a single-backend client
 A save that omits `backendsJson*` on an edit replaces only the **first** backend. Further backends, plus `sticky`, `healthCheck` and `priority`, are preserved, so the mobile app and older cached pages cannot wipe a multi-backend route.
 
-The same protection covers shared services: an edit that omits `serviceRef` on a router pointing at a shared or cross-provider service keeps the reference and ignores the posted target fields.
+The same protection covers shared services: an edit that omits `serviceRef` on a router pointing at a shared or cross-provider service keeps the reference and ignores the posted target fields, unless `detachServiceRef=true` is sent for a cross-provider service.
 :::
 
 ---
