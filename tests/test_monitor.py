@@ -155,7 +155,7 @@ def test_agent_down_and_back_up_is_edge_triggered(mon, monkeypatch):
                 return _Resp(200 if ok else 502)
         raise AssertionError('unexpected url %r' % url)
 
-    monkeypatch.setattr(monitor.requests, 'get', _get)
+    monkeypatch.setattr(monitor.http_ua.requests, 'get', _get)
     monkeypatch.setattr(monitor, '_agents', lambda: [
         {'id': 'vps1', 'name': 'VPS One', 'url': 'http://vps1.invalid:8080'},
         {'id': 'vps2', 'name': 'VPS Two', 'url': 'http://vps2.invalid:8080'},

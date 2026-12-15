@@ -414,6 +414,7 @@ before it costs you a config write.
 - Put TMA behind a reverse proxy (Traefik itself) with TLS for production use
 - `TMA_RATE_LIMIT` defaults to 300 req/min because TM makes many API calls per tab switch; lower it only if you need to restrict access
 - The `/health` endpoint is public (no auth required) - use it for uptime monitoring
+- The agent's requests to Traefik, Docker and CrowdSec send `User-Agent: traefik-manager-agent/<version>`
 
 ## Updating
 

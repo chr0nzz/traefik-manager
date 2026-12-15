@@ -6,8 +6,8 @@ import threading
 import time
 from urllib.parse import quote
 
-import requests
 
+from core import http_ua
 from core import agents_http as agents_http_mod
 from core import agents_store as agents_store_mod
 from core import certs as certs_mod
@@ -206,8 +206,8 @@ def _agents():
 
 def _agent_up(agent) -> bool:
     try:
-        resp = requests.get(str(agent.get('url') or '').rstrip('/') + '/health', timeout=AGENT_TIMEOUT,
-                            allow_redirects=False)
+        resp = http_ua.get(str(agent.get('url') or '').rstrip('/') + '/health', timeout=AGENT_TIMEOUT,
+                           allow_redirects=False)
         if 300 <= resp.status_code < 400:
             logger.warning(f"Agent {agent.get('name', '')}: {agents_http_mod.redirect_error(resp.status_code)}")
         return resp.status_code == 200

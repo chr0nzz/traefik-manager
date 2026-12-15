@@ -2,6 +2,8 @@ from urllib.parse import urljoin, urlparse
 
 import requests
 
+from core import http_ua
+
 TIMEOUT = 5
 
 DISCORD_COLORS = {'warning': 0xf0a500, 'error': 0xf85149, 'info': 0x58a6ff, 'success': 0x3fb950}
@@ -95,15 +97,15 @@ def _send_discord(channel, type_, title, msg, ts):
         'color': DISCORD_COLORS.get(type_, DISCORD_COLORS['info']),
         'footer': {'text': f'{DEFAULT_TITLE} - {ts}'},
     }]}
-    return _result(requests.post(_field(channel, 'url'), json=payload,
-                                 timeout=TIMEOUT, auth=_legacy_auth(channel)))
+    return _result(http_ua.post(_field(channel, 'url'), json=payload,
+                                timeout=TIMEOUT, auth=_legacy_auth(channel)))
 
 
 def _send_slack(channel, type_, title, msg, ts):
     icon = SLACK_ICONS.get(type_, ':bell:')
     payload = {'text': f'{icon} *{DEFAULT_TITLE}* - {msg}'}
-    return _result(requests.post(_field(channel, 'url'), json=payload,
-                                 timeout=TIMEOUT, auth=_legacy_auth(channel)))
+    return _result(http_ua.post(_field(channel, 'url'), json=payload,
+                                timeout=TIMEOUT, auth=_legacy_auth(channel)))
 
 
 def _send_ntfy(channel, type_, title, msg, ts):
@@ -112,20 +114,20 @@ def _send_ntfy(channel, type_, title, msg, ts):
         'X-Priority': '4' if type_ in ('warning', 'error') else '3',
         'X-Tags': NTFY_TAGS.get(type_, 'bell'),
     }
-    return _result(requests.post(_field(channel, 'url'), data=msg.encode('utf-8'),
-                                 headers=headers, timeout=TIMEOUT, auth=_legacy_auth(channel)))
+    return _result(http_ua.post(_field(channel, 'url'), data=msg.encode('utf-8'),
+                                headers=headers, timeout=TIMEOUT, auth=_legacy_auth(channel)))
 
 
 def _send_unifiedpush(channel, type_, title, msg, ts):
     payload = {'event': type_, 'source': titled('unifiedpush', title),
                'message': msg, 'timestamp': ts}
-    return _result(requests.post(_field(channel, 'url'), json=payload, timeout=TIMEOUT))
+    return _result(http_ua.post(_field(channel, 'url'), json=payload, timeout=TIMEOUT))
 
 
 def _send_generic(channel, type_, title, msg, ts):
     payload = {'event': type_, 'message': msg, 'timestamp': ts}
-    return _result(requests.post(_field(channel, 'url'), json=payload,
-                                 timeout=TIMEOUT, auth=_legacy_auth(channel)))
+    return _result(http_ua.post(_field(channel, 'url'), json=payload,
+                                timeout=TIMEOUT, auth=_legacy_auth(channel)))
 
 
 def gotify_url(base: str) -> str:
@@ -138,8 +140,8 @@ def _send_gotify(channel, type_, title, msg, ts):
         'message': msg,
         'priority': GOTIFY_PRIORITIES.get(type_, 3),
     }
-    resp = requests.post(gotify_url(_field(channel, 'url')), json=payload,
-                         headers={'X-Gotify-Key': _field(channel, 'token')}, timeout=TIMEOUT)
+    resp = http_ua.post(gotify_url(_field(channel, 'url')), json=payload,
+                        headers={'X-Gotify-Key': _field(channel, 'token')}, timeout=TIMEOUT)
     return _result(resp)
 
 
@@ -185,7 +187,7 @@ def _pushover_errors(resp):
 
 
 def _send_pushover(channel, type_, title, msg, ts):
-    resp = requests.post(PUSHOVER_URL, data=_pushover_body(channel, type_, title, msg), timeout=TIMEOUT)
+    resp = http_ua.post(PUSHOVER_URL, data=_pushover_body(channel, type_, title, msg), timeout=TIMEOUT)
     if resp.status_code >= 400:
         detail = _pushover_errors(resp)
         return False, detail or _http_error(resp)
@@ -199,8 +201,8 @@ def _send_pushover(channel, type_, title, msg, ts):
 
 def _send_pushbullet(channel, type_, title, msg, ts):
     payload = {'type': 'note', 'title': _title_of(title), 'body': msg}
-    resp = requests.post(PUSHBULLET_URL, json=payload,
-                         headers={'Access-Token': _field(channel, 'token')}, timeout=TIMEOUT)
+    resp = http_ua.post(PUSHBULLET_URL, json=payload,
+                        headers={'Access-Token': _field(channel, 'token')}, timeout=TIMEOUT)
     return _result(resp)
 
 
@@ -228,8 +230,8 @@ def _send_telegram(channel, type_, title, msg, ts):
     }
     if type_ in ('info', 'success'):
         payload['disable_notification'] = True
-    resp = requests.post(f'https://api.telegram.org/bot{token}/sendMessage',
-                         json=payload, timeout=TIMEOUT)
+    resp = http_ua.post(f'https://api.telegram.org/bot{token}/sendMessage',
+                        json=payload, timeout=TIMEOUT)
     return _result(resp)
 
 

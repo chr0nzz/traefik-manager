@@ -5,6 +5,7 @@ from urllib.parse import unquote, urlsplit
 
 import requests
 
+from core import http_ua
 from core import config, i18n
 from core import settings as settings_mod
 
@@ -105,7 +106,7 @@ def _agent_request(agent: dict, method: str, path: str, **kwargs):
     headers = kwargs.pop('headers', {})
     headers['X-Api-Key'] = str(agent.get('api_key', '') or '').strip()
     kwargs['allow_redirects'] = False
-    resp = requests.request(method, url, headers=headers, timeout=15, **kwargs)
+    resp = http_ua.request(method, url, headers=headers, timeout=15, **kwargs)
     if 300 <= resp.status_code < 400:
         raise AgentRedirect(resp.status_code)
     return resp
