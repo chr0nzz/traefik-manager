@@ -42,13 +42,16 @@ def test_a_save_problem_opens_the_tab_with_the_field():
     assert body.index("_routeTabReveal(document.getElementById('stMaxVersion'))") < body.index("getElementById('stMaxVersion')?.scrollIntoView")
 
 
-def test_the_tabs_reuse_the_settings_tab_style():
+def test_the_tabs_reuse_the_backend_toggle_style():
     html = _read('templates', 'modals', 'route_modal.html')
     tabs = re.findall(r'<button[^>]*role="tab"[^>]*>', html)
     assert len(tabs) == 4
-    assert all('class="auth-sub-tab route-tab"' in tab for tab in tabs)
+    assert all('class="proto-btn proto-btn-sm route-tab"' in tab for tab in tabs)
+    assert 'auth-sub-tab' not in ''.join(tabs)
     css = _read('static', 'css', 'app.css')
+    assert '.proto-btn.proto-btn-sm { padding: 4px 12px; font-size: 11px; border-radius: 6px; }' in css
     assert '.route-tabs { display: flex;' in css and 'overflow-x: auto' in css
+    assert '.route-tabs .auth-sub-tab' not in css
     assert '.route-tab-off { display: none !important; }' in css
 
 

@@ -119,14 +119,14 @@ A router with a `tls` block only matches HTTPS connections. Plain http on an ent
 
 ### Option tabs
 
-On HTTP routes, the fields after Pass Host Header sit in tabs. TCP and UDP routes have no tabs.
+On HTTP routes, the fields after Pass Host Header and Cert Resolver sit in tabs. TCP and UDP routes have no tabs.
 
 | Tab | Fields |
 |---|---|
 | Backend TLS | Skip TLS Verification, Backend server name (SNI), Backend certificate names, Backend TLS versions, cipher suites, curve preferences |
 | Timeouts | Router timeouts, Backend timeouts, Optimize for streaming |
 | Headers | Security headers preset |
-| Certificate | Request wildcard certificate, Cert Resolver, TLS Options Profile |
+| Certificate | Request wildcard certificate, TLS Options Profile. Hidden while Cert Resolver is **No TLS** |
 
 | Behaviour | |
 |---|---|

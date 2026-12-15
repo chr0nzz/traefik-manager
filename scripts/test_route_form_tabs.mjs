@@ -216,17 +216,20 @@ Object.defineProperty(El.prototype, 'textContent', { get() { return this.text; }
 
 loadTemplate();
 const http = byId.httpSection;
+const allPanelsOf = () => [...doc.querySelectorAll('.route-tab-panel')];
 const strip = byId.routeTabs;
 check('the tab strip is a tablist inside the HTTP section', [strip.getAttribute('role'), http.contains(strip)], ['tablist', true]);
-check('the tab strip comes right after Pass Host Header',
-    strip.parentElement.children[strip.parentElement.children.indexOf(strip) - 1].contains(byId.passHostHeader), true);
+const stripAt = strip.parentElement.children.indexOf(strip);
+check('Pass Host Header, then Cert Resolver, then the tab strip',
+    [strip.parentElement.children[stripAt - 2].contains(byId.passHostHeader), strip.parentElement.children[stripAt - 1].contains(byId.certResolver)], [true, true]);
+check('Cert Resolver is in no tab', allPanelsOf().some(p => p.contains(byId.certResolver)), false);
 check('no form field sits in the tab strip', strip.querySelectorAll('input, select, textarea').length, 0);
 
 const MAP = {
     routeTabTls: ['httpSkipVerifyRow', 'insecureSkipVerify', 'httpServerNameRow', 'backendServerName', 'peerCertSans', 'stMinVersion', 'stMaxVersion', 'stCipherSuites', 'stCurvePreferences', 'httpBackendTls', 'httpBackendCurves', 'stTlsWarn'],
     routeTabTimeouts: ['httpRouterTimeouts38', 'routerReadTimeout', 'routerWriteTimeout', 'httpBackend38', 'backendReadTimeout', 'backendWriteTimeout', 'streamingPresetSection', 'streamingEnabled'],
     routeTabHeaders: ['headersPresetSection', 'hpEnabled', 'hp_hsts', 'hp_referrer'],
-    routeTabCert: ['wildcardCheckboxRow', 'wildcardFields', 'tlsWildcardMain', 'tlsWildcardSans', 'certResolver', 'wildcardSection', 'tlsOptionsProfileSelect'],
+    routeTabCert: ['wildcardCheckboxRow', 'wildcardFields', 'tlsWildcardMain', 'tlsWildcardSans', 'wildcardSection', 'tlsOptionsProfileSelect'],
 };
 for (const [tabId, ids] of Object.entries(MAP)) {
     const tab = byId[tabId];
@@ -243,7 +246,13 @@ check('everything after the strip in the HTTP section is in a panel', afterStrip
 check('TCP and UDP have no tabs', [byId.tcpSection, byId.udpSection].map(s => s.querySelectorAll('.route-tab-panel, .route-tab').length), [0, 0]);
 check('the 3.8 names box shares the timeouts gate', routes.includes("const _ROUTE_38_TWIN = { httpBackend38: 'httpBackendSans38' }"), true);
 
-check('HTTP field names keep their order', http.all().filter(e => ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.tagName) && e.name).map(e => e.name), PINNED_HTTP_NAMES);
+const byName = names => names.reduce((acc, n, i) => { (acc[n] = acc[n] || []).push(i); return acc; }, {});
+const grouped = names => Object.fromEntries(Object.entries(byName(names)).map(([n, idx]) => [n, idx.length]).sort());
+const httpNames = http.all().filter(e => ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.tagName) && e.name).map(e => e.name);
+check('HTTP sends the same field names, each as often as on dev', grouped(httpNames), grouped(PINNED_HTTP_NAMES));
+check('only Cert Resolver moved', httpNames.filter(n => n !== 'certResolver'), PINNED_HTTP_NAMES.filter(n => n !== 'certResolver'));
+const allNamed = doc.all().filter(e => ['SELECT'].includes(e.tagName) && e.name === 'certResolver').map(e => e.id);
+check('the HTTP resolver still comes before the TCP one, the server reads them by position', allNamed, ['certResolver', 'certResolverTcp']);
 
 await openForm(null);
 check('new route: no tab open', [api.open(), openPanels()], ['', []]);
@@ -254,7 +263,7 @@ await openForm({ serverName: 'b.example.com', wildcard: true });
 check('edit: dots on the tabs with values', tabsState(), ['on+dot', 'on', 'on', 'on+dot']);
 check('edit: opens the first tab with values', [api.open(), openPanels()], ['routeTabTls', ['routePanelTls', 'routePanelTlsCerts']]);
 check('edit: the open tab is selected', ['aria-selected', 'aria-expanded'].map(a => byId.routeTabTls.getAttribute(a)), ['true', 'true']);
-check('edit: the open tab is active', byId.routeTabTls.classList.contains('active'), true);
+check('edit: the open tab is active', [byId.routeTabTls.classList.contains('active-http'), byId.routeTabTimeouts.classList.contains('active-http')], [true, false]);
 
 await openForm({ hp: true });
 check('edit with only headers opens Headers', api.open(), 'routeTabHeaders');
@@ -295,10 +304,10 @@ await openForm(null);
 byId.certResolver.children.push(new El('option', { value: 'le' }));
 byId.certResolver.value = 'le';
 api._routeTabsRefresh();
-check('the default resolver is not a value', tabsState()[3], 'on');
+check('a resolver is not a value of the Certificate tab', tabsState()[3], 'on');
 byId.certResolver.value = '__disabled__';
 dispatch(byId.certResolver, 'change');
-check('No TLS when the default is a resolver shows a dot', tabsState()[3], 'on+dot');
+check('changing the resolver adds no dot', tabsState()[3], 'on');
 api.cfg.resolvers.length = 0;
 
 await openForm(null, { version: '3.6.9', streamingHidden: true });
@@ -320,7 +329,7 @@ check('service reference: Backend TLS hidden, Timeouts keeps router timeouts, He
 await openForm(null, { refMode: true, streamingHidden: true, version: '3.7.0' });
 check('service reference on 3.7: Timeouts disabled with a hint', [tabsState()[1], hintText('routeTabTimeouts')], ['disabled', 'Traefik 3.8+']);
 await openForm(null, { noTls: true });
-check('No TLS: Certificate still shows the resolver', tabsState()[3], 'on');
+check('No TLS: Certificate has nothing to show and is hidden', tabsState()[3], 'hidden');
 
 await openForm(null);
 api._routeTabClick(byId.routeTabTls);

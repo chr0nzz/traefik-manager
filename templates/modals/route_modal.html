@@ -205,11 +205,22 @@
                         </div>
                         <span class="tm-info-btn" data-tip="{{ _('Forward the original Host header to the backend. Disable if the backend needs to see its own hostname.') }}"><i class="ph-bold ph-info"></i></span>
                     </div>
+                    <div>
+                        <label>{{ _('Cert Resolver') }}</label>
+                        <select name="certResolver" id="certResolver" class="input-field" onchange="toggleWildcardSection(this.value)">
+                            <option value="__disabled__">{{ _('No TLS') }}</option>
+                            {% for r in cert_resolvers %}
+                            <option value="{{ r }}">{{ r }}</option>
+                            {% endfor %}
+                            <option value="__none__">{{ _('None (external / custom cert)') }}</option>
+                        </select>
+                        <p id="tlsPlainEpNote" class="text-xs mt-2" style="display:none;color:var(--yellow)"></p>
+                    </div>
                     <div id="routeTabs" class="route-tabs" role="tablist" aria-label="{{ _('More route options') }}">
-                        <button type="button" class="auth-sub-tab route-tab" id="routeTabTls" role="tab" aria-selected="false" aria-expanded="false" aria-controls="routePanelTls routePanelTlsCerts" tabindex="0" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)"><i class="ph-bold ph-lock-key"></i> {{ _('Backend TLS') }}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{ _('has values') }}</span><span class="route-tab-hint"></span></button>
-                        <button type="button" class="auth-sub-tab route-tab" id="routeTabTimeouts" role="tab" aria-selected="false" aria-expanded="false" aria-controls="routePanelTimeouts routePanelStreaming" tabindex="-1" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)"><i class="ph-bold ph-timer"></i> {{ _('Timeouts') }}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{ _('has values') }}</span><span class="route-tab-hint"></span></button>
-                        <button type="button" class="auth-sub-tab route-tab" id="routeTabHeaders" role="tab" aria-selected="false" aria-expanded="false" aria-controls="routePanelHeaders" tabindex="-1" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)"><i class="ph-bold ph-list-bullets"></i> {{ pgettext('setting', 'Headers') }}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{ _('has values') }}</span><span class="route-tab-hint"></span></button>
-                        <button type="button" class="auth-sub-tab route-tab" id="routeTabCert" role="tab" aria-selected="false" aria-expanded="false" aria-controls="routePanelCert" tabindex="-1" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)"><i class="ph-bold ph-certificate"></i> {{ _('Certificate') }}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{ _('has values') }}</span><span class="route-tab-hint"></span></button>
+                        <button type="button" class="proto-btn proto-btn-sm route-tab" id="routeTabTls" role="tab" aria-selected="false" aria-expanded="false" aria-controls="routePanelTls routePanelTlsCerts" tabindex="0" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)">{{ _('Backend TLS') }}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{ _('has values') }}</span><span class="route-tab-hint"></span></button>
+                        <button type="button" class="proto-btn proto-btn-sm route-tab" id="routeTabTimeouts" role="tab" aria-selected="false" aria-expanded="false" aria-controls="routePanelTimeouts routePanelStreaming" tabindex="-1" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)">{{ _('Timeouts') }}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{ _('has values') }}</span><span class="route-tab-hint"></span></button>
+                        <button type="button" class="proto-btn proto-btn-sm route-tab" id="routeTabHeaders" role="tab" aria-selected="false" aria-expanded="false" aria-controls="routePanelHeaders" tabindex="-1" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)">{{ pgettext('setting', 'Headers') }}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{ _('has values') }}</span><span class="route-tab-hint"></span></button>
+                        <button type="button" class="proto-btn proto-btn-sm route-tab" id="routeTabCert" role="tab" aria-selected="false" aria-expanded="false" aria-controls="routePanelCert" tabindex="-1" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)">{{ _('Certificate') }}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{ _('has values') }}</span><span class="route-tab-hint"></span></button>
                     </div>
                     <div id="routePanelTls" class="route-tab-panel route-tab-off" role="tabpanel" aria-labelledby="routeTabTls">
                     <div id="httpSkipVerifyRow" class="flex items-center justify-between">
@@ -382,17 +393,6 @@
                             </div>
                             <textarea name="tlsWildcardSans" id="tlsWildcardSans" class="input-field font-mono text-sm" rows="2" placeholder="*.example.com"></textarea>
                         </div>
-                    </div>
-                    <div>
-                        <label>{{ _('Cert Resolver') }}</label>
-                        <select name="certResolver" id="certResolver" class="input-field" onchange="toggleWildcardSection(this.value)">
-                            <option value="__disabled__">{{ _('No TLS') }}</option>
-                            {% for r in cert_resolvers %}
-                            <option value="{{ r }}">{{ r }}</option>
-                            {% endfor %}
-                            <option value="__none__">{{ _('None (external / custom cert)') }}</option>
-                        </select>
-                        <p id="tlsPlainEpNote" class="text-xs mt-2" style="display:none;color:var(--yellow)"></p>
                     </div>
                     <div id="wildcardSection" style="display:none">
                         <div class="flex items-center justify-between mb-1">

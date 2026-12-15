@@ -702,7 +702,7 @@ const _ROUTE_TABS = [
     { tab: 'routeTabTimeouts', panels: ['routePanelTimeouts', 'routePanelStreaming'],
       fields: ['routerReadTimeout', 'routerWriteTimeout', 'backendReadTimeout', 'backendWriteTimeout', 'streamingEnabled'] },
     { tab: 'routeTabHeaders', panels: ['routePanelHeaders'], fields: ['hpEnabled'] },
-    { tab: 'routeTabCert', panels: ['routePanelCert'], fields: ['wildcardCheckbox', 'certResolver', 'tlsOptionsProfileSelect'] },
+    { tab: 'routeTabCert', panels: ['routePanelCert'], fields: ['wildcardCheckbox', 'tlsOptionsProfileSelect'] },
 ];
 let _routeTabOpen = '';
 let _routeTabSeq = 0;
@@ -719,7 +719,6 @@ function _routeTabShown(el, stop) {
 function _routeTabFieldSet(el) {
     if (!el || el.disabled) return false;
     if (el.type === 'checkbox') return !!el.checked;
-    if (el.id === 'certResolver') return el.value !== ((!_activeAgent && availableCertResolvers.length > 0) ? availableCertResolvers[0] : '__disabled__');
     return String(el.value || '').trim() !== '';
 }
 
@@ -757,7 +756,7 @@ function _routeTabsPaint() {
         const tab = document.getElementById(def.tab);
         if (!tab) return;
         const open = def.tab === _routeTabOpen;
-        tab.classList.toggle('active', open);
+        tab.classList.toggle('active-http', open);
         tab.setAttribute('aria-selected', open ? 'true' : 'false');
         tab.setAttribute('aria-expanded', open ? 'true' : 'false');
         tab.tabIndex = tab === focusTab ? 0 : -1;
