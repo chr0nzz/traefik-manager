@@ -35,7 +35,7 @@ Go to **Settings → Authentication → OIDC / SSO** and fill in:
 
 | Field | Description |
 |-------|-------------|
-| Provider URL | Issuer URL of your OIDC provider (without `/.well-known/...`). Must match the `issuer` in its discovery document, apart from a trailing `/`. Redirects are not followed |
+| Provider URL | Issuer URL of your OIDC provider (without `/.well-known/...`). Must match the `issuer` in its discovery document, apart from a trailing `/` (see Microsoft Entra ID below). Redirects are not followed |
 | Client ID | The client ID from your provider |
 | Client Secret | The client secret (stored encrypted at rest) |
 | Display Name | Label shown on the login button, e.g. `Keycloak` |
@@ -95,7 +95,7 @@ Notes:
 
 | Field | Value |
 |---|---|
-| Provider URL | `https://login.microsoftonline.com/<tenant-id>/v2.0` (the directory ID, not `common`, `organizations` or a domain name) |
+| Provider URL | `https://login.microsoftonline.com/<tenant-id>/v2.0` with the directory ID (recommended). Domain tenant URLs such as `https://login.microsoftonline.com/contoso.com` also work. `common` and `organizations` are not supported |
 
 ### Keycloak
 

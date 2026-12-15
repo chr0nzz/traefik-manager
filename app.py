@@ -8293,6 +8293,24 @@ def _oidc_issuer_matches(issuer, provider_url) -> bool:
     return bool(issuer) and str(issuer).rstrip('/') == str(provider_url or '').rstrip('/')
 
 
+_ENTRA_HOSTS = ('login.microsoftonline.com',)
+_ENTRA_GUID = r'([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})'
+_ENTRA_ISSUER = re.compile(rf'https://login\.microsoftonline\.com/{_ENTRA_GUID}/v2\.0|https://sts\.windows\.net/{_ENTRA_GUID}/')
+
+
+def _oidc_entra_tenant(issuer, provider_url) -> str:
+    if not isinstance(issuer, str):
+        return ''
+    try:
+        parsed = urlparse(str(provider_url or ''))
+    except ValueError:
+        return ''
+    if parsed.scheme != 'https' or parsed.netloc.lower() not in _ENTRA_HOSTS:
+        return ''
+    match = _ENTRA_ISSUER.fullmatch(issuer)
+    return (match.group(1) or match.group(2)) if match else ''
+
+
 def _oidc_discovery(provider_url: str) -> dict:
     disc = http_ua.get(f"{provider_url}/.well-known/openid-configuration", timeout=5, allow_redirects=False)
     if disc.status_code >= 300:
@@ -8301,6 +8319,10 @@ def _oidc_discovery(provider_url: str) -> dict:
     if not isinstance(cfg, dict):
         raise ValueError('discovery document is not a JSON object')
     if not _oidc_issuer_matches(cfg.get('issuer'), provider_url):
+        if _oidc_entra_tenant(cfg.get('issuer'), provider_url):
+            logger.info("OIDC accepted the Microsoft Entra issuer %s for %s, the tenant ID URL is recommended",
+                        cfg.get('issuer'), provider_url)
+            return cfg
         raise ValueError(f"discovery issuer {cfg.get('issuer')!r} does not match the provider URL {provider_url!r}")
     return cfg
 
@@ -8649,6 +8671,20 @@ def api_test_oidc():
                                ssrf=_ssrf_ok)
         resp.raise_for_status()
         cfg = resp.json()
+        if not isinstance(cfg, dict):
+            raise ValueError('discovery document is not a JSON object')
+        tenant = ''
+        if not _oidc_issuer_matches(cfg.get('issuer'), url):
+            if getattr(resp, 'url', '') == f"{url}/.well-known/openid-configuration":
+                tenant = _oidc_entra_tenant(cfg.get('issuer'), url)
+        if tenant:
+            return jsonify({
+                'ok': True,
+                'issuer': cfg.get('issuer'),
+                'checked': 'discovery only',
+                'note': gettext('Provider reachable. Using https://login.microsoftonline.com/%(tenant)s/v2.0 '
+                                'as the Provider URL is recommended.', tenant=tenant),
+            })
         if not _oidc_issuer_matches(cfg.get('issuer'), url):
             return jsonify({'ok': False, 'error': gettext(
                 'The provider URL must match the issuer in the discovery document: %(issuer)s',
