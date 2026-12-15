@@ -596,6 +596,55 @@ const _ROUTE_38 = {
     httpBackend38: ['backendReadTimeout', 'backendWriteTimeout', 'peerCertSans'],
 };
 let _route38Seq = 0;
+const _ROUTE_TP_TLS = ['stMinVersion', 'stMaxVersion', 'stCipherSuites', 'stCurvePreferences'];
+let _routeTpTlsFull = false;
+
+function _routeTpTlsWarn() {
+    const warn = document.getElementById('stTlsWarn');
+    if (!warn) return;
+    const min = document.getElementById('stMinVersion');
+    const curves = document.getElementById('stCurvePreferences');
+    const on = !!min && !min.disabled && _tpTlsStrict(min.value, curves && !curves.disabled ? curves.value : '');
+    warn.style.display = on ? '' : 'none';
+}
+
+function _gateRouteTpTls(parts) {
+    _routeTpTlsFull = _hasTransportTls(parts);
+    _gate38(document.getElementById('httpBackendTls'), _atLeast37(parts));
+    _gate38(document.getElementById('httpBackendCurves'), _routeTpTlsFull);
+    _routeTpTlsWarn();
+}
+
+function _fillRouteTpTls(values) {
+    _ROUTE_TP_TLS.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const value = Array.isArray(values[id]) ? values[id].join('\n') : String(values[id] || '');
+        if (el.tagName === 'SELECT') {
+            [...el.options].filter(o => o.dataset.tpExtra).forEach(o => o.remove());
+            if (value && ![...el.options].some(o => o.value === value)) {
+                const opt = document.createElement('option');
+                opt.value = value;
+                opt.textContent = value;
+                opt.dataset.tpExtra = '1';
+                el.appendChild(opt);
+            }
+        }
+        el.value = value;
+        if (!el.dataset.tpBound) {
+            el.dataset.tpBound = '1';
+            el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', _routeTpTlsWarn);
+        }
+    });
+}
+
+function _routeTpTlsProblem() {
+    if (currentProto !== 'http' || _routeTpTlsFull) return '';
+    const min = document.getElementById('stMinVersion');
+    const max = document.getElementById('stMaxVersion');
+    if (min && !min.disabled && min.value && max && !max.value) return t('This Traefik version needs a maximum TLS version too');
+    return '';
+}
 
 async function _applyRoute38(app) {
     const seq = ++_route38Seq;
@@ -608,9 +657,14 @@ async function _applyRoute38(app) {
         const el = document.getElementById(id);
         if (el) el.value = Array.isArray(values[id]) ? values[id].join('\n') : (values[id] || '');
     });
+    _fillRouteTpTls(values);
     gate(false);
+    _gateRouteTpTls(null);
     const parts = await _traefikVersionParts();
-    if (seq === _route38Seq) gate(_atLeast38(parts));
+    if (seq === _route38Seq) {
+        gate(_atLeast38(parts));
+        _gateRouteTpTls(parts);
+    }
 }
 
 function _routerTimeoutRows(app, liveRouter) {
@@ -809,6 +863,12 @@ async function saveRouteAjax(event) {
     if (_httpRouteMissingDomain()) {
         showToast(t('Select at least one domain for this route'), 'error');
         document.getElementById('domainChips')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        return;
+    }
+    const tpTlsProblem = _routeTpTlsProblem();
+    if (tpTlsProblem) {
+        showToast(tpTlsProblem, 'error');
+        document.getElementById('stMaxVersion')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
         return;
     }
     const btn = form.querySelector('button[type=submit]');
@@ -2798,6 +2858,9 @@ function renderDetailPanel(app, protocol, liveRouter, liveService, entrypoints, 
         ...(app.serverName ? [[t('Backend server name (SNI)'), app.serverName, false]] : []),
         ...(app.backendReadTimeout || app.backendWriteTimeout ? [[t('Backend timeouts'), t('read {read}, write {write}', { read: app.backendReadTimeout || '-', write: app.backendWriteTimeout || '-' }), false]] : []),
         ...((app.peerCertSans || []).length ? [[t('Backend certificate names'), app.peerCertSans.join(', '), false]] : []),
+        ...(app.stMinVersion || app.stMaxVersion ? [[t('Backend TLS versions'), _esc(t('min {min}, max {max}', { min: app.stMinVersion || '-', max: app.stMaxVersion || '-' })), true]] : []),
+        ...((app.stCipherSuites || []).length ? [[t('Backend cipher suites'), _dList(app.stCipherSuites, 'd-on'), true]] : []),
+        ...((app.stCurvePreferences || []).length ? [[t('Backend curve preferences'), _dList(app.stCurvePreferences, 'd-on'), true]] : []),
         ...(app.containerAddr ? [[tc('label', 'Container'), app.containerAddr, false]] : []),
         ...svcServerRows,
     ];

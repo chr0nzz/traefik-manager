@@ -104,6 +104,9 @@ Click **Add Route** in the top bar. Fields marked with a protocol apply to that 
 | Router timeouts | *(HTTP, Traefik 3.8+)* Replaces the entry point's `respondingTimeouts` for this route. The read timeout must not be longer than the write timeout. Leave the write timeout empty or `0` on routes that stream responses. |
 | Backend timeouts | *(HTTP, Traefik 3.8+)* `readTimeout` and `writeTimeout` under `forwardingTimeouts` on the `<service>-transport`: the connection to the backend closes when nothing is read or written for that long. |
 | Backend certificate names | *(HTTP, Traefik 3.8+)* One per line, written as `peerCertSANs` on the same transport. A value with a colon is matched as a URI, anything else as a DNS name. |
+| Backend TLS versions | *(HTTP, Traefik 3.7+)* `minVersion` and `maxVersion` on the same transport. Before Traefik 3.7.22, and on 3.8.0 and 3.8.1, set a maximum too. |
+| Backend cipher suites | *(HTTP, Traefik 3.7+)* One per line, written as `cipherSuites` on the same transport. Only applies to TLS 1.0-1.2. |
+| Backend curve preferences | *(HTTP, Traefik 3.7.22+ or 3.8.2+)* One per line, written as `curvePreferences` on the same transport, e.g. `X25519MLKEM768`. A minimum of TLS 1.3 or only post-quantum curves refuses backends that do not support them. |
 | Security headers preset | *(HTTP)* Generates a tool-managed `<route>-headers` middleware and attaches it. See [Security headers preset](#security-headers-preset). |
 | Optimize for streaming | *(HTTP)* Sets long `forwardingTimeouts` and forces `passHostHeader`, for media servers. See [Streaming preset](#streaming-preset). |
 | Config File | Shown when multiple config files are mounted (`CONFIG_DIR` / `CONFIG_PATHS`). Pick an existing file, or **+ New file…** to name one - it is created in `CONFIG_DIR`, with `.yml` added if you omit it. |

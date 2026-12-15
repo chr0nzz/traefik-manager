@@ -305,7 +305,15 @@ def _route_38_fields(router: dict, transport: dict) -> dict:
         'backendWriteTimeout': _text(backend_t.get('writeTimeout')),
         'peerCertSans': [str(s['value']) for s in (sans if isinstance(sans, list) else [])
                          if isinstance(s, dict) and s.get('value')],
+        'stMinVersion': _text(transport.get('minVersion')),
+        'stMaxVersion': _text(transport.get('maxVersion')),
+        'stCipherSuites': _text_list(transport.get('cipherSuites')),
+        'stCurvePreferences': _text_list(transport.get('curvePreferences')),
     }
+
+
+def _text_list(value) -> list:
+    return [str(v) for v in value if v is not None] if isinstance(value, list) else []
 
 
 def _build_apps(config, config_file='', extra_http_svcs=None, extra_tcp_svcs=None, extra_udp_svcs=None, api_svc_urls=None, agent_id='',

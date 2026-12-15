@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-13 18:13-0500\n"
+"POT-Creation-Date: 2026-12-15 11:09-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -80,6 +80,10 @@ msgstr ""
 msgid "%(claimed)s already belongs to %(claimed2)s. Pick a different name"
 msgstr ""
 "%(claimed)s 이름은 이미 %(claimed2)s에 속해 있습니다. 다른 이름을 선택하세요"
+
+#, python-format
+msgid "%(field)s must be a list of names"
+msgstr ""
 
 #, python-format
 msgid ""
@@ -450,6 +454,7 @@ msgstr "(없음)"
 msgid "(one CIDR or IP per line)"
 msgstr "(한 줄에 CIDR 또는 IP 하나씩)"
 
+#. Used in the browser
 msgid "(one per line)"
 msgstr "(한 줄에 하나씩)"
 
@@ -1779,6 +1784,14 @@ msgid "Back to the alert stream, the primary view"
 msgstr "기본 보기인 경고 스트림으로 돌아가기"
 
 #. Used in the browser
+msgid "Backend TLS versions"
+msgstr ""
+
+#, python-format
+msgid "Backend TLS versions %(optional)s"
+msgstr ""
+
+#. Used in the browser
 msgid "Backend URL"
 msgstr "백엔드 URL"
 
@@ -1794,6 +1807,22 @@ msgstr "백엔드 인증서 이름 %(one_per_line)s"
 msgid "Backend certificate names must be hostnames or URIs, got %(value)s"
 msgstr ""
 "백엔드 인증서 이름은 호스트 이름 또는 URI여야 합니다. 입력값: %(value)s"
+
+#. Used in the browser
+msgid "Backend cipher suites"
+msgstr ""
+
+#, python-format
+msgid "Backend cipher suites %(one_per_line)s"
+msgstr ""
+
+#. Used in the browser
+msgid "Backend curve preferences"
+msgstr ""
+
+#, python-format
+msgid "Backend curve preferences %(one_per_line)s"
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -1881,6 +1910,10 @@ msgstr "백엔드"
 msgctxt "setting"
 msgid "Backends"
 msgstr "백엔드"
+
+#. Used in the browser
+msgid "Backends without TLS 1.3 or a post-quantum key exchange are refused."
+msgstr ""
 
 #, python-format
 msgid "Backup created (%(num)d file)"
@@ -3429,6 +3462,7 @@ msgstr "조치를 읽지 못했습니다"
 msgid "Decisions were not read"
 msgstr "조치를 읽지 않았습니다"
 
+#. Used in the browser
 msgctxt "option"
 msgid "Default"
 msgstr "기본값"
@@ -6340,6 +6374,7 @@ msgstr "최대 응답 본문 %(bytes)s"
 msgid "Max Response Body Size %(bytes_optional_traefik)s"
 msgstr "최대 응답 본문 크기 %(bytes_optional_traefik)s"
 
+#. Used in the browser
 msgid "Max TLS Version"
 msgstr "최대 TLS 버전"
 
@@ -6359,6 +6394,9 @@ msgstr "호스트당 최대 유휴 연결 수 {optional}"
 #, python-format
 msgid "Max recorded body %(bytes)s"
 msgstr "기록할 최대 본문 %(bytes)s"
+
+msgid "Max: default"
+msgstr ""
 
 msgid "Maximum of 10 API keys reached"
 msgstr "API 키 최대 개수(10개)에 도달했습니다"
@@ -6470,6 +6508,7 @@ msgstr "미들웨어 {span}"
 msgid "Min Response Body Bytes %(responses_smaller_than)s"
 msgstr "최소 응답 본문 바이트 %(responses_smaller_than)s"
 
+#. Used in the browser
 msgid "Min TLS Version"
 msgstr "최소 TLS 버전"
 
@@ -6481,6 +6520,9 @@ msgstr "최소 버전"
 #, python-brace-format
 msgid "Min duration filter {optional}"
 msgstr "최소 기간 필터 {optional}"
+
+msgid "Min: default"
+msgstr ""
 
 msgid "Minimum severity"
 msgstr "최소 심각도"
@@ -10930,6 +10972,10 @@ msgstr "스트림 라우터"
 msgid "Stream the request body to the mirrors"
 msgstr "요청 본문을 미러로 스트리밍"
 
+#. Used in the browser
+msgid "Strict HTTP servers transports"
+msgstr ""
+
 msgid "Strip Prefix"
 msgstr "접두사 제거"
 
@@ -11033,6 +11079,10 @@ msgstr "TCP / UDP 라우터"
 
 msgid "TCP middlewares support only ipAllowList and inFlightConn"
 msgstr "TCP 미들웨어는 ipAllowList와 inFlightConn만 지원합니다"
+
+#. Used in the browser
+msgid "TCP servers transport defaults"
+msgstr ""
 
 #. Used in the browser
 msgctxt "label"
@@ -11648,6 +11698,9 @@ msgstr ""
 "제 값으로 바꿔야 합니다. 편집기에서 미들웨어를 편집하여 모든 %(marker)s 자리 "
 "표시자를 바꾸세요."
 
+msgid "The minimum TLS version must not be above the maximum TLS version"
+msgstr ""
+
 msgid ""
 "The name Traefik sends as SNI and checks the backend certificate against. "
 "Use it when the backend serves its certificate for a different name than the "
@@ -12134,6 +12187,10 @@ msgid ""
 "container instead."
 msgstr ""
 
+#. Used in the browser
+msgid "This Traefik version needs a maximum TLS version too"
+msgstr ""
+
 msgid ""
 "This action cannot be confirmed with an API key on this server. Use the web "
 "interface."
@@ -12398,6 +12455,42 @@ msgstr "트레이싱 {otlp}"
 msgctxt "notification category"
 msgid "Traefik"
 msgstr "Traefik"
+
+msgid ""
+"Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
+"defaults. Adds cipherSuites via a named serversTransport."
+msgstr ""
+
+msgid ""
+"Traefik 3.7+. The TLS versions Traefik accepts from the backend. Before "
+"Traefik 3.7.22, and on 3.8.0 and 3.8.1, set a maximum too. Adds minVersion "
+"and maxVersion via a named serversTransport."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Traefik 3.7.22+ or 3.8.2+. Routers whose servers transport has invalid TLS "
+"options are put in error instead of using the default TLS settings. "
+"Recommended."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Traefik 3.7.22+ or 3.8.2+. TLS settings for TCP backends with TLS on, when "
+"the service has no servers transport of its own."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Traefik 3.7.22+ or 3.8.2+. TLS settings for backends of HTTP services "
+"without their own servers transport."
+msgstr ""
+
+msgid ""
+"Traefik 3.7.22+ or 3.8.2+. The key exchanges Traefik offers the backend, "
+"e.g. X25519MLKEM768. Leave empty to use Traefik defaults. Adds "
+"curvePreferences via a named serversTransport."
+msgstr ""
 
 msgid ""
 "Traefik 3.8+. Closes the connection to the backend when nothing is read or "
@@ -12942,6 +13035,10 @@ msgstr "알 수 없는 섹션: %(section)s"
 
 msgid "Unknown server"
 msgstr "알 수 없는 서버"
+
+#, python-format
+msgid "Unknown value for %(field)s: %(value)s"
+msgstr ""
 
 #. Used in the browser
 msgid ""
@@ -14617,6 +14714,11 @@ msgstr "미들웨어"
 #. Used in the browser
 msgid "middlewares could not be read from the Traefik API"
 msgstr "Traefik API에서 미들웨어를 읽지 못했습니다"
+
+#. Used in the browser
+#, python-brace-format
+msgid "min {min}, max {max}"
+msgstr ""
 
 #, python-format
 msgid "min_severity must be one of: %(channel_severities)s"

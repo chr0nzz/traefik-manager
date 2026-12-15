@@ -1601,6 +1601,112 @@ function _renderStaticObservability(metrics, tracing, ping) {
     const te = document.getElementById('sfTraceEndpoint'); if (te) te.value = t.otlp?.http?.endpoint || '';
 }
 
+function _sfTpTlsFields(prefix, tip) {
+    const versions = label => `<option value="">${label}</option>` + ['10', '11', '12', '13']
+        .map(v => `<option value="VersionTLS${v}">TLS ${v[0]}.${v[1]}</option>`).join('');
+    return `<div id="${prefix}TlsBox" class="space-y-3" style="display:none">
+                <p class="text-xs" style="color:var(--muted)">${tip}</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs block mb-1" style="color:var(--muted)">${th('Min TLS Version')}</label>
+                        <select id="${prefix}MinVersion" class="input-field text-sm" disabled>${versions(thc('option', 'Default'))}</select>
+                    </div>
+                    <div>
+                        <label class="text-xs block mb-1" style="color:var(--muted)">${th('Max TLS Version')}</label>
+                        <select id="${prefix}MaxVersion" class="input-field text-sm" disabled>${versions(thc('option', 'Default'))}</select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs block mb-1" style="color:var(--muted)">${th('Cipher Suites')} <span style="font-weight:400">${th('(one per line)')}</span></label>
+                        <textarea id="${prefix}Ciphers" class="input-field text-xs font-mono" rows="2" placeholder="TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384" spellcheck="false" style="resize:vertical" disabled></textarea>
+                    </div>
+                    <div>
+                        <label class="text-xs block mb-1" style="color:var(--muted)">${th('Curve Preferences')} <span style="font-weight:400">${th('(one per line)')}</span></label>
+                        <textarea id="${prefix}Curves" class="input-field text-xs font-mono" rows="2" placeholder="X25519MLKEM768&#10;X25519" spellcheck="false" style="resize:vertical" disabled></textarea>
+                    </div>
+                </div>
+                <p id="${prefix}TlsWarn" class="text-xs" style="display:none;color:var(--yellow, #d4a017)"><i class="ph-bold ph-warning"></i> ${th('Backends without TLS 1.3 or a post-quantum key exchange are refused.')}</p>
+            </div>`;
+}
+
+const _SF_TP_TLS = ['sfSt', 'sfTcpSt'];
+let _sfTpTlsSeq = 0;
+
+function _sfTpTlsWarn(prefix) {
+    const warn = document.getElementById(prefix + 'TlsWarn');
+    const min = document.getElementById(prefix + 'MinVersion');
+    const curves = document.getElementById(prefix + 'Curves');
+    if (warn) warn.style.display = min && !min.disabled && _tpTlsStrict(min.value, curves ? curves.value : '') ? '' : 'none';
+}
+
+function _sfFillTpTls(prefix, block) {
+    const b = block && typeof block === 'object' ? block : {};
+    const list = v => Array.isArray(v) ? v.map(String).join('\n') : '';
+    ['MinVersion', 'MaxVersion'].forEach(k => {
+        const el = document.getElementById(prefix + k);
+        if (!el) return;
+        const value = typeof b[k[0].toLowerCase() + k.slice(1)] === 'string' ? b[k[0].toLowerCase() + k.slice(1)] : '';
+        [...el.options].filter(o => o.dataset.tpExtra).forEach(o => o.remove());
+        if (value && ![...el.options].some(o => o.value === value)) {
+            const opt = document.createElement('option');
+            opt.value = value;
+            opt.textContent = value;
+            opt.dataset.tpExtra = '1';
+            el.appendChild(opt);
+        }
+        el.value = value;
+    });
+    const ciphers = document.getElementById(prefix + 'Ciphers');
+    if (ciphers) ciphers.value = list(b.cipherSuites);
+    const curves = document.getElementById(prefix + 'Curves');
+    if (curves) curves.value = list(b.curvePreferences);
+    [prefix + 'MinVersion', prefix + 'Curves'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.dataset.tpBound) {
+            el.dataset.tpBound = '1';
+            el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => _sfTpTlsWarn(prefix));
+        }
+    });
+}
+
+function _sfGateTpTls(open) {
+    const outer = document.getElementById('sfTcpStBox');
+    if (outer) outer.style.display = open ? '' : 'none';
+    const strict = document.getElementById('sfStrictBox');
+    if (strict) strict.style.display = open ? '' : 'none';
+    _SF_TP_TLS.forEach(prefix => {
+        _gate38(document.getElementById(prefix + 'TlsBox'), open);
+        _sfTpTlsWarn(prefix);
+    });
+}
+
+async function _sfSyncTpTls(serversTransport, tcpServersTransport, coreData) {
+    const seq = ++_sfTpTlsSeq;
+    _sfFillTpTls('sfSt', serversTransport);
+    _sfFillTpTls('sfTcpSt', (tcpServersTransport && typeof tcpServersTransport === 'object') ? tcpServersTransport.tls : null);
+    _setStaticToggle('strictHttpSt', (coreData || {}).strictHTTPServersTransport === true);
+    _sfGateTpTls(false);
+    const parts = await _traefikVersionParts();
+    if (seq === _sfTpTlsSeq) _sfGateTpTls(_hasTransportTls(parts));
+}
+
+function _sfTpTlsPayload() {
+    const out = {};
+    const lines = v => String(v || '').split('\n').map(s => s.trim()).filter(Boolean);
+    [['sfSt', 'st'], ['sfTcpSt', 'tcp_st']].forEach(([prefix, key]) => {
+        const min = document.getElementById(prefix + 'MinVersion');
+        if (!min || min.disabled) return;
+        out[key + '_min_version'] = min.value;
+        out[key + '_max_version'] = document.getElementById(prefix + 'MaxVersion')?.value || '';
+        out[key + '_cipher_suites'] = lines(document.getElementById(prefix + 'Ciphers')?.value);
+        out[key + '_curve_preferences'] = lines(document.getElementById(prefix + 'Curves')?.value);
+    });
+    const strict = document.getElementById('sfStrictBox');
+    if (strict && strict.style.display !== 'none') out.strict_http_st = _staticToggleState('strictHttpSt');
+    return out;
+}
+
 function _renderStaticSystem(globalData, coreData, serversTransport) {
     const g = globalData || {};
     _setStaticToggle('checkNewVersion', g.checkNewVersion !== false);
@@ -1623,6 +1729,7 @@ function _renderStaticSystem(globalData, coreData, serversTransport) {
         const e = document.getElementById(id);
         if (e) e.value = ft[k] !== undefined && ft[k] !== null ? String(ft[k]) : '';
     });
+    _sfSyncTpTls(st, (_staticParsedData || {}).tcpServersTransport, coreData);
 }
 
 function staticToggle(id) {
@@ -1918,6 +2025,7 @@ async function saveStaticSingleSection(section) {
             st_dial: document.getElementById('sfStDialTimeout')?.value.trim() || '',
             st_resp_header: document.getElementById('sfStRespHeaderTimeout')?.value.trim() || '',
             st_idle_conn: document.getElementById('sfStIdleConnTimeout')?.value.trim() || '',
+            ..._sfTpTlsPayload(),
         };
     } else if (section === 'providers') {
         data = {
@@ -2500,6 +2608,13 @@ function _buildStaticClassicHTML() {
                 </select>
                 <p class="text-xs mt-1" style="color:var(--muted)">${th('Only change this while migrating rules written for Traefik v2.')}</p>
             </div>
+            <div id="sfStrictBox" style="display:none">
+                <div class="tab-toggle-row" onclick="staticToggle('strictHttpSt')">
+                    <span class="text-sm" style="color:var(--text)">${th('Strict HTTP servers transports')}</span>
+                    <div class="toggle-switch" id="staticT-strictHttpSt"><div class="toggle-knob"></div></div>
+                </div>
+                <p class="text-xs mt-1" style="color:var(--muted)">${th('Traefik 3.7.22+ or 3.8.2+. Routers whose servers transport has invalid TLS options are put in error instead of using the default TLS settings. Recommended.')}</p>
+            </div>
             <div id="sfRuntime38" style="display:none">
                 <label class="text-xs block mb-1" style="color:var(--muted)">${th('Plugin engine')}</label>
                 <select id="sfPluginRuntime" class="input-field text-sm" disabled>
@@ -2532,6 +2647,11 @@ function _buildStaticClassicHTML() {
                     <input id="sfStRespHeaderTimeout" type="text" class="input-field text-sm" placeholder="${th('resp header (0)')}">
                     <input id="sfStIdleConnTimeout" type="text" class="input-field text-sm" placeholder="${th('idle conn (90s)')}">
                 </div>
+            </div>
+            ${_sfTpTlsFields('sfSt', th('Traefik 3.7.22+ or 3.8.2+. TLS settings for backends of HTTP services without their own servers transport.'))}
+            <div id="sfTcpStBox" style="display:none">
+                <p class="text-xs font-semibold uppercase tracking-wide mb-2" style="color:var(--muted)">${th('TCP servers transport defaults')}</p>
+                ${_sfTpTlsFields('sfTcpSt', th('Traefik 3.7.22+ or 3.8.2+. TLS settings for TCP backends with TLS on, when the service has no servers transport of its own.'))}
             </div>
             <div class="flex justify-end pt-1 sc-save" data-sc-save="system" style="display:none">
                 <button onclick="saveStaticSingleSection('system')" class="btn-primary text-xs">${th('Save Changes')}</button>
