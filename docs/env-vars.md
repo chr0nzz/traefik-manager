@@ -143,7 +143,7 @@ from `manager.yml` and restart.
 **Default:** `http://traefik:8080`  
 **Seeds:** `traefik_api_url`
 
-The URL of the Traefik API. Must be reachable from the host running Traefik Manager.
+The URL of the Traefik API. Must be reachable from the host running Traefik Manager. Redirects are not followed, so use the final URL.
 
 :::tabs
 == Docker / Podman

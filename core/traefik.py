@@ -25,7 +25,7 @@ def _traefik_request(path):
     p = settings.get('traefik_api_password', '')
     auth = (u, p) if u and p else None
     try:
-        resp = http_ua.get(f"{base_url}{path}", timeout=3, auth=auth, verify=_traefik_verify())
+        resp = http_ua.get(f"{base_url}{path}", timeout=3, auth=auth, verify=_traefik_verify(), allow_redirects=False)
         if resp.status_code == 200:
             return resp
     except Exception as e:
