@@ -75,15 +75,16 @@ const gate = grab(core, 'async function _traefikVersionParts(') + grab(core, 'fu
     + grab(core, 'function _atLeast37(', 'function _gate38(') + grab(core, 'function _gate38(')
     + grab(core, 'function _esc(') + grab(core, 'function _dList(');
 
-const { _traefikVersionParts, _atLeast37, _atLeast382, _tpTlsStrict, _dList, _esc } =
-    make(gate, '{ _traefikVersionParts, _atLeast37, _atLeast382, _tpTlsStrict, _dList, _esc }');
-for (const [v, want37, want382] of [['3.8.2', true, true], ['v3.8.2-rc.1', true, true], ['3.8.10', true, true], ['3.9.0', true, true],
-    ['4.0.0', true, true], ['3.8.1', true, false], ['3.8.0', true, false], ['3.7.22', true, false], ['3.6.9', false, false],
+const { _traefikVersionParts, _atLeast37, _hasTransportTls, _tpTlsStrict, _dList, _esc } =
+    make(gate, '{ _traefikVersionParts, _atLeast37, _hasTransportTls, _tpTlsStrict, _dList, _esc }');
+for (const [v, want37, wantTp] of [['3.8.2', true, true], ['v3.8.2-rc.1', true, true], ['3.8.10', true, true], ['3.9.0', true, true],
+    ['4.0.0', true, true], ['3.8.1', true, false], ['3.8.0', true, false], ['3.7.22', true, true], ['3.7.30', true, true],
+    ['3.7.21', true, false], ['3.7.0', true, false], ['3.6.9', false, false],
     ['2.11.30', false, false], ['', false, false], ['down', false, false]]) {
     version = v;
     const parts = await _traefikVersionParts();
     check('3.7 gate for ' + v, _atLeast37(parts), want37);
-    check('3.8.2 gate for ' + v, _atLeast382(parts), want382);
+    check('transport TLS gate for ' + v, _hasTransportTls(parts), wantTp);
 }
 check('TLS 1.3 minimum is strict', _tpTlsStrict('VersionTLS13', ''), true);
 check('post-quantum only curves are strict', _tpTlsStrict('', 'X25519MLKEM768\nMLKEM1024'), true);
@@ -117,6 +118,10 @@ check('3.8.2 shows every field', rstate(), [true, true, true, true, true]);
 check('a new route starts empty', [els.stMinVersion.value, els.stCipherSuites.value, els.stCurvePreferences.value], ['', '', '']);
 version = '3.8.1'; routeForm(); await route.apply(null);
 check('3.8.1 shows versions and ciphers, not curves', rstate(), [true, true, true, false, false]);
+version = '3.7.22'; routeForm(); await route.apply(null);
+check('3.7.22 shows every field', rstate(), [true, true, true, true, true]);
+version = '3.7.21'; routeForm(); await route.apply(null);
+check('3.7.21 shows versions and ciphers, not curves', rstate(), [true, true, true, false, false]);
 version = '3.6.9'; routeForm(); await route.apply(null);
 check('3.6 hides and disables everything', rstate(), [false, false, false, false, false]);
 version = 'down'; routeForm(); await route.apply(null);
@@ -149,11 +154,15 @@ await route.apply({ stMinVersion: 'VersionTLS12' });
 check('the extra option goes away on the next route', els.stMinVersion.options.some(o => o.dataset.tpExtra), false);
 
 version = '3.8.1'; routeForm(); await route.apply({ stMinVersion: 'VersionTLS12' });
-check('below 3.8.2 a minimum needs a maximum', route.problem() !== '', true);
+check('3.8.1 a minimum needs a maximum', route.problem() !== '', true);
 els.stMaxVersion.value = 'VersionTLS13';
-check('below 3.8.2 a minimum with a maximum is fine', route.problem(), '');
+check('3.8.1 a minimum with a maximum is fine', route.problem(), '');
 version = '3.8.2'; routeForm(); await route.apply({ stMinVersion: 'VersionTLS12' });
 check('3.8.2 takes a minimum alone', route.problem(), '');
+version = '3.7.22'; routeForm(); await route.apply({ stMinVersion: 'VersionTLS12' });
+check('3.7.22 takes a minimum alone', route.problem(), '');
+version = '3.7.21'; routeForm(); await route.apply({ stMinVersion: 'VersionTLS12' });
+check('3.7.21 needs a maximum', route.problem() !== '', true);
 version = '3.8.2'; routeForm(); const first = route.apply({ stMinVersion: 'VersionTLS10' }); const second = route.apply({ stMinVersion: 'VersionTLS13' });
 await Promise.all([first, second]);
 check('the last route opened wins', els.stMinVersion.value, 'VersionTLS13');
@@ -170,24 +179,24 @@ for (const id of ['sfStMinVersion', 'sfStMaxVersion', 'sfStCiphers', 'sfStCurves
     const tag = html.match(new RegExp(`<(?:select|textarea)[^>]*id="${id}"[^>]*>`));
     check(id + ' starts disabled', !!tag && /\sdisabled/.test(tag[0]), true);
 }
-check('the static block starts hidden', /id="sfStTls382"[^>]*display:none/.test(html), true);
+check('the static block starts hidden', /id="sfStTlsBox"[^>]*display:none/.test(html), true);
 
 function staticForm() {
-    els = { sfTcpSt382: new El('DIV', 'sfTcpSt382'), sfStrict382: new El('DIV', 'sfStrict382'),
+    els = { sfTcpStBox: new El('DIV', 'sfTcpStBox'), sfStrictBox: new El('DIV', 'sfStrictBox'),
         'staticT-strictHttpSt': new El('DIV', 'staticT-strictHttpSt') };
     for (const p of ['sfSt', 'sfTcpSt']) {
         const f = { MinVersion: new El('SELECT', p + 'MinVersion', VERSIONS), MaxVersion: new El('SELECT', p + 'MaxVersion', VERSIONS),
             Ciphers: new El('TEXTAREA', p + 'Ciphers'), Curves: new El('TEXTAREA', p + 'Curves') };
         for (const [k, v] of Object.entries(f)) els[p + k] = v;
         els[p + 'TlsWarn'] = new El('P', p + 'TlsWarn');
-        els[p + 'Tls382'] = box(p + 'Tls382', Object.values(f));
+        els[p + 'TlsBox'] = box(p + 'TlsBox', Object.values(f));
     }
 }
 const st = { minVersion: 'VersionTLS12', maxVersion: 'VersionTLS13', cipherSuites: ['TLS_AES_128_GCM_SHA256'], curvePreferences: ['X25519MLKEM768'] };
 const tcp = { tls: { minVersion: 'VersionTLS13', curvePreferences: ['MLKEM1024'] } };
 
 version = '3.8.2'; staticForm(); await sf.sync(st, tcp, { strictHTTPServersTransport: true });
-check('static 3.8.2 shows both blocks and the toggle', [shown('sfStTls382'), shown('sfTcpStTls382'), shown('sfTcpSt382'), shown('sfStrict382')],
+check('static 3.8.2 shows both blocks and the toggle', [shown('sfStTlsBox'), shown('sfTcpStTlsBox'), shown('sfTcpStBox'), shown('sfStrictBox')],
     [true, true, true, true]);
 check('static values load', [els.sfStMinVersion.value, els.sfStCiphers.value, els.sfTcpStMinVersion.value, els.sfTcpStCurves.value],
     ['VersionTLS12', 'TLS_AES_128_GCM_SHA256', 'VersionTLS13', 'MLKEM1024']);
@@ -199,9 +208,14 @@ check('static payload sends every field', sf.payload(), {
     strict_http_st: true });
 
 version = '3.8.1'; staticForm(); await sf.sync(st, tcp, { strictHTTPServersTransport: true });
-check('static 3.8.1 hides everything', [shown('sfStTls382'), shown('sfTcpStTls382'), shown('sfTcpSt382'), shown('sfStrict382')],
+check('static 3.8.1 hides everything', [shown('sfStTlsBox'), shown('sfTcpStTlsBox'), shown('sfTcpStBox'), shown('sfStrictBox')],
     [false, false, false, false]);
 check('static 3.8.1 sends nothing, so the file keeps its values', sf.payload(), {});
+for (const [v, open] of [['3.7.21', false], ['3.7.22', true], ['3.8.0', false]]) {
+    version = v; staticForm(); await sf.sync(st, tcp, { strictHTTPServersTransport: true });
+    check('static ' + v + ' blocks and toggle', [shown('sfStTlsBox'), shown('sfTcpStTlsBox'), shown('sfTcpStBox'), shown('sfStrictBox')],
+        [open, open, open, open]);
+}
 
 version = '3.8.2'; staticForm(); await sf.sync({ minVersion: hostile, cipherSuites: [hostile] }, null, null);
 check('a hostile static version is a text option', els.sfStMinVersion.options.find(o => o.dataset.tpExtra)?.textContent, hostile);

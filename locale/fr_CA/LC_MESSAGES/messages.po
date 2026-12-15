@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-15 11:00-0500\n"
+"POT-Creation-Date: 2026-12-15 11:09-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French (Canada) <https://hosted.weblate.org/projects/traefik-"
@@ -2181,10 +2181,6 @@ msgstr "Derrière des proxys - exclure leurs adresses IP"
 
 msgid "Behind proxies - trusted hop depth"
 msgstr "Derrière des proxys - nombre de sauts de confiance"
-
-#. Used in the browser
-msgid "Below Traefik 3.8.2, set a maximum TLS version too"
-msgstr ""
 
 #. Used in the browser
 msgid "Bot Token"
@@ -12747,6 +12743,10 @@ msgid ""
 "container instead."
 msgstr ""
 
+#. Used in the browser
+msgid "This Traefik version needs a maximum TLS version too"
+msgstr ""
+
 msgid ""
 "This action cannot be confirmed with an API key on this server. Use the web "
 "interface."
@@ -13037,9 +13037,34 @@ msgid ""
 msgstr ""
 
 msgid ""
-"Traefik 3.7+. The TLS versions Traefik accepts from the backend. Below "
-"Traefik 3.8.2, set a maximum too. Adds minVersion and maxVersion via a named "
-"serversTransport."
+"Traefik 3.7+. The TLS versions Traefik accepts from the backend. Before "
+"Traefik 3.7.22, and on 3.8.0 and 3.8.1, set a maximum too. Adds minVersion "
+"and maxVersion via a named serversTransport."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Traefik 3.7.22+ or 3.8.2+. Routers whose servers transport has invalid TLS "
+"options are put in error instead of using the default TLS settings. "
+"Recommended."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Traefik 3.7.22+ or 3.8.2+. TLS settings for TCP backends with TLS on, when "
+"the service has no servers transport of its own."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Traefik 3.7.22+ or 3.8.2+. TLS settings for backends of HTTP services "
+"without their own servers transport."
+msgstr ""
+
+msgid ""
+"Traefik 3.7.22+ or 3.8.2+. The key exchanges Traefik offers the backend, "
+"e.g. X25519MLKEM768. Leave empty to use Traefik defaults. Adds "
+"curvePreferences via a named serversTransport."
 msgstr ""
 
 msgid ""
@@ -13092,30 +13117,6 @@ msgid ""
 msgstr ""
 "Traefik 3.8+. La limite de taille dans ce sens n’est pas appliquée, et une "
 "expression de nouvelle tentative ne peut pas être utilisée."
-
-#. Used in the browser
-msgid ""
-"Traefik 3.8.2+. Routers whose servers transport has invalid TLS options are "
-"put in error instead of using the default TLS settings. Recommended."
-msgstr ""
-
-#. Used in the browser
-msgid ""
-"Traefik 3.8.2+. TLS settings for TCP backends with TLS on, when the service "
-"has no servers transport of its own."
-msgstr ""
-
-#. Used in the browser
-msgid ""
-"Traefik 3.8.2+. TLS settings for backends of HTTP services without their own "
-"servers transport."
-msgstr ""
-
-msgid ""
-"Traefik 3.8.2+. The key exchanges Traefik offers the backend, e.g. "
-"X25519MLKEM768. Leave empty to use Traefik defaults. Adds curvePreferences "
-"via a named serversTransport."
-msgstr ""
 
 #. Used in the browser
 msgid "Traefik API URL must start with http:// or https://"

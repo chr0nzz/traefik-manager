@@ -1939,8 +1939,11 @@ function _atLeast37(parts) {
     return !!parts && (parts[0] > 3 || (parts[0] === 3 && parts[1] >= 7));
 }
 
-function _atLeast382(parts) {
-    return !!parts && (parts[0] > 3 || (parts[0] === 3 && (parts[1] > 8 || (parts[1] === 8 && parts[2] >= 2))));
+function _hasTransportTls(parts) {
+    if (!parts) return false;
+    const [major, minor, patch] = parts;
+    if (major !== 3) return major > 3;
+    return minor > 8 || (minor === 8 && patch >= 2) || (minor === 7 && patch >= 22);
 }
 
 const _TP_PQ_CURVES = ['X25519MLKEM768', 'x25519mlkem768', 'SecP256r1MLKEM768', 'secp256r1mlkem768',

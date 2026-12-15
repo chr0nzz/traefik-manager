@@ -1604,7 +1604,7 @@ function _renderStaticObservability(metrics, tracing, ping) {
 function _sfTpTlsFields(prefix, tip) {
     const versions = label => `<option value="">${label}</option>` + ['10', '11', '12', '13']
         .map(v => `<option value="VersionTLS${v}">TLS ${v[0]}.${v[1]}</option>`).join('');
-    return `<div id="${prefix}Tls382" class="space-y-3" style="display:none">
+    return `<div id="${prefix}TlsBox" class="space-y-3" style="display:none">
                 <p class="text-xs" style="color:var(--muted)">${tip}</p>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -1671,12 +1671,12 @@ function _sfFillTpTls(prefix, block) {
 }
 
 function _sfGateTpTls(open) {
-    const outer = document.getElementById('sfTcpSt382');
+    const outer = document.getElementById('sfTcpStBox');
     if (outer) outer.style.display = open ? '' : 'none';
-    const strict = document.getElementById('sfStrict382');
+    const strict = document.getElementById('sfStrictBox');
     if (strict) strict.style.display = open ? '' : 'none';
     _SF_TP_TLS.forEach(prefix => {
-        _gate38(document.getElementById(prefix + 'Tls382'), open);
+        _gate38(document.getElementById(prefix + 'TlsBox'), open);
         _sfTpTlsWarn(prefix);
     });
 }
@@ -1688,7 +1688,7 @@ async function _sfSyncTpTls(serversTransport, tcpServersTransport, coreData) {
     _setStaticToggle('strictHttpSt', (coreData || {}).strictHTTPServersTransport === true);
     _sfGateTpTls(false);
     const parts = await _traefikVersionParts();
-    if (seq === _sfTpTlsSeq) _sfGateTpTls(_atLeast382(parts));
+    if (seq === _sfTpTlsSeq) _sfGateTpTls(_hasTransportTls(parts));
 }
 
 function _sfTpTlsPayload() {
@@ -1702,7 +1702,7 @@ function _sfTpTlsPayload() {
         out[key + '_cipher_suites'] = lines(document.getElementById(prefix + 'Ciphers')?.value);
         out[key + '_curve_preferences'] = lines(document.getElementById(prefix + 'Curves')?.value);
     });
-    const strict = document.getElementById('sfStrict382');
+    const strict = document.getElementById('sfStrictBox');
     if (strict && strict.style.display !== 'none') out.strict_http_st = _staticToggleState('strictHttpSt');
     return out;
 }
@@ -2608,12 +2608,12 @@ function _buildStaticClassicHTML() {
                 </select>
                 <p class="text-xs mt-1" style="color:var(--muted)">${th('Only change this while migrating rules written for Traefik v2.')}</p>
             </div>
-            <div id="sfStrict382" style="display:none">
+            <div id="sfStrictBox" style="display:none">
                 <div class="tab-toggle-row" onclick="staticToggle('strictHttpSt')">
                     <span class="text-sm" style="color:var(--text)">${th('Strict HTTP servers transports')}</span>
                     <div class="toggle-switch" id="staticT-strictHttpSt"><div class="toggle-knob"></div></div>
                 </div>
-                <p class="text-xs mt-1" style="color:var(--muted)">${th('Traefik 3.8.2+. Routers whose servers transport has invalid TLS options are put in error instead of using the default TLS settings. Recommended.')}</p>
+                <p class="text-xs mt-1" style="color:var(--muted)">${th('Traefik 3.7.22+ or 3.8.2+. Routers whose servers transport has invalid TLS options are put in error instead of using the default TLS settings. Recommended.')}</p>
             </div>
             <div id="sfRuntime38" style="display:none">
                 <label class="text-xs block mb-1" style="color:var(--muted)">${th('Plugin engine')}</label>
@@ -2648,10 +2648,10 @@ function _buildStaticClassicHTML() {
                     <input id="sfStIdleConnTimeout" type="text" class="input-field text-sm" placeholder="${th('idle conn (90s)')}">
                 </div>
             </div>
-            ${_sfTpTlsFields('sfSt', th('Traefik 3.8.2+. TLS settings for backends of HTTP services without their own servers transport.'))}
-            <div id="sfTcpSt382" style="display:none">
+            ${_sfTpTlsFields('sfSt', th('Traefik 3.7.22+ or 3.8.2+. TLS settings for backends of HTTP services without their own servers transport.'))}
+            <div id="sfTcpStBox" style="display:none">
                 <p class="text-xs font-semibold uppercase tracking-wide mb-2" style="color:var(--muted)">${th('TCP servers transport defaults')}</p>
-                ${_sfTpTlsFields('sfTcpSt', th('Traefik 3.8.2+. TLS settings for TCP backends with TLS on, when the service has no servers transport of its own.'))}
+                ${_sfTpTlsFields('sfTcpSt', th('Traefik 3.7.22+ or 3.8.2+. TLS settings for TCP backends with TLS on, when the service has no servers transport of its own.'))}
             </div>
             <div class="flex justify-end pt-1 sc-save" data-sc-save="system" style="display:none">
                 <button onclick="saveStaticSingleSection('system')" class="btn-primary text-xs">${th('Save Changes')}</button>

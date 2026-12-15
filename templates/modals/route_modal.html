@@ -253,7 +253,7 @@
                             <div>
                                 <div class="flex items-center justify-between mb-1">
                                     <label style="margin:0">{{ _('Backend TLS versions %(optional)s', optional=tag('span', _('(optional)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
-                                    <span class="tm-info-btn" data-tip="{{ _('Traefik 3.7+. The TLS versions Traefik accepts from the backend. Below Traefik 3.8.2, set a maximum too. Adds minVersion and maxVersion via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
+                                    <span class="tm-info-btn" data-tip="{{ _('Traefik 3.7+. The TLS versions Traefik accepts from the backend. Before Traefik 3.7.22, and on 3.8.0 and 3.8.1, set a maximum too. Adds minVersion and maxVersion via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
                                 </div>
                                 <div class="grid grid-cols-2 gap-3">
                                     <select name="stMinVersion" id="stMinVersion" class="input-field text-sm" aria-label="{{ _('Min TLS Version') }}" disabled>
@@ -282,7 +282,7 @@
                             <div id="httpBackendCurves" style="display:none">
                                 <div class="flex items-center justify-between mb-1">
                                     <label style="margin:0">{{ _('Backend curve preferences %(one_per_line)s', one_per_line=tag('span', _('(one per line)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
-                                    <span class="tm-info-btn" data-tip="{{ _('Traefik 3.8.2+. The key exchanges Traefik offers the backend, e.g. X25519MLKEM768. Leave empty to use Traefik defaults. Adds curvePreferences via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
+                                    <span class="tm-info-btn" data-tip="{{ _('Traefik 3.7.22+ or 3.8.2+. The key exchanges Traefik offers the backend, e.g. X25519MLKEM768. Leave empty to use Traefik defaults. Adds curvePreferences via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
                                 </div>
                                 <textarea name="stCurvePreferences" id="stCurvePreferences" class="input-field font-mono text-xs" rows="2" placeholder="X25519MLKEM768&#10;X25519" spellcheck="false" style="resize:vertical" disabled></textarea>
                             </div>

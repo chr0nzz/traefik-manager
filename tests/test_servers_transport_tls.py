@@ -127,6 +127,15 @@ def test_min_above_the_max_already_in_the_file_is_refused(box):
     assert box[3]()['serversTransports']['web-transport'] == {'minVersion': 'VersionTLS10', 'maxVersion': 'VersionTLS11'}
 
 
+def test_a_save_without_the_fields_ignores_a_bad_range_in_the_file(box):
+    _new(box, stMinVersion='VersionTLS12', stMaxVersion='VersionTLS13')
+    cfg = {'http': box[3]()}
+    cfg['http']['serversTransports']['web-transport'] = {'minVersion': 'VersionTLS13', 'maxVersion': 'VersionTLS12'}
+    box[2](cfg)
+    _save(box, **MOBILE_ROUTE)
+    tp = box[3]()['serversTransports']['web-transport']
+    assert tp['minVersion'] == 'VersionTLS13' and tp['maxVersion'] == 'VersionTLS12'
+
 def test_the_refusal_message_names_the_field_and_value(client):
     box = (client, '', lambda cfg: write_config(json.dumps(cfg)), None)
     box[2]({'http': {'routers': {}, 'services': {}}})
@@ -242,6 +251,14 @@ def test_static_min_above_the_max_in_the_file_is_refused(client):
     _section(client, raw, {'st_min_version': 'VersionTLS13'}, status=400)
 
 
+def test_static_save_without_the_fields_ignores_a_bad_range_in_the_file(client):
+    raw = (RAW + 'serversTransport:\n  minVersion: VersionTLS13\n  maxVersion: VersionTLS12\n'
+           'tcpServersTransport:\n  tls:\n    minVersion: VersionTLS13\n    maxVersion: VersionTLS12\n')
+    out = _section(client, raw, MOBILE_SYSTEM)['parsed']
+    assert out['serversTransport'] == {'minVersion': 'VersionTLS13', 'maxVersion': 'VersionTLS12'}
+    assert out['tcpServersTransport'] == {'tls': {'minVersion': 'VersionTLS13', 'maxVersion': 'VersionTLS12'}}
+
+
 def test_static_section_needs_a_session_and_csrf(anon_client, client):
     body = {'action': 'set', 'section': 'system', 'name': '', 'data': STATIC_ALL, 'current_raw': RAW}
     r = anon_client.post('/api/static/section', json=body, headers={'X-CSRF-Token': 'testtoken'})
@@ -250,7 +267,7 @@ def test_static_section_needs_a_session_and_csrf(anon_client, client):
     assert r.status_code in (400, 403)
 
 
-def test_allowlists_match_traefik_382():
+def test_allowlists_match_traefik_3722_and_382():
     assert len(transport_tls.CIPHER_SUITES) == 28
     assert set(transport_tls.VERSIONS) == {'VersionTLS10', 'VersionTLS11', 'VersionTLS12', 'VersionTLS13'}
     assert {'X25519MLKEM768', 'SecP256r1MLKEM768', 'SecP384r1MLKEM1024', 'MLKEM1024'} <= set(transport_tls.CURVES)

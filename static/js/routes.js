@@ -597,7 +597,7 @@ const _ROUTE_38 = {
 };
 let _route38Seq = 0;
 const _ROUTE_TP_TLS = ['stMinVersion', 'stMaxVersion', 'stCipherSuites', 'stCurvePreferences'];
-let _routeTpTls382 = false;
+let _routeTpTlsFull = false;
 
 function _routeTpTlsWarn() {
     const warn = document.getElementById('stTlsWarn');
@@ -609,9 +609,9 @@ function _routeTpTlsWarn() {
 }
 
 function _gateRouteTpTls(parts) {
-    _routeTpTls382 = _atLeast382(parts);
+    _routeTpTlsFull = _hasTransportTls(parts);
     _gate38(document.getElementById('httpBackendTls'), _atLeast37(parts));
-    _gate38(document.getElementById('httpBackendCurves'), _routeTpTls382);
+    _gate38(document.getElementById('httpBackendCurves'), _routeTpTlsFull);
     _routeTpTlsWarn();
 }
 
@@ -639,10 +639,10 @@ function _fillRouteTpTls(values) {
 }
 
 function _routeTpTlsProblem() {
-    if (currentProto !== 'http' || _routeTpTls382) return '';
+    if (currentProto !== 'http' || _routeTpTlsFull) return '';
     const min = document.getElementById('stMinVersion');
     const max = document.getElementById('stMaxVersion');
-    if (min && !min.disabled && min.value && max && !max.value) return t('Below Traefik 3.8.2, set a maximum TLS version too');
+    if (min && !min.disabled && min.value && max && !max.value) return t('This Traefik version needs a maximum TLS version too');
     return '';
 }
 

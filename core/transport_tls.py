@@ -123,6 +123,8 @@ def apply(target: dict, fields: dict) -> None:
 
 
 def check_against(target: dict, fields: dict) -> None:
+    if 'minVersion' not in fields and 'maxVersion' not in fields:
+        return
     low = fields['minVersion'] if 'minVersion' in fields else target.get('minVersion')
     high = fields['maxVersion'] if 'maxVersion' in fields else target.get('maxVersion')
     if low in VERSIONS and high in VERSIONS and VERSIONS.index(low) > VERSIONS.index(high):

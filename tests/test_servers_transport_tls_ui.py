@@ -39,7 +39,7 @@ def test_the_route_fields_add_no_inline_handlers():
     assert not re.search(r'\son[a-z]+=', block)
 
 
-def test_the_route_form_checks_the_pre_382_minimum_before_saving():
+def test_the_route_form_checks_the_older_minimum_before_saving():
     js = _read('static', 'js', 'routes.js')
     body = js[js.index('async function saveRouteAjax('):]
     body = body[:body.index('\n}\n')]
