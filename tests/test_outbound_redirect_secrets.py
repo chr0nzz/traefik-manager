@@ -393,11 +393,13 @@ def _traefik_settings(monkeypatch, base):
 
 
 @pytest.mark.parametrize('code', CODES)
-def test_traefik_api_requests_do_not_follow_redirects(code, client, sink, origin_for, monkeypatch):
+def test_traefik_api_requests_do_not_follow_redirects(code, client, sink, origin_for, monkeypatch, caplog):
     import core.traefik as traefik_mod
     origin = origin_for(code)
     _traefik_settings(monkeypatch, origin.url)
-    assert traefik_mod.traefik_api_get('/api/overview') is None
+    with caplog.at_level('WARNING', logger='traefik-manager'):
+        assert traefik_mod.traefik_api_get('/api/overview') is None
+    assert any('redirects are not followed' in r.getMessage() and SECRET not in r.getMessage() for r in caplog.records)
     r = client.get('/api/traefik/ping')
     assert r.status_code == 503
     assert sink.seen == []
