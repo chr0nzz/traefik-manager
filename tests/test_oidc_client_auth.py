@@ -26,6 +26,7 @@ class _Resp:
 
 def _discovery(methods=None):
     cfg = {
+        'issuer': 'https://idp.example.com',
         'authorization_endpoint': 'https://idp.example.com/authorize',
         'token_endpoint': 'https://idp.example.com/token',
         'userinfo_endpoint': 'https://idp.example.com/userinfo',

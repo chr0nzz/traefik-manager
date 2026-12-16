@@ -27,6 +27,7 @@ from ruamel.yaml import YAML as SafeYAML
 from ruamel.yaml.scalarstring import DoubleQuotedScalarString
 from io import StringIO
 
+from core import http_ua
 from core import env
 from core.env import GITHUB_REPO, APP_VERSION, logger, PROXY_FIX_HOPS
 from core import crypto
@@ -133,6 +134,7 @@ _merge_router                  = _rb._merge_router
 _merge_service                 = _rb._merge_service
 from core import composite_services as _composite
 from core import service_ownership as _svc_own
+from core import transport_tls as _tp_tls
 
 
 def _router_resolves_to_composite(router_name: str, agent=None) -> bool:
@@ -153,6 +155,39 @@ def _router_resolves_to_composite(router_name: str, agent=None) -> bool:
             svc_def = ((cfg.get(section) or {}).get('services') or {}).get(svc)
             if _svc_own.composite_type(svc_def):
                 return True
+    return False
+
+
+def _route_name_taken(name: str, protocol: str, agent=None, agent_id: str = '',
+                      extra_path=None, skip_disabled_key: str = '') -> bool:
+    if agent:
+        configs = list(_agent_load_configs(agent).values())
+    else:
+        env.refresh_config_paths()
+        paths = list(env.CONFIG_PATHS)
+        if extra_path and extra_path not in paths:
+            paths.append(extra_path)
+        configs = [load_config(p) for p in paths]
+    for cfg in configs:
+        routers = ((cfg.get(protocol) or {}) if isinstance(cfg, dict) else {}).get('routers') or {}
+        if isinstance(routers, dict) and name in routers:
+            return True
+    prefix = f"agent_{agent_id}::" if agent else ''
+    for key, snap in (load_settings().get('disabled_routes') or {}).items():
+        if key == skip_disabled_key or not isinstance(snap, dict):
+            continue
+        if agent:
+            if not key.startswith(prefix):
+                continue
+            key = key[len(prefix):]
+        elif key.startswith('agent_'):
+            continue
+        rname = key.split('::', 1)[1] if '::' in key else key
+        snap_proto = snap.get('protocol', 'http')
+        if snap_proto not in ('http', 'tcp'):
+            snap_proto = 'udp'
+        if rname == name and snap_proto == protocol:
+            return True
     return False
 
 
@@ -1283,9 +1318,9 @@ def setup_test_crowdsec():
     if not _ssrf_ok(url):
         return jsonify({'ok': False, 'error': gettext('Target address not allowed')}), 400
     try:
-        resp = requests.get(f"{url.rstrip('/')}/v1/decisions",
-                            headers={'X-Api-Key': key, 'Accept': 'application/json'},
-                            timeout=5, allow_redirects=False)
+        resp = http_ua.get(f"{url.rstrip('/')}/v1/decisions",
+                           headers={'X-Api-Key': key, 'Accept': 'application/json'},
+                           timeout=5, allow_redirects=False)
         if resp.status_code in (401, 403):
             return jsonify({'ok': False, 'error': gettext('Reached the LAPI, but the key was refused')})
         resp.raise_for_status()
@@ -2668,10 +2703,10 @@ def api_route_ping():
     self_domain = (settings.get('self_route') or {}).get('domain', '').strip().lower()
     if self_domain and host.lower() == self_domain:
         return jsonify({'ok': True, 'latency_ms': 0, 'status_code': 200, 'self': True})
-    pool = _reach.pool_health(request.args.getlist('servers'), ssrf=_ssrf_ok, head=requests.head, get=requests.get)
+    pool = _reach.pool_health(request.args.getlist('servers'), ssrf=_ssrf_ok, head=http_ua.health_head, get=http_ua.health_get)
     if pool:
         return jsonify(_reach.pool_result(pool))
-    return jsonify(_reach.probe(url, fallback, ssrf=_ssrf_ok, head=requests.head, get=requests.get))
+    return jsonify(_reach.probe(url, fallback, ssrf=_ssrf_ok, head=http_ua.health_head, get=http_ua.health_get))
 
 def _apr1_hash(password: str, salt: str) -> str:
     import hashlib
@@ -2721,7 +2756,7 @@ def api_ping():
     auth = (u, p) if u and p else None
     try:
         t0   = _t.monotonic()
-        resp = requests.get(f"{settings['traefik_api_url']}/ping", timeout=3, auth=auth, verify=_traefik_verify())
+        resp = http_ua.get(f"{settings['traefik_api_url']}/ping", timeout=3, auth=auth, verify=_traefik_verify(), allow_redirects=False)
         ms   = round((_t.monotonic() - t0) * 1000)
         if resp.status_code == 200:
             return jsonify({'ok': True, 'latency_ms': ms})
@@ -3634,11 +3669,21 @@ def api_static_section_update():
                     config['experimental'] = exp_blk
                 else:
                     config.pop('experimental', None)
+            try:
+                st_tls = _tp_tls.parse(payload, _STATIC_TP_TLS_KEYS['st'])
+                tcp_st_tls = _tp_tls.parse(payload, _STATIC_TP_TLS_KEYS['tcp_st'])
+            except _tp_tls.Invalid as tls_err:
+                return jsonify({'error': _tp_tls_message(tls_err)}), 400
             core_blk = config.get('core') if isinstance(config.get('core'), dict) else {}
             if str(payload.get('rule_syntax', '')).strip() == 'v2':
                 core_blk['defaultRuleSyntax'] = 'v2'
             else:
                 core_blk.pop('defaultRuleSyntax', None)
+            if 'strict_http_st' in payload:
+                if payload.get('strict_http_st') is True:
+                    core_blk['strictHTTPServersTransport'] = True
+                else:
+                    core_blk.pop('strictHTTPServersTransport', None)
             if core_blk:
                 config['core'] = core_blk
             else:
@@ -3673,10 +3718,33 @@ def api_static_section_update():
                 st['forwardingTimeouts'] = fwd_t
             else:
                 st.pop('forwardingTimeouts', None)
+            try:
+                _tp_tls.check_against(st, st_tls)
+            except _tp_tls.Invalid as tls_err:
+                return jsonify({'error': _tp_tls_message(tls_err)}), 400
+            _tp_tls.apply(st, st_tls)
             if st:
                 config['serversTransport'] = st
             else:
                 config.pop('serversTransport', None)
+            if tcp_st_tls:
+                tcp_st = config.get('tcpServersTransport') if isinstance(config.get('tcpServersTransport'), dict) else {}
+                tcp_tls = tcp_st.get('tls') if isinstance(tcp_st.get('tls'), dict) else {}
+                try:
+                    _tp_tls.check_against(tcp_tls, tcp_st_tls)
+                except _tp_tls.Invalid as tls_err:
+                    return jsonify({'error': _tp_tls_message(tls_err)}), 400
+                tcp_before = dict(tcp_tls)
+                _tp_tls.apply(tcp_tls, tcp_st_tls)
+                if tcp_tls != tcp_before:
+                    if tcp_tls:
+                        tcp_st['tls'] = tcp_tls
+                    else:
+                        tcp_st.pop('tls', None)
+                    if tcp_st:
+                        config['tcpServersTransport'] = tcp_st
+                    else:
+                        config.pop('tcpServersTransport', None)
         else:
             return jsonify({'error': gettext('Unknown section: %(section)s', section=repr(section))}), 400
         stream = StringIO()
@@ -3988,8 +4056,8 @@ def api_setup_test_connection():
     p = str(data.get('password', '')).strip()
     auth = (u, p) if u and p else None
     try:
-        resp = requests.get(f"{url}/api/version", timeout=4, auth=auth,
-                            verify=_traefik_verify(), allow_redirects=False)
+        resp = http_ua.get(f"{url}/api/version", timeout=4, auth=auth,
+                           verify=_traefik_verify(), allow_redirects=False)
         if resp.status_code == 200:
             info = resp.json()
             return jsonify({'ok': True, 'version': info.get('Version', '?')})
@@ -4040,7 +4108,7 @@ def api_plugin_catalog():
     now = time.time()
     if now - _PLUGIN_CATALOG['ts'] > 86400:
         try:
-            r = requests.get('https://plugins.traefik.io/api/services/plugins', timeout=8)
+            r = http_ua.get('https://plugins.traefik.io/api/services/plugins', timeout=8)
             r.raise_for_status()
             items = r.json()
             catalog = {}
@@ -5528,8 +5596,8 @@ def api_settings_test_connection():
     auth = (u, p) if u and p else None
     logger.info(f"Connection test to {url!r} by {request.remote_addr}")
     try:
-        resp = requests.get(f"{url}/api/version", timeout=4, auth=auth,
-                            verify=_traefik_verify(), allow_redirects=False)
+        resp = http_ua.get(f"{url}/api/version", timeout=4, auth=auth,
+                           verify=_traefik_verify(), allow_redirects=False)
         if resp.status_code == 200:
             info = resp.json()
             return jsonify({'ok': True, 'version': info.get('Version', '?')})
@@ -5940,6 +6008,24 @@ def _route_38_from_form(form) -> tuple:
             sans.append({'type': 'URI' if ':' in value else 'DNSName', 'value': value})
         out['sans'] = sans
     return out, ''
+
+
+_STATIC_TP_TLS_KEYS = {
+    prefix: {'cipherSuites': f'{prefix}_cipher_suites', 'minVersion': f'{prefix}_min_version',
+             'maxVersion': f'{prefix}_max_version', 'curvePreferences': f'{prefix}_curve_preferences'}
+    for prefix in ('st', 'tcp_st')
+}
+
+_ROUTE_TP_TLS_KEYS = {'cipherSuites': 'stCipherSuites', 'minVersion': 'stMinVersion',
+                      'maxVersion': 'stMaxVersion', 'curvePreferences': 'stCurvePreferences'}
+
+
+def _tp_tls_message(err) -> str:
+    if err.code == 'not_list':
+        return gettext('%(field)s must be a list of names', field=err.field)
+    if err.code == 'min_above_max':
+        return gettext('The minimum TLS version must not be above the maximum TLS version')
+    return gettext('Unknown value for %(field)s: %(value)s', field=err.field, value=repr(err.value))
 
 
 def _apply_transport_38(transport: dict, fields: dict) -> None:
@@ -6438,7 +6524,7 @@ def dashboard_icon(slug):
     if os.path.exists(miss_path):
         return ('', 404)
     try:
-        r = requests.get(f'https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/{slug}.png', timeout=2)
+        r = http_ua.get(f'https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/{slug}.png', timeout=2)
         if r.status_code == 200 and 'image' in r.headers.get('content-type', ''):
             with open(cache_path, 'wb') as wf:
                 wf.write(r.content)
@@ -7235,6 +7321,15 @@ def save_entry():
         plain_original_id = orig_parts[1] if len(orig_parts) > 1 else original_id
         orig_cfg_file = orig_parts[0] if len(orig_parts) > 1 else cfg_filename
 
+        _renaming = not (is_edit and plain_original_id) or plain_original_id != router_name
+        if _renaming and _route_name_taken(router_name, protocol, agent, agent_id,
+                                           target_path, _old_dkey if is_edit else ''):
+            _msg = gettext('A route named %(name)s already exists', name=router_name)
+            if fetch:
+                return jsonify({'ok': False, 'message': _msg}), 409
+            flash(_msg, "error")
+            return redirect(url_for('index'))
+
         _seeded = None
         if _was_disabled:
             _seeded = _seed_disabled_route(config, _snapshot, plain_original_id, agent)
@@ -7294,12 +7389,17 @@ def save_entry():
                 _prev_http_domains = _src_tls.get('domains')
                 _prev_http_domains = list(_prev_http_domains) if isinstance(_prev_http_domains, list) else []
 
+        _detach_ref = request.form.get('detachServiceRef') == 'true'
         if not service_ref and is_edit and plain_original_id:
             for sec in ('http', 'tcp', 'udp'):
                 prev_router = _prev_src.get(sec, {}).get('routers', {}).get(plain_original_id)
                 if not isinstance(prev_router, dict):
                     continue
                 _prev_ref = (prev_router.get('service') or '').strip()
+                _prev_provider = _prev_ref.partition('@')[2]
+                if _detach_ref and sec == protocol and _prev_provider and _prev_provider != 'file':
+                    service_name = f"{svc_name}-service"
+                    break
                 if _prev_ref and _prev_ref != f"{plain_original_id}-service":
                     _ref_in_svcs = _svc_key(_prev_ref) in (_prev_src.get(sec, {}).get('services') or {})
                     if not _ref_in_svcs or _service_shared(
@@ -7416,6 +7516,16 @@ def save_entry():
                 flash(_sni_msg, "error")
                 return redirect(url_for('index'))
             _f38, _f38_msg = _route_38_from_form(request.form)
+            if not _f38_msg:
+                _tls_tp_name = f"{svc_name}-transport"
+                _tls_tp_key = f"agent_{agent_id}::tp::{_tls_tp_name}" if agent else f"tp::{_tls_tp_name}"
+                _tls_tp_old = _cfg.as_dict(_cfg.as_dict(config.get('http')).get('serversTransports')).get(_tls_tp_name)
+                try:
+                    _ftls = _tp_tls.parse(request.form, _ROUTE_TP_TLS_KEYS)
+                    if isinstance(_tls_tp_old, dict) and _tls_tp_key in _ledger:
+                        _tp_tls.check_against(_tls_tp_old, _ftls)
+                except _tp_tls.Invalid as _tls_err:
+                    _f38_msg = _tp_tls_message(_tls_err)
             if _f38_msg:
                 if fetch:
                     return jsonify({'ok': False, 'message': _f38_msg}), 400
@@ -7530,6 +7640,7 @@ def save_entry():
                         else:
                             tp.pop('forwardingTimeouts', None)
                     _apply_transport_38(tp, _f38)
+                    _tp_tls.apply(tp, _ftls)
                     if tp:
                         config['http'].setdefault('serversTransports', {})[transport_name] = tp
                         lb['serversTransport'] = transport_name
@@ -8220,6 +8331,44 @@ def _oidc_redirect_uri() -> str:
     return env.OIDC_REDIRECT_URI or url_for('oidc_callback', _external=True)
 
 
+def _oidc_issuer_matches(issuer, provider_url) -> bool:
+    return bool(issuer) and str(issuer).rstrip('/') == str(provider_url or '').rstrip('/')
+
+
+_ENTRA_HOSTS = ('login.microsoftonline.com',)
+_ENTRA_GUID = r'([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})'
+_ENTRA_ISSUER = re.compile(rf'https://login\.microsoftonline\.com/{_ENTRA_GUID}/v2\.0|https://sts\.windows\.net/{_ENTRA_GUID}/')
+
+
+def _oidc_entra_tenant(issuer, provider_url) -> str:
+    if not isinstance(issuer, str):
+        return ''
+    try:
+        parsed = urlparse(str(provider_url or ''))
+    except ValueError:
+        return ''
+    if parsed.scheme != 'https' or parsed.netloc.lower() not in _ENTRA_HOSTS:
+        return ''
+    match = _ENTRA_ISSUER.fullmatch(issuer)
+    return (match.group(1) or match.group(2)) if match else ''
+
+
+def _oidc_discovery(provider_url: str) -> dict:
+    disc = http_ua.get(f"{provider_url}/.well-known/openid-configuration", timeout=5, allow_redirects=False)
+    if disc.status_code >= 300:
+        raise requests.HTTPError(f'discovery answered HTTP {disc.status_code}', response=disc)
+    cfg = disc.json()
+    if not isinstance(cfg, dict):
+        raise ValueError('discovery document is not a JSON object')
+    if not _oidc_issuer_matches(cfg.get('issuer'), provider_url):
+        if _oidc_entra_tenant(cfg.get('issuer'), provider_url):
+            logger.info("OIDC accepted the Microsoft Entra issuer %r for %r, the tenant ID URL is recommended",
+                        cfg.get('issuer'), provider_url)
+            return cfg
+        raise ValueError(f"discovery issuer {cfg.get('issuer')!r} does not match the provider URL {provider_url!r}")
+    return cfg
+
+
 @app.route('/auth/oidc/login')
 @limiter.limit("10 per minute")
 def oidc_login():
@@ -8234,9 +8383,7 @@ def oidc_login():
     if not provider_url:
         return redirect(url_for('login'))
     try:
-        disc = requests.get(f"{provider_url}/.well-known/openid-configuration", timeout=5)
-        disc.raise_for_status()
-        cfg = disc.json()
+        cfg = _oidc_discovery(provider_url)
     except Exception:
         logger.exception("OIDC discovery failed")
         flash(gettext('OIDC provider unavailable. Try again later.'), "error")
@@ -8305,9 +8452,7 @@ def oidc_callback():
         return redirect(url_for('login'))
     provider_url = s.get('oidc_provider_url', '').rstrip('/')
     try:
-        disc = requests.get(f"{provider_url}/.well-known/openid-configuration", timeout=5)
-        disc.raise_for_status()
-        cfg = disc.json()
+        cfg = _oidc_discovery(provider_url)
     except Exception:
         logger.exception("OIDC discovery failed in callback")
         flash(gettext('OIDC provider unavailable.'), "error")
@@ -8327,17 +8472,20 @@ def oidc_callback():
             basic = base64.b64encode(
                 f"{quote(client_id, safe='')}:{quote(client_secret, safe='')}".encode()
             ).decode()
-            return requests.post(cfg['token_endpoint'], data=payload,
-                                 headers={'Authorization': f'Basic {basic}'}, timeout=8)
+            return http_ua.post(cfg['token_endpoint'], data=payload,
+                                headers={'Authorization': f'Basic {basic}'}, timeout=8,
+                                allow_redirects=False)
 
         def _post_body():
-            return requests.post(
+            return http_ua.post(
                 cfg['token_endpoint'],
-                data=dict(payload, client_id=client_id, client_secret=client_secret), timeout=8)
+                data=dict(payload, client_id=client_id, client_secret=client_secret), timeout=8,
+                allow_redirects=False)
 
         if not client_secret:
-            token_resp = requests.post(
-                cfg['token_endpoint'], data=dict(payload, client_id=client_id), timeout=8)
+            token_resp = http_ua.post(
+                cfg['token_endpoint'], data=dict(payload, client_id=client_id), timeout=8,
+                allow_redirects=False)
         else:
             basic_only = ('client_secret_basic' in supported
                           and 'client_secret_post' not in supported)
@@ -8358,16 +8506,16 @@ def oidc_callback():
                     'client_secret_basic' if basic_only else 'client_secret_post',
                     token_resp.status_code)
                 retry = order[1]()
-                if retry.status_code < 400:
+                if retry.status_code < 300:
                     logger.info("OIDC token exchange succeeded on the second method")
                     token_resp = retry
-                    if token_resp.status_code >= 400:
-                        logger.error(
-                            "OIDC rejected both client authentication methods. "
-                            "TM sent client_id=%r, a secret of %d characters, to %s. "
-                            "Compare that client_id and secret length against the provider.",
-                            client_id, len(client_secret), cfg['token_endpoint'])
-        if token_resp.status_code >= 400:
+                else:
+                    logger.error(
+                        "OIDC rejected both client authentication methods. "
+                        "TM sent client_id=%r, a secret of %d characters, to %s. "
+                        "Compare that client_id and secret length against the provider.",
+                        client_id, len(client_secret), cfg['token_endpoint'])
+        if token_resp.status_code >= 300:
             detail = ''
             try:
                 body = token_resp.json()
@@ -8411,9 +8559,9 @@ def oidc_callback():
     userinfo = {}
     if access_token and cfg.get('userinfo_endpoint') and (need_email or need_groups):
         try:
-            userinfo_resp = requests.get(cfg['userinfo_endpoint'],
-                                         headers={'Authorization': f'Bearer {access_token}'},
-                                         timeout=(3, 5))
+            userinfo_resp = http_ua.get(cfg['userinfo_endpoint'],
+                                        headers={'Authorization': f'Bearer {access_token}'},
+                                        timeout=(3, 5))
             userinfo_resp.raise_for_status()
             userinfo = userinfo_resp.json()
         except Exception as e:
@@ -8565,6 +8713,24 @@ def api_test_oidc():
                                ssrf=_ssrf_ok)
         resp.raise_for_status()
         cfg = resp.json()
+        if not isinstance(cfg, dict):
+            raise ValueError('discovery document is not a JSON object')
+        tenant = ''
+        if not _oidc_issuer_matches(cfg.get('issuer'), url):
+            if getattr(resp, 'url', '') == f"{url}/.well-known/openid-configuration":
+                tenant = _oidc_entra_tenant(cfg.get('issuer'), url)
+        if tenant:
+            return jsonify({
+                'ok': True,
+                'issuer': cfg.get('issuer'),
+                'checked': 'discovery only',
+                'note': gettext('Provider reachable. Using https://login.microsoftonline.com/%(tenant)s/v2.0 '
+                                'as the Provider URL is recommended.', tenant=tenant),
+            })
+        if not _oidc_issuer_matches(cfg.get('issuer'), url):
+            return jsonify({'ok': False, 'error': gettext(
+                'The provider URL must match the issuer in the discovery document: %(issuer)s',
+                issuer=str(cfg.get('issuer') or '-'))})
         return jsonify({
             'ok': True,
             'issuer': cfg.get('issuer', url),
@@ -9110,7 +9276,7 @@ def api_agents_health(agent_id):
         return jsonify({'error': gettext('Agent not found')}), 404
     try:
         t0   = time.time()
-        resp = requests.get(agent['url'].rstrip('/') + '/health', timeout=5, allow_redirects=False)
+        resp = http_ua.get(agent['url'].rstrip('/') + '/health', timeout=5, allow_redirects=False)
         ms   = int((time.time() - t0) * 1000)
         if 300 <= resp.status_code < 400:
             return jsonify({'ok': False, 'latency_ms': ms, 'status': resp.status_code,

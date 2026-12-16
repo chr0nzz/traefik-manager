@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-09 00:22-0500\n"
+"POT-Creation-Date: 2026-12-15 13:02-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese <https://hosted.weblate.org/projects/traefik-"
@@ -77,6 +77,10 @@ msgstr "%(child)s ainda é usado por %(users)s e ainda é backend de %(parents)s
 #, python-format
 msgid "%(claimed)s already belongs to %(claimed2)s. Pick a different name"
 msgstr "%(claimed)s já pertence a %(claimed2)s. Escolher um nome diferente"
+
+#, python-format
+msgid "%(field)s must be a list of names"
+msgstr ""
 
 #, python-format
 msgid ""
@@ -458,6 +462,7 @@ msgstr "(nenhum)"
 msgid "(one CIDR or IP per line)"
 msgstr "(um CIDR ou IP por linha)"
 
+#. Used in the browser
 msgid "(one per line)"
 msgstr "(um por linha)"
 
@@ -769,6 +774,10 @@ msgid ""
 msgstr ""
 "Não é possível usar uma expressão de repetição quando o armazenamento em "
 "buffer está desativado para pedidos ou respostas"
+
+#, python-format
+msgid "A route named %(name)s already exists"
+msgstr ""
 
 #, python-format
 msgid ""
@@ -1823,6 +1832,17 @@ msgstr "Voltar"
 msgid "Back to the alert stream, the primary view"
 msgstr "Voltar ao fluxo de alertas, a vista principal"
 
+msgid "Backend TLS"
+msgstr ""
+
+#. Used in the browser
+msgid "Backend TLS versions"
+msgstr ""
+
+#, python-format
+msgid "Backend TLS versions %(optional)s"
+msgstr ""
+
 #. Used in the browser
 msgid "Backend URL"
 msgstr "URL do backend"
@@ -1840,6 +1860,22 @@ msgid "Backend certificate names must be hostnames or URIs, got %(value)s"
 msgstr ""
 "Os nomes do certificado do backend têm de ser nomes de host ou URIs, valor "
 "recebido: %(value)s"
+
+#. Used in the browser
+msgid "Backend cipher suites"
+msgstr ""
+
+#, python-format
+msgid "Backend cipher suites %(one_per_line)s"
+msgstr ""
+
+#. Used in the browser
+msgid "Backend curve preferences"
+msgstr ""
+
+#, python-format
+msgid "Backend curve preferences %(one_per_line)s"
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -1943,6 +1979,10 @@ msgstr "Backends"
 msgctxt "setting"
 msgid "Backends"
 msgstr "Backends"
+
+#. Used in the browser
+msgid "Backends without TLS 1.3 or a post-quantum key exchange are refused."
+msgstr ""
 
 #, python-format
 msgid "Backup created (%(num)d file)"
@@ -2341,6 +2381,9 @@ msgstr ""
 "por vírgulas. Os resolvers já usados pelas rotas deste servidor são "
 "detetados automaticamente a partir da respetiva API do Traefik, por isso "
 "isto só é necessário para um resolver que ainda nenhuma rota usa."
+
+msgid "Certificate"
+msgstr ""
 
 #. Used in the browser
 msgid "Certificate Resolver"
@@ -3538,6 +3581,7 @@ msgstr "Não foi possível ler as decisões"
 msgid "Decisions were not read"
 msgstr "As decisões não foram lidas"
 
+#. Used in the browser
 msgctxt "option"
 msgid "Default"
 msgstr "Predefinido"
@@ -6514,6 +6558,7 @@ msgstr "Corpo máximo da resposta %(bytes)s"
 msgid "Max Response Body Size %(bytes_optional_traefik)s"
 msgstr "Tamanho máximo do corpo da resposta %(bytes_optional_traefik)s"
 
+#. Used in the browser
 msgid "Max TLS Version"
 msgstr "Versão TLS máxima"
 
@@ -6535,6 +6580,9 @@ msgstr "Máximo de ligações inativas por anfitrião {optional}"
 #, python-format
 msgid "Max recorded body %(bytes)s"
 msgstr "Corpo máximo registado %(bytes)s"
+
+msgid "Max: default"
+msgstr ""
 
 msgid "Maximum of 10 API keys reached"
 msgstr "Atingido o máximo de 10 chaves de API"
@@ -6648,6 +6696,7 @@ msgstr "Middlewares {span}"
 msgid "Min Response Body Bytes %(responses_smaller_than)s"
 msgstr "Bytes mínimos do corpo da resposta %(responses_smaller_than)s"
 
+#. Used in the browser
 msgid "Min TLS Version"
 msgstr "Versão TLS mínima"
 
@@ -6659,6 +6708,9 @@ msgstr "Versão mínima"
 #, python-brace-format
 msgid "Min duration filter {optional}"
 msgstr "Filtro de duração mínima {optional}"
+
+msgid "Min: default"
+msgstr ""
 
 msgid "Minimum severity"
 msgstr "Gravidade mínima"
@@ -6716,6 +6768,9 @@ msgstr "Mais"
 #. Used in the browser
 msgid "More filters"
 msgstr "Mais filtros"
+
+msgid "More route options"
+msgstr ""
 
 msgid "More than one key has this preview, revoke it by id"
 msgstr ""
@@ -8596,6 +8651,12 @@ msgstr ""
 msgid "Provider reachable. Credentials are not verified until you sign in."
 msgstr ""
 "Fornecedor acessível. As credenciais só são verificadas ao iniciar sessão."
+
+#, python-format
+msgid ""
+"Provider reachable. Using https://login.microsoftonline.com/%(tenant)s/v2.0 "
+"as the Provider URL is recommended."
+msgstr ""
 
 msgid "Provider tabs"
 msgstr "Separadores de fornecedores"
@@ -11245,6 +11306,10 @@ msgstr "Routers de stream"
 msgid "Stream the request body to the mirrors"
 msgstr "Transmitir o corpo do pedido para os espelhos"
 
+#. Used in the browser
+msgid "Strict HTTP servers transports"
+msgstr ""
+
 msgid "Strip Prefix"
 msgstr "Remover prefixo"
 
@@ -11348,6 +11413,10 @@ msgstr "Routers TCP / UDP"
 
 msgid "TCP middlewares support only ipAllowList and inFlightConn"
 msgstr "Os middlewares TCP só suportam ipAllowList e inFlightConn"
+
+#. Used in the browser
+msgid "TCP servers transport defaults"
+msgstr ""
 
 #. Used in the browser
 msgctxt "label"
@@ -11976,6 +12045,9 @@ msgstr ""
 "ser substituídos por valores reais antes de guardar. Editar o middleware no "
 "editor e substituir todos os marcadores %(marker)s."
 
+msgid "The minimum TLS version must not be above the maximum TLS version"
+msgstr ""
+
 msgid ""
 "The name Traefik sends as SNI and checks the backend certificate against. "
 "Use it when the backend serves its certificate for a different name than the "
@@ -12002,6 +12074,11 @@ msgstr ""
 #. Used in the browser
 msgid "The primary view"
 msgstr "A vista principal"
+
+#, python-format
+msgid ""
+"The provider URL must match the issuer in the discovery document: %(issuer)s"
+msgstr ""
 
 #, python-format
 msgid "The proxy answered %(code)s, the backend is not reachable"
@@ -12491,6 +12568,17 @@ msgstr ""
 msgid "This Browser"
 msgstr "Este navegador"
 
+#, python-format
+msgid ""
+"This IP changes when the container is recreated. Use the container name if "
+"Traefik shares a Docker network with it, or set the label %(label)s on the "
+"container instead."
+msgstr ""
+
+#. Used in the browser
+msgid "This Traefik version needs a maximum TLS version too"
+msgstr ""
+
 msgid ""
 "This action cannot be confirmed with an API key on this server. Use the web "
 "interface."
@@ -12689,6 +12777,9 @@ msgctxt "setting"
 msgid "Timeout"
 msgstr "Tempo limite"
 
+msgid "Timeouts"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -12769,6 +12860,42 @@ msgstr "Rastreio {otlp}"
 msgctxt "notification category"
 msgid "Traefik"
 msgstr "Traefik"
+
+msgid ""
+"Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
+"defaults. Adds cipherSuites via a named serversTransport."
+msgstr ""
+
+msgid ""
+"Traefik 3.7+. The TLS versions Traefik accepts from the backend. Before "
+"Traefik 3.7.22, and on 3.8.0 and 3.8.1, set a maximum too. Adds minVersion "
+"and maxVersion via a named serversTransport."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Traefik 3.7.22+ or 3.8.2+. Routers whose servers transport has invalid TLS "
+"options are put in error instead of using the default TLS settings. "
+"Recommended."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Traefik 3.7.22+ or 3.8.2+. TLS settings for TCP backends with TLS on, when "
+"the service has no servers transport of its own."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Traefik 3.7.22+ or 3.8.2+. TLS settings for backends of HTTP services "
+"without their own servers transport."
+msgstr ""
+
+msgid ""
+"Traefik 3.7.22+ or 3.8.2+. The key exchanges Traefik offers the backend, "
+"e.g. X25519MLKEM768. Leave empty to use Traefik defaults. Adds "
+"curvePreferences via a named serversTransport."
+msgstr ""
 
 msgid ""
 "Traefik 3.8+. Closes the connection to the backend when nothing is read or "
@@ -13118,6 +13245,11 @@ msgid "Traefik security advisory"
 msgstr "Aviso de segurança do Traefik"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Traefik sends traffic to {address}"
+msgstr ""
+
+#. Used in the browser
 msgid "Traefik serves these itself. The dashboard, API and ping live here"
 msgstr "O próprio Traefik serve estes. O painel, a API e o ping estão aqui"
 
@@ -13148,6 +13280,11 @@ msgstr ""
 #, python-format
 msgid ""
 "Traefik was restarted several times in a row. Try again in %(seconds)s s."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik {version}+"
 msgstr ""
 
 #. Used in the browser
@@ -13329,6 +13466,10 @@ msgstr "Secção desconhecida: %(section)s"
 msgid "Unknown server"
 msgstr "Servidor desconhecido"
 
+#, python-format
+msgid "Unknown value for %(field)s: %(value)s"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "Unparsed lines are still listed below but are excluded from every number on "
@@ -13454,6 +13595,9 @@ msgstr "Usar repositório do anfitrião"
 
 msgid "Use a service"
 msgstr "Usar um serviço"
+
+msgid "Use another port"
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -14750,6 +14894,9 @@ msgstr ""
 "os cabeçalhos de upgrade h2c reencaminhados para o backend permitem a um "
 "cliente passar em túnel por toda a cadeia de middlewares"
 
+msgid "has values"
+msgstr ""
+
 #. Used in the browser
 msgid "health check"
 msgstr "health check"
@@ -15024,6 +15171,11 @@ msgstr "middlewares"
 #. Used in the browser
 msgid "middlewares could not be read from the Traefik API"
 msgstr "Não foi possível ler os middlewares a partir da API do Traefik"
+
+#. Used in the browser
+#, python-brace-format
+msgid "min {min}, max {max}"
+msgstr ""
 
 #, python-format
 msgid "min_severity must be one of: %(channel_severities)s"

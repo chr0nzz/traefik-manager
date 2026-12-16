@@ -1935,6 +1935,25 @@ function _atLeast38(parts) {
     return !!parts && (parts[0] > 3 || (parts[0] === 3 && parts[1] >= 8));
 }
 
+function _atLeast37(parts) {
+    return !!parts && (parts[0] > 3 || (parts[0] === 3 && parts[1] >= 7));
+}
+
+function _hasTransportTls(parts) {
+    if (!parts) return false;
+    const [major, minor, patch] = parts;
+    if (major !== 3) return major > 3;
+    return minor > 8 || (minor === 8 && patch >= 2) || (minor === 7 && patch >= 22);
+}
+
+const _TP_PQ_CURVES = ['X25519MLKEM768', 'x25519mlkem768', 'SecP256r1MLKEM768', 'secp256r1mlkem768',
+    'SecP384r1MLKEM1024', 'secp384r1mlkem1024', 'MLKEM1024', 'mlkem1024'];
+
+function _tpTlsStrict(minVersion, curves) {
+    const list = String(curves || '').split(/[\s,]+/).filter(Boolean);
+    return minVersion === 'VersionTLS13' || (list.length > 0 && list.every(c => _TP_PQ_CURVES.includes(c)));
+}
+
 function _gate38(el, open) {
     if (!el) return;
     el.style.display = open ? '' : 'none';

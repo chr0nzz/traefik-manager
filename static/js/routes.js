@@ -144,8 +144,11 @@ function filterRoutes() {
 let currentProto = 'http';
 
 const _svcRefMode = { http: false, tcp: false, udp: false };
+const _svcDetach = { http: false, tcp: false, udp: false };
+const _SVC_LIVE_HOST_RE = /^(?:[A-Za-z0-9_.-]{1,253}|\[[0-9A-Fa-f:.]{2,45}\])$/;
+const _SVC_LIVE_MAX = 20;
 const _SVC_MANUAL_IDS = {
-    http: ['httpBackendsHead', 'httpTargetGrid', 'httpBackendRows', 'httpBackendsHint', 'httpLbAdvanced', 'httpSkipVerifyRow', 'httpServerNameRow', 'httpBackend38Row'],
+    http: ['httpBackendsHead', 'httpTargetGrid', 'httpBackendRows', 'httpBackendsHint', 'httpLbAdvanced', 'httpSkipVerifyRow', 'httpServerNameRow', 'httpBackendTimeoutsRow', 'httpBackend38Row'],
     tcp:  ['tcpTargetGrid', 'tcpBackendRows', 'tcpBackendsFoot', 'tcpPriorityRow'],
     udp:  ['udpTargetGrid', 'udpBackendRows', 'udpBackendsFoot'],
 };
@@ -163,6 +166,9 @@ function setServiceRefMode(proto, on, opts) {
     if (rBtn) rBtn.classList.toggle(activeCls, !!on);
     const refEl = document.getElementById(proto + 'RefBackend');
     if (refEl) refEl.style.display = on ? '' : 'none';
+    _svcDetach[proto] = false;
+    const hint = document.getElementById(proto + 'PortShortcutHint');
+    if (hint) hint.style.display = 'none';
     _SVC_MANUAL_IDS[proto].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = on ? 'none' : '';
@@ -184,7 +190,8 @@ async function _ensureServicesList() {
             ['http', 'tcp', 'udp'].forEach(pr => {
                 out.live[pr] = (live[pr] || []).map(sv => ({
                     name: String(sv.name || ''),
-                    provider: sv.provider || String(sv.name || '').split('@')[1] || ''
+                    provider: sv.provider || String(sv.name || '').split('@')[1] || '',
+                    servers: _liveServersOf(pr, sv)
                 })).filter(sv => sv.name && sv.provider && sv.provider !== 'file');
             });
             out.liveLoaded = true;
@@ -238,11 +245,109 @@ function _updateRefTarget(proto) {
     const pool = window._lastRenderedApps || (typeof APP_DATA !== 'undefined' ? APP_DATA : []) || [];
     const owner = pool.find(a => a.protocol === proto && ((a.service_name || '').split('@')[0]) === bare
         && a.target && a.target !== 'N/A');
-    if (owner) {
+    if (_renderRefLive(proto)) {
+        el.style.display = 'none';
+    } else if (owner) {
         el.textContent = '\u2192 ' + owner.target + ((owner.servers || []).length > 1 ? ' ' + t('(+{count} more)', { count: owner.servers.length - 1 }) : '');
         el.style.display = '';
     } else {
         el.style.display = 'none';
+    }
+}
+
+function _svcLivePort(raw) {
+    const s = String(raw == null ? '' : raw);
+    if (!/^\d{1,5}$/.test(s)) return '';
+    const n = Number(s);
+    return n >= 1 && n <= 65535 ? String(n) : '';
+}
+
+function _liveServerOf(proto, raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    if (proto === 'http') {
+        const url = typeof raw.url === 'string' ? raw.url.trim() : '';
+        if (!url || url.length > 300) return null;
+        let u;
+        try { u = new URL(url); } catch (e) { return null; }
+        const scheme = u.protocol === 'http:' ? 'http' : u.protocol === 'https:' ? 'https' : '';
+        if (!scheme || u.username || u.password || u.search || u.hash || (u.pathname && u.pathname !== '/')) return null;
+        const port = u.port ? _svcLivePort(u.port) : (scheme === 'https' ? '443' : '80');
+        if (!port || !_SVC_LIVE_HOST_RE.test(u.hostname)) return null;
+        return { scheme, host: u.hostname, port };
+    }
+    const addr = typeof raw.address === 'string' ? raw.address.trim() : '';
+    if (!addr || addr.length > 300) return null;
+    const i = addr.lastIndexOf(':');
+    if (i < 1) return null;
+    const host = addr.slice(0, i);
+    const port = _svcLivePort(addr.slice(i + 1));
+    if (!port || !_SVC_LIVE_HOST_RE.test(host)) return null;
+    return { host, port };
+}
+
+function _liveServersOf(proto, sv) {
+    const lb = sv && sv.loadBalancer && typeof sv.loadBalancer === 'object' ? sv.loadBalancer : {};
+    const list = Array.isArray(lb.servers) ? lb.servers.slice(0, _SVC_LIVE_MAX) : [];
+    return list.map(s => _liveServerOf(proto, s)).filter(Boolean);
+}
+
+function _liveServerText(s) {
+    return (s.scheme ? s.scheme + '://' : '') + s.host + ':' + s.port;
+}
+
+function _refLiveService(proto) {
+    const sel = _svcRefSelect(proto);
+    const name = sel ? (sel.value || '') : '';
+    if (!name) return null;
+    const live = (((window._tmServices || {}).live || {})[proto] || []);
+    const sv = live.find(s => s.name === name);
+    return sv && sv.provider !== 'file' && sv.provider !== 'internal' && (sv.servers || []).length ? sv : null;
+}
+
+function _renderRefLive(proto) {
+    const box = document.getElementById(proto + 'RefLive');
+    const txt = document.getElementById(proto + 'RefLiveText');
+    if (!box || !txt) return false;
+    const sv = _refLiveService(proto);
+    if (!sv) {
+        box.style.display = 'none';
+        txt.textContent = '';
+        return false;
+    }
+    const n = sv.servers.length;
+    txt.textContent = t('Traefik sends traffic to {address}', { address: _liveServerText(sv.servers[0]) })
+        + (n > 1 ? ' ' + t('(+{count} more)', { count: n - 1 }) : '');
+    box.style.display = '';
+    return true;
+}
+
+function _useAnotherPort(proto) {
+    const sv = _refLiveService(proto);
+    if (!sv) return;
+    const servers = sv.servers.slice(0, _SVC_LIVE_MAX);
+    setServiceRefMode(proto, false);
+    _clearBackendRows(proto);
+    if (proto === 'http') _resetBackendKinds();
+    const ids = proto === 'http' ? ['targetIp', 'targetPort'] :
+                proto === 'tcp'  ? ['targetIpTcp', 'targetPortTcp'] : ['targetIpUdp', 'targetPortUdp'];
+    const hostEl = document.getElementById(ids[0]);
+    const portEl = document.getElementById(ids[1]);
+    const first = servers[0];
+    if (hostEl) hostEl.value = first.host;
+    if (portEl) portEl.value = first.port;
+    if (proto === 'http') {
+        const sc = document.getElementById('scheme');
+        if (sc) sc.value = first.scheme;
+    }
+    servers.slice(1).forEach(s => addBackendRow(proto, { scheme: s.scheme, host: s.host, port: s.port }));
+    _svcDetach[proto] = true;
+    const label = document.getElementById(proto + 'PortShortcutLabel');
+    if (label) label.textContent = 'traefik.' + proto + '.services.' + sv.name.split('@')[0] + '.loadbalancer.server.port';
+    const hint = document.getElementById(proto + 'PortShortcutHint');
+    if (hint) hint.style.display = '';
+    if (portEl) {
+        portEl.focus();
+        if (typeof portEl.select === 'function') portEl.select();
     }
 }
 
@@ -490,7 +595,57 @@ const _ROUTE_38 = {
     httpRouterTimeouts38: ['routerReadTimeout', 'routerWriteTimeout'],
     httpBackend38: ['backendReadTimeout', 'backendWriteTimeout', 'peerCertSans'],
 };
+const _ROUTE_38_TWIN = { httpBackend38: 'httpBackendSans38' };
 let _route38Seq = 0;
+const _ROUTE_TP_TLS = ['stMinVersion', 'stMaxVersion', 'stCipherSuites', 'stCurvePreferences'];
+let _routeTpTlsFull = false;
+
+function _routeTpTlsWarn() {
+    const warn = document.getElementById('stTlsWarn');
+    if (!warn) return;
+    const min = document.getElementById('stMinVersion');
+    const curves = document.getElementById('stCurvePreferences');
+    const on = !!min && !min.disabled && _tpTlsStrict(min.value, curves && !curves.disabled ? curves.value : '');
+    warn.style.display = on ? '' : 'none';
+}
+
+function _gateRouteTpTls(parts) {
+    _routeTpTlsFull = _hasTransportTls(parts);
+    _gate38(document.getElementById('httpBackendTls'), _atLeast37(parts));
+    _gate38(document.getElementById('httpBackendCurves'), _routeTpTlsFull);
+    _routeTpTlsWarn();
+}
+
+function _fillRouteTpTls(values) {
+    _ROUTE_TP_TLS.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const value = Array.isArray(values[id]) ? values[id].join('\n') : String(values[id] || '');
+        if (el.tagName === 'SELECT') {
+            [...el.options].filter(o => o.dataset.tpExtra).forEach(o => o.remove());
+            if (value && ![...el.options].some(o => o.value === value)) {
+                const opt = document.createElement('option');
+                opt.value = value;
+                opt.textContent = value;
+                opt.dataset.tpExtra = '1';
+                el.appendChild(opt);
+            }
+        }
+        el.value = value;
+        if (!el.dataset.tpBound) {
+            el.dataset.tpBound = '1';
+            el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', _routeTpTlsWarn);
+        }
+    });
+}
+
+function _routeTpTlsProblem() {
+    if (currentProto !== 'http' || _routeTpTlsFull) return '';
+    const min = document.getElementById('stMinVersion');
+    const max = document.getElementById('stMaxVersion');
+    if (min && !min.disabled && min.value && max && !max.value) return t('This Traefik version needs a maximum TLS version too');
+    return '';
+}
 
 async function _applyRoute38(app) {
     const seq = ++_route38Seq;
@@ -498,14 +653,20 @@ async function _applyRoute38(app) {
     const gate = supported => Object.entries(_ROUTE_38).forEach(([box, ids]) => {
         const used = ids.some(id => { const v = values[id]; return Array.isArray(v) ? v.length : v; });
         _gate38(document.getElementById(box), supported || used);
+        _gate38(document.getElementById(_ROUTE_38_TWIN[box]), supported || used);
     });
     Object.values(_ROUTE_38).flat().forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = Array.isArray(values[id]) ? values[id].join('\n') : (values[id] || '');
     });
+    _fillRouteTpTls(values);
     gate(false);
+    _gateRouteTpTls(null);
     const parts = await _traefikVersionParts();
-    if (seq === _route38Seq) gate(_atLeast38(parts));
+    if (seq === _route38Seq) {
+        gate(_atLeast38(parts));
+        _gateRouteTpTls(parts);
+    }
 }
 
 function _routerTimeoutRows(app, liveRouter) {
@@ -533,6 +694,177 @@ function _applyStreamingPreset(on) {
     document.getElementById('streamingPresetPresent').value = 'true';
     document.getElementById('streamingPresetEnabled').value = on ? 'true' : 'false';
     _renderStreamingState(!!on);
+}
+
+const _ROUTE_TABS = [
+    { tab: 'routeTabTls', panels: ['routePanelTls'],
+      fields: ['insecureSkipVerify', 'backendServerName', 'peerCertSans', 'stMinVersion', 'stMaxVersion', 'stCipherSuites', 'stCurvePreferences'] },
+    { tab: 'routeTabTimeouts', panels: ['routePanelTimeouts'],
+      fields: ['routerReadTimeout', 'routerWriteTimeout', 'backendReadTimeout', 'backendWriteTimeout', 'streamingEnabled'] },
+    { tab: 'routeTabHeaders', panels: ['routePanelHeaders'], fields: ['hpEnabled'] },
+    { tab: 'routeTabCert', panels: ['routePanelCert'], fields: ['wildcardCheckbox', 'certResolver', 'tlsOptionsProfileSelect'] },
+];
+let _routeTabOpen = '';
+let _routeTabSeq = 0;
+let _routeTabPicked = false;
+let _routeTabWired = false;
+
+function _routeTabShown(el, stop) {
+    for (let node = el; node && node !== stop; node = node.parentElement) {
+        if (node.hidden || (node.style && node.style.display === 'none')) return false;
+    }
+    return true;
+}
+
+function _routeTabFieldSet(el) {
+    if (!el || el.disabled) return false;
+    if (el.type === 'checkbox') return !!el.checked;
+    if (el.id === 'certResolver') return el.value !== ((!_activeAgent && availableCertResolvers.length > 0) ? availableCertResolvers[0] : '__disabled__');
+    return String(el.value || '').trim() !== '';
+}
+
+function _routeTabMinGate(gates) {
+    const key = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
+    return gates.slice().sort((a, b) => {
+        const x = key(a), y = key(b);
+        for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0);
+        return 0;
+    })[0] || '';
+}
+
+function _routeTabState(def) {
+    let visible = false;
+    const gates = [];
+    def.panels.map(id => document.getElementById(id)).filter(Boolean).forEach(panel => {
+        panel.querySelectorAll('input, select, textarea').forEach(el => {
+            if (el.type !== 'hidden' && _routeTabShown(el, panel)) visible = true;
+        });
+        panel.querySelectorAll('[data-gate]').forEach(el => {
+            if (el.style.display === 'none' && _routeTabShown(el.parentElement, panel)) gates.push(el.dataset.gate);
+        });
+    });
+    return { visible, gate: visible ? '' : _routeTabMinGate(gates), set: def.fields.some(id => _routeTabFieldSet(document.getElementById(id))) };
+}
+
+function _routeTabUsable(tab) {
+    return !!tab && tab.style.display !== 'none' && tab.getAttribute('aria-disabled') !== 'true';
+}
+
+function _routeTabsPaint() {
+    const tabs = _ROUTE_TABS.map(def => document.getElementById(def.tab)).filter(Boolean);
+    const focusTab = tabs.find(tab => tab.id === _routeTabOpen) || tabs.find(_routeTabUsable) || tabs[0];
+    _ROUTE_TABS.forEach(def => {
+        const tab = document.getElementById(def.tab);
+        if (!tab) return;
+        const open = def.tab === _routeTabOpen;
+        tab.classList.toggle('active-http', open);
+        tab.setAttribute('aria-selected', open ? 'true' : 'false');
+        tab.setAttribute('aria-expanded', open ? 'true' : 'false');
+        tab.tabIndex = tab === focusTab ? 0 : -1;
+        def.panels.forEach(id => {
+            const panel = document.getElementById(id);
+            if (panel) panel.classList.toggle('route-tab-off', !open);
+        });
+    });
+}
+
+function _routeTabsRefresh() {
+    _ROUTE_TABS.forEach(def => {
+        const tab = document.getElementById(def.tab);
+        if (!tab) return;
+        const state = _routeTabState(def);
+        tab.style.display = (state.visible || state.gate) ? '' : 'none';
+        tab.setAttribute('aria-disabled', state.visible ? 'false' : 'true');
+        tab.classList.toggle('has-values', state.set);
+        const hint = tab.querySelector('.route-tab-hint');
+        if (hint) hint.textContent = state.gate ? t('Traefik {version}+', { version: state.gate }) : '';
+        if (!state.visible && _routeTabOpen === def.tab) _routeTabOpen = '';
+    });
+    _routeTabsPaint();
+}
+
+function _routeTabReveal(el) {
+    const def = el && _ROUTE_TABS.find(d => d.panels.some(id => {
+        const panel = document.getElementById(id);
+        return panel && panel.contains(el);
+    }));
+    if (!def || _routeTabOpen === def.tab) return;
+    _routeTabOpen = def.tab;
+    _routeTabsPaint();
+}
+
+function _routeTabKeepInView(tab) {
+    const def = _ROUTE_TABS.find(d => d.tab === tab.id);
+    const panel = def && document.getElementById(def.panels[0]);
+    if (!panel || typeof getComputedStyle !== 'function') return;
+    let box = panel.parentElement;
+    while (box && box !== document.body) {
+        const overflow = getComputedStyle(box).overflowY;
+        if ((overflow === 'auto' || overflow === 'scroll') && box.scrollHeight > box.clientHeight) break;
+        box = box.parentElement;
+    }
+    if (!box || box === document.body || typeof box.scrollBy !== 'function') return;
+    const view = box.getBoundingClientRect();
+    const over = panel.getBoundingClientRect().bottom - view.bottom;
+    if (over <= 0) return;
+    const room = tab.parentElement.getBoundingClientRect().top - view.top;
+    box.scrollBy({ top: Math.min(over, Math.max(0, room)), behavior: 'smooth' });
+}
+
+function _routeTabClick(btn) {
+    if (!_routeTabUsable(btn)) return;
+    _routeTabPicked = true;
+    _routeTabOpen = _routeTabOpen === btn.id ? '' : btn.id;
+    _routeTabsPaint();
+    if (_routeTabOpen) _routeTabKeepInView(btn);
+}
+
+function _routeTabKey(event) {
+    const rtl = document.documentElement.dir === 'rtl';
+    const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[event.key];
+    if (!step && event.key !== 'Home' && event.key !== 'End') return;
+    const tabs = _ROUTE_TABS.map(def => document.getElementById(def.tab)).filter(tab => tab && tab.style.display !== 'none');
+    if (!tabs.length) return;
+    event.preventDefault();
+    const at = tabs.indexOf(event.currentTarget);
+    const next = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs[tabs.length - 1]
+        : tabs[((at < 0 ? 0 : at) + step + tabs.length) % tabs.length];
+    tabs.forEach(tab => { tab.tabIndex = tab === next ? 0 : -1; });
+    next.focus();
+}
+
+function _routeTabsWire() {
+    if (_routeTabWired) return;
+    _routeTabWired = true;
+    const refresh = () => _routeTabsRefresh();
+    const observer = typeof MutationObserver === 'function' ? new MutationObserver(refresh) : null;
+    _ROUTE_TABS.forEach(def => def.panels.forEach(id => {
+        const panel = document.getElementById(id);
+        if (!panel) return;
+        panel.addEventListener('input', refresh);
+        panel.addEventListener('change', refresh);
+        panel.addEventListener('invalid', event => _routeTabReveal(event.target), true);
+        if (observer) observer.observe(panel, { subtree: true, attributes: true, attributeFilter: ['style', 'disabled', 'hidden'] });
+    }));
+}
+
+function _routeTabsReset() {
+    _routeTabsWire();
+    _routeTabOpen = '';
+    _routeTabPicked = false;
+    _routeTabsRefresh();
+    return ++_routeTabSeq;
+}
+
+function _routeTabsLoaded(seq, autoOpen) {
+    if (seq !== _routeTabSeq) return;
+    _routeTabsRefresh();
+    if (!autoOpen || _routeTabPicked || _routeTabOpen) return;
+    const first = _ROUTE_TABS.map(def => document.getElementById(def.tab))
+        .find(tab => _routeTabUsable(tab) && tab.classList.contains('has-values'));
+    if (!first) return;
+    _routeTabOpen = first.id;
+    _routeTabsPaint();
 }
 
 function _resetRouteForm() {
@@ -618,8 +950,10 @@ async function _fillRouteSelects(app, proto, opts) {
 async function openModal() {
     _routeWasComposite = false;
     _resetRouteForm();
+    const tabSeq = _routeTabsReset();
     _openRoutePanel();
     await _fillRouteSelects(null, 'http');
+    _routeTabsLoaded(tabSeq, false);
 }
 
 function _openRoutePanel() {
@@ -706,6 +1040,13 @@ async function saveRouteAjax(event) {
         document.getElementById('domainChips')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
         return;
     }
+    const tpTlsProblem = _routeTpTlsProblem();
+    if (tpTlsProblem) {
+        showToast(tpTlsProblem, 'error');
+        _routeTabReveal(document.getElementById('stMaxVersion'));
+        document.getElementById('stMaxVersion')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        return;
+    }
     const btn = form.querySelector('button[type=submit]');
     btn.disabled = true;
     try {
@@ -714,6 +1055,8 @@ async function saveRouteAjax(event) {
         if (_svcRefMode[currentProto]) {
             const _refSel = _svcRefSelect(currentProto);
             fd.append('serviceRef', _refSel ? _refSel.value : '');
+        } else if (_svcDetach[currentProto] && document.getElementById('isEdit').value === 'true') {
+            fd.append('detachServiceRef', 'true');
         }
         if (_activeAgent) fd.append('agent_id', _activeAgent.id);
         const res = await fetch(form.action, { method:'POST', headers:{'X-Requested-With':'fetch'}, body: fd });
@@ -2143,8 +2486,10 @@ async function cloneRoute(btn) {
         document.getElementById('targetIpUdp').value = target[0] || '';
         document.getElementById('targetPortUdp').value = target[1] || '';
     }
+    const tabSeq = _routeTabsReset();
     _openRoutePanel();
     await _fillRouteSelects(app, proto, { lock: false });
+    _routeTabsLoaded(tabSeq, true);
 }
 
 let _routeMenuCard = null;
@@ -2256,8 +2601,10 @@ async function handleEdit(btn) {
         document.getElementById('targetIpUdp').value = target[0] || '';
         document.getElementById('targetPortUdp').value = target[1] || '';
     }
+    const tabSeq = _routeTabsReset();
     _openRoutePanel();
     await _fillRouteSelects(app, proto, { lock: true });
+    _routeTabsLoaded(tabSeq, true);
 }
 
 let _routeViewMode = tmPref('routeViewMode');
@@ -2691,6 +3038,9 @@ function renderDetailPanel(app, protocol, liveRouter, liveService, entrypoints, 
         ...(app.serverName ? [[t('Backend server name (SNI)'), app.serverName, false]] : []),
         ...(app.backendReadTimeout || app.backendWriteTimeout ? [[t('Backend timeouts'), t('read {read}, write {write}', { read: app.backendReadTimeout || '-', write: app.backendWriteTimeout || '-' }), false]] : []),
         ...((app.peerCertSans || []).length ? [[t('Backend certificate names'), app.peerCertSans.join(', '), false]] : []),
+        ...(app.stMinVersion || app.stMaxVersion ? [[t('Backend TLS versions'), _esc(t('min {min}, max {max}', { min: app.stMinVersion || '-', max: app.stMaxVersion || '-' })), true]] : []),
+        ...((app.stCipherSuites || []).length ? [[t('Backend cipher suites'), _dList(app.stCipherSuites, 'd-on'), true]] : []),
+        ...((app.stCurvePreferences || []).length ? [[t('Backend curve preferences'), _dList(app.stCurvePreferences, 'd-on'), true]] : []),
         ...(app.containerAddr ? [[tc('label', 'Container'), app.containerAddr, false]] : []),
         ...svcServerRows,
     ];

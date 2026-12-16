@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Traefik Manager API
-  version: 1.16.2
+  version: 1.16.3
   description: |
     REST API powering the Traefik Manager web UI and official mobile app.
 
@@ -1093,6 +1093,7 @@ paths:
                 targetIp: { type: string, description: "Single backend host. Ignored when the matching backendsJson* field is sent." }
                 targetPort: { type: string }
                 serviceRef: { type: string, description: "Name of an existing service for the router to point at. When sent, no <name>-service is created and the backend fields are ignored. Sent empty it is a 400." }
+                detachServiceRef: { type: string, enum: ["true"], description: "On an edit, a router pointing at another provider's service (svc@docker) gets its own <name>-service from the posted backends. Ignored when serviceRef is sent and for file services." }
                 backendsJsonHttp:
                   type: string
                   description: |
@@ -1129,6 +1130,10 @@ paths:
                 backendReadTimeout: { type: string, description: "forwardingTimeouts.readTimeout on the route's serversTransport. Traefik 3.8+, HTTP only." }
                 backendWriteTimeout: { type: string, description: "forwardingTimeouts.writeTimeout on the route's serversTransport. Traefik 3.8+, HTTP only." }
                 peerCertSans: { type: string, description: "Newline-separated peerCertSANs on the route's serversTransport. Traefik 3.8+, HTTP only." }
+                stMinVersion: { type: string, enum: ["", VersionTLS10, VersionTLS11, VersionTLS12, VersionTLS13], description: "minVersion on the route's serversTransport. Traefik 3.7+, HTTP only. Empty removes it, omitted leaves it unchanged." }
+                stMaxVersion: { type: string, enum: ["", VersionTLS10, VersionTLS11, VersionTLS12, VersionTLS13], description: "maxVersion on the route's serversTransport. Traefik 3.7+, HTTP only. Empty removes it, omitted leaves it unchanged." }
+                stCipherSuites: { type: string, description: "Newline-separated cipherSuites on the route's serversTransport. Traefik 3.7+, HTTP only. Unknown names are refused." }
+                stCurvePreferences: { type: string, description: "Newline-separated curvePreferences on the route's serversTransport, e.g. X25519MLKEM768. Traefik 3.7.22+ or 3.8.2+, HTTP only. Unknown names are refused." }
                 certResolver: { type: string, description: "ACME resolver name. Use `none` or `__none__` for external/custom certs (writes `tls: {}` with no resolver)." }
                 tlsWildcardMain: { type: string, description: "Main domain for tls.domains (e.g. example.com). Use with DNS challenge resolvers for wildcard certs." }
                 tlsWildcardSans: { type: string, description: "Newline-separated SANs for tls.domains (e.g. *.example.com)." }
@@ -1140,6 +1145,7 @@ paths:
       responses:
         "200":
           description: Success
+        "409": { description: Another route of the same protocol already uses that name }
 
   /delete/{route_id}:
     post:
@@ -2261,6 +2267,7 @@ paths:
         | `log` | `set` | `level`, `accessLog`, `accessLogPath` |
         | `providers` | `set` | `docker`, `dockerEndpoint`, `dockerExposedByDefault`, `dockerWatch`, `file`, `fileDirectory`, `fileWatch` |
         | `providers` | `add`, `edit`, `remove` | `name` = provider type key, `yaml_config` = YAML body for that provider |
+        | `system` | `set` | `st_insecure`, `st_root_cas`, `st_max_idle`, `st_dial`, `st_resp_header`, `st_idle_conn`; Traefik 3.7.22+ or 3.8.2+: `strict_http_st`, `st_min_version`, `st_max_version`, `st_cipher_suites`, `st_curve_preferences`, and the same with `tcp_st_` for `tcpServersTransport.tls`. Omitted leaves a value unchanged, empty removes it |
       requestBody:
         required: true
         content:
@@ -2270,7 +2277,7 @@ paths:
               required: [action, section]
               properties:
                 action: { type: string, enum: [add, edit, remove, set] }
-                section: { type: string, enum: [entrypoints, resolvers, plugins, api, log, providers] }
+                section: { type: string, enum: [entrypoints, resolvers, plugins, api, log, observability, system, providers] }
                 name: { type: string }
                 old_name: { type: string }
                 data: { type: object }

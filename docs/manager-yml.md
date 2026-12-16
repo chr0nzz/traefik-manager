@@ -307,7 +307,7 @@ When `true`, a "Sign in with [display name]" button appears on the login page.
 
 **Type:** string - **Default:** `""`
 
-Base URL of the OIDC provider, without the `/.well-known/openid-configuration` suffix.
+Issuer URL of the OIDC provider, without the `/.well-known/openid-configuration` suffix. Must match the `issuer` in the discovery document, apart from a trailing `/`.
 
 ```yaml
 oidc_provider_url: https://accounts.google.com

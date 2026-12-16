@@ -35,6 +35,7 @@ class _Resp:
 def test_authorize_request_carries_a_s256_challenge(client, monkeypatch):
     _enable_oidc(monkeypatch)
     monkeypatch.setattr('app.requests.get', lambda *a, **k: _Resp({
+        'issuer': 'https://idp.example.com',
         'authorization_endpoint': 'https://idp.example.com/authorize',
         'token_endpoint': 'https://idp.example.com/token',
     }))
@@ -56,6 +57,7 @@ def test_authorize_request_carries_a_s256_challenge(client, monkeypatch):
 def test_token_exchange_sends_the_matching_verifier(client, monkeypatch):
     _enable_oidc(monkeypatch)
     monkeypatch.setattr('app.requests.get', lambda *a, **k: _Resp({
+        'issuer': 'https://idp.example.com',
         'authorization_endpoint': 'https://idp.example.com/authorize',
         'token_endpoint': 'https://idp.example.com/token',
     }))
@@ -78,6 +80,7 @@ def test_token_exchange_sends_the_matching_verifier(client, monkeypatch):
 def test_provider_error_body_is_surfaced(client, monkeypatch, caplog):
     _enable_oidc(monkeypatch)
     monkeypatch.setattr('app.requests.get', lambda *a, **k: _Resp({
+        'issuer': 'https://idp.example.com',
         'authorization_endpoint': 'https://idp.example.com/authorize',
         'token_endpoint': 'https://idp.example.com/token',
     }))

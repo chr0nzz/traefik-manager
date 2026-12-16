@@ -179,7 +179,7 @@ func (a *App) dockerListAllowed() bool {
 	ctx, cancel := context.WithTimeout(context.Background(), proxyCheckTimeout)
 	defer cancel()
 	client, baseURL := a.dockerClient()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, baseURL+"/containers/json?limit=1", nil)
+	req, err := newOutboundRequest(ctx, http.MethodGet, baseURL+"/containers/json?limit=1", nil)
 	if err != nil {
 		return false
 	}

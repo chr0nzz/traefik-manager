@@ -5,9 +5,9 @@ import time
 from collections import deque
 from contextlib import contextmanager
 
-import requests
 from ruamel.yaml import YAML as SafeYAML
 
+from core import http_ua
 from core import env
 from core import i18n as _i18n
 from core import settings as settings_mod
@@ -161,19 +161,19 @@ def _send_webhook(url: str, wtype: str, type_: str, msg: str, ts: str, username:
     auth = (username, password) if username else None
     if wtype == 'discord':
         payload = {'embeds': [{'title': msg, 'color': color, 'footer': {'text': f'Traefik Manager - {ts}'}}]}
-        requests.post(url, json=payload, timeout=5, auth=auth)
+        http_ua.post(url, json=payload, timeout=5, auth=auth)
     elif wtype == 'slack':
         icon = {'warning': ':warning:', 'error': ':x:', 'success': ':white_check_mark:', 'info': ':information_source:'}.get(type_, ':bell:')
-        requests.post(url, json={'text': f'{icon} *Traefik Manager* - {msg}'}, timeout=5, auth=auth)
+        http_ua.post(url, json={'text': f'{icon} *Traefik Manager* - {msg}'}, timeout=5, auth=auth)
     elif wtype == 'ntfy':
         headers = {
             'X-Title': 'Traefik Manager',
             'X-Priority': '4' if type_ in ('warning', 'error') else '3',
             'X-Tags': tag_map.get(type_, 'bell'),
         }
-        requests.post(url, data=msg.encode('utf-8'), headers=headers, timeout=5, auth=auth)
+        http_ua.post(url, data=msg.encode('utf-8'), headers=headers, timeout=5, auth=auth)
     else:
-        requests.post(url, json={'event': type_, 'message': msg, 'timestamp': ts}, timeout=5, auth=auth)
+        http_ua.post(url, json={'event': type_, 'message': msg, 'timestamp': ts}, timeout=5, auth=auth)
 
 QUEUE_MAX = 500
 

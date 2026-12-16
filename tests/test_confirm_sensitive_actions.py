@@ -402,11 +402,13 @@ def test_signing_in_again_asks_the_provider_for_a_fresh_login(world, monkeypatch
                                  oidc_client_id='tm')
 
     class _Disc:
+        status_code = 200
+
         def raise_for_status(self):
             return None
 
         def json(self):
-            return {'authorization_endpoint': 'https://idp.example.com/authorize'}
+            return {'issuer': 'https://idp.example.com', 'authorization_endpoint': 'https://idp.example.com/authorize'}
 
     monkeypatch.setattr(tm.requests, 'get', lambda *a, **k: _Disc())
     try:

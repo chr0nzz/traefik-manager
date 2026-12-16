@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-09 00:22-0500\n"
+"POT-Creation-Date: 2026-12-15 13:02-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -70,6 +70,10 @@ msgstr "%(child)s 仍被 %(users)s 使用，且仍是 %(parents)s 的后端"
 #, python-format
 msgid "%(claimed)s already belongs to %(claimed2)s. Pick a different name"
 msgstr "%(claimed)s 已属于 %(claimed2)s。选择其他名称"
+
+#, python-format
+msgid "%(field)s must be a list of names"
+msgstr ""
 
 #, python-format
 msgid ""
@@ -416,6 +420,7 @@ msgstr "（无）"
 msgid "(one CIDR or IP per line)"
 msgstr "（每行一个 CIDR 或 IP）"
 
+#. Used in the browser
 msgid "(one per line)"
 msgstr "（每行一个）"
 
@@ -706,6 +711,10 @@ msgid ""
 "A retry expression cannot be used when buffering is off for requests or "
 "responses"
 msgstr "对请求或响应关闭缓冲时，不能使用重试表达式"
+
+#, python-format
+msgid "A route named %(name)s already exists"
+msgstr ""
 
 #, python-format
 msgid ""
@@ -1706,6 +1715,17 @@ msgstr "返回"
 msgid "Back to the alert stream, the primary view"
 msgstr "返回告警流（主视图）"
 
+msgid "Backend TLS"
+msgstr ""
+
+#. Used in the browser
+msgid "Backend TLS versions"
+msgstr ""
+
+#, python-format
+msgid "Backend TLS versions %(optional)s"
+msgstr ""
+
 #. Used in the browser
 msgid "Backend URL"
 msgstr "后端 URL"
@@ -1721,6 +1741,22 @@ msgstr "后端证书名称 %(one_per_line)s"
 #, python-format
 msgid "Backend certificate names must be hostnames or URIs, got %(value)s"
 msgstr "后端证书名称必须是主机名或 URI，当前为 %(value)s"
+
+#. Used in the browser
+msgid "Backend cipher suites"
+msgstr ""
+
+#, python-format
+msgid "Backend cipher suites %(one_per_line)s"
+msgstr ""
+
+#. Used in the browser
+msgid "Backend curve preferences"
+msgstr ""
+
+#, python-format
+msgid "Backend curve preferences %(one_per_line)s"
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -1808,6 +1844,10 @@ msgstr "后端"
 msgctxt "setting"
 msgid "Backends"
 msgstr "后端"
+
+#. Used in the browser
+msgid "Backends without TLS 1.3 or a post-quantum key exchange are refused."
+msgstr ""
 
 #, python-format
 msgid "Backup created (%(num)d file)"
@@ -2185,6 +2225,9 @@ msgid ""
 msgstr ""
 "此服务器 Traefik 的证书解析器名称，以逗号分隔。此服务器路由已使用的解析器会通"
 "过其 Traefik API 自动检测，因此仅在某个解析器尚未被任何路由使用时才需要填写。"
+
+msgid "Certificate"
+msgstr ""
 
 #. Used in the browser
 msgid "Certificate Resolver"
@@ -3318,6 +3361,7 @@ msgstr "无法读取决策"
 msgid "Decisions were not read"
 msgstr "未读取决策"
 
+#. Used in the browser
 msgctxt "option"
 msgid "Default"
 msgstr "默认"
@@ -6154,6 +6198,7 @@ msgstr "最大响应正文 %(bytes)s"
 msgid "Max Response Body Size %(bytes_optional_traefik)s"
 msgstr "最大响应正文大小 %(bytes_optional_traefik)s"
 
+#. Used in the browser
 msgid "Max TLS Version"
 msgstr "最高 TLS 版本"
 
@@ -6173,6 +6218,9 @@ msgstr "每主机最大空闲连接数 {optional}"
 #, python-format
 msgid "Max recorded body %(bytes)s"
 msgstr "最大记录正文 %(bytes)s"
+
+msgid "Max: default"
+msgstr ""
 
 msgid "Maximum of 10 API keys reached"
 msgstr "已达到 API 密钥上限（10 个）"
@@ -6284,6 +6332,7 @@ msgstr "中间件 {span}"
 msgid "Min Response Body Bytes %(responses_smaller_than)s"
 msgstr "最小响应正文字节数 %(responses_smaller_than)s"
 
+#. Used in the browser
 msgid "Min TLS Version"
 msgstr "最低 TLS 版本"
 
@@ -6295,6 +6344,9 @@ msgstr "最低版本"
 #, python-brace-format
 msgid "Min duration filter {optional}"
 msgstr "最短时长筛选 {optional}"
+
+msgid "Min: default"
+msgstr ""
 
 msgid "Minimum severity"
 msgstr "最低严重级别"
@@ -6352,6 +6404,9 @@ msgstr "更多"
 #. Used in the browser
 msgid "More filters"
 msgstr "更多筛选条件"
+
+msgid "More route options"
+msgstr ""
 
 msgid "More than one key has this preview, revoke it by id"
 msgstr ""
@@ -8109,6 +8164,12 @@ msgstr "提供者可访问，签发者：{issuer}。登录时才会检查凭据�
 
 msgid "Provider reachable. Credentials are not verified until you sign in."
 msgstr "提供者可访问。凭据要到您登录时才会验证。"
+
+#, python-format
+msgid ""
+"Provider reachable. Using https://login.microsoftonline.com/%(tenant)s/v2.0 "
+"as the Provider URL is recommended."
+msgstr ""
 
 msgid "Provider tabs"
 msgstr "提供者标签页"
@@ -10590,6 +10651,10 @@ msgstr "流路由器"
 msgid "Stream the request body to the mirrors"
 msgstr "将请求正文流式传输到镜像"
 
+#. Used in the browser
+msgid "Strict HTTP servers transports"
+msgstr ""
+
 msgid "Strip Prefix"
 msgstr "去除前缀"
 
@@ -10690,6 +10755,10 @@ msgstr "TCP / UDP 路由器"
 
 msgid "TCP middlewares support only ipAllowList and inFlightConn"
 msgstr "TCP 中间件仅支持 ipAllowList 和 inFlightConn"
+
+#. Used in the browser
+msgid "TCP servers transport defaults"
+msgstr ""
 
 #. Used in the browser
 msgctxt "label"
@@ -11263,6 +11332,9 @@ msgstr ""
 "中间件片段包含模板占位符（%(example)s），保存前必须替换为实际值。在编辑器中编"
 "辑该中间件，并替换所有 %(marker)s 占位符。"
 
+msgid "The minimum TLS version must not be above the maximum TLS version"
+msgstr ""
+
 msgid ""
 "The name Traefik sends as SNI and checks the backend certificate against. "
 "Use it when the backend serves its certificate for a different name than the "
@@ -11286,6 +11358,11 @@ msgstr ""
 #. Used in the browser
 msgid "The primary view"
 msgstr "主视图"
+
+#, python-format
+msgid ""
+"The provider URL must match the issuer in the discovery document: %(issuer)s"
+msgstr ""
 
 #, python-format
 msgid "The proxy answered %(code)s, the backend is not reachable"
@@ -11677,6 +11754,17 @@ msgstr ""
 msgid "This Browser"
 msgstr "此浏览器"
 
+#, python-format
+msgid ""
+"This IP changes when the container is recreated. Use the container name if "
+"Traefik shares a Docker network with it, or set the label %(label)s on the "
+"container instead."
+msgstr ""
+
+#. Used in the browser
+msgid "This Traefik version needs a maximum TLS version too"
+msgstr ""
+
 msgid ""
 "This action cannot be confirmed with an API key on this server. Use the web "
 "interface."
@@ -11847,6 +11935,9 @@ msgctxt "setting"
 msgid "Timeout"
 msgstr "超时"
 
+msgid "Timeouts"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -11923,6 +12014,42 @@ msgstr "追踪 {otlp}"
 msgctxt "notification category"
 msgid "Traefik"
 msgstr "Traefik"
+
+msgid ""
+"Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
+"defaults. Adds cipherSuites via a named serversTransport."
+msgstr ""
+
+msgid ""
+"Traefik 3.7+. The TLS versions Traefik accepts from the backend. Before "
+"Traefik 3.7.22, and on 3.8.0 and 3.8.1, set a maximum too. Adds minVersion "
+"and maxVersion via a named serversTransport."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Traefik 3.7.22+ or 3.8.2+. Routers whose servers transport has invalid TLS "
+"options are put in error instead of using the default TLS settings. "
+"Recommended."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Traefik 3.7.22+ or 3.8.2+. TLS settings for TCP backends with TLS on, when "
+"the service has no servers transport of its own."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Traefik 3.7.22+ or 3.8.2+. TLS settings for backends of HTTP services "
+"without their own servers transport."
+msgstr ""
+
+msgid ""
+"Traefik 3.7.22+ or 3.8.2+. The key exchanges Traefik offers the backend, "
+"e.g. X25519MLKEM768. Leave empty to use Traefik defaults. Adds "
+"curvePreferences via a named serversTransport."
+msgstr ""
 
 msgid ""
 "Traefik 3.8+. Closes the connection to the backend when nothing is read or "
@@ -12231,6 +12358,11 @@ msgid "Traefik security advisory"
 msgstr "Traefik 安全公告"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Traefik sends traffic to {address}"
+msgstr ""
+
+#. Used in the browser
 msgid "Traefik serves these itself. The dashboard, API and ping live here"
 msgstr "由 Traefik 自身提供。仪表盘、API 和 ping 位于此处"
 
@@ -12259,6 +12391,11 @@ msgstr "Traefik 版本徽章，有可用更新时高亮显示。"
 #, python-format
 msgid ""
 "Traefik was restarted several times in a row. Try again in %(seconds)s s."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik {version}+"
 msgstr ""
 
 #. Used in the browser
@@ -12434,6 +12571,10 @@ msgstr "未知部分：%(section)s"
 msgid "Unknown server"
 msgstr "未知服务器"
 
+#, python-format
+msgid "Unknown value for %(field)s: %(value)s"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "Unparsed lines are still listed below but are excluded from every number on "
@@ -12552,6 +12693,9 @@ msgstr "使用主机仓库"
 
 msgid "Use a service"
 msgstr "使用服务"
+
+msgid "Use another port"
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -13793,6 +13937,9 @@ msgid ""
 "whole middleware chain"
 msgstr "转发到后端的 h2c 升级标头可让客户端绕过整个中间件链"
 
+msgid "has values"
+msgstr ""
+
 #. Used in the browser
 msgid "health check"
 msgstr "健康检查"
@@ -14063,6 +14210,11 @@ msgstr "中间件"
 #. Used in the browser
 msgid "middlewares could not be read from the Traefik API"
 msgstr "无法从 Traefik API 读取中间件"
+
+#. Used in the browser
+#, python-brace-format
+msgid "min {min}, max {max}"
+msgstr ""
 
 #, python-format
 msgid "min_severity must be one of: %(channel_severities)s"

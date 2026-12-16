@@ -1,7 +1,7 @@
 import os
 
-import requests
 
+from core import http_ua
 from core import config
 from core import settings as settings_mod
 from core.env import logger
@@ -25,9 +25,11 @@ def _traefik_request(path):
     p = settings.get('traefik_api_password', '')
     auth = (u, p) if u and p else None
     try:
-        resp = requests.get(f"{base_url}{path}", timeout=3, auth=auth, verify=_traefik_verify())
+        resp = http_ua.get(f"{base_url}{path}", timeout=3, auth=auth, verify=_traefik_verify(), allow_redirects=False)
         if resp.status_code == 200:
             return resp
+        if 300 <= resp.status_code < 400:
+            logger.warning(f"Traefik API answered HTTP {resp.status_code}: redirects are not followed, set traefik_api_url to the final URL")
     except Exception as e:
         logger.debug(f"Traefik API unavailable: {e}")
     return None

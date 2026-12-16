@@ -46,6 +46,16 @@ stops publishing it.
 such as a redirect: Traefik answers these itself, so there is no backend to check and the route is
 not health checked. Traefik has no noop service for TCP or UDP.
 
+### Wrong backend port on a Docker service
+
+Without a port label, Traefik sends traffic to the lowest port the container exposes (Owncast: `1935` instead of `8080`). Picking a service from another provider shows the address Traefik uses.
+
+| Fix | How |
+|---|---|
+| **Use another port** | Next to the address. Switches to **Build backends** with the scheme, IP and port filled in. Type the right port and save. The route gets its own `<name>-service`. HTTP, TCP and UDP |
+| Container name | Replace the IP with the container name when Traefik shares a Docker network with it. The IP changes when the container is recreated |
+| Port label | Set `traefik.http.services.<name>.loadbalancer.server.port=8080` on the container and keep **Use a service** |
+
 Route, service and middleware names accept anything Traefik does, except `@ / , : { }` and names over 100 characters. Spaces and brackets are fine.
 
 Click a card, or **More - View Details**. The panel shows a traffic flow diagram (entry points, router, service), then Router Details, TLS, Middlewares and Service sections, filled from the Traefik API where it is reachable. Middleware chips open the middleware they name.
@@ -74,7 +84,7 @@ Click **Add Route** in the top bar. Fields marked with a protocol apply to that 
 | Field | Description |
 |---|---|
 | Protocol | HTTP, TCP, or UDP |
-| Route / Service Name | Unique identifier, used as the router and service key in the config file |
+| Route / Service Name | Unique identifier, used as the router and service key in the config file. Saving a new or renamed route under a name another route of the same protocol already uses, in any config file of that server, is refused |
 | Rule Mode | *(HTTP)* **Simple** (default) builds a `Host()` rule from the Subdomain + Domain chips. **Advanced rule** takes any valid Traefik rule (`PathPrefix`, `HostRegexp`, compound rules with `&&` / `\|\|`). A route opens in Simple only when the simple form can write its rule back exactly; any other rule opens in Advanced. The two are kept apart: the Advanced field always holds the route's rule as it is, and only the mode selected when you save is written, so switching to Simple and back never changes the rule. Simple mode warns when the rule does not fit it, since saving there replaces it. The rule field grows to show a long rule in full and can be resized; Enter still saves the route. |
 | Subdomain + Domain(s) | *(HTTP, Simple mode)* The chip list combines the Domains from Settings - Connection with domains auto-detected from your existing routes, and a **+** chip takes any other domain on the spot. Clicking a domain switches the route to it; Ctrl or Shift click selects more than one, and clicking a selected chip deselects it. A route needs at least one domain when you save, unless the Subdomain is a full hostname. Each chip has an **x**: on a Settings domain it removes that domain from Settings - Connection - Domains and saves it, on a **+** domain it just drops the chip. A domain that only comes from an existing route shows a lock instead, with a tooltip naming the route that keeps it. Several domains generate a multi-host rule: ``Host(`sub.d1.com`) \|\| Host(`sub.d2.com`)``. A Subdomain containing a dot is used as the full hostname. The domain list is a form convenience - it never affects your Traefik configuration. |
 | Rule (SNI) | *(TCP)* A raw SNI rule, e.g. ``HostSNI(`db.example.com`)``. Use ``HostSNI(`*`)`` to match all TLS, or leave it empty for passthrough. |
@@ -94,6 +104,9 @@ Click **Add Route** in the top bar. Fields marked with a protocol apply to that 
 | Router timeouts | *(HTTP, Traefik 3.8+)* Replaces the entry point's `respondingTimeouts` for this route. The read timeout must not be longer than the write timeout. Leave the write timeout empty or `0` on routes that stream responses. |
 | Backend timeouts | *(HTTP, Traefik 3.8+)* `readTimeout` and `writeTimeout` under `forwardingTimeouts` on the `<service>-transport`: the connection to the backend closes when nothing is read or written for that long. |
 | Backend certificate names | *(HTTP, Traefik 3.8+)* One per line, written as `peerCertSANs` on the same transport. A value with a colon is matched as a URI, anything else as a DNS name. |
+| Backend TLS versions | *(HTTP, Traefik 3.7+)* `minVersion` and `maxVersion` on the same transport. Before Traefik 3.7.22, and on 3.8.0 and 3.8.1, set a maximum too. |
+| Backend cipher suites | *(HTTP, Traefik 3.7+)* One per line, written as `cipherSuites` on the same transport. Only applies to TLS 1.0-1.2. |
+| Backend curve preferences | *(HTTP, Traefik 3.7.22+ or 3.8.2+)* One per line, written as `curvePreferences` on the same transport, e.g. `X25519MLKEM768`. A minimum of TLS 1.3 or only post-quantum curves refuses backends that do not support them. |
 | Security headers preset | *(HTTP)* Generates a tool-managed `<route>-headers` middleware and attaches it. See [Security headers preset](#security-headers-preset). |
 | Optimize for streaming | *(HTTP)* Sets long `forwardingTimeouts` and forces `passHostHeader`, for media servers. See [Streaming preset](#streaming-preset). |
 | Config File | Shown when multiple config files are mounted (`CONFIG_DIR` / `CONFIG_PATHS`). Pick an existing file, or **+ New file…** to name one - it is created in `CONFIG_DIR`, with `.yml` added if you omit it. |
@@ -103,6 +116,27 @@ UDP routers have no rule: they route by entry point only.
 ::: warning A route with TLS does not answer plain http
 A router with a `tls` block only matches HTTPS connections. Plain http on an entry point such as `web` gets `404 page not found`, even when that entry point is listed on the route. For an http-only route, for example behind another reverse proxy, set Cert Resolver to **No TLS**. The form warns when TLS is on and a plain http entry point (port 80, or named `web` or `http`, with no TLS or redirect of its own) is selected.
 :::
+
+### Option tabs
+
+On HTTP routes, the fields after Pass Host Header sit in tabs. TCP and UDP routes have no tabs.
+
+| Tab | Fields |
+|---|---|
+| Backend TLS | Skip TLS Verification, Backend server name (SNI), Backend certificate names, Backend TLS versions, cipher suites, curve preferences |
+| Timeouts | Router timeouts, Backend timeouts, Optimize for streaming |
+| Headers | Security headers preset |
+| Certificate | Request wildcard certificate, Cert Resolver, TLS Options Profile |
+
+| Behaviour | |
+|---|---|
+| Dot | Shown on a tab when a field in it has a value |
+| New route | All tabs closed |
+| Edit or clone | Opens the first tab with a value |
+| Click the open tab | Closes it |
+| Disabled tab | Every field in it needs a newer Traefik; the tab shows the version |
+| Hidden tab | Nothing in it applies, for example Backend TLS when the route uses a service |
+| Saving | Fields in closed tabs are saved too |
 
 ## Editing a route
 
@@ -231,7 +265,7 @@ Behavior worth knowing:
 - Deleting the route that originally created a shared service keeps the service as long as another router points at it.
 - Editing a route that references a shared service keeps the reference; backends, sticky sessions and health checks are managed where the service is defined - through the route that owns it, or in YAML.
 - Older clients editing a referenced route cannot convert it into an owned service - the reference is preserved server-side.
-- Hand-written cross-provider references such as `service: whoami@docker` are preserved on edit, but the picker does not create them.
+- Hand-written cross-provider references such as `service: whoami@docker` are preserved on edit. **Use another port** is the only way the form turns one into an owned service.
 
 ## Deleting a route
 

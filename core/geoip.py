@@ -2,8 +2,8 @@ import os
 import threading
 import time
 
-import requests
 
+from core import http_ua
 from core import env
 from core import settings as settings_mod
 from core.env import logger
@@ -111,8 +111,7 @@ def _geoip_download():
     for ym in months:
         url = _DBIP_URL.format(ym=ym)
         try:
-            resp = requests.get(url, timeout=90, stream=True,
-                                headers={'User-Agent': f'traefik-manager/{env.APP_VERSION}'})
+            resp = http_ua.get(url, timeout=90, stream=True)
             if resp.status_code == 200:
                 path = _geoip_db_path()
                 os.makedirs(os.path.dirname(path), exist_ok=True)

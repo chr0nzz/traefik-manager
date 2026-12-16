@@ -10,6 +10,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -84,13 +85,13 @@ func (a *App) traefikProxy(w http.ResponseWriter, r *http.Request, traefikPath s
 	target := strings.TrimRight(a.cfg.TraefikAPIURL, "/") + traefikPath
 	ctx, cancel := context.WithTimeout(r.Context(), 12*time.Second)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
+	req, err := newOutboundRequest(ctx, http.MethodGet, target, nil)
 	if err != nil {
 		jsonErrorCode(w, "proxy_error", map[string]any{"detail": err.Error()}, "proxy error: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 	a.applyTraefikAuth(req)
-	resp, err := a.httpClient.Do(req)
+	resp, err := a.traefikClient().Do(req)
 	if err != nil {
 		a.debugf("traefik proxy %s failed: %v", target, err)
 		jsonErrorCode(w, "traefik_unavailable", map[string]any{"detail": err.Error()}, "traefik unavailable: "+err.Error(), http.StatusBadGateway)
@@ -113,12 +114,12 @@ const (
 func (a *App) traefikFetchPage(ctx context.Context, target string) (json.RawMessage, int, error) {
 	ctx2, cancel := context.WithTimeout(ctx, 12*time.Second)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx2, http.MethodGet, target, nil)
+	req, err := newOutboundRequest(ctx2, http.MethodGet, target, nil)
 	if err != nil {
 		return nil, 0, err
 	}
 	a.applyTraefikAuth(req)
-	resp, err := a.httpClient.Do(req)
+	resp, err := a.traefikClient().Do(req)
 	if err != nil {
 		a.debugf("traefik fetch %s failed: %v", target, err)
 		return nil, 0, err
@@ -495,16 +496,12 @@ func (a *App) pluginsHandler(w http.ResponseWriter, r *http.Request) {
 func (a *App) traefikUp(ctx context.Context) bool {
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(a.cfg.TraefikAPIURL, "/")+"/api/overview", nil)
+	req, err := newOutboundRequest(ctx, http.MethodGet, strings.TrimRight(a.cfg.TraefikAPIURL, "/")+"/api/overview", nil)
 	if err != nil {
 		return false
 	}
 	a.applyTraefikAuth(req)
-	client := a.httpClient
-	if client == nil {
-		client = http.DefaultClient
-	}
-	resp, err := client.Do(req)
+	resp, err := a.traefikClient().Do(req)
 	if err != nil {
 		return false
 	}
@@ -600,7 +597,7 @@ func (a *App) dockerClient() (*http.Client, string) {
 
 func (a *App) dockerPreflight(ctx context.Context) error {
 	client, baseURL := a.dockerClient()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet,
+	req, err := newOutboundRequest(ctx, http.MethodGet,
 		baseURL+"/containers/"+a.traefikContainer()+"/json", nil)
 	if err != nil {
 		return err
@@ -638,7 +635,7 @@ func (a *App) dockerRestart(ctx context.Context) error {
 	apiPath := "/containers/" + a.traefikContainer() + "/restart?t=10"
 	client, baseURL := a.dockerClient()
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, baseURL+apiPath, nil)
+	req, err := newOutboundRequest(ctx, http.MethodPost, baseURL+apiPath, nil)
 	if err != nil {
 		return err
 	}
@@ -678,7 +675,7 @@ func (a *App) csGetJWT(ctx context.Context) (string, error) {
 	}
 	body, _ := json.Marshal(payload)
 	target := strings.TrimRight(a.cfg.CrowdSecLAPIURL, "/") + "/v1/watchers/login"
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, target, bytes.NewReader(body))
+	req, err := newOutboundRequest(ctx, http.MethodPost, target, bytes.NewReader(body))
 	if err != nil {
 		return "", err
 	}
@@ -704,11 +701,30 @@ func (a *App) csGetJWT(ctx context.Context) (string, error) {
 	return csJWT, nil
 }
 
-func (a *App) cs() *http.Client {
-	if a.csClient != nil {
-		return a.csClient
+var errRedirectRefused = errors.New("redirect not followed")
+
+func refuseRedirect(*http.Request, []*http.Request) error {
+	return errRedirectRefused
+}
+
+func (a *App) traefikClient() *http.Client {
+	base := http.DefaultClient
+	if a.httpClient != nil {
+		base = a.httpClient
 	}
-	return http.DefaultClient
+	c := *base
+	c.CheckRedirect = refuseRedirect
+	return &c
+}
+
+func (a *App) cs() *http.Client {
+	base := http.DefaultClient
+	if a.csClient != nil {
+		base = a.csClient
+	}
+	c := *base
+	c.CheckRedirect = refuseRedirect
+	return &c
 }
 
 func (a *App) csHasCert() bool {
@@ -727,7 +743,7 @@ func csJWTReset() {
 }
 
 func (a *App) csSend(ctx context.Context, method, target string, body io.Reader, useJWT bool) (*http.Response, error) {
-	req, err := http.NewRequestWithContext(ctx, method, target, body)
+	req, err := newOutboundRequest(ctx, method, target, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1471,7 +1487,7 @@ func (a *App) gitAskpassScript() (string, error) {
 }
 
 func (a *App) gitRun(args []string, cwd string, creds ...gitCreds) (string, string, int) {
-	full := append([]string{"-c", "protocol.ext.allow=never", "-c", "protocol.file.allow=user", "-c", "protocol.fd.allow=user", "-c", "credential.helper="}, args...)
+	full := append([]string{"-c", "protocol.ext.allow=never", "-c", "protocol.file.allow=user", "-c", "protocol.fd.allow=user", "-c", "credential.helper=", "-c", "http.followRedirects=false"}, args...)
 	cmd := exec.Command("git", full...)
 	if cwd == "" {
 		cwd = a.gitRepoDir()

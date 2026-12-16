@@ -31,7 +31,8 @@ const t = s => s;
 `;
 const make = (body, out) => new Function('els', 'version', env + body + '\nreturn ' + out)(() => els, () => version);
 
-const gate = grab(core, 'async function _traefikVersionParts(') + grab(core, 'function _atLeast38(') + grab(core, 'function _gate38(');
+const gate = grab(core, 'async function _traefikVersionParts(') + grab(core, 'function _atLeast38(') 
+    + core.slice(core.indexOf('function _atLeast37('), core.indexOf('function _gate38(')) + grab(core, 'function _gate38(');
 const { _traefikVersionParts, _atLeast38 } = make(gate, '{ _traefikVersionParts, _atLeast38 }');
 for (const [v, want] of [['3.8.0', true], ['v3.8.0-rc.1', true], ['3.10.2', true], ['4.0.0', true],
     ['3.7.20', false], ['2.11.64', false], ['', false], ['down', false]]) {
