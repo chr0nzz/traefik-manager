@@ -41,6 +41,11 @@ check('a route that matched nothing', parse(line({ router: '-' })).router, '');
 const generic = parse('10.0.0.1 - - [10/Nov/2009:23:00:00 +0000] "GET /a HTTP/1.1" 200 12 "-" "foo \\" bar"');
 check('a generic common log line', [generic.format, generic.path, generic.status], ['genericclf', '/a', 200]);
 
+const json = parse(JSON.stringify({ RequestMethod: 'GET', RequestPath: '/a', DownstreamStatus: 200, TLSVersion: '1.3', TLSCurve: 'X25519MLKEM768' }));
+check('a json line with the TLS curve', [json.format, json.tls, json.tlsCurve], ['json', '1.3', 'X25519MLKEM768']);
+check('a json line without the TLS curve', parse(JSON.stringify({ RequestMethod: 'GET', RequestPath: '/a', DownstreamStatus: 200 })).tlsCurve, '');
+check('a common log line has no TLS curve', parse(line()).tlsCurve, '');
+
 const began = Date.now();
 for (let i = 0; i < 50; i++) {
     parse(`10.0.0.1 - - [10/Nov/2009:23:00:00 +0000] "GET /${'a'.repeat(4000)} HTTP/1.1" 200 12 "${'" 1 '.repeat(1500)}" "x"`);
