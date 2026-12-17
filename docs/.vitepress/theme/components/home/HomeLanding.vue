@@ -68,7 +68,7 @@ onBeforeUnmount(() => io?.disconnect())
     </div>
 
     <footer class="tm-foot">
-      <span>Traefik Manager - GPL-3.0, made by chr0nzz</span>
+      <span>Traefik Manager - GPL-3.0 - <a href="https://xyzlab.dev" target="_blank" rel="noopener noreferrer">xyzlab.dev</a></span>
       <span class="sp" />
       <a :href="withBase('/overview')">Docs</a>
       <a :href="withBase('/security')">Security</a>
