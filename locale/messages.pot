@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-17 01:27-0500\n"
+"POT-Creation-Date: 2026-12-17 06:41-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -9083,6 +9083,9 @@ msgstr ""
 msgid "Route enabled."
 msgstr ""
 
+msgid "Route map"
+msgstr ""
+
 msgid "Route not found"
 msgstr ""
 
@@ -13249,6 +13252,9 @@ msgstr ""
 msgid "clf access log"
 msgstr ""
 
+msgid "click any node for details"
+msgstr ""
+
 msgid "client certificate, e.g. /certs/tm-client.crt"
 msgstr ""
 
@@ -14742,9 +14748,6 @@ msgstr ""
 
 msgctxt "button"
 msgid "retry"
-msgstr ""
-
-msgid "route map - click any node"
 msgstr ""
 
 #. Used in the browser

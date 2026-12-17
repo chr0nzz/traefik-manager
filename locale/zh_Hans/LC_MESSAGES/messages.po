@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-17 01:27-0500\n"
+"POT-Creation-Date: 2026-12-17 06:41-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -9315,6 +9315,9 @@ msgstr "路由已禁用。"
 msgid "Route enabled."
 msgstr "路由已启用。"
 
+msgid "Route map"
+msgstr ""
+
 msgid "Route not found"
 msgstr "未找到路由"
 
@@ -13662,6 +13665,9 @@ msgstr "清除搜索"
 msgid "clf access log"
 msgstr "CLF 访问日志"
 
+msgid "click any node for details"
+msgstr ""
+
 msgid "client certificate, e.g. /certs/tm-client.crt"
 msgstr "客户端证书，例如 /certs/tm-client.crt"
 
@@ -15150,9 +15156,6 @@ msgstr "次重试"
 msgctxt "button"
 msgid "retry"
 msgstr "重试"
-
-msgid "route map - click any node"
-msgstr ""
 
 #. Used in the browser
 msgctxt "label"

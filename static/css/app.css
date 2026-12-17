@@ -1933,11 +1933,12 @@ html.tm-static-in-settings .sc-root .sc-fold-head { cursor: default; pointer-eve
     html[dir="rtl"].tm-drawer-open #sideNav { transform: translateX(0); box-shadow: -24px 0 80px rgba(0,0,0,0.4); }
 }
 
-.rm-card { border: 1px solid var(--border); border-radius: 16px; background: linear-gradient(180deg, color-mix(in srgb, var(--card) 92%, transparent), var(--bg)); overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.18); }
+.rm-card { border: 1px solid var(--border); border-radius: 8px; background: var(--card); overflow: hidden; }
 .rm-card:has(#rmTopoContainer.hidden) { display: none; }
-.rm-card-head { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); font: 12px 'JetBrains Mono', monospace; color: var(--muted); flex-wrap: wrap; }
-.rm-card-dots { display: inline-flex; gap: 6px; }
-.rm-card-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+.rm-card-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); font: 12px 'JetBrains Mono', monospace; color: var(--muted); flex-wrap: wrap; }
+.rm-card-ic { font-size: 14px; color: var(--muted); }
+.rm-card-title { font: 600 11px Inter, system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.rm-card-sub { font-size: 11px; opacity: .75; }
 .rm-card-stats { margin-inline-start: auto; display: flex; align-items: center; gap: 14px; }
 .rm-card-stats b { color: var(--text); font-weight: 600; }
 .rm-live-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); border-radius: 999px; padding: 3px 10px; font: inherit; cursor: pointer; }
@@ -1989,7 +1990,7 @@ html.tm-static-in-settings .sc-root .sc-fold-head { cursor: default; pointer-eve
 .rm-hit-error { animation: rmHit .9s ease-out; --rm-hit: var(--red); }
 @keyframes rmHit { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--rm-hit) 70%, transparent); border-color: var(--rm-hit); } 100% { box-shadow: 0 0 0 10px transparent; } }
 
-.rm-side { display: none; border-inline-start: 1px solid var(--border); padding: 18px; background: color-mix(in srgb, var(--bg) 60%, var(--card)); position: relative; max-height: 78vh; overflow-y: auto; }
+.rm-side { display: none; border-inline-start: 1px solid var(--border); padding: 18px; background: var(--card); position: relative; max-height: 78vh; overflow-y: auto; }
 .rm-side.open { display: block; }
 .rm-side-close { position: absolute; top: 10px; inset-inline-end: 10px; }
 .rm-side-kind { font: 11px 'JetBrains Mono', monospace; color: var(--blue); letter-spacing: .1em; text-transform: uppercase; }
@@ -2000,7 +2001,7 @@ html.tm-static-in-settings .sc-root .sc-fold-head { cursor: default; pointer-eve
 .rm-side-facts dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
 .rm-side-k { font: 10.5px 'JetBrains Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 14px 0 8px; }
 .rm-side-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.rm-side-stats div { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; background: var(--card); }
+.rm-side-stats div { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: var(--card); }
 .rm-side-stats b { display: block; font-size: 17px; color: var(--text); font-weight: 600; }
 .rm-side-stats span { font-size: 11px; color: var(--muted); }
 .rm-side-stats .rm-side-blk { border-color: color-mix(in srgb, var(--red) 45%, var(--border)); }
@@ -2027,7 +2028,7 @@ html.tm-static-in-settings .sc-root .sc-fold-head { cursor: default; pointer-eve
 
 @media (max-width: 1099px) {
     .rm-card.has-side .rm-card-body { grid-template-columns: minmax(0, 1fr); }
-    .rm-side.open { position: fixed; inset-inline: 0; bottom: 0; z-index: 9995; max-height: 62vh; border-inline-start: 0; border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; box-shadow: 0 -20px 60px rgba(0,0,0,0.45); background: var(--card); }
+    .rm-side.open { position: fixed; inset-inline: 0; bottom: 0; z-index: 9995; max-height: 62vh; border-inline-start: 0; border-top: 1px solid var(--border); border-radius: 8px 8px 0 0; box-shadow: 0 -20px 60px rgba(0,0,0,0.45); background: var(--card); }
 }
 @media (prefers-reduced-motion: reduce) {
     .rm-live-btn.on i, .rm-hit-blocked, .rm-hit-rejected, .rm-hit-error, .rm-flash { animation: none; }
