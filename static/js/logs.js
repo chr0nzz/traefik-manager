@@ -254,6 +254,7 @@ function parseLogLine(raw) {
                     serviceUrl: j.ServiceURL || j.ServiceAddr || '',
                     retries: Number(j.RetryAttempts) || 0,
                     tls: j.TLSVersion || '',
+                    tlsCurve: j.TLSCurve || '',
                     durMs: isFinite(durNs) ? durNs / 1e6 : null,
                     duration: _fmtLogDuration(isFinite(durNs) ? durNs : 0),
                     raw
@@ -269,12 +270,12 @@ function parseLogLine(raw) {
         domain: '', scheme: '', ep: '',
         router: full[7] === '-' ? '' : full[7], service: '',
         serviceUrl: full[8] === '-' ? '' : full[8],
-        retries: 0, tls: '', durMs: _lgParseDur(full[9]), duration: full[9], raw };
+        retries: 0, tls: '', tlsCurve: '', durMs: _lgParseDur(full[9]), duration: full[9], raw };
     const basic = raw.match(/^(\S+) \S+ \S+ \[([^\]]+)\] "(\S+) (\S+)[^"]*" (\d+|-) (\S+)/);
     if (basic) return { format:'genericclf', ip:basic[1], date:basic[2], method:basic[3], path:basic[4],
         status: parseInt(basic[5]) || 0, origin: null, size: basic[6],
         domain: '', scheme: '', ep: '', router: '', service: '', serviceUrl: '',
-        retries: 0, tls: '', durMs: null, duration: '', raw };
+        retries: 0, tls: '', tlsCurve: '', durMs: null, duration: '', raw };
     return null;
 }
 
@@ -1443,6 +1444,7 @@ function openLogDetail(e) {
         ...(e.origin != null && e.origin !== e.status ? [[t('Origin Status'), t('{origin} {lgStatusName} (Traefik answered {status} itself)', { origin: e.origin, lgStatusName: _lgStatusName(e.origin), status: e.status })]] : []),
         ...(e.retries ? [[t('Retry Attempts'), String(e.retries)]] : []),
         ...(e.tls ? [['TLS', e.tls]] : []),
+        ...(e.tlsCurve ? [[t('TLS curve'), e.tlsCurve]] : []),
         ...(e.router ? [[tc('label', 'Router'), e.router]] : []),
         ...(e.service ? [[tc('label', 'Service'), e.service]] : []),
         ...(e.serviceUrl && e.serviceUrl !== '-' ? [[t('Backend URL'), e.serviceUrl]] : []),

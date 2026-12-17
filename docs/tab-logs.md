@@ -94,7 +94,7 @@ Each log entry is parsed into a card showing:
 - **Service name** - Traefik service that handled the request (when available)
 - **Duration** - response time
 
-Click any card to open a detail panel with all available fields (path, IP, date, country, domain, scheme, entry point, size, duration, origin status, retry attempts, TLS version, router, service, backend URL) and the full raw log line. When Traefik answered a request itself (a forward-auth reject, a redirect middleware or an error page) the panel shows the backend's own status alongside it.
+Click any card to open a detail panel with all available fields (path, IP, date, country, domain, scheme, entry point, size, duration, origin status, retry attempts, TLS version, TLS curve (Traefik 3.8.3+), router, service, backend URL) and the full raw log line. When Traefik answered a request itself (a forward-auth reject, a redirect middleware or an error page) the panel shows the backend's own status alongside it.
 
 ## Enabling the tab
 
