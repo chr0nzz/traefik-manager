@@ -95,7 +95,7 @@ Services can be built on their own, without a route: a load balancer, or a weigh
 
 ## Route Map
 
-The full path of a request, entry point to backend, as a live diagram.
+The full path of a request, from the internet to the backend, with live traffic from the access log: requests move along their path, CrowdSec blocks stop in red at the bouncer, and clicking a node opens its details.
 
 <img class="screenshot dark-only" src="/images/dark-route-map.png" alt="Route map">
 <img class="screenshot light-only" src="/images/light-route-map.png" alt="Route map">

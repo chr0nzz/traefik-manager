@@ -1134,6 +1134,18 @@ paths:
                 stMaxVersion: { type: string, enum: ["", VersionTLS10, VersionTLS11, VersionTLS12, VersionTLS13], description: "maxVersion on the route's serversTransport. Traefik 3.7+, HTTP only. Empty removes it, omitted leaves it unchanged." }
                 stCipherSuites: { type: string, description: "Newline-separated cipherSuites on the route's serversTransport. Traefik 3.7+, HTTP only. Unknown names are refused." }
                 stCurvePreferences: { type: string, description: "Newline-separated curvePreferences on the route's serversTransport, e.g. X25519MLKEM768. Traefik 3.7.22+ or 3.8.2+, HTTP only. Unknown names are refused." }
+                tcpBackendTls: { type: string, enum: ["true", "false"], description: "TCP only. Writes or removes tls on the route's tcp serversTransport. Omitted leaves it unchanged." }
+                tcpBackendServerName: { type: string, description: "TCP only. tls.serverName on the route's tcp serversTransport." }
+                tcpInsecureSkipVerify: { type: string, enum: ["true", "false"], description: "TCP only. tls.insecureSkipVerify on the route's tcp serversTransport." }
+                tcpPeerCertSans: { type: string, description: "TCP only. Newline-separated tls.peerCertSANs on the route's tcp serversTransport." }
+                tcpStMinVersion: { type: string, enum: ["", VersionTLS10, VersionTLS11, VersionTLS12, VersionTLS13], description: "TCP only. tls.minVersion on the route's tcp serversTransport." }
+                tcpStMaxVersion: { type: string, enum: ["", VersionTLS10, VersionTLS11, VersionTLS12, VersionTLS13], description: "TCP only. tls.maxVersion on the route's tcp serversTransport." }
+                tcpStCipherSuites: { type: string, description: "TCP only. Newline-separated tls.cipherSuites. Unknown names are refused." }
+                tcpStCurvePreferences: { type: string, description: "TCP only. Newline-separated tls.curvePreferences. Unknown names are refused." }
+                tcpDialTimeout: { type: string, description: "TCP only. dialTimeout on the route's tcp serversTransport, e.g. 30s." }
+                tcpDialKeepAlive: { type: string, description: "TCP only. dialKeepAlive on the route's tcp serversTransport, e.g. 15s." }
+                tcpTerminationDelay: { type: string, description: "TCP only. terminationDelay on the route's tcp serversTransport. Negative means no deadline." }
+                tcpProxyProtocol: { type: string, enum: ["", "1", "2"], description: "TCP only. proxyProtocol.version on the route's tcp serversTransport. Empty removes it." }
                 certResolver: { type: string, description: "ACME resolver name. Use `none` or `__none__` for external/custom certs (writes `tls: {}` with no resolver)." }
                 tlsWildcardMain: { type: string, description: "Main domain for tls.domains (e.g. example.com). Use with DNS challenge resolvers for wildcard certs." }
                 tlsWildcardSans: { type: string, description: "Newline-separated SANs for tls.domains (e.g. *.example.com)." }

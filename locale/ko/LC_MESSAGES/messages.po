@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-15 13:02-0500\n"
+"POT-Creation-Date: 2026-12-17 07:46-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1186,6 +1186,10 @@ msgid "Adding…"
 msgstr "추가 중…"
 
 #. Used in the browser
+msgid "Address"
+msgstr ""
+
+#. Used in the browser
 msgctxt "label"
 msgid "Address"
 msgstr "주소"
@@ -1787,7 +1791,14 @@ msgstr "뒤로"
 msgid "Back to the alert stream, the primary view"
 msgstr "기본 보기인 경고 스트림으로 돌아가기"
 
+#. Used in the browser
+msgid "Backend"
+msgstr ""
+
 msgid "Backend TLS"
+msgstr ""
+
+msgid "Backend TLS cannot be used with TLS passthrough"
 msgstr ""
 
 #. Used in the browser
@@ -2567,6 +2578,9 @@ msgstr ""
 "도메인을 클릭하면 해당 도메인으로 전환됩니다. 여러 개를 선택하려면 Ctrl 또는 "
 "Shift를 누른 채 클릭하세요."
 
+msgid "Click any node for details"
+msgstr ""
+
 msgid "Click to copy"
 msgstr "클릭하여 복사"
 
@@ -2612,6 +2626,10 @@ msgstr[0] "클릭하면 창을 {count}줄로 넓힙니다."
 #, python-brace-format
 msgid "Click {add_tls_profile} to create one."
 msgstr "만들려면 {add_tls_profile}을(를) 클릭하세요."
+
+#. Used in the browser
+msgid "Client"
+msgstr ""
 
 #. Used in the browser
 msgid "Client Auth Type"
@@ -2835,6 +2853,9 @@ msgstr "연결"
 
 msgid "Connect to Traefik"
 msgstr "Traefik에 연결"
+
+msgid "Connect to the backend with TLS"
+msgstr ""
 
 #. Used in the browser
 msgid "Connected. The agent is answering and can see Traefik."
@@ -3067,6 +3088,10 @@ msgstr ""
 "라우터, 서비스 또는 미들웨어를 읽지 못했습니다. TRAEFIK_API_URL을 확인하고 "
 "api.insecure 또는 api@internal 라우트가 활성화되어 있는지 확인하세요."
 
+#. Used in the browser
+msgid "Could not read the access log"
+msgstr ""
+
 msgid "Could not read this file"
 msgstr ""
 
@@ -3214,6 +3239,10 @@ msgid ""
 msgstr ""
 "CrowdSec 로컬 API URL입니다. %(crowdsec_lapi_url)s 환경 변수를 사용하려면 비"
 "워 두세요."
+
+#. Used in the browser
+msgid "CrowdSec bouncer. Requests from banned addresses stop here."
+msgstr ""
 
 msgid "CrowdSec credentials saved"
 msgstr "CrowdSec 자격 증명을 저장했습니다"
@@ -3750,6 +3779,16 @@ msgstr "기기 엔드포인트"
 msgid "Device name"
 msgstr "기기 이름"
 
+msgid "Dial timeout"
+msgstr ""
+
+msgid ""
+"Dial timeout: how long Traefik waits to connect, default 30s, 0 means none. "
+"Keep-alive: interval between keep-alive probes, default 15s. Termination "
+"delay: how long a half-closed connection is kept, default 100ms, a negative "
+"value means no deadline. Adds them via a named serversTransport."
+msgstr ""
+
 msgctxt "label"
 msgid "Diff"
 msgstr "차이점"
@@ -3863,6 +3902,11 @@ msgid_plural "Disabled {n} routes."
 msgstr[0] "라우트 {n}개를 비활성화했습니다."
 
 msgid ""
+"Disables certificate validation for the backend. Adds insecureSkipVerify via "
+"a named serversTransport."
+msgstr ""
+
+msgid ""
 "Disables certificate validation for the backend. Use for self-signed certs "
 "(e.g. Proxmox, Kasm). Adds insecureSkipVerify via a named serversTransport."
 msgstr ""
@@ -3948,6 +3992,10 @@ msgstr "문서"
 msgctxt "tooltip"
 msgid "Documentation"
 msgstr "문서"
+
+#. Used in the browser
+msgid "Domain"
+msgstr ""
 
 #. Used in the browser
 msgctxt "label"
@@ -4328,6 +4376,7 @@ msgstr "엔트리포인트"
 msgid "Entry Points"
 msgstr "엔트리포인트"
 
+#. Used in the browser
 msgid "Entry point"
 msgstr "엔트리포인트"
 
@@ -4484,6 +4533,10 @@ msgstr ""
 "모든 카드의 범위가 {sdScope} 프로바이더로 지정되었습니다. 클릭하여 지우세요."
 
 #. Used in the browser
+msgid "Every client that reaches Traefik"
+msgstr ""
+
+#. Used in the browser
 #, python-brace-format
 msgid ""
 "Every duration in this window belongs to a connection Traefik held open "
@@ -4529,6 +4582,10 @@ msgstr "다른 모든 세션을 로그아웃했습니다"
 #, python-format
 msgid "Every other session was signed out from %(ip)s"
 msgstr "%(ip)s에서 다른 모든 세션을 로그아웃했습니다"
+
+#. Used in the browser
+msgid "Every request that reached Traefik, read from the access log."
+msgstr ""
 
 msgid ""
 "Every save writes a timestamped copy of the config first, kept locally. Git "
@@ -5295,6 +5352,10 @@ msgstr "사라짐"
 msgid "Google Play"
 msgstr "Google Play"
 
+#. Used in the browser
+msgid "Group"
+msgstr ""
+
 msgctxt "setting"
 msgid "Group"
 msgstr "그룹"
@@ -5657,6 +5718,10 @@ msgid "Include Subdomains"
 msgstr "하위 도메인 포함"
 
 #. Used in the browser
+msgid "Incoming traffic"
+msgstr ""
+
+#. Used in the browser
 msgid "Incoming webhook created in your Slack workspace."
 msgstr "Slack 워크스페이스에서 만든 수신 웹후크입니다."
 
@@ -5751,6 +5816,10 @@ msgstr "내부 오류"
 msgid "Internal service URL"
 msgstr "내부 서비스 URL"
 
+#. Used in the browser
+msgid "Internet"
+msgstr ""
+
 msgctxt "setting"
 msgid "Interval"
 msgstr "간격"
@@ -5774,6 +5843,9 @@ msgstr "잘못된 IP/CIDR: %(bad)s"
 
 msgid "Invalid OIDC state. Please try again."
 msgstr "OIDC 상태가 잘못되었습니다. 다시 시도하세요."
+
+msgid "Invalid TCP transport setting"
+msgstr ""
 
 msgid "Invalid URL"
 msgstr "잘못된 URL"
@@ -5920,6 +5992,9 @@ msgstr ""
 msgid "Keep the name to %(max)d characters or fewer"
 msgstr "이름은 %(max)d자 이하로 입력하세요"
 
+msgid "Keep-alive interval"
+msgstr ""
+
 #. Used in the browser
 msgid "Key copied"
 msgstr "키 복사됨"
@@ -6009,6 +6084,12 @@ msgstr "마지막 푸시: {span} · {last_push}"
 #, python-brace-format
 msgid "Last used {date}"
 msgstr "마지막 사용: {date}"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Last {n} minute"
+msgid_plural "Last {n} minutes"
+msgstr[0] ""
 
 msgctxt "setting"
 msgid "Layout"
@@ -6102,6 +6183,10 @@ msgid "Link-local"
 msgstr "링크 로컬"
 
 #. Used in the browser
+msgid "Live"
+msgstr ""
+
+#. Used in the browser
 msgid "Live data from Traefik API"
 msgstr "Traefik API의 실시간 데이터"
 
@@ -6111,6 +6196,14 @@ msgstr "Traefik API에서 실시간으로 가져옴"
 #. Used in the browser
 msgid "Live status unavailable, the Traefik API did not answer"
 msgstr "실시간 상태를 사용할 수 없습니다. Traefik API가 응답하지 않았습니다"
+
+#. Used in the browser
+msgid "Live traffic is paused."
+msgstr ""
+
+#. Used in the browser
+msgid "Live traffic needs the access log. Set it up on the Logs tab."
+msgstr ""
 
 #. Used in the browser
 msgid "Load Balancer"
@@ -6586,6 +6679,9 @@ msgstr "모니터링"
 msgctxt "tooltip"
 msgid "More"
 msgstr "더 보기"
+
+msgid "More TCP route options"
+msgstr ""
 
 #. Used in the browser
 msgid "More filters"
@@ -7188,6 +7284,10 @@ msgstr "500ms보다 오래 걸린 요청이 없습니다"
 msgid "No request was faster than 100ms"
 msgstr "100ms보다 빠른 요청이 없습니다"
 
+#. Used in the browser
+msgid "No requests in this window yet."
+msgstr ""
+
 msgid "No resolver"
 msgstr "리졸버 없음"
 
@@ -7559,6 +7659,9 @@ msgctxt "title"
 msgid "Observability"
 msgstr "관측성"
 
+msgid "Off"
+msgstr ""
+
 msgctxt "button"
 msgid "Off"
 msgstr "끔"
@@ -7758,6 +7861,10 @@ msgid "Open"
 msgstr "열기"
 
 #. Used in the browser
+msgid "Open CrowdSec"
+msgstr ""
+
+#. Used in the browser
 msgid "Open Routes"
 msgstr "라우트 열기"
 
@@ -7888,10 +7995,17 @@ msgstr ""
 "다른 라우트가 이를 사용할 수 있으므로 이 편집기는 표시만 하고 기록하지 않습니"
 "다."
 
+msgid "PROXY protocol"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid "PROXY protocol trusted from {pp}"
 msgstr "PROXY protocol 신뢰 대상: {pp}"
+
+#, python-format
+msgid "PROXY protocol version must be 1 or 2, got %(value)s"
+msgstr ""
 
 #. Used in the browser
 msgid "PUT or DELETE present"
@@ -8055,6 +8169,10 @@ msgstr "경로를 %(manager_yml)s에 저장했습니다"
 
 msgid "Paths to CA certificate files inside the container, one per line."
 msgstr "컨테이너 내부의 CA 인증서 파일 경로입니다. 한 줄에 하나씩 입력하세요."
+
+#. Used in the browser
+msgid "Paused"
+msgstr ""
 
 #. Used in the browser
 msgctxt "status"
@@ -8394,6 +8512,10 @@ msgctxt "setting"
 msgid "Protocol"
 msgstr "프로토콜"
 
+#. Used in the browser
+msgid "Provider"
+msgstr ""
+
 msgctxt "heading"
 msgid "Provider"
 msgstr "프로바이더"
@@ -8699,6 +8821,14 @@ msgstr "사유 %(optional)s"
 #. Used in the browser
 msgid "Receives a JSON body you can shape downstream."
 msgstr "다운스트림에서 가공할 수 있는 JSON 본문을 받습니다."
+
+#. Used in the browser
+msgid "Recent requests"
+msgstr ""
+
+#. Used in the browser
+msgid "Recently blocked"
+msgstr ""
 
 msgid "Recommended"
 msgstr "권장"
@@ -9537,6 +9667,10 @@ msgid "Route to Traefik Manager itself"
 msgstr "Traefik Manager 자체로 가는 라우트"
 
 #. Used in the browser
+msgid "Router"
+msgstr ""
+
+#. Used in the browser
 msgctxt "label"
 msgid "Router"
 msgstr "라우터"
@@ -10163,6 +10297,9 @@ msgstr "자체 라우트 엔트리포인트 업데이트됨: {fixEp}"
 msgid "Self-route entrypoint {b} does not exist in Traefik.{line_break}"
 msgstr "자체 라우트의 {b} 엔트리포인트가 Traefik에 없습니다.{line_break}"
 
+msgid "Send PROXY protocol to the backend"
+msgstr ""
+
 msgid ""
 "Send a message when a route is saved or deleted, a backup runs, or a restore "
 "completes. This sets up one destination that receives every event; add more, "
@@ -10555,11 +10692,18 @@ msgstr "사이드 탐색에 별도 탭으로 표시"
 msgid "Show it inside this Settings window"
 msgstr "이 설정 창 안에 표시"
 
+#. Used in the browser
+msgid "Show its routes"
+msgstr ""
+
 msgid "Show keyboard shortcuts button"
 msgstr "키보드 단축키 버튼 표시"
 
 msgid "Show language selector"
 msgstr "언어 선택기 표시"
+
+msgid "Show live traffic from the access log"
+msgstr ""
 
 msgid "Show on"
 msgstr "표시 위치"
@@ -11104,6 +11248,10 @@ msgid "TCP servers transport defaults"
 msgstr ""
 
 #. Used in the browser
+msgid "TLS"
+msgstr ""
+
+#. Used in the browser
 msgctxt "label"
 msgid "TLS"
 msgstr "TLS"
@@ -11304,6 +11452,9 @@ msgstr "임시 리디렉션: {to}"
 #, python-brace-format
 msgid "Temporary redirect to {to} over {scheme}"
 msgstr "임시 리디렉션: {to}, {scheme} 사용"
+
+msgid "Termination delay"
+msgstr ""
 
 msgctxt "button"
 msgid "Test"
@@ -11718,6 +11869,11 @@ msgstr ""
 "표시자를 바꾸세요."
 
 msgid "The minimum TLS version must not be above the maximum TLS version"
+msgstr ""
+
+msgid ""
+"The name Traefik sends as SNI and checks the backend certificate against. "
+"Adds serverName via a named serversTransport."
 msgstr ""
 
 msgid ""
@@ -12383,6 +12539,11 @@ msgstr ""
 "이 탭에는 conf.d 디렉터리의 나머지 파일처럼 파일 프로바이더가 불러오는 다른 "
 "파일의 라우트가 표시됩니다. 읽기 전용으로 표시됩니다."
 
+msgid ""
+"This transport also has client certificates, CA files or SPIFFE set outside "
+"Traefik Manager. They are kept."
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "This will delete the local git repository clone. TM will re-initialize it on "
@@ -12470,6 +12631,10 @@ msgctxt "button"
 msgid "Top"
 msgstr "상위"
 
+#. Used in the browser
+msgid "Top clients"
+msgstr ""
+
 msgid ""
 "Topology connection map (Entry Points - Routes - Middlewares - Services)"
 msgstr "토폴로지 연결 맵(엔트리포인트 - 라우트 - 미들웨어 - 서비스)"
@@ -12486,6 +12651,11 @@ msgstr "Traefik"
 msgid ""
 "Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
 "defaults. Adds cipherSuites via a named serversTransport."
+msgstr ""
+
+msgid ""
+"Traefik 3.7+. The TLS versions Traefik accepts from the backend. Adds "
+"minVersion and maxVersion via a named serversTransport."
 msgstr ""
 
 msgid ""
@@ -12511,6 +12681,11 @@ msgstr ""
 msgid ""
 "Traefik 3.7.22+ or 3.8.2+. TLS settings for backends of HTTP services "
 "without their own servers transport."
+msgstr ""
+
+msgid ""
+"Traefik 3.7.22+ or 3.8.2+. The key exchanges Traefik offers the backend, "
+"e.g. X25519MLKEM768. Adds curvePreferences via a named serversTransport."
 msgstr ""
 
 msgid ""
@@ -12791,6 +12966,11 @@ msgstr ""
 msgid "Traefik on %(agent)s v%(version)s is available - update now"
 msgstr "%(agent)s의 Traefik v%(version)s 사용 가능: 지금 업데이트하세요"
 
+msgid ""
+"Traefik opens a TLS connection to the backend. Adds tls via a named "
+"serversTransport."
+msgstr ""
+
 msgid "Traefik plugin page"
 msgstr "Traefik 플러그인 페이지"
 
@@ -12847,6 +13027,12 @@ msgstr "Traefik 라우터 규칙"
 
 msgid "Traefik security advisory"
 msgstr "Traefik 보안 권고"
+
+msgid ""
+"Traefik sends the client address to the backend in a PROXY protocol header. "
+"The backend must expect it, or connections fail. Adds proxyProtocol via a "
+"named serversTransport."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -13037,6 +13223,10 @@ msgstr "인증되지 않음"
 #. Used in the browser
 msgid "Unavailable For Legal Reasons"
 msgstr "법적인 이유로 사용할 수 없음"
+
+#. Used in the browser
+msgid "Unban"
+msgstr ""
 
 #. Used in the browser
 msgid "Unban, delete this decision"
@@ -13307,6 +13497,12 @@ msgstr "버전"
 msgctxt "setting"
 msgid "Version"
 msgstr "버전"
+
+msgid "Version 1"
+msgstr ""
+
+msgid "Version 2"
+msgstr ""
 
 #. Used in the browser
 msgid "View Details"
@@ -13978,6 +14174,13 @@ msgid "block"
 msgstr "block"
 
 #. Used in the browser
+msgid "blocked"
+msgstr ""
+
+msgid "blocked by CrowdSec"
+msgstr ""
+
+#. Used in the browser
 msgid "bouncer key"
 msgstr "바운서 키"
 
@@ -14086,6 +14289,10 @@ msgstr "클라이언트 키, 예: /certs/tm-client.key"
 
 msgid "client key, e.g. /certs/tma-client.key"
 msgstr "클라이언트 키, 예: /certs/tma-client.key"
+
+#. Used in the browser
+msgid "clients"
+msgstr ""
 
 #. Used in the browser
 msgctxt "label"
@@ -14204,6 +14411,9 @@ msgstr "device_name은 필수입니다"
 #. Used in the browser
 msgid "dial (30s)"
 msgstr "연결 (30s)"
+
+msgid "dial, e.g. 30s"
+msgstr ""
 
 #, python-format
 msgid "digest must be one of: %(channel_digests)s"
@@ -14327,6 +14537,10 @@ msgstr "오류"
 #. Used in the browser
 msgid "error only"
 msgstr "오류만"
+
+#. Used in the browser
+msgid "errors"
+msgstr ""
 
 #. Used in the browser
 msgid "etcd KV"
@@ -14585,6 +14799,9 @@ msgstr "방금"
 msgid "k8s/{providerLabel}"
 msgstr "k8s/{providerLabel}"
 
+msgid "keep-alive, e.g. 15s"
+msgstr ""
+
 #, python-format
 msgid "kind must be one of: %(channel_kinds)s"
 msgstr "kind는 다음 중 하나여야 합니다: %(channel_kinds)s"
@@ -14736,6 +14953,9 @@ msgstr "metrics 켜짐"
 #, python-brace-format
 msgid "metrics {provider}"
 msgstr "metrics {provider}"
+
+msgid "middleware"
+msgstr ""
 
 #, python-format
 msgid "middleware file not allowed: %(file)s"
@@ -15258,6 +15478,10 @@ msgid "older"
 msgstr "이전"
 
 #. Used in the browser
+msgid "on"
+msgstr ""
+
+#. Used in the browser
 msgctxt "label"
 msgid "one-shot"
 msgstr "단발"
@@ -15512,6 +15736,16 @@ msgstr "반복"
 msgid "reported by"
 msgstr "보고자"
 
+msgid "req/s"
+msgstr ""
+
+msgid "request"
+msgstr ""
+
+#. Used in the browser
+msgid "requests"
+msgstr ""
+
 #. Used in the browser
 msgid "reset all filters"
 msgstr "모든 필터 초기화"
@@ -15653,6 +15887,9 @@ msgstr "self"
 msgid "selfh.st slug"
 msgstr "selfh.st 슬러그"
 
+msgid "server error"
+msgstr ""
+
 #. Used in the browser
 msgid "service"
 msgstr "서비스"
@@ -15733,6 +15970,13 @@ msgstr "상태 {codes}"
 msgid "sticky"
 msgstr "sticky"
 
+#. Used in the browser
+msgid "stopped"
+msgstr ""
+
+msgid "stopped by a middleware"
+msgstr ""
+
 msgctxt "agent event"
 msgid "storage"
 msgstr "스토리지"
@@ -15770,6 +16014,9 @@ msgstr "대상"
 #. Used in the browser
 msgid "target_user, the SSH counterpart of target_uri"
 msgstr "target_user, target_uri에 해당하는 SSH 항목"
+
+msgid "termination, e.g. 100ms"
+msgstr ""
 
 #. Used in the browser
 msgid ""
@@ -17947,6 +18194,12 @@ msgstr[0] "TLS 없이 도착한 요청 {plain}개"
 
 #. Used in the browser
 #, python-brace-format
+msgctxt "route map node"
+msgid "{proto} router"
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
 msgid "{provider} (read only)"
 msgstr "{provider} (읽기 전용)"
 
@@ -18149,6 +18402,11 @@ msgstr[0] "소스 {srcs_count}개, 그중 {loose_count}개는 활성 차단 없�
 #, python-brace-format
 msgid "{start} to {end}"
 msgstr "{start}부터 {end}까지"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{status} banned"
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format

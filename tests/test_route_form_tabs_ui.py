@@ -45,7 +45,7 @@ def test_a_save_problem_opens_the_tab_with_the_field():
 def test_the_tabs_reuse_the_backend_toggle_style():
     html = _read('templates', 'modals', 'route_modal.html')
     tabs = re.findall(r'<button[^>]*role="tab"[^>]*>', html)
-    assert len(tabs) == 4
+    assert len(tabs) == 7
     assert all('class="proto-btn proto-btn-sm route-tab"' in tab for tab in tabs)
     assert 'auth-sub-tab' not in ''.join(tabs)
     css = _read('static', 'css', 'app.css')
