@@ -22,7 +22,7 @@ Node positions are computed by the [dagre](https://github.com/dagrejs/dagre) gra
 
 Health dots: green loaded, yellow loaded but not enabled, red errored. Disabled routes are not mapped.
 
-**Hover** a node to highlight its paths. **Click** a client, entry point, router, middleware or service node to open its details in a panel that slides in from the side, like route and service details. Clicking a provider group opens a popup with its routes.
+**Hover** a node to highlight its paths. **Click** a client, entry point, router, middleware or service node to open its details in a panel that slides in from the side, like route and service details but half as wide, so the map stays in view. The map re-lays itself out when the panel opens or closes, and scrolls sideways when it is wider than the space left. Clicking a provider group opens a popup with its routes.
 
 On a phone the map pans by dragging and zooms by pinching, with zoom in, zoom out and fit-to-screen buttons in the bottom right corner.
 

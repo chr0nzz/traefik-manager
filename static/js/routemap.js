@@ -1378,6 +1378,7 @@ window._rmLiveApi = {
     eps: () => _rmAllEps,
     groupKey: () => _rmRouteGroupKey,
     redraw: () => rmDrawCurves(_rmFilteredRoutes()),
+    reflow: () => { _rmLastW = 0; _rmReflow(); },
     openPopup: (type, id) => rmOpenPopup(type, id, _rmFilteredRoutes()),
 };
 

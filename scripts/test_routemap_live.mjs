@@ -126,19 +126,20 @@ const lines = [
 const hostileRoute = { id: HOSTILE, name: HOSTILE, provider: 'file', entryPoints: ['websecure'], middlewares: [HOSTILE], service_name: HOSTILE, rule: 'Host(`' + HOSTILE + '`)', target: HOSTILE, tls: true, certResolver: HOSTILE };
 const sandbox = {
     window: { matchMedia: () => ({ matches: true }), _rmLiveApi: { graph: () => ({ hasNode: () => true }), allRoutes: () => [hostileRoute], eps: () => ({}), openPopup() {} } },
-    document: { getElementById: el, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, readyState: 'complete', hidden: false, body: { style: {} } },
+    document: { getElementById: el, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, readyState: 'complete', hidden: false, body: { style: {} }, documentElement: { classList: { add() {}, remove() {} } } },
     localStorage: { getItem: () => null, setItem() {} },
     setInterval: (fn) => { tickFn = fn; return 1; },
+    setTimeout: () => 0, clearTimeout: () => {},
     agentFetch: async (url) => ({ ok: true, status: 200, json: async () => (url.includes('/logs') ? { lines } : { rows: [] }) }),
     CSS: { escape: (s) => s },
 };
-const run = new Function('window', 'document', 'localStorage', 'setInterval', 'agentFetch', 'CSS',
+const run = new Function('window', 'document', 'localStorage', 'setInterval', 'agentFetch', 'CSS', 'setTimeout', 'clearTimeout',
     `${i18nPrelude()}${escSrc}${lgHelpers}${parseSrc}
      const _lgTime = (e) => Date.parse(e.date);
      const requestAnimationFrame = () => 0;
      ${liveSrc}
      return window;`);
-const w = run(sandbox.window, sandbox.document, sandbox.localStorage, sandbox.setInterval, sandbox.agentFetch, sandbox.CSS);
+const w = run(sandbox.window, sandbox.document, sandbox.localStorage, sandbox.setInterval, sandbox.agentFetch, sandbox.CSS, sandbox.setTimeout, sandbox.clearTimeout);
 check(typeof tickFn === 'function', 'live loop is scheduled');
 tickFn();
 await new Promise((r) => setTimeout(r, 20));

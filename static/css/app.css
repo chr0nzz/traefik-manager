@@ -1944,7 +1944,12 @@ html.tm-static-in-settings .sc-root .sc-fold-head { cursor: default; pointer-eve
 .rm-live-btn.on { color: var(--text); }
 .rm-live-btn.on i { color: var(--green); filter: drop-shadow(0 0 4px var(--green)); animation: rmLivePulse 2s ease-in-out infinite; }
 @keyframes rmLivePulse { 50% { opacity: .45; } }
-.rm-card-body { position: relative; }
+.rm-card-body { position: relative; overflow-x: auto; overflow-y: hidden; }
+#rmNodeDetailPanel { max-width: 380px; }
+@media (min-width: 1440px) {
+    html:not(.tm-fixed):not(.tm-settings-open) #rmNodeDetailPanel { max-width: 340px; }
+    html:not(.tm-fixed):not(.tm-settings-open).tm-detail-open.tm-detail-narrow main.max-w-7xl { margin-inline-end: 340px; }
+}
 .rm-card-body .routemap-container { padding: 10px 6px; }
 .rm-card-legend { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; padding: 10px 14px; border-top: 1px solid var(--border); font: 11.5px 'JetBrains Mono', monospace; color: var(--muted); }
 .rm-lg { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-inline-end: 6px; vertical-align: middle; }

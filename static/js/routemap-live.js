@@ -608,8 +608,10 @@ function select(type, id) {
     if (body) body.scrollTop = 0;
     panel.classList.add('open');
     if (backdrop) backdrop.classList.add('open');
+    document.documentElement.classList.add('tm-detail-narrow');
     const docked = typeof setDetailDockOpen === 'function' && setDetailDockOpen(true);
     if (!docked) document.body.style.overflow = 'hidden';
+    reflowSoon();
     return true;
 }
 
@@ -622,7 +624,15 @@ function closePanel() {
     panel.classList.remove('open');
     $('rmNodeDetailBackdrop')?.classList.remove('open');
     if (typeof setDetailDockOpen === 'function') setDetailDockOpen(false);
+    document.documentElement.classList.remove('tm-detail-narrow');
     document.body.style.overflow = '';
+    reflowSoon();
+}
+
+let reflowTimer = 0;
+function reflowSoon() {
+    clearTimeout(reflowTimer);
+    reflowTimer = setTimeout(() => { const a = api(); if (a && a.reflow) a.reflow(); }, 340);
 }
 
 function toggle() {
