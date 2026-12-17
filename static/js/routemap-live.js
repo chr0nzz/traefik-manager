@@ -10,7 +10,8 @@ const RML_SEEN_MAX = 4000;
 const RML_MAX_DOTS = 140;
 const RML_MAX_SPAWN = 40;
 const RML_CS_TTL = 2 * 60 * 1000;
-const RML_CS_PER_POLL = 10;
+const RML_CS_PER_POLL = 2;
+const RML_ITEMS_MAX = 5000;
 const RML_SPEED = 0.32;
 
 const core = {
@@ -111,6 +112,11 @@ const core = {
         return out;
     },
 
+    decisionId(raw) {
+        const n = Number(raw);
+        return Number.isInteger(n) && n > 0 ? n : null;
+    },
+
     pct(values, p) {
         const v = values.filter(x => typeof x === 'number' && isFinite(x)).sort((a, b) => a - b);
         if (!v.length) return null;
@@ -180,15 +186,17 @@ function entryTime(entry, fallback) {
 }
 
 function prune() {
-    const cut = nowMs() - RML_WINDOW_MS;
+    const now = nowMs(), cut = now - RML_WINDOW_MS;
     if (st.items.length && st.items[0].at < cut) st.items = st.items.filter(i => i.at >= cut);
+    if (st.items.length > RML_ITEMS_MAX) st.items = st.items.slice(-RML_ITEMS_MAX);
+    st.cs.forEach((v, k) => { if (now - v.at > RML_CS_TTL * 3) st.cs.delete(k); });
 }
 
 async function csLookup(ips) {
     if (st.csOff || !ips.length) return;
     const now = nowMs();
     const todo = ips.filter(ip => { const c = st.cs.get(ip); return !c || now - c.at > RML_CS_TTL; }).slice(0, RML_CS_PER_POLL);
-    await Promise.all(todo.map(async ip => {
+    for (const ip of todo) {
         try {
             const res = await agentFetch('/api/crowdsec/decisions/search?per=5&ip=' + encodeURIComponent(ip));
             if (res.status === 503 || res.status === 404 || res.status === 401 || res.status === 403) { st.csOff = true; return; }
@@ -196,9 +204,9 @@ async function csLookup(ips) {
             const data = await res.json();
             const rows = Array.isArray(data && data.rows) ? data.rows : [];
             const hit = rows.find(d => d && (d.type === 'ban' || d.type === 'captcha'));
-            st.cs.set(ip, { at: nowMs(), banned: !!hit, id: hit ? hit.id : null, scenario: hit ? String(hit.scenario || '') : '', type: hit ? String(hit.type || '') : '' });
-        } catch (_) {}
-    }));
+            st.cs.set(ip, { at: nowMs(), banned: !!hit, id: hit ? core.decisionId(hit.id) : null, scenario: hit ? String(hit.scenario || '') : '', type: hit ? String(hit.type || '') : '' });
+        } catch (_) { return; }
+    }
 }
 
 function setHint(text) {
@@ -567,7 +575,11 @@ function onPanelClick(e) {
     const b = e.target.closest('button');
     if (!b || !st.sel) return;
     const a = api();
-    if (b.dataset.unban) { csUnban(b.dataset.unban).then(() => { st.cs.clear(); }); return; }
+    if (b.dataset.unban) {
+        const id = core.decisionId(b.dataset.unban);
+        if (id) csUnban(id).then(() => { st.cs.clear(); });
+        return;
+    }
     const act = b.dataset.act;
     if (act === 'route') {
         const r = (a ? a.allRoutes() : []).find(x => x.id === st.sel.id);

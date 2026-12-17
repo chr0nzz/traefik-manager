@@ -87,6 +87,8 @@ const sum = core.summarize([1, 2, 3, 4, 100].map((d, i) => ({ kind: i === 4 ? 'e
 check(sum.n === 5 && sum.err === 1, 'summary counts', sum);
 check(sum.p50 === 3 && sum.p95 === 100, 'summary percentiles', sum);
 check(sum.top[0][0] === '9.9.9.9' && sum.top[0][1] === 3, 'summary top clients', sum.top);
+check(core.decisionId('42') === 42 && core.decisionId(7) === 7, 'numeric decision ids are kept');
+check(core.decisionId('../x') === null && core.decisionId('1/2') === null && core.decisionId('-3') === null && core.decisionId('1.5') === null && core.decisionId('') === null, 'non numeric decision ids are refused');
 check(core.isCrowdsecMw('crowdsec@file') && core.isCrowdsecMw('my-CrowdSec-bouncer') && !core.isCrowdsecMw('authelia'), 'bouncer detection');
 
 const HOSTILE = '<img src=x onerror=alert(1)>';
