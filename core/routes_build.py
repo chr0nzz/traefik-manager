@@ -6,6 +6,7 @@ from io import StringIO
 from core import config as cfg_mod
 from core import env
 from core import settings as settings_mod
+from core import tcp_transport
 from core import traefik as traefik_mod
 
 HEADERS_PRESET_FEATURES = (
@@ -399,6 +400,9 @@ def _build_apps(config, config_file='', extra_http_svcs=None, extra_tcp_svcs=Non
             target = api_svc_urls.get(f'tcp:{svc_key}', 'N/A')
         app_id = f"{config_file}::{rname}" if (env.MULTI_CONFIG and config_file) else rname
         tls_tcp = None if ('tls' not in rdata or rdata.get('tls') is False) else cfg_mod.as_dict(rdata.get('tls'))
+        tcp_lb = cfg_mod.as_dict(cfg_mod.as_dict(tcp_svcs.get(svc_key)).get('loadBalancer'))
+        tcp_tp_name = str(tcp_lb.get('serversTransport') or '')
+        tcp_tp_cfg = cfg_mod.as_dict(cfg_mod.as_dict(tcp_config.get('serversTransports')).get(tcp_tp_name)) if tcp_tp_name else {}
         apps.append({'id': app_id, 'name': rname, 'rule': rdata.get('rule', ''),
                      'service_name': svc_name, 'target': target,
                      'middlewares': _to_list(rdata.get('middlewares')), 'entryPoints': _to_list(rdata.get('entryPoints')),
@@ -408,6 +412,8 @@ def _build_apps(config, config_file='', extra_http_svcs=None, extra_tcp_svcs=Non
                      'serviceType': _service_type(tcp_svcs.get(svc_key)),
                      'servers': [str(s.get('address', '')) for s in (cfg_mod.as_dict(cfg_mod.as_dict(tcp_svcs.get(svc_key)).get('loadBalancer')).get('servers') or []) if isinstance(s, dict) and s.get('address')],
                      'priority': rdata.get('priority'),
+                     'tcpTransport': tcp_tp_name,
+                     **tcp_transport.row(tcp_tp_cfg),
                      'configFile': config_file, 'provider': 'file'})
     udp_config = config.get('udp') or {}
     udp_svcs = dict(udp_config.get('services') or {})
@@ -459,7 +465,7 @@ def disabled_app(route_id, snapshot, configs, extra_http_svcs=None, extra_tcp_sv
     stored   = cfg_mod.as_dict(section(svc_cf).get('services')).get(svc_key)
     service  = stored if stored is not None else snapshot.get('service')
     block    = {'routers': {rname: router}, 'services': {svc_key: service} if svc_key and service else {}}
-    if proto == 'http':
+    if proto in ('http', 'tcp'):
         block['serversTransports'] = cfg_mod.as_dict(section(cf).get('serversTransports'))
     rows = _build_apps({proto: block}, cf, extra_http_svcs, extra_tcp_svcs, extra_udp_svcs, agent_id=agent_id,
                        owned_ledger=owned_ledger)

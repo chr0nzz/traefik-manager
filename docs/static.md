@@ -98,6 +98,8 @@ The hardcoded ranges live in `_CLOUDFLARE_IPS_V4` / `_CLOUDFLARE_IPS_V6` in `app
 
 Shown in **System** on Traefik 3.7.22 to 3.7.x and on 3.8.2 and later. On other versions the fields are hidden and values already in `traefik.yml` are kept.
 
+These are the defaults for every route. To set them for one TCP route, use the **Backend TLS** tab of that route; see [TCP tabs](tab-routes.md#option-tabs).
+
 | Field | Writes |
 |---|---|
 | Strict HTTP servers transports | `core.strictHTTPServersTransport: true`. Routers whose servers transport has invalid TLS options are put in error instead of using the default TLS settings |

@@ -119,7 +119,7 @@ A router with a `tls` block only matches HTTPS connections. Plain http on an ent
 
 ### Option tabs
 
-On HTTP routes, the fields after Pass Host Header sit in tabs. TCP and UDP routes have no tabs.
+On HTTP routes, the fields after Pass Host Header sit in tabs. TCP routes have their own tabs after the TLS mode. UDP routes have no tabs.
 
 | Tab | Fields |
 |---|---|
@@ -127,6 +127,14 @@ On HTTP routes, the fields after Pass Host Header sit in tabs. TCP and UDP route
 | Timeouts | Router timeouts, Backend timeouts, Optimize for streaming |
 | Headers | Security headers preset |
 | Certificate | Request wildcard certificate, Cert Resolver, TLS Options Profile |
+
+| TCP tab | Fields |
+|---|---|
+| Backend TLS | Connect to the backend with TLS, Backend server name (SNI), Skip TLS Verification, Backend certificate names, Backend TLS versions, cipher suites, curve preferences. Hidden in **Passthrough** mode |
+| Timeouts | Dial timeout, keep-alive interval, termination delay (negative for no deadline) |
+| PROXY protocol | Off, version 1 or version 2. The backend must expect it |
+
+The TCP tabs write a `<name>-transport` serversTransport under `tcp` and link the service to it. Clearing every field removes it. A transport you made yourself under that name is linked but never changed. Client certificates, CA files and SPIFFE set on the transport outside Traefik Manager are kept, and the Backend TLS tab says so. Deleting or renaming the route removes its transport when no other service uses it.
 
 | Behaviour | |
 |---|---|

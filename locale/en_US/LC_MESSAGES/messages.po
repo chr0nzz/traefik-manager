@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-17 06:45-0500\n"
+"POT-Creation-Date: 2026-12-17 07:46-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United States) <https://hosted.weblate.org/projects/"
@@ -1680,6 +1680,9 @@ msgstr ""
 msgid "Backend TLS"
 msgstr ""
 
+msgid "Backend TLS cannot be used with TLS passthrough"
+msgstr ""
+
 #. Used in the browser
 msgid "Backend TLS versions"
 msgstr ""
@@ -2709,6 +2712,9 @@ msgstr ""
 msgid "Connect to Traefik"
 msgstr ""
 
+msgid "Connect to the backend with TLS"
+msgstr ""
+
 #. Used in the browser
 msgid "Connected. The agent is answering and can see Traefik."
 msgstr ""
@@ -3570,6 +3576,16 @@ msgstr ""
 msgid "Device name"
 msgstr ""
 
+msgid "Dial timeout"
+msgstr ""
+
+msgid ""
+"Dial timeout: how long Traefik waits to connect, default 30s, 0 means none. "
+"Keep-alive: interval between keep-alive probes, default 15s. Termination "
+"delay: how long a half-closed connection is kept, default 100ms, a negative "
+"value means no deadline. Adds them via a named serversTransport."
+msgstr ""
+
 msgctxt "label"
 msgid "Diff"
 msgstr ""
@@ -3676,6 +3692,11 @@ msgid "Disabled {n} route."
 msgid_plural "Disabled {n} routes."
 msgstr[0] ""
 msgstr[1] ""
+
+msgid ""
+"Disables certificate validation for the backend. Adds insecureSkipVerify via "
+"a named serversTransport."
+msgstr ""
 
 msgid ""
 "Disables certificate validation for the backend. Use for self-signed certs "
@@ -5508,6 +5529,9 @@ msgstr ""
 msgid "Invalid OIDC state. Please try again."
 msgstr ""
 
+msgid "Invalid TCP transport setting"
+msgstr ""
+
 msgid "Invalid URL"
 msgstr ""
 
@@ -5643,6 +5667,9 @@ msgstr ""
 
 #, python-format
 msgid "Keep the name to %(max)d characters or fewer"
+msgstr ""
+
+msgid "Keep-alive interval"
 msgstr ""
 
 #. Used in the browser
@@ -6315,6 +6342,9 @@ msgstr ""
 #. Used in the browser
 msgctxt "tooltip"
 msgid "More"
+msgstr ""
+
+msgid "More TCP route options"
 msgstr ""
 
 #. Used in the browser
@@ -7227,6 +7257,9 @@ msgctxt "title"
 msgid "Observability"
 msgstr ""
 
+msgid "Off"
+msgstr ""
+
 msgctxt "button"
 msgid "Off"
 msgstr ""
@@ -7507,9 +7540,16 @@ msgid ""
 "them."
 msgstr ""
 
+msgid "PROXY protocol"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid "PROXY protocol trusted from {pp}"
+msgstr ""
+
+#, python-format
+msgid "PROXY protocol version must be 1 or 2, got %(value)s"
 msgstr ""
 
 #. Used in the browser
@@ -9660,6 +9700,9 @@ msgstr ""
 msgid "Self-route entrypoint {b} does not exist in Traefik.{line_break}"
 msgstr ""
 
+msgid "Send PROXY protocol to the backend"
+msgstr ""
+
 msgid ""
 "Send a message when a route is saved or deleted, a backup runs, or a restore "
 "completes. This sets up one destination that receives every event; add more, "
@@ -10763,6 +10806,9 @@ msgstr ""
 msgid "Temporary redirect to {to} over {scheme}"
 msgstr ""
 
+msgid "Termination delay"
+msgstr ""
+
 msgctxt "button"
 msgid "Test"
 msgstr ""
@@ -11100,6 +11146,11 @@ msgid ""
 msgstr ""
 
 msgid "The minimum TLS version must not be above the maximum TLS version"
+msgstr ""
+
+msgid ""
+"The name Traefik sends as SNI and checks the backend certificate against. "
+"Adds serverName via a named serversTransport."
 msgstr ""
 
 msgid ""
@@ -11635,6 +11686,11 @@ msgid ""
 "rest of a conf.d directory. They are shown read-only."
 msgstr ""
 
+msgid ""
+"This transport also has client certificates, CA files or SPIFFE set outside "
+"Traefik Manager. They are kept."
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "This will delete the local git repository clone. TM will re-initialize it on "
@@ -11739,6 +11795,11 @@ msgid ""
 msgstr ""
 
 msgid ""
+"Traefik 3.7+. The TLS versions Traefik accepts from the backend. Adds "
+"minVersion and maxVersion via a named serversTransport."
+msgstr ""
+
+msgid ""
 "Traefik 3.7+. The TLS versions Traefik accepts from the backend. Before "
 "Traefik 3.7.22, and on 3.8.0 and 3.8.1, set a maximum too. Adds minVersion "
 "and maxVersion via a named serversTransport."
@@ -11761,6 +11822,11 @@ msgstr ""
 msgid ""
 "Traefik 3.7.22+ or 3.8.2+. TLS settings for backends of HTTP services "
 "without their own servers transport."
+msgstr ""
+
+msgid ""
+"Traefik 3.7.22+ or 3.8.2+. The key exchanges Traefik offers the backend, "
+"e.g. X25519MLKEM768. Adds curvePreferences via a named serversTransport."
 msgstr ""
 
 msgid ""
@@ -11996,6 +12062,11 @@ msgstr ""
 msgid "Traefik on %(agent)s v%(version)s is available - update now"
 msgstr ""
 
+msgid ""
+"Traefik opens a TLS connection to the backend. Adds tls via a named "
+"serversTransport."
+msgstr ""
+
 msgid "Traefik plugin page"
 msgstr ""
 
@@ -12045,6 +12116,12 @@ msgid "Traefik router rule"
 msgstr ""
 
 msgid "Traefik security advisory"
+msgstr ""
+
+msgid ""
+"Traefik sends the client address to the backend in a PROXY protocol header. "
+"The backend must expect it, or connections fail. Adds proxyProtocol via a "
+"named serversTransport."
 msgstr ""
 
 #. Used in the browser
@@ -12478,6 +12555,12 @@ msgstr ""
 #. Used in the browser
 msgctxt "setting"
 msgid "Version"
+msgstr ""
+
+msgid "Version 1"
+msgstr ""
+
+msgid "Version 2"
 msgstr ""
 
 #. Used in the browser
@@ -13349,6 +13432,9 @@ msgstr ""
 msgid "dial (30s)"
 msgstr ""
 
+msgid "dial, e.g. 30s"
+msgstr ""
+
 #, python-format
 msgid "digest must be one of: %(channel_digests)s"
 msgstr ""
@@ -13723,6 +13809,9 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "k8s/{providerLabel}"
+msgstr ""
+
+msgid "keep-alive, e.g. 15s"
 msgstr ""
 
 #, python-format
@@ -14935,6 +15024,9 @@ msgstr ""
 
 #. Used in the browser
 msgid "target_user, the SSH counterpart of target_uri"
+msgstr ""
+
+msgid "termination, e.g. 100ms"
 msgstr ""
 
 #. Used in the browser

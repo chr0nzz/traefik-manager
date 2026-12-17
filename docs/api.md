@@ -178,6 +178,8 @@ When multiple config files are loaded, route `id` is prefixed as `configFile::na
 
 HTTP routes also carry `passHostHeader`, `tlsDomains`, `tlsOptionsProfile`, `insecureSkipVerify`, `serverName`, `streaming`, `serviceType`, and the transport TLS fields `stMinVersion`, `stMaxVersion`, `stCipherSuites` and `stCurvePreferences` (lists for the last two).
 
+TCP routes also carry `tcpTransport` (the linked serversTransport name, empty when none), `tcpDialTimeout`, `tcpDialKeepAlive`, `tcpTerminationDelay`, `tcpProxyProtocol` (`1`, `2` or empty), `tcpBackendTls`, `tcpBackendServerName`, `tcpInsecureSkipVerify`, `tcpPeerCertSans`, `tcpStMinVersion`, `tcpStMaxVersion`, `tcpStCipherSuites`, `tcpStCurvePreferences` (lists for the SANs, ciphers and curves) and `tcpTransportFiles` (`true` when the transport has `certificates`, `rootCAs` or `spiffe`).
+
 Disabled routes return the same fields, read from the saved configuration.
 
 A route whose service is composite additionally carries `compositeChildren` - one
@@ -232,6 +234,11 @@ shape. The key only takes effect when present, so older clients cannot flatten a
 | `stCipherSuites` | string | Newline-separated `cipherSuites` on the same transport (Traefik 3.7+). Names as in Traefik's TLS options. Duplicates are dropped, unknown names refused. Empty removes it; omitting it leaves it unchanged. HTTP only |
 | `stCurvePreferences` | string | Newline-separated `curvePreferences` on the same transport (Traefik 3.7.22+ or 3.8.2+), e.g. `X25519MLKEM768`. Duplicates are dropped, unknown names refused. Empty removes it; omitting it leaves it unchanged. HTTP only |
 | `certResolver` | string | ACME resolver name, repeated per protocol. Use `none` to write `tls: {}` with no resolver (external certs), or `__disabled__` to write no `tls` block at all. On TCP `useTls` decides that, so `__disabled__` there means `none` |
+| `tcpBackendTls` | string | TCP only. `true` writes a `tls` block on the `<serviceName>-transport` serversTransport under `tcp`, `false` removes it but keeps `certificates`, `rootCAs` and `spiffe`. Omitting it leaves TLS unchanged. Refused together with `tlsPassthrough` |
+| `tcpBackendServerName` / `tcpInsecureSkipVerify` / `tcpPeerCertSans` | string | TCP only, read when `tcpBackendTls` is `true`: `tls.serverName`, `tls.insecureSkipVerify` and newline-separated `tls.peerCertSANs` (a value with a colon is a `URI`, anything else a `DNSName`) |
+| `tcpStMinVersion` / `tcpStMaxVersion` / `tcpStCipherSuites` / `tcpStCurvePreferences` | string | TCP only, read when `tcpBackendTls` is `true`. Same values and rules as the HTTP `st*` fields, written under the transport's `tls` |
+| `tcpDialTimeout` / `tcpDialKeepAlive` / `tcpTerminationDelay` | string | TCP only. Durations on the same transport, e.g. `30s`. `tcpTerminationDelay` also takes a negative value for no deadline. Empty removes it; omitting all three leaves them unchanged |
+| `tcpProxyProtocol` | string | TCP only. `1` or `2` writes `proxyProtocol.version`, empty removes it, omitting it leaves it unchanged |
 | `useTls` / `tlsPassthrough` | boolean | TCP only. `tlsPassthrough` wins and writes `tls: {passthrough: true}`. Editing a route with `useTls` keeps its `tls.domains` and `tls.options` |
 | `tlsWildcardMain` | string | Main domain for `tls.domains` (e.g. `example.com`). Use with DNS challenge resolvers for wildcard certs. On an edit it replaces the first entry and keeps the others; leaving it empty removes `tls.domains` |
 | `tlsWildcardSans` | string | Newline-separated SANs for `tls.domains` (e.g. `*.example.com`) |

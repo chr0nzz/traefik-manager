@@ -181,6 +181,7 @@ const build = () => new Function('byId', 'version', 'dirEl', 'mk', 'cfg',
 let api = build();
 
 const TAB_IDS = ['routeTabTls', 'routeTabTimeouts', 'routeTabHeaders', 'routeTabCert'];
+const TCP_TAB_IDS = ['tcpTabTls', 'tcpTabTimeouts', 'tcpTabProxy'];
 const tabsState = () => TAB_IDS.map(id => {
     const tab = byId[id];
     if (tab.style.display === 'none') return 'hidden';
@@ -243,10 +244,11 @@ for (const [tabId, ids] of Object.entries(MAP)) {
     for (const id of ids) check(id + ' sits in ' + tabId, panels.some(p => p.contains(byId[id])), true);
 }
 const allPanels = [...doc.querySelectorAll('.route-tab-panel')];
-check('every panel belongs to a tab', allPanels.map(p => TAB_IDS.includes(p.getAttribute('aria-labelledby'))), allPanels.map(() => true));
+check('every panel belongs to a tab', allPanels.map(p => TAB_IDS.concat(TCP_TAB_IDS).includes(p.getAttribute('aria-labelledby'))), allPanels.map(() => true));
 const afterStrip = strip.parentElement.children.slice(strip.parentElement.children.indexOf(strip) + 1);
 check('everything after the strip in the HTTP section is in a panel', afterStrip.map(e => e.classList.contains('route-tab-panel')), afterStrip.map(() => true));
-check('TCP and UDP have no tabs', [byId.tcpSection, byId.udpSection].map(s => s.querySelectorAll('.route-tab-panel, .route-tab').length), [0, 0]);
+check('TCP has its own three tabs and UDP none', [byId.tcpSection, byId.udpSection].map(s => s.querySelectorAll('.route-tab').length), [3, 0]);
+check('TCP tabs sit in their own strip', TCP_TAB_IDS.map(id => byId[id].parentElement.id), TCP_TAB_IDS.map(() => 'tcpRouteTabs'));
 check('the 3.8 names box shares the timeouts gate', routes.includes("const _ROUTE_38_TWIN = { httpBackend38: 'httpBackendSans38' }"), true);
 
 const byName = names => names.reduce((acc, n, i) => { (acc[n] = acc[n] || []).push(i); return acc; }, {});

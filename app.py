@@ -135,6 +135,7 @@ _merge_service                 = _rb._merge_service
 from core import composite_services as _composite
 from core import service_ownership as _svc_own
 from core import transport_tls as _tp_tls
+from core import tcp_transport as _tcp_tp
 
 
 def _router_resolves_to_composite(router_name: str, agent=None) -> bool:
@@ -1841,8 +1842,13 @@ def _remove_router(config, sec, name, ledger, agent_id='', others=()):
     svc = str((routers[name] or {}).get('service') or '').strip()
     del routers[name]
     if svc and 'services' in s and svc in s['services'] and not _service_shared(config, svc, name, others):
+        _tcp_link = ''
+        if sec == 'tcp':
+            _tcp_link = str(_cfg.as_dict(_cfg.as_dict(s['services'][svc]).get('loadBalancer')).get('serversTransport') or '')
         del s['services'][svc]
         _drop_owned_transport(config, svc, ledger, agent_id)
+        if _tcp_link:
+            _drop_owned_tcp_transport(config, _tcp_link, ledger, agent_id)
         if sec == 'http':
             for gone in _composite.drop_orphan_children(s['services'], name, set()):
                 ledger.pop(_svc_ledger_key(gone, agent_id), None)
@@ -6028,6 +6034,22 @@ def _tp_tls_message(err) -> str:
     return gettext('Unknown value for %(field)s: %(value)s', field=err.field, value=repr(err.value))
 
 
+def _tcp_tp_message(err) -> str:
+    if err.code == 'passthrough':
+        return gettext('Backend TLS cannot be used with TLS passthrough')
+    if err.code == 'duration':
+        return gettext('Invalid duration for %(yaml_key)s: %(value)s', yaml_key=err.field, value=repr(err.value))
+    if err.code == 'sni':
+        return gettext('Backend server name must be a hostname, got %(value)s', value=repr(err.value))
+    if err.code == 'san':
+        return gettext('Backend certificate names must be hostnames or URIs, got %(value)s', value=repr(err.value))
+    if err.code == 'proxy':
+        return gettext('PROXY protocol version must be 1 or 2, got %(value)s', value=repr(err.value))
+    if err.code.startswith('tls_'):
+        return _tp_tls_message(_tp_tls.Invalid(err.code[4:], err.field, err.value))
+    return gettext('Invalid TCP transport setting')
+
+
 def _apply_transport_38(transport: dict, fields: dict) -> None:
     if 'backend' in fields:
         timeouts = dict(_cfg.as_dict(transport.get('forwardingTimeouts')))
@@ -7452,6 +7474,15 @@ def save_entry():
                     del http_sec['serversTransports']
                 del _ledger[old_tp_key]
                 _ledger_changed = True
+            old_tcp_sec = old_config.get('tcp', {})
+            old_tcp_tps = old_tcp_sec.get('serversTransports', {})
+            old_tcp_key = _tcp_tp.ledger_key(old_transport_name, agent_id if agent else '')
+            if old_transport_name in old_tcp_tps and old_tcp_key in _ledger:
+                del old_tcp_tps[old_transport_name]
+                if not old_tcp_tps:
+                    del old_tcp_sec['serversTransports']
+                del _ledger[old_tcp_key]
+                _ledger_changed = True
             old_hdr_name = f"{plain_original_id}-headers"
             old_hdr_key  = f"agent_{agent_id}::{old_hdr_name}" if agent else old_hdr_name
             if hdr_preset_present and old_hdr_key in _ledger:
@@ -7476,7 +7507,12 @@ def save_entry():
                     del old_routers[plain_original_id]
                 if (old_svc and old_svc != service_name and 'services' in s and old_svc in s['services']
                         and not _service_shared(config, old_svc, plain_original_id, others)):
+                    _old_tcp_link = ''
+                    if sec == 'tcp':
+                        _old_tcp_link = str(_cfg.as_dict(_cfg.as_dict(s['services'][old_svc]).get('loadBalancer')).get('serversTransport') or '')
                     del s['services'][old_svc]
+                    if _old_tcp_link and _drop_owned_tcp_transport(config, _old_tcp_link, _ledger, agent_id if agent else ''):
+                        _ledger_changed = True
             if hdr_preset_present and plain_original_id != router_name:
                 rn_hdr_name = f"{plain_original_id}-headers"
                 rn_hdr_key  = f"agent_{agent_id}::{rn_hdr_name}" if agent else rn_hdr_name
@@ -7703,6 +7739,21 @@ def save_entry():
                                    managed_backends=_managed_backends)
 
         elif protocol == 'tcp':
+            try:
+                _tcp_tp_fields = _tcp_tp.parse(request.form) if not service_ref else {}
+                if tls_passthrough and (_tcp_tp_fields.get('tls') or {}).get('on'):
+                    raise _tcp_tp.Invalid('passthrough')
+                _tcp_tp_name = f"{svc_name}-transport"
+                _tcp_tp_key = _tcp_tp.ledger_key(_tcp_tp_name, agent_id if agent else '')
+                _tcp_tp_old = _cfg.as_dict(_cfg.as_dict(config.get('tcp')).get('serversTransports')).get(_tcp_tp_name)
+                if isinstance(_tcp_tp_old, dict) and _tcp_tp_key in _ledger:
+                    _tcp_tp.check_against(_tcp_tp_old, _tcp_tp_fields)
+            except _tcp_tp.Invalid as _tcp_err:
+                _tcp_msg = _tcp_tp_message(_tcp_err)
+                if fetch:
+                    return jsonify({'ok': False, 'message': _tcp_msg}), 400
+                flash(_tcp_msg, "error")
+                return redirect(url_for('index'))
             if tcp_rule:
                 rule = tcp_rule
             elif subdomain:
@@ -7745,8 +7796,37 @@ def save_entry():
                 _tcp_keys = ('rule', 'entryPoints', 'service', 'middlewares', 'tls', 'priority') \
                     if _tcp_managed else ('rule', 'entryPoints', 'service', 'middlewares', 'tls')
                 _merge_router(config['tcp']['routers'], router_name, router_entry, _tcp_keys)
-                _merge_service(config['tcp']['services'], service_name, _tcp_lb, 'address', '',
+                _tcp_tp_link = ''
+                _tcp_prev_link = str(_cfg.as_dict(_cfg.as_dict((config['tcp'].get('services') or {}).get(service_name)).get('loadBalancer')).get('serversTransport') or '')
+                if _tcp_tp_fields:
+                    _tcp_tp_link = _tcp_tp_name
+                    _tcp_transports = config['tcp'].get('serversTransports') or {}
+                    _tcp_tp_cur = _tcp_transports.get(_tcp_tp_name)
+                    _tcp_tp_cur = _tcp_tp_cur if isinstance(_tcp_tp_cur, dict) else None
+                    if _tcp_tp_cur is not None and _tcp_tp_key not in _ledger:
+                        _tcp_lb['serversTransport'] = _tcp_tp_name
+                    else:
+                        _tcp_tp_cfg = dict(_tcp_tp_cur) if _tcp_tp_cur else {}
+                        _tcp_tp.apply(_tcp_tp_cfg, _tcp_tp_fields)
+                        if _tcp_tp_cfg:
+                            config['tcp'].setdefault('serversTransports', {})[_tcp_tp_name] = _tcp_tp_cfg
+                            _tcp_lb['serversTransport'] = _tcp_tp_name
+                            if _tcp_tp_key not in _ledger:
+                                _ledger[_tcp_tp_key] = {'kind': 'route-transport', 'route': router_name}
+                                _ledger_changed = True
+                        else:
+                            if _tcp_tp_name in _tcp_transports:
+                                del _tcp_transports[_tcp_tp_name]
+                                if not _tcp_transports:
+                                    config['tcp'].pop('serversTransports', None)
+                            if _tcp_tp_key in _ledger:
+                                del _ledger[_tcp_tp_key]
+                                _ledger_changed = True
+                _merge_service(config['tcp']['services'], service_name, _tcp_lb, 'address', _tcp_tp_link,
                                managed_backends=_tcp_managed)
+                if _tcp_tp_fields and _tcp_prev_link and _tcp_prev_link != _tcp_tp_name:
+                    if _drop_owned_tcp_transport(config, _tcp_prev_link, _ledger, agent_id if agent else ''):
+                        _ledger_changed = True
 
         elif protocol == 'udp':
             udp_ep = request.form.get('udpEntryPoint', '').strip()
@@ -7829,6 +7909,41 @@ def _transport_in_use(config, name, exclude_service=''):
         if isinstance(lb, dict) and lb.get('serversTransport') == name:
             return True
     return False
+
+
+def _tcp_transport_in_use(config, name):
+    tcp = config.get('tcp') or {}
+    for sdef in (tcp.get('services') or {}).values():
+        lb = sdef.get('loadBalancer') if isinstance(sdef, dict) else None
+        if isinstance(lb, dict) and lb.get('serversTransport') == name:
+            return True
+    try:
+        disabled = load_settings().get('disabled_routes', {}) or {}
+    except Exception:
+        return True
+    for snap in disabled.values():
+        if not isinstance(snap, dict) or snap.get('protocol') != 'tcp':
+            continue
+        lb = _cfg.as_dict(_cfg.as_dict(snap.get('service')).get('loadBalancer'))
+        if lb.get('serversTransport') == name:
+            return True
+    return False
+
+
+def _drop_owned_tcp_transport(config, name, ledger, agent_id=''):
+    key = _tcp_tp.ledger_key(name, agent_id)
+    if not name or key not in ledger:
+        return False
+    tcp = config.get('tcp') or {}
+    transports = tcp.get('serversTransports') or {}
+    if name in transports:
+        if _tcp_transport_in_use(config, name):
+            return False
+        del transports[name]
+        if not transports and 'serversTransports' in tcp:
+            del tcp['serversTransports']
+    ledger.pop(key, None)
+    return True
 
 
 def _drop_owned_transport(config, svc_name, ledger, agent_id=''):
