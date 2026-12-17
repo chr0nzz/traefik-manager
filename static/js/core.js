@@ -166,6 +166,7 @@ const MODAL_CLOSERS = {
     rmGroupsModal:   'rmCloseGroupsModal',
     mwDetailPanel:     'closeMwDetail',
     svcDetailPanel:    'closeSvcDetail',
+    rmNodeDetailPanel: 'closeRmNodeDetail',
     pluginDetailPanel: 'closePluginDetail',
     logDetailPanel:    'closeLogDetail',
     tlsOptDetailPanel: 'closeTlsOptDetail',

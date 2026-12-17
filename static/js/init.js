@@ -26,6 +26,7 @@ document.addEventListener('keydown', e => {
         closeMwDetail();
         closeSvcDetail();
         closePluginDetail();
+        if (typeof closeRmNodeDetail === 'function') closeRmNodeDetail();
         if (_shortcutsPanelOpen) { _shortcutsPanelOpen = false; document.getElementById('shortcutsPanel')?.classList.remove('open'); const b = document.getElementById('shortcutsBellBtn'); if (b) b.style.color = ''; }
     }
     if (_isTyping() || e.ctrlKey || e.metaKey || e.altKey) return;

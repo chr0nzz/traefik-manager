@@ -60,6 +60,20 @@
     <div class="px-6 py-5 overflow-y-auto" id="pluginDetailBody"></div>
 </div>
 
+<div class="detail-backdrop" id="rmNodeDetailBackdrop" onclick="closeRmNodeDetail()"></div>
+<div class="detail-panel" id="rmNodeDetailPanel">
+    <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4" style="background:var(--card); border-bottom:1px solid var(--border)">
+        <div class="flex items-center gap-3" style="min-width:0">
+            <span id="rmNodeDetailKind" class="d-flat d-proto"></span>
+            <h2 class="font-bold text-sm" style="color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="rmNodeDetailTitle"></h2>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="closeRmNodeDetail()" class="btn-icon" title="{{ _('Close (Esc)') }}"><i class="ph-bold ph-x"></i></button>
+        </div>
+    </div>
+    <div class="px-6 py-5 overflow-y-auto" id="rmNodeDetailBody" aria-live="polite"></div>
+</div>
+
 <div class="detail-backdrop" id="detailBackdrop" onclick="closeRouteDetail()"></div>
 <div class="detail-panel" id="detailPanel">
     <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4" style="background:var(--card); border-bottom:1px solid var(--border)">
