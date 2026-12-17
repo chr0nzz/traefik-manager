@@ -228,7 +228,7 @@ onBeforeUnmount(() => cleanup?.())
       </div>
       <div class="yh-copy">
         <div ref="copy" class="yh-in">
-          <div class="tm-kicker">Traefik Manager</div>
+          <div class="yh-brand"><img :src="withBase('/images/icon.png')" alt="" width="52" height="52" /><span>Traefik Manager</span></div>
           <h1 class="yh-title">Traefik,<br />without the <span ref="strike" class="yh-strike">YAML</span>.</h1>
           <p class="yh-sub">You have been writing this by hand. Scroll, and watch it become something better.</p>
         </div>
@@ -252,6 +252,10 @@ onBeforeUnmount(() => cleanup?.())
 .yh-copy { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; pointer-events: none; padding: 0 24px; }
 .yh-in { position: relative; will-change: opacity, transform; }
 .yh-in::before { content: ""; position: absolute; inset: -140px -260px; z-index: -1; background: radial-gradient(closest-side, var(--vp-c-bg) 55%, color-mix(in srgb, var(--vp-c-bg) 70%, transparent) 75%, transparent); }
+.yh-brand { display: inline-flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+.yh-brand img { width: 52px; height: 52px; filter: drop-shadow(0 0 18px var(--tm-glow)); }
+.yh-brand span { font-size: clamp(22px, 2.6vw, 30px); line-height: 1.3; padding-bottom: .08em; font-weight: 700; letter-spacing: -0.02em; background: linear-gradient(120deg, var(--vp-c-brand-1), var(--vp-c-brand-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (max-width: 700px) { .yh-brand img { width: 40px; height: 40px; } .yh-brand { gap: 10px; margin-bottom: 18px; } }
 .yh-title { margin: 0; font-size: clamp(48px, 10.5vw, 160px); line-height: .9; letter-spacing: -0.055em; font-weight: 800; color: var(--vp-c-text-1); }
 .yh-strike { position: relative; display: inline-block; color: var(--vp-c-text-3); }
 .yh-strike::after { content: ""; position: absolute; left: -2%; right: -2%; top: 54%; height: .09em; background: var(--vp-c-brand-2); transform-origin: left; transform: scaleX(var(--strike, 0)); border-radius: 99px; box-shadow: 0 0 30px var(--tm-glow); }
