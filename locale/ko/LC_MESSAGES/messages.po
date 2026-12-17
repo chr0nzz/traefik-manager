@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-17 06:41-0500\n"
+"POT-Creation-Date: 2026-12-17 06:45-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2574,6 +2574,9 @@ msgid ""
 msgstr ""
 "도메인을 클릭하면 해당 도메인으로 전환됩니다. 여러 개를 선택하려면 Ctrl 또는 "
 "Shift를 누른 채 클릭하세요."
+
+msgid "Click any node for details"
+msgstr ""
 
 msgid "Click to copy"
 msgstr "클릭하여 복사"
@@ -9617,9 +9620,6 @@ msgstr "라우트를 비활성화했습니다."
 msgid "Route enabled."
 msgstr "라우트를 활성화했습니다."
 
-msgid "Route map"
-msgstr ""
-
 msgid "Route not found"
 msgstr "라우트를 찾을 수 없습니다"
 
@@ -14194,9 +14194,6 @@ msgstr "검색 지우기"
 #. Used in the browser
 msgid "clf access log"
 msgstr "clf 액세스 로그"
-
-msgid "click any node for details"
-msgstr ""
 
 msgid "client certificate, e.g. /certs/tm-client.crt"
 msgstr "클라이언트 인증서, 예: /certs/tm-client.crt"

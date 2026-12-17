@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-17 06:41-0500\n"
+"POT-Creation-Date: 2026-12-17 06:45-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2631,6 +2631,9 @@ msgid ""
 msgstr ""
 "برای رفتن به یک دامنه روی آن کلیک کنید. برای انتخاب بیش از یکی، Ctrl یا "
 "Shift را نگه دارید و کلیک کنید."
+
+msgid "Click any node for details"
+msgstr ""
 
 msgid "Click to copy"
 msgstr "برای کپی کلیک کنید"
@@ -9762,9 +9765,6 @@ msgstr "مسیر غیرفعال شد."
 msgid "Route enabled."
 msgstr "مسیر فعال شد."
 
-msgid "Route map"
-msgstr ""
-
 msgid "Route not found"
 msgstr "مسیر پیدا نشد"
 
@@ -14414,9 +14414,6 @@ msgstr "پاک کردن جستجو"
 #. Used in the browser
 msgid "clf access log"
 msgstr "لاگ دسترسی CLF"
-
-msgid "click any node for details"
-msgstr ""
 
 msgid "client certificate, e.g. /certs/tm-client.crt"
 msgstr "گواهی کلاینت، مثلاً /certs/tm-client.crt"

@@ -52,14 +52,12 @@
 
     <div class="rm-card">
         <div class="rm-card-head">
-            <i class="ph-bold ph-graph rm-card-ic" aria-hidden="true"></i>
-            <span class="rm-card-title">{{ _('Route map') }}</span>
-            <span class="rm-card-sub">{{ _('click any node for details') }}</span>
+            <span class="rm-card-sub">{{ _('Click any node for details') }}</span>
             <div class="rm-card-stats" id="rmLiveStats">
                 <span>{{ _('req/s') }} <b id="rmStatRps">-</b></span>
                 <span>{{ _('errors') }} <b id="rmStatErr">-</b></span>
                 <span>{{ _('blocked') }} <b id="rmStatBlk">-</b></span>
-                <button type="button" id="rmLiveBtn" class="rm-live-btn" onclick="rmLive.toggle()" title="{{ _('Show live traffic from the access log') }}"><i class="ph-fill ph-circle"></i><span id="rmLiveLabel">{{ _('Live') }}</span></button>
+                <button type="button" id="rmLiveBtn" class="route-deep-chip rm-live-btn" onclick="rmLive.toggle()" title="{{ _('Show live traffic from the access log') }}"><i class="ph-fill ph-circle"></i><span id="rmLiveLabel">{{ _('Live') }}</span></button>
             </div>
         </div>
         <div class="rm-card-body">

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-17 06:41-0500\n"
+"POT-Creation-Date: 2026-12-17 06:45-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -2482,6 +2482,9 @@ msgstr "点击 %(middleware)s 添加一个"
 msgid ""
 "Click a domain to switch to it. Ctrl or Shift click to select more than one."
 msgstr "点击域名以切换到该域名。按住 Ctrl 或 Shift 点击可选择多个。"
+
+msgid "Click any node for details"
+msgstr ""
 
 msgid "Click to copy"
 msgstr "点击复制"
@@ -9315,9 +9318,6 @@ msgstr "路由已禁用。"
 msgid "Route enabled."
 msgstr "路由已启用。"
 
-msgid "Route map"
-msgstr ""
-
 msgid "Route not found"
 msgstr "未找到路由"
 
@@ -13664,9 +13664,6 @@ msgstr "清除搜索"
 #. Used in the browser
 msgid "clf access log"
 msgstr "CLF 访问日志"
-
-msgid "click any node for details"
-msgstr ""
 
 msgid "client certificate, e.g. /certs/tm-client.crt"
 msgstr "客户端证书，例如 /certs/tm-client.crt"

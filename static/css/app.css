@@ -1936,12 +1936,10 @@ html.tm-static-in-settings .sc-root .sc-fold-head { cursor: default; pointer-eve
 .rm-card { border: 1px solid var(--border); border-radius: 8px; background: var(--card); overflow: hidden; }
 .rm-card:has(#rmTopoContainer.hidden) { display: none; }
 .rm-card-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); font: 12px 'JetBrains Mono', monospace; color: var(--muted); flex-wrap: wrap; }
-.rm-card-ic { font-size: 14px; color: var(--muted); }
-.rm-card-title { font: 600 11px Inter, system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .rm-card-sub { font-size: 11px; opacity: .75; }
 .rm-card-stats { margin-inline-start: auto; display: flex; align-items: center; gap: 14px; }
 .rm-card-stats b { color: var(--text); font-weight: 600; }
-.rm-live-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); border-radius: 999px; padding: 3px 10px; font: inherit; cursor: pointer; }
+.rm-live-btn { font-family: inherit; }
 .rm-live-btn i { font-size: 8px; color: var(--muted); }
 .rm-live-btn.on { color: var(--text); }
 .rm-live-btn.on i { color: var(--green); filter: drop-shadow(0 0 4px var(--green)); animation: rmLivePulse 2s ease-in-out infinite; }

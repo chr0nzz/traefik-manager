@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-17 06:41-0500\n"
+"POT-Creation-Date: 2026-12-17 06:45-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2653,6 +2653,9 @@ msgid ""
 msgstr ""
 "Klik op een domein om ernaar over te schakelen. Houd Ctrl of Shift ingedrukt "
 "en klik om er meer dan één te selecteren."
+
+msgid "Click any node for details"
+msgstr ""
 
 msgid "Click to copy"
 msgstr "Klik om te kopiëren"
@@ -9872,9 +9875,6 @@ msgstr "Route uitgeschakeld."
 msgid "Route enabled."
 msgstr "Route ingeschakeld."
 
-msgid "Route map"
-msgstr ""
-
 msgid "Route not found"
 msgstr "Route niet gevonden"
 
@@ -14589,9 +14589,6 @@ msgstr "zoekopdracht wissen"
 #. Used in the browser
 msgid "clf access log"
 msgstr "clf-toegangslog"
-
-msgid "click any node for details"
-msgstr ""
 
 msgid "client certificate, e.g. /certs/tm-client.crt"
 msgstr "clientcertificaat, bijv. /certs/tm-client.crt"

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-17 06:41-0500\n"
+"POT-Creation-Date: 2026-12-17 06:45-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2671,6 +2671,9 @@ msgid ""
 msgstr ""
 "Klicke auf eine Domain, um zu ihr zu wechseln. Klicke mit gedrückter Strg- "
 "oder Shift-Taste, um mehrere auszuwählen."
+
+msgid "Click any node for details"
+msgstr ""
 
 msgid "Click to copy"
 msgstr "Zum Kopieren klicken"
@@ -9923,9 +9926,6 @@ msgstr "Route deaktiviert."
 msgid "Route enabled."
 msgstr "Route aktiviert."
 
-msgid "Route map"
-msgstr ""
-
 msgid "Route not found"
 msgstr "Route nicht gefunden"
 
@@ -14665,9 +14665,6 @@ msgstr "Suche leeren"
 #. Used in the browser
 msgid "clf access log"
 msgstr "CLF-Access-Log"
-
-msgid "click any node for details"
-msgstr ""
 
 msgid "client certificate, e.g. /certs/tm-client.crt"
 msgstr "Client-Zertifikat, z. B. /certs/tm-client.crt"
