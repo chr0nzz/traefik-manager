@@ -132,7 +132,10 @@ const core = {
         const ips = new Map();
         items.forEach(i => { if (i.entry.ip) ips.set(i.entry.ip, (ips.get(i.entry.ip) || 0) + 1); });
         const top = Array.from(ips.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5);
-        return { n, err, blk, rej, p50: core.pct(durs, 50), p95: core.pct(durs, 95), top };
+        const curves = items.map(i => String(i.entry.tlsCurve || '')).filter(Boolean);
+        const tls = curves.length;
+        const pq = curves.filter(c => /mlkem/i.test(c)).length;
+        return { n, err, blk, rej, p50: core.pct(durs, 50), p95: core.pct(durs, 95), top, tls, pq };
     },
 };
 window.RMLiveCore = core;
@@ -514,6 +517,7 @@ function renderPanel() {
             + `<div><b>${sum.n ? Math.round((sum.err / sum.n) * 100) : 0}%</b><span>${_esc(t('errors'))}</span></div>`
             + `<div><b>${_esc(fmtMs(sum.p50))}</b><span>p50</span></div>`
             + `<div><b>${_esc(fmtMs(sum.p95))}</b><span>p95</span></div>`
+            + (sum.tls ? `<div title="${_esc(tn('{pq} of {n} TLS request used a post-quantum key exchange', '{pq} of {n} TLS requests used a post-quantum key exchange', sum.tls, { pq: sum.pq, n: sum.tls }))}"><b>${Math.round((sum.pq / sum.tls) * 100)}%</b><span>${_esc(t('post-quantum'))}</span></div>` : '')
             + (sum.blk ? `<div class="rm-side-blk"><b>${sum.blk}</b><span>${_esc(t('blocked'))}</span></div>` : '')
             + (sum.rej ? `<div><b>${sum.rej}</b><span>${_esc(t('stopped'))}</span></div>` : '')
             + `</div>`;

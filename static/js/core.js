@@ -1950,6 +1950,121 @@ function _hasTransportTls(parts) {
 const _TP_PQ_CURVES = ['X25519MLKEM768', 'x25519mlkem768', 'SecP256r1MLKEM768', 'secp256r1mlkem768',
     'SecP384r1MLKEM1024', 'secp384r1mlkem1024', 'MLKEM1024', 'mlkem1024'];
 
+const PQ_HYBRIDS = ['X25519MLKEM768', 'SecP256r1MLKEM768', 'SecP384r1MLKEM1024'];
+
+function pqSupported(parts) {
+    if (!parts) return false;
+    const [major, minor, patch] = parts;
+    if (major !== 3) return major > 3;
+    return minor > 8 || (minor === 8 && patch >= 1);
+}
+
+function tlsCurveIsPq(curve) {
+    return /mlkem/i.test(String(curve || ''));
+}
+
+function pqShare(rows) {
+    let tls = 0, pq = 0;
+    (rows || []).forEach(e => {
+        const c = e && e.tlsCurve;
+        if (!c) return;
+        tls++;
+        if (tlsCurveIsPq(c)) pq++;
+    });
+    return { tls, pq, classic: tls - pq, pct: tls ? Math.round((pq / tls) * 100) : null };
+}
+
+function pqClass(minVersion, curves) {
+    const list = (Array.isArray(curves) ? curves : String(curves || '').split(/[\s,]+/)).map(String).filter(Boolean);
+    if (!list.length) return 'default';
+    const pq = list.filter(c => _TP_PQ_CURVES.includes(c)).length;
+    if (pq === list.length) return 'strict';
+    return pq ? 'preferred' : 'classic';
+}
+
+function pqBadge(cls) {
+    const def = {
+        strict:    ['ph-shield-check', t('Post-quantum only'), t('Only TLS 1.3 with a post-quantum key exchange. Clients or backends without it are refused.')],
+        preferred: ['ph-shield-plus', t('Post-quantum preferred'), t('Post-quantum key exchange first, classic curves still accepted.')],
+        classic:   ['ph-shield-warning', t('Classic only'), t('No post-quantum key exchange. Traefik 3.8.1+ logs a warning for it.')],
+        default:   ['ph-shield', t('Traefik default'), t('Traefik picks the key exchanges. Traefik 3.8.1+ offers post-quantum ones by default.')],
+    }[cls] || null;
+    if (!def) return '';
+    return `<span class="tm-pq tm-pq-${cls}" title="${_esc(def[2])}"><i class="ph-bold ${def[0]}"></i>${_esc(def[1])}</span>`;
+}
+
+function _pqField(bar, key) {
+    const id = bar.dataset[key];
+    return id ? document.getElementById(id) : null;
+}
+
+function pqRefresh(bar) {
+    if (!bar) return;
+    if (!bar.dataset.pqReady) {
+        bar.dataset.pqReady = '1';
+        bar.innerHTML = `<span class="pq-bar-badge"></span>`
+            + `<span class="pq-bar-btns"><button type="button" class="btn-secondary text-xs" onclick="pqPreset(this,'compatible')" title="${th('Remove curvePreferences so Traefik uses its defaults, which include post-quantum key exchanges. Every client still connects.')}"><i class="ph-bold ph-shield-plus"></i> ${th('Post-quantum (compatible)')}</button>`
+            + `<button type="button" class="btn-secondary text-xs" onclick="pqPreset(this,'strict')" title="${th('TLS 1.3 and post-quantum key exchanges only. Clears the Traefik warning but refuses anything without them.')}"><i class="ph-bold ph-shield-check"></i> ${th('Post-quantum only')}</button></span>`;
+    }
+    const min = _pqField(bar, 'pqMin');
+    const curves = _pqField(bar, 'pqCurves');
+    const badge = bar.querySelector('.pq-bar-badge');
+    if (badge) badge.innerHTML = pqBadge(pqClass(min ? min.value : '', curves ? curves.value : ''));
+    const off = !curves || curves.disabled;
+    bar.querySelectorAll('button').forEach(b => { b.disabled = off; });
+}
+
+function pqRefreshAll(root) {
+    const scope = root || (typeof document !== 'undefined' ? document : null);
+    if (!scope || typeof scope.querySelectorAll !== 'function') return;
+    scope.querySelectorAll('.pq-bar').forEach(pqRefresh);
+}
+
+function _pqTouch(el) {
+    if (el) el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+}
+
+function _pqSetSelect(el, value) {
+    if (!el || el.disabled) return;
+    if (value && ![...el.options].some(o => o.value === value)) return;
+    el.value = value;
+    _pqTouch(el);
+}
+
+async function pqPreset(btn, kind) {
+    const bar = btn && btn.closest('.pq-bar');
+    if (!bar) return;
+    const curves = _pqField(bar, 'pqCurves');
+    if (!curves || curves.disabled) return;
+    if (kind === 'strict') {
+        const msg = bar.dataset.pqWho === 'clients'
+            ? t('Clients without TLS 1.3 and a post-quantum key exchange can no longer connect to routes using this profile. Older browsers and devices may be locked out.')
+            : t('Backends without TLS 1.3 and a post-quantum key exchange are refused, so their routes stop working.');
+        if (!await _confirm(msg, t('Post-quantum only'), t('Apply'))) return;
+        _pqSetSelect(_pqField(bar, 'pqMin'), 'VersionTLS13');
+        const max = _pqField(bar, 'pqMax');
+        if (max && max.value && max.value !== 'VersionTLS13') _pqSetSelect(max, '');
+        curves.value = PQ_HYBRIDS.join('\n');
+    } else {
+        curves.value = '';
+    }
+    _pqTouch(curves);
+    pqRefresh(bar);
+}
+
+function _pqOnEdit(e) {
+    const id = e.target && e.target.id;
+    if (!id) return;
+    document.querySelectorAll('.pq-bar').forEach(bar => {
+        if (bar.dataset.pqMin === id || bar.dataset.pqCurves === id) pqRefresh(bar);
+    });
+}
+
+if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('input', _pqOnEdit, true);
+    document.addEventListener('change', _pqOnEdit, true);
+}
+
 function _tpTlsStrict(minVersion, curves) {
     const list = String(curves || '').split(/[\s,]+/).filter(Boolean);
     return minVersion === 'VersionTLS13' || (list.length > 0 && list.every(c => _TP_PQ_CURVES.includes(c)));

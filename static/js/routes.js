@@ -614,6 +614,7 @@ function _gateRouteTpTls(parts) {
     _gate38(document.getElementById('httpBackendTls'), _atLeast37(parts));
     _gate38(document.getElementById('httpBackendCurves'), _routeTpTlsFull);
     _routeTpTlsWarn();
+    if (typeof pqRefreshAll === 'function') pqRefreshAll();
 }
 
 function _fillRouteTpTls(values) {
@@ -764,6 +765,7 @@ function _gateTcpTransport(parts, values) {
     _gate38(document.getElementById('tcpBackendTlsVersions'),
         _atLeast37(parts) || ['tcpStMinVersion', 'tcpStMaxVersion', 'tcpStCipherSuites', 'tcpStCurvePreferences'].some(used));
     _gate38(document.getElementById('tcpBackendCurves'), _hasTransportTls(parts) || used('tcpStCurvePreferences'));
+    if (typeof pqRefreshAll === 'function') pqRefreshAll();
 }
 let _routeTabOpen = '';
 let _routeTabSeq = 0;

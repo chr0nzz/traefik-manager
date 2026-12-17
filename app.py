@@ -5153,6 +5153,9 @@ def api_tls_options_list():
     return jsonify(opts)
 
 
+_TLS_CLIENT_AUTH_TYPES = ('NoClientCert', 'RequestClientCert', 'RequireAnyClientCert', 'VerifyClientCertIfGiven', 'RequireAndVerifyClientCert')
+
+
 @app.route('/api/tls-options', methods=['POST'])
 @csrf_protect
 @login_required
@@ -5163,6 +5166,13 @@ def api_tls_options_save():
     config_file = data.get('configFile', '').strip()
     if not name:
         return jsonify({'ok': False, 'message': gettext('Profile name is required')}), 400
+    try:
+        checked = _tp_tls.parse(data, {f: f for f in _tp_tls.FIELDS})
+    except _tp_tls.Invalid as tls_err:
+        return jsonify({'ok': False, 'message': _tp_tls_message(tls_err)}), 400
+    ca_type = str(data.get('clientAuthType') or '').strip()
+    if ca_type and ca_type not in _TLS_CLIENT_AUTH_TYPES:
+        return jsonify({'ok': False, 'message': gettext('Unknown client auth type: %(value)s', value=ca_type[:80])}), 400
     server = str(data.get('server') or request.args.get('server', '')).strip()
     agent = _agent_by_id(server) if server else None
     if agent:
@@ -5175,23 +5185,20 @@ def api_tls_options_save():
         create_backup(target_path)
         config = load_config(target_path)
     opts = {}
-    if data.get('minVersion'):
-        opts['minVersion'] = data['minVersion']
-    if data.get('maxVersion'):
-        opts['maxVersion'] = data['maxVersion']
+    if checked.get('minVersion'):
+        opts['minVersion'] = checked['minVersion']
+    if checked.get('maxVersion'):
+        opts['maxVersion'] = checked['maxVersion']
     if data.get('sniStrict'):
         opts['sniStrict'] = True
-    ciphers = [c.strip() for c in (data.get('cipherSuites') or []) if c.strip()]
-    if ciphers:
-        opts['cipherSuites'] = ciphers
-    curves = [c.strip() for c in (data.get('curvePreferences') or []) if c.strip()]
-    if curves:
-        opts['curvePreferences'] = curves
-    alpn = [c.strip() for c in (data.get('alpnProtocols') or []) if c.strip()]
+    if checked.get('cipherSuites'):
+        opts['cipherSuites'] = checked['cipherSuites']
+    if checked.get('curvePreferences'):
+        opts['curvePreferences'] = checked['curvePreferences']
+    alpn = [c.strip() for c in (data.get('alpnProtocols') or []) if isinstance(c, str) and c.strip()]
     if alpn:
         opts['alpnProtocols'] = alpn
-    ca_type = data.get('clientAuthType', '').strip()
-    ca_cas = [c.strip() for c in (data.get('clientAuthCAs') or []) if c.strip()]
+    ca_cas = [c.strip() for c in (data.get('clientAuthCAs') or []) if isinstance(c, str) and c.strip()]
     if ca_type and ca_type != 'NoClientCert':
         ca_obj = {'clientAuthType': ca_type}
         if ca_cas:
