@@ -488,7 +488,7 @@
                         <input type="hidden" name="tcpBackendTls" id="tcpBackendTls" value="false">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
-                                <input type="checkbox" id="tcpBackendTlsOn" class="rounded" style="accent-color:var(--blue)" onchange="_tcpBackendTlsToggle(this.checked)">
+                                <input type="checkbox" id="tcpBackendTlsOn" class="rounded" style="accent-color:var(--blue)" onchange="_tcpBackendTlsToggle(this.checked, true)">
                                 <span class="text-sm" style="color:var(--text)">{{ _('Connect to the backend with TLS') }}</span>
                             </div>
                             <span class="tm-info-btn" data-tip="{{ _('Traefik opens a TLS connection to the backend. Adds tls via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>

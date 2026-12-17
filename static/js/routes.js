@@ -726,10 +726,12 @@ function _tcpBackendTlsPaint() {
     if (wrap) wrap.style.display = _tcpPassthrough ? 'none' : '';
 }
 
-function _tcpBackendTlsToggle(on) {
+function _tcpBackendTlsToggle(on, fromUser) {
     const box = document.getElementById('tcpBackendTlsOn');
     if (box) box.checked = !!on;
     _tcpBackendTlsPaint();
+    const tab = document.getElementById('tcpTabTls');
+    if (fromUser && on && tab && _routeTabOpen === 'tcpTabTls' && typeof _routeTabKeepInView === 'function') _routeTabKeepInView(tab);
 }
 
 function _fillTcpTransport(app) {
