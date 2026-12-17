@@ -6,12 +6,10 @@ import mediumZoom from 'medium-zoom'
 import GitHubStars from './components/GitHubStars.vue'
 import MobileRelease from './components/MobileRelease.vue'
 import ComposeUpgrader from './components/ComposeUpgrader.vue'
-import ShowcaseMockup from './components/ShowcaseMockup.vue'
-import HomeHero from './components/HomeHero.vue'
-import HomeShowcase from './components/HomeShowcase.vue'
-import HomeCta from './components/HomeCta.vue'
+import HomeLanding from './components/home/HomeLanding.vue'
 import KoFiButton from './components/KoFiButton.vue'
 import './style.css'
+import './tm.css'
 
 export default {
   extends: DefaultTheme,
@@ -33,15 +31,12 @@ export default {
   Layout() {
     return h(DefaultTheme.Layout, null, {
       'nav-bar-content-after': () => [h(KoFiButton), h(GitHubStars)],
-      'home-hero-before': () => h(HomeHero),
-      'home-features-before': () => [h(ShowcaseMockup), h(HomeCta)],
-      'home-features-after': () => h(HomeShowcase),
     })
   },
   enhanceApp({ app }: { app: any }) {
     enhanceAppWithTabs(app)
     app.component('MobileRelease', MobileRelease)
     app.component('ComposeUpgrader', ComposeUpgrader)
-    app.component('ShowcaseMockup', ShowcaseMockup)
+    app.component('HomeLanding', HomeLanding)
   },
 }
