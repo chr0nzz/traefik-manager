@@ -22,9 +22,9 @@ Node positions are computed by the [dagre](https://github.com/dagrejs/dagre) gra
 
 Health dots: green loaded, yellow loaded but not enabled, red errored. Disabled routes are not mapped.
 
-**Hover** a node to highlight its paths. **Click** a client, entry point, router, middleware or service node to open the side panel. Clicking a provider group opens a popup with its routes.
+**Hover** a node to highlight its paths. **Click** a client, entry point, router, middleware or service node to open its details in a panel that slides in from the side, like route and service details. Clicking a provider group opens a popup with its routes.
 
-On a phone the map pans by dragging and zooms by pinching, with zoom in, zoom out and fit-to-screen buttons in the bottom right corner. The side panel opens as a sheet from the bottom.
+On a phone the map pans by dragging and zooms by pinching, with zoom in, zoom out and fit-to-screen buttons in the bottom right corner.
 
 ---
 
@@ -62,13 +62,13 @@ When there are more requests than can be drawn, the map draws a sample and alway
 
 ---
 
-## Side panel
+## Node details
 
 | Node | Shows |
 |---|---|
 | Internet | All requests in the last 5 minutes, top clients, recently blocked addresses |
 | Entry point | Address, number of routers, requests through it, top clients |
-| Router | Domain, entry points, middlewares, service, backend, TLS, requests, errors, p50 and p95 latency, recent requests. **Open route** opens the route |
+| Router | Domain, entry points, middlewares, service, backend, TLS, requests, errors, p50 and p95 latency, recent requests. **Open route** replaces the panel with the route details |
 | Middleware | Routers using it, requests, recently blocked addresses for CrowdSec with **Unban**, **Open CrowdSec**, **Show its routes** |
 | Service | Backend, routers using it, requests, errors, latency, recent requests |
 

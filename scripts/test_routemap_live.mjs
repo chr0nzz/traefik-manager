@@ -124,7 +124,7 @@ const lines = [
 const hostileRoute = { id: HOSTILE, name: HOSTILE, provider: 'file', entryPoints: ['websecure'], middlewares: [HOSTILE], service_name: HOSTILE, rule: 'Host(`' + HOSTILE + '`)', target: HOSTILE, tls: true, certResolver: HOSTILE };
 const sandbox = {
     window: { matchMedia: () => ({ matches: true }), _rmLiveApi: { graph: () => ({ hasNode: () => true }), allRoutes: () => [hostileRoute], eps: () => ({}), openPopup() {} } },
-    document: { getElementById: el, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, readyState: 'complete', hidden: false },
+    document: { getElementById: el, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, readyState: 'complete', hidden: false, body: { style: {} } },
     localStorage: { getItem: () => null, setItem() {} },
     setInterval: (fn) => { tickFn = fn; return 1; },
     agentFetch: async (url) => ({ ok: true, status: 200, json: async () => (url.includes('/logs') ? { lines } : { rows: [] }) }),
@@ -141,13 +141,17 @@ check(typeof tickFn === 'function', 'live loop is scheduled');
 tickFn();
 await new Promise((r) => setTimeout(r, 20));
 check(w.rmLive.select('route', HOSTILE) === true, 'route node opens the side panel');
-const panel = els.rmSideBody.innerHTML;
+check(els.rmNodeDetailPanel.classList.contains('open'), 'the slide-in panel is opened');
+check(!els.rmNodeDetailTitle.textContent.includes('<') || !els.rmNodeDetailTitle.innerHTML, 'title is set as text');
+const panel = els.rmNodeDetailBody.innerHTML;
 check(panel.includes('&lt;img'), 'hostile values are shown escaped', panel.slice(0, 300));
 check(!panel.includes('<img'), 'side panel escapes hostile names, paths and ips', panel.slice(0, 400));
 check(panel.includes('1') && panel.includes('requests'), 'side panel counts the request', panel.slice(0, 400));
 check(w.rmLive.select('group', 'docker') === false, 'group nodes keep the popup');
 w.rmLive.select('client', 'internet');
-check(!els.rmSideBody.innerHTML.includes('<img'), 'client panel escapes top clients');
+check(!els.rmNodeDetailBody.innerHTML.includes('<img'), 'client panel escapes top clients');
+w.closeRmNodeDetail();
+check(!els.rmNodeDetailPanel.classList.contains('open'), 'closeRmNodeDetail closes the panel');
 
 if (failed) {
     console.error(failed + ' check(s) failed');

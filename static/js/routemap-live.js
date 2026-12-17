@@ -444,8 +444,8 @@ function statusClass(s) {
 }
 
 function renderPanel() {
-    const body = $('rmSideBody'), side = $('rmSide');
-    if (!body || !side || !st.sel) return;
+    const body = $('rmNodeDetailBody');
+    if (!body || !st.sel) return;
     const a = api();
     const { type, id } = st.sel;
     const all = a ? a.allRoutes() : [];
@@ -552,12 +552,15 @@ function renderPanel() {
         }
     }
 
-    body.innerHTML = `<div class="rm-side-kind">${_esc(kinds[type] || type)}</div>`
-        + `<h3 class="rm-side-title">${_esc(title)}</h3>`
+    const kindEl = $('rmNodeDetailKind'), titleEl = $('rmNodeDetailTitle');
+    if (kindEl) kindEl.textContent = kinds[type] || type;
+    if (titleEl) titleEl.textContent = title;
+    body.innerHTML = '<div class="rm-side">'
         + (desc ? `<p class="rm-side-desc">${_esc(desc)}</p>` : '')
         + (facts ? `<dl class="rm-side-facts">${facts}</dl>` : '')
         + live
-        + (actions ? `<div class="rm-side-actions">${actions}</div>` : '');
+        + (actions ? `<div class="rm-side-actions">${actions}</div>` : '')
+        + '</div>';
 }
 
 function onPanelClick(e) {
@@ -568,37 +571,46 @@ function onPanelClick(e) {
     const act = b.dataset.act;
     if (act === 'route') {
         const r = (a ? a.allRoutes() : []).find(x => x.id === st.sel.id);
-        if (r) openRouteDetail(r.name, r.protocol, r);
+        if (r) { closePanel(); openRouteDetail(r.name, r.protocol, r); }
     } else if (act === 'crowdsec' && typeof switchTab === 'function') {
+        closePanel();
         switchTab('crowdsec');
     } else if (act === 'topology' && a) {
-        a.openPopup(st.sel.type, st.sel.id);
+        const { type, id } = st.sel;
+        closePanel();
+        a.openPopup(type, id);
     }
 }
 
 function select(type, id) {
     if (!['client', 'ep', 'route', 'mw', 'svc'].includes(type)) return false;
-    const side = $('rmSide');
-    if (!side) return false;
+    const panel = $('rmNodeDetailPanel'), backdrop = $('rmNodeDetailBackdrop');
+    if (!panel) return false;
+    if (typeof closeOtherPanels === 'function') closeOtherPanels('rmNodeDetailPanel');
     document.querySelectorAll('#rmCols .rm-node-active').forEach(n => n.classList.remove('rm-node-active'));
     st.sel = { type, id };
     const el = nodeEl(type + ':' + id);
     if (el) el.classList.add('rm-node-active');
-    const bar = document.querySelector('#tab-routemap > .filter-bar');
-    const top = bar && getComputedStyle(bar).position === 'sticky' ? Math.ceil(bar.getBoundingClientRect().height) + 8 : 12;
-    side.style.setProperty('--rm-side-top', top + 'px');
-    side.classList.add('open');
-    document.querySelector('.rm-card')?.classList.add('has-side');
     renderPanel();
-    side.scrollTop = 0;
+    const body = $('rmNodeDetailBody');
+    if (body) body.scrollTop = 0;
+    panel.classList.add('open');
+    if (backdrop) backdrop.classList.add('open');
+    const docked = typeof setDetailDockOpen === 'function' && setDetailDockOpen(true);
+    if (!docked) document.body.style.overflow = 'hidden';
     return true;
 }
 
 function closePanel() {
+    const panel = $('rmNodeDetailPanel');
+    const wasOpen = !!(panel && panel.classList.contains('open'));
     st.sel = null;
     document.querySelectorAll('#rmCols .rm-node-active').forEach(n => n.classList.remove('rm-node-active'));
-    $('rmSide')?.classList.remove('open');
-    document.querySelector('.rm-card')?.classList.remove('has-side');
+    if (!wasOpen) return;
+    panel.classList.remove('open');
+    $('rmNodeDetailBackdrop')?.classList.remove('open');
+    if (typeof setDetailDockOpen === 'function') setDetailDockOpen(false);
+    document.body.style.overflow = '';
 }
 
 function toggle() {
@@ -613,6 +625,7 @@ function toggle() {
 }
 
 window.rmLive = { select, closePanel, toggle, afterDraw, reset };
+window.closeRmNodeDetail = closePanel;
 
 const prevServer = window.rmServerChanged;
 window.rmServerChanged = function() {
@@ -620,11 +633,10 @@ window.rmServerChanged = function() {
     reset();
 };
 
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && st.sel) closePanel(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) clearDots(); });
 const wire = () => {
-    const side = $('rmSide');
-    if (side && !side.dataset.wired) { side.dataset.wired = '1'; side.addEventListener('click', onPanelClick); }
+    const body = $('rmNodeDetailBody');
+    if (body && !body.dataset.wired) { body.dataset.wired = '1'; body.addEventListener('click', onPanelClick); }
     paintToggle();
 };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
