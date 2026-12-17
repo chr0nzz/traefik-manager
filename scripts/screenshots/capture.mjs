@@ -39,6 +39,10 @@ async function capture(theme) {
     await js(`document.getElementById('serviceName').value = 'jellyfin'; document.getElementById('subdomain').value = 'jellyfin';`);
     await shot('routes-add-http');
     await js(`setProtocol('tcp')`); await sleep(500); await shot('routes-add-tcp');
+    await js(`_routeTabClick(document.getElementById('tcpTabTls'))`); await sleep(500);
+    await js(`const on = document.getElementById('tcpBackendTlsOn'); if (on && !on.checked) { on.checked = true; on.dispatchEvent(new Event('change', { bubbles: true })); }`); await sleep(500);
+    await js(`const sni = document.getElementById('tcpBackendServerName'); if (sni) sni.value = 'db.example.com';`);
+    await sleep(500); await shot('routes-add-tcp-tls');
     await js(`setProtocol('udp')`); await sleep(500); await shot('routes-add-udp');
     await js(`setProtocol('http'); setServiceRefMode('http', true)`); await sleep(600);
     await js(`_populateServiceRefSelect('http', 'jellyfin-service')`); await sleep(1200);
@@ -106,6 +110,8 @@ async function capture(theme) {
     await js(`if (typeof _visibleTabsCache !== 'undefined' && !_visibleTabsCache.tls) toggleTabVisibility('tls')`); await sleep(700);
     await tab('tls', 2000);
     await shot('tls-options');
+    await js(`openTlsOptionModal(_tlsOptions.find(o => o.name === 'pq-only'))`); await sleep(1800); await shot('tls-options-pq');
+    await js(`closeTlsOptionModal()`); await sleep(500);
     await js(`if (typeof _visibleTabsCache !== 'undefined' && !_visibleTabsCache.crowdsec) toggleTabVisibility('crowdsec')`); await sleep(700);
     await tab('crowdsec', 4000);
     await shot('crowdsec');

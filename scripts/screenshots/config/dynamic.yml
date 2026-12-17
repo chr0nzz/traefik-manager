@@ -7,6 +7,7 @@ http:
       service: jellyfin-service
       tls:
         certResolver: letsencrypt
+        options: modern
     sonarr:
       rule: Host(`sonarr.example.com`)
       entryPoints: [websecure]
@@ -265,3 +266,23 @@ udp:
       loadBalancer:
         servers:
           - address: 10.0.90.12:51820
+tls:
+  options:
+    modern:
+      minVersion: VersionTLS12
+      sniStrict: true
+      curvePreferences:
+        - X25519MLKEM768
+        - X25519
+        - CurveP256
+    pq-only:
+      minVersion: VersionTLS13
+      curvePreferences:
+        - X25519MLKEM768
+        - SecP256r1MLKEM768
+        - SecP384r1MLKEM1024
+    legacy:
+      minVersion: VersionTLS12
+      curvePreferences:
+        - X25519
+        - CurveP256

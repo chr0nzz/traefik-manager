@@ -85,6 +85,8 @@ for i in range(total):
         "ServiceURL": "http://10.0.10.11:8096",
         "StartUTC": t.strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
         "entryPointName": "websecure",
+        "TLSVersion": "1.3",
+        "TLSCurve": random.choices(["X25519MLKEM768", "X25519"], weights=[9, 1])[0],
         "level": "info", "msg": "",
     }))
 open("/data/access.log", "w").write("\n".join(lines) + "\n")
