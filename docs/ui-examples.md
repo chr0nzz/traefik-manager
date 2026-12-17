@@ -48,6 +48,8 @@ Adding a route is a slide-in form. HTTP routes get domains, backends, load balan
 
 <img class="screenshot dark-only" src="/images/dark-routes-add-tcp.png" alt="Add TCP route">
 <img class="screenshot light-only" src="/images/light-routes-add-tcp.png" alt="Add TCP route">
+<img class="screenshot dark-only" src="/images/dark-routes-add-tcp-tls.png" alt="TCP route backend TLS">
+<img class="screenshot light-only" src="/images/light-routes-add-tcp-tls.png" alt="TCP route backend TLS">
 
 <img class="screenshot dark-only" src="/images/dark-routes-add-udp.png" alt="Add UDP route">
 <img class="screenshot light-only" src="/images/light-routes-add-udp.png" alt="Add UDP route">
@@ -113,6 +115,8 @@ TLS profiles with minimum versions, cipher suites and mTLS, assignable per route
 
 <img class="screenshot dark-only" src="/images/dark-tls-options.png" alt="TLS options">
 <img class="screenshot light-only" src="/images/light-tls-options.png" alt="TLS options">
+<img class="screenshot dark-only" src="/images/dark-tls-options-pq.png" alt="Post-quantum TLS profile">
+<img class="screenshot light-only" src="/images/light-tls-options-pq.png" alt="Post-quantum TLS profile">
 
 ## Certificates
 
