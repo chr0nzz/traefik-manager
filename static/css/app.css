@@ -1933,7 +1933,7 @@ html.tm-static-in-settings .sc-root .sc-fold-head { cursor: default; pointer-eve
     html[dir="rtl"].tm-drawer-open #sideNav { transform: translateX(0); box-shadow: -24px 0 80px rgba(0,0,0,0.4); }
 }
 
-.rm-card { border: 1px solid var(--border); border-radius: 8px; background: var(--card); overflow: hidden; }
+.rm-card { border: 1px solid var(--border); border-radius: 8px; background: var(--card); overflow: clip; }
 .rm-card:has(#rmTopoContainer.hidden) { display: none; }
 .rm-card-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); font: 12px 'JetBrains Mono', monospace; color: var(--muted); flex-wrap: wrap; }
 .rm-card-sub { font-size: 11px; opacity: .75; }
@@ -1988,7 +1988,7 @@ html.tm-static-in-settings .sc-root .sc-fold-head { cursor: default; pointer-eve
 .rm-hit-error { animation: rmHit .9s ease-out; --rm-hit: var(--red); }
 @keyframes rmHit { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--rm-hit) 70%, transparent); border-color: var(--rm-hit); } 100% { box-shadow: 0 0 0 10px transparent; } }
 
-.rm-side { display: none; border-inline-start: 1px solid var(--border); padding: 18px; background: var(--card); position: relative; max-height: 78vh; overflow-y: auto; }
+.rm-side { display: none; border-inline-start: 1px solid var(--border); padding: 18px; background: var(--card); position: sticky; top: var(--rm-side-top, 72px); align-self: start; max-height: calc(100vh - var(--rm-side-top, 72px) - 16px); overflow-y: auto; overscroll-behavior: contain; }
 .rm-side.open { display: block; }
 .rm-side-close { position: absolute; top: 10px; inset-inline-end: 10px; }
 .rm-side-kind { font: 11px 'JetBrains Mono', monospace; color: var(--blue); letter-spacing: .1em; text-transform: uppercase; }

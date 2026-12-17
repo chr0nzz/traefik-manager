@@ -113,7 +113,7 @@ check(nodeHtml('ep', 'web', { proto: 'http' }).includes('HTTP :80'), 'entrypoint
 
 const els = {};
 const el = (id) => els[id] || (els[id] = {
-    id, innerHTML: '', textContent: '', dataset: {}, style: {},
+    id, innerHTML: '', textContent: '', dataset: {}, style: { setProperty() {}, removeProperty() {} }, scrollTop: 0,
     classList: { _s: new Set(id === 'tab-routemap' ? ['active'] : []), add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); }, toggle(c, on) { on ? this._s.add(c) : this._s.delete(c); }, contains(c) { return this._s.has(c); } },
     addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], getAttribute: () => null, setAttribute() {},
 });

@@ -584,9 +584,13 @@ function select(type, id) {
     st.sel = { type, id };
     const el = nodeEl(type + ':' + id);
     if (el) el.classList.add('rm-node-active');
+    const bar = document.querySelector('#tab-routemap > .filter-bar');
+    const top = bar && getComputedStyle(bar).position === 'sticky' ? Math.ceil(bar.getBoundingClientRect().height) + 8 : 12;
+    side.style.setProperty('--rm-side-top', top + 'px');
     side.classList.add('open');
     document.querySelector('.rm-card')?.classList.add('has-side');
     renderPanel();
+    side.scrollTop = 0;
     return true;
 }
 
