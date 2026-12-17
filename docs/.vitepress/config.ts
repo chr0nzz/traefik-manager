@@ -103,6 +103,7 @@ export default defineConfig({
         items: [
           { text: 'Certificates', link: '/tab-certs' },
           { text: 'TLS Options', link: '/tab-tls-options' },
+          { text: 'Post-quantum TLS', link: '/post-quantum' },
           { text: 'Plugins', link: '/tab-plugins' },
           { text: 'Static Config Editor', link: '/static' },
           { text: 'Enabling Static Config', link: '/static-enable' },

@@ -4,9 +4,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Traefik Manager 1.16\n"
+"Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-17 10:34-0500\n"
+"POT-Creation-Date: 2026-12-17 12:30-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1631,6 +1631,10 @@ msgstr "Pushover 앱의 애플리케이션 토큰입니다. 암호화되어 저�
 msgid "Applied via entrypoint"
 msgstr "엔트리포인트를 통해 적용됨"
 
+#. Used in the browser
+msgid "Apply"
+msgstr ""
+
 msgid "Apply & Save"
 msgstr "적용 및 저장"
 
@@ -1928,6 +1932,12 @@ msgstr "백엔드"
 msgctxt "setting"
 msgid "Backends"
 msgstr "백엔드"
+
+#. Used in the browser
+msgid ""
+"Backends without TLS 1.3 and a post-quantum key exchange are refused, so "
+"their routes stop working."
+msgstr ""
 
 #. Used in the browser
 msgid "Backends without TLS 1.3 or a post-quantum key exchange are refused."
@@ -2522,6 +2532,14 @@ msgstr ""
 "%(roles)s."
 
 #. Used in the browser
+msgid "Classic"
+msgstr ""
+
+#. Used in the browser
+msgid "Classic only"
+msgstr ""
+
+#. Used in the browser
 msgctxt "button"
 msgid "Clear"
 msgstr "지우기"
@@ -2671,6 +2689,13 @@ msgstr "클라이언트 인증서 mTLS %(optional)s"
 #. Used in the browser
 msgid "Clients"
 msgstr "클라이언트"
+
+#. Used in the browser
+msgid ""
+"Clients without TLS 1.3 and a post-quantum key exchange can no longer "
+"connect to routes using this profile. Older browsers and devices may be "
+"locked out."
+msgstr ""
 
 #. Used in the browser
 msgctxt "button"
@@ -4964,6 +4989,14 @@ msgid "Filter the evidence to this verb"
 msgstr "이 메서드로 증거 필터링"
 
 #. Used in the browser
+msgid "Filter the log list to post-quantum requests"
+msgstr ""
+
+#. Used in the browser
+msgid "Filter the log list to requests with a classic key exchange"
+msgstr ""
+
+#. Used in the browser
 msgid "Filter the log list to the held-open connections"
 msgstr "로그 목록을 열린 채 유지된 연결로 필터링"
 
@@ -6003,6 +6036,10 @@ msgstr "키 복사됨"
 msgid "Key copied."
 msgstr "키를 복사했습니다."
 
+#. Used in the browser
+msgid "Key exchange"
+msgstr ""
+
 msgid "Key not found"
 msgstr "키를 찾을 수 없습니다"
 
@@ -7021,6 +7058,10 @@ msgid "No TLS profiles defined."
 msgstr "정의된 TLS 프로필이 없습니다."
 
 #. Used in the browser
+msgid "No TLS request in this window."
+msgstr ""
+
+#. Used in the browser
 msgid ""
 "No TLSVersion field on these lines. Add it with accessLog.fields.names in "
 "the static config."
@@ -7256,6 +7297,10 @@ msgstr "설치된 플러그인 없음"
 #. Used in the browser
 msgid "No plugins match your search"
 msgstr "검색과 일치하는 플러그인이 없습니다"
+
+#. Used in the browser
+msgid "No post-quantum key exchange. Traefik 3.8.1+ logs a warning for it."
+msgstr ""
 
 msgid "No provider URL"
 msgstr "프로바이더 URL 없음"
@@ -7772,6 +7817,12 @@ msgid "Online · {latency_ms}ms ({status_code})"
 msgstr "온라인 · {latency_ms}ms ({status_code})"
 
 #. Used in the browser
+msgid ""
+"Only TLS 1.3 with a post-quantum key exchange. Clients or backends without "
+"it are refused."
+msgstr ""
+
+#. Used in the browser
 msgid "Only change this while migrating rules written for Traefik v2."
 msgstr "Traefik v2용으로 작성된 규칙을 마이그레이션하는 경우에만 변경하세요."
 
@@ -7841,6 +7892,13 @@ msgstr "이 응답만 기록합니다. 코드 또는 범위를 쉼표로 구분�
 
 msgid "Only needed if the Traefik dashboard is protected by basic auth."
 msgstr "Traefik 대시보드가 Basic 인증으로 보호되는 경우에만 필요합니다."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Only the JSON access log records the key exchange. Set "
+"{accesslog_format_json} in the static config."
+msgstr ""
 
 msgid ""
 "Only turn it on if every account at your provider should have full admin "
@@ -8411,6 +8469,26 @@ msgstr "포트"
 
 msgid "Port and rate limit"
 msgstr "포트 및 속도 제한"
+
+#. Used in the browser
+msgid "Post-quantum"
+msgstr ""
+
+#. Used in the browser
+msgid "Post-quantum (compatible)"
+msgstr ""
+
+#. Used in the browser
+msgid "Post-quantum key exchange first, classic curves still accepted."
+msgstr ""
+
+#. Used in the browser
+msgid "Post-quantum only"
+msgstr ""
+
+#. Used in the browser
+msgid "Post-quantum preferred"
+msgstr ""
 
 #. Used in the browser
 msgid ""
@@ -9033,6 +9111,12 @@ msgstr ""
 
 msgid "Remove configuration"
 msgstr "구성 제거"
+
+#. Used in the browser
+msgid ""
+"Remove curvePreferences so Traefik uses its defaults, which include post-"
+"quantum key exchanges. Every client still connects."
+msgstr ""
 
 #. Used in the browser
 msgid "Remove decision"
@@ -10631,6 +10715,10 @@ msgctxt "column"
 msgid "Share"
 msgstr "비율"
 
+#. Used in the browser
+msgid "Show"
+msgstr ""
+
 msgctxt "setting"
 msgid "Show"
 msgstr "표시"
@@ -11255,6 +11343,12 @@ msgstr ""
 msgctxt "label"
 msgid "TLS"
 msgstr "TLS"
+
+#. Used in the browser
+msgid ""
+"TLS 1.3 and post-quantum key exchanges only. Clears the Traefik warning but "
+"refuses anything without them."
+msgstr ""
 
 #. Used in the browser
 msgid "TLS Challenge"
@@ -12000,6 +12094,12 @@ msgstr ""
 
 #. Used in the browser
 msgid ""
+"The requests selected right now carry no TLS curve. Clear the filters to "
+"measure the whole window."
+msgstr ""
+
+#. Used in the browser
+msgid ""
 "The requests selected right now carry no router name. Clear the filters to "
 "rank the whole window."
 msgstr ""
@@ -12217,6 +12317,11 @@ msgid ""
 msgstr ""
 "이 줄에는 {servicename} 값이 없습니다. Traefik이 요청에 직접 응답하면 이 값"
 "을 생략하며, 기록 여부는 정적 구성의 {accesslog_fields_names}에서 제어합니다."
+
+#. Used in the browser
+#, python-brace-format
+msgid "These lines carry no {tlscurve}. Traefik writes it from 3.8.3 on."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -12902,6 +13007,10 @@ msgstr ""
 msgid "Traefik dashboard and API"
 msgstr "Traefik 대시보드 및 API"
 
+#. Used in the browser
+msgid "Traefik default"
+msgstr ""
+
 msgid ""
 "Traefik discovers routes from providers other than your dynamic config file "
 "- Docker labels, a Kubernetes CRD, a KV store. Turn on a provider to get a "
@@ -12973,6 +13082,12 @@ msgstr "%(agent)s의 Traefik v%(version)s 사용 가능: 지금 업데이트하�
 msgid ""
 "Traefik opens a TLS connection to the backend. Adds tls via a named "
 "serversTransport."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Traefik picks the key exchanges. Traefik 3.8.1+ offers post-quantum ones by "
+"default."
 msgstr ""
 
 msgid "Traefik plugin page"
@@ -13251,6 +13366,10 @@ msgstr "알 수 없음"
 #, python-format
 msgid "Unknown RESTART_METHOD: %(method)s"
 msgstr "알 수 없는 RESTART_METHOD: %(method)s"
+
+#, python-format
+msgid "Unknown client auth type: %(value)s"
+msgstr ""
 
 msgid "Unknown language"
 msgstr "알 수 없는 언어"
@@ -14009,6 +14128,15 @@ msgid "all inside {b} and {b2}"
 msgstr "모두 {b} 및 {b2} 이내"
 
 #. Used in the browser
+msgid "all post-quantum"
+msgstr ""
+
+#. Used in the browser
+msgctxt "label"
+msgid "all post-quantum"
+msgstr ""
+
+#. Used in the browser
 msgid "all served"
 msgstr "모두 제공됨"
 
@@ -14260,6 +14388,11 @@ msgstr "{floor}h 전 확인함"
 #, python-brace-format
 msgid "checked {floor}m ago"
 msgstr "{floor}m 전 확인함"
+
+#. Used in the browser
+msgctxt "label"
+msgid "classic"
+msgstr ""
 
 #. Used in the browser
 msgid "clean"
@@ -14821,6 +14954,11 @@ msgstr[0] "최근 {b}줄{SD_SEP}{logAge}"
 msgid "last {n} line"
 msgid_plural "last {n} lines"
 msgstr[0] "최근 {n}줄"
+
+#. Used in the browser
+#, python-brace-format
+msgid "last {n} log lines"
+msgstr ""
 
 #. Used in the browser
 msgctxt "label"
@@ -15611,6 +15749,10 @@ msgid "plugins"
 msgstr "플러그인"
 
 #. Used in the browser
+msgid "post-quantum"
+msgstr ""
+
+#. Used in the browser
 msgid "private"
 msgstr "사설"
 
@@ -15911,6 +16053,10 @@ msgstr "Traefik API에서 서비스를 읽지 못했습니다"
 msgctxt "button"
 msgid "settings"
 msgstr "설정"
+
+#. Used in the browser
+msgid "share of TLS requests with a post-quantum key exchange"
+msgstr ""
 
 #. Used in the browser
 msgctxt "button"
@@ -17570,6 +17716,20 @@ msgstr[0] "TCP 라우트 {n}개"
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} TLS request used a classic key exchange. Click to filter to them."
+msgid_plural ""
+"{n} TLS requests used a classic key exchange. Click to filter to them."
+msgstr[0] ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} TLS request used a classic key exchange. Click to see them in Logs."
+msgid_plural ""
+"{n} TLS requests used a classic key exchange. Click to see them in Logs."
+msgstr[0] ""
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} UDP route"
 msgid_plural "{n} UDP routes"
 msgstr[0] "UDP 라우트 {n}개"
@@ -17657,6 +17817,12 @@ msgstr[0] "7일 이내 만료 인증서 {n}개"
 msgid "{n} cipher suite"
 msgid_plural "{n} cipher suites"
 msgstr[0] "암호 스위트 {n}개"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} classic"
+msgid_plural "{n} classic"
+msgstr[0] ""
 
 #. Used in the browser
 #, python-brace-format
@@ -18195,6 +18361,22 @@ msgstr[0] "{fetched}줄 중 {parsed}줄 파싱됨"
 msgid "{plain} request arrived without TLS"
 msgid_plural "{plain} requests arrived without TLS"
 msgstr[0] "TLS 없이 도착한 요청 {plain}개"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{pq} of {n} TLS request used a post-quantum key exchange"
+msgid_plural "{pq} of {n} TLS requests used a post-quantum key exchange"
+msgstr[0] ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "{pq} of {tls} TLS requests"
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "{pq} of {tls} TLS requests used a post-quantum key exchange"
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format

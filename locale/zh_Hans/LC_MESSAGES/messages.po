@@ -4,9 +4,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Traefik Manager 1.16\n"
+"Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-17 10:34-0500\n"
+"POT-Creation-Date: 2026-12-17 12:30-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -1560,6 +1560,10 @@ msgstr "来自 Pushover 应用的应用令牌。加密存储。"
 msgid "Applied via entrypoint"
 msgstr "通过入口点应用"
 
+#. Used in the browser
+msgid "Apply"
+msgstr ""
+
 msgid "Apply & Save"
 msgstr "应用并保存"
 
@@ -1855,6 +1859,12 @@ msgstr "后端"
 msgctxt "setting"
 msgid "Backends"
 msgstr "后端"
+
+#. Used in the browser
+msgid ""
+"Backends without TLS 1.3 and a post-quantum key exchange are refused, so "
+"their routes stop working."
+msgstr ""
 
 #. Used in the browser
 msgid "Backends without TLS 1.3 or a post-quantum key exchange are refused."
@@ -2432,6 +2442,14 @@ msgid ""
 msgstr "包含组的声明名称。Keycloak：%(groups)s，部分提供者：%(roles)s。"
 
 #. Used in the browser
+msgid "Classic"
+msgstr ""
+
+#. Used in the browser
+msgid "Classic only"
+msgstr ""
+
+#. Used in the browser
 msgctxt "button"
 msgid "Clear"
 msgstr "清除"
@@ -2579,6 +2597,13 @@ msgstr "客户端证书 mTLS %(optional)s"
 #. Used in the browser
 msgid "Clients"
 msgstr "客户端"
+
+#. Used in the browser
+msgid ""
+"Clients without TLS 1.3 and a post-quantum key exchange can no longer "
+"connect to routes using this profile. Older browsers and devices may be "
+"locked out."
+msgstr ""
 
 #. Used in the browser
 msgctxt "button"
@@ -4809,6 +4834,14 @@ msgid "Filter the evidence to this verb"
 msgstr "按此请求方法筛选证据"
 
 #. Used in the browser
+msgid "Filter the log list to post-quantum requests"
+msgstr ""
+
+#. Used in the browser
+msgid "Filter the log list to requests with a classic key exchange"
+msgstr ""
+
+#. Used in the browser
 msgid "Filter the log list to the held-open connections"
 msgstr "将日志列表筛选为保持打开的连接"
 
@@ -5824,6 +5857,10 @@ msgstr "密钥已复制"
 msgid "Key copied."
 msgstr "密钥已复制。"
 
+#. Used in the browser
+msgid "Key exchange"
+msgstr ""
+
 msgid "Key not found"
 msgstr "未找到密钥"
 
@@ -6829,6 +6866,10 @@ msgid "No TLS profiles defined."
 msgstr "未定义 TLS 配置档。"
 
 #. Used in the browser
+msgid "No TLS request in this window."
+msgstr ""
+
+#. Used in the browser
 msgid ""
 "No TLSVersion field on these lines. Add it with accessLog.fields.names in "
 "the static config."
@@ -7055,6 +7096,10 @@ msgstr "未安装插件"
 #. Used in the browser
 msgid "No plugins match your search"
 msgstr "没有与搜索匹配的插件"
+
+#. Used in the browser
+msgid "No post-quantum key exchange. Traefik 3.8.1+ logs a warning for it."
+msgstr ""
 
 msgid "No provider URL"
 msgstr "无提供者 URL"
@@ -7547,6 +7592,12 @@ msgid "Online · {latency_ms}ms ({status_code})"
 msgstr "在线 · {latency_ms} ms（{status_code}）"
 
 #. Used in the browser
+msgid ""
+"Only TLS 1.3 with a post-quantum key exchange. Clients or backends without "
+"it are refused."
+msgstr ""
+
+#. Used in the browser
 msgid "Only change this while migrating rules written for Traefik v2."
 msgstr "仅在迁移为 Traefik v2 编写的规则时更改此项。"
 
@@ -7612,6 +7663,13 @@ msgstr "仅记录这些响应，以逗号分隔的状态码或范围。"
 
 msgid "Only needed if the Traefik dashboard is protected by basic auth."
 msgstr "仅在 Traefik 仪表盘受 basic auth 保护时需要。"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Only the JSON access log records the key exchange. Set "
+"{accesslog_format_json} in the static config."
+msgstr ""
 
 msgid ""
 "Only turn it on if every account at your provider should have full admin "
@@ -8160,6 +8218,26 @@ msgstr "端口"
 
 msgid "Port and rate limit"
 msgstr "端口和速率限制"
+
+#. Used in the browser
+msgid "Post-quantum"
+msgstr ""
+
+#. Used in the browser
+msgid "Post-quantum (compatible)"
+msgstr ""
+
+#. Used in the browser
+msgid "Post-quantum key exchange first, classic curves still accepted."
+msgstr ""
+
+#. Used in the browser
+msgid "Post-quantum only"
+msgstr ""
+
+#. Used in the browser
+msgid "Post-quantum preferred"
+msgstr ""
 
 #. Used in the browser
 msgid ""
@@ -8752,6 +8830,12 @@ msgstr "移除渠道“{name}”？事件将不再发送到该渠道。"
 
 msgid "Remove configuration"
 msgstr "移除配置"
+
+#. Used in the browser
+msgid ""
+"Remove curvePreferences so Traefik uses its defaults, which include post-"
+"quantum key exchanges. Every client still connects."
+msgstr ""
 
 #. Used in the browser
 msgid "Remove decision"
@@ -10302,6 +10386,10 @@ msgctxt "column"
 msgid "Share"
 msgstr "占比"
 
+#. Used in the browser
+msgid "Show"
+msgstr ""
+
 msgctxt "setting"
 msgid "Show"
 msgstr "显示"
@@ -10912,6 +11000,12 @@ msgstr ""
 msgctxt "label"
 msgid "TLS"
 msgstr "TLS"
+
+#. Used in the browser
+msgid ""
+"TLS 1.3 and post-quantum key exchanges only. Clears the Traefik warning but "
+"refuses anything without them."
+msgstr ""
 
 #. Used in the browser
 msgid "TLS Challenge"
@@ -11597,6 +11691,12 @@ msgstr ""
 
 #. Used in the browser
 msgid ""
+"The requests selected right now carry no TLS curve. Clear the filters to "
+"measure the whole window."
+msgstr ""
+
+#. Used in the browser
+msgid ""
 "The requests selected right now carry no router name. Clear the filters to "
 "rank the whole window."
 msgstr "当前选中的请求不含路由器名称。清除筛选条件以对整个时间窗口排名。"
@@ -11788,6 +11888,11 @@ msgid ""
 msgstr ""
 "这些行不含 {servicename}。Traefik 自行响应请求时会省略它，而静态配置中的 "
 "{accesslog_fields_names} 控制是否写入该字段。"
+
+#. Used in the browser
+#, python-brace-format
+msgid "These lines carry no {tlscurve}. Traefik writes it from 3.8.3 on."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -12418,6 +12523,10 @@ msgstr "这些由 Traefik 自行创建。它们在此处为只读，需在静态
 msgid "Traefik dashboard and API"
 msgstr "Traefik 仪表盘和 API"
 
+#. Used in the browser
+msgid "Traefik default"
+msgstr ""
+
 msgid ""
 "Traefik discovers routes from providers other than your dynamic config file "
 "- Docker labels, a Kubernetes CRD, a KV store. Turn on a provider to get a "
@@ -12483,6 +12592,12 @@ msgstr "%(agent)s 上的 Traefik v%(version)s 已可用：立即更新"
 msgid ""
 "Traefik opens a TLS connection to the backend. Adds tls via a named "
 "serversTransport."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Traefik picks the key exchanges. Traefik 3.8.1+ offers post-quantum ones by "
+"default."
 msgstr ""
 
 msgid "Traefik plugin page"
@@ -12754,6 +12869,10 @@ msgstr "未知"
 #, python-format
 msgid "Unknown RESTART_METHOD: %(method)s"
 msgstr "未知的 RESTART_METHOD：%(method)s"
+
+#, python-format
+msgid "Unknown client auth type: %(value)s"
+msgstr ""
 
 msgid "Unknown language"
 msgstr "未知语言"
@@ -13481,6 +13600,15 @@ msgid "all inside {b} and {b2}"
 msgstr "全部在 {b} 和 {b2} 内"
 
 #. Used in the browser
+msgid "all post-quantum"
+msgstr ""
+
+#. Used in the browser
+msgctxt "label"
+msgid "all post-quantum"
+msgstr ""
+
+#. Used in the browser
 msgid "all served"
 msgstr "全部已响应"
 
@@ -13730,6 +13858,11 @@ msgstr "{floor} 小时前检查"
 #, python-brace-format
 msgid "checked {floor}m ago"
 msgstr "{floor} 分钟前检查"
+
+#. Used in the browser
+msgctxt "label"
+msgid "classic"
+msgstr ""
 
 #. Used in the browser
 msgid "clean"
@@ -14282,6 +14415,11 @@ msgstr[0] "最近 {b} 行{SD_SEP}{logAge}"
 msgid "last {n} line"
 msgid_plural "last {n} lines"
 msgstr[0] "最近 {n} 行"
+
+#. Used in the browser
+#, python-brace-format
+msgid "last {n} log lines"
+msgstr ""
 
 #. Used in the browser
 msgctxt "label"
@@ -15065,6 +15203,10 @@ msgid "plugins"
 msgstr "插件"
 
 #. Used in the browser
+msgid "post-quantum"
+msgstr ""
+
+#. Used in the browser
 msgid "private"
 msgstr "私有"
 
@@ -15364,6 +15506,10 @@ msgstr "无法从 Traefik API 读取服务"
 msgctxt "button"
 msgid "settings"
 msgstr "设置"
+
+#. Used in the browser
+msgid "share of TLS requests with a post-quantum key exchange"
+msgstr ""
 
 #. Used in the browser
 msgctxt "button"
@@ -16990,6 +17136,20 @@ msgstr[0] "{n} 个 TCP 路由"
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} TLS request used a classic key exchange. Click to filter to them."
+msgid_plural ""
+"{n} TLS requests used a classic key exchange. Click to filter to them."
+msgstr[0] ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} TLS request used a classic key exchange. Click to see them in Logs."
+msgid_plural ""
+"{n} TLS requests used a classic key exchange. Click to see them in Logs."
+msgstr[0] ""
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} UDP route"
 msgid_plural "{n} UDP routes"
 msgstr[0] "{n} 个 UDP 路由"
@@ -17077,6 +17237,12 @@ msgstr[0] "{n} 个证书将在 7 天内过期"
 msgid "{n} cipher suite"
 msgid_plural "{n} cipher suites"
 msgstr[0] "{n} 个密码套件"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} classic"
+msgid_plural "{n} classic"
+msgstr[0] ""
 
 #. Used in the browser
 #, python-brace-format
@@ -17600,6 +17766,22 @@ msgstr[0] "已解析 {fetched} 行中的 {parsed} 行"
 msgid "{plain} request arrived without TLS"
 msgid_plural "{plain} requests arrived without TLS"
 msgstr[0] "{plain} 个请求未通过 TLS 到达"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{pq} of {n} TLS request used a post-quantum key exchange"
+msgid_plural "{pq} of {n} TLS requests used a post-quantum key exchange"
+msgstr[0] ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "{pq} of {tls} TLS requests"
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "{pq} of {tls} TLS requests used a post-quantum key exchange"
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format

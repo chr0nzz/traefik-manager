@@ -1626,6 +1626,7 @@ function _sfTpTlsFields(prefix, tip) {
                         <textarea id="${prefix}Curves" class="input-field text-xs font-mono" rows="2" placeholder="X25519MLKEM768&#10;X25519" spellcheck="false" style="resize:vertical" disabled></textarea>
                     </div>
                 </div>
+                <div class="pq-bar" data-pq-min="${prefix}MinVersion" data-pq-max="${prefix}MaxVersion" data-pq-curves="${prefix}Curves" data-pq-who="backends"></div>
                 <p id="${prefix}TlsWarn" class="text-xs" style="display:none;color:var(--yellow, #d4a017)"><i class="ph-bold ph-warning"></i> ${th('Backends without TLS 1.3 or a post-quantum key exchange are refused.')}</p>
             </div>`;
 }
@@ -1671,6 +1672,7 @@ function _sfFillTpTls(prefix, block) {
 }
 
 function _sfGateTpTls(open) {
+    if (typeof pqRefreshAll === 'function') pqRefreshAll();
     const outer = document.getElementById('sfTcpStBox');
     if (outer) outer.style.display = open ? '' : 'none';
     const strict = document.getElementById('sfStrictBox');

@@ -645,6 +645,62 @@ function _sdEpRow(ep, info) {
     return `<div class="sig-ep-row" data-health="${health}" tabindex="0" role="button" data-sd="${_esc(go)}"><span class="sig-ep-id"><span class="d-proto ${p.cls} sig-proto">${p.tag}</span><span class="sig-ep-name">${_esc(ep.name)}</span>${_sdEpGlyphs(ep, info)}</span><span class="sig-ep-addr">${_esc(ep.address || '')}</span><span class="sig-ep-strip">${_sdStrip(info.cells, aria, 'sig-strip-xs')}</span><span class="sig-ep-n${info.blind || info.n === 0 ? ' sig-ep-n0' : ''}" title="${info.blind ? th('Router list unavailable') : th('Routers bound, counted from router.using[]')}">${info.blind ? '-' : _sdNum(info.n)}</span><span class="sig-ep-flags">${flagHtml}</span><span class="sig-ep-sub">${facts.length ? facts.map(_esc).join(SD_SEP) : th('no extra configuration')}</span><span class="sig-ep-kind">${_esc(_sdEpKind(ep, info))}</span></div>`;
 }
 
+const SD_PQ_LINES = 500;
+const SD_PQ_TTL = 60000;
+let _sdPq = { key: null, at: 0, share: null, lines: 0, busy: false };
+
+function _sdPqKey() {
+    return (typeof _activeAgent !== 'undefined' && _activeAgent) ? _activeAgent.id : '';
+}
+
+function _sdPqHtml() {
+    const s = _sdPq.key === _sdPqKey() ? _sdPq.share : null;
+    if (!s || !s.tls) return '';
+    const flags = s.classic
+        ? _sdFlag({ cls: 'd-warn', ic: 'ph-bold ph-shield-warning', n: s.classic, label: tc('label', 'classic'), go: 'tab=logs;pq=classic',
+            tip: tn('{n} TLS request used a classic key exchange. Click to see them in Logs.', '{n} TLS requests used a classic key exchange. Click to see them in Logs.', s.classic, { n: _sdNum(s.classic) }) })
+        : `<span class="sig-ok"><i class="sig-dot"></i>${thc('label', 'all post-quantum')}</span>`;
+    return '<article class="sig-card sig-pq-card" data-health="' + (s.classic ? 'warn' : 'up') + '" style="--tm-accent:var(--purple)">'
+         + '<div class="sig-head"><span class="sig-ic"><i class="ph-fill ph-shield-check"></i></span>'
+         + '<span class="sig-title">' + _esc(t('Post-quantum')) + '</span>'
+         + '<button type="button" class="sig-explore" data-sd="tab=logs">' + _esc(tc('button', 'Explore')) + ' <i class="ph-bold ph-arrow-right"></i></button></div>'
+         + '<div class="sig-metric"><span class="sig-total">' + _sdNum(s.pct) + '%</span><span class="sig-flags">' + flags + '</span></div>'
+         + '<div class="sig-sub"><span class="sig-sub-main">'
+         + th('{pq} of {tls} TLS requests used a post-quantum key exchange', { pq: tmHtml('<b>' + _sdNum(s.pq) + '</b>'), tls: _sdNum(s.tls) })
+         + '</span><span class="sig-sub-tail">' + SD_SEP + th('last {n} log lines', { n: _sdNum(_sdPq.lines) }) + '</span></div>'
+         + '</article>';
+}
+
+function _sdPqPaint() {
+    const grid = document.getElementById('statsGrid');
+    if (!grid) return;
+    const old = grid.querySelector('.sig-pq-card');
+    const html = _sdPqHtml();
+    if (old) old.remove();
+    if (html) grid.insertAdjacentHTML('beforeend', html);
+}
+
+async function _sdPqLoad() {
+    const key = _sdPqKey();
+    if (_sdPq.busy || (_sdPq.key === key && Date.now() - _sdPq.at < SD_PQ_TTL)) return;
+    if (typeof parseLogLine !== 'function' || typeof pqShare !== 'function') return;
+    _sdPq.busy = true;
+    try {
+        const res = await agentFetch('/api/traefik/logs?lines=' + SD_PQ_LINES);
+        let data = {};
+        try { data = await res.json() || {}; } catch (_) {}
+        if (key !== _sdPqKey()) return;
+        const lines = res.ok && !data.error && Array.isArray(data.lines) ? data.lines : [];
+        const rows = lines.map(l => parseLogLine(String(l))).filter(Boolean);
+        _sdPq = { key, at: Date.now(), share: pqShare(rows), lines: lines.length, busy: false };
+        _sdPqPaint();
+    } catch (_) {
+        _sdPq = { key, at: Date.now(), share: null, lines: 0, busy: false };
+    } finally {
+        _sdPq.busy = false;
+    }
+}
+
 function _sdGo(spec) {
     const p = {};
     String(spec || '').split(';').forEach(kv => {
@@ -656,6 +712,7 @@ function _sdGo(spec) {
         if (_sdModel) _sdRender(_sdModel);
         return;
     }
+    if (p.pq && typeof _logFacet !== 'undefined') _logFacet.pq = p.pq === 'classic' ? 'classic' : 'pq';
     if (p.tab && typeof switchTab === 'function') switchTab(p.tab);
     if (p.proto && typeof filterProto === 'function') filterProto(p.proto);
     if (p.apistatus && typeof filterApiStatus === 'function') filterApiStatus(p.apistatus);
@@ -964,7 +1021,10 @@ function _sdRender(model) {
         c.aria = SD_CARD_META[c.key].unread();
     });
 
-    if (gridEl) gridEl.innerHTML = cards.map(_sdCard).join('');
+    if (gridEl) {
+        gridEl.innerHTML = cards.map(_sdCard).join('') + _sdPqHtml();
+        _sdPqLoad();
+    }
 
     const total4 = ['http', 'stream', 'service', 'middleware']
         .reduce((a, k) => a + (m[k].total || 0), 0);
