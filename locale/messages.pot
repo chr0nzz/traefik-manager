@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-15 13:02-0500\n"
+"POT-Creation-Date: 2026-12-17 07:09-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -10881,6 +10881,9 @@ msgid ""
 "The crowdsecurity/geoip-enrich parser on the reporting machine fills "
 "source.cn, source.as_name and the coordinates. The LAPI never computes "
 "them, it stores what the agent sent"
+msgstr ""
+
+msgid "The decision id must be a positive whole number"
 msgstr ""
 
 #. Used in the browser

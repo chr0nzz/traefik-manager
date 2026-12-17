@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-15 13:02-0500\n"
+"POT-Creation-Date: 2026-12-17 07:09-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -11562,6 +11562,9 @@ msgstr ""
 "보고하는 머신의 crowdsecurity/geoip-enrich 파서가 source.cn, source.as_name"
 "과 좌표를 채웁니다. LAPI는 이를 계산하지 않으며 에이전트가 보낸 값을 저장할 "
 "뿐입니다"
+
+msgid "The decision id must be a positive whole number"
+msgstr ""
 
 #. Used in the browser
 msgid ""
