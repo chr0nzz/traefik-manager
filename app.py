@@ -1841,8 +1841,11 @@ def _remove_router(config, sec, name, ledger, agent_id='', others=()):
     svc = str((routers[name] or {}).get('service') or '').strip()
     del routers[name]
     if svc and 'services' in s and svc in s['services'] and not _service_shared(config, svc, name, others):
+        link = _service_transport_link(s['services'][svc]) if sec == 'http' else ''
         del s['services'][svc]
         _drop_owned_transport(config, svc, ledger, agent_id)
+        if link and link != f"{svc}-transport":
+            _drop_owned_transport(config, svc, ledger, agent_id, name=link)
         if sec == 'http':
             for gone in _composite.drop_orphan_children(s['services'], name, set()):
                 ledger.pop(_svc_ledger_key(gone, agent_id), None)
@@ -7615,6 +7618,7 @@ def save_entry():
                     if _prio:
                         r['priority'] = _prio
                 transport_name = f"{svc_name}-transport"
+                _http_prev_link = _service_transport_link(config['http']['services'].get(service_name))
                 tp_ledger_key = f"agent_{agent_id}::tp::{transport_name}" if agent else f"tp::{transport_name}"
                 existing_transports = config.get('http', {}).get('serversTransports', {})
                 tp_existing = existing_transports.get(transport_name)
@@ -7701,6 +7705,9 @@ def save_entry():
                                     _existing_svc.pop(_stale, None)
                     _merge_service(_svc_section, service_name, lb, 'url', transport_name,
                                    managed_backends=_managed_backends)
+                    if _http_prev_link and _http_prev_link != transport_name \
+                            and _drop_owned_transport(config, '', _ledger, agent_id if agent else '', name=_http_prev_link):
+                        _ledger_changed = True
 
         elif protocol == 'tcp':
             if tcp_rule:
@@ -7831,10 +7838,15 @@ def _transport_in_use(config, name, exclude_service=''):
     return False
 
 
-def _drop_owned_transport(config, svc_name, ledger, agent_id=''):
-    if not svc_name:
+def _service_transport_link(service) -> str:
+    lb = service.get('loadBalancer') if isinstance(service, dict) else None
+    return str(lb.get('serversTransport') or '') if isinstance(lb, dict) else ''
+
+
+def _drop_owned_transport(config, svc_name, ledger, agent_id='', name=''):
+    if not svc_name and not name:
         return False
-    name = f"{svc_name}-transport"
+    name = name or f"{svc_name}-transport"
     key = f"agent_{agent_id}::tp::{name}" if agent_id else f"tp::{name}"
     if key not in ledger:
         return False
