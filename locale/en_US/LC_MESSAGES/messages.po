@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-17 07:15-0500\n"
+"POT-Creation-Date: 2026-12-17 07:46-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United States) <https://hosted.weblate.org/projects/"
@@ -1116,6 +1116,10 @@ msgid "Adding…"
 msgstr ""
 
 #. Used in the browser
+msgid "Address"
+msgstr ""
+
+#. Used in the browser
 msgctxt "label"
 msgid "Address"
 msgstr ""
@@ -1667,6 +1671,10 @@ msgstr ""
 
 #. Used in the browser
 msgid "Back to the alert stream, the primary view"
+msgstr ""
+
+#. Used in the browser
+msgid "Backend"
 msgstr ""
 
 msgid "Backend TLS"
@@ -2433,6 +2441,9 @@ msgid ""
 "Click a domain to switch to it. Ctrl or Shift click to select more than one."
 msgstr ""
 
+msgid "Click any node for details"
+msgstr ""
+
 msgid "Click to copy"
 msgstr ""
 
@@ -2480,6 +2491,10 @@ msgstr[1] ""
 #. Used in the browser
 #, python-brace-format
 msgid "Click {add_tls_profile} to create one."
+msgstr ""
+
+#. Used in the browser
+msgid "Client"
 msgstr ""
 
 #. Used in the browser
@@ -2919,6 +2934,10 @@ msgid ""
 "that api.insecure or an api@internal route is enabled."
 msgstr ""
 
+#. Used in the browser
+msgid "Could not read the access log"
+msgstr ""
+
 msgid "Could not read this file"
 msgstr ""
 
@@ -3055,6 +3074,10 @@ msgstr ""
 #, python-format
 msgid ""
 "CrowdSec Local API URL. Leave blank to use the %(crowdsec_lapi_url)s env var."
+msgstr ""
+
+#. Used in the browser
+msgid "CrowdSec bouncer. Requests from banned addresses stop here."
 msgstr ""
 
 msgid "CrowdSec credentials saved"
@@ -3756,6 +3779,10 @@ msgid "Documentation"
 msgstr ""
 
 #. Used in the browser
+msgid "Domain"
+msgstr ""
+
+#. Used in the browser
 msgctxt "label"
 msgid "Domain"
 msgstr ""
@@ -4119,6 +4146,7 @@ msgstr ""
 msgid "Entry Points"
 msgstr ""
 
+#. Used in the browser
 msgid "Entry point"
 msgstr ""
 
@@ -4265,6 +4293,10 @@ msgid "Every card is scoped to provider {sdScope}. Click to clear."
 msgstr ""
 
 #. Used in the browser
+msgid "Every client that reaches Traefik"
+msgstr ""
+
+#. Used in the browser
 #, python-brace-format
 msgid ""
 "Every duration in this window belongs to a connection Traefik held open "
@@ -4300,6 +4332,10 @@ msgstr ""
 
 #, python-format
 msgid "Every other session was signed out from %(ip)s"
+msgstr ""
+
+#. Used in the browser
+msgid "Every request that reached Traefik, read from the access log."
 msgstr ""
 
 msgid ""
@@ -5039,6 +5075,10 @@ msgstr ""
 msgid "Google Play"
 msgstr ""
 
+#. Used in the browser
+msgid "Group"
+msgstr ""
+
 msgctxt "setting"
 msgid "Group"
 msgstr ""
@@ -5364,6 +5404,10 @@ msgid "Include Subdomains"
 msgstr ""
 
 #. Used in the browser
+msgid "Incoming traffic"
+msgstr ""
+
+#. Used in the browser
 msgid "Incoming webhook created in your Slack workspace."
 msgstr ""
 
@@ -5455,6 +5499,10 @@ msgid "Internal error"
 msgstr ""
 
 msgid "Internal service URL"
+msgstr ""
+
+#. Used in the browser
+msgid "Internet"
 msgstr ""
 
 msgctxt "setting"
@@ -5711,6 +5759,13 @@ msgstr ""
 msgid "Last used {date}"
 msgstr ""
 
+#. Used in the browser
+#, python-brace-format
+msgid "Last {n} minute"
+msgid_plural "Last {n} minutes"
+msgstr[0] ""
+msgstr[1] ""
+
 msgctxt "setting"
 msgid "Layout"
 msgstr ""
@@ -5795,6 +5850,10 @@ msgid "Link-local"
 msgstr ""
 
 #. Used in the browser
+msgid "Live"
+msgstr ""
+
+#. Used in the browser
 msgid "Live data from Traefik API"
 msgstr ""
 
@@ -5803,6 +5862,14 @@ msgstr ""
 
 #. Used in the browser
 msgid "Live status unavailable, the Traefik API did not answer"
+msgstr ""
+
+#. Used in the browser
+msgid "Live traffic is paused."
+msgstr ""
+
+#. Used in the browser
+msgid "Live traffic needs the access log. Set it up on the Logs tab."
 msgstr ""
 
 #. Used in the browser
@@ -6837,6 +6904,10 @@ msgstr ""
 msgid "No request was faster than 100ms"
 msgstr ""
 
+#. Used in the browser
+msgid "No requests in this window yet."
+msgstr ""
+
 msgid "No resolver"
 msgstr ""
 
@@ -7346,6 +7417,10 @@ msgid "Open"
 msgstr ""
 
 #. Used in the browser
+msgid "Open CrowdSec"
+msgstr ""
+
+#. Used in the browser
 msgid "Open Routes"
 msgstr ""
 
@@ -7623,6 +7698,10 @@ msgid "Paths saved to %(manager_yml)s"
 msgstr ""
 
 msgid "Paths to CA certificate files inside the container, one per line."
+msgstr ""
+
+#. Used in the browser
+msgid "Paused"
 msgstr ""
 
 #. Used in the browser
@@ -7942,6 +8021,10 @@ msgctxt "setting"
 msgid "Protocol"
 msgstr ""
 
+#. Used in the browser
+msgid "Provider"
+msgstr ""
+
 msgctxt "heading"
 msgid "Provider"
 msgstr ""
@@ -8217,6 +8300,14 @@ msgstr ""
 
 #. Used in the browser
 msgid "Receives a JSON body you can shape downstream."
+msgstr ""
+
+#. Used in the browser
+msgid "Recent requests"
+msgstr ""
+
+#. Used in the browser
+msgid "Recently blocked"
 msgstr ""
 
 msgid "Recommended"
@@ -9020,6 +9111,10 @@ msgid "Route not found"
 msgstr ""
 
 msgid "Route to Traefik Manager itself"
+msgstr ""
+
+#. Used in the browser
+msgid "Router"
 msgstr ""
 
 #. Used in the browser
@@ -9978,10 +10073,17 @@ msgstr ""
 msgid "Show it inside this Settings window"
 msgstr ""
 
+#. Used in the browser
+msgid "Show its routes"
+msgstr ""
+
 msgid "Show keyboard shortcuts button"
 msgstr ""
 
 msgid "Show language selector"
+msgstr ""
+
+msgid "Show live traffic from the access log"
 msgstr ""
 
 msgid "Show on"
@@ -10506,6 +10608,10 @@ msgstr ""
 
 #. Used in the browser
 msgid "TCP servers transport defaults"
+msgstr ""
+
+#. Used in the browser
+msgid "TLS"
 msgstr ""
 
 #. Used in the browser
@@ -11666,6 +11772,10 @@ msgctxt "button"
 msgid "Top"
 msgstr ""
 
+#. Used in the browser
+msgid "Top clients"
+msgstr ""
+
 msgid ""
 "Topology connection map (Entry Points - Routes - Middlewares - Services)"
 msgstr ""
@@ -12185,6 +12295,10 @@ msgstr ""
 
 #. Used in the browser
 msgid "Unavailable For Legal Reasons"
+msgstr ""
+
+#. Used in the browser
+msgid "Unban"
 msgstr ""
 
 #. Used in the browser
@@ -13082,6 +13196,13 @@ msgid "block"
 msgstr ""
 
 #. Used in the browser
+msgid "blocked"
+msgstr ""
+
+msgid "blocked by CrowdSec"
+msgstr ""
+
+#. Used in the browser
 msgid "bouncer key"
 msgstr ""
 
@@ -13187,6 +13308,10 @@ msgid "client key, e.g. /certs/tm-client.key"
 msgstr ""
 
 msgid "client key, e.g. /certs/tma-client.key"
+msgstr ""
+
+#. Used in the browser
+msgid "clients"
 msgstr ""
 
 #. Used in the browser
@@ -13432,6 +13557,10 @@ msgstr ""
 
 #. Used in the browser
 msgid "error only"
+msgstr ""
+
+#. Used in the browser
+msgid "errors"
 msgstr ""
 
 #. Used in the browser
@@ -13838,6 +13967,9 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "metrics {provider}"
+msgstr ""
+
+msgid "middleware"
 msgstr ""
 
 #, python-format
@@ -14355,6 +14487,10 @@ msgid "older"
 msgstr ""
 
 #. Used in the browser
+msgid "on"
+msgstr ""
+
+#. Used in the browser
 msgctxt "label"
 msgid "one-shot"
 msgstr ""
@@ -14609,6 +14745,16 @@ msgstr ""
 msgid "reported by"
 msgstr ""
 
+msgid "req/s"
+msgstr ""
+
+msgid "request"
+msgstr ""
+
+#. Used in the browser
+msgid "requests"
+msgstr ""
+
 #. Used in the browser
 msgid "reset all filters"
 msgstr ""
@@ -14752,6 +14898,9 @@ msgstr ""
 msgid "selfh.st slug"
 msgstr ""
 
+msgid "server error"
+msgstr ""
+
 #. Used in the browser
 msgid "service"
 msgstr ""
@@ -14830,6 +14979,13 @@ msgstr ""
 
 #. Used in the browser
 msgid "sticky"
+msgstr ""
+
+#. Used in the browser
+msgid "stopped"
+msgstr ""
+
+msgid "stopped by a middleware"
 msgstr ""
 
 msgctxt "agent event"
@@ -17179,6 +17335,12 @@ msgstr[1] ""
 
 #. Used in the browser
 #, python-brace-format
+msgctxt "route map node"
+msgid "{proto} router"
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
 msgid "{provider} (read only)"
 msgstr ""
 
@@ -17381,6 +17543,11 @@ msgstr[1] ""
 #. Used in the browser
 #, python-brace-format
 msgid "{start} to {end}"
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "{status} banned"
 msgstr ""
 
 #. Used in the browser
