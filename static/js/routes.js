@@ -149,7 +149,7 @@ const _SVC_LIVE_HOST_RE = /^(?:[A-Za-z0-9_.-]{1,253}|\[[0-9A-Fa-f:.]{2,45}\])$/;
 const _SVC_LIVE_MAX = 20;
 const _SVC_MANUAL_IDS = {
     http: ['httpBackendsHead', 'httpTargetGrid', 'httpBackendRows', 'httpBackendsHint', 'httpLbAdvanced', 'httpSkipVerifyRow', 'httpServerNameRow', 'httpBackendTimeoutsRow', 'httpBackend38Row'],
-    tcp:  ['tcpTargetGrid', 'tcpBackendRows', 'tcpBackendsFoot', 'tcpPriorityRow'],
+    tcp:  ['tcpTargetGrid', 'tcpBackendRows', 'tcpBackendsFoot', 'tcpPriorityRow', 'tcpTransportBlock'],
     udp:  ['udpTargetGrid', 'udpBackendRows', 'udpBackendsFoot'],
 };
 
@@ -660,12 +660,16 @@ async function _applyRoute38(app) {
         if (el) el.value = Array.isArray(values[id]) ? values[id].join('\n') : (values[id] || '');
     });
     _fillRouteTpTls(values);
+    const tcpTp = typeof _fillTcpTransport === 'function';
+    if (tcpTp) _fillTcpTransport(values);
     gate(false);
     _gateRouteTpTls(null);
+    if (tcpTp) _gateTcpTransport(null, values);
     const parts = await _traefikVersionParts();
     if (seq === _route38Seq) {
         gate(_atLeast38(parts));
         _gateRouteTpTls(parts);
+        if (tcpTp) _gateTcpTransport(parts, values);
     }
 }
 
@@ -703,7 +707,62 @@ const _ROUTE_TABS = [
       fields: ['routerReadTimeout', 'routerWriteTimeout', 'backendReadTimeout', 'backendWriteTimeout', 'streamingEnabled'] },
     { tab: 'routeTabHeaders', panels: ['routePanelHeaders'], fields: ['hpEnabled'] },
     { tab: 'routeTabCert', panels: ['routePanelCert'], fields: ['wildcardCheckbox', 'certResolver', 'tlsOptionsProfileSelect'] },
+    { tab: 'tcpTabTls', panels: ['tcpPanelTls'], fields: ['tcpBackendTlsOn'] },
+    { tab: 'tcpTabTimeouts', panels: ['tcpPanelTimeouts'], fields: ['tcpDialTimeout', 'tcpDialKeepAlive', 'tcpTerminationDelay'] },
+    { tab: 'tcpTabProxy', panels: ['tcpPanelProxy'], fields: ['tcpProxyProtocol'] },
 ];
+
+const _TCP_TP_TEXT = ['tcpBackendServerName', 'tcpDialTimeout', 'tcpDialKeepAlive', 'tcpTerminationDelay',
+    'tcpProxyProtocol', 'tcpPeerCertSans', 'tcpStMinVersion', 'tcpStMaxVersion', 'tcpStCipherSuites', 'tcpStCurvePreferences'];
+let _tcpPassthrough = false;
+
+function _tcpBackendTlsPaint() {
+    const on = !!document.getElementById('tcpBackendTlsOn')?.checked && !_tcpPassthrough;
+    const hidden = document.getElementById('tcpBackendTls');
+    if (hidden) hidden.value = on ? 'true' : 'false';
+    const fields = document.getElementById('tcpBackendTlsFields');
+    if (fields) fields.style.display = on ? '' : 'none';
+    const wrap = document.getElementById('tcpBackendTlsWrap');
+    if (wrap) wrap.style.display = _tcpPassthrough ? 'none' : '';
+}
+
+function _tcpBackendTlsToggle(on) {
+    const box = document.getElementById('tcpBackendTlsOn');
+    if (box) box.checked = !!on;
+    _tcpBackendTlsPaint();
+}
+
+function _fillTcpTransport(app) {
+    const values = app || {};
+    _TCP_TP_TEXT.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const v = values[id];
+        const value = Array.isArray(v) ? v.join('\n') : String(v == null ? '' : v);
+        if (el.tagName === 'SELECT' && value && ![...el.options].some(o => o.value === value)) {
+            const opt = document.createElement('option');
+            opt.value = value;
+            opt.textContent = value;
+            opt.dataset.tpExtra = '1';
+            el.appendChild(opt);
+        }
+        el.value = value;
+    });
+    const skip = document.getElementById('tcpInsecureSkipVerify');
+    if (skip) skip.checked = !!values.tcpInsecureSkipVerify;
+    const note = document.getElementById('tcpTransportFilesNote');
+    if (note) note.style.display = values.tcpTransportFiles ? '' : 'none';
+    _tcpBackendTlsToggle(!!values.tcpBackendTls);
+}
+
+function _gateTcpTransport(parts, values) {
+    const v = values || {};
+    const used = id => { const x = v[id]; return Array.isArray(x) ? x.length > 0 : !!x; };
+    _gate38(document.getElementById('tcpBackendSans38'), _atLeast38(parts) || used('tcpPeerCertSans'));
+    _gate38(document.getElementById('tcpBackendTlsVersions'),
+        _atLeast37(parts) || ['tcpStMinVersion', 'tcpStMaxVersion', 'tcpStCipherSuites', 'tcpStCurvePreferences'].some(used));
+    _gate38(document.getElementById('tcpBackendCurves'), _hasTransportTls(parts) || used('tcpStCurvePreferences'));
+}
 let _routeTabOpen = '';
 let _routeTabSeq = 0;
 let _routeTabPicked = false;
@@ -823,7 +882,9 @@ function _routeTabKey(event) {
     const rtl = document.documentElement.dir === 'rtl';
     const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[event.key];
     if (!step && event.key !== 'Home' && event.key !== 'End') return;
-    const tabs = _ROUTE_TABS.map(def => document.getElementById(def.tab)).filter(tab => tab && tab.style.display !== 'none');
+    const strip = event.currentTarget && event.currentTarget.parentElement;
+    const tabs = _ROUTE_TABS.map(def => document.getElementById(def.tab))
+        .filter(tab => tab && tab.style.display !== 'none' && (!strip || tab.parentElement === strip));
     if (!tabs.length) return;
     event.preventDefault();
     const at = tabs.indexOf(event.currentTarget);
@@ -1901,6 +1962,8 @@ function setTcpTlsMode(mode, btn) {
     if (row) row.style.display = mode === 'tls' ? '' : 'none';
     if (useTlsInput) useTlsInput.value = mode === 'tls' ? 'true' : '';
     if (passthroughInput) passthroughInput.value = mode === 'passthrough' ? 'true' : '';
+    _tcpPassthrough = mode === 'passthrough';
+    _tcpBackendTlsPaint();
 }
 
 function toggleTcpCertResolver(checked) {
