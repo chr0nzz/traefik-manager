@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-15 13:02-0500\n"
+"POT-Creation-Date: 2026-12-17 07:15-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1790,6 +1790,9 @@ msgstr "기본 보기인 경고 스트림으로 돌아가기"
 msgid "Backend TLS"
 msgstr ""
 
+msgid "Backend TLS cannot be used with TLS passthrough"
+msgstr ""
+
 #. Used in the browser
 msgid "Backend TLS versions"
 msgstr ""
@@ -2836,6 +2839,9 @@ msgstr "연결"
 msgid "Connect to Traefik"
 msgstr "Traefik에 연결"
 
+msgid "Connect to the backend with TLS"
+msgstr ""
+
 #. Used in the browser
 msgid "Connected. The agent is answering and can see Traefik."
 msgstr "연결되었습니다. 에이전트가 응답하고 있으며 Traefik을 볼 수 있습니다."
@@ -3750,6 +3756,16 @@ msgstr "기기 엔드포인트"
 msgid "Device name"
 msgstr "기기 이름"
 
+msgid "Dial timeout"
+msgstr ""
+
+msgid ""
+"Dial timeout: how long Traefik waits to connect, default 30s, 0 means none. "
+"Keep-alive: interval between keep-alive probes, default 15s. Termination "
+"delay: how long a half-closed connection is kept, default 100ms, a negative "
+"value means no deadline. Adds them via a named serversTransport."
+msgstr ""
+
 msgctxt "label"
 msgid "Diff"
 msgstr "차이점"
@@ -3861,6 +3877,11 @@ msgstr "비활성화됨"
 msgid "Disabled {n} route."
 msgid_plural "Disabled {n} routes."
 msgstr[0] "라우트 {n}개를 비활성화했습니다."
+
+msgid ""
+"Disables certificate validation for the backend. Adds insecureSkipVerify via "
+"a named serversTransport."
+msgstr ""
 
 msgid ""
 "Disables certificate validation for the backend. Use for self-signed certs "
@@ -5775,6 +5796,9 @@ msgstr "잘못된 IP/CIDR: %(bad)s"
 msgid "Invalid OIDC state. Please try again."
 msgstr "OIDC 상태가 잘못되었습니다. 다시 시도하세요."
 
+msgid "Invalid TCP transport setting"
+msgstr ""
+
 msgid "Invalid URL"
 msgstr "잘못된 URL"
 
@@ -5919,6 +5943,9 @@ msgstr ""
 #, python-format
 msgid "Keep the name to %(max)d characters or fewer"
 msgstr "이름은 %(max)d자 이하로 입력하세요"
+
+msgid "Keep-alive interval"
+msgstr ""
 
 #. Used in the browser
 msgid "Key copied"
@@ -6586,6 +6613,9 @@ msgstr "모니터링"
 msgctxt "tooltip"
 msgid "More"
 msgstr "더 보기"
+
+msgid "More TCP route options"
+msgstr ""
 
 #. Used in the browser
 msgid "More filters"
@@ -7559,6 +7589,9 @@ msgctxt "title"
 msgid "Observability"
 msgstr "관측성"
 
+msgid "Off"
+msgstr ""
+
 msgctxt "button"
 msgid "Off"
 msgstr "끔"
@@ -7888,10 +7921,17 @@ msgstr ""
 "다른 라우트가 이를 사용할 수 있으므로 이 편집기는 표시만 하고 기록하지 않습니"
 "다."
 
+msgid "PROXY protocol"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid "PROXY protocol trusted from {pp}"
 msgstr "PROXY protocol 신뢰 대상: {pp}"
+
+#, python-format
+msgid "PROXY protocol version must be 1 or 2, got %(value)s"
+msgstr ""
 
 #. Used in the browser
 msgid "PUT or DELETE present"
@@ -10163,6 +10203,9 @@ msgstr "자체 라우트 엔트리포인트 업데이트됨: {fixEp}"
 msgid "Self-route entrypoint {b} does not exist in Traefik.{line_break}"
 msgstr "자체 라우트의 {b} 엔트리포인트가 Traefik에 없습니다.{line_break}"
 
+msgid "Send PROXY protocol to the backend"
+msgstr ""
+
 msgid ""
 "Send a message when a route is saved or deleted, a backup runs, or a restore "
 "completes. This sets up one destination that receives every event; add more, "
@@ -11305,6 +11348,9 @@ msgstr "임시 리디렉션: {to}"
 msgid "Temporary redirect to {to} over {scheme}"
 msgstr "임시 리디렉션: {to}, {scheme} 사용"
 
+msgid "Termination delay"
+msgstr ""
+
 msgctxt "button"
 msgid "Test"
 msgstr "테스트"
@@ -11718,6 +11764,11 @@ msgstr ""
 "표시자를 바꾸세요."
 
 msgid "The minimum TLS version must not be above the maximum TLS version"
+msgstr ""
+
+msgid ""
+"The name Traefik sends as SNI and checks the backend certificate against. "
+"Adds serverName via a named serversTransport."
 msgstr ""
 
 msgid ""
@@ -12383,6 +12434,11 @@ msgstr ""
 "이 탭에는 conf.d 디렉터리의 나머지 파일처럼 파일 프로바이더가 불러오는 다른 "
 "파일의 라우트가 표시됩니다. 읽기 전용으로 표시됩니다."
 
+msgid ""
+"This transport also has client certificates, CA files or SPIFFE set outside "
+"Traefik Manager. They are kept."
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "This will delete the local git repository clone. TM will re-initialize it on "
@@ -12489,6 +12545,11 @@ msgid ""
 msgstr ""
 
 msgid ""
+"Traefik 3.7+. The TLS versions Traefik accepts from the backend. Adds "
+"minVersion and maxVersion via a named serversTransport."
+msgstr ""
+
+msgid ""
 "Traefik 3.7+. The TLS versions Traefik accepts from the backend. Before "
 "Traefik 3.7.22, and on 3.8.0 and 3.8.1, set a maximum too. Adds minVersion "
 "and maxVersion via a named serversTransport."
@@ -12511,6 +12572,11 @@ msgstr ""
 msgid ""
 "Traefik 3.7.22+ or 3.8.2+. TLS settings for backends of HTTP services "
 "without their own servers transport."
+msgstr ""
+
+msgid ""
+"Traefik 3.7.22+ or 3.8.2+. The key exchanges Traefik offers the backend, "
+"e.g. X25519MLKEM768. Adds curvePreferences via a named serversTransport."
 msgstr ""
 
 msgid ""
@@ -12791,6 +12857,11 @@ msgstr ""
 msgid "Traefik on %(agent)s v%(version)s is available - update now"
 msgstr "%(agent)s의 Traefik v%(version)s 사용 가능: 지금 업데이트하세요"
 
+msgid ""
+"Traefik opens a TLS connection to the backend. Adds tls via a named "
+"serversTransport."
+msgstr ""
+
 msgid "Traefik plugin page"
 msgstr "Traefik 플러그인 페이지"
 
@@ -12847,6 +12918,12 @@ msgstr "Traefik 라우터 규칙"
 
 msgid "Traefik security advisory"
 msgstr "Traefik 보안 권고"
+
+msgid ""
+"Traefik sends the client address to the backend in a PROXY protocol header. "
+"The backend must expect it, or connections fail. Adds proxyProtocol via a "
+"named serversTransport."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -13307,6 +13384,12 @@ msgstr "버전"
 msgctxt "setting"
 msgid "Version"
 msgstr "버전"
+
+msgid "Version 1"
+msgstr ""
+
+msgid "Version 2"
+msgstr ""
 
 #. Used in the browser
 msgid "View Details"
@@ -14205,6 +14288,9 @@ msgstr "device_name은 필수입니다"
 msgid "dial (30s)"
 msgstr "연결 (30s)"
 
+msgid "dial, e.g. 30s"
+msgstr ""
+
 #, python-format
 msgid "digest must be one of: %(channel_digests)s"
 msgstr "digest는 다음 중 하나여야 합니다: %(channel_digests)s"
@@ -14584,6 +14670,9 @@ msgstr "방금"
 #, python-brace-format
 msgid "k8s/{providerLabel}"
 msgstr "k8s/{providerLabel}"
+
+msgid "keep-alive, e.g. 15s"
+msgstr ""
 
 #, python-format
 msgid "kind must be one of: %(channel_kinds)s"
@@ -15770,6 +15859,9 @@ msgstr "대상"
 #. Used in the browser
 msgid "target_user, the SSH counterpart of target_uri"
 msgstr "target_user, target_uri에 해당하는 SSH 항목"
+
+msgid "termination, e.g. 100ms"
+msgstr ""
 
 #. Used in the browser
 msgid ""
