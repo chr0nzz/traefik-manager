@@ -106,6 +106,9 @@ Go to **Settings → System Monitoring** and enable Logs.
 
 ## Requirements
 
+The [Route Map](tab-routemap.md) reads the same access log for its live traffic.
+
+
 Traefik must have access logging enabled. Add this to your `traefik.yml`:
 
 ```yaml

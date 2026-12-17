@@ -10,7 +10,7 @@ const SHOTS = [
   { img: 'crowdsec', t: 'CrowdSec', d: 'Decisions and alerts. Ban and unban in a click.', link: '/tab-crowdsec' },
   { img: 'logs', t: 'Logs', d: 'The access log, live, with country and status.', link: '/tab-logs' },
   { img: 'certs', t: 'Certificates', d: 'Every certificate and when it expires.', link: '/tab-certs' },
-  { img: 'route-map', t: 'Route Map', d: 'How a request travels to its service.', link: '/tab-routemap' },
+  { img: 'route-map', t: 'Route Map', d: 'Live traffic on every path, CrowdSec blocks included.', link: '/tab-routemap' },
   { img: 'dashboard-icons', t: 'App launcher', d: 'Switch the dashboard to an icon grid.', link: '/tab-dashboard' },
 ]
 const N = SHOTS.length, STEP = 360 / N

@@ -79,7 +79,7 @@ Open **http://your-server:5000** and the setup wizard takes it from there.
 
 **Middlewares** - 30 wizards covering auth, rate limiting, headers, CORS, redirects, prefixes, error pages and TLS client certificates, plus a raw YAML editor and your own reusable templates.
 
-**Dashboard and Route Map** - a homepage-style grid of your apps with icons and health, and a topology map from entry point through middlewares to backend, coloured per hop.
+**Dashboard and Route Map** - a homepage-style grid of your apps with icons and health, and a live map of every request from the internet through entry points and middlewares to the backend, with CrowdSec blocks shown where they stop.
 
 **Certificates** - every certificate in `acme.json`, with expiry, the ones no router serves, and the ones whose resolver is gone from your static config. Filter by domain or by either of those. Mount the file read-write and set a restart method to remove them, one at a time or in bulk, with a timestamped backup you can restore.
 
