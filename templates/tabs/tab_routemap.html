@@ -50,9 +50,36 @@
         <p class="text-base font-medium">{{ _('No routes to map') }}</p>
     </div>
 
-    <div id="rmTopoContainer" class="routemap-container hidden">
-        <svg id="rmSvg" class="routemap-svg"></svg>
-        <div id="rmCols" class="routemap-cols"></div>
+    <div class="rm-card">
+        <div class="rm-card-head">
+            <span class="rm-card-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="rm-card-title">{{ _('route map - click any node') }}</span>
+            <div class="rm-card-stats" id="rmLiveStats">
+                <span>{{ _('req/s') }} <b id="rmStatRps">-</b></span>
+                <span>{{ _('errors') }} <b id="rmStatErr">-</b></span>
+                <span>{{ _('blocked') }} <b id="rmStatBlk">-</b></span>
+                <button type="button" id="rmLiveBtn" class="rm-live-btn" onclick="rmLive.toggle()" title="{{ _('Show live traffic from the access log') }}"><i class="ph-fill ph-circle"></i><span id="rmLiveLabel">{{ _('Live') }}</span></button>
+            </div>
+        </div>
+        <div class="rm-card-body">
+            <div id="rmTopoContainer" class="routemap-container hidden">
+                <svg id="rmSvg" class="routemap-svg"></svg>
+                <div id="rmCols" class="routemap-cols"></div>
+                <svg id="rmLiveSvg" class="routemap-svg rm-live-svg" aria-hidden="true"></svg>
+            </div>
+            <aside id="rmSide" class="rm-side" aria-live="polite">
+                <button type="button" class="btn-icon rm-side-close" onclick="rmLive.closePanel()" title="{{ _('Close (Esc)') }}"><i class="ph-bold ph-x text-sm"></i></button>
+                <div id="rmSideBody"></div>
+            </aside>
+        </div>
+        <div class="rm-card-legend">
+            <span><i class="rm-lg rm-lg-req"></i>{{ _('request') }}</span>
+            <span><i class="rm-lg rm-lg-blk"></i>{{ _('blocked by CrowdSec') }}</span>
+            <span><i class="rm-lg rm-lg-rej"></i>{{ _('stopped by a middleware') }}</span>
+            <span><i class="rm-lg rm-lg-err"></i>{{ _('server error') }}</span>
+            <span><i class="rm-lg rm-lg-mw"></i>{{ _('middleware') }}</span>
+            <span id="rmLiveHint" class="rm-live-hint"></span>
+        </div>
     </div>
     <div id="rmMobileZoomBar" class="hidden" style="position:fixed;bottom:84px;inset-inline-end:14px;z-index:300;display:flex;flex-direction:column;align-items:center;gap:5px">
         <button onclick="rmZoomBy(1.3)"  class="rm-zoom-btn" title="{{ _('Zoom in') }}"><i class="ph-bold ph-plus"></i></button>
@@ -83,3 +110,4 @@
 </div>
 
 <script src="{{ base_path }}/static/js/routemap.js?v={{ asset_version }}"></script>
+<script src="{{ base_path }}/static/js/routemap-live.js?v={{ asset_version }}"></script>
