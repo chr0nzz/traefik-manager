@@ -4,9 +4,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Traefik Manager 1.16\n"
+"Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-17 10:34-0500\n"
+"POT-Creation-Date: 2026-12-17 12:30-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1692,6 +1692,10 @@ msgstr ""
 msgid "Applied via entrypoint"
 msgstr "Über Entrypoint angewendet"
 
+#. Used in the browser
+msgid "Apply"
+msgstr ""
+
 msgid "Apply & Save"
 msgstr "Anwenden & Speichern"
 
@@ -2012,6 +2016,12 @@ msgstr "Backends"
 msgctxt "setting"
 msgid "Backends"
 msgstr "Backends"
+
+#. Used in the browser
+msgid ""
+"Backends without TLS 1.3 and a post-quantum key exchange are refused, so "
+"their routes stop working."
+msgstr ""
 
 #. Used in the browser
 msgid "Backends without TLS 1.3 or a post-quantum key exchange are refused."
@@ -2618,6 +2628,14 @@ msgstr ""
 "%(roles)s."
 
 #. Used in the browser
+msgid "Classic"
+msgstr ""
+
+#. Used in the browser
+msgid "Classic only"
+msgstr ""
+
+#. Used in the browser
 msgctxt "button"
 msgid "Clear"
 msgstr "Leeren"
@@ -2774,6 +2792,13 @@ msgstr "Client-Zertifikat mTLS %(optional)s"
 #. Used in the browser
 msgid "Clients"
 msgstr "Clients"
+
+#. Used in the browser
+msgid ""
+"Clients without TLS 1.3 and a post-quantum key exchange can no longer "
+"connect to routes using this profile. Older browsers and devices may be "
+"locked out."
+msgstr ""
 
 #. Used in the browser
 msgctxt "button"
@@ -5128,6 +5153,14 @@ msgid "Filter the evidence to this verb"
 msgstr "Belege auf dieses Verb filtern"
 
 #. Used in the browser
+msgid "Filter the log list to post-quantum requests"
+msgstr ""
+
+#. Used in the browser
+msgid "Filter the log list to requests with a classic key exchange"
+msgstr ""
+
+#. Used in the browser
 msgid "Filter the log list to the held-open connections"
 msgstr "Log-Liste auf die offen gehaltenen Verbindungen filtern"
 
@@ -6194,6 +6227,10 @@ msgstr "Schlüssel kopiert"
 msgid "Key copied."
 msgstr "Schlüssel kopiert."
 
+#. Used in the browser
+msgid "Key exchange"
+msgstr ""
+
 msgid "Key not found"
 msgstr "Schlüssel nicht gefunden"
 
@@ -7230,6 +7267,10 @@ msgid "No TLS profiles defined."
 msgstr "Keine TLS-Profile definiert."
 
 #. Used in the browser
+msgid "No TLS request in this window."
+msgstr ""
+
+#. Used in the browser
 msgid ""
 "No TLSVersion field on these lines. Add it with accessLog.fields.names in "
 "the static config."
@@ -7472,6 +7513,10 @@ msgstr "Keine Plugins installiert"
 #. Used in the browser
 msgid "No plugins match your search"
 msgstr "Keine Plugins passen zu deiner Suche"
+
+#. Used in the browser
+msgid "No post-quantum key exchange. Traefik 3.8.1+ logs a warning for it."
+msgstr ""
 
 msgid "No provider URL"
 msgstr "Keine Provider-URL"
@@ -8005,6 +8050,12 @@ msgid "Online · {latency_ms}ms ({status_code})"
 msgstr "Online · {latency_ms} ms ({status_code})"
 
 #. Used in the browser
+msgid ""
+"Only TLS 1.3 with a post-quantum key exchange. Clients or backends without "
+"it are refused."
+msgstr ""
+
+#. Used in the browser
 msgid "Only change this while migrating rules written for Traefik v2."
 msgstr ""
 "Ändere dies nur beim Migrieren von Regeln, die für Traefik v2 geschrieben "
@@ -8080,6 +8131,13 @@ msgstr ""
 
 msgid "Only needed if the Traefik dashboard is protected by basic auth."
 msgstr "Nur nötig, wenn das Traefik-Dashboard durch Basic Auth geschützt ist."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Only the JSON access log records the key exchange. Set "
+"{accesslog_format_json} in the static config."
+msgstr ""
 
 msgid ""
 "Only turn it on if every account at your provider should have full admin "
@@ -8670,6 +8728,26 @@ msgstr "Port"
 
 msgid "Port and rate limit"
 msgstr "Port und Rate-Limit"
+
+#. Used in the browser
+msgid "Post-quantum"
+msgstr ""
+
+#. Used in the browser
+msgid "Post-quantum (compatible)"
+msgstr ""
+
+#. Used in the browser
+msgid "Post-quantum key exchange first, classic curves still accepted."
+msgstr ""
+
+#. Used in the browser
+msgid "Post-quantum only"
+msgstr ""
+
+#. Used in the browser
+msgid "Post-quantum preferred"
+msgstr ""
 
 #. Used in the browser
 msgid ""
@@ -9300,6 +9378,12 @@ msgstr ""
 
 msgid "Remove configuration"
 msgstr "Konfiguration entfernen"
+
+#. Used in the browser
+msgid ""
+"Remove curvePreferences so Traefik uses its defaults, which include post-"
+"quantum key exchanges. Every client still connects."
+msgstr ""
 
 #. Used in the browser
 msgid "Remove decision"
@@ -10952,6 +11036,10 @@ msgctxt "column"
 msgid "Share"
 msgstr "Anteil"
 
+#. Used in the browser
+msgid "Show"
+msgstr ""
+
 msgctxt "setting"
 msgid "Show"
 msgstr "Anzeigen"
@@ -11612,6 +11700,12 @@ msgstr ""
 msgctxt "label"
 msgid "TLS"
 msgstr "TLS"
+
+#. Used in the browser
+msgid ""
+"TLS 1.3 and post-quantum key exchanges only. Clears the Traefik warning but "
+"refuses anything without them."
+msgstr ""
 
 #. Used in the browser
 msgid "TLS Challenge"
@@ -12377,6 +12471,12 @@ msgstr ""
 
 #. Used in the browser
 msgid ""
+"The requests selected right now carry no TLS curve. Clear the filters to "
+"measure the whole window."
+msgstr ""
+
+#. Used in the browser
+msgid ""
 "The requests selected right now carry no router name. Clear the filters to "
 "rank the whole window."
 msgstr ""
@@ -12620,6 +12720,11 @@ msgstr ""
 "Diese Zeilen enthalten kein {servicename}. Traefik lässt es weg, wenn es "
 "eine Anfrage selbst beantwortet, und {accesslog_fields_names} in der "
 "statischen Konfiguration steuert, ob es überhaupt geschrieben wird."
+
+#. Used in the browser
+#, python-brace-format
+msgid "These lines carry no {tlscurve}. Traefik writes it from 3.8.3 on."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -13343,6 +13448,10 @@ msgstr ""
 msgid "Traefik dashboard and API"
 msgstr "Traefik-Dashboard und API"
 
+#. Used in the browser
+msgid "Traefik default"
+msgstr ""
+
 msgid ""
 "Traefik discovers routes from providers other than your dynamic config file "
 "- Docker labels, a Kubernetes CRD, a KV store. Turn on a provider to get a "
@@ -13413,6 +13522,12 @@ msgstr "Traefik v%(version)s ist auf %(agent)s verfügbar - jetzt aktualisieren"
 msgid ""
 "Traefik opens a TLS connection to the backend. Adds tls via a named "
 "serversTransport."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Traefik picks the key exchanges. Traefik 3.8.1+ offers post-quantum ones by "
+"default."
 msgstr ""
 
 msgid "Traefik plugin page"
@@ -13696,6 +13811,10 @@ msgstr "Unbekannt"
 #, python-format
 msgid "Unknown RESTART_METHOD: %(method)s"
 msgstr "Unbekannte RESTART_METHOD: %(method)s"
+
+#, python-format
+msgid "Unknown client auth type: %(value)s"
+msgstr ""
 
 msgid "Unknown language"
 msgstr "Unbekannte Sprache"
@@ -14476,6 +14595,15 @@ msgid "all inside {b} and {b2}"
 msgstr "alle in {b} und {b2}"
 
 #. Used in the browser
+msgid "all post-quantum"
+msgstr ""
+
+#. Used in the browser
+msgctxt "label"
+msgid "all post-quantum"
+msgstr ""
+
+#. Used in the browser
 msgid "all served"
 msgstr "alle bedient"
 
@@ -14731,6 +14859,11 @@ msgstr "vor {floor} h geprüft"
 #, python-brace-format
 msgid "checked {floor}m ago"
 msgstr "vor {floor} Min. geprüft"
+
+#. Used in the browser
+msgctxt "label"
+msgid "classic"
+msgstr ""
 
 #. Used in the browser
 msgid "clean"
@@ -15296,6 +15429,11 @@ msgid "last {n} line"
 msgid_plural "last {n} lines"
 msgstr[0] "letzte {n} Zeile"
 msgstr[1] "letzte {n} Zeilen"
+
+#. Used in the browser
+#, python-brace-format
+msgid "last {n} log lines"
+msgstr ""
 
 #. Used in the browser
 msgctxt "label"
@@ -16095,6 +16233,10 @@ msgid "plugins"
 msgstr "Plugins"
 
 #. Used in the browser
+msgid "post-quantum"
+msgstr ""
+
+#. Used in the browser
 msgid "private"
 msgstr "privat"
 
@@ -16400,6 +16542,10 @@ msgstr "Services konnten nicht aus der Traefik-API gelesen werden"
 msgctxt "button"
 msgid "settings"
 msgstr "Einstellungen"
+
+#. Used in the browser
+msgid "share of TLS requests with a post-quantum key exchange"
+msgstr ""
 
 #. Used in the browser
 msgctxt "button"
@@ -18240,6 +18386,22 @@ msgstr[1] "{n} TCP-Routen"
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} TLS request used a classic key exchange. Click to filter to them."
+msgid_plural ""
+"{n} TLS requests used a classic key exchange. Click to filter to them."
+msgstr[0] ""
+msgstr[1] ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} TLS request used a classic key exchange. Click to see them in Logs."
+msgid_plural ""
+"{n} TLS requests used a classic key exchange. Click to see them in Logs."
+msgstr[0] ""
+msgstr[1] ""
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} UDP route"
 msgid_plural "{n} UDP routes"
 msgstr[0] "{n} UDP-Route"
@@ -18342,6 +18504,13 @@ msgid "{n} cipher suite"
 msgid_plural "{n} cipher suites"
 msgstr[0] "{n} Cipher-Suite"
 msgstr[1] "{n} Cipher-Suites"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} classic"
+msgid_plural "{n} classic"
+msgstr[0] ""
+msgstr[1] ""
 
 #. Used in the browser
 #, python-brace-format
@@ -18995,6 +19164,23 @@ msgid "{plain} request arrived without TLS"
 msgid_plural "{plain} requests arrived without TLS"
 msgstr[0] "{plain} Anfrage kam ohne TLS an"
 msgstr[1] "{plain} Anfragen kamen ohne TLS an"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{pq} of {n} TLS request used a post-quantum key exchange"
+msgid_plural "{pq} of {n} TLS requests used a post-quantum key exchange"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "{pq} of {tls} TLS requests"
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "{pq} of {tls} TLS requests used a post-quantum key exchange"
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
