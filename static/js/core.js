@@ -1982,7 +1982,7 @@ function pqClass(minVersion, curves) {
     return pq ? 'preferred' : 'classic';
 }
 
-function pqBadge(cls) {
+function pqBadge(cls, extra) {
     const def = {
         strict:    ['ph-shield-check', t('Post-quantum only'), t('Only TLS 1.3 with a post-quantum key exchange. Clients or backends without it are refused.')],
         preferred: ['ph-shield-plus', t('Post-quantum preferred'), t('Post-quantum key exchange first, classic curves still accepted.')],
@@ -1990,7 +1990,7 @@ function pqBadge(cls) {
         default:   ['ph-shield', t('Traefik default'), t('Traefik picks the key exchanges. Traefik 3.8.1+ offers post-quantum ones by default.')],
     }[cls] || null;
     if (!def) return '';
-    return `<span class="tm-pq tm-pq-${cls}" title="${_esc(def[2])}"><i class="ph-bold ${def[0]}"></i>${_esc(def[1])}</span>`;
+    return `<span class="${extra ? extra + ' pq-tone pq-tone-' + cls : 'tm-pq tm-pq-' + cls}" title="${_esc(def[2])}"><i class="ph-bold ${def[0]}"></i>${_esc(def[1])}</span>`;
 }
 
 function _pqField(bar, key) {
@@ -2009,7 +2009,7 @@ function pqRefresh(bar) {
     const min = _pqField(bar, 'pqMin');
     const curves = _pqField(bar, 'pqCurves');
     const badge = bar.querySelector('.pq-bar-badge');
-    if (badge) badge.innerHTML = pqBadge(pqClass(min ? min.value : '', curves ? curves.value : ''));
+    if (badge) badge.innerHTML = pqBadge(pqClass(min ? min.value : '', curves ? curves.value : ''), 'btn-secondary text-xs');
     const off = !curves || curves.disabled;
     bar.querySelectorAll('button').forEach(b => { b.disabled = off; });
 }

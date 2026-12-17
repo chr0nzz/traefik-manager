@@ -1558,11 +1558,13 @@ html.tm-nav-collapsed .drawer-srv-head:hover .drawer-srv-mark { color: var(--tex
 .tm-copy:hover { opacity: 1; color: var(--text); }
 .tm-code { margin-top: 9px; background: var(--input-bg); border-radius: 6px; padding: 8px 10px; height: 54px; overflow: hidden; font: 400 11px/1.55 'JetBrains Mono', monospace; color: var(--green); white-space: pre; -webkit-mask-image: linear-gradient(180deg,#000 60%,transparent); mask-image: linear-gradient(180deg,#000 60%,transparent); }
 .tm-pq { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 8px; font-size: 10.5px; font-weight: 600; white-space: nowrap; border: 1px solid color-mix(in srgb, var(--pq-c) 30%, transparent); background: color-mix(in srgb, var(--pq-c) 12%, transparent); color: var(--pq-c); }
-.tm-pq-strict { --pq-c: var(--green); }
-.tm-pq-preferred { --pq-c: var(--blue); }
-.tm-pq-classic { --pq-c: var(--yellow, #d4a017); }
-.tm-pq-default { --pq-c: var(--muted); }
+.tm-pq-strict, .pq-tone-strict { --pq-c: var(--green); }
+.tm-pq-preferred, .pq-tone-preferred { --pq-c: var(--blue); }
+.tm-pq-classic, .pq-tone-classic { --pq-c: var(--yellow, #d4a017); }
+.tm-pq-default, .pq-tone-default { --pq-c: var(--muted); }
 .tm-pq-row { margin-top: 9px; }
+.pq-bar .pq-tone.btn-secondary { cursor: default; border-color: color-mix(in srgb, var(--pq-c) 30%, transparent); background: color-mix(in srgb, var(--pq-c) 12%, transparent); color: var(--pq-c); }
+.sig-root #logGrid > [data-card="pq"] { grid-column: 1 / -1; }
 .pq-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .pq-bar-btns { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .pq-bar button:disabled { opacity: .5; cursor: not-allowed; }
