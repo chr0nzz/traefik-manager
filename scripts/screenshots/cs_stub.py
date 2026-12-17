@@ -106,6 +106,10 @@ class H(BaseHTTPRequestHandler):
             limit = int(q.get('limit', ['100'])[0])
             idg = int(q.get('id_gt', ['0'])[0])
             self._send([d for d in DECISIONS if d['id'] > idg][:limit])
+        elif u.path == '/v1/decisions/stream':
+            from urllib.parse import parse_qs
+            startup = parse_qs(u.query).get('startup', ['false'])[0] == 'true'
+            self._send({'new': DECISIONS if startup else [], 'deleted': []})
         elif u.path == '/v1/alerts':
             self._send(ALERTS)
         else:
@@ -113,8 +117,39 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         n = int(self.headers.get('Content-Length', 0))
-        self.rfile.read(n)
+        raw = self.rfile.read(n) if 0 < n <= 65536 else b''
+        if urlparse(self.path).path == '/v1/alerts':
+            ids = []
+            try:
+                alerts = json.loads(raw or b'[]')
+            except ValueError:
+                alerts = []
+            for alert in alerts if isinstance(alerts, list) else []:
+                for d in (alert.get('decisions') or []) if isinstance(alert, dict) else []:
+                    if not isinstance(d, dict):
+                        continue
+                    new_id = max((x['id'] for x in DECISIONS), default=0) + 1
+                    DECISIONS.insert(0, {'id': new_id, 'origin': 'cscli', 'value': str(d.get('value', ''))[:64],
+                                         'type': d.get('type') if d.get('type') in ('ban', 'captcha', 'bypass') else 'ban',
+                                         'scope': 'Ip', 'scenario': str(d.get('scenario', ''))[:200],
+                                         'duration': str(d.get('duration', '24h'))[:16]})
+                    ids.append(str(new_id))
+            self._send(ids)
+            return
         self._send({'code': 200, 'token': 'stub', 'expire': '2099-01-01T00:00:00Z'})
+
+    def do_DELETE(self):
+        u = urlparse(self.path)
+        if u.path.startswith('/v1/decisions/'):
+            try:
+                did = int(u.path.rsplit('/', 1)[1])
+            except ValueError:
+                did = -1
+            before = len(DECISIONS)
+            DECISIONS[:] = [d for d in DECISIONS if d['id'] != did]
+            self._send({'nbDeleted': str(before - len(DECISIONS))})
+            return
+        self._send({'nbDeleted': '0'})
 
 
 HTTPServer(('0.0.0.0', 8098), H).serve_forever()
