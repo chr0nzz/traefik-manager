@@ -68,7 +68,7 @@ When there are more requests than can be drawn, the map draws a sample and alway
 |---|---|
 | Internet | All requests in the last 5 minutes, top clients, recently blocked addresses |
 | Entry point | Address, number of routers, requests through it, top clients |
-| Router | Domain, entry points, middlewares, service, backend, TLS, requests, errors, p50 and p95 latency, recent requests. **Open route** replaces the panel with the route details |
+| Router | Domain, entry points, middlewares, service, backend, TLS, requests, errors, p50 and p95 latency, post-quantum share (Traefik 3.8.3+), recent requests. **Open route** replaces the panel with the route details |
 | Middleware | Routers using it, requests, recently blocked addresses for CrowdSec with **Unban**, **Open CrowdSec**, **Show its routes** |
 | Service | Backend, routers using it, requests, errors, latency, recent requests |
 

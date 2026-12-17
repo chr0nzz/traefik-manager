@@ -924,7 +924,7 @@ List all `tls.options` profiles from every mounted config file.
 
 Pass `originalName` to rename a profile, which moves every router using it to the new name.
 
-Create or update a TLS options profile. JSON body. Empty fields are left out of the written YAML, and `clientAuthType: NoClientCert` writes no `clientAuth` block. `400` without a `name`.
+Create or update a TLS options profile. JSON body. Empty fields are left out of the written YAML, and `clientAuthType: NoClientCert` writes no `clientAuth` block. `400` without a `name`, for an unknown TLS version, cipher suite, curve or client auth type, and for a minimum above the maximum.
 
 | Field | Type | Description |
 |---|---|---|
@@ -934,7 +934,7 @@ Create or update a TLS options profile. JSON body. Empty fields are left out of 
 | `maxVersion` | string | Optional upper bound |
 | `sniStrict` | boolean | Enable SNI strict |
 | `cipherSuites` | string[] | Cipher suite list |
-| `curvePreferences` | string[] | Curve list |
+| `curvePreferences` | string[] | Key exchange list, e.g. `X25519MLKEM768`. Empty uses Traefik defaults |
 | `alpnProtocols` | string[] | ALPN list |
 | `clientAuthType` | string | Client auth type |
 | `clientAuthCAs` | string[] | CA file paths |
