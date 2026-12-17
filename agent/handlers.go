@@ -3554,3 +3554,19 @@ func (a *App) restartAfterCertChange(r *http.Request) bool {
 	}
 	return false
 }
+
+func validDecisionID(id string) bool {
+	if id == "" || len(id) > 19 || id[0] == '0' {
+		return false
+	}
+	for _, c := range id {
+		if c < '0' || c > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+func refuseDecisionID(w http.ResponseWriter) {
+	jsonErrorCode(w, "invalid_decision_id", nil, "decision id must be a positive whole number", http.StatusBadRequest)
+}
