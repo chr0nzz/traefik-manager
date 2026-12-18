@@ -668,10 +668,11 @@ function _sdPqSetLines(n) {
 
 function _sdPqStepsHtml() {
     const cur = _sdPqLines();
-    return '<span class="sig-pq-steps" role="group" aria-label="' + _esc(t('Log lines')) + '">'
-        + _sdPqSteps().map(v => '<button type="button" class="proto-btn text-xs px-2 py-0.5' + (v === cur ? ' active-http' : '')
-            + '" data-sd="pqlines=' + v + '" aria-pressed="' + (v === cur) + '">' + _esc(tmDigits(v)) + '</button>').join('')
-        + '</span>';
+    return '<div class="sig-key sig-pq-steps" role="group" aria-label="' + _esc(t('Log lines')) + '">'
+        + '<span class="sig-key-lab">' + _esc(tc('label', 'log lines')) + '</span>'
+        + _sdPqSteps().map(v => '<button type="button" class="sig-key-item' + (v === cur ? ' sig-key-on' : '')
+            + '" data-sd="pqlines=' + v + '" aria-pressed="' + (v === cur) + '"><b>' + _esc(tmDigits(v)) + '</b></button>').join('')
+        + '</div>';
 }
 let _sdPq = { key: null, at: 0, share: null, lines: 0, busy: false };
 
@@ -679,8 +680,16 @@ function _sdPqKey() {
     return (typeof _activeAgent !== 'undefined' && _activeAgent) ? _activeAgent.id : '';
 }
 
+function _sdPqCached() {
+    if (_sdPq.key === _sdPqKey() && _sdPq.share) return _sdPq;
+    const c = typeof tabCacheGet === 'function' ? tabCacheGet('pq') : null;
+    if (!c || !c.share || c.picked !== _sdPqLines()) return null;
+    return { share: c.share, lines: c.lines };
+}
+
 function _sdPqHtml() {
-    const s = _sdPq.key === _sdPqKey() ? _sdPq.share : null;
+    const cached = _sdPqCached();
+    const s = cached ? cached.share : null;
     if (!s || !s.tls) return '';
     const flags = s.classic
         ? _sdFlag({ cls: 'd-warn', ic: 'ph-bold ph-shield-warning', n: s.classic, label: tc('label', 'classic'), go: 'tab=logs;pq=classic',
@@ -689,12 +698,12 @@ function _sdPqHtml() {
     return '<article class="sig-card sig-pq-card" data-health="' + (s.classic ? 'warn' : 'up') + '" style="--tm-accent:var(--purple)">'
          + '<div class="sig-head"><span class="sig-ic"><i class="ph-fill ph-shield-check"></i></span>'
          + '<span class="sig-title">' + _esc(t('Post-quantum')) + '</span>'
-         + _sdPqStepsHtml()
          + '<button type="button" class="sig-explore" data-sd="tab=logs">' + _esc(tc('button', 'Explore')) + ' <i class="ph-bold ph-arrow-right"></i></button></div>'
          + '<div class="sig-metric"><span class="sig-total">' + _sdNum(s.pct) + '%</span><span class="sig-flags">' + flags + '</span></div>'
          + '<div class="sig-sub"><span class="sig-sub-main">'
          + th('{pq} of {tls} TLS requests used a post-quantum key exchange', { pq: tmHtml('<b>' + _sdNum(s.pq) + '</b>'), tls: _sdNum(s.tls) })
-         + '</span><span class="sig-sub-tail">' + SD_SEP + th('last {n} log lines', { n: _sdNum(_sdPq.lines) }) + '</span></div>'
+         + '</span><span class="sig-sub-tail">' + SD_SEP + th('last {n} log lines', { n: _sdNum(cached.lines) }) + '</span></div>'
+         + _sdPqStepsHtml()
          + '</article>';
 }
 
@@ -721,6 +730,7 @@ async function _sdPqLoad() {
         const lines = res.ok && !data.error && Array.isArray(data.lines) ? data.lines : [];
         const rows = lines.map(l => parseLogLine(String(l))).filter(Boolean);
         _sdPq = { key, at: Date.now(), share: pqShare(rows), lines: lines.length, busy: false };
+        if (typeof tabCachePut === 'function') tabCachePut('pq', { share: _sdPq.share, lines: _sdPq.lines, picked: want });
         _sdPqPaint();
     } catch (_) {
         _sdPq = { key, at: Date.now(), share: null, lines: 0, busy: false };
@@ -1435,6 +1445,7 @@ function _sdApplyPayloads(p) {
 
 async function loadOverviewStats() {
     const runServer = _activeAgent ? _activeAgent.id : '';
+    _sdPqLoad();
     try {
         const [overview, routers, services, middlewares, version, entrypoints, health] = await Promise.allSettled([
             agentFetch('/api/traefik/overview').then(r => r.json()),

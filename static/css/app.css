@@ -139,7 +139,8 @@ body > footer { flex-shrink: 0; }
 .sig-root .sig-wrap { container-type: inline-size; container-name: sigstats; }
 .sig-root .sig-grid { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 .sig-root .sig-grid > .sig-pq-card { grid-column: 1 / -1; }
-.sig-root .sig-pq-steps { display: inline-flex; gap: 4px; margin-inline-start: auto; margin-inline-end: 8px; }
+.sig-root .sig-pq-steps { margin: 8px 0 0; padding-inline: 0; }
+.sig-root .sig-pq-steps .sig-key-on > b { color: var(--blue); }
 .sig-root .sig-card { position: relative; min-width: 0; container-type: inline-size; container-name: sigcard; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding-block: 13px 11px; padding-inline: 15px 14px; transition: border-color .12s, box-shadow .12s; }
 .sig-root .sig-card::before { content: ''; position: absolute; inset-inline-start: 0; top: 9px; bottom: 9px; width: 2px; border-start-start-radius: 0; border-start-end-radius: 2px; border-end-end-radius: 2px; border-end-start-radius: 0; background: transparent; transition: background .12s, box-shadow .12s; }
 .sig-root .sig-card:hover { border-color: var(--muted); box-shadow: 0 6px 20px rgba(0,0,0,.16); }
