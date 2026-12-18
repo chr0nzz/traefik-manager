@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-18 09:14-0500\n"
+"POT-Creation-Date: 2026-12-18 09:41-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French (Canada) <https://hosted.weblate.org/projects/traefik-"
@@ -11158,6 +11158,10 @@ msgctxt "column"
 msgid "Share"
 msgstr "Part"
 
+msgid ""
+"Share of TLS requests with a post-quantum key exchange, below the stat cards"
+msgstr ""
+
 #. Used in the browser
 msgid "Show"
 msgstr ""
@@ -11259,6 +11263,9 @@ msgstr ""
 #. Used in the browser
 msgid "Show only captcha decisions"
 msgstr "Afficher uniquement les décisions de captcha"
+
+msgid "Show post-quantum card"
+msgstr ""
 
 msgid "Show stat cards"
 msgstr "Afficher les cartes de statistiques"
