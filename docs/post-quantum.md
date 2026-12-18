@@ -38,7 +38,7 @@ Traefik 3.8.3+ writes the key exchange of each TLS request as `TLSCurve` in the 
 | Where | Shows |
 |---|---|
 | [Logs](tab-logs.md) | **Post-quantum** card: share of TLS requests with a post-quantum key exchange, the most used key exchange, and the routers that still saw classic ones. Click to filter the log list |
-| [Dashboard](overview.md#stat-panel) | **Post-quantum** card under the stat cards. Pick how many log lines it reads with the same four counts as the [Logs](tab-logs.md#line-count-buttons) tab; it starts at the largest and the choice is saved on the server. Shown once the log has `TLSCurve` |
+| [Dashboard](overview.md#stat-panel) | **Post-quantum** card under the stat cards. Pick how many log lines it reads with the same four counts as the [Logs](tab-logs.md#line-count-buttons) tab; it starts at the largest and the choice is saved on the server. Shown once the log has `TLSCurve`. Hide it with **Settings - Interface - Dashboard - Show post-quantum card** |
 | [Route Map](tab-routemap.md#node-details) | Post-quantum share in each node's live stats |
 
 The share needs `accessLog.format: json` and Traefik 3.8.3+. Plain HTTP requests are not counted.

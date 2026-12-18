@@ -821,7 +821,7 @@ Update one or more preferences. Keys not sent keep their current value. A bare o
 
 | Key | Values |
 |---|---|
-| `showStatCards`, `compactStatCards`, `showEntrypoints`, `showDocsLink`, `showApiLink`, `showShortcutsBtn`, `showIpDiagBtn`, `showTraefikBadge`, `showTmBadge`, `showRouteIcons`, `logsAutoRefresh` | boolean |
+| `showStatCards`, `compactStatCards`, `showEntrypoints`, `showPqCard`, `showDocsLink`, `showApiLink`, `showShortcutsBtn`, `showIpDiagBtn`, `showTraefikBadge`, `showTmBadge`, `showRouteIcons`, `logsAutoRefresh` | boolean |
 | `routeViewMode`, `mwViewMode`, `svcViewMode` | `grid` or `list` |
 | `statBarScope` | `all` (stat cards on every tab) or `dashboard` |
 | `logLines` | Lines the Logs tab loads: one of the four line count buttons |
