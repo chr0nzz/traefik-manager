@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-18 09:07-0500\n"
+"POT-Creation-Date: 2026-12-18 09:14-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
@@ -15425,6 +15425,11 @@ msgstr "lokální plugin"
 #. Used in the browser
 msgid "local plugin, loaded from disk"
 msgstr "lokální plugin, načtený z disku"
+
+#. Used in the browser
+msgctxt "label"
+msgid "log lines"
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
