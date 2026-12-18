@@ -874,7 +874,7 @@ function applyTheme(theme) {
 }
 
 const TM_PREF_DEFAULTS = {
-    showStatCards: true, compactStatCards: false, showEntrypoints: true,
+    showStatCards: true, compactStatCards: false, showEntrypoints: true, showPqCard: true,
     showDocsLink: true, showApiLink: false, showShortcutsBtn: true,
     showIpDiagBtn: true, showTraefikBadge: true, showTmBadge: true,
     showLangPicker: true,

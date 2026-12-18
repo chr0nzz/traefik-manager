@@ -139,6 +139,7 @@ body > footer { flex-shrink: 0; }
 .sig-root .sig-wrap { container-type: inline-size; container-name: sigstats; }
 .sig-root .sig-grid { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 .sig-root .sig-grid > .sig-pq-card { grid-column: 1 / -1; }
+html.tm-hide-pq .sig-pq-card { display: none !important; }
 .sig-root .sig-pq-steps { margin: 8px 0 0; padding-inline: 0; }
 .sig-root .sig-pq-steps .sig-key-on > b { color: var(--blue); }
 .sig-root .sig-card { position: relative; min-width: 0; container-type: inline-size; container-name: sigcard; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding-block: 13px 11px; padding-inline: 15px 14px; transition: border-color .12s, box-shadow .12s; }

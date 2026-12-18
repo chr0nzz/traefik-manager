@@ -74,7 +74,7 @@ OPTIONAL_TABS = ['dashboard', 'routemap', 'docker', 'kubernetes', 'swarm', 'noma
 
 
 UI_PREF_BOOLS = (
-    'showStatCards', 'compactStatCards', 'showEntrypoints',
+    'showStatCards', 'compactStatCards', 'showEntrypoints', 'showPqCard',
     'showDocsLink', 'showApiLink', 'showShortcutsBtn', 'showIpDiagBtn',
     'showTraefikBadge', 'showTmBadge', 'showRouteIcons', 'logsAutoRefresh',
     'showLangPicker',

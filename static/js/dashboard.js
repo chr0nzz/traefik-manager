@@ -718,6 +718,7 @@ function _sdPqPaint() {
 
 async function _sdPqLoad() {
     const key = _sdPqKey();
+    if (typeof tmPref === 'function' && tmPref('showPqCard') === false) return;
     if (_sdPq.busy || (_sdPq.key === key && Date.now() - _sdPq.at < SD_PQ_TTL)) return;
     if (typeof parseLogLine !== 'function' || typeof pqShare !== 'function') return;
     _sdPq.busy = true;
