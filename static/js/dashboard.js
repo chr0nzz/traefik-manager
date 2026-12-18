@@ -645,8 +645,34 @@ function _sdEpRow(ep, info) {
     return `<div class="sig-ep-row" data-health="${health}" tabindex="0" role="button" data-sd="${_esc(go)}"><span class="sig-ep-id"><span class="d-proto ${p.cls} sig-proto">${p.tag}</span><span class="sig-ep-name">${_esc(ep.name)}</span>${_sdEpGlyphs(ep, info)}</span><span class="sig-ep-addr">${_esc(ep.address || '')}</span><span class="sig-ep-strip">${_sdStrip(info.cells, aria, 'sig-strip-xs')}</span><span class="sig-ep-n${info.blind || info.n === 0 ? ' sig-ep-n0' : ''}" title="${info.blind ? th('Router list unavailable') : th('Routers bound, counted from router.using[]')}">${info.blind ? '-' : _sdNum(info.n)}</span><span class="sig-ep-flags">${flagHtml}</span><span class="sig-ep-sub">${facts.length ? facts.map(_esc).join(SD_SEP) : th('no extra configuration')}</span><span class="sig-ep-kind">${_esc(_sdEpKind(ep, info))}</span></div>`;
 }
 
-const SD_PQ_LINES = 500;
 const SD_PQ_TTL = 60000;
+
+function _sdPqSteps() {
+    return (typeof LG_LINE_STEPS !== 'undefined' && Array.isArray(LG_LINE_STEPS) && LG_LINE_STEPS.length) ? LG_LINE_STEPS : [100, 200, 500, 1000];
+}
+
+function _sdPqLines() {
+    const steps = _sdPqSteps();
+    const saved = Number(typeof tmPref === 'function' ? tmPref('pqLines') : NaN);
+    return steps.includes(saved) ? saved : steps[steps.length - 1];
+}
+
+function _sdPqSetLines(n) {
+    const v = Number(n);
+    if (!_sdPqSteps().includes(v)) return;
+    if (typeof tmSetPref === 'function') tmSetPref('pqLines', v);
+    _sdPq.at = 0;
+    _sdPqPaint();
+    _sdPqLoad();
+}
+
+function _sdPqStepsHtml() {
+    const cur = _sdPqLines();
+    return '<span class="sig-pq-steps" role="group" aria-label="' + _esc(t('Log lines')) + '">'
+        + _sdPqSteps().map(v => '<button type="button" class="proto-btn text-xs px-2 py-0.5' + (v === cur ? ' active-http' : '')
+            + '" data-sd="pqlines=' + v + '" aria-pressed="' + (v === cur) + '">' + _esc(tmDigits(v)) + '</button>').join('')
+        + '</span>';
+}
 let _sdPq = { key: null, at: 0, share: null, lines: 0, busy: false };
 
 function _sdPqKey() {
@@ -663,6 +689,7 @@ function _sdPqHtml() {
     return '<article class="sig-card sig-pq-card" data-health="' + (s.classic ? 'warn' : 'up') + '" style="--tm-accent:var(--purple)">'
          + '<div class="sig-head"><span class="sig-ic"><i class="ph-fill ph-shield-check"></i></span>'
          + '<span class="sig-title">' + _esc(t('Post-quantum')) + '</span>'
+         + _sdPqStepsHtml()
          + '<button type="button" class="sig-explore" data-sd="tab=logs">' + _esc(tc('button', 'Explore')) + ' <i class="ph-bold ph-arrow-right"></i></button></div>'
          + '<div class="sig-metric"><span class="sig-total">' + _sdNum(s.pct) + '%</span><span class="sig-flags">' + flags + '</span></div>'
          + '<div class="sig-sub"><span class="sig-sub-main">'
@@ -685,8 +712,9 @@ async function _sdPqLoad() {
     if (_sdPq.busy || (_sdPq.key === key && Date.now() - _sdPq.at < SD_PQ_TTL)) return;
     if (typeof parseLogLine !== 'function' || typeof pqShare !== 'function') return;
     _sdPq.busy = true;
+    const want = _sdPqLines();
     try {
-        const res = await agentFetch('/api/traefik/logs?lines=' + SD_PQ_LINES);
+        const res = await agentFetch('/api/traefik/logs?lines=' + want);
         let data = {};
         try { data = await res.json() || {}; } catch (_) {}
         if (key !== _sdPqKey()) return;
@@ -698,6 +726,7 @@ async function _sdPqLoad() {
         _sdPq = { key, at: Date.now(), share: null, lines: 0, busy: false };
     } finally {
         _sdPq.busy = false;
+        if (want !== _sdPqLines()) { _sdPq.at = 0; _sdPqLoad(); }
     }
 }
 
@@ -712,6 +741,7 @@ function _sdGo(spec) {
         if (_sdModel) _sdRender(_sdModel);
         return;
     }
+    if (p.pqlines) { _sdPqSetLines(p.pqlines); return; }
     if (p.pq && typeof _logFacet !== 'undefined') _logFacet.pq = p.pq === 'classic' ? 'classic' : 'pq';
     if (p.tab && typeof switchTab === 'function') switchTab(p.tab);
     if (p.proto && typeof filterProto === 'function') filterProto(p.proto);

@@ -84,6 +84,7 @@ UI_PREF_SCOPES = ('statBarScope',)
 UI_PREF_LAYOUTS = ('layoutMode',)
 UI_PREF_DENSITY = ('dashPodDensity',)
 UI_PREF_PLACEMENTS = ('staticPlacement',)
+UI_PREF_LINES = ('logLines', 'pqLines')
 STATIC_SECTION_KEYS = ('entrypoints', 'resolvers', 'providers', 'api', 'log', 'observability', 'system', 'plugins')
 SETTINGS_SECTION_KEYS = ('connection', 'routes', 'system', 'auth', 'backups', 'ui',
                          'notifications', 'agents', 'agent-keys', 'about')
@@ -93,7 +94,7 @@ UI_PREF_SECTION_ALLOW = {
 }
 UI_PREF_SECTION_LISTS = tuple(UI_PREF_SECTION_ALLOW)
 UI_PREF_KEYS = (UI_PREF_BOOLS + UI_PREF_VIEWS + UI_PREF_SCOPES + UI_PREF_DENSITY
-                + UI_PREF_LAYOUTS + UI_PREF_PLACEMENTS + UI_PREF_SECTION_LISTS)
+                + UI_PREF_LAYOUTS + UI_PREF_PLACEMENTS + UI_PREF_LINES + UI_PREF_SECTION_LISTS)
 
 
 LOG_LINE_STEPS_DEFAULT = (100, 200, 500, 1000)
@@ -185,6 +186,13 @@ def sanitize_ui_prefs(prefs) -> dict:
         if k in prefs:
             v = str(prefs[k]).strip().lower()
             if v in ('off', 'settings', 'tab'):
+                out[k] = v
+    for k in UI_PREF_LINES:
+        if k in prefs:
+            v = prefs[k]
+            if isinstance(v, str) and _STEP_RE.match(v.strip()):
+                v = int(v.strip())
+            if isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= LOG_LINE_MAX:
                 out[k] = v
     for k, allowed in UI_PREF_SECTION_ALLOW.items():
         if k in prefs and isinstance(prefs[k], list):

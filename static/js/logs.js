@@ -25,7 +25,12 @@ function _lgCleanSteps(steps) {
 }
 
 let LG_LINE_STEPS = _lgCleanSteps(window.TM_LOG_LINE_STEPS);
-_currentLogLines = LG_LINE_STEPS[0];
+_currentLogLines = _lgSavedLines();
+
+function _lgSavedLines() {
+    const saved = Number(typeof tmPref === 'function' ? tmPref('logLines') : NaN);
+    return LG_LINE_STEPS.includes(saved) ? saved : LG_LINE_STEPS[0];
+}
 
 function _lgPaintSteps() {
     const box = document.getElementById('logLineSteps');
@@ -54,6 +59,7 @@ function lgSetLineSteps(steps) {
 
 function setLogLines(n) {
     _currentLogLines = n;
+    if (typeof tmSetPref === 'function') tmSetPref('logLines', n);
     LG_LINE_STEPS.forEach(v => {
         document.getElementById('log-' + v)?.classList.toggle('active-http', v === n);
     });
