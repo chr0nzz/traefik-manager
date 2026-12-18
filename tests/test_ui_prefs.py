@@ -207,3 +207,10 @@ def test_line_counts_are_saved_on_the_server(client):
     assert saved['logLines'] == 200 and saved['pqLines'] == 1000
     post_json(client, '/api/settings/ui', {'ui_prefs': {'pqLines': 999999}})
     assert client.get('/api/settings/ui').get_json()['ui_prefs']['pqLines'] == 1000
+
+
+def test_the_line_count_steps_are_readable_by_the_apps(client, anon_client):
+    assert client.get('/api/settings/ui').get_json()['log_line_steps'] == [100, 200, 500, 1000]
+    post_json(client, '/api/settings/log-lines', {'steps': [250, 1000, 5000, 20000]})
+    assert client.get('/api/settings/ui').get_json()['log_line_steps'] == [250, 1000, 5000, 20000]
+    assert anon_client.get('/api/settings/ui').status_code in (302, 401)

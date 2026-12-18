@@ -804,8 +804,10 @@ A failed test returns `"ok": false` with an `error` that names the cause, such a
 Display preferences stored server-side, so they follow the user across browsers and devices.
 
 ```json
-{ "ok": true, "ui_prefs": { "showApiLink": true, "svcViewMode": "list" } }
+{ "ok": true, "ui_prefs": { "showApiLink": true, "pqLines": 1000 }, "log_line_steps": [100, 200, 500, 1000] }
 ```
+
+`log_line_steps` is the four line count buttons from **Settings - System Monitoring - Logs**.
 
 ---
 

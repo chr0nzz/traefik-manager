@@ -5668,7 +5668,9 @@ def api_save_tabs():
 def api_ui_prefs():
     existing = load_settings()
     if request.method == 'GET':
-        return jsonify({'ok': True, 'ui_prefs': existing.get('ui_prefs', {})})
+        steps, _err = _settings.parse_log_line_steps(existing.get('log_line_steps'))
+        return jsonify({'ok': True, 'ui_prefs': existing.get('ui_prefs', {}),
+                        'log_line_steps': steps or list(_settings.LOG_LINE_STEPS_DEFAULT)})
     data = request.get_json(silent=True) or {}
     incoming = data.get('ui_prefs', data)
     if not isinstance(incoming, dict):
