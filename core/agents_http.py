@@ -76,6 +76,36 @@ def targets_cert_change(agent: dict, path: str) -> bool:
     return _sent_path_matches(agent, path, _names_cert_change)
 
 
+def _has_dot_segment(path: str) -> bool:
+    cleaned = re.sub(r'[\x00-\x20\x7f]', '', path)
+    for text in (path, cleaned):
+        for segment in re.split(r'[/\\]', text):
+            if segment.split(';', 1)[0] in ('.', '..'):
+                return True
+    return False
+
+
+def leaves_api(agent: dict, path: str) -> bool:
+    text = path
+    for _ in range(_DECODE_ROUNDS):
+        if _has_dot_segment(text):
+            return True
+        decoded = unquote(text)
+        if decoded == text:
+            break
+        text = decoded
+    else:
+        return True
+    base = str(agent.get('url', '')).rstrip('/')
+    try:
+        sent = urlsplit(requests.Request('GET', base + '/' + path.lstrip('/')).prepare().url).path
+    except (ValueError, requests.exceptions.RequestException):
+        return True
+    if not sent.startswith(urlsplit(base).path.rstrip('/') + '/api/'):
+        return True
+    return _sent_path_matches(agent, path, _has_dot_segment)
+
+
 def targets_agent_keys(agent: dict, path: str) -> bool:
     return _sent_path_matches(agent, path, _names_agent_keys)
 
