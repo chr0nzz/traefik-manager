@@ -2031,6 +2031,8 @@ function applyUiPrefs() {
     html.classList.toggle('tm-hide-stats', !showStats);
     html.classList.toggle('tm-compact-stats', compact);
     html.classList.toggle('tm-hide-entrypoints', !_uiPref('showEntrypoints'));
+    html.classList.toggle('tm-hide-pq', !_uiPref('showPqCard'));
+    if (_uiPref('showPqCard') && typeof _sdPqLoad === 'function') _sdPqLoad();
     const _act = document.querySelector('.tab-content.active');
     html.classList.toggle('tm-stats-here', !!_act && _statTabSet().has(_act.id.replace(/^tab-/, '')));
     const _pref = tmPref('layoutMode');
@@ -2073,6 +2075,8 @@ function loadUiTogglesIntoModal() {
     const sh = document.getElementById('toggle-shortcuts-btn');
     if (sc) sc.classList.toggle('on', _uiPref('showStatCards'));
     if (ep) ep.classList.toggle('on', _uiPref('showEntrypoints'));
+    const pqt = document.getElementById('toggle-ui-pq');
+    if (pqt) pqt.classList.toggle('on', _uiPref('showPqCard'));
     if (cs) cs.classList.toggle('on', tmPref('compactStatCards'));
     if (sh) sh.classList.toggle('on', tmPref('showShortcutsBtn'));
     const ipd = document.getElementById('toggle-ipdiag-btn');

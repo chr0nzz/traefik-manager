@@ -93,6 +93,20 @@ const run = async () => {
     check(hit('pq', 'X25519MLKEM768') && !hit('pq', 'X25519') && !hit('pq', ''), 'pq filter', '');
     check(hit('classic', 'X25519') && !hit('classic', 'X25519MLKEM768') && !hit('classic', ''), 'classic filter ignores plain HTTP', '');
 
+    const store = {};
+    const dctx = { LG_LINE_STEPS: [100, 200, 500, 5000], tmPref: k => store[k] };
+    vm.createContext(dctx);
+    vm.runInContext(grab('dashboard.js', 'function _sdPqSteps('), dctx);
+    vm.runInContext(grab('dashboard.js', 'function _sdPqLines('), dctx);
+    vm.runInContext('this.lines = _sdPqLines;', dctx);
+    check(dctx.lines() === 5000, 'the card starts at the largest step', dctx.lines());
+    store.pqLines = 200;
+    check(dctx.lines() === 200, 'a saved step is used', dctx.lines());
+    store.pqLines = 999999;
+    check(dctx.lines() === 5000, 'a saved value that is not a step falls back to the largest', dctx.lines());
+    store.pqLines = '1e3';
+    check(dctx.lines() === 5000, 'a tampered value falls back', dctx.lines());
+
     if (fails) process.exit(1);
     console.log('post-quantum: all checks passed');
 };

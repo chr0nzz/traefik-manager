@@ -85,7 +85,7 @@ Colour is rationed: a healthy install is almost monochrome, so anything coloured
 
 The HTTP routers card also counts routes whose backend the background reachability check found down, as **unreachable**, and routes with only some backend servers answering, as **degraded**, alongside what Traefik itself reports. Click either count to filter the Routes tab to those routes. Entry point rows and the Dashboard pod headers count both the same way.
 
-Once the JSON access log carries `TLSCurve` (Traefik 3.8.3+), a **Post-quantum** card under the four cards shows the share of TLS requests with a post-quantum key exchange. See [Post-quantum TLS](post-quantum.md).
+Once the JSON access log carries `TLSCurve` (Traefik 3.8.3+), a **Post-quantum** card under the four cards shows the share of TLS requests with a post-quantum key exchange, over a log line count you pick on the card. Hide it with **Settings - Interface - Dashboard - Show post-quantum card**. See [Post-quantum TLS](post-quantum.md).
 
 Choose which of the four tabs show it under **Settings - Interface - Dashboard - Show on**, and switch to a denser layout with **Compact stat cards**. The [Logs](tab-logs.md) and [CrowdSec](tab-crowdsec.md) analytics panels use the same visual language.
 

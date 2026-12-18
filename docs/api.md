@@ -804,8 +804,10 @@ A failed test returns `"ok": false` with an `error` that names the cause, such a
 Display preferences stored server-side, so they follow the user across browsers and devices.
 
 ```json
-{ "ok": true, "ui_prefs": { "showApiLink": true, "svcViewMode": "list" } }
+{ "ok": true, "ui_prefs": { "showApiLink": true, "pqLines": 1000 }, "log_line_steps": [100, 200, 500, 1000] }
 ```
+
+`log_line_steps` is the four line count buttons from **Settings - System Monitoring - Logs**.
 
 ---
 
@@ -819,9 +821,11 @@ Update one or more preferences. Keys not sent keep their current value. A bare o
 
 | Key | Values |
 |---|---|
-| `showStatCards`, `compactStatCards`, `showEntrypoints`, `showDocsLink`, `showApiLink`, `showShortcutsBtn`, `showIpDiagBtn`, `showTraefikBadge`, `showTmBadge`, `showRouteIcons`, `logsAutoRefresh` | boolean |
+| `showStatCards`, `compactStatCards`, `showEntrypoints`, `showPqCard`, `showDocsLink`, `showApiLink`, `showShortcutsBtn`, `showIpDiagBtn`, `showTraefikBadge`, `showTmBadge`, `showRouteIcons`, `logsAutoRefresh` | boolean |
 | `routeViewMode`, `mwViewMode`, `svcViewMode` | `grid` or `list` |
 | `statBarScope` | `all` (stat cards on every tab) or `dashboard` |
+| `logLines` | Lines the Logs tab loads: one of the four line count buttons |
+| `pqLines` | Lines the Dashboard Post-quantum card reads: one of the four line count buttons |
 | `layoutMode` | `fluid` or `fixed` (`modern`/`classic` still accepted as aliases) |
 | `dashPodDensity` | `list` or `icons` |
 | `staticPlacement` | `off`, `settings` or `tab` - where the Static Config editor appears |

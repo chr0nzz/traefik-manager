@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-17 12:30-0500\n"
+"POT-Creation-Date: 2026-12-18 09:41-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/traefik-manager/"
@@ -6585,6 +6585,10 @@ msgid "Log line counts saved"
 msgstr ""
 
 #. Used in the browser
+msgid "Log lines"
+msgstr ""
+
+#. Used in the browser
 msgid "Log request failed"
 msgstr "Log-Anfrage fehlgeschlagen"
 
@@ -11036,6 +11040,10 @@ msgctxt "column"
 msgid "Share"
 msgstr "Anteil"
 
+msgid ""
+"Share of TLS requests with a post-quantum key exchange, below the stat cards"
+msgstr ""
+
 #. Used in the browser
 msgid "Show"
 msgstr ""
@@ -11133,6 +11141,9 @@ msgstr "Nur Ban-Decisions in der Decisions-Ansicht anzeigen"
 #. Used in the browser
 msgid "Show only captcha decisions"
 msgstr "Nur Captcha-Decisions anzeigen"
+
+msgid "Show post-quantum card"
+msgstr ""
 
 msgid "Show stat cards"
 msgstr "Statistikkarten anzeigen"
@@ -15501,6 +15512,11 @@ msgstr "lokales Plugin"
 #. Used in the browser
 msgid "local plugin, loaded from disk"
 msgstr "lokales Plugin, von der Festplatte geladen"
+
+#. Used in the browser
+msgctxt "label"
+msgid "log lines"
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format

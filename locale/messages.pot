@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-17 12:30-0500\n"
+"POT-Creation-Date: 2026-12-18 09:41-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6068,6 +6068,10 @@ msgid "Log line counts saved"
 msgstr ""
 
 #. Used in the browser
+msgid "Log lines"
+msgstr ""
+
+#. Used in the browser
 msgid "Log request failed"
 msgstr ""
 
@@ -10115,6 +10119,11 @@ msgctxt "column"
 msgid "Share"
 msgstr ""
 
+msgid ""
+"Share of TLS requests with a post-quantum key exchange, below the stat "
+"cards"
+msgstr ""
+
 #. Used in the browser
 msgid "Show"
 msgstr ""
@@ -10206,6 +10215,9 @@ msgstr ""
 
 #. Used in the browser
 msgid "Show only captcha decisions"
+msgstr ""
+
+msgid "Show post-quantum card"
 msgstr ""
 
 msgid "Show stat cards"
@@ -14077,6 +14089,11 @@ msgstr ""
 
 #. Used in the browser
 msgid "local plugin, loaded from disk"
+msgstr ""
+
+#. Used in the browser
+msgctxt "label"
+msgid "log lines"
 msgstr ""
 
 #. Used in the browser

@@ -541,7 +541,7 @@ Display preferences, stored here rather than in the browser so they follow you a
 
 | Key | Values | Default |
 |---|---|---|
-| `showStatCards`, `compactStatCards`, `showEntrypoints` | boolean | `true`, `false`, `true` |
+| `showStatCards`, `compactStatCards`, `showEntrypoints`, `showPqCard` | boolean | `true`, `false`, `true`, `true` |
 | `layoutMode` | `fluid` \| `fixed` | `fluid` - fills the screen, or capped width |
 | `staticPlacement` | `off` \| `settings` \| `tab` | Where the Static Config editor lives. Unset follows `visible_tabs.static` |
 | `dashPodDensity` | `list` \| `icons` | `list` - dashboard categories as rows with domains, or a compact grid of app icons |
