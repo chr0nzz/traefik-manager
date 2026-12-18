@@ -1,7 +1,6 @@
 import hashlib
 import http.server
 import json
-import logging
 import threading
 import time
 from datetime import datetime, timedelta, timezone
@@ -171,13 +170,16 @@ def test_a_missing_code_does_not_reveal_the_password(two_factor, world):
 
 
 @pytest.mark.parametrize('action', KEY_ACTIONS)
-def test_an_api_key_without_confirmation_still_works_and_is_logged(world, action, caplog):
+def test_an_api_key_without_confirmation_is_refused(world, action):
     before = _state(world)
-    with caplog.at_level(logging.WARNING, logger='traefik-manager'):
-        r = _call(_keyed(), action, key=True)
-    assert r.status_code == 200, r.get_data(as_text=True)
-    assert _state(world) != before
-    assert any(action in m and 'without confirmation' in m for m in caplog.messages)
+    body = _refused(_call(_keyed(), action, key=True), 'confirm_required')
+    assert body['confirm']['required'] is True
+    assert _state(world) == before
+
+
+def test_api_keys_are_told_confirmation_is_required(world):
+    r = _keyed().get('/api/auth/apikey/status', headers={'X-Api-Key': KEY})
+    assert r.get_json()['confirm']['required'] is True
 
 
 @pytest.mark.parametrize('action', KEY_ACTIONS)
@@ -207,15 +209,6 @@ def test_api_keys_stay_refused_where_they_were(world, action):
     r = _call(_keyed(), action, {'confirm_password': CONFIRM_PASSWORD}, key=True)
     assert r.status_code == 403
     assert _state(world) == before
-
-
-@pytest.mark.parametrize('action', KEY_ACTIONS)
-def test_the_switch_for_the_next_release_requires_it_from_api_keys(world, action, monkeypatch):
-    monkeypatch.setattr(confirm_mod, 'API_KEYS_MUST_CONFIRM', True)
-    before = _state(world)
-    _refused(_call(_keyed(), action, key=True), 'confirm_required')
-    assert _state(world) == before
-    assert _call(_keyed(), action, {'confirm_password': CONFIRM_PASSWORD}, key=True).status_code == 200
 
 
 @pytest.mark.parametrize('action', ALL)
@@ -262,11 +255,23 @@ def test_a_password_session_is_not_confirmed_by_a_recent_sign_in(world):
 
 
 @pytest.mark.parametrize('action', KEY_ACTIONS)
-def test_oidc_only_api_keys_work_without_confirmation_until_required(oidc_only, world, action, monkeypatch):
-    assert _call(_keyed(), action, key=True).status_code == 200
-    _refused(_call(_keyed(), action, {'confirm_password': CONFIRM_PASSWORD}, key=True), 'confirm_unavailable')
-    monkeypatch.setattr(confirm_mod, 'API_KEYS_MUST_CONFIRM', True)
+def test_oidc_only_api_keys_cannot_confirm(oidc_only, world, action):
+    before = _state(world)
     _refused(_call(_keyed(), action, key=True), 'confirm_unavailable')
+    _refused(_call(_keyed(), action, {'confirm_password': CONFIRM_PASSWORD}, key=True), 'confirm_unavailable')
+    assert _state(world) == before
+
+
+@pytest.mark.parametrize('path', ['/api/auth/otp/setup', '/api/auth/otp/enable'])
+def test_api_keys_cannot_turn_on_two_factor(world, path):
+    c = _keyed()
+    before = settings_mod.load_settings(fresh=True)
+    for _ in range(2):
+        r = c.post(path, json={'code': '000000', 'confirm_password': CONFIRM_PASSWORD}, headers={'X-Api-Key': KEY})
+        assert r.status_code == 403, r.get_data(as_text=True)
+        assert 'secret' not in (r.get_json() or {})
+    after = settings_mod.load_settings(fresh=True)
+    assert (after['otp_enabled'], after['otp_secret']) == (before['otp_enabled'], before['otp_secret'])
 
 
 @pytest.mark.parametrize('action', ALL)
@@ -335,7 +340,7 @@ def test_wrong_confirmations_are_rate_limited_per_address(world):
     _refused(_call(c, 'apikey_create', {'confirm_password': CONFIRM_PASSWORD}), 'confirm_rate_limited', 429)
     _refused(_call(c, 'agent_create', {'confirm_password': CONFIRM_PASSWORD}), 'confirm_rate_limited', 429)
     _refused(_call(c, 'apikey_create'), 'confirm_required')
-    assert _call(_keyed('198.51.100.7'), 'apikey_create', key=True).status_code == 200
+    _refused(_call(_keyed('198.51.100.7'), 'apikey_create', key=True), 'confirm_required')
     assert _call(_session('198.51.100.8'), 'apikey_create', {'confirm_password': CONFIRM_PASSWORD}).status_code == 200
 
 
@@ -369,7 +374,7 @@ def test_wrong_codes_share_the_two_factor_limit(two_factor, world, monkeypatch):
 def test_the_capability_is_published_for_api_keys(world):
     body = _keyed().get('/api/auth/apikey/status', headers={'X-Api-Key': KEY}).get_json()
     info = body['confirm']
-    assert info['version'] == 1 and info['required'] is False and info['password'] is True
+    assert info['version'] == 1 and info['required'] is True and info['password'] is True
     assert info['otp'] is False and info['recent_sign_in'] is False
     assert set(info['actions']) == set(ALL) | {'oidc_change'}
 
@@ -381,7 +386,7 @@ def test_the_capability_reports_two_factor(two_factor, world):
 
 def test_the_capability_for_oidc_only(oidc_only, world):
     info = _keyed().get('/api/auth/apikey/status', headers={'X-Api-Key': KEY}).get_json()['confirm']
-    assert info['password'] is False and info['recent_sign_in'] is False and info['required'] is False
+    assert info['password'] is False and info['recent_sign_in'] is False and info['required'] is True
     info = _oidc_session(10).get('/api/auth/apikey/status').get_json()['confirm']
     assert info['recent_sign_in'] is True and info['required'] is True
 

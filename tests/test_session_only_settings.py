@@ -58,8 +58,10 @@ def test_a_key_still_reads_oidc_and_tests_a_provider(keyed):
 
 
 @pytest.mark.parametrize('path', ['/api/auth/otp/disable', '/api/auth/apikey/generate'])
-def test_mobile_endpoints_still_accept_a_key(keyed, path):
-    assert keyed.post(path, json={'device_name': 'phone'}, headers=HEADERS).status_code != 403
+def test_mobile_endpoints_accept_a_key_with_confirmation(keyed, path, confirm_password):
+    r = keyed.post(path, json={'device_name': 'phone'}, headers=HEADERS)
+    assert r.status_code == 403 and r.get_json()['code'] == 'confirm_required'
+    assert keyed.post(path, json={'device_name': 'phone', **confirm_password}, headers=HEADERS).status_code != 403
 
 
 def test_a_session_still_saves(keyed, client, confirm_password):

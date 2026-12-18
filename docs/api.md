@@ -10,7 +10,7 @@ Every TM instance has a built-in API reference with live **Try It** at `/api`, o
 
 ## Authentication
 
-**API key** *(recommended)* - generate a key in **Settings → Authentication → API Keys** and pass it as a header. API keys bypass CSRF checks entirely. Turning sign-in on or off, the external auth acknowledgement and saving OIDC need a session.
+**API key** *(recommended)* - generate a key in **Settings → Authentication → API Keys** and pass it as a header. API keys bypass CSRF checks entirely. Turning sign-in on or off, turning 2FA on, the external auth acknowledgement and saving OIDC need a session.
 
 ```
 X-Api-Key: your-api-key
@@ -72,7 +72,7 @@ These actions take a confirmation in the JSON body of the same request:
 |---|---|
 | Browser session, password sign-in | Refused |
 | Browser session, OIDC sign-in | Accepted within 5 minutes of signing in. Later: sign in again, or send the password when password sign-in is on |
-| API key | Accepted and logged. A confirmation that is sent is checked |
+| API key | Refused since v1.17.0. With password sign-in off it cannot confirm (`confirm_unavailable`) |
 | Sign-in off | Accepted, nothing to confirm |
 
 Refusals are `403` with `{ "ok": false, "code": "...", "error": "...", "confirm": {...} }`:
@@ -87,10 +87,6 @@ Refusals are `403` with `{ "ok": false, "code": "...", "error": "...", "confirm"
 Wrong confirmations are limited to 5 per minute per address (`429`, `code` `confirm_rate_limited`) and count towards `LOGIN_FAILURE_LIMIT` and `OTP_FAILURE_LIMIT`. Requests without a confirmation are not counted. TM never forwards the two fields to an agent.
 
 [`GET /api/auth/apikey/status`](#get-api-auth-apikey-status) returns the `confirm` object for the caller. It is missing on versions before v1.16.1.
-
-::: warning Planned for v1.17.0
-API keys will need the confirmation for these actions too. Send it now when `confirm.password` is `true`.
-:::
 
 ---
 
