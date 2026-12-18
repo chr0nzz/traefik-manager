@@ -68,7 +68,7 @@ The panel only ever describes the last N lines of the access log, chosen with th
 
 ### Line count buttons
 
-The four buttons default to 100 / 200 / 500 / 1000. Change them in **Settings - System Monitoring - Logs**, or seed them with [`LOG_LINE_STEPS`](env-vars.md#log-line-steps).
+The four buttons default to 100 / 200 / 500 / 1000, and the Dashboard [Post-quantum](post-quantum.md#post-quantum-share) card uses the same four. The picked count is saved on the server for both. Change them in **Settings - System Monitoring - Logs**, or seed them with [`LOG_LINE_STEPS`](env-vars.md#log-line-steps).
 
 | Limit | Value |
 |---|---|

@@ -822,6 +822,8 @@ Update one or more preferences. Keys not sent keep their current value. A bare o
 | `showStatCards`, `compactStatCards`, `showEntrypoints`, `showDocsLink`, `showApiLink`, `showShortcutsBtn`, `showIpDiagBtn`, `showTraefikBadge`, `showTmBadge`, `showRouteIcons`, `logsAutoRefresh` | boolean |
 | `routeViewMode`, `mwViewMode`, `svcViewMode` | `grid` or `list` |
 | `statBarScope` | `all` (stat cards on every tab) or `dashboard` |
+| `logLines` | Lines the Logs tab loads: one of the four line count buttons |
+| `pqLines` | Lines the Dashboard Post-quantum card reads: one of the four line count buttons |
 | `layoutMode` | `fluid` or `fixed` (`modern`/`classic` still accepted as aliases) |
 | `dashPodDensity` | `list` or `icons` |
 | `staticPlacement` | `off`, `settings` or `tab` - where the Static Config editor appears |
