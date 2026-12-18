@@ -4087,7 +4087,9 @@ def api_setup_test_connection():
 @login_required
 def api_router_detail(protocol, name):
     proto = {'http': 'http', 'tcp': 'tcp', 'udp': 'udp'}.get(protocol.lower(), 'http')
-    return jsonify(traefik_api_get(f'/api/{proto}/routers/{name}') or {})
+    if name in ('.', '..'):
+        return jsonify({'ok': False, 'error': gettext('Invalid router name')}), 400
+    return jsonify(traefik_api_get(f"/api/{proto}/routers/{quote(name, safe='@')}") or {})
 
 @app.route('/api/traefik/plugins')
 @login_required
