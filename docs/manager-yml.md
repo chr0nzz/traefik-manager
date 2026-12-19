@@ -197,7 +197,7 @@ Confirms the open-UI state above is deliberate. When `true` the startup SECURITY
 
 **Type:** string (bcrypt hash) - **Default:** `""`
 
-Managed by the UI (Settings - Authentication) or the [CLI reset command](reset-password.md). Left empty, TM generates a random password on first start and prints it to the container log. To generate a hash manually:
+Managed by the UI (Settings - Authentication) or the [CLI reset command](reset-password.md). Left empty, TM generates a random password on start and prints it to the container log (see [Reset Password](/reset-password#method-3-manual-reset-via-manager-yml)). To generate a hash manually:
 
 ```bash
 python3 -c "import bcrypt; print(bcrypt.hashpw(b'yourpassword', bcrypt.gensalt()).decode())"
@@ -217,11 +217,9 @@ When `true`, a browser signed in with the local password stays on a forced passw
 
 **Type:** boolean - **Default:** `false`
 
-When `true`, opening Traefik Manager asks for a new password and nothing else - the setup wizard is
-skipped and the rest of `manager.yml` is left alone. While it is `true` that page is open to anyone who
-can reach Traefik Manager, so use it promptly. It clears on any password change and on the next
-successful sign-in, by password, two-factor or OIDC. Set by the CLI reset command when run with no password option, or by hand to recover
-from a lost password (see [Reset Password](/reset-password#method-3-manual-reset-via-manager-yml)).
+When `true`, opening Traefik Manager asks for the temporary password and a new password, and nothing else - the setup wizard is
+skipped and the rest of `manager.yml` is left alone. It clears on any password change and on the next
+successful sign-in, by password, two-factor or OIDC. Set by the CLI reset command when run with no password option.
 
 ---
 

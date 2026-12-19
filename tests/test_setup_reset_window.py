@@ -126,7 +126,7 @@ import app as A
 c = A.app.test_client()
 m = re.search(r'name="csrf_token"[^>]*value="([^"]+)"', c.get('/setup').get_data(as_text=True))
 before = A.load_settings()['password_hash']
-r = c.post('/setup', data={'csrf_token': m.group(1) if m else '',
+r = c.post('/setup', data={'csrf_token': m.group(1) if m else '', 'current': 'TempPass123!',
                            'password': 'Recovered1!', 'confirm': 'Recovered1!'})
 print('@@' + json.dumps({
     'recovery_worked': before != A.load_settings()['password_hash'],
