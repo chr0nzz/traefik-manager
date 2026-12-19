@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-18 14:52-0500\n"
+"POT-Creation-Date: 2026-12-18 20:33-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese <https://hosted.weblate.org/projects/traefik-"
@@ -4508,6 +4508,9 @@ msgstr ""
 "Introduzir o nome e o URL deste agente remoto. O URL é o endereço onde o TMA "
 "está acessível a partir desta instância do Traefik Manager."
 
+msgid "Enter the temporary password printed by the reset command."
+msgstr ""
+
 msgid "Enter your password and two-factor code to confirm this action."
 msgstr ""
 
@@ -8775,6 +8778,9 @@ msgctxt "role"
 msgid "Primary"
 msgstr "Principal"
 
+msgid "Printed by the reset command"
+msgstr ""
+
 #. Used in the browser
 msgctxt "label"
 msgid "Priority"
@@ -11873,6 +11879,9 @@ msgstr "Modelo atualizado"
 #. Used in the browser
 msgid "Temporary Redirect"
 msgstr "Redirecionamento temporário"
+
+msgid "Temporary password"
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format

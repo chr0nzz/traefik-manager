@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-18 14:52-0500\n"
+"POT-Creation-Date: 2026-12-18 20:33-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4164,6 +4164,9 @@ msgid ""
 "reachable from this Traefik Manager instance."
 msgstr ""
 
+msgid "Enter the temporary password printed by the reset command."
+msgstr ""
+
 msgid "Enter your password and two-factor code to confirm this action."
 msgstr ""
 
@@ -8076,6 +8079,9 @@ msgctxt "role"
 msgid "Primary"
 msgstr ""
 
+msgid "Printed by the reset command"
+msgstr ""
+
 #. Used in the browser
 msgctxt "label"
 msgid "Priority"
@@ -10926,6 +10932,9 @@ msgstr ""
 
 #. Used in the browser
 msgid "Temporary Redirect"
+msgstr ""
+
+msgid "Temporary password"
 msgstr ""
 
 #. Used in the browser
