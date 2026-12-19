@@ -33,6 +33,13 @@ const SNI = 'GHSA-fh26-gfpp-7xxx';
 const BROTLI = 'GHSA-3rh5-223h-cpwr';
 const TDOT = 'GHSA-9657-c2gv-wjpj';
 const REDACT = 'GHSA-42x2-976f-ph52';
+const TLSHS = 'GHSA-7vpc-68c2-vjw4';
+const AENC = 'GHSA-jh7r-pf92-7jp8';
+const NGINX = 'GHSA-h7j7-gm2j-mq6j';
+const CAFILE = 'GHSA-m3gr-xf9r-m4pm';
+const WASM = 'GHSA-mr26-95m4-7g93';
+const XNS = 'GHSA-wggr-xpvg-397w';
+const TLSPTR = 'GHSA-h422-c34x-hh7w';
 
 const cases = [
     ['2.11.56', CRIT, 'last affected 2.x, critical HTTP/3 advisory outranks the rest'],
@@ -40,9 +47,11 @@ const cases = [
     ['2.11.58', FAPOOL, 'last 2.x hit only by the 2.11.60 advisory'],
     ['2.11.59', FAPOOL, 'last 2.x before the ForwardAuth pool fix'],
     ['2.11.60', NEGLEAK, 'last 2.x before the Negotiate transport leak fix'],
-    ['2.11.61', TDOT, 'last 2.x hit only by the trailing-dot TLS options advisory'],
-    ['2.11.63', TDOT, 'last 2.x before the trailing-dot TLS options fix'],
-    ['2.11.64', null, 'patched 2.x'],
+    ['2.11.61', TLSHS, 'last 2.x past the Negotiate leak is hit by the TLS handshake advisory, which outranks the medium ones'],
+    ['2.11.63', TLSHS, 'last 2.x before the trailing-dot TLS options fix'],
+    ['2.11.64', TLSHS, '2.11.64 is hit by the December advisories'],
+    ['2.11.66', TLSHS, 'last 2.x before the TLS handshake fix'],
+    ['2.11.67', null, 'patched 2.x'],
     ['3.7.12',  CRIT, 'last 3.x hit by the critical one'],
     ['3.7.13',  NEGO, 'last 3.x hit by the 3.7.14 advisories'],
     ['3.7.14',  FAPOOL, 'first 3.x past the 3.7.14 advisories is still hit by the ForwardAuth pool'],
@@ -50,8 +59,12 @@ const cases = [
     ['3.7.16',  NEGLEAK, 'last 3.x before the Negotiate transport leak fix'],
     ['3.7.17',  BROTLI, 'first 3.x past the Negotiate leak is still hit by the Brotli advisory, which outranks the two medium ones'],
     ['3.7.19',  BROTLI, 'last 3.x before the 3.7.20 advisories'],
-    ['3.7.20',  null, 'current 3.7 is clean'],
-    ['3.8.0',   null, '3.8.0 is clean'],
+    ['3.7.20',  TLSHS, '3.7.20 is hit by the December advisories'],
+    ['3.7.22',  TLSHS, 'last 3.7 before the TLS handshake fix'],
+    ['3.7.23',  null, 'current 3.7 is clean'],
+    ['3.8.0',   TLSHS, '3.8.0 is hit by the December advisories'],
+    ['3.8.2',   TLSHS, 'last 3.8 before the TLS handshake fix'],
+    ['3.8.3',   null, 'current 3.8 is clean'],
     ['4.0.0',   null, 'later major is clean'],
     ['3.0.0',   CRIT, 'every 3.x before 3.7.13 is hit by the critical one'],
     ['2.10.9',  'CVE-2026-88009', '2.x below 2.11 is only hit by the rootless-target advisory'],
@@ -115,6 +128,39 @@ const rangeChecks = [
     ['2.0.0',  TDOT,    true,  'trailing-dot TLS options bypass covers all of v2 before 2.11.64'],
     ['2.11.64',TDOT,    false, 'trailing-dot TLS options bypass is fixed in 2.11.64'],
     ['3.8.0',  TDOT,    false, '3.8.0 is patched'],
+    ['3.0.1',  AENC,    false, 'Accept-Encoding parsing starts at 3.0.2'],
+    ['3.0.2',  AENC,    true,  'Accept-Encoding parsing starts at 3.0.2'],
+    ['3.7.22', AENC,    true,  'Accept-Encoding parsing is fixed in 3.7.23'],
+    ['3.7.23', AENC,    false, 'Accept-Encoding parsing is fixed in 3.7.23'],
+    ['3.8.2',  AENC,    true,  'Accept-Encoding parsing is fixed in 3.8.3'],
+    ['3.8.3',  AENC,    false, 'Accept-Encoding parsing is fixed in 3.8.3'],
+    ['2.11.66',AENC,    false, 'v2 is not hit by the Accept-Encoding advisory'],
+    ['3.4.9',  NGINX,   false, 'Ingress NGINX auth-url bypass starts at 3.5.0'],
+    ['3.5.0',  NGINX,   true,  'Ingress NGINX auth-url bypass starts at 3.5.0'],
+    ['3.8.3',  NGINX,   false, 'Ingress NGINX auth-url bypass is fixed in 3.8.3'],
+    ['2.0.0',  TLSHS,   true,  'TLS handshake advisory covers all of v2 before 2.11.67'],
+    ['2.11.67',TLSHS,   false, 'TLS handshake advisory is fixed in 2.11.67'],
+    ['3.7.23', TLSHS,   false, 'TLS handshake advisory is fixed in 3.7.23'],
+    ['2.4.9',  CAFILE,  false, 'CA file advisory starts at 2.4.10'],
+    ['2.4.10', CAFILE,  true,  'CA file advisory starts at 2.4.10'],
+    ['2.11.65',CAFILE,  false, 'CA file advisory is fixed in 2.11.65'],
+    ['3.7.20', CAFILE,  true,  'CA file advisory is fixed in 3.7.21'],
+    ['3.7.21', CAFILE,  false, 'CA file advisory is fixed in 3.7.21'],
+    ['3.8.0',  CAFILE,  true,  'CA file advisory is fixed in 3.8.1'],
+    ['3.8.1',  CAFILE,  false, 'CA file advisory is fixed in 3.8.1'],
+    ['3.6.20', WASM,    false, 'WASM mount advisory starts at 3.7.0'],
+    ['3.7.0',  WASM,    true,  'WASM mount advisory starts at 3.7.0'],
+    ['3.8.1',  WASM,    false, 'WASM mount advisory is fixed in 3.8.1'],
+    ['2.11.45',XNS,     false, 'cross-provider namespaces advisory starts at 2.11.46'],
+    ['2.11.46',XNS,     true,  'cross-provider namespaces advisory starts at 2.11.46'],
+    ['3.7.0',  XNS,     false, 'cross-provider namespaces advisory starts at 3.7.1'],
+    ['3.7.1',  XNS,     true,  'cross-provider namespaces advisory starts at 3.7.1'],
+    ['3.8.0',  XNS,     true,  'cross-provider namespaces advisory is fixed in 3.8.1'],
+    ['2.11.49',TLSPTR,  false, 'shared TLS option advisory starts at 2.11.50'],
+    ['2.11.50',TLSPTR,  true,  'shared TLS option advisory starts at 2.11.50'],
+    ['3.7.4',  TLSPTR,  false, 'shared TLS option advisory starts at 3.7.5'],
+    ['3.7.5',  TLSPTR,  true,  'shared TLS option advisory starts at 3.7.5'],
+    ['3.7.21', TLSPTR,  false, 'shared TLS option advisory is fixed in 3.7.21'],
 ];
 
 let failed = 0;
