@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-18 20:53-0500\n"
+"POT-Creation-Date: 2026-12-19 09:54-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -4460,6 +4460,9 @@ msgstr ""
 "نام و URL این ایجنت راه دور را وارد کنید. URL آدرسی است که TMA از این نمونه "
 "Traefik Manager در آن در دسترس است."
 
+msgid "Enter the temporary password printed by the reset command."
+msgstr ""
+
 msgid "Enter your password and two-factor code to confirm this action."
 msgstr ""
 
@@ -8688,6 +8691,9 @@ msgctxt "role"
 msgid "Primary"
 msgstr "اصلی"
 
+msgid "Printed by the reset command"
+msgstr ""
+
 #. Used in the browser
 msgctxt "label"
 msgid "Priority"
@@ -11755,6 +11761,9 @@ msgstr "قالب به‌روزرسانی شد"
 #. Used in the browser
 msgid "Temporary Redirect"
 msgstr "تغییر مسیر موقت"
+
+msgid "Temporary password"
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format

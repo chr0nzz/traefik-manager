@@ -390,9 +390,14 @@
         <form method="POST" action="{{ url_for('setup') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <div class="field">
+                <label for="current">{{ _('Temporary password') }}</label>
+                <input type="password" id="current" name="current" class="input-field"
+                       placeholder="{{ _('Printed by the reset command') }}" autocomplete="current-password" required autofocus>
+            </div>
+            <div class="field">
                 <label for="password">{{ _('New password') }}</label>
                 <input type="password" id="password" name="password" class="input-field"
-                       placeholder="{{ _('At least 8 characters') }}" autocomplete="new-password" required autofocus>
+                       placeholder="{{ _('At least 8 characters') }}" autocomplete="new-password" required>
             </div>
             <div class="field">
                 <label for="confirm">{{ _('Confirm password') }}</label>

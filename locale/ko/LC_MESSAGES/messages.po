@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-18 20:53-0500\n"
+"POT-Creation-Date: 2026-12-19 09:54-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -4381,6 +4381,9 @@ msgstr ""
 "이 원격 에이전트의 이름과 URL을 입력하세요. URL은 이 Traefik Manager 인스턴스"
 "에서 TMA에 접근할 수 있는 주소입니다."
 
+msgid "Enter the temporary password printed by the reset command."
+msgstr ""
+
 msgid "Enter your password and two-factor code to confirm this action."
 msgstr ""
 
@@ -8563,6 +8566,9 @@ msgctxt "role"
 msgid "Primary"
 msgstr "기본"
 
+msgid "Printed by the reset command"
+msgstr ""
+
 #. Used in the browser
 msgctxt "label"
 msgid "Priority"
@@ -11581,6 +11587,9 @@ msgstr "템플릿을 업데이트했습니다"
 #. Used in the browser
 msgid "Temporary Redirect"
 msgstr "임시 리디렉션"
+
+msgid "Temporary password"
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
