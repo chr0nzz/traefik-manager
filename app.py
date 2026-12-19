@@ -3977,6 +3977,7 @@ def api_static_trusted_ips_preview():
 
 
 @app.route('/api/tools/digestauth', methods=['POST'])
+@csrf_protect
 @login_required
 def api_digestauth():
     import hashlib
@@ -3990,6 +3991,7 @@ def api_digestauth():
     return jsonify({'ok': True, 'hash': f'{username}:{realm}:{h}'})
 
 @app.route('/api/tools/htpasswd', methods=['POST'])
+@csrf_protect
 @login_required
 def api_htpasswd():
     import random, string
@@ -4070,6 +4072,7 @@ def _traefik_api_unreachable_error(exc, url):
 
 
 @app.route('/api/setup/test-connection', methods=['POST'])
+@csrf_protect
 @login_required
 def api_setup_test_connection():
     settings = load_settings()
