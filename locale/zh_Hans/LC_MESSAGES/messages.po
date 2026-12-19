@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-18 20:33-0500\n"
+"POT-Creation-Date: 2026-12-19 09:54-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -4271,6 +4271,12 @@ msgid "Entry point"
 msgstr "入口点"
 
 #. Used in the browser
+msgid ""
+"Entry point TLS options are shared between routers, so an option with the "
+"same name from another provider can replace an mTLS option"
+msgstr ""
+
+#. Used in the browser
 #, python-brace-format
 msgid ""
 "Entry point middleware {mws} is prepended into every router on this entry "
@@ -5907,6 +5913,18 @@ msgstr "Kubernetes Gateway"
 #. Used in the browser
 msgid "Kubernetes Ingress"
 msgstr "Kubernetes Ingress"
+
+#. Used in the browser
+msgid ""
+"Kubernetes Ingress NGINX provider: a forged X-Original-URL header bypasses "
+"auth-url external authentication"
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Kubernetes providers: an empty crossProviderNamespaces list allows every "
+"cross-provider reference instead of none"
+msgstr ""
 
 #, python-format
 msgid "LAPI %(status)s: %(error)s"
@@ -11012,6 +11030,12 @@ msgid "TCP middlewares support only ipAllowList and inFlightConn"
 msgstr "TCP 中间件仅支持 ipAllowList 和 inFlightConn"
 
 #. Used in the browser
+msgid ""
+"TCP routers that terminate TLS have no handshake timeout, so unauthenticated "
+"clients can hold connections open"
+msgstr ""
+
+#. Used in the browser
 msgid "TCP servers transport defaults"
 msgstr ""
 
@@ -11306,6 +11330,12 @@ msgstr ""
 "Compress 中间件会为每个进行中的响应保留数 MB 的 Brotli 状态，导致未认证的客户"
 "端可耗尽内存"
 
+#. Used in the browser
+msgid ""
+"The Compress middleware reads Accept-Encoding without a limit, so "
+"unauthenticated clients can exhaust memory"
+msgstr ""
+
 msgid "The CrowdSec alert cache is being refreshed"
 msgstr "正在刷新 CrowdSec 告警缓存"
 
@@ -11521,6 +11551,12 @@ msgid ""
 msgstr "下方的信息流列出的是活动决策，而非引发它们的告警"
 
 msgid "The file is not a map of sections, so nothing in it is shown"
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"The file provider turns off client certificate authentication when a CA file "
+"cannot be read"
 msgstr ""
 
 #. Used in the browser
@@ -13178,6 +13214,12 @@ msgstr ""
 msgctxt "heading"
 msgid "Visualizations"
 msgstr "可视化"
+
+#. Used in the browser
+msgid ""
+"WASM plugin mounts follow symbolic links and give the plugin access to the "
+"host filesystem"
+msgstr ""
 
 #. Used in the browser
 msgid "Warning"
