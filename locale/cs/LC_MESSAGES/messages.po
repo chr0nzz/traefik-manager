@@ -6055,6 +6055,9 @@ msgstr "Neplatná URL"
 msgid "Invalid YAML: %(error)s"
 msgstr "Neplatný YAML: %(error)s"
 
+msgid "Invalid agent path"
+msgstr ""
+
 msgid "Invalid code - please try again."
 msgstr "Neplatný kód, zkuste to znovu."
 

@@ -6120,6 +6120,9 @@ msgstr "Недопустимый URL"
 msgid "Invalid YAML: %(error)s"
 msgstr "Недопустимый YAML: %(error)s"
 
+msgid "Invalid agent path"
+msgstr ""
+
 msgid "Invalid code - please try again."
 msgstr "Неверный код: попробуйте ещё раз."
 

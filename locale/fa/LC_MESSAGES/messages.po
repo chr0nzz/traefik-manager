@@ -5988,6 +5988,9 @@ msgstr "URL نامعتبر"
 msgid "Invalid YAML: %(error)s"
 msgstr "YAML نامعتبر: %(error)s"
 
+msgid "Invalid agent path"
+msgstr ""
+
 msgid "Invalid code - please try again."
 msgstr "کد نامعتبر - لطفاً دوباره تلاش کنید."
 

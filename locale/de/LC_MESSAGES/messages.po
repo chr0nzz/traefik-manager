@@ -6073,6 +6073,9 @@ msgstr "Ungültige URL"
 msgid "Invalid YAML: %(error)s"
 msgstr "Ungültiges YAML: %(error)s"
 
+msgid "Invalid agent path"
+msgstr ""
+
 msgid "Invalid code - please try again."
 msgstr "Ungültiger Code - bitte versuche es erneut."
 

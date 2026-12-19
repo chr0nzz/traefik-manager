@@ -9458,6 +9458,9 @@ def api_agents_proxy(agent_id, path):
         elif request.data:
             kwargs['data'] = request.data
         agent_path = '/api/' + path.lstrip('/')
+        if _agen.leaves_api(agent, agent_path):
+            logger.warning(f"Agent proxy path refused from {request.remote_addr}")
+            return jsonify({'ok': False, 'error': gettext('Invalid agent path')}), 400
         targets_keys = _agen.targets_agent_keys(agent, agent_path)
         if _check_api_key() and targets_keys:
             logger.warning(f"API key request for agent keys refused from {request.remote_addr}")

@@ -5887,6 +5887,9 @@ msgstr "잘못된 URL"
 msgid "Invalid YAML: %(error)s"
 msgstr "잘못된 YAML: %(error)s"
 
+msgid "Invalid agent path"
+msgstr ""
+
 msgid "Invalid code - please try again."
 msgstr "코드가 잘못되었습니다 - 다시 시도하세요."
 

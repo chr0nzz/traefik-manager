@@ -6040,6 +6040,9 @@ msgstr "Ongeldige URL"
 msgid "Invalid YAML: %(error)s"
 msgstr "Ongeldige YAML: %(error)s"
 
+msgid "Invalid agent path"
+msgstr ""
+
 msgid "Invalid code - please try again."
 msgstr "Ongeldige code - probeer het opnieuw."
 

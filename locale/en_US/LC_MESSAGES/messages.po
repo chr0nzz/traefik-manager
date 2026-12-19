@@ -5572,6 +5572,9 @@ msgstr ""
 msgid "Invalid YAML: %(error)s"
 msgstr ""
 
+msgid "Invalid agent path"
+msgstr ""
+
 msgid "Invalid code - please try again."
 msgstr ""
 

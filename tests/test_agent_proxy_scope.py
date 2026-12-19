@@ -60,7 +60,7 @@ def test_a_key_never_reaches_the_agent_keys(agent, anon_client, path):
     for method in ('get', 'post', 'delete'):
         r = getattr(anon_client, method)(f'/api/agents/proxy/a1/{path}', headers=HEADERS)
         if not agent.hits:
-            assert r.status_code in (403, 404, 308)
+            assert r.status_code in (400, 403, 404, 308)
     assert agent.hits == [], f'{path} was sent as {agent.hits}'
 
 

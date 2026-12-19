@@ -5714,6 +5714,9 @@ msgstr "无效的 URL"
 msgid "Invalid YAML: %(error)s"
 msgstr "无效的 YAML：%(error)s"
 
+msgid "Invalid agent path"
+msgstr ""
+
 msgid "Invalid code - please try again."
 msgstr "验证码无效，请重试。"
 
