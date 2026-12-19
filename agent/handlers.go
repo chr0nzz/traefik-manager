@@ -74,6 +74,10 @@ func (a *App) routerDetailHandler(w http.ResponseWriter, r *http.Request, rest s
 		jsonErrorCode(w, "router_name_required", nil, "router name is required", http.StatusBadRequest)
 		return
 	}
+	if parts[1] == "." || parts[1] == ".." {
+		jsonErrorCode(w, "router_name_invalid", nil, "invalid router name", http.StatusBadRequest)
+		return
+	}
 	proto := strings.ToLower(parts[0])
 	if proto != "http" && proto != "tcp" && proto != "udp" {
 		proto = "http"
