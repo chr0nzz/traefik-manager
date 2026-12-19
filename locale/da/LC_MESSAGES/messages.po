@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-18 14:52-0500\n"
+"POT-Creation-Date: 2026-12-18 20:33-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -4461,6 +4461,9 @@ msgstr ""
 "Indtast navn og URL for denne fjernagent. URL'en er der, hvor TMA kan nås "
 "fra denne Traefik Manager-instans."
 
+msgid "Enter the temporary password printed by the reset command."
+msgstr ""
+
 msgid "Enter your password and two-factor code to confirm this action."
 msgstr ""
 
@@ -8688,6 +8691,9 @@ msgctxt "role"
 msgid "Primary"
 msgstr "Primær"
 
+msgid "Printed by the reset command"
+msgstr ""
+
 #. Used in the browser
 msgctxt "label"
 msgid "Priority"
@@ -11746,6 +11752,9 @@ msgstr "Skabelon opdateret"
 #. Used in the browser
 msgid "Temporary Redirect"
 msgstr "Midlertidig omdirigering"
+
+msgid "Temporary password"
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format

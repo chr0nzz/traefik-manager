@@ -438,14 +438,26 @@ def _confirm_limited(f):
     return _confirm_attempt_limit(_confirm_password_limit(_confirm_otp_limit(f)))
 
 
-def _setup_checks_a_code() -> bool:
+def _setup_reset_settings():
     if request.method != 'POST':
-        return False
+        return None
     try:
         s = load_settings()
     except Exception:
-        return False
-    return bool(s.get('setup_password_reset') and s.get('otp_enabled') and s.get('otp_secret'))
+        return None
+    return s if s.get('setup_password_reset') else None
+
+
+def _setup_checks_a_code() -> bool:
+    s = _setup_reset_settings()
+    return bool(s and s.get('otp_enabled') and s.get('otp_secret'))
+
+
+_setup_reset_failure_limit = limiter.shared_limit(
+    lambda: env.LOGIN_FAILURE_LIMIT or env.DEFAULT_LOGIN_FAILURE_LIMIT, scope='login-failures',
+    key_func=lambda: 'account', methods=['POST'], deduct_when=_failed_sign_in,
+    exempt_when=lambda: not env.LOGIN_FAILURE_LIMIT or _setup_reset_settings() is None,
+    error_message=lambda: gettext('Too many failed sign-in attempts. Try again later.'))
 
 
 _setup_otp_failure_limit = limiter.shared_limit(
@@ -640,7 +652,7 @@ def _ensure_password():
         return {
             'password_hash': _hash_password(password),
             'must_change_password': True,
-            'setup_complete': False,
+            'setup_complete': bool(current.get('setup_complete', False)),
         }
 
     _settings.modify_settings(generate)
@@ -1097,6 +1109,7 @@ def login():
 @app.route('/setup', methods=['GET', 'POST'])
 @limiter.limit("5 per minute", methods=["POST"])
 @_setup_otp_failure_limit
+@_setup_reset_failure_limit
 def setup():
     if not _auth_required():
         return redirect(url_for('index'))
@@ -1138,9 +1151,15 @@ def setup():
             logger.warning(f"Password reset refused from {request.remote_addr}: {refusal}")
             flash(shown, 'error')
             return redirect(url_for('login'))
+        temp_pw = request.form.get('current', '')
         new_pw  = request.form.get('password', '')
         confirm = request.form.get('confirm', '')
-        err = _password_error(new_pw)
+        err = None
+        if not temp_pw or not _check_password(temp_pw, current.get('password_hash', '')):
+            err = gettext('Enter the temporary password printed by the reset command.')
+            logger.warning(f"Password reset with a wrong temporary password from {request.remote_addr}")
+        if not err:
+            err = _password_error(new_pw)
         if not err and new_pw != confirm:
             err = gettext('Passwords do not match.')
         if not err and otp_required:
