@@ -28,9 +28,24 @@ Routes, middlewares, Services, Plugins, certificates, crowdsec and logs, without
 
 <sub>Built for homelabbers who love Traefik but hate editing YAML at 2am.</sub>
 
-**[Screenshots](https://traefik-manager.xyzlab.dev/ui-examples.html)**
+**[Screenshots](https://traefik-manager.xyzlab.dev/ui-examples.html)** · **[Try the demo](#try-the-demo)**
 
 </div>
+
+---
+
+## Try the demo
+
+A real Traefik with sample routes, certificates, CrowdSec decisions and live logs. Nothing to install on your own machine.
+
+| Run it | Launch | Limits |
+|---|---|---|
+| Killercoda | [Launch the sandbox](https://killercoda.com/xyzlab-dev/scenario/traefik-manager) | Free Killercoda login, 1 hour per session |
+| GitHub Codespaces | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/chr0nzz/tm-demo) | Uses your free Codespaces hours |
+| Your machine | `git clone https://github.com/chr0nzz/tm-demo && cd tm-demo && docker compose up -d` | Docker with Compose |
+| Mobile app | **Try Demo** on the connect screen | Built-in sample data, no server |
+
+Open port **5000** and sign in with **`traefik-demo`**. Details: [chr0nzz/tm-demo](https://github.com/chr0nzz/tm-demo).
 
 ---
 
