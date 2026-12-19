@@ -1600,6 +1600,7 @@ def login_otp():
 @app.route('/api/auth/otp/setup', methods=['POST'])
 @csrf_protect
 @login_required
+@session_only
 def api_otp_setup():
     import pyotp
     secret = pyotp.random_base32()
@@ -1614,6 +1615,7 @@ def api_otp_setup():
 @app.route('/api/auth/otp/enable', methods=['POST'])
 @csrf_protect
 @login_required
+@session_only
 def api_otp_enable():
     import pyotp
     code   = (request.get_json() or {}).get('code', '').strip()
