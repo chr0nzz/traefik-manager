@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-18 14:52-0500\n"
+"POT-Creation-Date: 2026-12-18 20:53-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -4406,6 +4406,12 @@ msgid "Entry point"
 msgstr "엔트리포인트"
 
 #. Used in the browser
+msgid ""
+"Entry point TLS options are shared between routers, so an option with the "
+"same name from another provider can replace an mTLS option"
+msgstr ""
+
+#. Used in the browser
 #, python-brace-format
 msgid ""
 "Entry point middleware {mws} is prepended into every router on this entry "
@@ -6084,6 +6090,18 @@ msgstr "Kubernetes Gateway"
 #. Used in the browser
 msgid "Kubernetes Ingress"
 msgstr "Kubernetes Ingress"
+
+#. Used in the browser
+msgid ""
+"Kubernetes Ingress NGINX provider: a forged X-Original-URL header bypasses "
+"auth-url external authentication"
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Kubernetes providers: an empty crossProviderNamespaces list allows every "
+"cross-provider reference instead of none"
+msgstr ""
 
 #, python-format
 msgid "LAPI %(status)s: %(error)s"
@@ -11349,6 +11367,12 @@ msgid "TCP middlewares support only ipAllowList and inFlightConn"
 msgstr "TCP 미들웨어는 ipAllowList와 inFlightConn만 지원합니다"
 
 #. Used in the browser
+msgid ""
+"TCP routers that terminate TLS have no handshake timeout, so unauthenticated "
+"clients can hold connections open"
+msgstr ""
+
+#. Used in the browser
 msgid "TCP servers transport defaults"
 msgstr ""
 
@@ -11648,6 +11672,12 @@ msgstr ""
 "Compress 미들웨어는 처리 중인 응답마다 수 메가바이트의 Brotli 상태를 유지하므"
 "로 인증되지 않은 클라이언트가 메모리를 고갈시킬 수 있습니다"
 
+#. Used in the browser
+msgid ""
+"The Compress middleware reads Accept-Encoding without a limit, so "
+"unauthenticated clients can exhaust memory"
+msgstr ""
+
 msgid "The CrowdSec alert cache is being refreshed"
 msgstr "CrowdSec 경고 캐시를 새로 고치는 중입니다"
 
@@ -11883,6 +11913,12 @@ msgid ""
 msgstr "아래 피드에는 조치를 일으킨 경고 대신 활성 조치가 표시됩니다"
 
 msgid "The file is not a map of sections, so nothing in it is shown"
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"The file provider turns off client certificate authentication when a CA file "
+"cannot be read"
 msgstr ""
 
 #. Used in the browser
@@ -13681,6 +13717,12 @@ msgstr ""
 msgctxt "heading"
 msgid "Visualizations"
 msgstr "시각화"
+
+#. Used in the browser
+msgid ""
+"WASM plugin mounts follow symbolic links and give the plugin access to the "
+"host filesystem"
+msgstr ""
 
 #. Used in the browser
 msgid "Warning"

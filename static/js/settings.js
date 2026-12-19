@@ -601,6 +601,101 @@ const TRAEFIK_ADVISORIES = [
         },
     },
     {
+        id: 'GHSA-7vpc-68c2-vjw4',
+        severity: 'High',
+        url: 'https://github.com/traefik/traefik/security/advisories/GHSA-7vpc-68c2-vjw4',
+        forwardAuthRelated: false,
+        summary: t('TCP routers that terminate TLS have no handshake timeout, so unauthenticated clients can hold connections open'),
+        fixedIn: 'v3.7.23, v3.8.3 or v2.11.67',
+        affected: (p) => {
+            const [maj, min, pat] = p;
+            if (maj === 2) return (min < 11) || (min === 11 && pat <= 66);
+            if (maj === 3) return (min < 7) || (min === 7 && pat <= 22) || (min === 8 && pat <= 2);
+            return false;
+        },
+    },
+    {
+        id: 'GHSA-jh7r-pf92-7jp8',
+        severity: 'High',
+        url: 'https://github.com/traefik/traefik/security/advisories/GHSA-jh7r-pf92-7jp8',
+        forwardAuthRelated: false,
+        summary: t('The Compress middleware reads Accept-Encoding without a limit, so unauthenticated clients can exhaust memory'),
+        fixedIn: 'v3.7.23 or v3.8.3',
+        affected: (p) => {
+            const [maj, min, pat] = p;
+            if (maj !== 3) return false;
+            return (min === 0 && pat >= 2) || (min >= 1 && min < 7) || (min === 7 && pat <= 22) || (min === 8 && pat <= 2);
+        },
+    },
+    {
+        id: 'GHSA-h7j7-gm2j-mq6j',
+        severity: 'High',
+        url: 'https://github.com/traefik/traefik/security/advisories/GHSA-h7j7-gm2j-mq6j',
+        forwardAuthRelated: false,
+        summary: t('Kubernetes Ingress NGINX provider: a forged X-Original-URL header bypasses auth-url external authentication'),
+        fixedIn: 'v3.7.23 or v3.8.3',
+        affected: (p) => {
+            const [maj, min, pat] = p;
+            if (maj !== 3) return false;
+            return (min >= 5 && min < 7) || (min === 7 && pat <= 22) || (min === 8 && pat <= 2);
+        },
+    },
+    {
+        id: 'GHSA-m3gr-xf9r-m4pm',
+        severity: 'High',
+        url: 'https://github.com/traefik/traefik/security/advisories/GHSA-m3gr-xf9r-m4pm',
+        forwardAuthRelated: false,
+        summary: t('The file provider turns off client certificate authentication when a CA file cannot be read'),
+        fixedIn: 'v3.7.21, v3.8.1 or v2.11.65',
+        affected: (p) => {
+            const [maj, min, pat] = p;
+            if (maj === 2) return (min === 4 && pat >= 10) || (min > 4 && min < 11) || (min === 11 && pat <= 64);
+            if (maj === 3) return (min < 7) || (min === 7 && pat <= 20) || (min === 8 && pat === 0);
+            return false;
+        },
+    },
+    {
+        id: 'GHSA-mr26-95m4-7g93',
+        severity: 'High',
+        url: 'https://github.com/traefik/traefik/security/advisories/GHSA-mr26-95m4-7g93',
+        forwardAuthRelated: false,
+        summary: t('WASM plugin mounts follow symbolic links and give the plugin access to the host filesystem'),
+        fixedIn: 'v3.7.21 or v3.8.1',
+        affected: (p) => {
+            const [maj, min, pat] = p;
+            if (maj !== 3) return false;
+            return (min === 7 && pat <= 20) || (min === 8 && pat === 0);
+        },
+    },
+    {
+        id: 'GHSA-wggr-xpvg-397w',
+        severity: 'High',
+        url: 'https://github.com/traefik/traefik/security/advisories/GHSA-wggr-xpvg-397w',
+        forwardAuthRelated: false,
+        summary: t('Kubernetes providers: an empty crossProviderNamespaces list allows every cross-provider reference instead of none'),
+        fixedIn: 'v3.7.21, v3.8.1 or v2.11.65',
+        affected: (p) => {
+            const [maj, min, pat] = p;
+            if (maj === 2) return min === 11 && pat >= 46 && pat <= 64;
+            if (maj === 3) return (min === 7 && pat >= 1 && pat <= 20) || (min === 8 && pat === 0);
+            return false;
+        },
+    },
+    {
+        id: 'GHSA-h422-c34x-hh7w',
+        severity: 'High',
+        url: 'https://github.com/traefik/traefik/security/advisories/GHSA-h422-c34x-hh7w',
+        forwardAuthRelated: false,
+        summary: t('Entry point TLS options are shared between routers, so an option with the same name from another provider can replace an mTLS option'),
+        fixedIn: 'v3.7.21, v3.8.1 or v2.11.65',
+        affected: (p) => {
+            const [maj, min, pat] = p;
+            if (maj === 2) return min === 11 && pat >= 50 && pat <= 64;
+            if (maj === 3) return (min === 7 && pat >= 5 && pat <= 20) || (min === 8 && pat === 0);
+            return false;
+        },
+    },
+    {
         id: 'GHSA-9657-c2gv-wjpj',
         severity: 'Medium',
         url: 'https://github.com/traefik/traefik/security/advisories/GHSA-9657-c2gv-wjpj',
