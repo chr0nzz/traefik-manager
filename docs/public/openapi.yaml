@@ -83,6 +83,41 @@ components:
               ok: { type: boolean, example: false }
               code: { type: string, enum: [confirm_rate_limited] }
               error: { type: string }
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Forbidden:
+      description: Forbidden
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Conflict:
+      description: Conflict
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    ServerError:
+      description: Internal Server Error
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    BadGateway:
+      description: Bad Gateway
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unavailable:
+      description: Service Unavailable
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
 
   schemas:
     Confirmation:
@@ -90,8 +125,8 @@ components:
       description: |
         Confirmation for a sensitive action, sent in the JSON body of the same request.
         Browser sessions signed in with a password must send it. OIDC sessions need
-        it only after 5 minutes. API keys may send it, and it is checked when sent;
-        planned to be required from v1.17.0. Not needed with sign-in off. TM never
+        it only after 5 minutes. API keys must send it since v1.17.0, and cannot confirm
+        when password sign-in is off. Not needed with sign-in off. TM never
         forwards these fields to an agent.
       properties:
         confirm_password: { type: string, description: "Admin password, or ADMIN_PASSWORD when set." }
@@ -120,11 +155,13 @@ components:
         code: { type: string, enum: [confirm_required, confirm_otp_required, confirm_invalid, confirm_unavailable] }
         error: { type: string }
         confirm: { $ref: "#/components/schemas/ConfirmInfo" }
+        message: { type: string }
 
     OkResponse:
       type: object
       properties:
         ok: { type: boolean, example: true }
+        reauth_required: { type: boolean }
 
     SuccessResponse:
       type: object
@@ -136,6 +173,7 @@ components:
       properties:
         ok: { type: boolean, example: false }
         message: { type: string, example: "Something went wrong" }
+        error: { type: string }
 
     RouteOverride:
       type: object
@@ -181,6 +219,7 @@ components:
           default: false
           description: Render the card but make it non-clickable.
 
+        name: { type: string }
     DashboardConfig:
       type: object
       properties:
@@ -190,6 +229,8 @@ components:
             type: object
             properties:
               name: { type: string, example: Media }
+              icon: { type: string }
+              routes: { type: array, items: {type: string} }
         route_overrides:
           type: object
           additionalProperties: { $ref: "#/components/schemas/RouteOverride" }
@@ -226,10 +267,59 @@ components:
           example: { path: "/health", interval: "10s", timeout: "3s" }
         priority: { type: [integer, "null"], description: "Router priority, or null when unset. HTTP and TCP only." }
         middlewares: { type: array, items: { type: string } }
-        tls: { type: boolean }
+        tls: { type: [boolean, object], description: "true when the HTTP route uses TLS. For TCP routes, the router tls block." }
         certResolver: { type: string, description: "ACME resolver name, or empty if using external certs." }
         passHostHeader: { type: boolean }
         configFile: { type: string }
+        backendReadTimeout: { type: string }
+        backendWriteTimeout: { type: string }
+        compositeChildren: { type: array }
+        entryPoints: { type: array, items: {type: string} }
+        entrypointMiddlewares: { type: array }
+        headersPreset:
+          type: object
+          properties:
+            exists: { type: boolean }
+            owned: { type: boolean }
+            state: { type: string }
+            toggles:
+              type: object
+              properties:
+                frameDeny: { type: boolean }
+                hsts: { type: boolean }
+                nosniff: { type: boolean }
+                perms: { type: object, additionalProperties: {type: string} }
+                referrer: { type: string }
+        insecureSkipVerify: { type: boolean }
+        peerCertSans: { type: array }
+        provider: { type: string }
+        routerReadTimeout: { type: string }
+        routerWriteTimeout: { type: string }
+        serverName: { type: string }
+        serviceOwned: { type: boolean }
+        serviceType: { type: string }
+        service_name: { type: string }
+        stCipherSuites: { type: array }
+        stCurvePreferences: { type: array }
+        stMaxVersion: { type: string }
+        stMinVersion: { type: string }
+        streaming: { type: boolean }
+        tcpBackendServerName: { type: string }
+        tcpBackendTls: { type: boolean }
+        tcpDialKeepAlive: { type: string }
+        tcpDialTimeout: { type: string }
+        tcpInsecureSkipVerify: { type: boolean }
+        tcpPeerCertSans: { type: array }
+        tcpProxyProtocol: { type: string }
+        tcpStCipherSuites: { type: array }
+        tcpStCurvePreferences: { type: array }
+        tcpStMaxVersion: { type: string }
+        tcpStMinVersion: { type: string }
+        tcpTerminationDelay: { type: string }
+        tcpTransport: { type: string }
+        tcpTransportFiles: { type: boolean }
+        tlsDomains: { type: array }
+        tlsOptionsProfile: { type: string }
 
     Agent:
       type: object
@@ -277,6 +367,17 @@ components:
           items: { type: string }
           description: "Domains offered in the route form for this server."
 
+        acme_writable: { type: boolean }
+        api_key_raw: { type: string }
+        crowdsec_ca_cert: { type: string }
+        crowdsec_client_cert: { type: string }
+        crowdsec_client_key: { type: string }
+        provider_tabs_seen: { type: array }
+        visible_tabs:
+          type: object
+          properties:
+            certs: { type: boolean }
+            crowdsec: { type: boolean }
     UiPrefs:
       type: object
       description: "Display preferences. Unknown keys are dropped."
@@ -294,6 +395,9 @@ components:
         routeViewMode: { type: string, enum: [grid, list], default: grid }
         mwViewMode: { type: string, enum: [grid, list], default: grid }
         svcViewMode: { type: string, enum: [grid, list], default: grid }
+        layoutMode: { type: string }
+        logLines: { type: integer }
+        statBarScope: { type: string }
 
     Middleware:
       type: object
@@ -309,6 +413,9 @@ components:
         ts: { type: string, example: "2026-04-13 20:25:03" }
         type: { type: string, example: "route_saved" }
         msg: { type: string, example: "Route my-app saved" }
+        at: { type: integer }
+        category: { type: string }
+        id: { type: integer }
 
     NotificationChannel:
       type: object
@@ -338,6 +445,21 @@ components:
         name: { type: string, example: "backup_2026-03-24T22-00-00.yml" }
         size: { type: integer, example: 1024 }
         modified: { type: string, example: "2026-03-24T22:00:00" }
+        kind: { type: string }
+    Error:
+      type: object
+      description: Error answer. Check the status code and `ok`, show `error` (translated for browser sessions, English for API keys).
+      properties:
+        ok: { type: boolean, example: false }
+        error: { type: string }
+        code: { type: string, description: "Machine-readable reason, when the route has one (for example confirm_required, agent_key_required)." }
+        confirm: { $ref: "#/components/schemas/ConfirmInfo" }
+        message: { type: string, description: "Older routes use message instead of error." }
+        success: { type: boolean, description: "Older routes use success instead of ok." }
+        inUseBy: { type: array, items: { type: string }, description: "Routers still using the object, on a 409." }
+        parents: { type: array, items: { type: string }, description: "Composite services still using the service, on a 409." }
+        externalUsers: { type: array, description: "Routers from other providers still using the object, on a 409." }
+        latency_ms: { type: [integer, "null"], description: "Reachability checks only." }
 
 tags:
   - name: Authentication
@@ -366,6 +488,8 @@ tags:
   - name: Utility
     description: Version info, router names, and connection testing.
 
+  - name: Pages
+    description: Browser pages and sign-in forms. They answer HTML or redirects; scripts use the `/api/` routes.
 paths:
 
   # ─── Authentication ───────────────────────────────────────────────────────
@@ -392,6 +516,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SuccessResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/auth/sessions/revoke:
     post:
@@ -404,6 +530,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SuccessResponse" }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/auth/toggle:
     post:
@@ -421,7 +548,7 @@ paths:
                     auth_enabled: { type: boolean }
                 - $ref: "#/components/schemas/Confirmation"
       responses:
-        "403": { description: "API keys cannot change sign-in settings, or the confirmation was refused (`code` set, see ConfirmRefusal)" }
+        "403": { description: "API keys cannot change sign-in settings, or the confirmation was refused (`code` set, see ConfirmRefusal)", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "429": { $ref: "#/components/responses/ConfirmRateLimited" }
         "200":
           description: Success
@@ -432,6 +559,7 @@ paths:
                 properties:
                   success: { type: boolean }
                   auth_enabled: { type: boolean }
+                  reauth_required: { type: boolean }
 
   /api/auth/otp/status:
     get:
@@ -447,6 +575,8 @@ paths:
                 type: object
                 properties:
                   otp_enabled: { type: boolean, example: false }
+                  otp_secret_unreadable: { type: boolean }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/auth/otp/setup:
     post:
@@ -463,6 +593,7 @@ paths:
                 properties:
                   secret: { type: string, example: "BASE32SECRET" }
                   uri: { type: string, example: "otpauth://totp/TraefikManager?secret=..." }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/auth/otp/enable:
     post:
@@ -484,6 +615,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SuccessResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/auth/otp/disable:
     post:
@@ -528,6 +661,7 @@ paths:
                         preview: { type: string, example: "abcd1234...ef56" }
                         created_at: { type: string, example: "2026-04-03 12:00" }
                   confirm: { $ref: "#/components/schemas/ConfirmInfo" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/auth/apikey/generate:
     post:
@@ -557,6 +691,7 @@ paths:
                 properties:
                   ok: { type: boolean }
                   key: { type: string, example: "tm_abcdef123456..." }
+        "400": { $ref: "#/components/responses/BadRequest" }
 
   /api/auth/apikey/revoke:
     post:
@@ -580,11 +715,18 @@ paths:
               schema: { $ref: "#/components/schemas/OkResponse" }
         "400":
           description: Neither id nor preview given
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
         "404":
           description: No key has this id
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
         "409":
           description: More than one key has this preview
 
+        "403": { $ref: "#/components/responses/Forbidden" }
   /api/auth/oidc:
     get:
       tags: [Authentication]
@@ -606,6 +748,9 @@ paths:
                   oidc_allowed_emails: { type: string }
                   oidc_allowed_groups: { type: string }
                   oidc_groups_claim: { type: string }
+                  oidc_allow_any_authenticated: { type: boolean }
+                  oidc_auto_login: { type: boolean }
+        "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       tags: [Authentication]
       summary: Save OIDC config
@@ -631,7 +776,7 @@ paths:
                     oidc_groups_claim: { type: string }
                 - $ref: "#/components/schemas/Confirmation"
       responses:
-        "403": { description: "API keys cannot change sign-in settings, or the confirmation was refused (`code` set, see ConfirmRefusal)" }
+        "403": { description: "API keys cannot change sign-in settings, or the confirmation was refused (`code` set, see ConfirmRefusal)", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "429": { $ref: "#/components/responses/ConfirmRateLimited" }
         "200":
           description: Success
@@ -664,6 +809,9 @@ paths:
                   ok: { type: boolean }
                   issuer: { type: string }
                   error: { type: string }
+                  checked: { type: string }
+                  note: { type: string }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   # ─── Traefik ──────────────────────────────────────────────────────────────
 
@@ -676,6 +824,77 @@ paths:
         "200":
           description: Overview object from Traefik API
 
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  features:
+                    type: object
+                    properties:
+                      accessLog: { type: boolean }
+                      hub: { type: boolean }
+                      metrics: { type: string }
+                      tracing: { type: string }
+                  http:
+                    type: object
+                    properties:
+                      middlewares:
+                        type: object
+                        properties:
+                          errors: { type: integer }
+                          total: { type: integer }
+                          warnings: { type: integer }
+                      routers:
+                        type: object
+                        properties:
+                          errors: { type: integer }
+                          total: { type: integer }
+                          warnings: { type: integer }
+                      services:
+                        type: object
+                        properties:
+                          errors: { type: integer }
+                          total: { type: integer }
+                          warnings: { type: integer }
+                  providers: { type: array, items: {type: string} }
+                  tcp:
+                    type: object
+                    properties:
+                      middlewares:
+                        type: object
+                        properties:
+                          errors: { type: integer }
+                          total: { type: integer }
+                          warnings: { type: integer }
+                      routers:
+                        type: object
+                        properties:
+                          errors: { type: integer }
+                          total: { type: integer }
+                          warnings: { type: integer }
+                      services:
+                        type: object
+                        properties:
+                          errors: { type: integer }
+                          total: { type: integer }
+                          warnings: { type: integer }
+                  udp:
+                    type: object
+                    properties:
+                      routers:
+                        type: object
+                        properties:
+                          errors: { type: integer }
+                          total: { type: integer }
+                          warnings: { type: integer }
+                      services:
+                        type: object
+                        properties:
+                          errors: { type: integer }
+                          total: { type: integer }
+                          warnings: { type: integer }
+        "401": { $ref: "#/components/responses/Unauthorized" }
   /api/traefik/routers:
     get:
       tags: [Traefik]
@@ -692,6 +911,9 @@ paths:
                   http: { type: array, items: { type: object } }
                   tcp:  { type: array, items: { type: object } }
                   udp:  { type: array, items: { type: object } }
+                  complete: { type: boolean }
+                  reachable: { type: boolean }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/traefik/services:
     get:
@@ -709,6 +931,12 @@ paths:
                   http: { type: array, items: { type: object } }
                   tcp:  { type: array, items: { type: object } }
                   udp:  { type: array, items: { type: object } }
+                  complete: { type: boolean }
+                  ownedChildren: { type: array }
+                  ownedServices: { type: array }
+                  reachable: { type: boolean }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
 
   /api/traefik/middlewares:
     get:
@@ -725,6 +953,8 @@ paths:
                 properties:
                   http: { type: array, items: { type: object } }
                   tcp:  { type: array, items: { type: object } }
+        "502": { $ref: "#/components/responses/BadGateway" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/traefik/entrypoints:
     get:
@@ -743,6 +973,31 @@ paths:
                   properties:
                     name: { type: string, example: "websecure" }
                     address: { type: string, example: ":443" }
+                    forwardedHeaders: { type: object }
+                    http:
+                      type: object
+                      properties:
+                        redirections:
+                          type: object
+                          properties:
+                            entryPoint:
+                              type: object
+                              properties:
+                                permanent: { type: boolean }
+                                priority: { type: integer }
+                                scheme: { type: string }
+                                to: { type: string }
+                    transport:
+                      type: object
+                      properties:
+                        lifeCycle: { type: object, properties: {graceTimeOut: {type: string}} }
+                        respondingTimeouts:
+                          type: object
+                          properties:
+                            idleTimeout: { type: string }
+                            readTimeout: { type: string }
+        "502": { $ref: "#/components/responses/BadGateway" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/traefik/version:
     get:
@@ -759,6 +1014,7 @@ paths:
                   Version: { type: string, example: "3.2.0" }
                   Codename: { type: string }
                   startDate: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/traefik/ping:
     get:
@@ -775,6 +1031,8 @@ paths:
                 properties:
                   ok: { type: boolean }
                   latency_ms: { type: integer, example: 3 }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/traefik/router/{protocol}/{name}:
     get:
@@ -795,6 +1053,22 @@ paths:
         "200":
           description: Router object from Traefik API
 
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  entryPoints: { type: array, items: {type: string} }
+                  middlewares: { type: array, items: {type: string} }
+                  name: { type: string }
+                  priority: { type: integer }
+                  provider: { type: string }
+                  rule: { type: string }
+                  service: { type: string }
+                  status: { type: string }
+                  tls: { type: object, properties: {certResolver: {type: string}} }
+                  using: { type: array, items: {type: string} }
+        "401": { $ref: "#/components/responses/Unauthorized" }
   /api/plugins/catalog:
     get:
       tags: [Traefik]
@@ -812,6 +1086,7 @@ paths:
                     type: object
                     additionalProperties:
                       type: string
+        "401": { $ref: "#/components/responses/Unauthorized" }
   /api/traefik/plugins:
     get:
       tags: [Traefik]
@@ -834,6 +1109,7 @@ paths:
                         moduleName: { type: string }
                         version: { type: string }
                   error: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/certs/manage:
     get:
@@ -857,7 +1133,8 @@ paths:
                   restart_method: { type: string, example: "proxy" }
                   reason:         { type: string }
                   paths:          { type: array, items: { type: string } }
-        "404": { description: Unknown server }
+        "404": { description: Unknown server, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "401": { $ref: "#/components/responses/Unauthorized" }
   /api/certs/delete:
     post:
       tags: [Traefik]
@@ -892,10 +1169,11 @@ paths:
                   removed:   { type: integer }
                   backup:    { type: string }
                   restarted: { type: boolean }
-        "400": { description: Nothing was selected }
-        "403": { description: Read only, or no restart method }
+                  restart_error: { type: string }
+        "400": { description: Nothing was selected, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "403": { description: "Read only, or no restart method", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "429": { description: Restart limit reached. `retry_after` and the `Retry-After` header give the wait in seconds }
-        "404": { description: No matching certificate }
+        "404": { description: No matching certificate, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
   /api/certs/usage:
     get:
       tags: [Traefik]
@@ -938,7 +1216,8 @@ paths:
                   unused_known:    { type: boolean }
                   why:             { type: string }
                   resolvers_known: { type: boolean }
-        "404": { description: Unknown server }
+        "404": { description: Unknown server, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "401": { $ref: "#/components/responses/Unauthorized" }
   /api/traefik/certs:
     get:
       tags: [Traefik]
@@ -962,6 +1241,9 @@ paths:
                         sans: { type: array, items: { type: string } }
                         not_after: { type: string, example: "2026-04-06T12:00:00Z" }
                         certFile: { type: string }
+                        source: { type: string }
+                  error: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/traefik/logs:
     get:
@@ -982,6 +1264,8 @@ paths:
                 properties:
                   lines: { type: array, items: { type: string } }
                   error: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "400": { $ref: "#/components/responses/BadRequest" }
 
   # ─── Routes & Middlewares ─────────────────────────────────────────────────
 
@@ -1006,6 +1290,7 @@ paths:
                         label: { type: string }
                         path: { type: string }
                   configDirSet: { type: boolean }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/routes:
     get:
@@ -1040,6 +1325,14 @@ paths:
                       properties:
                         file: { type: string }
                         error: { type: string }
+                  services:
+                    type: object
+                    properties:
+                      http: { type: array, items: {type: string} }
+                      tcp: { type: array, items: {type: string} }
+                      udp: { type: array }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/routes/{route_id}/toggle:
     post:
@@ -1066,6 +1359,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/OkResponse" }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /save:
     post:
@@ -1157,7 +1451,12 @@ paths:
       responses:
         "200":
           description: Success
-        "409": { description: Another route of the same protocol already uses that name }
+          content:
+            application/json:
+              schema: { type: object, properties: {message: {type: string}, ok: {type: boolean}} }
+        "409": { description: Another route of the same protocol already uses that name, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /delete/{route_id}:
     post:
@@ -1179,6 +1478,11 @@ paths:
         "200":
           description: Success
 
+          content:
+            application/json:
+              schema: { type: object, properties: {message: {type: string}, ok: {type: boolean}} }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /save-middleware:
     post:
       tags: [Routes & Middlewares]
@@ -1200,6 +1504,11 @@ paths:
         "200":
           description: Success
 
+          content:
+            application/json:
+              schema: { type: object, properties: {message: {type: string}, ok: {type: boolean}} }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
   /delete-middleware/{name}:
     post:
       tags: [Routes & Middlewares]
@@ -1222,6 +1531,11 @@ paths:
 
   # ─── Dashboard ────────────────────────────────────────────────────────────
 
+          content:
+            application/json:
+              schema: { type: object, properties: {message: {type: string}, ok: {type: boolean}} }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
   /api/dashboard/config:
     get:
       tags: [Dashboard]
@@ -1289,6 +1603,7 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+        "403": { $ref: "#/components/responses/Forbidden" }
   /api/dashboard/icon/{slug}:
     get:
       tags: [Dashboard]
@@ -1364,6 +1679,81 @@ paths:
                   crowdsec_api_key_set: { type: boolean, description: "true if a CrowdSec API key is saved" }
                   crowdsec_alert_limit: { type: string, example: "500", description: "Alert row limit, 0 to 100000. Blank falls back to CROWDSEC_ALERT_LIMIT." }
                   crowdsec_enabled: { type: boolean, description: "true if both LAPI URL and API key are configured" }
+                  agent_api_rate_limit: { type: integer }
+                  api_key_enabled: { type: boolean }
+                  auth_env_forced: { type: boolean }
+                  auth_external_ack: { type: boolean }
+                  available_languages:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code: { type: string }
+                        name: { type: string }
+                        region: { type: string }
+                        tag: { type: string }
+                  backup_keep_count: { type: integer }
+                  crowdsec_ca_cert: { type: string }
+                  crowdsec_client_cert: { type: string }
+                  crowdsec_client_key: { type: string }
+                  crowdsec_machine_id: { type: string }
+                  crowdsec_machine_password_set: { type: boolean }
+                  crowdsec_read_timeout: { type: string }
+                  default_language: { type: string }
+                  disabled_routes: { type: object }
+                  geoip_db_path: { type: string }
+                  geoip_enabled: { type: boolean }
+                  git_backup_auto_push: { type: boolean }
+                  git_backup_branch: { type: string }
+                  git_backup_commit_message: { type: string }
+                  git_backup_enabled: { type: boolean }
+                  git_backup_repo: { type: string }
+                  git_backup_token_set: { type: boolean }
+                  git_backup_username: { type: string }
+                  has_password: { type: boolean }
+                  log_line_steps: { type: array, items: {type: integer} }
+                  managed_middlewares: { type: object }
+                  must_change_password: { type: boolean }
+                  no_auth: { type: boolean }
+                  notification_channels: { type: array }
+                  notifications_read_until: { type: integer }
+                  oidc_active: { type: boolean }
+                  oidc_allow_any_authenticated: { type: boolean }
+                  oidc_allowed_emails: { type: string }
+                  oidc_allowed_groups: { type: string }
+                  oidc_auto_login: { type: boolean }
+                  oidc_client_id: { type: string }
+                  oidc_client_secret_set: { type: boolean }
+                  oidc_display_name: { type: string }
+                  oidc_groups_claim: { type: string }
+                  oidc_provider_url: { type: string }
+                  otp_enabled: { type: boolean }
+                  provider_tabs_seen: { type: array, items: {type: string} }
+                  route_check_enabled: { type: boolean }
+                  route_check_interval: { type: integer }
+                  self_route:
+                    type: object
+                    properties:
+                      domain: { type: string }
+                      entry_point: { type: string }
+                      router_name: { type: string }
+                      service_url: { type: string }
+                  session_epoch: { type: integer }
+                  setup_complete: { type: boolean }
+                  setup_password_reset: { type: boolean }
+                  ui_prefs:
+                    type: object
+                    properties:
+                      layoutMode: { type: string }
+                      logLines: { type: integer }
+                      mwViewMode: { type: string }
+                      routeViewMode: { type: string }
+                      showStatCards: { type: boolean }
+                      statBarScope: { type: string }
+                  webhook_type: { type: string }
+                  webhook_url: { type: string }
+                  webhook_username: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       tags: [Settings]
       summary: Update settings
@@ -1390,11 +1780,107 @@ paths:
       responses:
         "200":
           description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  settings:
+                    type: object
+                    properties:
+                      access_log_path: { type: string }
+                      acme_json_path: { type: string }
+                      agent_api_rate_limit: { type: integer }
+                      api_key_enabled: { type: boolean }
+                      auth_enabled: { type: boolean }
+                      auth_external_ack: { type: boolean }
+                      backup_keep_count: { type: integer }
+                      cert_resolver: { type: string }
+                      crowdsec_alert_limit: { type: string }
+                      crowdsec_ca_cert: { type: string }
+                      crowdsec_client_cert: { type: string }
+                      crowdsec_client_key: { type: string }
+                      crowdsec_lapi_url: { type: string }
+                      crowdsec_machine_id: { type: string }
+                      crowdsec_read_timeout: { type: string }
+                      default_language: { type: string }
+                      default_theme: { type: string }
+                      disabled_routes: { type: object }
+                      domains: { type: array, items: {type: string} }
+                      geoip_db_path: { type: string }
+                      geoip_enabled: { type: boolean }
+                      git_backup_auto_push: { type: boolean }
+                      git_backup_branch: { type: string }
+                      git_backup_commit_message: { type: string }
+                      git_backup_enabled: { type: boolean }
+                      git_backup_repo: { type: string }
+                      git_backup_username: { type: string }
+                      log_line_steps: { type: array, items: {type: integer} }
+                      managed_middlewares: { type: object }
+                      must_change_password: { type: boolean }
+                      notification_channels: { type: array }
+                      notifications_read_until: { type: integer }
+                      oidc_allow_any_authenticated: { type: boolean }
+                      oidc_allowed_emails: { type: string }
+                      oidc_allowed_groups: { type: string }
+                      oidc_auto_login: { type: boolean }
+                      oidc_client_id: { type: string }
+                      oidc_display_name: { type: string }
+                      oidc_enabled: { type: boolean }
+                      oidc_groups_claim: { type: string }
+                      oidc_provider_url: { type: string }
+                      otp_enabled: { type: boolean }
+                      provider_tabs_seen: { type: array, items: {type: string} }
+                      route_check_enabled: { type: boolean }
+                      route_check_interval: { type: integer }
+                      self_route:
+                        type: object
+                        properties:
+                          domain: { type: string }
+                          entry_point: { type: string }
+                          router_name: { type: string }
+                          service_url: { type: string }
+                      session_epoch: { type: integer }
+                      setup_complete: { type: boolean }
+                      setup_password_reset: { type: boolean }
+                      static_config_path: { type: string }
+                      traefik_api_url: { type: string }
+                      traefik_api_user: { type: string }
+                      ui_prefs: { type: object }
+                      visible_tabs:
+                        type: object
+                        properties:
+                          certs: { type: boolean }
+                          consul: { type: boolean }
+                          consulcatalog: { type: boolean }
+                          crowdsec: { type: boolean }
+                          dashboard: { type: boolean }
+                          docker: { type: boolean }
+                          ecs: { type: boolean }
+                          etcd: { type: boolean }
+                          file_external: { type: boolean }
+                          http_provider: { type: boolean }
+                          internal: { type: boolean }
+                          kubernetes: { type: boolean }
+                          logs: { type: boolean }
+                          nomad: { type: boolean }
+                          plugins: { type: boolean }
+                          redis: { type: boolean }
+                          routemap: { type: boolean }
+                          static: { type: boolean }
+                          swarm: { type: boolean }
+                          tls: { type: boolean }
+                          zookeeper: { type: boolean }
+                      webhook_type: { type: string }
+                      webhook_url: { type: string }
+                      webhook_username: { type: string }
+                  success: { type: boolean }
         "400":
           description: Invalid input, for example an alert limit that is not a whole number or is outside 0 to 100000
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/settings/self-route:
     get:
@@ -1411,6 +1897,11 @@ paths:
                 properties:
                   domain: { type: string }
                   service_url: { type: string }
+                  default_entry_point: { type: string }
+                  entry_point: { type: string }
+                  found: { type: boolean }
+                  router_name: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       tags: [Settings]
       summary: Save self-route
@@ -1430,6 +1921,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/OkResponse" }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/settings/tabs:
     post:
@@ -1457,6 +1949,7 @@ paths:
                 properties:
                   success: { type: boolean }
                   visible_tabs: { type: object }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/settings/ui:
     get:
@@ -1475,6 +1968,8 @@ paths:
                 properties:
                   ok: { type: boolean }
                   ui_prefs: { $ref: "#/components/schemas/UiPrefs" }
+                  log_line_steps: { type: array, items: {type: integer} }
+        "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       tags: [Settings]
       summary: Update display preferences
@@ -1506,6 +2001,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/settings/language:
     post:
@@ -1534,6 +2030,10 @@ paths:
         "400":
           description: Unknown language
 
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /api/settings/theme:
     post:
       tags: [Settings]
@@ -1561,6 +2061,10 @@ paths:
         "400":
           description: Invalid theme
 
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /api/settings/route-health:
     post:
       tags: [Settings]
@@ -1575,8 +2079,9 @@ paths:
                 interval: { type: integer, enum: [60, 300, 900, 1800] }
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
-        "400": { description: Interval is not one of the allowed values }
-        "200": { description: Saved }
+        "400": { description: Interval is not one of the allowed values, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "200": { description: Saved, content: {application/json: {schema: {type: object, properties: {enabled: {type: boolean}, interval: {type: integer}, ok: {type: boolean}}}}} }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /api/settings/log-lines:
     post:
       tags: [Settings]
@@ -1597,7 +2102,7 @@ paths:
                   items: { type: integer, minimum: 1, maximum: 50000 }
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
-        "400": { description: Not 4 different whole numbers from 1 to 50000 }
+        "400": { description: Not 4 different whole numbers from 1 to 50000, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "200":
           description: Saved, sorted
           content:
@@ -1607,6 +2112,7 @@ paths:
                 properties:
                   ok: { type: boolean }
                   steps: { type: array, items: { type: integer } }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /api/settings/geoip:
     post:
       tags: [Settings]
@@ -1631,6 +2137,7 @@ paths:
                 properties:
                   success: { type: boolean }
                   status: { type: object }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/geoip/status:
     get:
@@ -1649,6 +2156,7 @@ paths:
                   available: { type: boolean }
                   db_path: { type: string }
                   db_date: { type: [string, "null"], description: Database file date (YYYY-MM-DD) }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/geoip/lookup:
     post:
@@ -1680,6 +2188,9 @@ paths:
                       properties:
                         country_code: { type: string, example: US }
                         country_name: { type: string, example: United States }
+                  codes: { type: object }
+                  counts: { type: object }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/geoip/update:
     post:
@@ -1699,6 +2210,10 @@ paths:
         "502":
           description: Download failed
 
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /api/settings/backup-retention:
     post:
       tags: [Settings]
@@ -1716,6 +2231,15 @@ paths:
         "200":
           description: Saved
 
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  backup_keep_count: { type: integer }
+                  success: { type: boolean }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /api/settings/test-connection:
     post:
       tags: [Settings]
@@ -1743,6 +2267,8 @@ paths:
                   ok: { type: boolean }
                   version: { type: string, example: "3.2.0" }
                   error: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   # ─── TLS Options ──────────────────────────────────────────────────────────
 
@@ -1771,6 +2297,8 @@ paths:
                     clientAuthType: { type: string }
                     clientAuthCAs: { type: array, items: { type: string } }
                     yaml: { type: string }
+                    configFilePath: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       tags: [TLS Options]
       summary: Create or update a TLS option profile
@@ -1801,6 +2329,8 @@ paths:
                 type: object
                 properties:
                   ok: { type: boolean }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
 
   /api/tls-options/{name}:
     delete:
@@ -1823,6 +2353,8 @@ paths:
                 type: object
                 properties:
                   ok: { type: boolean }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
 
   # ─── Backups ──────────────────────────────────────────────────────────────
 
@@ -1838,6 +2370,7 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/BackupFile" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/backup/create:
     post:
@@ -1854,6 +2387,9 @@ paths:
                 properties:
                   success: { type: boolean }
                   name: { type: string, example: "backup_2026-03-24T22-05-00.yml" }
+                  count: { type: integer }
+                  names: { type: array, items: {type: string} }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/backup/static/create:
     post:
@@ -1873,6 +2409,7 @@ paths:
         "400":
           description: Static config not configured or file not found
 
+        "403": { $ref: "#/components/responses/Forbidden" }
   /api/restore/{filename}:
     post:
       tags: [Backups]
@@ -1892,6 +2429,9 @@ paths:
         "429":
           description: Certificate store restore refused, restart limit reached
 
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/ServerError" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /api/backup/delete/{filename}:
     post:
       tags: [Backups]
@@ -1907,6 +2447,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SuccessResponse" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   # ─── Git Backup ───────────────────────────────────────────────────────────
 
@@ -1933,6 +2475,8 @@ paths:
                   last_sha: { type: [string, "null"] }
                   last_push: { type: [string, "null"] }
                   branch: { type: string, description: Only present for agents }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/backup/git/push:
     post:
@@ -1955,9 +2499,14 @@ paths:
       responses:
         "200":
           description: Pushed
+          content:
+            application/json:
+              schema: { type: object, properties: {ok: {type: boolean}} }
         "400":
           description: Push failed
 
+        "404": { $ref: "#/components/responses/NotFound" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /api/backup/git/test:
     post:
       tags: [Backups]
@@ -1979,6 +2528,10 @@ paths:
         "400":
           description: Unreachable or invalid URL
 
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /api/backup/git/commits:
     get:
       tags: [Backups]
@@ -2003,6 +2556,7 @@ paths:
                     sha_short: { type: string }
                     timestamp: { type: string }
                     message: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/backup/git/commit/{sha}/diff:
     get:
@@ -2036,6 +2590,7 @@ paths:
                         status: { type: string }
                         old: { type: string }
                         new: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/backup/git/restore/{sha}:
     post:
@@ -2055,6 +2610,12 @@ paths:
         "200":
           description: Restored
 
+          content:
+            application/json:
+              schema: { type: object, properties: {ok: {type: boolean}} }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /api/backup/git/repo:
     delete:
       tags: [Backups]
@@ -2071,6 +2632,11 @@ paths:
 
   # ─── Notifications ────────────────────────────────────────────────────────
 
+          content:
+            application/json:
+              schema: { type: object, properties: {ok: {type: boolean}} }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /api/notifications:
     get:
       tags: [Notifications]
@@ -2084,6 +2650,7 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Notification" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/notifications/delete:
     post:
@@ -2105,6 +2672,9 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/OkResponse" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
 
   /api/notifications/read:
     post:
@@ -2130,6 +2700,8 @@ paths:
                 properties:
                   ok:         { type: boolean }
                   read_until: { type: integer, example: 412 }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
 
   /api/notifications/state:
     get:
@@ -2147,6 +2719,7 @@ paths:
                   read_until: { type: integer, example: 412 }
                   count:      { type: integer, example: 200 }
                   unread:     { type: integer, example: 4 }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/notifications/clear:
     post:
@@ -2158,6 +2731,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/OkResponse" }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   # ─── Static Config ────────────────────────────────────────────────────────
 
@@ -2175,6 +2749,7 @@ paths:
                 type: object
                 properties:
                   available: { type: boolean }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/static/config:
     get:
@@ -2192,6 +2767,8 @@ paths:
                   raw: { type: string }
                   parsed: { type: object }
                   path: { type: string }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       tags: [Static Config]
       summary: Write static config
@@ -2223,6 +2800,7 @@ paths:
                 type: object
                 properties:
                   error: { type: string }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/static/restart:
     post:
@@ -2240,6 +2818,10 @@ paths:
         "500":
           description: Restart failed or not configured
 
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /api/static/status:
     get:
       tags: [Static Config]
@@ -2260,6 +2842,7 @@ paths:
                   traefik_container: { type: string }
                   proxy_too_open: { type: boolean }
                   restart_error: { type: string, description: Why the last restart failed. Always empty on the Host }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/static/section:
     post:
@@ -2319,6 +2902,8 @@ paths:
                   ok: { type: boolean }
                   raw: { type: string }
                   parsed: { type: object }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/static/trusted-ips/preview:
     post:
@@ -2427,6 +3012,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   # ─── Agents ───────────────────────────────────────────────────────────────
 
@@ -2446,6 +3032,7 @@ paths:
                   agents:
                     type: array
                     items: { $ref: "#/components/schemas/Agent" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       tags: [Agents]
       summary: Register an agent
@@ -2545,8 +3132,12 @@ paths:
                   ok: { type: boolean, example: false }
                   code: { type: string, enum: [agent_key_required, agent_key_invalid] }
                   error: { type: string }
+                  message: { type: string }
         "404":
           description: Agent not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
         "429":
           description: Too many wrong agent API keys
     delete:
@@ -2605,6 +3196,10 @@ paths:
         "404":
           description: Agent not found
 
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
   /api/agents/{agent_id}/rotate-key:
     post:
       tags: [Agents]
@@ -2640,6 +3235,9 @@ paths:
         "404":
           description: Agent not found
 
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
   /api/agents/{agent_id}/routes:
     get:
       tags: [Agents]
@@ -2678,8 +3276,17 @@ paths:
                       properties:
                         file: { type: string }
                         error: { type: string }
+                  services:
+                    type: object
+                    properties:
+                      http: { type: array, items: {type: string} }
+                      tcp: { type: array }
+                      udp: { type: array }
         "404":
           description: Agent not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
         "502":
           description: |
             The agent could not be reached. `error` names the cause, such as
@@ -2693,6 +3300,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/agents/{agent_id}/cert-resolvers:
     get:
@@ -2726,6 +3334,7 @@ paths:
         "404":
           description: Agent not found
 
+        "401": { $ref: "#/components/responses/Unauthorized" }
   /api/agents/proxy/{agent_id}/{path}:
     get:
       tags: [Agents]
@@ -2754,15 +3363,161 @@ paths:
       responses:
         "200":
           description: Whatever the agent returned
+          content:
+            application/json:
+              schema: { description: "The agent's answer, unchanged." }
         "403":
           description: An API key was used for the agent's `keys` endpoints
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
         "404":
           description: Agent not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
         "502":
           description: The agent could not be reached
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+    post:
+      tags: [Agents]
+      summary: Proxy a POST request to an agent
+      description: Same as the GET form. The JSON body is forwarded without the confirmation fields. Paths with `.` or `..` segments are refused.
+      parameters:
+        - name: agent_id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: path
+          in: path
+          required: true
+          description: "Path on the agent below /api/, e.g. `traefik/routers`."
+          schema: { type: string }
+          example: traefik/routers
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { description: Forwarded to the agent as is. }
+      responses:
+        "200":
+          description: Whatever the agent returned
+          content:
+            application/json:
+              schema: { description: "The agent's answer, unchanged." }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: CSRF token missing, API key on the agent keys endpoints, or the confirmation was refused
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "502": { $ref: "#/components/responses/BadGateway" }
+    put:
+      tags: [Agents]
+      summary: Proxy a PUT request to an agent
+      description: Same as the GET form. The JSON body is forwarded without the confirmation fields. Paths with `.` or `..` segments are refused.
+      parameters:
+        - name: agent_id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: path
+          in: path
+          required: true
+          description: "Path on the agent below /api/, e.g. `traefik/routers`."
+          schema: { type: string }
+          example: traefik/routers
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { description: Forwarded to the agent as is. }
+      responses:
+        "200":
+          description: Whatever the agent returned
+          content:
+            application/json:
+              schema: { description: "The agent's answer, unchanged." }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: CSRF token missing, API key on the agent keys endpoints, or the confirmation was refused
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "502": { $ref: "#/components/responses/BadGateway" }
+    patch:
+      tags: [Agents]
+      summary: Proxy a PATCH request to an agent
+      description: Same as the GET form. The JSON body is forwarded without the confirmation fields. Paths with `.` or `..` segments are refused.
+      parameters:
+        - name: agent_id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: path
+          in: path
+          required: true
+          description: "Path on the agent below /api/, e.g. `traefik/routers`."
+          schema: { type: string }
+          example: traefik/routers
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { description: Forwarded to the agent as is. }
+      responses:
+        "200":
+          description: Whatever the agent returned
+          content:
+            application/json:
+              schema: { description: "The agent's answer, unchanged." }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: CSRF token missing, API key on the agent keys endpoints, or the confirmation was refused
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "502": { $ref: "#/components/responses/BadGateway" }
+    delete:
+      tags: [Agents]
+      summary: Proxy a DELETE request to an agent
+      description: Same as the GET form. The JSON body is forwarded without the confirmation fields. Paths with `.` or `..` segments are refused.
+      parameters:
+        - name: agent_id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: path
+          in: path
+          required: true
+          description: "Path on the agent below /api/, e.g. `traefik/routers`."
+          schema: { type: string }
+          example: traefik/routers
+      responses:
+        "200":
+          description: Whatever the agent returned
+          content:
+            application/json:
+              schema: { description: "The agent's answer, unchanged." }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: CSRF token missing, API key on the agent keys endpoints, or the confirmation was refused
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "502": { $ref: "#/components/responses/BadGateway" }
 
   # ─── CrowdSec ─────────────────────────────────────────────────────────────
 
@@ -2788,6 +3543,9 @@ paths:
                     until: { type: string, format: date-time }
                     scenario: { type: string, example: "crowdsecurity/http-bf" }
                     origin: { type: string, example: "CAPI" }
+                    scope: { type: string }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       tags: [CrowdSec]
       summary: Add a manual decision
@@ -2827,9 +3585,14 @@ paths:
                   ok: { type: boolean }
         "400":
           description: Invalid input
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
         "502":
           description: LAPI unreachable or returned an error
 
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /api/crowdsec/summary:
     get:
       tags: [CrowdSec]
@@ -2884,6 +3647,10 @@ paths:
         "503":
           description: CrowdSec not configured
 
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
   /api/crowdsec/decisions/search:
     get:
       tags: [CrowdSec]
@@ -2914,6 +3681,8 @@ paths:
                     properties:
                       origin: { type: integer }
                       type: { type: integer }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/crowdsec/alerts:
     get:
@@ -2945,6 +3714,9 @@ paths:
                       type: object
                       properties:
                         ip: { type: string, example: "1.2.3.4" }
+                        cn: { type: string }
+                        scope: { type: string }
+                        value: { type: string }
                     scenario: { type: string, example: "crowdsecurity/http-bf" }
                     decisions:
                       type: array
@@ -2953,6 +3725,21 @@ paths:
                         properties:
                           type: { type: string }
                           duration: { type: string }
+                    capacity: { type: integer }
+                    created_at: { type: string }
+                    events_count: { type: integer }
+                    id: { type: integer }
+                    leakspeed: { type: string }
+                    machine_id: { type: string }
+                    message: { type: string }
+                    meta: { type: array }
+                    scenario_version: { type: string }
+                    simulated: { type: boolean }
+                    start_at: { type: string }
+                    stop_at: { type: string }
+                    uuid: { type: string }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/crowdsec/decisions/{decision_id}:
     delete:
@@ -2973,6 +3760,9 @@ paths:
                 properties:
                   ok: { type: boolean }
                   error: { type: string }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   # ─── Utility ──────────────────────────────────────────────────────────────
 
@@ -2991,6 +3781,15 @@ paths:
                 properties:
                   version: { type: string, example: "1.0.0-beta3" }
                   repo: { type: string, example: "https://github.com/chr0nzz/traefik-manager" }
+                  latest: { type: string }
+                  release_error: { type: string }
+                  release_notes: { type: string }
+                  release_url: { type: string }
+                  static_config_configured: { type: boolean }
+                  traefik_latest: { type: string }
+                  traefik_release_url: { type: string }
+                  traefik_running: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/routes/health:
     get:
@@ -3000,7 +3799,7 @@ paths:
         - { name: agent_id, in: query, schema: { type: string }, description: Omit for the Host }
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
-        "404": { description: Agent not found }
+        "404": { description: Agent not found, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "200":
           description: "State per route id. Routes appear after their first check."
           content:
@@ -3058,6 +3857,13 @@ paths:
                       properties:
                         file: { type: string }
                         error: { type: string }
+                  services:
+                    type: object
+                    properties:
+                      http: { type: array, items: {type: string} }
+                      tcp: { type: array, items: {type: string} }
+                      udp: { type: array }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/diagnostics/client-ip:
     get:
@@ -3104,6 +3910,9 @@ paths:
                     additionalProperties: { type: string }
                     description: "Classification for every IP seen, keyed by address."
                     example: { "203.0.113.7": "public", "172.18.0.4": "private" }
+                  proxy_trusted: { type: boolean }
+                  trusted_proxies: { type: array, items: {type: string} }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/manager/router-names:
     get:
@@ -3119,6 +3928,8 @@ paths:
                 type: array
                 items: { type: string }
                 example: ["my-app@file", "api@file"]
+        "404": { $ref: "#/components/responses/NotFound" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/setup/test-connection:
     post:
@@ -3145,6 +3956,10 @@ paths:
                 properties:
                   ok: { type: boolean }
                   version: { type: string, example: "3.2.0" }
+                  error: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/services:
     post:
@@ -3178,10 +3993,11 @@ paths:
                       weight:  { type: integer }
                       percent: { type: integer, description: mirroring only }
       responses:
-        "200": { description: Saved }
-        "400": { description: Bad name, type or backends }
-        "403": { description: Not managed by Traefik Manager }
-        "409": { description: A service of that name already exists }
+        "200": { description: Saved, content: {application/json: {schema: {type: object, properties: {name: {type: string}, ok: {type: boolean}}}}} }
+        "400": { description: "Bad name, type or backends", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "403": { description: Not managed by Traefik Manager, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "409": { description: A service of that name already exists, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "404": { $ref: "#/components/responses/NotFound" }
 
   /api/services/{name}/ownership:
     post:
@@ -3203,7 +4019,7 @@ paths:
             schema:
               type: object
               properties:
-                adopt: { type: boolean, description: true to manage, false to release }
+                adopt: { type: boolean, description: "true to manage, false to release" }
       responses:
         "200":
           description: Management changed
@@ -3214,8 +4030,9 @@ paths:
                 properties:
                   ok:    { type: boolean }
                   owned: { type: boolean }
-        "400": { description: Not a composite service }
-        "404": { description: No such service }
+        "400": { description: Not a composite service, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "404": { description: No such service, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/services/{name}:
     delete:
@@ -3230,10 +4047,10 @@ paths:
           required: true
           schema: { type: string }
       responses:
-        "200": { description: Deleted }
-        "403": { description: Not managed by Traefik Manager }
-        "404": { description: No such service }
-        "409": { description: Still in use }
+        "200": { description: Deleted, content: {application/json: {schema: {type: object, properties: {deleted: {type: object, properties: {routers: {type: array, items: {type: string}}, services: {type: array, items: {type: string}}}}, ok: {type: boolean}}}}} }
+        "403": { description: Not managed by Traefik Manager, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "404": { description: No such service, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "409": { description: Still in use, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
 
   /api/storage/status:
     get:
@@ -3259,6 +4076,7 @@ paths:
                         label: { type: string, example: Configuration }
                         path:  { type: string, example: /app/config }
                         error: { type: string, example: read-only file system }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/health:
     get:
@@ -3308,7 +4126,7 @@ paths:
                 password: { type: string, format: password }
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
-        "400": { description: username or password missing }
+        "400": { description: username or password missing, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "200":
           description: Generated hash
           content:
@@ -3336,7 +4154,7 @@ paths:
                 password: { type: string, format: password }
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
-        "400": { description: "username, realm or password missing" }
+        "400": { description: "username, realm or password missing", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "200":
           description: Generated hash
           content:
@@ -3365,8 +4183,9 @@ paths:
                 password: { type: string, format: password }
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
-        "400": { description: "Invalid URL, or the target is blocked by the SSRF guard" }
-        "200": { description: Delivery result }
+        "400": { description: "Invalid URL, or the target is blocked by the SSRF guard", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "200": { description: Delivery result, content: {application/json: {schema: {type: object, properties: {ok: {type: boolean}, error: {type: string}}}}} }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/auth/external-ack:
     post:
@@ -3384,10 +4203,10 @@ paths:
               properties:
                 auth_external_ack: { type: boolean }
       responses:
-        "403": { description: "API keys cannot change sign-in settings" }
+        "403": { description: "API keys cannot change sign-in settings", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "401": { $ref: '#/components/responses/Unauthorized' }
-        "400": { description: "A password or OIDC is active, so there is nothing to acknowledge" }
-        "200": { description: Saved }
+        "400": { description: "A password or OIDC is active, so there is nothing to acknowledge", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "200": { description: Saved, content: {application/json: {schema: {type: object, properties: {auth_external_ack: {type: boolean}, success: {type: boolean}}}}} }
 
   /api/notifications/add:
     post:
@@ -3405,8 +4224,9 @@ paths:
                 message: { type: string }
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
-        "400": { description: message required }
-        "200": { description: Added }
+        "400": { description: message required, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "200": { description: Added, content: {application/json: {schema: {type: object, properties: {ok: {type: boolean}}}}} }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/notifications/log:
     post:
@@ -3424,7 +4244,7 @@ paths:
                 message: { type: string, maxLength: 300 }
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
-        "400": { description: Empty message }
+        "400": { description: Empty message, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "200":
           description: Recorded. stored is false when the type is filtered out by settings.
           content:
@@ -3434,6 +4254,7 @@ paths:
                 properties:
                   ok: { type: boolean }
                   stored: { type: boolean }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/notifications/update:
     post:
@@ -3450,7 +4271,8 @@ paths:
                 product: { type: string, enum: [manager, traefik] }
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
-        "200": { description: Recorded }
+        "200": { description: Recorded, content: {application/json: {schema: {type: object, properties: {ok: {type: boolean}}}}} }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/notifications/channels:
     get:
@@ -3502,6 +4324,7 @@ paths:
                 properties:
                   ok: { type: boolean }
                   channel: { $ref: "#/components/schemas/NotificationChannel" }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/notifications/channels/{channel_id}:
     put:
@@ -3527,7 +4350,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
-        "404": { description: Channel not found }
+        "404": { description: Channel not found, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "200":
           description: Updated
           content:
@@ -3537,6 +4360,7 @@ paths:
                 properties:
                   ok: { type: boolean }
                   channel: { $ref: "#/components/schemas/NotificationChannel" }
+        "403": { $ref: "#/components/responses/Forbidden" }
     delete:
       tags: [Notifications]
       summary: Delete a notification channel
@@ -3547,12 +4371,13 @@ paths:
           schema: { type: string }
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
-        "404": { description: Channel not found }
+        "404": { description: Channel not found, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "200":
           description: Deleted
           content:
             application/json:
               schema: { $ref: "#/components/schemas/OkResponse" }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/notifications/channels/{channel_id}/test:
     post:
@@ -3574,7 +4399,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
-        "404": { description: Channel not found }
+        "404": { description: Channel not found, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "200":
           description: Delivery attempted. `ok` is false when the provider rejected it.
           content:
@@ -3585,6 +4410,7 @@ paths:
                   ok: { type: boolean }
                   detail: { type: string, description: "Provider note on success, e.g. the Pushover monthly quota." }
                   error: { type: string }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/static/backup/create:
     post:
@@ -3603,6 +4429,7 @@ paths:
                 properties:
                   success: { type: boolean }
                   name: { type: string }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/plugins/install:
     post:
@@ -3622,9 +4449,10 @@ paths:
                 server: { type: string, description: "Agent id, to install on an agent" }
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
-        "400": { description: "Invalid YAML, or no plugins block found" }
-        "404": { description: Agent not found }
-        "200": { description: Installed }
+        "400": { description: "Invalid YAML, or no plugins block found", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "404": { description: Agent not found, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "200": { description: Installed, content: {application/json: {schema: {type: object, properties: {middleware_file: {type: string}, ok: {type: boolean}, plugins: {type: array, items: {type: string}}, warning: {type: string}}}}} }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/routes/{route_id}/raw:
     get:
@@ -3638,7 +4466,7 @@ paths:
         - { name: route_id, in: path, required: true, schema: { type: string }, description: "Router name, or file.yml::router on a multi-file install" }
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
-        "404": { description: No config file contains that router }
+        "404": { description: No config file contains that router, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "200":
           description: Route YAML
           content:
@@ -3698,8 +4526,8 @@ paths:
                   description: The digests from the GET. A file that no longer matches aborts the whole save.
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
-        "400": { description: Empty content or invalid YAML }
-        "404": { description: Route not found }
+        "400": { description: Empty content or invalid YAML, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "404": { description: Route not found, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "409":
           description: >-
             A definition in another file changed and needs confirming (needsConfirm with
@@ -3751,7 +4579,8 @@ paths:
                           properties:
                             count: { type: integer }
                             routes: { type: array, items: { type: string } }
-        "200": { description: Saved }
+        "200": { description: Saved, content: {application/json: {schema: {type: object, properties: {ok: {type: boolean}}}}} }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/mw/templates:
     get:
@@ -3790,8 +4619,9 @@ paths:
                 yaml: { type: string }
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
-        "400": { description: name is required }
-        "200": { description: "Created, including the generated id" }
+        "400": { description: name is required, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "200": { description: "Created, including the generated id", content: {application/json: {schema: {type: object, properties: {ok: {type: boolean}, template: {type: object, properties: {id: {type: string}, name: {type: string}, yaml: {type: string}}}}}}} }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/mw/templates/{template_id}:
     put:
@@ -3810,8 +4640,9 @@ paths:
                 yaml: { type: string }
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
-        "404": { description: Template not found }
-        "200": { description: Updated }
+        "404": { description: Template not found, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "200": { description: Updated, content: {application/json: {schema: {type: object, properties: {ok: {type: boolean}}}}} }
+        "403": { $ref: "#/components/responses/Forbidden" }
     delete:
       tags: [Routes & Middlewares]
       summary: Delete a middleware template
@@ -3820,7 +4651,8 @@ paths:
         - { name: template_id, in: path, required: true, schema: { type: string } }
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
-        "200": { description: Deleted }
+        "200": { description: Deleted, content: {application/json: {schema: {type: object, properties: {ok: {type: boolean}}}}} }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/ping:
     get:
@@ -3832,7 +4664,7 @@ paths:
         - { name: servers, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true, description: "Two or more backend server URLs; each is checked directly so a dead member reads as degraded" }
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
-        "400": { description: "Invalid URL, or the target is blocked by the SSRF guard" }
+        "400": { description: "Invalid URL, or the target is blocked by the SSRF guard", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "200":
           description: Result. A URL pointing at Traefik Manager itself short-circuits with self=true.
           content:
@@ -3848,3 +4680,183 @@ paths:
                   source: { type: string }
                   servers: { type: object, properties: { up: { type: integer }, total: { type: integer } } }
                   down_servers: { type: array, items: { type: string } }
+                  error: { type: string }
+  /:
+    get:
+      tags: [Pages]
+      summary: Web UI
+      description: The single-page web UI. Redirects to `/login`, `/setup` or `/force-change-password` when needed.
+      responses:
+        "200": { description: HTML page }
+        "302": { description: 'Sign-in, setup or password change needed' }
+  /api:
+    get:
+      tags: [Pages]
+      summary: API reference page
+      description: Interactive reference for this file.
+      responses:
+        "200": { description: HTML page }
+  /openapi.yaml:
+    get:
+      tags: [Pages]
+      summary: This OpenAPI file
+      description: Served as YAML.
+      responses:
+        "200": { description: OpenAPI document }
+  /static/manifest.json:
+    get:
+      tags: [Pages]
+      summary: Web app manifest
+      description: PWA manifest with the instance base path.
+      responses:
+        "200": { description: Manifest JSON }
+  /login:
+    get:
+      tags: [Pages]
+      summary: Sign-in page
+      description: Redirects to `/` when already signed in.
+      responses:
+        "200": { description: HTML page }
+        "302": { description: Already signed in }
+    post:
+      tags: [Pages]
+      summary: Sign in with the password
+      description: Wrong passwords re-show the form. Failures count towards `LOGIN_FAILURE_LIMIT` (`429` when reached).
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                csrf_token: { type: string, description: From the form }
+                password: { type: string, description: Admin password }
+                next: { type: string, description: Path to open after sign-in }
+      responses:
+        "200": { description: Form shown again with an error }
+        "302": { description: 'Signed in, or on to the 2FA step' }
+        "403": { description: CSRF token missing or wrong }
+        "429": { description: Too many failed sign-ins }
+  /login/otp:
+    get:
+      tags: [Pages]
+      summary: 2FA code page
+      description: Only after the password step.
+      responses:
+        "200": { description: HTML page }
+        "302": { description: No password step in this session }
+    post:
+      tags: [Pages]
+      summary: Sign in with the 2FA code
+      description: Failures count towards `OTP_FAILURE_LIMIT`.
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                csrf_token: { type: string, description: From the form }
+                code: { type: string, description: Current 6-digit code }
+      responses:
+        "200": { description: Form shown again with an error }
+        "302": { description: Signed in }
+        "403": { description: CSRF token missing or wrong }
+        "429": { description: Too many failed codes }
+  /logout:
+    post:
+      tags: [Pages]
+      summary: Sign out
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                csrf_token: { type: string, description: From the page }
+      responses:
+        "302": { description: 'Signed out, on to `/login`' }
+        "403": { description: CSRF token missing or wrong }
+  /setup:
+    get:
+      tags: [Pages]
+      summary: Setup wizard
+      description: First-run wizard, or the password reset form after `flask reset-password`.
+      responses:
+        "200": { description: HTML page }
+        "302": { description: Setup already done }
+    post:
+      tags: [Pages]
+      summary: Save the setup wizard
+      description: Limited to 5 per minute.
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                csrf_token: { type: string, description: From the form }
+                current: { type: string, description: "Password reset only: the temporary password printed by `flask reset-password`. Wrong ones count towards LOGIN_FAILURE_LIMIT." }
+                password: { type: string, description: "Password reset only: the new password." }
+                confirm: { type: string, description: "Password reset only: the new password again." }
+                code: { type: string, description: "Password reset only, with 2FA on: the current code." }
+      responses:
+        "200": { description: Form shown again with an error }
+        "302": { description: Saved }
+        "403": { description: CSRF token missing or wrong }
+        "429": { description: Too many requests }
+  /setup/test-crowdsec:
+    post:
+      tags: [Pages]
+      summary: Test a CrowdSec LAPI from the setup wizard
+      description: Refused once setup is done.
+      responses:
+        "200": { description: Result, content: {application/json: {schema: {type: object, properties: {ok: {type: boolean}, error: {type: string}}}}} }
+        "400": { description: Bad URL or key, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "403": { description: 'Setup already done, or CSRF token missing', content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+  /setup/test-git:
+    post:
+      tags: [Pages]
+      summary: Test a git remote from the setup wizard
+      description: Refused once setup is done.
+      responses:
+        "200": { description: Result, content: {application/json: {schema: {type: object, properties: {error: {type: string}, ok: {type: boolean}}}}} }
+        "400": { description: Bad URL or token, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "403": { description: 'Setup already done, or CSRF token missing', content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+  /force-change-password:
+    get:
+      tags: [Pages]
+      summary: Forced password change page
+      description: Shown after signing in with a temporary password.
+      responses:
+        "200": { description: HTML page }
+        "302": { description: 'No change needed, or not signed in' }
+        "403": { description: API keys are refused, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+    post:
+      tags: [Pages]
+      summary: Set the new password
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                csrf_token: { type: string, description: From the form }
+                new_password: { type: string, description: New password }
+                confirm_password: { type: string, description: Same again }
+      responses:
+        "200": { description: Form shown again with an error }
+        "302": { description: Saved }
+        "403": { description: 'CSRF token missing, or API key', content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+  /auth/oidc/login:
+    get:
+      tags: [Pages]
+      summary: Start an OIDC sign-in
+      description: Redirects to the provider with state, nonce and PKCE.
+      responses:
+        "302": { description: 'To the provider, or back to `/login` when OIDC is off or the provider cannot be reached' }
+  /auth/oidc/callback:
+    get:
+      tags: [Pages]
+      summary: OIDC callback
+      description: Checks state, the id_token and the nonce, then the allowed emails or groups.
+      responses:
+        "302": { description: 'Signed in, or back to `/login` with an error' }
