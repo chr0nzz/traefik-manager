@@ -406,7 +406,54 @@ INACTIVITY_TIMEOUT = _auth.INACTIVITY_TIMEOUT
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from core import rate_store as _rate_store
-limiter = Limiter(get_remote_address, app=app, default_limits=[], storage_uri=_rate_store.SCHEME)
+from limits.strategies import STRATEGIES as _RATE_STRATEGIES
+from limits.strategies import FixedWindowRateLimiter as _FixedWindowRateLimiter
+
+
+class _ReservingFixedWindow(_FixedWindowRateLimiter):
+    def test(self, item, *identifiers, cost=1):
+        reserve = getattr(self.storage, 'incr_expires', None)
+        if reserve is None or not has_request_context():
+            return super().test(item, *identifiers, cost=cost)
+        key = item.key_for(*identifiers)
+        count, expires = reserve(key, item.get_expiry(), cost)
+        g.setdefault('rate_reservations', []).append((key, expires, cost))
+        return count <= item.amount
+
+    def hit(self, item, *identifiers, cost=1):
+        if has_request_context() and g.get('rate_settling'):
+            key = item.key_for(*identifiers)
+            held = g.get('rate_reservations') or []
+            for i, entry in enumerate(held):
+                if entry[0] == key and entry[2] == cost:
+                    del held[i]
+                    return True
+        return super().hit(item, *identifiers, cost=cost)
+
+
+_RATE_STRATEGIES['tm-fixed-window'] = _ReservingFixedWindow
+limiter = Limiter(get_remote_address, app=app, default_limits=[], storage_uri=_rate_store.SCHEME,
+                  strategy='tm-fixed-window')
+
+
+@app.after_request
+def _rate_settle(response):
+    g.rate_settling = True
+    return response
+
+
+@app.teardown_request
+def _rate_release(_exc=None):
+    held = g.pop('rate_reservations', None)
+    release = getattr(limiter.limiter.storage, 'release', None)
+    if not held or release is None:
+        return
+    for key, expires, cost in held:
+        for _ in range(cost):
+            try:
+                release(key, expires)
+            except Exception as e:
+                logger.debug(f"Rate limit reservation not released: {e}")
 
 
 def _failed_sign_in(response):
