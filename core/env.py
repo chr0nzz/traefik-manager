@@ -66,8 +66,11 @@ def trusted_proxies_list():
 
 
 def is_ip_address(addr) -> bool:
+    text = str(addr or '')
+    if '%' in text:
+        return False
     try:
-        ipaddress.ip_address(str(addr or '').split('%')[0])
+        ipaddress.ip_address(text)
     except ValueError:
         return False
     return True

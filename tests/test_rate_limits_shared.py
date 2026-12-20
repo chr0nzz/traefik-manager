@@ -165,7 +165,8 @@ def _remote_seen_by_login(app_module, peer, forwarded):
 def test_a_forwarded_address_must_be_an_ip(app_module):
     assert _remote_seen_by_login(app_module, '10.0.0.5', '203.0.113.9') == '203.0.113.9'
     assert _remote_seen_by_login(app_module, '10.0.0.5', '2001:db8::1') == '2001:db8::1'
-    for bad in ('account/abc123', 'all', 'not an ip', '203.0.113.9:443', '../x'):
+    for bad in ('account/abc123', 'all', 'not an ip', '203.0.113.9:443', '../x', '1.2.3.4%x', '1.2.3.4%',
+                'fe80::1%eth0', 'fe80::1%' + 'a' * 5000):
         assert _remote_seen_by_login(app_module, '10.0.0.5', bad) == '10.0.0.5', bad
 
 
@@ -180,3 +181,16 @@ def test_a_spoofed_forwarded_value_cannot_name_a_shared_key(app_module, tmp_path
     keys = list(app_module.limiter.limiter.storage._read())
     assert keys and not any(k.startswith('LIMITER/account/abc123') for k in keys), keys
     assert any(k.startswith('LIMITER/10.0.0.5/') for k in keys), keys
+
+
+def test_kept_keys_beyond_the_cap_are_dropped(tmp_path, monkeypatch):
+    monkeypatch.setattr(rate_store.env, 'CONFIG_DIR', str(tmp_path))
+    monkeypatch.setattr(rate_store, 'MAX_KEYS', 10)
+    monkeypatch.setattr(rate_store, 'MAX_KEPT', 3)
+    store = rate_store.SharedStorage()
+    for i in range(1, 12):
+        store.incr(f'LIMITER/198.51.100.{i}/login/5/1/minute', 60, 1)
+    for i in range(1, 7):
+        store.incr(f'LIMITER/account/login-failures/{i}/1/minute', 60, 100 + i)
+    kept = [k for k in store._read() if rate_store.KEPT_KEY.fullmatch(k)]
+    assert len(kept) == 3, kept

@@ -58,7 +58,7 @@ class SharedStorage(Storage):
             def order(kv):
                 return kv[1][0], kv[1][1]
             kept = dict(sorted(((k, v) for k, v in data.items() if KEPT_KEY.fullmatch(k)), key=order)[-MAX_KEPT:])
-            rest = sorted(((k, v) for k, v in data.items() if k not in kept), key=order)
+            rest = sorted(((k, v) for k, v in data.items() if not KEPT_KEY.fullmatch(k)), key=order)
             room = max(0, MAX_KEYS - len(kept))
             data = dict(rest[len(rest) - room:] if room else [])
             data.update(kept)
