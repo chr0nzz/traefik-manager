@@ -39,7 +39,16 @@ def _git_askpass_path() -> str:
         os.chmod(p, 0o700)
     return p
 
-def _git_run(args, cwd=None, credentials=None, extra_config=None):
+PIN_REFUSED = -2
+
+
+def _git_run(args, cwd=None, credentials=None, extra_config=None, pin_url=None):
+    if pin_url is not None:
+        from core import reachability
+        pin = reachability.git_pin(pin_url)
+        if pin is None:
+            return '', '', PIN_REFUSED
+        extra_config = list(extra_config or []) + pin
     env = os.environ.copy()
     env['GIT_TERMINAL_PROMPT'] = '0'
     env['GIT_AUTHOR_NAME'] = 'Traefik Manager'
