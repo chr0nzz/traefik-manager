@@ -27,6 +27,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
 	"gopkg.in/yaml.v3"
@@ -1509,27 +1510,60 @@ func ssrfOK(raw string) bool {
 	return ok
 }
 
-func gitPin(raw string) ([]string, bool) {
+func shellQuote(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
+}
+
+func gitSSHBase(cwd string) string {
+	if v := os.Getenv("GIT_SSH_COMMAND"); v != "" {
+		return v
+	}
+	if v := os.Getenv("GIT_SSH"); v != "" {
+		return shellQuote(v)
+	}
+	cmd := exec.Command("git", "config", "--get", "core.sshCommand")
+	if st, err := os.Stat(cwd); cwd != "" && err == nil && st.IsDir() {
+		cmd.Dir = cwd
+	}
+	if out, err := cmd.Output(); err == nil && strings.TrimSpace(string(out)) != "" {
+		return strings.TrimSpace(string(out))
+	}
+	return "ssh"
+}
+
+var gitDefaultPorts = map[string]string{"https": "443", "http": "80", "ssh": "22", "git": "9418"}
+
+func gitPin(raw, sshBase string) ([]string, bool) {
 	u, err := url.Parse(raw)
 	if err != nil {
 		return nil, false
 	}
-	if u.Scheme != "http" && u.Scheme != "https" {
-		return nil, true
+	scheme := strings.ToLower(u.Scheme)
+	defPort, known := gitDefaultPorts[scheme]
+	if !known {
+		return nil, false
 	}
-	host := u.Hostname()
+	host := strings.ToLower(u.Hostname())
 	if host == "" {
 		return nil, false
 	}
-	if _, err := netip.ParseAddr(host); err == nil {
+	rest := raw
+	if i := strings.Index(raw, "://"); i != -1 {
+		rest = raw[i+3:]
+	}
+	authority, _, _ := strings.Cut(rest, "/")
+	if strings.Count(authority, "@") > 1 || strings.ContainsAny(authority, "#?\\") || strings.IndexFunc(authority, func(r rune) bool { return r <= ' ' || r == 0x7f || unicode.IsSpace(r) }) != -1 {
+		return nil, false
+	}
+	if lit, err := netip.ParseAddr(host); err == nil {
+		if scheme == "ssh" {
+			return []string{"-c", "core.sshCommand=" + sshBase + " -o HostName=" + lit.String()}, true
+		}
 		return nil, true
 	}
 	port := u.Port()
 	if port == "" {
-		port = "80"
-		if u.Scheme == "https" {
-			port = "443"
-		}
+		port = defPort
 	}
 	addrs, ok := resolveChecked(host)
 	if !ok {
@@ -1549,7 +1583,34 @@ func gitPin(raw string) ([]string, bool) {
 			shown = append(shown, a.Unmap().String())
 		}
 	}
+	if scheme == "ssh" {
+		alias := host
+		if port != "22" {
+			alias = "[" + host + "]:" + port
+		}
+		first := strings.Trim(shown[0], "[]")
+		return []string{"-c", "core.sshCommand=" + sshBase + " -o HostName=" + first + " -o HostKeyAlias=" + shellQuote(alias)}, true
+	}
+	if scheme == "git" {
+		start := strings.Index(raw, "://") + 3
+		prefix := raw
+		if end := strings.Index(raw[start:], "/"); end != -1 {
+			prefix = raw[:start+end]
+		}
+		return []string{"-c", "url.git://" + shown[0] + ":" + port + ".insteadOf=" + prefix}, true
+	}
 	return []string{"-c", "http.curloptResolve=" + host + ":" + port + ":" + strings.Join(shown, ",")}, true
+}
+
+func gitPinChecked(raw, cwd string) ([]string, bool) {
+	if !ssrfOK(raw) {
+		return nil, false
+	}
+	base := "ssh"
+	if strings.HasPrefix(strings.ToLower(raw), "ssh://") {
+		base = gitSSHBase(cwd)
+	}
+	return gitPin(raw, base)
 }
 
 func sameGitRemote(a, b string) bool {
@@ -1581,7 +1642,19 @@ func (a *App) gitRun(args []string, cwd string, creds ...gitCreds) (string, stri
 		cwd = a.gitRepoDir()
 	}
 	cmd.Dir = cwd
-	cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
+	pinnedSSH := false
+	for _, a := range args {
+		if strings.HasPrefix(a, "core.sshCommand=") {
+			pinnedSSH = true
+		}
+	}
+	for _, kv := range os.Environ() {
+		if pinnedSSH && (strings.HasPrefix(kv, "GIT_SSH_COMMAND=") || strings.HasPrefix(kv, "GIT_SSH=")) {
+			continue
+		}
+		cmd.Env = append(cmd.Env, kv)
+	}
+	cmd.Env = append(cmd.Env, "GIT_TERMINAL_PROMPT=0")
 	if len(creds) > 0 && creds[0].token != "" {
 		if script, err := a.gitAskpassScript(); err == nil {
 			cmd.Env = append(cmd.Env,
@@ -1606,7 +1679,7 @@ func (a *App) gitRun(args []string, cwd string, creds ...gitCreds) (string, stri
 	return strings.TrimSpace(stdout.String()), strings.TrimSpace(stderr.String()), rc
 }
 
-func (a *App) gitEnsureRepo() (string, error) {
+func (a *App) gitEnsureRepo(pin []string) (string, error) {
 	repoDir := a.gitRepoDir()
 	gitDir := filepath.Join(repoDir, ".git")
 	branch := a.cfg.GitBackupBranch
@@ -1624,13 +1697,13 @@ func (a *App) gitEnsureRepo() (string, error) {
 		if err := os.MkdirAll(repoDir, 0o755); err != nil {
 			return "", err
 		}
-		_, _, rc := a.gitRun([]string{"clone", "--branch", branch, "--", repoURL, "."}, repoDir, creds)
+		_, _, rc := a.gitRun(append(append([]string{}, pin...), "clone", "--branch", branch, "--", repoURL, "."), repoDir, creds)
 		if rc != 0 {
 			a.gitRun([]string{"init"}, repoDir)
 			a.gitRun([]string{"remote", "add", "origin", repoURL}, repoDir)
 			a.gitRun([]string{"config", "user.email", "traefik-manager-agent@localhost"}, repoDir)
 			a.gitRun([]string{"config", "user.name", "Traefik Manager Agent"}, repoDir)
-			a.gitRun([]string{"pull", "origin", branch}, repoDir, creds)
+			a.gitRun(append(append([]string{}, pin...), "pull", "origin", branch), repoDir, creds)
 		}
 	} else {
 		a.gitRun([]string{"remote", "set-url", "origin", repoURL}, repoDir)
@@ -1647,7 +1720,11 @@ func (a *App) gitPush(action string, customMsg string) error {
 	if !validGitURL(a.cfg.GitBackupRepo) {
 		return fmt.Errorf("invalid repository URL scheme")
 	}
-	repoDir, err := a.gitEnsureRepo()
+	pin, pinned := gitPinChecked(a.cfg.GitBackupRepo, a.gitRepoDir())
+	if !pinned {
+		return fmt.Errorf("repo init failed: target address not allowed")
+	}
+	repoDir, err := a.gitEnsureRepo(pin)
 	if err != nil {
 		return fmt.Errorf("repo init failed: %w", err)
 	}
@@ -1663,7 +1740,7 @@ func (a *App) gitPush(action string, customMsg string) error {
 	creds := gitCreds{username: a.cfg.GitBackupUsername, token: a.cfg.GitBackupToken}
 	var errOut string
 	for attempt := 0; attempt < 2; attempt++ {
-		_, _, frc := a.gitRun([]string{"fetch", "origin", a.cfg.GitBackupBranch}, repoDir, creds)
+		_, _, frc := a.gitRun(append(append([]string{}, pin...), "fetch", "origin", a.cfg.GitBackupBranch), repoDir, creds)
 		if frc == 0 {
 			a.gitRun([]string{"reset", "--hard", "FETCH_HEAD"}, repoDir)
 		}
@@ -1678,7 +1755,7 @@ func (a *App) gitPush(action string, customMsg string) error {
 		if rc != 0 {
 			return fmt.Errorf("commit failed: %s", commitErr)
 		}
-		_, errOut, rc = a.gitRun([]string{"push", "-u", "origin", a.cfg.GitBackupBranch}, repoDir, creds)
+		_, errOut, rc = a.gitRun(append(append([]string{}, pin...), "push", "-u", "origin", a.cfg.GitBackupBranch), repoDir, creds)
 		if rc == 0 {
 			log.Printf("git backup pushed: %s", msg)
 			return nil
@@ -1791,17 +1868,17 @@ func (a *App) gitTestHandler(w http.ResponseWriter, r *http.Request) {
 		jsonErrorCode(w, "git_bad_scheme", nil, "invalid repository URL scheme", http.StatusBadRequest)
 		return
 	}
-	pin, pinned := gitPin(repo)
-	if !ssrfOK(repo) || !pinned {
-		jsonErrorCode(w, "target_not_allowed", nil, "target address not allowed", http.StatusBadRequest)
-		return
-	}
 	tmpDir, err := os.MkdirTemp("", "tma-git-test-*")
 	if err != nil {
 		jsonErrorCode(w, "internal_error", nil, "internal error", http.StatusInternalServerError)
 		return
 	}
 	defer os.RemoveAll(tmpDir)
+	pin, pinned := gitPinChecked(repo, tmpDir)
+	if !pinned {
+		jsonErrorCode(w, "target_not_allowed", nil, "target address not allowed", http.StatusBadRequest)
+		return
+	}
 	creds := gitCreds{username: username, token: token}
 	args := append([]string{"-c", "http.followRedirects=false"}, pin...)
 	_, errOut, rc := a.gitRun(append(args, "ls-remote", "--quiet", "--", repo), tmpDir, creds)
