@@ -1094,7 +1094,7 @@ async function testApi() {
     try {
         const res = await fetch('{{ url_for("api_setup_test_connection") }}', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': '{{ csrf_token }}' },
             body: JSON.stringify({ url, user, password: pw })
         });
         const d = await res.json();

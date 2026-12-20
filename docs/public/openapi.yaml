@@ -4127,6 +4127,7 @@ paths:
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
         "400": { description: username or password missing, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "403": { $ref: '#/components/responses/Forbidden' }
         "200":
           description: Generated hash
           content:
@@ -4155,6 +4156,7 @@ paths:
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
         "400": { description: "username, realm or password missing", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "403": { $ref: '#/components/responses/Forbidden' }
         "200":
           description: Generated hash
           content:
