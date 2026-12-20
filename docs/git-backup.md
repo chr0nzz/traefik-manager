@@ -174,3 +174,15 @@ The clone paths are the same, relative to your `BACKUP_DIR` (default `/app/backu
 - Only dynamic config files (`.yml`, `.yaml`, `.toml`) and the static config are committed. Certificate stores never are.
 - Only the token configured here is used. Any git credential helper on the machine is ignored, so a token it holds is never sent to the backup remote and this token is never saved into it.
 - Use a **private** repository to keep your Traefik config off the public internet.
+- The repository address is checked before every test and push, on the Host and on agents. Git then connects to that checked address.
+
+| Repository URL | How git is held to the checked address |
+|---|---|
+| `https://`, `http://` | The name resolves to the checked addresses only |
+| `ssh://` | `HostName` is set to the checked address. `HostKeyAlias` keeps your `known_hosts` entry for the name. Your `GIT_SSH_COMMAND`, `GIT_SSH` or `core.sshCommand` is kept |
+| `git://` | The URL is rewritten to the checked address |
+
+- The repository host must resolve in DNS. An `ssh://` host that only exists as a `Host` alias in `~/.ssh/config` is refused: use the real hostname.
+- For `ssh://`, the checked address replaces any `HostName` in a matching `~/.ssh/config` `Host` block. To reach a different host or port (e.g. GitHub over `ssh.github.com:443`), put that host and port in the repository URL.
+- `GIT_SSH` must point to an OpenSSH-compatible client that accepts `-o` options. Wrappers such as `plink` are not supported.
+- When git uses a proxy (`http.proxy`, `HTTPS_PROXY`, an SSH `ProxyCommand` or `ProxyJump`), the proxy makes the final connection.

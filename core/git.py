@@ -2,6 +2,7 @@ import contextlib
 import fcntl
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import time
@@ -42,14 +43,40 @@ def _git_askpass_path() -> str:
 PIN_REFUSED = -2
 
 
+def _ssh_base(cwd=None):
+    if os.environ.get('GIT_SSH_COMMAND'):
+        return os.environ['GIT_SSH_COMMAND']
+    if os.environ.get('GIT_SSH'):
+        return shlex.quote(os.environ['GIT_SSH'])
+    try:
+        out = subprocess.run(['git', 'config', '--get', 'core.sshCommand'],
+                             cwd=cwd if cwd and os.path.isdir(cwd) else None,
+                             capture_output=True, text=True, timeout=10)
+        if out.returncode == 0 and out.stdout.strip():
+            return out.stdout.strip()
+    except Exception:
+        pass
+    return 'ssh'
+
+
+def _git_pin(url, cwd=None):
+    from core import reachability
+    if not reachability.ssrf_ok(url):
+        return None
+    base = _ssh_base(cwd) if (url or '').strip().lower().startswith('ssh://') else 'ssh'
+    return reachability.git_pin(url, ssh_base=base)
+
+
 def _git_run(args, cwd=None, credentials=None, extra_config=None, pin_url=None):
     if pin_url is not None:
-        from core import reachability
-        pin = reachability.git_pin(pin_url)
+        pin = _git_pin(pin_url, cwd)
         if pin is None:
             return '', '', PIN_REFUSED
         extra_config = list(extra_config or []) + pin
     env = os.environ.copy()
+    if any(str(item).startswith('core.sshCommand=') for item in (extra_config or [])):
+        env.pop('GIT_SSH_COMMAND', None)
+        env.pop('GIT_SSH', None)
     env['GIT_TERMINAL_PROMPT'] = '0'
     env['GIT_AUTHOR_NAME'] = 'Traefik Manager'
     env['GIT_AUTHOR_EMAIL'] = 'traefik-manager@localhost'
@@ -73,16 +100,17 @@ def _git_run(args, cwd=None, credentials=None, extra_config=None, pin_url=None):
     )
     return result.stdout.strip(), result.stderr.strip(), result.returncode
 
-def _git_ensure_repo_at(repo_dir, repo_url, branch, creds):
+def _git_ensure_repo_at(repo_dir, repo_url, branch, creds, pin=None):
     def _fresh_clone():
         if os.path.exists(repo_dir):
             shutil.rmtree(repo_dir, ignore_errors=True)
         os.makedirs(repo_dir, exist_ok=True)
-        _, _, rc = _git_run(['clone', '--branch', branch, '--', repo_url, '.'], cwd=repo_dir, credentials=creds)
+        _, _, rc = _git_run(['clone', '--branch', branch, '--', repo_url, '.'], cwd=repo_dir, credentials=creds,
+                            extra_config=pin)
         if rc != 0:
             _git_run(['init'], cwd=repo_dir)
             _git_run(['remote', 'add', '--', 'origin', repo_url], cwd=repo_dir)
-            _git_run(['pull', 'origin', branch], cwd=repo_dir, credentials=creds)
+            _git_run(['pull', 'origin', branch], cwd=repo_dir, credentials=creds, extra_config=pin)
         _git_run(['config', 'user.email', 'traefik-manager@localhost'], cwd=repo_dir)
         _git_run(['config', 'user.name', 'Traefik Manager'], cwd=repo_dir)
 
@@ -104,7 +132,7 @@ def _git_ensure_repo_at(repo_dir, repo_url, branch, creds):
         _git_run(['config', 'user.name', 'Traefik Manager'], cwd=repo_dir)
     return repo_dir
 
-def _git_ensure_repo():
+def _git_ensure_repo(pin=None):
     s        = settings_mod.load_settings()
     repo_url = s.get('git_backup_repo', '').strip()
     branch   = _safe_git_branch(s.get('git_backup_branch', 'main'))
@@ -113,7 +141,7 @@ def _git_ensure_repo():
     if not _valid_git_url(repo_url):
         raise ValueError(i18n.lazy_gettext('Unsupported git repository URL scheme'))
     creds    = {'username': username, 'token': token} if token else None
-    return _git_ensure_repo_at(_git_repo_dir(), repo_url, branch, creds)
+    return _git_ensure_repo_at(_git_repo_dir(), repo_url, branch, creds, pin)
 
 @contextlib.contextmanager
 def _git_lock():
@@ -155,9 +183,14 @@ def _git_push_configs(action='backup', custom_message=None):
     def _redact(text):
         return text.replace(token, '***') if token and text else text
 
+    if not _valid_git_url(s.get('git_backup_repo', '').strip()):
+        return False, _failed('init', i18n.lazy_gettext('Unsupported git repository URL scheme'))
     with _git_lock():
+        pin = _git_pin(s.get('git_backup_repo', '').strip(), _git_repo_dir())
+        if pin is None:
+            return False, _failed('init', i18n.lazy_gettext('Target address not allowed'))
         try:
-            repo_dir = _git_ensure_repo()
+            repo_dir = _git_ensure_repo(pin)
         except Exception as e:
             return False, _failed('init', _init_detail(e, _redact))
         dyn_dir    = os.path.join(repo_dir, 'dynamic')
@@ -169,7 +202,7 @@ def _git_push_configs(action='backup', custom_message=None):
             msg = tmpl.replace('{action}', action).replace('{timestamp}', ts)
         err = ''
         for attempt in (1, 2):
-            _, _, frc = _git_run(['fetch', 'origin', branch], credentials=creds)
+            _, _, frc = _git_run(['fetch', 'origin', branch], credentials=creds, extra_config=pin)
             if frc == 0:
                 _git_run(['reset', '--hard', 'FETCH_HEAD'])
             os.makedirs(dyn_dir,    exist_ok=True)
@@ -196,7 +229,7 @@ def _git_push_configs(action='backup', custom_message=None):
             _, err, rc = _git_run(['commit', '-m', msg])
             if rc != 0:
                 return False, _failed('commit', _redact(err))
-            _, err, rc = _git_run(['push', 'origin', f'HEAD:{branch}'], credentials=creds)
+            _, err, rc = _git_run(['push', 'origin', f'HEAD:{branch}'], credentials=creds, extra_config=pin)
             if rc == 0:
                 logger.info(f"Git backup: {msg}")
                 return True, ''
@@ -252,6 +285,9 @@ def _git_push_agent_configs(agent, action='backup', custom_message=None):
     def _redact(text):
         return text.replace(token, '***') if token and text else text
 
+    pin = _git_pin(repo_url, _git_agent_repo_dir(agent['id']))
+    if pin is None:
+        return False, _failed('init', i18n.lazy_gettext('Target address not allowed'))
     try:
         resp = agents_http._agent_request(agent, 'GET', '/api/configs')
         resp.raise_for_status()
@@ -276,14 +312,14 @@ def _git_push_agent_configs(agent, action='backup', custom_message=None):
         msg = tmpl.replace('{action}', action).replace('{timestamp}', ts)
     with _git_lock():
         try:
-            _git_ensure_repo_at(repo_dir, repo_url, branch, creds)
+            _git_ensure_repo_at(repo_dir, repo_url, branch, creds, pin)
         except Exception as e:
             return False, _failed('init', _init_detail(e, _redact))
         dyn_dir    = os.path.join(repo_dir, 'dynamic')
         static_dir = os.path.join(repo_dir, 'static')
         err = ''
         for attempt in (1, 2):
-            _, _, frc = _git_run(['fetch', 'origin', branch], cwd=repo_dir, credentials=creds)
+            _, _, frc = _git_run(['fetch', 'origin', branch], cwd=repo_dir, credentials=creds, extra_config=pin)
             if frc == 0:
                 _git_run(['reset', '--hard', 'FETCH_HEAD'], cwd=repo_dir)
             os.makedirs(dyn_dir,    exist_ok=True)
@@ -304,7 +340,8 @@ def _git_push_agent_configs(agent, action='backup', custom_message=None):
             _, err, rc = _git_run(['commit', '-m', msg], cwd=repo_dir)
             if rc != 0:
                 return False, _failed('commit', _redact(err))
-            _, err, rc = _git_run(['push', 'origin', f'HEAD:{branch}'], cwd=repo_dir, credentials=creds)
+            _, err, rc = _git_run(['push', 'origin', f'HEAD:{branch}'], cwd=repo_dir, credentials=creds,
+                                  extra_config=pin)
             if rc == 0:
                 logger.info(f"Git backup ({agent.get('name')}): {msg}")
                 return True, ''
