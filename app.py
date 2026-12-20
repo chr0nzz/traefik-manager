@@ -70,6 +70,7 @@ from core import notifications as _noti
 from core import notify_providers as _notify_providers
 from core import monitor as _monitor
 from core import reachability as _reach
+from core import net_guard as _net_guard
 from core import names as _naming
 from core import providers as _providers
 from core import cert_usage as _cert_usage
@@ -1338,7 +1339,7 @@ def setup_test_crowdsec():
     if not _ssrf_ok(url):
         return jsonify({'ok': False, 'error': gettext('Target address not allowed')}), 400
     try:
-        resp = http_ua.get(f"{url.rstrip('/')}/v1/decisions",
+        resp = http_ua.guarded_get(f"{url.rstrip('/')}/v1/decisions",
                            headers={'X-Api-Key': key, 'Accept': 'application/json'},
                            timeout=5, allow_redirects=False)
         if resp.status_code in (401, 403):
@@ -2733,10 +2734,10 @@ def api_route_ping():
     self_domain = (settings.get('self_route') or {}).get('domain', '').strip().lower()
     if self_domain and host.lower() == self_domain:
         return jsonify({'ok': True, 'latency_ms': 0, 'status_code': 200, 'self': True})
-    pool = _reach.pool_health(request.args.getlist('servers'), ssrf=_ssrf_ok, head=http_ua.health_head, get=http_ua.health_get)
+    pool = _reach.pool_health(request.args.getlist('servers'), ssrf=_ssrf_ok, head=http_ua.guarded_health_head, get=http_ua.guarded_health_get)
     if pool:
         return jsonify(_reach.pool_result(pool))
-    return jsonify(_reach.probe(url, fallback, ssrf=_ssrf_ok, head=http_ua.health_head, get=http_ua.health_get))
+    return jsonify(_reach.probe(url, fallback, ssrf=_ssrf_ok, head=http_ua.guarded_health_head, get=http_ua.guarded_health_get))
 
 def _apr1_hash(password: str, salt: str) -> str:
     import hashlib
@@ -4089,8 +4090,8 @@ def api_setup_test_connection():
     p = str(data.get('password', '')).strip()
     auth = (u, p) if u and p else None
     try:
-        resp = http_ua.get(f"{url}/api/version", timeout=4, auth=auth,
-                           verify=_traefik_verify(), allow_redirects=False)
+        resp = http_ua.guarded_get(f"{url}/api/version", timeout=4, auth=auth,
+                                   verify=_traefik_verify(), allow_redirects=False)
         if resp.status_code == 200:
             info = resp.json()
             return jsonify({'ok': True, 'version': info.get('Version', '?')})
@@ -5608,7 +5609,8 @@ def api_webhook_test():
         return jsonify({'ok': False, 'error': gettext('Target address not allowed')}), 400
     ts = time.strftime("%Y-%m-%d %H:%M:%S")
     try:
-        _send_webhook(url, wtype, 'info', 'Traefik Manager webhook test', ts, username, password)
+        with _net_guard.guarded():
+            _send_webhook(url, wtype, 'info', 'Traefik Manager webhook test', ts, username, password)
         return jsonify({'ok': True})
     except Exception as e:
         return jsonify({'ok': False, 'error': str(e)[:120]})
@@ -5638,8 +5640,8 @@ def api_settings_test_connection():
     auth = (u, p) if u and p else None
     logger.info(f"Connection test to {url!r} by {request.remote_addr}")
     try:
-        resp = http_ua.get(f"{url}/api/version", timeout=4, auth=auth,
-                           verify=_traefik_verify(), allow_redirects=False)
+        resp = http_ua.guarded_get(f"{url}/api/version", timeout=4, auth=auth,
+                                   verify=_traefik_verify(), allow_redirects=False)
         if resp.status_code == 200:
             info = resp.json()
             return jsonify({'ok': True, 'version': info.get('Version', '?')})

@@ -191,6 +191,8 @@ Several features make TM issue outbound requests on your behalf - the Traefik co
 - Link-local addresses (`169.254.0.0/16`, including the `169.254.169.254` cloud metadata IP)
 - Multicast, reserved, and unspecified addresses
 
+The address is checked again when the connection opens, so a name that later resolves to one of these is still refused.
+
 Private and loopback targets are still allowed, because reaching internal services (e.g. `http://traefik:8080`) is the normal, legitimate use for a self-hosted reverse-proxy manager. Redirects are not followed on the ping tool.
 
 The git connection tests run `git ls-remote` under the same address rules and do not follow redirects, on the Host and on agents. The setup page's checks answer only a signed-in admin.
