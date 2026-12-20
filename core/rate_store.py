@@ -84,14 +84,21 @@ class SharedStorage(Storage):
         return result
 
     def incr(self, key, expiry, amount=1):
+        return self.incr_expires(key, expiry, amount)[0]
+
+    def incr_expires(self, key, expiry, amount=1):
         def op():
             data = self._read()
             count, expires = data.get(key, [0, time.time() + expiry])
             count = max(0, count + amount) if amount < 0 else count + amount
             data[key] = [count, expires]
             self._write(data)
-            return count
-        return self._shared(op, lambda: self._memory_incr(key, expiry, amount))
+            return count, expires
+
+        def memory():
+            count = self._memory_incr(key, expiry, amount)
+            return count, self._memory.get_expiry(key)
+        return self._shared(op, memory)
 
     def _memory_incr(self, key, expiry, amount):
         if amount >= 0:
@@ -119,6 +126,38 @@ class SharedStorage(Storage):
                     return False
                 self._memory.storage[key] -= 1
                 return True
+        return self._shared(op, memory)
+
+    def release(self, key, expires):
+        def op():
+            data = self._read()
+            entry = data.get(key)
+            if not entry or entry[1] != expires or entry[0] <= 0:
+                return False
+            if entry[0] == 1:
+                del data[key]
+            else:
+                data[key] = [entry[0] - 1, entry[1]]
+            if data:
+                self._write(data)
+            else:
+                try:
+                    os.unlink(self._path())
+                except FileNotFoundError:
+                    pass
+            return True
+
+        def memory():
+            with self._memory_lock:
+                if self._memory.get(key) <= 0 or self._memory.get_expiry(key) != expires:
+                    return False
+                if self._memory.get(key) == 1:
+                    self._memory.clear(key)
+                else:
+                    self._memory.storage[key] -= 1
+                return True
+        if self._failed:
+            return memory()
         return self._shared(op, memory)
 
     def get(self, key):
