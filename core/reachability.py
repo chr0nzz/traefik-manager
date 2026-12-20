@@ -2,6 +2,7 @@ import errno
 import ipaddress
 import http.client
 import re
+import shlex
 import socket
 import ssl
 import time
@@ -78,23 +79,33 @@ def ssrf_ok(url: str) -> bool:
         return False
 
 
-def git_pin(url: str):
+_GIT_DEFAULT_PORTS = {'https': 443, 'http': 80, 'ssh': 22, 'git': 9418}
+
+
+def git_pin(url: str, ssh_base: str = 'ssh'):
     try:
         parsed = urlparse(url)
         host = parsed.hostname
         port = parsed.port
     except ValueError:
         return None
-    if parsed.scheme not in ('http', 'https'):
-        return []
+    if parsed.scheme not in _GIT_DEFAULT_PORTS:
+        return None
     if not host:
         return None
+    rest = url.split('://', 1)[1] if '://' in url else ''
+    authority = rest.split('/', 1)[0]
+    if authority.count('@') > 1 or any(c in authority for c in '#?\\') or any(c.isspace() or ord(c) < 32 for c in authority):
+        return None
     try:
-        ipaddress.ip_address(host)
-        return []
+        literal = ipaddress.ip_address(host)
     except ValueError:
-        pass
-    port = port or (443 if parsed.scheme == 'https' else 80)
+        literal = None
+    if literal is not None:
+        if parsed.scheme == 'ssh':
+            return [f'core.sshCommand={ssh_base} -o HostName={literal}']
+        return []
+    port = port or _GIT_DEFAULT_PORTS[parsed.scheme]
     try:
         found = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
     except Exception:
@@ -108,6 +119,15 @@ def git_pin(url: str):
             addrs.append(addr)
     if not addrs:
         return None
+    if parsed.scheme == 'ssh':
+        alias = host if port == 22 else f'[{host}]:{port}'
+        return [f'core.sshCommand={ssh_base} -o HostName={addrs[0]} -o HostKeyAlias={shlex.quote(alias)}']
+    if parsed.scheme == 'git':
+        start = url.index('://') + 3
+        end = url.find('/', start)
+        prefix = url if end == -1 else url[:end]
+        shown = f'[{addrs[0]}]' if ':' in addrs[0] else addrs[0]
+        return [f'url.git://{shown}:{port}.insteadOf={prefix}']
     shown = ','.join(f'[{a}]' if ':' in a else a for a in addrs)
     return [f'http.curloptResolve={host}:{port}:{shown}']
 

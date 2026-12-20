@@ -72,6 +72,7 @@ def _enable_backup(repo, branch='main'):
 def test_push_creates_a_commit_containing_the_config(bare_remote, config_path, monkeypatch):
     monkeypatch.setattr(git, '_GIT_ALLOWED_SCHEMES',
                         git._GIT_ALLOWED_SCHEMES + ('file://',))
+    monkeypatch.setattr(git, '_git_pin', lambda url, cwd=None: [])
     before = settings_mod.load_settings()
     try:
         _enable_backup('file://' + bare_remote)

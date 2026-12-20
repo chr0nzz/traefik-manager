@@ -1645,7 +1645,7 @@ Test a CrowdSec LAPI URL and credentials during first-time setup. `404` once set
 
 ### `POST /setup/test-git`
 
-Test a git backup remote during first-time setup by running `git ls-remote`. `404` once setup is complete, rate limited to 10/min. Restricted by URL scheme (`https`, `http`, `ssh`, `git`) rather than by destination address.
+Test a git backup remote during first-time setup by running `git ls-remote`. `404` once setup is complete, rate limited to 10/min. Restricted by URL scheme (`https`, `http`, `ssh`, `git`) and by destination address, and git connects to the checked address.
 
 ```json
 { "repo_url": "https://github.com/you/traefik-backups.git", "username": "you", "token": "..." }

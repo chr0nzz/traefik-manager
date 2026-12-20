@@ -13,6 +13,7 @@ HDR = {'X-CSRF-Token': 'testtoken', 'X-Requested-With': 'fetch'}
 @pytest.fixture
 def pushed(bare_remote, two_routes, monkeypatch):  # noqa: F811
     monkeypatch.setattr(git, '_GIT_ALLOWED_SCHEMES', git._GIT_ALLOWED_SCHEMES + ('file://',))
+    monkeypatch.setattr(git, '_git_pin', lambda url, cwd=None: [])
     monkeypatch.setattr(settings_mod, '_get_static_config_path', lambda: '')
     before = settings_mod.load_settings()
     _enable_backup('file://' + bare_remote)
