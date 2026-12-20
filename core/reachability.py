@@ -1,6 +1,5 @@
 import errno
 import http.client
-import ipaddress
 import re
 import socket
 import ssl
@@ -12,6 +11,7 @@ import requests
 from urllib3 import exceptions as _u3
 
 from core import http_ua
+from core import net_guard
 from core import i18n as _i18n
 
 POOL_WORKERS = 6
@@ -70,8 +70,7 @@ def ssrf_ok(url: str) -> bool:
         if not host:
             return False
         for res in socket.getaddrinfo(host, None):
-            ip = ipaddress.ip_address(res[4][0])
-            if ip.is_link_local or ip.is_multicast or ip.is_reserved or ip.is_unspecified:
+            if net_guard.blocked_ip(res[4][0]):
                 return False
         return True
     except Exception:
@@ -80,7 +79,7 @@ def ssrf_ok(url: str) -> bool:
 
 def safe_get(url: str, *, ssrf=None, getter=None, **kwargs):
     ssrf = ssrf or ssrf_ok
-    getter = getter or http_ua.get
+    getter = getter or http_ua.guarded_get
     kwargs['allow_redirects'] = False
     target = url
     for _ in range(MAX_REDIRECT_HOPS + 1):
@@ -147,7 +146,7 @@ def _head(target, head, get=None):
 
 def _clients(head, get):
     if head is None:
-        return http_ua.health_head, get or http_ua.health_get
+        return http_ua.guarded_health_head, get or http_ua.guarded_health_get
     return head, get
 
 
