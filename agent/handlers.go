@@ -16,6 +16,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"os"
 	"os/exec"
@@ -1448,24 +1449,107 @@ func validGitURL(u string) bool {
 		strings.HasPrefix(l, "git://")
 }
 
+var lookupIP = net.DefaultResolver.LookupNetIP
+
+var (
+	v4LinkLocal = netip.MustParsePrefix("169.254.0.0/16")
+	v4Multicast = netip.MustParsePrefix("224.0.0.0/4")
+	v4Reserved  = netip.MustParsePrefix("240.0.0.0/4")
+	v6LinkLocal = netip.MustParsePrefix("fe80::/10")
+	v6Multicast = netip.MustParsePrefix("ff00::/8")
+	v6Reserved  = []netip.Prefix{
+		netip.MustParsePrefix("::/8"), netip.MustParsePrefix("100::/8"), netip.MustParsePrefix("200::/7"),
+		netip.MustParsePrefix("400::/6"), netip.MustParsePrefix("800::/5"), netip.MustParsePrefix("1000::/4"),
+		netip.MustParsePrefix("4000::/3"), netip.MustParsePrefix("6000::/3"), netip.MustParsePrefix("8000::/3"),
+		netip.MustParsePrefix("a000::/3"), netip.MustParsePrefix("c000::/3"), netip.MustParsePrefix("e000::/4"),
+		netip.MustParsePrefix("f000::/5"), netip.MustParsePrefix("f800::/6"), netip.MustParsePrefix("fe00::/9"),
+	}
+)
+
+func blockedIP(a netip.Addr) bool {
+	a = a.WithZone("")
+	if a.Is4In6() {
+		a = a.Unmap()
+	}
+	if a.Is4() {
+		return v4LinkLocal.Contains(a) || v4Multicast.Contains(a) || v4Reserved.Contains(a) || a == netip.IPv4Unspecified()
+	}
+	if v6LinkLocal.Contains(a) || v6Multicast.Contains(a) || a == netip.IPv6Unspecified() {
+		return true
+	}
+	for _, p := range v6Reserved {
+		if p.Contains(a) {
+			return true
+		}
+	}
+	return false
+}
+
+func resolveChecked(host string) ([]netip.Addr, bool) {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	addrs, err := lookupIP(ctx, "ip", host)
+	if err != nil || len(addrs) == 0 {
+		return nil, false
+	}
+	for _, a := range addrs {
+		if blockedIP(a) {
+			return nil, false
+		}
+	}
+	return addrs, true
+}
+
 func ssrfOK(raw string) bool {
 	u, err := url.Parse(raw)
 	if err != nil || u.Hostname() == "" {
 		return false
 	}
-	ips, err := net.LookupIP(u.Hostname())
-	if err != nil || len(ips) == 0 {
-		return false
+	_, ok := resolveChecked(u.Hostname())
+	return ok
+}
+
+func gitPin(raw string) ([]string, bool) {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return nil, false
 	}
-	for _, ip := range ips {
-		if ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsInterfaceLocalMulticast() || ip.IsMulticast() || ip.IsUnspecified() {
-			return false
-		}
-		if v4 := ip.To4(); v4 != nil && v4[0] >= 240 {
-			return false
+	if u.Scheme != "http" && u.Scheme != "https" {
+		return nil, true
+	}
+	host := u.Hostname()
+	if host == "" {
+		return nil, false
+	}
+	if _, err := netip.ParseAddr(host); err == nil {
+		return nil, true
+	}
+	port := u.Port()
+	if port == "" {
+		port = "80"
+		if u.Scheme == "https" {
+			port = "443"
 		}
 	}
-	return true
+	addrs, ok := resolveChecked(host)
+	if !ok {
+		return nil, false
+	}
+	var shown []string
+	seen := map[netip.Addr]bool{}
+	for _, a := range addrs {
+		a = a.WithZone("")
+		if seen[a] {
+			continue
+		}
+		seen[a] = true
+		if a.Is6() && !a.Is4In6() {
+			shown = append(shown, "["+a.String()+"]")
+		} else {
+			shown = append(shown, a.Unmap().String())
+		}
+	}
+	return []string{"-c", "http.curloptResolve=" + host + ":" + port + ":" + strings.Join(shown, ",")}, true
 }
 
 func sameGitRemote(a, b string) bool {
@@ -1707,7 +1791,8 @@ func (a *App) gitTestHandler(w http.ResponseWriter, r *http.Request) {
 		jsonErrorCode(w, "git_bad_scheme", nil, "invalid repository URL scheme", http.StatusBadRequest)
 		return
 	}
-	if !ssrfOK(repo) {
+	pin, pinned := gitPin(repo)
+	if !ssrfOK(repo) || !pinned {
 		jsonErrorCode(w, "target_not_allowed", nil, "target address not allowed", http.StatusBadRequest)
 		return
 	}
@@ -1718,7 +1803,8 @@ func (a *App) gitTestHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer os.RemoveAll(tmpDir)
 	creds := gitCreds{username: username, token: token}
-	_, errOut, rc := a.gitRun([]string{"-c", "http.followRedirects=false", "ls-remote", "--quiet", "--", repo}, tmpDir, creds)
+	args := append([]string{"-c", "http.followRedirects=false"}, pin...)
+	_, errOut, rc := a.gitRun(append(args, "ls-remote", "--quiet", "--", repo), tmpDir, creds)
 	if rc != 0 {
 		if token != "" {
 			errOut = strings.ReplaceAll(errOut, token, "***")
