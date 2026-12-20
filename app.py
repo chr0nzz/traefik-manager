@@ -1369,7 +1369,9 @@ def setup_test_git():
     import tempfile
     with tempfile.TemporaryDirectory() as tmpdir:
         _, err, rc = _git_run(['ls-remote', '--quiet', '--', repo_url], cwd=tmpdir, credentials=creds,
-                              extra_config=['http.followRedirects=false'])
+                              extra_config=['http.followRedirects=false'], pin_url=repo_url)
+    if rc == _git.PIN_REFUSED:
+        return jsonify({'ok': False, 'error': gettext('Target address not allowed')}), 400
     if rc == 0:
         return jsonify({'ok': True})
     safe = err.replace(token, '***') if token else err
@@ -4707,7 +4709,9 @@ def api_git_backup_test():
     import tempfile
     with tempfile.TemporaryDirectory() as tmpdir:
         _, err, rc = _git_run(['ls-remote', '--quiet', '--', repo_url], cwd=tmpdir, credentials=creds,
-                              extra_config=['http.followRedirects=false'])
+                              extra_config=['http.followRedirects=false'], pin_url=repo_url)
+    if rc == _git.PIN_REFUSED:
+        return jsonify({'ok': False, 'error': gettext('Target address not allowed')}), 400
     if rc == 0:
         return jsonify({'ok': True})
     safe_err = err.replace(token, '***') if token else err

@@ -1,4 +1,5 @@
 import errno
+import ipaddress
 import http.client
 import re
 import socket
@@ -75,6 +76,40 @@ def ssrf_ok(url: str) -> bool:
         return True
     except Exception:
         return False
+
+
+def git_pin(url: str):
+    try:
+        parsed = urlparse(url)
+        host = parsed.hostname
+        port = parsed.port
+    except ValueError:
+        return None
+    if parsed.scheme not in ('http', 'https'):
+        return []
+    if not host:
+        return None
+    try:
+        ipaddress.ip_address(host)
+        return []
+    except ValueError:
+        pass
+    port = port or (443 if parsed.scheme == 'https' else 80)
+    try:
+        found = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    except Exception:
+        return None
+    addrs = []
+    for res in found:
+        addr = str(res[4][0]).split('%')[0]
+        if net_guard.blocked_ip(addr):
+            return None
+        if addr not in addrs:
+            addrs.append(addr)
+    if not addrs:
+        return None
+    shown = ','.join(f'[{a}]' if ':' in a else a for a in addrs)
+    return [f'http.curloptResolve={host}:{port}:{shown}']
 
 
 def safe_get(url: str, *, ssrf=None, getter=None, **kwargs):
