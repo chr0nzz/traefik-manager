@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import threading
 import time
 
@@ -11,6 +12,8 @@ from core.locks import file_lock
 
 SCHEME = 'tmshared://'
 MAX_KEYS = 10000
+MAX_KEPT = 200
+KEPT_KEY = re.compile(r'LIMITER/(account/(login|otp)-failures|traefik-restart/all/(host|agent/[^/]+))/\d+/\d+/[a-z]+')
 
 
 class SharedStorage(Storage):
@@ -52,7 +55,13 @@ class SharedStorage(Storage):
 
     def _write(self, data):
         if len(data) > MAX_KEYS:
-            data = dict(sorted(data.items(), key=lambda kv: (kv[1][0], kv[1][1]))[-MAX_KEYS:])
+            def order(kv):
+                return kv[1][0], kv[1][1]
+            kept = dict(sorted(((k, v) for k, v in data.items() if KEPT_KEY.fullmatch(k)), key=order)[-MAX_KEPT:])
+            rest = sorted(((k, v) for k, v in data.items() if not KEPT_KEY.fullmatch(k)), key=order)
+            room = max(0, MAX_KEYS - len(kept))
+            data = dict(rest[len(rest) - room:] if room else [])
+            data.update(kept)
         path = self._path()
         tmp  = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
         try:

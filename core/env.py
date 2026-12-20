@@ -65,6 +65,17 @@ def trusted_proxies_list():
     return ['*'] if TRUSTED_PROXIES == '*' else [str(n) for n in TRUSTED_PROXIES]
 
 
+def is_ip_address(addr) -> bool:
+    text = str(addr or '')
+    if '%' in text:
+        return False
+    try:
+        ipaddress.ip_address(text)
+    except ValueError:
+        return False
+    return True
+
+
 def peer_is_trusted(addr) -> bool:
     if TRUSTED_PROXIES == '*':
         return True
