@@ -11,6 +11,7 @@ from core.locks import file_lock
 
 SCHEME = 'tmshared://'
 MAX_KEYS = 10000
+KEPT_PREFIXES = ('LIMITER/account/', 'LIMITER/traefik-restart/all/')
 
 
 class SharedStorage(Storage):
@@ -52,7 +53,11 @@ class SharedStorage(Storage):
 
     def _write(self, data):
         if len(data) > MAX_KEYS:
-            data = dict(sorted(data.items(), key=lambda kv: (kv[1][0], kv[1][1]))[-MAX_KEYS:])
+            kept = {k: v for k, v in data.items() if k.startswith(KEPT_PREFIXES)}
+            rest = sorted(((k, v) for k, v in data.items() if k not in kept), key=lambda kv: (kv[1][0], kv[1][1]))
+            room = max(0, MAX_KEYS - len(kept))
+            data = dict(rest[len(rest) - room:] if room else [])
+            data.update(kept)
         path = self._path()
         tmp  = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
         try:

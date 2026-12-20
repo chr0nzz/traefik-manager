@@ -80,3 +80,44 @@ def test_expired_counts_are_dropped(tmp_path, monkeypatch):
     monkeypatch.setattr(rate_store.time, 'time', lambda: now + 61)
     assert store.get('old') == 0
     assert store.incr('old', 60) == 1
+
+
+def test_a_full_store_keeps_the_account_wide_counts(tmp_path, monkeypatch):
+    monkeypatch.setattr(rate_store.env, 'CONFIG_DIR', str(tmp_path))
+    monkeypatch.setattr(rate_store, 'MAX_KEYS', 50)
+    store = rate_store.SharedStorage()
+    store.incr('LIMITER/account/login-failures/3/1/minute', 60, 2)
+    store.incr('LIMITER/traefik-restart/all/traefik-restart/5/1/hour', 3600, 1)
+    for i in range(200):
+        store.incr(f'LIMITER/203.0.113.{i}/login/5/1/minute', 60, 9)
+    assert store.get('LIMITER/account/login-failures/3/1/minute') == 2, \
+        'many client addresses pushed the account-wide count out of the store'
+    assert store.get('LIMITER/traefik-restart/all/traefik-restart/5/1/hour') == 1
+    assert len(store._read()) == 50
+
+
+def test_a_full_store_drops_the_lowest_client_counts(tmp_path, monkeypatch):
+    monkeypatch.setattr(rate_store.env, 'CONFIG_DIR', str(tmp_path))
+    monkeypatch.setattr(rate_store, 'MAX_KEYS', 3)
+    store = rate_store.SharedStorage()
+    for i, count in enumerate((5, 1, 7, 3)):
+        store.incr(f'LIMITER/10.0.0.{i}/login/5/1/minute', 60, count)
+    assert sorted(v[0] for v in store._read().values()) == [3, 5, 7]
+
+
+def test_account_lockout_survives_many_addresses(app_module, tmp_path, monkeypatch):
+    from core import env as env_mod
+    monkeypatch.setattr(rate_store.env, 'CONFIG_DIR', str(tmp_path))
+    monkeypatch.setattr(rate_store, 'MAX_KEYS', 20)
+    monkeypatch.setattr(env_mod, 'LOGIN_FAILURE_LIMIT', '2 per minute')
+    store = app_module.limiter.limiter.storage
+    store.incr('LIMITER/account/login-failures/2/1/minute', 60, 2)
+    for i in range(60):
+        store.incr(f'LIMITER/198.51.100.{i}/login/5/1/minute', 60, 50)
+    c = app_module.app.test_client()
+    c.environ_base['REMOTE_ADDR'] = '192.0.2.200'
+    c.get('/login')
+    with c.session_transaction() as s:
+        token = s['csrf_token']
+    r = c.post('/login', data={'csrf_token': token, 'password': 'wrong-password'})
+    assert r.status_code == 429, 'the account lockout was reset by filling the store from other addresses'
