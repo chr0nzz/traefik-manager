@@ -87,12 +87,12 @@ def test_a_full_store_keeps_the_account_wide_counts(tmp_path, monkeypatch):
     monkeypatch.setattr(rate_store, 'MAX_KEYS', 50)
     store = rate_store.SharedStorage()
     store.incr('LIMITER/account/login-failures/3/1/minute', 60, 2)
-    store.incr('LIMITER/traefik-restart/all/traefik-restart/5/1/hour', 3600, 1)
+    store.incr('LIMITER/traefik-restart/all/host/5/1/hour', 3600, 1)
     for i in range(200):
         store.incr(f'LIMITER/203.0.113.{i}/login/5/1/minute', 60, 9)
     assert store.get('LIMITER/account/login-failures/3/1/minute') == 2, \
         'many client addresses pushed the account-wide count out of the store'
-    assert store.get('LIMITER/traefik-restart/all/traefik-restart/5/1/hour') == 1
+    assert store.get('LIMITER/traefik-restart/all/host/5/1/hour') == 1
     assert len(store._read()) == 50
 
 
@@ -121,3 +121,62 @@ def test_account_lockout_survives_many_addresses(app_module, tmp_path, monkeypat
         token = s['csrf_token']
     r = c.post('/login', data={'csrf_token': token, 'password': 'wrong-password'})
     assert r.status_code == 429, 'the account lockout was reset by filling the store from other addresses'
+
+
+def test_look_alike_keys_are_not_kept(tmp_path, monkeypatch):
+    monkeypatch.setattr(rate_store.env, 'CONFIG_DIR', str(tmp_path))
+    monkeypatch.setattr(rate_store, 'MAX_KEYS', 10)
+    store = rate_store.SharedStorage()
+    for i in range(30):
+        store.incr(f'LIMITER/account/{i}/login/5/1/minute', 60, 50)
+        store.incr(f'LIMITER/account/login-failures/{i}/login/5/1/minute', 60, 50)
+    store.incr('LIMITER/198.51.100.1/login/5/1/minute', 60, 60)
+    data = store._read()
+    assert len(data) == 10
+    assert store.get('LIMITER/198.51.100.1/login/5/1/minute') == 60
+
+
+def test_kept_keys_are_capped(tmp_path, monkeypatch):
+    monkeypatch.setattr(rate_store.env, 'CONFIG_DIR', str(tmp_path))
+    monkeypatch.setattr(rate_store, 'MAX_KEYS', 10)
+    monkeypatch.setattr(rate_store, 'MAX_KEPT', 4)
+    store = rate_store.SharedStorage()
+    for i in range(1, 21):
+        store.incr(f'LIMITER/account/login-failures/{i}/1/minute', 60, i)
+    data = store._read()
+    assert len(data) <= 10
+    assert sorted(v[0] for v in data.values())[-4:] == [17, 18, 19, 20]
+
+
+def _remote_seen_by_login(app_module, peer, forwarded):
+    seen = {}
+
+    def probe(environ, start_response):
+        seen['addr'] = environ.get('REMOTE_ADDR')
+        start_response('200 OK', [])
+        return [b'']
+    mw = app_module._TrustedProxyFix(probe, 1)
+    mw({'REMOTE_ADDR': peer, 'HTTP_X_FORWARDED_FOR': forwarded, 'REQUEST_METHOD': 'GET',
+        'PATH_INFO': '/', 'wsgi.url_scheme': 'http', 'SERVER_NAME': 'tm', 'SERVER_PORT': '80'},
+       lambda *a: None)
+    return seen['addr']
+
+
+def test_a_forwarded_address_must_be_an_ip(app_module):
+    assert _remote_seen_by_login(app_module, '10.0.0.5', '203.0.113.9') == '203.0.113.9'
+    assert _remote_seen_by_login(app_module, '10.0.0.5', '2001:db8::1') == '2001:db8::1'
+    for bad in ('account/abc123', 'all', 'not an ip', '203.0.113.9:443', '../x'):
+        assert _remote_seen_by_login(app_module, '10.0.0.5', bad) == '10.0.0.5', bad
+
+
+def test_a_spoofed_forwarded_value_cannot_name_a_shared_key(app_module, tmp_path, monkeypatch):
+    monkeypatch.setattr(rate_store.env, 'CONFIG_DIR', str(tmp_path))
+    c = app_module.app.test_client()
+    c.environ_base['REMOTE_ADDR'] = '10.0.0.5'
+    c.get('/login')
+    with c.session_transaction() as s:
+        token = s['csrf_token']
+    c.post('/login', data={'csrf_token': token, 'password': 'wrong'}, headers={'X-Forwarded-For': 'account/abc123'})
+    keys = list(app_module.limiter.limiter.storage._read())
+    assert keys and not any(k.startswith('LIMITER/account/abc123') for k in keys), keys
+    assert any(k.startswith('LIMITER/10.0.0.5/') for k in keys), keys

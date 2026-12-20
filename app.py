@@ -288,7 +288,17 @@ class _BasePathMiddleware:
 class _TrustedProxyFix:
     def __init__(self, wsgi_app, hops):
         self.raw = wsgi_app
-        self.fixed = ProxyFix(wsgi_app, x_for=hops, x_proto=1, x_host=1)
+        self.fixed = ProxyFix(self._checked, x_for=hops, x_proto=1, x_host=1)
+        self.warned = False
+
+    def _checked(self, environ, start_response):
+        if not env.is_ip_address(environ.get('REMOTE_ADDR')):
+            peer = (environ.get('werkzeug.proxy_fix.orig') or {}).get('REMOTE_ADDR')
+            if not self.warned:
+                self.warned = True
+                logger.warning(f"X-Forwarded-For from {peer} is not an IP address, using the proxy address instead")
+            environ['REMOTE_ADDR'] = peer
+        return self.raw(environ, start_response)
 
     def __call__(self, environ, start_response):
         if env.peer_is_trusted(environ.get('REMOTE_ADDR')):

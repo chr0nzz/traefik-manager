@@ -996,6 +996,8 @@ How many trusted reverse-proxy hops sit in front of Traefik Manager. TM reads th
 
 The active value is shown in the startup log as `Trusted Hops` and in the Client IP Diagnostic.
 
+The entry it reads must be a plain IP address. Anything else (a name, an address with a port) is ignored and the proxy's own address is used.
+
 :::tabs
 == Docker / Podman
 ```yaml
