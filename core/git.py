@@ -6,8 +6,9 @@ import shlex
 import shutil
 import subprocess
 import time
+from urllib.parse import urlparse
 
-from core import agents_http, backups, env, i18n, notifications
+from core import agents_http, backups, env, http_ua, i18n, notifications
 from core import settings as settings_mod
 from core.env import logger
 
@@ -67,7 +68,105 @@ def _git_pin(url, cwd=None):
     return reachability.git_pin(url, ssh_base=base)
 
 
-def _git_run(args, cwd=None, credentials=None, extra_config=None, pin_url=None):
+_CONFIG_UNSET = object()
+
+
+def _git_config_get(args, cwd=None, env=None):
+    try:
+        out = subprocess.run(['git', 'config'] + args, cwd=cwd if cwd and os.path.isdir(cwd) else None,
+                             capture_output=True, text=True, timeout=10,
+                             env=dict(os.environ, **env) if env else None)
+    except Exception:
+        return None
+    if out.returncode == 0:
+        return out.stdout.strip()
+    if out.returncode == 1 and not out.stderr.strip():
+        return _CONFIG_UNSET
+    return None
+
+
+def _env_override(*names):
+    value = None
+    for name in names:
+        if name in os.environ:
+            value = os.environ[name]
+    return value
+
+
+_REMOTE_RESOLVING = ('http', 'https', 'socks4a', 'socks5h')
+
+
+def _push_proxy(url, cwd=None):
+    try:
+        parsed = urlparse((url or '').strip())
+        host = parsed.hostname
+        parsed.port
+    except ValueError:
+        return None
+    if parsed.scheme not in ('http', 'https') or not host:
+        return None
+    configured = _git_config_get(['--get-urlmatch', 'http.proxy', url.strip()], cwd)
+    if configured is None:
+        return None
+    if configured is not _CONFIG_UNSET:
+        value = configured
+    else:
+        if parsed.scheme == 'https':
+            value = _env_override('HTTPS_PROXY', 'https_proxy')
+        else:
+            value = _env_override('http_proxy')
+        if value is None:
+            value = _env_override('ALL_PROXY', 'all_proxy')
+        if http_ua.proxy_bypassed(host):
+            return None
+    value = (value or '').strip()
+    if not value or any(c.isspace() or ord(c) < 32 for c in value):
+        return None
+    if '://' not in value:
+        return None
+    scheme = value.split('://', 1)[0]
+    if scheme not in _REMOTE_RESOLVING:
+        return None
+    return value
+
+
+_FORCE_PROXY = {'no_proxy': '', 'NO_PROXY': ''}
+
+
+def _proxy_env(proxy):
+    try:
+        n = int(os.environ.get('GIT_CONFIG_COUNT', '') or 0)
+    except ValueError:
+        return None
+    if n < 0:
+        return None
+    env = dict(_FORCE_PROXY)
+    for i, key in enumerate(('http.proxy', 'remote.origin.proxy')):
+        env[f'GIT_CONFIG_KEY_{n + i}'] = key
+        env[f'GIT_CONFIG_VALUE_{n + i}'] = proxy
+    env['GIT_CONFIG_COUNT'] = str(n + 2)
+    return env
+
+
+def _push_pin(url, cwd=None):
+    from core import reachability
+    pin = _git_pin(url, cwd)
+    if pin is not None:
+        return pin, None
+    if reachability.git_unresolvable(url):
+        proxy = _push_proxy(url, cwd)
+        env = _proxy_env(proxy) if proxy else None
+        if env and _proxy_applied(url, cwd, env, proxy):
+            return [], env
+    return None, None
+
+
+def _proxy_applied(url, cwd, env, proxy):
+    return (_git_config_get(['--get', 'remote.origin.proxy'], cwd, env) == proxy
+            and _git_config_get(['--get-urlmatch', 'http.proxy', url.strip()], cwd, env) == proxy)
+
+
+def _git_run(args, cwd=None, credentials=None, extra_config=None, pin_url=None, env_extra=None):
     if pin_url is not None:
         pin = _git_pin(pin_url, cwd)
         if pin is None:
@@ -77,6 +176,7 @@ def _git_run(args, cwd=None, credentials=None, extra_config=None, pin_url=None):
     if any(str(item).startswith('core.sshCommand=') for item in (extra_config or [])):
         env.pop('GIT_SSH_COMMAND', None)
         env.pop('GIT_SSH', None)
+    env.update(env_extra or {})
     env['GIT_TERMINAL_PROMPT'] = '0'
     env['GIT_AUTHOR_NAME'] = 'Traefik Manager'
     env['GIT_AUTHOR_EMAIL'] = 'traefik-manager@localhost'
@@ -100,17 +200,18 @@ def _git_run(args, cwd=None, credentials=None, extra_config=None, pin_url=None):
     )
     return result.stdout.strip(), result.stderr.strip(), result.returncode
 
-def _git_ensure_repo_at(repo_dir, repo_url, branch, creds, pin=None):
+def _git_ensure_repo_at(repo_dir, repo_url, branch, creds, pin=None, env_extra=None):
     def _fresh_clone():
         if os.path.exists(repo_dir):
             shutil.rmtree(repo_dir, ignore_errors=True)
         os.makedirs(repo_dir, exist_ok=True)
-        _, _, rc = _git_run(['clone', '--branch', branch, '--', repo_url, '.'], cwd=repo_dir, credentials=creds,
-                            extra_config=pin)
+        _, _, rc = _git_run(['clone', '--origin', 'origin', '--branch', branch, '--', repo_url, '.'], cwd=repo_dir, credentials=creds,
+                            extra_config=pin, env_extra=env_extra)
         if rc != 0:
             _git_run(['init'], cwd=repo_dir)
             _git_run(['remote', 'add', '--', 'origin', repo_url], cwd=repo_dir)
-            _git_run(['pull', 'origin', branch], cwd=repo_dir, credentials=creds, extra_config=pin)
+            _git_run(['pull', 'origin', branch], cwd=repo_dir, credentials=creds, extra_config=pin,
+                     env_extra=env_extra)
         _git_run(['config', 'user.email', 'traefik-manager@localhost'], cwd=repo_dir)
         _git_run(['config', 'user.name', 'Traefik Manager'], cwd=repo_dir)
 
@@ -132,7 +233,7 @@ def _git_ensure_repo_at(repo_dir, repo_url, branch, creds, pin=None):
         _git_run(['config', 'user.name', 'Traefik Manager'], cwd=repo_dir)
     return repo_dir
 
-def _git_ensure_repo(pin=None):
+def _git_ensure_repo(pin=None, env_extra=None):
     s        = settings_mod.load_settings()
     repo_url = s.get('git_backup_repo', '').strip()
     branch   = _safe_git_branch(s.get('git_backup_branch', 'main'))
@@ -141,7 +242,7 @@ def _git_ensure_repo(pin=None):
     if not _valid_git_url(repo_url):
         raise ValueError(i18n.lazy_gettext('Unsupported git repository URL scheme'))
     creds    = {'username': username, 'token': token} if token else None
-    return _git_ensure_repo_at(_git_repo_dir(), repo_url, branch, creds, pin)
+    return _git_ensure_repo_at(_git_repo_dir(), repo_url, branch, creds, pin, env_extra)
 
 @contextlib.contextmanager
 def _git_lock():
@@ -186,11 +287,11 @@ def _git_push_configs(action='backup', custom_message=None):
     if not _valid_git_url(s.get('git_backup_repo', '').strip()):
         return False, _failed('init', i18n.lazy_gettext('Unsupported git repository URL scheme'))
     with _git_lock():
-        pin = _git_pin(s.get('git_backup_repo', '').strip(), _git_repo_dir())
+        pin, force = _push_pin(s.get('git_backup_repo', '').strip(), _git_repo_dir())
         if pin is None:
             return False, _failed('init', i18n.lazy_gettext('Target address not allowed'))
         try:
-            repo_dir = _git_ensure_repo(pin)
+            repo_dir = _git_ensure_repo(pin, force)
         except Exception as e:
             return False, _failed('init', _init_detail(e, _redact))
         dyn_dir    = os.path.join(repo_dir, 'dynamic')
@@ -202,7 +303,7 @@ def _git_push_configs(action='backup', custom_message=None):
             msg = tmpl.replace('{action}', action).replace('{timestamp}', ts)
         err = ''
         for attempt in (1, 2):
-            _, _, frc = _git_run(['fetch', 'origin', branch], credentials=creds, extra_config=pin)
+            _, _, frc = _git_run(['fetch', 'origin', branch], credentials=creds, extra_config=pin, env_extra=force)
             if frc == 0:
                 _git_run(['reset', '--hard', 'FETCH_HEAD'])
             os.makedirs(dyn_dir,    exist_ok=True)
@@ -229,7 +330,8 @@ def _git_push_configs(action='backup', custom_message=None):
             _, err, rc = _git_run(['commit', '-m', msg])
             if rc != 0:
                 return False, _failed('commit', _redact(err))
-            _, err, rc = _git_run(['push', 'origin', f'HEAD:{branch}'], credentials=creds, extra_config=pin)
+            _, err, rc = _git_run(['push', 'origin', f'HEAD:{branch}'], credentials=creds, extra_config=pin,
+                                  env_extra=force)
             if rc == 0:
                 logger.info(f"Git backup: {msg}")
                 return True, ''
@@ -285,7 +387,7 @@ def _git_push_agent_configs(agent, action='backup', custom_message=None):
     def _redact(text):
         return text.replace(token, '***') if token and text else text
 
-    pin = _git_pin(repo_url, _git_agent_repo_dir(agent['id']))
+    pin, force = _push_pin(repo_url, _git_agent_repo_dir(agent['id']))
     if pin is None:
         return False, _failed('init', i18n.lazy_gettext('Target address not allowed'))
     try:
@@ -312,14 +414,15 @@ def _git_push_agent_configs(agent, action='backup', custom_message=None):
         msg = tmpl.replace('{action}', action).replace('{timestamp}', ts)
     with _git_lock():
         try:
-            _git_ensure_repo_at(repo_dir, repo_url, branch, creds, pin)
+            _git_ensure_repo_at(repo_dir, repo_url, branch, creds, pin, force)
         except Exception as e:
             return False, _failed('init', _init_detail(e, _redact))
         dyn_dir    = os.path.join(repo_dir, 'dynamic')
         static_dir = os.path.join(repo_dir, 'static')
         err = ''
         for attempt in (1, 2):
-            _, _, frc = _git_run(['fetch', 'origin', branch], cwd=repo_dir, credentials=creds, extra_config=pin)
+            _, _, frc = _git_run(['fetch', 'origin', branch], cwd=repo_dir, credentials=creds, extra_config=pin,
+                                 env_extra=force)
             if frc == 0:
                 _git_run(['reset', '--hard', 'FETCH_HEAD'], cwd=repo_dir)
             os.makedirs(dyn_dir,    exist_ok=True)
@@ -341,7 +444,7 @@ def _git_push_agent_configs(agent, action='backup', custom_message=None):
             if rc != 0:
                 return False, _failed('commit', _redact(err))
             _, err, rc = _git_run(['push', 'origin', f'HEAD:{branch}'], cwd=repo_dir, credentials=creds,
-                                  extra_config=pin)
+                                  extra_config=pin, env_extra=force)
             if rc == 0:
                 logger.info(f"Git backup ({agent.get('name')}): {msg}")
                 return True, ''

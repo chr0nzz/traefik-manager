@@ -195,7 +195,7 @@ The address is checked again when the connection opens, so a name that later res
 
 Private and loopback targets are still allowed, because reaching internal services (e.g. `http://traefik:8080`) is the normal, legitimate use for a self-hosted reverse-proxy manager. Redirects are not followed on the ping tool.
 
-The git connection tests run `git ls-remote` under the same address rules and do not follow redirects, on the Host and on agents. Git connects to the address that was checked, for `http://`, `https://`, `ssh://` and `git://` repositories. The backup push and its clone and fetch are checked and pinned the same way. With a proxy configured for git, the proxy makes the final connection. The setup page's checks answer only a signed-in admin.
+The git connection tests run `git ls-remote` under the same address rules and do not follow redirects, on the Host and on agents. Git connects to the address that was checked, for `http://`, `https://`, `ssh://` and `git://` repositories. The backup push and its clone and fetch are checked and pinned the same way. For `https://` and `http://` behind a proxy, the backup push also accepts a plain host name that only the proxy can resolve, and git is then made to use the proxy. IP addresses and names that resolve locally are still checked and pinned. The setup page's checks answer only a signed-in admin.
 
 A saved Traefik API password is only sent to the saved API URL. Testing a different URL, or saving one on a different host, port or path, needs the password typed again.
 

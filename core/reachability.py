@@ -82,6 +82,48 @@ def ssrf_ok(url: str) -> bool:
 _GIT_DEFAULT_PORTS = {'https': 443, 'http': 80, 'ssh': 22, 'git': 9418}
 
 
+_NOT_FOUND = {getattr(socket, n) for n in ('EAI_NONAME', 'EAI_NODATA') if hasattr(socket, n)}
+
+
+def _plain_authority(url: str) -> bool:
+    rest = url.split('://', 1)[1] if '://' in url else ''
+    authority = rest.split('/', 1)[0]
+    return not (authority.count('@') > 1 or any(c in authority for c in '#?\\')
+                or any(c.isspace() or ord(c) < 32 for c in authority))
+
+
+_NUMERIC_PART = re.compile(r'^(?:0[xX][0-9a-fA-F]*|0[0-7]*|[1-9][0-9]*)$')
+
+
+def _numeric_host(host: str) -> bool:
+    parts = host[:-1].split('.') if host.endswith('.') else host.split('.')
+    return 1 <= len(parts) <= 4 and all(_NUMERIC_PART.match(p) for p in parts)
+
+
+_PLAIN_HOST = re.compile(r'^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.?$')
+
+
+def git_unresolvable(url: str) -> bool:
+    try:
+        parsed = urlparse(url)
+        host = parsed.hostname
+        parsed.port
+    except ValueError:
+        return False
+    if parsed.scheme not in ('http', 'https') or not host or not _plain_authority(url):
+        return False
+    raw_host = url.split('://', 1)[1].split('/', 1)[0].rpartition('@')[2].partition(':')[0]
+    if not _PLAIN_HOST.match(raw_host) or raw_host.lower() != host or _numeric_host(host):
+        return False
+    try:
+        socket.getaddrinfo(host, None)
+    except socket.gaierror as e:
+        return e.errno in _NOT_FOUND
+    except Exception:
+        return False
+    return False
+
+
 def git_pin(url: str, ssh_base: str = 'ssh'):
     try:
         parsed = urlparse(url)
@@ -93,9 +135,7 @@ def git_pin(url: str, ssh_base: str = 'ssh'):
         return None
     if not host:
         return None
-    rest = url.split('://', 1)[1] if '://' in url else ''
-    authority = rest.split('/', 1)[0]
-    if authority.count('@') > 1 or any(c in authority for c in '#?\\') or any(c.isspace() or ord(c) < 32 for c in authority):
+    if not _plain_authority(url):
         return None
     try:
         literal = ipaddress.ip_address(host)
