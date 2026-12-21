@@ -73,7 +73,7 @@ func TestGitNetworkCallsDoNotFollowRedirects(t *testing.T) {
 		origin := redirectOrigin(t, code, sink.URL)
 		a := &App{cfg: &Config{BackupDir: t.TempDir()}}
 		_, errOut, rc := a.gitRun([]string{"ls-remote", "--", origin.URL + "/repo.git"}, t.TempDir(),
-			gitCreds{username: outboundTestUser, token: outboundTestSecret})
+			gitCreds{username: outboundTestUser, token: outboundTestSecret, url: origin.URL + "/repo.git"})
 		if n := atomic.LoadInt32(hits); n != 0 {
 			t.Fatalf("%d: credentials reached the redirect target %d times", code, n)
 		}

@@ -52,3 +52,8 @@ guarded_post = _guarding('post')
 guarded_head = _guarding('head')
 guarded_health_get = _guarding('health_get')
 guarded_health_head = _guarding('health_head')
+
+
+def proxy_bypassed(host: str) -> bool:
+    import urllib.request
+    return bool(urllib.request.proxy_bypass_environment(host))

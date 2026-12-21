@@ -1422,7 +1422,7 @@ def setup_test_git():
         return jsonify({'ok': False, 'error': gettext('Unsupported URL - use https://, http://, ssh:// or git://')}), 400
     if not _ssrf_ok(repo_url):
         return jsonify({'ok': False, 'error': gettext('Target address not allowed')}), 400
-    creds = {'username': str(data.get('username', '')).strip(), 'token': token} if token else None
+    creds = {'username': str(data.get('username', '')).strip(), 'token': token, 'url': repo_url} if token else None
     import tempfile
     with tempfile.TemporaryDirectory() as tmpdir:
         _, err, rc = _git_run(['ls-remote', '--quiet', '--', repo_url], cwd=tmpdir, credentials=creds,
@@ -4762,7 +4762,7 @@ def api_git_backup_test():
         return jsonify({'ok': False, 'error': gettext('Unsupported URL - use https://, http://, ssh:// or git://')}), 400
     if not _ssrf_ok(repo_url):
         return jsonify({'ok': False, 'error': gettext('Target address not allowed')}), 400
-    creds = {'username': username, 'token': token} if token else None
+    creds = {'username': username, 'token': token, 'url': repo_url} if token else None
     import tempfile
     with tempfile.TemporaryDirectory() as tmpdir:
         _, err, rc = _git_run(['ls-remote', '--quiet', '--', repo_url], cwd=tmpdir, credentials=creds,
