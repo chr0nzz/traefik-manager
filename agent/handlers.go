@@ -1440,6 +1440,7 @@ func (a *App) gitRepoDir() string {
 type gitCreds struct {
 	username string
 	token    string
+	url      string
 }
 
 func validGitURL(u string) bool {
@@ -1808,19 +1809,65 @@ func sameGitRemote(a, b string) bool {
 	return strings.EqualFold(strings.TrimRight(a, "/"), strings.TrimRight(b, "/"))
 }
 
+const askpassScript = "#!/bin/sh\n" +
+	"p=$(printf '%s' \"$1\" | tr 'A-Z' 'a-z')\n" +
+	"o=\"$GIT_ASKPASS_SCHEME://$GIT_ASKPASS_HOST\"\n" +
+	"case \"$p\" in\n" +
+	"  \"username for '$o': \"|\"username for '$o/\"*) printf '%s' \"$GIT_ASKPASS_USER\" ;;\n" +
+	"  \"password for '$o': \"|\"password for '$o/\"*|\"password for '$GIT_ASKPASS_SCHEME://\"*\"@$GIT_ASKPASS_HOST': \"" +
+	"|\"password for '$GIT_ASKPASS_SCHEME://\"*\"@$GIT_ASKPASS_HOST/\"*) printf '%s' \"$GIT_ASKPASS_PASS\" ;;\n" +
+	"esac\n"
+
 func (a *App) gitAskpassScript() (string, error) {
 	path := filepath.Join(a.cfg.BackupDir, ".git-askpass.sh")
-	if _, err := os.Stat(path); err == nil {
-		return path, nil
+	if b, err := os.ReadFile(path); err == nil && string(b) == askpassScript {
+		if st, err := os.Lstat(path); err == nil && st.Mode().IsRegular() && st.Mode().Perm() == 0o700 {
+			return path, nil
+		}
 	}
 	if err := os.MkdirAll(a.cfg.BackupDir, 0o755); err != nil {
 		return "", err
 	}
-	script := "#!/bin/sh\ncase \"$1\" in\n*Username*) printf '%s' \"$GIT_ASKPASS_USER\" ;;\n*) printf '%s' \"$GIT_ASKPASS_PASS\" ;;\nesac\n"
-	if err := os.WriteFile(path, []byte(script), 0o700); err != nil {
+	tmp, err := os.CreateTemp(a.cfg.BackupDir, ".git-askpass-*.tmp")
+	if err != nil {
+		return "", err
+	}
+	defer os.Remove(tmp.Name())
+	if _, err := tmp.WriteString(askpassScript); err != nil {
+		tmp.Close()
+		return "", err
+	}
+	if err := tmp.Close(); err != nil {
+		return "", err
+	}
+	if err := os.Chmod(tmp.Name(), 0o700); err != nil {
+		return "", err
+	}
+	if err := os.Rename(tmp.Name(), path); err != nil {
 		return "", err
 	}
 	return path, nil
+}
+
+var bracketedHost = regexp.MustCompile(`^\[[0-9A-Fa-f:.]+\](?::[0-9]+)?$`)
+
+func askpassTarget(raw string) (string, string, bool) {
+	scheme, rest, ok := strings.Cut(strings.TrimSpace(raw), "://")
+	if !ok || scheme == "" {
+		return "", "", false
+	}
+	authority := rest
+	if i := strings.IndexAny(authority, "/?#"); i != -1 {
+		authority = authority[:i]
+	}
+	authority = authority[strings.LastIndex(authority, "@")+1:]
+	if authority == "" || strings.ContainsAny(authority, "'\"\\$`*?") || strings.IndexFunc(authority, unicode.IsSpace) != -1 {
+		return "", "", false
+	}
+	if strings.ContainsAny(authority, "[]") && !bracketedHost.MatchString(authority) {
+		return "", "", false
+	}
+	return strings.ToLower(scheme), strings.ToLower(authority), true
 }
 
 func (a *App) gitRun(args []string, cwd string, creds ...gitCreds) (string, string, int) {
@@ -1849,12 +1896,17 @@ func (a *App) gitRunEnv(args []string, cwd string, extraEnv []string, creds ...g
 	cmd.Env = append(cmd.Env, extraEnv...)
 	cmd.Env = append(cmd.Env, "GIT_TERMINAL_PROMPT=0")
 	if len(creds) > 0 && creds[0].token != "" {
-		if script, err := a.gitAskpassScript(); err == nil {
+		scheme, host, okTarget := askpassTarget(creds[0].url)
+		if script, err := a.gitAskpassScript(); err == nil && okTarget {
 			cmd.Env = append(cmd.Env,
 				"GIT_ASKPASS="+script,
+				"GIT_ASKPASS_SCHEME="+scheme,
+				"GIT_ASKPASS_HOST="+host,
 				"GIT_ASKPASS_USER="+creds[0].username,
 				"GIT_ASKPASS_PASS="+creds[0].token,
 			)
+		} else {
+			cmd.Env = append(cmd.Env, "GIT_ASKPASS=")
 		}
 	}
 	var stdout, stderr bytes.Buffer
@@ -1880,7 +1932,7 @@ func (a *App) gitEnsureRepo(pin, force []string) (string, error) {
 	if !validGitURL(repoURL) {
 		return "", fmt.Errorf("invalid repository URL scheme")
 	}
-	creds := gitCreds{username: a.cfg.GitBackupUsername, token: a.cfg.GitBackupToken}
+	creds := gitCreds{username: a.cfg.GitBackupUsername, token: a.cfg.GitBackupToken, url: a.cfg.GitBackupRepo}
 
 	if _, err := os.Stat(gitDir); os.IsNotExist(err) {
 		if entries, err := os.ReadDir(repoDir); err == nil && len(entries) > 0 {
@@ -1930,7 +1982,7 @@ func (a *App) gitPush(action string, customMsg string) error {
 		msg = strings.TrimSpace(customMsg)
 	}
 
-	creds := gitCreds{username: a.cfg.GitBackupUsername, token: a.cfg.GitBackupToken}
+	creds := gitCreds{username: a.cfg.GitBackupUsername, token: a.cfg.GitBackupToken, url: a.cfg.GitBackupRepo}
 	var errOut string
 	for attempt := 0; attempt < 2; attempt++ {
 		_, _, frc := a.gitRunEnv(append(append([]string{}, pin...), "fetch", "origin", a.cfg.GitBackupBranch), repoDir, force, creds)
@@ -2072,7 +2124,7 @@ func (a *App) gitTestHandler(w http.ResponseWriter, r *http.Request) {
 		jsonErrorCode(w, "target_not_allowed", nil, "target address not allowed", http.StatusBadRequest)
 		return
 	}
-	creds := gitCreds{username: username, token: token}
+	creds := gitCreds{username: username, token: token, url: repo}
 	args := append([]string{"-c", "http.followRedirects=false"}, pin...)
 	_, errOut, rc := a.gitRun(append(args, "ls-remote", "--quiet", "--", repo), tmpDir, creds)
 	if rc != 0 {

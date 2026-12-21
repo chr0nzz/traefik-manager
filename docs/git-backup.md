@@ -173,6 +173,7 @@ The clone paths are the same, relative to your `BACKUP_DIR` (default `/app/backu
 - Use a token with the minimum required scope (repository write only). Do not use a full admin token.
 - Only dynamic config files (`.yml`, `.yaml`, `.toml`) and the static config are committed. Certificate stores never are.
 - Only the token configured here is used. Any git credential helper on the machine is ignored, so a token it holds is never sent to the backup remote and this token is never saved into it.
+- The token is only given to git for the repository's own host and port. Other prompts, such as a proxy asking for a password, get nothing.
 - Use a **private** repository to keep your Traefik config off the public internet.
 - The repository address is checked before every test and push, on the Host and on agents. Git then connects to that checked address.
 

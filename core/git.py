@@ -32,14 +32,60 @@ def _safe_git_branch(branch: str) -> str:
         return 'main'
     return branch
 
+ASKPASS_SCRIPT = (
+    '#!/bin/sh\n'
+    'p=$(printf \'%s\' "$1" | tr \'A-Z\' \'a-z\')\n'
+    'o="$GIT_ASKPASS_SCHEME://$GIT_ASKPASS_HOST"\n'
+    'case "$p" in\n'
+    '  "username for \'$o\': "|"username for \'$o/"*) printf \'%s\' "$GIT_ASKPASS_USER" ;;\n'
+    '  "password for \'$o\': "|"password for \'$o/"*|"password for \'$GIT_ASKPASS_SCHEME://"*"@$GIT_ASKPASS_HOST\': "'
+    '|"password for \'$GIT_ASKPASS_SCHEME://"*"@$GIT_ASKPASS_HOST/"*) printf \'%s\' "$GIT_ASKPASS_PASS" ;;\n'
+    'esac\n'
+)
+
+
 def _git_askpass_path() -> str:
+    import stat
+    import tempfile
     p = os.path.join(env.BACKUP_DIR, '.git-askpass.sh')
-    if not os.path.exists(p):
-        os.makedirs(env.BACKUP_DIR, exist_ok=True)
-        with open(p, 'w') as f:
-            f.write('#!/bin/sh\ncase "$1" in\n  Username*) printf "%s" "$GIT_ASKPASS_USER" ;;\n  *) printf "%s" "$GIT_ASKPASS_PASS" ;;\nesac\n')
-        os.chmod(p, 0o700)
+    try:
+        st = os.lstat(p)
+        if stat.S_ISREG(st.st_mode) and (st.st_mode & 0o777) == 0o700:
+            with open(p) as f:
+                if f.read() == ASKPASS_SCRIPT:
+                    return p
+    except OSError:
+        pass
+    os.makedirs(env.BACKUP_DIR, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix='.git-askpass-', suffix='.tmp', dir=env.BACKUP_DIR)
+    try:
+        with os.fdopen(fd, 'w') as f:
+            f.write(ASKPASS_SCRIPT)
+        os.chmod(tmp, 0o700)
+        os.replace(tmp, p)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
     return p
+
+
+_BRACKETED = re.compile(r'^\[[0-9A-Fa-f:.]+\](?::[0-9]+)?$')
+
+
+def _askpass_target(url):
+    rest = (url or '').strip().split('://', 1)
+    if len(rest) != 2 or not rest[0]:
+        return None
+    authority = rest[1].split('/', 1)[0].split('?', 1)[0].split('#', 1)[0].rpartition('@')[2]
+    if not authority or any(c in authority for c in '\'"\\$`*?') or any(c.isspace() for c in authority):
+        return None
+    if ('[' in authority or ']' in authority) and not _BRACKETED.match(authority):
+        return None
+    return rest[0].lower(), authority.lower()
+
 
 PIN_REFUSED = -2
 
@@ -182,10 +228,18 @@ def _git_run(args, cwd=None, credentials=None, extra_config=None, pin_url=None, 
     env['GIT_AUTHOR_EMAIL'] = 'traefik-manager@localhost'
     env['GIT_COMMITTER_NAME'] = 'Traefik Manager'
     env['GIT_COMMITTER_EMAIL'] = 'traefik-manager@localhost'
-    if credentials and credentials.get('token'):
-        env['GIT_ASKPASS'] = _git_askpass_path()
+    target = _askpass_target(credentials.get('url')) if credentials and credentials.get('token') else None
+    helper = None
+    if target:
+        try:
+            helper = _git_askpass_path()
+        except OSError:
+            logger.warning("Git credentials not used: the askpass helper could not be written")
+    if helper:
+        env['GIT_ASKPASS'] = helper
         env['GIT_ASKPASS_USER'] = credentials.get('username') or 'git'
         env['GIT_ASKPASS_PASS'] = credentials.get('token')
+        env['GIT_ASKPASS_SCHEME'], env['GIT_ASKPASS_HOST'] = target
     else:
         env['GIT_ASKPASS'] = ''
     result = subprocess.run(
@@ -241,7 +295,7 @@ def _git_ensure_repo(pin=None, env_extra=None):
     token    = s.get('git_backup_token', '').strip()
     if not _valid_git_url(repo_url):
         raise ValueError(i18n.lazy_gettext('Unsupported git repository URL scheme'))
-    creds    = {'username': username, 'token': token} if token else None
+    creds    = {'username': username, 'token': token, 'url': repo_url} if token else None
     return _git_ensure_repo_at(_git_repo_dir(), repo_url, branch, creds, pin, env_extra)
 
 @contextlib.contextmanager
@@ -278,7 +332,8 @@ def _git_push_configs(action='backup', custom_message=None):
         return False, i18n.lazy_gettext('No repository configured')
     branch = _safe_git_branch(s.get('git_backup_branch', 'main'))
     token  = s.get('git_backup_token', '').strip()
-    creds  = {'username': s.get('git_backup_username', '').strip(), 'token': token} if token else None
+    creds  = {'username': s.get('git_backup_username', '').strip(), 'token': token,
+              'url': s.get('git_backup_repo', '').strip()} if token else None
     tmpl   = s.get('git_backup_commit_message', 'traefik-manager: {action} at {timestamp}')
 
     def _redact(text):
@@ -381,7 +436,7 @@ def _git_push_agent_configs(agent, action='backup', custom_message=None):
         return False, i18n.lazy_gettext('Agent branch "%(branch)s" must differ from the Host branch',
                                         branch=branch)
     token = s.get('git_backup_token', '').strip()
-    creds = {'username': s.get('git_backup_username', '').strip(), 'token': token} if token else None
+    creds = {'username': s.get('git_backup_username', '').strip(), 'token': token, 'url': repo_url} if token else None
     tmpl  = s.get('git_backup_commit_message', 'traefik-manager: {action} at {timestamp}')
 
     def _redact(text):

@@ -484,3 +484,119 @@ def test_an_overriding_git_config_parameter_refuses(no_proxy_env, monkeypatch, p
     assert git_mod._push_pin(f'https://{NAME}/r.git')[0] == []
     monkeypatch.setenv('GIT_CONFIG_PARAMETERS', params)
     assert git_mod._push_pin(f'https://{NAME}/r.git') == (None, None)
+
+
+def _askpass(monkeypatch, tmp_path, prompt, url):
+    import subprocess
+    from core import env as env_mod
+    from core import git as git_mod
+    monkeypatch.setattr(env_mod, 'BACKUP_DIR', str(tmp_path))
+    scheme, host = git_mod._askpass_target(url)
+    env = dict(os.environ, GIT_ASKPASS_USER='repo-user', GIT_ASKPASS_PASS='REPO-TOKEN', GIT_ASKPASS_SCHEME=scheme,
+               GIT_ASKPASS_HOST=host)
+    return subprocess.run([git_mod._git_askpass_path(), prompt], env=env, capture_output=True, text=True).stdout
+
+
+@pytest.mark.parametrize('url,prompt,want', [
+    ('https://git.example.test/r.git', "Username for 'https://git.example.test': ", 'repo-user'),
+    ('https://git.example.test/r.git', "Password for 'https://git.example.test': ", 'REPO-TOKEN'),
+    ('https://git.example.test/r.git', "Password for 'https://repo-user@git.example.test': ", 'REPO-TOKEN'),
+    ('https://Git.Example.TEST:8443/r.git', "Password for 'https://Git.Example.TEST:8443': ", 'REPO-TOKEN'),
+    ('https://git.example.test/r.git', "Password for 'https://git.example.test/r.git': ", 'REPO-TOKEN'),
+    ('https://u@git.example.test/r.git', "Username for 'https://git.example.test/r.git': ", 'repo-user'),
+    ('https://git.example.test/r.git', "Password for 'http://puser@proxy.example.test:3128': ", ''),
+    ('https://git.example.test/r.git', "Username for 'http://proxy.example.test:3128': ", ''),
+    ('https://git.example.test/r.git', "Password for 'https://git.example.test.evil.test': ", ''),
+    ('https://git.example.test/r.git', "Password for 'https://evil.test/git.example.test': ", ''),
+    ('https://git.example.test/r.git', "Password for 'http://git.example.test': ", ''),
+    ('https://git.example.test:8443/r.git', "Password for 'https://git.example.test': ", ''),
+    ('https://git.example.test/r.git', "Enter passphrase for key '/root/.ssh/id_ed25519': ", ''),
+    ('https://[2001:DB8::1]:8443/r.git', "Password for 'https://[2001:db8::1]:8443': ", 'REPO-TOKEN'),
+    ('https://[2001:db8::1]/r.git', "Password for 'https://[2001:db8::2]': ", ''),
+])
+def test_askpass_answers_only_the_repository(monkeypatch, tmp_path, url, prompt, want):
+    assert _askpass(monkeypatch, tmp_path, prompt, url) == want
+
+
+@pytest.mark.parametrize('url', ['https://ho*st/r', "https://ho'st/r", 'https://h st/r', 'https://[::1/r', 'https://a[b]/r',
+                                 'https://[x]/r', 'nourl', ''])
+def test_askpass_refuses_odd_hosts(url):
+    from core import git as git_mod
+    assert git_mod._askpass_target(url) is None
+
+
+def test_askpass_script_is_rewritten(monkeypatch, tmp_path):
+    from core import env as env_mod
+    from core import git as git_mod
+    monkeypatch.setattr(env_mod, 'BACKUP_DIR', str(tmp_path))
+    old = tmp_path / '.git-askpass.sh'
+    old.write_text('#!/bin/sh\nprintf "%s" "$GIT_ASKPASS_PASS"\n')
+    old.chmod(0o755)
+    path = git_mod._git_askpass_path()
+    assert open(path).read() == git_mod.ASKPASS_SCRIPT
+    assert os.stat(path).st_mode & 0o777 == 0o700
+
+
+class _Auth(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.server.seen.append(self.headers.get('Authorization') or self.headers.get('Proxy-Authorization') or '')
+        proxy = self.path.startswith('http')
+        self.send_response(407 if proxy else 401)
+        self.send_header('Proxy-Authenticate' if proxy else 'WWW-Authenticate', 'Basic realm="x"')
+        self.send_header('Content-Length', '0')
+        self.end_headers()
+
+    def log_message(self, *args):
+        pass
+
+
+@pytest.mark.skipif(not os.path.exists('/usr/bin/git'), reason='git not installed')
+def test_real_git_sends_the_token_only_to_the_repository(no_proxy_env, monkeypatch, tmp_path):
+    import base64
+    from core import env as env_mod
+    from core import git as git_mod
+    monkeypatch.setattr(env_mod, 'BACKUP_DIR', str(tmp_path))
+    servers = []
+    for _ in range(2):
+        srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), _Auth)
+        srv.seen = []
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        servers.append(srv)
+    repo, proxy = servers
+    try:
+        creds = {'username': 'repo-user', 'token': 'REPO-TOKEN', 'url': f'http://127.0.0.1:{repo.server_address[1]}/r.git'}
+        git_mod._git_run(['ls-remote', '--', creds['url']], cwd=str(tmp_path), credentials=creds)
+        token = 'Basic ' + base64.b64encode(b'repo-user:REPO-TOKEN').decode()
+        assert token in repo.seen
+        url = 'http://repo.example.invalid/r.git'
+        creds = dict(creds, url=url)
+        git_mod._git_run(['ls-remote', '--', url], cwd=str(tmp_path), credentials=creds,
+                         extra_config=[f'http.proxy=http://puser@127.0.0.1:{proxy.server_address[1]}'])
+        assert proxy.seen and not any('REPO-TOKEN' in base64.b64decode(h.split()[-1] + '==').decode('latin1', 'replace')
+                                      for h in proxy.seen if h)
+    finally:
+        for srv in servers:
+            srv.shutdown()
+            srv.server_close()
+
+
+def test_askpass_symlink_is_replaced(monkeypatch, tmp_path):
+    from core import env as env_mod
+    from core import git as git_mod
+    monkeypatch.setattr(env_mod, 'BACKUP_DIR', str(tmp_path))
+    real = tmp_path / 'elsewhere.sh'
+    real.write_text(git_mod.ASKPASS_SCRIPT)
+    real.chmod(0o700)
+    (tmp_path / '.git-askpass.sh').symlink_to(real)
+    path = git_mod._git_askpass_path()
+    assert not os.path.islink(path) and open(path).read() == git_mod.ASKPASS_SCRIPT
+
+
+def test_unwritable_askpass_runs_without_credentials(monkeypatch, tmp_path):
+    import subprocess
+    from core import git as git_mod
+    monkeypatch.setattr(git_mod, '_git_askpass_path', lambda: (_ for _ in ()).throw(PermissionError('ro')))
+    seen = []
+    monkeypatch.setattr(git_mod.subprocess, 'run', lambda cmd, **k: seen.append(k['env']) or subprocess.CompletedProcess(cmd, 1, '', ''))
+    git_mod._git_run(['ls-remote'], cwd=str(tmp_path), credentials={'username': 'u', 'token': 'T', 'url': 'https://h/r'})
+    assert seen[0]['GIT_ASKPASS'] == '' and 'GIT_ASKPASS_PASS' not in seen[0]

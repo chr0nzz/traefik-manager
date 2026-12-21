@@ -2,15 +2,18 @@ package main
 
 import (
 	"context"
+	"encoding/base64"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"reflect"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 )
@@ -566,6 +569,137 @@ func TestAnOverridingGitConfigParameterRefuses(t *testing.T) {
 		t.Setenv("GIT_CONFIG_PARAMETERS", params)
 		if _, _, ok := gitPushPin("https://"+pinName+"/r.git", ""); ok {
 			t.Errorf("%s: allowed", params)
+		}
+	}
+}
+
+func runAskpass(t *testing.T, a *App, raw, prompt string) string {
+	t.Helper()
+	path, err := a.gitAskpassScript()
+	if err != nil {
+		t.Fatal(err)
+	}
+	scheme, host, ok := askpassTarget(raw)
+	if !ok {
+		t.Fatalf("%s: no target", raw)
+	}
+	cmd := exec.Command(path, prompt)
+	cmd.Env = append(os.Environ(), "GIT_ASKPASS_USER=repo-user", "GIT_ASKPASS_PASS=REPO-TOKEN",
+		"GIT_ASKPASS_SCHEME="+scheme, "GIT_ASKPASS_HOST="+host)
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(out)
+}
+
+func TestAskpassAnswersOnlyTheRepository(t *testing.T) {
+	a := gitTestApp(t, "")
+	cases := []struct{ url, prompt, want string }{
+		{"https://git.example.test/r.git", "Username for 'https://git.example.test': ", "repo-user"},
+		{"https://git.example.test/r.git", "Password for 'https://git.example.test': ", "REPO-TOKEN"},
+		{"https://git.example.test/r.git", "Password for 'https://repo-user@git.example.test': ", "REPO-TOKEN"},
+		{"https://Git.Example.TEST:8443/r.git", "Password for 'https://Git.Example.TEST:8443': ", "REPO-TOKEN"},
+		{"https://git.example.test/r.git", "Password for 'https://git.example.test/r.git': ", "REPO-TOKEN"},
+		{"https://git.example.test/r.git", "Password for 'http://puser@proxy.example.test:3128': ", ""},
+		{"https://git.example.test/r.git", "Username for 'http://proxy.example.test:3128': ", ""},
+		{"https://git.example.test/r.git", "Password for 'https://git.example.test.evil.test': ", ""},
+		{"https://git.example.test/r.git", "Password for 'https://evil.test/git.example.test': ", ""},
+		{"https://git.example.test/r.git", "Password for 'http://git.example.test': ", ""},
+		{"https://git.example.test:8443/r.git", "Password for 'https://git.example.test': ", ""},
+		{"https://git.example.test/r.git", "Enter passphrase for key '/root/.ssh/id_ed25519': ", ""},
+		{"https://[2001:DB8::1]:8443/r.git", "Password for 'https://[2001:db8::1]:8443': ", "REPO-TOKEN"},
+		{"https://[2001:db8::1]/r.git", "Password for 'https://[2001:db8::2]': ", ""},
+	}
+	for _, tc := range cases {
+		if got := runAskpass(t, a, tc.url, tc.prompt); got != tc.want {
+			t.Errorf("%s %q: got %q want %q", tc.url, tc.prompt, got, tc.want)
+		}
+	}
+	for _, raw := range []string{"https://ho*st/r", "https://ho'st/r", "https://h st/r", "https://[::1/r", "https://a[b]/r", "https://[x]/r", "nourl", ""} {
+		if _, _, ok := askpassTarget(raw); ok {
+			t.Errorf("%q accepted", raw)
+		}
+	}
+}
+
+func TestAskpassScriptIsRewritten(t *testing.T) {
+	a := gitTestApp(t, "")
+	old := filepath.Join(a.cfg.BackupDir, ".git-askpass.sh")
+	if err := os.WriteFile(old, []byte("#!/bin/sh\nprintf '%s' \"$GIT_ASKPASS_PASS\"\n"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	path, err := a.gitAskpassScript()
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(path)
+	st, _ := os.Stat(path)
+	if string(b) != askpassScript || st.Mode().Perm() != 0o700 {
+		t.Fatalf("not rewritten: %q %v", b, st.Mode())
+	}
+}
+
+func TestRealGitSendsTheTokenOnlyToTheRepository(t *testing.T) {
+	if _, err := os.Stat("/usr/bin/git"); err != nil {
+		t.Skip("git not available")
+	}
+	clearProxyEnv(t)
+	bin := t.TempDir()
+	if err := os.Symlink("/usr/bin/git", bin+"/git"); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+":"+os.Getenv("PATH"))
+	type seen struct {
+		mu  sync.Mutex
+		got []string
+	}
+	serve := func(proxy bool) (*httptest.Server, *seen) {
+		s := &seen{}
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			s.mu.Lock()
+			s.got = append(s.got, r.Header.Get("Authorization")+r.Header.Get("Proxy-Authorization"))
+			s.mu.Unlock()
+			if proxy {
+				w.Header().Set("Proxy-Authenticate", `Basic realm="p"`)
+				w.WriteHeader(http.StatusProxyAuthRequired)
+				return
+			}
+			w.Header().Set("WWW-Authenticate", `Basic realm="r"`)
+			w.WriteHeader(http.StatusUnauthorized)
+		}))
+		t.Cleanup(srv.Close)
+		return srv, s
+	}
+	repo, repoSeen := serve(false)
+	proxy, proxySeen := serve(true)
+	a := gitTestApp(t, "")
+	want := "Basic " + base64.StdEncoding.EncodeToString([]byte("repo-user:REPO-TOKEN"))
+	a.gitRun([]string{"ls-remote", "--", repo.URL + "/r.git"}, t.TempDir(), gitCreds{username: "repo-user", token: "REPO-TOKEN", url: repo.URL + "/r.git"})
+	repoSeen.mu.Lock()
+	found := false
+	for _, h := range repoSeen.got {
+		found = found || h == want
+	}
+	repoSeen.mu.Unlock()
+	if !found {
+		t.Fatalf("repository did not get the token: %v", repoSeen.got)
+	}
+	pu := strings.Replace(proxy.URL, "http://", "http://puser@", 1)
+	a.gitRun([]string{"-c", "http.proxy=" + pu, "ls-remote", "--", "http://repo.example.invalid/r.git"}, t.TempDir(),
+		gitCreds{username: "repo-user", token: "REPO-TOKEN", url: "http://repo.example.invalid/r.git"})
+	proxySeen.mu.Lock()
+	defer proxySeen.mu.Unlock()
+	if len(proxySeen.got) == 0 {
+		t.Fatal("proxy not used")
+	}
+	for _, h := range proxySeen.got {
+		if h == "" {
+			continue
+		}
+		raw, _ := base64.StdEncoding.DecodeString(strings.TrimPrefix(h, "Basic "))
+		if strings.Contains(string(raw), "REPO-TOKEN") {
+			t.Fatalf("token sent to the proxy: %s", raw)
 		}
 	}
 }
