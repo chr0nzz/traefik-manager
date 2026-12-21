@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-19 09:54-0500\n"
+"POT-Creation-Date: 2026-12-20 21:49-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -9085,10 +9085,19 @@ msgstr "YAML sin procesar - {name}"
 msgid "Raw YAML editor"
 msgstr "Editor de YAML sin procesar"
 
+msgid "Re-enter the CrowdSec credentials when changing the LAPI URL"
+msgstr ""
+
 msgid "Re-enter the Traefik API password when changing the API URL"
 msgstr ""
 "Vuelve a introducir la contraseña de la API de Traefik al cambiar la URL de "
 "la API"
+
+msgid "Re-enter the channel secrets when changing its URL or type"
+msgstr ""
+
+msgid "Re-enter the client secret when changing the provider URL"
+msgstr ""
 
 #. Used in the browser
 msgid "Reachable"
@@ -13790,6 +13799,9 @@ msgstr "Escribe %(confirm_word)s para confirmar"
 
 msgid "Type it again so a typo does not lock you out."
 msgstr "Escríbela de nuevo para que un error tipográfico no te deje fuera."
+
+msgid "Type the full URL, or leave the masked one unchanged"
+msgstr ""
 
 msgid "UDP routers don't support rules. Traffic is routed by entry point only."
 msgstr ""

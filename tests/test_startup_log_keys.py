@@ -14,4 +14,4 @@ def test_the_startup_log_reads_only_settings_that_exist():
 
 def test_the_oidc_line_names_the_provider():
     src = (ROOT / 'app.py').read_text(encoding='utf-8')
-    assert "OIDC:           enabled ({_s.get('oidc_provider_url'" in src
+    assert "OIDC:           enabled ({_mask_url_credentials(_s.get('oidc_provider_url'" in src

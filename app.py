@@ -7,7 +7,7 @@ import math
 import base64
 import hashlib
 import hmac
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, urlparse, urlsplit, urlunsplit
 import shutil
 import secrets
 import threading
@@ -757,6 +757,19 @@ def _read_traefik_labels():
 _read_traefik_labels()
 _docker_api.warn_if_proxy_too_open()
 
+def _mask_url_credentials(url) -> str:
+    url = str(url or '')
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return '***' if url else url
+    if '@' not in parts.netloc:
+        return url
+    if parts.scheme.lower() in ('ssh', 'git') and ':' not in parts.netloc.rpartition('@')[0]:
+        return url
+    return urlunsplit((parts.scheme, '***@' + parts.netloc.rpartition('@')[2], parts.path, parts.query, parts.fragment))
+
+
 _s = load_settings()
 _static_path  = _get_static_config_path()
 _restart_meth = _get_restart_method()
@@ -771,7 +784,7 @@ else:
     logger.info(f"Config Path:    {env.CONFIG_PATH}")
 logger.info(f"Settings Path:  {SETTINGS_PATH}")
 logger.info(f"Backup Dir:     {BACKUP_DIR}")
-logger.info(f"Traefik API:    {_s['traefik_api_url']}")
+logger.info(f"Traefik API:    {_mask_url_credentials(_s['traefik_api_url'])}")
 logger.info(f"Restart Method: {_restart_meth}")
 logger.info(f"Trusted Hops:   {PROXY_FIX_HOPS}")
 logger.info(f"Trusted Proxies: {', '.join(env.trusted_proxies_list())}")
@@ -780,7 +793,7 @@ logger.info(f"Domains:        {_s['domains']}")
 logger.info(f"Cert Resolver:  {_s['cert_resolver'] or 'not set'}")
 logger.info(f"Auth Enabled:   {_auth_enabled()}")
 if _s.get('oidc_enabled'):
-    logger.info(f"OIDC:           enabled ({_s.get('oidc_provider_url', '')})")
+    logger.info(f"OIDC:           enabled ({_mask_url_credentials(_s.get('oidc_provider_url', ''))})")
 if not _auth_enabled() and not _s.get('oidc_enabled'):
     if _s.get('auth_external_ack'):
         logger.info("Auth:           delegated to an external provider (acknowledged in Settings)")
@@ -4752,6 +4765,11 @@ def api_git_backup_test():
     body     = request.get_json(silent=True) or {}
     s        = load_settings()
     repo_url = (body.get('repo_url') or s.get('git_backup_repo', '')).strip()
+    if '***' in repo_url:
+        repo_url, bad = _kept_url(repo_url, s.get('git_backup_repo', ''),
+                                  _mask_url_credentials(s.get('git_backup_repo', '')))
+        if bad:
+            return jsonify({'ok': False, 'error': gettext('Type the full URL, or leave the masked one unchanged')}), 400
     username = (body.get('username') or s.get('git_backup_username', '')).strip()
     token    = (body.get('token') or '').strip()
     if not token and _same_git_remote(repo_url, s.get('git_backup_repo', '')):
@@ -4772,6 +4790,9 @@ def api_git_backup_test():
     if rc == 0:
         return jsonify({'ok': True})
     safe_err = err.replace(token, '***') if token else err
+    userinfo = urlsplit(repo_url).netloc.rpartition('@')[0] if '://' in repo_url else ''
+    if userinfo:
+        safe_err = safe_err.replace(userinfo, '***')
     return jsonify({'ok': False, 'error': safe_err or gettext('Could not reach repository')}), 400
 
 @app.route('/api/backup/git/commits')
@@ -5024,19 +5045,51 @@ def api_notifications_update():
 
 _CHANNEL_SECRETS = ('token', 'token2', 'password')
 
-_CHANNEL_SECRET_URL_KINDS = ('discord', 'slack', 'ntfy', 'generic')
+_CHANNEL_SECRET_URL_KINDS = _notify_providers.SECRET_URL_KINDS
+
+_CHANNEL_URL_KINDS = tuple(k for k, fields in _notify_providers.REQUIRED_FIELDS.items() if 'url' in fields)
 
 
 def _mask_channel_url(kind: str, url: str) -> str:
-    if not url or kind not in _CHANNEL_SECRET_URL_KINDS:
+    if not url:
         return url
     try:
-        parts = urlparse(url)
-        if not parts.scheme or not parts.netloc:
-            return '***'
-        return f'{parts.scheme}://{parts.netloc}/***'
+        parts = urlsplit(url)
+        host = parts.netloc.rpartition('@')[2]
+        if kind in _CHANNEL_SECRET_URL_KINDS:
+            if not parts.scheme or not parts.netloc:
+                return '***'
+            return f'{parts.scheme}://{host}/***'
+        netloc = '***@' + host if '@' in parts.netloc else parts.netloc
+        query = '***' if parts.query else ''
+        fragment = '***' if parts.fragment else ''
+        if (netloc, query, fragment) == (parts.netloc, parts.query, parts.fragment):
+            return url
+        return urlunsplit((parts.scheme, netloc, parts.path, query, fragment))
     except Exception:
         return '***'
+
+
+_CREDENTIAL_URL_FIELDS = ('traefik_api_url', 'git_backup_repo', 'crowdsec_lapi_url', 'oidc_provider_url')
+
+
+def _kept_url(incoming, stored, masked):
+    incoming = str(incoming or '').strip()
+    if '***' not in incoming:
+        return incoming, False
+    return (str(stored or '').strip(), False) if incoming == masked else (incoming, True)
+
+
+def _same_url(a, b) -> bool:
+    a, b = str(a or '').strip(), str(b or '').strip()
+    if any(ord(c) < 32 or ord(c) == 127 for c in a + b):
+        return a == b
+    try:
+        left, right = urlsplit(a), urlsplit(b)
+        return ((left.scheme.lower(), left.netloc.lower(), left.path.rstrip('/'), left.query, left.fragment)
+                == (right.scheme.lower(), right.netloc.lower(), right.path.rstrip('/'), right.query, right.fragment))
+    except ValueError:
+        return a == b
 
 _QUIET_HOURS_RE = re.compile(r'^(?:[01]\d|2[0-3]):[0-5]\d-(?:[01]\d|2[0-3]):[0-5]\d$')
 
@@ -5104,6 +5157,8 @@ def _apply_channel_fields(data, base, require_kind):
         incoming_url = str(data.get('url', '')).strip()[:500]
         if '***' not in incoming_url:
             ch['url'] = incoming_url
+        elif incoming_url != _mask_channel_url(str(base.get('kind', '')), base.get('url', '')):
+            return None, gettext('Type the full URL, or leave the masked one unchanged')
     if 'username' in data:
         ch['username'] = str(data.get('username', '')).strip()[:100]
     if 'enabled' in data:
@@ -5113,6 +5168,11 @@ def _apply_channel_fields(data, base, require_kind):
     for field in _CHANNEL_SECRETS:
         if field in data and str(data[field]) != '***':
             ch[field] = str(data[field])
+    kept = any(base.get(f) and ch.get(f) == base.get(f) and not (f in data and str(data[f]) not in ('', '***'))
+               for f in _CHANNEL_SECRETS)
+    url_kept = not ('url' in data and '***' not in str(data.get('url', '')))
+    if base.get('kind') and _channel_moved(ch, base, url_kept, kept):
+        return None, gettext('Re-enter the channel secrets when changing its URL or type')
     return ch, ''
 
 
@@ -5483,21 +5543,48 @@ def _redact_channels(channels) -> list:
     return [_redact_channel(c) for c in (channels or []) if isinstance(c, dict)]
 
 
-def _merge_channel_secrets(incoming, existing) -> list:
+def _channel_moved(new: dict, old: dict, url_kept: bool, secrets_kept: bool) -> bool:
+    old_kind = str(old.get('kind', '')).strip().lower()
+    new_kind = str(new.get('kind', '')).strip().lower()
+    url_secret_kept = url_kept and old_kind in _CHANNEL_SECRET_URL_KINDS and bool(old.get('url'))
+    if url_secret_kept and new_kind != old_kind:
+        return True
+    if not secrets_kept:
+        return False
+    if new_kind != old_kind:
+        return True
+    return new_kind in _CHANNEL_URL_KINDS and not _same_url(new.get('url', ''), old.get('url', ''))
+
+
+def _merge_channel_secrets(incoming, existing):
     by_id = {str(c.get('id', '')): c for c in (existing or []) if isinstance(c, dict)}
     out   = []
+    moved = False
     for item in (incoming or []):
         if not isinstance(item, dict):
             continue
         c   = dict(item)
         old = by_id.get(str(c.get('id', '')), {})
+        url_kept = '***' in str(c.get('url', ''))
+        if url_kept:
+            if str(c.get('url', '')).strip() != _mask_channel_url(str(old.get('kind', '')), old.get('url', '')):
+                moved = True
+            c['url'] = old.get('url', '')
+        kept = False
         for field in _CHANNEL_SECRETS:
             if str(c.get(field, '')) in ('', '***'):
                 c[field] = old.get(field, '')
-        if '***' in str(c.get('url', '')):
-            c['url'] = old.get('url', '')
+                kept = kept or bool(old.get(field))
+        if old and _channel_moved(c, old, url_kept, kept):
+            moved = True
         out.append(c)
-    return out
+    return out, moved
+
+
+def _secret_moved(sent, stored_secret, new_destination, old_destination, same=None) -> bool:
+    same = same or _same_url
+    return (not sent and bool(stored_secret) and bool(str(new_destination or '').strip())
+            and not same(new_destination, old_destination))
 
 
 @app.route('/api/settings', methods=['GET'])
@@ -5530,6 +5617,9 @@ def api_get_settings():
     s['git_backup_token_set']   = bool(s.get('git_backup_token', ''))
     s.pop('git_backup_token', None)
     s['notification_channels'] = _redact_channels(s.get('notification_channels'))
+    s['webhook_url']            = _mask_channel_url('generic', s.get('webhook_url', ''))
+    for _k in _CREDENTIAL_URL_FIELDS:
+        s[_k] = _mask_url_credentials(s.get(_k, ''))
     s['available_languages']    = _i18n.language_options()
     return jsonify(s)
 
@@ -5596,20 +5686,50 @@ def api_save_settings():
         existing = load_settings()
         notification_channels = None
         if 'notification_channels' in data and isinstance(data['notification_channels'], list):
-            notification_channels = _merge_channel_secrets(data['notification_channels'],
-                                                           existing.get('notification_channels', []))
-        if not webhook_password:
+            notification_channels, moved = _merge_channel_secrets(data['notification_channels'],
+                                                                  existing.get('notification_channels', []))
+            if moved:
+                return jsonify({'error': gettext('Re-enter the channel secrets when changing its URL or type')}), 400
+        partial = False
+        webhook_url, bad = _kept_url(webhook_url, existing.get('webhook_url', ''),
+                                     _mask_channel_url('generic', existing.get('webhook_url', '')))
+        partial = partial or bad
+        traefik_api_url, bad = _kept_url(traefik_api_url, existing.get('traefik_api_url', ''),
+                                         _mask_url_credentials(existing.get('traefik_api_url', '')))
+        partial = partial or bad
+        crowdsec_lapi_url, bad = _kept_url(crowdsec_lapi_url, existing.get('crowdsec_lapi_url', ''),
+                                           _mask_url_credentials(existing.get('crowdsec_lapi_url', '')))
+        partial = partial or bad
+        if git_backup_repo is not None:
+            git_backup_repo, bad = _kept_url(git_backup_repo, existing.get('git_backup_repo', ''),
+                                             _mask_url_credentials(existing.get('git_backup_repo', '')))
+            partial = partial or bad
+        if partial:
+            return jsonify({'error': gettext('Type the full URL, or leave the masked one unchanged')}), 400
+        webhook_moved = (webhook_type.lower() != str(existing.get('webhook_type', '')).strip().lower()
+                         or not _same_url(webhook_url, existing.get('webhook_url', '')))
+        if not webhook_password and not webhook_moved:
             webhook_password = existing.get('webhook_password', '')
-        if not crowdsec_api_key:
+        env_lapi = os.environ.get('CROWDSEC_LAPI_URL', '').strip()
+        new_lapi = crowdsec_lapi_url or env_lapi
+        lapi_moved = bool(new_lapi) and not _same_url(new_lapi, _cs_lapi_url())
+        to_env_lapi = bool(env_lapi) and _same_url(new_lapi, env_lapi)
+        if lapi_moved and not to_env_lapi and (
+                (not crowdsec_api_key and os.environ.get('CROWDSEC_API_KEY', '').strip())
+                or (not crowdsec_machine_password and os.environ.get('CROWDSEC_MACHINE_PASSWORD', '').strip())):
+            return jsonify({'error': gettext('Re-enter the CrowdSec credentials when changing the LAPI URL')}), 400
+        if not crowdsec_api_key and not lapi_moved:
             crowdsec_api_key = existing.get('crowdsec_api_key', '')
-        if not crowdsec_machine_password:
+        if not crowdsec_machine_password and not lapi_moved:
             crowdsec_machine_password = existing.get('crowdsec_machine_password', '')
         if not traefik_api_password:
-            if (existing.get('traefik_api_password') and traefik_api_user
+            if (existing.get('traefik_api_password')
                     and not _same_api_origin(traefik_api_url, existing.get('traefik_api_url', ''))):
                 return jsonify({'error': gettext('Re-enter the Traefik API password when changing the API URL')}), 400
             traefik_api_password = existing.get('traefik_api_password', '')
-        if not git_backup_token:
+        repo_moved = (git_backup_repo is not None and bool(git_backup_repo)
+                      and not _same_git_remote(git_backup_repo, existing.get('git_backup_repo', '')))
+        if not git_backup_token and not repo_moved:
             git_backup_token = existing.get('git_backup_token', '')
         save_settings(domains, cert_resolver, traefik_api_url,
                       auth_enabled=existing['auth_enabled'],
@@ -5649,6 +5769,9 @@ def api_save_settings():
                    'admin_password_fp'):
             result.pop(_k, None)
         result['notification_channels'] = _redact_channels(result.get('notification_channels'))
+        result['webhook_url'] = _mask_channel_url('generic', result.get('webhook_url', ''))
+        for _k in _CREDENTIAL_URL_FIELDS:
+            result[_k] = _mask_url_credentials(result.get(_k, ''))
         return jsonify({'success': True, 'settings': result})
     except Exception as e:
         logger.exception("Settings save error")
@@ -5664,6 +5787,15 @@ def api_webhook_test():
     wtype    = str(data.get('webhook_type', 'discord')).strip()
     username = str(data.get('username', '')).strip()
     password = str(data.get('password', ''))
+    if '***' in url:
+        stored = load_settings()
+        saved_url = str(stored.get('webhook_url', '')).strip()
+        url, bad = _kept_url(url, saved_url, _mask_channel_url('generic', saved_url))
+        if bad:
+            return jsonify({'ok': False, 'error': gettext('Type the full URL, or leave the masked one unchanged')}), 400
+        if not password and wtype.lower() == str(stored.get('webhook_type', '')).strip().lower():
+            password = str(stored.get('webhook_password', ''))
+            username = username or str(stored.get('webhook_username', '')).strip()
     if not url or not url.startswith(('http://', 'https://')):
         return jsonify({'ok': False, 'error': gettext('Invalid URL')}), 400
     if not _ssrf_ok(url):
@@ -5674,7 +5806,8 @@ def api_webhook_test():
             _send_webhook(url, wtype, 'info', 'Traefik Manager webhook test', ts, username, password)
         return jsonify({'ok': True})
     except Exception as e:
-        return jsonify({'ok': False, 'error': str(e)[:120]})
+        shown = _notify_providers.scrub({'kind': 'generic', 'url': url, 'password': password}, str(e))
+        return jsonify({'ok': False, 'error': shown[:120]})
 
 @app.route('/api/settings/test-connection', methods=['POST'])
 @csrf_protect
@@ -5682,6 +5815,11 @@ def api_webhook_test():
 def api_settings_test_connection():
     data    = request.get_json(silent=True) or {}
     raw_url = str(data.get('url', '')).strip()
+    if '***' in raw_url:
+        saved = load_settings().get('traefik_api_url', '')
+        raw_url, bad = _kept_url(raw_url, saved, _mask_url_credentials(saved))
+        if bad:
+            return jsonify({'ok': False, 'error': gettext('Type the full URL, or leave the masked one unchanged')}), 400
     url     = _safe_api_url(raw_url)
     if not url:
         return jsonify({'ok': False, 'error': gettext('Invalid URL')}), 400
@@ -5699,7 +5837,12 @@ def api_settings_test_connection():
         else:
             withheld = bool(stored.get('traefik_api_password'))
     auth = (u, p) if u and p else None
-    logger.info(f"Connection test to {url!r} by {request.remote_addr}")
+    userinfo = urlsplit(url).netloc.rpartition('@')[0]
+
+    def clean(msg):
+        return str(msg).replace(userinfo, '***') if userinfo else msg
+
+    logger.info(f"Connection test to {_mask_url_credentials(url)!r} by {request.remote_addr}")
     try:
         resp = http_ua.guarded_get(f"{url}/api/version", timeout=4, auth=auth,
                                    verify=_traefik_verify(), allow_redirects=False)
@@ -5714,15 +5857,15 @@ def api_settings_test_connection():
                 err = gettext('HTTP %(status_code)s - check the API username and password',
                               status_code=resp.status_code)
             return jsonify({'ok': False, 'error': err})
-        return jsonify({'ok': False, 'error': gettext('HTTP %(status_code)s from %(url)s/api/version', status_code=resp.status_code, url=url)})
+        return jsonify({'ok': False, 'error': gettext('HTTP %(status_code)s from %(url)s/api/version', status_code=resp.status_code, url=_mask_url_credentials(url))})
     except requests.exceptions.SSLError as e:
-        return jsonify({'ok': False, 'error': _traefik_api_unreachable_error(e, url)})
+        return jsonify({'ok': False, 'error': clean(_traefik_api_unreachable_error(e, url))})
     except requests.exceptions.Timeout:
         return jsonify({'ok': False, 'error': gettext('Connection timed out - the API URL may be unreachable from the container')})
     except requests.exceptions.ConnectionError as e:
-        return jsonify({'ok': False, 'error': _traefik_api_unreachable_error(e, url)})
+        return jsonify({'ok': False, 'error': clean(_traefik_api_unreachable_error(e, url))})
     except Exception as e:
-        return jsonify({'ok': False, 'error': str(e)[:160]})
+        return jsonify({'ok': False, 'error': clean(str(e))[:160]})
 
 
 @app.route('/api/settings/tabs', methods=['POST'])
@@ -8850,7 +8993,7 @@ def api_get_oidc():
     s = load_settings()
     return jsonify({
         'oidc_enabled':         s.get('oidc_enabled', False),
-        'oidc_provider_url':    s.get('oidc_provider_url', ''),
+        'oidc_provider_url':    _mask_url_credentials(s.get('oidc_provider_url', '')),
         'oidc_client_id':       s.get('oidc_client_id', ''),
         'oidc_client_secret_set': bool(s.get('oidc_client_secret', '')),
         'oidc_display_name':    s.get('oidc_display_name', 'OIDC'),
@@ -8890,12 +9033,20 @@ def api_save_oidc():
         data = request.get_json(silent=True)
         data = data if isinstance(data, dict) else {}
         s    = load_settings()
+        provider_url, bad = _kept_url(data.get('oidc_provider_url', ''), s.get('oidc_provider_url', ''),
+                                      _mask_url_credentials(s.get('oidc_provider_url', '')))
+        if bad:
+            return jsonify({'ok': False, 'error': gettext('Type the full URL, or leave the masked one unchanged')}), 400
+        data['oidc_provider_url'] = provider_url
         if _oidc_sign_in_changes(s, data):
             refusal = _confirm.check('oidc_change')
             if refusal:
                 return refusal
         secret_raw = str(data.get('oidc_client_secret', '')).strip()
         if not secret_raw:
+            new_provider = provider_url
+            if _secret_moved('', s.get('oidc_client_secret'), new_provider, s.get('oidc_provider_url', '')):
+                return jsonify({'ok': False, 'error': gettext('Re-enter the client secret when changing the provider URL')}), 400
             secret_raw = s.get('oidc_client_secret', '')
         save_settings(
             domains=s['domains'],
@@ -8928,11 +9079,16 @@ def api_save_oidc():
 def api_test_oidc():
     data = request.get_json(silent=True) or {}
     url  = str(data.get('provider_url', '')).strip().rstrip('/')
+    if '***' in url:
+        saved = str(load_settings().get('oidc_provider_url', ''))
+        url, bad = _kept_url(url, saved.strip().rstrip('/'), _mask_url_credentials(saved.strip().rstrip('/')))
+        if bad:
+            return jsonify({'ok': False, 'error': gettext('Type the full URL, or leave the masked one unchanged')})
     if not url or not url.startswith(('http://', 'https://')):
         return jsonify({'ok': False, 'error': gettext('No provider URL')})
     if not _ssrf_ok(url):
         return jsonify({'ok': False, 'error': gettext('Target address not allowed')})
-    logger.info(f"OIDC provider test to {url!r} by {request.remote_addr}")
+    logger.info(f"OIDC provider test to {_mask_url_credentials(url)!r} by {request.remote_addr}")
     try:
         resp = _reach.safe_get(f"{url}/.well-known/openid-configuration", timeout=5,
                                ssrf=_ssrf_ok)
@@ -8973,7 +9129,23 @@ def _redact_agent(a: dict) -> dict:
     out['crowdsec_api_key'] = '***' if out.get('crowdsec_api_key') else ''
     out['crowdsec_machine_password'] = '***' if out.get('crowdsec_machine_password') else ''
     out['git_backup_token'] = '***' if out.get('git_backup_token') else ''
+    for key in _AGENT_CREDENTIAL_URL_FIELDS:
+        if key in out:
+            out[key] = _mask_url_credentials(out.get(key))
     return out
+
+
+_AGENT_CREDENTIAL_URL_FIELDS = ('traefik_api_url', 'git_backup_repo', 'crowdsec_lapi_url')
+
+
+def _agent_kept_urls(target: dict, data: dict) -> bool:
+    for key in _AGENT_CREDENTIAL_URL_FIELDS:
+        if key in data and isinstance(data[key], str):
+            stored = str(target.get(key) or '')
+            data[key], bad = _kept_url(data[key], stored, _mask_url_credentials(stored))
+            if bad:
+                return False
+    return True
 
 
 @app.route('/api/mw/templates', methods=['GET'])
@@ -9311,6 +9483,32 @@ def _agent_url_change_refusal(target: dict, data: dict):
     return None
 
 
+def _agent_secret_moved(target: dict, data: dict):
+    if not target:
+        return None
+
+    def sent(key):
+        return key in data and str(data[key]) not in ('', '***')
+
+    def moved(secret, destination):
+        return (destination in data and _secret_moved(sent(secret), target.get(secret), str(data[destination]),
+                                                      str(target.get(destination) or '')))
+
+    if ('traefik_api_url' in data and not sent('traefik_api_password') and target.get('traefik_api_password')
+            and str(data['traefik_api_url']).strip()
+            and not _same_api_origin(str(data['traefik_api_url']), str(target.get('traefik_api_url') or ''))):
+        return gettext('Re-enter the Traefik API password when changing the API URL')
+    for secret in ('crowdsec_api_key', 'crowdsec_machine_password'):
+        if moved(secret, 'crowdsec_lapi_url'):
+            data[secret] = ''
+            target[secret] = ''
+    if 'git_backup_repo' in data and _secret_moved(
+            sent('git_backup_token'), target.get('git_backup_token'), str(data['git_backup_repo']),
+            str(target.get('git_backup_repo') or ''), _same_git_remote):
+        target['git_backup_token'] = ''
+    return None
+
+
 def _sends_agent_key() -> bool:
     data = request.get_json(silent=True)
     return isinstance(data, dict) and bool(data.get('current_api_key'))
@@ -9351,6 +9549,11 @@ def api_agents_update(agent_id):
     refusal = _agent_url_change_refusal(target, data)
     if refusal:
         return refusal
+    if target and not _agent_kept_urls(target, data):
+        return jsonify({'ok': False, 'error': gettext('Type the full URL, or leave the masked one unchanged')}), 400
+    moved = _agent_secret_moved(target, data)
+    if moved:
+        return jsonify({'ok': False, 'error': moved}), 400
     renames_derived_branch = ('name' in data
                               and target.get('git_host_backup')
                               and not str(target.get('git_host_branch') or '').strip())

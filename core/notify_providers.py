@@ -261,7 +261,7 @@ def missing_fields(channel: dict) -> list[str]:
 
 SECRET_FIELDS = ('token', 'token2', 'password')
 
-SECRET_URL_KINDS = ('discord', 'slack', 'ntfy', 'generic')
+SECRET_URL_KINDS = ('discord', 'slack', 'ntfy', 'generic', 'unifiedpush')
 
 
 def scrub(channel: dict, text: str) -> str:
@@ -276,6 +276,13 @@ def scrub(channel: dict, text: str) -> str:
         except Exception:
             path = ''
         secrets_seen.extend(seg for seg in path.split('/') if len(seg) >= 8)
+    elif url:
+        try:
+            parts = urlparse(url)
+            userinfo = parts.netloc.rpartition('@')[0]
+        except Exception:
+            parts, userinfo = None, ''
+        secrets_seen.extend([userinfo, userinfo.partition(':')[2], parts.query if parts else ''])
     for secret in sorted({s for s in secrets_seen if len(s) >= 8}, key=len, reverse=True):
         text = text.replace(secret, '***')
     return text

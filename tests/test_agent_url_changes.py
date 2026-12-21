@@ -88,7 +88,8 @@ def test_the_same_url_ignores_a_wrong_key(put):
 
 def test_other_fields_need_nothing(put):
     payload = {'name': 'n2', 'restart_method': 'proxy', 'docker_host': 'tcp://p:2375', 'cert_resolver': 'le',
-               'traefik_api_url': 'http://other:8080', 'crowdsec_lapi_url': 'http://cs:8080', 'unknown': 1}
+               'traefik_api_url': 'http://other:8080', 'crowdsec_lapi_url': 'http://cs:8080', 'crowdsec_api_key': 'cs2',
+               'unknown': 1}
     assert put(payload).status_code == 200
     assert _stored()['docker_host'] == 'tcp://p:2375' and 'unknown' not in _stored()
 

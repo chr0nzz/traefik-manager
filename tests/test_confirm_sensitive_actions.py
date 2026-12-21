@@ -447,7 +447,7 @@ def oidc_saved(world):
     settings_mod.update_settings(**OIDC_ON, oidc_allow_any_authenticated=False, oidc_allowed_groups='')
     yield
     settings_mod.update_settings(oidc_enabled=False, oidc_provider_url='', oidc_client_id='',
-                                 oidc_allowed_emails='', oidc_allowed_groups='')
+                                 oidc_allowed_emails='', oidc_allowed_groups='', oidc_client_secret='')
 
 
 @pytest.mark.parametrize('change', [

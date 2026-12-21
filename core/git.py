@@ -326,6 +326,20 @@ def _init_detail(exc, redact):
     return redact(str(exc))
 
 
+def _redact_text(text, token, repo_url):
+    if not text:
+        return text
+    if token:
+        text = text.replace(token, '***')
+    try:
+        userinfo = urlparse(str(repo_url or '').strip()).netloc.rpartition('@')[0]
+    except ValueError:
+        userinfo = ''
+    if '://' in str(repo_url or '') and userinfo:
+        text = text.replace(userinfo, '***')
+    return text
+
+
 def _git_push_configs(action='backup', custom_message=None):
     s = settings_mod.load_settings()
     if not s.get('git_backup_repo', '').strip():
@@ -337,7 +351,7 @@ def _git_push_configs(action='backup', custom_message=None):
     tmpl   = s.get('git_backup_commit_message', 'traefik-manager: {action} at {timestamp}')
 
     def _redact(text):
-        return text.replace(token, '***') if token and text else text
+        return _redact_text(text, token, s.get('git_backup_repo', ''))
 
     if not _valid_git_url(s.get('git_backup_repo', '').strip()):
         return False, _failed('init', i18n.lazy_gettext('Unsupported git repository URL scheme'))
@@ -440,7 +454,7 @@ def _git_push_agent_configs(agent, action='backup', custom_message=None):
     tmpl  = s.get('git_backup_commit_message', 'traefik-manager: {action} at {timestamp}')
 
     def _redact(text):
-        return text.replace(token, '***') if token and text else text
+        return _redact_text(text, token, repo_url)
 
     pin, force = _push_pin(repo_url, _git_agent_repo_dir(agent['id']))
     if pin is None:
