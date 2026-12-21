@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-20 21:49-0500\n"
+"POT-Creation-Date: 2026-12-21 11:27-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United Kingdom) <https://hosted.weblate.org/projects/"
@@ -15345,6 +15345,10 @@ msgid "the server did not say why"
 msgstr ""
 
 msgid "the static config is not readable, so resolvers cannot be checked"
+msgstr ""
+
+msgctxt "check failure"
+msgid "the username, password or key has characters that cannot be sent"
 msgstr ""
 
 #. Used in the browser

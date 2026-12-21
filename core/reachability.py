@@ -300,6 +300,8 @@ def cert_verify_reason(exc) -> str:
 
 def failure_reason(exc, url: str = ''):
     chain = _causes(exc)
+    if any(isinstance(e, http_ua.CredentialEncodingError) for e in chain):
+        return _i18n.lazy_pgettext('check failure', 'the username, password or key has characters that cannot be sent')
     kind  = _failure_kind(chain)
     if kind == 'dns':
         host = urlparse(url).hostname if url else ''
