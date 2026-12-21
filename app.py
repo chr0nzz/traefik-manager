@@ -5806,7 +5806,8 @@ def api_webhook_test():
             _send_webhook(url, wtype, 'info', 'Traefik Manager webhook test', ts, username, password)
         return jsonify({'ok': True})
     except Exception as e:
-        shown = _notify_providers.scrub({'kind': 'generic', 'url': url, 'password': password}, str(e))
+        reason = str(_i18n.shown(_reach.failure_reason(e, url)))
+        shown = _notify_providers.scrub({'kind': 'generic', 'url': url, 'password': password}, reason)
         return jsonify({'ok': False, 'error': shown[:120]})
 
 @app.route('/api/settings/test-connection', methods=['POST'])
