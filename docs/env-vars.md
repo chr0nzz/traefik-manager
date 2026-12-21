@@ -963,6 +963,8 @@ Comma-separated addresses or networks allowed to set forwarding headers. A reque
 
 The active list is shown in the startup log as `Trusted Proxies` and in the Client IP Diagnostic.
 
+Installs made with the [tm CLI](tm-cli.md#trusted-proxies) set this for you.
+
 The default is deliberately wide, because the usual install has Traefik in another container on
 the same Docker network and Traefik Manager has no way to know that address in advance. It does
 mean that on a shared Docker network or a flat LAN, any other host in those ranges can set its
