@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"reflect"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -282,5 +283,289 @@ func TestGitRunDropsSSHEnvWhenPinned(t *testing.T) {
 	out, _, _ = a.gitRun([]string{"ls-remote"}, t.TempDir())
 	if !strings.Contains(out, "GIT_SSH_COMMAND=ssh -i /keys/id") {
 		t.Fatal("ssh env dropped without a pin")
+	}
+}
+
+func clearProxyEnv(t *testing.T) string {
+	t.Helper()
+	for _, n := range []string{"http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY",
+		"no_proxy", "NO_PROXY", "GIT_PROXY_COMMAND", "GIT_SSH_COMMAND", "GIT_SSH"} {
+		t.Setenv(n, "")
+		os.Unsetenv(n)
+	}
+	cfg := t.TempDir() + "/gitconfig"
+	if err := os.WriteFile(cfg, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("GIT_CONFIG_GLOBAL", cfg)
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	return cfg
+}
+
+const testProxy = "http://proxy.example.test:3128"
+
+func TestGitPushProxyValue(t *testing.T) {
+	https := "https://" + pinName + "/r.git"
+	http := "http://" + pinName + "/r.git"
+	cases := []struct {
+		env  map[string]string
+		url  string
+		want string
+	}{
+		{nil, https, ""},
+		{map[string]string{"https_proxy": testProxy}, https, testProxy},
+		{map[string]string{"HTTPS_PROXY": testProxy}, https, testProxy},
+		{map[string]string{"HTTPS_PROXY": "http://upper:1", "https_proxy": testProxy}, https, testProxy},
+		{map[string]string{"all_proxy": testProxy}, http, testProxy},
+		{map[string]string{"ALL_PROXY": "http://upper:1", "all_proxy": testProxy}, http, testProxy},
+		{map[string]string{"http_proxy": testProxy}, http, testProxy},
+		{map[string]string{"http_proxy": testProxy}, https, ""},
+		{map[string]string{"https_proxy": testProxy}, http, ""},
+		{map[string]string{"HTTP_PROXY": testProxy}, http, ""},
+		{map[string]string{"https_proxy": testProxy, "no_proxy": "example.invalid"}, https, ""},
+		{map[string]string{"https_proxy": testProxy, "NO_PROXY": "*"}, https, ""},
+		{map[string]string{"https_proxy": " "}, https, ""},
+		{map[string]string{"HTTPS_PROXY": testProxy, "https_proxy": ""}, https, ""},
+		{map[string]string{"https_proxy": "", "ALL_PROXY": testProxy}, https, ""},
+		{map[string]string{"http_proxy": "", "all_proxy": testProxy}, http, ""},
+		{map[string]string{"https_proxy": "proxy.example.test:3128"}, https, ""},
+		{map[string]string{"https_proxy": "socks-proxy:1080"}, https, ""},
+		{map[string]string{"https_proxy": "socks5.corp.test:1080"}, https, ""},
+		{map[string]string{"https_proxy": "SOCKS5h://p:1080"}, https, ""},
+		{map[string]string{"https_proxy": "HTTP://p:1"}, https, ""},
+		{map[string]string{"https_proxy": "socks5h://p:1080"}, https, "socks5h://p:1080"},
+		{map[string]string{"https_proxy": "socks4a://p:1080"}, https, "socks4a://p:1080"},
+		{map[string]string{"https_proxy": "socks5://p:1080"}, https, ""},
+		{map[string]string{"https_proxy": "socks4://p:1080"}, https, ""},
+		{map[string]string{"https_proxy": "http://p:1\nx"}, https, ""},
+		{map[string]string{"GIT_PROXY_COMMAND": "/usr/bin/proxy"}, "git://" + pinName + "/r.git", ""},
+		{map[string]string{"https_proxy": testProxy}, "ssh://git@" + pinName + "/r.git", ""},
+		{map[string]string{"https_proxy": testProxy}, "file:///tmp/r.git", ""},
+	}
+	for i, tc := range cases {
+		t.Run(strconv.Itoa(i), func(t *testing.T) {
+			clearProxyEnv(t)
+			for k, v := range tc.env {
+				t.Setenv(k, v)
+			}
+			if got := gitPushProxy(tc.url, ""); got != tc.want {
+				t.Errorf("%v %s: got %q want %q", tc.env, tc.url, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestGitConfigProxyWinsAndCanTurnItOff(t *testing.T) {
+	cfg := clearProxyEnv(t)
+	t.Setenv("https_proxy", "http://env:1")
+	write := func(body string) {
+		if err := os.WriteFile(cfg, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("[http \"https://" + pinName + "\"]\n\tproxy = " + testProxy + "\n")
+	if got := gitPushProxy("https://"+pinName+"/r.git", ""); got != testProxy {
+		t.Errorf("config proxy: %q", got)
+	}
+	if got := gitPushProxy("https://other.example.test/r.git", ""); got != "http://env:1" {
+		t.Errorf("env proxy: %q", got)
+	}
+	write("[http]\n\tproxy =\n")
+	if got := gitPushProxy("https://"+pinName+"/r.git", ""); got != "" {
+		t.Errorf("empty config proxy: %q", got)
+	}
+	write("[http\n")
+	if got := gitPushProxy("https://"+pinName+"/r.git", ""); got != "" {
+		t.Errorf("broken config: %q", got)
+	}
+}
+
+func TestAProxyNeverLetsABlockedAddressThrough(t *testing.T) {
+	cases := map[string][]string{
+		"https://2852039166/r.git":                              {"169.254.169.254"},
+		"https://169.254.169.254/r.git":                         nil,
+		"https://metadata.google.internal./r.git":               {"169.254.169.254"},
+		"https://" + pinName + "/r.git":                         {"169.254.169.254"},
+		"https://%31%36%39.254.169.254/r.git":                   nil,
+		"https://%61a.invalid/r.git":                            nil,
+		"https://１６９.２５４.１６９.２５４/r.git":                         nil,
+		"https://straße.invalid/r.git":                          nil,
+		"https://unresolved.example.invalid#@169.254.169.254/r": nil,
+		"ssh://git@unresolved.example.invalid/r.git":            nil,
+		"git://unresolved.example.invalid/r.git":                nil,
+	}
+	for raw, answer := range cases {
+		clearProxyEnv(t)
+		t.Setenv("https_proxy", "http://127.0.0.1:1")
+		t.Setenv("GIT_SSH_COMMAND", `ssh -o ProxyCommand="nc %h %p"`)
+		t.Setenv("GIT_PROXY_COMMAND", "/bin/false")
+		answer := answer
+		fakeLookup(t, func(string) []string { return answer })
+		if _, _, ok := gitPushPin(raw, ""); ok {
+			t.Errorf("%s: allowed", raw)
+		}
+		a := gitTestApp(t, raw)
+		a.cfg.GitBackupBranch = "main"
+		if err := a.gitPush("backup", ""); err == nil || !(strings.Contains(err.Error(), "not allowed") || strings.Contains(err.Error(), "scheme")) {
+			t.Errorf("%s: push got %v", raw, err)
+		}
+	}
+}
+
+func TestGitPushThroughAProxyNamesTheProxy(t *testing.T) {
+	clearProxyEnv(t)
+	proxy := "http://user:proxy-secret@127.0.0.1:1"
+	t.Setenv("https_proxy", proxy)
+	t.Setenv("no_proxy", "other.example.test")
+	t.Setenv("NO_PROXY", "other.example.test")
+	t.Setenv("GIT_CONFIG_COUNT", "1")
+	t.Setenv("GIT_CONFIG_KEY_0", "user.name")
+	t.Setenv("GIT_CONFIG_VALUE_0", "kept")
+	fakeLookup(t, func(string) []string { return nil })
+	pin, env, ok := gitPushPin("https://"+pinName+"/r.git", "")
+	want := []string{"no_proxy=", "NO_PROXY=", "GIT_CONFIG_KEY_1=http.proxy", "GIT_CONFIG_VALUE_1=" + proxy,
+		"GIT_CONFIG_KEY_2=remote.origin.proxy", "GIT_CONFIG_VALUE_2=" + proxy, "GIT_CONFIG_COUNT=3"}
+	if !ok || pin != nil || !reflect.DeepEqual(env, want) {
+		t.Fatalf("%v %v %v", pin, env, ok)
+	}
+	for _, count := range []string{"x", "-1"} {
+		t.Setenv("GIT_CONFIG_COUNT", count)
+		if _, _, ok := gitPushPin("https://"+pinName+"/r.git", ""); ok {
+			t.Errorf("GIT_CONFIG_COUNT=%s allowed", count)
+		}
+	}
+	t.Setenv("GIT_CONFIG_COUNT", "1")
+	if _, err := os.Stat("/usr/bin/git"); err != nil {
+		return
+	}
+	bin := t.TempDir()
+	log := bin + "/run.log"
+	script := "#!/bin/sh\ncase \" $* \" in *\" clone \"*|*\" pull \"*|*\" fetch \"*|*\" push \"*) { echo \"ARGS $*\"; /usr/bin/env | grep -E '^(no_proxy|NO_PROXY|GIT_CONFIG_[A-Z0-9_]+)='; } >> " + log + " ;; esac\nexec /usr/bin/git \"$@\"\n"
+	if err := os.WriteFile(bin+"/git", []byte(script), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+":"+os.Getenv("PATH"))
+	a := gitTestApp(t, "https://"+pinName+"/r.git")
+	a.cfg.GitBackupBranch = "main"
+	a.cfg.GitBackupCommitMsg = "backup"
+	if err := a.gitPush("backup", ""); err != nil && strings.Contains(err.Error(), "not allowed") {
+		t.Fatalf("refused through a proxy: %v", err)
+	}
+	got, _ := os.ReadFile(log)
+	text := string(got)
+	if !strings.Contains(text, "ARGS ") {
+		t.Fatal("git did not run")
+	}
+	for _, w := range want {
+		if !strings.Contains(text, w+"\n") {
+			t.Errorf("missing %q in\n%s", w, text)
+		}
+	}
+	for _, line := range strings.Split(text, "\n") {
+		if strings.HasPrefix(line, "ARGS ") && strings.Contains(line, "proxy-secret") {
+			t.Errorf("proxy password on the command line: %s", line)
+		}
+		if strings.HasPrefix(line, "ARGS ") && strings.Contains(line, " clone ") && !strings.Contains(line, " clone --origin origin ") {
+			t.Errorf("clone without --origin origin: %s", line)
+		}
+	}
+}
+
+func TestGitPushWithoutAProxyKeepsTheAddressCheck(t *testing.T) {
+	for _, env := range []map[string]string{nil, {"https_proxy": "http://127.0.0.1:1", "no_proxy": pinName}} {
+		clearProxyEnv(t)
+		for k, v := range env {
+			t.Setenv(k, v)
+		}
+		fakeLookup(t, func(string) []string { return nil })
+		a := gitTestApp(t, "https://"+pinName+"/r.git")
+		a.cfg.GitBackupBranch = "main"
+		if err := a.gitPush("backup", ""); err == nil || !strings.Contains(err.Error(), "not allowed") {
+			t.Errorf("%v: got %v", env, err)
+		}
+	}
+}
+
+func TestNumericHostsAreNeverUnresolvable(t *testing.T) {
+	fakeLookup(t, func(string) []string { return nil })
+	for _, host := range []string{"2852039166", "0xa9fea9fe", "169.254.43518", "0251.0376.0251.0376", "127.0.0.2.", "127.1", "0x7f.1", "0"} {
+		if gitUnresolvable("https://" + host + "/r.git") {
+			t.Errorf("%s counted as unresolvable", host)
+		}
+	}
+	if !gitUnresolvable("https://"+pinName+"/r.git") || !gitUnresolvable("https://u@"+strings.ToUpper(pinName)+":8443/r.git") {
+		t.Error("a missing name is unresolvable")
+	}
+}
+
+func TestATemporaryDNSFailureIsNotUnresolvable(t *testing.T) {
+	prev := lookupIP
+	lookupIP = func(ctx context.Context, network, host string) ([]netip.Addr, error) {
+		return nil, &net.DNSError{Err: "server misbehaving", Name: host, IsTemporary: true}
+	}
+	t.Cleanup(func() { lookupIP = prev })
+	if gitUnresolvable("https://" + pinName + "/r.git") {
+		t.Error("temporary failure counted as unresolvable")
+	}
+}
+
+func TestOnlyHTTPHostsCanBeUnresolvable(t *testing.T) {
+	fakeLookup(t, func(string) []string { return nil })
+	for _, raw := range []string{"ssh://git@" + pinName + "/r.git", "git://" + pinName + "/r.git"} {
+		if gitUnresolvable(raw) {
+			t.Errorf("%s counted as unresolvable", raw)
+		}
+	}
+}
+
+func TestRealGitUsesTheNamedProxy(t *testing.T) {
+	if _, err := os.Stat("/usr/bin/git"); err != nil {
+		t.Skip("git not available")
+	}
+	for i, hostile := range []struct {
+		env    map[string]string
+		config string
+	}{
+		{map[string]string{"https_proxy": "{P}"}, ""},
+		{map[string]string{"https_proxy": "{P}", "no_proxy": "*"}, "[http]\n\tproxy = {P}\n[remote \"origin\"]\n\tproxy =\n"},
+		{map[string]string{"https_proxy": "{P}", "NO_PROXY": pinName}, "[http]\n\tproxy = {P}\n[clone]\n\tdefaultRemoteName = other\n"},
+	} {
+		cfg := clearProxyEnv(t)
+		port, hits := countingListener(t)
+		proxy := "http://127.0.0.1:" + port
+		for k, v := range hostile.env {
+			t.Setenv(k, strings.ReplaceAll(v, "{P}", proxy))
+		}
+		if err := os.WriteFile(cfg, []byte(strings.ReplaceAll(hostile.config, "{P}", proxy)), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		forced, ok := proxyEnv(proxy)
+		if !ok {
+			t.Fatal("proxyEnv refused")
+		}
+		cmd := exec.Command("/usr/bin/git", "clone", "--origin", "origin", "--", "https://"+pinName+"/r.git", ".")
+		cmd.Dir = t.TempDir()
+		cmd.Env = append(append(os.Environ(), forced...), "GIT_TERMINAL_PROMPT=0")
+		cmd.Run()
+		if hits.Load() == 0 {
+			t.Errorf("case %d: git did not go through the named proxy", i)
+		}
+	}
+}
+
+func TestAnOverridingGitConfigParameterRefuses(t *testing.T) {
+	for _, params := range []string{"'remote.origin.proxy'=''", "'remote.origin.proxy'='socks5://p:1080'"} {
+		clearProxyEnv(t)
+		t.Setenv("GIT_CONFIG_PARAMETERS", "")
+		os.Unsetenv("GIT_CONFIG_PARAMETERS")
+		t.Setenv("https_proxy", "http://127.0.0.1:1")
+		fakeLookup(t, func(string) []string { return nil })
+		if _, _, ok := gitPushPin("https://"+pinName+"/r.git", ""); !ok {
+			t.Fatal("plain proxy refused")
+		}
+		t.Setenv("GIT_CONFIG_PARAMETERS", params)
+		if _, _, ok := gitPushPin("https://"+pinName+"/r.git", ""); ok {
+			t.Errorf("%s: allowed", params)
+		}
 	}
 }

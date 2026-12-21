@@ -1533,6 +1533,16 @@ func gitSSHBase(cwd string) string {
 
 var gitDefaultPorts = map[string]string{"https": "443", "http": "80", "ssh": "22", "git": "9418"}
 
+func plainAuthority(raw string) bool {
+	rest := ""
+	if i := strings.Index(raw, "://"); i != -1 {
+		rest = raw[i+3:]
+	}
+	authority, _, _ := strings.Cut(rest, "/")
+	return !(strings.Count(authority, "@") > 1 || strings.ContainsAny(authority, "#?\\") ||
+		strings.IndexFunc(authority, func(r rune) bool { return r <= ' ' || r == 0x7f || unicode.IsSpace(r) }) != -1)
+}
+
 func gitPin(raw, sshBase string) ([]string, bool) {
 	u, err := url.Parse(raw)
 	if err != nil {
@@ -1547,12 +1557,7 @@ func gitPin(raw, sshBase string) ([]string, bool) {
 	if host == "" {
 		return nil, false
 	}
-	rest := raw
-	if i := strings.Index(raw, "://"); i != -1 {
-		rest = raw[i+3:]
-	}
-	authority, _, _ := strings.Cut(rest, "/")
-	if strings.Count(authority, "@") > 1 || strings.ContainsAny(authority, "#?\\") || strings.IndexFunc(authority, func(r rune) bool { return r <= ' ' || r == 0x7f || unicode.IsSpace(r) }) != -1 {
+	if !plainAuthority(raw) {
 		return nil, false
 	}
 	if lit, err := netip.ParseAddr(host); err == nil {
@@ -1602,6 +1607,189 @@ func gitPin(raw, sshBase string) ([]string, bool) {
 	return []string{"-c", "http.curloptResolve=" + host + ":" + port + ":" + strings.Join(shown, ",")}, true
 }
 
+func gitConfigGet(cwd string, args ...string) (string, bool, bool) {
+	return gitConfigGetEnv(cwd, nil, args...)
+}
+
+func gitConfigGetEnv(cwd string, extraEnv []string, args ...string) (string, bool, bool) {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "git", append([]string{"config"}, args...)...)
+	if st, err := os.Stat(cwd); cwd != "" && err == nil && st.IsDir() {
+		cmd.Dir = cwd
+	}
+	if extraEnv != nil {
+		cmd.Env = append(os.Environ(), extraEnv...)
+	}
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
+	if err == nil {
+		return strings.TrimSpace(string(out)), true, true
+	}
+	var exit *exec.ExitError
+	if errors.As(err, &exit) && exit.ExitCode() == 1 && strings.TrimSpace(stderr.String()) == "" && ctx.Err() == nil {
+		return "", false, true
+	}
+	return "", false, false
+}
+
+func envOverride(names ...string) (string, bool) {
+	value, found := "", false
+	for _, n := range names {
+		if v, ok := os.LookupEnv(n); ok {
+			value, found = v, true
+		}
+	}
+	return value, found
+}
+
+var remoteResolvingProxies = []string{"http", "https", "socks4a", "socks5h"}
+
+func noProxyBypass(host string) bool {
+	list, ok := os.LookupEnv("no_proxy")
+	if !ok {
+		list = os.Getenv("NO_PROXY")
+	}
+	host = strings.ToLower(host)
+	for _, name := range strings.Split(list, ",") {
+		name = strings.ToLower(strings.TrimSpace(name))
+		if name == "*" {
+			return true
+		}
+		name = strings.TrimPrefix(name, ".")
+		if name != "" && (host == name || strings.HasSuffix(host, "."+name)) {
+			return true
+		}
+	}
+	return false
+}
+
+func gitPushProxy(raw, cwd string) string {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || u.Hostname() == "" {
+		return ""
+	}
+	scheme := strings.ToLower(u.Scheme)
+	if scheme != "http" && scheme != "https" {
+		return ""
+	}
+	configured, set, ok := gitConfigGet(cwd, "--get-urlmatch", "http.proxy", strings.TrimSpace(raw))
+	if !ok {
+		return ""
+	}
+	value := configured
+	if !set {
+		var found bool
+		if scheme == "https" {
+			value, found = envOverride("HTTPS_PROXY", "https_proxy")
+		} else {
+			value, found = envOverride("http_proxy")
+		}
+		if !found {
+			value, _ = envOverride("ALL_PROXY", "all_proxy")
+		}
+		if noProxyBypass(strings.ToLower(u.Hostname())) {
+			return ""
+		}
+	}
+	value = strings.TrimSpace(value)
+	if value == "" || strings.IndexFunc(value, func(r rune) bool { return r < ' ' || r == 0x7f || unicode.IsSpace(r) }) != -1 {
+		return ""
+	}
+	i := strings.Index(value, "://")
+	if i == -1 {
+		return ""
+	}
+	proxyScheme := value[:i]
+	for _, ok := range remoteResolvingProxies {
+		if proxyScheme == ok {
+			return value
+		}
+	}
+	return ""
+}
+
+var plainHost = regexp.MustCompile(`^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.?$`)
+
+var numericPart = regexp.MustCompile(`^(?:0[xX][0-9a-fA-F]*|0[0-7]*|[1-9][0-9]*)$`)
+
+func numericHost(host string) bool {
+	parts := strings.Split(strings.TrimSuffix(host, "."), ".")
+	if len(parts) < 1 || len(parts) > 4 {
+		return false
+	}
+	for _, p := range parts {
+		if !numericPart.MatchString(p) {
+			return false
+		}
+	}
+	return true
+}
+
+func gitUnresolvable(raw string) bool {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return false
+	}
+	if scheme := strings.ToLower(u.Scheme); (scheme != "http" && scheme != "https") || u.Hostname() == "" || !plainAuthority(raw) {
+		return false
+	}
+	rest := raw[strings.Index(raw, "://")+3:]
+	authority, _, _ := strings.Cut(rest, "/")
+	rawHost := authority[strings.LastIndex(authority, "@")+1:]
+	rawHost, _, _ = strings.Cut(rawHost, ":")
+	if !plainHost.MatchString(rawHost) || !strings.EqualFold(rawHost, u.Hostname()) || numericHost(rawHost) {
+		return false
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	_, err = lookupIP(ctx, "ip", u.Hostname())
+	var dnsErr *net.DNSError
+	return errors.As(err, &dnsErr) && dnsErr.IsNotFound
+}
+
+var forceProxyEnv = []string{"no_proxy=", "NO_PROXY="}
+
+func gitPushPin(raw, cwd string) ([]string, []string, bool) {
+	if pin, ok := gitPinChecked(raw, cwd); ok {
+		return pin, nil, true
+	}
+	if gitUnresolvable(raw) {
+		if proxy := gitPushProxy(raw, cwd); proxy != "" {
+			if env, ok := proxyEnv(proxy); ok && proxyApplied(raw, cwd, env, proxy) {
+				return nil, env, true
+			}
+		}
+	}
+	return nil, nil, false
+}
+
+func proxyApplied(raw, cwd string, env []string, proxy string) bool {
+	remote, set, ok := gitConfigGetEnv(cwd, env, "--get", "remote.origin.proxy")
+	if !ok || !set || remote != proxy {
+		return false
+	}
+	urlProxy, set, ok := gitConfigGetEnv(cwd, env, "--get-urlmatch", "http.proxy", strings.TrimSpace(raw))
+	return ok && set && urlProxy == proxy
+}
+
+func proxyEnv(proxy string) ([]string, bool) {
+	n := 0
+	if v := os.Getenv("GIT_CONFIG_COUNT"); v != "" {
+		parsed, err := strconv.Atoi(v)
+		if err != nil || parsed < 0 {
+			return nil, false
+		}
+		n = parsed
+	}
+	env := append([]string{}, forceProxyEnv...)
+	for i, key := range []string{"http.proxy", "remote.origin.proxy"} {
+		env = append(env, "GIT_CONFIG_KEY_"+strconv.Itoa(n+i)+"="+key, "GIT_CONFIG_VALUE_"+strconv.Itoa(n+i)+"="+proxy)
+	}
+	return append(env, "GIT_CONFIG_COUNT="+strconv.Itoa(n+2)), true
+}
+
 func gitPinChecked(raw, cwd string) ([]string, bool) {
 	if !ssrfOK(raw) {
 		return nil, false
@@ -1636,6 +1824,10 @@ func (a *App) gitAskpassScript() (string, error) {
 }
 
 func (a *App) gitRun(args []string, cwd string, creds ...gitCreds) (string, string, int) {
+	return a.gitRunEnv(args, cwd, nil, creds...)
+}
+
+func (a *App) gitRunEnv(args []string, cwd string, extraEnv []string, creds ...gitCreds) (string, string, int) {
 	full := append([]string{"-c", "protocol.ext.allow=never", "-c", "protocol.file.allow=user", "-c", "protocol.fd.allow=user", "-c", "credential.helper=", "-c", "http.followRedirects=false"}, args...)
 	cmd := exec.Command("git", full...)
 	if cwd == "" {
@@ -1654,6 +1846,7 @@ func (a *App) gitRun(args []string, cwd string, creds ...gitCreds) (string, stri
 		}
 		cmd.Env = append(cmd.Env, kv)
 	}
+	cmd.Env = append(cmd.Env, extraEnv...)
 	cmd.Env = append(cmd.Env, "GIT_TERMINAL_PROMPT=0")
 	if len(creds) > 0 && creds[0].token != "" {
 		if script, err := a.gitAskpassScript(); err == nil {
@@ -1679,7 +1872,7 @@ func (a *App) gitRun(args []string, cwd string, creds ...gitCreds) (string, stri
 	return strings.TrimSpace(stdout.String()), strings.TrimSpace(stderr.String()), rc
 }
 
-func (a *App) gitEnsureRepo(pin []string) (string, error) {
+func (a *App) gitEnsureRepo(pin, force []string) (string, error) {
 	repoDir := a.gitRepoDir()
 	gitDir := filepath.Join(repoDir, ".git")
 	branch := a.cfg.GitBackupBranch
@@ -1697,13 +1890,13 @@ func (a *App) gitEnsureRepo(pin []string) (string, error) {
 		if err := os.MkdirAll(repoDir, 0o755); err != nil {
 			return "", err
 		}
-		_, _, rc := a.gitRun(append(append([]string{}, pin...), "clone", "--branch", branch, "--", repoURL, "."), repoDir, creds)
+		_, _, rc := a.gitRunEnv(append(append([]string{}, pin...), "clone", "--origin", "origin", "--branch", branch, "--", repoURL, "."), repoDir, force, creds)
 		if rc != 0 {
 			a.gitRun([]string{"init"}, repoDir)
 			a.gitRun([]string{"remote", "add", "origin", repoURL}, repoDir)
 			a.gitRun([]string{"config", "user.email", "traefik-manager-agent@localhost"}, repoDir)
 			a.gitRun([]string{"config", "user.name", "Traefik Manager Agent"}, repoDir)
-			a.gitRun(append(append([]string{}, pin...), "pull", "origin", branch), repoDir, creds)
+			a.gitRunEnv(append(append([]string{}, pin...), "pull", "origin", branch), repoDir, force, creds)
 		}
 	} else {
 		a.gitRun([]string{"remote", "set-url", "origin", repoURL}, repoDir)
@@ -1720,11 +1913,11 @@ func (a *App) gitPush(action string, customMsg string) error {
 	if !validGitURL(a.cfg.GitBackupRepo) {
 		return fmt.Errorf("invalid repository URL scheme")
 	}
-	pin, pinned := gitPinChecked(a.cfg.GitBackupRepo, a.gitRepoDir())
+	pin, force, pinned := gitPushPin(a.cfg.GitBackupRepo, a.gitRepoDir())
 	if !pinned {
 		return fmt.Errorf("repo init failed: target address not allowed")
 	}
-	repoDir, err := a.gitEnsureRepo(pin)
+	repoDir, err := a.gitEnsureRepo(pin, force)
 	if err != nil {
 		return fmt.Errorf("repo init failed: %w", err)
 	}
@@ -1740,7 +1933,7 @@ func (a *App) gitPush(action string, customMsg string) error {
 	creds := gitCreds{username: a.cfg.GitBackupUsername, token: a.cfg.GitBackupToken}
 	var errOut string
 	for attempt := 0; attempt < 2; attempt++ {
-		_, _, frc := a.gitRun(append(append([]string{}, pin...), "fetch", "origin", a.cfg.GitBackupBranch), repoDir, creds)
+		_, _, frc := a.gitRunEnv(append(append([]string{}, pin...), "fetch", "origin", a.cfg.GitBackupBranch), repoDir, force, creds)
 		if frc == 0 {
 			a.gitRun([]string{"reset", "--hard", "FETCH_HEAD"}, repoDir)
 		}
@@ -1755,7 +1948,7 @@ func (a *App) gitPush(action string, customMsg string) error {
 		if rc != 0 {
 			return fmt.Errorf("commit failed: %s", commitErr)
 		}
-		_, errOut, rc = a.gitRun(append(append([]string{}, pin...), "push", "-u", "origin", a.cfg.GitBackupBranch), repoDir, creds)
+		_, errOut, rc = a.gitRunEnv(append(append([]string{}, pin...), "push", "-u", "origin", a.cfg.GitBackupBranch), repoDir, force, creds)
 		if rc == 0 {
 			log.Printf("git backup pushed: %s", msg)
 			return nil
