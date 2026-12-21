@@ -761,7 +761,7 @@ Send a test payload to a webhook URL without saving it. Also accepts `webhook_ty
 { "url": "https://discord.com/api/webhooks/..." }
 ```
 
-Returns `400` for a URL that is not `http(s)` or that fails the SSRF guard.
+Returns `400` for a URL that is not `http(s)` or that fails the SSRF guard. A send that fails returns `{"ok": false, "error": "..."}` with the reason, such as `connection refused` or `DNS name hook.example does not resolve`, at most 120 characters, with the URL secrets and the password removed.
 
 ---
 
