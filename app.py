@@ -4176,6 +4176,8 @@ def api_setup_test_connection():
         return jsonify({'ok': False, 'error': gettext('Connection timed out - the API URL may be unreachable from the container')})
     except requests.exceptions.ConnectionError as e:
         return jsonify({'ok': False, 'error': _traefik_api_unreachable_error(e, url)})
+    except http_ua.CredentialEncodingError as e:
+        return jsonify({'ok': False, 'error': _i18n.shown(_reach.failure_reason(e, url))})
     except Exception as e:
         return jsonify({'ok': False, 'error': str(e)[:160]})
 
@@ -5865,6 +5867,8 @@ def api_settings_test_connection():
         return jsonify({'ok': False, 'error': gettext('Connection timed out - the API URL may be unreachable from the container')})
     except requests.exceptions.ConnectionError as e:
         return jsonify({'ok': False, 'error': clean(_traefik_api_unreachable_error(e, url))})
+    except http_ua.CredentialEncodingError as e:
+        return jsonify({'ok': False, 'error': _i18n.shown(_reach.failure_reason(e, url))})
     except Exception as e:
         return jsonify({'ok': False, 'error': clean(str(e))[:160]})
 
