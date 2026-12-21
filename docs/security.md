@@ -197,7 +197,7 @@ Private and loopback targets are still allowed, because reaching internal servic
 
 The git connection tests run `git ls-remote` under the same address rules and do not follow redirects, on the Host and on agents. Git connects to the address that was checked, for `http://`, `https://`, `ssh://` and `git://` repositories. The backup push and its clone and fetch are checked and pinned the same way. For `https://` and `http://` behind a proxy, the backup push also accepts a plain host name that only the proxy can resolve, and git is then made to use the proxy. IP addresses and names that resolve locally are still checked and pinned. The setup page's checks answer only a signed-in admin.
 
-A saved Traefik API password is only sent to the saved API URL. Testing a different URL, or saving one on a different host, port or path, needs the password typed again.
+A saved Traefik API password is only sent to the saved API URL. Testing a different URL, or saving one on a different host, port or path, needs the password typed again. The same applies to the webhook password, the CrowdSec credentials, the git backup token, the OIDC client secret and notification channel secrets, on the Host and in each agent's settings: changing where they are sent needs them typed again, or clears them. URLs shown in the UI and API hide their credentials.
 
 ---
 
