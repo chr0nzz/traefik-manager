@@ -616,3 +616,51 @@ def test_templated_router_raw_round_trip_keeps_the_file(client, named_local):
     r = post_json(client, f'/api/routes/{rid}/raw', {'content': raw})
     assert r.status_code == 200, r.get_json()
     assert named_local.read_text() == NAMED
+
+
+USER_MARKER = '''http:
+  routers:
+    plain:
+      rule: Host(`plain.example.com`)
+      service: plain-service
+    other:
+      rule: Host(`__TM_USER_0__.example.com`)
+      service: plain-service
+  services:
+    plain-service:
+      loadBalancer:
+        servers:
+          - url: http://10.0.0.9:80
+'''
+
+
+def test_raw_route_save_leaves_marker_text_in_other_routers(client):
+    from conftest import DYNAMIC_PATH
+    original = DYNAMIC_PATH.read_text()
+    DYNAMIC_PATH.write_text(USER_MARKER)
+    try:
+        content = ('http:\n  routers:\n    plain:\n      rule: {{ env "R" }}\n      service: plain-service\n'
+                   '  services:\n    plain-service:\n      loadBalancer:\n        servers:\n'
+                   '          - url: http://10.0.0.9:80\n')
+        r = post_json(client, '/api/routes/plain/raw', {'content': content})
+        assert r.status_code == 200, r.get_json()
+        text = DYNAMIC_PATH.read_text()
+    finally:
+        DYNAMIC_PATH.write_text(original)
+    assert 'rule: Host(`__TM_USER_0__.example.com`)' in text, text
+    assert 'rule: {{ env "R" }}' in text, text
+
+
+@pytest.mark.parametrize('marker', ['__TM_USER_0__', '__TM_TEMPLATE_0__', '__TM_TPL_41__'])
+def test_raw_route_save_refuses_marker_text(client, marker):
+    from conftest import DYNAMIC_PATH
+    original = DYNAMIC_PATH.read_text()
+    DYNAMIC_PATH.write_text(PLAIN)
+    try:
+        content = PLAIN.replace('plain.example.com', marker + '.example.com')
+        r = post_json(client, '/api/routes/plain/raw', {'content': content})
+        text = DYNAMIC_PATH.read_text()
+    finally:
+        DYNAMIC_PATH.write_text(original)
+    assert r.status_code == 400, r.get_json()
+    assert text == PLAIN

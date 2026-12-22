@@ -7277,10 +7277,16 @@ def api_route_raw_save(route_id):
     rname = route_id.split('::', 1)[1] if '::' in route_id else route_id
     cf    = route_id.split('::', 1)[0] if '::' in route_id else ''
 
+    if any(marker in content for marker in ('__TM_USER_', '__TM_TEMPLATE_', '__TM_TPL_')):
+        return jsonify({'ok': False, 'error': gettext(
+            'The content holds %(marker)s text, which Traefik Manager uses internally. Remove it and save again.',
+            marker='__TM_')}), 400
+
     user_map     = {}
     user_counter = [0]
+    user_nonce   = secrets.token_hex(8)
     def _replace_user(match):
-        key = f'__TM_USER_{user_counter[0]}__'
+        key = f'__TM_USER_{user_nonce}_{user_counter[0]}__'
         user_map[key] = match
         user_counter[0] += 1
         return key

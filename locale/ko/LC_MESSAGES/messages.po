@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-21 11:27-0500\n"
+"POT-Creation-Date: 2026-12-22 14:03-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -11866,6 +11866,12 @@ msgid ""
 msgstr ""
 "공통 로그 형식은 밀리초 단위로만 기록하므로 밀리초 미만의 시간은 알 수 없습니"
 "다."
+
+#, python-format
+msgid ""
+"The content holds %(marker)s text, which Traefik Manager uses internally. "
+"Remove it and save again."
+msgstr ""
 
 #. Used in the browser
 msgid ""
