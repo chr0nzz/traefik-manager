@@ -1,6 +1,7 @@
 package main
 
 import (
+	"crypto/rand"
 	"encoding/hex"
 	"regexp"
 	"strings"
@@ -12,20 +13,29 @@ import (
 const templatePrefix = "__TM_TPL_"
 
 var (
+	templateToken  = templatePrefix + newTemplateNonce() + "_"
 	templateHideRe = regexp.MustCompile(`\{\{[^}]*\}\}|__TM_TPL_`)
-	templateShowRe = regexp.MustCompile(`__TM_TPL_([0-9a-f]+)__`)
+	templateShowRe = regexp.MustCompile(regexp.QuoteMeta(templateToken) + `([0-9a-f]+)__`)
 	templateOnlyRe = regexp.MustCompile(`\A\{\{[^}]*\}\}\z`)
 )
 
+func newTemplateNonce() string {
+	b := make([]byte, 8)
+	if _, err := rand.Read(b); err != nil {
+		panic(err)
+	}
+	return hex.EncodeToString(b)
+}
+
 func hideTemplates(raw []byte) []byte {
 	return templateHideRe.ReplaceAllFunc(raw, func(m []byte) []byte {
-		return []byte(templatePrefix + hex.EncodeToString(m) + "__")
+		return []byte(templateToken + hex.EncodeToString(m) + "__")
 	})
 }
 
 func showTemplates(text []byte) []byte {
 	return templateShowRe.ReplaceAllFunc(text, func(m []byte) []byte {
-		decoded, err := hex.DecodeString(string(m[len(templatePrefix) : len(m)-2]))
+		decoded, err := hex.DecodeString(string(m[len(templateToken) : len(m)-2]))
 		if err != nil || !utf8.Valid(decoded) {
 			return m
 		}
@@ -40,10 +50,10 @@ var templateStyles = []struct {
 	marker string
 	style  yaml.Style
 }{
-	{templatePrefix + "s__", yaml.SingleQuotedStyle},
-	{templatePrefix + "q__", yaml.DoubleQuotedStyle},
-	{templatePrefix + "l__", yaml.LiteralStyle},
-	{templatePrefix + "g__", yaml.FoldedStyle},
+	{templateToken + "s__", yaml.SingleQuotedStyle},
+	{templateToken + "q__", yaml.DoubleQuotedStyle},
+	{templateToken + "l__", yaml.LiteralStyle},
+	{templateToken + "g__", yaml.FoldedStyle},
 }
 
 func walkScalars(n *yaml.Node, fn func(*yaml.Node)) {
@@ -60,7 +70,7 @@ func walkScalars(n *yaml.Node, fn func(*yaml.Node)) {
 }
 
 func markTemplateStyle(n *yaml.Node) {
-	if !strings.Contains(n.Value, templatePrefix) {
+	if !strings.Contains(n.Value, templateToken) {
 		return
 	}
 	for _, s := range templateStyles {
