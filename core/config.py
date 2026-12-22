@@ -352,54 +352,6 @@ def sanitize_go_templates(raw):
     return _replace_spans(raw, _replace), mapping
 
 
-def _restore_template_keys(data, mapping):
-    if not mapping:
-        return data
-
-    def _key(k):
-        if isinstance(k, str) and '__TM_TEMPLATE_' in k:
-            return restore_go_templates(k, mapping)
-        return k
-    return _scalars_in(data, _key, set(), keys_only=True)
-
-
-def _templated_key_in(obj, seen):
-    if not isinstance(obj, (dict, list)) or id(obj) in seen:
-        return False
-    seen.add(id(obj))
-    items = obj if isinstance(obj, list) else list(obj.values())
-    if isinstance(obj, dict) and any(isinstance(k, str) and '{{' in k for k in obj):
-        return True
-    return any(_templated_key_in(v, seen) for v in items)
-
-
-def _hide_template_keys(data):
-    if not _templated_key_in(data, set()):
-        return data, {}
-    key_map = {}
-
-    def _span(text):
-        ph = f'__TM_TEMPLATE_{_TEMPLATE_NONCE}_k{len(key_map)}__'
-        key_map[ph] = text
-        return ph
-
-    def _key(k):
-        if isinstance(k, str) and '{{' in k:
-            return _same_type(k, _replace_spans(k, _span))
-        return k
-    return _scalars_in(copy.deepcopy(data), _key, set(), keys_only=True), key_map
-
-
-def dump_with_templates(data, mapping) -> str:
-    hidden, key_map = _hide_template_keys(data)
-    stream = StringIO()
-    yaml.dump(hidden, stream)
-    text = stream.getvalue()
-    for placeholder, original in {**(mapping or {}), **key_map}.items():
-        text = text.replace(placeholder, original)
-    return text
-
-
 def restore_go_templates(obj, mapping, _seen=None):
     if not mapping:
         return obj
@@ -416,7 +368,7 @@ def restore_go_templates(obj, mapping, _seen=None):
         out = {}
         seen[id(obj)] = out
         for k, v in obj.items():
-            out[restore_go_templates(k, mapping) if isinstance(k, str) else k] = restore_go_templates(v, mapping, seen)
+            out[k] = restore_go_templates(v, mapping, seen)
         return out
     out = []
     seen[id(obj)] = out
@@ -494,22 +446,22 @@ def _rename_keys(obj, renames):
     obj.update(pairs)
 
 
-def _scalars_in(obj, fn, seen, keys_only=False):
+def _scalars_in(obj, fn, seen):
     if not isinstance(obj, (dict, list)):
-        return obj if keys_only else fn(obj)
+        return fn(obj)
     if id(obj) in seen:
         return obj
     seen.add(id(obj))
     if isinstance(obj, list):
         for i, item in enumerate(obj):
-            changed = _scalars_in(item, fn, seen, keys_only)
+            changed = _scalars_in(item, fn, seen)
             if changed is not item:
                 obj[i] = changed
         return obj
     renames = []
     for pos, key in enumerate(list(obj.keys())):
         value = obj[key]
-        changed = _scalars_in(value, fn, seen, keys_only)
+        changed = _scalars_in(value, fn, seen)
         if changed is not value:
             obj[key] = changed
         new_key = fn(key)
@@ -574,11 +526,9 @@ def load_config(path=None):
         return {}
     with open(path, 'r') as f:
         raw = f.read()
-    sanitized, mapping = sanitize_go_templates(raw)
+    sanitized, _ = sanitize_go_templates(raw)
     data = yaml.load(sanitized)
-    if not data or not isinstance(data, dict):
-        return {}
-    return normalize_empty_sections(_restore_template_keys(data, mapping))
+    return normalize_empty_sections(data) if data and isinstance(data, dict) else {}
 
 
 def strip_empty_sections(config: dict) -> dict:
@@ -605,8 +555,6 @@ def save_config(data, path=None):
     if os.path.exists(path):
         with open(path, 'r') as f:
             _, template_map = sanitize_go_templates(f.read())
-    data, key_map = _hide_template_keys(data)
-    template_map.update(key_map)
     stream = StringIO()
     yaml.dump(data, stream)
     content = stream.getvalue()

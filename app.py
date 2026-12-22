@@ -4237,23 +4237,6 @@ def api_plugin_catalog():
     return jsonify({'plugins': _PLUGIN_CATALOG['map']})
 
 
-_SNIPPET_MARKERS = ('{{', '__TM_TEMPLATE_', '__TM_TPL_', '__TM_USER_')
-
-
-def _holds_marker(obj, _seen=None):
-    if isinstance(obj, str):
-        return any(m in obj for m in _SNIPPET_MARKERS)
-    if not isinstance(obj, (dict, list)):
-        return False
-    seen = set() if _seen is None else _seen
-    if id(obj) in seen:
-        return False
-    seen.add(id(obj))
-    if isinstance(obj, dict):
-        return any(_holds_marker(k, seen) or _holds_marker(v, seen) for k, v in obj.items())
-    return any(_holds_marker(v, seen) for v in obj)
-
-
 @app.route('/api/plugins/install', methods=['POST'])
 @csrf_protect
 @login_required
@@ -4331,11 +4314,7 @@ def api_plugins_install():
     if middleware_yaml and not agent and not ACTIVE_CONFIG_DIR:
         warning = gettext('Plugin saved, but the middleware was not written - no config directory is configured, so there is no file to write it to')
     if middleware_yaml and (agent or ACTIVE_CONFIG_DIR):
-        try:
-            _snippet_parsed = SafeYAML(typ='safe').load(middleware_yaml)
-        except Exception:
-            _snippet_parsed = None
-        if _holds_marker(middleware_yaml) or _holds_marker(_snippet_parsed):
+        if '{{' in middleware_yaml or '__TM_TEMPLATE_' in middleware_yaml or '__TM_TPL_' in middleware_yaml:
             return jsonify({'ok': False, 'error': gettext('The middleware snippet contains template placeholders (%(example)s) that must be replaced with real values before saving. Edit the middleware in the editor and replace all %(marker)s placeholders.', example='{{ ... }}', marker='{{ }}')}), 400
         try:
             _ym = SafeYAML(typ='safe')
@@ -7223,7 +7202,11 @@ def _write_shared_definitions(changes, user_map):
             holder = cfg.setdefault(change['scope'], {})
             holder.setdefault(change['kind'], {})[change['name']] = change['value']
         create_backup(path)
-        text = _cfg.dump_with_templates(_strip_empty_sections(cfg), {**their_map, **user_map})
+        stream = StringIO()
+        yaml.dump(_strip_empty_sections(cfg), stream)
+        text = stream.getvalue()
+        for placeholder, original in {**their_map, **user_map}.items():
+            text = text.replace(placeholder, original)
         _atomic_write(path, text)
         logger.info(f"Shared definitions written to {path} from a route raw save")
 
@@ -7274,9 +7257,13 @@ def api_route_raw_get(route_id):
                 if svc is not None:
                     out[proto]['services'] = {svc_name: dict(svc)}
                 origins = _add_route_dependencies(out, config, proto, router, svc, p)
+                stream = StringIO()
+                yaml.dump(out, stream)
+                raw = stream.getvalue()
                 with open(p, 'r') as f:
                     _, template_map = _sanitize_go_templates(f.read())
-                raw = _cfg.dump_with_templates(out, template_map)
+                for placeholder, original in template_map.items():
+                    raw = raw.replace(placeholder, original)
                 return jsonify({'raw': raw, 'configFile': os.path.basename(p), 'proto': proto,
                                 'origins': origins,
                                 'fingerprints': _route_dependency_fingerprints(origins, p),
@@ -7298,16 +7285,10 @@ def api_route_raw_save(route_id):
     rname = route_id.split('::', 1)[1] if '::' in route_id else route_id
     cf    = route_id.split('::', 1)[0] if '::' in route_id else ''
 
-    if any(marker in content for marker in ('__TM_USER_', '__TM_TEMPLATE_', '__TM_TPL_')):
-        return jsonify({'ok': False, 'error': gettext(
-            'The content holds %(marker)s text, which Traefik Manager uses internally. Remove it and save again.',
-            marker='__TM_')}), 400
-
     user_map     = {}
     user_counter = [0]
-    user_nonce   = secrets.token_hex(8)
     def _replace_user(match):
-        key = f'__TM_USER_{user_nonce}_{user_counter[0]}__'
+        key = f'__TM_USER_{user_counter[0]}__'
         user_map[key] = match
         user_counter[0] += 1
         return key
@@ -7409,7 +7390,12 @@ def api_route_raw_save(route_id):
         if changed:
             _write_shared_definitions(changed, user_map)
         create_backup(target_path)
-        yaml_content = _cfg.dump_with_templates(_strip_empty_sections(config), {**file_map, **user_map})
+        combined_map = {**file_map, **user_map}
+        stream = StringIO()
+        yaml.dump(_strip_empty_sections(config), stream)
+        yaml_content = stream.getvalue()
+        for placeholder, original in combined_map.items():
+            yaml_content = yaml_content.replace(placeholder, original)
         tmp = f"{target_path}.tmp.{os.getpid()}.{threading.get_ident()}"
         try:
             with open(tmp, 'w') as f:
