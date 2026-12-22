@@ -324,14 +324,8 @@ def test_agent_plugin_snippet_with_placeholder_text_adds_nothing(client, agent):
     snippet = 'http:\n  middlewares:\n    added:\n      plugin:\n        demo:\n          on: "' + value + '"\n'
     r = post_json(client, '/api/plugins/install', dict(PLUGIN, server='a1', middleware_file='plain.yml',
                                                        middleware_yaml=snippet))
-    body = r.get_json()
-    assert r.status_code == 200 and not body.get('warning'), body
-    after = agent.files['plain.yml']
-    assert 'evil' not in after, after
-    data = cfg_mod.load_config_text(after)
-    assert set(data['http']['middlewares']) == {'added'}, after
-    assert set(data['http']['routers']) == {'plain'}, after
-    assert data['http']['middlewares']['added']['plugin']['demo']['on'] == value
+    assert r.status_code == 400, r.get_json()
+    assert agent.files['plain.yml'] == PLAIN
 
 
 @pytest.mark.parametrize('text', [
@@ -439,3 +433,70 @@ def test_only_template_or_escape_placeholders_decode():
         assert cfg_mod.show_go_templates('a: ' + forged) == 'a: ' + forged, text
     for text in ['{{ a }}', '{{\n a }}', '__TM_TPL_', '{{}}']:
         assert cfg_mod.show_go_templates('a: ' + _forged(text)) == 'a: ' + text, text
+
+
+LOCAL_TEMPLATED = '''http:
+  routers:
+    app:
+      rule: {{ env "APP_RULE" }}
+      service: app-service
+  services:
+    app-service:
+      loadBalancer:
+        servers:
+          - url: {{ env "APP_URL" }}
+'''
+
+
+def test_local_save_writes_template_placeholder_text_literally(tmp_path):
+    target = tmp_path / 'dynamic.yml'
+    target.write_text(LOCAL_TEMPLATED)
+    data = cfg_mod.load_config(str(target))
+    cfg_mod.save_config(data, str(target))
+    assert target.read_text() == LOCAL_TEMPLATED
+    data = cfg_mod.load_config(str(target))
+    data['http']['routers']['extra'] = {'rule': 'Host(`__TM_TEMPLATE_0__`)', 'service': '__TM_TEMPLATE_1__'}
+    data['http']['routers']['__TM_TEMPLATE_0__'] = {'service': 'x'}
+    cfg_mod.save_config(data, str(target))
+    text = target.read_text()
+    assert text.count('{{ env "APP_RULE" }}') == 1 and text.count('{{ env "APP_URL" }}') == 1, text
+    again = cfg_mod.load_config(str(target))
+    routers = cfg_mod.restore_go_templates(again, cfg_mod.sanitize_go_templates(text)[1])['http']['routers']
+    assert routers['extra'] == {'rule': 'Host(`__TM_TEMPLATE_0__`)', 'service': '__TM_TEMPLATE_1__'}
+    assert '__TM_TEMPLATE_0__' in routers
+
+
+def test_local_route_save_with_template_placeholder_text(client, monkeypatch, tmp_path):
+    from conftest import DYNAMIC_PATH
+    original = DYNAMIC_PATH.read_text()
+    DYNAMIC_PATH.write_text(LOCAL_TEMPLATED)
+    try:
+        r = post_form(client, '/save', configFile='', protocol='http', serviceName='extra',
+                      httpRule='Host(`__TM_TEMPLATE_0__.example.com`)', entryPoints=['https'],
+                      scheme='http', passHostHeader='true', certResolver=['__disabled__'],
+                      targetIp=['10.0.0.7'], targetPort=['80'])
+        assert r.status_code in (200, 302), r.get_data(as_text=True)[:400]
+        text = DYNAMIC_PATH.read_text()
+    finally:
+        DYNAMIC_PATH.write_text(original)
+    assert 'Host(`__TM_TEMPLATE_0__.example.com`)' in text, text
+    assert text.count('{{ env "APP_RULE" }}') == 1, text
+    for line in LOCAL_TEMPLATED.splitlines():
+        assert line in text.splitlines(), (line, text)
+
+
+@pytest.mark.parametrize('marker', ['__TM_TEMPLATE_0__', '__TM_TPL_7b7b20787d7d__'])
+def test_host_plugin_snippet_with_placeholder_text_is_refused(client, monkeypatch, tmp_path, marker):
+    import app as A
+    from conftest import STATIC_PATH
+    original = STATIC_PATH.read_text()
+    monkeypatch.setattr(A, 'ACTIVE_CONFIG_DIR', str(tmp_path))
+    target = tmp_path / 'plugin-middlewares.yml'
+    target.write_text(ROUTES)
+    snippet = 'http:\n  middlewares:\n    added:\n      plugin:\n        demo:\n          ' + marker + ': on\n'
+    try:
+        r = post_json(client, '/api/plugins/install', dict(PLUGIN, middleware_yaml=snippet))
+    finally:
+        STATIC_PATH.write_text(original)
+    assert r.status_code == 400, r.get_json()
+    assert target.read_text() == ROUTES

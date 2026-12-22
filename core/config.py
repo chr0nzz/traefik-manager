@@ -3,6 +3,7 @@ import errno
 import hashlib
 import os
 import re
+import secrets
 import shutil
 import threading
 from io import StringIO
@@ -336,12 +337,15 @@ def _replace_spans(text, fn, literals=False):
     return ''.join(out)
 
 
+_TEMPLATE_NONCE = secrets.token_hex(8)
+
+
 def sanitize_go_templates(raw):
     mapping = {}
     counter = [0]
 
     def _replace(match):
-        key = f'__TM_TEMPLATE_{counter[0]}__'
+        key = f'__TM_TEMPLATE_{_TEMPLATE_NONCE}_{counter[0]}__'
         mapping[key] = match
         counter[0] += 1
         return key
