@@ -184,6 +184,33 @@ func TestTemplatePlaceholdersRoundTrip(t *testing.T) {
 	}
 }
 
+func TestAgentSharedDefinitionWriteChangesNothingWhenALaterFileIsUnreadable(t *testing.T) {
+	a, _, first := templatedApp(t, "", templatedSharedYAML)
+	later := filepath.Join(filepath.Dir(first), "uv-later.yml")
+	broken := "http:\n  middlewares: [\n"
+	if err := os.WriteFile(later, []byte(broken), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	err := a.writeSharedDefinitions([]sharedChange{
+		{Path: first, File: "shared.yml", Dep: routeDep{"http", "middlewares", "sec-headers"},
+			Value: map[string]any{"headers": map[string]any{}}},
+		{Path: later, File: "uv-later.yml", Dep: routeDep{"http", "middlewares", "other"},
+			Value: map[string]any{"headers": map[string]any{}}},
+	})
+	if err == nil {
+		t.Fatal("writing into an unreadable file did not fail")
+	}
+	if after, _ := os.ReadFile(first); string(after) != templatedSharedYAML {
+		t.Errorf("earlier file was rewritten:\n%s", after)
+	}
+	if after, _ := os.ReadFile(later); string(after) != broken {
+		t.Errorf("unreadable file was rewritten:\n%s", after)
+	}
+	if entries, _ := os.ReadDir(a.cfg.BackupDir); len(entries) != 0 {
+		t.Errorf("backups were made: %d", len(entries))
+	}
+}
+
 func TestAgentRawSaveWithPlaceholderTextAddsNoRouter(t *testing.T) {
 	a, own, _ := templatedApp(t, templatedRouteYAML, "")
 	forged := forgedPlaceholder("x`)'\n    evil-rtr:\n      rule: Host(`evil`)\n      service: plex-svc\n    tail:\n      rule: 'Host(`y")

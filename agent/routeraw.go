@@ -562,6 +562,7 @@ func (a *App) writeSharedDefinitions(changes []sharedChange) error {
 		ordered = append(ordered, path)
 	}
 	sort.Strings(ordered)
+	configs := make(map[string]map[string]any, len(ordered))
 	for _, path := range ordered {
 		var cfg map[string]any
 		if data, err := os.ReadFile(path); err == nil {
@@ -572,6 +573,10 @@ func (a *App) writeSharedDefinitions(changes []sharedChange) error {
 		if cfg == nil {
 			cfg = map[string]any{}
 		}
+		configs[path] = cfg
+	}
+	for _, path := range ordered {
+		cfg := configs[path]
 		for _, change := range changes {
 			if change.Path != path {
 				continue
