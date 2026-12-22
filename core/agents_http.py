@@ -1,6 +1,5 @@
 import posixpath
 import re
-from io import StringIO
 from urllib.parse import unquote, urlsplit
 
 import requests
@@ -147,7 +146,7 @@ def _agent_load_configs(agent: dict) -> dict:
     result = {}
     for f in (resp.json() or {}).get('files') or []:
         try:
-            result[f['name']] = config.yaml_safe.load(f['content']) or {}
+            result[f['name']] = config.load_config_text(f['content'])
         except Exception:
             result[f['name']] = {}
     return result
@@ -160,7 +159,6 @@ def _agent_parsed_configs(agent: dict) -> list:
             for f in files if isinstance(f, dict)]
 
 def _agent_write_config(agent: dict, filename: str, config_dict: dict):
-    stream = StringIO()
-    config.yaml.dump(config.strip_empty_sections(config_dict) if config_dict else {}, stream)
-    resp = _agent_request(agent, 'POST', '/api/configs', json={'name': filename, 'content': stream.getvalue()})
+    content = config.dump_config_text(config.strip_empty_sections(config_dict) if config_dict else {})
+    resp = _agent_request(agent, 'POST', '/api/configs', json={'name': filename, 'content': content})
     resp.raise_for_status()
