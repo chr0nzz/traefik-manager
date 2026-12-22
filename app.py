@@ -269,6 +269,7 @@ _agent_request               = _agen._agent_request
 _agent_load_configs          = _agen._agent_load_configs
 _agent_parsed_configs        = _agen._agent_parsed_configs
 _agent_write_config          = _agen._agent_write_config
+_agent_config_for_write      = _agen._agent_config_for_write
 _notifications = _noti._notifications
 _notif_lock    = _noti._notif_lock
 
@@ -826,6 +827,11 @@ def _handle_csrf_error(e):
 @app.errorhandler(_agen.AgentRedirect)
 def _handle_agent_redirect(e):
     return jsonify({'ok': False, 'error': _agen.redirect_error(e.status)}), 502
+
+
+@app.errorhandler(_cfg.ConfigUnreadable)
+def _handle_config_unreadable(e):
+    return jsonify({'ok': False, 'error': e.message, 'message': e.message}), 409
 
 
 @app.errorhandler(401)
@@ -2121,7 +2127,7 @@ def api_service_save():
         agent_configs = _agent_load_configs(agent)
         cfg_filename = _agent_service_home(agent_configs, original or name) \
             or (cfg_raw if cfg_raw in agent_configs else next(iter(agent_configs), 'dynamic.yml'))
-        config = agent_configs.get(cfg_filename) or {}
+        config = _agent_config_for_write(agent_configs, cfg_filename)
         target_path = None
     else:
         target_path = _service_home_path(original or name) \
@@ -5322,7 +5328,7 @@ def api_tls_options_save():
     if agent:
         cfgs = _agent_load_configs(agent)
         cfg_name = config_file or (next(iter(cfgs), 'dynamic.yml'))
-        config = cfgs.get(cfg_name, {})
+        config = _agent_config_for_write(cfgs, cfg_name)
         target_path = None
     else:
         target_path = _resolve_config_path(config_file) or env.CONFIG_PATH
@@ -6815,7 +6821,7 @@ def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool)
         svc      = saved.get('service', {})
         cf       = saved.get('configFile', 'dynamic.yml')
         all_cfgs = _agent_load_configs(agent)
-        config   = all_cfgs.get(cf, {})
+        config   = _agent_config_for_write(all_cfgs, cf)
         config.setdefault(proto, {}).setdefault('routers', {})[rname] = router
         _put_service_back(config, proto, svc_name, svc)
         _agent_write_config(agent, cf, config)
@@ -6860,6 +6866,8 @@ def api_toggle_route(route_id):
             _toggle_route(route_id, bool(enable))
             threading.Thread(target=lambda: _git_push_if_enabled('route toggle'), daemon=True).start()
         return jsonify({'ok': True})
+    except _cfg.ConfigUnreadable as e:
+        return jsonify({'ok': False, 'message': e.message}), 409
     except Exception as e:
         logger.error(f"Toggle route error: {e}")
         return jsonify({'ok': False, 'message': str(e)}), 500
@@ -7577,7 +7585,7 @@ def save_entry():
         router_name  = svc_name
         service_name = f"{svc_name}-service"
         if agent:
-            config = _agent_load_configs(agent).get(cfg_filename, {})
+            config = _agent_config_for_write(_agent_load_configs(agent), cfg_filename)
         else:
             create_backup(target_path)
             config = load_config(target_path)
@@ -7692,7 +7700,7 @@ def save_entry():
         if is_edit and plain_original_id and orig_cfg_file != cfg_filename:
             if agent:
                 old_all_cfgs = _agent_load_configs(agent)
-                old_config = old_all_cfgs.get(orig_cfg_file, {})
+                old_config = _agent_config_for_write(old_all_cfgs, orig_cfg_file)
             else:
                 orig_target_path = _resolve_config_path(orig_cfg_file)
                 old_config = load_config(orig_target_path) if orig_target_path else {}
@@ -8126,6 +8134,10 @@ def save_entry():
         if fetch:
             return jsonify({'ok': True, 'message': msg})
         flash(msg, "success")
+    except _cfg.ConfigUnreadable as e:
+        if fetch:
+            return jsonify({'ok': False, 'message': e.message}), 409
+        flash(_i18n.shown(e.message), "error")
     except Exception:
         logger.exception("Error saving configuration")
         if fetch:
@@ -8386,7 +8398,7 @@ def save_middleware():
             flash(msg, "error")
             return redirect(url_for('index'))
         if agent:
-            config = _agent_load_configs(agent).get(cfg_filename, {})
+            config = _agent_config_for_write(_agent_load_configs(agent), cfg_filename)
         else:
             create_backup(target_path)
             config = load_config(target_path)
@@ -8419,6 +8431,10 @@ def save_middleware():
         if fetch:
             return jsonify({'ok': True, 'message': msg})
         flash(msg, "success")
+    except _cfg.ConfigUnreadable as e:
+        if fetch:
+            return jsonify({'ok': False, 'message': e.message}), 409
+        flash(_i18n.shown(e.message), "error")
     except Exception:
         logger.exception("Middleware save error")
         if fetch:

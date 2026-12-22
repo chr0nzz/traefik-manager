@@ -474,11 +474,34 @@ def show_go_templates_in(obj):
     return _scalars_in(obj, _show_scalar, set())
 
 
-def load_config_text(raw) -> dict:
-    data = yaml.load(hide_go_templates(raw if isinstance(raw, str) else ''))
-    if not data or not isinstance(data, dict):
+class ConfigUnreadable(ValueError):
+    def __init__(self, name, detail=''):
+        self.name = os.path.basename(str(name or '')) or str(name or '')
+        self.detail = detail
+        error = detail or i18n.lazy_gettext('it is not a map of sections')
+        super().__init__(i18n.lazy_gettext('%(file)s could not be parsed, so nothing was saved. '
+                                           'Fix the file first: %(error)s', file=self.name, error=error))
+
+    @property
+    def message(self):
+        return self.args[0]
+
+
+def _config_mapping(name, text):
+    try:
+        data = yaml.load(text)
+    except Exception as e:
+        raise ConfigUnreadable(name, _parse_error_line(e)) from e
+    if not data:
         return {}
-    return normalize_empty_sections(show_go_templates_in(data))
+    if not isinstance(data, dict):
+        raise ConfigUnreadable(name)
+    return normalize_empty_sections(data)
+
+
+def load_config_text(raw, name='') -> dict:
+    data = _config_mapping(name, hide_go_templates(raw if isinstance(raw, str) else ''))
+    return show_go_templates_in(data) if data else data
 
 
 def dump_config_text(data) -> str:
@@ -519,7 +542,10 @@ def load_config(path=None):
     with open(path, 'r') as f:
         raw = f.read()
     sanitized, _ = sanitize_go_templates(raw)
-    data = yaml.load(sanitized)
+    try:
+        data = yaml.load(sanitized)
+    except Exception as e:
+        raise ConfigUnreadable(path, _parse_error_line(e)) from e
     return normalize_empty_sections(data) if data and isinstance(data, dict) else {}
 
 
@@ -546,7 +572,8 @@ def save_config(data, path=None):
     template_map = {}
     if os.path.exists(path):
         with open(path, 'r') as f:
-            _, template_map = sanitize_go_templates(f.read())
+            sanitized, template_map = sanitize_go_templates(f.read())
+        _config_mapping(path, sanitized)
     stream = StringIO()
     yaml.dump(data, stream)
     content = stream.getvalue()
