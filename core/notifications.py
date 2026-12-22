@@ -129,7 +129,7 @@ def _read_file():
 
 
 def _write_file(entries, next_id=None):
-    from core.config import _replace_or_copy
+    from core.config import _replace_or_copy, state_yaml
     if next_id is None:
         next_id = max(_read_counter(),
                       max((e.get('id', 0) for e in entries), default=0) + 1)
@@ -138,7 +138,7 @@ def _write_file(entries, next_id=None):
     tmp  = f"{path}.tmp.{os.getpid()}"
     try:
         with open(tmp, 'w') as f:
-            SafeYAML(typ='safe').dump(list(entries), f)
+            state_yaml().dump(list(entries), f)
         _replace_or_copy(tmp, path)
     finally:
         try:

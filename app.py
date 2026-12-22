@@ -6754,7 +6754,7 @@ def _write_groups_config(data, server=''):
         else:
             doc['custom_groups'] = scope['custom_groups']
             doc['route_overrides'] = scope['route_overrides']
-        _y = SafeYAML(typ='safe')
+        _y = _cfg.state_yaml()
         tmp = f"{GROUPS_CONFIG_FILE}.tmp.{os.getpid()}.{threading.get_ident()}"
         try:
             with open(tmp, 'w') as f:
