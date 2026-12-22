@@ -4237,6 +4237,23 @@ def api_plugin_catalog():
     return jsonify({'plugins': _PLUGIN_CATALOG['map']})
 
 
+_SNIPPET_MARKERS = ('{{', '__TM_TEMPLATE_', '__TM_TPL_', '__TM_USER_')
+
+
+def _holds_marker(obj, _seen=None):
+    if isinstance(obj, str):
+        return any(m in obj for m in _SNIPPET_MARKERS)
+    if not isinstance(obj, (dict, list)):
+        return False
+    seen = set() if _seen is None else _seen
+    if id(obj) in seen:
+        return False
+    seen.add(id(obj))
+    if isinstance(obj, dict):
+        return any(_holds_marker(k, seen) or _holds_marker(v, seen) for k, v in obj.items())
+    return any(_holds_marker(v, seen) for v in obj)
+
+
 @app.route('/api/plugins/install', methods=['POST'])
 @csrf_protect
 @login_required
@@ -4314,7 +4331,11 @@ def api_plugins_install():
     if middleware_yaml and not agent and not ACTIVE_CONFIG_DIR:
         warning = gettext('Plugin saved, but the middleware was not written - no config directory is configured, so there is no file to write it to')
     if middleware_yaml and (agent or ACTIVE_CONFIG_DIR):
-        if '{{' in middleware_yaml or '__TM_TEMPLATE_' in middleware_yaml or '__TM_TPL_' in middleware_yaml:
+        try:
+            _snippet_parsed = SafeYAML(typ='safe').load(middleware_yaml)
+        except Exception:
+            _snippet_parsed = None
+        if _holds_marker(middleware_yaml) or _holds_marker(_snippet_parsed):
             return jsonify({'ok': False, 'error': gettext('The middleware snippet contains template placeholders (%(example)s) that must be replaced with real values before saving. Edit the middleware in the editor and replace all %(marker)s placeholders.', example='{{ ... }}', marker='{{ }}')}), 400
         try:
             _ym = SafeYAML(typ='safe')

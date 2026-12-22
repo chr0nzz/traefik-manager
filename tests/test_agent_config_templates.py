@@ -664,3 +664,15 @@ def test_raw_route_save_refuses_marker_text(client, marker):
         DYNAMIC_PATH.write_text(original)
     assert r.status_code == 400, r.get_json()
     assert text == PLAIN
+
+
+@pytest.mark.parametrize('escaped', ['"\\x7b\\x7b env \\"X\\" \\x7d\\x7d"', '"\\x5f_TM_TEMPLATE_0__"',
+                                     '"\\x5f_TM_USER_0__"', '"__TM\\x5fTPL_41__"'])
+@pytest.mark.parametrize('where', ['value', 'key'])
+def test_plugin_snippet_with_escaped_marker_is_refused(client, agent, escaped, where):
+    body = (f'on: {escaped}' if where == 'value' else f'{escaped}: on')
+    snippet = 'http:\n  middlewares:\n    added:\n      plugin:\n        demo:\n          ' + body + '\n'
+    r = post_json(client, '/api/plugins/install', dict(PLUGIN, server='a1', middleware_file='plain.yml',
+                                                       middleware_yaml=snippet))
+    assert r.status_code == 400, r.get_json()
+    assert agent.files['plain.yml'] == PLAIN
