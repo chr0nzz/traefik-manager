@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/hex"
 	"regexp"
+	"strings"
 	"unicode/utf8"
 
 	"gopkg.in/yaml.v3"
@@ -35,12 +36,70 @@ func showTemplates(text []byte) []byte {
 	})
 }
 
+var templateStyles = []struct {
+	marker string
+	style  yaml.Style
+}{
+	{templatePrefix + "s__", yaml.SingleQuotedStyle},
+	{templatePrefix + "q__", yaml.DoubleQuotedStyle},
+	{templatePrefix + "l__", yaml.LiteralStyle},
+	{templatePrefix + "g__", yaml.FoldedStyle},
+}
+
+func walkScalars(n *yaml.Node, fn func(*yaml.Node)) {
+	if n == nil || n.Kind == yaml.AliasNode {
+		return
+	}
+	if n.Kind == yaml.ScalarNode {
+		fn(n)
+		return
+	}
+	for _, child := range n.Content {
+		walkScalars(child, fn)
+	}
+}
+
+func markTemplateStyle(n *yaml.Node) {
+	if !strings.Contains(n.Value, templatePrefix) {
+		return
+	}
+	for _, s := range templateStyles {
+		if n.Style&s.style != 0 {
+			n.Value = s.marker + n.Value
+			return
+		}
+	}
+}
+
+func restoreTemplateStyle(n *yaml.Node) {
+	for _, s := range templateStyles {
+		if rest, ok := strings.CutPrefix(n.Value, s.marker); ok {
+			n.Value = rest
+			n.Style = s.style
+			return
+		}
+	}
+}
+
 func unmarshalConfig(data []byte, out any) error {
-	return yaml.Unmarshal(hideTemplates(data), out)
+	var doc yaml.Node
+	if err := yaml.Unmarshal(hideTemplates(data), &doc); err != nil {
+		return err
+	}
+	if doc.Kind == 0 {
+		return nil
+	}
+	walkScalars(&doc, markTemplateStyle)
+	return doc.Decode(out)
 }
 
 func marshalConfig(v any) ([]byte, error) {
-	out, err := yaml.Marshal(v)
+	var doc yaml.Node
+	if err := doc.Encode(v); err != nil {
+		return nil, err
+	}
+	walkScalars(&doc, restoreTemplateStyle)
+	out, err := yaml.Marshal(&doc)
 	if err != nil {
 		return nil, err
 	}

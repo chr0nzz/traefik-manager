@@ -70,3 +70,34 @@ func TestPlaceholderLikeTextRoundTrips(t *testing.T) {
 		}
 	}
 }
+
+func TestTemplatedValuesKeepTheirQuotes(t *testing.T) {
+	in := "a: \"{{ .x }}\"\nb: '{{ .y }}'\nc: {{ .z }}\nd: \"pre {{ .w }} post\"\n\"{{ .k }}\": 1\n"
+	var cfg map[string]any
+	if err := unmarshalConfig([]byte(in), &cfg); err != nil {
+		t.Fatal(err)
+	}
+	out, err := marshalConfig(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "\"{{ .k }}\": 1\na: \"{{ .x }}\"\nb: '{{ .y }}'\nc: {{ .z }}\nd: \"pre {{ .w }} post\"\n"
+	if string(out) != want {
+		t.Errorf("round trip gave:\n%s\nwant:\n%s", out, want)
+	}
+}
+
+func TestNewTemplatedValueIsWrittenUnquoted(t *testing.T) {
+	var cfg map[string]any
+	if err := unmarshalConfig([]byte("a: x\n"), &cfg); err != nil {
+		t.Fatal(err)
+	}
+	cfg["a"] = string(hideTemplates([]byte(`{{ env "NEW" }}`)))
+	out, err := marshalConfig(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(out) != "a: {{ env \"NEW\" }}\n" {
+		t.Errorf("got %q", out)
+	}
+}
