@@ -6631,13 +6631,14 @@ def _toggle_route(route_id: str, enable: bool):
                 other = _cache[p] if p in _cache else load_config(p)
                 if svc_name in other.get(proto, {}).get('services', {}):
                     svc_path = p
+                    svc_map  = _file_template_map(p)
                     if shared:
                         svc = dict(other[proto]['services'][svc_name])
                     else:
                         svc = dict(other[proto]['services'].pop(svc_name))
                         create_backup(p)
                         save_config(_strip_empty_sections(other), p)
-                    svc = _restore_go_templates(svc, _file_template_map(p))
+                    svc = _restore_go_templates(svc, svc_map)
                     break
         _target_map = _file_template_map(target_path)
         router = _restore_go_templates(router, _target_map)
