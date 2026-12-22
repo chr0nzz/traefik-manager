@@ -269,6 +269,7 @@ _agent_request               = _agen._agent_request
 _agent_load_configs          = _agen._agent_load_configs
 _agent_parsed_configs        = _agen._agent_parsed_configs
 _agent_write_config          = _agen._agent_write_config
+_agent_config_for_write      = _agen._agent_config_for_write
 _notifications = _noti._notifications
 _notif_lock    = _noti._notif_lock
 
@@ -828,6 +829,11 @@ def _handle_agent_redirect(e):
     return jsonify({'ok': False, 'error': _agen.redirect_error(e.status)}), 502
 
 
+@app.errorhandler(_cfg.ConfigUnreadable)
+def _handle_config_unreadable(e):
+    return jsonify({'ok': False, 'error': e.message, 'message': e.message}), 409
+
+
 @app.errorhandler(401)
 def _handle_unauthorized(e):
     if request.path.startswith('/api/'):
@@ -1319,58 +1325,62 @@ def setup():
             sr = {'domain': '', 'service_url': ''}
             if self_route_domain:
                 sr = {'domain': self_route_domain, 'service_url': self_route_svc, 'entry_point': self_route_ep}
-                _write_self_route(self_route_domain, self_route_svc, resolver, entry_point=self_route_ep)
-            cs_url  = request.form.get('crowdsec_lapi_url', '').strip()
-            git_repo = request.form.get('git_backup_repo', '').strip()
-            extra = {}
-            if cs_url:
-                extra.update(
-                    crowdsec_lapi_url=cs_url,
-                    crowdsec_api_key=request.form.get('crowdsec_api_key', '').strip(),
-                    crowdsec_machine_id=request.form.get('crowdsec_machine_id', '').strip(),
-                    crowdsec_machine_password=request.form.get('crowdsec_machine_password', '').strip(),
+                try:
+                    _write_self_route(self_route_domain, self_route_svc, resolver, entry_point=self_route_ep)
+                except _cfg.ConfigUnreadable as e:
+                    error = _i18n.shown(e.message)
+            if not error:
+                cs_url  = request.form.get('crowdsec_lapi_url', '').strip()
+                git_repo = request.form.get('git_backup_repo', '').strip()
+                extra = {}
+                if cs_url:
+                    extra.update(
+                        crowdsec_lapi_url=cs_url,
+                        crowdsec_api_key=request.form.get('crowdsec_api_key', '').strip(),
+                        crowdsec_machine_id=request.form.get('crowdsec_machine_id', '').strip(),
+                        crowdsec_machine_password=request.form.get('crowdsec_machine_password', '').strip(),
+                    )
+                if git_repo:
+                    extra.update(
+                        git_backup_enabled=True,
+                        git_backup_repo=git_repo,
+                        git_backup_branch=request.form.get('git_backup_branch', '').strip() or 'main',
+                        git_backup_username=request.form.get('git_backup_username', '').strip(),
+                        git_backup_token=request.form.get('git_backup_token', '').strip(),
+                        git_backup_auto_push=request.form.get('git_backup_auto_push', '') == 'on',
+                    )
+                if notify_wanted:
+                    channel = _blank_channel()
+                    channel.update(kind=notify_kind, name=notify_kind.title(), **notify_fields)
+                    extra['notification_channels'] = list(current.get('notification_channels') or []) + [channel]
+                if request.form.get('geoip_enabled', '') == 'on':
+                    extra['geoip_enabled'] = True
+                theme = request.form.get('default_theme', '').strip().lower()
+                if theme in ('dark', 'light', 'system'):
+                    extra['default_theme'] = theme
+                if 'default_language' in request.form:
+                    extra['default_language'] = _i18n.normalize(request.form.get('default_language', '')) or ''
+                save_settings(
+                    domains=domains,
+                    cert_resolver=resolver,
+                    traefik_api_url=traefik_api_url,
+                    traefik_api_user=traefik_api_user,
+                    traefik_api_password=traefik_api_password,
+                    auth_enabled=True,
+                    password_hash=pw_hash,
+                    visible_tabs=visible_tabs,
+                    must_change_password=current.get('must_change_password', False),
+                    setup_complete=True,
+                    self_route=sr,
+                    **extra,
                 )
-            if git_repo:
-                extra.update(
-                    git_backup_enabled=True,
-                    git_backup_repo=git_repo,
-                    git_backup_branch=request.form.get('git_backup_branch', '').strip() or 'main',
-                    git_backup_username=request.form.get('git_backup_username', '').strip(),
-                    git_backup_token=request.form.get('git_backup_token', '').strip(),
-                    git_backup_auto_push=request.form.get('git_backup_auto_push', '') == 'on',
-                )
-            if notify_wanted:
-                channel = _blank_channel()
-                channel.update(kind=notify_kind, name=notify_kind.title(), **notify_fields)
-                extra['notification_channels'] = list(current.get('notification_channels') or []) + [channel]
-            if request.form.get('geoip_enabled', '') == 'on':
-                extra['geoip_enabled'] = True
-            theme = request.form.get('default_theme', '').strip().lower()
-            if theme in ('dark', 'light', 'system'):
-                extra['default_theme'] = theme
-            if 'default_language' in request.form:
-                extra['default_language'] = _i18n.normalize(request.form.get('default_language', '')) or ''
-            save_settings(
-                domains=domains,
-                cert_resolver=resolver,
-                traefik_api_url=traefik_api_url,
-                traefik_api_user=traefik_api_user,
-                traefik_api_password=traefik_api_password,
-                auth_enabled=True,
-                password_hash=pw_hash,
-                visible_tabs=visible_tabs,
-                must_change_password=current.get('must_change_password', False),
-                setup_complete=True,
-                self_route=sr,
-                **extra,
-            )
-            logger.info(f"Setup wizard completed from {request.remote_addr}")
+                logger.info(f"Setup wizard completed from {request.remote_addr}")
 
-            if temp_password_mode:
-                return redirect(url_for('force_change_password'))
+                if temp_password_mode:
+                    return redirect(url_for('force_change_password'))
 
-            _start_session(True, notify=False)
-            return redirect(url_for('index'))
+                _start_session(True, notify=False)
+                return redirect(url_for('index'))
 
     detected_domain, detected_svc = _detect_setup_self_route()
     detected_entry_point = load_settings().get('self_route', {}).get('entry_point', '') or _best_entrypoint()
@@ -2121,7 +2131,7 @@ def api_service_save():
         agent_configs = _agent_load_configs(agent)
         cfg_filename = _agent_service_home(agent_configs, original or name) \
             or (cfg_raw if cfg_raw in agent_configs else next(iter(agent_configs), 'dynamic.yml'))
-        config = agent_configs.get(cfg_filename) or {}
+        config = _agent_config_for_write(agent_configs, cfg_filename)
         target_path = None
     else:
         target_path = _service_home_path(original or name) \
@@ -5322,7 +5332,7 @@ def api_tls_options_save():
     if agent:
         cfgs = _agent_load_configs(agent)
         cfg_name = config_file or (next(iter(cfgs), 'dynamic.yml'))
-        config = cfgs.get(cfg_name, {})
+        config = _agent_config_for_write(cfgs, cfg_name)
         target_path = None
     else:
         target_path = _resolve_config_path(config_file) or env.CONFIG_PATH
@@ -6816,7 +6826,7 @@ def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool)
         svc      = saved.get('service', {})
         cf       = saved.get('configFile', 'dynamic.yml')
         all_cfgs = _agent_load_configs(agent)
-        config   = all_cfgs.get(cf, {})
+        config   = _agent_config_for_write(all_cfgs, cf)
         config.setdefault(proto, {}).setdefault('routers', {})[rname] = router
         _put_service_back(config, proto, svc_name, svc)
         _agent_write_config(agent, cf, config)
@@ -6861,6 +6871,8 @@ def api_toggle_route(route_id):
             _toggle_route(route_id, bool(enable))
             threading.Thread(target=lambda: _git_push_if_enabled('route toggle'), daemon=True).start()
         return jsonify({'ok': True})
+    except _cfg.ConfigUnreadable as e:
+        return jsonify({'ok': False, 'message': e.message}), 409
     except Exception as e:
         logger.error(f"Toggle route error: {e}")
         return jsonify({'ok': False, 'message': str(e)}), 500
@@ -7193,10 +7205,18 @@ def _renamed_copy(new_data, config, target_path, route_name, user_map):
 
 
 def _write_shared_definitions(changes, user_map):
-    for path in sorted({c['path'] for c in changes}):
+    paths = sorted({c['path'] for c in changes})
+    loaded = {}
+    for path in paths:
         cfg = load_config(path)
-        with open(path, 'r') as f:
-            _, their_map = _sanitize_go_templates(f.read())
+        their_map = {}
+        if os.path.exists(path):
+            with open(path, 'r') as f:
+                sanitized, their_map = _sanitize_go_templates(f.read())
+            _cfg._config_mapping(path, sanitized)
+        loaded[path] = (cfg, their_map)
+    for path in paths:
+        cfg, their_map = loaded[path]
         for change in changes:
             if change['path'] != path:
                 continue
@@ -7320,7 +7340,11 @@ def api_route_raw_save(route_id):
     file_map = {}
     if os.path.exists(target_path):
         with open(target_path, 'r') as f:
-            _, file_map = _sanitize_go_templates(f.read())
+            sanitized, file_map = _sanitize_go_templates(f.read())
+        try:
+            _cfg._config_mapping(target_path, sanitized)
+        except _cfg.ConfigUnreadable as e:
+            return jsonify({'ok': False, 'error': e.message, 'message': e.message}), 409
 
     renamed, renamed_file = _renamed_shared_definition(new_data, config, target_path)
     if renamed:
@@ -7578,7 +7602,7 @@ def save_entry():
         router_name  = svc_name
         service_name = f"{svc_name}-service"
         if agent:
-            config = _agent_load_configs(agent).get(cfg_filename, {})
+            config = _agent_config_for_write(_agent_load_configs(agent), cfg_filename)
         else:
             create_backup(target_path)
             config = load_config(target_path)
@@ -7693,7 +7717,7 @@ def save_entry():
         if is_edit and plain_original_id and orig_cfg_file != cfg_filename:
             if agent:
                 old_all_cfgs = _agent_load_configs(agent)
-                old_config = old_all_cfgs.get(orig_cfg_file, {})
+                old_config = _agent_config_for_write(old_all_cfgs, orig_cfg_file)
             else:
                 orig_target_path = _resolve_config_path(orig_cfg_file)
                 old_config = load_config(orig_target_path) if orig_target_path else {}
@@ -8127,6 +8151,10 @@ def save_entry():
         if fetch:
             return jsonify({'ok': True, 'message': msg})
         flash(msg, "success")
+    except _cfg.ConfigUnreadable as e:
+        if fetch:
+            return jsonify({'ok': False, 'message': e.message}), 409
+        flash(_i18n.shown(e.message), "error")
     except Exception:
         logger.exception("Error saving configuration")
         if fetch:
@@ -8387,7 +8415,7 @@ def save_middleware():
             flash(msg, "error")
             return redirect(url_for('index'))
         if agent:
-            config = _agent_load_configs(agent).get(cfg_filename, {})
+            config = _agent_config_for_write(_agent_load_configs(agent), cfg_filename)
         else:
             create_backup(target_path)
             config = load_config(target_path)
@@ -8420,6 +8448,10 @@ def save_middleware():
         if fetch:
             return jsonify({'ok': True, 'message': msg})
         flash(msg, "success")
+    except _cfg.ConfigUnreadable as e:
+        if fetch:
+            return jsonify({'ok': False, 'message': e.message}), 409
+        flash(_i18n.shown(e.message), "error")
     except Exception:
         logger.exception("Middleware save error")
         if fetch:

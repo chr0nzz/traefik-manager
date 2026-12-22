@@ -235,3 +235,48 @@ func TestAgentRawSaveWithPlaceholderTextAddsNoRouter(t *testing.T) {
 		t.Errorf("placeholder text was not kept:\n%s", after)
 	}
 }
+
+func TestAgentMergeWritesRefuseEveryUnreadableFile(t *testing.T) {
+	content := "http:\n  routers:\n    plex-rtr:\n      rule: Host(`a`)\n      service: plex-svc\n" +
+		"  services:\n    plex-svc:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n"
+	for name, bad := range map[string]string{
+		"list":      "- http:\n    routers: {}\n",
+		"scalar":    "keep everything here\n",
+		"duplicate": "http:\n  routers:\n    keep:\n      service: s\n    keep:\n      service: t\n",
+	} {
+		a, own, shared := templatedApp(t, bad, bad)
+		if code, _ := rawSaveID(t, a, "dynamic.yml::plex-rtr", map[string]any{"content": content}); code == http.StatusOK {
+			t.Errorf("%s: raw save into the file returned 200", name)
+		}
+		err := a.writeSharedDefinitions([]sharedChange{{Path: shared, File: "shared.yml",
+			Dep: routeDep{"http", "middlewares", "m"}, Value: map[string]any{}}})
+		if err == nil {
+			t.Errorf("%s: shared write did not fail", name)
+		}
+		for _, p := range []string{own, shared} {
+			if after, _ := os.ReadFile(p); string(after) != bad {
+				t.Errorf("%s: %s was rewritten:\n%s", name, filepath.Base(p), after)
+			}
+		}
+	}
+}
+
+func TestConfigListSaysWhetherTheAgentUsesOneFile(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "dynamic.yml")
+	if err := os.WriteFile(file, []byte("http: {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for path, want := range map[string]bool{dir: false, file: true} {
+		a := &App{cfg: &Config{ConfigPath: path, BackupDir: t.TempDir()}}
+		rec := httptest.NewRecorder()
+		a.configsReadHandler(rec, httptest.NewRequest(http.MethodGet, "/api/configs", nil))
+		var body map[string]any
+		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+			t.Fatal(err)
+		}
+		if got, ok := body["single"].(bool); !ok || got != want {
+			t.Errorf("%s: single = %v, want %v", filepath.Base(path), body["single"], want)
+		}
+	}
+}

@@ -140,16 +140,50 @@ def _agent_request(agent: dict, method: str, path: str, **kwargs):
         raise AgentRedirect(resp.status_code)
     return resp
 
-def _agent_load_configs(agent: dict) -> dict:
+class AgentConfigs(dict):
+    def __init__(self):
+        super().__init__()
+        self.unreadable = {}
+
+
+def _agent_listing(agent: dict) -> dict:
     resp = _agent_request(agent, 'GET', '/api/configs')
     resp.raise_for_status()
-    result = {}
-    for f in (resp.json() or {}).get('files') or []:
+    body = resp.json()
+    return body if isinstance(body, dict) else {}
+
+
+def _agent_files(agent: dict) -> list:
+    return [f for f in _agent_listing(agent).get('files') or [] if isinstance(f, dict)]
+
+
+def _agent_load_configs(agent: dict) -> dict:
+    result = AgentConfigs()
+    for f in _agent_files(agent):
+        name = str(f.get('name') or '')
         try:
-            result[f['name']] = config.load_config_text(f['content'])
-        except Exception:
-            result[f['name']] = {}
+            result[name] = config.load_config_text(f.get('content'), name)
+        except config.ConfigUnreadable as e:
+            result[name] = {}
+            result.unreadable[name] = e
     return result
+
+
+def _agent_config_for_write(configs: dict, name: str) -> dict:
+    unreadable = getattr(configs, 'unreadable', {}).get(name)
+    if unreadable is not None:
+        raise unreadable
+    return configs.get(name, {})
+
+
+def _agent_require_writable(agent: dict, filename: str):
+    listing = _agent_listing(agent)
+    files = [f for f in listing.get('files') or [] if isinstance(f, dict)]
+    named = [f for f in files if f.get('name') == filename]
+    if not named and len(files) == 1 and listing.get('single') is not False:
+        named = files
+    for f in named:
+        config.load_config_text(f.get('content'), filename)
 
 def _agent_parsed_configs(agent: dict) -> list:
     resp = _agent_request(agent, 'GET', '/api/configs')
@@ -160,5 +194,6 @@ def _agent_parsed_configs(agent: dict) -> list:
 
 def _agent_write_config(agent: dict, filename: str, config_dict: dict):
     content = config.dump_config_text(config.strip_empty_sections(config_dict) if config_dict else {})
+    _agent_require_writable(agent, filename)
     resp = _agent_request(agent, 'POST', '/api/configs', json={'name': filename, 'content': content})
     resp.raise_for_status()

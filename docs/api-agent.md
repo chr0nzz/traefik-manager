@@ -38,7 +38,7 @@ TM handles authentication automatically when proxying calls through `/api/agents
 | POST | `/api/traefik/certs/delete` | Remove entries from `acme.json` and restart Traefik - body: `{"certs": [{"resolver": "...", "main": "..."}]}`. Refused unless the mount is writable and `RESTART_METHOD` is set. Counts toward the restart limit (`429`) |
 | GET | `/api/traefik/certs` | Certificates from acme.json (requires `ACME_JSON_PATH`) |
 | GET | `/api/traefik/plugins` | Plugins declared in the agent's static config (requires `STATIC_CONFIG_PATH`) |
-| GET | `/api/configs` | Read dynamic config file(s) |
+| GET | `/api/configs` | Read dynamic config file(s): `{"files": [{"name": "...", "content": "<yaml>"}], "single": true}`. `single` is `true` when `CONFIG_PATH` is one file, `false` when it is a directory |
 | POST | `/api/configs` | Write a dynamic config file (creates a `.bak` first, and refuses to write if that fails) - body: `{"name": "...", "content": "<yaml>"}`. The name must end in `.yml` or `.yaml` |
 | GET | `/api/static` | Read static config (requires `STATIC_CONFIG_PATH`) |
 | POST | `/api/static` | Write static config - body: `{"content": "<yaml>"}`. Answers `400` for empty or invalid YAML, and `409` with `inUseBy` when a removed plugin is still used by a middleware |
