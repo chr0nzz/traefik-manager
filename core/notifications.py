@@ -109,11 +109,27 @@ def _write_counter(next_id):
             pass
 
 
-def _read_state():
+def _keep_unreadable(path):
+    kept = f"{path}.corrupt-{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}"
     try:
-        with open(env.NOTIFICATIONS_PATH, 'r') as f:
+        os.replace(path, kept)
+        logger.error("The notifications file could not be read; it was kept as %s and a new one started", kept)
+    except OSError:
+        logger.exception("The notifications file could not be read or set aside")
+
+
+def _read_state():
+    path = env.NOTIFICATIONS_PATH
+    try:
+        with open(path, 'r') as f:
             data = SafeYAML(typ='safe').load(f)
+    except FileNotFoundError:
+        data = []
     except Exception:
+        _keep_unreadable(path)
+        data = []
+    if data is not None and not isinstance(data, (dict, list)):
+        _keep_unreadable(path)
         data = []
     if isinstance(data, dict):
         raw = data.get('items') or []

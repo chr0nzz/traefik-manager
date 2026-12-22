@@ -50,6 +50,23 @@ def test_every_value_round_trips_through_the_notifications_file(notif_file):
     assert N._read_state()[0] == entries
 
 
+def test_an_unreadable_notifications_file_is_kept(notif_file):
+    broken = '[{msg: m, name: ? x}]\n'
+    notif_file.write_text(broken)
+    assert N.add_notification('info', 'after', webhook=False)
+    assert _msgs() == ['after']
+    kept = [p for p in os.listdir(notif_file.parent) if p.startswith('notifications.yml.corrupt-')]
+    assert len(kept) == 1, os.listdir(notif_file.parent)
+    assert (notif_file.parent / kept[0]).read_text() == broken
+
+
+def test_a_notifications_file_that_is_not_a_list_is_kept(notif_file):
+    notif_file.write_text('just text\n')
+    assert N.add_notification('info', 'after', webhook=False)
+    kept = [p for p in os.listdir(notif_file.parent) if p.startswith('notifications.yml.corrupt-')]
+    assert len(kept) == 1 and (notif_file.parent / kept[0]).read_text() == 'just text\n'
+
+
 def test_existing_files_still_read(notif_file):
     notif_file.write_text('- id: 1\n  at: 5\n  ts: "2026-08-01 10:00:00"\n  type: info\n  msg: plain old\n'
                           '- {id: 2, at: 6, ts: "2026-08-01 10:00:01", type: info, msg: flow old}\n')
