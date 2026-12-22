@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 
 from flask_babel import gettext
 from ruamel.yaml import YAML
+from ruamel.yaml.comments import CommentedMap
 
 from core import env, i18n, locks
 from core.env import logger
@@ -323,6 +324,118 @@ def restore_go_templates(obj, mapping, _seen=None):
     seen[id(obj)] = out
     out.extend(restore_go_templates(item, mapping, seen) for item in obj)
     return out
+
+
+_GO_TEMPLATE_RE = re.compile(r'\{\{[^}]*\}\}')
+_PORTABLE_HIDE_RE = re.compile(r'\{\{[^}]*\}\}|__TM_TPL_[0-9a-f]+__')
+_PORTABLE_SHOW_RE = re.compile(r'__TM_TPL_([0-9a-f]+)__')
+
+
+def _portable_placeholder(m):
+    return '__TM_TPL_' + m.group(0).encode('utf-8').hex() + '__'
+
+
+def _portable_original(m):
+    try:
+        return bytes.fromhex(m.group(1)).decode('utf-8')
+    except ValueError:
+        return m.group(0)
+
+
+def hide_go_templates(raw: str) -> str:
+    return _PORTABLE_HIDE_RE.sub(_portable_placeholder, raw)
+
+
+def show_go_templates(text: str) -> str:
+    return _PORTABLE_SHOW_RE.sub(_portable_original, text)
+
+
+def _hide_scalar(value):
+    if not isinstance(value, str) or '{{' not in value:
+        return value
+    hidden = _GO_TEMPLATE_RE.sub(_portable_placeholder, value)
+    if hidden == value or type(value) is str:
+        return hidden
+    try:
+        return type(value)(hidden)
+    except TypeError:
+        return hidden
+
+
+def _rename_keys(obj, renames):
+    if isinstance(obj, CommentedMap):
+        comments = obj.ca.items
+        for pos, key, new_key in renames:
+            note = comments.pop(key, None)
+            value = obj[key]
+            del obj[key]
+            obj.insert(pos, new_key, value)
+            if note is not None:
+                comments[new_key] = note
+        return
+    mapping = {key: new_key for _, key, new_key in renames}
+    pairs = [(mapping.get(k, k), v) for k, v in obj.items()]
+    obj.clear()
+    obj.update(pairs)
+
+
+def hide_go_templates_in(obj, _seen=None):
+    if not isinstance(obj, (dict, list)):
+        return _hide_scalar(obj)
+    seen = set() if _seen is None else _seen
+    if id(obj) in seen:
+        return obj
+    seen.add(id(obj))
+    if isinstance(obj, list):
+        for i, item in enumerate(obj):
+            hidden = hide_go_templates_in(item, seen)
+            if hidden is not item:
+                obj[i] = hidden
+        return obj
+    renames = []
+    for pos, key in enumerate(list(obj.keys())):
+        value = obj[key]
+        hidden = hide_go_templates_in(value, seen)
+        if hidden is not value:
+            obj[key] = hidden
+        new_key = _hide_scalar(key)
+        if new_key != key:
+            renames.append((pos, key, new_key))
+    if renames:
+        _rename_keys(obj, renames)
+    return obj
+
+
+def show_go_templates_in(obj, _seen=None):
+    if isinstance(obj, str):
+        return show_go_templates(obj)
+    if not isinstance(obj, (dict, list)):
+        return obj
+    seen = {} if _seen is None else _seen
+    if id(obj) in seen:
+        return seen[id(obj)]
+    if isinstance(obj, dict):
+        out = {}
+        seen[id(obj)] = out
+        for k, v in obj.items():
+            out[show_go_templates_in(k, seen)] = show_go_templates_in(v, seen)
+        return out
+    out = []
+    seen[id(obj)] = out
+    out.extend(show_go_templates_in(item, seen) for item in obj)
+    return out
+
+
+def load_config_text(raw) -> dict:
+    data = yaml.load(hide_go_templates(raw if isinstance(raw, str) else ''))
+    return normalize_empty_sections(data) if data and isinstance(data, dict) else {}
+
+
+def dump_config_text(data) -> str:
+    hidden = hide_go_templates_in(copy.deepcopy(data) if data else {})
+    stream = StringIO()
+    yaml.dump(hidden, stream)
+    return show_go_templates(stream.getvalue())
 
 
 _PROTO_SECTIONS = {
