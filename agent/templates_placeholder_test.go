@@ -38,8 +38,12 @@ func TestOnlyTemplateOrEscapePlaceholdersDecode(t *testing.T) {
 		}
 	}
 	for _, text := range []string{"{{ a }}", "{{\n a }}", "__TM_TPL_", "{{}}"} {
-		if got := string(showTemplates([]byte("a: " + forgedPlaceholder(text)))); got != "a: "+text {
+		if got := string(showTemplates([]byte("a: " + templateToken + hex.EncodeToString([]byte(text)) + "__"))); got != "a: "+text {
 			t.Errorf("%q decoded to %q", text, got)
+		}
+		forged := "a: " + forgedPlaceholder(text)
+		if got := string(showTemplates([]byte(forged))); got != forged {
+			t.Errorf("%q without the nonce decoded to %q", text, got)
 		}
 	}
 }
@@ -99,5 +103,34 @@ func TestNewTemplatedValueIsWrittenUnquoted(t *testing.T) {
 	}
 	if string(out) != "a: {{ env \"NEW\" }}\n" {
 		t.Errorf("got %q", out)
+	}
+}
+
+func TestPlaceholderMadeByAYAMLEscapeStaysText(t *testing.T) {
+	want := "__TM_TPL_7b7b202e78207d7d__"
+	for _, escaped := range []string{
+		`\x5f_TM_TPL_7b7b202e78207d7d__`,
+		`_\x5fTM_TPL_7b7b202e78207d7d__`,
+		`\u005f_TM_TPL_7b7b202e78207d7d__`,
+		`__TM\x5fTPL_7b7b202e78207d7d\x5f_`,
+	} {
+		var cfg map[string]any
+		if err := unmarshalConfig([]byte(`a: "`+escaped+`"`+"\n"), &cfg); err != nil {
+			t.Fatal(err)
+		}
+		out, err := marshalConfig(cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(string(out), "{{") {
+			t.Errorf("%s became a template:\n%s", escaped, out)
+		}
+		var back map[string]any
+		if err := unmarshalConfig(out, &back); err != nil {
+			t.Fatal(err)
+		}
+		if got := string(showTemplates([]byte(back["a"].(string)))); got != want {
+			t.Errorf("%s read back as %q", escaped, got)
+		}
 	}
 }

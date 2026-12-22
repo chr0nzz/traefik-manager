@@ -4320,7 +4320,7 @@ def api_plugins_install():
     if middleware_yaml and not agent and not ACTIVE_CONFIG_DIR:
         warning = gettext('Plugin saved, but the middleware was not written - no config directory is configured, so there is no file to write it to')
     if middleware_yaml and (agent or ACTIVE_CONFIG_DIR):
-        if '{{' in middleware_yaml:
+        if '{{' in middleware_yaml or '__TM_TEMPLATE_' in middleware_yaml or '__TM_TPL_' in middleware_yaml:
             return jsonify({'ok': False, 'error': gettext('The middleware snippet contains template placeholders (%(example)s) that must be replaced with real values before saving. Edit the middleware in the editor and replace all %(marker)s placeholders.', example='{{ ... }}', marker='{{ }}')}), 400
         try:
             _ym = SafeYAML(typ='safe')
@@ -7295,12 +7295,12 @@ def api_route_raw_save(route_id):
 
     user_map     = {}
     user_counter = [0]
-    def _replace_user(m):
+    def _replace_user(match):
         key = f'__TM_USER_{user_counter[0]}__'
-        user_map[key] = m.group(0)
+        user_map[key] = match
         user_counter[0] += 1
         return key
-    sanitized_user = re.sub(r'\{\{[^}]*\}\}', _replace_user, content)
+    sanitized_user = _cfg._replace_spans(content, _replace_user)
 
     try:
         new_data = yaml.load(sanitized_user)

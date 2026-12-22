@@ -3,6 +3,7 @@ import errno
 import hashlib
 import os
 import re
+import secrets
 import shutil
 import threading
 from io import StringIO
@@ -336,12 +337,15 @@ def _replace_spans(text, fn, literals=False):
     return ''.join(out)
 
 
+_TEMPLATE_NONCE = secrets.token_hex(8)
+
+
 def sanitize_go_templates(raw):
     mapping = {}
     counter = [0]
 
     def _replace(match):
-        key = f'__TM_TEMPLATE_{counter[0]}__'
+        key = f'__TM_TEMPLATE_{_TEMPLATE_NONCE}_{counter[0]}__'
         mapping[key] = match
         counter[0] += 1
         return key
@@ -373,33 +377,35 @@ def restore_go_templates(obj, mapping, _seen=None):
 
 
 _TPL_PREFIX = '__TM_TPL_'
-_PORTABLE_SHOW_RE = re.compile(r'__TM_TPL_([0-9a-f]+)__')
 
 
-def _portable_placeholder(text):
-    return _TPL_PREFIX + text.encode('utf-8').hex() + '__'
+def _token_prefix(nonce):
+    return f'{_TPL_PREFIX}{nonce}_'
 
 
 def _is_template(text):
     return len(text) >= 4 and text.startswith('{{') and text.endswith('}}') and '}' not in text[2:-2]
 
 
-def _portable_original(m):
-    try:
-        decoded = bytes.fromhex(m.group(1)).decode('utf-8')
-    except ValueError:
+def hide_go_templates(raw: str, nonce: str) -> str:
+    prefix = _token_prefix(nonce)
+    return _replace_spans(raw, lambda t: prefix + t.encode('utf-8').hex() + '__', literals=True)
+
+
+def show_go_templates(text: str, nonce: str) -> str:
+    prefix = _token_prefix(nonce)
+    if prefix not in text:
+        return text
+
+    def _original(m):
+        try:
+            decoded = bytes.fromhex(m.group(1)).decode('utf-8')
+        except ValueError:
+            return m.group(0)
+        if decoded == _TPL_PREFIX or _is_template(decoded):
+            return decoded
         return m.group(0)
-    if decoded == _TPL_PREFIX or _is_template(decoded):
-        return decoded
-    return m.group(0)
-
-
-def hide_go_templates(raw: str) -> str:
-    return _replace_spans(raw, _portable_placeholder, literals=True)
-
-
-def show_go_templates(text: str) -> str:
-    return _PORTABLE_SHOW_RE.sub(_portable_original, text)
+    return re.sub(re.escape(prefix) + r'([0-9a-f]+)__', _original, text)
 
 
 def _same_type(value, text):
@@ -411,16 +417,16 @@ def _same_type(value, text):
         return text
 
 
-def _hide_scalar(value):
+def _hide_scalar(value, nonce):
     if not isinstance(value, str) or ('{{' not in value and _TPL_PREFIX not in value):
         return value
-    return _same_type(value, hide_go_templates(value))
+    return _same_type(value, hide_go_templates(value, nonce))
 
 
-def _show_scalar(value):
+def _show_scalar(value, nonce):
     if not isinstance(value, str) or _TPL_PREFIX not in value:
         return value
-    return _same_type(value, show_go_templates(value))
+    return _same_type(value, show_go_templates(value, nonce))
 
 
 def _rename_keys(obj, renames):
@@ -466,12 +472,12 @@ def _scalars_in(obj, fn, seen):
     return obj
 
 
-def hide_go_templates_in(obj):
-    return _scalars_in(obj, _hide_scalar, set())
+def hide_go_templates_in(obj, nonce):
+    return _scalars_in(obj, lambda v: _hide_scalar(v, nonce), set())
 
 
-def show_go_templates_in(obj):
-    return _scalars_in(obj, _show_scalar, set())
+def show_go_templates_in(obj, nonce):
+    return _scalars_in(obj, lambda v: _show_scalar(v, nonce), set())
 
 
 class ConfigUnreadable(ValueError):
@@ -500,15 +506,17 @@ def _config_mapping(name, text):
 
 
 def load_config_text(raw, name='') -> dict:
-    data = _config_mapping(name, hide_go_templates(raw if isinstance(raw, str) else ''))
-    return show_go_templates_in(data) if data else data
+    nonce = secrets.token_hex(8)
+    data = _config_mapping(name, hide_go_templates(raw if isinstance(raw, str) else '', nonce))
+    return show_go_templates_in(data, nonce) if data else data
 
 
 def dump_config_text(data) -> str:
-    hidden = hide_go_templates_in(copy.deepcopy(data) if data else {})
+    nonce = secrets.token_hex(8)
+    hidden = hide_go_templates_in(copy.deepcopy(data) if data else {}, nonce)
     stream = StringIO()
     yaml.dump(hidden, stream)
-    return show_go_templates(stream.getvalue())
+    return show_go_templates(stream.getvalue(), nonce)
 
 
 _PROTO_SECTIONS = {
