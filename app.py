@@ -4982,7 +4982,8 @@ def api_notifications_delete():
     ts = data.get('ts', '')
     if not ts:
         return jsonify({'ok': False, 'message': gettext('Missing id or ts')}), 400
-    delete_notification(ts)
+    if not delete_notification(ts):
+        return jsonify({'ok': False}), 503
     return jsonify({'ok': True})
 
 
@@ -5014,7 +5015,8 @@ def api_notifications_state():
 @csrf_protect
 @login_required
 def api_notifications_clear():
-    clear_notifications()
+    if not clear_notifications():
+        return jsonify({'ok': False}), 503
     return jsonify({'ok': True})
 
 @app.route('/api/notifications/add', methods=['POST'])

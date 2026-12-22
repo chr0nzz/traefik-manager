@@ -125,3 +125,19 @@ def test_two_corrupt_files_in_the_same_second_are_both_kept(notif_file, monkeypa
     assert sorted((notif_file.parent / p).read_text() for p in kept) == [
         f'[{{msg: m, name: ? x{n}}}]\n' for n in range(3)]
 
+
+@pytest.mark.skipif(hasattr(os, 'geteuid') and os.geteuid() == 0, reason='root reads any file')
+def test_a_notifications_file_without_read_permission_is_left_alone(notif_file):
+    assert N.add_notification('info', 'kept before', webhook=False)
+    before = notif_file.read_text()
+    notif_file.chmod(0o200)
+    try:
+        assert N._read_state()[0] == []
+        assert not N.add_notification('info', 'not written', webhook=False)
+        assert N.clear_notifications() is False
+        assert N.delete_notification('x') is False
+    finally:
+        notif_file.chmod(0o600)
+    assert notif_file.read_text() == before
+    assert not [p for p in os.listdir(notif_file.parent) if '.corrupt-' in p]
+    assert _msgs() == ['kept before']

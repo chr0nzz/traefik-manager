@@ -130,12 +130,25 @@ def _keep_unreadable(path):
         logger.exception("The notifications file could not be read or set aside")
 
 
+def _refuse_unreadable(path):
+    try:
+        with open(path, 'r'):
+            pass
+    except FileNotFoundError:
+        pass
+    except PermissionError as e:
+        raise PermissionError(f"the notifications file {path} cannot be read, so it is not written over") from e
+
+
 def _read_state():
     path = env.NOTIFICATIONS_PATH
     try:
         with open(path, 'r') as f:
             data = SafeYAML(typ='safe').load(f)
     except FileNotFoundError:
+        data = []
+    except PermissionError:
+        logger.error("The notifications file %s cannot be read; it is left as it is and not written over", path)
         data = []
     except Exception:
         _keep_unreadable(path)
@@ -161,8 +174,9 @@ def _write_file(entries, next_id=None):
     if next_id is None:
         next_id = max(_read_counter(),
                       max((e.get('id', 0) for e in entries), default=0) + 1)
-    _write_counter(next_id)
     path = env.NOTIFICATIONS_PATH
+    _refuse_unreadable(path)
+    _write_counter(next_id)
     tmp  = f"{path}.tmp.{os.getpid()}"
     try:
         with open(tmp, 'w') as f:
@@ -499,7 +513,11 @@ def delete_notification(ts):
             if entry.get('ts') == ts:
                 del entries[i]
                 break
-        _write_file(entries, next_id)
+        try:
+            _write_file(entries, next_id)
+        except PermissionError:
+            logger.exception("Failed to delete the notification")
+            return False
         _sync(entries)
     return True
 
@@ -515,7 +533,11 @@ def delete_notification_by_id(nid):
         if len(keep) == len(entries):
             _sync(entries)
             return False
-        _write_file(keep, next_id)
+        try:
+            _write_file(keep, next_id)
+        except PermissionError:
+            logger.exception("Failed to delete the notification")
+            return False
         _sync(keep)
     return True
 
@@ -523,7 +545,11 @@ def delete_notification_by_id(nid):
 def clear_notifications():
     with _notif_lock, _file_lock():
         _, next_id = _read_state()
-        _write_file([], next_id)
+        try:
+            _write_file([], next_id)
+        except PermissionError:
+            logger.exception("Failed to clear the notifications")
+            return False
         _sync([])
     return True
 
