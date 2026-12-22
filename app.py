@@ -4314,7 +4314,7 @@ def api_plugins_install():
     if middleware_yaml and not agent and not ACTIVE_CONFIG_DIR:
         warning = gettext('Plugin saved, but the middleware was not written - no config directory is configured, so there is no file to write it to')
     if middleware_yaml and (agent or ACTIVE_CONFIG_DIR):
-        if '{{' in middleware_yaml:
+        if '{{' in middleware_yaml or '__TM_TEMPLATE_' in middleware_yaml or '__TM_TPL_' in middleware_yaml:
             return jsonify({'ok': False, 'error': gettext('The middleware snippet contains template placeholders (%(example)s) that must be replaced with real values before saving. Edit the middleware in the editor and replace all %(marker)s placeholders.', example='{{ ... }}', marker='{{ }}')}), 400
         try:
             _ym = SafeYAML(typ='safe')
@@ -4336,14 +4336,12 @@ def api_plugins_install():
                     if not mw_name.endswith(('.yml', '.yaml')):
                         mw_name += '.yml'
                     mw_label = mw_name
-                    try:
-                        cresp = _agent_request(agent, 'GET', '/api/configs')
-                        for fobj in (cresp.json() or {}).get('files', []):
-                            if fobj.get('name') == mw_name:
-                                existing = yaml.load(StringIO(fobj.get('content', ''))) or {}
-                                break
-                    except Exception:
-                        existing = {}
+                    cresp = _agent_request(agent, 'GET', '/api/configs')
+                    cresp.raise_for_status()
+                    for fobj in (cresp.json() or {}).get('files', []):
+                        if fobj.get('name') == mw_name:
+                            existing = _cfg.load_config_text(fobj.get('content', ''))
+                            break
                 else:
                     if mw_choice:
                         mw_file = _resolve_config_path(mw_choice)
@@ -4354,26 +4352,22 @@ def api_plugins_install():
                     else:
                         mw_file = os.path.join(ACTIVE_CONFIG_DIR, 'plugin-middlewares.yml')
                     mw_label = os.path.basename(mw_file)
-                    if os.path.exists(mw_file):
-                        with open(mw_file, 'r') as f:
-                            existing = yaml.load(f) or {}
+                    existing = load_config(mw_file)
                 if 'http' not in existing:
                     existing['http'] = {}
                 if 'middlewares' not in existing['http']:
                     existing['http']['middlewares'] = {}
                 existing['http']['middlewares'].update(middlewares)
-                stream = StringIO()
-                yaml.dump(existing, stream)
                 if agent:
-                    mresp = _agent_request(agent, 'POST', '/api/configs', json={'name': mw_name, 'content': stream.getvalue()})
+                    mresp = _agent_request(agent, 'POST', '/api/configs',
+                                           json={'name': mw_name, 'content': _cfg.dump_config_text(existing)})
                     if mresp.status_code != 200:
                         raise RuntimeError(_i18n.Message('agent rejected the middleware file write',
                                                          lambda: gettext('agent rejected the middleware file write')))
                 else:
                     if os.path.exists(mw_file):
                         create_backup(mw_file)
-                    with open(mw_file, 'w') as f:
-                        f.write(stream.getvalue())
+                    save_config(existing, mw_file)
                 mw_written = mw_label
         except Exception as e:
             logger.exception("Failed to save middleware")
@@ -7296,12 +7290,12 @@ def api_route_raw_save(route_id):
 
     user_map     = {}
     user_counter = [0]
-    def _replace_user(m):
+    def _replace_user(match):
         key = f'__TM_USER_{user_counter[0]}__'
-        user_map[key] = m.group(0)
+        user_map[key] = match
         user_counter[0] += 1
         return key
-    sanitized_user = re.sub(r'\{\{[^}]*\}\}', _replace_user, content)
+    sanitized_user = _cfg._replace_spans(content, _replace_user)
 
     try:
         new_data = yaml.load(sanitized_user)

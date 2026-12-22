@@ -435,7 +435,7 @@ func (a *App) middlewaresUsingPlugin(name string) []string {
 			continue
 		}
 		var cfg map[string]any
-		if yaml.Unmarshal(data, &cfg) != nil {
+		if unmarshalConfig(data, &cfg) != nil {
 			continue
 		}
 		for _, section := range []string{"http", "tcp"} {
@@ -2495,7 +2495,7 @@ func (a *App) routeRawGetHandler(w http.ResponseWriter, r *http.Request, routeID
 			continue
 		}
 		var config map[string]any
-		if err := yaml.Unmarshal(data, &config); err != nil {
+		if err := unmarshalConfig(data, &config); err != nil {
 			continue
 		}
 		for _, proto := range []string{"http", "tcp", "udp"} {
@@ -2520,7 +2520,7 @@ func (a *App) routeRawGetHandler(w http.ResponseWriter, r *http.Request, routeID
 				out[proto].(map[string]any)["services"] = map[string]any{svcName: svc}
 			}
 			origins := a.addRouteDependencies(out, config, proto, routerMap, svc, p)
-			raw, err := yaml.Marshal(out)
+			raw, err := marshalConfig(out)
 			if err != nil {
 				jsonErrorCode(w, "yaml_marshal_failed", nil, "failed to marshal YAML", http.StatusInternalServerError)
 				return
@@ -2555,7 +2555,7 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 	}
 
 	var newData map[string]any
-	if err := yaml.Unmarshal([]byte(body.Content), &newData); err != nil {
+	if err := unmarshalConfig([]byte(body.Content), &newData); err != nil {
 		jsonErrorCode(w, "invalid_yaml", map[string]any{"detail": err.Error()}, "invalid YAML: "+err.Error(), http.StatusBadRequest)
 		return
 	}
@@ -2577,7 +2577,7 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 				continue
 			}
 			var cfg map[string]any
-			if err := yaml.Unmarshal(data, &cfg); err != nil {
+			if err := unmarshalConfig(data, &cfg); err != nil {
 				continue
 			}
 			for _, proto := range []string{"http", "tcp", "udp"} {
@@ -2598,9 +2598,13 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 		return
 	}
 
-	data, _ := os.ReadFile(targetPath)
 	var config map[string]any
-	yaml.Unmarshal(data, &config)
+	if data, err := os.ReadFile(targetPath); err == nil {
+		if err := unmarshalConfig(data, &config); err != nil {
+			jsonErrorCode(w, "invalid_yaml", map[string]any{"detail": err.Error()}, "invalid YAML: "+err.Error(), http.StatusConflict)
+			return
+		}
+	}
 	if config == nil {
 		config = map[string]any{}
 	}
@@ -2758,7 +2762,7 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 		jsonErrorCode(w, "backup_failed_nothing_written", map[string]any{"detail": err.Error()}, "backup failed, nothing was written: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
-	out, err := yaml.Marshal(config)
+	out, err := marshalConfig(config)
 	if err != nil {
 		jsonErrorCode(w, "yaml_marshal_failed", nil, "failed to marshal YAML", http.StatusInternalServerError)
 		return
