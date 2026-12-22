@@ -7202,11 +7202,7 @@ def _write_shared_definitions(changes, user_map):
             holder = cfg.setdefault(change['scope'], {})
             holder.setdefault(change['kind'], {})[change['name']] = change['value']
         create_backup(path)
-        stream = StringIO()
-        yaml.dump(_strip_empty_sections(cfg), stream)
-        text = stream.getvalue()
-        for placeholder, original in {**their_map, **user_map}.items():
-            text = text.replace(placeholder, original)
+        text = _cfg.dump_with_templates(_strip_empty_sections(cfg), {**their_map, **user_map})
         _atomic_write(path, text)
         logger.info(f"Shared definitions written to {path} from a route raw save")
 
@@ -7257,13 +7253,9 @@ def api_route_raw_get(route_id):
                 if svc is not None:
                     out[proto]['services'] = {svc_name: dict(svc)}
                 origins = _add_route_dependencies(out, config, proto, router, svc, p)
-                stream = StringIO()
-                yaml.dump(out, stream)
-                raw = stream.getvalue()
                 with open(p, 'r') as f:
                     _, template_map = _sanitize_go_templates(f.read())
-                for placeholder, original in template_map.items():
-                    raw = raw.replace(placeholder, original)
+                raw = _cfg.dump_with_templates(out, template_map)
                 return jsonify({'raw': raw, 'configFile': os.path.basename(p), 'proto': proto,
                                 'origins': origins,
                                 'fingerprints': _route_dependency_fingerprints(origins, p),
@@ -7390,12 +7382,7 @@ def api_route_raw_save(route_id):
         if changed:
             _write_shared_definitions(changed, user_map)
         create_backup(target_path)
-        combined_map = {**file_map, **user_map}
-        stream = StringIO()
-        yaml.dump(_strip_empty_sections(config), stream)
-        yaml_content = stream.getvalue()
-        for placeholder, original in combined_map.items():
-            yaml_content = yaml_content.replace(placeholder, original)
+        yaml_content = _cfg.dump_with_templates(_strip_empty_sections(config), {**file_map, **user_map})
         tmp = f"{target_path}.tmp.{os.getpid()}.{threading.get_ident()}"
         try:
             with open(tmp, 'w') as f:

@@ -607,3 +607,12 @@ def test_templated_router_raw_works_from_another_process(client, named_local, mo
     monkeypatch.setattr(cfg_mod, '_TEMPLATE_NONCE', 'e' * 16)
     r = client.get(f'/api/routes/{rid}/raw')
     assert r.status_code == 200, r.get_json()
+
+
+def test_templated_router_raw_round_trip_keeps_the_file(client, named_local):
+    rid = _route_ids(client)['{{ env "P" }}-api']
+    raw = client.get(f'/api/routes/{rid}/raw').get_json()['raw']
+    assert '    {{ env "P" }}-api:\n' in raw, raw
+    r = post_json(client, f'/api/routes/{rid}/raw', {'content': raw})
+    assert r.status_code == 200, r.get_json()
+    assert named_local.read_text() == NAMED

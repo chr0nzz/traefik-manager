@@ -390,6 +390,16 @@ def _hide_template_keys(data):
     return _scalars_in(copy.deepcopy(data), _key, set(), keys_only=True), key_map
 
 
+def dump_with_templates(data, mapping) -> str:
+    hidden, key_map = _hide_template_keys(data)
+    stream = StringIO()
+    yaml.dump(hidden, stream)
+    text = stream.getvalue()
+    for placeholder, original in {**(mapping or {}), **key_map}.items():
+        text = text.replace(placeholder, original)
+    return text
+
+
 def restore_go_templates(obj, mapping, _seen=None):
     if not mapping:
         return obj
