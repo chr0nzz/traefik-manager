@@ -283,3 +283,27 @@ def test_self_route_api_into_unreadable_file_is_refused(client, local, monkeypat
     assert r.status_code == 409, r.get_json()
     assert 'could not be parsed' in r.get_json()['message']
     assert DYNAMIC_PATH.read_text() == local
+
+
+ROUTE_YAML = ('http:\n  routers:\n    extra:\n      rule: Host(`extra.example.com`)\n      service: extra-service\n'
+              '  services:\n    extra-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.7:80\n')
+
+
+def test_local_raw_route_save_into_unreadable_file_is_refused(client, local):
+    r = post_json(client, '/api/routes/dynamic.yml::extra/raw', {'content': ROUTE_YAML})
+    assert r.status_code == 409, (r.status_code, r.get_json())
+    assert 'could not be parsed' in (r.get_json() or {}).get('error', '') + (r.get_json() or {}).get('message', '')
+    assert DYNAMIC_PATH.read_text() == local
+
+
+def test_local_shared_definition_write_into_unreadable_file_is_refused(client, local, tmp_path):
+    import app as A
+    first = tmp_path / 'a-first.yml'
+    first.write_text(PLAIN)
+    with pytest.raises(cfg_mod.ConfigUnreadable):
+        A._write_shared_definitions([
+            {'path': str(first), 'scope': 'http', 'kind': 'middlewares', 'name': 'm', 'value': {'headers': {}}},
+            {'path': str(DYNAMIC_PATH), 'scope': 'http', 'kind': 'middlewares', 'name': 'm', 'value': {'headers': {}}},
+        ], {})
+    assert DYNAMIC_PATH.read_text() == local
+    assert first.read_text() == PLAIN

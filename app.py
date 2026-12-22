@@ -7204,10 +7204,18 @@ def _renamed_copy(new_data, config, target_path, route_name, user_map):
 
 
 def _write_shared_definitions(changes, user_map):
-    for path in sorted({c['path'] for c in changes}):
+    paths = sorted({c['path'] for c in changes})
+    loaded = {}
+    for path in paths:
         cfg = load_config(path)
-        with open(path, 'r') as f:
-            _, their_map = _sanitize_go_templates(f.read())
+        their_map = {}
+        if os.path.exists(path):
+            with open(path, 'r') as f:
+                sanitized, their_map = _sanitize_go_templates(f.read())
+            _cfg._config_mapping(path, sanitized)
+        loaded[path] = (cfg, their_map)
+    for path in paths:
+        cfg, their_map = loaded[path]
         for change in changes:
             if change['path'] != path:
                 continue
@@ -7331,7 +7339,11 @@ def api_route_raw_save(route_id):
     file_map = {}
     if os.path.exists(target_path):
         with open(target_path, 'r') as f:
-            _, file_map = _sanitize_go_templates(f.read())
+            sanitized, file_map = _sanitize_go_templates(f.read())
+        try:
+            _cfg._config_mapping(target_path, sanitized)
+        except _cfg.ConfigUnreadable as e:
+            return jsonify({'ok': False, 'error': e.message, 'message': e.message}), 409
 
     renamed, renamed_file = _renamed_shared_definition(new_data, config, target_path)
     if renamed:
