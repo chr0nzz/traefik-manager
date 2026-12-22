@@ -12,6 +12,8 @@ from urllib.parse import urlsplit
 from flask_babel import gettext
 from ruamel.yaml import YAML
 from ruamel.yaml.comments import CommentedMap
+from ruamel.yaml.emitter import Emitter, RoundTripEmitter
+from ruamel.yaml.representer import RoundTripRepresenter, SafeRepresenter
 
 from core import env, i18n, locks
 from core.env import logger
@@ -47,6 +49,45 @@ def tighten_secret_files(*paths) -> None:
                            "is readable by other users; chmod 600 it by hand.", path, exc)
 
 
+_STR_TAG = 'tag:yaml.org,2002:str'
+_UNSAFE_BREAKS = ('\x85', '\u2028', '\u2029')
+
+
+class _WholeQuotedEmitter(Emitter):
+    def write_double_quoted(self, text, split=True):
+        super().write_double_quoted(text, split=False)
+
+
+class _WholeQuotedRoundTripEmitter(RoundTripEmitter):
+    def write_double_quoted(self, text, split=True):
+        super().write_double_quoted(text, split=False)
+
+
+class _BreakSafeRepresenter(RoundTripRepresenter):
+    def represent_str(self, data):
+        if any(c in data for c in _UNSAFE_BREAKS):
+            return self.represent_scalar(_STR_TAG, data, style='"')
+        return super().represent_str(data)
+
+
+_BreakSafeRepresenter.add_representer(str, _BreakSafeRepresenter.represent_str)
+
+
+class _QuotedStateRepresenter(SafeRepresenter):
+    def represent_str(self, data):
+        return self.represent_scalar(_STR_TAG, data, style='"')
+
+
+_QuotedStateRepresenter.add_representer(str, _QuotedStateRepresenter.represent_str)
+
+
+def state_yaml():
+    y = YAML(typ='safe', pure=True)
+    y.Representer = _QuotedStateRepresenter
+    y.Emitter = _WholeQuotedEmitter
+    return y
+
+
 class ThreadLocalYAML:
     def __init__(self, typ=None):
         self._tl = threading.local()
@@ -59,6 +100,8 @@ class ThreadLocalYAML:
                 y = YAML(typ=self._typ)
             else:
                 y = YAML()
+                y.Representer = _BreakSafeRepresenter
+                y.Emitter = _WholeQuotedRoundTripEmitter
                 y.preserve_quotes = True
                 y.indent(mapping=2, sequence=4, offset=2)
                 y.width = 4096
