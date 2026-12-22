@@ -183,3 +183,28 @@ func TestTemplatePlaceholdersRoundTrip(t *testing.T) {
 		t.Error("template was not hidden")
 	}
 }
+
+func TestAgentRawSaveWithPlaceholderTextAddsNoRouter(t *testing.T) {
+	a, own, _ := templatedApp(t, templatedRouteYAML, "")
+	forged := forgedPlaceholder("x`)'\n    evil-rtr:\n      rule: Host(`evil`)\n      service: plex-svc\n    tail:\n      rule: 'Host(`y")
+	raw := strings.Replace(rawGet(t, a)["raw"].(string), `rule: {{ env "PLEX_RULE" }}`, "rule: 'Host(`"+forged+"`)'", 1)
+	code, body := rawSave(t, a, map[string]any{"content": raw})
+	if code != http.StatusOK {
+		t.Fatalf("save returned %d: %v", code, body)
+	}
+	after, _ := os.ReadFile(own)
+	if strings.Contains(string(after), "evil-rtr") && !strings.Contains(string(after), forged) {
+		t.Fatalf("placeholder text was decoded into the file:\n%s", after)
+	}
+	var cfg map[string]any
+	if err := unmarshalConfig(after, &cfg); err != nil {
+		t.Fatal(err)
+	}
+	routers := cfg["http"].(map[string]any)["routers"].(map[string]any)
+	if _, ok := routers["evil-rtr"]; ok || len(routers) != 2 {
+		t.Fatalf("routers changed: %v\n%s", routers, after)
+	}
+	if !strings.Contains(string(after), forged) {
+		t.Errorf("placeholder text was not kept:\n%s", after)
+	}
+}

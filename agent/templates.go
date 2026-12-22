@@ -8,21 +8,27 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
+const templatePrefix = "__TM_TPL_"
+
 var (
-	templateHideRe = regexp.MustCompile(`\{\{[^}]*\}\}|__TM_TPL_[0-9a-f]+__`)
+	templateHideRe = regexp.MustCompile(`\{\{[^}]*\}\}|__TM_TPL_`)
 	templateShowRe = regexp.MustCompile(`__TM_TPL_([0-9a-f]+)__`)
+	templateOnlyRe = regexp.MustCompile(`\A\{\{[^}]*\}\}\z`)
 )
 
 func hideTemplates(raw []byte) []byte {
 	return templateHideRe.ReplaceAllFunc(raw, func(m []byte) []byte {
-		return []byte("__TM_TPL_" + hex.EncodeToString(m) + "__")
+		return []byte(templatePrefix + hex.EncodeToString(m) + "__")
 	})
 }
 
 func showTemplates(text []byte) []byte {
 	return templateShowRe.ReplaceAllFunc(text, func(m []byte) []byte {
-		decoded, err := hex.DecodeString(string(m[len("__TM_TPL_") : len(m)-2]))
+		decoded, err := hex.DecodeString(string(m[len(templatePrefix) : len(m)-2]))
 		if err != nil || !utf8.Valid(decoded) {
+			return m
+		}
+		if string(decoded) != templatePrefix && !templateOnlyRe.Match(decoded) {
 			return m
 		}
 		return decoded
