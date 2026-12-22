@@ -109,9 +109,21 @@ def _write_counter(next_id):
             pass
 
 
+def _reserve_corrupt_name(path):
+    stem = f"{path}.corrupt-{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}"
+    for n in range(1000):
+        kept = stem if n == 0 else f"{stem}-{n}"
+        try:
+            os.close(os.open(kept, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+            return kept
+        except FileExistsError:
+            continue
+    raise FileExistsError(stem)
+
+
 def _keep_unreadable(path):
-    kept = f"{path}.corrupt-{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}"
     try:
+        kept = _reserve_corrupt_name(path)
         os.replace(path, kept)
         logger.error("The notifications file could not be read; it was kept as %s and a new one started", kept)
     except OSError:

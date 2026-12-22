@@ -113,3 +113,15 @@ def test_shared_dumper_round_trips_long_values_with_breaks():
         stream = io.StringIO()
         cfg_mod.yaml.dump({'k': value}, stream)
         assert cfg_mod.yaml.load(stream.getvalue()) == {'k': value}
+
+
+def test_two_corrupt_files_in_the_same_second_are_both_kept(notif_file, monkeypatch):
+    monkeypatch.setattr(N.time, 'strftime', lambda *a, **k: '20261222-120000')
+    for n in range(3):
+        notif_file.write_text(f'[{{msg: m, name: ? x{n}}}]\n')
+        N._read_state()
+    kept = sorted(p for p in os.listdir(notif_file.parent) if '.corrupt-' in p)
+    assert len(kept) == 3, kept
+    assert sorted((notif_file.parent / p).read_text() for p in kept) == [
+        f'[{{msg: m, name: ? x{n}}}]\n' for n in range(3)]
+
