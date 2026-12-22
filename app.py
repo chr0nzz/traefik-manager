@@ -1325,58 +1325,62 @@ def setup():
             sr = {'domain': '', 'service_url': ''}
             if self_route_domain:
                 sr = {'domain': self_route_domain, 'service_url': self_route_svc, 'entry_point': self_route_ep}
-                _write_self_route(self_route_domain, self_route_svc, resolver, entry_point=self_route_ep)
-            cs_url  = request.form.get('crowdsec_lapi_url', '').strip()
-            git_repo = request.form.get('git_backup_repo', '').strip()
-            extra = {}
-            if cs_url:
-                extra.update(
-                    crowdsec_lapi_url=cs_url,
-                    crowdsec_api_key=request.form.get('crowdsec_api_key', '').strip(),
-                    crowdsec_machine_id=request.form.get('crowdsec_machine_id', '').strip(),
-                    crowdsec_machine_password=request.form.get('crowdsec_machine_password', '').strip(),
+                try:
+                    _write_self_route(self_route_domain, self_route_svc, resolver, entry_point=self_route_ep)
+                except _cfg.ConfigUnreadable as e:
+                    error = _i18n.shown(e.message)
+            if not error:
+                cs_url  = request.form.get('crowdsec_lapi_url', '').strip()
+                git_repo = request.form.get('git_backup_repo', '').strip()
+                extra = {}
+                if cs_url:
+                    extra.update(
+                        crowdsec_lapi_url=cs_url,
+                        crowdsec_api_key=request.form.get('crowdsec_api_key', '').strip(),
+                        crowdsec_machine_id=request.form.get('crowdsec_machine_id', '').strip(),
+                        crowdsec_machine_password=request.form.get('crowdsec_machine_password', '').strip(),
+                    )
+                if git_repo:
+                    extra.update(
+                        git_backup_enabled=True,
+                        git_backup_repo=git_repo,
+                        git_backup_branch=request.form.get('git_backup_branch', '').strip() or 'main',
+                        git_backup_username=request.form.get('git_backup_username', '').strip(),
+                        git_backup_token=request.form.get('git_backup_token', '').strip(),
+                        git_backup_auto_push=request.form.get('git_backup_auto_push', '') == 'on',
+                    )
+                if notify_wanted:
+                    channel = _blank_channel()
+                    channel.update(kind=notify_kind, name=notify_kind.title(), **notify_fields)
+                    extra['notification_channels'] = list(current.get('notification_channels') or []) + [channel]
+                if request.form.get('geoip_enabled', '') == 'on':
+                    extra['geoip_enabled'] = True
+                theme = request.form.get('default_theme', '').strip().lower()
+                if theme in ('dark', 'light', 'system'):
+                    extra['default_theme'] = theme
+                if 'default_language' in request.form:
+                    extra['default_language'] = _i18n.normalize(request.form.get('default_language', '')) or ''
+                save_settings(
+                    domains=domains,
+                    cert_resolver=resolver,
+                    traefik_api_url=traefik_api_url,
+                    traefik_api_user=traefik_api_user,
+                    traefik_api_password=traefik_api_password,
+                    auth_enabled=True,
+                    password_hash=pw_hash,
+                    visible_tabs=visible_tabs,
+                    must_change_password=current.get('must_change_password', False),
+                    setup_complete=True,
+                    self_route=sr,
+                    **extra,
                 )
-            if git_repo:
-                extra.update(
-                    git_backup_enabled=True,
-                    git_backup_repo=git_repo,
-                    git_backup_branch=request.form.get('git_backup_branch', '').strip() or 'main',
-                    git_backup_username=request.form.get('git_backup_username', '').strip(),
-                    git_backup_token=request.form.get('git_backup_token', '').strip(),
-                    git_backup_auto_push=request.form.get('git_backup_auto_push', '') == 'on',
-                )
-            if notify_wanted:
-                channel = _blank_channel()
-                channel.update(kind=notify_kind, name=notify_kind.title(), **notify_fields)
-                extra['notification_channels'] = list(current.get('notification_channels') or []) + [channel]
-            if request.form.get('geoip_enabled', '') == 'on':
-                extra['geoip_enabled'] = True
-            theme = request.form.get('default_theme', '').strip().lower()
-            if theme in ('dark', 'light', 'system'):
-                extra['default_theme'] = theme
-            if 'default_language' in request.form:
-                extra['default_language'] = _i18n.normalize(request.form.get('default_language', '')) or ''
-            save_settings(
-                domains=domains,
-                cert_resolver=resolver,
-                traefik_api_url=traefik_api_url,
-                traefik_api_user=traefik_api_user,
-                traefik_api_password=traefik_api_password,
-                auth_enabled=True,
-                password_hash=pw_hash,
-                visible_tabs=visible_tabs,
-                must_change_password=current.get('must_change_password', False),
-                setup_complete=True,
-                self_route=sr,
-                **extra,
-            )
-            logger.info(f"Setup wizard completed from {request.remote_addr}")
+                logger.info(f"Setup wizard completed from {request.remote_addr}")
 
-            if temp_password_mode:
-                return redirect(url_for('force_change_password'))
+                if temp_password_mode:
+                    return redirect(url_for('force_change_password'))
 
-            _start_session(True, notify=False)
-            return redirect(url_for('index'))
+                _start_session(True, notify=False)
+                return redirect(url_for('index'))
 
     detected_domain, detected_svc = _detect_setup_self_route()
     detected_entry_point = load_settings().get('self_route', {}).get('entry_point', '') or _best_entrypoint()

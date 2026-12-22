@@ -243,3 +243,26 @@ def test_local_save_config_refuses_unreadable_file(local):
     with pytest.raises(cfg_mod.ConfigUnreadable):
         cfg_mod.save_config({'http': {'routers': {}}}, str(DYNAMIC_PATH))
     assert DYNAMIC_PATH.read_text() == local
+
+
+def test_setup_with_self_route_into_unreadable_file_shows_the_error(client, local, monkeypatch):
+    import core.env as env_mod
+    from test_setup_wizard_fields import BASE, _fresh_setup
+    monkeypatch.setattr(env_mod, 'ACTIVE_CONFIG_DIR', '')
+    _fresh_setup(client)
+    r = client.post('/setup', data={**BASE, 'self_route_domain': 'tm.example.com',
+                                    'self_route_service_url': 'http://tm:5000'})
+    assert r.status_code == 200, (r.status_code, r.get_data(as_text=True)[:300])
+    assert 'text/html' in r.content_type
+    assert 'could not be parsed' in r.get_data(as_text=True)
+    assert DYNAMIC_PATH.read_text() == local
+    assert not settings_mod.load_settings().get('setup_complete')
+
+
+def test_self_route_api_into_unreadable_file_is_refused(client, local, monkeypatch):
+    import core.env as env_mod
+    monkeypatch.setattr(env_mod, 'ACTIVE_CONFIG_DIR', '')
+    r = post_json(client, '/api/settings/self-route', {'domain': 'tm.example.com'})
+    assert r.status_code == 409, r.get_json()
+    assert 'could not be parsed' in r.get_json()['message']
+    assert DYNAMIC_PATH.read_text() == local
