@@ -521,3 +521,26 @@ def test_host_plugin_snippet_with_placeholder_text_is_refused(client, monkeypatc
         STATIC_PATH.write_text(original)
     assert r.status_code == 400, r.get_json()
     assert target.read_text() == ROUTES
+
+
+def test_raw_route_save_scans_long_input_quickly(client):
+    import time
+    content = 'http:\n  routers:\n    r:\n      rule: "' + '{' * 160000 + '"\n'
+    started = time.monotonic()
+    r = post_json(client, '/api/routes/r/raw', {'content': content})
+    assert time.monotonic() - started < 2.0
+    assert r.status_code < 500, r.get_json()
+
+
+def test_raw_route_save_keeps_typed_templates(client):
+    from conftest import DYNAMIC_PATH
+    original = DYNAMIC_PATH.read_text()
+    DYNAMIC_PATH.write_text(PLAIN)
+    try:
+        content = PLAIN.replace('rule: Host(`plain.example.com`)', 'rule: {{ env "R" }}{{ x } }}')
+        r = post_json(client, '/api/routes/plain/raw', {'content': content})
+        assert r.status_code == 200, r.get_json()
+        text = DYNAMIC_PATH.read_text()
+    finally:
+        DYNAMIC_PATH.write_text(original)
+    assert 'rule: {{ env "R" }}{{ x } }}' in text, text

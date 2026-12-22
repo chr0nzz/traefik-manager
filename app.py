@@ -7287,12 +7287,12 @@ def api_route_raw_save(route_id):
 
     user_map     = {}
     user_counter = [0]
-    def _replace_user(m):
+    def _replace_user(match):
         key = f'__TM_USER_{user_counter[0]}__'
-        user_map[key] = m.group(0)
+        user_map[key] = match
         user_counter[0] += 1
         return key
-    sanitized_user = re.sub(r'\{\{[^}]*\}\}', _replace_user, content)
+    sanitized_user = _cfg._replace_spans(content, _replace_user)
 
     try:
         new_data = yaml.load(sanitized_user)
