@@ -6406,17 +6406,20 @@ class _LazyConfigs:
             i += 1
 
 
-def _other_configs(agent=None, current='', cache=None):
+def _other_configs(agent=None, current='', cache=None, overrides=None):
+    overrides = overrides or {}
     if agent:
         def _agent_others():
-            return [c for f, c in _agent_load_configs(agent).items() if f != current]
+            return [overrides.get(f, c) for f, c in _agent_load_configs(agent).items() if f != current]
         return _LazyConfigs([_agent_others])
     cache = {} if cache is None else cache
+    moved = {os.path.realpath(k): v for k, v in overrides.items()}
 
     def _loader(p):
         def _load():
             if p not in cache:
-                cache[p] = load_config(p)
+                real = os.path.realpath(p)
+                cache[p] = moved[real] if real in moved else load_config(p)
             return [cache[p]]
         return _load
     return _LazyConfigs(_loader(p) for p in env.CONFIG_PATHS if p != current)
@@ -7714,6 +7717,7 @@ def save_entry():
                     return redirect(url_for('index'))
             service_name = service_ref
 
+        _moved_from = {}
         if is_edit and plain_original_id and orig_cfg_file != cfg_filename:
             if agent:
                 old_all_cfgs = _agent_load_configs(agent)
@@ -7761,12 +7765,12 @@ def save_entry():
                 del _ledger[old_hdr_key]
                 _ledger_changed = True
             if agent:
-                _agent_write_config(agent, orig_cfg_file, old_config)
+                _moved_from = {orig_cfg_file: old_config}
             elif orig_target_path:
-                save_config(_strip_empty_sections(old_config), orig_target_path)
+                _moved_from = {orig_target_path: old_config}
 
         if is_edit and plain_original_id:
-            others = _other_configs(agent, cfg_filename if agent else target_path)
+            others = _other_configs(agent, cfg_filename if agent else target_path, overrides=_moved_from)
             for sec in ('http', 'tcp', 'udp'):
                 s = config.get(sec, {})
                 old_routers = s.get('routers', {})
@@ -8124,7 +8128,7 @@ def save_entry():
         if _was_disabled:
             _stored_cf = cfg_filename if agent else (
                 os.path.basename(target_path) if (env.MULTI_CONFIG or ACTIVE_CONFIG_DIR) else '')
-            _others  = _other_configs(agent, cfg_filename if agent else target_path)
+            _others  = _other_configs(agent, cfg_filename if agent else target_path, overrides=_moved_from)
             _updated = _take_disabled_route(config, _snapshot, _seeded, protocol, router_name,
                                             service_name, _stored_cf, _others)
             if not agent:
@@ -8139,10 +8143,17 @@ def save_entry():
             _save_disabled_routes(load_settings(), disabled)
         if agent:
             _agent_write_config(agent, cfg_filename, config)
-            threading.Thread(target=lambda: _git_push_agent_if_enabled(agent, 'route save'), daemon=True).start()
         else:
             save_config(_strip_empty_sections(config), target_path)
             _register_config_path(target_path)
+        for _moved_name, _moved_cfg in _moved_from.items():
+            if agent:
+                _agent_write_config(agent, _moved_name, _moved_cfg)
+            else:
+                save_config(_strip_empty_sections(_moved_cfg), _moved_name)
+        if agent:
+            threading.Thread(target=lambda: _git_push_agent_if_enabled(agent, 'route save'), daemon=True).start()
+        else:
             threading.Thread(target=lambda: _git_push_if_enabled('route save'), daemon=True).start()
         add_notification('success', _i18n.lazy_gettext('Route %(name)s updated', name=svc_name) if is_edit
                          else _i18n.lazy_gettext('Route %(name)s created', name=svc_name))
