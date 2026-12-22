@@ -544,3 +544,66 @@ def test_raw_route_save_keeps_typed_templates(client):
     finally:
         DYNAMIC_PATH.write_text(original)
     assert 'rule: {{ env "R" }}{{ x } }}' in text, text
+
+
+NAMED = '''http:
+  routers:
+    plain:
+      rule: Host(`plain.example.com`)
+      service: plain-service
+    {{ env "P" }}-api:
+      rule: Host(`api.example.com`)
+      service: api-service
+  services:
+    plain-service:
+      loadBalancer:
+        servers:
+          - url: http://10.0.0.9:80
+    api-service:
+      loadBalancer:
+        servers:
+          - url: http://10.0.0.5:80
+'''
+
+
+@pytest.fixture
+def named_local(client, monkeypatch):
+    from conftest import DYNAMIC_PATH
+    original = DYNAMIC_PATH.read_text()
+    DYNAMIC_PATH.write_text(NAMED)
+    yield DYNAMIC_PATH
+    DYNAMIC_PATH.write_text(original)
+    settings_mod.update_settings(disabled_routes={})
+
+
+def _route_ids(client):
+    r = client.get('/api/routes')
+    assert r.status_code == 200
+    body = r.get_json()
+    apps = body.get('apps') if isinstance(body, dict) else body
+    return {a.get('name'): a.get('id') for a in apps or []}
+
+
+def test_templated_router_name_is_shown_as_written(client, named_local):
+    ids = _route_ids(client)
+    assert '{{ env "P" }}-api' in ids, ids
+    assert not any('__TM_' in str(i) for i in ids.values()), ids
+
+
+def test_templated_router_toggle_survives_a_new_process(client, named_local, monkeypatch):
+    rid = _route_ids(client)['{{ env "P" }}-api']
+    r = post_json(client, f'/api/routes/{rid}/toggle', {'enable': False})
+    assert r.status_code == 200, r.get_json()
+    assert '{{ env "P" }}-api' not in named_local.read_text()
+    assert not any('__TM_' in k for k in settings_mod.load_settings()['disabled_routes'])
+    monkeypatch.setattr(cfg_mod, '_TEMPLATE_NONCE', 'f' * 16)
+    r = post_json(client, f'/api/routes/{rid}/toggle', {'enable': True})
+    assert r.status_code == 200, r.get_json()
+    assert named_local.read_text() == NAMED
+
+
+def test_templated_router_raw_works_from_another_process(client, named_local, monkeypatch):
+    rid = _route_ids(client)['{{ env "P" }}-api']
+    monkeypatch.setattr(cfg_mod, '_TEMPLATE_NONCE', 'e' * 16)
+    r = client.get(f'/api/routes/{rid}/raw')
+    assert r.status_code == 200, r.get_json()
