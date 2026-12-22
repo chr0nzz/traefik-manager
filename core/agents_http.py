@@ -146,10 +146,15 @@ class AgentConfigs(dict):
         self.unreadable = {}
 
 
-def _agent_files(agent: dict) -> list:
+def _agent_listing(agent: dict) -> dict:
     resp = _agent_request(agent, 'GET', '/api/configs')
     resp.raise_for_status()
-    return [f for f in (resp.json() or {}).get('files') or [] if isinstance(f, dict)]
+    body = resp.json()
+    return body if isinstance(body, dict) else {}
+
+
+def _agent_files(agent: dict) -> list:
+    return [f for f in _agent_listing(agent).get('files') or [] if isinstance(f, dict)]
 
 
 def _agent_load_configs(agent: dict) -> dict:
@@ -172,9 +177,10 @@ def _agent_config_for_write(configs: dict, name: str) -> dict:
 
 
 def _agent_require_writable(agent: dict, filename: str):
-    files = _agent_files(agent)
+    listing = _agent_listing(agent)
+    files = [f for f in listing.get('files') or [] if isinstance(f, dict)]
     named = [f for f in files if f.get('name') == filename]
-    if not named and len(files) == 1:
+    if not named and len(files) == 1 and listing.get('single') is not False:
         named = files
     for f in named:
         config.load_config_text(f.get('content'), filename)

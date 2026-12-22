@@ -62,11 +62,15 @@ class _FakeAgent:
     def __init__(self, files):
         self.files = dict(files)
         self.writes = []
+        self.single = None
         self.static = 'entryPoints:\n  https:\n    address: ":443"\n'
 
     def request(self, agent, method, path, **kwargs):
         if path == '/api/configs' and method == 'GET':
-            return _Resp(body={'files': [{'name': n, 'content': c} for n, c in self.files.items()]})
+            body = {'files': [{'name': n, 'content': c} for n, c in self.files.items()]}
+            if self.single is not None:
+                body['single'] = self.single
+            return _Resp(body=body)
         if path == '/api/configs' and method == 'POST':
             body = kwargs.get('json') or {}
             self.files[body['name']] = body['content']
@@ -185,11 +189,24 @@ def test_direct_write_into_unreadable_file_is_refused(agent, bad):
     assert agent.files['bad.yml'] == bad
 
 
-def test_single_unreadable_file_refuses_writes_under_other_names(agent, bad):
+@pytest.mark.parametrize('single', [None, True])
+def test_single_unreadable_file_refuses_writes_under_other_names(agent, bad, single):
     agent.files.pop('plain.yml')
+    agent.single = single
     with pytest.raises(cfg_mod.ConfigUnreadable):
         agents_http._agent_write_config(AGENT, 'dynamic.yml', {'http': {'routers': {'x': {'rule': 'Host(`x`)'}}}})
     assert agent.files == {'bad.yml': bad}
+
+
+def test_directory_agent_with_one_unreadable_file_can_create_a_new_file(agent, bad):
+    agent.files.pop('plain.yml')
+    agent.single = False
+    agents_http._agent_write_config(AGENT, 'new.yml', {'http': {'routers': {'x': {'rule': 'Host(`x`)'}}}})
+    assert agent.files['bad.yml'] == bad
+    assert 'x:' in agent.files['new.yml']
+    with pytest.raises(cfg_mod.ConfigUnreadable):
+        agents_http._agent_write_config(AGENT, 'bad.yml', {'http': {'routers': {'x': {'rule': 'Host(`x`)'}}}})
+    assert agent.files['bad.yml'] == bad
 
 
 def test_route_delete_in_unreadable_file_leaves_it_alone(client, agent, bad):

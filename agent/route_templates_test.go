@@ -260,3 +260,23 @@ func TestAgentMergeWritesRefuseEveryUnreadableFile(t *testing.T) {
 		}
 	}
 }
+
+func TestConfigListSaysWhetherTheAgentUsesOneFile(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "dynamic.yml")
+	if err := os.WriteFile(file, []byte("http: {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for path, want := range map[string]bool{dir: false, file: true} {
+		a := &App{cfg: &Config{ConfigPath: path, BackupDir: t.TempDir()}}
+		rec := httptest.NewRecorder()
+		a.configsReadHandler(rec, httptest.NewRequest(http.MethodGet, "/api/configs", nil))
+		var body map[string]any
+		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+			t.Fatal(err)
+		}
+		if got, ok := body["single"].(bool); !ok || got != want {
+			t.Errorf("%s: single = %v, want %v", filepath.Base(path), body["single"], want)
+		}
+	}
+}

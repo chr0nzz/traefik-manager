@@ -275,7 +275,7 @@ func (a *App) configsReadHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		files = append(files, fileEntry{Name: filepath.Base(cfgPath), Content: string(data)})
 	}
-	jsonOK(w, map[string]any{"files": files})
+	jsonOK(w, map[string]any{"files": files, "single": !info.IsDir()})
 }
 
 func (a *App) configsWriteHandler(w http.ResponseWriter, r *http.Request) {
