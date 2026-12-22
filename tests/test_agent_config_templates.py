@@ -407,7 +407,7 @@ def test_template_scan_matches_the_regex_on_random_input():
         assert cfg_mod._template_spans(text, literals=True) == [m.span() for m in portable.finditer(text)], text
         sanitized, mapping = cfg_mod.sanitize_go_templates(text)
         assert list(mapping.values()) == template.findall(text), text
-        assert cfg_mod.show_go_templates(cfg_mod.hide_go_templates(text)) == text, text
+        assert cfg_mod.show_go_templates(cfg_mod.hide_go_templates(text, 'n0'), 'n0') == text, text
 
 
 @pytest.mark.parametrize('text', [
@@ -421,18 +421,39 @@ def test_template_scan_is_fast_on_long_input(text):
     import time
     started = time.monotonic()
     cfg_mod.sanitize_go_templates(text)
-    cfg_mod.show_go_templates(cfg_mod.hide_go_templates(text))
-    cfg_mod.show_go_templates_in({'a': [text]})
-    cfg_mod.hide_go_templates_in({'a': [text]})
+    cfg_mod.show_go_templates(cfg_mod.hide_go_templates(text, 'n0'), 'n0')
+    cfg_mod.show_go_templates_in({'a': [text]}, 'n0')
+    cfg_mod.hide_go_templates_in({'a': [text]}, 'n0')
     assert time.monotonic() - started < 1.0
+
+
+def _token(text, nonce='n0'):
+    return '__TM_TPL_' + nonce + '_' + text.encode('utf-8').hex() + '__'
 
 
 def test_only_template_or_escape_placeholders_decode():
     for text in ['x\nb: c', 'x', '{{ a }} b', '{{ a } }}', '{{ a }}\n{{ b }}', '__TM_TPL_41__', '\n']:
-        forged = _forged(text)
-        assert cfg_mod.show_go_templates('a: ' + forged) == 'a: ' + forged, text
+        for forged in (_forged(text), _token(text)):
+            assert cfg_mod.show_go_templates('a: ' + forged, 'n0') == 'a: ' + forged, text
     for text in ['{{ a }}', '{{\n a }}', '__TM_TPL_', '{{}}']:
-        assert cfg_mod.show_go_templates('a: ' + _forged(text)) == 'a: ' + text, text
+        assert cfg_mod.show_go_templates('a: ' + _token(text), 'n0') == 'a: ' + text, text
+        assert cfg_mod.show_go_templates('a: ' + _token(text, 'n1'), 'n0') == 'a: ' + _token(text, 'n1'), text
+        assert cfg_mod.show_go_templates('a: ' + _forged(text), 'n0') == 'a: ' + _forged(text), text
+
+
+@pytest.mark.parametrize('escaped', [
+    '\\x5f_TM_TPL_7b7b202e78207d7d__',
+    '_\\x5fTM_TPL_7b7b202e78207d7d__',
+    '\\u005f_TM_TPL_7b7b202e78207d7d__',
+    '__TM\\x5fTPL_7b7b202e78207d7d\\x5f_',
+])
+def test_placeholder_made_by_a_yaml_escape_stays_text(escaped):
+    raw = 'a: "' + escaped + '"\n'
+    data = cfg_mod.load_config_text(raw)
+    assert data['a'] == '__TM_TPL_7b7b202e78207d7d__', data
+    out = cfg_mod.dump_config_text(data)
+    assert '{{' not in out, out
+    assert cfg_mod.load_config_text(out)['a'] == '__TM_TPL_7b7b202e78207d7d__'
 
 
 LOCAL_TEMPLATED = '''http:
