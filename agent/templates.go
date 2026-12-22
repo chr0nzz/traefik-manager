@@ -91,6 +91,39 @@ func restoreTemplateStyle(n *yaml.Node) {
 	}
 }
 
+var templateSpanRe = regexp.MustCompile(`\{\{[^}]*\}\}`)
+
+func walkKeys(n *yaml.Node, fn func(*yaml.Node)) {
+	if n == nil || n.Kind == yaml.AliasNode {
+		return
+	}
+	if n.Kind == yaml.MappingNode {
+		for i := 0; i+1 < len(n.Content); i += 2 {
+			if n.Content[i].Kind == yaml.ScalarNode {
+				fn(n.Content[i])
+			}
+		}
+	}
+	for _, child := range n.Content {
+		walkKeys(child, fn)
+	}
+}
+
+func showTemplateKey(n *yaml.Node) {
+	if strings.Contains(n.Value, templateToken) {
+		n.Value = string(showTemplates([]byte(n.Value)))
+	}
+}
+
+func hideTemplateKey(n *yaml.Node) {
+	if strings.Contains(n.Value, "{{") {
+		n.Style = 0
+		n.Value = templateSpanRe.ReplaceAllStringFunc(n.Value, func(m string) string {
+			return templateToken + hex.EncodeToString([]byte(m)) + "__"
+		})
+	}
+}
+
 func unmarshalConfig(data []byte, out any) error {
 	var doc yaml.Node
 	if err := yaml.Unmarshal(hideTemplates(data), &doc); err != nil {
@@ -100,6 +133,7 @@ func unmarshalConfig(data []byte, out any) error {
 		return nil
 	}
 	walkScalars(&doc, markTemplateStyle)
+	walkKeys(&doc, showTemplateKey)
 	return doc.Decode(out)
 }
 
@@ -108,6 +142,7 @@ func marshalConfig(v any) ([]byte, error) {
 	if err := doc.Encode(v); err != nil {
 		return nil, err
 	}
+	walkKeys(&doc, hideTemplateKey)
 	walkScalars(&doc, restoreTemplateStyle)
 	out, err := yaml.Marshal(&doc)
 	if err != nil {

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -59,7 +60,7 @@ func rawSaveID(t *testing.T, a *App, id string, payload map[string]any) (int, ma
 	if err != nil {
 		t.Fatal(err)
 	}
-	req := httptest.NewRequest(http.MethodPost, "/api/routes/"+id+"/raw", strings.NewReader(string(encoded)))
+	req := httptest.NewRequest(http.MethodPost, "/api/routes/"+url.PathEscape(id)+"/raw", strings.NewReader(string(encoded)))
 	rec := httptest.NewRecorder()
 	a.routeRawSaveHandler(rec, req, id)
 	var body map[string]any
@@ -233,5 +234,35 @@ func TestAgentRawSaveWithPlaceholderTextAddsNoRouter(t *testing.T) {
 	}
 	if !strings.Contains(string(after), forged) {
 		t.Errorf("placeholder text was not kept:\n%s", after)
+	}
+}
+
+func TestAgentRawRouteByTemplatedName(t *testing.T) {
+	a, own, _ := templatedApp(t, templatedRouteYAML, "")
+	id := "dynamic.yml::" + `{{ env "EXTRA" }}-rtr`
+	rec := httptest.NewRecorder()
+	a.routeRawGetHandler(rec, httptest.NewRequest(http.MethodGet, "/api/routes/x/raw", nil), id)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET returned %d: %s", rec.Code, rec.Body.String())
+	}
+	var body map[string]any
+	json.Unmarshal(rec.Body.Bytes(), &body)
+	raw, _ := body["raw"].(string)
+	if !strings.Contains(raw, `{{ env "EXTRA" }}-rtr:`) || strings.Contains(raw, "__TM_TPL_") {
+		t.Fatalf("raw YAML:\n%s", raw)
+	}
+	code, resp := rawSaveID(t, a, id, map[string]any{"content": raw})
+	if code != http.StatusOK {
+		t.Fatalf("save returned %d: %v", code, resp)
+	}
+	after, _ := os.ReadFile(own)
+	text := string(after)
+	for _, want := range []string{"\n        {{ env \"EXTRA\" }}-rtr:\n", `rule: {{ env "PLEX_RULE" }}`, "plex-rtr:"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("saved file lost %q:\n%s", want, text)
+		}
+	}
+	if strings.Contains(text, "__TM_TPL_") || strings.Count(text, "-rtr:") != 2 {
+		t.Errorf("saved file:\n%s", text)
 	}
 }
