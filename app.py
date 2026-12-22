@@ -6834,8 +6834,7 @@ def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool)
                         svc = dict(config.get(prot, {}).get('services', {}).get(svc_name, {}))
                     else:
                         svc = dict(config.get(prot, {}).get('services', {}).pop(svc_name, {}))
-                    disabled[store_key] = {'protocol': prot, 'router': _cfg.show_go_templates_in(router),
-                                           'service': _cfg.show_go_templates_in(svc), 'configFile': fname}
+                    disabled[store_key] = {'protocol': prot, 'router': router, 'service': svc, 'configFile': fname}
                     _agent_write_config(agent, fname, config)
                     break
             else:
@@ -8103,10 +8102,7 @@ def save_entry():
             _others  = _other_configs(agent, cfg_filename if agent else target_path)
             _updated = _take_disabled_route(config, _snapshot, _seeded, protocol, router_name,
                                             service_name, _stored_cf, _others)
-            if agent:
-                _updated['router']  = _cfg.show_go_templates_in(_updated['router'])
-                _updated['service'] = _cfg.show_go_templates_in(_updated['service'])
-            else:
+            if not agent:
                 _tpl_map = _file_template_map(target_path)
                 _updated['router']  = _restore_go_templates(_updated['router'], _tpl_map)
                 _updated['service'] = _restore_go_templates(_updated['service'], _tpl_map)

@@ -274,13 +274,11 @@ def test_unparseable_agent_file_still_loads_empty(agent):
     assert json.dumps(A._agent_load_configs(AGENT)['plain.yml'])
 
 
-def test_restored_template_key_keeps_its_place():
+def test_template_key_loads_as_written_and_keeps_its_place():
     data = cfg_mod.load_config_text(ROUTES)
     routers = data['http']['routers']
-    hidden = next(k for k in routers if k.startswith('__TM_TPL_'))
-    pos = list(routers).index(hidden)
-    value = routers.pop(hidden)
-    routers.insert(pos, cfg_mod.show_go_templates(hidden), value)
+    assert list(routers) == ['app', 'quoted', '{{ env "PREFIX" }}-api', 'last']
+    assert not any('__TM_' in k for k in routers)
     assert cfg_mod.dump_config_text(data) == ROUTES
 
 
@@ -298,3 +296,146 @@ def test_agent_edit_of_disabled_route_stores_real_templates(client, agent):
     assert stored['router']['rule'] == '{{ env "APP_RULE2" }}', stored
     assert '{{ env "PREFIX" }}-api:' in agent.files['dynamic.yml']
     assert '__TM_' not in agent.files['dynamic.yml']
+
+
+def _forged(text):
+    return '__TM_TPL_' + text.encode('utf-8').hex() + '__'
+
+
+INJECTED = 'x`)\n    evil:\n      rule: Host(`evil.example.com`)\n      service: app-service\n    tail:\n      rule: Host(`y'
+
+
+def test_agent_route_save_with_placeholder_text_adds_no_router(client, agent):
+    rule = 'Host(`' + _forged(INJECTED) + '`)'
+    r = post_form(client, '/save', agent_id='a1', configFile='dynamic.yml', protocol='http',
+                  serviceName='extra', httpRule=rule, entryPoints=['https'],
+                  scheme='http', passHostHeader='true', certResolver=['__disabled__'],
+                  targetIp=['10.0.0.7'], targetPort=['80'])
+    assert r.status_code in (200, 302), r.get_data(as_text=True)[:400]
+    after = agent.files['dynamic.yml']
+    assert 'evil' not in after, after
+    routers = cfg_mod.load_config_text(after)['http']['routers']
+    assert set(routers) == set(cfg_mod.load_config_text(ROUTES)['http']['routers']) | {'extra'}, after
+    assert routers['extra']['rule'] == rule
+
+
+def test_agent_plugin_snippet_with_placeholder_text_adds_nothing(client, agent):
+    value = _forged('x\n    evil:\n      headers: {}\n  routers:\n    evil-rtr:\n      rule: Host(`e`)\n      service: s\n#')
+    snippet = 'http:\n  middlewares:\n    added:\n      plugin:\n        demo:\n          on: "' + value + '"\n'
+    r = post_json(client, '/api/plugins/install', dict(PLUGIN, server='a1', middleware_file='plain.yml',
+                                                       middleware_yaml=snippet))
+    body = r.get_json()
+    assert r.status_code == 200 and not body.get('warning'), body
+    after = agent.files['plain.yml']
+    assert 'evil' not in after, after
+    data = cfg_mod.load_config_text(after)
+    assert set(data['http']['middlewares']) == {'added'}, after
+    assert set(data['http']['routers']) == {'plain'}, after
+    assert data['http']['middlewares']['added']['plugin']['demo']['on'] == value
+
+
+@pytest.mark.parametrize('text', [
+    'a: ' + _forged('x\nb: c'),
+    'a: ' + _forged('{{ x }}'),
+    'a: ' + _forged('__TM_TPL_'),
+    'a: __TM_TPL_41{{ .x }}\n',
+    'a: __TM_TPL_{{ .x }}__\n',
+    'a: {{ .x }}TM_TPL_41__\n',
+    'a: __TM_TPL___TM_TPL_41__ __TM_TPL_zz__\n',
+])
+def test_placeholder_like_text_round_trips(text):
+    raw = text if text.endswith('\n') else text + '\n'
+    data = cfg_mod.load_config_text(raw)
+    assert list(data) == ['a']
+    assert cfg_mod.dump_config_text(data) == raw
+    data['b'] = data['a']
+    out = cfg_mod.dump_config_text(data)
+    assert list(cfg_mod.load_config_text(out)) == ['a', 'b'], out
+    assert cfg_mod.load_config_text(out)['b'] == data['a']
+
+
+def test_forged_placeholder_value_is_written_as_text():
+    data = cfg_mod.load_config_text(PLAIN)
+    data['http']['routers']['plain']['rule'] = _forged('x\n    evil:\n      rule: y')
+    out = cfg_mod.dump_config_text(data)
+    assert set(cfg_mod.load_config_text(out)['http']['routers']) == {'plain'}, out
+    assert cfg_mod.load_config_text(out)['http']['routers']['plain']['rule'] == data['http']['routers']['plain']['rule']
+
+
+LITERAL_ROUTES = ROUTES.replace('rule: {{ .LastRule }}', 'rule: Host(`' + _forged('{{ .Other }}') + '`)')
+LITERAL_LAST = LAST_BLOCK.replace('rule: {{ .LastRule }}', 'rule: Host(`' + _forged('{{ .Other }}') + '`)')
+
+
+def test_agent_toggle_keeps_literal_placeholder_text(client, agent):
+    agent.files['dynamic.yml'] = LITERAL_ROUTES
+    _toggle(client, 'dynamic.yml::last', False)
+    assert agent.files['dynamic.yml'] == _without(LITERAL_ROUTES, LITERAL_LAST, LAST_SERVICE)
+    stored = settings_mod.load_settings()['disabled_routes']['agent_a1::dynamic.yml::last']
+    assert stored['router']['rule'] == 'Host(`' + _forged('{{ .Other }}') + '`)'
+    _toggle(client, 'dynamic.yml::last', True)
+    assert agent.files['dynamic.yml'] == LITERAL_ROUTES
+
+
+def test_agent_edit_of_disabled_route_keeps_literal_placeholder_text(client, agent):
+    agent.files['dynamic.yml'] = LITERAL_ROUTES
+    _toggle(client, 'dynamic.yml::last', False)
+    r = post_form(client, '/save', agent_id='a1', configFile='dynamic.yml', protocol='http',
+                  isEdit='true', originalId='dynamic.yml::last', serviceName='last',
+                  httpRule='Host(`' + _forged('{{ .Other }}') + '`)', entryPoints=['https'], scheme='http',
+                  passHostHeader='true', certResolver=['__disabled__'],
+                  targetIp=['10.0.0.7'], targetPort=['80'], serviceRef='last-service')
+    assert r.status_code in (200, 302), r.get_data(as_text=True)[:400]
+    stored = settings_mod.load_settings()['disabled_routes']['agent_a1::dynamic.yml::last']
+    assert stored['router']['rule'] == 'Host(`' + _forged('{{ .Other }}') + '`)', stored
+    _toggle(client, 'dynamic.yml::last', True)
+    after = cfg_mod.load_config_text(agent.files['dynamic.yml'])
+    assert after['http']['routers']['last']['rule'] == 'Host(`' + _forged('{{ .Other }}') + '`)'
+    assert '{{ .Other }}' not in agent.files['dynamic.yml']
+
+
+QUOTED = 'a: "{{ .x }}"\nb: \'{{ .y }}\'\nc: {{ .z }}\nd: "pre {{ .w }} post"\n"{{ .k }}": 1\n'
+
+
+def test_quoted_template_values_keep_their_quotes():
+    assert cfg_mod.dump_config_text(cfg_mod.load_config_text(QUOTED)) == QUOTED
+
+
+def test_template_scan_matches_the_regex_on_random_input():
+    import random
+    import re
+    template = re.compile(r'\{\{[^}]*\}\}')
+    portable = re.compile(r'\{\{[^}]*\}\}|__TM_TPL_')
+    rng = random.Random(369)
+    pieces = ['{', '}', '{{', '}}', 'a', ' ', '\n', '_', '__TM_TPL_', 'TM_TPL', '"', '41__']
+    for _ in range(4000):
+        text = ''.join(rng.choice(pieces) for _ in range(rng.randint(0, 40)))
+        assert cfg_mod._template_spans(text) == [m.span() for m in template.finditer(text)], text
+        assert cfg_mod._template_spans(text, literals=True) == [m.span() for m in portable.finditer(text)], text
+        sanitized, mapping = cfg_mod.sanitize_go_templates(text)
+        assert list(mapping.values()) == template.findall(text), text
+        assert cfg_mod.show_go_templates(cfg_mod.hide_go_templates(text)) == text, text
+
+
+@pytest.mark.parametrize('text', [
+    '{' * 160000,
+    '{{' * 400000 + '}',
+    '{{ a }' * 150000,
+    '__TM_TPL_' + 'a' * 800000,
+    '__TM_TPL_a' * 80000,
+], ids=['braces', 'open-pairs', 'unclosed', 'long-hex', 'prefixes'])
+def test_template_scan_is_fast_on_long_input(text):
+    import time
+    started = time.monotonic()
+    cfg_mod.sanitize_go_templates(text)
+    cfg_mod.show_go_templates(cfg_mod.hide_go_templates(text))
+    cfg_mod.show_go_templates_in({'a': [text]})
+    cfg_mod.hide_go_templates_in({'a': [text]})
+    assert time.monotonic() - started < 1.0
+
+
+def test_only_template_or_escape_placeholders_decode():
+    for text in ['x\nb: c', 'x', '{{ a }} b', '{{ a } }}', '{{ a }}\n{{ b }}', '__TM_TPL_41__', '\n']:
+        forged = _forged(text)
+        assert cfg_mod.show_go_templates('a: ' + forged) == 'a: ' + forged, text
+    for text in ['{{ a }}', '{{\n a }}', '__TM_TPL_', '{{}}']:
+        assert cfg_mod.show_go_templates('a: ' + _forged(text)) == 'a: ' + text, text

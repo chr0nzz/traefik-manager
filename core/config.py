@@ -290,16 +290,62 @@ def same_api_origin(a: str, b: str) -> bool:
             and left.path.rstrip('/') == right.path.rstrip('/'))
 
 
+def _next_template(text, pos):
+    while True:
+        start = text.find('{{', pos)
+        if start < 0:
+            return -1, -1
+        close = text.find('}', start + 2)
+        if close < 0:
+            return -1, -1
+        if text.startswith('}', close + 1):
+            return start, close + 2
+        pos = close + 1
+
+
+def _template_spans(text, literals=False):
+    spans = []
+    pos = 0
+    tpl = _next_template(text, 0)
+    lit = text.find(_TPL_PREFIX) if literals else -1
+    while tpl[0] >= 0 or lit >= 0:
+        if 0 <= tpl[0] and (lit < 0 or tpl[0] < lit):
+            spans.append(tpl)
+            pos = tpl[1]
+        else:
+            spans.append((lit, lit + len(_TPL_PREFIX)))
+            pos = lit + len(_TPL_PREFIX)
+        if 0 <= tpl[0] < pos:
+            tpl = _next_template(text, pos)
+        if 0 <= lit < pos:
+            lit = text.find(_TPL_PREFIX, pos)
+    return spans
+
+
+def _replace_spans(text, fn, literals=False):
+    spans = _template_spans(text, literals)
+    if not spans:
+        return text
+    out = []
+    pos = 0
+    for start, end in spans:
+        out.append(text[pos:start])
+        out.append(fn(text[start:end]))
+        pos = end
+    out.append(text[pos:])
+    return ''.join(out)
+
+
 def sanitize_go_templates(raw):
     mapping = {}
     counter = [0]
 
-    def _replace(m):
+    def _replace(match):
         key = f'__TM_TEMPLATE_{counter[0]}__'
-        mapping[key] = m.group(0)
+        mapping[key] = match
         counter[0] += 1
         return key
-    return re.sub(r'\{\{[^}]*\}\}', _replace, raw), mapping
+    return _replace_spans(raw, _replace), mapping
 
 
 def restore_go_templates(obj, mapping, _seen=None):
@@ -326,40 +372,55 @@ def restore_go_templates(obj, mapping, _seen=None):
     return out
 
 
-_GO_TEMPLATE_RE = re.compile(r'\{\{[^}]*\}\}')
-_PORTABLE_HIDE_RE = re.compile(r'\{\{[^}]*\}\}|__TM_TPL_[0-9a-f]+__')
+_TPL_PREFIX = '__TM_TPL_'
 _PORTABLE_SHOW_RE = re.compile(r'__TM_TPL_([0-9a-f]+)__')
 
 
-def _portable_placeholder(m):
-    return '__TM_TPL_' + m.group(0).encode('utf-8').hex() + '__'
+def _portable_placeholder(text):
+    return _TPL_PREFIX + text.encode('utf-8').hex() + '__'
+
+
+def _is_template(text):
+    return len(text) >= 4 and text.startswith('{{') and text.endswith('}}') and '}' not in text[2:-2]
 
 
 def _portable_original(m):
     try:
-        return bytes.fromhex(m.group(1)).decode('utf-8')
+        decoded = bytes.fromhex(m.group(1)).decode('utf-8')
     except ValueError:
         return m.group(0)
+    if decoded == _TPL_PREFIX or _is_template(decoded):
+        return decoded
+    return m.group(0)
 
 
 def hide_go_templates(raw: str) -> str:
-    return _PORTABLE_HIDE_RE.sub(_portable_placeholder, raw)
+    return _replace_spans(raw, _portable_placeholder, literals=True)
 
 
 def show_go_templates(text: str) -> str:
     return _PORTABLE_SHOW_RE.sub(_portable_original, text)
 
 
-def _hide_scalar(value):
-    if not isinstance(value, str) or '{{' not in value:
-        return value
-    hidden = _GO_TEMPLATE_RE.sub(_portable_placeholder, value)
-    if hidden == value or type(value) is str:
-        return hidden
+def _same_type(value, text):
+    if text == value or type(value) is str:
+        return text
     try:
-        return type(value)(hidden)
+        return type(value)(text)
     except TypeError:
-        return hidden
+        return text
+
+
+def _hide_scalar(value):
+    if not isinstance(value, str) or ('{{' not in value and _TPL_PREFIX not in value):
+        return value
+    return _same_type(value, hide_go_templates(value))
+
+
+def _show_scalar(value):
+    if not isinstance(value, str) or _TPL_PREFIX not in value:
+        return value
+    return _same_type(value, show_go_templates(value))
 
 
 def _rename_keys(obj, renames):
@@ -379,26 +440,25 @@ def _rename_keys(obj, renames):
     obj.update(pairs)
 
 
-def hide_go_templates_in(obj, _seen=None):
+def _scalars_in(obj, fn, seen):
     if not isinstance(obj, (dict, list)):
-        return _hide_scalar(obj)
-    seen = set() if _seen is None else _seen
+        return fn(obj)
     if id(obj) in seen:
         return obj
     seen.add(id(obj))
     if isinstance(obj, list):
         for i, item in enumerate(obj):
-            hidden = hide_go_templates_in(item, seen)
-            if hidden is not item:
-                obj[i] = hidden
+            changed = _scalars_in(item, fn, seen)
+            if changed is not item:
+                obj[i] = changed
         return obj
     renames = []
     for pos, key in enumerate(list(obj.keys())):
         value = obj[key]
-        hidden = hide_go_templates_in(value, seen)
-        if hidden is not value:
-            obj[key] = hidden
-        new_key = _hide_scalar(key)
+        changed = _scalars_in(value, fn, seen)
+        if changed is not value:
+            obj[key] = changed
+        new_key = fn(key)
         if new_key != key:
             renames.append((pos, key, new_key))
     if renames:
@@ -406,29 +466,19 @@ def hide_go_templates_in(obj, _seen=None):
     return obj
 
 
-def show_go_templates_in(obj, _seen=None):
-    if isinstance(obj, str):
-        return show_go_templates(obj)
-    if not isinstance(obj, (dict, list)):
-        return obj
-    seen = {} if _seen is None else _seen
-    if id(obj) in seen:
-        return seen[id(obj)]
-    if isinstance(obj, dict):
-        out = {}
-        seen[id(obj)] = out
-        for k, v in obj.items():
-            out[show_go_templates_in(k, seen)] = show_go_templates_in(v, seen)
-        return out
-    out = []
-    seen[id(obj)] = out
-    out.extend(show_go_templates_in(item, seen) for item in obj)
-    return out
+def hide_go_templates_in(obj):
+    return _scalars_in(obj, _hide_scalar, set())
+
+
+def show_go_templates_in(obj):
+    return _scalars_in(obj, _show_scalar, set())
 
 
 def load_config_text(raw) -> dict:
     data = yaml.load(hide_go_templates(raw if isinstance(raw, str) else ''))
-    return normalize_empty_sections(data) if data and isinstance(data, dict) else {}
+    if not data or not isinstance(data, dict):
+        return {}
+    return normalize_empty_sections(show_go_templates_in(data))
 
 
 def dump_config_text(data) -> str:
