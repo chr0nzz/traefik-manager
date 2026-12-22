@@ -8105,11 +8105,6 @@ def save_entry():
                 _merge_service(config['udp']['services'], service_name, _udp_lb, 'address', '',
                                managed_backends=_udp_managed)
 
-        for _moved_name, _moved_cfg in _moved_from.items():
-            if agent:
-                _agent_write_config(agent, _moved_name, _moved_cfg)
-            else:
-                save_config(_strip_empty_sections(_moved_cfg), _moved_name)
         if _ledger_changed:
             _save_edit_dicts(managed_middlewares=_ledger)
         if _was_disabled:
@@ -8130,10 +8125,17 @@ def save_entry():
             _save_disabled_routes(load_settings(), disabled)
         if agent:
             _agent_write_config(agent, cfg_filename, config)
-            threading.Thread(target=lambda: _git_push_agent_if_enabled(agent, 'route save'), daemon=True).start()
         else:
             save_config(_strip_empty_sections(config), target_path)
             _register_config_path(target_path)
+        for _moved_name, _moved_cfg in _moved_from.items():
+            if agent:
+                _agent_write_config(agent, _moved_name, _moved_cfg)
+            else:
+                save_config(_strip_empty_sections(_moved_cfg), _moved_name)
+        if agent:
+            threading.Thread(target=lambda: _git_push_agent_if_enabled(agent, 'route save'), daemon=True).start()
+        else:
             threading.Thread(target=lambda: _git_push_if_enabled('route save'), daemon=True).start()
         add_notification('success', _i18n.lazy_gettext('Route %(name)s updated', name=svc_name) if is_edit
                          else _i18n.lazy_gettext('Route %(name)s created', name=svc_name))

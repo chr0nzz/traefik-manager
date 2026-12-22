@@ -158,7 +158,7 @@ def test_a_valid_move_still_moves_the_route(box):
     r = _move(box)
     assert r.status_code < 400, r.get_data(as_text=True)[:300]
     if mode == 'agent':
-        assert writes == ['a.yml', 'b.yml'], writes
+        assert writes == ['b.yml', 'a.yml'], writes
 
 
 SAME_NAME = '''http:
@@ -193,3 +193,28 @@ def test_a_move_onto_a_same_named_route_frees_the_service_only_it_used(box):
     assert 'common' not in services and 'keep-service' in services, services
     assert get('b.yml')['http']['routers']['web']['service'] == 'keep-service'
     assert not (get('a.yml').get('http') or {}).get('routers')
+
+
+def test_a_failed_target_write_keeps_the_source_file(box, monkeypatch):
+    import app as A
+    client, agent_id, snapshot, writes, mode = box[:5]
+    get = box[6]
+    if mode == 'agent':
+        real = A._agent_write_config
+
+        def _refuse(agent, name, cfg):
+            if name == 'b.yml':
+                raise RuntimeError('agent refused the write')
+            return real(agent, name, cfg)
+        monkeypatch.setattr(A, '_agent_write_config', _refuse)
+    else:
+        real = A.save_config
+
+        def _refuse(data, path=None):
+            if str(path).endswith('b.yml'):
+                raise OSError('disk full')
+            return real(data, path)
+        monkeypatch.setattr(A, 'save_config', _refuse)
+    r = _move(box)
+    assert r.status_code >= 500 or r.status_code == 302, r.status_code
+    assert 'web' in (get('a.yml').get('http') or {}).get('routers', {}), get('a.yml')
