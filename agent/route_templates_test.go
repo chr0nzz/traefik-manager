@@ -235,3 +235,28 @@ func TestAgentRawSaveWithPlaceholderTextAddsNoRouter(t *testing.T) {
 		t.Errorf("placeholder text was not kept:\n%s", after)
 	}
 }
+
+func TestAgentMergeWritesRefuseEveryUnreadableFile(t *testing.T) {
+	content := "http:\n  routers:\n    plex-rtr:\n      rule: Host(`a`)\n      service: plex-svc\n" +
+		"  services:\n    plex-svc:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n"
+	for name, bad := range map[string]string{
+		"list":      "- http:\n    routers: {}\n",
+		"scalar":    "keep everything here\n",
+		"duplicate": "http:\n  routers:\n    keep:\n      service: s\n    keep:\n      service: t\n",
+	} {
+		a, own, shared := templatedApp(t, bad, bad)
+		if code, _ := rawSaveID(t, a, "dynamic.yml::plex-rtr", map[string]any{"content": content}); code == http.StatusOK {
+			t.Errorf("%s: raw save into the file returned 200", name)
+		}
+		err := a.writeSharedDefinitions([]sharedChange{{Path: shared, File: "shared.yml",
+			Dep: routeDep{"http", "middlewares", "m"}, Value: map[string]any{}}})
+		if err == nil {
+			t.Errorf("%s: shared write did not fail", name)
+		}
+		for _, p := range []string{own, shared} {
+			if after, _ := os.ReadFile(p); string(after) != bad {
+				t.Errorf("%s: %s was rewritten:\n%s", name, filepath.Base(p), after)
+			}
+		}
+	}
+}
