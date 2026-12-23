@@ -64,6 +64,8 @@ Before each push, Traefik Manager fetches and resets the local clone to the remo
 
 If there are no changes since the last push (the files are identical), no commit is created.
 
+The `dynamic/` and `static/` folders of the repository belong to Traefik Manager. Every file it pushes is stored there as a regular file with its content, also when your own config file is a symbolic link. If one of these names is taken by something else in the repository, the push stops and names it.
+
 ---
 
 ## Manual commits with a message

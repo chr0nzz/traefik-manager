@@ -1591,6 +1591,9 @@ func gitPin(raw, sshBase string) ([]string, bool) {
 		return nil, false
 	}
 	if lit, err := netip.ParseAddr(host); err == nil {
+		if lit.Zone() != "" {
+			return nil, false
+		}
 		if scheme == "ssh" {
 			return []string{"-c", "core.sshCommand=" + sshBase + " -o HostName=" + lit.String()}, true
 		}
@@ -2002,8 +2005,6 @@ func (a *App) gitPush(action string, customMsg string) error {
 	if err != nil {
 		return fmt.Errorf("repo init failed: %w", err)
 	}
-	dynDir := filepath.Join(repoDir, "dynamic")
-	staticDir := filepath.Join(repoDir, "static")
 
 	ts := time.Now().Format("2006-01-02 15:04:05")
 	msg := strings.NewReplacer("{action}", action, "{timestamp}", ts).Replace(a.cfg.GitBackupCommitMsg)
@@ -2015,21 +2016,15 @@ func (a *App) gitPush(action string, customMsg string) error {
 	var errOut string
 	for attempt := 0; attempt < 2; attempt++ {
 		_, _, frc := a.gitRunEnv(append(append([]string{}, pin...), "fetch", "origin", a.cfg.GitBackupBranch), repoDir, force, creds)
-		if frc == 0 {
-			a.gitRun([]string{"reset", "--hard", "FETCH_HEAD"}, repoDir)
+		waiting, err := a.gitCommit(repoDir, msg, frc == 0)
+		if err != nil {
+			return err
 		}
-		a.gitStage(dynDir, staticDir)
-		a.gitRun([]string{"add", "-A"}, repoDir)
-		_, _, rc := a.gitRun([]string{"diff", "--cached", "--quiet"}, repoDir)
-		if rc == 0 {
+		if !waiting {
 			return nil
 		}
-		var commitErr string
-		_, commitErr, rc = a.gitRun([]string{"commit", "-m", msg}, repoDir)
-		if rc != 0 {
-			return fmt.Errorf("commit failed: %s", commitErr)
-		}
-		_, errOut, rc = a.gitRunEnv(append(append([]string{}, pin...), "push", "-u", "origin", a.cfg.GitBackupBranch), repoDir, force, creds)
+		var rc int
+		_, errOut, rc = a.gitRunEnv(append(append(append([]string{}, pin...), "push"), pushTarget(a.cfg.GitBackupBranch)...), repoDir, force, creds)
 		if rc == 0 {
 			log.Printf("git backup pushed: %s", msg)
 			return nil
@@ -2042,33 +2037,96 @@ func (a *App) gitPush(action string, customMsg string) error {
 	return fmt.Errorf("push failed: %s", errOut)
 }
 
-func (a *App) gitStage(dynDir, staticDir string) {
-	os.MkdirAll(dynDir, 0o755)
-	os.MkdirAll(staticDir, 0o755)
+func pushTarget(branch string) []string {
+	return []string{"origin", "HEAD:refs/heads/" + branch}
+}
+
+func (a *App) gitCommit(repoDir, msg string, fetched bool) (bool, error) {
+	a.gitMu.Lock()
+	defer a.gitMu.Unlock()
+	if fetched {
+		a.gitRun([]string{"reset", "--hard", "FETCH_HEAD"}, repoDir)
+	}
+	if err := a.gitStage(filepath.Join(repoDir, "dynamic"), filepath.Join(repoDir, "static")); err != nil {
+		return false, fmt.Errorf("commit failed: %w", err)
+	}
+	if _, errOut, rc := a.gitRun([]string{"add", "-A"}, repoDir); rc != 0 {
+		return false, fmt.Errorf("commit failed: %s", errOut)
+	}
+	if _, _, rc := a.gitRun([]string{"diff", "--cached", "--quiet"}, repoDir); rc == 0 {
+		if fetched {
+			return false, nil
+		}
+		_, _, rc := a.gitRun([]string{"rev-parse", "--verify", "--quiet", "HEAD"}, repoDir)
+		return rc == 0, nil
+	}
+	if _, errOut, rc := a.gitRun([]string{"commit", "-m", msg}, repoDir); rc != 0 {
+		return false, fmt.Errorf("commit failed: %s", errOut)
+	}
+	return true, nil
+}
+
+func cloneFolder(path string) error {
+	if info, err := os.Lstat(path); err == nil && info.Mode()&os.ModeSymlink != 0 {
+		if err := os.Remove(path); err != nil {
+			return err
+		}
+	}
+	return os.MkdirAll(path, 0o755)
+}
+
+func cloneWrite(path string, data []byte) error {
+	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if err != nil {
+		return err
+	}
+	_, err = f.Write(data)
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	return err
+}
+
+func (a *App) gitStage(dynDir, staticDir string) error {
+	for _, dir := range []string{dynDir, staticDir} {
+		if err := cloneFolder(dir); err != nil {
+			return err
+		}
+	}
 	stores := map[string]bool{}
 	for _, p := range acmeJSONPaths(a.cfg.ACMEJSONPath) {
 		stores[filepath.Base(p)] = true
 	}
-	copyFile := func(src, destDir string) {
-		if data, err := os.ReadFile(src); err == nil {
-			os.WriteFile(filepath.Join(destDir, filepath.Base(src)), data, 0o644)
+	copyFile := func(src, destDir string) error {
+		data, err := os.ReadFile(src)
+		if err != nil {
+			return nil
 		}
+		return cloneWrite(filepath.Join(destDir, filepath.Base(src)), data)
 	}
 	if info, err := os.Stat(a.cfg.ConfigPath); err == nil {
 		if info.IsDir() {
 			entries, _ := os.ReadDir(a.cfg.ConfigPath)
 			for _, e := range entries {
 				if !e.IsDir() && dynamicConfigName(e.Name()) && !stores[e.Name()] {
-					copyFile(filepath.Join(a.cfg.ConfigPath, e.Name()), dynDir)
+					if err := copyFile(filepath.Join(a.cfg.ConfigPath, e.Name()), dynDir); err != nil {
+						return err
+					}
 				}
 			}
 		} else if !stores[filepath.Base(a.cfg.ConfigPath)] {
-			copyFile(a.cfg.ConfigPath, dynDir)
+			if err := copyFile(a.cfg.ConfigPath, dynDir); err != nil {
+				return err
+			}
 		}
 	}
 	if a.cfg.StaticConfigPath != "" {
-		copyFile(a.cfg.StaticConfigPath, staticDir)
+		return copyFile(a.cfg.StaticConfigPath, staticDir)
 	}
+	return nil
 }
 
 func yamlFileName(name string) bool {

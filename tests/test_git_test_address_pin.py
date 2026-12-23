@@ -600,3 +600,9 @@ def test_unwritable_askpass_runs_without_credentials(monkeypatch, tmp_path):
     monkeypatch.setattr(git_mod.subprocess, 'run', lambda cmd, **k: seen.append(k['env']) or subprocess.CompletedProcess(cmd, 1, '', ''))
     git_mod._git_run(['ls-remote'], cwd=str(tmp_path), credentials={'username': 'u', 'token': 'T', 'url': 'https://h/r'})
     assert seen[0]['GIT_ASKPASS'] == '' and 'GIT_ASKPASS_PASS' not in seen[0]
+
+
+@pytest.mark.parametrize('url', ['ssh://git@[2001:db8::1%a;b]/r.git', 'ssh://git@[2001:db8::1%3]/r.git',
+                                 'https://[2001:db8::1%eth0]/r.git', 'git://[2001:db8::1%eth0]/r.git'])
+def test_only_plain_addresses_are_pinned(url):
+    assert reach.git_pin(url) is None

@@ -82,11 +82,16 @@ def test_the_live_scan_uses_the_same_rule():
         'the glob must go through the same exclusion the tests cover'
 
 
-def test_the_push_refuses_our_own_files_even_if_listed():
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    with open(os.path.join(root, 'core', 'git.py'), encoding='utf-8') as fh:
-        src = fh.read()
-    body = src[src.index('for p in env.CONFIG_PATHS:'):]
-    assert 'env.is_own_state(p)' in body, \
+def test_the_push_refuses_our_own_files_even_if_listed(monkeypatch, tmp_path):
+    from core import env, git
+    listed = tmp_path / 'dynamic.yml'
+    listed.write_text('http: {}\n')
+    own = [env.SETTINGS_PATH, env.AGENTS_PATH]
+    monkeypatch.setattr(env, 'ACTIVE_CONFIG_DIR', '')
+    monkeypatch.setattr(env, 'CONFIG_PATHS', [*own, str(listed)])
+    clone = tmp_path / 'clone'
+    clone.mkdir()
+    git._stage_configs(str(clone))
+    assert os.path.exists(env.SETTINGS_PATH)
+    assert os.listdir(clone / 'dynamic') == ['dynamic.yml'], \
         'a hand written CONFIG_PATHS could still list manager.yml, so the push needs its own guard'
-    assert body.index('is_own_state') < body.index('shutil.copy2'), 'the guard must come before the copy'

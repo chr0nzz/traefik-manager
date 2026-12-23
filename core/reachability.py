@@ -142,6 +142,8 @@ def git_pin(url: str, ssh_base: str = 'ssh'):
     except ValueError:
         literal = None
     if literal is not None:
+        if getattr(literal, 'scope_id', None) is not None:
+            return None
         if parsed.scheme == 'ssh':
             return [f'core.sshCommand={ssh_base} -o HostName={literal}']
         return []

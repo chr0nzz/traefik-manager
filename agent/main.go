@@ -66,6 +66,7 @@ type App struct {
 	keys       *keyStore
 	events     *eventLog
 	cfgMu      sync.Mutex
+	gitMu      sync.Mutex
 }
 
 func buildCSClient(cfg *Config) *http.Client {
