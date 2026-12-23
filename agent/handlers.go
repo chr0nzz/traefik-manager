@@ -1995,7 +1995,7 @@ func (a *App) gitPush(action string, customMsg string) error {
 			return nil
 		}
 		var rc int
-		_, errOut, rc = a.gitRunEnv(append(append([]string{}, pin...), "push", "-u", "origin", a.cfg.GitBackupBranch), repoDir, force, creds)
+		_, errOut, rc = a.gitRunEnv(append(append(append([]string{}, pin...), "push"), pushTarget(a.cfg.GitBackupBranch)...), repoDir, force, creds)
 		if rc == 0 {
 			log.Printf("git backup pushed: %s", msg)
 			return nil
@@ -2006,6 +2006,10 @@ func (a *App) gitPush(action string, customMsg string) error {
 		errOut = strings.ReplaceAll(errOut, token, "***")
 	}
 	return fmt.Errorf("push failed: %s", errOut)
+}
+
+func pushTarget(branch string) []string {
+	return []string{"origin", "HEAD:refs/heads/" + branch}
 }
 
 func (a *App) gitCommit(repoDir, msg string, fetched bool) (bool, error) {
