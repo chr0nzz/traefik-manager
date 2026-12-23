@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-22 11:47-0500\n"
+"POT-Creation-Date: 2026-12-22 23:39-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -296,6 +296,10 @@ msgid ""
 msgstr "%(original)s 匹配多个配置文件，因此无法安全恢复此备份"
 
 #, python-format
+msgid "%(path)s holds certificates or keys"
+msgstr ""
+
+#, python-format
 msgid "%(path)s is a directory, not a file"
 msgstr "%(path)s 是目录，而不是文件"
 
@@ -310,6 +314,10 @@ msgstr "%(path)s 不是 .json 文件或目录"
 #, python-format
 msgid "%(path)s is not a .yml, .yaml or .toml file"
 msgstr "%(path)s 不是 .yml、.yaml 或 .toml 文件"
+
+#, python-format
+msgid "%(path)s is not a GeoIP database"
+msgstr ""
 
 #, python-format
 msgid "%(path)s is not an existing file"
@@ -5105,6 +5113,10 @@ msgstr "通用 JSON"
 #, python-format
 msgid "GeoIP database is out of date and could not be updated: %(error)s"
 msgstr "GeoIP 数据库已过期且无法更新：%(error)s"
+
+#, python-format
+msgid "GeoIP database path: %(problem)s"
+msgstr ""
 
 #, python-format
 msgid "GeoIP database updated (DB-IP %(db_month)s)"

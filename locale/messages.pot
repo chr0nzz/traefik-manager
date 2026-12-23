@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-22 11:47-0500\n"
+"POT-Creation-Date: 2026-12-22 23:39-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -301,6 +301,10 @@ msgid ""
 msgstr ""
 
 #, python-format
+msgid "%(path)s holds certificates or keys"
+msgstr ""
+
+#, python-format
 msgid "%(path)s is a directory, not a file"
 msgstr ""
 
@@ -314,6 +318,10 @@ msgstr ""
 
 #, python-format
 msgid "%(path)s is not a .yml, .yaml or .toml file"
+msgstr ""
+
+#, python-format
+msgid "%(path)s is not a GeoIP database"
 msgstr ""
 
 #, python-format
@@ -5003,6 +5011,10 @@ msgstr ""
 
 #, python-format
 msgid "GeoIP database is out of date and could not be updated: %(error)s"
+msgstr ""
+
+#, python-format
+msgid "GeoIP database path: %(problem)s"
 msgstr ""
 
 #, python-format

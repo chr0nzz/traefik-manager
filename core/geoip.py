@@ -21,8 +21,7 @@ def _geoip_enabled() -> bool:
 
 
 def _geoip_db_path() -> str:
-    s = settings_mod.load_settings()
-    return (s.get('geoip_db_path') or '').strip() or os.environ.get('GEOIP_DB_PATH', '').strip() or os.path.join(env.GEOIP_DIR, 'dbip-country-lite.mmdb')
+    return settings_mod.get_geoip_db_path() or os.path.join(env.GEOIP_DIR, 'dbip-country-lite.mmdb')
 
 
 def _geoip_reader():

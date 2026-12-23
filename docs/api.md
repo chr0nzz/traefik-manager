@@ -874,6 +874,8 @@ Enable GeoIP and set the database path. Omitted keys keep their current value.
 { "geoip_enabled": true, "geoip_db_path": "/app/config/geoip/dbip-city-lite.mmdb" }
 ```
 
+`400` for a changed `geoip_db_path` that is [not allowed](geoip.md#allowed-paths).
+
 Returns `{ "success": true, "status": { } }` carrying the same payload as `GET /api/geoip/status`.
 
 ---
