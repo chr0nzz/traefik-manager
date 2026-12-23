@@ -4,7 +4,7 @@ const LG_CACHE_LINES = 1000;
 let _logCountryFilter = '';
 let _logParsed  = [];
 let _logRows    = [];
-let _logFacet   = { status:'', method:'', domain:'', path:'', ip:'', ipclass:'', service:'', router:'', provider:'', dur:'' };
+let _logFacet   = { status:'', method:'', domain:'', path:'', ip:'', ipclass:'', service:'', router:'', provider:'', dur:'', pq:'' };
 let _lgBound    = false;
 let _lgStamp    = 0;
 let _lgAgeTimer = null;
@@ -25,7 +25,12 @@ function _lgCleanSteps(steps) {
 }
 
 let LG_LINE_STEPS = _lgCleanSteps(window.TM_LOG_LINE_STEPS);
-_currentLogLines = LG_LINE_STEPS[0];
+_currentLogLines = _lgSavedLines();
+
+function _lgSavedLines() {
+    const saved = Number(typeof tmPref === 'function' ? tmPref('logLines') : NaN);
+    return LG_LINE_STEPS.includes(saved) ? saved : LG_LINE_STEPS[0];
+}
 
 function _lgPaintSteps() {
     const box = document.getElementById('logLineSteps');
@@ -54,6 +59,7 @@ function lgSetLineSteps(steps) {
 
 function setLogLines(n) {
     _currentLogLines = n;
+    if (typeof tmSetPref === 'function') tmSetPref('logLines', n);
     LG_LINE_STEPS.forEach(v => {
         document.getElementById('log-' + v)?.classList.toggle('active-http', v === n);
     });
@@ -254,6 +260,7 @@ function parseLogLine(raw) {
                     serviceUrl: j.ServiceURL || j.ServiceAddr || '',
                     retries: Number(j.RetryAttempts) || 0,
                     tls: j.TLSVersion || '',
+                    tlsCurve: j.TLSCurve || '',
                     durMs: isFinite(durNs) ? durNs / 1e6 : null,
                     duration: _fmtLogDuration(isFinite(durNs) ? durNs : 0),
                     raw
@@ -269,12 +276,12 @@ function parseLogLine(raw) {
         domain: '', scheme: '', ep: '',
         router: full[7] === '-' ? '' : full[7], service: '',
         serviceUrl: full[8] === '-' ? '' : full[8],
-        retries: 0, tls: '', durMs: _lgParseDur(full[9]), duration: full[9], raw };
+        retries: 0, tls: '', tlsCurve: '', durMs: _lgParseDur(full[9]), duration: full[9], raw };
     const basic = raw.match(/^(\S+) \S+ \S+ \[([^\]]+)\] "(\S+) (\S+)[^"]*" (\d+|-) (\S+)/);
     if (basic) return { format:'genericclf', ip:basic[1], date:basic[2], method:basic[3], path:basic[4],
         status: parseInt(basic[5]) || 0, origin: null, size: basic[6],
         domain: '', scheme: '', ep: '', router: '', service: '', serviceUrl: '',
-        retries: 0, tls: '', durMs: null, duration: '', raw };
+        retries: 0, tls: '', tlsCurve: '', durMs: null, duration: '', raw };
     return null;
 }
 
@@ -405,6 +412,8 @@ function _lgFacetHit(k, v, e) {
         case 'service':  return e.service === v;
         case 'router':   return e.router === v;
         case 'provider': return _lgProvider(e.service || e.router) === v;
+        case 'pq':       if (!e.tlsCurve) return false;
+                         return v === 'pq' ? tlsCurveIsPq(e.tlsCurve) : !tlsCurveIsPq(e.tlsCurve);
         case 'dur':      if (e.durMs == null) return false;
                          return v === 'held' ? _lgHeldOpen(e) : (!_lgHeldOpen(e) && _lgDurBand(e.durMs) === v);
     }
@@ -867,6 +876,7 @@ function renderLogStats(visible, meta) {
     cards.push(_lgPathsCard(rows, total));
     cards.push(_lgClientsCard(rows, total));
     cards.push(_lgServicesCard(rows, total, isJson));
+    cards.push(_lgPqCard(rows, isJson));
 
     const verdict = _lgVerdict({ health, total, s4, s5, slow, codeRank, rows, spanMs, meta, maxDur, retries });
     const failPanel = _lgFailPanel(rows, total);
@@ -1220,6 +1230,54 @@ function _lgClientsCard(rows, total) {
     });
 }
 
+function _lgPqCard(rows, isJson) {
+    const share = pqShare(rows);
+    if (!share.tls) {
+        const sel = _lgSelected();
+        const withTls = rows.some(e => e.tls);
+        const note = sel
+            ? th('The requests selected right now carry no TLS curve. Clear the filters to measure the whole window.')
+            : !isJson
+                ? th('Only the JSON access log records the key exchange. Set {accesslog_format_json} in the static config.', { accesslog_format_json: tmHtml(`<code>accessLog.format: json</code>`) })
+                : withTls
+                    ? th('These lines carry no {tlscurve}. Traefik writes it from 3.8.3 on.', { tlscurve: tmHtml(`<code>TLSCurve</code>`) })
+                    : th('No TLS request in this window.');
+        return _lgCard({
+            key: 'pq', cls: 'lg-blind', accent: 'var(--purple)', ic: 'ph-fill ph-shield-check', title: t('Post-quantum'),
+            go: sel ? 'clear=all' : (!isJson ? 'cfg=accesslog' : ''), goLabel: sel ? tc('button', 'Clear') : t('Static Config'),
+            goTip: sel ? t('Clear every filter and the search box') : t('Open the Static Config tab'),
+            total: '-', flags: _lgOk(sel ? t('none in selection') : t('not logged'), 'ph-bold ph-info'),
+            sub: _lgSub(th('share of TLS requests with a post-quantum key exchange')),
+            body: '<p class="lg-note">' + note + '</p>'
+        });
+    }
+    const classicRows = rows.filter(e => e.tlsCurve && !tlsCurveIsPq(e.tlsCurve));
+    const flags = share.classic
+        ? [_lgFlag({ cls: 'd-warn', ic: 'ph-bold ph-shield-warning', n: share.classic, label: tc('label', 'classic'),
+            phrase: b => thn('{n} classic', '{n} classic', share.classic, { n: b }),
+            go: _lgSpec({ pq: 'classic' }),
+            tip: tn('{n} TLS request used a classic key exchange. Click to filter to them.', '{n} TLS requests used a classic key exchange. Click to filter to them.', share.classic, { n: _sdNum(share.classic) }) })]
+        : [_lgOk(t('all post-quantum'))];
+    const curves = _lgRank(rows.filter(e => e.tlsCurve), e => e.tlsCurve);
+    const top = curves.slice().sort((a, b) => b.n - a.n)[0];
+    const sub = _lgSub(th('{pq} of {tls} TLS requests', { pq: tmHtml('<b>' + _sdNum(share.pq) + '</b>'), tls: _sdNum(share.tls) }),
+        top ? _esc(top.key) : '');
+    const list = _lgRank(classicRows, e => e.router, e => _lgProvider(e.router));
+    const built = list.length ? _lgRankBody(list, {
+        total: share.tls, noun: 'routers',
+        facet: o => ({ router: o.key, pq: 'classic' }),
+        label: o => _sdShort(o.key)
+    }) : { body: '', tail: '' };
+    return _lgCard({
+        key: 'pq', accent: 'var(--purple)', ic: 'ph-fill ph-shield-check', title: t('Post-quantum'),
+        health: share.classic ? 'warn' : 'up',
+        go: share.classic ? _lgSpec({ pq: 'classic' }) : _lgSpec({ pq: 'pq' }), goLabel: share.classic ? t('Classic') : t('Show'),
+        goTip: share.classic ? t('Filter the log list to requests with a classic key exchange') : t('Filter the log list to post-quantum requests'),
+        total: share.pct + '%', flags: flags.join(''), sub: sub,
+        body: built.body, tail: built.tail
+    });
+}
+
 function _lgServicesCard(rows, total, isJson) {
     const useRouter = !isJson;
     const list = _lgRank(rows, e => (useRouter ? e.router : e.service), e => _lgProvider(useRouter ? e.router : e.service));
@@ -1443,6 +1501,7 @@ function openLogDetail(e) {
         ...(e.origin != null && e.origin !== e.status ? [[t('Origin Status'), t('{origin} {lgStatusName} (Traefik answered {status} itself)', { origin: e.origin, lgStatusName: _lgStatusName(e.origin), status: e.status })]] : []),
         ...(e.retries ? [[t('Retry Attempts'), String(e.retries)]] : []),
         ...(e.tls ? [['TLS', e.tls]] : []),
+        ...(e.tlsCurve ? [[t('TLS curve'), e.tlsCurve]] : []),
         ...(e.router ? [[tc('label', 'Router'), e.router]] : []),
         ...(e.service ? [[tc('label', 'Service'), e.service]] : []),
         ...(e.serviceUrl && e.serviceUrl !== '-' ? [[t('Backend URL'), e.serviceUrl]] : []),

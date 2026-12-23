@@ -272,6 +272,7 @@
                                     <span class="tm-info-btn" data-tip="{{ _('Traefik 3.7.22+ or 3.8.2+. The key exchanges Traefik offers the backend, e.g. X25519MLKEM768. Leave empty to use Traefik defaults. Adds curvePreferences via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
                                 </div>
                                 <textarea name="stCurvePreferences" id="stCurvePreferences" class="input-field font-mono text-xs" rows="2" placeholder="X25519MLKEM768&#10;X25519" spellcheck="false" style="resize:vertical" disabled></textarea>
+                                <div class="pq-bar" data-pq-min="stMinVersion" data-pq-max="stMaxVersion" data-pq-curves="stCurvePreferences" data-pq-who="backends"></div>
                             </div>
                             <p id="stTlsWarn" class="text-xs" style="display:none;color:var(--yellow, #d4a017)"><i class="ph-bold ph-warning"></i> {{ _('Backends without TLS 1.3 or a post-quantum key exchange are refused.') }}</p>
                         </div>
@@ -476,6 +477,110 @@
                             {% endfor %}
                             <option value="__none__">{{ _('None (external / custom cert)') }}</option>
                         </select>
+                    </div>
+                    <div id="tcpTransportBlock">
+                    <div id="tcpRouteTabs" class="route-tabs" role="tablist" aria-label="{{ _('More TCP route options') }}">
+                        <button type="button" class="proto-btn proto-btn-sm route-tab" id="tcpTabTls" role="tab" aria-selected="false" aria-expanded="false" aria-controls="tcpPanelTls" tabindex="0" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)">{{ _('Backend TLS') }}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{ _('has values') }}</span><span class="route-tab-hint"></span></button>
+                        <button type="button" class="proto-btn proto-btn-sm route-tab" id="tcpTabTimeouts" role="tab" aria-selected="false" aria-expanded="false" aria-controls="tcpPanelTimeouts" tabindex="-1" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)">{{ _('Timeouts') }}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{ _('has values') }}</span><span class="route-tab-hint"></span></button>
+                        <button type="button" class="proto-btn proto-btn-sm route-tab" id="tcpTabProxy" role="tab" aria-selected="false" aria-expanded="false" aria-controls="tcpPanelProxy" tabindex="-1" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)">{{ _('PROXY protocol') }}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{ _('has values') }}</span><span class="route-tab-hint"></span></button>
+                    </div>
+                    <div id="tcpPanelTls" class="route-tab-panel route-tab-off" role="tabpanel" aria-labelledby="tcpTabTls">
+                    <div id="tcpBackendTlsWrap" class="space-y-4">
+                        <input type="hidden" name="tcpBackendTls" id="tcpBackendTls" value="false">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="tcpBackendTlsOn" class="rounded" style="accent-color:var(--blue)" onchange="_tcpBackendTlsToggle(this.checked, true)">
+                                <span class="text-sm" style="color:var(--text)">{{ _('Connect to the backend with TLS') }}</span>
+                            </div>
+                            <span class="tm-info-btn" data-tip="{{ _('Traefik opens a TLS connection to the backend. Adds tls via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
+                        </div>
+                        <div id="tcpBackendTlsFields" class="space-y-4" style="display:none">
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label style="margin:0">{{ _('Backend server name (SNI)') }}</label>
+                                    <span class="tm-info-btn" data-tip="{{ _('The name Traefik sends as SNI and checks the backend certificate against. Adds serverName via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
+                                </div>
+                                <input type="text" name="tcpBackendServerName" id="tcpBackendServerName" class="input-field font-mono text-sm" placeholder="backend.example.com" autocomplete="off" spellcheck="false">
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <input type="checkbox" name="tcpInsecureSkipVerify" id="tcpInsecureSkipVerify" value="true" class="rounded" style="accent-color:var(--blue)">
+                                    <span class="text-sm" style="color:var(--text)">{{ _('Skip TLS Verification') }}</span>
+                                </div>
+                                <span class="tm-info-btn" data-tip="{{ _('Disables certificate validation for the backend. Adds insecureSkipVerify via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
+                            </div>
+                            <div id="tcpBackendSans38" style="display:none" data-gate="3.8">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label style="margin:0">{{ _('Backend certificate names %(one_per_line)s', one_per_line=tag('span', _('(one per line)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
+                                    <span class="tm-info-btn" data-tip="{{ _('Traefik 3.8+. The backend certificate must carry one of these names. A value with a colon is matched as a URI, anything else as a DNS name. Adds peerCertSANs via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
+                                </div>
+                                <textarea name="tcpPeerCertSans" id="tcpPeerCertSans" class="input-field font-mono text-sm" rows="2" placeholder="backend.example.com&#10;spiffe://example.org/backend" spellcheck="false" disabled></textarea>
+                            </div>
+                            <div id="tcpBackendTlsVersions" class="space-y-4" style="display:none" data-gate="3.7">
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label style="margin:0">{{ _('Backend TLS versions %(optional)s', optional=tag('span', _('(optional)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
+                                        <span class="tm-info-btn" data-tip="{{ _('Traefik 3.7+. The TLS versions Traefik accepts from the backend. Adds minVersion and maxVersion via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <select name="tcpStMinVersion" id="tcpStMinVersion" class="input-field text-sm" aria-label="{{ _('Min TLS Version') }}" disabled>
+                                            <option value="">{{ _('Min: default') }}</option>
+                                            <option value="VersionTLS10">TLS 1.0</option>
+                                            <option value="VersionTLS11">TLS 1.1</option>
+                                            <option value="VersionTLS12">TLS 1.2</option>
+                                            <option value="VersionTLS13">TLS 1.3</option>
+                                        </select>
+                                        <select name="tcpStMaxVersion" id="tcpStMaxVersion" class="input-field text-sm" aria-label="{{ _('Max TLS Version') }}" disabled>
+                                            <option value="">{{ _('Max: default') }}</option>
+                                            <option value="VersionTLS10">TLS 1.0</option>
+                                            <option value="VersionTLS11">TLS 1.1</option>
+                                            <option value="VersionTLS12">TLS 1.2</option>
+                                            <option value="VersionTLS13">TLS 1.3</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label style="margin:0">{{ _('Backend cipher suites %(one_per_line)s', one_per_line=tag('span', _('(one per line)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
+                                        <span class="tm-info-btn" data-tip="{{ _('Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik defaults. Adds cipherSuites via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
+                                    </div>
+                                    <textarea name="tcpStCipherSuites" id="tcpStCipherSuites" class="input-field font-mono text-xs" rows="2" placeholder="TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384" spellcheck="false" style="resize:vertical" disabled></textarea>
+                                </div>
+                                <div id="tcpBackendCurves" style="display:none" data-gate="3.7.22">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label style="margin:0">{{ _('Backend curve preferences %(one_per_line)s', one_per_line=tag('span', _('(one per line)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
+                                        <span class="tm-info-btn" data-tip="{{ _('Traefik 3.7.22+ or 3.8.2+. The key exchanges Traefik offers the backend, e.g. X25519MLKEM768. Adds curvePreferences via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
+                                    </div>
+                                    <textarea name="tcpStCurvePreferences" id="tcpStCurvePreferences" class="input-field font-mono text-xs" rows="2" placeholder="X25519MLKEM768&#10;X25519" spellcheck="false" style="resize:vertical" disabled></textarea>
+                                    <div class="pq-bar" data-pq-min="tcpStMinVersion" data-pq-max="tcpStMaxVersion" data-pq-curves="tcpStCurvePreferences" data-pq-who="backends"></div>
+                                </div>
+                            </div>
+                            <p id="tcpTransportFilesNote" class="text-xs" style="display:none;color:var(--muted)"><i class="ph-bold ph-info"></i> {{ _('This transport also has client certificates, CA files or SPIFFE set outside Traefik Manager. They are kept.') }}</p>
+                        </div>
+                    </div>
+                    </div>
+                    <div id="tcpPanelTimeouts" class="route-tab-panel route-tab-off" role="tabpanel" aria-labelledby="tcpTabTimeouts">
+                        <div class="flex items-center justify-between mb-1">
+                            <label style="margin:0">{{ _('Backend timeouts %(optional)s', optional=tag('span', _('(optional)'), class_='text-xs font-normal', style_='color:var(--muted)')) }}</label>
+                            <span class="tm-info-btn" data-tip="{{ _('Dial timeout: how long Traefik waits to connect, default 30s, 0 means none. Keep-alive: interval between keep-alive probes, default 15s. Termination delay: how long a half-closed connection is kept, default 100ms, a negative value means no deadline. Adds them via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <input type="text" name="tcpDialTimeout" id="tcpDialTimeout" class="input-field text-sm" placeholder="{{ _('dial, e.g. 30s') }}" aria-label="{{ _('Dial timeout') }}">
+                            <input type="text" name="tcpDialKeepAlive" id="tcpDialKeepAlive" class="input-field text-sm" placeholder="{{ _('keep-alive, e.g. 15s') }}" aria-label="{{ _('Keep-alive interval') }}">
+                            <input type="text" name="tcpTerminationDelay" id="tcpTerminationDelay" class="input-field text-sm" placeholder="{{ _('termination, e.g. 100ms') }}" aria-label="{{ _('Termination delay') }}">
+                        </div>
+                    </div>
+                    <div id="tcpPanelProxy" class="route-tab-panel route-tab-off" role="tabpanel" aria-labelledby="tcpTabProxy">
+                        <div class="flex items-center justify-between mb-1">
+                            <label style="margin:0">{{ _('Send PROXY protocol to the backend') }}</label>
+                            <span class="tm-info-btn" data-tip="{{ _('Traefik sends the client address to the backend in a PROXY protocol header. The backend must expect it, or connections fail. Adds proxyProtocol via a named serversTransport.') }}"><i class="ph-bold ph-info"></i></span>
+                        </div>
+                        <select name="tcpProxyProtocol" id="tcpProxyProtocol" class="input-field text-sm">
+                            <option value="">{{ _('Off') }}</option>
+                            <option value="1">{{ _('Version 1') }}</option>
+                            <option value="2">{{ _('Version 2') }}</option>
+                        </select>
+                    </div>
                     </div>
                 </div>
 

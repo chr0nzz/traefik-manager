@@ -48,6 +48,8 @@ Adding a route is a slide-in form. HTTP routes get domains, backends, load balan
 
 <img class="screenshot dark-only" src="/images/dark-routes-add-tcp.png" alt="Add TCP route">
 <img class="screenshot light-only" src="/images/light-routes-add-tcp.png" alt="Add TCP route">
+<img class="screenshot dark-only" src="/images/dark-routes-add-tcp-tls.png" alt="TCP route backend TLS">
+<img class="screenshot light-only" src="/images/light-routes-add-tcp-tls.png" alt="TCP route backend TLS">
 
 <img class="screenshot dark-only" src="/images/dark-routes-add-udp.png" alt="Add UDP route">
 <img class="screenshot light-only" src="/images/light-routes-add-udp.png" alt="Add UDP route">
@@ -95,7 +97,7 @@ Services can be built on their own, without a route: a load balancer, or a weigh
 
 ## Route Map
 
-The full path of a request, entry point to backend, as a live diagram.
+The full path of a request, from the internet to the backend, with live traffic from the access log: requests move along their path, CrowdSec blocks stop in red at the bouncer, and clicking a node opens its details.
 
 <img class="screenshot dark-only" src="/images/dark-route-map.png" alt="Route map">
 <img class="screenshot light-only" src="/images/light-route-map.png" alt="Route map">
@@ -113,6 +115,8 @@ TLS profiles with minimum versions, cipher suites and mTLS, assignable per route
 
 <img class="screenshot dark-only" src="/images/dark-tls-options.png" alt="TLS options">
 <img class="screenshot light-only" src="/images/light-tls-options.png" alt="TLS options">
+<img class="screenshot dark-only" src="/images/dark-tls-options-pq.png" alt="Post-quantum TLS profile">
+<img class="screenshot light-only" src="/images/light-tls-options-pq.png" alt="Post-quantum TLS profile">
 
 ## Certificates
 

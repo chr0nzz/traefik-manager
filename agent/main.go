@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const Version = "1.16.3"
+const Version = "1.17.0"
 
 type Config struct {
 	APIKey                    string

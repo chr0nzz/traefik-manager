@@ -98,14 +98,14 @@ def _send_discord(channel, type_, title, msg, ts):
         'footer': {'text': f'{DEFAULT_TITLE} - {ts}'},
     }]}
     return _result(http_ua.post(_field(channel, 'url'), json=payload,
-                                timeout=TIMEOUT, auth=_legacy_auth(channel)))
+                                timeout=TIMEOUT, auth=_legacy_auth(channel), allow_redirects=False))
 
 
 def _send_slack(channel, type_, title, msg, ts):
     icon = SLACK_ICONS.get(type_, ':bell:')
     payload = {'text': f'{icon} *{DEFAULT_TITLE}* - {msg}'}
     return _result(http_ua.post(_field(channel, 'url'), json=payload,
-                                timeout=TIMEOUT, auth=_legacy_auth(channel)))
+                                timeout=TIMEOUT, auth=_legacy_auth(channel), allow_redirects=False))
 
 
 def _send_ntfy(channel, type_, title, msg, ts):
@@ -115,19 +115,21 @@ def _send_ntfy(channel, type_, title, msg, ts):
         'X-Tags': NTFY_TAGS.get(type_, 'bell'),
     }
     return _result(http_ua.post(_field(channel, 'url'), data=msg.encode('utf-8'),
-                                headers=headers, timeout=TIMEOUT, auth=_legacy_auth(channel)))
+                                headers=headers, timeout=TIMEOUT, auth=_legacy_auth(channel),
+                                allow_redirects=False))
 
 
 def _send_unifiedpush(channel, type_, title, msg, ts):
     payload = {'event': type_, 'source': titled('unifiedpush', title),
                'message': msg, 'timestamp': ts}
-    return _result(http_ua.post(_field(channel, 'url'), json=payload, timeout=TIMEOUT))
+    return _result(http_ua.post(_field(channel, 'url'), json=payload, timeout=TIMEOUT,
+                                allow_redirects=False))
 
 
 def _send_generic(channel, type_, title, msg, ts):
     payload = {'event': type_, 'message': msg, 'timestamp': ts}
     return _result(http_ua.post(_field(channel, 'url'), json=payload,
-                                timeout=TIMEOUT, auth=_legacy_auth(channel)))
+                                timeout=TIMEOUT, auth=_legacy_auth(channel), allow_redirects=False))
 
 
 def gotify_url(base: str) -> str:
@@ -259,7 +261,7 @@ def missing_fields(channel: dict) -> list[str]:
 
 SECRET_FIELDS = ('token', 'token2', 'password')
 
-SECRET_URL_KINDS = ('discord', 'slack', 'ntfy', 'generic')
+SECRET_URL_KINDS = ('discord', 'slack', 'ntfy', 'generic', 'unifiedpush')
 
 
 def scrub(channel: dict, text: str) -> str:
@@ -274,6 +276,13 @@ def scrub(channel: dict, text: str) -> str:
         except Exception:
             path = ''
         secrets_seen.extend(seg for seg in path.split('/') if len(seg) >= 8)
+    elif url:
+        try:
+            parts = urlparse(url)
+            userinfo = parts.netloc.rpartition('@')[0]
+        except Exception:
+            parts, userinfo = None, ''
+        secrets_seen.extend([userinfo, userinfo.partition(':')[2], parts.query if parts else ''])
     for secret in sorted({s for s in secrets_seen if len(s) >= 8}, key=len, reverse=True):
         text = text.replace(secret, '***')
     return text

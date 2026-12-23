@@ -63,6 +63,7 @@ def test_a_flat_backup_name_is_unchanged(tmp_path, monkeypatch):
 
 def test_push_keeps_same_named_files_apart(bare_remote, two_routes, monkeypatch):  # noqa: F811
     monkeypatch.setattr(git, '_GIT_ALLOWED_SCHEMES', git._GIT_ALLOWED_SCHEMES + ('file://',))
+    monkeypatch.setattr(git, '_git_pin', lambda url, cwd=None: [])
     monkeypatch.setattr(settings_mod, '_get_static_config_path', lambda: '')
     before = settings_mod.load_settings()
     try:

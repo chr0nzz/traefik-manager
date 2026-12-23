@@ -90,6 +90,7 @@ def test_sanitiser_accepts_every_documented_key():
     payload.update({k: 'icons' for k in settings_mod.UI_PREF_DENSITY})
     payload.update({k: 'tab' for k in settings_mod.UI_PREF_PLACEMENTS})
     payload.update({k: ['entrypoints'] for k in settings_mod.UI_PREF_SECTION_LISTS})
+    payload.update({k: 500 for k in settings_mod.UI_PREF_LINES})
     cleaned = settings_mod.sanitize_ui_prefs(payload)
     assert set(cleaned) == set(settings_mod.UI_PREF_KEYS)
 
@@ -189,3 +190,27 @@ def test_settings_sections_survive_the_endpoint(client):
                     headers={'X-CSRF-Token': 'testtoken', 'X-Requested-With': 'fetch'})
     assert r.status_code == 200
     assert r.get_json()['ui_prefs']['settingsOpenSections'] == ['auth', 'ui']
+
+
+def test_line_counts_are_kept_as_whole_numbers_in_range():
+    from core import settings as settings_mod
+    clean = settings_mod.sanitize_ui_prefs
+    assert clean({'logLines': 500, 'pqLines': '5000'}) == {'logLines': 500, 'pqLines': 5000}
+    for bad in (0, -1, 50001, True, 1.5, '1e3', '12a', None, [100], {'n': 1}):
+        assert clean({'pqLines': bad}) == {}, bad
+
+
+def test_line_counts_are_saved_on_the_server(client):
+    res = post_json(client, '/api/settings/ui', {'ui_prefs': {'logLines': 200, 'pqLines': 1000}})
+    assert res.status_code == 200
+    saved = client.get('/api/settings/ui').get_json()['ui_prefs']
+    assert saved['logLines'] == 200 and saved['pqLines'] == 1000
+    post_json(client, '/api/settings/ui', {'ui_prefs': {'pqLines': 999999}})
+    assert client.get('/api/settings/ui').get_json()['ui_prefs']['pqLines'] == 1000
+
+
+def test_the_line_count_steps_are_readable_by_the_apps(client, anon_client):
+    assert client.get('/api/settings/ui').get_json()['log_line_steps'] == [100, 200, 500, 1000]
+    post_json(client, '/api/settings/log-lines', {'steps': [250, 1000, 5000, 20000]})
+    assert client.get('/api/settings/ui').get_json()['log_line_steps'] == [250, 1000, 5000, 20000]
+    assert anon_client.get('/api/settings/ui').status_code in (302, 401)

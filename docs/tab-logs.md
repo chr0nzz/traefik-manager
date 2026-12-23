@@ -34,7 +34,7 @@ It only polls while you are looking: it stops when you switch tabs, pauses when 
 
 ## Analytics panel
 
-Above the log list, an analytics panel summarises the loaded entries in the same visual language as the dashboard stat cards: a plain-language verdict, a window row, seven cards and a runtime footer. Colour is rationed - a healthy card shows colour only in its small category glyph; problems appear as coloured counts and a coloured card spine.
+Above the log list, an analytics panel summarises the loaded entries in the same visual language as the dashboard stat cards: a plain-language verdict, a window row, eight cards and a runtime footer. Colour is rationed - a healthy card shows colour only in its small category glyph; problems appear as coloured counts and a coloured card spine.
 
 **Verdict** - one line for the whole panel, for example `9 server errors` or `All clean`, with the worst status codes as clickable counts and a `4m 12s window` freshness stamp.
 
@@ -48,6 +48,7 @@ Above the log list, an analytics panel summarises the loaded entries in the same
 - **Paths** - the busiest and worst paths. Paths differing only by a numeric, date, UUID or long-hex segment fold into one pattern such as `/api/timeline/bucket/<_>`, marked with an asterisk, and only when the pattern merges two or more real paths. The footer reports how many paths were seen exactly once, so the ranked rows are not mistaken for the whole distribution.
 - **Clients** - client IPs with their scope shown as a small glyph plus flat text (`public`, `private`, `cgnat`, `loopback`, `link local`), so local noise such as a gateway's `192.168.x.1` from hairpin NAT is easy to tell apart from real public clients. The footer breaks the window down by scope.
 - **Services** - the Traefik services that handled the requests, with the `@provider` suffix shown separately. Named **Routers** on a `common` format log; see below. Traefik names no service when it answers a request itself, so on a JSON log this card can still come up empty. It then says which of the two reasons applies - the lines carry no `ServiceName`, or your filters select only such lines - instead of telling a JSON user to switch to JSON. **Domains** behaves the same way.
+- **Post-quantum** - share of TLS requests that used a post-quantum key exchange, the most used key exchange, and the routers that still saw classic ones. Reads `TLSCurve`, so it needs the JSON format and Traefik 3.8.3+. See [Post-quantum TLS](post-quantum.md).
 
 **Where it fails** - when anything failed, a panel below the grid lists the worst (status code, path) pairs with the share of that path's own traffic, so `3 502s out of 3 requests to /immich` is distinguishable from `3 404s out of 900 on /favicon.ico`.
 
@@ -67,7 +68,7 @@ The panel only ever describes the last N lines of the access log, chosen with th
 
 ### Line count buttons
 
-The four buttons default to 100 / 200 / 500 / 1000. Change them in **Settings - System Monitoring - Logs**, or seed them with [`LOG_LINE_STEPS`](env-vars.md#log-line-steps).
+The four buttons default to 100 / 200 / 500 / 1000, and the Dashboard [Post-quantum](post-quantum.md#post-quantum-share) card uses the same four. The picked count is saved on the server for both. Change them in **Settings - System Monitoring - Logs**, or seed them with [`LOG_LINE_STEPS`](env-vars.md#log-line-steps).
 
 | Limit | Value |
 |---|---|
@@ -94,7 +95,7 @@ Each log entry is parsed into a card showing:
 - **Service name** - Traefik service that handled the request (when available)
 - **Duration** - response time
 
-Click any card to open a detail panel with all available fields (path, IP, date, country, domain, scheme, entry point, size, duration, origin status, retry attempts, TLS version, router, service, backend URL) and the full raw log line. When Traefik answered a request itself (a forward-auth reject, a redirect middleware or an error page) the panel shows the backend's own status alongside it.
+Click any card to open a detail panel with all available fields (path, IP, date, country, domain, scheme, entry point, size, duration, origin status, retry attempts, TLS version, TLS curve (Traefik 3.8.3+), router, service, backend URL) and the full raw log line. When Traefik answered a request itself (a forward-auth reject, a redirect middleware or an error page) the panel shows the backend's own status alongside it.
 
 ## Enabling the tab
 
@@ -105,6 +106,9 @@ Toggle **Logs** on in the wizard's **Monitoring** step.
 Go to **Settings → System Monitoring** and enable Logs.
 
 ## Requirements
+
+The [Route Map](tab-routemap.md) reads the same access log for its live traffic.
+
 
 Traefik must have access logging enabled. Add this to your `traefik.yml`:
 

@@ -11,7 +11,7 @@ func routerDetailStub(t *testing.T) (*App, *[]string) {
 	t.Helper()
 	var seen []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		seen = append(seen, r.URL.Path)
+		seen = append(seen, r.URL.EscapedPath())
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]any{
 			"name":     "whoami@docker",
@@ -69,5 +69,28 @@ func TestRouterDetailNeedsAName(t *testing.T) {
 		if len(*seen) != 0 {
 			t.Errorf("%q reached traefik at %v", rest, *seen)
 		}
+	}
+}
+
+func TestRouterDetailRefusesDotNames(t *testing.T) {
+	for _, name := range []string{".", ".."} {
+		a, seen := routerDetailStub(t)
+		w := httptest.NewRecorder()
+		a.routerDetailHandler(w, httptest.NewRequest(http.MethodGet, "/", nil), "http/"+name)
+		if w.Code != http.StatusBadRequest {
+			t.Fatalf("%q: status = %d, want 400", name, w.Code)
+		}
+		if len(*seen) != 0 {
+			t.Fatalf("%q reached traefik as %v", name, *seen)
+		}
+	}
+}
+
+func TestRouterDetailKeepsTheNameOneSegment(t *testing.T) {
+	a, seen := routerDetailStub(t)
+	w := httptest.NewRecorder()
+	a.routerDetailHandler(w, httptest.NewRequest(http.MethodGet, "/", nil), "http/../../version")
+	if len(*seen) != 1 || (*seen)[0] != "/api/http/routers/..%2F..%2Fversion" {
+		t.Fatalf("traefik path = %v", *seen)
 	}
 }

@@ -10,7 +10,7 @@ const SHOTS = [
   { img: 'crowdsec', t: 'CrowdSec', d: 'Decisions and alerts. Ban and unban in a click.', link: '/tab-crowdsec' },
   { img: 'logs', t: 'Logs', d: 'The access log, live, with country and status.', link: '/tab-logs' },
   { img: 'certs', t: 'Certificates', d: 'Every certificate and when it expires.', link: '/tab-certs' },
-  { img: 'route-map', t: 'Route Map', d: 'How a request travels to its service.', link: '/tab-routemap' },
+  { img: 'route-map', t: 'Route Map', d: 'Live traffic on every path, CrowdSec blocks included.', link: '/tab-routemap' },
   { img: 'dashboard-icons', t: 'App launcher', d: 'Switch the dashboard to an icon grid.', link: '/tab-dashboard' },
 ]
 const N = SHOTS.length, STEP = 360 / N
@@ -39,8 +39,14 @@ function spin() {
 
 function down(e: PointerEvent) { drag = true; moved = 0; lastX = e.clientX; vel = 0; gal.value?.setPointerCapture(e.pointerId) }
 function move(e: PointerEvent) { if (!drag) return; const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx); angle += dx * 0.18; vel = dx * 0.18 }
-function up() { drag = false }
-function open(e: MouseEvent, link: string) { if (moved > 6) e.preventDefault(); else window.location.href = withBase(link) }
+function up(e: PointerEvent) {
+  if (!drag) return
+  drag = false
+  gal.value?.releasePointerCapture?.(e.pointerId)
+  if (moved > 6 || e.type !== 'pointerup') return
+  const fig = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest('figure[data-link]') as HTMLElement | null
+  if (fig) window.location.href = withBase(fig.dataset.link || '/')
+}
 
 onMounted(() => {
   size()
@@ -57,13 +63,13 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); io?.disconnect(); window.remo
 <template>
   <div ref="gal" class="sr" :style="{ height: Math.min(640, cardW * 0.9 + 140) + 'px' }" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up">
     <div ref="ring" class="sr-ring">
-      <figure v-for="(s, i) in SHOTS" :key="s.img" :class="{ front: i === front }" :style="{ width: cardW + 'px', transform: `translate(-50%, -50%) rotateY(${i * STEP}deg) translateZ(${radius}px)` }" @click="open($event, s.link)">
+      <figure v-for="(s, i) in SHOTS" :key="s.img" :class="{ front: i === front }" :data-link="s.link" :style="{ width: cardW + 'px', transform: `translate(-50%, -50%) rotateY(${i * STEP}deg) translateZ(${radius}px)` }">
         <img class="light-only" :src="withBase(`/images/light-${s.img}.png`)" :alt="s.t" loading="lazy" draggable="false" />
         <img class="dark-only" :src="withBase(`/images/dark-${s.img}.png`)" :alt="s.t" loading="lazy" draggable="false" />
       </figure>
     </div>
   </div>
-  <div class="sr-cap"><b>{{ SHOTS[front].t }}</b><span>{{ SHOTS[front].d }}</span></div>
+  <a class="sr-cap" :href="withBase(SHOTS[front].link)"><b>{{ SHOTS[front].t }}</b><span>{{ SHOTS[front].d }}</span></a>
   <div class="sr-hint">drag to spin, click to read more</div>
 </template>
 
@@ -75,7 +81,8 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); io?.disconnect(); window.remo
 .sr-ring figure { position: absolute; margin: 0; left: 0; top: 0; border-radius: 12px; overflow: hidden; backface-visibility: hidden; box-shadow: 0 20px 60px rgba(0, 0, 0, .25), 0 0 0 1px var(--tm-line); background: var(--vp-c-bg-soft); filter: saturate(.6) brightness(.85); transition: filter .3s; cursor: pointer; }
 .sr-ring figure.front { filter: none; }
 .sr-ring figure img { display: block; width: 100%; pointer-events: none; }
-.sr-cap { text-align: center; margin-top: -40px; position: relative; z-index: 2; }
+.sr-cap { display: block; text-align: center; margin-top: -40px; position: relative; z-index: 2; text-decoration: none; }
+.sr-cap:hover b { color: var(--vp-c-brand-1); }
 .sr-cap b { font-size: 22px; letter-spacing: -0.02em; display: block; color: var(--vp-c-text-1); }
 .sr-cap span { color: var(--vp-c-text-2); font-size: 15px; }
 .sr-hint { text-align: center; font: 12px var(--vp-font-family-mono); color: var(--vp-c-text-3); margin-top: 10px; letter-spacing: .1em; text-transform: uppercase; }

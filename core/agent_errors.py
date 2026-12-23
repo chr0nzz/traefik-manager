@@ -13,6 +13,7 @@ MESSAGES = {
     'key_not_found': lambda p: gettext('Key not found'),
     'not_found': lambda p: gettext('Not found'),
     'router_name_required': lambda p: gettext('Router name is required'),
+    'router_name_invalid': lambda p: gettext('Invalid router name'),
     'proxy_error': lambda p: gettext('Proxy error: %(detail)s', detail=p['detail']),
     'traefik_unavailable': lambda p: gettext('Traefik unavailable: %(detail)s', detail=p['detail']),
     'traefik_unavailable_at': lambda p: gettext('Traefik unavailable at %(url)s: %(detail)s', url=p['url'], detail=p['detail']),

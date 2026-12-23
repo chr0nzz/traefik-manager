@@ -75,6 +75,7 @@
                 <label>{{ _('Curve Preferences') }}</label>
                 <textarea id="tlsOptCurves" class="input-field font-mono text-xs" rows="3" placeholder="X25519&#10;CurveP256&#10;CurveP384" style="resize:vertical"></textarea>
                 <p class="text-xs mt-1" style="color:var(--muted)">{{ _('One per line. Leave empty to use Traefik defaults.') }}</p>
+                <div class="pq-bar" id="tlsOptPqBar" style="display:none" data-pq-min="tlsOptMinVersion" data-pq-max="tlsOptMaxVersion" data-pq-curves="tlsOptCurves" data-pq-who="clients"></div>
             </div>
 
             <div>

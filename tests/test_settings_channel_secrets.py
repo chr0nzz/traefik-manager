@@ -156,16 +156,18 @@ def test_gotify_server_url_is_not_masked(app_module):
 
 
 def test_masked_url_round_trip_keeps_the_stored_url(app_module):
-    merged = app_module._merge_channel_secrets(
+    merged, moved = app_module._merge_channel_secrets(
         [{'id': 'a', 'kind': 'discord', 'url': 'https://discord.com/***', 'token': '***'}],
         [{'id': 'a', 'kind': 'discord',
           'url': 'https://discord.com/api/webhooks/123/SECRET', 'token': 'REAL'}])
+    assert moved is False
     assert merged[0]['url'].endswith('SECRET')
     assert merged[0]['token'] == 'REAL'
 
 
 def test_a_genuine_new_url_still_overwrites(app_module):
-    merged = app_module._merge_channel_secrets(
+    merged, moved = app_module._merge_channel_secrets(
         [{'id': 'a', 'kind': 'discord', 'url': 'https://discord.com/api/webhooks/9/NEW'}],
         [{'id': 'a', 'kind': 'discord', 'url': 'https://old'}])
+    assert moved is False
     assert merged[0]['url'].endswith('NEW')

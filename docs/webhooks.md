@@ -41,6 +41,8 @@ The setup wizard creates the first channel for you: pick a type, fill in its fie
 | Telegram     | Bot token, chat ID                                                      |
 | Mobile app   | Registered by the Traefik Manager Android app. Do not create it by hand |
 
+Redirects are not followed. Enter the final URL (for example `https://`, not `http://`); a redirect shows as `HTTP 301` or similar in the test result.
+
 ### Discord
 
 Paste your Discord webhook URL (`https://discord.com/api/webhooks/...`).

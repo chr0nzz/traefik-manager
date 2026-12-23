@@ -1,6 +1,6 @@
 # Route Map Tab
 
-The **Route Map** tab shows a topology view of your Traefik routing setup: entry points to routes to middlewares to services, connected by Bezier curves.
+The **Route Map** tab shows how a request travels through Traefik: from the internet, through an entry point, a router and its middlewares, to a service. With the access log connected it shows live traffic on top: every request is a dot moving along its path, and requests that CrowdSec or another middleware stops are shown where they stop.
 
 ## Enabling the tab
 
@@ -8,44 +8,77 @@ Enable this tab via **Settings - Interface - Tabs - Route Map**. The preference 
 
 ---
 
-## Topology view
+## The map
 
-Node positions are computed by the [dagre](https://github.com/dagrejs/dagre) graph layout engine, which ranks the graph left to right into four lanes: **Entry Points - Routes - Middlewares - Services**. The map spreads to fill the available width and the curves are drawn from live DOM positions, so connections stay pixel-accurate under any filter. Curves sit above the background but below the node cards, so a route-to-service connection stays visible where it crosses the middleware lane.
+Node positions are computed by the [dagre](https://github.com/dagrejs/dagre) graph layout engine, which ranks the graph left to right into five lanes:
 
-Each node carries a coloured spine on its left edge:
+| Lane | Nodes |
+|---|---|
+| Client | One **Internet** node for every client |
+| Entry points | Name, protocol and port, for example `HTTPS :443` |
+| Routers | Name, protocol and a health dot |
+| Middlewares | Purple border, with a usage count such as `3×` when several routers use one |
+| Services | Name and a health dot once backend health has been read |
 
-| Node | Colour |
-|--------|--------|
-| Entry point | Teal |
-| Route - HTTP | Blue |
-| Route - TCP | Green |
-| Route - UDP | Yellow |
-| Middleware | Purple |
-| Service | Orange |
-| Provider group | Grey |
+Health dots: green loaded, yellow loaded but not enabled, red errored. Disabled routes are not mapped.
 
-Route nodes carry a health dot from the live router state: green loaded, yellow loaded but not enabled, red errored. Service nodes take one once backend health has been read, which the Dashboard tab fetches. Disabled routes are not mapped.
-
-**Hover** a route node to highlight its full path:
-- Unrelated nodes dim
-- The route, its entry point(s), middleware(s) and service take a box shadow
-- A tooltip shows the route's target, entry points and middlewares
-
-**Click** a route node to open the full route detail panel. Clicking an entry point, middleware, service or group node opens a focused popup instead:
-- The background dims and a mini map appears centred on screen, using the same node styles, scoped to that node's connections
-- A **details strip** below the header shows contextual information for the selected node: domain(s), target URL, protocol, TLS status, cert resolver, entry point address, or connected route count depending on node type
-- Hover and click work inside the popup - hover highlights a path, click drills into any connected node
-- Press **Esc** or click outside to close it
-
-Middleware nodes show a usage count badge (e.g. `3×`) when more than one route uses them, reducing visual noise from dense curve fans.
+**Hover** a node to highlight its paths. **Click** a client, entry point, router, middleware or service node to open its details in a panel that slides in from the side, like route and service details but half as wide, so the map stays in view. The map re-lays itself out when the panel opens or closes, and scrolls sideways when it is wider than the space left. Clicking a provider group opens a popup with its routes.
 
 On a phone the map pans by dragging and zooms by pinching, with zoom in, zoom out and fit-to-screen buttons in the bottom right corner.
 
 ---
 
+## Live traffic
+
+The header of the map shows the live counters and the **Live** button:
+
+| Counter | Meaning |
+|---|---|
+| req/s | Requests per second over the last 30 seconds |
+| errors | 5xx answers in the last 5 minutes |
+| blocked | Requests from addresses CrowdSec bans, in the last 5 minutes |
+
+| Dot | Meaning |
+|---|---|
+| Blue | A request that reached its service |
+| Red | Blocked by CrowdSec. It stops at the CrowdSec middleware and shows `403 banned` |
+| Orange | Stopped by another middleware before the backend, for example a failed forward auth (401 or 403) |
+| Red ring | The service answered with a 5xx. The service node flashes |
+| Grey | No router matched. It stops at the entry point |
+
+Edges get thicker with the traffic they carried in the last minute.
+
+| Rule | How it is decided |
+|---|---|
+| Blocked | Status 403 or 429 from an address with an active CrowdSec ban or captcha decision |
+| Stopped | Status 401, 403, 407 or 429 that never reached the backend |
+| Error | Status 500 or higher |
+
+A CrowdSec middleware is any middleware with `crowdsec` in its name.
+
+**Live** pauses and resumes live traffic. The choice is remembered in the browser. Live traffic pauses while the tab or the window is hidden. With **reduce motion** turned on in the operating system, the map shows counters and edge thickness without moving dots.
+
+When there are more requests than can be drawn, the map draws a sample and always keeps blocked requests and errors.
+
+---
+
+## Node details
+
+| Node | Shows |
+|---|---|
+| Internet | All requests in the last 5 minutes, top clients, recently blocked addresses |
+| Entry point | Address, number of routers, requests through it, top clients |
+| Router | Domain, entry points, middlewares, service, backend, TLS, requests, errors, p50 and p95 latency, post-quantum share (Traefik 3.8.3+), recent requests. **Open route** replaces the panel with the route details |
+| Middleware | Routers using it, requests, recently blocked addresses for CrowdSec with **Unban**, **Open CrowdSec**, **Show its routes** |
+| Service | Backend, routers using it, requests, errors, latency, recent requests |
+
+**Unban** deletes the CrowdSec decision after a confirmation, like on the CrowdSec tab. Press **Esc** or the close button to close the panel.
+
+---
+
 ## Route grouping
 
-Routes from a non-file provider are collapsed into a single group node per provider once that provider has 6 or more routes, keeping a large Docker or Kubernetes estate readable. The node shows the provider name and the member count; clicking it opens the popup with all of its routes and their topology. File routes are always drawn individually.
+Routes from a non-file provider are collapsed into a single group node per provider once that provider has 6 or more routes, keeping a large Docker or Kubernetes estate readable. Live traffic for those routes flows through the group node.
 
 ---
 
@@ -58,18 +91,20 @@ Routes from a non-file provider are collapsed into a single group node per provi
 | Provider | Filter by Traefik provider. The list of providers appears only when routes come from more than one |
 | Entry Point | Filter to routes that use a specific entry point |
 
-The **clear filters** button resets all four, and **refresh** re-reads the map. The Entry Points lane shows only the entry points used by the routes still visible.
+The **clear filters** button resets all four, and **refresh** re-reads the map.
 
 ---
 
 ## Data source
 
-Fetches from:
+| Data | Endpoint |
+|---|---|
+| Routes | `/api/routes/all`, or `/api/agents/<id>/routes` for an agent |
+| Entry points | `/api/traefik/entrypoints` |
+| Router state | `/api/traefik/routers` |
+| Live traffic | `/api/traefik/logs`, the same access log as the [Logs tab](tab-logs.md), read every 3 seconds |
+| CrowdSec bans | `/api/crowdsec/decisions/search`, looked up only for addresses that got a 403 or 429, cached for 2 minutes |
 
-- `/api/routes/all` - routes from all providers (file-managed + live from Traefik API); `/api/agents/<id>/routes` when a remote agent is selected
-- `/api/traefik/entrypoints` - entry point names from the Traefik API
-- `/api/traefik/routers` - live router state for the health dots
+With an agent selected, the logs and CrowdSec data come from the agent. Live traffic needs the access log in JSON or common log format with router names; without it the map works as before and shows a hint. CrowdSec is optional: without it, stopped requests are shown in orange.
 
-No extra mounts or configuration required beyond a working Traefik API connection.
-
-Data is shared with the Dashboard tab and cached for 30 seconds, so route changes made elsewhere appear without a page reload. If the Traefik API cannot be reached, the tab reports the error and retries on the next open rather than caching an empty topology.
+Map data is shared with the Dashboard tab and cached for 30 seconds. If the Traefik API cannot be reached, the tab reports the error and retries on the next open.

@@ -1,6 +1,5 @@
 import posixpath
 import re
-from io import StringIO
 from urllib.parse import unquote, urlsplit
 
 import requests
@@ -76,6 +75,36 @@ def targets_cert_change(agent: dict, path: str) -> bool:
     return _sent_path_matches(agent, path, _names_cert_change)
 
 
+def _has_dot_segment(path: str) -> bool:
+    cleaned = re.sub(r'[\x00-\x20\x7f]', '', path)
+    for text in (path, cleaned):
+        for segment in re.split(r'[/\\]', text):
+            if segment.split(';', 1)[0] in ('.', '..'):
+                return True
+    return False
+
+
+def leaves_api(agent: dict, path: str) -> bool:
+    text = path
+    for _ in range(_DECODE_ROUNDS):
+        if _has_dot_segment(text):
+            return True
+        decoded = unquote(text)
+        if decoded == text:
+            break
+        text = decoded
+    else:
+        return True
+    base = str(agent.get('url', '')).rstrip('/')
+    try:
+        sent = urlsplit(requests.Request('GET', base + '/' + path.lstrip('/')).prepare().url).path
+    except (ValueError, requests.exceptions.RequestException):
+        return True
+    if not sent.startswith(urlsplit(base).path.rstrip('/') + '/api/'):
+        return True
+    return _sent_path_matches(agent, path, _has_dot_segment)
+
+
 def targets_agent_keys(agent: dict, path: str) -> bool:
     return _sent_path_matches(agent, path, _names_agent_keys)
 
@@ -111,16 +140,50 @@ def _agent_request(agent: dict, method: str, path: str, **kwargs):
         raise AgentRedirect(resp.status_code)
     return resp
 
-def _agent_load_configs(agent: dict) -> dict:
+class AgentConfigs(dict):
+    def __init__(self):
+        super().__init__()
+        self.unreadable = {}
+
+
+def _agent_listing(agent: dict) -> dict:
     resp = _agent_request(agent, 'GET', '/api/configs')
     resp.raise_for_status()
-    result = {}
-    for f in (resp.json() or {}).get('files') or []:
+    body = resp.json()
+    return body if isinstance(body, dict) else {}
+
+
+def _agent_files(agent: dict) -> list:
+    return [f for f in _agent_listing(agent).get('files') or [] if isinstance(f, dict)]
+
+
+def _agent_load_configs(agent: dict) -> dict:
+    result = AgentConfigs()
+    for f in _agent_files(agent):
+        name = str(f.get('name') or '')
         try:
-            result[f['name']] = config.yaml_safe.load(f['content']) or {}
-        except Exception:
-            result[f['name']] = {}
+            result[name] = config.load_config_text(f.get('content'), name)
+        except config.ConfigUnreadable as e:
+            result[name] = {}
+            result.unreadable[name] = e
     return result
+
+
+def _agent_config_for_write(configs: dict, name: str) -> dict:
+    unreadable = getattr(configs, 'unreadable', {}).get(name)
+    if unreadable is not None:
+        raise unreadable
+    return configs.get(name, {})
+
+
+def _agent_require_writable(agent: dict, filename: str):
+    listing = _agent_listing(agent)
+    files = [f for f in listing.get('files') or [] if isinstance(f, dict)]
+    named = [f for f in files if f.get('name') == filename]
+    if not named and len(files) == 1 and listing.get('single') is not False:
+        named = files
+    for f in named:
+        config.load_config_text(f.get('content'), filename)
 
 def _agent_parsed_configs(agent: dict) -> list:
     resp = _agent_request(agent, 'GET', '/api/configs')
@@ -130,7 +193,7 @@ def _agent_parsed_configs(agent: dict) -> list:
             for f in files if isinstance(f, dict)]
 
 def _agent_write_config(agent: dict, filename: str, config_dict: dict):
-    stream = StringIO()
-    config.yaml.dump(config.strip_empty_sections(config_dict) if config_dict else {}, stream)
-    resp = _agent_request(agent, 'POST', '/api/configs', json={'name': filename, 'content': stream.getvalue()})
+    content = config.dump_config_text(config.strip_empty_sections(config_dict) if config_dict else {})
+    _agent_require_writable(agent, filename)
+    resp = _agent_request(agent, 'POST', '/api/configs', json={'name': filename, 'content': content})
     resp.raise_for_status()

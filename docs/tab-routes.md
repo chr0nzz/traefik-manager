@@ -106,7 +106,7 @@ Click **Add Route** in the top bar. Fields marked with a protocol apply to that 
 | Backend certificate names | *(HTTP, Traefik 3.8+)* One per line, written as `peerCertSANs` on the same transport. A value with a colon is matched as a URI, anything else as a DNS name. |
 | Backend TLS versions | *(HTTP, Traefik 3.7+)* `minVersion` and `maxVersion` on the same transport. Before Traefik 3.7.22, and on 3.8.0 and 3.8.1, set a maximum too. |
 | Backend cipher suites | *(HTTP, Traefik 3.7+)* One per line, written as `cipherSuites` on the same transport. Only applies to TLS 1.0-1.2. |
-| Backend curve preferences | *(HTTP, Traefik 3.7.22+ or 3.8.2+)* One per line, written as `curvePreferences` on the same transport, e.g. `X25519MLKEM768`. A minimum of TLS 1.3 or only post-quantum curves refuses backends that do not support them. |
+| Backend curve preferences | *(HTTP, Traefik 3.7.22+ or 3.8.2+)* One per line, written as `curvePreferences` on the same transport, e.g. `X25519MLKEM768`. A minimum of TLS 1.3 or only post-quantum curves refuses backends that do not support them. The [post-quantum presets](post-quantum.md#presets) fill it in one click. |
 | Security headers preset | *(HTTP)* Generates a tool-managed `<route>-headers` middleware and attaches it. See [Security headers preset](#security-headers-preset). |
 | Optimize for streaming | *(HTTP)* Sets long `forwardingTimeouts` and forces `passHostHeader`, for media servers. See [Streaming preset](#streaming-preset). |
 | Config File | Shown when multiple config files are mounted (`CONFIG_DIR` / `CONFIG_PATHS`). Pick an existing file, or **+ New file…** to name one - it is created in `CONFIG_DIR`, with `.yml` added if you omit it. |
@@ -119,7 +119,7 @@ A router with a `tls` block only matches HTTPS connections. Plain http on an ent
 
 ### Option tabs
 
-On HTTP routes, the fields after Pass Host Header sit in tabs. TCP and UDP routes have no tabs.
+On HTTP routes, the fields after Pass Host Header sit in tabs. TCP routes have their own tabs after the TLS mode. UDP routes have no tabs.
 
 | Tab | Fields |
 |---|---|
@@ -127,6 +127,14 @@ On HTTP routes, the fields after Pass Host Header sit in tabs. TCP and UDP route
 | Timeouts | Router timeouts, Backend timeouts, Optimize for streaming |
 | Headers | Security headers preset |
 | Certificate | Request wildcard certificate, Cert Resolver, TLS Options Profile |
+
+| TCP tab | Fields |
+|---|---|
+| Backend TLS | Connect to the backend with TLS, Backend server name (SNI), Skip TLS Verification, Backend certificate names, Backend TLS versions, cipher suites, curve preferences. Hidden in **Passthrough** mode |
+| Timeouts | Dial timeout, keep-alive interval, termination delay (negative for no deadline) |
+| PROXY protocol | Off, version 1 or version 2. The backend must expect it |
+
+The TCP tabs write a `<name>-transport` serversTransport under `tcp` and link the service to it. Clearing every field removes it. A transport you made yourself under that name is linked but never changed. Client certificates, CA files and SPIFFE set on the transport outside Traefik Manager are kept, and the Backend TLS tab says so. Deleting or renaming the route removes its transport when no other service uses it.
 
 | Behaviour | |
 |---|---|

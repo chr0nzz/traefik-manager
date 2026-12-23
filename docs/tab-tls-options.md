@@ -6,7 +6,7 @@ Enable this tab via **Settings - Interface - Tabs - TLS Options**.
 
 ## What it shows
 
-A card per named TLS options profile defined across all mounted config files. Each card shows the profile name, a summary line (min version, max version, SNI strict, mTLS), the cipher-suite count, curves, ALPN protocols and client auth type, how many routes reference the profile, and the config file it lives in.
+A card per named TLS options profile defined across all mounted config files. Each card shows the profile name, a summary line (min version, max version, SNI strict, mTLS), the cipher-suite count, curves, ALPN protocols and client auth type, a [post-quantum badge](post-quantum.md#badges), how many routes reference the profile, and the config file it lives in.
 
 Details, edit and delete live in a hover rail in the card's top right; clicking anywhere else opens the detail panel, which adds the routes using the profile and its raw YAML.
 
@@ -22,10 +22,12 @@ Click **Add TLS Profile** and fill in:
 | Max TLS Version | Default, or an upper bound. |
 | SNI Strict | Reject connections with no or mismatched SNI. Requires non-wildcard certificates. |
 | Cipher Suites | One cipher per line. Leave empty to use Traefik defaults. Only applies to TLS 1.0-1.2 (TLS 1.3 ciphers are not configurable). |
-| Curve Preferences | ECDH curve names, one per line (e.g. `X25519`, `CurveP256`). Leave empty for Traefik defaults. |
+| Curve Preferences | Key exchange names, one per line (e.g. `X25519MLKEM768`, `X25519`, `CurveP256`). Leave empty for Traefik defaults. On Traefik 3.8.1+ the [post-quantum presets](post-quantum.md#presets) fill it in one click. |
 | ALPN Protocols | One per line. Leave empty for Traefik's default `h2, http/1.1, acme-tls/1`; if you set them, keep `acme-tls/1` when using ACME TLS challenges. |
 | Client Auth Type | Enables mTLS. Options: `NoClientCert`, `RequestClientCert`, `RequireAnyClientCert`, `VerifyClientCertIfGiven`, `RequireAndVerifyClientCert`. |
 | CA Files | Paths to CA certificate files inside the container, one per line. Shown once a client auth type is selected. |
+
+TLS versions, cipher suites, curves and the client auth type are checked on save. An unknown name, or a minimum above the maximum, is refused.
 
 ## Example - hardened modern profile
 
@@ -41,9 +43,9 @@ tls:
         - TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305
         - TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305
       curvePreferences:
+        - X25519MLKEM768
         - X25519
         - CurveP256
-        - CurveP384
 ```
 
 ## Renaming and deleting

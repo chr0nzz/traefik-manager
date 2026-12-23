@@ -43,7 +43,7 @@ func TestGitRunDoesNotSaveTokensIntoAHelper(t *testing.T) {
 	sink := newAuthSink(t)
 	dir, store := withCredentialHelper(t, "")
 	app := &App{cfg: &Config{BackupDir: dir}}
-	app.gitRun([]string{"ls-remote", "--", sink.srv.URL + "/config.git"}, dir, gitCreds{username: "operator", token: "ghp_CONFIGURED"})
+	app.gitRun([]string{"ls-remote", "--", sink.srv.URL + "/config.git"}, dir, gitCreds{username: "operator", token: "ghp_CONFIGURED", url: sink.srv.URL + "/config.git"})
 	if len(sink.captured()) == 0 {
 		t.Fatal("the configured token must still be sent")
 	}

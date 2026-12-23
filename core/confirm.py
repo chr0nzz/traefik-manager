@@ -10,7 +10,7 @@ from core import auth as auth_mod
 from core import settings as settings_mod
 from core.env import logger
 
-API_KEYS_MUST_CONFIRM = False
+API_KEYS_MUST_CONFIRM = True
 
 VERSION = 1
 RECENT_SECONDS = 300
