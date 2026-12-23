@@ -144,6 +144,13 @@ class AgentConfigs(dict):
     def __init__(self):
         super().__init__()
         self.unreadable = {}
+        self.single = None
+
+
+class AgentSingleFile(config.ConfigUnreadable):
+    def __init__(self, name):
+        super().__init__(name)
+        self.args = (i18n.lazy_gettext('This agent manages only %(file)s, no other file can be used', file=self.name),)
 
 
 def _agent_listing(agent: dict) -> dict:
@@ -153,13 +160,19 @@ def _agent_listing(agent: dict) -> dict:
     return body if isinstance(body, dict) else {}
 
 
-def _agent_files(agent: dict) -> list:
-    return [f for f in _agent_listing(agent).get('files') or [] if isinstance(f, dict)]
+def _agent_only_file(agent: dict) -> str:
+    listing = _agent_listing(agent)
+    files = [f for f in listing.get('files') or [] if isinstance(f, dict)]
+    return str(files[0].get('name') or '') if listing.get('single') is True and files else ''
 
 
 def _agent_load_configs(agent: dict) -> dict:
     result = AgentConfigs()
-    for f in _agent_files(agent):
+    listing = _agent_listing(agent)
+    result.single = listing.get('single')
+    for f in listing.get('files') or []:
+        if not isinstance(f, dict):
+            continue
         name = str(f.get('name') or '')
         try:
             result[name] = config.load_config_text(f.get('content'), name)
@@ -167,6 +180,13 @@ def _agent_load_configs(agent: dict) -> dict:
             result[name] = {}
             result.unreadable[name] = e
     return result
+
+
+def _agent_target_name(configs: dict, name: str, default: str = 'dynamic.yml') -> str:
+    single = getattr(configs, 'single', None)
+    if configs and (single is True or (single is None and not name and len(configs) == 1)):
+        return next(iter(configs))
+    return name or default
 
 
 def _agent_config_for_write(configs: dict, name: str) -> dict:
@@ -180,10 +200,23 @@ def _agent_require_writable(agent: dict, filename: str):
     listing = _agent_listing(agent)
     files = [f for f in listing.get('files') or [] if isinstance(f, dict)]
     named = [f for f in files if f.get('name') == filename]
+    if not named and files and listing.get('single') is True:
+        config.load_config_text(files[0].get('content'), filename)
+        raise AgentSingleFile(files[0].get('name'))
     if not named and len(files) == 1 and listing.get('single') is not False:
         named = files
     for f in named:
         config.load_config_text(f.get('content'), filename)
+
+def refused_other_file(resp) -> bool:
+    if resp.status_code not in (404, 409):
+        return False
+    try:
+        body = resp.json()
+    except ValueError:
+        return False
+    return isinstance(body, dict) and body.get('code') in ('single_config_file', 'config_path_not_found')
+
 
 def _agent_parsed_configs(agent: dict) -> list:
     resp = _agent_request(agent, 'GET', '/api/configs')

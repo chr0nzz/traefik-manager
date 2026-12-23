@@ -12925,6 +12925,10 @@ msgstr ""
 "nesprávné cesty. Aktualizujte agenta a poté obnovte."
 
 #, python-format
+msgid "This agent manages only %(file)s, no other file can be used"
+msgstr ""
+
+#, python-format
 msgid ""
 "This agent was installed with %(tm)s, which owns its compose file on the "
 "agent. Editing one here would conflict with it."

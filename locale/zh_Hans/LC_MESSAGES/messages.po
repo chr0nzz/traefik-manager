@@ -12126,6 +12126,10 @@ msgstr ""
 "此 Agent 运行的是旧版本，会将静态备份恢复到错误的路径。更新 Agent 后再恢复。"
 
 #, python-format
+msgid "This agent manages only %(file)s, no other file can be used"
+msgstr ""
+
+#, python-format
 msgid ""
 "This agent was installed with %(tm)s, which owns its compose file on the "
 "agent. Editing one here would conflict with it."

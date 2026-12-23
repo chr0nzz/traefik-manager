@@ -676,6 +676,17 @@ function onTlsOptConfigFileChange(sel) {
     if (newInput) newInput.style.display = sel.value === '__new__' ? 'block' : 'none';
 }
 
+async function _offerNewTlsFile(sel) {
+    const opt = sel && [...sel.options].find(o => o.value === '__new__');
+    if (!opt) return;
+    opt.hidden = opt.disabled = false;
+    if (!_activeAgent) return;
+    try {
+        await _agentConfigFileNames();
+        opt.hidden = opt.disabled = _agentConfigFiles.single;
+    } catch(e) { console.error('Failed to load agent configs', e); }
+}
+
 function toggleTlsClientAuthCAs(val) {
     const row = document.getElementById('tlsClientAuthCAsRow');
     if (row) row.style.display = (val && val !== '' && val !== 'NoClientCert') ? 'block' : 'none';
@@ -701,6 +712,7 @@ function openTlsOptionModal(opt) {
     toggleTlsClientAuthCAs(caType);
     const cfSel = document.getElementById('tlsOptConfigFileSelect');
     if (cfSel) cfSel.value = isEdit ? (opt.configFile || '') : '';
+    _offerNewTlsFile(cfSel);
     const newFileInput = document.getElementById('tlsOptNewFileName');
     if (newFileInput) { newFileInput.style.display = 'none'; newFileInput.value = ''; }
     document.getElementById('tlsOptConfigFile').value = isEdit ? (opt.configFile || '') : '';
