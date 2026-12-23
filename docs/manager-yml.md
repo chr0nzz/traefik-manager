@@ -37,7 +37,7 @@ Encrypted fields are marked **Fernet-encrypted** below. You can write any of the
 | `oidc_client_secret: gAAAAA...` | Decrypts it, leaves the file alone |
 | A value encrypted with a different `.otp_key` | Reads it as empty and logs a warning |
 
-`agents.yml` works the same way, so a hand-written `api_key`, `crowdsec_api_key`, `crowdsec_machine_password` or `git_backup_token` is read and then encrypted.
+`agents.yml` works the same way, so a hand-written `api_key`, `crowdsec_api_key`, `crowdsec_machine_password` or `git_backup_token` is read and then encrypted. A value that does not decrypt stays in `agents.yml` until you enter a new one.
 
 The rewrite needs the config directory to be writable. If it is not, the plain text keeps working and TM keeps the file as it is.
 
