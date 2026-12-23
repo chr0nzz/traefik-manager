@@ -349,19 +349,20 @@ function _buildConfigSelectOptions(sel, files, allowNew) {
     files.forEach(f => { const o = document.createElement('option'); o.value = f; o.textContent = f; sel.appendChild(o); });
 }
 
-let _agentConfigFiles = { id: '', files: null, inflight: null };
+let _agentConfigFiles = { id: '', files: null, single: false, inflight: null };
 
 function _dropConfigFilesCache() {
-    _agentConfigFiles = { id: '', files: null, inflight: null };
+    _agentConfigFiles = { id: '', files: null, single: false, inflight: null };
 }
 
 function _agentConfigFileNames() {
     const id = _activeAgent ? _activeAgent.id : '';
-    if (_agentConfigFiles.id !== id) _agentConfigFiles = { id, files: null, inflight: null };
+    if (_agentConfigFiles.id !== id) _agentConfigFiles = { id, files: null, single: false, inflight: null };
     const entry = _agentConfigFiles;
     if (entry.files) return Promise.resolve(entry.files);
     if (!entry.inflight) {
         entry.inflight = agentFetch('/api/configs').then(r => r.json()).then(data => {
+            entry.single = data.single === true;
             entry.files = (data.files || []).map(f => f.name).sort();
             return entry.files;
         });
@@ -387,7 +388,7 @@ async function _populateConfigFileSelect(which) {
         if (wrap) wrap.style.display = '';
         try {
             const files = await _agentConfigFileNames();
-            _buildConfigSelectOptions(sel, files, true);
+            _buildConfigSelectOptions(sel, files, !_agentConfigFiles.single);
             sel.value = files.length === 1 ? files[0] : '';
             onChange(sel);
         } catch(e) { console.error('Failed to load agent configs', e); }

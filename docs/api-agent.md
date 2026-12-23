@@ -39,7 +39,7 @@ TM handles authentication automatically when proxying calls through `/api/agents
 | GET | `/api/traefik/certs` | Certificates from acme.json (requires `ACME_JSON_PATH`) |
 | GET | `/api/traefik/plugins` | Plugins declared in the agent's static config (requires `STATIC_CONFIG_PATH`) |
 | GET | `/api/configs` | Read dynamic config file(s): `{"files": [{"name": "...", "content": "<yaml>"}], "single": true}`. `single` is `true` when `CONFIG_PATH` is one file, `false` when it is a directory |
-| POST | `/api/configs` | Write a dynamic config file (creates a `.bak` first, and refuses to write if that fails) - body: `{"name": "...", "content": "<yaml>"}`. The name must end in `.yml` or `.yaml` |
+| POST | `/api/configs` | Write a dynamic config file (creates a `.bak` first, and refuses to write if that fails) - body: `{"name": "...", "content": "<yaml>"}`. The name must end in `.yml` or `.yaml`. When `CONFIG_PATH` is one file, only the name of that file is accepted, anything else returns `409` with code `single_config_file` |
 | GET | `/api/static` | Read static config (requires `STATIC_CONFIG_PATH`) |
 | POST | `/api/static` | Write static config - body: `{"content": "<yaml>"}`. Answers `400` for empty or invalid YAML, and `409` with `inUseBy` when a removed plugin is still used by a middleware |
 | GET | `/api/static/status` | `up` (Traefik API answers), `configured`, `path`, `restart_method`, `traefik_container`, `proxy_too_open` (the socket proxy also lists containers) and `restart_error` (why the last restart failed, empty when it did not) |
@@ -128,7 +128,7 @@ The `error` text from the agent is always English. When a browser session in ano
 
 Local backups are per-file `.bak` files, not zip archives, named `filename.YYYYMMDD_HHMMSS.bak` (e.g. `dynamic.yml.20250601_143022.bak`) with a UTC timestamp. When restoring, the agent strips the timestamp suffix to recover the original filename and writes it back to `CONFIG_PATH` - or to `STATIC_CONFIG_PATH` when the recovered name is that of the static config file. A `.bak` of the destination is taken before the restore overwrites it.
 
-A certificate store backup goes back into its `acme.json` in place at mode `600`. It needs a writable mount and `RESTART_METHOD`, and restarts Traefik. When two stores share a file name, their backups carry the store's folder, for example `a-acme.json.20250601_143022.bak`. Any other name must match a dynamic config file, or the restore answers `400`.
+A certificate store backup goes back into its `acme.json` in place at mode `600`. It needs a writable mount and `RESTART_METHOD`, and restarts Traefik. When two stores share a file name, their backups carry the store's folder, for example `a-acme.json.20250601_143022.bak`. Any other name must match a dynamic config file, or the restore answers `400`. When `CONFIG_PATH` is one file, only backups of that file match.
 
 `POST /api/backup/create` creates one `.bak` per config file found in `CONFIG_PATH` (and `STATIC_CONFIG_PATH` if configured) in a single request. `POST /api/configs` also creates a `.bak` for the affected file before writing.
 

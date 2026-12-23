@@ -162,7 +162,7 @@ func TestConfigWriteIsRefusedWhenTheBackupFails(t *testing.T) {
 		events: newEventLog(),
 	}
 
-	body := `{"content":"http:\n  routers: {overwritten: {}}\n"}`
+	body := `{"name":"` + filepath.Base(cfgPath) + `","content":"http:\n  routers: {overwritten: {}}\n"}`
 	req := httptest.NewRequest(http.MethodPost, "/api/configs", strings.NewReader(body))
 	rec := httptest.NewRecorder()
 	app.configsWriteHandler(rec, req)

@@ -270,6 +270,7 @@ _agent_load_configs          = _agen._agent_load_configs
 _agent_parsed_configs        = _agen._agent_parsed_configs
 _agent_write_config          = _agen._agent_write_config
 _agent_config_for_write      = _agen._agent_config_for_write
+_agent_target_name           = _agen._agent_target_name
 _notifications = _noti._notifications
 _notif_lock    = _noti._notif_lock
 
@@ -4339,19 +4340,16 @@ def api_plugins_install():
                 mw_choice = str(data.get('middleware_file') or '').strip()
                 existing = {}
                 if agent:
-                    mw_name = os.path.basename(mw_choice) or 'plugin-middlewares.yml'
+                    mw_name = os.path.basename(mw_choice)
                     if '..' in mw_name:
                         raise ValueError(_i18n.Message('invalid middleware file name',
                                                        lambda: gettext('invalid middleware file name')))
-                    if not mw_name.endswith(('.yml', '.yaml')):
+                    if mw_name and not mw_name.endswith(('.yml', '.yaml')):
                         mw_name += '.yml'
+                    agent_configs = _agent_load_configs(agent)
+                    mw_name  = _agent_target_name(agent_configs, mw_name, 'plugin-middlewares.yml')
                     mw_label = mw_name
-                    cresp = _agent_request(agent, 'GET', '/api/configs')
-                    cresp.raise_for_status()
-                    for fobj in (cresp.json() or {}).get('files', []):
-                        if fobj.get('name') == mw_name:
-                            existing = _cfg.load_config_text(fobj.get('content', ''))
-                            break
+                    existing = _agent_config_for_write(agent_configs, mw_name)
                 else:
                     if mw_choice:
                         mw_file = _resolve_config_path(mw_choice)
@@ -4886,16 +4884,29 @@ def api_git_backup_restore(sha):
             out, _, rc = _git_run(['ls-tree', '-r', '--name-only', sha, 'dynamic/'], cwd=repo_dir)
             if rc != 0:
                 return jsonify({'error': gettext('Commit not found')}), 404
-            restored = 0
+            restored, refused = 0, None
+            try:
+                only = _agen._agent_only_file(agent)
+            except requests.exceptions.HTTPError as e:
+                if e.response is None or e.response.status_code != 404:
+                    raise
+                only = ''
             for fpath in out.splitlines():
                 fpath = fpath.strip()
-                if not fpath:
+                if not fpath or (only and os.path.basename(fpath) != only):
                     continue
                 content, _, src = _git_run(['show', f'{sha}:{fpath}'], cwd=repo_dir)
                 if src == 0:
                     resp = _agent_request(agent, 'POST', '/api/configs', json={'name': os.path.basename(fpath), 'content': content})
+                    if _agen.refused_other_file(resp):
+                        refused = resp
+                        continue
                     resp.raise_for_status()
                     restored += 1
+            if refused is not None and not restored:
+                refused.raise_for_status()
+            if only and not restored:
+                return jsonify({'error': gettext('The commit holds no config files for this agent')}), 404
             add_notification('warning', _i18n.lazy_ngettext('Restored %(agent)s from git commit %(sha)s (%(num)d file)',
                                                             'Restored %(agent)s from git commit %(sha)s (%(num)d files)',
                                                             restored, agent=agent['name'], sha=sha[:8]),
@@ -5333,7 +5344,7 @@ def api_tls_options_save():
     agent = _agent_by_id(server) if server else None
     if agent:
         cfgs = _agent_load_configs(agent)
-        cfg_name = config_file or (next(iter(cfgs), 'dynamic.yml'))
+        cfg_name = _agent_target_name(cfgs, config_file, next(iter(cfgs), 'dynamic.yml'))
         config = _agent_config_for_write(cfgs, cfg_name)
         target_path = None
     else:
@@ -5386,7 +5397,7 @@ def api_tls_options_delete(name):
     agent = _agent_by_id(server) if server else None
     if agent:
         cfgs = _agent_load_configs(agent)
-        cfg_name = config_file or (next(iter(cfgs), 'dynamic.yml'))
+        cfg_name = _agent_target_name(cfgs, config_file, next(iter(cfgs), 'dynamic.yml'))
         config = cfgs.get(cfg_name, {})
         target_path = None
     else:
@@ -6831,6 +6842,7 @@ def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool)
         svc      = saved.get('service', {})
         cf       = saved.get('configFile', 'dynamic.yml')
         all_cfgs = _agent_load_configs(agent)
+        cf       = _agent_target_name(all_cfgs, cf)
         config   = _agent_config_for_write(all_cfgs, cf)
         config.setdefault(proto, {}).setdefault('routers', {})[rname] = router
         _put_service_back(config, proto, svc_name, svc)
@@ -7607,7 +7619,9 @@ def save_entry():
         router_name  = svc_name
         service_name = f"{svc_name}-service"
         if agent:
-            config = _agent_config_for_write(_agent_load_configs(agent), cfg_filename)
+            _agent_cfgs  = _agent_load_configs(agent)
+            cfg_filename = _agent_target_name(_agent_cfgs, config_file_raw)
+            config = _agent_config_for_write(_agent_cfgs, cfg_filename)
         else:
             create_backup(target_path)
             config = load_config(target_path)
@@ -7615,6 +7629,8 @@ def save_entry():
         orig_parts = original_id.split('::', 1)
         plain_original_id = orig_parts[1] if len(orig_parts) > 1 else original_id
         orig_cfg_file = orig_parts[0] if len(orig_parts) > 1 else cfg_filename
+        if agent:
+            orig_cfg_file = _agent_target_name(_agent_cfgs, orig_cfg_file)
 
         _renaming = not (is_edit and plain_original_id) or plain_original_id != router_name
         if _renaming and _route_name_taken(router_name, protocol, agent, agent_id,
@@ -8276,6 +8292,7 @@ def delete_entry(router_id):
         _del_ledger_changed = False
         if agent:
             all_configs = _agent_load_configs(agent)
+            config_file_raw = _agent_target_name(all_configs, config_file_raw, '')
             for fname, config in all_configs.items():
                 if config_file_raw and fname != config_file_raw:
                     continue
@@ -8428,7 +8445,9 @@ def save_middleware():
             flash(msg, "error")
             return redirect(url_for('index'))
         if agent:
-            config = _agent_config_for_write(_agent_load_configs(agent), cfg_filename)
+            _agent_cfgs  = _agent_load_configs(agent)
+            cfg_filename = _agent_target_name(_agent_cfgs, config_file_raw)
+            config = _agent_config_for_write(_agent_cfgs, cfg_filename)
         else:
             create_backup(target_path)
             config = load_config(target_path)
@@ -8690,6 +8709,7 @@ def delete_middleware(mw_name):
             return redirect(url_for('index'))
         if agent:
             all_configs = _agent_load_configs(agent)
+            config_file_raw = _agent_target_name(all_configs, config_file_raw, '')
             for fname, config in all_configs.items():
                 if config_file_raw and fname != config_file_raw:
                     continue

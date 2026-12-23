@@ -68,10 +68,10 @@ func TestSingleFileConfigWriteNamesTheBackupAfterTheFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	a := &App{cfg: &Config{ConfigPath: cfg, BackupDir: root}}
-	body := `{"name":"../../escape","content":"http:\n  routers: {}\n"}`
-	w := httptest.NewRecorder()
-	a.configsWriteHandler(w, httptest.NewRequest(http.MethodPost, "/api/configs", strings.NewReader(body)))
-	if w.Code != http.StatusOK {
+	if w := postConfig(a, "../../escape", "http:\n  routers: {}\n"); w.Code != http.StatusConflict {
+		t.Fatalf("got %d: %s", w.Code, w.Body.String())
+	}
+	if w := postConfig(a, "dynamic.yml", "http:\n  routers: {}\n"); w.Code != http.StatusOK {
 		t.Fatalf("got %d: %s", w.Code, w.Body.String())
 	}
 	if found, _ := filepath.Glob(filepath.Join(a.backupDir(), "dynamic.yml.*.bak")); len(found) != 1 {

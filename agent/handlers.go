@@ -287,17 +287,16 @@ func (a *App) configsWriteHandler(w http.ResponseWriter, r *http.Request) {
 		jsonErrorCode(w, "invalid_body", nil, "invalid request body", http.StatusBadRequest)
 		return
 	}
-	cfgPath := a.cfg.ConfigPath
-	info, err := os.Stat(cfgPath)
-	var targetPath string
-	if err == nil && info.IsDir() {
+	targetPath := a.cfg.ConfigPath
+	if info, err := os.Stat(targetPath); err == nil && info.IsDir() {
 		if _, ok := safeBaseName(body.Name); !ok || !yamlFileName(body.Name) {
 			jsonErrorCode(w, "invalid_file_name", nil, "invalid file name", http.StatusBadRequest)
 			return
 		}
-		targetPath = filepath.Join(cfgPath, body.Name)
-	} else {
-		targetPath = cfgPath
+		targetPath = filepath.Join(targetPath, body.Name)
+	} else if body.Name != filepath.Base(targetPath) {
+		refuseOtherFile(w, targetPath, err)
+		return
 	}
 	a.cfgMu.Lock()
 	defer a.cfgMu.Unlock()
@@ -318,6 +317,33 @@ func (a *App) configsWriteHandler(w http.ResponseWriter, r *http.Request) {
 		}()
 	}
 	jsonOK(w, map[string]any{"ok": true})
+}
+
+func refuseOtherFile(w http.ResponseWriter, cfgPath string, statErr error) {
+	if statErr != nil {
+		jsonErrorCode(w, "config_path_not_found", nil, "config path not found", http.StatusNotFound)
+		return
+	}
+	base := filepath.Base(cfgPath)
+	jsonErrorCode(w, "single_config_file", map[string]any{"file": base},
+		"this agent manages only "+base+", no other file can be used", http.StatusConflict)
+}
+
+func (a *App) namedConfigFile(w http.ResponseWriter, name string) (string, bool) {
+	if _, ok := safeBaseName(name); !ok {
+		jsonErrorCode(w, "invalid_config_file", nil, "invalid config file", http.StatusBadRequest)
+		return "", false
+	}
+	cfgPath := a.cfg.ConfigPath
+	info, err := os.Stat(cfgPath)
+	if err == nil && info.IsDir() {
+		return filepath.Join(cfgPath, name), true
+	}
+	if name != filepath.Base(cfgPath) {
+		refuseOtherFile(w, cfgPath, err)
+		return "", false
+	}
+	return cfgPath, true
 }
 
 func atomicWrite(path string, data []byte) error {
@@ -1351,7 +1377,7 @@ func (a *App) restoreHandler(w http.ResponseWriter, r *http.Request) {
 		cfgPath := a.cfg.ConfigPath
 		info, _ := os.Stat(cfgPath)
 		isDir := info != nil && info.IsDir()
-		if !dynamicConfigName(origName) && (isDir || origName != filepath.Base(cfgPath)) {
+		if (isDir && !dynamicConfigName(origName)) || (!isDir && origName != filepath.Base(cfgPath)) {
 			jsonErrorCode(w, "no_config_match", map[string]any{"file": origName}, "no config file matches "+origName, http.StatusBadRequest)
 			return
 		}
@@ -2480,11 +2506,11 @@ func (a *App) routeRawGetHandler(w http.ResponseWriter, r *http.Request, routeID
 
 	var scanPaths []string
 	if cf != "" {
-		if _, ok := safeBaseName(cf); !ok {
-			jsonErrorCode(w, "invalid_config_file", nil, "invalid config file", http.StatusBadRequest)
+		path, ok := a.namedConfigFile(w, cf)
+		if !ok {
 			return
 		}
-		scanPaths = []string{filepath.Join(a.cfg.ConfigPath, cf)}
+		scanPaths = []string{path}
 	} else {
 		scanPaths = a.configFiles()
 	}
@@ -2565,11 +2591,11 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 
 	var targetPath string
 	if cf != "" {
-		if _, ok := safeBaseName(cf); !ok {
-			jsonErrorCode(w, "invalid_config_file", nil, "invalid config file", http.StatusBadRequest)
+		path, ok := a.namedConfigFile(w, cf)
+		if !ok {
 			return
 		}
-		targetPath = filepath.Join(a.cfg.ConfigPath, cf)
+		targetPath = path
 	} else {
 		for _, p := range a.configFiles() {
 			data, err := os.ReadFile(p)
