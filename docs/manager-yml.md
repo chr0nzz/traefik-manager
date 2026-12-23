@@ -473,7 +473,7 @@ Path to Traefik's access log. Required for the Logs tab.
 access_log_path: /var/log/traefik/access.log
 ```
 
-TM's own files and backups, ACME files, certificates and keys are not shown as a log. In `/etc` and in an ACME folder the file name must contain `.log`. A saved path that is not allowed is ignored, and the Logs tab says why. `ACCESS_LOG_PATH` is used as it is.
+TM's own files and backups, ACME files, certificates and keys are not shown as a log. In `/etc` the file or its folder must have `log` or `access` in its name, in an ACME folder the file itself. A saved path that is not allowed is ignored, and the Logs tab says why. `ACCESS_LOG_PATH` is used as it is.
 
 ---
 

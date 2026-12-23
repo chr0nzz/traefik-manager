@@ -117,14 +117,16 @@ def test_the_acme_paths_are_not_a_log(client, make, monkeypatch, tmp_path, sourc
         settings_mod.update_settings(acme_json_path=f'{one},{folder}')
     for path in (one, inside):
         assert settings_mod.saved_path_problem('log', path), path
-    for path in (log, make('one/access.json'), make('two/logs/access.json')):
+    for path in (log, make('two/access.json'), make('one/access.json'), make('two/logs/access.json')):
         assert settings_mod.saved_path_problem('log', path) == '', path
 
 
 def test_etc_only_holds_log_files_by_name():
-    for path in ('/etc/passwd', '/etc/shadow', '/etc/traefik/users', '/etc'):
+    for path in ('/etc/passwd', '/etc/shadow', '/etc/traefik/users', '/etc', '/etc/traefik/certs/site.json'):
         assert settings_mod.saved_path_problem('log', path), path
-    for path in ('/etc/traefik/access.log', '/etc/traefik/logs/access.log.1'):
+    for path in ('/etc/traefik/access.log', '/etc/traefik/logs/access.log.1', '/etc/traefik/logs/access.json',
+                 '/etc/traefik/logs/access', '/etc/traefik/access_log', '/etc/traefik/access.LOG',
+                 '/etc/traefik/Logs/traefik.json'):
         assert settings_mod.saved_path_problem('log', path) == '', path
 
 
@@ -308,3 +310,9 @@ def test_a_named_pipe_is_never_opened_as_a_database(tmp_path, monkeypatch):
     os.mkfifo(path)
     assert settings_mod.saved_path_problem('geoip', path)
     assert opened == []
+
+
+def test_an_acme_folder_with_log_in_its_name_still_needs_a_log_file_name(make, tmp_path):
+    settings_mod.update_settings(acme_json_path=str(tmp_path / 'acme-logs'))
+    assert settings_mod.saved_path_problem('log', make('acme-logs/ovh.json', '{}'))
+    assert settings_mod.saved_path_problem('log', make('acme-logs/access.json', '{}')) == ''

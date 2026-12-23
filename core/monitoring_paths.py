@@ -108,6 +108,13 @@ def is_database(path) -> bool:
     return hit[1]
 
 
+def _named_like_a_log(real, base, folders) -> bool:
+    names = [os.path.basename(real)]
+    if base not in folders:
+        names.append(os.path.basename(os.path.dirname(real)))
+    return any(word in name.lower() for name in names for word in ('log', 'access'))
+
+
 def problem(kind, part, acme, static_path, own_files):
     real = os.path.realpath(part)
     if kind == 'geoip' and is_database(real):
@@ -121,7 +128,7 @@ def problem(kind, part, acme, static_path, own_files):
         return _keys_problem(part)
     etc  = os.path.realpath('/etc')
     base = os.path.dirname(real) if os.path.dirname(real) in folders else etc if real.startswith(etc + os.sep) else ''
-    if base and not (kind == 'log' and '.log' in os.path.basename(real)):
+    if base and not (kind == 'log' and _named_like_a_log(real, base, folders)):
         return _inside_problem(part, base)
     if kind == 'geoip':
         empty = not os.path.exists(real) or (os.path.isfile(real) and not os.path.getsize(real))
