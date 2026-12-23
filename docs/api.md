@@ -935,7 +935,7 @@ List all `tls.options` profiles from every mounted config file.
 
 Pass `originalName` to rename a profile, which moves every router using it to the new name.
 
-Create or update a TLS options profile. JSON body. Empty fields are left out of the written YAML, and `clientAuthType: NoClientCert` writes no `clientAuth` block. `400` without a `name`, for an unknown TLS version, cipher suite, curve or client auth type, and for a minimum above the maximum.
+Create or update a TLS options profile. JSON body. Only the fields that are sent and differ from the stored profile change: a field that is not sent keeps its value, an empty one is removed, and settings that are not in the table below (e.g. `disableSessionTickets`) are kept. `clientAuthType: NoClientCert` removes the `clientAuth` block, and `clientAuth` with only `caFiles` keeps that form. `400` without a `name`, for an unknown TLS version, cipher suite, curve or client auth type, and for a minimum above the maximum.
 
 | Field | Type | Description |
 |---|---|---|
