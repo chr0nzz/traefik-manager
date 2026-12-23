@@ -2090,6 +2090,10 @@ List all registered agents. The agent API key, the Traefik API password, the Cro
 
 ---
 
+Every request that changes an agent answers `409` and saves nothing while `agents.yml` cannot be read or parsed, or while the encryption key cannot be used.
+
+---
+
 ### `POST /api/agents`
 
 Register a new agent. `name` and `url` are required, and most other agent fields can be set here. `traefik_api_user`, `traefik_api_password`, `traefik_insecure_skip_verify`, `backup_dir`, `domains`, `visible_tabs`, `git_host_backup`, `git_host_branch`, `tma_port` and `tma_rate_limit` are `PUT`-only; everything not sent takes its default. TM generates the API key and returns it once as `api_key_raw` - store it immediately, it is never returned again.

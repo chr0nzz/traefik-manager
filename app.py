@@ -590,6 +590,7 @@ def _agents_locked(fn):
     @wraps(fn)
     def inner(*args, **kwargs):
         with _locks.file_lock(env.AGENTS_PATH):
+            _ag.require_writable()
             return fn(*args, **kwargs)
     return inner
 
@@ -9551,7 +9552,7 @@ def _agent_secret_moved(target: dict, data: dict):
         return key in data and str(data[key]) not in ('', '***')
 
     def moved(secret, destination):
-        return (destination in data and _secret_moved(sent(secret), target.get(secret), str(data[destination]),
+        return (destination in data and _secret_moved(sent(secret), _ag.has_secret(target.get(secret)), str(data[destination]),
                                                       str(target.get(destination) or '')))
 
     if ('traefik_api_url' in data and not sent('traefik_api_password') and target.get('traefik_api_password')
@@ -9563,7 +9564,7 @@ def _agent_secret_moved(target: dict, data: dict):
             data[secret] = ''
             target[secret] = ''
     if 'git_backup_repo' in data and _secret_moved(
-            sent('git_backup_token'), target.get('git_backup_token'), str(data['git_backup_repo']),
+            sent('git_backup_token'), _ag.has_secret(target.get('git_backup_token')), str(data['git_backup_repo']),
             str(target.get('git_backup_repo') or ''), _same_git_remote):
         target['git_backup_token'] = ''
     return None
@@ -9750,6 +9751,8 @@ def api_agents_rotate_key(agent_id):
         result = _redact_agent(agents[idx])
         result['api_key_raw'] = raw_key
         return jsonify({'ok': True, 'agent': result})
+    except _cfg.ConfigUnreadable:
+        raise
     except Exception as e:
         import traceback
         traceback.print_exc()

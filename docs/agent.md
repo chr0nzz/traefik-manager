@@ -382,6 +382,11 @@ Agent registrations (name, URL, encrypted API key, and configuration) live in `a
 
 Back up `agents.yml` alongside `manager.yml` to preserve agent registrations.
 
+| Problem | What TM does |
+|---|---|
+| `agents.yml` cannot be read or parsed | Shows no agents and refuses every agent change with a message. The file stays as it is: fix it, or move it away to start with an empty list |
+| A stored secret does not decrypt (another `.otp_key` or `OTP_ENCRYPTION_KEY`) | Reads it as empty and keeps the stored value when agents are changed, so it works again once the right key is back. Entering the secret again replaces it |
+
 Removing an agent also deletes the state the Host kept for it, all of it on the Traefik Manager server:
 
 | What | Where |
