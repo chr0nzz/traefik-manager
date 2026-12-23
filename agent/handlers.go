@@ -1193,8 +1193,11 @@ func safeBaseName(name string) (string, bool) {
 
 func (a *App) createFileBak(targetPath, name string) error {
 	data, err := os.ReadFile(targetPath)
-	if err != nil {
+	if os.IsNotExist(err) {
 		return nil
+	}
+	if err != nil {
+		return err
 	}
 	base := name
 	if base == "" {
