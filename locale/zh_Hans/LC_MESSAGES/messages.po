@@ -11518,6 +11518,9 @@ msgstr ""
 "上报机器上的 crowdsecurity/geoip-enrich 解析器会填充 source.cn、"
 "source.as_name 和坐标。LAPI 从不计算这些值，它只存储 Agent 发送的内容"
 
+msgid "The decision id must be a positive whole number"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The decisions read failed, so whether this source is banned cannot be "

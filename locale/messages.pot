@@ -11206,6 +11206,9 @@ msgid ""
 "them, it stores what the agent sent"
 msgstr ""
 
+msgid "The decision id must be a positive whole number"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The decisions read failed, so whether this source is banned cannot be "

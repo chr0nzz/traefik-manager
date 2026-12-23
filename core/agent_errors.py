@@ -37,6 +37,7 @@ MESSAGES = {
     'docker_restart_failed': lambda p: gettext('Docker restart failed: %(detail)s', detail=p['detail']),
     'restart_method_missing': lambda p: gettext('RESTART_METHOD not configured or unsupported'),
     'crowdsec_missing': lambda p: gettext('CROWDSEC_LAPI_URL not configured'),
+    'invalid_decision_id': lambda p: gettext('The decision id must be a positive whole number'),
     'crowdsec_unavailable': lambda p: gettext('CrowdSec unavailable: %(detail)s', detail=p['detail']),
     'ip_required': lambda p: gettext('IP/Range is required'),
     'invalid_type': lambda p: gettext('Invalid type'),

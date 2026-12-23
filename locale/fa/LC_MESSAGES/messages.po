@@ -12057,6 +12057,9 @@ msgstr ""
 "source.as_name و مختصات را پر می‌کند. LAPI هرگز آن‌ها را محاسبه نمی‌کند، آنچه "
 "ایجنت فرستاده را ذخیره می‌کند"
 
+msgid "The decision id must be a positive whole number"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The decisions read failed, so whether this source is banned cannot be "

@@ -12155,6 +12155,9 @@ msgstr ""
 "source.cn, source.as_name e as coordenadas. A LAPI nunca os calcula, ela "
 "armazena o que o agente enviou"
 
+msgid "The decision id must be a positive whole number"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The decisions read failed, so whether this source is banned cannot be "
