@@ -46,6 +46,10 @@ volumes:
 
 `GEOIP_DB_PATH` only changes which file TM reads. The DB-IP auto-download still targets that same path, so once the file is more than 35 days old - or you click Download / Update - your custom database is overwritten with DB-IP Lite. Mount it read-only to prevent that.
 
+### Allowed paths
+
+`geoip_db_path` can name an existing GeoIP database or a new `.mmdb` file. TM does not use any other existing file, its own files and backups, the ACME files and folders, certificate and key files named in the config, or a new file in `/etc`. A saved path that is not allowed is ignored with a warning in the log, and TM uses `GEOIP_DB_PATH` or its default database instead. `GEOIP_DB_PATH` itself is used as it is.
+
 ## Settings reference
 
 | Setting | Where | Description |

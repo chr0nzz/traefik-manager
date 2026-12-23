@@ -232,7 +232,7 @@ def _settings_part_problem(kind: str, part: str) -> str:
             return i18n.Message(f'{part} is inside {base}',
                                 lambda: gettext('%(path)s is inside %(base)s', path=part, base=base))
     config_dir = os.path.realpath(env.CONFIG_DIR)
-    if (env.is_own_state(real)
+    if ((env.is_own_state(real) and not (kind == 'geoip' and _inside(real, os.path.realpath(env.GEOIP_DIR))))
             or real in (os.path.realpath(env.SECRET_KEY_PATH), os.path.realpath(env.OTP_KEY_PATH))
             or (os.path.dirname(real) == config_dir and os.path.basename(real).startswith('.'))):
         return i18n.Message(f"{part} is one of Traefik Manager's own files",

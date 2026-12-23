@@ -5655,6 +5655,8 @@ def api_save_settings():
         }
         for _kind, _value in (('static', static_config_path), ('log', access_log_path),
                               ('acme', acme_json_path)):
+            if _kind == 'log' and _value == load_settings().get('access_log_path'):
+                continue
             _problem = _settings.saved_path_problem(_kind, _value)
             if _problem:
                 return jsonify({'error': _path_errors[_kind](_i18n.shown(_problem))}), 400
@@ -5966,6 +5968,10 @@ def api_save_geoip():
         existing = load_settings()
         enabled  = bool(data['geoip_enabled']) if 'geoip_enabled' in data else existing.get('geoip_enabled', False)
         db_path  = str(data.get('geoip_db_path', existing.get('geoip_db_path', ''))).strip()
+        problem  = _settings.saved_path_problem('geoip', db_path) if db_path != existing.get('geoip_db_path', '') else ''
+        if problem:
+            return jsonify({'success': False, 'error': gettext('GeoIP database path: %(problem)s',
+                                                               problem=_i18n.shown(problem))}), 400
         update_settings(geoip_enabled=enabled,
                         geoip_db_path=db_path)
         return jsonify({'success': True, 'status': _geoip_status()})

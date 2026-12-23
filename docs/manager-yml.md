@@ -473,6 +473,8 @@ Path to Traefik's access log. Required for the Logs tab.
 access_log_path: /var/log/traefik/access.log
 ```
 
+TM's own files and backups, ACME files, certificates and keys are not shown as a log. In `/etc` and in an ACME folder the file name must contain `.log`. A saved path that is not allowed is ignored, and the Logs tab says why. `ACCESS_LOG_PATH` is used as it is.
+
 ---
 
 ### `static_config_path`
@@ -580,6 +582,8 @@ Path to a custom GeoIP `.mmdb` database. Leave empty to use the free DB-IP Lite 
 ```yaml
 geoip_db_path: /data/GeoLite2-Country.mmdb
 ```
+
+It must be an existing GeoIP database or a new `.mmdb` file, see [Allowed paths](geoip.md#allowed-paths).
 
 ### `visible_tabs`
 
