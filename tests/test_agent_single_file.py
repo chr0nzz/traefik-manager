@@ -205,6 +205,26 @@ def test_deletes_use_the_real_file(client, agent):
     assert set(agent.sent) == {'routes.yml'}
 
 
+def test_deleting_a_disabled_route_keeps_a_live_route_with_the_same_name(client, agent):
+    key = 'agent_a1::old.yml::keep'
+    settings_mod.update_settings(disabled_routes={key: {
+        'protocol': 'tcp', 'router': {'rule': 'HostSNI(`*`)', 'service': 'keep'}, 'service': {}, 'configFile': 'old.yml'}})
+    r = post_form(client, '/delete/old.yml::keep', agent_id='a1', configFile='old.yml')
+    assert r.status_code == 200, r.get_json()
+    assert key not in settings_mod.load_settings()['disabled_routes']
+    assert agent.files == {'routes.yml': ROUTES} and agent.sent == []
+
+
+def test_a_clone_under_an_old_file_name_keeps_the_tls_settings(agent):
+    import app as A
+    agent.files = {'routes.yml': 'tcp:\n  routers:\n    src:\n      rule: HostSNI(`a.example.com`)\n      service: s\n'
+                                 '      tls:\n        passthrough: true\n        options: strict\n'}
+    with A.app.test_request_context('/'):
+        config = agents_http._agent_load_configs(AGENT)['routes.yml']
+        tls = A._clone_source_tls('old.yml::src', 'tcp', AGENT, config, 'routes.yml')
+    assert tls == {'passthrough': True, 'options': 'strict'}
+
+
 def test_a_write_under_another_name_is_never_sent(agent):
     with pytest.raises(agents_http.AgentSingleFile) as refused:
         agents_http._agent_write_config(AGENT, 'new.yml', {'http': {'routers': {'x': {'rule': 'Host(`x`)'}}}})

@@ -6534,7 +6534,8 @@ def _clone_source_tls(route_id: str, proto: str, agent, config: dict, cfg_filena
     routers  = {}
     if src_file and src_file != cfg_filename:
         if agent:
-            routers = routers_of(_agent_load_configs(agent).get(src_file))
+            cfgs    = _agent_load_configs(agent)
+            routers = routers_of(cfgs.get(_agent_target_name(cfgs, src_file)))
         else:
             path    = _resolve_config_path(src_file)
             routers = routers_of(load_config(path)) if path else {}
@@ -8292,7 +8293,8 @@ def delete_entry(router_id):
         _del_ledger_changed = False
         if agent:
             all_configs = _agent_load_configs(agent)
-            config_file_raw = _agent_target_name(all_configs, config_file_raw, '')
+            if f"agent_{agent_id}::{router_id}" not in (settings.get('disabled_routes') or {}):
+                config_file_raw = _agent_target_name(all_configs, config_file_raw, '')
             for fname, config in all_configs.items():
                 if config_file_raw and fname != config_file_raw:
                     continue

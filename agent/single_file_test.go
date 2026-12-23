@@ -149,3 +149,21 @@ func TestSingleFileRawRouteUsesTheRealFile(t *testing.T) {
 		t.Fatalf("the edit is missing:\n%s", got)
 	}
 }
+
+func TestRawRouteSaveRefusesAFileItCannotRead(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root reads every file")
+	}
+	a := singleFileApp(t)
+	if err := os.Chmod(a.cfg.ConfigPath, 0); err != nil {
+		t.Fatal(err)
+	}
+	body, _ := json.Marshal(map[string]string{"content": "http:\n  routers:\n    x:\n      rule: Host(`x.example.com`)\n      service: api@internal\n"})
+	rec := httptest.NewRecorder()
+	a.routeRawSaveHandler(rec, httptest.NewRequest(http.MethodPost, "/", bytes.NewReader(body)), "routes.yml::x")
+	wantCode(t, rec, http.StatusInternalServerError, "config_file_unreadable")
+	if err := os.Chmod(a.cfg.ConfigPath, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	unchangedSingle(t, a)
+}

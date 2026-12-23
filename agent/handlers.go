@@ -2630,6 +2630,9 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 			jsonErrorCode(w, "invalid_yaml", map[string]any{"detail": err.Error()}, "invalid YAML: "+err.Error(), http.StatusConflict)
 			return
 		}
+	} else if !os.IsNotExist(err) {
+		jsonErrorCode(w, "config_file_unreadable", nil, "cannot read config file", http.StatusInternalServerError)
+		return
 	}
 	if config == nil {
 		config = map[string]any{}
