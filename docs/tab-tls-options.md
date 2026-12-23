@@ -29,6 +29,8 @@ Click **Add TLS Profile** and fill in:
 
 TLS versions, cipher suites, curves and the client auth type are checked on save. An unknown name, or a minimum above the maximum, is refused.
 
+Editing a profile changes only what you change in the form. Settings the form does not show, such as `disableSessionTickets`, stay in the file. A `clientAuth` block with `caFiles` and no type shows no client auth type and stays as it is; choose `NoClientCert` to remove it.
+
 ## Example - hardened modern profile
 
 ```yaml

@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const Version = "1.17.0"
+const Version = "1.17.1"
 
 type Config struct {
 	APIKey                    string
@@ -66,6 +66,7 @@ type App struct {
 	keys       *keyStore
 	events     *eventLog
 	cfgMu      sync.Mutex
+	gitMu      sync.Mutex
 }
 
 func buildCSClient(cfg *Config) *http.Client {
@@ -276,9 +277,12 @@ func (a *App) router(w http.ResponseWriter, r *http.Request) {
 	case p == "/api/crowdsec/decisions/search" && m == http.MethodGet:
 		a.crowdsecDecisionsSearchHandler(w, r)
 	case strings.HasPrefix(p, "/api/crowdsec/decisions/") && m == http.MethodDelete:
-		id := strings.TrimPrefix(p, "/api/crowdsec/decisions/")
-		a.crowdsecProxy(w, r, http.MethodDelete, "/v1/decisions/"+id)
-		csCacheReset()
+		if id := strings.TrimPrefix(p, "/api/crowdsec/decisions/"); validDecisionID(id) {
+			a.crowdsecProxy(w, r, http.MethodDelete, "/v1/decisions/"+id)
+			csCacheReset()
+		} else {
+			refuseDecisionID(w)
+		}
 
 	case p == "/api/backups" && m == http.MethodGet:
 		a.backupsListHandler(w, r)

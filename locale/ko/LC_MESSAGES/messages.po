@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-22 11:47-0500\n"
+"POT-Creation-Date: 2026-12-22 23:39-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -330,6 +330,10 @@ msgstr ""
 "할 수 없습니다"
 
 #, python-format
+msgid "%(path)s holds certificates or keys"
+msgstr ""
+
+#, python-format
 msgid "%(path)s is a directory, not a file"
 msgstr "%(path)s 경로는 파일이 아니라 디렉터리입니다"
 
@@ -344,6 +348,10 @@ msgstr "%(path)s 경로는 .json 파일 또는 디렉터리가 아닙니다"
 #, python-format
 msgid "%(path)s is not a .yml, .yaml or .toml file"
 msgstr "%(path)s 경로는 .yml, .yaml 또는 .toml 파일이 아닙니다"
+
+#, python-format
+msgid "%(path)s is not a GeoIP database"
+msgstr ""
 
 #, python-format
 msgid "%(path)s is not an existing file"
@@ -5265,6 +5273,10 @@ msgstr "일반 JSON"
 #, python-format
 msgid "GeoIP database is out of date and could not be updated: %(error)s"
 msgstr "GeoIP 데이터베이스가 오래되었으며 업데이트하지 못했습니다: %(error)s"
+
+#, python-format
+msgid "GeoIP database path: %(problem)s"
+msgstr ""
 
 #, python-format
 msgid "GeoIP database updated (DB-IP %(db_month)s)"
@@ -11883,6 +11895,9 @@ msgstr ""
 "과 좌표를 채웁니다. LAPI는 이를 계산하지 않으며 에이전트가 보낸 값을 저장할 "
 "뿐입니다"
 
+msgid "The decision id must be a positive whole number"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The decisions read failed, so whether this source is banned cannot be "
@@ -12577,6 +12592,10 @@ msgid ""
 msgstr ""
 "이 에이전트는 정적 백업을 잘못된 경로로 복원하는 이전 버전을 실행 중입니다. "
 "에이전트를 업데이트한 다음 복원하세요."
+
+#, python-format
+msgid "This agent manages only %(file)s, no other file can be used"
+msgstr ""
 
 #, python-format
 msgid ""

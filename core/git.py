@@ -4,6 +4,7 @@ import os
 import re
 import shlex
 import shutil
+import stat
 import subprocess
 import time
 from urllib.parse import urlparse
@@ -45,7 +46,6 @@ ASKPASS_SCRIPT = (
 
 
 def _git_askpass_path() -> str:
-    import stat
     import tempfile
     p = os.path.join(env.BACKUP_DIR, '.git-askpass.sh')
     try:
@@ -340,6 +340,76 @@ def _redact_text(text, token, repo_url):
     return text
 
 
+def _clone_folder(repo_dir, parts):
+    path = repo_dir
+    for part in parts:
+        path = os.path.join(path, part)
+        if os.path.islink(path):
+            os.unlink(path)
+        os.makedirs(path, exist_ok=True)
+    return path
+
+
+def _clone_write(repo_dir, parts, data, mode=0o644):
+    dest = os.path.join(_clone_folder(repo_dir, parts[:-1]), parts[-1])
+    if os.path.lexists(dest):
+        os.unlink(dest)
+    fd = os.open(dest, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
+    with os.fdopen(fd, 'wb') as fh:
+        fh.write(data)
+        os.fchmod(fd, mode)
+
+
+def _clone_copy(repo_dir, parts, source):
+    with open(source, 'rb') as fh:
+        data = fh.read()
+        mode = stat.S_IMODE(os.fstat(fh.fileno()).st_mode)
+    _clone_write(repo_dir, parts, data, mode)
+
+
+def _stage_configs(repo_dir):
+    _clone_folder(repo_dir, ['dynamic'])
+    _clone_folder(repo_dir, ['static'])
+    keys = backups.config_keys()
+    for p in env.CONFIG_PATHS:
+        if env.is_own_state(p):
+            logger.warning(f"Not pushing {os.path.basename(p)}: it holds Traefik Manager's own settings, not Traefik config")
+            continue
+        parts = keys[p].split('/')
+        if any(part in ('', '.', '..') for part in parts):
+            logger.warning(f"Not pushing {p}: its backup name leaves the dynamic folder")
+            continue
+        if os.path.exists(p):
+            _clone_copy(repo_dir, ['dynamic'] + parts, p)
+    sp = settings_mod._get_static_config_path()
+    if sp and os.path.exists(sp):
+        _clone_copy(repo_dir, ['static', os.path.basename(sp)], sp)
+
+
+def _stage_agent_configs(repo_dir, files, static_name, static_content):
+    _clone_folder(repo_dir, ['dynamic'])
+    _clone_folder(repo_dir, ['static'])
+    for f in files:
+        name = os.path.basename(str(f.get('name') or '').strip())
+        if name and not name.lower().endswith(agents_http._CONFIG_SUFFIXES):
+            logger.warning(f"Not pushing {name!r} from the agent: it is not a .yml, .yaml or .toml file")
+        elif name:
+            _clone_write(repo_dir, ['dynamic', name], str(f.get('content') or '').encode('utf-8'))
+    if static_content and static_name.lower().endswith(agents_http._CONFIG_SUFFIXES):
+        _clone_write(repo_dir, ['static', static_name], static_content.encode('utf-8'))
+
+
+def _commit_staged(msg, fetched, cwd=None):
+    _, err, rc = _git_run(['add', '-A'], cwd=cwd)
+    if rc != 0:
+        return err or 'git add', False
+    _, _, rc = _git_run(['diff', '--cached', '--quiet'], cwd=cwd)
+    if rc == 0:
+        return '', not fetched and _git_run(['rev-parse', '--verify', '--quiet', 'HEAD'], cwd=cwd)[2] == 0
+    _, err, rc = _git_run(['commit', '-m', msg], cwd=cwd)
+    return ('', True) if rc == 0 else (err or 'git commit', False)
+
+
 def _git_push_configs(action='backup', custom_message=None):
     s = settings_mod.load_settings()
     if not s.get('git_backup_repo', '').strip():
@@ -363,8 +433,6 @@ def _git_push_configs(action='backup', custom_message=None):
             repo_dir = _git_ensure_repo(pin, force)
         except Exception as e:
             return False, _failed('init', _init_detail(e, _redact))
-        dyn_dir    = os.path.join(repo_dir, 'dynamic')
-        static_dir = os.path.join(repo_dir, 'static')
         ts  = time.strftime('%Y-%m-%d %H:%M:%S')
         if custom_message and custom_message.strip():
             msg = custom_message.strip()
@@ -375,30 +443,15 @@ def _git_push_configs(action='backup', custom_message=None):
             _, _, frc = _git_run(['fetch', 'origin', branch], credentials=creds, extra_config=pin, env_extra=force)
             if frc == 0:
                 _git_run(['reset', '--hard', 'FETCH_HEAD'])
-            os.makedirs(dyn_dir,    exist_ok=True)
-            os.makedirs(static_dir, exist_ok=True)
-            keys = backups.config_keys()
-            for p in env.CONFIG_PATHS:
-                if env.is_own_state(p):
-                    logger.warning(f"Not pushing {os.path.basename(p)}: it holds Traefik Manager's own settings, not Traefik config")
-                    continue
-                dest = os.path.join(dyn_dir, *keys[p].split('/'))
-                if not os.path.realpath(dest).startswith(os.path.realpath(dyn_dir) + os.sep):
-                    logger.warning(f"Not pushing {p}: its backup name leaves the dynamic folder")
-                    continue
-                if os.path.exists(p):
-                    os.makedirs(os.path.dirname(dest), exist_ok=True)
-                    shutil.copy2(p, dest)
-            sp = settings_mod._get_static_config_path()
-            if sp and os.path.exists(sp):
-                shutil.copy2(sp, os.path.join(static_dir, os.path.basename(sp)))
-            _git_run(['add', '-A'])
-            _, _, rc = _git_run(['diff', '--cached', '--quiet'])
-            if rc == 0:
-                return True, i18n.lazy_gettext('No changes')
-            _, err, rc = _git_run(['commit', '-m', msg])
-            if rc != 0:
+            try:
+                _stage_configs(repo_dir)
+            except OSError as e:
+                return False, _failed('commit', _redact(str(e)))
+            err, waiting = _commit_staged(msg, frc == 0)
+            if err:
                 return False, _failed('commit', _redact(err))
+            if not waiting:
+                return True, i18n.lazy_gettext('No changes')
             _, err, rc = _git_run(['push', 'origin', f'HEAD:{branch}'], credentials=creds, extra_config=pin,
                                   env_extra=force)
             if rc == 0:
@@ -486,32 +539,21 @@ def _git_push_agent_configs(agent, action='backup', custom_message=None):
             _git_ensure_repo_at(repo_dir, repo_url, branch, creds, pin, force)
         except Exception as e:
             return False, _failed('init', _init_detail(e, _redact))
-        dyn_dir    = os.path.join(repo_dir, 'dynamic')
-        static_dir = os.path.join(repo_dir, 'static')
         err = ''
         for attempt in (1, 2):
             _, _, frc = _git_run(['fetch', 'origin', branch], cwd=repo_dir, credentials=creds, extra_config=pin,
                                  env_extra=force)
             if frc == 0:
                 _git_run(['reset', '--hard', 'FETCH_HEAD'], cwd=repo_dir)
-            os.makedirs(dyn_dir,    exist_ok=True)
-            os.makedirs(static_dir, exist_ok=True)
-            for f in files:
-                name = os.path.basename(str(f.get('name') or '').strip())
-                if not name:
-                    continue
-                with open(os.path.join(dyn_dir, name), 'w') as fh:
-                    fh.write(str(f.get('content') or ''))
-            if static_content and static_name:
-                with open(os.path.join(static_dir, static_name), 'w') as fh:
-                    fh.write(static_content)
-            _git_run(['add', '-A'], cwd=repo_dir)
-            _, _, rc = _git_run(['diff', '--cached', '--quiet'], cwd=repo_dir)
-            if rc == 0:
-                return True, i18n.lazy_gettext('No changes')
-            _, err, rc = _git_run(['commit', '-m', msg], cwd=repo_dir)
-            if rc != 0:
+            try:
+                _stage_agent_configs(repo_dir, files, static_name, static_content)
+            except OSError as e:
+                return False, _failed('commit', _redact(str(e)))
+            err, waiting = _commit_staged(msg, frc == 0, cwd=repo_dir)
+            if err:
                 return False, _failed('commit', _redact(err))
+            if not waiting:
+                return True, i18n.lazy_gettext('No changes')
             _, err, rc = _git_run(['push', 'origin', f'HEAD:{branch}'], cwd=repo_dir, credentials=creds,
                                   extra_config=pin, env_extra=force)
             if rc == 0:

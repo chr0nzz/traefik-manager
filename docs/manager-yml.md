@@ -37,7 +37,7 @@ Encrypted fields are marked **Fernet-encrypted** below. You can write any of the
 | `oidc_client_secret: gAAAAA...` | Decrypts it, leaves the file alone |
 | A value encrypted with a different `.otp_key` | Reads it as empty and logs a warning |
 
-`agents.yml` works the same way, so a hand-written `api_key`, `crowdsec_api_key`, `crowdsec_machine_password` or `git_backup_token` is read and then encrypted.
+`agents.yml` works the same way, so a hand-written `api_key`, `crowdsec_api_key`, `crowdsec_machine_password` or `git_backup_token` is read and then encrypted. A value that does not decrypt stays in `agents.yml` until you enter a new one.
 
 The rewrite needs the config directory to be writable. If it is not, the plain text keeps working and TM keeps the file as it is.
 
@@ -473,6 +473,8 @@ Path to Traefik's access log. Required for the Logs tab.
 access_log_path: /var/log/traefik/access.log
 ```
 
+TM's own files and backups, ACME files, certificates and keys are not shown as a log. In `/etc` the file or its folder must have `log` or `access` in its name, in an ACME folder the file itself. A saved path that is not allowed is ignored, and the Logs tab says why. `ACCESS_LOG_PATH` is used as it is.
+
 ---
 
 ### `static_config_path`
@@ -580,6 +582,8 @@ Path to a custom GeoIP `.mmdb` database. Leave empty to use the free DB-IP Lite 
 ```yaml
 geoip_db_path: /data/GeoLite2-Country.mmdb
 ```
+
+It must be an existing GeoIP database or a new `.mmdb` file, see [Allowed paths](geoip.md#allowed-paths).
 
 ### `visible_tabs`
 

@@ -1,3 +1,4 @@
+import errno
 import fcntl
 import copy
 import os
@@ -136,6 +137,7 @@ _merge_service                 = _rb._merge_service
 from core import composite_services as _composite
 from core import service_ownership as _svc_own
 from core import transport_tls as _tp_tls
+from core import tls_options as _tls_opts
 from core import tcp_transport as _tcp_tp
 
 
@@ -270,6 +272,7 @@ _agent_load_configs          = _agen._agent_load_configs
 _agent_parsed_configs        = _agen._agent_parsed_configs
 _agent_write_config          = _agen._agent_write_config
 _agent_config_for_write      = _agen._agent_config_for_write
+_agent_target_name           = _agen._agent_target_name
 _notifications = _noti._notifications
 _notif_lock    = _noti._notif_lock
 
@@ -588,6 +591,7 @@ def _agents_locked(fn):
     @wraps(fn)
     def inner(*args, **kwargs):
         with _locks.file_lock(env.AGENTS_PATH):
+            _ag.require_writable()
             return fn(*args, **kwargs)
     return inner
 
@@ -4339,19 +4343,16 @@ def api_plugins_install():
                 mw_choice = str(data.get('middleware_file') or '').strip()
                 existing = {}
                 if agent:
-                    mw_name = os.path.basename(mw_choice) or 'plugin-middlewares.yml'
+                    mw_name = os.path.basename(mw_choice)
                     if '..' in mw_name:
                         raise ValueError(_i18n.Message('invalid middleware file name',
                                                        lambda: gettext('invalid middleware file name')))
-                    if not mw_name.endswith(('.yml', '.yaml')):
+                    if mw_name and not mw_name.endswith(('.yml', '.yaml')):
                         mw_name += '.yml'
+                    agent_configs = _agent_load_configs(agent)
+                    mw_name  = _agent_target_name(agent_configs, mw_name, 'plugin-middlewares.yml')
                     mw_label = mw_name
-                    cresp = _agent_request(agent, 'GET', '/api/configs')
-                    cresp.raise_for_status()
-                    for fobj in (cresp.json() or {}).get('files', []):
-                        if fobj.get('name') == mw_name:
-                            existing = _cfg.load_config_text(fobj.get('content', ''))
-                            break
+                    existing = _agent_config_for_write(agent_configs, mw_name)
                 else:
                     if mw_choice:
                         mw_file = _resolve_config_path(mw_choice)
@@ -4886,16 +4887,29 @@ def api_git_backup_restore(sha):
             out, _, rc = _git_run(['ls-tree', '-r', '--name-only', sha, 'dynamic/'], cwd=repo_dir)
             if rc != 0:
                 return jsonify({'error': gettext('Commit not found')}), 404
-            restored = 0
+            restored, refused = 0, None
+            try:
+                only = _agen._agent_only_file(agent)
+            except requests.exceptions.HTTPError as e:
+                if e.response is None or e.response.status_code != 404:
+                    raise
+                only = ''
             for fpath in out.splitlines():
                 fpath = fpath.strip()
-                if not fpath:
+                if not fpath or (only and os.path.basename(fpath) != only):
                     continue
                 content, _, src = _git_run(['show', f'{sha}:{fpath}'], cwd=repo_dir)
                 if src == 0:
                     resp = _agent_request(agent, 'POST', '/api/configs', json={'name': os.path.basename(fpath), 'content': content})
+                    if _agen.refused_other_file(resp):
+                        refused = resp
+                        continue
                     resp.raise_for_status()
                     restored += 1
+            if refused is not None and not restored:
+                refused.raise_for_status()
+            if only and not restored:
+                return jsonify({'error': gettext('The commit holds no config files for this agent')}), 404
             add_notification('warning', _i18n.lazy_ngettext('Restored %(agent)s from git commit %(sha)s (%(num)d file)',
                                                             'Restored %(agent)s from git commit %(sha)s (%(num)d files)',
                                                             restored, agent=agent['name'], sha=sha[:8]),
@@ -5309,7 +5323,12 @@ def api_tls_options_list():
     return jsonify(opts)
 
 
-_TLS_CLIENT_AUTH_TYPES = ('NoClientCert', 'RequestClientCert', 'RequireAnyClientCert', 'VerifyClientCertIfGiven', 'RequireAndVerifyClientCert')
+def _tls_option_elsewhere(server, current, name):
+    for _short, config, path in _tls_opt_sources(server)[0]:
+        profile = _definition_section(config, 'tls', 'options').get(name) if path != current else None
+        if profile is not None:
+            return _tls_opts.plain_copy(profile)
+    return None
 
 
 @app.route('/api/tls-options', methods=['POST'])
@@ -5327,40 +5346,27 @@ def api_tls_options_save():
     except _tp_tls.Invalid as tls_err:
         return jsonify({'ok': False, 'message': _tp_tls_message(tls_err)}), 400
     ca_type = str(data.get('clientAuthType') or '').strip()
-    if ca_type and ca_type not in _TLS_CLIENT_AUTH_TYPES:
+    if ca_type and ca_type not in _tls_opts.CLIENT_AUTH_TYPES:
         return jsonify({'ok': False, 'message': gettext('Unknown client auth type: %(value)s', value=ca_type[:80])}), 400
     server = str(data.get('server') or request.args.get('server', '')).strip()
     agent = _agent_by_id(server) if server else None
     if agent:
         cfgs = _agent_load_configs(agent)
-        cfg_name = config_file or (next(iter(cfgs), 'dynamic.yml'))
+        cfg_name = _agent_target_name(cfgs, config_file, next(iter(cfgs), 'dynamic.yml'))
         config = _agent_config_for_write(cfgs, cfg_name)
         target_path = None
     else:
         target_path = _resolve_config_path(config_file) or env.CONFIG_PATH
         create_backup(target_path)
         config = load_config(target_path)
-    opts = {}
-    if checked.get('minVersion'):
-        opts['minVersion'] = checked['minVersion']
-    if checked.get('maxVersion'):
-        opts['maxVersion'] = checked['maxVersion']
-    if data.get('sniStrict'):
-        opts['sniStrict'] = True
-    if checked.get('cipherSuites'):
-        opts['cipherSuites'] = checked['cipherSuites']
-    if checked.get('curvePreferences'):
-        opts['curvePreferences'] = checked['curvePreferences']
-    alpn = [c.strip() for c in (data.get('alpnProtocols') or []) if isinstance(c, str) and c.strip()]
-    if alpn:
-        opts['alpnProtocols'] = alpn
-    ca_cas = [c.strip() for c in (data.get('clientAuthCAs') or []) if isinstance(c, str) and c.strip()]
-    if ca_type and ca_type != 'NoClientCert':
-        ca_obj = {'clientAuthType': ca_type}
-        if ca_cas:
-            ca_obj['caFiles'] = ca_cas
-        opts['clientAuth'] = ca_obj
     original = str(data.get('originalName') or '').strip()
+    before = _definition_section(config, 'tls', 'options').get(original or name)
+    if before is None and original:
+        before = _tls_option_elsewhere(server, cfg_name if agent else target_path, original)
+    try:
+        opts = _tls_opts.edited(before, data, checked)
+    except _tp_tls.Invalid as tls_err:
+        return jsonify({'ok': False, 'message': _tp_tls_message(tls_err)}), 400
     if original and original != name:
         (config.get('tls') or {}).get('options', {}).pop(original, None)
         _retarget_tls_option(config, original, name)
@@ -5386,7 +5392,7 @@ def api_tls_options_delete(name):
     agent = _agent_by_id(server) if server else None
     if agent:
         cfgs = _agent_load_configs(agent)
-        cfg_name = config_file or (next(iter(cfgs), 'dynamic.yml'))
+        cfg_name = _agent_target_name(cfgs, config_file, next(iter(cfgs), 'dynamic.yml'))
         config = cfgs.get(cfg_name, {})
         target_path = None
     else:
@@ -5655,6 +5661,8 @@ def api_save_settings():
         }
         for _kind, _value in (('static', static_config_path), ('log', access_log_path),
                               ('acme', acme_json_path)):
+            if _kind == 'log' and _value == load_settings().get('access_log_path'):
+                continue
             _problem = _settings.saved_path_problem(_kind, _value)
             if _problem:
                 return jsonify({'error': _path_errors[_kind](_i18n.shown(_problem))}), 400
@@ -5966,6 +5974,10 @@ def api_save_geoip():
         existing = load_settings()
         enabled  = bool(data['geoip_enabled']) if 'geoip_enabled' in data else existing.get('geoip_enabled', False)
         db_path  = str(data.get('geoip_db_path', existing.get('geoip_db_path', ''))).strip()
+        problem  = _settings.saved_path_problem('geoip', db_path) if db_path != existing.get('geoip_db_path', '') else ''
+        if problem:
+            return jsonify({'success': False, 'error': gettext('GeoIP database path: %(problem)s',
+                                                               problem=_i18n.shown(problem))}), 400
         update_settings(geoip_enabled=enabled,
                         geoip_db_path=db_path)
         return jsonify({'success': True, 'status': _geoip_status()})
@@ -6523,7 +6535,8 @@ def _clone_source_tls(route_id: str, proto: str, agent, config: dict, cfg_filena
     routers  = {}
     if src_file and src_file != cfg_filename:
         if agent:
-            routers = routers_of(_agent_load_configs(agent).get(src_file))
+            cfgs    = _agent_load_configs(agent)
+            routers = routers_of(cfgs.get(_agent_target_name(cfgs, src_file)))
         else:
             path    = _resolve_config_path(src_file)
             routers = routers_of(load_config(path)) if path else {}
@@ -6706,16 +6719,51 @@ def api_configs():
     })
 
 
-def _read_groups_file():
-    if not os.path.exists(GROUPS_CONFIG_FILE):
-        return {}
+def _load_groups_file():
     try:
-        _y = SafeYAML(typ='safe')
         with open(GROUPS_CONFIG_FILE, 'r') as f:
-            return _y.load(f) or {}
+            doc = SafeYAML(typ='safe').load(f) or {}
+    except FileNotFoundError:
+        return {}
+    if not isinstance(doc, dict):
+        raise ValueError('the dashboard file is not a map')
+    return doc
+
+
+def _read_groups_file():
+    try:
+        return _load_groups_file()
     except Exception:
         logger.exception("Failed to read dashboard config")
         return {}
+
+
+def _keep_groups_file():
+    kept = _noti._reserve_corrupt_name(GROUPS_CONFIG_FILE)
+    try:
+        try:
+            os.replace(GROUPS_CONFIG_FILE, kept)
+        except OSError as e:
+            if e.errno not in (errno.EBUSY, errno.EXDEV):
+                raise
+            shutil.copyfile(GROUPS_CONFIG_FILE, kept)
+    except OSError:
+        os.unlink(kept)
+        raise
+    logger.error("The dashboard file could not be read; it was kept as %s and a new one started", kept)
+
+
+def _groups_file_for_write():
+    try:
+        try:
+            return _load_groups_file()
+        except OSError:
+            raise
+        except Exception:
+            _keep_groups_file()
+            return {}
+    except OSError as e:
+        raise _cfg.ConfigUnreadable(GROUPS_CONFIG_FILE, e.strerror or type(e).__name__) from e
 
 
 def _groups_scope_key(server):
@@ -6750,7 +6798,7 @@ def _sanitize_route_overrides(overrides):
 
 def _write_groups_config(data, server=''):
     with _locks.file_lock(GROUPS_CONFIG_FILE):
-        doc = _read_groups_file()
+        doc = _groups_file_for_write()
         scope = {
             'custom_groups':   list(data.get('custom_groups', []) or []),
             'route_overrides': _sanitize_route_overrides(data.get('route_overrides', {})),
@@ -6831,6 +6879,7 @@ def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool)
         svc      = saved.get('service', {})
         cf       = saved.get('configFile', 'dynamic.yml')
         all_cfgs = _agent_load_configs(agent)
+        cf       = _agent_target_name(all_cfgs, cf)
         config   = _agent_config_for_write(all_cfgs, cf)
         config.setdefault(proto, {}).setdefault('routers', {})[rname] = router
         _put_service_back(config, proto, svc_name, svc)
@@ -7607,7 +7656,9 @@ def save_entry():
         router_name  = svc_name
         service_name = f"{svc_name}-service"
         if agent:
-            config = _agent_config_for_write(_agent_load_configs(agent), cfg_filename)
+            _agent_cfgs  = _agent_load_configs(agent)
+            cfg_filename = _agent_target_name(_agent_cfgs, config_file_raw)
+            config = _agent_config_for_write(_agent_cfgs, cfg_filename)
         else:
             create_backup(target_path)
             config = load_config(target_path)
@@ -7615,6 +7666,8 @@ def save_entry():
         orig_parts = original_id.split('::', 1)
         plain_original_id = orig_parts[1] if len(orig_parts) > 1 else original_id
         orig_cfg_file = orig_parts[0] if len(orig_parts) > 1 else cfg_filename
+        if agent:
+            orig_cfg_file = _agent_target_name(_agent_cfgs, orig_cfg_file)
 
         _renaming = not (is_edit and plain_original_id) or plain_original_id != router_name
         if _renaming and _route_name_taken(router_name, protocol, agent, agent_id,
@@ -8276,6 +8329,8 @@ def delete_entry(router_id):
         _del_ledger_changed = False
         if agent:
             all_configs = _agent_load_configs(agent)
+            if f"agent_{agent_id}::{router_id}" not in (settings.get('disabled_routes') or {}):
+                config_file_raw = _agent_target_name(all_configs, config_file_raw, '')
             for fname, config in all_configs.items():
                 if config_file_raw and fname != config_file_raw:
                     continue
@@ -8428,7 +8483,9 @@ def save_middleware():
             flash(msg, "error")
             return redirect(url_for('index'))
         if agent:
-            config = _agent_config_for_write(_agent_load_configs(agent), cfg_filename)
+            _agent_cfgs  = _agent_load_configs(agent)
+            cfg_filename = _agent_target_name(_agent_cfgs, config_file_raw)
+            config = _agent_config_for_write(_agent_cfgs, cfg_filename)
         else:
             create_backup(target_path)
             config = load_config(target_path)
@@ -8690,6 +8747,7 @@ def delete_middleware(mw_name):
             return redirect(url_for('index'))
         if agent:
             all_configs = _agent_load_configs(agent)
+            config_file_raw = _agent_target_name(all_configs, config_file_raw, '')
             for fname, config in all_configs.items():
                 if config_file_raw and fname != config_file_raw:
                     continue
@@ -9536,7 +9594,7 @@ def _agent_secret_moved(target: dict, data: dict):
         return key in data and str(data[key]) not in ('', '***')
 
     def moved(secret, destination):
-        return (destination in data and _secret_moved(sent(secret), target.get(secret), str(data[destination]),
+        return (destination in data and _secret_moved(sent(secret), _ag.has_secret(target.get(secret)), str(data[destination]),
                                                       str(target.get(destination) or '')))
 
     if ('traefik_api_url' in data and not sent('traefik_api_password') and target.get('traefik_api_password')
@@ -9548,7 +9606,7 @@ def _agent_secret_moved(target: dict, data: dict):
             data[secret] = ''
             target[secret] = ''
     if 'git_backup_repo' in data and _secret_moved(
-            sent('git_backup_token'), target.get('git_backup_token'), str(data['git_backup_repo']),
+            sent('git_backup_token'), _ag.has_secret(target.get('git_backup_token')), str(data['git_backup_repo']),
             str(target.get('git_backup_repo') or ''), _same_git_remote):
         target['git_backup_token'] = ''
     return None
@@ -9735,6 +9793,8 @@ def api_agents_rotate_key(agent_id):
         result = _redact_agent(agents[idx])
         result['api_key_raw'] = raw_key
         return jsonify({'ok': True, 'agent': result})
+    except _cfg.ConfigUnreadable:
+        raise
     except Exception as e:
         import traceback
         traceback.print_exc()
@@ -9767,11 +9827,6 @@ def api_agents_health(agent_id):
         return jsonify({'ok': False, 'latency_ms': -1, 'error': _reach.failure_reason(e, agent['url'])})
     except Exception as e:
         return jsonify({'ok': False, 'latency_ms': -1, 'error': str(e)})
-
-
-_PROXY_HEADER_DENY = frozenset({
-    'x-api-key', 'x-csrf-token', 'x-frame-options', 'x-powered-by',
-})
 
 
 @app.route('/api/agents/proxy/<agent_id>/<path:path>', methods=['GET', 'POST', 'PUT', 'DELETE', 'PATCH'])
@@ -9823,15 +9878,14 @@ def api_agents_proxy(agent_id, path):
                 and not agent_path.startswith('/api/backup/git')
                 and any(agent_path.startswith(x) for x in ('/api/configs', '/api/routes', '/api/middlewares', '/api/static', '/api/restore/', '/api/backup/'))):
             threading.Thread(target=lambda: _git_push_agent_if_enabled(agent, 'config change'), daemon=True).start()
-        content_type = resp.headers.get('content-type', 'application/json')
-        out_headers = {'Content-Type': content_type}
-        for key, value in resp.headers.items():
-            if key.lower().startswith('x-') and key.lower() not in _PROXY_HEADER_DENY:
-                out_headers[key] = value
-        content = _agent_err.localize_bytes(resp.content, content_type)
+        if not _agen.is_json_answer(resp):
+            logger.warning(f"Agent {agent.get('name')} answered without JSON (HTTP {resp.status_code})")
+            return jsonify({'ok': False, 'error': gettext('the agent answered HTTP %(status)s', status=resp.status_code)}
+                           ), resp.status_code if resp.status_code >= 400 else 502
+        content = _agent_err.localize_bytes(resp.content, 'application/json')
         if request.method == 'POST' and agent_path == '/api/static' and resp.status_code < 400:
             content = _with_static_warnings(content, kwargs.get('json'))
-        return content, resp.status_code, out_headers
+        return content, resp.status_code, {'Content-Type': 'application/json', **_agen.passed_headers(resp)}
     except requests.exceptions.SSLError as e:
         return jsonify({'error': _agent_unreachable_error(
             e, agent, gettext('Cannot reach agent - check URL and network'))}), 502

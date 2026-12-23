@@ -659,7 +659,7 @@ Keys of `route_overrides` are route ids (`<config-file>::<router-name>`, or just
 
 ### `POST /api/dashboard/config`
 
-Save dashboard configuration. Replaces that server's section of `dashboard.yml`, leaving the other servers untouched.
+Save dashboard configuration. Replaces that server's section of `dashboard.yml`, leaving the other servers untouched. `409` when the stored file can neither be read nor kept aside.
 
 Pass `?server=<agent-id>`, or a `server` key in the body, to write an agent's configuration. Without it the Host's is written.
 
@@ -874,6 +874,8 @@ Enable GeoIP and set the database path. Omitted keys keep their current value.
 { "geoip_enabled": true, "geoip_db_path": "/app/config/geoip/dbip-city-lite.mmdb" }
 ```
 
+`400` for a changed `geoip_db_path` that is [not allowed](geoip.md#allowed-paths).
+
 Returns `{ "success": true, "status": { } }` carrying the same payload as `GET /api/geoip/status`.
 
 ---
@@ -935,7 +937,7 @@ List all `tls.options` profiles from every mounted config file.
 
 Pass `originalName` to rename a profile, which moves every router using it to the new name.
 
-Create or update a TLS options profile. JSON body. Empty fields are left out of the written YAML, and `clientAuthType: NoClientCert` writes no `clientAuth` block. `400` without a `name`, for an unknown TLS version, cipher suite, curve or client auth type, and for a minimum above the maximum.
+Create or update a TLS options profile. JSON body. Only the fields that are sent and differ from the stored profile change: a field that is not sent keeps its value, an empty one is removed, and settings that are not in the table below (e.g. `disableSessionTickets`) are kept. `clientAuthType: NoClientCert` removes the `clientAuth` block, and `clientAuth` with only `caFiles` keeps that form. `400` without a `name`, for an unknown TLS version, cipher suite, curve or client auth type, and for a minimum above the maximum.
 
 | Field | Type | Description |
 |---|---|---|
@@ -2090,6 +2092,10 @@ List all registered agents. The agent API key, the Traefik API password, the Cro
 
 ---
 
+Every request that changes an agent answers `409` and saves nothing while `agents.yml` cannot be read or parsed, or while the encryption key cannot be used.
+
+---
+
 ### `POST /api/agents`
 
 Register a new agent. `name` and `url` are required, and most other agent fields can be set here. `traefik_api_user`, `traefik_api_password`, `traefik_insecure_skip_verify`, `backup_dir`, `domains`, `visible_tabs`, `git_host_backup`, `git_host_branch`, `tma_port` and `tma_rate_limit` are `PUT`-only; everything not sent takes its default. TM generates the API key and returns it once as `api_key_raw` - store it immediately, it is never returned again.
@@ -2210,13 +2216,13 @@ Collected from the resolvers already used by that server's routers (via its Trae
 
 Proxy a request to the agent's API. TM injects the `X-Api-Key` header, so a browser or the mobile app reaches an agent without ever holding its key.
 
-Accepts `GET`, `POST`, `PUT`, `DELETE` and `PATCH`. Method, query string and body are forwarded; the agent's status code and body come back as-is.
+Accepts `GET`, `POST`, `PUT`, `DELETE` and `PATCH`. Method, query string and body are forwarded; the agent's status code and JSON body come back as-is. An answer that is not JSON, for example the error page of a proxy in front of the agent, comes back as `{ "ok": false, "error": "..." }` with its error status, or `502` when it was not an error.
 
 The agent's `keys` endpoints need a session: a valid TM API key gets `403`. Creating an agent key needs a [confirmation](#confirmation).
 
 A successful `POST` to `static` can also carry `warnings`, as for [`POST /api/static/config`](#post-api-static-config).
 
-The agent's `X-*` response headers are passed back too, except `x-api-key`, `x-csrf-token`, `x-frame-options` and `x-powered-by`. This is how `X-CS-Alert-Limit` and `X-CS-Alert-Capped` reach the browser.
+Of the agent's response headers only `X-CS-Stale`, `X-CS-Alert-Limit` and `X-CS-Alert-Capped` are passed back.
 
 For example, `GET /api/agents/proxy/abc123/traefik/routers` proxies to `GET https://agent-host:8090/api/traefik/routers`.
 

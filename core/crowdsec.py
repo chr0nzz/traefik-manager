@@ -21,7 +21,8 @@ try:
 except ImportError:
     fcntl = None
 
-_cs_jwt_cache = {'token': '', 'expiry': None}
+_cs_jwt_cache = {'token': '', 'expiry': None, 'login': None}
+_cs_jwt_lock = threading.Lock()
 
 CS_STREAM_RESYNC_SECONDS = 3600
 CS_STREAM_WRITE_SECONDS = 300
@@ -178,8 +179,11 @@ def _cs_jwt(lapi: str = None) -> str:
     if not (lapi and ((mid and pw) or _cs_has_cert())):
         return ''
     now = datetime.now(timezone.utc)
-    if _cs_jwt_cache['token'] and _cs_jwt_cache['expiry'] and now < _cs_jwt_cache['expiry']:
-        return _cs_jwt_cache['token']
+    login = (lapi, mid, pw, _cs_client_cert(), _cs_client_key(), _cs_ca_cert())
+    with _cs_jwt_lock:
+        if (_cs_jwt_cache['login'] == login and _cs_jwt_cache['token'] and _cs_jwt_cache['expiry']
+                and now < _cs_jwt_cache['expiry']):
+            return _cs_jwt_cache['token']
     payload = {'scenarios': []}
     if mid and pw:
         payload['machine_id'] = mid
@@ -194,12 +198,13 @@ def _cs_jwt(lapi: str = None) -> str:
         token = body.get('token', '')
         if not token:
             return ''
-        _cs_jwt_cache['token'] = token
         try:
             exp = datetime.fromisoformat(str(body.get('expire', '')).replace('Z', '+00:00'))
-            _cs_jwt_cache['expiry'] = exp - timedelta(minutes=2)
+            expiry = exp - timedelta(minutes=2)
         except Exception:
-            _cs_jwt_cache['expiry'] = now + timedelta(minutes=58)
+            expiry = now + timedelta(minutes=58)
+        with _cs_jwt_lock:
+            _cs_jwt_cache.update(token=token, expiry=expiry, login=login)
         return token
     except Exception as e:
         logger.warning(f"CrowdSec machine login failed: {e}")
@@ -207,8 +212,8 @@ def _cs_jwt(lapi: str = None) -> str:
 
 
 def cs_jwt_reset():
-    _cs_jwt_cache['token'] = ''
-    _cs_jwt_cache['expiry'] = None
+    with _cs_jwt_lock:
+        _cs_jwt_cache.update(token='', expiry=None, login=None)
 
 
 def _cs_machine_send(lapi: str, token: str, method: str, path: str, **kwargs):

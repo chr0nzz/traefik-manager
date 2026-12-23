@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-22 11:47-0500\n"
+"POT-Creation-Date: 2026-12-22 23:39-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -336,6 +336,10 @@ msgstr ""
 "پشتیبان را نمی‌توان با اطمینان بازیابی کرد"
 
 #, python-format
+msgid "%(path)s holds certificates or keys"
+msgstr ""
+
+#, python-format
 msgid "%(path)s is a directory, not a file"
 msgstr "%(path)s یک پوشه است، نه یک فایل"
 
@@ -350,6 +354,10 @@ msgstr "%(path)s فایل .json یا پوشه نیست"
 #, python-format
 msgid "%(path)s is not a .yml, .yaml or .toml file"
 msgstr "%(path)s فایل .yml، .yaml یا .toml نیست"
+
+#, python-format
+msgid "%(path)s is not a GeoIP database"
+msgstr ""
 
 #, python-format
 msgid "%(path)s is not an existing file"
@@ -5361,6 +5369,10 @@ msgstr "JSON عمومی"
 #, python-format
 msgid "GeoIP database is out of date and could not be updated: %(error)s"
 msgstr "پایگاه داده GeoIP قدیمی است و به‌روزرسانی نشد: %(error)s"
+
+#, python-format
+msgid "GeoIP database path: %(problem)s"
+msgstr ""
 
 #, python-format
 msgid "GeoIP database updated (DB-IP %(db_month)s)"
@@ -12057,6 +12069,9 @@ msgstr ""
 "source.as_name و مختصات را پر می‌کند. LAPI هرگز آن‌ها را محاسبه نمی‌کند، آنچه "
 "ایجنت فرستاده را ذخیره می‌کند"
 
+msgid "The decision id must be a positive whole number"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The decisions read failed, so whether this source is banned cannot be "
@@ -12774,6 +12789,10 @@ msgid ""
 msgstr ""
 "این ایجنت نسخه قدیمی‌تری را اجرا می‌کند که نسخه‌های پشتیبان ایستا را در مسیر "
 "فایل اشتباه بازیابی می‌کند. ایجنت را به‌روزرسانی کنید، سپس بازیابی کنید."
+
+#, python-format
+msgid "This agent manages only %(file)s, no other file can be used"
+msgstr ""
 
 #, python-format
 msgid ""

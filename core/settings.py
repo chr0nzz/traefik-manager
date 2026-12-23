@@ -4,7 +4,7 @@ import os
 import re
 import threading
 
-from core import agents_store, config, crypto, env, i18n, locks
+from core import agents_store, config, crypto, env, i18n, locks, monitoring_paths
 from core.env import logger
 
 
@@ -883,6 +883,7 @@ _PATH_FIELDS = {
     'acme':   ('acme_json_path', 'ACME_JSON_PATH', '/app/acme.json'),
     'log':    ('access_log_path', 'ACCESS_LOG_PATH', '/app/logs/access.log'),
     'static': ('static_config_path', 'STATIC_CONFIG_PATH', ''),
+    'geoip':  ('geoip_db_path', 'GEOIP_DB_PATH', ''),
 }
 _refused = {}
 _refused_logged = set()
@@ -893,21 +894,41 @@ def saved_path_problem(kind: str, value: str) -> str:
     value = str(value or '').strip()
     if not value or value == os.environ.get(env_name, '').strip():
         return ''
-    return config.settings_path_problem(kind, value)
+    found = config.settings_path_problem(kind, value)
+    if found or kind not in ('log', 'geoip'):
+        return found
+    saved = load_settings()
+    return monitoring_paths.problem(
+        kind, value,
+        acme=[saved.get('acme_json_path'), os.environ.get('ACME_JSON_PATH', _PATH_FIELDS['acme'][2])],
+        static_path=saved.get('static_config_path') or os.environ.get('STATIC_CONFIG_PATH', '').strip(),
+        own_files=[saved.get(f'crowdsec_{name}') or os.environ.get(f'CROWDSEC_{name.upper()}')
+                   for name in ('client_cert', 'client_key', 'ca_cert')])
 
 
 def refused_path(kind: str) -> str:
     return _refused.get(kind, '')
 
 
-def _configured_path(kind: str) -> str:
-    field, env_name, default = _PATH_FIELDS[kind]
+def _saved_path(kind: str) -> tuple:
+    field   = _PATH_FIELDS[kind][0]
     saved   = str(load_settings().get(field, '') or '').strip()
     problem = saved_path_problem(kind, saved)
+    if problem and (kind, saved) not in _refused_logged and len(_refused_logged) < 100:
+        _refused_logged.add((kind, saved))
+        logger.warning(f"Ignoring {field} from manager.yml: {problem}")
+    return saved, problem
+
+
+def get_geoip_db_path() -> str:
+    saved, problem = _saved_path('geoip')
+    return ('' if problem else saved) or os.environ.get('GEOIP_DB_PATH', '').strip()
+
+
+def _configured_path(kind: str) -> str:
+    _field, env_name, default = _PATH_FIELDS[kind]
+    saved, problem = _saved_path(kind)
     if problem:
-        if (kind, saved) not in _refused_logged and len(_refused_logged) < 100:
-            _refused_logged.add((kind, saved))
-            logger.warning(f"Ignoring {field} from manager.yml: {problem}")
         _refused[kind] = problem
         env.set_settings_paths(kind, '')
         return ''

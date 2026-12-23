@@ -25,7 +25,7 @@ When a remote agent is active:
 - **Route Map** - Renders the agent's routes and services, with live traffic from the agent's access log (`ACCESS_LOG_PATH`) and CrowdSec bans from the agent's CrowdSec settings.
 - **Tab visibility** - Provider and monitoring tab toggles (Docker, Kubernetes, Certs, Plugins, etc.) are stored per server: an agent's toggles are saved with its registration in `agents.yml`, the Host's in `manager.yml`. Changes made while on an agent do not affect the Host or other agents.
 - **Static Config** - Available if the agent has `STATIC_CONFIG_PATH` set and `traefik.yml` mounted read-write. With that agent selected, the Off / Settings / Tab choice appears under **Settings - Interface** and offers the same section editing as the Host. Changes are staged and written to the agent's file on save, with a `.bak` backup first. Traefik restart after save works if the agent has `RESTART_METHOD` configured. See [Static config editing](#static-config-editing).
-- **Plugins** - Lists and manages the plugins declared under `experimental.plugins` in the agent's static config (requires `STATIC_CONFIG_PATH`). Install from a pasted snippet, edit and remove all work against the agent's `traefik.yml`; the generated middleware snippet is written to the agent config file you pick in the install form (default `plugin-middlewares.yml`).
+- **Plugins** - Lists and manages the plugins declared under `experimental.plugins` in the agent's static config (requires `STATIC_CONFIG_PATH`). Install from a pasted snippet, edit and remove all work against the agent's `traefik.yml`; the generated middleware snippet is written to the agent config file you pick in the install form (default `plugin-middlewares.yml`, or the agent's file when `CONFIG_PATH` is a single file).
 - **Backups** (Settings - Backups) - Shows the agent's local `.bak` files. The agent creates one automatically before every config write, and you can create a manual backup at any time. In the Git sub-tab, **Use Host Repository** has the Host push this agent's config to the Host's git repository on a dedicated branch (no agent-side git config needed); otherwise the agent stays autonomous via its `GIT_BACKUP_*` env vars. The Static Config sub-tab appears when the agent has `STATIC_CONFIG_PATH` set (or already has static backups) and lists the `traefik.yml` backups separately from the route config backups.
 - **Logs** - Shows the agent's access log when `ACCESS_LOG_PATH` is set on the agent. The installer sets it when it deploys Traefik alongside the agent. The agent returns up to 50000 lines and 20 MB of line data per request (1000 lines before 1.16.1). The line count buttons come from the Host's settings.
 - **Certificates** - Shows certs from the agent's `acme.json` when `ACME_JSON_PATH` is set, and marks the ones nothing uses. The installer sets it when it deploys Traefik alongside the agent. To remove certificates on this server, mount its `acme.json` read-write and give the agent a `RESTART_METHOD`; the Certs tab reads both from the agent rather than assuming. In the agent wizard, turn on **Allow certificate removal** to get a read-write mount in the generated compose.
@@ -292,6 +292,8 @@ Environment=CONFIG_PATH=/etc/traefik/conf.d
 Environment=CONFIG_PATH=/etc/traefik/dynamic.yml
 ```
 
+With a single file, every change goes into that file. The forms do not offer **+ New file**, and the agent refuses any other file name. A git or `.bak` restore only brings back that file.
+
 A directory is read **one level deep**, not recursively. Point it at the folder that actually holds your router files: pointing at a parent like `/etc/traefik` picks up `traefik.yml` (your *static* config, which has no routers) and never descends into `conf.d`, so the Routes and Middlewares tabs come back empty with no error.
 :::
 
@@ -379,6 +381,11 @@ The **Domains** field in Settings - Agents (Traefik tab) is TM-side configuratio
 Agent registrations (name, URL, encrypted API key, and configuration) live in `agents.yml`, in the same config directory as `manager.yml` (default `/app/config/agents.yml`). The file is created when the first agent is added. Upgrading from a version before v1.5.0 migrates agents from `manager.yml` to `agents.yml` on first start, with no manual action.
 
 Back up `agents.yml` alongside `manager.yml` to preserve agent registrations.
+
+| Problem | What TM does |
+|---|---|
+| `agents.yml` cannot be read or parsed | Shows no agents and refuses every agent change with a message. The file stays as it is: fix it, or move it away to start with an empty list |
+| A stored secret does not decrypt (another `.otp_key` or `OTP_ENCRYPTION_KEY`) | Reads it as empty and keeps the stored value when agents are changed, so it works again once the right key is back. Entering the secret again replaces it |
 
 Removing an agent also deletes the state the Host kept for it, all of it on the Traefik Manager server:
 
