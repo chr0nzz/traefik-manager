@@ -963,6 +963,8 @@ Comma-separated addresses or networks allowed to set forwarding headers. A reque
 
 The active list is shown in the startup log as `Trusted Proxies` and in the Client IP Diagnostic.
 
+Installs made with the [tm CLI](tm-cli.md#trusted-proxies) set this for you.
+
 The default is deliberately wide, because the usual install has Traefik in another container on
 the same Docker network and Traefik Manager has no way to know that address in advance. It does
 mean that on a shared Docker network or a flat LAN, any other host in those ranges can set its
@@ -995,6 +997,8 @@ Environment=TRUSTED_PROXIES=203.0.113.10,172.16.0.0/12
 How many trusted reverse-proxy hops sit in front of Traefik Manager. TM reads the client IP from the right of `X-Forwarded-For`; this value is how many positions it trusts. With a single proxy in front (Traefik → app) the default of `1` is correct. With two hops (e.g. Cloudflare → Traefik → app) the app's own login and audit logs would otherwise record the intermediate proxy's IP - set it to `2`.
 
 The active value is shown in the startup log as `Trusted Hops` and in the Client IP Diagnostic.
+
+The entry it reads must be a plain IP address. Anything else (a name, an address with a port) is ignored and the proxy's own address is used.
 
 :::tabs
 == Docker / Podman

@@ -144,6 +144,20 @@ It names any installs it still knows about first, since those keep running and s
 | Linux service | - | `/etc/traefik-manager/tm-state.yml` |
 | Binary agent | `/etc/traefik-manager-agent/env` | `/etc/traefik-manager-agent/tm-state.yml` |
 
+### Trusted proxies
+
+tm sets [`TRUSTED_PROXIES`](env-vars.md#trusted-proxies) so Traefik Manager reads forwarding headers only from the proxy in front of it. It does not limit outbound connections.
+
+| Command | When `TRUSTED_PROXIES` is not set |
+|---|---|
+| `tm install`, Docker modes | Writes the Traefik Manager network subnet to `.env` before the first start |
+| `tm install`, Linux service or Traefik Manager next to a native Traefik | `127.0.0.1,::1` |
+| `tm update` | Changes nothing |
+| `tm reconfigure` | Asks: detected value, keep current behaviour (default), your own list, or ignore |
+| `tm reconfigure --yes` | Changes nothing, prints a hint |
+
+A value you set yourself is never changed.
+
 ### Non-interactive install
 
 `tm install --answers answers.yml --yes` runs without prompts. `tm install --dump-answers answers.yml` writes the answers of a wizard run (no secrets) to start from, and `--dry-run` renders every file without starting anything. Secrets come from environment variables of the same name (`TMA_API_KEY`, `CF_DNS_API_TOKEN`, ...) or a `secrets:` map in the file. Schema and examples: [tm CLI README](https://github.com/chr0nzz/tm-cli#non-interactive).

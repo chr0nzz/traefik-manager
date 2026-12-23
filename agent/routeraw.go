@@ -8,8 +8,6 @@ import (
 	"reflect"
 	"sort"
 	"strings"
-
-	"gopkg.in/yaml.v3"
 )
 
 type routeDep struct {
@@ -104,7 +102,7 @@ func readConfigFile(path string) map[string]any {
 		return nil
 	}
 	var cfg map[string]any
-	if err := yaml.Unmarshal(data, &cfg); err != nil {
+	if err := unmarshalConfig(data, &cfg); err != nil {
 		return nil
 	}
 	return cfg
@@ -564,11 +562,21 @@ func (a *App) writeSharedDefinitions(changes []sharedChange) error {
 		ordered = append(ordered, path)
 	}
 	sort.Strings(ordered)
+	configs := make(map[string]map[string]any, len(ordered))
 	for _, path := range ordered {
-		cfg := readConfigFile(path)
+		var cfg map[string]any
+		if data, err := os.ReadFile(path); err == nil {
+			if err := unmarshalConfig(data, &cfg); err != nil {
+				return err
+			}
+		}
 		if cfg == nil {
 			cfg = map[string]any{}
 		}
+		configs[path] = cfg
+	}
+	for _, path := range ordered {
+		cfg := configs[path]
 		for _, change := range changes {
 			if change.Path != path {
 				continue
@@ -588,7 +596,7 @@ func (a *App) writeSharedDefinitions(changes []sharedChange) error {
 		if err := a.createFileBak(path, filepath.Base(path)); err != nil {
 			return err
 		}
-		out, err := yaml.Marshal(cfg)
+		out, err := marshalConfig(cfg)
 		if err != nil {
 			return err
 		}

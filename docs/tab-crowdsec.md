@@ -155,6 +155,10 @@ Each of these is a designed screen, not a grid of zeroes.
 | **LAPI unreachable** | One panel saying nothing was read, with a link to Settings and a refetch button. No card invents a zero. The host returns HTTP 502 for this, matching what an agent already returned. |
 | **Not configured** | A placeholder with a link to **Settings → System Monitoring → CrowdSec**. |
 
+## Route Map
+
+The [Route Map](tab-routemap.md) shows requests from banned addresses stopping at any middleware with `crowdsec` in its name, and lists recently blocked addresses with an **Unban** button in that middleware's details.
+
 ## Enabling the tab
 
 Go to **Settings → System Monitoring** and turn on the **CrowdSec** toggle.

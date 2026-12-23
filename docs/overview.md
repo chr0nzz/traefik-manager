@@ -85,6 +85,8 @@ Colour is rationed: a healthy install is almost monochrome, so anything coloured
 
 The HTTP routers card also counts routes whose backend the background reachability check found down, as **unreachable**, and routes with only some backend servers answering, as **degraded**, alongside what Traefik itself reports. Click either count to filter the Routes tab to those routes. Entry point rows and the Dashboard pod headers count both the same way.
 
+Once the JSON access log carries `TLSCurve` (Traefik 3.8.3+), a **Post-quantum** card under the four cards shows the share of TLS requests with a post-quantum key exchange, over a log line count you pick on the card. Hide it with **Settings - Interface - Dashboard - Show post-quantum card**. See [Post-quantum TLS](post-quantum.md).
+
 Choose which of the four tabs show it under **Settings - Interface - Dashboard - Show on**, and switch to a denser layout with **Compact stat cards**. The [Logs](tab-logs.md) and [CrowdSec](tab-crowdsec.md) analytics panels use the same visual language.
 
 ---
@@ -135,12 +137,12 @@ Every change writes a timestamped backup first, and any of them can be restored 
 
 ## Visualizations
 
-Optional tabs, no extra mounts needed. Dashboard, Route Map and TLS Options toggle on in **Settings - Interface - Tabs**; CrowdSec in **Settings - System Monitoring - Tab Visibility**. The setup wizard can turn on Dashboard and Route Map; TLS Options and CrowdSec are Settings only.
+Optional tabs, no extra mounts needed. Dashboard, Route Map and TLS Options toggle on in **Settings - Interface - Tabs**; CrowdSec in **Settings - System Monitoring - Tab Visibility**. The setup wizard can turn on Dashboard and Route Map; TLS Options and CrowdSec are Settings only. The Route Map shows live traffic when the access log from the [Logs tab](tab-logs.md) is mounted.
 
 | Tab                           | Description                                                                    |
 | -------------------------------| --------------------------------------------------------------------------------|
 | [Dashboard](tab-dashboard.md) | Routes grouped by category with app icons, custom groups, per-card editing, and one-click app launching |
-| [Route Map](tab-routemap.md)  | Topology connection map - entry points → routes → middlewares → services       |
+| [Route Map](tab-routemap.md)  | How requests travel from the internet through entry points, routes and middlewares to services, with live traffic from the access log and CrowdSec blocks |
 | [TLS Options](tab-tls-options.md) | Named `tls.options` profiles - min/max version, ciphers, mTLS - assignable per route |
 | [CrowdSec](tab-crowdsec.md)   | Who is attacking, from where, how and what they went after, from a CrowdSec LAPI; ban, captcha, bypass or unban with one click |
 

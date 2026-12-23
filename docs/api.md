@@ -10,7 +10,7 @@ Every TM instance has a built-in API reference with live **Try It** at `/api`, o
 
 ## Authentication
 
-**API key** *(recommended)* - generate a key in **Settings → Authentication → API Keys** and pass it as a header. API keys bypass CSRF checks entirely. Turning sign-in on or off, the external auth acknowledgement and saving OIDC need a session.
+**API key** *(recommended)* - generate a key in **Settings → Authentication → API Keys** and pass it as a header. API keys bypass CSRF checks entirely. Turning sign-in on or off, turning 2FA on, the external auth acknowledgement and saving OIDC need a session.
 
 ```
 X-Api-Key: your-api-key
@@ -72,7 +72,7 @@ These actions take a confirmation in the JSON body of the same request:
 |---|---|
 | Browser session, password sign-in | Refused |
 | Browser session, OIDC sign-in | Accepted within 5 minutes of signing in. Later: sign in again, or send the password when password sign-in is on |
-| API key | Accepted and logged. A confirmation that is sent is checked |
+| API key | Refused since v1.17.0. With password sign-in off it cannot confirm (`confirm_unavailable`) |
 | Sign-in off | Accepted, nothing to confirm |
 
 Refusals are `403` with `{ "ok": false, "code": "...", "error": "...", "confirm": {...} }`:
@@ -87,10 +87,6 @@ Refusals are `403` with `{ "ok": false, "code": "...", "error": "...", "confirm"
 Wrong confirmations are limited to 5 per minute per address (`429`, `code` `confirm_rate_limited`) and count towards `LOGIN_FAILURE_LIMIT` and `OTP_FAILURE_LIMIT`. Requests without a confirmation are not counted. TM never forwards the two fields to an agent.
 
 [`GET /api/auth/apikey/status`](#get-api-auth-apikey-status) returns the `confirm` object for the caller. It is missing on versions before v1.16.1.
-
-::: warning Planned for v1.17.0
-API keys will need the confirmation for these actions too. Send it now when `confirm.password` is `true`.
-:::
 
 ---
 
@@ -178,6 +174,8 @@ When multiple config files are loaded, route `id` is prefixed as `configFile::na
 
 HTTP routes also carry `passHostHeader`, `tlsDomains`, `tlsOptionsProfile`, `insecureSkipVerify`, `serverName`, `streaming`, `serviceType`, and the transport TLS fields `stMinVersion`, `stMaxVersion`, `stCipherSuites` and `stCurvePreferences` (lists for the last two).
 
+TCP routes also carry `tcpTransport` (the linked serversTransport name, empty when none), `tcpDialTimeout`, `tcpDialKeepAlive`, `tcpTerminationDelay`, `tcpProxyProtocol` (`1`, `2` or empty), `tcpBackendTls`, `tcpBackendServerName`, `tcpInsecureSkipVerify`, `tcpPeerCertSans`, `tcpStMinVersion`, `tcpStMaxVersion`, `tcpStCipherSuites`, `tcpStCurvePreferences` (lists for the SANs, ciphers and curves) and `tcpTransportFiles` (`true` when the transport has `certificates`, `rootCAs` or `spiffe`).
+
 Disabled routes return the same fields, read from the saved configuration.
 
 A route whose service is composite additionally carries `compositeChildren` - one
@@ -232,6 +230,11 @@ shape. The key only takes effect when present, so older clients cannot flatten a
 | `stCipherSuites` | string | Newline-separated `cipherSuites` on the same transport (Traefik 3.7+). Names as in Traefik's TLS options. Duplicates are dropped, unknown names refused. Empty removes it; omitting it leaves it unchanged. HTTP only |
 | `stCurvePreferences` | string | Newline-separated `curvePreferences` on the same transport (Traefik 3.7.22+ or 3.8.2+), e.g. `X25519MLKEM768`. Duplicates are dropped, unknown names refused. Empty removes it; omitting it leaves it unchanged. HTTP only |
 | `certResolver` | string | ACME resolver name, repeated per protocol. Use `none` to write `tls: {}` with no resolver (external certs), or `__disabled__` to write no `tls` block at all. On TCP `useTls` decides that, so `__disabled__` there means `none` |
+| `tcpBackendTls` | string | TCP only. `true` writes a `tls` block on the `<serviceName>-transport` serversTransport under `tcp`, `false` removes it but keeps `certificates`, `rootCAs` and `spiffe`. Omitting it leaves TLS unchanged. Refused together with `tlsPassthrough` |
+| `tcpBackendServerName` / `tcpInsecureSkipVerify` / `tcpPeerCertSans` | string | TCP only, read when `tcpBackendTls` is `true`: `tls.serverName`, `tls.insecureSkipVerify` and newline-separated `tls.peerCertSANs` (a value with a colon is a `URI`, anything else a `DNSName`) |
+| `tcpStMinVersion` / `tcpStMaxVersion` / `tcpStCipherSuites` / `tcpStCurvePreferences` | string | TCP only, read when `tcpBackendTls` is `true`. Same values and rules as the HTTP `st*` fields, written under the transport's `tls` |
+| `tcpDialTimeout` / `tcpDialKeepAlive` / `tcpTerminationDelay` | string | TCP only. Durations on the same transport, e.g. `30s`. `tcpTerminationDelay` also takes a negative value for no deadline. Empty removes it; omitting all three leaves them unchanged |
+| `tcpProxyProtocol` | string | TCP only. `1` or `2` writes `proxyProtocol.version`, empty removes it, omitting it leaves it unchanged |
 | `useTls` / `tlsPassthrough` | boolean | TCP only. `tlsPassthrough` wins and writes `tls: {passthrough: true}`. Editing a route with `useTls` keeps its `tls.domains` and `tls.options` |
 | `tlsWildcardMain` | string | Main domain for `tls.domains` (e.g. `example.com`). Use with DNS challenge resolvers for wildcard certs. On an edit it replaces the first entry and keeps the others; leaving it empty removes `tls.domains` |
 | `tlsWildcardSans` | string | Newline-separated SANs for `tls.domains` (e.g. `*.example.com`) |
@@ -719,7 +722,7 @@ Get current application settings. Every secret is stripped. Five come back as a 
 | `has_password`             | `true` if a login password is set                  |
 | `visible_tabs`             | Tab visibility map                                 |
 | `ui_prefs`                 | Display preferences, see `GET /api/settings/ui`    |
-| `webhook_url`              | Notification webhook URL                           |
+| `webhook_url`              | Notification webhook URL, masked like a channel `url` |
 | `traefik_api_user`         | Traefik API username for basic auth                |
 | `traefik_api_password_set` | `true` if a Traefik API password is saved          |
 | `crowdsec_lapi_url`        | CrowdSec LAPI URL                                  |
@@ -733,7 +736,18 @@ Get current application settings. Every secret is stripped. Five come back as a 
 
 Update settings. Full replace, not a patch: `domains` is required (`400` without it) and any omitted field resets to its default, so send the current values you want to keep.
 
-Exceptions: `git_backup_*`, `backup_keep_count`, `default_theme` and `notification_channels` are updated only when present, and blank `traefik_api_password`, `crowdsec_api_key`, `crowdsec_machine_password`, `webhook_password` and `git_backup_token` keep the stored secret. A blank `traefik_api_password` is refused with `400` when `traefik_api_url` moves to a different host, port or path, so the stored password is never sent somewhere new.
+Exceptions: `git_backup_*`, `backup_keep_count`, `default_theme` and `notification_channels` are updated only when present, and blank `traefik_api_password`, `crowdsec_api_key`, `crowdsec_machine_password`, `webhook_password` and `git_backup_token` keep the stored secret. A stored secret is never sent somewhere new. When its destination changes and the secret is not sent again:
+
+| Secret | Destination | Result |
+|---|---|---|
+| `traefik_api_password` | `traefik_api_url` (host, port or path) | `400` |
+| Channel `token`, `token2`, `password` | The channel's `kind`, or its `url` for kinds that use one | `400` |
+| Channel `url` of `discord`, `slack`, `ntfy`, `generic`, `unifiedpush` | The channel's `kind` | `400` |
+| `webhook_password` | `webhook_url` or `webhook_type` | Cleared |
+| `crowdsec_api_key`, `crowdsec_machine_password` | `crowdsec_lapi_url`, or `CROWDSEC_LAPI_URL` when it is blank | Cleared (`400` when `CROWDSEC_API_KEY` or `CROWDSEC_MACHINE_PASSWORD` is set, unless the new URL is `CROWDSEC_LAPI_URL`) |
+| `git_backup_token` | `git_backup_repo` | Cleared |
+
+URLs are compared without case in the scheme and host and without a trailing `/`. Credentials in `traefik_api_url`, `git_backup_repo`, `crowdsec_lapi_url` and `oidc_provider_url` read back as `***@` (an `ssh://` or `git://` user name without a password stays visible). A URL sent back exactly as it was masked keeps the stored one; a masked URL that was edited is refused with `400`.
 
 Returns `{ "success": true, "settings": { ... } }` with secrets stripped. `400` for a missing domain, an invalid `traefik_api_url`, an unsupported `git_backup_repo` scheme, a `crowdsec_alert_limit` that is not a whole number ("Alert limit must be a whole number") or one outside 0-100000 ("Alert limit must be between 0 and 100000").
 
@@ -741,13 +755,13 @@ Returns `{ "success": true, "settings": { ... } }` with secrets stripped. `400` 
 
 ### `POST /api/settings/webhook-test`
 
-Send a test payload to a webhook URL without saving it. Also accepts `webhook_type`, `username` and `password`.
+Send a test payload to a webhook URL without saving it. Also accepts `webhook_type`, `username` and `password`. A `url` sent exactly as `GET /api/settings` masked it tests the saved webhook URL, with the saved password only when `webhook_type` matches the saved type. An edited masked `url` gets `400`.
 
 ```json
 { "url": "https://discord.com/api/webhooks/..." }
 ```
 
-Returns `400` for a URL that is not `http(s)` or that fails the SSRF guard.
+Returns `400` for a URL that is not `http(s)` or that fails the SSRF guard. A send that fails returns `{"ok": false, "error": "..."}` with the reason, such as `connection refused` or `DNS name hook.example does not resolve`, at most 120 characters, with the URL secrets and the password removed.
 
 ---
 
@@ -782,7 +796,7 @@ Known keys: `dashboard`, `routemap`, `docker`, `kubernetes`, `swarm`, `nomad`, `
 
 ### `POST /api/settings/test-connection`
 
-Test connectivity to a Traefik API URL before saving. Accepts optional credentials for auth-protected dashboards. Without `password`, the saved credentials are sent only when `url` matches the saved Traefik API URL.
+Test connectivity to a Traefik API URL before saving. Accepts optional credentials for auth-protected dashboards. Without `password`, the saved credentials are sent only when `url` matches the saved Traefik API URL. A `url` sent exactly as `GET /api/settings` masked it tests the saved URL; an edited masked `url` gets `400`.
 
 A failed test returns `"ok": false` with an `error` that names the cause, such as `Connection error - check the URL and network. (connection refused)` or `(TLS handshake failed (wrong version number))` for an `https://` URL on a plain HTTP API. A certificate Traefik Manager does not trust returns the `TLS verification failed - the API certificate is not trusted` message with the verification reason in parentheses, such as `self-signed certificate`.
 
@@ -797,8 +811,10 @@ A failed test returns `"ok": false` with an `error` that names the cause, such a
 Display preferences stored server-side, so they follow the user across browsers and devices.
 
 ```json
-{ "ok": true, "ui_prefs": { "showApiLink": true, "svcViewMode": "list" } }
+{ "ok": true, "ui_prefs": { "showApiLink": true, "pqLines": 1000 }, "log_line_steps": [100, 200, 500, 1000] }
 ```
+
+`log_line_steps` is the four line count buttons from **Settings - System Monitoring - Logs**.
 
 ---
 
@@ -812,9 +828,11 @@ Update one or more preferences. Keys not sent keep their current value. A bare o
 
 | Key | Values |
 |---|---|
-| `showStatCards`, `compactStatCards`, `showEntrypoints`, `showDocsLink`, `showApiLink`, `showShortcutsBtn`, `showIpDiagBtn`, `showTraefikBadge`, `showTmBadge`, `showRouteIcons`, `logsAutoRefresh` | boolean |
+| `showStatCards`, `compactStatCards`, `showEntrypoints`, `showPqCard`, `showDocsLink`, `showApiLink`, `showShortcutsBtn`, `showIpDiagBtn`, `showTraefikBadge`, `showTmBadge`, `showRouteIcons`, `logsAutoRefresh` | boolean |
 | `routeViewMode`, `mwViewMode`, `svcViewMode` | `grid` or `list` |
 | `statBarScope` | `all` (stat cards on every tab) or `dashboard` |
+| `logLines` | Lines the Logs tab loads: one of the four line count buttons |
+| `pqLines` | Lines the Dashboard Post-quantum card reads: one of the four line count buttons |
 | `layoutMode` | `fluid` or `fixed` (`modern`/`classic` still accepted as aliases) |
 | `dashPodDensity` | `list` or `icons` |
 | `staticPlacement` | `off`, `settings` or `tab` - where the Static Config editor appears |
@@ -917,7 +935,7 @@ List all `tls.options` profiles from every mounted config file.
 
 Pass `originalName` to rename a profile, which moves every router using it to the new name.
 
-Create or update a TLS options profile. JSON body. Empty fields are left out of the written YAML, and `clientAuthType: NoClientCert` writes no `clientAuth` block. `400` without a `name`.
+Create or update a TLS options profile. JSON body. Empty fields are left out of the written YAML, and `clientAuthType: NoClientCert` writes no `clientAuth` block. `400` without a `name`, for an unknown TLS version, cipher suite, curve or client auth type, and for a minimum above the maximum.
 
 | Field | Type | Description |
 |---|---|---|
@@ -927,7 +945,7 @@ Create or update a TLS options profile. JSON body. Empty fields are left out of 
 | `maxVersion` | string | Optional upper bound |
 | `sniStrict` | boolean | Enable SNI strict |
 | `cipherSuites` | string[] | Cipher suite list |
-| `curvePreferences` | string[] | Curve list |
+| `curvePreferences` | string[] | Key exchange list, e.g. `X25519MLKEM768`. Empty uses Traefik defaults |
 | `alpnProtocols` | string[] | ALPN list |
 | `clientAuthType` | string | Client auth type |
 | `clientAuthCAs` | string[] | CA file paths |
@@ -1025,7 +1043,7 @@ Commit and push the current config. An optional `message` overrides the configur
 
 ### `POST /api/backup/git/test`
 
-Test repository credentials without pushing, via `git ls-remote`. Falls back to the saved settings when the body is empty, so it can verify an existing configuration.
+Test repository credentials without pushing, via `git ls-remote`. Falls back to the saved settings when the body is empty, so it can verify an existing configuration. A `repo_url` sent exactly as `GET /api/settings` masked it tests the saved URL; an edited masked `repo_url` gets `400`.
 
 ```json
 { "repo_url": "https://github.com/you/configs", "username": "you", "token": "ghp_..." }
@@ -1188,8 +1206,9 @@ Record an "update available" notification. `product` is `manager` for Traefik Ma
 Channels are where notifications are delivered. Each one has a `kind`, a category filter, a
 severity floor and an optional quiet window. Secrets (`token`, `token2`, `password`) read back
 as `***`, and for `discord`, `slack`, `ntfy` and `generic` the `url` reads back as
-`scheme://host/***`. A `url` still containing `***` is ignored on write, so a channel can be
-echoed back unchanged.
+`scheme://host/***` (`unifiedpush` too). In any other `url`, credentials read back as `***@` and a query or fragment as `***`. A `url` still containing
+`***` is ignored on write, so a channel can be echoed back unchanged. Changing `url` or `kind`
+while keeping a stored secret is refused with `400`: send the secret again.
 
 | Field | Values |
 | --- | --- |
@@ -1380,7 +1399,7 @@ Get current OIDC configuration. The client secret is replaced by `oidc_client_se
 
 ### `POST /api/auth/oidc`
 
-Save OIDC configuration. This is a full replace: omitted fields fall back to their defaults. Leave `oidc_client_secret` blank to keep the existing secret. Session only: a valid API key gets `403`. Changes to who can sign in need a [confirmation](#confirmation); the display name and auto sign-in do not.
+Save OIDC configuration. This is a full replace: omitted fields fall back to their defaults. Leave `oidc_client_secret` blank to keep the existing secret, unless `oidc_provider_url` changes (`400`, enter the secret again). Session only: a valid API key gets `403`. Changes to who can sign in need a [confirmation](#confirmation); the display name and auto sign-in do not.
 
 | Field | Description |
 |---|---|
@@ -1399,7 +1418,7 @@ Save OIDC configuration. This is a full replace: omitted fields fall back to the
 
 ### `POST /api/auth/oidc/test`
 
-Test connectivity to an OIDC provider's discovery endpoint. Credentials are not verified.
+Test connectivity to an OIDC provider's discovery endpoint. Credentials are not verified. A `provider_url` sent exactly as `GET /api/auth/oidc` masked it tests the saved URL.
 
 ```json
 { "provider_url": "https://accounts.google.com" }
@@ -1638,7 +1657,7 @@ Test a CrowdSec LAPI URL and credentials during first-time setup. `404` once set
 
 ### `POST /setup/test-git`
 
-Test a git backup remote during first-time setup by running `git ls-remote`. `404` once setup is complete, rate limited to 10/min. Restricted by URL scheme (`https`, `http`, `ssh`, `git`) rather than by destination address.
+Test a git backup remote during first-time setup by running `git ls-remote`. `404` once setup is complete, rate limited to 10/min. Restricted by URL scheme (`https`, `http`, `ssh`, `git`) and by destination address, and git connects to the checked address.
 
 ```json
 { "repo_url": "https://github.com/you/traefik-backups.git", "username": "you", "token": "..." }
@@ -2049,7 +2068,7 @@ Manage remote TMA agents registered in TM.
 
 ### `GET /api/agents`
 
-List all registered agents. The agent API key, the Traefik API password, the CrowdSec secrets and the git token are redacted to `***`.
+List all registered agents. The agent API key, the Traefik API password, the CrowdSec secrets and the git token are redacted to `***`. Credentials in `traefik_api_url`, `crowdsec_lapi_url` and `git_backup_repo` read back as `***@`; send them back unchanged to keep the stored URL (an edited masked URL gets `400`).
 
 **Response**
 
@@ -2110,7 +2129,7 @@ Needs a [confirmation](#confirmation).
 
 ### `PUT /api/agents/{id}`
 
-Update an agent's config fields (name, URL, paths, restart method, Traefik API basic auth, CrowdSec, git backup, visible tabs, `install_method`). Send only the fields you want to change. Secrets sent as `""` or `"***"` keep their stored value, including `traefik_api_password`. `name` is trimmed to 100 characters.
+Update an agent's config fields (name, URL, paths, restart method, Traefik API basic auth, CrowdSec, git backup, visible tabs, `install_method`). Send only the fields you want to change. Secrets sent as `""` or `"***"` keep their stored value, including `traefik_api_password`. A kept secret follows the same rules as `POST /api/settings` when `traefik_api_url`, `crowdsec_lapi_url` or `git_backup_repo` changes. `name` is trimmed to 100 characters.
 
 Changing `url` (after trimming and dropping trailing slashes) needs `current_api_key`, the agent's current API key, in the same request. It is not stored and is ignored when the URL is unchanged.
 

@@ -1,7 +1,7 @@
 <div align="center">
 
 <p align="center">
-<a href="https://traefik-manager.xyzlab.dev/"><picture>
+<a href="https://traefik-manager.xyzlab.dev/ui-examples.html"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/public/images/hero-dark.svg">
   <img src="docs/public/images/hero-light.svg" width="830" alt="Traefik Manager: run Traefik, skip the YAML. A clean, self-hosted web UI for your Traefik reverse proxy." />
 </picture></a>
@@ -28,28 +28,83 @@ Routes, middlewares, Services, Plugins, certificates, crowdsec and logs, without
 
 <sub>Built for homelabbers who love Traefik but hate editing YAML at 2am.</sub>
 
-**[Screenshots](https://traefik-manager.xyzlab.dev/ui-examples.html)**
+**[Screenshots](https://traefik-manager.xyzlab.dev/ui-examples.html)** · **[Demo](#try-the-demo)** · **[Install](#install)** · **[Apps and tools](#apps-and-tools)** · **[Docs](https://traefik-manager.xyzlab.dev/)**
 
 </div>
 
 ---
 
-## Quick start
+## Try the demo
 
-### Installer
+A real Traefik with sample routes, certificates, CrowdSec decisions and live logs. Nothing to install.
 
+[![Open in Codespaces](https://img.shields.io/badge/Open_in-Codespaces-181717?style=for-the-badge&logo=github&logoColor=white)](https://codespaces.new/chr0nzz/tm-demo)
+[![Launch on Killercoda](https://img.shields.io/badge/Launch_on-Killercoda-0077B5?style=for-the-badge&logo=linux&logoColor=white)](https://killercoda.com/xyzlab-dev/scenario/traefik-manager)
+[![Run locally](https://img.shields.io/badge/Run-locally-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://github.com/chr0nzz/tm-demo)
+
+[![Traefik Manager](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fchr0nzz%2Ftm-demo%2Fmain%2Fcompose.yaml&search=traefik-manager%3A(%5B0-9.%5D%2B)&replace=v%241&label=Traefik%20Manager&color=blue)](https://github.com/chr0nzz/tm-demo/blob/main/compose.yaml)
+[![Traefik](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fchr0nzz%2Ftm-demo%2Fmain%2Fcompose.yaml&search=traefik%3Av(%5B0-9.%5D%2B)&replace=v%241&label=Traefik&logo=traefikproxy&logoColor=white&color=24A1C1)](https://github.com/chr0nzz/tm-demo/blob/main/compose.yaml)
+[![Port](https://img.shields.io/badge/port-5000-555)](https://github.com/chr0nzz/tm-demo#traefik-manager-demo)
+[![Password](https://img.shields.io/badge/password-traefik--demo-555)](https://github.com/chr0nzz/tm-demo#traefik-manager-demo)
+[![Updated](https://img.shields.io/github/last-commit/chr0nzz/tm-demo?label=updated)](https://github.com/chr0nzz/tm-demo/commits/main)
+
+```bash
+git clone https://github.com/chr0nzz/tm-demo && cd tm-demo && docker compose up -d
+```
+
+<sub>Killercoda needs a free login and runs 1 hour per session. Codespaces uses your free hours. The mobile app has its own demo: **Try Demo** on the connect screen.</sub>
+
+---
+
+## Install
 
 ```bash
 curl -fsSL https://get-traefik.xyzlab.dev | bash
 ```
 
-Installs the `tm` CLI and runs `tm install`. Six modes: Traefik + Traefik Manager together, Traefik Manager on its own (Docker or native), or the agent for a remote host (Docker, Docker + Traefik, or binary).
+Installs the `tm` CLI and walks you through Traefik + Traefik Manager, Traefik Manager on its own, or an agent for a remote host.
 
-Afterwards `tm` manages the install: `tm status`, `tm update`, `tm logs`, `tm reconfigure`, `tm doctor`. [Full guide](https://traefik-manager.xyzlab.dev/tm-cli.html)
+<table>
+<tr>
+<td align="center" width="25%" valign="top">
+<a href="https://traefik-manager.xyzlab.dev/tm-cli.html"><img src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/windows-terminal.png" width="44" height="44" alt=""><br><b>Installer</b></a><br>
+<sub>Full stack, TM only or agent, in one command</sub>
+</td>
+<td align="center" width="25%" valign="top">
+<a href="https://traefik-manager.xyzlab.dev/docker.html"><img src="docs/public/images/i-docker.png" width="44" height="44" alt=""><br><b>Docker</b></a><br>
+<sub>Compose next to an existing Traefik</sub>
+</td>
+<td align="center" width="25%" valign="top">
+<a href="https://traefik-manager.xyzlab.dev/podman.html"><img src="docs/public/images/i-podman.png" width="44" height="44" alt=""><br><b>Podman</b></a><br>
+<sub>Rootless, Quadlet, SELinux</sub>
+</td>
+<td align="center" width="25%" valign="top">
+<a href="https://traefik-manager.xyzlab.dev/linux.html"><img src="docs/public/images/i-linux.png" width="44" height="44" alt=""><br><b>Linux</b></a><br>
+<sub>Native Python with systemd</sub>
+</td>
+</tr>
+<tr>
+<td align="center" width="25%" valign="top">
+<a href="https://traefik-manager.xyzlab.dev/unraid.html"><img src="docs/public/images/i-unraid.png" width="44" height="44" alt=""><br><b>Unraid</b></a><br>
+<sub>Community Applications template</sub>
+</td>
+<td align="center" width="25%" valign="top">
+<a href="https://traefik-manager.xyzlab.dev/umbrel.html"><img src="docs/public/images/i-umbrel.png" width="44" height="44" alt=""><br><b>umbrelOS</b></a><br>
+<sub>Community app store</sub>
+</td>
+<td align="center" width="25%" valign="top">
+<a href="https://traefik-manager.xyzlab.dev/agent.html"><img src="docs/public/images/icon.png" width="44" height="44" alt=""><br><b>Agent</b></a><br>
+<sub>Manage Traefik on remote hosts</sub>
+</td>
+<td align="center" width="25%" valign="top">
+<a href="https://traefik-manager.xyzlab.dev/beta.html"><img src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/72x72/1f9ea.png" width="44" height="44" alt=""><br><b>Beta</b></a><br>
+<sub>Try upcoming features early</sub>
+</td>
+</tr>
+</table>
 
-### Docker Compose
-
-For an existing Traefik install.
+<details>
+<summary><b>Docker Compose example</b></summary>
 
 ```yaml
 services:
@@ -69,117 +124,73 @@ services:
 
 Open **http://your-server:5000** and the setup wizard takes it from there.
 
+</details>
+
 ---
 
 ## Features
 
-**Routes** - HTTP, TCP and UDP. Multiple domains and backends per route, each with its own scheme including `h2c` for cleartext HTTP/2, sticky sessions, health checks, priority, per-route certificate resolvers, editable `tls.domains` and TLS profiles. Guided presets for security headers and media streaming.
+| | |
+|---|---|
+| **Routes** | HTTP, TCP and UDP with multiple domains and backends, sticky sessions, health checks, TLS profiles and guided presets |
+| **Services** | Load balancer, weighted, mirroring and failover services |
+| **Middlewares** | 30 wizards, a raw YAML editor and reusable templates |
+| **Dashboard and Route Map** | App grid with health, and a live map from the internet to each backend |
+| **Certificates** | Everything in `acme.json` with expiry, unused and orphaned certs, safe removal with backup |
+| **Monitoring** | Router and service health, provider tabs, CVE advisories for your Traefik version |
+| **Logs and CrowdSec** | Access log analytics, attacks, bans and decisions, optional local GeoIP map |
+| **Notifications** | Nine destinations with categories, quiet hours and digests |
+| **Static config** | Edit `traefik.yml` and restart Traefik from the UI |
+| **Plugins** | Install plugins and see which middlewares use them |
+| **Backups** | Automatic local backups plus git push with history and restore |
+| **Multi-server** | A small Go agent manages Traefik on any remote host |
+| **Security** | bcrypt, TOTP, OIDC, per-device API keys, CSRF, rate limiting, secrets encrypted at rest |
 
-**Services** - build a load balancer, weighted, mirroring or failover service on its own, or balance a route across a mix of raw addresses and existing services with a weight on each row. Services Traefik Manager did not write stay read only until you take them over, which records ownership without touching the file.
-
-**Middlewares** - 30 wizards covering auth, rate limiting, headers, CORS, redirects, prefixes, error pages and TLS client certificates, plus a raw YAML editor and your own reusable templates.
-
-**Dashboard and Route Map** - a homepage-style grid of your apps with icons and health, and a topology map from entry point through middlewares to backend, coloured per hop.
-
-**Certificates** - every certificate in `acme.json`, with expiry, the ones no router serves, and the ones whose resolver is gone from your static config. Filter by domain or by either of those. Mount the file read-write and set a restart method to remove them, one at a time or in bulk, with a timestamped backup you can restore.
-
-**Monitoring** - live router and service health from the Traefik API, provider tabs for Docker, Kubernetes, Swarm, Nomad, ECS, Consul, Redis and more, which switch themselves on the first time Traefik reports routers from them, and CVE advisories for your running Traefik version.
-
-**Logs and CrowdSec** - access log analytics and CrowdSec attacks, bans and decisions. Optional country flags and a world map, resolved on your own server.
-
-**Notifications** - nine destinations: Discord, Slack, ntfy, Gotify, Pushover, Pushbullet, Telegram, UnifiedPush and generic webhooks. Route events to each one by category and severity, with quiet hours, hourly or daily digests, and errors that break through anyway. Desktop notifications while a tab is open.
-
-**Background monitoring** - the server checks your routes on a schedule and tells you when a backend goes down or a pool degrades, alongside certificate expiry, Traefik and agent reachability, CrowdSec activity, GeoIP freshness and new releases. Alerts arrive whether or not the interface is open.
-
-**Static config editor** - edit `traefik.yml` from the UI and apply it with a one-click restart, via socket proxy, poison pill or direct socket.
-
-**Plugins** - see every Traefik plugin with the middlewares using it, install new ones, and get flagged when the catalog has a newer version.
-
-**Backups** - timestamped local backups before every change, plus git push with commit history, diffs and one-click restore.
-
-**Multi-server** - a lightweight Go agent runs beside Traefik on any remote host, and every tab works against whichever server you pick. No VPN, no SSH.
-
-**Security** - bcrypt, TOTP two-factor, OIDC single sign-on, per-device API keys, CSRF protection, rate limiting, and secrets encrypted at rest.
-
-**Two layouts** - *Fluid* fills the screen, *Fixed* caps the width.
-
-**Mobile** - native Android (Google Play or Obtainium) and iOS (App Store) apps, and the web app installs as a PWA on any platform.
-
-Full [documentation](https://traefik-manager.xyzlab.dev/).
+Full list in the [documentation](https://traefik-manager.xyzlab.dev/overview.html).
 
 ---
 
-## Deployment
+## Apps and tools
 
-| Runtime                                                                                                              | Guide                                                                                 |
-| ----------------------------------------------------------------------------------------------------------------------| ---------------------------------------------------------------------------------------|
-| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/windows-terminal.png" width="20" height="20"> Installer | [Full stack, TM only, agent](https://traefik-manager.xyzlab.dev/tm-cli.html)   |
-| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/docker.png" width="20" height="20"> Docker              | [Compose, networking, behind Traefik](https://traefik-manager.xyzlab.dev/docker.html) |
-| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/podman.png" width="20" height="20"> Podman              | [Rootless, Quadlet, SELinux](https://traefik-manager.xyzlab.dev/podman.html)          |
-| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/linux.png" width="20" height="20"> Linux                | [Native Python and systemd](https://traefik-manager.xyzlab.dev/linux.html)            |
-| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/unraid.png" width="20" height="20"> Unraid              | [Community Applications and appdata paths](https://traefik-manager.xyzlab.dev/unraid.html) |
-| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/umbrelos.png" width="20" height="20"> umbrelOS          | [Community app store, ports and routing](https://traefik-manager.xyzlab.dev/umbrel.html) |
-| <img src="docs/public/images/icon.png" width="20" height="20"> Agent                                                 | [TMA for multi-server management](https://traefik-manager.xyzlab.dev/agent.html)      |
+<table>
+<tr>
+<td align="center" width="25%" valign="top">
+<a href="https://github.com/chr0nzz/tm-cli"><img src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/windows-terminal.png" width="44" height="44" alt=""><br><b>tm CLI</b></a><br>
+<sub>Install, update and repair the stack</sub><br><br>
+<a href="https://github.com/chr0nzz/tm-cli/releases/latest"><img src="https://img.shields.io/github/v/release/chr0nzz/tm-cli?label=tm" alt="tm CLI release"></a><br>
+<sub><a href="https://traefik-manager.xyzlab.dev/tm-cli.html">Docs</a> · <a href="https://github.com/chr0nzz/tm-cli">Repo</a></sub>
+</td>
+<td align="center" width="25%" valign="top">
+<a href="https://github.com/chr0nzz/traefik-manager-mobile"><img src="docs/public/images/icon.png" width="44" height="44" alt=""><br><b>Mobile app</b></a><br>
+<sub>Native Android and iOS</sub><br><br>
+<a href="https://github.com/chr0nzz/traefik-manager-mobile/releases/latest"><img src="https://img.shields.io/github/v/release/chr0nzz/traefik-manager-mobile?label=mobile" alt="Mobile release"></a><br>
+<sub><a href="https://traefik-manager.xyzlab.dev/mobile.html">Docs</a> · <a href="https://github.com/chr0nzz/traefik-manager-mobile">Repo</a> · <a href="https://testflight.apple.com/join/zjT2P6JN">TestFlight</a></sub>
+</td>
+<td align="center" width="25%" valign="top">
+<a href="https://github.com/chr0nzz/tm-UmbrelOS"><img src="docs/public/images/i-umbrel.png" width="44" height="44" alt=""><br><b>umbrelOS</b></a><br>
+<sub>Community app store with TM and agent</sub><br><br>
+<a href="https://github.com/chr0nzz/tm-UmbrelOS"><img src="https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fchr0nzz%2Ftm-UmbrelOS%2Fmain%2Ftm-traefik-manager%2Fumbrel-app.yml&query=%24.version&label=umbrel&prefix=v&color=blue" alt="umbrelOS app version"></a><br>
+<sub><a href="https://traefik-manager.xyzlab.dev/umbrel.html">Docs</a> · <a href="https://github.com/chr0nzz/tm-UmbrelOS">Repo</a></sub>
+</td>
+<td align="center" width="25%" valign="top">
+<a href="https://github.com/chr0nzz/unraid-templates"><img src="docs/public/images/i-unraid.png" width="44" height="44" alt=""><br><b>Unraid</b></a><br>
+<sub>Community Applications templates</sub><br><br>
+<a href="https://github.com/chr0nzz/unraid-templates"><img src="https://img.shields.io/badge/templates-TM_%2B_agent-F15A2C" alt="Unraid templates"></a><br>
+<sub><a href="https://traefik-manager.xyzlab.dev/unraid.html">Docs</a> · <a href="https://github.com/chr0nzz/unraid-templates">Repo</a></sub>
+</td>
+</tr>
+</table>
 
----
-
-## Documentation
-
-**[traefik-manager.xyzlab.dev](https://traefik-manager.xyzlab.dev/)**
-
-[Overview](https://traefik-manager.xyzlab.dev/overview.html) ·
-[Configuration](https://traefik-manager.xyzlab.dev/manager-yml.html) ·
-[Environment variables](https://traefik-manager.xyzlab.dev/env-vars.html) ·
-[Security](https://traefik-manager.xyzlab.dev/security.html) ·
-[API](https://traefik-manager.xyzlab.dev/api.html) ·
-[OIDC](https://traefik-manager.xyzlab.dev/oidc.html) ·
-[Reset password](https://traefik-manager.xyzlab.dev/reset-password.html) ·
-[Beta](https://traefik-manager.xyzlab.dev/beta.html)
-
-Questions, help and release news: [Discord](https://discord.gg/vRQCMrrjtz)
-
----
-
-## tm CLI
-
-One binary that installs and manages the whole stack. Six install modes: Traefik and Traefik Manager together, Traefik Manager on its own (Docker or native), or an agent for a remote host (Docker, Docker + Traefik, or binary). Afterwards `tm status`, `tm update`, `tm logs`, `tm reconfigure`, `tm doctor` and `tm password reset` manage it in place.
-
-[![tm CLI](https://img.shields.io/badge/tm-repo-green?logo=go&logoColor=white)](https://github.com/chr0nzz/tm-cli)
-[![Release](https://img.shields.io/github/v/release/chr0nzz/tm-cli?logo=github&logoColor=white)](https://github.com/chr0nzz/tm-cli/releases/latest)
-[![Platforms](https://img.shields.io/badge/linux-amd64_%7C_arm64-blue?logo=linux&logoColor=white)](https://github.com/chr0nzz/tm-cli/releases/latest)
-
-```bash
-curl -fsSL https://get-traefik.xyzlab.dev | bash
-```
-
-[Repository](https://github.com/chr0nzz/tm-cli) ·
-[Releases](https://github.com/chr0nzz/tm-cli/releases/latest) ·
-[Docs](https://traefik-manager.xyzlab.dev/tm-cli.html)
+<p align="center">
+<a href="https://play.google.com/store/apps/details?id=dev.chr0nzz.traefikmanager"><img src="static/icons/GetItOnGooglePlay.svg" alt="Get it on Google Play" height="44" /></a>
+<a href="https://apps.apple.com/us/app/traefik-manager/id6826725061"><img src="static/icons/DownloadOnTheAppStore.svg" alt="Download on the App Store" height="44" /></a>
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/chr0nzz/traefik-manager-mobile"><img src="static/icons/GetItOnObtainium.png" alt="Get it on Obtainium" height="44" /></a>
+</p>
 
 ---
 
-## Mobile app
-
-Native Android (Kotlin and Jetpack Compose) and iOS (Swift and SwiftUI) apps for phones and tablets. Needs Traefik Manager v1.14.0 or newer and a per-device API key from **Settings - Authentication - API Keys**.
-
-[![Mobile App](https://img.shields.io/badge/mobile-repo-green?logo=android&logoColor=white)](https://github.com/chr0nzz/traefik-manager-mobile)
-[![Google Play](https://img.shields.io/badge/Google_Play-Available-blue?logo=google-play&logoColor=white)](https://play.google.com/store/apps/details?id=dev.chr0nzz.traefikmanager)
-[![Play Downloads](https://playbadges.pavi2410.me/badge/downloads?id=dev.chr0nzz.traefikmanager)](https://play.google.com/store/apps/details?id=dev.chr0nzz.traefikmanager)
-[![App Store](https://img.shields.io/badge/App_Store-Available-blue?logo=apple&logoColor=white)](https://apps.apple.com/us/app/traefik-manager/id6826725061)
-[![TestFlight](https://img.shields.io/badge/TestFlight-Beta-blue?logo=apple&logoColor=white)](https://testflight.apple.com/join/zjT2P6JN)
-
-<a href="https://play.google.com/store/apps/details?id=dev.chr0nzz.traefikmanager"><img src="static/icons/GetItOnGooglePlay.svg" alt="Get it on Google Play" height="50" /></a>
-<a href="https://apps.apple.com/us/app/traefik-manager/id6826725061"><img src="static/icons/DownloadOnTheAppStore.svg" alt="Download on the App Store" height="50" /></a>
-<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/chr0nzz/traefik-manager-mobile"><img src="static/icons/GetItOnObtainium.png" alt="Get it on Obtainium" height="50" /></a>
-
-[Repository](https://github.com/chr0nzz/traefik-manager-mobile) ·
-[Releases](https://github.com/chr0nzz/traefik-manager-mobile/releases/latest) ·
-[iOS beta (TestFlight)](https://testflight.apple.com/join/zjT2P6JN) ·
-[Docs](https://traefik-manager.xyzlab.dev/mobile.html)
-
----
-
-## Built with
+<details>
+<summary><b>Built with</b></summary>
 
 | Layer | Technology |
 | --- | --- |
@@ -191,31 +202,9 @@ Native Android (Kotlin and Jetpack Compose) and iOS (Swift and SwiftUI) apps for
 | Geolocation | maxminddb · DB-IP Lite, local lookups only |
 | Tests | pytest · ruff · `go test`, on every pull request |
 
-All JS and CSS is bundled at build time - nothing is fetched from a CDN at runtime.
+All JS and CSS is bundled at build time. Nothing is fetched from a CDN at runtime.
 
----
-
-## Translations
-
-v1.15.0 is the first release that is not English-only. The whole interface is ready for translation - every page, dialog, tooltip, toast and server message - and the work happens on Weblate.
-
-<a href="https://hosted.weblate.org/engage/traefik-manager/">
-<img src="https://hosted.weblate.org/widget/traefik-manager/matrix-auto.svg" alt="Translation status per language" />
-</a>
-
-v1.15.0 ships in French, French (Canada), German, Spanish, Portuguese (Portugal), Portuguese (Brazil), Dutch, Chinese (Simplified), Russian, Czech and Danish, plus English spellings for the United States and the United Kingdom. Korean ships from v1.15.6, and Persian, the first right-to-left language, from v1.15.9. Any other language is added on request.
-
-| You want to | Where |
-| --- | --- |
-| Translate | [Weblate](https://hosted.weblate.org/projects/traefik-manager/web-app/) - an account is needed to write, not to read. Nothing goes live on its own: Weblate opens a pull request here |
-| Review a language | [LANGUAGE-REVIEWERS.md](https://github.com/chr0nzz/tm-locale/blob/main/LANGUAGE-REVIEWERS.md) - one named reviewer per language, and a language ships once it has a reviewer or passes an agent verification |
-| Ask for a language | [Open a language request](https://github.com/chr0nzz/tm-locale/issues/new?template=language-request.yml) |
-| Read first | [Handbook](https://github.com/chr0nzz/tm-locale/blob/main/HANDBOOK.md) · [Glossary](https://github.com/chr0nzz/tm-locale/blob/main/GLOSSARY.md) · [Do not translate](https://github.com/chr0nzz/tm-locale/blob/main/DO-NOT-TRANSLATE.md) |
-| Report a wrong translation | [Open a translation issue](https://github.com/chr0nzz/tm-locale/issues/new?template=translation-issue.yml) |
-
-Traefik Manager deletes routers and rewrites live proxy configuration, so a mistranslated confirmation button is a destructive bug rather than a cosmetic one. Every translation is escaped when the page renders it, and CI rejects a translation that adds markup, links or control characters, or that changes a placeholder such as `{name}` or `%(name)s`.
-
----
+</details>
 
 ## Contributing
 

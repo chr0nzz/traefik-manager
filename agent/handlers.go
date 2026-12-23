@@ -16,6 +16,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"os"
 	"os/exec"
@@ -26,6 +27,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
 	"gopkg.in/yaml.v3"
@@ -72,6 +74,10 @@ func (a *App) routerDetailHandler(w http.ResponseWriter, r *http.Request, rest s
 	parts := strings.SplitN(rest, "/", 2)
 	if len(parts) != 2 || parts[1] == "" {
 		jsonErrorCode(w, "router_name_required", nil, "router name is required", http.StatusBadRequest)
+		return
+	}
+	if parts[1] == "." || parts[1] == ".." {
+		jsonErrorCode(w, "router_name_invalid", nil, "invalid router name", http.StatusBadRequest)
 		return
 	}
 	proto := strings.ToLower(parts[0])
@@ -269,7 +275,7 @@ func (a *App) configsReadHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		files = append(files, fileEntry{Name: filepath.Base(cfgPath), Content: string(data)})
 	}
-	jsonOK(w, map[string]any{"files": files})
+	jsonOK(w, map[string]any{"files": files, "single": !info.IsDir()})
 }
 
 func (a *App) configsWriteHandler(w http.ResponseWriter, r *http.Request) {
@@ -429,7 +435,7 @@ func (a *App) middlewaresUsingPlugin(name string) []string {
 			continue
 		}
 		var cfg map[string]any
-		if yaml.Unmarshal(data, &cfg) != nil {
+		if unmarshalConfig(data, &cfg) != nil {
 			continue
 		}
 		for _, section := range []string{"http", "tcp"} {
@@ -1434,6 +1440,7 @@ func (a *App) gitRepoDir() string {
 type gitCreds struct {
 	username string
 	token    string
+	url      string
 }
 
 func validGitURL(u string) bool {
@@ -1444,24 +1451,355 @@ func validGitURL(u string) bool {
 		strings.HasPrefix(l, "git://")
 }
 
+var lookupIP = net.DefaultResolver.LookupNetIP
+
+var (
+	v4LinkLocal = netip.MustParsePrefix("169.254.0.0/16")
+	v4Multicast = netip.MustParsePrefix("224.0.0.0/4")
+	v4Reserved  = netip.MustParsePrefix("240.0.0.0/4")
+	v6LinkLocal = netip.MustParsePrefix("fe80::/10")
+	v6Multicast = netip.MustParsePrefix("ff00::/8")
+	v6Reserved  = []netip.Prefix{
+		netip.MustParsePrefix("::/8"), netip.MustParsePrefix("100::/8"), netip.MustParsePrefix("200::/7"),
+		netip.MustParsePrefix("400::/6"), netip.MustParsePrefix("800::/5"), netip.MustParsePrefix("1000::/4"),
+		netip.MustParsePrefix("4000::/3"), netip.MustParsePrefix("6000::/3"), netip.MustParsePrefix("8000::/3"),
+		netip.MustParsePrefix("a000::/3"), netip.MustParsePrefix("c000::/3"), netip.MustParsePrefix("e000::/4"),
+		netip.MustParsePrefix("f000::/5"), netip.MustParsePrefix("f800::/6"), netip.MustParsePrefix("fe00::/9"),
+	}
+)
+
+func blockedIP(a netip.Addr) bool {
+	a = a.WithZone("")
+	if a.Is4In6() {
+		a = a.Unmap()
+	}
+	if a.Is4() {
+		return v4LinkLocal.Contains(a) || v4Multicast.Contains(a) || v4Reserved.Contains(a) || a == netip.IPv4Unspecified()
+	}
+	if v6LinkLocal.Contains(a) || v6Multicast.Contains(a) || a == netip.IPv6Unspecified() {
+		return true
+	}
+	for _, p := range v6Reserved {
+		if p.Contains(a) {
+			return true
+		}
+	}
+	return false
+}
+
+func resolveChecked(host string) ([]netip.Addr, bool) {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	addrs, err := lookupIP(ctx, "ip", host)
+	if err != nil || len(addrs) == 0 {
+		return nil, false
+	}
+	for _, a := range addrs {
+		if blockedIP(a) {
+			return nil, false
+		}
+	}
+	return addrs, true
+}
+
 func ssrfOK(raw string) bool {
 	u, err := url.Parse(raw)
 	if err != nil || u.Hostname() == "" {
 		return false
 	}
-	ips, err := net.LookupIP(u.Hostname())
-	if err != nil || len(ips) == 0 {
+	_, ok := resolveChecked(u.Hostname())
+	return ok
+}
+
+func shellQuote(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
+}
+
+func gitSSHBase(cwd string) string {
+	if v := os.Getenv("GIT_SSH_COMMAND"); v != "" {
+		return v
+	}
+	if v := os.Getenv("GIT_SSH"); v != "" {
+		return shellQuote(v)
+	}
+	cmd := exec.Command("git", "config", "--get", "core.sshCommand")
+	if st, err := os.Stat(cwd); cwd != "" && err == nil && st.IsDir() {
+		cmd.Dir = cwd
+	}
+	if out, err := cmd.Output(); err == nil && strings.TrimSpace(string(out)) != "" {
+		return strings.TrimSpace(string(out))
+	}
+	return "ssh"
+}
+
+var gitDefaultPorts = map[string]string{"https": "443", "http": "80", "ssh": "22", "git": "9418"}
+
+func plainAuthority(raw string) bool {
+	rest := ""
+	if i := strings.Index(raw, "://"); i != -1 {
+		rest = raw[i+3:]
+	}
+	authority, _, _ := strings.Cut(rest, "/")
+	return !(strings.Count(authority, "@") > 1 || strings.ContainsAny(authority, "#?\\") ||
+		strings.IndexFunc(authority, func(r rune) bool { return r <= ' ' || r == 0x7f || unicode.IsSpace(r) }) != -1)
+}
+
+func gitPin(raw, sshBase string) ([]string, bool) {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return nil, false
+	}
+	scheme := strings.ToLower(u.Scheme)
+	defPort, known := gitDefaultPorts[scheme]
+	if !known {
+		return nil, false
+	}
+	host := strings.ToLower(u.Hostname())
+	if host == "" {
+		return nil, false
+	}
+	if !plainAuthority(raw) {
+		return nil, false
+	}
+	if lit, err := netip.ParseAddr(host); err == nil {
+		if scheme == "ssh" {
+			return []string{"-c", "core.sshCommand=" + sshBase + " -o HostName=" + lit.String()}, true
+		}
+		return nil, true
+	}
+	port := u.Port()
+	if port == "" {
+		port = defPort
+	}
+	addrs, ok := resolveChecked(host)
+	if !ok {
+		return nil, false
+	}
+	var shown []string
+	seen := map[netip.Addr]bool{}
+	for _, a := range addrs {
+		a = a.WithZone("")
+		if seen[a] {
+			continue
+		}
+		seen[a] = true
+		if a.Is6() && !a.Is4In6() {
+			shown = append(shown, "["+a.String()+"]")
+		} else {
+			shown = append(shown, a.Unmap().String())
+		}
+	}
+	if scheme == "ssh" {
+		alias := host
+		if port != "22" {
+			alias = "[" + host + "]:" + port
+		}
+		first := strings.Trim(shown[0], "[]")
+		return []string{"-c", "core.sshCommand=" + sshBase + " -o HostName=" + first + " -o HostKeyAlias=" + shellQuote(alias)}, true
+	}
+	if scheme == "git" {
+		start := strings.Index(raw, "://") + 3
+		prefix := raw
+		if end := strings.Index(raw[start:], "/"); end != -1 {
+			prefix = raw[:start+end]
+		}
+		return []string{"-c", "url.git://" + shown[0] + ":" + port + ".insteadOf=" + prefix}, true
+	}
+	return []string{"-c", "http.curloptResolve=" + host + ":" + port + ":" + strings.Join(shown, ",")}, true
+}
+
+func gitConfigGet(cwd string, args ...string) (string, bool, bool) {
+	return gitConfigGetEnv(cwd, nil, args...)
+}
+
+func gitConfigGetEnv(cwd string, extraEnv []string, args ...string) (string, bool, bool) {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "git", append([]string{"config"}, args...)...)
+	if st, err := os.Stat(cwd); cwd != "" && err == nil && st.IsDir() {
+		cmd.Dir = cwd
+	}
+	if extraEnv != nil {
+		cmd.Env = append(os.Environ(), extraEnv...)
+	}
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
+	if err == nil {
+		return strings.TrimSpace(string(out)), true, true
+	}
+	var exit *exec.ExitError
+	if errors.As(err, &exit) && exit.ExitCode() == 1 && strings.TrimSpace(stderr.String()) == "" && ctx.Err() == nil {
+		return "", false, true
+	}
+	return "", false, false
+}
+
+func envOverride(names ...string) (string, bool) {
+	value, found := "", false
+	for _, n := range names {
+		if v, ok := os.LookupEnv(n); ok {
+			value, found = v, true
+		}
+	}
+	return value, found
+}
+
+var remoteResolvingProxies = []string{"http", "https", "socks4a", "socks5h"}
+
+func noProxyBypass(host string) bool {
+	list, ok := os.LookupEnv("no_proxy")
+	if !ok {
+		list = os.Getenv("NO_PROXY")
+	}
+	host = strings.ToLower(host)
+	for _, name := range strings.Split(list, ",") {
+		name = strings.ToLower(strings.TrimSpace(name))
+		if name == "*" {
+			return true
+		}
+		name = strings.TrimPrefix(name, ".")
+		if name != "" && (host == name || strings.HasSuffix(host, "."+name)) {
+			return true
+		}
+	}
+	return false
+}
+
+func gitPushProxy(raw, cwd string) string {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || u.Hostname() == "" {
+		return ""
+	}
+	scheme := strings.ToLower(u.Scheme)
+	if scheme != "http" && scheme != "https" {
+		return ""
+	}
+	configured, set, ok := gitConfigGet(cwd, "--get-urlmatch", "http.proxy", strings.TrimSpace(raw))
+	if !ok {
+		return ""
+	}
+	value := configured
+	if !set {
+		var found bool
+		if scheme == "https" {
+			value, found = envOverride("HTTPS_PROXY", "https_proxy")
+		} else {
+			value, found = envOverride("http_proxy")
+		}
+		if !found {
+			value, _ = envOverride("ALL_PROXY", "all_proxy")
+		}
+		if noProxyBypass(strings.ToLower(u.Hostname())) {
+			return ""
+		}
+	}
+	value = strings.TrimSpace(value)
+	if value == "" || strings.IndexFunc(value, func(r rune) bool { return r < ' ' || r == 0x7f || unicode.IsSpace(r) }) != -1 {
+		return ""
+	}
+	i := strings.Index(value, "://")
+	if i == -1 {
+		return ""
+	}
+	proxyScheme := value[:i]
+	for _, ok := range remoteResolvingProxies {
+		if proxyScheme == ok {
+			return value
+		}
+	}
+	return ""
+}
+
+var plainHost = regexp.MustCompile(`^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.?$`)
+
+var numericPart = regexp.MustCompile(`^(?:0[xX][0-9a-fA-F]*|0[0-7]*|[1-9][0-9]*)$`)
+
+func numericHost(host string) bool {
+	parts := strings.Split(strings.TrimSuffix(host, "."), ".")
+	if len(parts) < 1 || len(parts) > 4 {
 		return false
 	}
-	for _, ip := range ips {
-		if ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsInterfaceLocalMulticast() || ip.IsMulticast() || ip.IsUnspecified() {
-			return false
-		}
-		if v4 := ip.To4(); v4 != nil && v4[0] >= 240 {
+	for _, p := range parts {
+		if !numericPart.MatchString(p) {
 			return false
 		}
 	}
 	return true
+}
+
+func gitUnresolvable(raw string) bool {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return false
+	}
+	if scheme := strings.ToLower(u.Scheme); (scheme != "http" && scheme != "https") || u.Hostname() == "" || !plainAuthority(raw) {
+		return false
+	}
+	rest := raw[strings.Index(raw, "://")+3:]
+	authority, _, _ := strings.Cut(rest, "/")
+	rawHost := authority[strings.LastIndex(authority, "@")+1:]
+	rawHost, _, _ = strings.Cut(rawHost, ":")
+	if !plainHost.MatchString(rawHost) || !strings.EqualFold(rawHost, u.Hostname()) || numericHost(rawHost) {
+		return false
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	_, err = lookupIP(ctx, "ip", u.Hostname())
+	var dnsErr *net.DNSError
+	return errors.As(err, &dnsErr) && dnsErr.IsNotFound
+}
+
+var forceProxyEnv = []string{"no_proxy=", "NO_PROXY="}
+
+func gitPushPin(raw, cwd string) ([]string, []string, bool) {
+	if pin, ok := gitPinChecked(raw, cwd); ok {
+		return pin, nil, true
+	}
+	if gitUnresolvable(raw) {
+		if proxy := gitPushProxy(raw, cwd); proxy != "" {
+			if env, ok := proxyEnv(proxy); ok && proxyApplied(raw, cwd, env, proxy) {
+				return nil, env, true
+			}
+		}
+	}
+	return nil, nil, false
+}
+
+func proxyApplied(raw, cwd string, env []string, proxy string) bool {
+	remote, set, ok := gitConfigGetEnv(cwd, env, "--get", "remote.origin.proxy")
+	if !ok || !set || remote != proxy {
+		return false
+	}
+	urlProxy, set, ok := gitConfigGetEnv(cwd, env, "--get-urlmatch", "http.proxy", strings.TrimSpace(raw))
+	return ok && set && urlProxy == proxy
+}
+
+func proxyEnv(proxy string) ([]string, bool) {
+	n := 0
+	if v := os.Getenv("GIT_CONFIG_COUNT"); v != "" {
+		parsed, err := strconv.Atoi(v)
+		if err != nil || parsed < 0 {
+			return nil, false
+		}
+		n = parsed
+	}
+	env := append([]string{}, forceProxyEnv...)
+	for i, key := range []string{"http.proxy", "remote.origin.proxy"} {
+		env = append(env, "GIT_CONFIG_KEY_"+strconv.Itoa(n+i)+"="+key, "GIT_CONFIG_VALUE_"+strconv.Itoa(n+i)+"="+proxy)
+	}
+	return append(env, "GIT_CONFIG_COUNT="+strconv.Itoa(n+2)), true
+}
+
+func gitPinChecked(raw, cwd string) ([]string, bool) {
+	if !ssrfOK(raw) {
+		return nil, false
+	}
+	base := "ssh"
+	if strings.HasPrefix(strings.ToLower(raw), "ssh://") {
+		base = gitSSHBase(cwd)
+	}
+	return gitPin(raw, base)
 }
 
 func sameGitRemote(a, b string) bool {
@@ -1471,36 +1809,104 @@ func sameGitRemote(a, b string) bool {
 	return strings.EqualFold(strings.TrimRight(a, "/"), strings.TrimRight(b, "/"))
 }
 
+const askpassScript = "#!/bin/sh\n" +
+	"p=$(printf '%s' \"$1\" | tr 'A-Z' 'a-z')\n" +
+	"o=\"$GIT_ASKPASS_SCHEME://$GIT_ASKPASS_HOST\"\n" +
+	"case \"$p\" in\n" +
+	"  \"username for '$o': \"|\"username for '$o/\"*) printf '%s' \"$GIT_ASKPASS_USER\" ;;\n" +
+	"  \"password for '$o': \"|\"password for '$o/\"*|\"password for '$GIT_ASKPASS_SCHEME://\"*\"@$GIT_ASKPASS_HOST': \"" +
+	"|\"password for '$GIT_ASKPASS_SCHEME://\"*\"@$GIT_ASKPASS_HOST/\"*) printf '%s' \"$GIT_ASKPASS_PASS\" ;;\n" +
+	"esac\n"
+
 func (a *App) gitAskpassScript() (string, error) {
 	path := filepath.Join(a.cfg.BackupDir, ".git-askpass.sh")
-	if _, err := os.Stat(path); err == nil {
-		return path, nil
+	if b, err := os.ReadFile(path); err == nil && string(b) == askpassScript {
+		if st, err := os.Lstat(path); err == nil && st.Mode().IsRegular() && st.Mode().Perm() == 0o700 {
+			return path, nil
+		}
 	}
 	if err := os.MkdirAll(a.cfg.BackupDir, 0o755); err != nil {
 		return "", err
 	}
-	script := "#!/bin/sh\ncase \"$1\" in\n*Username*) printf '%s' \"$GIT_ASKPASS_USER\" ;;\n*) printf '%s' \"$GIT_ASKPASS_PASS\" ;;\nesac\n"
-	if err := os.WriteFile(path, []byte(script), 0o700); err != nil {
+	tmp, err := os.CreateTemp(a.cfg.BackupDir, ".git-askpass-*.tmp")
+	if err != nil {
+		return "", err
+	}
+	defer os.Remove(tmp.Name())
+	if _, err := tmp.WriteString(askpassScript); err != nil {
+		tmp.Close()
+		return "", err
+	}
+	if err := tmp.Close(); err != nil {
+		return "", err
+	}
+	if err := os.Chmod(tmp.Name(), 0o700); err != nil {
+		return "", err
+	}
+	if err := os.Rename(tmp.Name(), path); err != nil {
 		return "", err
 	}
 	return path, nil
 }
 
+var bracketedHost = regexp.MustCompile(`^\[[0-9A-Fa-f:.]+\](?::[0-9]+)?$`)
+
+func askpassTarget(raw string) (string, string, bool) {
+	scheme, rest, ok := strings.Cut(strings.TrimSpace(raw), "://")
+	if !ok || scheme == "" {
+		return "", "", false
+	}
+	authority := rest
+	if i := strings.IndexAny(authority, "/?#"); i != -1 {
+		authority = authority[:i]
+	}
+	authority = authority[strings.LastIndex(authority, "@")+1:]
+	if authority == "" || strings.ContainsAny(authority, "'\"\\$`*?") || strings.IndexFunc(authority, unicode.IsSpace) != -1 {
+		return "", "", false
+	}
+	if strings.ContainsAny(authority, "[]") && !bracketedHost.MatchString(authority) {
+		return "", "", false
+	}
+	return strings.ToLower(scheme), strings.ToLower(authority), true
+}
+
 func (a *App) gitRun(args []string, cwd string, creds ...gitCreds) (string, string, int) {
+	return a.gitRunEnv(args, cwd, nil, creds...)
+}
+
+func (a *App) gitRunEnv(args []string, cwd string, extraEnv []string, creds ...gitCreds) (string, string, int) {
 	full := append([]string{"-c", "protocol.ext.allow=never", "-c", "protocol.file.allow=user", "-c", "protocol.fd.allow=user", "-c", "credential.helper=", "-c", "http.followRedirects=false"}, args...)
 	cmd := exec.Command("git", full...)
 	if cwd == "" {
 		cwd = a.gitRepoDir()
 	}
 	cmd.Dir = cwd
-	cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
+	pinnedSSH := false
+	for _, a := range args {
+		if strings.HasPrefix(a, "core.sshCommand=") {
+			pinnedSSH = true
+		}
+	}
+	for _, kv := range os.Environ() {
+		if pinnedSSH && (strings.HasPrefix(kv, "GIT_SSH_COMMAND=") || strings.HasPrefix(kv, "GIT_SSH=")) {
+			continue
+		}
+		cmd.Env = append(cmd.Env, kv)
+	}
+	cmd.Env = append(cmd.Env, extraEnv...)
+	cmd.Env = append(cmd.Env, "GIT_TERMINAL_PROMPT=0")
 	if len(creds) > 0 && creds[0].token != "" {
-		if script, err := a.gitAskpassScript(); err == nil {
+		scheme, host, okTarget := askpassTarget(creds[0].url)
+		if script, err := a.gitAskpassScript(); err == nil && okTarget {
 			cmd.Env = append(cmd.Env,
 				"GIT_ASKPASS="+script,
+				"GIT_ASKPASS_SCHEME="+scheme,
+				"GIT_ASKPASS_HOST="+host,
 				"GIT_ASKPASS_USER="+creds[0].username,
 				"GIT_ASKPASS_PASS="+creds[0].token,
 			)
+		} else {
+			cmd.Env = append(cmd.Env, "GIT_ASKPASS=")
 		}
 	}
 	var stdout, stderr bytes.Buffer
@@ -1518,7 +1924,7 @@ func (a *App) gitRun(args []string, cwd string, creds ...gitCreds) (string, stri
 	return strings.TrimSpace(stdout.String()), strings.TrimSpace(stderr.String()), rc
 }
 
-func (a *App) gitEnsureRepo() (string, error) {
+func (a *App) gitEnsureRepo(pin, force []string) (string, error) {
 	repoDir := a.gitRepoDir()
 	gitDir := filepath.Join(repoDir, ".git")
 	branch := a.cfg.GitBackupBranch
@@ -1526,7 +1932,7 @@ func (a *App) gitEnsureRepo() (string, error) {
 	if !validGitURL(repoURL) {
 		return "", fmt.Errorf("invalid repository URL scheme")
 	}
-	creds := gitCreds{username: a.cfg.GitBackupUsername, token: a.cfg.GitBackupToken}
+	creds := gitCreds{username: a.cfg.GitBackupUsername, token: a.cfg.GitBackupToken, url: a.cfg.GitBackupRepo}
 
 	if _, err := os.Stat(gitDir); os.IsNotExist(err) {
 		if entries, err := os.ReadDir(repoDir); err == nil && len(entries) > 0 {
@@ -1536,13 +1942,13 @@ func (a *App) gitEnsureRepo() (string, error) {
 		if err := os.MkdirAll(repoDir, 0o755); err != nil {
 			return "", err
 		}
-		_, _, rc := a.gitRun([]string{"clone", "--branch", branch, "--", repoURL, "."}, repoDir, creds)
+		_, _, rc := a.gitRunEnv(append(append([]string{}, pin...), "clone", "--origin", "origin", "--branch", branch, "--", repoURL, "."), repoDir, force, creds)
 		if rc != 0 {
 			a.gitRun([]string{"init"}, repoDir)
 			a.gitRun([]string{"remote", "add", "origin", repoURL}, repoDir)
 			a.gitRun([]string{"config", "user.email", "traefik-manager-agent@localhost"}, repoDir)
 			a.gitRun([]string{"config", "user.name", "Traefik Manager Agent"}, repoDir)
-			a.gitRun([]string{"pull", "origin", branch}, repoDir, creds)
+			a.gitRunEnv(append(append([]string{}, pin...), "pull", "origin", branch), repoDir, force, creds)
 		}
 	} else {
 		a.gitRun([]string{"remote", "set-url", "origin", repoURL}, repoDir)
@@ -1559,7 +1965,11 @@ func (a *App) gitPush(action string, customMsg string) error {
 	if !validGitURL(a.cfg.GitBackupRepo) {
 		return fmt.Errorf("invalid repository URL scheme")
 	}
-	repoDir, err := a.gitEnsureRepo()
+	pin, force, pinned := gitPushPin(a.cfg.GitBackupRepo, a.gitRepoDir())
+	if !pinned {
+		return fmt.Errorf("repo init failed: target address not allowed")
+	}
+	repoDir, err := a.gitEnsureRepo(pin, force)
 	if err != nil {
 		return fmt.Errorf("repo init failed: %w", err)
 	}
@@ -1572,10 +1982,10 @@ func (a *App) gitPush(action string, customMsg string) error {
 		msg = strings.TrimSpace(customMsg)
 	}
 
-	creds := gitCreds{username: a.cfg.GitBackupUsername, token: a.cfg.GitBackupToken}
+	creds := gitCreds{username: a.cfg.GitBackupUsername, token: a.cfg.GitBackupToken, url: a.cfg.GitBackupRepo}
 	var errOut string
 	for attempt := 0; attempt < 2; attempt++ {
-		_, _, frc := a.gitRun([]string{"fetch", "origin", a.cfg.GitBackupBranch}, repoDir, creds)
+		_, _, frc := a.gitRunEnv(append(append([]string{}, pin...), "fetch", "origin", a.cfg.GitBackupBranch), repoDir, force, creds)
 		if frc == 0 {
 			a.gitRun([]string{"reset", "--hard", "FETCH_HEAD"}, repoDir)
 		}
@@ -1590,7 +2000,7 @@ func (a *App) gitPush(action string, customMsg string) error {
 		if rc != 0 {
 			return fmt.Errorf("commit failed: %s", commitErr)
 		}
-		_, errOut, rc = a.gitRun([]string{"push", "-u", "origin", a.cfg.GitBackupBranch}, repoDir, creds)
+		_, errOut, rc = a.gitRunEnv(append(append([]string{}, pin...), "push", "-u", "origin", a.cfg.GitBackupBranch), repoDir, force, creds)
 		if rc == 0 {
 			log.Printf("git backup pushed: %s", msg)
 			return nil
@@ -1703,18 +2113,20 @@ func (a *App) gitTestHandler(w http.ResponseWriter, r *http.Request) {
 		jsonErrorCode(w, "git_bad_scheme", nil, "invalid repository URL scheme", http.StatusBadRequest)
 		return
 	}
-	if !ssrfOK(repo) {
-		jsonErrorCode(w, "target_not_allowed", nil, "target address not allowed", http.StatusBadRequest)
-		return
-	}
 	tmpDir, err := os.MkdirTemp("", "tma-git-test-*")
 	if err != nil {
 		jsonErrorCode(w, "internal_error", nil, "internal error", http.StatusInternalServerError)
 		return
 	}
 	defer os.RemoveAll(tmpDir)
-	creds := gitCreds{username: username, token: token}
-	_, errOut, rc := a.gitRun([]string{"-c", "http.followRedirects=false", "ls-remote", "--quiet", "--", repo}, tmpDir, creds)
+	pin, pinned := gitPinChecked(repo, tmpDir)
+	if !pinned {
+		jsonErrorCode(w, "target_not_allowed", nil, "target address not allowed", http.StatusBadRequest)
+		return
+	}
+	creds := gitCreds{username: username, token: token, url: repo}
+	args := append([]string{"-c", "http.followRedirects=false"}, pin...)
+	_, errOut, rc := a.gitRun(append(args, "ls-remote", "--quiet", "--", repo), tmpDir, creds)
 	if rc != 0 {
 		if token != "" {
 			errOut = strings.ReplaceAll(errOut, token, "***")
@@ -2083,7 +2495,7 @@ func (a *App) routeRawGetHandler(w http.ResponseWriter, r *http.Request, routeID
 			continue
 		}
 		var config map[string]any
-		if err := yaml.Unmarshal(data, &config); err != nil {
+		if err := unmarshalConfig(data, &config); err != nil {
 			continue
 		}
 		for _, proto := range []string{"http", "tcp", "udp"} {
@@ -2108,7 +2520,7 @@ func (a *App) routeRawGetHandler(w http.ResponseWriter, r *http.Request, routeID
 				out[proto].(map[string]any)["services"] = map[string]any{svcName: svc}
 			}
 			origins := a.addRouteDependencies(out, config, proto, routerMap, svc, p)
-			raw, err := yaml.Marshal(out)
+			raw, err := marshalConfig(out)
 			if err != nil {
 				jsonErrorCode(w, "yaml_marshal_failed", nil, "failed to marshal YAML", http.StatusInternalServerError)
 				return
@@ -2143,7 +2555,7 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 	}
 
 	var newData map[string]any
-	if err := yaml.Unmarshal([]byte(body.Content), &newData); err != nil {
+	if err := unmarshalConfig([]byte(body.Content), &newData); err != nil {
 		jsonErrorCode(w, "invalid_yaml", map[string]any{"detail": err.Error()}, "invalid YAML: "+err.Error(), http.StatusBadRequest)
 		return
 	}
@@ -2165,7 +2577,7 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 				continue
 			}
 			var cfg map[string]any
-			if err := yaml.Unmarshal(data, &cfg); err != nil {
+			if err := unmarshalConfig(data, &cfg); err != nil {
 				continue
 			}
 			for _, proto := range []string{"http", "tcp", "udp"} {
@@ -2186,9 +2598,13 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 		return
 	}
 
-	data, _ := os.ReadFile(targetPath)
 	var config map[string]any
-	yaml.Unmarshal(data, &config)
+	if data, err := os.ReadFile(targetPath); err == nil {
+		if err := unmarshalConfig(data, &config); err != nil {
+			jsonErrorCode(w, "invalid_yaml", map[string]any{"detail": err.Error()}, "invalid YAML: "+err.Error(), http.StatusConflict)
+			return
+		}
+	}
 	if config == nil {
 		config = map[string]any{}
 	}
@@ -2346,7 +2762,7 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 		jsonErrorCode(w, "backup_failed_nothing_written", map[string]any{"detail": err.Error()}, "backup failed, nothing was written: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
-	out, err := yaml.Marshal(config)
+	out, err := marshalConfig(config)
 	if err != nil {
 		jsonErrorCode(w, "yaml_marshal_failed", nil, "failed to marshal YAML", http.StatusInternalServerError)
 		return

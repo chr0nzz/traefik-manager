@@ -197,7 +197,7 @@ Confirms the open-UI state above is deliberate. When `true` the startup SECURITY
 
 **Type:** string (bcrypt hash) - **Default:** `""`
 
-Managed by the UI (Settings - Authentication) or the [CLI reset command](reset-password.md). Left empty, TM generates a random password on first start and prints it to the container log. To generate a hash manually:
+Managed by the UI (Settings - Authentication) or the [CLI reset command](reset-password.md). Left empty, TM generates a random password on start and prints it to the container log (see [Reset Password](/reset-password#method-3-manual-reset-via-manager-yml)). To generate a hash manually:
 
 ```bash
 python3 -c "import bcrypt; print(bcrypt.hashpw(b'yourpassword', bcrypt.gensalt()).decode())"
@@ -217,11 +217,9 @@ When `true`, a browser signed in with the local password stays on a forced passw
 
 **Type:** boolean - **Default:** `false`
 
-When `true`, opening Traefik Manager asks for a new password and nothing else - the setup wizard is
-skipped and the rest of `manager.yml` is left alone. While it is `true` that page is open to anyone who
-can reach Traefik Manager, so use it promptly. It clears on any password change and on the next
-successful sign-in, by password, two-factor or OIDC. Set by the CLI reset command when run with no password option, or by hand to recover
-from a lost password (see [Reset Password](/reset-password#method-3-manual-reset-via-manager-yml)).
+When `true`, opening Traefik Manager asks for the temporary password and a new password, and nothing else - the setup wizard is
+skipped and the rest of `manager.yml` is left alone. It clears on any password change and on the next
+successful sign-in, by password, two-factor or OIDC. Set by the CLI reset command when run with no password option.
 
 ---
 
@@ -541,7 +539,7 @@ Display preferences, stored here rather than in the browser so they follow you a
 
 | Key | Values | Default |
 |---|---|---|
-| `showStatCards`, `compactStatCards`, `showEntrypoints` | boolean | `true`, `false`, `true` |
+| `showStatCards`, `compactStatCards`, `showEntrypoints`, `showPqCard` | boolean | `true`, `false`, `true`, `true` |
 | `layoutMode` | `fluid` \| `fixed` | `fluid` - fills the screen, or capped width |
 | `staticPlacement` | `off` \| `settings` \| `tab` | Where the Static Config editor lives. Unset follows `visible_tabs.static` |
 | `dashPodDensity` | `list` \| `icons` | `list` - dashboard categories as rows with domains, or a compact grid of app icons |
@@ -642,10 +640,11 @@ Ownership ledger for the middlewares and `serversTransports` that traefik-manage
 |---|---|
 | `<route>-headers` | The middleware created by the [Security headers preset](./tab-routes#security-headers-preset) |
 | `tp::<name>` | A generated `serversTransport`. Written whenever a route needs one, including Skip TLS verification as well as the streaming preset |
+| `tcptp::<name>` | A generated TCP `serversTransport` (`<route>-transport` under `tcp`), written by the Backend TLS, Timeouts and PROXY protocol tabs of a TCP route. Removed with the route, or when the route is renamed |
 | `svc::<name>` | A composite service ([Services tab](./tab-services)) - the parent, and one entry per generated `<name>-backend-<n>` child. The entry records the type and child list, and ownership only holds while the file still matches it, so a hand edit or a restore makes the service read only instead of being overwritten |
 | `agent_<id>::...` | The same, on a remote agent - each server is tracked separately |
 
-Deleting a route removes the `<service>-transport` it owns and its ledger entry, unless another service or a disabled route still references it. Removing an agent drops every `agent_<id>::` entry.
+Deleting a route removes the transport it owns (`<route>-transport` from the route form, or the one its service links to) and its ledger entry, unless another service or a disabled route still references it. Renaming a route removes the old one the same way. Removing an agent drops every `agent_<id>::` entry.
 
 ```yaml
 managed_middlewares:

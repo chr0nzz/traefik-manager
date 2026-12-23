@@ -191,11 +191,15 @@ Several features make TM issue outbound requests on your behalf - the Traefik co
 - Link-local addresses (`169.254.0.0/16`, including the `169.254.169.254` cloud metadata IP)
 - Multicast, reserved, and unspecified addresses
 
+The address is checked again when the connection opens, so a name that later resolves to one of these is still refused.
+
+With `HTTP_PROXY` or `HTTPS_PROXY` set, the proxy looks up the name and opens the connection, so only the check before sending applies. Block link-local and metadata addresses on the proxy as well.
+
 Private and loopback targets are still allowed, because reaching internal services (e.g. `http://traefik:8080`) is the normal, legitimate use for a self-hosted reverse-proxy manager. Redirects are not followed on the ping tool.
 
-The git connection tests run `git ls-remote` under the same address rules and do not follow redirects, on the Host and on agents. The setup page's checks answer only a signed-in admin.
+The git connection tests run `git ls-remote` under the same address rules and do not follow redirects, on the Host and on agents. Git connects to the address that was checked, for `http://`, `https://`, `ssh://` and `git://` repositories. The backup push and its clone and fetch are checked and pinned the same way. For `https://` and `http://` behind a proxy, the backup push also accepts a plain host name that only the proxy can resolve, and git is then made to use the proxy. IP addresses and names that resolve locally are still checked and pinned. The setup page's checks answer only a signed-in admin.
 
-A saved Traefik API password is only sent to the saved API URL. Testing a different URL, or saving one on a different host, port or path, needs the password typed again.
+A username, password or API key with characters that cannot be sent in an HTTP header is refused before any request, with the same message every time. A saved Traefik API password is only sent to the saved API URL. Testing a different URL, or saving one on a different host, port or path, needs the password typed again. The same applies to the webhook password, the CrowdSec credentials, the git backup token, the OIDC client secret and notification channel secrets, on the Host and in each agent's settings: changing where they are sent needs them typed again, or clears them. URLs shown in the UI and API hide their credentials.
 
 ---
 

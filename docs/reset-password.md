@@ -122,8 +122,8 @@ SETTINGS_PATH=/var/lib/traefik-manager/manager.yml \
 ```
 :::
 
-::: warning Temporary passwords only
-This form also sets `setup_password_reset: true` in `manager.yml`, which leaves `/setup` open to anyone who can reach Traefik Manager until you use it. Set your new password promptly. The flag clears on any password change and on your next successful sign-in, by password, two-factor or OIDC. With two-factor on, the reset page also asks for a current code. With `ADMIN_PASSWORD` set, or local login turned off, the page refuses and clears the flag. `--prompt`, `--stdin` and `--password` never set it.
+::: info Temporary passwords only
+This form also sets `setup_password_reset: true` in `manager.yml`, which opens a reset page at `/setup`. The page asks for the temporary password, plus a current code when two-factor is on. Wrong temporary passwords count towards `LOGIN_FAILURE_LIMIT`. The flag clears on any password change and on your next successful sign-in, by password, two-factor or OIDC. With `ADMIN_PASSWORD` set, or local login turned off, the page refuses and clears the flag. `--prompt`, `--stdin` and `--password` never set it.
 
 Every reset signs out all browser sessions.
 :::
@@ -134,13 +134,9 @@ Every reset signs out all browser sessions.
 
 Use this if you cannot exec into the container (e.g. the container won't start).
 
-**1. Add the reset flag** to `manager.yml`:
+**1. Delete the `password_hash` line** from `manager.yml`.
 
-```yaml
-setup_password_reset: true
-```
-
-If two-factor is on and you no longer have the authenticator, also set `otp_enabled: false`, since the reset page asks for a current code.
+If two-factor is on and you no longer have the authenticator, also set `otp_enabled: false`, since sign-in asks for a current code.
 
 **2. Restart:**
 
@@ -176,11 +172,7 @@ systemctl restart traefik-manager
 ```
 :::
 
-**3. Open `/setup`** (`https://your-traefik-manager.example.com/setup`). You are asked for a new password and nothing else. Setting it clears the flag and signs you in.
-
-::: warning
-While the flag is set, anyone who can reach Traefik Manager can set the password. Restart, set the new password, and confirm you are signed in.
-:::
+**3. Read the temporary password** from the log: look for `AUTO-GENERATED PASSWORD` (`docker logs traefik-manager`, or `journalctl -u traefik-manager` on Linux). Sign in with it and choose a new password on the next screen. Your settings and routes stay as they were.
 
 ---
 

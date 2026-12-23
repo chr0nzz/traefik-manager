@@ -2031,6 +2031,8 @@ function applyUiPrefs() {
     html.classList.toggle('tm-hide-stats', !showStats);
     html.classList.toggle('tm-compact-stats', compact);
     html.classList.toggle('tm-hide-entrypoints', !_uiPref('showEntrypoints'));
+    html.classList.toggle('tm-hide-pq', !_uiPref('showPqCard'));
+    if (_uiPref('showPqCard') && typeof _sdPqLoad === 'function') _sdPqLoad();
     const _act = document.querySelector('.tab-content.active');
     html.classList.toggle('tm-stats-here', !!_act && _statTabSet().has(_act.id.replace(/^tab-/, '')));
     const _pref = tmPref('layoutMode');
@@ -2073,6 +2075,8 @@ function loadUiTogglesIntoModal() {
     const sh = document.getElementById('toggle-shortcuts-btn');
     if (sc) sc.classList.toggle('on', _uiPref('showStatCards'));
     if (ep) ep.classList.toggle('on', _uiPref('showEntrypoints'));
+    const pqt = document.getElementById('toggle-ui-pq');
+    if (pqt) pqt.classList.toggle('on', _uiPref('showPqCard'));
     if (cs) cs.classList.toggle('on', tmPref('compactStatCards'));
     if (sh) sh.classList.toggle('on', tmPref('showShortcutsBtn'));
     const ipd = document.getElementById('toggle-ipdiag-btn');
@@ -3109,8 +3113,9 @@ function buildAgentCfgPayload() {
 }
 
 function agentCfgChanged() {
+    const _composeUrl = (value, placeholder) => value.includes('***') ? placeholder : value;
     const key       = _agentWizKey || '<your-api-key>';
-    const traefik   = document.getElementById('agCfgTraefikUrl').value.trim() || 'http://traefik:8080';
+    const traefik   = _composeUrl(document.getElementById('agCfgTraefikUrl').value.trim(), '<traefik-api-url>') || 'http://traefik:8080';
     const configPath= document.getElementById('agCfgConfigPath').value.trim() || '/app/config';
     const staticPath= document.getElementById('agCfgStaticPath').value.trim();
     const backupDir = document.getElementById('agCfgBackupDir').value.trim();
@@ -3121,7 +3126,7 @@ function agentCfgChanged() {
     const container = (document.getElementById('agCfgContainer').value || 'traefik').trim();
     const dockerHost= document.getElementById('agCfgDockerHost').value.trim();
     const signalFile= document.getElementById('agCfgSignalFile').value.trim();
-    const csUrl     = document.getElementById('agCfgCsUrl').value.trim();
+    const csUrl     = _composeUrl(document.getElementById('agCfgCsUrl').value.trim(), '<crowdsec-lapi-url>');
     const csKey     = document.getElementById('agCfgCsKey').value.trim();
     const csMid     = document.getElementById('agCfgCsMachineId').value.trim();
     const csMpw     = document.getElementById('agCfgCsMachinePassword').value.trim();
@@ -3129,7 +3134,7 @@ function agentCfgChanged() {
     const csCk      = document.getElementById('agCfgCsClientKey').value.trim();
     const csCa      = document.getElementById('agCfgCsCaCert').value.trim();
     const gitOn     = document.getElementById('agCfgGitEnabled').checked;
-    const gitRepo   = document.getElementById('agCfgGitRepo').value.trim();
+    const gitRepo   = _composeUrl(document.getElementById('agCfgGitRepo').value.trim(), '<git-repo-url>');
     const gitBranch = document.getElementById('agCfgGitBranch').value.trim() || 'main';
     const gitUser   = document.getElementById('agCfgGitUser').value.trim();
     const gitToken  = document.getElementById('agCfgGitToken').value.trim();

@@ -50,9 +50,9 @@ export default defineConfig({
       },
       { text: 'Security', link: '/security' },
       {
-        text: 'v1.16.3',
+        text: 'v1.17.0',
         items: [
-          { text: 'v1.16.3', link: 'https://github.com/chr0nzz/traefik-manager/releases/tag/v1.16.3' },
+          { text: 'v1.17.0', link: 'https://github.com/chr0nzz/traefik-manager/releases/tag/v1.17.0' },
           { text: 'All releases', link: 'https://github.com/chr0nzz/traefik-manager/releases' },
         ],
       },
@@ -103,6 +103,7 @@ export default defineConfig({
         items: [
           { text: 'Certificates', link: '/tab-certs' },
           { text: 'TLS Options', link: '/tab-tls-options' },
+          { text: 'Post-quantum TLS', link: '/post-quantum' },
           { text: 'Plugins', link: '/tab-plugins' },
           { text: 'Static Config Editor', link: '/static' },
           { text: 'Enabling Static Config', link: '/static-enable' },

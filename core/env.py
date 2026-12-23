@@ -5,7 +5,7 @@ import threading
 import time
 
 GITHUB_REPO = "chr0nzz/traefik-manager"
-APP_VERSION = "1.16.3"
+APP_VERSION = "1.17.0"
 
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").upper()
 logging.basicConfig(
@@ -63,6 +63,17 @@ TRUSTED_PROXIES = trusted_proxies()
 
 def trusted_proxies_list():
     return ['*'] if TRUSTED_PROXIES == '*' else [str(n) for n in TRUSTED_PROXIES]
+
+
+def is_ip_address(addr) -> bool:
+    text = str(addr or '')
+    if '%' in text:
+        return False
+    try:
+        ipaddress.ip_address(text)
+    except ValueError:
+        return False
+    return True
 
 
 def peer_is_trusted(addr) -> bool:

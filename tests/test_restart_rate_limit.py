@@ -102,14 +102,21 @@ def _agent_restart(client, path='static/restart', addr='198.51.100.9', headers=N
                        environ_base={'REMOTE_ADDR': addr})
 
 
-@pytest.mark.parametrize('path', ['static/restart', 'static//restart', 'static/./restart',
+@pytest.mark.parametrize('path', ['static/restart', 'static//restart',
                                   'static%252Frestart', 'static/restart%3F', 'static/restart%3Fx=1',
-                                  'static/restart%23', 'static%25252Frestart', 'static%252F.%252Frestart',
+                                  'static/restart%23', 'static%25252Frestart',
                                   'static/restart;x'])
 def test_agent_restarts_through_the_proxy_are_limited_too(client, agent, path):
     codes = [_agent_restart(client, path).status_code for _ in range(4)]
     assert codes == [200, 200, 200, 429], codes
     assert len(agent) == 3
+
+
+@pytest.mark.parametrize('path', ['static/./restart', 'static%252F.%252Frestart'])
+def test_agent_restarts_with_dot_segments_never_reach_the_agent(client, agent, path):
+    codes = [_agent_restart(client, path).status_code for _ in range(4)]
+    assert codes == [400] * 4, codes
+    assert len(agent) == 0
 
 
 def test_a_failed_agent_restart_does_not_count(client, agent):
@@ -347,7 +354,7 @@ def test_agent_certificate_removal_without_a_restart_does_not_count(client, old_
 
 
 @pytest.mark.parametrize('path', ['restore/acme.json.20260914_101010.bak', 'restore/certs.20260914_101010.bak',
-                                  'restore%252Facme.json.20260914_101010.bak', 'restore/./ACME.JSON.bak',
+                                  'restore%252Facme.json.20260914_101010.bak',
                                   'traefik/certs/delete', 'traefik//certs/delete', 'traefik%252Fcerts%252Fdelete'])
 def test_agent_certificate_changes_through_the_proxy_are_counted_on_the_host(client, old_agent, path):
     seen, reply = old_agent
@@ -356,6 +363,14 @@ def test_agent_certificate_changes_through_the_proxy_are_counted_on_the_host(cli
                          environ_base={'REMOTE_ADDR': '198.51.100.41'}).status_code for _ in range(4)]
     assert codes == [200, 200, 200, 429], codes
     assert len(seen) == 3
+
+
+def test_agent_certificate_changes_with_dot_segments_never_reach_the_agent(client, old_agent):
+    seen, reply = old_agent
+    r = client.post('/api/agents/proxy/a1/restore/./ACME.JSON.bak', headers=HDR, json={},
+                    environ_base={'REMOTE_ADDR': '198.51.100.43'})
+    assert r.status_code == 400
+    assert seen == []
 
 
 @pytest.mark.parametrize('name', ['dynamic.yml.20260914_101010.bak', 'traefik.yaml.20260914_101010.bak',

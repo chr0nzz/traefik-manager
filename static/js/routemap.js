@@ -202,6 +202,7 @@ let _rmDagreW         = 800;
 let _rmDagreH         = 600;
 
 const RM_NODE_DIMS = {
+    client:{ width: 120, height: 40 },
     ep:    { width: 130, height: 30 },
     route: { width: 160, height: 32 },
     group: { width: 160, height: 32 },
@@ -253,6 +254,10 @@ function _rmBuildDagre(routes) {
         return m && m.width ? m : { ...RM_NODE_DIMS[kind] };
     };
 
+    if (epNames.length) {
+        g.setNode('client:internet', { ...dims('client', _rmNodeHtml('client', 'internet')), type:'client', id:'internet' });
+        epNames.forEach(n => g.setEdge('client:internet', `ep:${n}`, { type:'client-ep' }, `client->${n}`));
+    }
     epNames.forEach(n => g.setNode(`ep:${n}`,
         { ...dims('ep', _rmNodeHtml('ep', n, { mwUsage, proto: epProto[n] })), type:'ep', id:n }));
     mwNames.forEach(n => g.setNode(`mw:${n}`,
@@ -573,6 +578,7 @@ function rmRenderTopology(routes) {
             e.stopPropagation();
             rmHideTooltip();
             const rid = this.dataset.routeid;
+            if (window.rmLive && window.rmLive.select('route', rid)) return;
             const r = routes.find(x => x.id === rid) || _rmAllRoutes.find(x => x.id === rid);
             if (r && typeof openRouteDetail === 'function') {
                 openRouteDetail(r.name, r.protocol, r);
@@ -592,7 +598,7 @@ function rmRenderTopology(routes) {
         });
     });
 
-    colsEl.querySelectorAll('.rm-node-ep, .rm-node-mw, .rm-node-svc').forEach(el => {
+    colsEl.querySelectorAll('.rm-node-client, .rm-node-ep, .rm-node-mw, .rm-node-svc').forEach(el => {
         if (el.dataset.routeid) return;
         const rmid = el.dataset.rmid || '';
         const colon = rmid.indexOf(':');
@@ -612,7 +618,8 @@ function rmRenderTopology(routes) {
         el.addEventListener('click', function(e) {
             e.stopPropagation();
             rmHideTooltip();
-            rmOpenPopup(type, nodeId, routes);
+            if (window.rmLive && window.rmLive.select(type, nodeId)) return;
+            if (type !== 'client') rmOpenPopup(type, nodeId, routes);
         });
     });
 
@@ -663,38 +670,46 @@ function _rmSvcHealth(name, route) {
     return st.up < st.total ? 'warn' : 'up';
 }
 
+function _rmNodeBody(kind, label, extra) {
+    return `<span class="rm-node-col"><span class="rm-node-kind">${_esc(kind)}</span><span class="rm-node-label">${_esc(label)}</span></span>${extra || ''}`;
+}
+
+function _rmEpKind(id, proto) {
+    const addr = String((_rmAllEps[id] && _rmAllEps[id].address) || '');
+    const p = (proto || '').toUpperCase();
+    const port = addr.replace(/^.*:/, ':');
+    const kind = /:443$/.test(addr) && p !== 'TCP' && p !== 'UDP' ? 'HTTPS' : (p || (/\/udp$/i.test(addr) ? 'UDP' : 'HTTP'));
+    return port ? kind + ' ' + port.replace(/\/udp$/i, '') : t('Entry point');
+}
+
 function _rmNodeHtml(kind, id, ctx) {
     ctx = ctx || {};
+    if (kind === 'client') {
+        return rmNode('client', id, _rmNodeBody(t('Internet'), t('clients')), null, t('Every client that reaches Traefik'));
+    }
     if (kind === 'ep') {
         const epP = (ctx.proto || '').toLowerCase();
-        return rmNode(epP ? 'ep ' + epP : 'ep', id,
-            `<i class="ph-bold ph-door-open rm-node-ic"></i><span class="rm-node-label">${_esc(id)}</span>`);
+        return rmNode(epP ? 'ep ' + epP : 'ep', id, _rmNodeBody(_rmEpKind(id, epP), id));
     }
     if (kind === 'mw') {
         const n = (ctx.mwUsage || {})[id] || 0;
         const badge = n > 1 ? `<span class="rm-mw-count">${n}\u00d7</span>` : '';
-        return rmNode('mw', id,
-            `<i class="ph-bold ph-stack rm-node-ic"></i><span class="rm-node-label">${_esc(String(id).split('@')[0])}</span>${badge}`);
+        return rmNode('mw', id, _rmNodeBody(t('Middleware'), String(id).split('@')[0], badge));
     }
     if (kind === 'svc') {
         const h = _rmSvcHealth(id, ctx.route);
-        return rmNode('svc', id,
-            `<i class="ph-bold ph-hard-drives rm-node-ic"></i><span class="rm-node-label">${_esc(String(id).split('@')[0])}</span>`
-            + (h ? `<span class="rm-node-dot rm-dot-${h}"></span>` : ''),
-            null, ctx.target, h);
+        return rmNode('svc', id, _rmNodeBody(t('Service'), String(id).split('@')[0],
+            h ? `<span class="rm-node-dot rm-dot-${h}"></span>` : ''), null, ctx.target, h);
     }
     if (kind === 'group') {
-        return rmNode('group', id,
-            `<i class="ph-bold ph-squares-four rm-node-ic"></i><span class="rm-node-label">${_esc(ctx.label || id)}</span>`
-            + `<span class="rm-mw-count">${ctx.count || 0}</span>`, null, ctx.title || '');
+        return rmNode('group', id, _rmNodeBody(t('Group'), ctx.label || id, `<span class="rm-mw-count">${ctx.count || 0}</span>`), null, ctx.title || '');
     }
     const r = ctx.route || {};
     const proto = (r.protocol || 'http').toLowerCase();
     const h = _rmRouteHealth(r);
     return rmNode('route ' + proto, r.id,
-        `<span class="rm-proto-badge rm-proto-${_esc(proto)}">${proto.toUpperCase()}</span>`
-        + `<span class="rm-node-label">${_esc(r.name)}</span>`
-        + (h ? `<span class="rm-node-dot rm-dot-${h}"></span>` : ''),
+        _rmNodeBody(tc('route map node', '{proto} router', { proto: proto.toUpperCase() }), r.name,
+            h ? `<span class="rm-node-dot rm-dot-${h}"></span>` : ''),
         r.id, null, h);
 }
 
@@ -1053,6 +1068,7 @@ function rmDrawCurves(routes, forceHighlight) {
     const activeSvcs = new Set(routes.filter(r => r.service_name).map(r => r.service_name));
 
     const edgeColor = {
+        'client-ep': 'var(--muted)',
         'ep-route':  'var(--teal)',
         'route-mw':  'var(--purple)',
         'mw-svc':    'var(--orange)',
@@ -1078,6 +1094,7 @@ function rmDrawCurves(routes, forceHighlight) {
 
         let isActive = !hl;
         if (hl) {
+            if (type === 'client-ep') isActive = activeEps.has(e.w.slice(3));
             if (type === 'ep-route')  isActive = activeEps.has(e.v.slice(3))  && activeRouteIds.has(e.w.slice(6));
             if (type === 'route-mw')  isActive = activeMws.has(e.w.slice(3));
             if (type === 'mw-svc')    isActive = activeMws.has(e.v.slice(3))  && activeSvcs.has(e.w.slice(4));
@@ -1105,8 +1122,13 @@ function rmDrawCurves(routes, forceHighlight) {
         p.setAttribute('stroke',         isActive ? activeColor : DC);
         p.setAttribute('stroke-width',   '1.5');
         p.setAttribute('stroke-opacity', isActive ? (type === 'mw-svc' ? '0.5' : '0.6') : DO);
+        p.setAttribute('class', 'rm-edge');
+        p.dataset.from = fromEl.dataset.rmid || '';
+        p.dataset.to = toEl.dataset.rmid || '';
+        p.dataset.base = isActive ? '1' : '0';
         svg.appendChild(p);
     });
+    if (window.rmLive) window.rmLive.afterDraw(useMobile);
 }
 
 let _rmTipEl = null;
@@ -1246,6 +1268,8 @@ function rmInitMobilePan() {
         cont.insertBefore(inner, svg);
         inner.appendChild(svg);
         inner.appendChild(cols);
+        const live = document.getElementById('rmLiveSvg');
+        if (live) inner.appendChild(live);
     }
 
     window.rmZoomReset();
@@ -1346,6 +1370,17 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && _rmPopupOpen) window.rmClosePopup();
 });
+
+window._rmLiveApi = {
+    graph: () => _rmDagreGraph,
+    routes: () => _rmDagreRoutes || [],
+    allRoutes: () => _rmAllRoutes,
+    eps: () => _rmAllEps,
+    groupKey: () => _rmRouteGroupKey,
+    redraw: () => rmDrawCurves(_rmFilteredRoutes()),
+    reflow: () => { _rmLastW = 0; _rmReflow(); },
+    openPopup: (type, id) => rmOpenPopup(type, id, _rmFilteredRoutes()),
+};
 
 window.rmInvalidateData = function() {
     _rmDataLoaded = false;
