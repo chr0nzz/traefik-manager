@@ -163,3 +163,23 @@ def test_the_mode_of_a_config_file_is_kept(setup, bare_remote):  # noqa: F811
     (ok, err), repo, _ = _push('host')
     assert ok, str(err)
     assert _run('git', '--git-dir', bare_remote, 'ls-tree', 'main', 'dynamic/dynamic.yml').stdout.startswith('100755 ')
+
+
+@pytest.mark.parametrize('name', ['.git', '.gitattributes', '.gitmodules', 'notes.txt', 'run.sh', 'folder/.git'])
+def test_an_agent_backup_holds_config_files_only(setup, bare_remote, monkeypatch, name):  # noqa: F811
+    files = [{'name': name, 'content': 'x'}, {'name': 'dynamic.yml', 'content': CONFIG}, {'name': 'b.TOML', 'content': ''}]
+    monkeypatch.setattr(agents_http, '_agent_request', lambda agent, method, path, **kw:
+                        _Answer({'content': STATIC} if path == '/api/static' else {'files': files}))
+    (ok, err), repo, branch = _push('agent')
+    assert ok, str(err)
+    listed = _run('git', '--git-dir', bare_remote, 'ls-tree', '-r', '--name-only', branch).stdout.split()
+    assert listed == ['dynamic/b.TOML', 'dynamic/dynamic.yml', 'static/traefik.yml']
+    assert not os.path.lexists(os.path.join(repo, 'dynamic', os.path.basename(name)))
+
+
+def test_the_agent_static_file_is_a_config_file(setup, bare_remote):  # noqa: F811
+    agent = {'id': 'a1', 'name': 'edge', 'git_host_branch': 'edge', 'static_config_path': '/etc/traefik/.git'}
+    ok, err = git._git_push_agent_configs(agent, 'test')
+    assert ok, str(err)
+    listed = _run('git', '--git-dir', bare_remote, 'ls-tree', '-r', '--name-only', 'edge').stdout.split()
+    assert listed == ['dynamic/dynamic.yml']

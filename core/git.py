@@ -391,9 +391,11 @@ def _stage_agent_configs(repo_dir, files, static_name, static_content):
     _clone_folder(repo_dir, ['static'])
     for f in files:
         name = os.path.basename(str(f.get('name') or '').strip())
-        if name:
+        if name and not name.lower().endswith(agents_http._CONFIG_SUFFIXES):
+            logger.warning(f"Not pushing {name!r} from the agent: it is not a .yml, .yaml or .toml file")
+        elif name:
             _clone_write(repo_dir, ['dynamic', name], str(f.get('content') or '').encode('utf-8'))
-    if static_content and static_name:
+    if static_content and static_name.lower().endswith(agents_http._CONFIG_SUFFIXES):
         _clone_write(repo_dir, ['static', static_name], static_content.encode('utf-8'))
 
 
