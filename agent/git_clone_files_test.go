@@ -102,28 +102,54 @@ func TestGitCommitTakesOneTurnAtATime(t *testing.T) {
 		}
 	}
 	var wg sync.WaitGroup
-	results := make(chan bool, 8)
 	for i := 0; i < 8; i++ {
 		wg.Go(func() {
-			changed, err := a.gitCommit(repo, "backup", false)
-			if err != nil {
-				t.Error(err)
+			if waits, err := a.gitCommit(repo, "backup", false); err != nil || !waits {
+				t.Errorf("%v %v", waits, err)
 			}
-			results <- changed
 		})
 	}
 	wg.Wait()
-	close(results)
-	commits := 0
-	for changed := range results {
-		if changed {
-			commits++
-		}
-	}
-	if commits != 1 {
-		t.Errorf("%d commits for one change", commits)
+	if out, _, _ := a.gitRun([]string{"rev-list", "--count", "HEAD"}, repo); out != "1" {
+		t.Errorf("%s commits for one change", out)
 	}
 	if out, _, _ := a.gitRun([]string{"show", "HEAD:dynamic/dynamic.yml"}, repo); out != "http: {}" {
 		t.Errorf("committed %q", out)
 	}
+}
+
+func TestGitCommitKnowsWhatStillWaitsForAPush(t *testing.T) {
+	t.Setenv("GIT_CONFIG_GLOBAL", "/dev/null")
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	repo, cfg := t.TempDir(), t.TempDir()
+	if out, err := exec.Command("git", "init", "-q", repo).CombinedOutput(); err != nil {
+		t.Fatalf("git init: %v %s", err, out)
+	}
+	a := &App{cfg: &Config{ConfigPath: cfg}}
+	if waits, err := a.gitCommit(repo, "m", false); err != nil || waits {
+		t.Fatalf("nothing to back up: %v %v", waits, err)
+	}
+	os.WriteFile(filepath.Join(cfg, "a.yml"), []byte("http: {}\n"), 0o644)
+	for i := 0; i < 2; i++ {
+		if waits, err := a.gitCommit(repo, "m", false); err != nil || !waits {
+			t.Fatalf("commit %d waits for a push: %v %v", i, waits, err)
+		}
+	}
+	os.WriteFile(filepath.Join(repo, ".git", "FETCH_HEAD"), mustHead(t, repo), 0o644)
+	if waits, err := a.gitCommit(repo, "m", true); err != nil || waits {
+		t.Fatalf("the remote has it: %v %v", waits, err)
+	}
+	os.WriteFile(filepath.Join(repo, ".git", "index.lock"), nil, 0o644)
+	if _, err := a.gitCommit(repo, "m", false); err == nil {
+		t.Fatal("a file git cannot add is an error")
+	}
+}
+
+func mustHead(t *testing.T, repo string) []byte {
+	t.Helper()
+	out, err := exec.Command("git", "-C", repo, "rev-parse", "HEAD").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
 }

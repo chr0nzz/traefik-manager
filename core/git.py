@@ -399,6 +399,17 @@ def _stage_agent_configs(repo_dir, files, static_name, static_content):
         _clone_write(repo_dir, ['static', static_name], static_content.encode('utf-8'))
 
 
+def _commit_staged(msg, fetched, cwd=None):
+    _, err, rc = _git_run(['add', '-A'], cwd=cwd)
+    if rc != 0:
+        return err or 'git add', False
+    _, _, rc = _git_run(['diff', '--cached', '--quiet'], cwd=cwd)
+    if rc == 0:
+        return '', not fetched and _git_run(['rev-parse', '--verify', '--quiet', 'HEAD'], cwd=cwd)[2] == 0
+    _, err, rc = _git_run(['commit', '-m', msg], cwd=cwd)
+    return ('', True) if rc == 0 else (err or 'git commit', False)
+
+
 def _git_push_configs(action='backup', custom_message=None):
     s = settings_mod.load_settings()
     if not s.get('git_backup_repo', '').strip():
@@ -436,13 +447,11 @@ def _git_push_configs(action='backup', custom_message=None):
                 _stage_configs(repo_dir)
             except OSError as e:
                 return False, _failed('commit', _redact(str(e)))
-            _git_run(['add', '-A'])
-            _, _, rc = _git_run(['diff', '--cached', '--quiet'])
-            if rc == 0:
-                return True, i18n.lazy_gettext('No changes')
-            _, err, rc = _git_run(['commit', '-m', msg])
-            if rc != 0:
+            err, waiting = _commit_staged(msg, frc == 0)
+            if err:
                 return False, _failed('commit', _redact(err))
+            if not waiting:
+                return True, i18n.lazy_gettext('No changes')
             _, err, rc = _git_run(['push', 'origin', f'HEAD:{branch}'], credentials=creds, extra_config=pin,
                                   env_extra=force)
             if rc == 0:
@@ -540,13 +549,11 @@ def _git_push_agent_configs(agent, action='backup', custom_message=None):
                 _stage_agent_configs(repo_dir, files, static_name, static_content)
             except OSError as e:
                 return False, _failed('commit', _redact(str(e)))
-            _git_run(['add', '-A'], cwd=repo_dir)
-            _, _, rc = _git_run(['diff', '--cached', '--quiet'], cwd=repo_dir)
-            if rc == 0:
-                return True, i18n.lazy_gettext('No changes')
-            _, err, rc = _git_run(['commit', '-m', msg], cwd=repo_dir)
-            if rc != 0:
+            err, waiting = _commit_staged(msg, frc == 0, cwd=repo_dir)
+            if err:
                 return False, _failed('commit', _redact(err))
+            if not waiting:
+                return True, i18n.lazy_gettext('No changes')
             _, err, rc = _git_run(['push', 'origin', f'HEAD:{branch}'], cwd=repo_dir, credentials=creds,
                                   extra_config=pin, env_extra=force)
             if rc == 0:

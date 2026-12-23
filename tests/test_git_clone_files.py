@@ -184,3 +184,45 @@ def test_the_agent_static_file_is_a_config_file(setup, bare_remote):  # noqa: F8
     listed = _run('git', '--git-dir', bare_remote, 'ls-tree', '-r', '--name-only', 'edge').stdout.split()
     assert listed == ['dynamic/dynamic.yml']
     assert os.listdir(os.path.join(git._git_agent_repo_dir('a1'), 'static')) == []
+
+
+@pytest.mark.parametrize('kind', ['host', 'agent'])
+def test_a_push_is_only_done_when_the_remote_has_it(setup, bare_remote, kind):  # noqa: F811
+    away = bare_remote + '.away'
+    (ok, err), repo, branch = _push(kind)
+    assert ok, str(err)
+    (setup / 'cfg' / 'traefik.yml').write_text(STATIC + 'log: {}\n')
+    if kind == 'agent':
+        _run('git', 'commit', '-q', '--allow-empty', '-m', 'waiting', cwd=repo)
+    os.rename(bare_remote, away)
+    for _ in range(2):
+        (ok, err), _, _ = _push(kind)
+        assert not ok and str(err).startswith('Push failed: '), str(err)
+    os.rename(away, bare_remote)
+    (ok, err), repo, _ = _push(kind)
+    assert ok, str(err)
+    want = STATIC + 'log: {}\n' if kind == 'host' else STATIC
+    assert _run('git', '--git-dir', bare_remote, 'show', f'{branch}:static/traefik.yml').stdout == want
+
+
+@pytest.mark.parametrize('kind', ['host', 'agent'])
+def test_a_first_push_to_a_remote_that_is_away_fails(setup, bare_remote, kind):  # noqa: F811
+    os.rename(bare_remote, bare_remote + '.away')
+    (ok, err), _, _ = _push(kind)
+    assert not ok and str(err).startswith('Push failed: '), str(err)
+
+
+@pytest.mark.parametrize('kind', ['host', 'agent'])
+def test_an_unchanged_backup_is_still_no_change(setup, bare_remote, kind):  # noqa: F811
+    assert _push(kind)[0][0]
+    (ok, err), _, branch = _push(kind)
+    assert ok and str(err) == 'No changes'
+    assert _run('git', '--git-dir', bare_remote, 'rev-list', '--count', branch).stdout.strip() == '1'
+
+
+@pytest.mark.parametrize('kind', ['host', 'agent'])
+def test_files_git_cannot_add_stop_the_push(setup, bare_remote, monkeypatch, kind):  # noqa: F811
+    run = git._git_run
+    monkeypatch.setattr(git, '_git_run', lambda args, **kw: ('', 'cannot add', 128) if args[0] == 'add' else run(args, **kw))
+    (ok, err), _, _ = _push(kind)
+    assert not ok and str(err) == 'Commit failed: cannot add'

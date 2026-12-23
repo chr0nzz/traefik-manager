@@ -1987,11 +1987,11 @@ func (a *App) gitPush(action string, customMsg string) error {
 	var errOut string
 	for attempt := 0; attempt < 2; attempt++ {
 		_, _, frc := a.gitRunEnv(append(append([]string{}, pin...), "fetch", "origin", a.cfg.GitBackupBranch), repoDir, force, creds)
-		changed, err := a.gitCommit(repoDir, msg, frc == 0)
+		waiting, err := a.gitCommit(repoDir, msg, frc == 0)
 		if err != nil {
 			return err
 		}
-		if !changed {
+		if !waiting {
 			return nil
 		}
 		var rc int
@@ -2017,9 +2017,15 @@ func (a *App) gitCommit(repoDir, msg string, fetched bool) (bool, error) {
 	if err := a.gitStage(filepath.Join(repoDir, "dynamic"), filepath.Join(repoDir, "static")); err != nil {
 		return false, fmt.Errorf("commit failed: %w", err)
 	}
-	a.gitRun([]string{"add", "-A"}, repoDir)
+	if _, errOut, rc := a.gitRun([]string{"add", "-A"}, repoDir); rc != 0 {
+		return false, fmt.Errorf("commit failed: %s", errOut)
+	}
 	if _, _, rc := a.gitRun([]string{"diff", "--cached", "--quiet"}, repoDir); rc == 0 {
-		return false, nil
+		if fetched {
+			return false, nil
+		}
+		_, _, rc := a.gitRun([]string{"rev-parse", "--verify", "--quiet", "HEAD"}, repoDir)
+		return rc == 0, nil
 	}
 	if _, errOut, rc := a.gitRun([]string{"commit", "-m", msg}, repoDir); rc != 0 {
 		return false, fmt.Errorf("commit failed: %s", errOut)
