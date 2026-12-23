@@ -183,3 +183,4 @@ def test_the_agent_static_file_is_a_config_file(setup, bare_remote):  # noqa: F8
     assert ok, str(err)
     listed = _run('git', '--git-dir', bare_remote, 'ls-tree', '-r', '--name-only', 'edge').stdout.split()
     assert listed == ['dynamic/dynamic.yml']
+    assert os.listdir(os.path.join(git._git_agent_repo_dir('a1'), 'static')) == []
