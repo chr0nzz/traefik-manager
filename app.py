@@ -1,3 +1,4 @@
+import errno
 import fcntl
 import copy
 import os
@@ -6712,16 +6713,51 @@ def api_configs():
     })
 
 
-def _read_groups_file():
-    if not os.path.exists(GROUPS_CONFIG_FILE):
-        return {}
+def _load_groups_file():
     try:
-        _y = SafeYAML(typ='safe')
         with open(GROUPS_CONFIG_FILE, 'r') as f:
-            return _y.load(f) or {}
+            doc = SafeYAML(typ='safe').load(f) or {}
+    except FileNotFoundError:
+        return {}
+    if not isinstance(doc, dict):
+        raise ValueError('the dashboard file is not a map')
+    return doc
+
+
+def _read_groups_file():
+    try:
+        return _load_groups_file()
     except Exception:
         logger.exception("Failed to read dashboard config")
         return {}
+
+
+def _keep_groups_file():
+    kept = _noti._reserve_corrupt_name(GROUPS_CONFIG_FILE)
+    try:
+        try:
+            os.replace(GROUPS_CONFIG_FILE, kept)
+        except OSError as e:
+            if e.errno not in (errno.EBUSY, errno.EXDEV):
+                raise
+            shutil.copyfile(GROUPS_CONFIG_FILE, kept)
+    except OSError:
+        os.unlink(kept)
+        raise
+    logger.error("The dashboard file could not be read; it was kept as %s and a new one started", kept)
+
+
+def _groups_file_for_write():
+    try:
+        try:
+            return _load_groups_file()
+        except OSError:
+            raise
+        except Exception:
+            _keep_groups_file()
+            return {}
+    except OSError as e:
+        raise _cfg.ConfigUnreadable(GROUPS_CONFIG_FILE, e.strerror or type(e).__name__) from e
 
 
 def _groups_scope_key(server):
@@ -6756,7 +6792,7 @@ def _sanitize_route_overrides(overrides):
 
 def _write_groups_config(data, server=''):
     with _locks.file_lock(GROUPS_CONFIG_FILE):
-        doc = _read_groups_file()
+        doc = _groups_file_for_write()
         scope = {
             'custom_groups':   list(data.get('custom_groups', []) or []),
             'route_overrides': _sanitize_route_overrides(data.get('route_overrides', {})),

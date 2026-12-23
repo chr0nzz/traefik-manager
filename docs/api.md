@@ -659,7 +659,7 @@ Keys of `route_overrides` are route ids (`<config-file>::<router-name>`, or just
 
 ### `POST /api/dashboard/config`
 
-Save dashboard configuration. Replaces that server's section of `dashboard.yml`, leaving the other servers untouched.
+Save dashboard configuration. Replaces that server's section of `dashboard.yml`, leaving the other servers untouched. `409` when the stored file can neither be read nor kept aside.
 
 Pass `?server=<agent-id>`, or a `server` key in the body, to write an agent's configuration. Without it the Host's is written.
 
