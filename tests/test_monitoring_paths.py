@@ -298,3 +298,13 @@ def test_a_database_that_was_replaced_is_checked_again(make):
     assert settings_mod.saved_path_problem('geoip', path) == ''
     make('data/x.db', 'something else')
     assert settings_mod.saved_path_problem('geoip', path)
+
+
+def test_a_named_pipe_is_never_opened_as_a_database(tmp_path, monkeypatch):
+    import maxminddb
+    opened = []
+    monkeypatch.setattr(maxminddb, 'open_database', lambda path, *a: opened.append(path))
+    path = str(tmp_path / 'pipe.mmdb')
+    os.mkfifo(path)
+    assert settings_mod.saved_path_problem('geoip', path)
+    assert opened == []

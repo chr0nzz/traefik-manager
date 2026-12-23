@@ -90,6 +90,8 @@ def _holds_keys(real) -> bool:
 
 
 def is_database(path) -> bool:
+    if not os.path.isfile(path):
+        return False
     try:
         stamp = _stamp(path)
     except OSError:
