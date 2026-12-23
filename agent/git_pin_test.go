@@ -703,3 +703,17 @@ func TestRealGitSendsTheTokenOnlyToTheRepository(t *testing.T) {
 		}
 	}
 }
+
+func TestGitPinTakesPlainAddressesOnly(t *testing.T) {
+	for _, raw := range []string{
+		"ssh://git@[2001:db8::1%25a;b]/r.git", "ssh://git@[2001:db8::1%25a$b]:2222/r.git", "ssh://git@[2001:db8::1%253]/r.git",
+		"https://[2001:db8::1%25eth0]/r.git", "git://[2001:db8::1%25eth0]/r.git",
+	} {
+		if pin, ok := gitPin(raw, "ssh"); ok || pin != nil {
+			t.Errorf("%s: %q %v", raw, pin, ok)
+		}
+		if pin, ok := gitPinChecked(raw, ""); ok || pin != nil {
+			t.Errorf("%s checked: %q %v", raw, pin, ok)
+		}
+	}
+}

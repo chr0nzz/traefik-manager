@@ -1562,6 +1562,9 @@ func gitPin(raw, sshBase string) ([]string, bool) {
 		return nil, false
 	}
 	if lit, err := netip.ParseAddr(host); err == nil {
+		if lit.Zone() != "" {
+			return nil, false
+		}
 		if scheme == "ssh" {
 			return []string{"-c", "core.sshCommand=" + sshBase + " -o HostName=" + lit.String()}, true
 		}
