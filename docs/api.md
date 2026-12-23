@@ -2214,13 +2214,13 @@ Collected from the resolvers already used by that server's routers (via its Trae
 
 Proxy a request to the agent's API. TM injects the `X-Api-Key` header, so a browser or the mobile app reaches an agent without ever holding its key.
 
-Accepts `GET`, `POST`, `PUT`, `DELETE` and `PATCH`. Method, query string and body are forwarded; the agent's status code and body come back as-is.
+Accepts `GET`, `POST`, `PUT`, `DELETE` and `PATCH`. Method, query string and body are forwarded; the agent's status code and JSON body come back as-is. An answer that is not JSON, for example the error page of a proxy in front of the agent, comes back as `{ "ok": false, "error": "..." }` with its error status, or `502` when it was not an error.
 
 The agent's `keys` endpoints need a session: a valid TM API key gets `403`. Creating an agent key needs a [confirmation](#confirmation).
 
 A successful `POST` to `static` can also carry `warnings`, as for [`POST /api/static/config`](#post-api-static-config).
 
-The agent's `X-*` response headers are passed back too, except `x-api-key`, `x-csrf-token`, `x-frame-options` and `x-powered-by`. This is how `X-CS-Alert-Limit` and `X-CS-Alert-Capped` reach the browser.
+Of the agent's response headers only `X-CS-Stale`, `X-CS-Alert-Limit` and `X-CS-Alert-Capped` are passed back.
 
 For example, `GET /api/agents/proxy/abc123/traefik/routers` proxies to `GET https://agent-host:8090/api/traefik/routers`.
 

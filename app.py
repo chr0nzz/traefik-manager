@@ -9787,11 +9787,6 @@ def api_agents_health(agent_id):
         return jsonify({'ok': False, 'latency_ms': -1, 'error': str(e)})
 
 
-_PROXY_HEADER_DENY = frozenset({
-    'x-api-key', 'x-csrf-token', 'x-frame-options', 'x-powered-by',
-})
-
-
 @app.route('/api/agents/proxy/<agent_id>/<path:path>', methods=['GET', 'POST', 'PUT', 'DELETE', 'PATCH'])
 @_confirm_limited
 @csrf_protect
@@ -9841,15 +9836,14 @@ def api_agents_proxy(agent_id, path):
                 and not agent_path.startswith('/api/backup/git')
                 and any(agent_path.startswith(x) for x in ('/api/configs', '/api/routes', '/api/middlewares', '/api/static', '/api/restore/', '/api/backup/'))):
             threading.Thread(target=lambda: _git_push_agent_if_enabled(agent, 'config change'), daemon=True).start()
-        content_type = resp.headers.get('content-type', 'application/json')
-        out_headers = {'Content-Type': content_type}
-        for key, value in resp.headers.items():
-            if key.lower().startswith('x-') and key.lower() not in _PROXY_HEADER_DENY:
-                out_headers[key] = value
-        content = _agent_err.localize_bytes(resp.content, content_type)
+        if not _agen.is_json_answer(resp):
+            logger.warning(f"Agent {agent.get('name')} answered without JSON (HTTP {resp.status_code})")
+            return jsonify({'ok': False, 'error': gettext('the agent answered HTTP %(status)s', status=resp.status_code)}
+                           ), resp.status_code if resp.status_code >= 400 else 502
+        content = _agent_err.localize_bytes(resp.content, 'application/json')
         if request.method == 'POST' and agent_path == '/api/static' and resp.status_code < 400:
             content = _with_static_warnings(content, kwargs.get('json'))
-        return content, resp.status_code, out_headers
+        return content, resp.status_code, {'Content-Type': 'application/json', **_agen.passed_headers(resp)}
     except requests.exceptions.SSLError as e:
         return jsonify({'error': _agent_unreachable_error(
             e, agent, gettext('Cannot reach agent - check URL and network'))}), 502

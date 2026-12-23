@@ -211,7 +211,7 @@ CLASH = "entryPoints:\n  websecure:\n    address: ':443'\n    http3: {}\n  quic:
 
 
 class _Reply:
-    headers = {'content-type': 'application/json', 'X-Agent': 'edge'}
+    headers = {'content-type': 'application/json', 'X-CS-Stale': 'edge'}
 
     def __init__(self, status, content):
         self.status_code = status
@@ -226,7 +226,7 @@ def _agent_post(client, monkeypatch, content, status=200, reply=b'{"ok": true}',
     monkeypatch.setattr(A, '_git_push_agent_if_enabled', lambda *a: None)
     res = client.post('/api/agents/proxy/a1/' + path, headers=HDR, json={'content': content})
     assert sent == [('POST', '/api/' + path, {'json': {'content': content}})]
-    assert res.headers['X-Agent'] == 'edge'
+    assert res.headers['X-CS-Stale'] == 'edge'
     return res
 
 
