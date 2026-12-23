@@ -126,6 +126,11 @@ func TestGitCommitKnowsWhatStillWaitsForAPush(t *testing.T) {
 		t.Fatalf("git init: %v %s", err, out)
 	}
 	a := &App{cfg: &Config{ConfigPath: cfg}}
+	for _, args := range [][]string{{"config", "user.email", "test@localhost"}, {"config", "user.name", "test"}} {
+		if _, errOut, rc := a.gitRun(args, repo); rc != 0 {
+			t.Fatal(errOut)
+		}
+	}
 	if waits, err := a.gitCommit(repo, "m", false); err != nil || waits {
 		t.Fatalf("nothing to back up: %v %v", waits, err)
 	}
