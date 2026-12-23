@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-22 11:47-0500\n"
+"POT-Creation-Date: 2026-12-23 10:49-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -12774,6 +12774,10 @@ msgid ""
 msgstr ""
 "این ایجنت نسخه قدیمی‌تری را اجرا می‌کند که نسخه‌های پشتیبان ایستا را در مسیر "
 "فایل اشتباه بازیابی می‌کند. ایجنت را به‌روزرسانی کنید، سپس بازیابی کنید."
+
+#, python-format
+msgid "This agent manages only %(file)s, no other file can be used"
+msgstr ""
 
 #, python-format
 msgid ""
