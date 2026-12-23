@@ -1,3 +1,4 @@
+import json
 import posixpath
 import re
 from urllib.parse import unquote, urlsplit
@@ -139,6 +140,25 @@ def _agent_request(agent: dict, method: str, path: str, **kwargs):
     if 300 <= resp.status_code < 400:
         raise AgentRedirect(resp.status_code)
     return resp
+
+
+PASSED_HEADERS = ('X-CS-Stale', 'X-CS-Alert-Limit', 'X-CS-Alert-Capped')
+
+
+def is_json_answer(resp) -> bool:
+    kind = str(resp.headers.get('content-type') or '').split(';', 1)[0].strip().lower()
+    if not resp.content or kind == 'application/json':
+        return True
+    try:
+        json.loads(resp.content)
+    except ValueError:
+        return False
+    return True
+
+
+def passed_headers(resp) -> dict:
+    return {name: resp.headers[name] for name in PASSED_HEADERS if name in resp.headers}
+
 
 class AgentConfigs(dict):
     def __init__(self):

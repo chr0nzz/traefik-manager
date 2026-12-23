@@ -161,4 +161,4 @@ Routes to:
 GET https://agent-host:8090/api/traefik/routers
 ```
 
-TM injects the `X-Api-Key` header automatically using the stored (encrypted) key, and passes the agent's `X-*` response headers back to the caller, except `x-api-key`, `x-csrf-token`, `x-frame-options` and `x-powered-by`.
+TM injects the `X-Api-Key` header automatically using the stored (encrypted) key, and passes the agent's JSON answer back to the caller with the `X-CS-Stale`, `X-CS-Alert-Limit` and `X-CS-Alert-Capped` headers.

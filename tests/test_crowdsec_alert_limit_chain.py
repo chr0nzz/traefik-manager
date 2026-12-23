@@ -77,13 +77,9 @@ def test_the_agent_sets_both_headers():
     assert 'X-CS-Alert-Limit' in body and 'X-CS-Alert-Capped' in body
 
 
-def test_the_proxy_forwards_x_headers_but_not_credentials():
-    app = _read('app.py')
-    body = app.split('def api_agents_proxy', 1)[1].split('\n@app.route', 1)[0]
-    assert "startswith('x-')" in body
-    assert '_PROXY_HEADER_DENY' in body
-    deny = app.split('_PROXY_HEADER_DENY = frozenset({', 1)[1].split('})', 1)[0]
-    assert 'x-api-key' in deny, 'the agent key must never be relayed to the browser'
+def test_the_proxy_passes_the_crowdsec_headers():
+    from core import agents_http
+    assert set(agents_http.PASSED_HEADERS) == {'X-CS-Stale', 'X-CS-Alert-Limit', 'X-CS-Alert-Capped'}
 
 
 def test_the_frontend_reads_the_cap_headers():
