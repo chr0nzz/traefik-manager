@@ -136,6 +136,7 @@ _merge_service                 = _rb._merge_service
 from core import composite_services as _composite
 from core import service_ownership as _svc_own
 from core import transport_tls as _tp_tls
+from core import tls_options as _tls_opts
 from core import tcp_transport as _tcp_tp
 
 
@@ -5309,7 +5310,12 @@ def api_tls_options_list():
     return jsonify(opts)
 
 
-_TLS_CLIENT_AUTH_TYPES = ('NoClientCert', 'RequestClientCert', 'RequireAnyClientCert', 'VerifyClientCertIfGiven', 'RequireAndVerifyClientCert')
+def _tls_option_elsewhere(server, current, name):
+    for _short, config, path in _tls_opt_sources(server)[0]:
+        profile = _definition_section(config, 'tls', 'options').get(name) if path != current else None
+        if profile is not None:
+            return _tls_opts.plain_copy(profile)
+    return None
 
 
 @app.route('/api/tls-options', methods=['POST'])
@@ -5327,7 +5333,7 @@ def api_tls_options_save():
     except _tp_tls.Invalid as tls_err:
         return jsonify({'ok': False, 'message': _tp_tls_message(tls_err)}), 400
     ca_type = str(data.get('clientAuthType') or '').strip()
-    if ca_type and ca_type not in _TLS_CLIENT_AUTH_TYPES:
+    if ca_type and ca_type not in _tls_opts.CLIENT_AUTH_TYPES:
         return jsonify({'ok': False, 'message': gettext('Unknown client auth type: %(value)s', value=ca_type[:80])}), 400
     server = str(data.get('server') or request.args.get('server', '')).strip()
     agent = _agent_by_id(server) if server else None
@@ -5340,27 +5346,14 @@ def api_tls_options_save():
         target_path = _resolve_config_path(config_file) or env.CONFIG_PATH
         create_backup(target_path)
         config = load_config(target_path)
-    opts = {}
-    if checked.get('minVersion'):
-        opts['minVersion'] = checked['minVersion']
-    if checked.get('maxVersion'):
-        opts['maxVersion'] = checked['maxVersion']
-    if data.get('sniStrict'):
-        opts['sniStrict'] = True
-    if checked.get('cipherSuites'):
-        opts['cipherSuites'] = checked['cipherSuites']
-    if checked.get('curvePreferences'):
-        opts['curvePreferences'] = checked['curvePreferences']
-    alpn = [c.strip() for c in (data.get('alpnProtocols') or []) if isinstance(c, str) and c.strip()]
-    if alpn:
-        opts['alpnProtocols'] = alpn
-    ca_cas = [c.strip() for c in (data.get('clientAuthCAs') or []) if isinstance(c, str) and c.strip()]
-    if ca_type and ca_type != 'NoClientCert':
-        ca_obj = {'clientAuthType': ca_type}
-        if ca_cas:
-            ca_obj['caFiles'] = ca_cas
-        opts['clientAuth'] = ca_obj
     original = str(data.get('originalName') or '').strip()
+    before = _definition_section(config, 'tls', 'options').get(original or name)
+    if before is None and original:
+        before = _tls_option_elsewhere(server, cfg_name if agent else target_path, original)
+    try:
+        opts = _tls_opts.edited(before, data, checked)
+    except _tp_tls.Invalid as tls_err:
+        return jsonify({'ok': False, 'message': _tp_tls_message(tls_err)}), 400
     if original and original != name:
         (config.get('tls') or {}).get('options', {}).pop(original, None)
         _retarget_tls_option(config, original, name)
