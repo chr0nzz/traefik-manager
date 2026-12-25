@@ -119,7 +119,7 @@ function _tmProviderCard(r, opts, ctx) {
         <div class="tm-head">
             <span class="tm-ic-bare"><span class="status-dot ${dotCls}"></span></span>
             <div class="tm-head-txt">
-                <div class="tm-title">${proto !== 'HTTP' ? `<span class="tm-proto tm-proto-${proto.toLowerCase()}">${proto}</span>` : ''}<span class="tm-name">${_esc(name)}</span>${glyphs}</div>
+                <div class="tm-title">${proto !== 'HTTP' ? `<span class="tm-proto tm-proto-${_esc(proto.toLowerCase())}">${_esc(proto)}</span>` : ''}<span class="tm-name">${_esc(name)}</span>${glyphs}</div>
                 ${opts.tag ? `<div class="tm-sub">${_esc(opts.tag)}</div>` : ''}
             </div>${rail}
         </div>

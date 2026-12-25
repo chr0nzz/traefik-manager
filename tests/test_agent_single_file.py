@@ -124,7 +124,7 @@ def _install(client, **extra):
     return post_json(client, '/api/plugins/install', {
         'server': 'a1',
         'static_yaml': 'experimental:\n  plugins:\n    demo:\n      moduleName: github.com/x/demo\n      version: v1.0.0\n',
-        'middleware_yaml': 'http:\n  middlewares:\n    extra:\n      plugin:\n        demo:\n          on: true\n', **extra})
+        'middleware_yaml': 'http:\n  middlewares:\n    from-plugin:\n      plugin:\n        demo:\n          on: true\n', **extra})
 
 
 def _kept(fake, *more):
@@ -178,7 +178,7 @@ def test_plugin_install_keeps_the_routes(client, agent, sent):
     body = _install(client, **sent).get_json()
     assert not body.get('warning'), body
     assert body['middleware_file'] == 'routes.yml'
-    _kept(agent, 'extra:')
+    _kept(agent, 'from-plugin:')
 
 
 def test_toggle_back_keeps_the_routes_after_the_file_was_renamed(client, agent):

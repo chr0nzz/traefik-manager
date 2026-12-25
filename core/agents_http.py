@@ -238,6 +238,16 @@ def refused_other_file(resp) -> bool:
     return isinstance(body, dict) and body.get('code') in ('single_config_file', 'config_path_not_found')
 
 
+def refused_file_name(resp) -> bool:
+    if resp.status_code != 400:
+        return False
+    try:
+        body = resp.json()
+    except ValueError:
+        return False
+    return isinstance(body, dict) and body.get('code') in ('invalid_file_name', 'invalid_config_file')
+
+
 def _agent_parsed_configs(agent: dict) -> list:
     resp = _agent_request(agent, 'GET', '/api/configs')
     resp.raise_for_status()

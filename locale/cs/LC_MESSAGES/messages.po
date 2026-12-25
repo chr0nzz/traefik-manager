@@ -707,6 +707,10 @@ msgid "7 days"
 msgstr "7 dní"
 
 #, python-format
+msgid "A TLS profile named %(name)s already exists"
+msgstr "TLS profil s názvem %(name)s již existuje"
+
+#, python-format
 msgid ""
 "A backend host is required for %(protocol)s routes. Send targetIp (repeated "
 "per protocol, index %(index)s) or %(field)s."
@@ -750,6 +754,10 @@ msgid ""
 "A bouncer API key reads {v1_decisions} and nothing else. {ATK_MACHINE_NOTE}"
 msgstr "API klíč bounceru čte {v1_decisions} a nic jiného. {ATK_MACHINE_NOTE}"
 
+#, python-format
+msgid "A certificate resolver named %(name)s already exists"
+msgstr "Resolver certifikátů s názvem %(name)s již existuje"
+
 msgid ""
 "A convenience list for the route form's host dropdown. It does not change "
 "your Traefik config, your TLS, or your routing - domains found in existing "
@@ -783,6 +791,10 @@ msgid "A label for the device this key belongs to."
 msgstr "Označení zařízení, ke kterému tento klíč patří."
 
 #, python-format
+msgid "A middleware named %(name)s already exists"
+msgstr "Middleware s názvem %(name)s již existuje"
+
+#, python-format
 msgid ""
 "A middleware named '%(name)s' already exists and wasn't created by the route "
 "presets. Rename or remove it first, then re-save."
@@ -800,6 +812,14 @@ msgid ""
 msgstr ""
 "Osobní přístupový token s právem zápisu do tohoto jednoho repozitáře. Uloží "
 "se šifrovaně a po nastavení se už nikdy nezobrazí."
+
+#, python-format
+msgid "A plugin named %(name)s already exists"
+msgstr "Plugin s názvem %(name)s již existuje"
+
+#, python-format
+msgid "A provider named %(name)s already exists"
+msgstr "Poskytovatel s názvem %(name)s již existuje"
 
 #. Used in the browser
 msgid ""
@@ -1644,6 +1664,10 @@ msgid ""
 msgstr ""
 "Agent běží vedle Traefiku na vzdáleném hostu, aby ho tato instance mohla "
 "spravovat. Vyberte způsob instalace."
+
+#, python-format
+msgid "An entry point named %(name)s already exists"
+msgstr "Vstupní bod s názvem %(name)s již existuje"
 
 msgid ""
 "An overview of every router grouped by entry point, and a graph of how "
@@ -8139,6 +8163,13 @@ msgid ""
 msgstr ""
 
 msgid ""
+"Only the main key of this agent (TMA_API_KEY) can create or delete API keys. "
+"This request used an extra key."
+msgstr ""
+"API klíče může vytvářet nebo mazat jen hlavní klíč tohoto agenta "
+"(TMA_API_KEY). Tento požadavek použil další klíč."
+
+msgid ""
 "Only turn it on if every account at your provider should have full admin "
 "access."
 msgstr ""
@@ -12083,6 +12114,11 @@ msgid ""
 "The agent URL answers with a redirect (HTTP %(status)s). Set it to the final "
 "URL, for example https:// instead of http://"
 msgstr ""
+
+#, python-format
+msgid "The agent cannot read its API key file, nothing was changed: %(detail)s"
+msgstr ""
+"Agent nemůže přečíst svůj soubor s API klíči, nic se nezměnilo: %(detail)s"
 
 #, python-format
 msgid ""

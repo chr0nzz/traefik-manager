@@ -10,6 +10,7 @@ import hashlib
 import hmac
 from urllib.parse import quote, urlparse, urlsplit, urlunsplit
 import shutil
+import stat
 import secrets
 import threading
 import ipaddress
@@ -193,6 +194,16 @@ def _route_name_taken(name: str, protocol: str, agent=None, agent_id: str = '',
         if rname == name and snap_proto == protocol:
             return True
     return False
+
+
+def _entry_in_files(name: str, scope: str, kind: str, agent=None, extra_path=None) -> bool:
+    if agent:
+        configs = _agent_load_configs(agent).values()
+    else:
+        env.refresh_config_paths()
+        paths   = list(env.CONFIG_PATHS) + ([extra_path] if extra_path and extra_path not in env.CONFIG_PATHS else [])
+        configs = [load_config(p) for p in paths]
+    return any(name in _definition_section(cfg, scope, kind) for cfg in configs)
 
 
 def _svc_ledger_key(name, agent_id=''):
@@ -472,7 +483,8 @@ _login_failure_limit = limiter.shared_limit(
 
 _otp_failure_limit = limiter.shared_limit(
     lambda: env.OTP_FAILURE_LIMIT or env.DEFAULT_OTP_FAILURE_LIMIT, scope='otp-failures',
-    key_func=lambda: 'account', methods=['POST'], deduct_when=_failed_sign_in,
+    key_func=lambda: 'account', methods=['POST'],
+    deduct_when=lambda response: _failed_sign_in(response) or bool(g.get('wrong_code')),
     exempt_when=lambda: not env.OTP_FAILURE_LIMIT,
     error_message=lambda: gettext('Too many failed two-factor codes. Try again later.'))
 
@@ -551,20 +563,40 @@ def _ssrf_ok(url: str) -> bool:
 _EDIT_DICTS = ('managed_middlewares', 'disabled_routes')
 
 
-def _edit_scope() -> str:
+def _edit_agent_id() -> str:
     agent_id = (request.form.get('agent_id', '') or request.args.get('agent_id', '')
                 or request.args.get('server', ''))
     if not agent_id:
         body = request.get_json(force=True, silent=True)
         if isinstance(body, dict):
             agent_id = body.get('agent_id') or body.get('server') or ''
-    agent_id = str(agent_id or '').strip()
+    return str(agent_id or '').strip()
+
+
+def _edit_scope() -> str:
+    agent_id = _edit_agent_id()
     return f'config:agent:{agent_id}' if agent_id else 'config:local'
+
+
+def _edit_for_unknown_agent():
+    agent_id = _edit_agent_id()
+    if not agent_id or _agent_by_id(agent_id):
+        return None
+    _ag.require_writable()
+    logger.warning(f"Edit for an unknown agent refused from {request.remote_addr}")
+    message = gettext('Agent not found')
+    if _is_fetch() or request.is_json or request.path.startswith('/api/'):
+        return jsonify({'ok': False, 'error': message, 'message': message}), 404
+    flash(message, 'error')
+    return redirect(url_for('index'))
 
 
 def _config_edit(fn):
     @wraps(fn)
     def inner(*args, **kwargs):
+        refused = _edit_for_unknown_agent()
+        if refused:
+            return refused
         with _locks.config_edit_lock(_edit_scope()):
             owner = 'edit_base' not in g
             if owner:
@@ -696,15 +728,17 @@ def _hash_password(plaintext: str) -> str:
     return bcrypt.hashpw(plaintext.encode(), bcrypt.gensalt(rounds=12)).decode()
 
 
-def _ensure_password():
+def _ensure_password() -> bool:
     if os.environ.get('ADMIN_PASSWORD', '').strip():
-        return
-    if load_settings().get('password_hash', ''):
-        return
+        return False
+    if load_settings().get('password_hash', '') or _settings.settings_unreadable():
+        return False
+    made = []
 
     def generate(current):
         if current.get('password_hash', ''):
             return None
+        made.append(True)
         password = secrets.token_urlsafe(16)
         logger.warning("=" * 60)
         logger.warning("  TRAEFIK MANAGER - AUTO-GENERATED PASSWORD")
@@ -719,6 +753,7 @@ def _ensure_password():
         }
 
     _settings.modify_settings(generate)
+    return bool(made)
 
 
 def _sync_admin_password_fingerprint():
@@ -729,6 +764,8 @@ def _sync_admin_password_fingerprint():
     fingerprint = hmac.new(key, admin_pw.encode(), hashlib.sha256).hexdigest()
     try:
         stored = load_settings().get('admin_password_fp', '')
+        if _settings.settings_unreadable():
+            return
         if stored and hmac.compare_digest(stored, fingerprint):
             return
         if stored:
@@ -808,7 +845,7 @@ if _s.get('oidc_enabled') and not _s.get('oidc_allowed_emails', '').strip() and 
     logger.warning("SECURITY: OIDC is enabled with no allowed emails/groups - logins are denied until you set an allowlist or enable 'Allow any authenticated account'.")
 logger.info("===========================================")
 
-_ensure_password()
+_first_password_made = _ensure_password()
 _sync_admin_password_fingerprint()
 
 
@@ -1023,6 +1060,45 @@ def log_request_info():
     logger.info(f"{request.remote_addr} → {method} {path}")
 
 
+_WITHOUT_SETTINGS = {
+    'login', 'login_otp', 'logout', 'static', 'static_manifest', 'api_docs', 'openapi_yaml', 'api_health',
+    'api_htpasswd', 'api_digestauth', 'api_client_ip_diagnostic',
+}
+_SETUP_PAGES = {
+    'setup', 'setup_test_crowdsec', 'setup_test_git', 'api_setup_test_connection', 'force_change_password',
+    'oidc_callback',
+}
+
+
+def _setup_locked_text() -> str:
+    return gettext('Traefik Manager cannot read its configuration file, so it cannot tell '
+                   'whether this is a new install. Setup is disabled until the file is '
+                   'fixed or restored from a backup. See the container log for the path '
+                   'and the reason.')
+
+
+@app.before_request
+def _wait_for_settings():
+    if request.endpoint is None or request.endpoint in _WITHOUT_SETTINGS:
+        return None
+    load_settings()
+    if not _settings.settings_unreadable():
+        return None
+    if request.endpoint == 'oidc_login':
+        return redirect(url_for('login', auto='0'))
+    if request.endpoint in _SETUP_PAGES:
+        text = _setup_locked_text()
+    else:
+        _auth._check_inactivity()
+        if not _auth._is_authenticated():
+            return None
+        text = _settings.unreadable_error().message.shown()
+    if (request.path.startswith('/api/') or request.is_json
+            or request.headers.get('X-Requested-With') == 'fetch'):
+        return jsonify({'ok': False, 'error': text, 'message': text, 'code': 'settings_unreadable'}), 503
+    return text, 503, {'Content-Type': 'text/plain; charset=utf-8'}
+
+
 @app.after_request
 def set_security_headers(response):
     response.headers['X-Content-Type-Options'] = 'nosniff'
@@ -1198,12 +1274,9 @@ def setup():
     unreadable = _settings.settings_unreadable()
     if unreadable:
         logger.error("Refusing to serve the setup page - %s", unreadable)
-        return (gettext('Traefik Manager cannot read its configuration file, so it cannot tell '
-                        'whether this is a new install. Setup is disabled until the file is '
-                        'fixed or restored from a backup. See the container log for the path '
-                        'and the reason.'), 503,
-                {'Content-Type': 'text/plain; charset=utf-8'})
+        return _setup_locked_text(), 503, {'Content-Type': 'text/plain; charset=utf-8'}
 
+    _auth._check_inactivity()
     current = load_settings()
 
     reset_mode = bool(current.get('setup_password_reset', False))
@@ -1263,8 +1336,11 @@ def setup():
                                    temp_password_mode=False, otp_required=otp_required,
                                    detected_self_domain='', detected_self_svc='',
                                    detected_self_entry_point='')
-        _settings.bump_session_epoch(password_hash=_hash_password(new_pw),
-                                     must_change_password=False, setup_password_reset=False)
+        new_hash = _hash_password(new_pw)
+        if not _finish_setup(current, lambda now: {
+                'password_hash': new_hash, 'must_change_password': False, 'setup_password_reset': False,
+                'session_epoch': int(now.get('session_epoch') or 0) + 1}):
+            return _setup_too_late()
         _start_session(False, notify=False)
         logger.warning(f"Password reset completed from {request.remote_addr}")
         return redirect(url_for('index'))
@@ -1329,42 +1405,41 @@ def setup():
             sr = {'domain': '', 'service_url': ''}
             if self_route_domain:
                 sr = {'domain': self_route_domain, 'service_url': self_route_svc, 'entry_point': self_route_ep}
-                try:
+            cs_url  = request.form.get('crowdsec_lapi_url', '').strip()
+            git_repo = request.form.get('git_backup_repo', '').strip()
+            extra = {}
+            if cs_url:
+                extra.update(
+                    crowdsec_lapi_url=cs_url,
+                    crowdsec_api_key=request.form.get('crowdsec_api_key', '').strip(),
+                    crowdsec_machine_id=request.form.get('crowdsec_machine_id', '').strip(),
+                    crowdsec_machine_password=request.form.get('crowdsec_machine_password', '').strip(),
+                )
+            if git_repo:
+                extra.update(
+                    git_backup_enabled=True,
+                    git_backup_repo=git_repo,
+                    git_backup_branch=request.form.get('git_backup_branch', '').strip() or 'main',
+                    git_backup_username=request.form.get('git_backup_username', '').strip(),
+                    git_backup_token=request.form.get('git_backup_token', '').strip(),
+                    git_backup_auto_push=request.form.get('git_backup_auto_push', '') == 'on',
+                )
+            if notify_wanted:
+                channel = _blank_channel()
+                channel.update(kind=notify_kind, name=notify_kind.title(), **notify_fields)
+                extra['notification_channels'] = list(current.get('notification_channels') or []) + [channel]
+            if request.form.get('geoip_enabled', '') == 'on':
+                extra['geoip_enabled'] = True
+            theme = request.form.get('default_theme', '').strip().lower()
+            if theme in ('dark', 'light', 'system'):
+                extra['default_theme'] = theme
+            if 'default_language' in request.form:
+                extra['default_language'] = _i18n.normalize(request.form.get('default_language', '')) or ''
+
+            def wizard(_now):
+                if self_route_domain:
                     _write_self_route(self_route_domain, self_route_svc, resolver, entry_point=self_route_ep)
-                except _cfg.ConfigUnreadable as e:
-                    error = _i18n.shown(e.message)
-            if not error:
-                cs_url  = request.form.get('crowdsec_lapi_url', '').strip()
-                git_repo = request.form.get('git_backup_repo', '').strip()
-                extra = {}
-                if cs_url:
-                    extra.update(
-                        crowdsec_lapi_url=cs_url,
-                        crowdsec_api_key=request.form.get('crowdsec_api_key', '').strip(),
-                        crowdsec_machine_id=request.form.get('crowdsec_machine_id', '').strip(),
-                        crowdsec_machine_password=request.form.get('crowdsec_machine_password', '').strip(),
-                    )
-                if git_repo:
-                    extra.update(
-                        git_backup_enabled=True,
-                        git_backup_repo=git_repo,
-                        git_backup_branch=request.form.get('git_backup_branch', '').strip() or 'main',
-                        git_backup_username=request.form.get('git_backup_username', '').strip(),
-                        git_backup_token=request.form.get('git_backup_token', '').strip(),
-                        git_backup_auto_push=request.form.get('git_backup_auto_push', '') == 'on',
-                    )
-                if notify_wanted:
-                    channel = _blank_channel()
-                    channel.update(kind=notify_kind, name=notify_kind.title(), **notify_fields)
-                    extra['notification_channels'] = list(current.get('notification_channels') or []) + [channel]
-                if request.form.get('geoip_enabled', '') == 'on':
-                    extra['geoip_enabled'] = True
-                theme = request.form.get('default_theme', '').strip().lower()
-                if theme in ('dark', 'light', 'system'):
-                    extra['default_theme'] = theme
-                if 'default_language' in request.form:
-                    extra['default_language'] = _i18n.normalize(request.form.get('default_language', '')) or ''
-                save_settings(
+                return dict(
                     domains=domains,
                     cert_resolver=resolver,
                     traefik_api_url=traefik_api_url,
@@ -1378,6 +1453,13 @@ def setup():
                     self_route=sr,
                     **extra,
                 )
+
+            try:
+                if not _finish_setup(current, wizard):
+                    return _setup_too_late()
+            except _cfg.ConfigUnreadable as e:
+                error = _i18n.shown(e.message)
+            if not error:
                 logger.info(f"Setup wizard completed from {request.remote_addr}")
 
                 if temp_password_mode:
@@ -1396,6 +1478,29 @@ def setup():
                            detected_self_svc=detected_svc,
                            detected_self_entry_point=detected_entry_point,
                            detected_tabs=_detect_provider_tabs())
+
+
+_SETUP_DECIDES = ('setup_complete', 'setup_password_reset', 'must_change_password', 'password_hash', 'otp_enabled',
+                  'otp_secret', 'auth_enabled', 'oidc_enabled', 'session_epoch')
+
+
+def _finish_setup(seen: dict, change) -> bool:
+    saved = []
+
+    def finish(current):
+        if any(current.get(k) != seen.get(k) for k in _SETUP_DECIDES):
+            return None
+        saved.append(change(current))
+        return saved[0]
+
+    with _locks.config_edit_lock('config:local'):
+        _settings.modify_settings(finish)
+    return bool(saved)
+
+
+def _setup_too_late():
+    logger.warning(f"Setup from {request.remote_addr} was not saved, the settings changed while it was sent")
+    return redirect(url_for('setup'))
 
 
 def _setup_open() -> bool:
@@ -1512,7 +1617,7 @@ def force_change_password():
 @click.option('--password', 'password_opt', default=None,
               help='Set the new password directly. Prefer --stdin for scripts.')
 def reset_password_cli(disable_otp, prompt_pw, from_stdin, password_opt):
-
+    click.get_current_context().call_on_close(env.give_new_files_to_owner)
     given = [name for name, used in (('--prompt', prompt_pw),
                                      ('--stdin', from_stdin),
                                      ('--password', password_opt is not None)) if used]
@@ -1548,6 +1653,8 @@ def reset_password_cli(disable_otp, prompt_pw, from_stdin, password_opt):
                 'Change or unset that variable instead, or this password will not work.')
 
     settings = load_settings()
+    if _settings.settings_unreadable():
+        raise click.ClickException(str(_settings.unreadable_error()))
     _settings.bump_session_epoch(
         password_hash=_hash_password(password),
         must_change_password=False if explicit else True,
@@ -1566,6 +1673,9 @@ def reset_password_cli(disable_otp, prompt_pw, from_stdin, password_opt):
         print("Two-factor authentication has been DISABLED.")
     if not explicit:
         print("You will be required to change it on next login.")
+    if _first_password_made:
+        print("manager.yml had no password. What was missing in it has its default value now.")
+        print("Restart Traefik Manager if it is running, or this password does not work.")
     print("=" * 60)
 
 
@@ -1693,6 +1803,7 @@ def login_otp():
             return redirect(_safe_next(next_url))
         else:
             logger.warning(f"Failed OTP attempt from {request.remote_addr}")
+            g.wrong_code = True
             if _auth.record_otp_failure() >= _auth.OTP_MAX_ATTEMPTS:
                 session.clear()
                 flash(gettext('Too many wrong codes. Enter your password again.'), 'error')
@@ -1703,12 +1814,24 @@ def login_otp():
                            csrf_token=_get_csrf_token())
 
 
+def _otp_replaces(settings: dict) -> str:
+    return hashlib.sha256(('otp_pending_replaces\0' + settings.get('otp_secret', '')).encode()).hexdigest()
+
+
 @app.route('/api/auth/otp/setup', methods=['POST'])
+@_confirm_limited
 @csrf_protect
 @login_required
 @session_only
 def api_otp_setup():
     import pyotp
+    settings = load_settings()
+    session.pop('otp_pending_replaces', None)
+    if settings.get('otp_enabled'):
+        refusal = _confirm.check(_confirm.REPLACE_OTP)
+        if refusal:
+            return refusal
+        session['otp_pending_replaces'] = _otp_replaces(settings)
     secret = pyotp.random_base32()
     uri    = pyotp.TOTP(secret).provisioning_uri(
         name='Traefik Manager',
@@ -1726,10 +1849,22 @@ def api_otp_enable():
     import pyotp
     code   = (request.get_json() or {}).get('code', '').strip()
     secret = session.pop('otp_pending_secret', '')
-    if not secret or not pyotp.TOTP(secret).verify(code, valid_window=1):
+    replaces = session.pop('otp_pending_replaces', '')
+    saved = []
+
+    def enable(current):
+        if current.get('otp_enabled') and replaces != _otp_replaces(current):
+            return None
+        saved.append(True)
+        return {'otp_secret': secret, 'otp_enabled': True}
+
+    if secret and pyotp.TOTP(secret).verify(code, valid_window=1):
+        _settings.modify_settings(enable)
+        if not saved:
+            logger.warning(f"A new two-factor secret from {request.remote_addr} was not saved, "
+                           "two-factor authentication is on and the change was not confirmed")
+    if not saved:
         return jsonify({'error': gettext('Invalid code - please try again.')}), 400
-    update_settings(otp_secret=secret,
-                    otp_enabled=True)
     logger.info(f"OTP enabled by {request.remote_addr}")
     return jsonify({'success': True})
 
@@ -2084,8 +2219,7 @@ def _agent_service_home(agent_configs: dict, name: str) -> str:
 
 
 def _svc_agent_ctx():
-    agent_id = (request.args.get('agent_id')
-                or (request.get_json(silent=True) or {}).get('agent_id') or '').strip()
+    agent_id = _edit_agent_id()
     if not agent_id:
         return '', None, None
     agent = _agent_by_id(agent_id)
@@ -2149,9 +2283,9 @@ def api_service_save():
     settings = load_settings()
     ledger   = dict(settings.get('managed_middlewares') or {})
     existing = section.get(name)
-    if isinstance(existing, dict) and name != original \
-            and not _svc_own.is_owned(name, existing, ledger, agent_id) \
-            and not (kind == 'loadBalancer' and 'loadBalancer' in existing):
+    updates  = 'originalName' not in data and isinstance(existing, dict) and kind in existing \
+        and (kind == 'loadBalancer' or _svc_own.is_owned(name, existing, ledger, agent_id))
+    if name != original and not updates and _entry_in_files(name, 'http', 'services', agent, target_path):
         return jsonify({'ok': False, 'error': gettext("A service named '%(name)s' already exists", name=name)}), 409
     if original and original != name:
         _orig_def = section.get(original)
@@ -2961,8 +3095,14 @@ def _restart_via_signal_file() -> bool:
     try:
         sig_path = _get_signal_file_path()
         os.makedirs(os.path.dirname(sig_path), exist_ok=True)
-        with open(sig_path, 'w') as f:
-            f.write('')
+        fd = os.open(sig_path, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o666)
+        try:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                raise OSError('a signal file must be a regular file')
+            os.ftruncate(fd, 0)
+            os.utime(fd)
+        finally:
+            os.close(fd)
         logger.info(f"Restart signal written: {sig_path}")
         return True
     except Exception as e:
@@ -3278,6 +3418,8 @@ def api_static_section_update():
                 eps.pop(name, None)
             else:
                 if action == 'edit' and old_name != name:
+                    if name in eps:
+                        return jsonify({'error': gettext('An entry point named %(name)s already exists', name=name)}), 409
                     eps[name] = eps.pop(old_name, None)
                 ep = eps.get(name)
                 if not isinstance(ep, dict):
@@ -3408,6 +3550,8 @@ def api_static_section_update():
                 resolvers.pop(name, None)
             else:
                 if action == 'edit' and old_name != name:
+                    if name in resolvers:
+                        return jsonify({'error': gettext('A certificate resolver named %(name)s already exists', name=name)}), 409
                     existing_res = resolvers.pop(old_name, None)
                 else:
                     existing_res = resolvers.get(name)
@@ -3493,6 +3637,8 @@ def api_static_section_update():
                     if not isinstance(previous, dict):
                         previous = local.get(old_name)
                     if old_name != name:
+                        if name in plugins or name in local:
+                            return jsonify({'error': gettext('A plugin named %(name)s already exists', name=name)}), 409
                         plugins.pop(old_name, None)
                         local.pop(old_name, None)
                 is_local = bool(payload.get('local'))
@@ -3672,6 +3818,8 @@ def api_static_section_update():
                 providers.pop(name, None)
             else:
                 if action == 'edit' and old_name and old_name != name:
+                    if name in providers:
+                        return jsonify({'error': gettext('A provider named %(name)s already exists', name=name)}), 409
                     providers.pop(old_name, None)
                 prov_cfg = {}
                 yaml_config = str(payload.get('yaml_config', '')).strip()
@@ -4251,6 +4399,17 @@ def api_plugin_catalog():
     return jsonify({'plugins': _PLUGIN_CATALOG['map']})
 
 
+def _snippet_middlewares(text: str) -> list:
+    try:
+        parsed = SafeYAML(typ='safe').load(text)
+    except Exception:
+        return []
+    block = _cfg.as_dict(parsed)
+    if isinstance(block.get('http'), dict):
+        block = block['http']
+    return list(_cfg.as_dict(block.get('middlewares')))
+
+
 @app.route('/api/plugins/install', methods=['POST'])
 @csrf_protect
 @login_required
@@ -4275,7 +4434,7 @@ def api_plugins_install():
         return jsonify({'ok': False, 'error': gettext('Could not find plugins block - paste the experimental.plugins YAML from the Traefik plugin page')}), 400
     agent = None
     static_path = None
-    server = str(data.get('server') or '').strip()
+    server = _edit_agent_id()
     if server:
         agent = _agent_by_id(server)
         if not agent:
@@ -4293,6 +4452,10 @@ def api_plugins_install():
             return jsonify({'ok': False, 'error': gettext('Static config not found')}), 404
         with open(static_path, 'r') as f:
             source_raw = f.read()
+    if middleware_yaml and (agent or ACTIVE_CONFIG_DIR):
+        for taken in _snippet_middlewares(middleware_yaml):
+            if _entry_in_files(taken, 'http', 'middlewares', agent):
+                return jsonify({'ok': False, 'error': gettext('A middleware named %(name)s already exists', name=taken)}), 409
     try:
         _ry = YAML()
         _ry.preserve_quotes = True
@@ -4679,7 +4842,7 @@ def list_backups():
     for f in os.listdir(BACKUP_DIR):
         if f.endswith('.bak'):
             path = os.path.join(BACKUP_DIR, f)
-            st   = os.stat(path)
+            st   = os.lstat(path)
             m    = _name_re.match(f)
             orig   = m.group(1) if m else ''
             ts_str = m.group(2) if m else ''
@@ -4707,11 +4870,7 @@ def _validated_backup_path(filename: str) -> str:
     if not _BACKUP_RE.match(filename):
         logger.warning(f"Invalid backup filename rejected: {filename!r}")
         abort(400)
-    path = os.path.realpath(os.path.join(BACKUP_DIR, filename))
-    if not path.startswith(os.path.realpath(BACKUP_DIR)):
-        logger.warning(f"Path traversal attempt blocked: {filename!r}")
-        abort(400)
-    return path
+    return os.path.join(BACKUP_DIR, filename)
 
 
 def _git_req_agent():
@@ -4869,6 +5028,18 @@ def _write_restored(path, content):
             os.unlink(tmp)
 
 
+def _left_out_text(names):
+    return _i18n.lazy_gettext("Cannot write to '%(config_file)s'", config_file=', '.join(names))
+
+
+def _git_restored(names):
+    if not names:
+        return jsonify({'ok': True})
+    text = _left_out_text(names)
+    add_notification('warning', text, category='backup')
+    return jsonify({'ok': True, 'skipped': names, 'warning': _i18n.shown(text)})
+
+
 @app.route('/api/backup/git/restore/<sha>', methods=['POST'])
 @csrf_protect
 @login_required
@@ -4884,7 +5055,7 @@ def api_git_backup_restore(sha):
         return jsonify({'error': gettext('Git repo not initialized')}), 400
     try:
         if agent:
-            out, _, rc = _git_run(['ls-tree', '-r', '--name-only', sha, 'dynamic/'], cwd=repo_dir)
+            out, _, rc = _git_run(['ls-tree', '-r', sha, 'dynamic/'], cwd=repo_dir)
             if rc != 0:
                 return jsonify({'error': gettext('Commit not found')}), 404
             restored, refused = 0, None
@@ -4894,15 +5065,19 @@ def api_git_backup_restore(sha):
                 if e.response is None or e.response.status_code != 404:
                     raise
                 only = ''
-            for fpath in out.splitlines():
-                fpath = fpath.strip()
+            plain    = _git._git_plain_files(out)
+            left_out = [os.path.basename(line.split('\t', 1)[1].strip()) for line in out.splitlines()
+                        if '\t' in line and line.split('\t', 1)[1].strip() not in plain]
+            for fpath in plain:
                 if not fpath or (only and os.path.basename(fpath) != only):
+                    left_out.append(os.path.basename(fpath))
                     continue
                 content, _, src = _git_run(['show', f'{sha}:{fpath}'], cwd=repo_dir)
                 if src == 0:
                     resp = _agent_request(agent, 'POST', '/api/configs', json={'name': os.path.basename(fpath), 'content': content})
-                    if _agen.refused_other_file(resp):
+                    if _agen.refused_other_file(resp) or _agen.refused_file_name(resp):
                         refused = resp
+                        left_out.append(os.path.basename(fpath))
                         continue
                     resp.raise_for_status()
                     restored += 1
@@ -4914,30 +5089,39 @@ def api_git_backup_restore(sha):
                                                             'Restored %(agent)s from git commit %(sha)s (%(num)d files)',
                                                             restored, agent=agent['name'], sha=sha[:8]),
                              category='backup')
-            return jsonify({'ok': True})
-        for p in env.CONFIG_PATHS:
-            create_backup(p)
-        sp = _get_static_config_path()
-        if sp:
-            create_backup(sp)
+            return _git_restored(sorted(left_out))
+        targets, left_out = [], []
+        sp      = _get_static_config_path()
+        for p in env.CONFIG_PATHS + ([sp] if sp else []):
+            if _cfg.restorable(p, _settings.get_acme_json_paths()):
+                targets.append(p)
+                create_backup(p)
+            else:
+                logger.warning(f"Git restore leaves out {os.path.basename(p)}: it is a certificate store or a file of Traefik Manager")
         keys  = _back.config_keys()
         bases = [os.path.basename(p) for p in env.CONFIG_PATHS]
+        wanted = []
         for p in env.CONFIG_PATHS:
             base       = os.path.basename(p)
             candidates = [f'dynamic/{keys[p]}']
             if keys[p] == base and bases.count(base) == 1:
                 candidates.append(base)
-            content = _git_show_first(repo_dir, sha, candidates)
+            wanted.append((p, candidates))
+        if sp:
+            base = os.path.basename(sp)
+            wanted.append((sp, [f'static/{base}', base]))
+        for p, candidates in wanted:
+            content = _git_show_first(repo_dir, sha, candidates) if p in targets else None
             if content:
                 _write_restored(p, content)
-        if sp:
-            base    = os.path.basename(sp)
-            content = _git_show_first(repo_dir, sha, [f'static/{base}', base])
-            if content:
-                _write_restored(sp, content)
+            elif _git._git_holds(repo_dir, sha, candidates):
+                left_out.append(os.path.basename(p))
+        if not targets:
+            return jsonify({'error': _i18n.shown(_left_out_text(left_out)) if left_out else gettext('Invalid config file'),
+                            'skipped': sorted(left_out)}), 400
         add_notification('warning', _i18n.lazy_gettext('Restored from git commit %(sha)s', sha=sha[:8]),
                          category='backup')
-        return jsonify({'ok': True})
+        return _git_restored(sorted(left_out))
     except Exception as e:
         logger.exception("Git restore error")
         add_notification('error', _i18n.lazy_gettext('Git restore failed: %(error)s', error=_error_param(e)),
@@ -5323,6 +5507,33 @@ def api_tls_options_list():
     return jsonify(opts)
 
 
+def _uses_default_profile(router) -> bool:
+    tls = router.get('tls') if isinstance(router, dict) else None
+    if not isinstance(tls, dict):
+        return bool(tls)
+    return not tls.get('passthrough') and str(tls.get('options') or '').strip() in ('', 'default', 'default@file')
+
+
+def _default_profile_question(profile, agent=None):
+    configs = _agent_load_configs(agent).values() if agent else [load_config(p) for p in env.CONFIG_PATHS]
+    routes  = {name for cfg in configs for scope in ('http', 'tcp')
+               for name, router in _definition_section(cfg, scope, 'routers').items() if _uses_default_profile(router)}
+    prefix  = f"agent_{agent['id']}::" if agent else ''
+    for key, snap in (load_settings().get('disabled_routes') or {}).items():
+        mine = key.startswith(prefix) if agent else not key.startswith('agent_')
+        if mine and isinstance(snap, dict) and _uses_default_profile(snap.get('router')):
+            routes.add(_disabled_router_name(key))
+    auth = _cfg.as_dict(_cfg.as_dict(profile).get('clientAuth'))
+    kind = str(auth.get('clientAuthType') or '')
+    asks = kind != 'NoClientCert' if kind else bool(auth.get('caFiles'))
+    if not routes and not asks:
+        return None
+    routes = sorted(routes)
+    return jsonify({'ok': False, 'needsConfirm': True, 'inUseBy': routes, 'covers': routes, 'clientCertificates': asks,
+                    'message': gettext('%(child)s is still used by %(users)s', child='default',
+                                       users=_name_list(routes) if routes else 'Traefik')}), 409
+
+
 def _tls_option_elsewhere(server, current, name):
     for _short, config, path in _tls_opt_sources(server)[0]:
         profile = _definition_section(config, 'tls', 'options').get(name) if path != current else None
@@ -5348,7 +5559,7 @@ def api_tls_options_save():
     ca_type = str(data.get('clientAuthType') or '').strip()
     if ca_type and ca_type not in _tls_opts.CLIENT_AUTH_TYPES:
         return jsonify({'ok': False, 'message': gettext('Unknown client auth type: %(value)s', value=ca_type[:80])}), 400
-    server = str(data.get('server') or request.args.get('server', '')).strip()
+    server = _edit_agent_id()
     agent = _agent_by_id(server) if server else None
     if agent:
         cfgs = _agent_load_configs(agent)
@@ -5357,12 +5568,17 @@ def api_tls_options_save():
         target_path = None
     else:
         target_path = _resolve_config_path(config_file) or env.CONFIG_PATH
-        create_backup(target_path)
         config = load_config(target_path)
     original = str(data.get('originalName') or '').strip()
+    if 'originalName' in data and name != original and _entry_in_files(name, 'tls', 'options', agent, target_path):
+        return jsonify({'ok': False, 'message': gettext('A TLS profile named %(name)s already exists', name=name)}), 409
     before = _definition_section(config, 'tls', 'options').get(original or name)
     if before is None and original:
         before = _tls_option_elsewhere(server, cfg_name if agent else target_path, original)
+    if original == 'default' and name != original and before is not None and not data.get('force'):
+        asked = _default_profile_question(before, agent)
+        if asked:
+            return asked
     try:
         opts = _tls_opts.edited(before, data, checked)
     except _tp_tls.Invalid as tls_err:
@@ -5374,6 +5590,7 @@ def api_tls_options_save():
     if agent:
         _agent_write_config(agent, cfg_name, config)
     else:
+        create_backup(target_path)
         save_config(_strip_empty_sections(config), target_path)
     if original and original != name:
         _cascade_across_configs(agent, lambda c: _retarget_tls_option(c, original, name),
@@ -5388,7 +5605,7 @@ def api_tls_options_save():
 @_config_edit
 def api_tls_options_delete(name):
     config_file = request.args.get('configFile', '').strip()
-    server = request.args.get('server', '').strip()
+    server = _edit_agent_id()
     agent = _agent_by_id(server) if server else None
     if agent:
         cfgs = _agent_load_configs(agent)
@@ -5402,7 +5619,11 @@ def api_tls_options_delete(name):
     if name not in tls_opts:
         return jsonify({'ok': False, 'message': gettext('Profile not found')}), 404
     _tls_all = (list(cfgs.values()) if agent else [load_config(_p) for _p in env.CONFIG_PATHS])
-    _tls_users = _tls_option_routers_using(_tls_all, name)
+    _tls_users = _tls_option_routers_using(_tls_all, name) if name != 'default' else []
+    if name == 'default' and request.args.get('force', '').strip().lower() not in ('1', 'true', 'yes'):
+        asked = _default_profile_question(tls_opts[name], agent)
+        if asked:
+            return asked
     if _tls_users:
         return jsonify({'ok': False,
                         'message': gettext('%(child)s is still used by %(users)s', child=name, users=_name_list(_tls_users)),
@@ -5430,7 +5651,7 @@ def api_backups():
 def api_restore(filename):
     try:
         path = _validated_backup_path(filename)
-        if not os.path.exists(path):
+        if os.path.islink(path) or not os.path.isfile(path):
             return jsonify({'error': gettext('Backup not found')}), 404
         stamped = re.match(r'^(.+)\.\d{8}_\d{6}\.bak$', filename)
         orig = stamped.group(1) if stamped else ''
@@ -5458,12 +5679,16 @@ def api_restore(filename):
             state = _host_cert_manage_state()
             if not state['available']:
                 return jsonify({'error': state['reason'] or gettext('acme.json cannot be written here')}), 403
+            with open(path, 'rb') as fh:
+                body = fh.read()
+            try:
+                _acme.check(acme_target, body)
+            except _acme.AcmeStoreError as e:
+                return jsonify({'error': e.shown()}), 400
             taken, wait = _restart_take('host')
             if wait:
                 return _restart_refused(wait)
             try:
-                with open(path, 'rb') as fh:
-                    body = fh.read()
                 with _acme.store_lock():
                     current = _acme.snapshot(acme_target)
                     _acme.backup(acme_target, current, acme_key)
@@ -5480,10 +5705,14 @@ def api_restore(filename):
             return jsonify({'success': True, 'restarted': ok, 'restart_error': '' if ok else err})
         if target_path is None:
             return jsonify({'error': gettext('No config file matches %(filename)s', filename=repr(filename))}), 400
+        real = os.path.realpath(target_path)
+        if not _cfg.restorable(real, _settings.get_acme_json_paths()) or (os.path.islink(target_path) and not os.path.isfile(real)):
+            logger.warning(f"Not restoring {filename}: {target_path} is a certificate store, a file of Traefik Manager or a link without a file")
+            return jsonify({'error': gettext('Invalid config file')}), 400
         with open(path, 'rb') as fh:
             restored = fh.read()
         create_backup(target_path)
-        with open(target_path, 'wb') as fh:
+        with open(real, 'wb', opener=lambda p, flags: os.open(p, flags | os.O_NOFOLLOW, 0o666)) as fh:
             fh.write(restored)
         logger.info(f"Restored: {filename} → {target_path}")
         add_notification('warning', _i18n.lazy_gettext('Backup restored: %(file)s', file=filename), category='backup')
@@ -5544,7 +5773,7 @@ def api_backup_static_create_alias():
 def api_backup_delete(filename):
     try:
         path = _validated_backup_path(filename)
-        if os.path.exists(path):
+        if os.path.lexists(path):
             os.remove(path)
         add_notification('warning', _i18n.lazy_gettext('Backup deleted: %(file)s', file=filename), category='backup')
         return jsonify({'success': True})
@@ -6468,6 +6697,16 @@ def _service_shared(config: dict, svc_name: str, exclude_router: str, others=(),
     return any(_service_used_in(cfg, target, middlewares=middlewares) for cfg in others)
 
 
+def _paused_key(disabled, router_id, agent_id=''):
+    prefix = f'agent_{agent_id}::' if agent_id else ''
+    if prefix + router_id in disabled:
+        return prefix + router_id
+    if '::' in router_id:
+        return None
+    return next((k for k in disabled if (k.startswith(prefix) if prefix else not k.startswith('agent_'))
+                 and _disabled_router_name(k[len(prefix):]) == router_id), None)
+
+
 def _disabled_key(disabled, full_id, plain_id, prefix=''):
     for key in (full_id, plain_id, prefix + plain_id):
         if key and key in disabled:
@@ -6915,9 +7154,14 @@ def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool)
 def api_toggle_route(route_id):
     body     = request.get_json(force=True, silent=True) or {}
     enable   = body.get('enable', True)
-    agent_id = body.get('agent_id', '').strip()
+    agent_id = _edit_agent_id()
     agent    = _agent_by_id(agent_id) if agent_id else None
     try:
+        saved = (load_settings().get('disabled_routes') or {}).get(f"agent_{agent_id}::{route_id}" if agent else route_id)
+        rname = route_id.split('::', 1)[1] if '::' in route_id else route_id
+        if enable and isinstance(saved, dict) and _entry_in_files(rname, saved.get('protocol', 'http'), 'routers', agent):
+            msg = gettext('A route named %(name)s already exists', name=rname)
+            return jsonify({'ok': False, 'error': msg, 'message': msg}), 409
         if agent:
             _toggle_route_agent(agent, agent_id, route_id, bool(enable))
             threading.Thread(target=lambda: _git_push_agent_if_enabled(agent, 'route toggle'), daemon=True).start()
@@ -7587,7 +7831,7 @@ def save_entry():
         tcp_cert_raw      = (_all_resolvers[1] if len(_all_resolvers) > 1 else '').strip()
         tcp_cert_resolver = '' if (tcp_cert_raw in ('__none__', 'none', '__disabled__')) else (tcp_cert_raw or (resolvers[0] if resolvers else ''))
         config_file_raw = request.form.get('configFile', '').strip()
-        agent_id        = request.form.get('agent_id', '').strip()
+        agent_id        = _edit_agent_id()
         agent           = _agent_by_id(agent_id) if agent_id else None
         target_path     = None if agent else (_resolve_config_path(config_file_raw) or env.CONFIG_PATH)
         cfg_filename    = config_file_raw or 'dynamic.yml'
@@ -8321,15 +8565,18 @@ def delete_entry(router_id):
     try:
         settings        = load_settings()
         config_file_raw = request.form.get('configFile', '').strip()
-        agent_id        = request.form.get('agent_id', '').strip()
+        agent_id        = _edit_agent_id()
         agent           = _agent_by_id(agent_id) if agent_id else None
         plain_id = router_id.split('::', 1)[1] if '::' in router_id else router_id
+        enabled = {'true': True, 'false': False}.get(request.form.get('enabled', '').strip().lower())
         deleted = False
         _del_ledger = dict(settings.get('managed_middlewares', {}) or {})
         _del_ledger_changed = False
-        if agent:
+        if enabled is False:
+            pass
+        elif agent:
             all_configs = _agent_load_configs(agent)
-            if f"agent_{agent_id}::{router_id}" not in (settings.get('disabled_routes') or {}):
+            if enabled or f"agent_{agent_id}::{router_id}" not in (settings.get('disabled_routes') or {}):
                 config_file_raw = _agent_target_name(all_configs, config_file_raw, '')
             for fname, config in all_configs.items():
                 if config_file_raw and fname != config_file_raw:
@@ -8363,10 +8610,11 @@ def delete_entry(router_id):
                         break
                 if deleted:
                     break
-        if not deleted:
+        if not deleted and not enabled:
             disabled = dict(settings.get('disabled_routes', {}))
-            if agent:
-                agent_id = request.form.get('agent_id', '').strip()
+            if enabled is False:
+                store_key = _paused_key(disabled, router_id, agent_id if agent else '')
+            elif agent:
                 prefix = f"agent_{agent_id}::"
                 store_key = _disabled_key(disabled, prefix + router_id, plain_id, prefix)
             else:
@@ -8418,7 +8666,7 @@ def save_middleware():
         if original_proto not in ('http', 'tcp'):
             original_proto = mw_protocol
         config_file_raw = request.form.get('configFile', '').strip()
-        agent_id        = request.form.get('agent_id', '').strip()
+        agent_id        = _edit_agent_id()
         agent           = _agent_by_id(agent_id) if agent_id else None
         cfg_filename    = config_file_raw or 'dynamic.yml'
         target_path     = None if agent else (_resolve_config_path(config_file_raw) or env.CONFIG_PATH)
@@ -8487,8 +8735,16 @@ def save_middleware():
             cfg_filename = _agent_target_name(_agent_cfgs, config_file_raw)
             config = _agent_config_for_write(_agent_cfgs, cfg_filename)
         else:
-            create_backup(target_path)
             config = load_config(target_path)
+        _same_mw = is_edit and original_id in ('', mw_name) and original_proto == mw_protocol
+        if not _same_mw and _entry_in_files(mw_name, mw_protocol, 'middlewares', agent, target_path):
+            msg = gettext('A middleware named %(name)s already exists', name=mw_name)
+            if fetch:
+                return jsonify({'ok': False, 'message': msg}), 409
+            flash(msg, "error")
+            return redirect(url_for('index'))
+        if not agent:
+            create_backup(target_path)
         config.setdefault(mw_protocol, {}).setdefault('middlewares', {})
         if is_edit and original_id and (original_id != mw_name or original_proto != mw_protocol):
             config.get(original_proto, {}).get('middlewares', {}).pop(original_id, None)
@@ -8731,7 +8987,7 @@ def delete_middleware(mw_name):
     fetch = _is_fetch()
     try:
         config_file_raw = request.form.get('configFile', '').strip()
-        agent_id        = request.form.get('agent_id', '').strip()
+        agent_id        = _edit_agent_id()
         agent           = _agent_by_id(agent_id) if agent_id else None
         force           = str(request.form.get('force', '')).strip().lower() in ('1', 'true', 'yes')
         _all = (list(_agent_load_configs(agent).values()) if agent
@@ -8840,9 +9096,35 @@ def _oidc_discovery(provider_url: str) -> dict:
     return cfg
 
 
+_OIDC_AGAIN_SECONDS = 600
+_OIDC_AGAIN_LEEWAY = 60
+
+
+def _forget_sign_in_again():
+    session.pop(_confirm.SIGNED_IN_AGAIN, None)
+    started = session.pop(_confirm.SIGN_IN_AGAIN_STARTED, None)
+    if not isinstance(started, int) or not 0 <= int(time.time()) - started <= _OIDC_AGAIN_SECONDS:
+        return None
+    return started
+
+
+def _oidc_signed_in_since(claims: dict, started: int) -> bool:
+    sent = claims.get('auth_time')
+    if sent is None:
+        logger.info(f"OIDC sign-in from {request.remote_addr} counts as a new one, "
+                    "but the provider sent no auth_time to prove it")
+        return True
+    try:
+        at = int(sent)
+    except (TypeError, ValueError, OverflowError):
+        at = 0
+    return at >= max(started, int(time.time()) - _confirm.RECENT_SECONDS) - _OIDC_AGAIN_LEEWAY
+
+
 @app.route('/auth/oidc/login')
 @limiter.limit("10 per minute")
 def oidc_login():
+    _forget_sign_in_again()
     s = load_settings()
     silent = request.args.get('silent') == '1'
     if silent:
@@ -8888,12 +9170,15 @@ def oidc_login():
     elif request.args.get('reauth') == '1':
         auth_params['prompt'] = 'login'
         auth_params['max_age'] = '0'
+        session[_confirm.SIGN_IN_AGAIN_STARTED] = int(time.time())
     params = urlencode(auth_params)
     return redirect(f"{cfg['authorization_endpoint']}?{params}")
 
 
 @app.route('/auth/oidc/callback')
+@limiter.limit("30 per minute")
 def oidc_callback():
+    started_again = _forget_sign_in_again()
     s = load_settings()
     if not s.get('oidc_enabled'):
         return redirect(url_for('login'))
@@ -9023,6 +9308,11 @@ def oidc_callback():
         logger.warning(f"OIDC nonce mismatch from {request.remote_addr}")
         flash(gettext('OIDC login failed - nonce mismatch.'), "error")
         return redirect(url_for('login'))
+    if started_again is not None and not _oidc_signed_in_since(id_claims, started_again):
+        logger.warning(f"OIDC sign-in from {request.remote_addr} refused, the provider did not ask for a new "
+                       f"sign-in (auth_time {str(id_claims.get('auth_time'))[:40]!r}, asked for at {started_again})")
+        flash(gettext('Sign in again to confirm this action.'), "error")
+        return redirect(url_for('login'))
     access_token = tokens.get('access_token', '')
     groups_claim = str(s.get('oidc_groups_claim', '') or 'groups').strip()
     need_email  = not str(id_claims.get('email', '')).strip()
@@ -9050,7 +9340,9 @@ def oidc_callback():
     groups = claims.get(s.get('oidc_groups_claim', 'groups'), [])
     if not isinstance(groups, list):
         groups = [str(groups)]
-    _ev = claims.get('email_verified')
+    _ev = next((said.get('email_verified') for said in (userinfo, id_claims)
+                if email and str(said.get('email') or '').strip().lower() == email
+                and said.get('email_verified') is not None), None)
     if isinstance(_ev, bool):
         email_verified = _ev
     elif isinstance(_ev, str):
@@ -9084,6 +9376,8 @@ def oidc_callback():
     oidc_extra = {'oidc_email': email, 'oidc_name': name, 'auth_method': 'oidc'}
     if session.get('oidc_silent'):
         oidc_extra['oidc_silent'] = True
+    if started_again is not None:
+        oidc_extra[_confirm.SIGNED_IN_AGAIN] = True
     _start_session(False, oidc_extra,
                    note=_i18n.lazy_gettext('OIDC login: %(email)s from %(ip)s', email=email, ip=request.remote_addr))
     logger.info(f"OIDC login success for {email!r} from {request.remote_addr}")

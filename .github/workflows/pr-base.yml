@@ -10,13 +10,18 @@ jobs:
   enforce-dev-base:
     if: github.actor != github.repository_owner
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Check the base branch
         env:
           BASE: ${{ github.base_ref }}
         run: |
-          if [ "$BASE" = "main" ]; then
-            echo "::error::This PR targets main, but all contributions go to dev. Retarget it: Edit (next to the PR title), then change the base branch to dev. No need to close or recreate the PR."
-            exit 1
-          fi
-          echo "PR targets $BASE - OK"
+          case "$BASE" in
+            dev|v1-dev)
+              echo "PR targets $BASE - OK"
+              ;;
+            *)
+              echo "::error::This PR targets $BASE. Contributions go to dev (version 2), a fix for version 1 goes to v1-dev. Retarget it: Edit (next to the PR title), then change the base branch. No need to close or recreate the PR."
+              exit 1
+              ;;
+          esac

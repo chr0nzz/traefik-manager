@@ -30,7 +30,7 @@ Needs Traefik Manager v1.12.0 or newer. On older versions `tm` says so and point
 
 Minimum 8 characters, maximum 72 bytes - the bcrypt limit. Accented and non-Latin characters take more than one byte each, so a passphrase can pass 72 bytes at well under 72 characters.
 
-Pass only one of the three. Nothing is written if the password is rejected. All three refuse to run while [`ADMIN_PASSWORD`](env-vars.md#admin-password) is set - change or unset that variable instead.
+Pass only one of the three. Nothing is written if the password is rejected, or if `manager.yml` cannot be read: correct or restore the file first. All three refuse to run while [`ADMIN_PASSWORD`](env-vars.md#admin-password) is set - change or unset that variable instead.
 
 :::tabs
 == Docker
@@ -81,7 +81,7 @@ printf '%s' "$NEW_PASSWORD" | sudo -u traefik-manager \
 ```
 :::
 
-The password is confirmed but not printed back. Log in with it straight away: no forced change screen, and `/setup` stays closed.
+Run as root, the command keeps the owner of `manager.yml`, so it works with `PUID` and `PGID` too. The password is confirmed but not printed back. Log in with it straight away: no forced change screen, and `/setup` stays closed.
 
 ::: info Lost your authenticator too?
 Two-factor authentication is **preserved** by default. Add `--disable-otp` to any form of the command to reset the password and turn 2FA off in one step, then re-enable it from **Settings → Authentication → Password & 2FA**.
@@ -172,7 +172,11 @@ systemctl restart traefik-manager
 ```
 :::
 
+Until the restart nobody can sign in, and signed-in browsers get a message that `manager.yml` cannot be read.
+
 **3. Read the temporary password** from the log: look for `AUTO-GENERATED PASSWORD` (`docker logs traefik-manager`, or `journalctl -u traefik-manager` on Linux). Sign in with it and choose a new password on the next screen. Your settings and routes stay as they were.
+
+After putting back or repairing the file by hand, check that **Settings → Authentication → Password & 2FA** still shows what you had.
 
 ---
 
@@ -233,7 +237,7 @@ See [manager.yml reference](manager-yml.md) for all available fields.
 
 ### Disable 2FA (while logged in)
 
-**Settings → Authentication → Password & 2FA → Disable 2FA**. No code is required - you are already authenticated.
+**Settings → Authentication → Password & 2FA → Disable 2FA**. Asks for the password and the current code.
 
 ### Disable 2FA (locked out)
 

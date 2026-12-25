@@ -66,12 +66,12 @@ def test_manager_yml_domains_are_normalised_on_load():
 
 def test_domains_env_var_accepts_spaces_and_newlines(monkeypatch):
     monkeypatch.setenv('DOMAINS', 'One.com two.com\nthree.com,one.com')
-    assert settings_mod._load_settings(b'cert_resolver: x\n')['domains'] == ['one.com', 'two.com', 'three.com']
+    assert settings_mod._parse_settings(b'cert_resolver: x\n')[0]['domains'] == ['one.com', 'two.com', 'three.com']
 
 
 def test_domains_env_var_falls_back_when_empty(monkeypatch):
     monkeypatch.setenv('DOMAINS', ' , ')
-    assert settings_mod._load_settings(b'cert_resolver: x\n')['domains'] == ['example.com']
+    assert settings_mod._parse_settings(b'cert_resolver: x\n')[0]['domains'] == ['example.com']
 
 
 def test_agent_domains_are_normalised_on_update(client):

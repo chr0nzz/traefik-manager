@@ -1,17 +1,34 @@
 import ipaddress
 import logging
 import os
+import stat
 import threading
 import time
+import unicodedata
 
 GITHUB_REPO = "chr0nzz/traefik-manager"
-APP_VERSION = "1.17.1"
+APP_VERSION = "1.17.2"
 
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").upper()
 logging.basicConfig(
     level=LOG_LEVEL,
     format="%(asctime)s [%(levelname)s] [%(name)s] %(message)s",
 )
+
+
+def one_line(text: str) -> str:
+    return ''.join(repr(c)[1:-1] if unicodedata.category(c) in ('Cc', 'Zl', 'Zp') else c for c in text)
+
+
+class OneLineFormatter(logging.Formatter):
+    def formatMessage(self, record):
+        record.message = one_line(record.message)
+        return super().formatMessage(record)
+
+
+for _handler in logging.getLogger().handlers:
+    if type(_handler.formatter) is logging.Formatter:
+        _handler.setFormatter(OneLineFormatter(_handler.formatter._fmt, _handler.formatter.datefmt))
 logger = logging.getLogger("traefik-manager")
 
 
@@ -129,7 +146,42 @@ TEMPLATES_PATH     = os.path.join(CONFIG_DIR, 'templates.yml')
 OTP_KEY_PATH       = os.path.join(CONFIG_DIR, '.otp_key')
 SECRET_KEY_PATH    = os.path.join(CONFIG_DIR, '.secret_key')
 
+
+
+def _names_in(folder):
+    try:
+        return set(os.listdir(folder))
+    except OSError:
+        return set()
+
+
+_NAMES_AT_START = _names_in(CONFIG_DIR)
+
 os.makedirs(GROUPS_CACHE_DIR, exist_ok=True)
+
+
+def give_new_files_to_owner():
+    if os.geteuid() != 0:
+        return
+    try:
+        owner = os.stat(SETTINGS_PATH if os.path.basename(SETTINGS_PATH) in _NAMES_AT_START else CONFIG_DIR)
+    except OSError:
+        return
+    if owner.st_uid == 0:
+        return
+    for name in _names_in(CONFIG_DIR) - _NAMES_AT_START:
+        try:
+            fd = os.open(os.path.join(CONFIG_DIR, name), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        except OSError:
+            continue
+        try:
+            now = os.fstat(fd)
+            if now.st_uid == 0 and (stat.S_ISDIR(now.st_mode) or (stat.S_ISREG(now.st_mode) and now.st_nlink == 1)):
+                os.fchown(fd, owner.st_uid, owner.st_gid)
+        except OSError as exc:
+            logger.warning(f"Could not give {name} to the owner of the settings: {exc}")
+        finally:
+            os.close(fd)
 
 OWN_STATE_NAMES = ('manager.yml', 'notifications.yml', 'agents.yml', 'templates.yml', 'dashboard.yml')
 OWN_STATE_SUBDIRS = ('cache', 'geoip')
@@ -138,7 +190,7 @@ OWN_STATE_SUBDIRS = ('cache', 'geoip')
 def own_state(settings_path=None, backup_dir=None):
     settings = os.path.abspath(settings_path or SETTINGS_PATH)
     base     = os.path.dirname(settings)
-    files    = {settings} | {os.path.join(base, n) for n in OWN_STATE_NAMES}
+    files    = {settings, SECRET_KEY_PATH, OTP_KEY_PATH} | {os.path.join(base, n) for n in OWN_STATE_NAMES}
     dirs     = {backup_dir or BACKUP_DIR} | {os.path.join(base, d) for d in OWN_STATE_SUBDIRS}
     return {os.path.realpath(f) for f in files}, {os.path.realpath(d) for d in dirs if d}
 

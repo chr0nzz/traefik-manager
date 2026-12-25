@@ -221,7 +221,7 @@ function renderServicesTable() {
                 <div class="tm-head">
                     <span class="tm-ic tm-ic-tile"><i class="ph-bold ${composite.length ? 'ph-share-network' : 'ph-hard-drives'}"></i><span class="status-dot ${dotCls}" title="${_esc(dotTitle)}"></span></span>
                     <div class="tm-head-txt">
-                        <div class="tm-title">${proto !== 'HTTP' ? `<span class="tm-proto tm-proto-${proto.toLowerCase()}">${proto}</span>` : ''}<span class="tm-name">${_esc(name)}</span></div>
+                        <div class="tm-title">${proto !== 'HTTP' ? `<span class="tm-proto tm-proto-${_esc(proto.toLowerCase())}">${_esc(proto)}</span>` : ''}<span class="tm-name">${_esc(name)}</span></div>
                         <div class="tm-sub">${_esc(type || t('service'))} · ${_esc(provider)}${ownerName ? ' \u00b7 ' + th('backend of {owner}', { owner: ownerName }) : ''}</div>
                     </div>
                     <span class="tm-rail tm-rail-sm" onclick="event.stopPropagation()">${_svcNeedsHealthCheck(s) ? `<button type="button" class="tm-btn" title="${th('More than one server and no health check - Traefik reports them all as up and keeps sending traffic to a dead one. Click to add one')}" onclick="event.stopPropagation();openServiceModal(_allServices[${globalIdx}])"><i class="ph-bold ph-warning" style="color:var(--yellow)"></i></button>` : ''}<button type="button" class="tm-btn" title="${thc('tooltip', 'Details')}" onclick="event.stopPropagation();openSvcDetail(${globalIdx})"><i class="ph-bold ph-info"></i></button>${_svcEditable(s) ? `<button type="button" class="tm-btn" title="${thc('tooltip', 'Edit')}" onclick="event.stopPropagation();openServiceModal(_allServices[${globalIdx}])"><i class="ph-bold ph-pencil-simple"></i></button>` : ''}</span>
@@ -234,7 +234,7 @@ function renderServicesTable() {
         <div class="card svc-card" onclick="openSvcDetail(${globalIdx})">
             <div class="svc-card-header">
                 <div class="flex items-center gap-1.5">
-                    <span class="badge badge-${proto.toLowerCase()}" style="font-size:9px">${proto}</span>
+                    <span class="badge badge-${_esc(proto.toLowerCase())}" style="font-size:9px">${_esc(proto)}</span>
                     ${type ? `<span class="svc-type-badge">${type}</span>` : ''}
                 </div>
                 <span class="svc-status-chip" style="color:${stColor};background:color-mix(in srgb,${stColor} 14%,transparent)">
@@ -285,7 +285,7 @@ function renderServicesTable() {
             return `<div class="svc-list-row svc-list-grid" onclick="openSvcDetail(${globalIdx})">
                 <div class="svc-list-col-status"><span class="svc-status-dot" style="background:${stColor}"></span><span class="d-flat rl-state" style="color:${stColor}">${st === 'success' ? thc('status', 'Success') : st === 'error' ? thc('status', 'Error') : thc('status', 'Warning')}</span></div>
                 <div class="svc-list-col-proto">
-                    <span class="d-flat d-proto d-proto-${proto.toLowerCase()}">${proto}</span>
+                    <span class="d-flat d-proto d-proto-${_esc(proto.toLowerCase())}">${_esc(proto)}</span>
                     ${type ? `<span class="d-flat d-blue">${type}</span>` : ''}
                 </div>
                 <div class="svc-list-col-name">${_esc(name)}${ownerName ? ` <span class="d-flat d-off">${th('backend of {owner}', { owner: ownerName })}</span>` : ''}</div>

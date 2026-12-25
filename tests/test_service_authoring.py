@@ -194,7 +194,7 @@ http:
       middlewares:
         - secure@file
 """)
-    r = _save(client, 'theirs', [_manual('new:80')], kind='loadBalancer')
+    r = _save(client, 'theirs', [_manual('new:80')], kind='loadBalancer', originalName='theirs')
     assert r.status_code == 200, r.get_json()
     svc = _svc('theirs')
     assert svc['loadBalancer']['servers'] == [{'url': 'http://new:80'}]
@@ -349,14 +349,14 @@ def test_a_health_check_is_written_with_every_field_traefik_takes(client):
 def test_turning_the_health_check_off_removes_it(client):
     _save(client, 'pool', [_manual('a:80')], kind='loadBalancer', healthCheck=_hc())
     assert _svc('pool')['loadBalancer']['healthCheck']['path'] == '/up'
-    r = _save(client, 'pool', [_manual('a:80')], kind='loadBalancer',
+    r = _save(client, 'pool', [_manual('a:80')], kind='loadBalancer', originalName='pool',
               healthCheck={'enabled': False, 'path': '/up'})
     assert r.status_code == 200, r.get_json()
     assert 'healthCheck' not in _svc('pool')['loadBalancer'], _svc('pool')
 
 
 def test_a_health_check_without_a_path_probes_the_server_root(client):
-    r = _save(client, 'pool', [_manual('a:80')], kind='loadBalancer',
+    r = _save(client, 'pool', [_manual('a:80')], kind='loadBalancer', originalName='pool',
               healthCheck={'enabled': True, 'path': '  ', 'interval': '10s', 'timeout': '3s'})
     assert r.status_code == 200, r.get_json()
     hc = _svc('pool')['loadBalancer']['healthCheck']
@@ -377,7 +377,7 @@ http:
           path: /up
           method: HEAD
 """)
-    r = _save(client, 'theirs', [_manual('new:80')], kind='loadBalancer')
+    r = _save(client, 'theirs', [_manual('new:80')], kind='loadBalancer', originalName='theirs')
     assert r.status_code == 200, r.get_json()
     assert _svc('theirs')['loadBalancer']['healthCheck'] == {'path': '/up', 'method': 'HEAD'}
 
@@ -395,7 +395,7 @@ http:
           path: /up
           somethingTraefikAddedLater: keepme
 """)
-    r = _save(client, 'theirs', [_manual('new:80')], kind='loadBalancer', healthCheck=_hc(path='/hz'))
+    r = _save(client, 'theirs', [_manual('new:80')], kind='loadBalancer', originalName='theirs', healthCheck=_hc(path='/hz'))
     assert r.status_code == 200, r.get_json()
     hc = _svc('theirs')['loadBalancer']['healthCheck']
     assert hc['path'] == '/hz', 'the editor owns the fields it shows'

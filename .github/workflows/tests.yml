@@ -3,8 +3,7 @@ name: Tests
 on:
   push:
     branches:
-      - dev
-      - "refactor/**"
+      - v1-dev
   pull_request:
   workflow_dispatch:
 

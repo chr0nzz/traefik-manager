@@ -1149,7 +1149,7 @@ async function _routeCertOption(ids) {
     } catch (e) { return null; }
 }
 
-async function deleteRoute(id, configFile) {
+async function deleteRoute(id, configFile, enabled) {
     const shown = String(id).includes('::') ? String(id).split('::').slice(1).join('::') : String(id);
     const pending = _routeCertOption([id]);
     const answer = await _confirmWith({
@@ -1165,6 +1165,7 @@ async function deleteRoute(id, configFile) {
     const data = new FormData();
     data.append('csrf_token', document.querySelector('meta[name="csrf-token"]')?.content || '');
     if (configFile) data.append('configFile', configFile);
+    data.append('enabled', enabled ? 'true' : 'false');
     if (_activeAgent) data.append('agent_id', _activeAgent.id);
     try {
         const res = await fetch('/delete/' + encodeURIComponent(id), { method:'POST', headers:{'X-Requested-With':'fetch'}, body: data });
@@ -1360,7 +1361,7 @@ function _routeIconHtml(app) {
     const url = _routeIconUrl(app);
     if (!url) return '';
     const slug = _routeIconSlug(app);
-    return `<img src="${url}" data-slug="${slug}" onerror="window.rmIconFallback(this)" alt="" class="route-app-icon" style="width:18px;height:18px;border-radius:4px;object-fit:contain;flex-shrink:0">`;
+    return `<img src="${_esc(url)}" data-slug="${_esc(slug)}" onerror="window.rmIconFallback(this)" alt="" class="route-app-icon" style="width:18px;height:18px;border-radius:4px;object-fit:contain;flex-shrink:0">`;
 }
 
 function _tmFolderMode(apps) {
@@ -1387,13 +1388,13 @@ function _tmRouteCard(app, i, opts) {
     const proto      = (app.protocol || 'http').toLowerCase();
     const enabled    = app.enabled !== false;
     const isFile     = !app.provider || app.provider === 'file';
-    const appJson    = JSON.stringify(app).replace(/'/g, '&#39;');
+    const appJson    = _esc(JSON.stringify(app));
     const servedRule = _rmServedRule(app);
     const simpleHost = /^Host\(`[^`]+`\)(\s*\|\|\s*Host\(`[^`]+`\))*$/.test(servedRule.trim());
     const allDomains = [...servedRule.matchAll(/Host\(`([^`]+)`\)/g)].map(m => m[1]);
     const domain0    = allDomains[0] || '';
     const openUrl    = (proto === 'http' && simpleHost && domain0 && !domain0.includes('{') && !domain0.includes('*') && !domain0.includes('HostRegexp')) ? 'https://' + domain0 : '';
-    const bulkSel    = _bulkMode && _bulkSelected.has(app.id);
+    const bulkSel    = _bulkMode && _bulkSelected.has(_bulkKey(app.id, app.enabled !== false));
 
     const glyphs = [
         app.provider && app.provider !== 'file'
@@ -1408,7 +1409,7 @@ function _tmRouteCard(app, i, opts) {
 
     const iconUrl = (typeof _routeIconUrl === 'function' && window._showRouteIcons) ? _routeIconUrl(app) : '';
     const head = iconUrl
-        ? `<span class="tm-ic tm-ic-tile" data-mono="${_esc(_tmMono(app.name))}"><img src="${iconUrl}" data-slug="${_esc(_routeIconSlug(app))}" onerror="window.rmIconFallback(this)" alt="" class="route-app-icon"><span class="status-dot status-checking" title="${thc('tooltip', 'Checking…')}"></span></span>`
+        ? `<span class="tm-ic tm-ic-tile" data-mono="${_esc(_tmMono(app.name))}"><img src="${_esc(iconUrl)}" data-slug="${_esc(_routeIconSlug(app))}" onerror="window.rmIconFallback(this)" alt="" class="route-app-icon"><span class="status-dot status-checking" title="${thc('tooltip', 'Checking…')}"></span></span>`
         : `<span class="tm-ic-bare"><span class="status-dot status-checking" title="${thc('tooltip', 'Checking…')}"></span></span>`;
 
     let valRows;
@@ -1441,15 +1442,15 @@ function _tmRouteCard(app, i, opts) {
     const rail = `<span class="tm-rail" onclick="event.stopPropagation()">${openUrl ? '<i class="ph-bold ph-arrow-up-right tm-hint"></i>' : ''}<button type="button" class="tm-btn" title="${thc('tooltip', 'More')}" data-app='${appJson}' data-openurl="${_esc(openUrl)}" onclick="event.stopPropagation();_openRouteMenu(event,this)"><i class="ph-bold ph-dots-three"></i></button><button type="button" class="tm-btn" title="${thc('tooltip', 'Edit')}" data-app='${appJson}' onclick="event.stopPropagation();handleEdit(this)"><i class="ph-bold ph-pencil-simple"></i></button>${isFile ? `<span role="switch" tabindex="0" aria-checked="${enabled}" class="toggle-switch toggle-sm${enabled ? ' on' : ''}" title="${enabled ? th('Disable route') : th('Enable route')}" onclick="event.stopPropagation();toggleRoute(${_jsArg(app.id)},${enabled})" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();event.stopPropagation();toggleRoute(${_jsArg(app.id)},${enabled});}"><span class="toggle-knob"></span></span>` : ''}</span>`;
 
     const bulkCheckbox = _bulkMode
-        ? `<input type="checkbox" class="bulk-check" onclick="event.stopPropagation()" ${bulkSel ? 'checked' : ''} onchange="toggleBulkSelect(${_jsArg(app.id)})" style="width:15px;height:15px;accent-color:var(--blue);cursor:pointer;flex-shrink:0;margin-top:6px">`
+        ? `<input type="checkbox" class="bulk-check" onclick="event.stopPropagation()" ${bulkSel ? 'checked' : ''} onchange="toggleBulkSelect(${_jsArg(app.id)},${enabled})" style="width:15px;height:15px;accent-color:var(--blue);cursor:pointer;flex-shrink:0;margin-top:6px">`
         : '';
 
-    const dataAttrs = `data-protocol="${proto}" data-name="${_esc(app.name.toLowerCase())}" data-routekey="${_esc(app.name)}" data-idx="${i}" data-rid="${_esc(app.id)}" data-enabled="${enabled}" data-domains="${allDomains.map(d => _esc(d)).join('|')}" data-target="${_esc(app.target)}" data-configfile="${_esc(app.configFile || '')}" data-eps="${(app.entryPoints || []).map(e => _esc(e)).join('|')}" data-servers="${(app.servers || []).map(sv => _esc(sv)).join('|')}" data-tls="${_routeTlsOn(app) ? '1' : ''}"`;
+    const dataAttrs = `data-protocol="${_esc(proto)}" data-name="${_esc(app.name.toLowerCase())}" data-routekey="${_esc(app.name)}" data-idx="${i}" data-rid="${_esc(app.id)}" data-enabled="${enabled}" data-domains="${allDomains.map(d => _esc(d)).join('|')}" data-target="${_esc(app.target)}" data-configfile="${_esc(app.configFile || '')}" data-eps="${(app.entryPoints || []).map(e => _esc(e)).join('|')}" data-servers="${(app.servers || []).map(sv => _esc(sv)).join('|')}" data-tls="${_routeTlsOn(app) ? '1' : ''}"`;
 
     return `<div class="tm-card route-card${bulkSel ? ' tm-sel' : ''}" ${dataAttrs} style="--tm-accent:var(--blue)" onclick="openRouteDetailFromCard(this)">
         <div class="tm-head">${bulkCheckbox}${head}
             <div class="tm-head-txt">
-                <div class="tm-title">${proto !== 'http' ? `<span class="tm-proto tm-proto-${proto}">${proto.toUpperCase()}</span>` : ''}<span class="tm-name">${_esc(app.name)}</span>${glyphs}</div>
+                <div class="tm-title">${proto !== 'http' ? `<span class="tm-proto tm-proto-${_esc(proto)}">${_esc(proto.toUpperCase())}</span>` : ''}<span class="tm-name">${_esc(app.name)}</span>${glyphs}</div>
             </div>${rail}
         </div>
         <div class="tm-vals">${valRows}</div>
@@ -1510,14 +1511,14 @@ function renderRouteGrid(apps) {
         const insecureBadge = app.insecureSkipVerify ? `<span class="badge" style="font-size:9px;background:rgba(240,180,0,0.12);color:#d4a017;border:1px solid rgba(240,180,0,0.3)" title="${th('insecureSkipVerify enabled')}"><i class="ph-bold ph-warning"></i> ${th('TLS skip')}</span>` : '';
         const tlsProfileBadge = '';
         const openLink = (proto === 'http' && domain && !domain.includes('{') && !domain.includes('*') && !domain.includes('HostRegexp'))
-            ? `<a href="https://${domain}" target="_blank" class="pill-btn pill-btn-blue" title="${th('Open site')}"><i class="ph-bold ph-arrow-square-out text-sm"></i></a>` : '';
+            ? `<a href="https://${_esc(domain)}" target="_blank" class="pill-btn pill-btn-blue" title="${th('Open site')}"><i class="ph-bold ph-arrow-square-out text-sm"></i></a>` : '';
         const openUrl  = (proto === 'http' && domain && !domain.includes('{') && !domain.includes('*') && !domain.includes('HostRegexp')) ? 'https://' + domain : '';
         const epBadges = (app.entryPoints || []).map(ep => '<span class="badge badge-muted" style="font-size:9px">' + _esc(ep) + '</span>').join('');
         const mwBadges   = (app.middlewares || []).map(mw => `<span class="badge" style="background:rgba(163,113,247,0.1);color:var(--purple);border:1px solid rgba(163,113,247,0.25)">${_esc(mw)}</span>`).join('');
         const epMwBadges = (app.entrypointMiddlewares || []).map(mw => `<span class="badge badge-muted" title="${th('Applied via entrypoint')}">${_esc(mw)} <span style="font-size:9px;opacity:0.6">${thc('status', 'ep')}</span></span>`).join('');
         const enabled = app.enabled !== false;
         const isFileRoute = !app.provider || app.provider === 'file';
-        const appJson = JSON.stringify(app).replace(/'/g, '&#39;');
+        const appJson = _esc(JSON.stringify(app));
         const iconHtml = _routeIconHtml(app);
         const toggleIcon = enabled ? 'ph-toggle-right' : 'ph-toggle-left';
         const toggleTitle = enabled ? t('Disable route') : t('Enable route');
@@ -1531,10 +1532,10 @@ function renderRouteGrid(apps) {
         const httpBody = `<div class="rounded-md p-2.5" style="background:var(--input-bg);border:1px solid var(--border)"><div class="text-xs font-semibold uppercase tracking-wider mb-1" style="color:var(--muted)">${ruleLabel}</div>${domainDisplay}</div><div class="rounded-md p-2.5" style="background:var(--input-bg);border:1px solid var(--border)"><div class="text-xs font-semibold uppercase tracking-wider mb-1" style="color:var(--muted)">${thc('label', 'Target')}</div><div style="display:flex;align-items:center;gap:4px"><div class="text-xs font-mono truncate" style="color:var(--green)">${_esc(app.target)}</div>${(app.servers||[]).length>1 ? `<span class="badge badge-muted" style="font-size:9px" title="${thn('{n} backend', '{n} backends', (app.servers||[]).length)}">+${(app.servers||[]).length-1}</span>` : ''}<button onclick="event.stopPropagation();_copyToClipboard(${_jsArg(app.target)})" title="${thc('tooltip', 'Copy')}" style="background:none;border:none;cursor:pointer;padding:2px;color:var(--muted);flex-shrink:0;line-height:1;border-radius:3px" onmouseover="this.style.color='var(--green)'" onmouseout="this.style.color='var(--muted)'"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 256 256" fill="currentColor"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32Zm-56,176H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg></button></div></div>`; const tcpBody = `${app.rule ? `<div class="rounded-md p-2.5" style="background:var(--input-bg);border:1px solid var(--border)"><div class="text-xs font-semibold uppercase tracking-wider mb-1" style="color:var(--muted)">${thc('label', 'Rule')}</div><div class="text-xs font-mono truncate" style="color:var(--blue)">${_esc(app.rule)}</div></div>` : ''}<div class="rounded-md p-2.5" style="background:var(--input-bg);border:1px solid var(--border)"><div class="text-xs font-semibold uppercase tracking-wider mb-1" style="color:var(--muted)">${thc('label', 'Target')}</div><div style="display:flex;align-items:center;gap:4px"><div class="text-xs font-mono truncate" style="color:var(--green)">${_esc(app.target)}</div>${(app.servers||[]).length>1 ? `<span class="badge badge-muted" style="font-size:9px" title="${thn('{n} backend', '{n} backends', (app.servers||[]).length)}">+${(app.servers||[]).length-1}</span>` : ''}<button onclick="event.stopPropagation();_copyToClipboard(${_jsArg(app.target)})" title="${thc('tooltip', 'Copy')}" style="background:none;border:none;cursor:pointer;padding:2px;color:var(--muted);flex-shrink:0;line-height:1;border-radius:3px" onmouseover="this.style.color='var(--green)'" onmouseout="this.style.color='var(--muted)'"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 256 256" fill="currentColor"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32Zm-56,176H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg></button></div></div>`;
         const cfArg = `,${_jsArg(app.configFile || '')}`;
         const cfBadge = (epBadges || mwBadges || epMwBadges || app.configFile) ? `<div class="flex flex-wrap items-center gap-1 mt-2">${epBadges}${mwBadges}${epMwBadges}${app.configFile ? `<span class="badge badge-muted" style="font-size:9px;margin-inline-start:auto">${_esc(app.configFile)}</span>` : ''}</div>` : '';
-        const dataAttrs = `data-protocol="${proto}" data-name="${_esc(app.name.toLowerCase())}" data-routekey="${_esc(app.name)}" data-idx="${i}" data-rid="${_esc(app.id)}" data-enabled="${enabled}" data-domains="${allDomains.map(d => _esc(d)).join('|')}" data-target="${_esc(app.target)}" data-configfile="${_esc(app.configFile||'')}" data-eps="${(app.entryPoints||[]).map(e => _esc(e)).join('|')}" data-servers="${(app.servers || []).map(sv => _esc(sv)).join('|')}" data-tls="${_routeTlsOn(app) ? '1' : ''}"`;
-        const isBulkSelected = _bulkMode && _bulkSelected.has(app.id);
+        const dataAttrs = `data-protocol="${_esc(proto)}" data-name="${_esc(app.name.toLowerCase())}" data-routekey="${_esc(app.name)}" data-idx="${i}" data-rid="${_esc(app.id)}" data-enabled="${enabled}" data-domains="${allDomains.map(d => _esc(d)).join('|')}" data-target="${_esc(app.target)}" data-configfile="${_esc(app.configFile||'')}" data-eps="${(app.entryPoints||[]).map(e => _esc(e)).join('|')}" data-servers="${(app.servers || []).map(sv => _esc(sv)).join('|')}" data-tls="${_routeTlsOn(app) ? '1' : ''}"`;
+        const isBulkSelected = _bulkMode && _bulkSelected.has(_bulkKey(app.id, app.enabled !== false));
         const bulkOutline = isBulkSelected ? 'outline:2px solid var(--blue);outline-offset:-2px;' : '';
-        const bulkCheckbox = _bulkMode ? `<input type="checkbox" class="bulk-check" onclick="event.stopPropagation()" ${isBulkSelected ? 'checked' : ''} onchange="toggleBulkSelect(${_jsArg(app.id)})" style="width:15px;height:15px;accent-color:var(--blue);cursor:pointer;flex-shrink:0;border-radius:3px;margin-inline-end:2px">` : '';
+        const bulkCheckbox = _bulkMode ? `<input type="checkbox" class="bulk-check" onclick="event.stopPropagation()" ${isBulkSelected ? 'checked' : ''} onchange="toggleBulkSelect(${_jsArg(app.id)},${enabled})" style="width:15px;height:15px;accent-color:var(--blue);cursor:pointer;flex-shrink:0;border-radius:3px;margin-inline-end:2px">` : '';
         const listDomainDisplay = allDomains.length > 1
             ? `<div style="display:flex;flex-direction:column;gap:1px">${allDomains.map(d => `<div style="display:flex;align-items:center;gap:4px"><span class="text-xs font-mono truncate" style="color:var(--blue)">${_esc(d)}</span>${_copyBtn(d,'blue')}</div>`).join('')}</div>`
             : isComplexRule
@@ -1547,9 +1548,9 @@ function renderRouteGrid(apps) {
                 ? `<i class="ph-bold ph-lock-simple d-glyph" style="color:var(--muted)" title="${_routeTlsTitle(app)}"></i>`
                 : `<i class="ph-bold ph-lock-simple-open d-glyph" style="color:var(--yellow)" title="${th('No TLS')}"></i>`))
                 + (app.insecureSkipVerify ? `<i class="ph-bold ph-shield-warning d-glyph" style="color:var(--orange)" title="${th('insecureSkipVerify - backend certificate not verified')}"></i>` : '');
-            return `<div class="svc-list-row route-list-grid route-card${enabled ? '' : ' opacity-50'}" style="${bulkOutline}" ${dataAttrs}><div class="svc-list-col-status" style="display:flex;align-items:center;gap:6px">${bulkCheckbox}<span class="svc-status-dot" style="background:${enabled ? 'var(--green)' : 'var(--muted)'}"></span><span class="d-flat ${enabled ? 'd-on' : 'd-off'} rl-state">${enabled ? thc('status', 'Active') : thc('status', 'Paused')}</span></div><div style="display:flex;align-items:center;gap:5px"><span class="d-flat d-proto d-proto-${proto}">${proto.toUpperCase()}</span>${listGlyphs}</div><div class="svc-list-col-name"><div style="display:flex;align-items:center;gap:5px">${iconHtml}<span class="truncate">${_esc(app.name)}</span></div></div><div class="rl-svc"><span class="d-flat d-off truncate" title="${_esc(app.service_name)}">${_esc(app.service_name)}</span></div><div style="display:flex;flex-wrap:wrap;gap:2px;align-items:center">${listDomainDisplay}</div><div style="display:flex;align-items:center;gap:4px"><div class="text-xs font-mono truncate" style="color:var(--green)">${_esc(app.target)}</div>${(app.servers||[]).length>1 ? `<span class="d-flat d-off" title="${thn('{n} backend', '{n} backends', (app.servers||[]).length)}">+${(app.servers||[]).length-1}</span>` : ''}<button onclick="event.stopPropagation();_copyToClipboard(${_jsArg(app.target)})" title="${thc('tooltip', 'Copy')}" style="background:none;border:none;cursor:pointer;padding:2px;color:var(--muted);flex-shrink:0;line-height:1;border-radius:3px" onmouseover="this.style.color='var(--green)'" onmouseout="this.style.color='var(--muted)'"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 256 256" fill="currentColor"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32Zm-56,176H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg></button></div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:3px">${epCompact}</div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:3px">${mwCompact}</div><div class="flex items-center gap-1 flex-shrink-0" onclick="event.stopPropagation()"><button type="button" data-app='${appJson}' data-openurl="${_esc(openUrl)}" onclick="event.stopPropagation();_openRouteMenu(event,this)" class="pill-btn pill-btn-blue" title="${thc('tooltip', 'More')}"><i class="ph-bold ph-dots-three text-sm"></i></button><button type="button" data-app='${appJson}' onclick="handleEdit(this)" class="pill-btn pill-btn-blue" title="${thc('tooltip', 'Edit')}"><i class="ph-bold ph-pencil-simple text-sm"></i></button>${toggleBtn}</div></div>`;
+            return `<div class="svc-list-row route-list-grid route-card${enabled ? '' : ' opacity-50'}" style="${bulkOutline}" ${dataAttrs}><div class="svc-list-col-status" style="display:flex;align-items:center;gap:6px">${bulkCheckbox}<span class="svc-status-dot" style="background:${enabled ? 'var(--green)' : 'var(--muted)'}"></span><span class="d-flat ${enabled ? 'd-on' : 'd-off'} rl-state">${enabled ? thc('status', 'Active') : thc('status', 'Paused')}</span></div><div style="display:flex;align-items:center;gap:5px"><span class="d-flat d-proto d-proto-${_esc(proto)}">${_esc(proto.toUpperCase())}</span>${listGlyphs}</div><div class="svc-list-col-name"><div style="display:flex;align-items:center;gap:5px">${iconHtml}<span class="truncate">${_esc(app.name)}</span></div></div><div class="rl-svc"><span class="d-flat d-off truncate" title="${_esc(app.service_name)}">${_esc(app.service_name)}</span></div><div style="display:flex;flex-wrap:wrap;gap:2px;align-items:center">${listDomainDisplay}</div><div style="display:flex;align-items:center;gap:4px"><div class="text-xs font-mono truncate" style="color:var(--green)">${_esc(app.target)}</div>${(app.servers||[]).length>1 ? `<span class="d-flat d-off" title="${thn('{n} backend', '{n} backends', (app.servers||[]).length)}">+${(app.servers||[]).length-1}</span>` : ''}<button onclick="event.stopPropagation();_copyToClipboard(${_jsArg(app.target)})" title="${thc('tooltip', 'Copy')}" style="background:none;border:none;cursor:pointer;padding:2px;color:var(--muted);flex-shrink:0;line-height:1;border-radius:3px" onmouseover="this.style.color='var(--green)'" onmouseout="this.style.color='var(--muted)'"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 256 256" fill="currentColor"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32Zm-56,176H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg></button></div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:3px">${epCompact}</div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:3px">${mwCompact}</div><div class="flex items-center gap-1 flex-shrink-0" onclick="event.stopPropagation()"><button type="button" data-app='${appJson}' data-openurl="${_esc(openUrl)}" onclick="event.stopPropagation();_openRouteMenu(event,this)" class="pill-btn pill-btn-blue" title="${thc('tooltip', 'More')}"><i class="ph-bold ph-dots-three text-sm"></i></button><button type="button" data-app='${appJson}' onclick="handleEdit(this)" class="pill-btn pill-btn-blue" title="${thc('tooltip', 'Edit')}"><i class="ph-bold ph-pencil-simple text-sm"></i></button>${toggleBtn}</div></div>`;
         }
-        return `<div class="card route-card${enabled ? '' : ' opacity-50'}" style="${bulkOutline}" ${dataAttrs}><div class="route-card-inner p-4 pb-2"><div class="flex justify-between items-start mb-3"><div class="flex-1 min-w-0"><div class="flex items-center gap-2 mb-0.5">${bulkCheckbox}<span class="badge ${badgeClass}">${proto.toUpperCase()}</span>${tlsBadge}${insecureBadge}${tlsProfileBadge}<span class="status-dot status-checking" title="${thc('tooltip', 'Checking…')}"></span></div><div class="flex items-center gap-1.5 mt-1.5">${iconHtml}<h3 class="font-bold text-sm truncate transition-colors" style="color:var(--text)">${_esc(app.name)}</h3></div><div class="text-xs font-mono truncate" style="color:var(--muted)">${_esc(app.service_name)}</div></div><div class="flex items-center gap-1.5 ms-2 flex-shrink-0" onclick="event.stopPropagation()"><button type="button" data-app='${appJson}' data-openurl="${_esc(openUrl)}" onclick="event.stopPropagation();_openRouteMenu(event,this)" class="pill-btn pill-btn-blue" title="${thc('tooltip', 'More')}"><i class="ph-bold ph-dots-three text-sm"></i></button><button type="button" data-app='${appJson}' onclick="handleEdit(this)" class="pill-btn pill-btn-blue" title="${thc('tooltip', 'Edit')}"><i class="ph-bold ph-pencil-simple text-sm"></i></button>${toggleBtn}</div></div><div class="space-y-2">${proto === 'http' ? httpBody : tcpBody}</div>${cfBadge}</div></div>`;
+        return `<div class="card route-card${enabled ? '' : ' opacity-50'}" style="${bulkOutline}" ${dataAttrs}><div class="route-card-inner p-4 pb-2"><div class="flex justify-between items-start mb-3"><div class="flex-1 min-w-0"><div class="flex items-center gap-2 mb-0.5">${bulkCheckbox}<span class="badge ${badgeClass}">${_esc(proto.toUpperCase())}</span>${tlsBadge}${insecureBadge}${tlsProfileBadge}<span class="status-dot status-checking" title="${thc('tooltip', 'Checking…')}"></span></div><div class="flex items-center gap-1.5 mt-1.5">${iconHtml}<h3 class="font-bold text-sm truncate transition-colors" style="color:var(--text)">${_esc(app.name)}</h3></div><div class="text-xs font-mono truncate" style="color:var(--muted)">${_esc(app.service_name)}</div></div><div class="flex items-center gap-1.5 ms-2 flex-shrink-0" onclick="event.stopPropagation()"><button type="button" data-app='${appJson}' data-openurl="${_esc(openUrl)}" onclick="event.stopPropagation();_openRouteMenu(event,this)" class="pill-btn pill-btn-blue" title="${thc('tooltip', 'More')}"><i class="ph-bold ph-dots-three text-sm"></i></button><button type="button" data-app='${appJson}' onclick="handleEdit(this)" class="pill-btn pill-btn-blue" title="${thc('tooltip', 'Edit')}"><i class="ph-bold ph-pencil-simple text-sm"></i></button>${toggleBtn}</div></div><div class="space-y-2">${proto === 'http' ? httpBody : tcpBody}</div>${cfBadge}</div></div>`;
     }).join('');
 
     if (_routeViewMode === 'list') {
@@ -2568,7 +2569,7 @@ function _openRouteMenu(event, btn) {
     const openUrl  = btn.getAttribute('data-openurl') || '';
     const id       = app.id;
     const cf       = _jsArg(app.configFile || '');
-    const appJsonStr = JSON.stringify(app).replace(/'/g,'&#39;');
+    const appJsonStr = _esc(JSON.stringify(app));
     const menu = document.getElementById('routeActionsMenu');
     if (!menu) return;
 
@@ -2577,7 +2578,7 @@ function _openRouteMenu(event, btn) {
     items += `<button class="route-ctx-item" data-app='${appJsonStr}' onclick="_closeRouteMenu();cloneRoute(this)"><i class="ph-bold ph-copy"></i> ${thc('button', 'Clone')}</button>`;
     items += `<button class="route-ctx-item" onclick="_closeRouteMenu();openRouteYamlEditor(${_jsArg(id)})"><i class="ph-bold ph-code"></i> ${th('Raw YAML')}</button>`;
     items += `<div style="height:1px;background:var(--border);margin:3px 6px"></div>`;
-    items += `<button class="route-ctx-item route-ctx-danger" onclick="_closeRouteMenu();deleteRoute(${_jsArg(id)},${cf})"><i class="ph-bold ph-trash"></i> ${thc('button', 'Delete')}</button>`;
+    items += `<button class="route-ctx-item route-ctx-danger" onclick="_closeRouteMenu();deleteRoute(${_jsArg(id)},${cf},${app.enabled !== false})"><i class="ph-bold ph-trash"></i> ${thc('button', 'Delete')}</button>`;
     menu.innerHTML = items;
     menu.style.display = 'block';
 
@@ -2676,7 +2677,11 @@ async function handleEdit(btn) {
 
 let _routeViewMode = tmPref('routeViewMode');
 let _bulkMode = false;
-let _bulkSelected = new Set();
+let _bulkSelected = new Map();
+
+function _bulkKey(id, enabled) {
+    return (enabled ? 'on ' : 'off ') + id;
+}
 
 function toggleBulkMode() {
     _bulkMode = !_bulkMode;
@@ -2688,17 +2693,19 @@ function toggleBulkMode() {
     if (apps.length) { renderRouteGrid(apps); loadOverviewStats(); }
 }
 
-function toggleBulkSelect(id) {
-    if (_bulkSelected.has(id)) _bulkSelected.delete(id);
-    else _bulkSelected.add(id);
+function toggleBulkSelect(id, enabled) {
+    const key = _bulkKey(id, enabled);
+    if (_bulkSelected.has(key)) _bulkSelected.delete(key);
+    else _bulkSelected.set(key, { id, enabled });
     updateBulkBar();
-    const card = _bulkCard(id);
+    const card = _bulkCard(id, enabled);
+    const on   = _bulkSelected.has(key);
     if (card) {
         const cb = card.querySelector('.bulk-check');
-        if (cb) cb.checked = _bulkSelected.has(id);
-        card.style.outline = _bulkSelected.has(id) ? '2px solid var(--blue)' : '';
-        card.style.outlineOffset = _bulkSelected.has(id) ? '-2px' : '';
-        card.classList.toggle('tm-sel', _bulkSelected.has(id));
+        if (cb) cb.checked = on;
+        card.style.outline = on ? '2px solid var(--blue)' : '';
+        card.style.outlineOffset = on ? '-2px' : '';
+        card.classList.toggle('tm-sel', on);
     }
 }
 
@@ -2710,21 +2717,21 @@ function updateBulkBar() {
     if (count) count.textContent = t('{size} selected', { size: _bulkSelected.size });
 }
 
-function _bulkCard(id) {
-    return document.querySelector(`.route-card[data-rid="${CSS.escape(String(id))}"]`);
+function _bulkCard(id, enabled) {
+    return document.querySelector(`.route-card[data-rid="${CSS.escape(String(id))}"][data-enabled="${enabled}"]`);
 }
 
-function _bulkApp(id) {
+function _bulkApp(id, enabled) {
     const pool = window._lastRenderedApps || (typeof APP_DATA !== 'undefined' ? APP_DATA : []) || [];
-    return pool.find(a => String(a.id) === String(id)) || null;
+    return pool.find(a => String(a.id) === String(id) && (a.enabled !== false) === enabled) || null;
 }
 
 async function _bulkSetEnabled(enable) {
-    const ids = [..._bulkSelected];
-    if (!ids.length) return;
+    const picked = [..._bulkSelected.values()];
+    if (!picked.length) return;
     let changed = 0, skipped = 0, failed = 0, firstErr = '';
-    for (const id of ids) {
-        const app = _bulkApp(id);
+    for (const { id, enabled } of picked) {
+        const app = _bulkApp(id, enabled);
         if (!app || (app.provider && app.provider !== 'file')) { skipped++; continue; }
         if ((app.enabled !== false) === enable) continue;
         const result = await toggleRoute(id, !enable, true);
@@ -2733,8 +2740,8 @@ async function _bulkSetEnabled(enable) {
     }
     if (failed) {
         showToast((enable
-            ? tn('{failed} of {n} route could not be enabled.', '{failed} of {n} routes could not be enabled.', ids.length, { failed })
-            : tn('{failed} of {n} route could not be disabled.', '{failed} of {n} routes could not be disabled.', ids.length, { failed }))
+            ? tn('{failed} of {n} route could not be enabled.', '{failed} of {n} routes could not be enabled.', picked.length, { failed })
+            : tn('{failed} of {n} route could not be disabled.', '{failed} of {n} routes could not be disabled.', picked.length, { failed }))
             + (firstErr ? ' ' + firstErr : ''), 'error');
     } else if (changed) {
         showToast(enable ? tn('Enabled {n} route.', 'Enabled {n} routes.', changed) : tn('Disabled {n} route.', 'Disabled {n} routes.', changed), 'success');
@@ -2764,7 +2771,8 @@ function _routeNameList(ids, limit = 6) {
 }
 
 async function bulkDelete() {
-    const ids = [..._bulkSelected];
+    const picked = [..._bulkSelected.values()];
+    const ids    = picked.map(p => p.id);
     if (!ids.length) return;
     const pending = _routeCertOption(ids);
     const answer  = await _confirmWith({
@@ -2780,11 +2788,12 @@ async function bulkDelete() {
     const alsoCerts = answer.checked && certOpt ? certOpt.certs : null;
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
     let failed = 0, firstErr = '';
-    for (const id of ids) {
-        const cf   = _bulkCard(id)?.dataset.configfile || _bulkApp(id)?.configFile || '';
+    for (const { id, enabled } of picked) {
+        const cf   = _bulkCard(id, enabled)?.dataset.configfile || _bulkApp(id, enabled)?.configFile || '';
         const data = new FormData();
         data.append('csrf_token', csrf);
         if (cf) data.append('configFile', cf);
+        data.append('enabled', enabled ? 'true' : 'false');
         if (_activeAgent) data.append('agent_id', _activeAgent.id);
         try {
             const res  = await fetch('/delete/' + encodeURIComponent(id), { method:'POST', headers:{'X-Requested-With':'fetch'}, body: data });
@@ -3121,8 +3130,8 @@ function renderDetailPanel(app, protocol, liveRouter, liveService, entrypoints, 
         if (labelEntries.length > 0) {
             const labelRows = labelEntries.map(([k, v]) =>
                 `<div class="font-mono text-xs py-1.5 px-0" style="border-bottom:1px solid var(--border);display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start">
-                    <span style="color:var(--muted);word-break:break-all">${k.replace(/</g,'&lt;')}</span>
-                    <span style="color:var(--text);text-align:end;word-break:break-all">${String(v).replace(/</g,'&lt;')}</span>
+                    <span style="color:var(--muted);word-break:break-all">${_esc(k)}</span>
+                    <span style="color:var(--text);text-align:end;word-break:break-all">${_esc(v)}</span>
                 </div>`
             ).join('');
             labelsSection = renderDetailBlock(t('Docker Labels'), 'ph-tag', labelRows,

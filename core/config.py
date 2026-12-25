@@ -23,12 +23,22 @@ SECRET_FILE_MODE = 0o600
 
 
 def open_private(tmp_path: str, final_path: str):
-    mode = SECRET_FILE_MODE
+    mode, owner = SECRET_FILE_MODE, None
     try:
-        mode = os.stat(final_path).st_mode & 0o777 & SECRET_FILE_MODE
+        owner = os.stat(final_path)
+        mode = owner.st_mode & 0o777 & SECRET_FILE_MODE
     except OSError:
         pass
-    fd = os.open(tmp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
+    try:
+        os.unlink(tmp_path)
+    except FileNotFoundError:
+        pass
+    fd = os.open(tmp_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, mode)
+    if owner is not None and os.geteuid() == 0 and (owner.st_uid, owner.st_gid) != (0, 0):
+        try:
+            os.fchown(fd, owner.st_uid, owner.st_gid)
+        except OSError as exc:
+            logger.warning("Could not keep the owner of %s (%s)", final_path, exc)
     return os.fdopen(fd, 'w')
 
 
@@ -225,6 +235,12 @@ def _inside(real: str, base: str) -> bool:
     return real == base or real.startswith(base.rstrip(os.sep) + os.sep)
 
 
+def _is_code(real: str) -> bool:
+    app_dir = os.path.realpath(_APP_DIR)
+    return (real == app_dir or any(_inside(real, os.path.join(app_dir, d)) for d in _CODE_DIRS)
+            or (os.path.dirname(real) == app_dir and real.endswith('.py')))
+
+
 def _settings_part_problem(kind: str, part: str) -> str:
     real = os.path.realpath(part)
     for base in _KERNEL_DIRS:
@@ -237,9 +253,7 @@ def _settings_part_problem(kind: str, part: str) -> str:
             or (os.path.dirname(real) == config_dir and os.path.basename(real).startswith('.'))):
         return i18n.Message(f"{part} is one of Traefik Manager's own files",
                             lambda: gettext("%(path)s is one of Traefik Manager's own files", path=part))
-    app_dir = os.path.realpath(_APP_DIR)
-    if (real == app_dir or any(_inside(real, os.path.join(app_dir, d)) for d in _CODE_DIRS)
-            or (os.path.dirname(real) == app_dir and real.endswith('.py'))):
+    if _is_code(real):
         return i18n.Message(f"{part} is part of Traefik Manager's code",
                             lambda: gettext("%(path)s is part of Traefik Manager's code", path=part))
     if kind == 'static':
@@ -276,6 +290,12 @@ def is_safe_path(path: str) -> bool:
         return os.path.realpath(path).startswith(os.path.realpath(env.ACTIVE_CONFIG_DIR) + os.sep)
     except Exception:
         return False
+
+
+def restorable(path: str, stores=()) -> bool:
+    real = os.path.realpath(path)
+    return bool(path) and not env.is_own_state(real) and not _is_code(real) \
+        and real not in {os.path.realpath(s) for s in stores if s}
 
 
 def resolve_config_path(s: str) -> str:

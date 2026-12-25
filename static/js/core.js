@@ -428,7 +428,7 @@ function _dState(state) {
 function renderSection(title, icon, rows) {
     const rowsHtml = rows.map(([key, val, isHtml]) => {
         const displayVal = isHtml ? val
-            : `<span class="font-mono" style="color:var(--text)">${String(val).replace(/</g, '&lt;')}</span>`;
+            : `<span class="font-mono" style="color:var(--text)">${_esc(val)}</span>`;
         return `<div class="detail-key">${_esc(key)}</div><div class="detail-val">${displayVal}</div>`;
     }).join('');
     return `<div class="detail-section">
@@ -1444,7 +1444,7 @@ async function loadIpDiagnostic() {
             </div>
             <div class="flex items-center gap-2 py-2">
                 <span class="text-xs" style="color:var(--muted);min-width:120px">${th('Trusted hops')}</span>
-                <span class="text-xs font-mono" style="color:var(--text)">${d.proxy_hops}</span>
+                <span class="text-xs font-mono" style="color:var(--text)">${_esc(d.proxy_hops)}</span>
             </div>
         </div>
         <div class="text-xs font-semibold uppercase tracking-wide mb-2" style="color:var(--muted)">${th('Forwarding Headers')}</div>
@@ -1618,7 +1618,7 @@ function _renderNotifPanel() {
         const type  = n.type || 'info';
         const icon  = _NOTIF_ICONS[type] || 'ph-info';
         return `<div class="notif-item${isUnread ? ' unread' : ''}">
-            <div class="notif-icon ${type}"><i class="ph-bold ${icon}"></i></div>
+            <div class="notif-icon ${_esc(type)}"><i class="ph-bold ${icon}"></i></div>
             <div class="notif-body">
                 <div class="notif-msg">${_esc(n.msg)}</div>
                 <div class="notif-ts">${_notifRelTime(n.ts)}<span class="notif-cat">${_esc(NOTIF_CATEGORY_LABELS[n.category] || n.category || t('Config'))}</span></div>

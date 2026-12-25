@@ -27,6 +27,27 @@ None of these need to be edited by hand. Back up the entire config directory to 
 
 ---
 
+## Editing while TM runs
+
+Changes count with the next request. TM never writes over a file it cannot read, and never treats it as a new install. While the file is broken, deleted, emptied or cut off, or a line that protects the sign-in is gone, TM changes nothing and pauses its background checks.
+
+| Who | Gets |
+|---|---|
+| Signed-in browsers, `ADMIN_PASSWORD` | `503` with the reason. The container log has it too |
+| API keys, the mobile app, sign-ins with the stored password | Refused as if the key or password was wrong |
+| `/setup` | `503` |
+| Everyone, when `auth_enabled` is `false` in the file | A sign-in page until the file is repaired |
+
+| Gone or broken | To go on |
+|---|---|
+| The file, its end, or everything in it | Put it back |
+| `password_hash`, or `setup_complete`, `otp_enabled` or `oidc_enabled` that was on | Put the line back, or restart to use the file as it is |
+| A mistake in the text, or a number that is `.inf` | Correct it, no restart needed |
+
+To switch something off, set it to `false` instead of deleting its line. To delete `password_hash` and get a new password, see [Reset Password](reset-password.md#method-3-manual-reset-via-manager-yml).
+
+---
+
 ## Hand-written secrets
 
 Encrypted fields are marked **Fernet-encrypted** below. You can write any of them in plain text and TM will read the value as written. On the next start TM encrypts it in place and raises a Security notification saying it did.

@@ -2,12 +2,11 @@
 
 ## Supported Versions
 
-Only the latest release receives security fixes.
-
-| Version | Supported |
+| Version | Security fixes |
 |---------|-----------|
-| Latest  | Yes |
-| Older   | No |
+| Newest 1.x release | Yes, until three months after 2.0.0 |
+| Newest beta of 2.0.0 | Yes, with the next beta |
+| Older | No |
 
 ## Reporting a Vulnerability
 

@@ -582,8 +582,20 @@ def _git_push_agent_if_enabled(agent, action='backup'):
         logger.exception("Agent git push error")
 
 
+def _git_plain_files(listed) -> list:
+    rows = [line.split('\t', 1) for line in listed.splitlines() if '\t' in line]
+    return [name.strip() for info, name in rows if info.startswith('100')]
+
+
+def _git_holds(repo_dir, sha, candidates) -> bool:
+    return any(_git_run(['ls-tree', sha, '--', c], cwd=repo_dir)[0].strip() for c in candidates)
+
+
 def _git_show_first(repo_dir, sha, candidates):
     for c in candidates:
+        listed, _, rc = _git_run(['ls-tree', sha, '--', c], cwd=repo_dir)
+        if rc != 0 or not _git_plain_files(listed):
+            continue
         content, _, rc = _git_run(['show', f'{sha}:{c}'], cwd=repo_dir)
         if rc == 0 and content:
             return content

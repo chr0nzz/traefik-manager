@@ -2,13 +2,16 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"net"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 )
 
@@ -195,4 +198,23 @@ func (a *App) warnIfProxyTooOpen() {
 	if a.proxyTooOpen() {
 		log.Printf("The Docker socket proxy allows more than restarting Traefik. Set CONTAINERS=0, ALLOW_RESTARTS=1 and POST=1 on the proxy")
 	}
+}
+
+func writeSignalFile(path string) error {
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0o644)
+	if errors.Is(err, syscall.ELOOP) {
+		return fmt.Errorf("%s is a link, a signal file must be a regular file", path)
+	}
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	if st, err := f.Stat(); err != nil || !st.Mode().IsRegular() {
+		return fmt.Errorf("%s is not a regular file", path)
+	}
+	if err := f.Truncate(0); err != nil {
+		return err
+	}
+	_, err = f.WriteString("restart")
+	return err
 }

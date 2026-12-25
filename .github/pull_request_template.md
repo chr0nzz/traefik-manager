@@ -1,5 +1,5 @@
 > [!IMPORTANT]
-> **This PR must target the `dev` branch.** `main` only moves on releases. If the base branch above says `main`, change it to `dev` (the base dropdown next to the PR title).
+> **This PR must target `dev`** (version 2), or `v1-dev` for a fix of version 1. `main` only moves on releases. If the base branch above says `main`, change it (the base dropdown next to the PR title).
 
 ## Summary
 
@@ -27,12 +27,12 @@ For a vulnerability that is not fixed yet, stop here and report it privately: se
 
 - [ ] No secrets, tokens or keys in code, logs, responses or test data
 - [ ] New or changed routes: checked who can call them (session, API key, agent key, auth off) and tested a refused call
-- [ ] User input (paths, URLs, names, YAML) is validated on the host and in `agent/`
+- [ ] User input (paths, URLs, names, YAML) is validated on the host and on the agent
 - [ ] Compose and docs examples give only the access they need
 - [ ] Not applicable: the change cannot affect any of these
 
 ## Checklist
 
-- [ ] PR targets the `dev` branch (never `main`)
+- [ ] PR targets `dev`, or `v1-dev` for a fix of version 1 (never `main`)
 - [ ] Updated relevant docs in `docs/` if behaviour changed
 - [ ] No commented-out code or debug statements left in

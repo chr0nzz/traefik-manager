@@ -10,6 +10,15 @@ import (
 	"time"
 )
 
+func keyCount(t *testing.T, dir string) int {
+	t.Helper()
+	keys, err := newKeyStore(dir).list()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return len(keys)
+}
+
 func settleKeyStore(ks *keyStore) {
 	time.Sleep(20 * time.Millisecond)
 	ks.saveMu.Lock()
@@ -31,8 +40,8 @@ func TestKeyStoreDeleteIsNotUndoneByALastUsedSave(t *testing.T) {
 		if !ks.validate(raw) {
 			t.Fatal("a fresh key was rejected")
 		}
-		if !ks.delete(id) {
-			t.Fatal("the key could not be deleted")
+		if err := ks.delete(id); err != nil {
+			t.Fatal(err)
 		}
 		settleKeyStore(ks)
 		if newKeyStore(dir).validate(raw) {
@@ -80,7 +89,7 @@ func TestKeyStoreConcurrentUseLeavesAValidFile(t *testing.T) {
 	if len(onDisk) != 5 {
 		t.Fatalf("expected the 5 kept keys on disk, found %d", len(onDisk))
 	}
-	if n := len(newKeyStore(dir).list()); n != 5 {
+	if n := keyCount(t, dir); n != 5 {
 		t.Fatalf("a reload found %d keys", n)
 	}
 }

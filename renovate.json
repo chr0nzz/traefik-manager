@@ -4,7 +4,8 @@
     "config:recommended",
     ":dependencyDashboard"
   ],
-  "baseBranchPatterns": ["dev"],
+  "baseBranchPatterns": ["dev", "v1-dev"],
+  "ignorePaths": ["**/node_modules/**", "**/bower_components/**", "**/vendor/**", "**/examples/**", "**/__tests__/**", "**/test/**", "**/tests/**", "**/__fixtures__/**", "contract/agent-v1/**", "contract/recorder/**"],
   "labels": ["dependencies"],
   "schedule": ["before 6am on monday"],
   "prConcurrentLimit": 4,
@@ -34,9 +35,15 @@
     {
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true
+    },
+    {
+      "matchBaseBranches": ["v1-dev"],
+      "matchPackageNames": ["*"],
+      "enabled": false
     }
   ],
   "vulnerabilityAlerts": {
+    "enabled": true,
     "labels": ["dependencies", "security"],
     "schedule": ["at any time"],
     "dependencyDashboardApproval": false

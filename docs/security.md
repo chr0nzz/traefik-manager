@@ -40,6 +40,7 @@ These actions ask for the password again, plus the 2FA code when 2FA is on:
 | Action |
 |---|
 | Turn 2FA off |
+| Set 2FA up again while it is on |
 | Turn sign-in off |
 | Create an API key |
 | Add or remove an agent |
@@ -51,8 +52,8 @@ These actions ask for the password again, plus the 2FA code when 2FA is on:
 |---|---|
 | Password | Password, plus the 2FA code when 2FA is on |
 | `ADMIN_PASSWORD` | That password, no code (as at sign-in) |
-| OIDC | Not needed within 5 minutes of signing in through the provider's login page (automatic sign-in does not count). Later: **Sign in again**, or the password when password sign-in is on |
-| API key | Optional for now and checked when sent. Planned to be required from v1.17.0 |
+| OIDC | **Sign in again**: the provider asks for your login, and for 5 minutes nothing more is needed. A normal or automatic sign-in does not count. Or the password when password sign-in is on |
+| API key | Password, plus the 2FA code when 2FA is on. Refused without them since v1.17.0, and when password sign-in is off |
 | Sign-in off | Not needed |
 
 Wrong confirmations share the sign-in limits, see [Rate limiting](#rate-limiting). The API details are in [Confirmation](api.md#confirmation).
@@ -164,6 +165,7 @@ When an external provider such as Authentik, Authelia, or Keycloak already prote
 | Wrong passwords, all addresses | 30 / min, 200 / hour (`LOGIN_FAILURE_LIMIT`) |
 | Wrong 2FA codes, all addresses | 10 / min, 30 / hour (`OTP_FAILURE_LIMIT`) |
 | OIDC login initiation | 10 / min per IP |
+| OIDC callback | 30 / min per IP |
 | Password change | 10 / min per IP |
 | Backup restore | 10 / min per IP |
 | Setup connection tests (CrowdSec, git) | 10 / min per IP |

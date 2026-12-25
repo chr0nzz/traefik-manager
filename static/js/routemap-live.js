@@ -528,7 +528,7 @@ function renderPanel() {
                 const unban = cs && cs.banned && cs.id && typeof csUnban === 'function'
                     ? `<button type="button" class="rm-side-mini" data-unban="${_esc(String(cs.id))}">${_esc(t('Unban'))}</button>` : '';
                 const tag = cs && cs.banned ? `<span class="rm-tag-ban">${_esc(cs.type || 'ban')}</span>` : '';
-                live += `<li><code>${_esc(ip)}</code>${tag}<span class="rm-side-n">${n}</span>${unban}</li>`;
+                live += `<li><code>${_esc(ip)}</code>${tag}<span class="rm-side-n">${_esc(n)}</span>${unban}</li>`;
             });
             live += `</ul>`;
         }
