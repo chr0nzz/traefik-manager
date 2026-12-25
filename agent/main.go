@@ -61,6 +61,7 @@ type App struct {
 	restart    restartState
 	restarts   restartLimiter
 	rl         *perIPLimiter
+	wrongKeys  *limiterStore
 	httpClient *http.Client
 	csClient   *http.Client
 	keys       *keyStore
@@ -194,6 +195,7 @@ func main() {
 	app := &App{
 		cfg:        cfg,
 		rl:         newPerIPLimiter(cfg.RateLimit),
+		wrongKeys:  newLimiterStore(wrongKeyLimit(cfg.RateLimit)),
 		httpClient: &http.Client{Transport: transport},
 		csClient:   buildCSClient(cfg),
 		keys:       newKeyStore(cfg.BackupDir),
@@ -211,12 +213,16 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", app.healthHandler)
-	mux.Handle("/api/", app.rateLimitMiddleware(app.authMiddleware(app.bodyLimitMiddleware(http.HandlerFunc(app.router)))))
+	mux.Handle("/api/", app.apiHandler())
 
 	log.Printf("TMA v%s listening on :%s (traefik=%s, insecure-tls=%v, traefik-auth=%v, debug=%v)", Version, cfg.Port, cfg.TraefikAPIURL, cfg.TraefikInsecureSkipVerify, cfg.TraefikAPIUser != "", cfg.Debug)
 	if err := http.ListenAndServe(":"+cfg.Port, mux); err != nil {
 		log.Fatal(err)
 	}
+}
+
+func (a *App) apiHandler() http.Handler {
+	return a.authMiddleware(a.rateLimitMiddleware(a.bodyLimitMiddleware(http.HandlerFunc(a.router))))
 }
 
 func (a *App) router(w http.ResponseWriter, r *http.Request) {

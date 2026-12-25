@@ -57,6 +57,7 @@ A Linux service update that fails during the build is finished by the next `tm u
 |---|---|
 | Switch | `tm update --channel beta` or `tm update --channel stable`, also with `tm update app`. Not with `--check`, `traefik` or `crowdsec` |
 | Saved | As soon as the image tag or branch is switched, also when the update fails afterwards |
+| Beta | The beta channel is version 2 of Traefik Manager |
 | Beta installs from tm 1.16.0 or older | Run `tm update --channel beta` once, so the channel is saved |
 
 See [Beta](beta.md).

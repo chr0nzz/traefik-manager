@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/subtle"
 	"net"
 	"net/http"
@@ -10,18 +11,31 @@ import (
 	"golang.org/x/time/rate"
 )
 
+type contextKey string
+
+const mainKeyUsed contextKey = "main key"
+
 func (a *App) authMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		key := strings.TrimSpace(r.Header.Get("X-Api-Key"))
 		if key == "" {
 			key = strings.TrimSpace(strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer "))
 		}
+		ip := remoteIP(r)
+		if len(a.cfg.APIKey) < longKey && !a.wrongKeys.left(ip) {
+			tooManyRequests(w)
+			return
+		}
 		envKeyMatch := subtle.ConstantTimeCompare([]byte(key), []byte(a.cfg.APIKey)) == 1
 		if !envKeyMatch && !a.keys.validate(key) {
+			if !a.wrongKeys.allow(ip) {
+				tooManyRequests(w)
+				return
+			}
 			jsonErrorCode(w, "unauthorized", nil, "unauthorized", http.StatusUnauthorized)
 			return
 		}
-		next.ServeHTTP(w, r)
+		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), mainKeyUsed, envKeyMatch)))
 	})
 }
 
@@ -44,18 +58,39 @@ func (a *App) rateLimitMiddleware(next http.Handler) http.Handler {
 	if a.cfg.RateLimit == 0 {
 		return next
 	}
-	store := &limiterStore{
-		limiters: make(map[string]*rate.Limiter),
-		rpm:      a.cfg.RateLimit,
-	}
+	store := newLimiterStore(a.cfg.RateLimit)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ip, _, _ := net.SplitHostPort(r.RemoteAddr)
-		if !store.allow(ip) {
-			jsonErrorCode(w, "rate_limited", nil, "rate limit exceeded", http.StatusTooManyRequests)
+		if !store.allow(remoteIP(r)) {
+			tooManyRequests(w)
 			return
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+const (
+	wrongKeysPerMinute = 300
+	longKey            = 20
+)
+
+func remoteIP(r *http.Request) string {
+	ip, _, _ := net.SplitHostPort(r.RemoteAddr)
+	return ip
+}
+
+func tooManyRequests(w http.ResponseWriter) {
+	jsonErrorCode(w, "rate_limited", nil, "rate limit exceeded", http.StatusTooManyRequests)
+}
+
+func wrongKeyLimit(general int) int {
+	if general > 0 {
+		return min(general, wrongKeysPerMinute)
+	}
+	return wrongKeysPerMinute
+}
+
+func newLimiterStore(rpm int) *limiterStore {
+	return &limiterStore{limiters: make(map[string]*rate.Limiter), rpm: rpm}
 }
 
 type limiterStore struct {
@@ -67,7 +102,16 @@ type limiterStore struct {
 const maxLimiterEntries = 8192
 
 func (s *limiterStore) allow(ip string) bool {
+	return s == nil || s.of(ip).Allow()
+}
+
+func (s *limiterStore) left(ip string) bool {
+	return s == nil || s.of(ip).Tokens() >= 1
+}
+
+func (s *limiterStore) of(ip string) *rate.Limiter {
 	s.mu.Lock()
+	defer s.mu.Unlock()
 	l, ok := s.limiters[ip]
 	if !ok {
 		if len(s.limiters) >= maxLimiterEntries {
@@ -77,8 +121,7 @@ func (s *limiterStore) allow(ip string) bool {
 		l = rate.NewLimiter(rps, s.rpm)
 		s.limiters[ip] = l
 	}
-	s.mu.Unlock()
-	return l.Allow()
+	return l
 }
 
 type perIPLimiter struct{}

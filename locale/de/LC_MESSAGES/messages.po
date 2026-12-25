@@ -694,6 +694,10 @@ msgid "7 days"
 msgstr "7 Tage"
 
 #, python-format
+msgid "A TLS profile named %(name)s already exists"
+msgstr "Ein TLS-Profil namens %(name)s existiert bereits"
+
+#, python-format
 msgid ""
 "A backend host is required for %(protocol)s routes. Send targetIp (repeated "
 "per protocol, index %(index)s) or %(field)s."
@@ -739,6 +743,10 @@ msgstr ""
 "Ein Bouncer-API-Schlüssel liest {v1_decisions} und sonst nichts. "
 "{ATK_MACHINE_NOTE}"
 
+#, python-format
+msgid "A certificate resolver named %(name)s already exists"
+msgstr "Ein Zertifikats-Resolver namens %(name)s existiert bereits"
+
 msgid ""
 "A convenience list for the route form's host dropdown. It does not change "
 "your Traefik config, your TLS, or your routing - domains found in existing "
@@ -775,6 +783,10 @@ msgid "A label for the device this key belongs to."
 msgstr "Eine Bezeichnung für das Gerät, zu dem dieser Schlüssel gehört."
 
 #, python-format
+msgid "A middleware named %(name)s already exists"
+msgstr "Eine Middleware namens %(name)s existiert bereits"
+
+#, python-format
 msgid ""
 "A middleware named '%(name)s' already exists and wasn't created by the route "
 "presets. Rename or remove it first, then re-save."
@@ -793,6 +805,14 @@ msgid ""
 msgstr ""
 "Ein Personal Access Token mit Schreibzugriff auf genau dieses Repository. "
 "Wird verschlüsselt gespeichert und nach der Einrichtung nie wieder angezeigt."
+
+#, python-format
+msgid "A plugin named %(name)s already exists"
+msgstr "Ein Plugin namens %(name)s existiert bereits"
+
+#, python-format
+msgid "A provider named %(name)s already exists"
+msgstr "Ein Provider namens %(name)s existiert bereits"
 
 #. Used in the browser
 msgid ""
@@ -1651,6 +1671,10 @@ msgid ""
 msgstr ""
 "Ein Agent läuft neben Traefik auf einem entfernten Host, damit diese Instanz "
 "ihn verwalten kann. Wähle, wie du ihn installieren möchtest."
+
+#, python-format
+msgid "An entry point named %(name)s already exists"
+msgstr "Ein Entrypoint namens %(name)s existiert bereits"
 
 msgid ""
 "An overview of every router grouped by entry point, and a graph of how "
@@ -8189,6 +8213,14 @@ msgid ""
 msgstr ""
 
 msgid ""
+"Only the main key of this agent (TMA_API_KEY) can create or delete API keys. "
+"This request used an extra key."
+msgstr ""
+"Nur der Hauptschlüssel dieses Agents (TMA_API_KEY) kann API-Schlüssel "
+"erstellen oder löschen. Diese Anfrage verwendete einen zusätzlichen "
+"Schlüssel."
+
+msgid ""
 "Only turn it on if every account at your provider should have full admin "
 "access."
 msgstr ""
@@ -12154,6 +12186,12 @@ msgid ""
 "The agent URL answers with a redirect (HTTP %(status)s). Set it to the final "
 "URL, for example https:// instead of http://"
 msgstr ""
+
+#, python-format
+msgid "The agent cannot read its API key file, nothing was changed: %(detail)s"
+msgstr ""
+"Der Agent kann seine API-Schlüsseldatei nicht lesen, es wurde nichts "
+"geändert: %(detail)s"
 
 #, python-format
 msgid ""

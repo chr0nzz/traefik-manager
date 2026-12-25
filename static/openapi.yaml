@@ -140,7 +140,7 @@ components:
         required: { type: boolean, description: "A missing confirmation is refused for this caller." }
         password: { type: boolean, description: "confirm_password is accepted." }
         otp: { type: boolean, description: "confirm_otp is needed with the password." }
-        recent_sign_in: { type: boolean, description: "A sign-in within recent_seconds counts (OIDC browser sessions)." }
+        recent_sign_in: { type: boolean, description: "A new sign-in at the provider, asked for with reauth=1, counts for recent_seconds (OIDC browser sessions)." }
         recent_seconds: { type: integer, example: 300 }
         actions:
           type: array
@@ -582,7 +582,11 @@ paths:
     post:
       tags: [Authentication]
       summary: Generate TOTP secret
-      description: Generate a TOTP secret and QR code URI for scanning with an authenticator app.
+      description: Generate a TOTP secret and QR code URI for scanning with an authenticator app. Needs a confirmation while 2FA is on, the first setup does not.
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Confirmation" }
       responses:
         "200":
           description: Secret and QR URI
@@ -593,7 +597,8 @@ paths:
                 properties:
                   secret: { type: string, example: "BASE32SECRET" }
                   uri: { type: string, example: "otpauth://totp/TraefikManager?secret=..." }
-        "403": { $ref: "#/components/responses/Forbidden" }
+        "403": { $ref: "#/components/responses/ConfirmRefused" }
+        "429": { $ref: "#/components/responses/ConfirmRateLimited" }
 
   /api/auth/otp/enable:
     post:
@@ -1474,6 +1479,8 @@ paths:
               type: object
               properties:
                 configFile: { type: string }
+                agent_id: { type: string, description: Delete on this agent instead of the Host }
+                enabled: { type: boolean, description: "`true` deletes only the live route, `false` only the saved copy of a disabled route. Without it, the live route is deleted when there is one, else the disabled one" }
       responses:
         "200":
           description: Success
@@ -2320,6 +2327,8 @@ paths:
                 alpnProtocols: { type: array, items: { type: string } }
                 clientAuthType: { type: string }
                 clientAuthCAs: { type: array, items: { type: string } }
+                originalName: { type: string }
+                force: { type: boolean, description: "Rename `default` although routes rely on it." }
       responses:
         "200":
           description: Profile saved
@@ -2344,6 +2353,10 @@ paths:
         - in: query
           name: configFile
           schema: { type: string }
+        - in: query
+          name: force
+          description: Delete `default` although routes rely on it.
+          schema: { type: boolean }
       responses:
         "200":
           description: Profile deleted
@@ -2612,7 +2625,12 @@ paths:
 
           content:
             application/json:
-              schema: { type: object, properties: {ok: {type: boolean}} }
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  skipped: { type: array, items: { type: string }, description: Only present when files of the commit were left out. Their names }
+                  warning: { type: string, description: Only present with `skipped`. The text for people }
         "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
         "403": { $ref: "#/components/responses/Forbidden" }

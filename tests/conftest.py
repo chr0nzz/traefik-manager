@@ -56,6 +56,7 @@ if not hasattr(_tm_monitor, 'real_start'):
     _tm_monitor.start = lambda: False
 
 import app as tm
+from core import settings_watch
 
 EMPTY_CONFIG = "http:\n  routers: {}\n  services: {}\n"
 
@@ -63,6 +64,7 @@ EMPTY_CONFIG = "http:\n  routers: {}\n  services: {}\n"
 @pytest.fixture(autouse=True)
 def clean_config():
     DYNAMIC_PATH.write_text(EMPTY_CONFIG)
+    settings_watch.forget()
     _reset_settings()
     _reset_rate_limits()
     yield

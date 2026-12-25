@@ -164,7 +164,7 @@ To find English that never reaches a catalogue, build the pseudo catalogue, copy
 
 ## Pull requests
 
-- **Target `dev`.** `main` is the released branch; a PR against it will be asked to retarget. A check enforces this.
+- **Target `dev`** for version 2, or `v1-dev` for a fix of version 1, which this page describes. `main` only moves with releases, a check refuses pull requests against it.
 - **One concern per PR.** Small, focused PRs get reviewed and merged quickly. A large refactor mixed with a fix is hard to review and hard to revert.
 - **Say what you tested.** Especially for anything touching route or middleware saves. If you tested against a real Traefik, say which version.
 - **Host and agent parity.** If a feature works on the Host it should work when a remote agent is selected. The write path is shared, but the read path often is not - check both.
@@ -193,4 +193,4 @@ To find English that never reaches a catalogue, build the pseudo catalogue, copy
 
 `tests/test_version_sync.py` fails the build when any of them drifts, so you do not have to remember the list.
 
-Releases are cut by merging `dev` into `main`, tagging `vX.Y.Z`, and publishing a GitHub Release. The tag push builds and pushes the Docker images; **publishing** the release builds the agent binaries, so a draft release does not produce them.
+Releases of version 1 are cut by merging `v1-dev` into `main`, tagging `vX.Y.Z`, and publishing a GitHub Release. The tag push builds and pushes the Docker images; **publishing** the release builds the agent binaries, so a draft release does not produce them.

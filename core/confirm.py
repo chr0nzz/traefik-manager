@@ -26,6 +26,9 @@ ACTIONS = (
     'agent_key_create',
     'oidc_change',
 )
+REPLACE_OTP = 'otp_replace'
+SIGNED_IN_AGAIN = 'oidc_reauth'
+SIGN_IN_AGAIN_STARTED = 'oidc_reauth_started'
 CODES = (
     'confirm_required',
     'confirm_otp_required',
@@ -75,7 +78,7 @@ def _oidc_session(is_key: bool) -> bool:
 
 
 def _signed_in_recently() -> bool:
-    if session.get('oidc_silent'):
+    if session.get(SIGNED_IN_AGAIN) is not True or session.get('oidc_silent'):
         return False
     raw = session.get('login_time')
     if not isinstance(raw, str) or not raw:
@@ -151,7 +154,7 @@ def _otp_ok(code: str, secret: str) -> bool:
 
 
 def check(action: str):
-    if action not in ACTIONS:
+    if action not in ACTIONS + (REPLACE_OTP,):
         raise ValueError(action)
     if not auth_mod._auth_required():
         return None

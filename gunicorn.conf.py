@@ -1,4 +1,6 @@
 import os
+import secrets
+import tempfile
 
 
 def _int(name, default, low, high):
@@ -18,3 +20,14 @@ graceful_timeout   = _int('GUNICORN_GRACEFUL_TIMEOUT', 30, 5, 300)
 keepalive          = _int('GUNICORN_KEEPALIVE', 5, 0, 75)
 worker_connections = _int('GUNICORN_WORKER_CONNECTIONS', 200, 16, 2000)
 loglevel           = os.environ.get('GUNICORN_LOG_LEVEL', 'info')
+
+
+def on_starting(server):
+    os.environ['TM_RUN_ID'] = secrets.token_hex(16)
+
+
+def on_exit(server):
+    try:
+        os.unlink(os.path.join(tempfile.gettempdir(), f".tm-settings-seen-{os.environ['TM_RUN_ID']}.json"))
+    except (OSError, KeyError):
+        pass

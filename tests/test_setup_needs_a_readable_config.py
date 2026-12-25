@@ -6,6 +6,7 @@ import pytest
 
 import core.env as env
 import core.settings as settings_mod
+from core import settings_watch
 
 from conftest import SETTINGS_PATH
 
@@ -76,6 +77,7 @@ def test_a_healthy_settings_file_still_works(anon_client):
 
 
 def test_a_missing_settings_file_is_still_a_fresh_install(anon_client):
+    settings_watch.forget()
     _path().unlink()
     try:
         settings_mod.load_settings(fresh=True)

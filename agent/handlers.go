@@ -26,6 +26,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -289,11 +290,14 @@ func (a *App) configsWriteHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	targetPath := a.cfg.ConfigPath
 	if info, err := os.Stat(targetPath); err == nil && info.IsDir() {
-		if _, ok := safeBaseName(body.Name); !ok || !yamlFileName(body.Name) {
+		if _, ok := safeBaseName(body.Name); !ok || !yamlFileName(body.Name) || a.isPrivate(filepath.Join(targetPath, body.Name)) {
 			jsonErrorCode(w, "invalid_file_name", nil, "invalid file name", http.StatusBadRequest)
 			return
 		}
 		targetPath = filepath.Join(targetPath, body.Name)
+	} else if err == nil && a.isPrivate(targetPath) {
+		jsonErrorCode(w, "invalid_config_file", nil, "invalid config file", http.StatusBadRequest)
+		return
 	} else if body.Name != filepath.Base(targetPath) {
 		refuseOtherFile(w, targetPath, err)
 		return
@@ -337,13 +341,45 @@ func (a *App) namedConfigFile(w http.ResponseWriter, name string) (string, bool)
 	cfgPath := a.cfg.ConfigPath
 	info, err := os.Stat(cfgPath)
 	if err == nil && info.IsDir() {
-		return filepath.Join(cfgPath, name), true
-	}
-	if name != filepath.Base(cfgPath) {
+		cfgPath = filepath.Join(cfgPath, name)
+		if st, err := os.Stat(cfgPath); err != nil || !st.Mode().IsRegular() || !yamlFileName(name) {
+			jsonErrorCode(w, "invalid_config_file", nil, "invalid config file", http.StatusBadRequest)
+			return "", false
+		}
+	} else if name != filepath.Base(cfgPath) || err != nil {
 		refuseOtherFile(w, cfgPath, err)
 		return "", false
 	}
+	if a.isPrivate(cfgPath) {
+		jsonErrorCode(w, "invalid_config_file", nil, "invalid config file", http.StatusBadRequest)
+		return "", false
+	}
 	return cfgPath, true
+}
+
+func (a *App) isPrivate(path string) bool {
+	st, err := os.Stat(path)
+	for _, private := range append(acmeJSONPaths(a.cfg.ACMEJSONPath), filepath.Join(a.cfg.BackupDir, "api_keys.json")) {
+		if filepath.Clean(private) == filepath.Clean(path) {
+			return true
+		}
+		if other, bad := os.Stat(private); err == nil && bad == nil && os.SameFile(st, other) {
+			return true
+		}
+	}
+	return false
+}
+
+func readBackup(path string) ([]byte, error) {
+	f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	if st, err := f.Stat(); err != nil || !st.Mode().IsRegular() {
+		return nil, fmt.Errorf("%s is not a regular file", filepath.Base(path))
+	}
+	return io.ReadAll(f)
 }
 
 func atomicWrite(path string, data []byte) error {
@@ -365,9 +401,21 @@ func atomicWrite(path string, data []byte) error {
 	}
 	if err := os.Rename(tmp, path); err != nil {
 		os.Remove(tmp)
-		return os.WriteFile(path, data, 0o644)
+		if errors.Is(err, syscall.EBUSY) || errors.Is(err, syscall.EXDEV) {
+			return overwrite(path, data)
+		}
+		return err
 	}
 	return nil
+}
+
+func overwrite(path string, data []byte) error {
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_TRUNC|syscall.O_NOFOLLOW, 0)
+	if err != nil {
+		return err
+	}
+	_, err = f.Write(data)
+	return errors.Join(err, f.Close())
 }
 
 func (a *App) staticReadHandler(w http.ResponseWriter, r *http.Request) {
@@ -566,7 +614,7 @@ func (a *App) staticRestartHandler(w http.ResponseWriter, r *http.Request) {
 			jsonErrorCode(w, "signal_file_missing", nil, "SIGNAL_FILE_PATH not configured", http.StatusBadRequest)
 			return
 		}
-		if err := os.WriteFile(a.cfg.SignalFilePath, []byte("restart"), 0o644); err != nil {
+		if err := writeSignalFile(a.cfg.SignalFilePath); err != nil {
 			jsonErrorCode(w, "signal_file_write_failed", map[string]any{"detail": err.Error()}, "failed to write signal file: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
@@ -1353,7 +1401,7 @@ func (a *App) restoreHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	bakPath := filepath.Join(a.backupDir(), filename)
-	data, err := os.ReadFile(bakPath)
+	data, err := readBackup(bakPath)
 	if err != nil {
 		jsonErrorCode(w, "backup_unreadable", map[string]any{"detail": err.Error()}, "cannot read backup: "+err.Error(), http.StatusNotFound)
 		return
@@ -1390,6 +1438,10 @@ func (a *App) restoreHandler(w http.ResponseWriter, r *http.Request) {
 			dest = cfgPath
 		}
 	}
+	if a.isPrivate(dest) {
+		jsonErrorCode(w, "invalid_config_file", nil, "invalid config file", http.StatusBadRequest)
+		return
+	}
 	a.cfgMu.Lock()
 	defer a.cfgMu.Unlock()
 	if err := a.createFileBak(dest, origName); err != nil {
@@ -1410,7 +1462,8 @@ func (a *App) restoreCertStore(w http.ResponseWriter, r *http.Request, path stri
 		jsonErrorCode(w, "acme_needs_restart", nil, "no RESTART_METHOD is configured on this agent, and Traefik only reads acme.json at startup", http.StatusForbidden)
 		return
 	}
-	if trimmed := bytes.TrimSpace(data); len(trimmed) > 0 && !json.Valid(trimmed) {
+	var resolvers map[string]any
+	if trimmed := bytes.TrimSpace(data); len(trimmed) > 0 && (json.Unmarshal(trimmed, &resolvers) != nil || resolvers == nil) {
 		jsonErrorCode(w, "backup_not_json", nil, "this backup is not valid JSON, nothing was restored", http.StatusBadRequest)
 		return
 	}
@@ -2306,53 +2359,50 @@ type gitRestoreItem struct {
 	dest     string
 }
 
-func (a *App) gitRestoreTargets(repoDir, sha string) ([]gitRestoreItem, bool) {
-	listed, _, rc := a.gitRun([]string{"ls-tree", "-r", "--name-only", sha}, repoDir)
+func (a *App) gitRestoreTargets(repoDir, sha string) (items []gitRestoreItem, skipped []string, found bool) {
+	listed, _, rc := a.gitRun([]string{"ls-tree", "-r", sha}, repoDir)
 	if rc != 0 {
-		return nil, false
+		return nil, nil, false
 	}
 	var paths []string
-	inCommit := map[string]bool{}
+	plain := map[string]bool{}
 	for _, line := range strings.Split(listed, "\n") {
-		if line = strings.TrimSpace(line); line != "" {
-			paths = append(paths, line)
-			inCommit[line] = true
+		info, name, ok := strings.Cut(line, "\t")
+		if name = strings.TrimSpace(name); ok && name != "" {
+			paths = append(paths, name)
+			plain[name] = strings.HasPrefix(info, "100")
 		}
 	}
-	first := func(names ...string) string {
+	add := func(dest string, names ...string) {
+		held := false
 		for _, name := range names {
-			if inCommit[name] {
-				return name
+			regular, ok := plain[name]
+			if held = held || ok; regular && !a.isPrivate(dest) {
+				items = append(items, gitRestoreItem{repoPath: name, dest: dest})
+				return
 			}
 		}
-		return ""
+		if held {
+			skipped = append(skipped, filepath.Base(dest))
+		}
 	}
-	var items []gitRestoreItem
 	cfgPath := a.cfg.ConfigPath
 	if info, err := os.Stat(cfgPath); err == nil && info.IsDir() {
 		for _, p := range paths {
-			if !strings.HasPrefix(p, "dynamic/") {
-				continue
+			name, dynamic := strings.CutPrefix(p, "dynamic/")
+			if _, ok := safeBaseName(name); dynamic && ok && dynamicConfigName(name) {
+				add(filepath.Join(cfgPath, name), p)
 			}
-			name := strings.TrimPrefix(p, "dynamic/")
-			if _, ok := safeBaseName(name); !ok || !dynamicConfigName(name) {
-				continue
-			}
-			items = append(items, gitRestoreItem{repoPath: p, dest: filepath.Join(cfgPath, name)})
 		}
 	} else if cfgPath != "" {
 		base := filepath.Base(cfgPath)
-		if src := first("dynamic/"+base, base); src != "" {
-			items = append(items, gitRestoreItem{repoPath: src, dest: cfgPath})
-		}
+		add(cfgPath, "dynamic/"+base, base)
 	}
 	if a.cfg.StaticConfigPath != "" {
 		base := filepath.Base(a.cfg.StaticConfigPath)
-		if src := first("static/"+base, base); src != "" {
-			items = append(items, gitRestoreItem{repoPath: src, dest: a.cfg.StaticConfigPath})
-		}
+		add(a.cfg.StaticConfigPath, "static/"+base, base)
 	}
-	return items, true
+	return items, skipped, true
 }
 
 func (a *App) gitRestoreHandler(w http.ResponseWriter, r *http.Request, sha string) {
@@ -2367,13 +2417,17 @@ func (a *App) gitRestoreHandler(w http.ResponseWriter, r *http.Request, sha stri
 		jsonErrorCode(w, "git_not_initialized", nil, "git repo not initialized", http.StatusBadRequest)
 		return
 	}
-	items, found := a.gitRestoreTargets(repoDir, sha)
+	items, skipped, found := a.gitRestoreTargets(repoDir, sha)
 	if !found {
 		jsonErrorCode(w, "commit_not_found", nil, "commit not found", http.StatusNotFound)
 		return
 	}
 	if len(items) == 0 {
-		jsonErrorCode(w, "commit_no_configs", nil, "the commit holds no config files for this agent", http.StatusNotFound)
+		var params map[string]any
+		if len(skipped) > 0 {
+			params = map[string]any{"skipped": skipped}
+		}
+		jsonErrorCode(w, "commit_no_configs", params, "the commit holds no config files for this agent", http.StatusNotFound)
 		return
 	}
 	if _, err := a.createBackup(); err != nil {
@@ -2395,7 +2449,12 @@ func (a *App) gitRestoreHandler(w http.ResponseWriter, r *http.Request, sha stri
 			return
 		}
 	}
-	jsonOK(w, map[string]any{"ok": true, "restored": len(items)})
+	out := map[string]any{"ok": true, "restored": len(items)}
+	if len(skipped) > 0 {
+		out["skipped"] = skipped
+		out["warning"] = "Not restored: " + strings.Join(skipped, ", ")
+	}
+	jsonOK(w, out)
 }
 
 func acmeJSONPaths(raw string) []string {
@@ -4048,7 +4107,7 @@ func (a *App) restartAfterCertChange(r *http.Request) bool {
 		if a.cfg.SignalFilePath == "" {
 			return false
 		}
-		return os.WriteFile(a.cfg.SignalFilePath, []byte("restart"), 0o644) == nil
+		return writeSignalFile(a.cfg.SignalFilePath) == nil
 	case "socket", "proxy":
 		if err := a.dockerPreflight(r.Context()); err != nil {
 			a.failuref("restart", "Traefik restart after a certificate change failed: %v", err)

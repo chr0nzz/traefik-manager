@@ -34,6 +34,10 @@ Page routes (everything outside `/api/`) still redirect to `/login` as a browser
 Before v1.10.1, `/api/` paths also redirected to `/login`, which returned the login page's HTML with status `200`. Clients could not distinguish "logged out" from "no data". If you parsed those responses, switch to checking for `401`.
 :::
 
+### Names in use
+
+A new or renamed middleware, service or TLS profile, a renamed entry point, resolver, plugin or provider, and a disabled route that is switched on answer `409` when another one has that name. Nothing is replaced.
+
 ### Language of error messages
 
 `error` and `message` texts are for people, so a browser session gets them in the interface language: the saved language setting, else the browser's `Accept-Language`, else English.
@@ -51,6 +55,7 @@ These actions take a confirmation in the JSON body of the same request:
 | Action | Endpoint |
 |---|---|
 | Turn 2FA off | [`POST /api/auth/otp/disable`](#post-api-auth-otp-disable) |
+| Set 2FA up again while it is on | [`POST /api/auth/otp/setup`](#post-api-auth-otp-setup) |
 | Turn sign-in off | [`POST /api/auth/toggle`](#post-api-auth-toggle) with `auth_enabled: false` |
 | Create an API key | [`POST /api/auth/apikey/generate`](#post-api-auth-apikey-generate) |
 | Add an agent | [`POST /api/agents`](#post-api-agents) |
@@ -71,7 +76,7 @@ These actions take a confirmation in the JSON body of the same request:
 | Caller | Without a confirmation |
 |---|---|
 | Browser session, password sign-in | Refused |
-| Browser session, OIDC sign-in | Accepted within 5 minutes of signing in. Later: sign in again, or send the password when password sign-in is on |
+| Browser session, OIDC sign-in | Accepted within 5 minutes of a sign-in started at `/auth/oidc/login?reauth=1`, which asks the provider for a new login. Or send the password when password sign-in is on |
 | API key | Refused since v1.17.0. With password sign-in off it cannot confirm (`confirm_unavailable`) |
 | Sign-in off | Accepted, nothing to confirm |
 
@@ -291,6 +296,7 @@ Delete a route by ID. Accepts `application/x-www-form-urlencoded`. Removes the r
 | `route_id` | Route ID (path) |
 | `configFile` | Config file basename (body, multi-config only) |
 | `agent_id` | Delete on this agent instead of the Host (body) |
+| `enabled` | `true` deletes only the live route, `false` only the saved copy of a disabled route (body). `404` when that one does not exist. Without it, the live route is deleted when there is one, else the disabled one |
 
 ---
 
@@ -935,7 +941,9 @@ List all `tls.options` profiles from every mounted config file.
 
 ### `POST /api/tls-options`
 
-Pass `originalName` to rename a profile, which moves every router using it to the new name.
+Pass `originalName` to rename a profile, which moves every router using it to the new name. `409` when the new name is taken in any config file.
+
+Renaming or deleting `default` answers `409` with `needsConfirm`, `covers` (the routes without a profile of their own) and `clientCertificates` while routes rely on it. Repeat with `force: true` (`force=true` in the query of a delete) to go on.
 
 Create or update a TLS options profile. JSON body. Only the fields that are sent and differ from the stored profile change: a field that is not sent keeps its value, an empty one is removed, and settings that are not in the table below (e.g. `disableSessionTickets`) are kept. `clientAuthType: NoClientCert` removes the `clientAuth` block, and `clientAuth` with only `caFiles` keeps that form. `400` without a `name`, for an unknown TLS version, cipher suite, curve or client auth type, and for a minimum above the maximum.
 
@@ -962,6 +970,7 @@ still uses it, with `inUseBy` naming the routers.
 | Query param | Description |
 |---|---|
 | `configFile` | Config file basename (multi-config only) |
+| `force` | `true` deletes `default` although routes rely on it |
 
 ---
 
@@ -987,7 +996,7 @@ Config files that share a name carry their folder in the backup name, for exampl
 
 ### `POST /api/restore/{filename}`
 
-Restore configuration from a backup file. Rate-limited to 10/min. The current file is backed up first. `404` if the backup is missing, `400` if its name matches no loaded config file or the static config.
+Restore configuration from a backup file. Rate-limited to 10/min. The current file is backed up first. `404` if the backup is missing, `400` if its name matches no loaded config file or the static config, or if that file is one of Traefik Manager's own files or a certificate store, also behind a link. Other linked config files are written through the link. An `acme.json` backup must hold a certificate store, else `400`.
 
 ---
 
@@ -1079,7 +1088,7 @@ The diffstat plus the old and new content of every file in that commit, which is
 
 ### `POST /api/backup/git/restore/{sha}`
 
-Restore the config from a commit. On the Host, every config file and the static config are backed up locally first; on an agent the files are pushed back through the agent instead.
+Restore the config from a commit. On the Host, every config file and the static config are backed up locally first. A config file that is a link becomes a regular file, the file it pointed to is not changed. On an agent the files are pushed back through the agent instead. Traefik Manager's own files, certificate stores and links in the commit are left out: `skipped` names them, `warning` is the text for people. `400` when nothing else is configured.
 
 ---
 
@@ -1313,7 +1322,7 @@ Check whether TOTP is enabled.
 
 ### `POST /api/auth/otp/setup`
 
-Generate a TOTP secret and QR code URI for scanning with an authenticator app. Returns `secret` and `uri`.
+Generate a TOTP secret and QR code URI for scanning with an authenticator app. Returns `secret` and `uri`. The first setup needs no [confirmation](#confirmation), another one while 2FA is on does.
 
 ---
 
@@ -1361,7 +1370,7 @@ List active API keys. Full keys are never returned after generation.
 | `required` | A missing confirmation is refused for this caller |
 | `password` | `confirm_password` is accepted |
 | `otp` | `confirm_otp` is needed with the password |
-| `recent_sign_in` | A sign-in within `recent_seconds` counts (OIDC browser sessions) |
+| `recent_sign_in` | A new sign-in at the provider, asked for with `reauth=1`, counts for `recent_seconds` (OIDC browser sessions) |
 | `actions` | Actions that take a confirmation |
 
 ---
@@ -1716,7 +1725,7 @@ follow automatically.
 
 `type` is `loadBalancer`, `weighted`, `mirroring` or `failover`. For `mirroring` use `percent`
 instead of `weight`; the first backend is the one that serves. `failover` takes exactly two
-backends and refuses a third with `400`. Pass `originalName` to rename a managed service, which
+backends and refuses a third with `400`. Pass `originalName` to edit or rename a service, empty for a new one: a taken name is then refused with `409`. Without the field, a service with that name and type is updated. A rename
 moves its children with it, along with every router and parent service that referenced the old
 name, across all config files. `configFile` picks the file for a new service; an existing service is
 always rewritten in the file it already lives in.

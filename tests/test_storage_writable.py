@@ -246,3 +246,13 @@ def test_a_missing_static_file_falls_back_to_its_directory(storage, tmp_path, mo
         os.chmod(appdir, 0o755)
     assert [label for label, _p, _e in bad] == ['Static config'], \
         'creating a file that does not exist yet needs the directory writable'
+
+
+def test_the_static_config_banner_sits_inside_the_page_area():
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, 'templates', 'index.html'), encoding='utf-8') as fh:
+        html = fh.read()
+    assert html.count('id="staticSetupBanner"') == 1
+    before, after = html.split('id="staticSetupBanner"')
+    assert '<main' in before and '</main>' not in before and '</main>' in after
+    assert "include 'tabs/" not in before

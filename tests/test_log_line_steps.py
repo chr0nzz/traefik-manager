@@ -76,32 +76,32 @@ def test_bad_steps_are_refused(value, err):
 
 
 def test_defaults_are_unchanged():
-    assert settings_mod._load_settings(b'domains: [example.com]\n')['log_line_steps'] == DEFAULT
+    assert settings_mod._parse_settings(b'domains: [example.com]\n')[0]['log_line_steps'] == DEFAULT
     assert settings_mod.load_settings()['log_line_steps'] == DEFAULT
     assert settings_mod.log_line_cap() == 1000
 
 
 def test_env_seeds_the_steps(monkeypatch):
     monkeypatch.setenv('LOG_LINE_STEPS', '50000,5000,10000,25000')
-    assert settings_mod._load_settings(b'domains: [example.com]\n')['log_line_steps'] == [5000, 10000, 25000, 50000]
+    assert settings_mod._parse_settings(b'domains: [example.com]\n')[0]['log_line_steps'] == [5000, 10000, 25000, 50000]
 
 
 @pytest.mark.parametrize('raw', ['1,2,3', '0,1,2,3', '1,2,3,99999', 'a,b,c,d', '1,1,2,3'])
 def test_a_bad_env_value_falls_back_to_defaults(monkeypatch, raw):
     monkeypatch.setenv('LOG_LINE_STEPS', raw)
-    assert settings_mod._load_settings(b'domains: [example.com]\n')['log_line_steps'] == DEFAULT
+    assert settings_mod._parse_settings(b'domains: [example.com]\n')[0]['log_line_steps'] == DEFAULT
 
 
 def test_the_saved_value_wins_over_env(monkeypatch):
     monkeypatch.setenv('LOG_LINE_STEPS', '5000,10000,25000,50000')
     blob = b'domains: [example.com]\nlog_line_steps: [10, 20, 30, 40]\n'
-    assert settings_mod._load_settings(blob)['log_line_steps'] == [10, 20, 30, 40]
+    assert settings_mod._parse_settings(blob)[0]['log_line_steps'] == [10, 20, 30, 40]
 
 
 @pytest.mark.parametrize('stored', ['[1, 2, 3]', '[0, 1, 2, 3]', '[1, 2, 3, 70000]', 'nope', '[1, 1, 2, 3]'])
 def test_a_bad_stored_value_falls_back_to_defaults(stored):
     blob = ('domains: [example.com]\nlog_line_steps: %s\n' % stored).encode()
-    assert settings_mod._load_settings(blob)['log_line_steps'] == DEFAULT
+    assert settings_mod._parse_settings(blob)[0]['log_line_steps'] == DEFAULT
 
 
 def test_save_endpoint_stores_sorted_steps(client):

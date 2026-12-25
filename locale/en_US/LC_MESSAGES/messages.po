@@ -642,6 +642,10 @@ msgid "7 days"
 msgstr ""
 
 #, python-format
+msgid "A TLS profile named %(name)s already exists"
+msgstr ""
+
+#, python-format
 msgid ""
 "A backend host is required for %(protocol)s routes. Send targetIp (repeated "
 "per protocol, index %(index)s) or %(field)s."
@@ -677,6 +681,10 @@ msgid ""
 "A bouncer API key reads {v1_decisions} and nothing else. {ATK_MACHINE_NOTE}"
 msgstr ""
 
+#, python-format
+msgid "A certificate resolver named %(name)s already exists"
+msgstr ""
+
 msgid ""
 "A convenience list for the route form's host dropdown. It does not change "
 "your Traefik config, your TLS, or your routing - domains found in existing "
@@ -703,6 +711,10 @@ msgid "A label for the device this key belongs to."
 msgstr ""
 
 #, python-format
+msgid "A middleware named %(name)s already exists"
+msgstr ""
+
+#, python-format
 msgid ""
 "A middleware named '%(name)s' already exists and wasn't created by the route "
 "presets. Rename or remove it first, then re-save."
@@ -715,6 +727,14 @@ msgstr ""
 msgid ""
 "A personal access token with write access to that one repository. Stored "
 "encrypted, and never shown again after setup."
+msgstr ""
+
+#, python-format
+msgid "A plugin named %(name)s already exists"
+msgstr ""
+
+#, python-format
+msgid "A provider named %(name)s already exists"
 msgstr ""
 
 #. Used in the browser
@@ -1481,6 +1501,10 @@ msgstr ""
 msgid ""
 "An agent runs beside Traefik on a remote host so this instance can manage "
 "it. Pick how you want to install it."
+msgstr ""
+
+#, python-format
+msgid "An entry point named %(name)s already exists"
 msgstr ""
 
 msgid ""
@@ -7509,6 +7533,11 @@ msgid ""
 msgstr ""
 
 msgid ""
+"Only the main key of this agent (TMA_API_KEY) can create or delete API keys. "
+"This request used an extra key."
+msgstr ""
+
+msgid ""
 "Only turn it on if every account at your provider should have full admin "
 "access."
 msgstr ""
@@ -11120,6 +11149,10 @@ msgstr ""
 msgid ""
 "The agent URL answers with a redirect (HTTP %(status)s). Set it to the final "
 "URL, for example https:// instead of http://"
+msgstr ""
+
+#, python-format
+msgid "The agent cannot read its API key file, nothing was changed: %(detail)s"
 msgstr ""
 
 #, python-format

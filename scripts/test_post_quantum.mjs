@@ -107,6 +107,40 @@ const run = async () => {
     store.pqLines = '1e3';
     check(dctx.lines() === 5000, 'a tampered value falls back', dctx.lines());
 
+{
+    const grid = { card: '', querySelector: () => (grid.card ? { remove() { grid.card = ''; } } : null), insertAdjacentHTML(_at, html) { grid.card = html; } };
+    const store = {}, prefs = {};
+    let reply = null;
+    const tls = { tlsCurve: 'X25519MLKEM768' };
+    const reads = (lines, more = {}) => { reply = async () => ({ ok: true, json: async () => ({ lines, ...more }) }); };
+    const c = vm.createContext({
+        document: { getElementById: () => grid }, Date, Promise,
+        t: s => s, th: s => s, tc: (_c, s) => s, thc: (_c, s) => s, tn: s => s, tmHtml: s => s, tmDigits: String, _esc: String, _sdNum: String, _sdFlag: () => '', SD_SEP: ' ',
+        tmPref: k => prefs[k], tmSetPref: (k, v) => { prefs[k] = v; }, LG_LINE_STEPS: [100, 1000],
+        tabCacheGet: k => store[k] || null, tabCachePut: (k, v) => { store[k] = JSON.parse(JSON.stringify(v)); },
+        agentFetch: () => reply(), parseLogLine: l => (l === 'tls' ? tls : {}), pqShare: pq.pqShare,
+    });
+    const src = readFileSync(join(root, 'static', 'js', 'dashboard.js'), 'utf8');
+    vm.runInContext(src.slice(src.indexOf('const SD_PQ_TTL'), src.indexOf('function _sdGo(')), c);
+    const again = async (next) => { next(); await vm.runInContext('_sdPq.at = 1; _sdPqLoad()', c); return grid.card; };
+
+    check(await again(() => reads(['http'])) === '', 'no card on an install that never had a TLS request', grid.card);
+    check((await again(() => reads(['tls', 'http']))).includes('100%'), 'a TLS request brings the card', grid.card);
+    check((await again(() => reads(['http']))).includes('No TLS request in this window.'), 'the card stays without TLS requests in the lines', grid.card);
+    check(grid.card.includes('pqlines=100') && grid.card.includes('>-<'), 'with the choice of lines and no percentage', grid.card);
+    await again(() => reads(['tls']));
+    for (const [what, fail] of [['an error', () => { reply = async () => ({ ok: false, json: async () => ({ error: 'busy' }) }); }],
+        ['an answer that is no JSON', () => { reply = async () => ({ ok: true, json: async () => { throw new Error('x'); } }); }],
+        ['a lost connection', () => { reply = async () => { throw new Error('x'); }; }]]) {
+        check((await again(fail)).includes('100%'), `the card stays after ${what}`, grid.card);
+        await vm.runInContext('_sdPqPaint()', c);
+        check(grid.card.includes('100%'), `and when it is drawn again after ${what}`, grid.card);
+    }
+    await again(() => reads(['http']));
+    vm.runInContext("_sdPq = { key: null, at: 0, share: null, lines: 0, busy: false }; _sdPqPaint()", c);
+    check(grid.card.includes('No TLS request in this window.'), 'the card is there after a reload', grid.card);
+}
+
     if (fails) process.exit(1);
     console.log('post-quantum: all checks passed');
 };

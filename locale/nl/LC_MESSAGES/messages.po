@@ -687,6 +687,10 @@ msgid "7 days"
 msgstr "7 dagen"
 
 #, python-format
+msgid "A TLS profile named %(name)s already exists"
+msgstr "Er bestaat al een TLS-profiel met de naam %(name)s"
+
+#, python-format
 msgid ""
 "A backend host is required for %(protocol)s routes. Send targetIp (repeated "
 "per protocol, index %(index)s) or %(field)s."
@@ -732,6 +736,10 @@ msgstr ""
 "Een bouncer-API-sleutel leest {v1_decisions} en verder niets. "
 "{ATK_MACHINE_NOTE}"
 
+#, python-format
+msgid "A certificate resolver named %(name)s already exists"
+msgstr "Er bestaat al een certificaatresolver met de naam %(name)s"
+
 msgid ""
 "A convenience list for the route form's host dropdown. It does not change "
 "your Traefik config, your TLS, or your routing - domains found in existing "
@@ -767,6 +775,10 @@ msgid "A label for the device this key belongs to."
 msgstr "Een label voor het apparaat waar deze sleutel bij hoort."
 
 #, python-format
+msgid "A middleware named %(name)s already exists"
+msgstr "Er bestaat al een middleware met de naam %(name)s"
+
+#, python-format
 msgid ""
 "A middleware named '%(name)s' already exists and wasn't created by the route "
 "presets. Rename or remove it first, then re-save."
@@ -785,6 +797,14 @@ msgid ""
 msgstr ""
 "Een persoonlijk toegangstoken met schrijfrechten op die ene repository. "
 "Versleuteld opgeslagen en na de installatie nooit meer getoond."
+
+#, python-format
+msgid "A plugin named %(name)s already exists"
+msgstr "Er bestaat al een plug-in met de naam %(name)s"
+
+#, python-format
+msgid "A provider named %(name)s already exists"
+msgstr "Er bestaat al een provider met de naam %(name)s"
 
 #. Used in the browser
 msgid ""
@@ -1637,6 +1657,10 @@ msgid ""
 msgstr ""
 "Een agent draait naast Traefik op een externe host, zodat deze instantie hem "
 "kan beheren. Kies hoe je hem wilt installeren."
+
+#, python-format
+msgid "An entry point named %(name)s already exists"
+msgstr "Er bestaat al een entrypoint met de naam %(name)s"
 
 msgid ""
 "An overview of every router grouped by entry point, and a graph of how "
@@ -8144,6 +8168,13 @@ msgid ""
 msgstr ""
 
 msgid ""
+"Only the main key of this agent (TMA_API_KEY) can create or delete API keys. "
+"This request used an extra key."
+msgstr ""
+"Alleen de hoofdsleutel van deze agent (TMA_API_KEY) kan API-sleutels "
+"aanmaken of verwijderen. Dit verzoek gebruikte een extra sleutel."
+
+msgid ""
 "Only turn it on if every account at your provider should have full admin "
 "access."
 msgstr ""
@@ -12096,6 +12127,12 @@ msgid ""
 "The agent URL answers with a redirect (HTTP %(status)s). Set it to the final "
 "URL, for example https:// instead of http://"
 msgstr ""
+
+#, python-format
+msgid "The agent cannot read its API key file, nothing was changed: %(detail)s"
+msgstr ""
+"De agent kan zijn API-sleutelbestand niet lezen, er is niets gewijzigd: "
+"%(detail)s"
 
 #, python-format
 msgid ""
