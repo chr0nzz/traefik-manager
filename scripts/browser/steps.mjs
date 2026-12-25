@@ -37,8 +37,8 @@ export async function* steps(page, agent) {
         if (HEAVY[tab]) await page.until(HEAVY[tab]);
     }
 
-    yield await step('routes, list', "switchTab('services'); toggleRouteView()");
-    yield await step('routes, cards', 'toggleRouteView()');
+    yield await step('routes, list', "switchTab('services'); if (_routeViewMode === 'grid') toggleRouteView()");
+    yield await step('routes, cards', "if (_routeViewMode !== 'grid') toggleRouteView()");
     yield await step('route details', "openRouteDetailFromCard(document.querySelector('.route-card'))");
     yield await step('route menu', "closeRouteDetail(); const b = document.querySelector('.route-card [data-openurl]'); _openRouteMenu({ stopPropagation() {} }, b)");
     yield await step('raw editor', "_closeRouteMenu(); openRouteYamlEditor(document.querySelector('.route-card').dataset.rid)");
@@ -55,8 +55,8 @@ export async function* steps(page, agent) {
     yield await step('password question', "_tmAskConfirmation({ error: 'x', confirm: { password: true, otp: true } }, async () => null)");
     await js("document.getElementById('tmConfirmCancel').click()");
 
-    yield await step('middlewares, list', "switchTab('middlewares'); toggleMwView()");
-    yield await step('middlewares, cards', 'toggleMwView()');
+    yield await step('middlewares, list', "switchTab('middlewares'); if (_mwViewMode === 'grid') toggleMwView()");
+    yield await step('middlewares, cards', "if (_mwViewMode !== 'grid') toggleMwView()");
     yield await step('middleware details', "openMwDetail(document.querySelector('.mw-card'))");
     yield await step('edit a middleware', "closeMwDetail(); await handleMwEdit(document.querySelector('.mw-card [data-mw][onclick*=handleMwEdit]'))");
     yield await step('add a middleware', 'closeMwModal(); openMwModal()');
@@ -67,8 +67,8 @@ export async function* steps(page, agent) {
     yield await step('new template', 'await openTemplateEditor(null)');
     await js('closeTemplatesPanel()');
 
-    yield await step('services, list', "switchTab('live'); toggleSvcView()");
-    yield await step('services, cards', 'toggleSvcView()');
+    yield await step('services, list', "switchTab('live'); if (_svcViewMode === 'grid') toggleSvcView()");
+    yield await step('services, cards', "if (_svcViewMode !== 'grid') toggleSvcView()");
     yield await step('service details', 'openSvcDetail(0)');
     yield await step('add a service', 'closeSvcDetail(); await openServiceModal()');
     yield await step('edit a service', "closeServiceModal(); await openServiceModal(_allServices.find(s => (s.provider || '') === 'file' && s.loadBalancer))");
