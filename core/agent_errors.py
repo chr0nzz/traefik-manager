@@ -10,6 +10,8 @@ MESSAGES = {
     'invalid_since': lambda p: gettext('since must be a non-negative integer'),
     'name_required': lambda p: gettext('Name is required'),
     'key_create_failed': lambda p: gettext('Failed to create key: %(detail)s', detail=p['detail']),
+    'keys_unreadable': lambda p: gettext('The agent cannot read its API key file, nothing was changed: %(detail)s', detail=p['detail']),
+    'main_key_required': lambda p: gettext('Only the main key of this agent (TMA_API_KEY) can create or delete API keys. This request used an extra key.'),
     'key_not_found': lambda p: gettext('Key not found'),
     'not_found': lambda p: gettext('Not found'),
     'router_name_required': lambda p: gettext('Router name is required'),

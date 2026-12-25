@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/subtle"
 	"net"
 	"net/http"
@@ -9,6 +10,10 @@ import (
 
 	"golang.org/x/time/rate"
 )
+
+type contextKey string
+
+const mainKeyUsed contextKey = "main key"
 
 func (a *App) authMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -21,7 +26,7 @@ func (a *App) authMiddleware(next http.Handler) http.Handler {
 			jsonErrorCode(w, "unauthorized", nil, "unauthorized", http.StatusUnauthorized)
 			return
 		}
-		next.ServeHTTP(w, r)
+		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), mainKeyUsed, envKeyMatch)))
 	})
 }
 
