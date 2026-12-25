@@ -93,9 +93,10 @@ def _session(ip='127.0.0.1', **values):
     return c
 
 
-def _oidc_session(age_seconds):
+def _oidc_session(age_seconds, **values):
     when = datetime.now(timezone.utc) - timedelta(seconds=age_seconds)
-    return _session(auth_method='oidc', oidc_email='a@example.com', login_time=when.isoformat())
+    return _session(**dict({'auth_method': 'oidc', 'oidc_email': 'a@example.com', 'login_time': when.isoformat(),
+                            'oidc_reauth': True}, **values))
 
 
 def _keyed(ip='127.0.0.1'):
@@ -235,6 +236,48 @@ def test_oidc_sessions_with_an_old_sign_in_must_sign_in_again(oidc_only, world, 
     body = _refused(_call(_oidc_session(confirm_mod.RECENT_SECONDS + 60), action), 'confirm_required')
     assert body['confirm']['recent_sign_in'] is True and body['confirm']['password'] is False
     assert _state(world) == before
+
+
+@pytest.mark.parametrize('marks', [{'oidc_reauth': None}, {'oidc_reauth': None, 'oidc_reauth_started': 1},
+                                   {'oidc_silent': True}])
+@pytest.mark.parametrize('action', ALL)
+def test_only_a_new_sign_in_that_was_asked_for_confirms(oidc_only, world, action, marks):
+    before = _state(world)
+    if marks.get('oidc_reauth_started'):
+        marks = dict(marks, oidc_reauth_started=int(time.time()))
+    _refused(_call(_oidc_session(5, **marks), action), 'confirm_required')
+    assert _state(world) == before
+
+
+def _replace(c, **confirmation):
+    r = c.post('/api/auth/otp/setup', json=confirmation, headers={'X-CSRF-Token': 'testtoken'})
+    if r.status_code != 200:
+        return r
+    code = pyotp.TOTP(r.get_json()['secret']).now()
+    return c.post('/api/auth/otp/enable', json={'code': code}, headers={'X-CSRF-Token': 'testtoken'})
+
+
+def test_the_first_two_factor_setup_needs_no_confirmation(world):
+    assert _replace(_session()).status_code == 200
+    assert settings_mod.load_settings()['otp_enabled'] is True
+
+
+def test_two_factor_is_set_up_again_with_the_confirmation_of_switching_it_off(two_factor, world):
+    _refused(_replace(_session()), 'confirm_required')
+    _refused(_replace(_session(), confirm_password=CONFIRM_PASSWORD), 'confirm_otp_required')
+    _refused(_replace(_session(), confirm_password=CONFIRM_PASSWORD, confirm_otp=_wrong_code(two_factor)), 'confirm_invalid')
+    assert settings_mod.load_settings()['otp_secret'] == two_factor
+    assert _replace(_session(), confirm_password=CONFIRM_PASSWORD, confirm_otp=pyotp.TOTP(two_factor).now()).status_code == 200
+    assert settings_mod.load_settings()['otp_secret'] != two_factor
+
+
+def test_a_setup_from_before_two_factor_was_on_is_not_finished(world):
+    c = _session()
+    started = c.post('/api/auth/otp/setup', headers={'X-CSRF-Token': 'testtoken'}).get_json()['secret']
+    settings_mod.update_settings(otp_enabled=True, otp_secret='JBSWY3DPEHPK3PXP')
+    r = c.post('/api/auth/otp/enable', json={'code': pyotp.TOTP(started).now()}, headers={'X-CSRF-Token': 'testtoken'})
+    assert r.status_code == 400
+    assert settings_mod.load_settings()['otp_secret'] == 'JBSWY3DPEHPK3PXP'
 
 
 def test_oidc_only_sessions_cannot_use_a_password(oidc_only, world):

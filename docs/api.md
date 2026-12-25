@@ -51,6 +51,7 @@ These actions take a confirmation in the JSON body of the same request:
 | Action | Endpoint |
 |---|---|
 | Turn 2FA off | [`POST /api/auth/otp/disable`](#post-api-auth-otp-disable) |
+| Set 2FA up again while it is on | [`POST /api/auth/otp/setup`](#post-api-auth-otp-setup) |
 | Turn sign-in off | [`POST /api/auth/toggle`](#post-api-auth-toggle) with `auth_enabled: false` |
 | Create an API key | [`POST /api/auth/apikey/generate`](#post-api-auth-apikey-generate) |
 | Add an agent | [`POST /api/agents`](#post-api-agents) |
@@ -71,7 +72,7 @@ These actions take a confirmation in the JSON body of the same request:
 | Caller | Without a confirmation |
 |---|---|
 | Browser session, password sign-in | Refused |
-| Browser session, OIDC sign-in | Accepted within 5 minutes of signing in. Later: sign in again, or send the password when password sign-in is on |
+| Browser session, OIDC sign-in | Accepted within 5 minutes of a sign-in started at `/auth/oidc/login?reauth=1`, which asks the provider for a new login. Or send the password when password sign-in is on |
 | API key | Refused since v1.17.0. With password sign-in off it cannot confirm (`confirm_unavailable`) |
 | Sign-in off | Accepted, nothing to confirm |
 
@@ -1313,7 +1314,7 @@ Check whether TOTP is enabled.
 
 ### `POST /api/auth/otp/setup`
 
-Generate a TOTP secret and QR code URI for scanning with an authenticator app. Returns `secret` and `uri`.
+Generate a TOTP secret and QR code URI for scanning with an authenticator app. Returns `secret` and `uri`. The first setup needs no [confirmation](#confirmation), another one while 2FA is on does.
 
 ---
 
@@ -1361,7 +1362,7 @@ List active API keys. Full keys are never returned after generation.
 | `required` | A missing confirmation is refused for this caller |
 | `password` | `confirm_password` is accepted |
 | `otp` | `confirm_otp` is needed with the password |
-| `recent_sign_in` | A sign-in within `recent_seconds` counts (OIDC browser sessions) |
+| `recent_sign_in` | A new sign-in at the provider, asked for with `reauth=1`, counts for `recent_seconds` (OIDC browser sessions) |
 | `actions` | Actions that take a confirmation |
 
 ---

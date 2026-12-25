@@ -2173,7 +2173,8 @@ async function otpToggleFlow() {
         return;
     }
     try {
-        const res  = await fetch('/api/auth/otp/setup', { method: 'POST', headers: _csrfHeaders() });
+        const res  = await tmConfirmedFetch('/api/auth/otp/setup', { method: 'POST', headers: _csrfHeaders() });
+        if (!res) return;
         if (!res.ok) { showToast(await _errText(res, t('Failed to start 2FA setup')), 'error'); return; }
         const data = await res.json();
         if (data.error) { showToast(data.error, 'error'); return; }

@@ -208,4 +208,42 @@ const refused = (code, confirm, status = 403) => response(status, { ok: false, c
     await pending;
 }
 
+{
+    const modal = readFileSync(join(root, 'static', 'js', 'settings-modal.js'), 'utf8');
+    const start = modal.indexOf('async function otpToggleFlow(');
+    const flow = modal.slice(start, modal.indexOf('\n}\n', start) + 2);
+    const setup = (replies) => {
+        const ctx = makeContext(replies);
+        Object.assign(ctx, { _csrfHeaders: () => ({ 'X-CSRF-Token': 'x' }), toasts: [], showToast: (text) => ctx.toasts.push(text),
+                             _errText: async (res) => (await res.json()).error, _netErrText: (e) => String(e), th: (s) => s });
+        for (const id of ['otpManualSecret', 'otpQrCanvas', 'otpSetupFlow', 'otpVerifyCode'])
+            ctx.els[id] = { style: { display: 'none' }, value: '', textContent: '', appendChild() {}, classList: { remove() {}, add() {} } };
+        ctx.document.createElement = () => ({});
+        vm.runInContext('let _otpEnabled = false;\n' + flow, ctx);
+        return ctx;
+    };
+    const first = setup([response(200, { secret: 'S1', uri: 'u' })]);
+    await first.otpToggleFlow();
+    check('the first setup of 2FA asks nothing', first.sent.length === 1 && first.els.tmConfirmOverlay.style.display === 'none' && first.els.otpSetupFlow.style.display === 'flex');
+
+    const again = setup([refused('confirm_required', PW_OTP), response(200, { secret: 'S2', uri: 'u' })]);
+    const pending = again.otpToggleFlow();
+    await tick();
+    check('a setup while 2FA is on opens the prompt', again.els.tmConfirmOverlay.style.display === 'flex' && again.els.tmConfirmOtpWrap.style.display === ''
+          && again.els.otpSetupFlow.style.display === 'none' && again.toasts.length === 0);
+    again.els.tmConfirmPassword.value = 'pw';
+    again.els.tmConfirmOtp.value = '123456';
+    await submit(again);
+    await pending;
+    check('and goes on after it', again.sent[1].url === '/api/auth/otp/setup' && again.sent[1].body.confirm_otp === '123456'
+          && again.els.otpManualSecret.textContent === 'S2' && again.els.otpSetupFlow.style.display === 'flex');
+
+    const stopped = setup([refused('confirm_required', PW_OTP)]);
+    const left = stopped.otpToggleFlow();
+    await tick();
+    stopped.els.tmConfirmCancel.onclick();
+    await left;
+    check('and stops quietly on cancel', stopped.els.otpSetupFlow.style.display === 'none' && stopped.toasts.length === 0 && stopped.sent.length === 1);
+}
+
 process.exit(fails ? 1 : 0);

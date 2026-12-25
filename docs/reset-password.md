@@ -237,7 +237,7 @@ See [manager.yml reference](manager-yml.md) for all available fields.
 
 ### Disable 2FA (while logged in)
 
-**Settings → Authentication → Password & 2FA → Disable 2FA**. No code is required - you are already authenticated.
+**Settings → Authentication → Password & 2FA → Disable 2FA**. Asks for the password and the current code.
 
 ### Disable 2FA (locked out)
 

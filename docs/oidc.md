@@ -150,6 +150,7 @@ If you use OIDC to log in to the web UI, generate an API key via **Settings → 
 
 - The OIDC client secret is **encrypted at rest** using Fernet symmetric encryption (the same key used for TOTP secrets).
 - The authorization request uses **PKCE** (`S256`).
+- Creating keys and changing sign-in settings needs a new sign-in at the provider (**Sign in again**), finished within 10 minutes. It counts for 5 minutes. When the provider sends `auth_time`, it must not be older than that request. Providers that do not send it are trusted to have asked, and the log says so.
 - The `state` parameter is validated on callback to prevent CSRF attacks.
 - A `nonce` is sent in the authorization request and checked against the id_token on return.
 - Token exchange and userinfo fetch happen server-side - no tokens are exposed to the browser.
