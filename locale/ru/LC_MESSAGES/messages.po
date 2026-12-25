@@ -1278,11 +1278,13 @@ msgstr "API-ключ перевыпущен: обновите агент"
 
 msgid "API keys cannot change sign-in settings. Use the web interface."
 msgstr ""
-"API-ключи не могут изменять настройки входа. Используйте веб-интерфейс."
+"С помощью API-ключей нельзя изменить настройки входа. Используйте веб-"
+"интерфейс."
 
 msgid "API keys cannot manage agent keys. Use the web interface."
 msgstr ""
-"API-ключи не могут управлять ключами агентов. Используйте веб-интерфейс."
+"С помощью API-ключей нельзя управлять ключами агентов. Используйте веб-"
+"интерфейс."
 
 #. Used in the browser
 #, python-brace-format
@@ -4941,7 +4943,7 @@ msgid "Enter the Traefik API URL."
 msgstr "Введите URL Traefik API."
 
 msgid "Enter the current agent API key to change the URL."
-msgstr "Введите текущий API-ключ агента, чтобы изменить URL."
+msgstr "Введите текущий API-ключ агента, чтобы изменить URL-адрес."
 
 msgid "Enter the current code from your authenticator app."
 msgstr "Введите текущий код из приложения-аутентификатора."
@@ -10264,7 +10266,7 @@ msgstr "Не удалось перезапустить (HTTP {status})"
 #. Used in the browser
 #, python-brace-format
 msgid "Restart failed: {error}"
-msgstr "Не удалось перезапустить: {error}"
+msgstr "Не удалось выполнить перезапуск: {error}"
 
 msgid "Restart method"
 msgstr "Способ перезапуска"
