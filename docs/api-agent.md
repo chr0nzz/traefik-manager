@@ -106,11 +106,13 @@ Response (no auth required):
 |---|---|
 | 400 | Bad request (invalid body or filename, `RESTART_METHOD` not configured). Config files must end in `.yml` or `.yaml` |
 | 401 | Missing or invalid API key |
+| 403 | An extra API key tried to create or delete keys (`main_key_required`). Only the main key can |
 | 404 | Endpoint not available: the static config and CrowdSec endpoints when their path or LAPI is unset. Plugins, certs and logs instead answer `200` with an `error` field and an empty list |
 | 413 | Request body larger than `TMA_MAX_BODY_MB` |
 | 429 | Rate limit exceeded |
 | 500 | Internal error |
 | 502 | Cannot reach Traefik or the CrowdSec LAPI |
+| 503 | The agent cannot read its API key file (`keys_unreadable`). The main key still works |
 
 All errors return `{"error": "message", "ok": false}`. Most also carry a stable `code` and, when the message has variable parts, a `params` object:
 
@@ -146,7 +148,11 @@ If the agent cannot reach its Traefik API, or Traefik answers with a non-`200` s
 
 ## API keys
 
-The agent supports multiple named API keys, stored in `<BACKUP_DIR>/api_keys.json`. Only a SHA-256 hash of each key is stored - the raw key is shown once at creation and cannot be recovered. The primary `TMA_API_KEY` from the environment always works regardless of the key store. Create, list and delete additional keys via `/api/keys`, which is useful when several TM instances connect to the same agent. Through the TM proxy these endpoints need a browser session, not a TM API key.
+The agent supports multiple named API keys, stored in `<BACKUP_DIR>/api_keys.json`. Only a SHA-256 hash of each key is stored - the raw key is shown once at creation and cannot be recovered. The main key (`TMA_API_KEY`) always works regardless of the key store. Create, list and delete additional keys via `/api/keys`, which is useful when several TM instances connect to the same agent. Only the main key creates and deletes keys; extra keys can do everything else. To replace a lost main key see [API keys](agent.md#api-keys).
+
+If the key file cannot be read, only the main key works, `/api/keys` answers `503` and the file is left as it is. The reason is in the agent log. Extra keys work again a few seconds after the file can be read, without a restart.
+
+Through the TM proxy these endpoints need a browser session, not a TM API key.
 
 ## Proxying through TM
 

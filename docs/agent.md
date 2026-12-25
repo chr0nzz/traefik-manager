@@ -423,6 +423,21 @@ before it costs you a config write.
 - The `/health` endpoint is public (no auth required) - use it for uptime monitoring
 - The agent's requests to Traefik, Docker and CrowdSec send `User-Agent: traefik-manager-agent/<version>`
 
+### API keys
+
+| Key | Can do |
+|---|---|
+| Main key (`TMA_API_KEY`) | Everything |
+| Extra keys | Everything except creating and deleting keys |
+
+To replace a lost main key:
+
+1. In TM open **Settings - Agents - gear icon** and use **Rotate key**. Copy the new key
+2. Set it as `TMA_API_KEY` on the agent
+3. Recreate the container (`docker compose up -d`) or run `sudo systemctl restart tma`
+
+Extra keys keep working.
+
 ## Updating
 
 With `tm`, which also picks up agents installed by the old `setup.sh`:
