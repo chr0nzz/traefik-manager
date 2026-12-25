@@ -315,8 +315,9 @@ async function gitRestoreCommit(sha, shaShort) {
         const data = await res.json();
         if (data.ok) {
             showToast(t('Restored successfully'), 'success');
+            if (data.warning) showToast(data.warning, 'warning');
             closeSettingsModal();
-            setTimeout(() => location.reload(), 1500);
+            setTimeout(() => location.reload(), data.warning ? 5000 : 1500);
         } else {
             showToast(t('Restore failed: {error}', { error: data.error || data.message || t('the server did not say why') }), 'error');
         }

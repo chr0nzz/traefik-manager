@@ -190,7 +190,7 @@ OWN_STATE_SUBDIRS = ('cache', 'geoip')
 def own_state(settings_path=None, backup_dir=None):
     settings = os.path.abspath(settings_path or SETTINGS_PATH)
     base     = os.path.dirname(settings)
-    files    = {settings} | {os.path.join(base, n) for n in OWN_STATE_NAMES}
+    files    = {settings, SECRET_KEY_PATH, OTP_KEY_PATH} | {os.path.join(base, n) for n in OWN_STATE_NAMES}
     dirs     = {backup_dir or BACKUP_DIR} | {os.path.join(base, d) for d in OWN_STATE_SUBDIRS}
     return {os.path.realpath(f) for f in files}, {os.path.realpath(d) for d in dirs if d}
 

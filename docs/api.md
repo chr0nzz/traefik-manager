@@ -988,7 +988,7 @@ Config files that share a name carry their folder in the backup name, for exampl
 
 ### `POST /api/restore/{filename}`
 
-Restore configuration from a backup file. Rate-limited to 10/min. The current file is backed up first. `404` if the backup is missing, `400` if its name matches no loaded config file or the static config.
+Restore configuration from a backup file. Rate-limited to 10/min. The current file is backed up first. `404` if the backup is missing, `400` if its name matches no loaded config file or the static config, or if that file is one of Traefik Manager's own files or a certificate store, also behind a link. Other linked config files are written through the link. An `acme.json` backup must hold a certificate store, else `400`.
 
 ---
 
@@ -1080,7 +1080,7 @@ The diffstat plus the old and new content of every file in that commit, which is
 
 ### `POST /api/backup/git/restore/{sha}`
 
-Restore the config from a commit. On the Host, every config file and the static config are backed up locally first; on an agent the files are pushed back through the agent instead.
+Restore the config from a commit. On the Host, every config file and the static config are backed up locally first. A config file that is a link becomes a regular file, the file it pointed to is not changed. On an agent the files are pushed back through the agent instead. Traefik Manager's own files, certificate stores and links in the commit are left out: `skipped` names them, `warning` is the text for people. `400` when nothing else is configured.
 
 ---
 

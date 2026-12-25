@@ -2617,7 +2617,12 @@ paths:
 
           content:
             application/json:
-              schema: { type: object, properties: {ok: {type: boolean}} }
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  skipped: { type: array, items: { type: string }, description: Only present when files of the commit were left out. Their names }
+                  warning: { type: string, description: Only present with `skipped`. The text for people }
         "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
         "403": { $ref: "#/components/responses/Forbidden" }
