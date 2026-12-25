@@ -48,6 +48,10 @@ Requests authenticated with an API key always get English, whatever the settings
 Before v1.15.0 every message was English. Nothing changes for API key clients; branch on the status code and fields such as `ok`, not on the wording.
 :::
 
+### Edits for an agent
+
+An edit that names an agent (`agent_id` or `server`) answers `404` when that agent is not registered and `409` when `agents.yml` cannot be read. Nothing is changed then.
+
 ### Confirmation
 
 These actions take a confirmation in the JSON body of the same request:

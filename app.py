@@ -563,20 +563,40 @@ def _ssrf_ok(url: str) -> bool:
 _EDIT_DICTS = ('managed_middlewares', 'disabled_routes')
 
 
-def _edit_scope() -> str:
+def _edit_agent_id() -> str:
     agent_id = (request.form.get('agent_id', '') or request.args.get('agent_id', '')
                 or request.args.get('server', ''))
     if not agent_id:
         body = request.get_json(force=True, silent=True)
         if isinstance(body, dict):
             agent_id = body.get('agent_id') or body.get('server') or ''
-    agent_id = str(agent_id or '').strip()
+    return str(agent_id or '').strip()
+
+
+def _edit_scope() -> str:
+    agent_id = _edit_agent_id()
     return f'config:agent:{agent_id}' if agent_id else 'config:local'
+
+
+def _edit_for_unknown_agent():
+    agent_id = _edit_agent_id()
+    if not agent_id or _agent_by_id(agent_id):
+        return None
+    _ag.require_writable()
+    logger.warning(f"Edit for an unknown agent refused from {request.remote_addr}")
+    message = gettext('Agent not found')
+    if _is_fetch() or request.is_json or request.path.startswith('/api/'):
+        return jsonify({'ok': False, 'error': message, 'message': message}), 404
+    flash(message, 'error')
+    return redirect(url_for('index'))
 
 
 def _config_edit(fn):
     @wraps(fn)
     def inner(*args, **kwargs):
+        refused = _edit_for_unknown_agent()
+        if refused:
+            return refused
         with _locks.config_edit_lock(_edit_scope()):
             owner = 'edit_base' not in g
             if owner:
@@ -2199,8 +2219,7 @@ def _agent_service_home(agent_configs: dict, name: str) -> str:
 
 
 def _svc_agent_ctx():
-    agent_id = (request.args.get('agent_id')
-                or (request.get_json(silent=True) or {}).get('agent_id') or '').strip()
+    agent_id = _edit_agent_id()
     if not agent_id:
         return '', None, None
     agent = _agent_by_id(agent_id)
@@ -4415,7 +4434,7 @@ def api_plugins_install():
         return jsonify({'ok': False, 'error': gettext('Could not find plugins block - paste the experimental.plugins YAML from the Traefik plugin page')}), 400
     agent = None
     static_path = None
-    server = str(data.get('server') or '').strip()
+    server = _edit_agent_id()
     if server:
         agent = _agent_by_id(server)
         if not agent:
@@ -5540,7 +5559,7 @@ def api_tls_options_save():
     ca_type = str(data.get('clientAuthType') or '').strip()
     if ca_type and ca_type not in _tls_opts.CLIENT_AUTH_TYPES:
         return jsonify({'ok': False, 'message': gettext('Unknown client auth type: %(value)s', value=ca_type[:80])}), 400
-    server = str(data.get('server') or request.args.get('server', '')).strip()
+    server = _edit_agent_id()
     agent = _agent_by_id(server) if server else None
     if agent:
         cfgs = _agent_load_configs(agent)
@@ -5586,7 +5605,7 @@ def api_tls_options_save():
 @_config_edit
 def api_tls_options_delete(name):
     config_file = request.args.get('configFile', '').strip()
-    server = request.args.get('server', '').strip()
+    server = _edit_agent_id()
     agent = _agent_by_id(server) if server else None
     if agent:
         cfgs = _agent_load_configs(agent)
@@ -7135,7 +7154,7 @@ def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool)
 def api_toggle_route(route_id):
     body     = request.get_json(force=True, silent=True) or {}
     enable   = body.get('enable', True)
-    agent_id = body.get('agent_id', '').strip()
+    agent_id = _edit_agent_id()
     agent    = _agent_by_id(agent_id) if agent_id else None
     try:
         saved = (load_settings().get('disabled_routes') or {}).get(f"agent_{agent_id}::{route_id}" if agent else route_id)
@@ -7812,7 +7831,7 @@ def save_entry():
         tcp_cert_raw      = (_all_resolvers[1] if len(_all_resolvers) > 1 else '').strip()
         tcp_cert_resolver = '' if (tcp_cert_raw in ('__none__', 'none', '__disabled__')) else (tcp_cert_raw or (resolvers[0] if resolvers else ''))
         config_file_raw = request.form.get('configFile', '').strip()
-        agent_id        = request.form.get('agent_id', '').strip()
+        agent_id        = _edit_agent_id()
         agent           = _agent_by_id(agent_id) if agent_id else None
         target_path     = None if agent else (_resolve_config_path(config_file_raw) or env.CONFIG_PATH)
         cfg_filename    = config_file_raw or 'dynamic.yml'
@@ -8546,7 +8565,7 @@ def delete_entry(router_id):
     try:
         settings        = load_settings()
         config_file_raw = request.form.get('configFile', '').strip()
-        agent_id        = request.form.get('agent_id', '').strip()
+        agent_id        = _edit_agent_id()
         agent           = _agent_by_id(agent_id) if agent_id else None
         plain_id = router_id.split('::', 1)[1] if '::' in router_id else router_id
         enabled = {'true': True, 'false': False}.get(request.form.get('enabled', '').strip().lower())
@@ -8596,7 +8615,6 @@ def delete_entry(router_id):
             if enabled is False:
                 store_key = _paused_key(disabled, router_id, agent_id if agent else '')
             elif agent:
-                agent_id = request.form.get('agent_id', '').strip()
                 prefix = f"agent_{agent_id}::"
                 store_key = _disabled_key(disabled, prefix + router_id, plain_id, prefix)
             else:
@@ -8648,7 +8666,7 @@ def save_middleware():
         if original_proto not in ('http', 'tcp'):
             original_proto = mw_protocol
         config_file_raw = request.form.get('configFile', '').strip()
-        agent_id        = request.form.get('agent_id', '').strip()
+        agent_id        = _edit_agent_id()
         agent           = _agent_by_id(agent_id) if agent_id else None
         cfg_filename    = config_file_raw or 'dynamic.yml'
         target_path     = None if agent else (_resolve_config_path(config_file_raw) or env.CONFIG_PATH)
@@ -8969,7 +8987,7 @@ def delete_middleware(mw_name):
     fetch = _is_fetch()
     try:
         config_file_raw = request.form.get('configFile', '').strip()
-        agent_id        = request.form.get('agent_id', '').strip()
+        agent_id        = _edit_agent_id()
         agent           = _agent_by_id(agent_id) if agent_id else None
         force           = str(request.form.get('force', '')).strip().lower() in ('1', 'true', 'yes')
         _all = (list(_agent_load_configs(agent).values()) if agent
