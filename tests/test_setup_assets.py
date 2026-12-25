@@ -1,4 +1,5 @@
 import os
+import platform
 import re
 import shutil
 import stat
@@ -106,6 +107,8 @@ OLD_TAILWIND = '#!/bin/sh\n[ "$1" = --help ] && { echo "tailwindcss v3.4.17"; ex
 @pytest.mark.parametrize('shell', _shells(), ids=lambda s: s[0])
 @pytest.mark.parametrize('machine, name', [('x86_64', 'x64'), ('aarch64', 'arm64'), ('arm64', 'arm64')])
 def test_an_old_tailwind_of_the_machine_is_not_used(tmp_path, shell, machine, name):
+    if shell[0] == 'busybox' and machine != platform.machine():
+        pytest.skip('busybox can have a uname of its own')
     proc, repo, _tmp, log = _run(tmp_path, shell, tailwind=OLD_TAILWIND, machine=machine)
     assert proc.returncode == 0, proc.stderr
     assert re.search(rf'/v{re.escape(TAILWIND_VERSION)}/tailwindcss-linux-{name}(?:-musl)? ', log), log
