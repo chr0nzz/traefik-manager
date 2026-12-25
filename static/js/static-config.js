@@ -242,7 +242,7 @@ function _renderGitDiffTabs() {
     tabs.innerHTML = _gitDiffFiles.map((f, i) => {
         const name   = f.filename.split('/').pop();
         const active = i === _gitDiffActive;
-        return `<button onclick="_showGitDiffFile(${i})" id="gitDiffTab${i}" title="${f.filename}" class="btn-secondary text-xs" style="${active ? 'background:var(--input-bg);border-color:var(--blue);' : ''}">${name}</button>`;
+        return `<button onclick="_showGitDiffFile(${i})" id="gitDiffTab${i}" title="${_esc(f.filename)}" class="btn-secondary text-xs" style="${active ? 'background:var(--input-bg);border-color:var(--blue);' : ''}">${_esc(name)}</button>`;
     }).join('');
 }
 

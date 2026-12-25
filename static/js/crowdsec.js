@@ -205,7 +205,7 @@ function _atkSub(main, tail) {
 }
 
 function _atkCard(c) {
-    return '<article class="sig-card' + (c.cls ? ' ' + c.cls : '') + '" data-card="' + c.key + '"'
+    return '<article class="sig-card' + (c.cls ? ' ' + c.cls : '') + '" data-card="' + _esc(c.key) + '"'
         + (c.health ? ' data-health="' + c.health + '"' : '')
         + ' style="--tm-accent:' + c.accent + '">'
         + '<div class="sig-head"><span class="sig-ic"><i class="' + c.ic + '"></i></span>'
