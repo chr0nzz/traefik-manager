@@ -472,7 +472,8 @@ _login_failure_limit = limiter.shared_limit(
 
 _otp_failure_limit = limiter.shared_limit(
     lambda: env.OTP_FAILURE_LIMIT or env.DEFAULT_OTP_FAILURE_LIMIT, scope='otp-failures',
-    key_func=lambda: 'account', methods=['POST'], deduct_when=_failed_sign_in,
+    key_func=lambda: 'account', methods=['POST'],
+    deduct_when=lambda response: _failed_sign_in(response) or bool(g.get('wrong_code')),
     exempt_when=lambda: not env.OTP_FAILURE_LIMIT,
     error_message=lambda: gettext('Too many failed two-factor codes. Try again later.'))
 
@@ -1693,6 +1694,7 @@ def login_otp():
             return redirect(_safe_next(next_url))
         else:
             logger.warning(f"Failed OTP attempt from {request.remote_addr}")
+            g.wrong_code = True
             if _auth.record_otp_failure() >= _auth.OTP_MAX_ATTEMPTS:
                 session.clear()
                 flash(gettext('Too many wrong codes. Enter your password again.'), 'error')
@@ -8893,6 +8895,7 @@ def oidc_login():
 
 
 @app.route('/auth/oidc/callback')
+@limiter.limit("30 per minute")
 def oidc_callback():
     s = load_settings()
     if not s.get('oidc_enabled'):
@@ -9050,7 +9053,9 @@ def oidc_callback():
     groups = claims.get(s.get('oidc_groups_claim', 'groups'), [])
     if not isinstance(groups, list):
         groups = [str(groups)]
-    _ev = claims.get('email_verified')
+    _ev = next((said.get('email_verified') for said in (userinfo, id_claims)
+                if email and str(said.get('email') or '').strip().lower() == email
+                and said.get('email_verified') is not None), None)
     if isinstance(_ev, bool):
         email_verified = _ev
     elif isinstance(_ev, str):

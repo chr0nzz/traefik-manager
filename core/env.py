@@ -3,6 +3,7 @@ import logging
 import os
 import threading
 import time
+import unicodedata
 
 GITHUB_REPO = "chr0nzz/traefik-manager"
 APP_VERSION = "1.17.1"
@@ -12,6 +13,21 @@ logging.basicConfig(
     level=LOG_LEVEL,
     format="%(asctime)s [%(levelname)s] [%(name)s] %(message)s",
 )
+
+
+def one_line(text: str) -> str:
+    return ''.join(repr(c)[1:-1] if unicodedata.category(c) in ('Cc', 'Zl', 'Zp') else c for c in text)
+
+
+class OneLineFormatter(logging.Formatter):
+    def formatMessage(self, record):
+        record.message = one_line(record.message)
+        return super().formatMessage(record)
+
+
+for _handler in logging.getLogger().handlers:
+    if type(_handler.formatter) is logging.Formatter:
+        _handler.setFormatter(OneLineFormatter(_handler.formatter._fmt, _handler.formatter.datefmt))
 logger = logging.getLogger("traefik-manager")
 
 
