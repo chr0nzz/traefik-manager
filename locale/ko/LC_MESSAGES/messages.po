@@ -7950,6 +7950,13 @@ msgid ""
 msgstr ""
 
 msgid ""
+"Only the main key of this agent (TMA_API_KEY) can create or delete API keys. "
+"This request used an extra key."
+msgstr ""
+"이 에이전트의 메인 키(TMA_API_KEY)로만 API 키를 생성하거나 삭제할 수 있습니"
+"다. 이 요청은 추가 키를 사용했습니다."
+
+msgid ""
 "Only turn it on if every account at your provider should have full admin "
 "access."
 msgstr ""
@@ -11792,6 +11799,12 @@ msgid ""
 "The agent URL answers with a redirect (HTTP %(status)s). Set it to the final "
 "URL, for example https:// instead of http://"
 msgstr ""
+
+#, python-format
+msgid "The agent cannot read its API key file, nothing was changed: %(detail)s"
+msgstr ""
+"에이전트가 API 키 파일을 읽을 수 없어 아무것도 변경하지 않았습니다: "
+"%(detail)s"
 
 #, python-format
 msgid ""

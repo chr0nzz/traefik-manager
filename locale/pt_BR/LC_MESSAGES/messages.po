@@ -8137,6 +8137,13 @@ msgid ""
 msgstr ""
 
 msgid ""
+"Only the main key of this agent (TMA_API_KEY) can create or delete API keys. "
+"This request used an extra key."
+msgstr ""
+"Somente a chave principal deste agente (TMA_API_KEY) pode criar ou excluir "
+"chaves de API. Esta requisição usou uma chave adicional."
+
+msgid ""
 "Only turn it on if every account at your provider should have full admin "
 "access."
 msgstr ""
@@ -12063,6 +12070,12 @@ msgid ""
 "The agent URL answers with a redirect (HTTP %(status)s). Set it to the final "
 "URL, for example https:// instead of http://"
 msgstr ""
+
+#, python-format
+msgid "The agent cannot read its API key file, nothing was changed: %(detail)s"
+msgstr ""
+"O agente não consegue ler o arquivo de chaves de API dele, nada foi "
+"alterado: %(detail)s"
 
 #, python-format
 msgid ""
