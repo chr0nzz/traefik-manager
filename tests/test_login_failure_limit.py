@@ -132,3 +132,13 @@ def test_failure_limit_parsing(monkeypatch):
     assert env_mod.failure_limit('LOGIN_FAILURE_LIMIT', 'd') == 'd'
     monkeypatch.setenv('LOGIN_FAILURE_LIMIT', '50 per minute;500 per day')
     assert env_mod.failure_limit('LOGIN_FAILURE_LIMIT', 'd') == '50 per minute;500 per day'
+
+
+def test_the_limit_for_codes(app_module, two_factor, monkeypatch):
+    monkeypatch.setattr(env_mod, 'OTP_FAILURE_LIMIT', '5 per minute')
+    first = _client(app_module, '198.51.100.21')
+    _login(first, PASSWORD)
+    assert [_code(first, _wrong(two_factor)).status_code for _ in range(5)] == [200, 200, 200, 200, 302]
+    second = _client(app_module, '198.51.100.22')
+    _login(second, PASSWORD)
+    assert _code(second, pyotp.TOTP(two_factor).now()).status_code == 429

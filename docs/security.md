@@ -165,6 +165,7 @@ When an external provider such as Authentik, Authelia, or Keycloak already prote
 | Wrong passwords, all addresses | 30 / min, 200 / hour (`LOGIN_FAILURE_LIMIT`) |
 | Wrong 2FA codes, all addresses | 10 / min, 30 / hour (`OTP_FAILURE_LIMIT`) |
 | OIDC login initiation | 10 / min per IP |
+| OIDC callback | 30 / min per IP |
 | Password change | 10 / min per IP |
 | Backup restore | 10 / min per IP |
 | Setup connection tests (CrowdSec, git) | 10 / min per IP |
