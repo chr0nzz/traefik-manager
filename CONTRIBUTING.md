@@ -41,9 +41,9 @@ Start an [Idea discussion](https://github.com/chr0nzz/traefik-manager/discussion
 ## Submitting a pull request
 
 > [!IMPORTANT]
-> **All pull requests target `dev`.** Never open a PR against `main` - it only moves when a release is cut. PRs against `main` will be asked to retarget.
+> **Pull requests target `dev`**, which is version 2. A fix for version 1 targets `v1-dev`. Never open a PR against `main` - it only moves when a release is cut.
 
-1. Fork the repo and create your branch from `dev`.
+1. Fork the repo and create your branch from `dev` (`v1-dev` for a fix of version 1).
 2. Keep PRs focused - one fix or feature per PR.
 3. For anything beyond a small bug fix, open an issue first so we can align on approach.
 4. Test your changes with a real Traefik instance if possible.
@@ -206,9 +206,12 @@ wrangler.toml                 # Cloudflare Pages builds and deploys the docs sit
 
 ## Branch guide
 
-| Branch | Purpose | Accepts PRs? |
-|--------|---------|--------------|
-| `dev` | Active development - all features, bug fixes, and docs changes for the next release | **Yes - every PR targets `dev`** |
-| `main` | Release branch - only moves when a version is tagged | **No - never open PRs here** |
+| Branch | What | Pull requests |
+|---|---|---|
+| `dev` | Version 2: features, fixes, docs | **Yes, the usual target** |
+| `v1-dev` | Version 1: security, data loss and real bug fixes only | For a fix that version 1 needs too, or alone |
+| `main` | Releases. Version 1 until 2.0.0 is out, then version 2 | Never |
 
-Everything lands on `dev` first - features, bug fixes, and docs alike. When `dev` is ready for release it is merged to `main` and tagged. The tag runs the dependency audit, then publishes the Docker images, then attaches the agent binaries and publishes the GitHub release; a failed audit stops all three. Prepare the release notes as a draft release for the tag rather than publishing it by hand. Nothing else touches `main`: a PR merged there would sit unreleased, drift out of sync with `dev`, and risk being clobbered by the next release merge.
+A bug that is in both versions is fixed in `dev` first, then in `v1-dev`. Version 1 gets security, data loss and real bug fixes, no features and no new texts. The rest of this page describes the code of version 1, for version 2 read [CONTRIBUTING.md on `dev`](https://github.com/chr0nzz/traefik-manager/blob/dev/CONTRIBUTING.md).
+
+A version 1 release merges `v1-dev` into `main` and tags it. The tag runs the dependency audit, then publishes the images, then attaches the agent binaries and publishes the GitHub release. A failed audit stops all of it. Prepare the release notes as a draft release for the tag.

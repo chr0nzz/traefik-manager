@@ -3,7 +3,7 @@ name: Dependency audit
 on:
   push:
     branches:
-      - dev
+      - v1-dev
       - main
   pull_request:
   schedule:
@@ -64,3 +64,33 @@ jobs:
       - name: Fail on an agent dependency with a known vulnerability
         working-directory: agent
         run: govulncheck ./...
+
+  version-2:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: dev
+          persist-credentials: false
+
+      - name: Set up Go
+        if: hashFiles('cmd/tma/main.go') != ''
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+
+      - name: Install govulncheck
+        if: hashFiles('cmd/tma/main.go') != ''
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.7.0
+
+      - name: Fail on a dependency of version 2 with a known vulnerability
+        if: hashFiles('cmd/tma/main.go') != ''
+        run: govulncheck ./cmd/... ./internal/...
+
+      - name: Fail on a vulnerability in the version our YAML library copy is based on
+        if: hashFiles('cmd/tma/main.go') != ''
+        run: python3 -I scripts/audit-patched-yaml.py
