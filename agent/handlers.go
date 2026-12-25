@@ -566,7 +566,7 @@ func (a *App) staticRestartHandler(w http.ResponseWriter, r *http.Request) {
 			jsonErrorCode(w, "signal_file_missing", nil, "SIGNAL_FILE_PATH not configured", http.StatusBadRequest)
 			return
 		}
-		if err := os.WriteFile(a.cfg.SignalFilePath, []byte("restart"), 0o644); err != nil {
+		if err := writeSignalFile(a.cfg.SignalFilePath); err != nil {
 			jsonErrorCode(w, "signal_file_write_failed", map[string]any{"detail": err.Error()}, "failed to write signal file: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
@@ -4048,7 +4048,7 @@ func (a *App) restartAfterCertChange(r *http.Request) bool {
 		if a.cfg.SignalFilePath == "" {
 			return false
 		}
-		return os.WriteFile(a.cfg.SignalFilePath, []byte("restart"), 0o644) == nil
+		return writeSignalFile(a.cfg.SignalFilePath) == nil
 	case "socket", "proxy":
 		if err := a.dockerPreflight(r.Context()); err != nil {
 			a.failuref("restart", "Traefik restart after a certificate change failed: %v", err)

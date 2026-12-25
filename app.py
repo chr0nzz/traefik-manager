@@ -10,6 +10,7 @@ import hashlib
 import hmac
 from urllib.parse import quote, urlparse, urlsplit, urlunsplit
 import shutil
+import stat
 import secrets
 import threading
 import ipaddress
@@ -2961,8 +2962,14 @@ def _restart_via_signal_file() -> bool:
     try:
         sig_path = _get_signal_file_path()
         os.makedirs(os.path.dirname(sig_path), exist_ok=True)
-        with open(sig_path, 'w') as f:
-            f.write('')
+        fd = os.open(sig_path, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o666)
+        try:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                raise OSError('a signal file must be a regular file')
+            os.ftruncate(fd, 0)
+            os.utime(fd)
+        finally:
+            os.close(fd)
         logger.info(f"Restart signal written: {sig_path}")
         return True
     except Exception as e:

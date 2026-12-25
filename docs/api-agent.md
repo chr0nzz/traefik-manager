@@ -18,7 +18,7 @@ TM handles authentication automatically when proxying calls through `/api/agents
 
 ## Rate limiting
 
-`/api/` requests are rate-limited per IP using `TMA_RATE_LIMIT` (default: 300 requests/minute), and return `429 Too Many Requests` when exceeded. Set `TMA_RATE_LIMIT=0` to disable. The default is generous because TM makes many API calls per tab switch; lower it only if you need stricter access control.
+`/api/` requests with a valid key are rate-limited per IP using `TMA_RATE_LIMIT` (default: 300 requests/minute), and return `429 Too Many Requests` when exceeded. Requests with a wrong or missing key are counted on their own (300 per minute at most) and never use up the limit of a valid key, unless `TMA_API_KEY` has fewer than 20 characters. Set `TMA_RATE_LIMIT=0` to disable. The default is generous because TM makes many API calls per tab switch; lower it only if you need stricter access control.
 
 ## Endpoints
 
