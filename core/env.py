@@ -1,6 +1,7 @@
 import ipaddress
 import logging
 import os
+import stat
 import threading
 import time
 
@@ -129,7 +130,42 @@ TEMPLATES_PATH     = os.path.join(CONFIG_DIR, 'templates.yml')
 OTP_KEY_PATH       = os.path.join(CONFIG_DIR, '.otp_key')
 SECRET_KEY_PATH    = os.path.join(CONFIG_DIR, '.secret_key')
 
+
+
+def _names_in(folder):
+    try:
+        return set(os.listdir(folder))
+    except OSError:
+        return set()
+
+
+_NAMES_AT_START = _names_in(CONFIG_DIR)
+
 os.makedirs(GROUPS_CACHE_DIR, exist_ok=True)
+
+
+def give_new_files_to_owner():
+    if os.geteuid() != 0:
+        return
+    try:
+        owner = os.stat(SETTINGS_PATH if os.path.basename(SETTINGS_PATH) in _NAMES_AT_START else CONFIG_DIR)
+    except OSError:
+        return
+    if owner.st_uid == 0:
+        return
+    for name in _names_in(CONFIG_DIR) - _NAMES_AT_START:
+        try:
+            fd = os.open(os.path.join(CONFIG_DIR, name), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        except OSError:
+            continue
+        try:
+            now = os.fstat(fd)
+            if now.st_uid == 0 and (stat.S_ISDIR(now.st_mode) or (stat.S_ISREG(now.st_mode) and now.st_nlink == 1)):
+                os.fchown(fd, owner.st_uid, owner.st_gid)
+        except OSError as exc:
+            logger.warning(f"Could not give {name} to the owner of the settings: {exc}")
+        finally:
+            os.close(fd)
 
 OWN_STATE_NAMES = ('manager.yml', 'notifications.yml', 'agents.yml', 'templates.yml', 'dashboard.yml')
 OWN_STATE_SUBDIRS = ('cache', 'geoip')

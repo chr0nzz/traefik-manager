@@ -23,12 +23,22 @@ SECRET_FILE_MODE = 0o600
 
 
 def open_private(tmp_path: str, final_path: str):
-    mode = SECRET_FILE_MODE
+    mode, owner = SECRET_FILE_MODE, None
     try:
-        mode = os.stat(final_path).st_mode & 0o777 & SECRET_FILE_MODE
+        owner = os.stat(final_path)
+        mode = owner.st_mode & 0o777 & SECRET_FILE_MODE
     except OSError:
         pass
-    fd = os.open(tmp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
+    try:
+        os.unlink(tmp_path)
+    except FileNotFoundError:
+        pass
+    fd = os.open(tmp_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, mode)
+    if owner is not None and os.geteuid() == 0 and (owner.st_uid, owner.st_gid) != (0, 0):
+        try:
+            os.fchown(fd, owner.st_uid, owner.st_gid)
+        except OSError as exc:
+            logger.warning("Could not keep the owner of %s (%s)", final_path, exc)
     return os.fdopen(fd, 'w')
 
 

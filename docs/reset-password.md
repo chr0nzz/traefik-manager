@@ -81,7 +81,7 @@ printf '%s' "$NEW_PASSWORD" | sudo -u traefik-manager \
 ```
 :::
 
-The password is confirmed but not printed back. Log in with it straight away: no forced change screen, and `/setup` stays closed.
+Run as root, the command keeps the owner of `manager.yml`, so it works with `PUID` and `PGID` too. The password is confirmed but not printed back. Log in with it straight away: no forced change screen, and `/setup` stays closed.
 
 ::: info Lost your authenticator too?
 Two-factor authentication is **preserved** by default. Add `--disable-otp` to any form of the command to reset the password and turn 2FA off in one step, then re-enable it from **Settings → Authentication → Password & 2FA**.
