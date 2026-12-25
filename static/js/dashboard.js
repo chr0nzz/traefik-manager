@@ -684,14 +684,14 @@ function _sdPqCached() {
     if (_sdPq.key === _sdPqKey() && _sdPq.share) return _sdPq;
     const c = typeof tabCacheGet === 'function' ? tabCacheGet('pq') : null;
     if (!c || !c.share || c.picked !== _sdPqLines()) return null;
-    return { share: c.share, lines: c.lines };
+    return { share: c.share, lines: c.lines, seen: !!c.seen || c.share.tls > 0 };
 }
 
 function _sdPqHtml() {
     const cached = _sdPqCached();
     const s = cached ? cached.share : null;
-    if (!s || !s.tls) return '';
-    const flags = s.classic
+    if (!s || (!s.tls && !cached.seen)) return '';
+    const flags = !s.tls ? '' : s.classic
         ? _sdFlag({ cls: 'd-warn', ic: 'ph-bold ph-shield-warning', n: s.classic, label: tc('label', 'classic'), go: 'tab=logs;pq=classic',
             tip: tn('{n} TLS request used a classic key exchange. Click to see them in Logs.', '{n} TLS requests used a classic key exchange. Click to see them in Logs.', s.classic, { n: _sdNum(s.classic) }) })
         : `<span class="sig-ok"><i class="sig-dot"></i>${thc('label', 'all post-quantum')}</span>`;
@@ -699,9 +699,10 @@ function _sdPqHtml() {
          + '<div class="sig-head"><span class="sig-ic"><i class="ph-fill ph-shield-check"></i></span>'
          + '<span class="sig-title">' + _esc(t('Post-quantum')) + '</span>'
          + '<button type="button" class="sig-explore" data-sd="tab=logs">' + _esc(tc('button', 'Explore')) + ' <i class="ph-bold ph-arrow-right"></i></button></div>'
-         + '<div class="sig-metric"><span class="sig-total">' + _sdNum(s.pct) + '%</span><span class="sig-flags">' + flags + '</span></div>'
+         + '<div class="sig-metric"><span class="sig-total">' + (s.tls ? _sdNum(s.pct) + '%' : '-') + '</span><span class="sig-flags">' + flags + '</span></div>'
          + '<div class="sig-sub"><span class="sig-sub-main">'
-         + th('{pq} of {tls} TLS requests used a post-quantum key exchange', { pq: tmHtml('<b>' + _sdNum(s.pq) + '</b>'), tls: _sdNum(s.tls) })
+         + (s.tls ? th('{pq} of {tls} TLS requests used a post-quantum key exchange', { pq: tmHtml('<b>' + _sdNum(s.pq) + '</b>'), tls: _sdNum(s.tls) })
+             : th('No TLS request in this window.'))
          + '</span><span class="sig-sub-tail">' + SD_SEP + th('last {n} log lines', { n: _sdNum(cached.lines) }) + '</span></div>'
          + _sdPqStepsHtml()
          + '</article>';
@@ -721,6 +722,8 @@ async function _sdPqLoad() {
     if (typeof tmPref === 'function' && tmPref('showPqCard') === false) return;
     if (_sdPq.busy || (_sdPq.key === key && Date.now() - _sdPq.at < SD_PQ_TTL)) return;
     if (typeof parseLogLine !== 'function' || typeof pqShare !== 'function') return;
+    const before = _sdPqCached();
+    const keep = () => { _sdPq = { key, at: Date.now(), share: before ? before.share : null, lines: before ? before.lines : 0, seen: !!before && !!before.seen, busy: false }; };
     _sdPq.busy = true;
     const want = _sdPqLines();
     try {
@@ -728,13 +731,15 @@ async function _sdPqLoad() {
         let data = {};
         try { data = await res.json() || {}; } catch (_) {}
         if (key !== _sdPqKey()) return;
-        const lines = res.ok && !data.error && Array.isArray(data.lines) ? data.lines : [];
+        if (!res.ok || data.error || !Array.isArray(data.lines)) { keep(); return; }
+        const lines = data.lines;
         const rows = lines.map(l => parseLogLine(String(l))).filter(Boolean);
-        _sdPq = { key, at: Date.now(), share: pqShare(rows), lines: lines.length, busy: false };
-        if (typeof tabCachePut === 'function') tabCachePut('pq', { share: _sdPq.share, lines: _sdPq.lines, picked: want });
+        const share = pqShare(rows);
+        _sdPq = { key, at: Date.now(), share, lines: lines.length, seen: share.tls > 0 || (!!before && !!before.seen), busy: false };
+        if (typeof tabCachePut === 'function') tabCachePut('pq', { share, lines: _sdPq.lines, picked: want, seen: _sdPq.seen });
         _sdPqPaint();
     } catch (_) {
-        _sdPq = { key, at: Date.now(), share: null, lines: 0, busy: false };
+        keep();
     } finally {
         _sdPq.busy = false;
         if (want !== _sdPqLines()) { _sdPq.at = 0; _sdPqLoad(); }
