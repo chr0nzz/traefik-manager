@@ -1,6 +1,6 @@
 .PHONY: browser-test image test lint docs docs-dev go-test agent-test agent-image i18n-tools i18n-extract i18n-check i18n-pseudo
 
-ACORN_VERSION = 8.18.0
+ACORN_VERSION = 8.19.2
 
 test:
 	pytest -q

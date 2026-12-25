@@ -107,7 +107,7 @@ def test_the_release_files_keep_the_names_tm_downloads():
     src = _read('.github', 'workflows', 'release-binaries.yml')
     assert 'for arch in amd64 arm64 arm; do' in src and 'name="${arch/%arm/armv7}"' in src
     assert '-o "dist/tma-linux-$name" ./cmd/tma' in src
-    assert 'assets=(dist/tma-linux-* dist/traefik-manager-linux-* dist/SHA256SUMS)' in src
+    assert 'assets=(dist/tma-linux-* dist/traefik-manager-linux-* dist/tailwind.css dist/SHA256SUMS)' in src
 
 
 def test_the_published_agent_is_checked_before_the_push():

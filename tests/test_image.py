@@ -21,11 +21,14 @@ def _read(*parts):
     return _bytes(*parts).decode()
 
 
+NOTICES = ('phosphor/LICENSE', 'dagre-LICENSE', 'monaco/LICENSE', 'monaco/ThirdPartyNotices.txt', 'monaco-themes/LICENSE', 'scalar/LICENSE',
+           'scalar/THIRD_PARTY_NOTICES', 'fonts/inter/LICENSE', 'fonts/jetbrains-mono/LICENSE', 'fonts/TwemojiCountryFlags-LICENSE.md')
 GOOD = {
     'lib/apk/db/installed': DB.encode(), 'etc/apk/world': WORLD.encode(), 'usr/bin/git': b'x', 'usr/share/git-core/templates/': None,
     'app/': None, 'app/config/': None, 'app/backups/': None, 'app/static/css/': None, 'app/static/css/tailwind.css': b'x',
     'app/static/vendor/phosphor.css': b'x', 'app/static/vendor/monaco/vs/loader.js': b'x', 'app/static/vendor/fonts/inter.css': b'x',
     'app/static/vendor/scalar/standalone.js': b'x', 'app/locale/LINGUAS': b'de\n', 'app/locale/de/LC_MESSAGES/messages.po': b'x',
+    **{f'app/static/vendor/{name}': b'x' for name in NOTICES},
     'app/core/docker_api.py': _bytes('scripts', 'image', 'docker_api.txt'), 'app/scripts/docker-entrypoint.sh': _bytes('scripts', 'docker-entrypoint.sh'),
     'usr/local/bin/traefik-manager': PROGRAM, 'usr/local/bin/flask': 'traefik-manager', 'usr/local/bin/gunicorn': 'traefik-manager',
     'usr/local/bin/python': 'traefik-manager', 'usr/local/bin/python3': 'traefik-manager',
@@ -84,7 +87,8 @@ def test_anything_else_in_the_image_is_refused(check, name, body):
 
 
 @pytest.mark.parametrize('name', ['app/static/css/tailwind.css', 'app/static/vendor/monaco/vs/loader.js', 'app/locale/de/LC_MESSAGES/messages.po',
-                                  'usr/local/bin/flask', 'usr/local/bin/gunicorn', 'app/core/docker_api.py', 'usr/local/bin/traefik-manager'])
+                                  'usr/local/bin/flask', 'usr/local/bin/gunicorn', 'app/core/docker_api.py', 'usr/local/bin/traefik-manager',
+                                  *(f'app/static/vendor/{name}' for name in NOTICES)])
 def test_a_missing_part_is_refused(check, name):
     assert check.content_problems(_image(without=name))
 
@@ -106,6 +110,7 @@ def test_a_changed_image_setting_is_refused(check, key, value):
 def test_the_image_is_built_from_pinned_images_and_the_checked_module_list():
     src = _read('Dockerfile')
     bases = re.findall(r'^FROM (?:--platform=\S+ )?(\S+)', src, re.M)
+    assert bases.pop(2) == 'scratch' and src.index('AS stylesheet') < src.rindex('\nFROM ')
     assert len(bases) == 3
     assert all(re.search(r':[\w.-]+@sha256:[0-9a-f]{64}$', base) for base in bases), bases
     assert set(bases) == set(re.findall(r'^FROM (?:--platform=\S+ )?(\S+)', _read('Dockerfile.agent'), re.M)), 'both images use the same bases'
@@ -128,7 +133,7 @@ def test_the_build_sees_only_what_it_needs():
     lines = [ln for ln in _read('.dockerignore').splitlines() if ln]
     assert lines[0] == '*'
     assert {ln for ln in lines if ln.startswith('!')} == {
-        '!go.mod', '!go.sum', '!third_party', '!cmd/traefik-manager', '!internal', '!static', '!locale', '!tailwind.config.js', '!scripts/image',
+        '!go.mod', '!go.sum', '!third_party', '!cmd/traefik-manager', '!internal', '!static', '!locale', '!scripts/image',
         '!scripts/docker-entrypoint.sh', '!scripts/fetch-asset.sh', '!scripts/vendor-assets.sha256'}
 
 

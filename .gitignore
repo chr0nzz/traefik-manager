@@ -42,6 +42,9 @@ docs/.vitepress/cache
 # Vendored assets (downloaded at Docker build time)
 static/vendor/
 static/css/tailwind.css
+static/css/.tailwind.*
+static/.vendor.*
+/.tailwindcss.*
 
 /logs/
 /media/

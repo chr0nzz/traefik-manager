@@ -16,8 +16,8 @@ APP, DATA = '/opt/traefik-manager', '/var/lib/traefik-manager'
 UNIT = '/etc/systemd/system/traefik-manager.service'
 NEXT = '2.0.0'
 RELEASES = 'chr0nzz/traefik-manager/releases/download'
-TAILWIND = 'https://github.com/tailwindlabs/tailwindcss/releases/download/v3.4.17/tailwindcss-linux-x64'
-OWN = {'SERVER_SOFTWARE', 'TM_APP_DIR', 'GUNICORN_BIND', 'INVOCATION_ID', 'JOURNAL_STREAM', 'SYSTEMD_EXEC_PID', 'LC_CTYPE', 'MEMORY_PRESSURE_WATCH', 'MEMORY_PRESSURE_WRITE'}
+TAILWIND = 'tailwindcss-linux-x64'
+OWN = {'SERVER_SOFTWARE', 'TM_APP_DIR', 'TM_BIND', 'GUNICORN_BIND', 'INVOCATION_ID', 'JOURNAL_STREAM', 'SYSTEMD_EXEC_PID', 'LC_CTYPE', 'MEMORY_PRESSURE_WATCH', 'MEMORY_PRESSURE_WRITE'}
 READY = 'Server is UP and Ready'
 ANSWERS = '''mode: tm-native
 tls: {method: none}
@@ -70,11 +70,19 @@ class Hub:
         name = 'traefik-manager-linux-amd64'
         call('go', 'build', '-trimpath', '-ldflags', '-s -w', '-o', self.files / name, './cmd/traefik-manager', cwd=work,
              env={**os.environ, 'CGO_ENABLED': '0', 'GOOS': 'linux', 'GOARCH': 'amd64'})
-        self.sums = f'{hashlib.sha256((self.files / name).read_bytes()).hexdigest()}  {name}\n'
+        call('docker', 'build', '-q', '--target', 'stylesheet', '--output', self.files, work)
+        self.sums = ''.join(f'{hashlib.sha256((self.files / n).read_bytes()).hexdigest()}  {n}\n' for n in (name, 'tailwind.css'))
         (self.files / 'SHA256SUMS').write_text(self.sums)
-        call(work / 'scripts' / 'fetch-asset.sh', TAILWIND, self.www / TAILWIND.removeprefix('https://github.com/'))
+        self.tailwind(work, 'v1.17.1')
         call('openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=github.com', '-addext', 'subjectAltName=DNS:github.com',
              '-keyout', tmp / 'hub.key', '-out', tmp / 'hub.pem')
+
+    def tailwind(self, work, commit):
+        scripts = Path(tempfile.mkdtemp(prefix='scripts-', dir=self.tmp))
+        for name in ('fetch-asset.sh', 'vendor-assets.sha256'):
+            (scripts / name).write_text(call('git', '-C', work, 'show', f'{commit}:scripts/{name}').stdout)
+        url = next(url for url in (scripts / 'vendor-assets.sha256').read_text().split() if url.endswith(f'/{TAILWIND}'))
+        call('sh', scripts / 'fetch-asset.sh', url, self.www / url.removeprefix('https://github.com/'))
 
 
 class Lab:
@@ -116,6 +124,7 @@ class Lab:
     def break_release(self, how):
         path = f'/lab/www/{RELEASES}/v{NEXT}'
         self.sh({'gone': f'mv {path} {path}.away', 'back': f'rm -rf {path}; mv {path}.away {path}',
+                 'styles': f'rm -rf {path}; cp -r {path}.away {path} && echo x >> {path}/tailwind.css',
                  'wrong': f'mkdir {path} && cp {path}.away/SHA256SUMS {path}/ && head -c 5000 {path}.away/traefik-manager-linux-amd64 > {path}/traefik-manager-linux-amd64'}[how])
 
     def pid(self):
@@ -228,12 +237,17 @@ def by_hand(lab, tag):
     failed = lab.sh(f'bash {APP}/scripts/setup-assets.sh', check=False)
     need(failed.returncode and 'does not match its checksum' in failed.stderr, failed.stderr)
     lab.is_v1(pid)
+    lab.break_release('styles')
+    failed = lab.sh(f'bash {APP}/scripts/setup-assets.sh', check=False)
+    need(failed.returncode and 'tailwind.css does not match its checksum' in failed.stderr, failed.stderr)
+    lab.is_v1(pid)
     lab.break_release('back')
     print('   a failed download leaves', tag, 'running', flush=True)
     lab.sh('systemctl restart traefik-manager; sleep 2')
     need(f'Run: bash {APP}/scripts/setup-assets.sh and start again' in lab.journal(), lab.journal()[-1500:])
     lab.sh(f'{UPDATE} && systemctl reset-failed traefik-manager; systemctl restart traefik-manager')
     lab.is_v2(before, routes=routes)
+    need(f'{lab.out(f"sha256sum < {APP}/static/css/tailwind.css")[:64]}  tailwind.css' in lab.hub.sums, 'another stylesheet')
     lab.obeys()
     lab.is_v2(before, routes=routes)
     print('   version', NEXT, 'runs from the old unit, stop, restart and HUP work', flush=True)

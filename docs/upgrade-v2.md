@@ -13,7 +13,7 @@ Update Traefik Manager first, then the agents. Until 2.0.0 is out, version 2 is 
 | Comments stay | Comments, anchors and the layout of your Traefik files survive every edit |
 | An edit can be refused | When it cannot be made safely. The message names the file, the line and the reason, and nothing is changed |
 | Names in use are refused | Also when you switch on a route whose name another route has taken |
-| It is smaller | The image is 110 MB instead of 341 MB, and there is no Python in it |
+| It is smaller | The image is 116 MB instead of 341 MB, and there is no Python in it |
 
 ## What you do not have to change
 
@@ -41,6 +41,7 @@ Update Traefik Manager first, then the agents. Until 2.0.0 is out, version 2 is 
 | A Docker API that Traefik Manager reaches only through `HTTP_PROXY` | The host does not use the proxy for Docker any more. Agents do |
 | Your own `Content-Security-Policy` in the proxy in front | Must allow what [Traefik Manager needs](security.md#what-the-browser-may-load) |
 | No way from the container to `cdn.jsdelivr.net` | App icons are fetched by Traefik Manager, not by the browser. Without it, two letters are shown |
+| A browser older than Chrome 111, Safari 16.4 or Firefox 128 | Update it, the pages need one of these or newer |
 
 ### Sign-in
 

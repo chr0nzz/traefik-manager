@@ -7,7 +7,7 @@ The HTML pages in Go. It answers `GET /` and `GET /static/manifest.json`. The si
 | | |
 |---|---|
 | Source | `internal/pages/templates/`, edited by hand. They began as v1's Jinja templates |
-| Read by | The program, Tailwind (`tailwind.config.js`), the text extractor (`scripts/i18n`), the page tests |
+| Read by | The program, Tailwind (`static/css/tailwind.input.css`), the text extractor (`scripts/i18n`), the page tests |
 | A new value in a page | A field in the page struct |
 | A new or changed text | `make i18n-extract` |
 | Macros, `{% set %}` blocks | Own defines in the same file: `sections/lang_menu.html#field`, `index.html#confirm_word` |

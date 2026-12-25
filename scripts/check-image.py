@@ -29,6 +29,10 @@ FILES = {
 }
 FOLDERS = {'app', 'app/backups', 'app/config', 'app/core', 'app/locale', 'app/scripts', 'app/static', 'dev/pts', 'dev/shm'}
 STATIC = ('.css', '.html', '.ico', '.js', '.json', '.md', '.png', '.svg', '.ttf', '.webmanifest', '.woff2', '.yaml')
+NOTICES = (
+    'phosphor/LICENSE', 'dagre-LICENSE', 'monaco/LICENSE', 'monaco/ThirdPartyNotices.txt', 'monaco-themes/LICENSE', 'scalar/LICENSE',
+    'scalar/THIRD_PARTY_NOTICES', 'fonts/inter/LICENSE', 'fonts/jetbrains-mono/LICENSE', 'fonts/TwemojiCountryFlags-LICENSE.md',
+)
 CATALOGUE = re.compile(r'app/locale/(?:LINGUAS|messages\.pot|[A-Za-z_]+/LC_MESSAGES/messages\.po)')
 CONFIG = {
     'Entrypoint': ['/app/scripts/docker-entrypoint.sh'], 'Cmd': ['traefik-manager'], 'User': '', 'WorkingDir': '/app',
@@ -111,7 +115,8 @@ def content_problems(archive):
         if name.startswith('app/') and not member.issym() and not member.mode & (0o005 if member.isdir() else 0o004) == (0o005 if member.isdir() else 0o004):
             found.append(f'{name} cannot be read by a plain user')
     for name in ('app/static/css/tailwind.css', 'app/static/vendor/phosphor.css', 'app/static/vendor/monaco/vs/loader.js', 'app/static/vendor/fonts/inter.css',
-                 'app/static/vendor/scalar/standalone.js', 'app/locale/de/LC_MESSAGES/messages.po', *(f'usr/local/bin/{n}' for n in NAMES)):
+                 'app/static/vendor/scalar/standalone.js', 'app/locale/de/LC_MESSAGES/messages.po', *(f'usr/local/bin/{n}' for n in NAMES),
+                 *(f'app/static/vendor/{n}' for n in NOTICES)):
         if name not in names:
             found.append(f'{name} is missing')
     if PROGRAM not in read('usr/local/bin/traefik-manager'):

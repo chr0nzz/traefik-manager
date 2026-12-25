@@ -31,6 +31,13 @@ STARTER_LOCALES = ('de', 'fr', 'es', 'zh_Hans', 'ru')
 WRAP_WIDTH = 79
 PLURAL_FORMS_RE = re.compile(r'nplurals\s*=\s*(\d+)\s*;\s*plural\s*=\s*(.+?)\s*;?\s*$')
 PLURAL_TOKEN_RE = re.compile(r'\d+|[A-Za-z_]+|[<>!=]=|&&|\|\||[-+*/%<>?:]')
+EAST_SLAVIC_PLURALS = ('nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : '
+                       'n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);')
+GETTEXT_PLURALS = {
+    **dict.fromkeys(('be', 'bs', 'hr', 'ru', 'sr', 'uk'), EAST_SLAVIC_PLURALS),
+    'pl': 'nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);',
+    'pt': 'nplurals=2; plural=(n != 1);',
+}
 CLDR_CATEGORIES = ('zero', 'one', 'two', 'few', 'many', 'other')
 
 POFILTER_TESTS = ('escapes', 'newlines', 'nplurals', 'printf', 'pythonbraceformat', 'variables', 'xmltags')
@@ -471,6 +478,12 @@ def same_plural_rule(actual, expected):
     return all(got(n) == want(n) for n in range(201))
 
 
+def accepts_plural_rule(actual, identifier):
+    return (same_plural_rule(actual, Catalog(locale=identifier).plural_forms)
+            or same_plural_rule(actual, GETTEXT_PLURALS.get(identifier))
+            or matches_browser_plurals(actual, identifier))
+
+
 def matches_browser_plurals(actual, identifier):
     mine = PLURAL_FORMS_RE.match(actual or '')
     if not mine:
@@ -501,8 +514,7 @@ def check_catalogue(path, identifier, template=None):
     expected = Catalog(locale=identifier)
     if str(catalog.locale) != identifier:
         problems.append(Problem(rel, f'Language header is {catalog.locale}, expected {identifier}'))
-    plural_rule_ok = (same_plural_rule(catalog.plural_forms, expected.plural_forms)
-                      or matches_browser_plurals(catalog.plural_forms, identifier))
+    plural_rule_ok = accepts_plural_rule(catalog.plural_forms, identifier)
     if not plural_rule_ok:
         problems.append(Problem(rel, f'Plural-Forms is "{catalog.plural_forms}", expected "{expected.plural_forms}"'))
     num_plurals = catalog.num_plurals if plural_rule_ok else expected.num_plurals

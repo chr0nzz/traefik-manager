@@ -16,7 +16,7 @@ ROOT = HERE.parents[2]
 IMAGE = 'ghcr.io/chr0nzz/traefik-manager-agent'
 MAIN_KEY = 'fixture-main-key-0123456789'
 GIT_TOKEN = 'fixture-git-token-0123456789'
-BASE = 'alpine:3.25.0'
+BASE = 'alpine:3.25.1'
 GIT_PORT = 8080
 
 GIT_SERVER = r'''

@@ -6,7 +6,6 @@
 !internal
 !static
 !locale
-!tailwind.config.js
 !scripts/docker-entrypoint.sh
 !scripts/fetch-asset.sh
 !scripts/vendor-assets.sha256

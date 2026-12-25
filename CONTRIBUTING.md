@@ -190,6 +190,7 @@ docs/                         # VitePress documentation site
     workflows/
         docker.yml            # On a tag only: audits, checks and pushes the images, publishes the release last
         audit.yml             # govulncheck, on every PR and push, and before every tag build
+        latest.yml            # Every Monday: is every pinned version the latest release
         tests.yml             # pytest, ruff, Go vet and tests, the HTTP contract, both images, the pages in Chrome
         pr-base.yml           # Fails a PR that does not target dev or v1-dev
         recordings.yml        # Records the answers of v1 again when a recording or its generator changes
@@ -223,4 +224,4 @@ The [Development guide](https://traefik-manager.xyzlab.dev/development.html) say
 
 A bug that is in both versions is fixed in `dev` first, then in `v1-dev`. Version 1 gets security, data loss and real bug fixes, no features and no new texts.
 
-A tag publishes: it runs the dependency audit, pushes the images, then attaches the program files and publishes the GitHub release. A failed audit stops all of it. Prepare the release notes as a draft release for the tag. A merge into `dev` publishes nothing, `:beta` moves with a beta tag. More in the [Development guide](https://traefik-manager.xyzlab.dev/development.html#branches).
+A tag publishes: it runs the dependency audit, pushes the images, then attaches the program files and publishes the GitHub release. A failed audit stops all of it. Run `python3 -I scripts/check-latest.py` first, a release has nothing outdated in it. Prepare the release notes as a draft release for the tag. A merge into `dev` publishes nothing, `:beta` moves with a beta tag. More in the [Development guide](https://traefik-manager.xyzlab.dev/development.html#branches).

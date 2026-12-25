@@ -14,6 +14,7 @@ Traefik Manager is one program and a folder with its page files. It runs on any 
 - `git`, `curl`
 - A running Traefik instance reachable from the same host
 - Write access to your Traefik `dynamic.yml` and the directory holding it
+- A browser from this list or newer: Chrome 111, Safari 16.4, Firefox 128
 
 ---
 
@@ -39,9 +40,10 @@ bash scripts/setup-assets.sh
 | It downloads | Checked against |
 |---|---|
 | The program `traefik-manager`, exactly the version of the folder, from its GitHub release | `SHA256SUMS` of that release |
-| Monaco, fonts, icons and the other libraries, then it compiles Tailwind CSS | `scripts/vendor-assets.sha256` |
+| The stylesheet `tailwind.css`, from the same release | `SHA256SUMS` of that release |
+| Monaco, fonts, icons and the other libraries | `scripts/vendor-assets.sha256` |
 
-It runs from any directory and needs no `sudo`. When a download fails or does not match, it stops and leaves the program as it was.
+It runs from any directory and needs no `sudo`. When a download fails or does not match, it stops and leaves the program and the page files as they were.
 
 **3. Create the data directories**
 

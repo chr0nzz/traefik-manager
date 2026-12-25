@@ -32,12 +32,12 @@ def test_a_beta_never_becomes_the_latest_release(tmp_path, tag, draft):
     (tmp_path / 'gh').write_text(GH)
     (tmp_path / 'gh').chmod(0o755)
     (tmp_path / 'dist').mkdir()
-    for name in ('tma-linux-amd64', 'traefik-manager-linux-amd64', 'SHA256SUMS'):
+    for name in ('tma-linux-amd64', 'traefik-manager-linux-amd64', 'tailwind.css', 'SHA256SUMS'):
         (tmp_path / 'dist' / name).write_text('x')
     done = _bash(_step('Attach')['run'], tmp_path, PATH=f"{tmp_path}:{os.environ['PATH']}", GH_LOG=str(tmp_path / 'log'), DRAFT=draft, TAG=tag)
     assert done.returncode == 0, done.stderr
     asked = (tmp_path / 'log').read_text().splitlines()[1:]
-    assert 'dist/tma-linux-amd64 dist/traefik-manager-linux-amd64 dist/SHA256SUMS' in asked[0]
+    assert 'dist/tma-linux-amd64 dist/traefik-manager-linux-amd64 dist/tailwind.css dist/SHA256SUMS' in asked[0]
     publishes = [a for a in asked if 'create' in a or 'edit' in a]
     assert len(publishes) == (0 if draft == 'false' else 1)
     for line in publishes:
@@ -58,15 +58,19 @@ def test_a_tag_that_is_not_the_version_stops(tmp_path):
 def test_every_program_is_built_summed_and_attested(tmp_path):
     (tmp_path / 'go').write_text('#!/bin/sh\nwhile [ "$1" != -o ]; do shift; done\necho "$GOOS $GOARCH $GOARM $CGO_ENABLED $3" > "$2"\n')
     (tmp_path / 'go').chmod(0o755)
+    (tmp_path / 'docker').write_text('#!/bin/sh\n[ "$*" = "build --target stylesheet --output dist ." ] && mkdir -p dist && echo styles > dist/tailwind.css\n')
+    (tmp_path / 'docker').chmod(0o755)
+    assert _bash(_step('Build the stylesheet')['run'], tmp_path, PATH=f"{tmp_path}:{os.environ['PATH']}").returncode == 0
     step = _step('Build the host')
     done = _bash(step['run'], tmp_path, PATH=f"{tmp_path}:{os.environ['PATH']}", **step['env'])
     assert done.returncode == 0, done.stderr
     built = {p.name: p.read_text().split() for p in (tmp_path / 'dist').iterdir() if p.name != 'SHA256SUMS'}
+    assert built.pop('tailwind.css') == ['styles']
     assert built == {f'{name}-linux-{arch}': ['linux', go, '7', '0', f'./cmd/{name}']
                      for name in ('tma', 'traefik-manager') for arch, go in (('amd64', 'amd64'), ('arm64', 'arm64'), ('armv7', 'arm'))}
     sums = dict(reversed(line.split()) for line in (tmp_path / 'dist' / 'SHA256SUMS').read_text().splitlines())
-    assert set(sums) == set(built)
-    assert _step('Attest')['with']['subject-path'].split() == ['dist/tma-linux-*', 'dist/traefik-manager-linux-*']
+    assert set(sums) == {*built, 'tailwind.css'}
+    assert _step('Attest')['with']['subject-path'].split() == ['dist/tma-linux-*', 'dist/traefik-manager-linux-*', 'dist/tailwind.css']
 
 
 def _image_tags(rules, tag):

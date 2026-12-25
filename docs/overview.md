@@ -374,8 +374,8 @@ Browse routes, middlewares, and services. Enable/disable routes. Add and edit wi
 | Agent | Go 1.27 · Alpine Linux (TMA - remote agent daemon) |
 | Config | YAML that keeps comments and Go templates |
 | Auth | bcrypt · TOTP · OIDC · encrypted session cookie · CSRF · rate limits · Fernet |
-| Frontend | Vanilla JS · Tailwind CSS 3.4 · Phosphor Icons · Scalar (MIT) · Twemoji country flags (CC-BY 4.0) |
-| Editor | Monaco Editor 0.52 (VS Code engine) |
+| Frontend | Vanilla JS · Tailwind CSS 4.3 · Phosphor Icons · Scalar (MIT) · Twemoji country flags (CC-BY 4.0) |
+| Editor | Monaco Editor 0.58 (VS Code engine) |
 | Route Map | dagre 3.1 (graph layout) |
 | Geolocation | DB-IP Lite (local lookups, no external calls) |
 | Tests | `go test` · pytest · Chrome - run on every pull request |

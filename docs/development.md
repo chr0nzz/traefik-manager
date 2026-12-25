@@ -35,7 +35,7 @@ internal/version/       The version, one place for the program, the agent and th
 locale/                 Translations, read by the program as they are
 static/
     css/app.css         Custom styles for the app shell (login.html and index.html each carry their own inline <style> block)
-    css/tailwind.css    Generated from tailwind.input.css at image build - never edit it
+    css/tailwind.css    Generated from tailwind.input.css and tailwind.base.css at image build - never edit it
     js/                 Application JS, one file per area
     vendor/             Third-party JS/CSS, bundled at image build
     sw.js               Service worker; openapi.yaml sits alongside it
@@ -74,8 +74,14 @@ Most packages have a `README.md` with their rules and the differences from v1.
 Classic scripts, loaded in order, no bundler and no ES modules. Over 200 functions are called from inline `onclick=` handlers in the templates, so **every top-level function must stay a global**. `init.js` holds the code that runs at load time; everything else is function declarations and self-contained state. It is loaded near the end, though not strictly last - check `internal/pages/templates/index.html` for the real order before assuming.
 
 ::: warning Tailwind purges what it cannot see
-`tailwind.config.js` scans `internal/pages/templates/**/*.html` and `static/js/**/*.js`. Utility classes used only in JS-generated markup are purged if the file is not covered by those globs. Moving class-bearing markup to a new location means updating the glob - `tests/test_assets.py` fails if you forget.
+`static/css/tailwind.input.css` scans `internal/pages/templates/**/*.html` and `static/js/**/*.js`. Utility classes used only in JS-generated markup are purged if the file is not covered by an `@source`. Moving class-bearing markup to a new location means adding one - `tests/test_assets.py` fails if you forget.
 :::
+
+| Tailwind CSS 4 | |
+|---|---|
+| Theme, fonts, colours | `@theme` in `static/css/tailwind.input.css`, there is no `tailwind.config.js` |
+| No cascade layers | The parts of Tailwind are imported without `layer()`. In a layer every rule of `app.css` would win over a utility class |
+| `static/css/tailwind.base.css` | Defaults of Tailwind 3 the pages are built on: border and placeholder colour, pointer on buttons, `space-y-*`. A new `space-y-*` size needs a rule here |
 
 ## Running locally
 
@@ -88,7 +94,7 @@ TM_APP_DIR=$PWD SETTINGS_PATH=$PWD/config/manager.yml CONFIG_PATH=$PWD/config/dy
 
 `static/vendor/` and `static/css/tailwind.css` are git-ignored and built at image build, so run `setup-assets.sh` once or the UI comes up unstyled. Re-run it after adding utility classes in a file Tailwind had not seen. The page templates are part of the program: start it again after a change.
 
-`--no-program` leaves the program to you. Without it the script downloads the released program of the version in `internal/version/version.go`, which does not exist before that release. To run your own build in a native install: `go build -trimpath -o traefik-manager ./cmd/traefik-manager`, then `./scripts/setup-assets.sh --no-program`.
+`--no-program` leaves the program to you and builds the stylesheet with Tailwind, on amd64 and arm64 only, on Alpine after `apk add libstdc++`. Without it the script downloads the program and the stylesheet of the version in `internal/version/version.go`, which do not exist before that release. To run your own build in a native install: `go build -trimpath -o traefik-manager ./cmd/traefik-manager`, then `./scripts/setup-assets.sh --no-program`.
 
 `app.py`, `gunicorn.conf.py` and the empty `requirements.txt` in the root only hand the start command and update steps of v1 native installs over to the program.
 
@@ -302,6 +308,14 @@ Page code that puts a value into HTML escapes it with `_esc()`, or with `_jsArg(
 
 `tests/test_version_sync.py` fails the build when any of them drifts, so you do not have to remember the list.
 
+Before every tag:
+
+| Run | Must say |
+|---|---|
+| `python3 -I scripts/check-latest.py` | Nothing is behind. It compares Go, modules, test tools, npm packages, browser files, Tailwind, Actions and images with their registries, and also runs every Monday |
+
+A pin that has to stay goes into `ALLOWED` in the script, with its version and a reason. Version 1.17.1, which the tests compare with, stays as it was released.
+
 The tag starts everything: it audits the dependencies, checks and pushes the images, builds the program files and publishes the release. A draft release prepared for the tag keeps its notes. Tag and `internal/version/version.go` must agree, else nothing is published.
 
 | Release | Tag | GitHub |
@@ -309,4 +323,4 @@ The tag starts everything: it audits the dependencies, checks and pushes the ima
 | Beta of version 2 | `v2.0.0-beta.N` on `dev` | Pre-release, never `latest` |
 | Version 1 | `v1.17.N` on `main`, after merging `v1-dev` | Release |
 
-Files of a release: `traefik-manager-linux-*` and `tma-linux-*` for amd64, arm64 and armv7, `SHA256SUMS`, with a build attestation.
+Files of a release: `traefik-manager-linux-*` and `tma-linux-*` for amd64, arm64 and armv7, the stylesheet `tailwind.css` (the one of the image) and `SHA256SUMS`, with a build attestation.

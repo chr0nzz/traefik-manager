@@ -36,12 +36,12 @@ def look(base, password, secret):
     for _ in range(15):
         driver.token('/login')
         answer = driver.form('login', '/login', {'password': password})
+        if secret and answer is not None and answer.headers.get('Location', '').endswith('/login/otp'):
+            driver.token('/login/otp')
+            answer = driver.form('code', '/login/otp', {'code': generate.totp(secret)})
         if answer is None or answer.status_code != 429:
             break
         time.sleep(5)
-    if secret and answer is not None and answer.headers.get('Location', '').endswith('/login/otp'):
-        driver.token('/login/otp')
-        answer = driver.form('code', '/login/otp', {'code': generate.totp(secret)})
     signed_in = answer is not None and answer.status_code == 302 and '/login' not in answer.headers.get('Location', '/login')
     seen = {'signed_in': signed_in, 'steps': driver.steps}
     if signed_in:

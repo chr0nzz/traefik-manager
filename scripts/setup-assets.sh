@@ -2,26 +2,43 @@
 set -e
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VENDOR="$REPO_ROOT/static/vendor"
+CSS="$REPO_ROOT/static/css/tailwind.css"
+LIVE="$REPO_ROOT/static/vendor"
+OLD="$REPO_ROOT/static/.vendor.old"
+OLD_CSS="$REPO_ROOT/static/css/.tailwind.old"
 FETCH="$REPO_ROOT/scripts/fetch-asset.sh"   # verifies every download against vendor-assets.sha256
 PROGRAM="$REPO_ROOT/traefik-manager"
+TAILWIND=4.3.5
 cd "$REPO_ROOT"
 
 case "$#:${1:-}" in
-  0:) WANTED=yes ;;
-  1:--no-program) WANTED= ;;
+  0:) WANTED=yes OPTION= ;;
+  1:--no-program) WANTED= OPTION=" --no-program" ;;
   *) echo "usage: $0 [--no-program]   --no-program: the page files only, for a program you build yourself" >&2; exit 2 ;;
 esac
 
 NEW=
+NEW_CSS=
+TW_OWN=
+VENDOR=
 WORK="$(mktemp -d)"
-trap 'rm -rf "$WORK" ${NEW:+"$NEW"}' EXIT
+
+back() {
+  if [ -e "$OLD" ]; then
+    if [ -e "$OLD_CSS" ]; then mv -fT "$OLD_CSS" "$CSS"; fi
+    rm -rf "$LIVE"
+    mv -T "$OLD" "$LIVE"
+  fi
+  rm -f "$OLD_CSS"
+}
+
+trap 'back; rm -rf "$WORK" ${NEW:+"$NEW"} ${NEW_CSS:+"$NEW_CSS"} ${TW_OWN:+"$TW_OWN"} ${VENDOR:+"$VENDOR"}' EXIT
 trap 'exit 1' HUP INT TERM
 
 refuse() {
   echo "ERROR: $1" >&2
   echo "       The program was not replaced. Do not restart Traefik Manager now: a running one goes on as before." >&2
-  echo "       Then run this again: bash $REPO_ROOT/scripts/setup-assets.sh" >&2
+  echo "       Then run this again: bash $REPO_ROOT/scripts/setup-assets.sh$OPTION" >&2
   exit 1
 }
 
@@ -29,6 +46,18 @@ fetch() {
   curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --tlsv1.2 \
        --retry 3 --retry-delay 2 --max-time 600 --max-filesize 268435456 -o "$2" "$1"
 }
+
+sum() { sha256sum < "$1" | cut -d' ' -f1; }
+
+expected() {
+  FOUND="$(awk -v n="$1" '$2 == n || $2 == "*" n { print $1 }' "$WORK/SHA256SUMS")"
+  printf '%s\n' "$FOUND" | grep -Eqx '[0-9a-f]{64}' && [ "${#FOUND}" = 64 ] || refuse "Version $VERSION has no checksum for $1."
+}
+
+if [ -d "$CSS" ] && [ ! -L "$CSS" ]; then
+  refuse "$CSS is a folder. Move it away."
+fi
+back
 
 if [ -n "$WANTED" ]; then
   VERSION="$(sed -n 's/^const App = "\([^"]*\)"$/\1/p' internal/version/version.go)"
@@ -47,9 +76,10 @@ if [ -n "$WANTED" ]; then
   fi
   BASE="https://github.com/chr0nzz/traefik-manager/releases/download/v$VERSION"
   fetch "$BASE/SHA256SUMS" "$WORK/SHA256SUMS" || refuse "Could not download the checksums of version $VERSION from $BASE."
-  EXPECTED="$(awk -v n="$NAME" '$2 == n || $2 == "*" n { print $1 }' "$WORK/SHA256SUMS")"
-  printf '%s\n' "$EXPECTED" | grep -Eqx '[0-9a-f]{64}' && [ "${#EXPECTED}" = 64 ] || refuse "Version $VERSION has no checksum for $NAME."
-  sum() { sha256sum < "$1" | cut -d' ' -f1; }
+  expected "$NAME"
+  EXPECTED="$FOUND"
+  expected tailwind.css
+  EXPECTED_CSS="$FOUND"
   if [ -f "$PROGRAM" ] && [ ! -L "$PROGRAM" ] && [ "$(sum "$PROGRAM")" = "$EXPECTED" ]; then
     chmod 755 "$PROGRAM"
     echo "Traefik Manager $VERSION is there already."
@@ -62,29 +92,73 @@ if [ -n "$WANTED" ]; then
     IS="$("$NEW" --version)" || refuse "$NAME does not run on this machine."
     [ "$IS" = "$VERSION" ] || refuse "$NAME says it is version $IS, not $VERSION."
   fi
+  if [ ! -f "$CSS" ] || [ -L "$CSS" ] || [ "$(sum "$CSS")" != "$EXPECTED_CSS" ]; then
+    echo "Downloading the stylesheet of version $VERSION..."
+    mkdir -p "$REPO_ROOT/static/css"
+    NEW_CSS="$(mktemp "$REPO_ROOT/static/css/.tailwind.XXXXXX")"
+    fetch "$BASE/tailwind.css" "$NEW_CSS" || refuse "Could not download $BASE/tailwind.css."
+    [ "$(sum "$NEW_CSS")" = "$EXPECTED_CSS" ] || refuse "tailwind.css does not match its checksum, it is not used."
+  fi
+else
+  TW_BIN="$(command -v tailwindcss || true)"
+  if [ -n "$TW_BIN" ] && ! "$TW_BIN" --help 2>/dev/null | grep -qF "tailwindcss v$TAILWIND"; then
+    TW_BIN=
+  fi
+  if [ -z "$TW_BIN" ]; then
+    case "$(uname -m)" in
+      x86_64|amd64)  TW_ARCH=linux-x64 ;;
+      aarch64|arm64) TW_ARCH=linux-arm64 ;;
+      *) refuse "Tailwind CSS $TAILWIND has no program for $(uname -m), only for amd64 and arm64. Build the page files on such a machine, or run this without --no-program." ;;
+    esac
+    for libc in /lib/ld-musl-*; do
+      if [ -e "$libc" ]; then TW_ARCH="$TW_ARCH-musl"; break; fi
+    done
+  fi
+  echo "Building Tailwind CSS..."
+  if [ -z "$TW_BIN" ]; then
+    echo "Downloading tailwindcss $TAILWIND ($TW_ARCH)..."
+    TW_OWN="$(mktemp "$REPO_ROOT/.tailwindcss.XXXXXX")"
+    "$FETCH" "https://github.com/tailwindlabs/tailwindcss/releases/download/v$TAILWIND/tailwindcss-$TW_ARCH" "$TW_OWN"
+    chmod 700 "$TW_OWN"
+    TW_BIN="$TW_OWN"
+  fi
+
+  mkdir -p "$REPO_ROOT/static/css"
+  NEW_CSS="$(mktemp "$REPO_ROOT/static/css/.tailwind.XXXXXX")"
+  if ! "$TW_BIN" -i "$REPO_ROOT/static/css/tailwind.input.css" -o "$NEW_CSS" --minify; then
+    refuse "Tailwind does not run on this machine. On Alpine it needs: apk add libstdc++"
+  fi
+
+  if ! grep -q "\.flex{" "$NEW_CSS"; then
+    refuse "Tailwind found no classes. Check that $REPO_ROOT/internal/pages/templates is there and can be read."
+  fi
 fi
 
+VENDOR="$(mktemp -d "$REPO_ROOT/static/.vendor.XXXXXX")"
 mkdir -p "$VENDOR/monaco" "$VENDOR/fonts/inter" "$VENDOR/fonts/jetbrains-mono" "$VENDOR/phosphor" "$VENDOR/monaco-themes"
 
 echo "Downloading Phosphor icons..."
-"$FETCH" --tar-xz "https://registry.npmjs.org/@phosphor-icons/web/-/web-2.1.1.tgz" "$WORK"
+"$FETCH" --tar-xz "https://registry.npmjs.org/@phosphor-icons/web/-/web-2.1.2.tgz" "$WORK"
 for w in regular bold fill thin light duotone; do
   cat "$WORK/package/src/$w/style.css"
 done | sed 's|url("./|url("./phosphor/|g' > "$VENDOR/phosphor.css"
 cp "$WORK"/package/src/*/Phosphor*.woff2 "$VENDOR/phosphor/"
-cp "$WORK"/package/src/*/Phosphor*.woff "$VENDOR/phosphor/"
+cp "$WORK"/package/src/*/Phosphor*.woff "$WORK/package/LICENSE" "$VENDOR/phosphor/"
 rm -rf "$WORK/package"
 
 echo "Downloading QRCode..."
 "$FETCH" "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" "$VENDOR/qrcode.min.js"
 
 echo "Downloading Dagre..."
-"$FETCH" "https://cdn.jsdelivr.net/npm/@dagrejs/dagre@3.1.1/dist/dagre.min.js" "$VENDOR/dagre.min.js"
+"$FETCH" --tar-xz "https://registry.npmjs.org/@dagrejs/dagre/-/dagre-3.1.5.tgz" "$WORK"
+cp "$WORK/package/dist/dagre.min.js" "$VENDOR/"
+cp "$WORK/package/LICENSE" "$VENDOR/dagre-LICENSE"
+rm -rf "$WORK/package"
 
 echo "Downloading Monaco Editor..."
-"$FETCH" --tar-xz "https://registry.npmjs.org/monaco-editor/-/monaco-editor-0.52.0.tgz" "$WORK"
-rm -rf "$VENDOR/monaco/vs"
+"$FETCH" --tar-xz "https://registry.npmjs.org/monaco-editor/-/monaco-editor-0.58.0.tgz" "$WORK"
 mv "$WORK/package/min/vs" "$VENDOR/monaco/vs"
+cp "$WORK/package/LICENSE" "$WORK/package/ThirdPartyNotices.txt" "$VENDOR/monaco/"
 rm -rf "$WORK/package"
 
 echo "Downloading the API viewer..."
@@ -94,29 +168,30 @@ cp "$WORK/package/dist/browser/standalone.js" "$WORK/package/LICENSE" "$WORK/pac
 rm -rf "$WORK/package"
 
 echo "Downloading Monaco themes..."
-"$FETCH" "https://cdn.jsdelivr.net/npm/monaco-themes@0.4.4/themes/GitHub%20Light.json" "$VENDOR/monaco-themes/GitHub Light.json"
-"$FETCH" "https://cdn.jsdelivr.net/npm/monaco-themes@0.4.4/themes/GitHub%20Dark.json" "$VENDOR/monaco-themes/GitHub Dark.json"
+"$FETCH" --tar-xz "https://registry.npmjs.org/monaco-themes/-/monaco-themes-0.4.8.tgz" "$WORK"
+cp "$WORK/package/themes/GitHub Light.json" "$WORK/package/themes/GitHub Dark.json" "$WORK/package/LICENSE" "$VENDOR/monaco-themes/"
+rm -rf "$WORK/package"
 
 echo "Downloading Inter font..."
-"$FETCH" --tar-xz "https://registry.npmjs.org/@fontsource/inter/-/inter-5.1.1.tgz" "$WORK"
+"$FETCH" --tar-xz "https://registry.npmjs.org/@fontsource/inter/-/inter-6.0.0.tgz" "$WORK"
 cp "$WORK/package/index.css" "$VENDOR/fonts/inter.css"
 sed -i \
   -e "s|url('./files/|url('./inter/|g" \
   -e 's|url("./files/|url("./inter/|g' \
   -e "s|url(./files/|url(./inter/|g" \
   "$VENDOR/fonts/inter.css"
-cp "$WORK"/package/files/* "$VENDOR/fonts/inter/"
+cp "$WORK"/package/files/* "$WORK/package/LICENSE" "$VENDOR/fonts/inter/"
 rm -rf "$WORK/package"
 
 echo "Downloading JetBrains Mono font..."
-"$FETCH" --tar-xz "https://registry.npmjs.org/@fontsource/jetbrains-mono/-/jetbrains-mono-5.1.0.tgz" "$WORK"
+"$FETCH" --tar-xz "https://registry.npmjs.org/@fontsource/jetbrains-mono/-/jetbrains-mono-6.0.0.tgz" "$WORK"
 cp "$WORK/package/index.css" "$VENDOR/fonts/jetbrains-mono.css"
 sed -i \
   -e "s|url('./files/|url('./jetbrains-mono/|g" \
   -e 's|url("./files/|url("./jetbrains-mono/|g' \
   -e "s|url(./files/|url(./jetbrains-mono/|g" \
   "$VENDOR/fonts/jetbrains-mono.css"
-cp "$WORK"/package/files/* "$VENDOR/fonts/jetbrains-mono/"
+cp "$WORK"/package/files/* "$WORK/package/LICENSE" "$VENDOR/fonts/jetbrains-mono/"
 rm -rf "$WORK/package"
 
 echo "Downloading country flag font..."
@@ -125,39 +200,30 @@ cp "$WORK/package/dist/TwemojiCountryFlags.woff2" "$VENDOR/fonts/"
 cp "$WORK/package/LICENSE.md" "$VENDOR/fonts/TwemojiCountryFlags-LICENSE.md"
 rm -rf "$WORK/package"
 
-echo "Building Tailwind CSS..."
-TW_BIN="$(command -v tailwindcss || true)"
-if [ -z "$TW_BIN" ]; then
-  ARCH="$(uname -m)"
-  case "$ARCH" in
-    x86_64)  TW_ARCH="linux-x64" ;;
-    aarch64) TW_ARCH="linux-arm64" ;;
-    armv7*)  TW_ARCH="linux-armv7" ;;
-    *)       echo "Unsupported arch: $ARCH"; exit 1 ;;
-  esac
-  echo "Downloading tailwindcss ($TW_ARCH)..."
-  if [ -w /usr/local/bin ]; then
-    TW_BIN=/usr/local/bin/tailwindcss
-  else
-    TW_BIN="$WORK/tailwindcss"
-  fi
-  "$FETCH" "https://github.com/tailwindlabs/tailwindcss/releases/download/v3.4.17/tailwindcss-$TW_ARCH" \
-    "$TW_BIN"
-  chmod +x "$TW_BIN"
+if [ -n "$NEW_CSS" ]; then
+  chmod 644 "$NEW_CSS"
 fi
+chmod 755 "$VENDOR"
 
-"$TW_BIN" -c "$REPO_ROOT/tailwind.config.js" \
-  -i "$REPO_ROOT/static/css/tailwind.input.css" \
-  -o "$REPO_ROOT/static/css/tailwind.css" --minify
-
-if ! grep -q "\.flex{" "$REPO_ROOT/static/css/tailwind.css"; then
-  echo "ERROR: Tailwind build produced no utility classes - check that $REPO_ROOT/internal/pages/templates exists and is readable."
-  exit 1
+if [ -f "$CSS" ]; then
+  cp -p "$CSS" "$OLD_CSS"
 fi
-
+if [ -e "$LIVE" ] || [ -L "$LIVE" ]; then
+  mv -T "$LIVE" "$OLD"
+fi
+mv -T "$VENDOR" "$LIVE"
+VENDOR=
+if [ -n "$NEW_CSS" ]; then
+  mv -fT "$NEW_CSS" "$CSS"
+  NEW_CSS=
+fi
 if [ -n "$NEW" ]; then
   mv -fT "$NEW" "$PROGRAM"
   NEW=
+fi
+if [ -e "$OLD" ]; then
+  VENDOR="$OLD.done"
+  mv -T "$OLD" "$VENDOR"
 fi
 if [ -d "$REPO_ROOT/venv/bin" ] && [ ! -e "$REPO_ROOT/venv/bin/flask" ]; then
   ln -sfn ../../traefik-manager "$REPO_ROOT/venv/bin/flask"

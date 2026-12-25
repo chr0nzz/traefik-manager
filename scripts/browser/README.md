@@ -24,7 +24,7 @@ scripts/browser/run.sh traefik-manager:local    # an image that is there
 | `TM_BROWSER_PARTS` | `again walk base hostile` |
 | `TM_WALK` | One view, such as `fa-dark-phone` |
 | `TM_PARALLEL` | Views at the same time, 3. At most 4 sign-ins a minute, Traefik Manager allows 5 |
-| `TM_SHOTS` | Folder for a picture of every step |
+| `TM_SHOTS` | Folder for a picture of every step, movements finished, to compare two images |
 | `TM_LOGS` | File for the log of the container when something failed |
 
 | File | |

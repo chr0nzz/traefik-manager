@@ -64,10 +64,20 @@ export class Chrome {
     }
 
     async stop() {
+        const ended = new Promise(r => this.process.once('exit', r));
+        this.send('Browser.close').catch(() => {});
+        await Promise.race([ended, sleep(10000)]);
+        this.process.kill('SIGKILL');
         this.socket.close();
-        this.process.kill();
-        await new Promise(r => { this.process.on('exit', r); setTimeout(r, 3000); });
-        rmSync(this.profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+        for (let i = 0; i < 20; i++) {
+            try {
+                rmSync(this.profile, { recursive: true, force: true });
+                return;
+            } catch (e) {
+                await sleep(250);
+            }
+        }
+        console.log(`left behind: ${this.profile}`);
     }
 }
 
@@ -170,8 +180,11 @@ class Page {
 
     async shot(file) {
         const { writeFileSync } = await import('node:fs');
+        await this.js('for (const a of document.getAnimations()) { if (a.effect.getComputedTiming().endTime === Infinity) { a.pause(); a.currentTime = 0; } else a.finish(); }');
+        await sleep(120);
         const { data } = await this.send('Page.captureScreenshot', { format: 'png' });
         writeFileSync(file, Buffer.from(data, 'base64'));
+        await this.js("for (const a of document.getAnimations()) if (a.playState === 'paused') a.play();");
     }
 
     async close() { await this.chrome.send('Target.disposeBrowserContext', { browserContextId: this.context }); }

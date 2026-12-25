@@ -1,9 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended",
-    ":dependencyDashboard"
-  ],
+  "extends": ["config:recommended", ":dependencyDashboard"],
   "baseBranchPatterns": ["dev"],
   "labels": ["dependencies"],
   "schedule": ["before 6am on monday"],
@@ -11,7 +8,7 @@
   "prHourlyLimit": 2,
   "packageRules": [
     {
-      "matchFileNames": ["contract/agent-v1/**", "contract/recorder/**"],
+      "matchFileNames": ["contract/agent-v1/**", "contract/host-v1/**", "contract/recorder/**", "contract/upgrade/fixtures/**", "contract/upgrade/agent/tmcli/**"],
       "enabled": false
     },
     {
@@ -36,6 +33,23 @@
       "dependencyDashboardApproval": true
     },
     {
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["Dockerfile", "scripts/setup-assets.sh", "scripts/vendor-assets.sha256"],
+      "groupName": "browser files",
+      "prBodyNotes": ["**The checksums are not updated by Renovate, the image build of this pull request fails until you do it.** For every new address in `scripts/vendor-assets.sha256` download the file, compare it with the checksum its registry publishes (npm: `dist.integrity`, GitHub: `digest` of the release file), and replace the sha256 in front of it. Then look at the pages, see `scripts/browser/README.md`."]
+    },
+    {
+      "matchManagers": ["custom.regex"],
+      "matchDepNames": ["acorn", "golang.org/x/vuln"],
+      "groupName": "check tools"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["python"],
+      "matchCurrentValue": "3.11",
+      "enabled": false
+    },
+    {
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true
     }
@@ -45,5 +59,57 @@
     "schedule": ["at any time"],
     "dependencyDashboardApproval": false
   },
-  "osvVulnerabilityAlerts": true
+  "osvVulnerabilityAlerts": true,
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on monday"]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Browser files from npm",
+      "managerFilePatterns": ["/^Dockerfile$/", "/^scripts/setup-assets\\.sh$/", "/^scripts/vendor-assets\\.sha256$/"],
+      "matchStrings": ["https://registry\\.npmjs\\.org/(?<depName>(?:@[^/\\s]+/)?[^/\\s]+)/-/[^/\\s]+?-(?<currentValue>\\d[^/\\s]*?)\\.tgz"],
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "Browser files from cdnjs",
+      "managerFilePatterns": ["/^Dockerfile$/", "/^scripts/setup-assets\\.sh$/", "/^scripts/vendor-assets\\.sha256$/"],
+      "matchStrings": ["https://cdnjs\\.cloudflare\\.com/ajax/libs/(?<depName>[^/\\s]+)/(?<currentValue>[^/\\s]+)/(?<file>[^\\s\\\"]+)"],
+      "datasourceTemplate": "cdnjs",
+      "packageNameTemplate": "{{{depName}}}/{{{file}}}"
+    },
+    {
+      "customType": "regex",
+      "description": "Tailwind CSS, download addresses",
+      "managerFilePatterns": ["/^Dockerfile$/", "/^scripts/vendor-assets\\.sha256$/"],
+      "matchStrings": ["https://github\\.com/(?<depName>tailwindlabs/tailwindcss)/releases/download/(?<currentValue>v\\d[^/\\s]*)/"],
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "Tailwind CSS, version in the script",
+      "managerFilePatterns": ["/^scripts/setup-assets\\.sh$/"],
+      "matchStrings": ["\\nTAILWIND=(?<currentValue>\\d\\S*)\\n"],
+      "depNameTemplate": "tailwindlabs/tailwindcss",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "acorn",
+      "managerFilePatterns": ["/^Makefile$/", "/^\\.github/workflows/tests\\.yml$/"],
+      "matchStrings": ["(?:acorn@|ACORN_VERSION = )(?<currentValue>\\d[\\w.-]*)"],
+      "depNameTemplate": "acorn",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "govulncheck",
+      "managerFilePatterns": ["/^\\.github/workflows/audit\\.yml$/"],
+      "matchStrings": ["go install (?<depName>golang\\.org/x/vuln)/cmd/govulncheck@(?<currentValue>v\\S+)"],
+      "datasourceTemplate": "go"
+    }
+  ]
 }

@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -347,7 +348,7 @@ def test_the_plural_rule_the_browser_uses_is_accepted(tmp_path):
         'Weblate writes the CLDR rule for pt, which is what Intl.PluralRules applies in the browser'
 
 
-def test_babels_gettext_rule_is_still_accepted(tmp_path):
+def test_the_gettext_rule_is_still_accepted(tmp_path):
     path = _po(tmp_path, _entry('Save', 'Guardar'), identifier='pt', header=PT_HEADER)
     assert [p.message for p in tmi18n.check_catalogue(path, 'pt')] == []
 
@@ -392,12 +393,19 @@ GETTEXT_PLURALS = {
 }
 
 
-def test_babel_and_gettext_agree_on_every_starter_locale():
-    from babel.messages.catalog import Catalog
+def test_the_rule_gettext_writes_is_accepted_for_every_starter_locale():
     assert set(GETTEXT_PLURALS) == set(tmi18n.STARTER_LOCALES)
     for identifier, written in GETTEXT_PLURALS.items():
-        babel = Catalog(locale=identifier).plural_forms
-        assert tmi18n.same_plural_rule(written, babel), identifier
+        assert tmi18n.accepts_plural_rule(written, identifier), identifier
+
+
+@pytest.mark.parametrize('identifier', sorted(tmi18n.GETTEXT_PLURALS))
+def test_a_gettext_rule_belongs_to_its_own_language(identifier):
+    written = tmi18n.GETTEXT_PLURALS[identifier]
+    assert tmi18n.accepts_plural_rule(written, identifier)
+    assert not tmi18n.accepts_plural_rule(written, 'zh_Hans')
+    assert not tmi18n.accepts_plural_rule(written.replace('1', '2', 1), identifier)
+    assert not tmi18n.accepts_plural_rule(written.replace('plural=(', 'plural=(n*n && '), identifier)
 
 
 def test_ci_runs_the_translation_checks():
@@ -406,7 +414,9 @@ def test_ci_runs_the_translation_checks():
         workflow = YAML(typ='safe').load(fh)
     jobs = workflow['jobs']
     steps = ' '.join(str(s.get('run', '')) for s in jobs['pytest']['steps'])
-    assert 'acorn@8.18.0' in steps and '--ignore-scripts' in steps
+    with open(os.path.join(ROOT, 'Makefile'), encoding='utf-8') as fh:
+        acorn = re.search(r'^ACORN_VERSION = (\d+\.\d+\.\d+)$', fh.read(), re.M).group(1)
+    assert f'acorn@{acorn}' in steps and '--ignore-scripts' in steps
     assert 'scripts/i18n/check.py --require-tools' in steps
     names = [str(s.get('uses', '')) + str(s.get('run', '')) for s in jobs['pytest']['steps']]
     assert next(i for i, n in enumerate(names) if 'actions/setup-go@' in n) < next(

@@ -16,7 +16,7 @@ def v2_image(lab):
     subprocess.run(['go', 'build', '-trimpath', '-ldflags', '-s -w', '-o', where / 'tma', './cmd/tma'], cwd=ROOT, check=True,
                    env={**os.environ, 'CGO_ENABLED': '0'})
     (where / 'docker-entrypoint.sh').write_bytes((ROOT / 'scripts' / 'docker-entrypoint.sh').read_bytes())
-    return lab.build('v2', '''FROM alpine:3.25.0
+    return lab.build('v2', '''FROM alpine:3.25.1
 RUN apk add --no-cache git ca-certificates curl tzdata su-exec && mkdir -p /app/config /app/backups
 COPY tma docker-entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/tma /usr/local/bin/docker-entrypoint.sh
