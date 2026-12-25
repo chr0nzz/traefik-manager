@@ -676,6 +676,10 @@ msgid "7 days"
 msgstr "7 dage"
 
 #, python-format
+msgid "A TLS profile named %(name)s already exists"
+msgstr "Der findes allerede en TLS-profil med navnet %(name)s"
+
+#, python-format
 msgid ""
 "A backend host is required for %(protocol)s routes. Send targetIp (repeated "
 "per protocol, index %(index)s) or %(field)s."
@@ -720,6 +724,10 @@ msgid ""
 msgstr ""
 "En bouncer-API-nøgle læser {v1_decisions} og intet andet. {ATK_MACHINE_NOTE}"
 
+#, python-format
+msgid "A certificate resolver named %(name)s already exists"
+msgstr "Der findes allerede en certifikat-resolver med navnet %(name)s"
+
 msgid ""
 "A convenience list for the route form's host dropdown. It does not change "
 "your Traefik config, your TLS, or your routing - domains found in existing "
@@ -754,6 +762,10 @@ msgid "A label for the device this key belongs to."
 msgstr "En etiket for den enhed, som denne nøgle tilhører."
 
 #, python-format
+msgid "A middleware named %(name)s already exists"
+msgstr "Der findes allerede en middleware med navnet %(name)s"
+
+#, python-format
 msgid ""
 "A middleware named '%(name)s' already exists and wasn't created by the route "
 "presets. Rename or remove it first, then re-save."
@@ -772,6 +784,14 @@ msgid ""
 msgstr ""
 "Et personligt adgangstoken med skriveadgang til netop det ene repository. "
 "Gemmes krypteret og vises aldrig igen efter opsætningen."
+
+#, python-format
+msgid "A plugin named %(name)s already exists"
+msgstr "Der findes allerede et plugin med navnet %(name)s"
+
+#, python-format
+msgid "A provider named %(name)s already exists"
+msgstr "Der findes allerede en provider med navnet %(name)s"
 
 #. Used in the browser
 msgid ""
@@ -1617,6 +1637,10 @@ msgid ""
 msgstr ""
 "En agent kører ved siden af Traefik på en fjernvært, så denne instans kan "
 "administrere den. Vælg, hvordan du vil installere den."
+
+#, python-format
+msgid "An entry point named %(name)s already exists"
+msgstr "Der findes allerede et entrypoint med navnet %(name)s"
 
 msgid ""
 "An overview of every router grouped by entry point, and a graph of how "

@@ -633,6 +633,10 @@ msgid "7 days"
 msgstr "7 天"
 
 #, python-format
+msgid "A TLS profile named %(name)s already exists"
+msgstr "名为 %(name)s 的 TLS 配置档已存在"
+
+#, python-format
 msgid ""
 "A backend host is required for %(protocol)s routes. Send targetIp (repeated "
 "per protocol, index %(index)s) or %(field)s."
@@ -674,6 +678,10 @@ msgid ""
 msgstr ""
 "Bouncer API 密钥只能读取 {v1_decisions}，无法读取其他内容。{ATK_MACHINE_NOTE}"
 
+#, python-format
+msgid "A certificate resolver named %(name)s already exists"
+msgstr "名为 %(name)s 的证书解析器已存在"
+
 msgid ""
 "A convenience list for the route form's host dropdown. It does not change "
 "your Traefik config, your TLS, or your routing - domains found in existing "
@@ -704,6 +712,10 @@ msgid "A label for the device this key belongs to."
 msgstr "此密钥所属设备的标签。"
 
 #, python-format
+msgid "A middleware named %(name)s already exists"
+msgstr "名为 %(name)s 的中间件已存在"
+
+#, python-format
 msgid ""
 "A middleware named '%(name)s' already exists and wasn't created by the route "
 "presets. Rename or remove it first, then re-save."
@@ -719,6 +731,14 @@ msgid ""
 "A personal access token with write access to that one repository. Stored "
 "encrypted, and never shown again after setup."
 msgstr "对该仓库具有写入权限的个人访问令牌。加密存储，设置后不再显示。"
+
+#, python-format
+msgid "A plugin named %(name)s already exists"
+msgstr "名为 %(name)s 的插件已存在"
+
+#, python-format
+msgid "A provider named %(name)s already exists"
+msgstr "名为 %(name)s 的提供者已存在"
 
 #. Used in the browser
 msgid ""
@@ -1523,6 +1543,10 @@ msgid ""
 "it. Pick how you want to install it."
 msgstr ""
 "Agent 运行在远程主机上的 Traefik 旁边，使此实例可以管理它。选择安装方式。"
+
+#, python-format
+msgid "An entry point named %(name)s already exists"
+msgstr "名为 %(name)s 的入口点已存在"
 
 msgid ""
 "An overview of every router grouped by entry point, and a graph of how "

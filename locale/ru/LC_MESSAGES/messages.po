@@ -725,6 +725,10 @@ msgid "7 days"
 msgstr "7 дней"
 
 #, python-format
+msgid "A TLS profile named %(name)s already exists"
+msgstr "TLS-профиль с именем %(name)s уже существует"
+
+#, python-format
 msgid ""
 "A backend host is required for %(protocol)s routes. Send targetIp (repeated "
 "per protocol, index %(index)s) or %(field)s."
@@ -768,6 +772,10 @@ msgid ""
 "A bouncer API key reads {v1_decisions} and nothing else. {ATK_MACHINE_NOTE}"
 msgstr "API-ключ баунсера читает только {v1_decisions}. {ATK_MACHINE_NOTE}"
 
+#, python-format
+msgid "A certificate resolver named %(name)s already exists"
+msgstr "Резолвер сертификатов с именем %(name)s уже существует"
+
 msgid ""
 "A convenience list for the route form's host dropdown. It does not change "
 "your Traefik config, your TLS, or your routing - domains found in existing "
@@ -802,6 +810,10 @@ msgid "A label for the device this key belongs to."
 msgstr "Метка устройства, которому принадлежит этот ключ."
 
 #, python-format
+msgid "A middleware named %(name)s already exists"
+msgstr "Middleware с именем %(name)s уже существует"
+
+#, python-format
 msgid ""
 "A middleware named '%(name)s' already exists and wasn't created by the route "
 "presets. Rename or remove it first, then re-save."
@@ -819,6 +831,14 @@ msgid ""
 msgstr ""
 "Персональный токен доступа с правом записи в этот один репозиторий. Хранится "
 "в зашифрованном виде и после настройки больше не показывается."
+
+#, python-format
+msgid "A plugin named %(name)s already exists"
+msgstr "Плагин с именем %(name)s уже существует"
+
+#, python-format
+msgid "A provider named %(name)s already exists"
+msgstr "Провайдер с именем %(name)s уже существует"
 
 #. Used in the browser
 msgid ""
@@ -1671,6 +1691,10 @@ msgid ""
 msgstr ""
 "Агент работает рядом с Traefik на удалённом хосте, чтобы этот экземпляр мог "
 "им управлять. Выберите способ установки."
+
+#, python-format
+msgid "An entry point named %(name)s already exists"
+msgstr "Точка входа с именем %(name)s уже существует"
 
 msgid ""
 "An overview of every router grouped by entry point, and a graph of how "

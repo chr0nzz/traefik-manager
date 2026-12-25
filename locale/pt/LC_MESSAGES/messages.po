@@ -683,6 +683,10 @@ msgid "7 days"
 msgstr "7 dias"
 
 #, python-format
+msgid "A TLS profile named %(name)s already exists"
+msgstr "Já existe um perfil TLS com o nome %(name)s"
+
+#, python-format
 msgid ""
 "A backend host is required for %(protocol)s routes. Send targetIp (repeated "
 "per protocol, index %(index)s) or %(field)s."
@@ -727,6 +731,10 @@ msgid ""
 msgstr ""
 "Uma chave de API de bouncer lê {v1_decisions} e nada mais. {ATK_MACHINE_NOTE}"
 
+#, python-format
+msgid "A certificate resolver named %(name)s already exists"
+msgstr "Já existe um resolver de certificados com o nome %(name)s"
+
 msgid ""
 "A convenience list for the route form's host dropdown. It does not change "
 "your Traefik config, your TLS, or your routing - domains found in existing "
@@ -762,6 +770,10 @@ msgid "A label for the device this key belongs to."
 msgstr "Uma etiqueta para o dispositivo a que esta chave pertence."
 
 #, python-format
+msgid "A middleware named %(name)s already exists"
+msgstr "Já existe um middleware com o nome %(name)s"
+
+#, python-format
 msgid ""
 "A middleware named '%(name)s' already exists and wasn't created by the route "
 "presets. Rename or remove it first, then re-save."
@@ -780,6 +792,14 @@ msgstr ""
 "Um token de acesso pessoal com permissão de escrita apenas nesse "
 "repositório. Guardado encriptado e nunca mais apresentado após a "
 "configuração."
+
+#, python-format
+msgid "A plugin named %(name)s already exists"
+msgstr "Já existe um plugin com o nome %(name)s"
+
+#, python-format
+msgid "A provider named %(name)s already exists"
+msgstr "Já existe um fornecedor com o nome %(name)s"
 
 #. Used in the browser
 msgid ""
@@ -1631,6 +1651,10 @@ msgid ""
 msgstr ""
 "Um agente é executado junto do Traefik num host remoto para que esta "
 "instância o possa gerir. Escolher como instalar."
+
+#, python-format
+msgid "An entry point named %(name)s already exists"
+msgstr "Já existe um entrypoint com o nome %(name)s"
 
 msgid ""
 "An overview of every router grouped by entry point, and a graph of how "
