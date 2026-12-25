@@ -1474,6 +1474,8 @@ paths:
               type: object
               properties:
                 configFile: { type: string }
+                agent_id: { type: string, description: Delete on this agent instead of the Host }
+                enabled: { type: boolean, description: "`true` deletes only the live route, `false` only the saved copy of a disabled route. Without it, the live route is deleted when there is one, else the disabled one" }
       responses:
         "200":
           description: Success
@@ -2320,6 +2322,8 @@ paths:
                 alpnProtocols: { type: array, items: { type: string } }
                 clientAuthType: { type: string }
                 clientAuthCAs: { type: array, items: { type: string } }
+                originalName: { type: string }
+                force: { type: boolean, description: "Rename `default` although routes rely on it." }
       responses:
         "200":
           description: Profile saved
@@ -2344,6 +2348,10 @@ paths:
         - in: query
           name: configFile
           schema: { type: string }
+        - in: query
+          name: force
+          description: Delete `default` although routes rely on it.
+          schema: { type: boolean }
       responses:
         "200":
           description: Profile deleted

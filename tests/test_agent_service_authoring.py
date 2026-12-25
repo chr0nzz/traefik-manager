@@ -269,7 +269,7 @@ def test_turning_it_off_removes_it_on_an_agent(client, monkeypatch):
             'healthCheck': {'enabled': True, 'path': '/up'}}
     client.post('/api/services', headers=HDR, json=body)
     assert _agent_lb(fake, 'pool')['healthCheck'] == {'path': '/up'}
-    body['healthCheck'] = {'enabled': False}
+    body.update(healthCheck={'enabled': False}, originalName='pool')
     r = client.post('/api/services', headers=HDR, json=body)
     assert r.status_code == 200, r.get_json()
     assert 'healthCheck' not in _agent_lb(fake, 'pool')

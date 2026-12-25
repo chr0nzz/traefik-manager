@@ -195,6 +195,16 @@ def _route_name_taken(name: str, protocol: str, agent=None, agent_id: str = '',
     return False
 
 
+def _entry_in_files(name: str, scope: str, kind: str, agent=None, extra_path=None) -> bool:
+    if agent:
+        configs = _agent_load_configs(agent).values()
+    else:
+        env.refresh_config_paths()
+        paths   = list(env.CONFIG_PATHS) + ([extra_path] if extra_path and extra_path not in env.CONFIG_PATHS else [])
+        configs = [load_config(p) for p in paths]
+    return any(name in _definition_section(cfg, scope, kind) for cfg in configs)
+
+
 def _svc_ledger_key(name, agent_id=''):
     return _svc_own.ledger_key(name, agent_id)
 _json_plain                    = _rb._json_plain
@@ -2149,9 +2159,9 @@ def api_service_save():
     settings = load_settings()
     ledger   = dict(settings.get('managed_middlewares') or {})
     existing = section.get(name)
-    if isinstance(existing, dict) and name != original \
-            and not _svc_own.is_owned(name, existing, ledger, agent_id) \
-            and not (kind == 'loadBalancer' and 'loadBalancer' in existing):
+    updates  = 'originalName' not in data and isinstance(existing, dict) and kind in existing \
+        and (kind == 'loadBalancer' or _svc_own.is_owned(name, existing, ledger, agent_id))
+    if name != original and not updates and _entry_in_files(name, 'http', 'services', agent, target_path):
         return jsonify({'ok': False, 'error': gettext("A service named '%(name)s' already exists", name=name)}), 409
     if original and original != name:
         _orig_def = section.get(original)
@@ -3278,6 +3288,8 @@ def api_static_section_update():
                 eps.pop(name, None)
             else:
                 if action == 'edit' and old_name != name:
+                    if name in eps:
+                        return jsonify({'error': gettext('An entry point named %(name)s already exists', name=name)}), 409
                     eps[name] = eps.pop(old_name, None)
                 ep = eps.get(name)
                 if not isinstance(ep, dict):
@@ -3408,6 +3420,8 @@ def api_static_section_update():
                 resolvers.pop(name, None)
             else:
                 if action == 'edit' and old_name != name:
+                    if name in resolvers:
+                        return jsonify({'error': gettext('A certificate resolver named %(name)s already exists', name=name)}), 409
                     existing_res = resolvers.pop(old_name, None)
                 else:
                     existing_res = resolvers.get(name)
@@ -3493,6 +3507,8 @@ def api_static_section_update():
                     if not isinstance(previous, dict):
                         previous = local.get(old_name)
                     if old_name != name:
+                        if name in plugins or name in local:
+                            return jsonify({'error': gettext('A plugin named %(name)s already exists', name=name)}), 409
                         plugins.pop(old_name, None)
                         local.pop(old_name, None)
                 is_local = bool(payload.get('local'))
@@ -3672,6 +3688,8 @@ def api_static_section_update():
                 providers.pop(name, None)
             else:
                 if action == 'edit' and old_name and old_name != name:
+                    if name in providers:
+                        return jsonify({'error': gettext('A provider named %(name)s already exists', name=name)}), 409
                     providers.pop(old_name, None)
                 prov_cfg = {}
                 yaml_config = str(payload.get('yaml_config', '')).strip()
@@ -4251,6 +4269,17 @@ def api_plugin_catalog():
     return jsonify({'plugins': _PLUGIN_CATALOG['map']})
 
 
+def _snippet_middlewares(text: str) -> list:
+    try:
+        parsed = SafeYAML(typ='safe').load(text)
+    except Exception:
+        return []
+    block = _cfg.as_dict(parsed)
+    if isinstance(block.get('http'), dict):
+        block = block['http']
+    return list(_cfg.as_dict(block.get('middlewares')))
+
+
 @app.route('/api/plugins/install', methods=['POST'])
 @csrf_protect
 @login_required
@@ -4293,6 +4322,10 @@ def api_plugins_install():
             return jsonify({'ok': False, 'error': gettext('Static config not found')}), 404
         with open(static_path, 'r') as f:
             source_raw = f.read()
+    if middleware_yaml and (agent or ACTIVE_CONFIG_DIR):
+        for taken in _snippet_middlewares(middleware_yaml):
+            if _entry_in_files(taken, 'http', 'middlewares', agent):
+                return jsonify({'ok': False, 'error': gettext('A middleware named %(name)s already exists', name=taken)}), 409
     try:
         _ry = YAML()
         _ry.preserve_quotes = True
@@ -5323,6 +5356,33 @@ def api_tls_options_list():
     return jsonify(opts)
 
 
+def _uses_default_profile(router) -> bool:
+    tls = router.get('tls') if isinstance(router, dict) else None
+    if not isinstance(tls, dict):
+        return bool(tls)
+    return not tls.get('passthrough') and str(tls.get('options') or '').strip() in ('', 'default', 'default@file')
+
+
+def _default_profile_question(profile, agent=None):
+    configs = _agent_load_configs(agent).values() if agent else [load_config(p) for p in env.CONFIG_PATHS]
+    routes  = {name for cfg in configs for scope in ('http', 'tcp')
+               for name, router in _definition_section(cfg, scope, 'routers').items() if _uses_default_profile(router)}
+    prefix  = f"agent_{agent['id']}::" if agent else ''
+    for key, snap in (load_settings().get('disabled_routes') or {}).items():
+        mine = key.startswith(prefix) if agent else not key.startswith('agent_')
+        if mine and isinstance(snap, dict) and _uses_default_profile(snap.get('router')):
+            routes.add(_disabled_router_name(key))
+    auth = _cfg.as_dict(_cfg.as_dict(profile).get('clientAuth'))
+    kind = str(auth.get('clientAuthType') or '')
+    asks = kind != 'NoClientCert' if kind else bool(auth.get('caFiles'))
+    if not routes and not asks:
+        return None
+    routes = sorted(routes)
+    return jsonify({'ok': False, 'needsConfirm': True, 'inUseBy': routes, 'covers': routes, 'clientCertificates': asks,
+                    'message': gettext('%(child)s is still used by %(users)s', child='default',
+                                       users=_name_list(routes) if routes else 'Traefik')}), 409
+
+
 def _tls_option_elsewhere(server, current, name):
     for _short, config, path in _tls_opt_sources(server)[0]:
         profile = _definition_section(config, 'tls', 'options').get(name) if path != current else None
@@ -5357,12 +5417,17 @@ def api_tls_options_save():
         target_path = None
     else:
         target_path = _resolve_config_path(config_file) or env.CONFIG_PATH
-        create_backup(target_path)
         config = load_config(target_path)
     original = str(data.get('originalName') or '').strip()
+    if 'originalName' in data and name != original and _entry_in_files(name, 'tls', 'options', agent, target_path):
+        return jsonify({'ok': False, 'message': gettext('A TLS profile named %(name)s already exists', name=name)}), 409
     before = _definition_section(config, 'tls', 'options').get(original or name)
     if before is None and original:
         before = _tls_option_elsewhere(server, cfg_name if agent else target_path, original)
+    if original == 'default' and name != original and before is not None and not data.get('force'):
+        asked = _default_profile_question(before, agent)
+        if asked:
+            return asked
     try:
         opts = _tls_opts.edited(before, data, checked)
     except _tp_tls.Invalid as tls_err:
@@ -5374,6 +5439,7 @@ def api_tls_options_save():
     if agent:
         _agent_write_config(agent, cfg_name, config)
     else:
+        create_backup(target_path)
         save_config(_strip_empty_sections(config), target_path)
     if original and original != name:
         _cascade_across_configs(agent, lambda c: _retarget_tls_option(c, original, name),
@@ -5402,7 +5468,11 @@ def api_tls_options_delete(name):
     if name not in tls_opts:
         return jsonify({'ok': False, 'message': gettext('Profile not found')}), 404
     _tls_all = (list(cfgs.values()) if agent else [load_config(_p) for _p in env.CONFIG_PATHS])
-    _tls_users = _tls_option_routers_using(_tls_all, name)
+    _tls_users = _tls_option_routers_using(_tls_all, name) if name != 'default' else []
+    if name == 'default' and request.args.get('force', '').strip().lower() not in ('1', 'true', 'yes'):
+        asked = _default_profile_question(tls_opts[name], agent)
+        if asked:
+            return asked
     if _tls_users:
         return jsonify({'ok': False,
                         'message': gettext('%(child)s is still used by %(users)s', child=name, users=_name_list(_tls_users)),
@@ -6468,6 +6538,16 @@ def _service_shared(config: dict, svc_name: str, exclude_router: str, others=(),
     return any(_service_used_in(cfg, target, middlewares=middlewares) for cfg in others)
 
 
+def _paused_key(disabled, router_id, agent_id=''):
+    prefix = f'agent_{agent_id}::' if agent_id else ''
+    if prefix + router_id in disabled:
+        return prefix + router_id
+    if '::' in router_id:
+        return None
+    return next((k for k in disabled if (k.startswith(prefix) if prefix else not k.startswith('agent_'))
+                 and _disabled_router_name(k[len(prefix):]) == router_id), None)
+
+
 def _disabled_key(disabled, full_id, plain_id, prefix=''):
     for key in (full_id, plain_id, prefix + plain_id):
         if key and key in disabled:
@@ -6918,6 +6998,11 @@ def api_toggle_route(route_id):
     agent_id = body.get('agent_id', '').strip()
     agent    = _agent_by_id(agent_id) if agent_id else None
     try:
+        saved = (load_settings().get('disabled_routes') or {}).get(f"agent_{agent_id}::{route_id}" if agent else route_id)
+        rname = route_id.split('::', 1)[1] if '::' in route_id else route_id
+        if enable and isinstance(saved, dict) and _entry_in_files(rname, saved.get('protocol', 'http'), 'routers', agent):
+            msg = gettext('A route named %(name)s already exists', name=rname)
+            return jsonify({'ok': False, 'error': msg, 'message': msg}), 409
         if agent:
             _toggle_route_agent(agent, agent_id, route_id, bool(enable))
             threading.Thread(target=lambda: _git_push_agent_if_enabled(agent, 'route toggle'), daemon=True).start()
@@ -8324,12 +8409,15 @@ def delete_entry(router_id):
         agent_id        = request.form.get('agent_id', '').strip()
         agent           = _agent_by_id(agent_id) if agent_id else None
         plain_id = router_id.split('::', 1)[1] if '::' in router_id else router_id
+        enabled = {'true': True, 'false': False}.get(request.form.get('enabled', '').strip().lower())
         deleted = False
         _del_ledger = dict(settings.get('managed_middlewares', {}) or {})
         _del_ledger_changed = False
-        if agent:
+        if enabled is False:
+            pass
+        elif agent:
             all_configs = _agent_load_configs(agent)
-            if f"agent_{agent_id}::{router_id}" not in (settings.get('disabled_routes') or {}):
+            if enabled or f"agent_{agent_id}::{router_id}" not in (settings.get('disabled_routes') or {}):
                 config_file_raw = _agent_target_name(all_configs, config_file_raw, '')
             for fname, config in all_configs.items():
                 if config_file_raw and fname != config_file_raw:
@@ -8363,9 +8451,11 @@ def delete_entry(router_id):
                         break
                 if deleted:
                     break
-        if not deleted:
+        if not deleted and not enabled:
             disabled = dict(settings.get('disabled_routes', {}))
-            if agent:
+            if enabled is False:
+                store_key = _paused_key(disabled, router_id, agent_id if agent else '')
+            elif agent:
                 agent_id = request.form.get('agent_id', '').strip()
                 prefix = f"agent_{agent_id}::"
                 store_key = _disabled_key(disabled, prefix + router_id, plain_id, prefix)
@@ -8487,8 +8577,16 @@ def save_middleware():
             cfg_filename = _agent_target_name(_agent_cfgs, config_file_raw)
             config = _agent_config_for_write(_agent_cfgs, cfg_filename)
         else:
-            create_backup(target_path)
             config = load_config(target_path)
+        _same_mw = is_edit and original_id in ('', mw_name) and original_proto == mw_protocol
+        if not _same_mw and _entry_in_files(mw_name, mw_protocol, 'middlewares', agent, target_path):
+            msg = gettext('A middleware named %(name)s already exists', name=mw_name)
+            if fetch:
+                return jsonify({'ok': False, 'message': msg}), 409
+            flash(msg, "error")
+            return redirect(url_for('index'))
+        if not agent:
+            create_backup(target_path)
         config.setdefault(mw_protocol, {}).setdefault('middlewares', {})
         if is_edit and original_id and (original_id != mw_name or original_proto != mw_protocol):
             config.get(original_proto, {}).get('middlewares', {}).pop(original_id, None)

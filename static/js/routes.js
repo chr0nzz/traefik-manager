@@ -1149,7 +1149,7 @@ async function _routeCertOption(ids) {
     } catch (e) { return null; }
 }
 
-async function deleteRoute(id, configFile) {
+async function deleteRoute(id, configFile, enabled) {
     const shown = String(id).includes('::') ? String(id).split('::').slice(1).join('::') : String(id);
     const pending = _routeCertOption([id]);
     const answer = await _confirmWith({
@@ -1165,6 +1165,7 @@ async function deleteRoute(id, configFile) {
     const data = new FormData();
     data.append('csrf_token', document.querySelector('meta[name="csrf-token"]')?.content || '');
     if (configFile) data.append('configFile', configFile);
+    data.append('enabled', enabled ? 'true' : 'false');
     if (_activeAgent) data.append('agent_id', _activeAgent.id);
     try {
         const res = await fetch('/delete/' + encodeURIComponent(id), { method:'POST', headers:{'X-Requested-With':'fetch'}, body: data });
@@ -1393,7 +1394,7 @@ function _tmRouteCard(app, i, opts) {
     const allDomains = [...servedRule.matchAll(/Host\(`([^`]+)`\)/g)].map(m => m[1]);
     const domain0    = allDomains[0] || '';
     const openUrl    = (proto === 'http' && simpleHost && domain0 && !domain0.includes('{') && !domain0.includes('*') && !domain0.includes('HostRegexp')) ? 'https://' + domain0 : '';
-    const bulkSel    = _bulkMode && _bulkSelected.has(app.id);
+    const bulkSel    = _bulkMode && _bulkSelected.has(_bulkKey(app.id, app.enabled !== false));
 
     const glyphs = [
         app.provider && app.provider !== 'file'
@@ -1441,7 +1442,7 @@ function _tmRouteCard(app, i, opts) {
     const rail = `<span class="tm-rail" onclick="event.stopPropagation()">${openUrl ? '<i class="ph-bold ph-arrow-up-right tm-hint"></i>' : ''}<button type="button" class="tm-btn" title="${thc('tooltip', 'More')}" data-app='${appJson}' data-openurl="${_esc(openUrl)}" onclick="event.stopPropagation();_openRouteMenu(event,this)"><i class="ph-bold ph-dots-three"></i></button><button type="button" class="tm-btn" title="${thc('tooltip', 'Edit')}" data-app='${appJson}' onclick="event.stopPropagation();handleEdit(this)"><i class="ph-bold ph-pencil-simple"></i></button>${isFile ? `<span role="switch" tabindex="0" aria-checked="${enabled}" class="toggle-switch toggle-sm${enabled ? ' on' : ''}" title="${enabled ? th('Disable route') : th('Enable route')}" onclick="event.stopPropagation();toggleRoute(${_jsArg(app.id)},${enabled})" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();event.stopPropagation();toggleRoute(${_jsArg(app.id)},${enabled});}"><span class="toggle-knob"></span></span>` : ''}</span>`;
 
     const bulkCheckbox = _bulkMode
-        ? `<input type="checkbox" class="bulk-check" onclick="event.stopPropagation()" ${bulkSel ? 'checked' : ''} onchange="toggleBulkSelect(${_jsArg(app.id)})" style="width:15px;height:15px;accent-color:var(--blue);cursor:pointer;flex-shrink:0;margin-top:6px">`
+        ? `<input type="checkbox" class="bulk-check" onclick="event.stopPropagation()" ${bulkSel ? 'checked' : ''} onchange="toggleBulkSelect(${_jsArg(app.id)},${enabled})" style="width:15px;height:15px;accent-color:var(--blue);cursor:pointer;flex-shrink:0;margin-top:6px">`
         : '';
 
     const dataAttrs = `data-protocol="${proto}" data-name="${_esc(app.name.toLowerCase())}" data-routekey="${_esc(app.name)}" data-idx="${i}" data-rid="${_esc(app.id)}" data-enabled="${enabled}" data-domains="${allDomains.map(d => _esc(d)).join('|')}" data-target="${_esc(app.target)}" data-configfile="${_esc(app.configFile || '')}" data-eps="${(app.entryPoints || []).map(e => _esc(e)).join('|')}" data-servers="${(app.servers || []).map(sv => _esc(sv)).join('|')}" data-tls="${_routeTlsOn(app) ? '1' : ''}"`;
@@ -1532,9 +1533,9 @@ function renderRouteGrid(apps) {
         const cfArg = `,${_jsArg(app.configFile || '')}`;
         const cfBadge = (epBadges || mwBadges || epMwBadges || app.configFile) ? `<div class="flex flex-wrap items-center gap-1 mt-2">${epBadges}${mwBadges}${epMwBadges}${app.configFile ? `<span class="badge badge-muted" style="font-size:9px;margin-inline-start:auto">${_esc(app.configFile)}</span>` : ''}</div>` : '';
         const dataAttrs = `data-protocol="${proto}" data-name="${_esc(app.name.toLowerCase())}" data-routekey="${_esc(app.name)}" data-idx="${i}" data-rid="${_esc(app.id)}" data-enabled="${enabled}" data-domains="${allDomains.map(d => _esc(d)).join('|')}" data-target="${_esc(app.target)}" data-configfile="${_esc(app.configFile||'')}" data-eps="${(app.entryPoints||[]).map(e => _esc(e)).join('|')}" data-servers="${(app.servers || []).map(sv => _esc(sv)).join('|')}" data-tls="${_routeTlsOn(app) ? '1' : ''}"`;
-        const isBulkSelected = _bulkMode && _bulkSelected.has(app.id);
+        const isBulkSelected = _bulkMode && _bulkSelected.has(_bulkKey(app.id, app.enabled !== false));
         const bulkOutline = isBulkSelected ? 'outline:2px solid var(--blue);outline-offset:-2px;' : '';
-        const bulkCheckbox = _bulkMode ? `<input type="checkbox" class="bulk-check" onclick="event.stopPropagation()" ${isBulkSelected ? 'checked' : ''} onchange="toggleBulkSelect(${_jsArg(app.id)})" style="width:15px;height:15px;accent-color:var(--blue);cursor:pointer;flex-shrink:0;border-radius:3px;margin-inline-end:2px">` : '';
+        const bulkCheckbox = _bulkMode ? `<input type="checkbox" class="bulk-check" onclick="event.stopPropagation()" ${isBulkSelected ? 'checked' : ''} onchange="toggleBulkSelect(${_jsArg(app.id)},${enabled})" style="width:15px;height:15px;accent-color:var(--blue);cursor:pointer;flex-shrink:0;border-radius:3px;margin-inline-end:2px">` : '';
         const listDomainDisplay = allDomains.length > 1
             ? `<div style="display:flex;flex-direction:column;gap:1px">${allDomains.map(d => `<div style="display:flex;align-items:center;gap:4px"><span class="text-xs font-mono truncate" style="color:var(--blue)">${_esc(d)}</span>${_copyBtn(d,'blue')}</div>`).join('')}</div>`
             : isComplexRule
@@ -2577,7 +2578,7 @@ function _openRouteMenu(event, btn) {
     items += `<button class="route-ctx-item" data-app='${appJsonStr}' onclick="_closeRouteMenu();cloneRoute(this)"><i class="ph-bold ph-copy"></i> ${thc('button', 'Clone')}</button>`;
     items += `<button class="route-ctx-item" onclick="_closeRouteMenu();openRouteYamlEditor(${_jsArg(id)})"><i class="ph-bold ph-code"></i> ${th('Raw YAML')}</button>`;
     items += `<div style="height:1px;background:var(--border);margin:3px 6px"></div>`;
-    items += `<button class="route-ctx-item route-ctx-danger" onclick="_closeRouteMenu();deleteRoute(${_jsArg(id)},${cf})"><i class="ph-bold ph-trash"></i> ${thc('button', 'Delete')}</button>`;
+    items += `<button class="route-ctx-item route-ctx-danger" onclick="_closeRouteMenu();deleteRoute(${_jsArg(id)},${cf},${app.enabled !== false})"><i class="ph-bold ph-trash"></i> ${thc('button', 'Delete')}</button>`;
     menu.innerHTML = items;
     menu.style.display = 'block';
 
@@ -2676,7 +2677,11 @@ async function handleEdit(btn) {
 
 let _routeViewMode = tmPref('routeViewMode');
 let _bulkMode = false;
-let _bulkSelected = new Set();
+let _bulkSelected = new Map();
+
+function _bulkKey(id, enabled) {
+    return (enabled ? 'on ' : 'off ') + id;
+}
 
 function toggleBulkMode() {
     _bulkMode = !_bulkMode;
@@ -2688,17 +2693,19 @@ function toggleBulkMode() {
     if (apps.length) { renderRouteGrid(apps); loadOverviewStats(); }
 }
 
-function toggleBulkSelect(id) {
-    if (_bulkSelected.has(id)) _bulkSelected.delete(id);
-    else _bulkSelected.add(id);
+function toggleBulkSelect(id, enabled) {
+    const key = _bulkKey(id, enabled);
+    if (_bulkSelected.has(key)) _bulkSelected.delete(key);
+    else _bulkSelected.set(key, { id, enabled });
     updateBulkBar();
-    const card = _bulkCard(id);
+    const card = _bulkCard(id, enabled);
+    const on   = _bulkSelected.has(key);
     if (card) {
         const cb = card.querySelector('.bulk-check');
-        if (cb) cb.checked = _bulkSelected.has(id);
-        card.style.outline = _bulkSelected.has(id) ? '2px solid var(--blue)' : '';
-        card.style.outlineOffset = _bulkSelected.has(id) ? '-2px' : '';
-        card.classList.toggle('tm-sel', _bulkSelected.has(id));
+        if (cb) cb.checked = on;
+        card.style.outline = on ? '2px solid var(--blue)' : '';
+        card.style.outlineOffset = on ? '-2px' : '';
+        card.classList.toggle('tm-sel', on);
     }
 }
 
@@ -2710,21 +2717,21 @@ function updateBulkBar() {
     if (count) count.textContent = t('{size} selected', { size: _bulkSelected.size });
 }
 
-function _bulkCard(id) {
-    return document.querySelector(`.route-card[data-rid="${CSS.escape(String(id))}"]`);
+function _bulkCard(id, enabled) {
+    return document.querySelector(`.route-card[data-rid="${CSS.escape(String(id))}"][data-enabled="${enabled}"]`);
 }
 
-function _bulkApp(id) {
+function _bulkApp(id, enabled) {
     const pool = window._lastRenderedApps || (typeof APP_DATA !== 'undefined' ? APP_DATA : []) || [];
-    return pool.find(a => String(a.id) === String(id)) || null;
+    return pool.find(a => String(a.id) === String(id) && (a.enabled !== false) === enabled) || null;
 }
 
 async function _bulkSetEnabled(enable) {
-    const ids = [..._bulkSelected];
-    if (!ids.length) return;
+    const picked = [..._bulkSelected.values()];
+    if (!picked.length) return;
     let changed = 0, skipped = 0, failed = 0, firstErr = '';
-    for (const id of ids) {
-        const app = _bulkApp(id);
+    for (const { id, enabled } of picked) {
+        const app = _bulkApp(id, enabled);
         if (!app || (app.provider && app.provider !== 'file')) { skipped++; continue; }
         if ((app.enabled !== false) === enable) continue;
         const result = await toggleRoute(id, !enable, true);
@@ -2733,8 +2740,8 @@ async function _bulkSetEnabled(enable) {
     }
     if (failed) {
         showToast((enable
-            ? tn('{failed} of {n} route could not be enabled.', '{failed} of {n} routes could not be enabled.', ids.length, { failed })
-            : tn('{failed} of {n} route could not be disabled.', '{failed} of {n} routes could not be disabled.', ids.length, { failed }))
+            ? tn('{failed} of {n} route could not be enabled.', '{failed} of {n} routes could not be enabled.', picked.length, { failed })
+            : tn('{failed} of {n} route could not be disabled.', '{failed} of {n} routes could not be disabled.', picked.length, { failed }))
             + (firstErr ? ' ' + firstErr : ''), 'error');
     } else if (changed) {
         showToast(enable ? tn('Enabled {n} route.', 'Enabled {n} routes.', changed) : tn('Disabled {n} route.', 'Disabled {n} routes.', changed), 'success');
@@ -2764,7 +2771,8 @@ function _routeNameList(ids, limit = 6) {
 }
 
 async function bulkDelete() {
-    const ids = [..._bulkSelected];
+    const picked = [..._bulkSelected.values()];
+    const ids    = picked.map(p => p.id);
     if (!ids.length) return;
     const pending = _routeCertOption(ids);
     const answer  = await _confirmWith({
@@ -2780,11 +2788,12 @@ async function bulkDelete() {
     const alsoCerts = answer.checked && certOpt ? certOpt.certs : null;
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
     let failed = 0, firstErr = '';
-    for (const id of ids) {
-        const cf   = _bulkCard(id)?.dataset.configfile || _bulkApp(id)?.configFile || '';
+    for (const { id, enabled } of picked) {
+        const cf   = _bulkCard(id, enabled)?.dataset.configfile || _bulkApp(id, enabled)?.configFile || '';
         const data = new FormData();
         data.append('csrf_token', csrf);
         if (cf) data.append('configFile', cf);
+        data.append('enabled', enabled ? 'true' : 'false');
         if (_activeAgent) data.append('agent_id', _activeAgent.id);
         try {
             const res  = await fetch('/delete/' + encodeURIComponent(id), { method:'POST', headers:{'X-Requested-With':'fetch'}, body: data });
