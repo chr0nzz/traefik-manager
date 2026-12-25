@@ -25,9 +25,12 @@ export class Chrome {
         process.on('exit', () => c.process.kill('SIGKILL'));
         for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => process.exit(1));
         const file = join(c.profile, 'DevToolsActivePort');
-        for (let i = 0; i < 200 && !existsSync(file); i++) await sleep(50);
-        await sleep(100);
-        const [port, path] = readFileSync(file, 'utf8').split('\n');
+        const written = () => existsSync(file) ? readFileSync(file, 'utf8').split('\n') : [];
+        for (const end = Date.now() + 90000; written().length < 2; await sleep(50)) {
+            if (c.process.exitCode !== null || c.process.signalCode) throw new Error(`Chrome ended at its start: ${c.process.exitCode ?? c.process.signalCode}`);
+            if (Date.now() > end) throw new Error('Chrome did not start within 90 seconds');
+        }
+        const [port, path] = written();
         c.socket = new WebSocket(`ws://127.0.0.1:${port}${path}`);
         await new Promise((ok, no) => { c.socket.onopen = ok; c.socket.onerror = no; });
         c.last = 0;
@@ -100,7 +103,8 @@ class Page {
             const d = p.exceptionDetails;
             this.problem('page error', `${d.exception?.description || d.text} ${d.url || ''}:${d.lineNumber}`);
         } else if (method === 'Runtime.consoleAPICalled' && p.type === 'error') {
-            this.problem('console error', p.args.map(a => a.value ?? a.description).join(' '));
+            const text = p.args.map(a => a.value ?? a.description).join(' ');
+            this.problem('console error', /Failed to fetch/.test(text) ? `${this.lost}: ${text}` : text);
         } else if (method === 'Log.entryAdded' && p.entry.level === 'error' && p.entry.source !== 'network') {
             this.problem(p.entry.source === 'security' ? 'policy' : 'log', `${p.entry.text} ${p.entry.url || ''}`);
         } else if (method === 'Network.requestWillBeSent') {
@@ -115,6 +119,7 @@ class Page {
         } else if (method === 'Network.loadingFinished' || method === 'Network.loadingFailed') {
             this.requests.delete(p.requestId);
             this.quietSince = Date.now();
+            if (p.errorText) this.lost = `${p.errorText}${p.canceled ? ' (canceled)' : ''}`;
             if (p.blockedReason) this.problem('blocked', p.blockedReason);
         } else if (method === 'Runtime.bindingCalled') {
             this.problem(p.name === 'tmPolicy' ? 'policy' : 'script ran', p.payload);
