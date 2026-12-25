@@ -101,7 +101,7 @@ function renderDockerRoutes() {
         : '';
 
     const epBadges  = r => (r.entryPoints || [])
-        .map(ep => `<span class="badge badge-muted" style="font-size:9px">${ep}</span>`)
+        .map(ep => `<span class="badge badge-muted" style="font-size:9px">${_esc(ep)}</span>`)
         .join(' ');
 
     if (items.length === 0) {

@@ -149,7 +149,7 @@ async function loadGitStatus() {
         if (!line) return;
         if (data.last_sha) {
             line.style.display = '';
-            line.innerHTML = `<i class="ph-bold ph-check-circle" style="color:var(--green)"></i> ${th('Last push: {span} · {last_push}', { span: tmHtml(`<span class="font-mono">${data.last_sha}</span>`), last_push: tmHtml(data.last_push || '') })}`;
+            line.innerHTML = `<i class="ph-bold ph-check-circle" style="color:var(--green)"></i> ${th('Last push: {span} · {last_push}', { span: tmHtml(`<span class="font-mono">${_esc(data.last_sha)}</span>`), last_push: data.last_push || '' })}`;
         } else {
             line.style.display = 'none';
         }
@@ -175,10 +175,10 @@ async function loadGitCommits() {
             <div class="sc-set">
                 <div class="sc-set-l">
                     <div class="flex items-center gap-1.5">
-                        <span class="font-mono text-xs px-1.5 py-0.5 rounded" style="background:var(--input-bg);color:var(--muted);flex-shrink:0;">${c.sha_short}</span>
+                        <span class="font-mono text-xs px-1.5 py-0.5 rounded" style="background:var(--input-bg);color:var(--muted);flex-shrink:0;">${_esc(c.sha_short)}</span>
                         <span class="sc-set-n truncate">${_esc(c.message)}</span>
                     </div>
-                    <div class="sc-set-d">${c.timestamp}</div>
+                    <div class="sc-set-d">${_esc(c.timestamp)}</div>
                 </div>
                 <div class="sc-set-v">
                     <button onclick="gitViewDiff(${_jsArg(c.sha)})" class="btn-secondary text-xs py-1 px-2" title="${th('View diff')}">
@@ -2384,10 +2384,10 @@ async function loadAgentsList() {
             return;
         }
         body.innerHTML = agents.map(a => `
-            <div class="sc-set" data-agent-id="${a.id}">
+            <div class="sc-set" data-agent-id="${_esc(a.id)}">
                 <div class="sc-set-l">
                     <div class="flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full flex-shrink-0" id="agent-dot-${a.id}" style="background:var(--muted)"></span>
+                        <span class="w-2 h-2 rounded-full flex-shrink-0" id="agent-dot-${_esc(a.id)}" style="background:var(--muted)"></span>
                         <span class="agent-name-label sc-set-n truncate">${_esc(a.name)}</span>
                     </div>
                     <div class="flex items-center gap-1">
