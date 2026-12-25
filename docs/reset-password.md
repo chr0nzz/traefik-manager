@@ -30,7 +30,7 @@ Needs Traefik Manager v1.12.0 or newer. On older versions `tm` says so and point
 
 Minimum 8 characters, maximum 72 bytes - the bcrypt limit. Accented and non-Latin characters take more than one byte each, so a passphrase can pass 72 bytes at well under 72 characters.
 
-Pass only one of the three. Nothing is written if the password is rejected. All three refuse to run while [`ADMIN_PASSWORD`](env-vars.md#admin-password) is set - change or unset that variable instead.
+Pass only one of the three. Nothing is written if the password is rejected, or if `manager.yml` cannot be read: correct or restore the file first. All three refuse to run while [`ADMIN_PASSWORD`](env-vars.md#admin-password) is set - change or unset that variable instead.
 
 :::tabs
 == Docker
@@ -172,7 +172,11 @@ systemctl restart traefik-manager
 ```
 :::
 
+Until the restart nobody can sign in, and signed-in browsers get a message that `manager.yml` cannot be read.
+
 **3. Read the temporary password** from the log: look for `AUTO-GENERATED PASSWORD` (`docker logs traefik-manager`, or `journalctl -u traefik-manager` on Linux). Sign in with it and choose a new password on the next screen. Your settings and routes stay as they were.
+
+After putting back or repairing the file by hand, check that **Settings → Authentication → Password & 2FA** still shows what you had.
 
 ---
 

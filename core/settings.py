@@ -4,7 +4,7 @@ import os
 import re
 import threading
 
-from core import agents_store, config, crypto, env, i18n, locks, monitoring_paths
+from core import agents_store, config, crypto, env, i18n, locks, monitoring_paths, settings_watch
 from core.env import logger
 
 
@@ -12,6 +12,7 @@ def serialized(fn):
     @functools.wraps(fn)
     def wrapper(*args, **kwargs):
         with locks.file_lock(env.SETTINGS_PATH):
+            _require_readable()
             return fn(*args, **kwargs)
     return wrapper
 
@@ -290,41 +291,92 @@ def _new_channel_id():
     return 'ch_' + _s.token_hex(4)
 
 
+RESTORE_OR_RESTART = 'Restore it, or restart Traefik Manager to use the file as it is'
+
 _unreadable_reason = ''
-_unreadable_logged = False
 
 
-def _mark_unreadable(reason: str) -> None:
-    global _unreadable_reason, _unreadable_logged
+def _mark(reason: str) -> None:
+    global _unreadable_reason
+    if reason and not _unreadable_reason:
+        logger.error("%s: %s - keeping the existing configuration locked instead of treating this "
+                     "as a first run. Fix or restore the file, then reload.", env.SETTINGS_PATH, reason)
     _unreadable_reason = reason
-    if not _unreadable_logged:
-        logger.error("%s - keeping the existing configuration locked instead of treating this "
-                     "as a first run. Fix or restore the file, then reload.", reason)
-        _unreadable_logged = True
-
-
-def _mark_readable() -> None:
-    global _unreadable_reason, _unreadable_logged
-    _unreadable_reason, _unreadable_logged = '', False
 
 
 def settings_unreadable() -> str:
     return _unreadable_reason
 
 
+def unreadable_error() -> config.ConfigUnreadable:
+    return config.ConfigUnreadable(env.SETTINGS_PATH, _unreadable_reason)
+
+
+def _require_readable() -> None:
+    _settings, reason = _load_state()
+    if reason:
+        raise config.ConfigUnreadable(env.SETTINGS_PATH, reason)
+
+
 def load_settings(fresh: bool = False) -> dict:
+    return _load_state(fresh)[0]
+
+
+def _load_state(fresh: bool = False) -> tuple:
+    settings, reason = _read_state(fresh)
+    if reason:
+        settings = dict(_defaults(), oidc_enabled=False, session_epoch=settings_watch.last_epoch())
+    _mark(reason)
+    return settings, reason
+
+
+def _read_state(fresh: bool) -> tuple:
     blob, digest = config.read_for_cache(env.SETTINGS_PATH)
+    if blob is None:
+        try:
+            os.lstat(env.SETTINGS_PATH)
+        except FileNotFoundError:
+            gone = settings_watch.missing()
+            return _defaults(), gone and f'{gone}. {RESTORE_OR_RESTART}'
+        except OSError:
+            pass
+        return _defaults(), 'the file exists but could not be read'
     _, agents_digest = config.read_for_cache(env.AGENTS_PATH)
-    key = None if digest is None else (digest, agents_digest)
-    if not fresh:
-        hit = config.cached_parse('settings', key)
-        if hit is not None:
-            return hit
-    return config.store_parse('settings', key, _load_settings(blob))
+    key = (digest, agents_digest)
+    hit = None if fresh else config.cached_parse('settings', key)
+    if hit is None:
+        hit = config.store_parse('settings', key, _parse_settings(blob))
+    settings, reason, held = hit
+    if not reason:
+        lost = settings_watch.accept(digest.hex(), held, settings['session_epoch'],
+                                     set(settings) - {'agents', 'crowdsec_read_timeout'})
+        reason = lost and f'{lost}. {RESTORE_OR_RESTART}'
+    return settings, reason
 
 
-def _load_settings(blob) -> dict:
-    defaults = {
+def _settings_document(raw: str) -> dict:
+    try:
+        data = config.yaml_safe.load(raw) or {}
+    except Exception as first:
+        stripped = re.sub(r'(?m)^[-\.]{3}\s*$\n?', '', raw)
+        try:
+            data = config.yaml_safe.load(stripped) or {}
+        except Exception:
+            data = {}
+            for part in re.split(r'(?m)^---\s*$', raw):
+                try:
+                    doc = config.yaml_safe.load(part.strip())
+                except Exception:
+                    raise first from None
+                if isinstance(doc, dict):
+                    data.update(doc)
+    if not isinstance(data, dict):
+        raise ValueError('it is not a map of settings')
+    return data
+
+
+def _defaults() -> dict:
+    return {
         'domains':              config.parse_domains(os.environ.get('DOMAINS', 'example.com')) or ['example.com'],
         'cert_resolver':        os.environ.get('CERT_RESOLVER', 'cloudflare'),
         'traefik_api_url':      os.environ.get('TRAEFIK_API_URL', 'http://traefik:8080'),
@@ -394,41 +446,12 @@ def _load_settings(blob) -> dict:
         'backup_keep_count':         int(os.environ.get('BACKUP_KEEP_COUNT', 0)),
         'log_line_steps':            _env_log_line_steps(),
     }
-    if blob is None:
-        if os.path.exists(env.SETTINGS_PATH):
-            _mark_unreadable(f"{env.SETTINGS_PATH} exists but could not be read")
-            return defaults
-        _mark_readable()
-        return defaults
+
+
+def _parse_settings(blob) -> tuple:
+    defaults = _defaults()
     try:
-        raw = blob.decode('utf-8')
-        understood = True
-        try:
-            data = config.yaml_safe.load(raw) or {}
-        except Exception:
-            understood = False
-            import re as _re
-            stripped = _re.sub(r'(?m)^[-\.]{3}\s*$\n?', '', raw)
-            try:
-                data = config.yaml_safe.load(stripped) or {}
-                understood = True
-            except Exception:
-                data = {}
-                for part in _re.split(r'(?m)^---\s*$', raw):
-                    try:
-                        doc = config.yaml_safe.load(part.strip())
-                        if isinstance(doc, dict):
-                            data.update(doc)
-                            understood = True
-                    except Exception:
-                        pass
-        if not isinstance(data, dict):
-            understood = False
-            data = {}
-        if understood:
-            _mark_readable()
-        else:
-            _mark_unreadable(f"{env.SETTINGS_PATH} could not be parsed as a settings document")
+        data = _settings_document(blob.decode('utf-8'))
         merged = defaults.copy()
         if 'domains' in data and isinstance(data['domains'], list):
             merged['domains'] = config.parse_domains(data['domains'])
@@ -620,10 +643,9 @@ def _load_settings(blob) -> dict:
             steps, _err = parse_log_line_steps(data['log_line_steps'])
             if steps:
                 merged['log_line_steps'] = steps
-        return merged
+        return merged, '', settings_watch.held_in(data)
     except Exception as e:
-        logger.warning(f"Could not load manager.yml, using defaults: {e}")
-        return defaults
+        return defaults, config._parse_error_line(e) or type(e).__name__, None
 
 def _write_settings(domains, cert_resolver, traefik_api_url,
                   auth_enabled=True, auth_external_ack=None, password_hash='', visible_tabs=None,
@@ -876,6 +898,8 @@ def _write_settings(domains, cert_resolver, traefik_api_url,
                 os.unlink(tmp)
             except OSError:
                 pass
+    settings_watch.forget()
+    _load_state()
     logger.info("Manager settings saved")
 
 

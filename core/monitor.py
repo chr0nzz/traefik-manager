@@ -708,6 +708,9 @@ def register(name: str, interval_seconds: int, fn):
 
 def run_checks_once(force: bool = False) -> list:
     raised = []
+    settings_mod.load_settings()
+    if settings_mod.settings_unreadable():
+        return raised
     with _run_lock:
         _state.clear()
         _state.update(_read_state())
