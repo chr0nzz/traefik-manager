@@ -1244,6 +1244,7 @@ def setup():
         logger.error("Refusing to serve the setup page - %s", unreadable)
         return _setup_locked_text(), 503, {'Content-Type': 'text/plain; charset=utf-8'}
 
+    _auth._check_inactivity()
     current = load_settings()
 
     reset_mode = bool(current.get('setup_password_reset', False))
@@ -1303,8 +1304,11 @@ def setup():
                                    temp_password_mode=False, otp_required=otp_required,
                                    detected_self_domain='', detected_self_svc='',
                                    detected_self_entry_point='')
-        _settings.bump_session_epoch(password_hash=_hash_password(new_pw),
-                                     must_change_password=False, setup_password_reset=False)
+        new_hash = _hash_password(new_pw)
+        if not _finish_setup(current, lambda now: {
+                'password_hash': new_hash, 'must_change_password': False, 'setup_password_reset': False,
+                'session_epoch': int(now.get('session_epoch') or 0) + 1}):
+            return _setup_too_late()
         _start_session(False, notify=False)
         logger.warning(f"Password reset completed from {request.remote_addr}")
         return redirect(url_for('index'))
@@ -1369,42 +1373,41 @@ def setup():
             sr = {'domain': '', 'service_url': ''}
             if self_route_domain:
                 sr = {'domain': self_route_domain, 'service_url': self_route_svc, 'entry_point': self_route_ep}
-                try:
+            cs_url  = request.form.get('crowdsec_lapi_url', '').strip()
+            git_repo = request.form.get('git_backup_repo', '').strip()
+            extra = {}
+            if cs_url:
+                extra.update(
+                    crowdsec_lapi_url=cs_url,
+                    crowdsec_api_key=request.form.get('crowdsec_api_key', '').strip(),
+                    crowdsec_machine_id=request.form.get('crowdsec_machine_id', '').strip(),
+                    crowdsec_machine_password=request.form.get('crowdsec_machine_password', '').strip(),
+                )
+            if git_repo:
+                extra.update(
+                    git_backup_enabled=True,
+                    git_backup_repo=git_repo,
+                    git_backup_branch=request.form.get('git_backup_branch', '').strip() or 'main',
+                    git_backup_username=request.form.get('git_backup_username', '').strip(),
+                    git_backup_token=request.form.get('git_backup_token', '').strip(),
+                    git_backup_auto_push=request.form.get('git_backup_auto_push', '') == 'on',
+                )
+            if notify_wanted:
+                channel = _blank_channel()
+                channel.update(kind=notify_kind, name=notify_kind.title(), **notify_fields)
+                extra['notification_channels'] = list(current.get('notification_channels') or []) + [channel]
+            if request.form.get('geoip_enabled', '') == 'on':
+                extra['geoip_enabled'] = True
+            theme = request.form.get('default_theme', '').strip().lower()
+            if theme in ('dark', 'light', 'system'):
+                extra['default_theme'] = theme
+            if 'default_language' in request.form:
+                extra['default_language'] = _i18n.normalize(request.form.get('default_language', '')) or ''
+
+            def wizard(_now):
+                if self_route_domain:
                     _write_self_route(self_route_domain, self_route_svc, resolver, entry_point=self_route_ep)
-                except _cfg.ConfigUnreadable as e:
-                    error = _i18n.shown(e.message)
-            if not error:
-                cs_url  = request.form.get('crowdsec_lapi_url', '').strip()
-                git_repo = request.form.get('git_backup_repo', '').strip()
-                extra = {}
-                if cs_url:
-                    extra.update(
-                        crowdsec_lapi_url=cs_url,
-                        crowdsec_api_key=request.form.get('crowdsec_api_key', '').strip(),
-                        crowdsec_machine_id=request.form.get('crowdsec_machine_id', '').strip(),
-                        crowdsec_machine_password=request.form.get('crowdsec_machine_password', '').strip(),
-                    )
-                if git_repo:
-                    extra.update(
-                        git_backup_enabled=True,
-                        git_backup_repo=git_repo,
-                        git_backup_branch=request.form.get('git_backup_branch', '').strip() or 'main',
-                        git_backup_username=request.form.get('git_backup_username', '').strip(),
-                        git_backup_token=request.form.get('git_backup_token', '').strip(),
-                        git_backup_auto_push=request.form.get('git_backup_auto_push', '') == 'on',
-                    )
-                if notify_wanted:
-                    channel = _blank_channel()
-                    channel.update(kind=notify_kind, name=notify_kind.title(), **notify_fields)
-                    extra['notification_channels'] = list(current.get('notification_channels') or []) + [channel]
-                if request.form.get('geoip_enabled', '') == 'on':
-                    extra['geoip_enabled'] = True
-                theme = request.form.get('default_theme', '').strip().lower()
-                if theme in ('dark', 'light', 'system'):
-                    extra['default_theme'] = theme
-                if 'default_language' in request.form:
-                    extra['default_language'] = _i18n.normalize(request.form.get('default_language', '')) or ''
-                save_settings(
+                return dict(
                     domains=domains,
                     cert_resolver=resolver,
                     traefik_api_url=traefik_api_url,
@@ -1418,6 +1421,13 @@ def setup():
                     self_route=sr,
                     **extra,
                 )
+
+            try:
+                if not _finish_setup(current, wizard):
+                    return _setup_too_late()
+            except _cfg.ConfigUnreadable as e:
+                error = _i18n.shown(e.message)
+            if not error:
                 logger.info(f"Setup wizard completed from {request.remote_addr}")
 
                 if temp_password_mode:
@@ -1436,6 +1446,29 @@ def setup():
                            detected_self_svc=detected_svc,
                            detected_self_entry_point=detected_entry_point,
                            detected_tabs=_detect_provider_tabs())
+
+
+_SETUP_DECIDES = ('setup_complete', 'setup_password_reset', 'must_change_password', 'password_hash', 'otp_enabled',
+                  'otp_secret', 'auth_enabled', 'oidc_enabled', 'session_epoch')
+
+
+def _finish_setup(seen: dict, change) -> bool:
+    saved = []
+
+    def finish(current):
+        if any(current.get(k) != seen.get(k) for k in _SETUP_DECIDES):
+            return None
+        saved.append(change(current))
+        return saved[0]
+
+    with _locks.config_edit_lock('config:local'):
+        _settings.modify_settings(finish)
+    return bool(saved)
+
+
+def _setup_too_late():
+    logger.warning(f"Setup from {request.remote_addr} was not saved, the settings changed while it was sent")
+    return redirect(url_for('setup'))
 
 
 def _setup_open() -> bool:
