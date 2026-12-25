@@ -1512,7 +1512,7 @@ def force_change_password():
 @click.option('--password', 'password_opt', default=None,
               help='Set the new password directly. Prefer --stdin for scripts.')
 def reset_password_cli(disable_otp, prompt_pw, from_stdin, password_opt):
-
+    click.get_current_context().call_on_close(env.give_new_files_to_owner)
     given = [name for name, used in (('--prompt', prompt_pw),
                                      ('--stdin', from_stdin),
                                      ('--password', password_opt is not None)) if used]
