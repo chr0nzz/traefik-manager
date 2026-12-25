@@ -696,15 +696,17 @@ def _hash_password(plaintext: str) -> str:
     return bcrypt.hashpw(plaintext.encode(), bcrypt.gensalt(rounds=12)).decode()
 
 
-def _ensure_password():
+def _ensure_password() -> bool:
     if os.environ.get('ADMIN_PASSWORD', '').strip():
-        return
-    if load_settings().get('password_hash', ''):
-        return
+        return False
+    if load_settings().get('password_hash', '') or _settings.settings_unreadable():
+        return False
+    made = []
 
     def generate(current):
         if current.get('password_hash', ''):
             return None
+        made.append(True)
         password = secrets.token_urlsafe(16)
         logger.warning("=" * 60)
         logger.warning("  TRAEFIK MANAGER - AUTO-GENERATED PASSWORD")
@@ -719,6 +721,7 @@ def _ensure_password():
         }
 
     _settings.modify_settings(generate)
+    return bool(made)
 
 
 def _sync_admin_password_fingerprint():
@@ -729,6 +732,8 @@ def _sync_admin_password_fingerprint():
     fingerprint = hmac.new(key, admin_pw.encode(), hashlib.sha256).hexdigest()
     try:
         stored = load_settings().get('admin_password_fp', '')
+        if _settings.settings_unreadable():
+            return
         if stored and hmac.compare_digest(stored, fingerprint):
             return
         if stored:
@@ -808,7 +813,7 @@ if _s.get('oidc_enabled') and not _s.get('oidc_allowed_emails', '').strip() and 
     logger.warning("SECURITY: OIDC is enabled with no allowed emails/groups - logins are denied until you set an allowlist or enable 'Allow any authenticated account'.")
 logger.info("===========================================")
 
-_ensure_password()
+_first_password_made = _ensure_password()
 _sync_admin_password_fingerprint()
 
 
@@ -1023,6 +1028,45 @@ def log_request_info():
     logger.info(f"{request.remote_addr} → {method} {path}")
 
 
+_WITHOUT_SETTINGS = {
+    'login', 'login_otp', 'logout', 'static', 'static_manifest', 'api_docs', 'openapi_yaml', 'api_health',
+    'api_htpasswd', 'api_digestauth', 'api_client_ip_diagnostic',
+}
+_SETUP_PAGES = {
+    'setup', 'setup_test_crowdsec', 'setup_test_git', 'api_setup_test_connection', 'force_change_password',
+    'oidc_callback',
+}
+
+
+def _setup_locked_text() -> str:
+    return gettext('Traefik Manager cannot read its configuration file, so it cannot tell '
+                   'whether this is a new install. Setup is disabled until the file is '
+                   'fixed or restored from a backup. See the container log for the path '
+                   'and the reason.')
+
+
+@app.before_request
+def _wait_for_settings():
+    if request.endpoint is None or request.endpoint in _WITHOUT_SETTINGS:
+        return None
+    load_settings()
+    if not _settings.settings_unreadable():
+        return None
+    if request.endpoint == 'oidc_login':
+        return redirect(url_for('login', auto='0'))
+    if request.endpoint in _SETUP_PAGES:
+        text = _setup_locked_text()
+    else:
+        _auth._check_inactivity()
+        if not _auth._is_authenticated():
+            return None
+        text = _settings.unreadable_error().message.shown()
+    if (request.path.startswith('/api/') or request.is_json
+            or request.headers.get('X-Requested-With') == 'fetch'):
+        return jsonify({'ok': False, 'error': text, 'message': text, 'code': 'settings_unreadable'}), 503
+    return text, 503, {'Content-Type': 'text/plain; charset=utf-8'}
+
+
 @app.after_request
 def set_security_headers(response):
     response.headers['X-Content-Type-Options'] = 'nosniff'
@@ -1198,11 +1242,7 @@ def setup():
     unreadable = _settings.settings_unreadable()
     if unreadable:
         logger.error("Refusing to serve the setup page - %s", unreadable)
-        return (gettext('Traefik Manager cannot read its configuration file, so it cannot tell '
-                        'whether this is a new install. Setup is disabled until the file is '
-                        'fixed or restored from a backup. See the container log for the path '
-                        'and the reason.'), 503,
-                {'Content-Type': 'text/plain; charset=utf-8'})
+        return _setup_locked_text(), 503, {'Content-Type': 'text/plain; charset=utf-8'}
 
     current = load_settings()
 
@@ -1548,6 +1588,8 @@ def reset_password_cli(disable_otp, prompt_pw, from_stdin, password_opt):
                 'Change or unset that variable instead, or this password will not work.')
 
     settings = load_settings()
+    if _settings.settings_unreadable():
+        raise click.ClickException(str(_settings.unreadable_error()))
     _settings.bump_session_epoch(
         password_hash=_hash_password(password),
         must_change_password=False if explicit else True,
@@ -1566,6 +1608,9 @@ def reset_password_cli(disable_otp, prompt_pw, from_stdin, password_opt):
         print("Two-factor authentication has been DISABLED.")
     if not explicit:
         print("You will be required to change it on next login.")
+    if _first_password_made:
+        print("manager.yml had no password. What was missing in it has its default value now.")
+        print("Restart Traefik Manager if it is running, or this password does not work.")
     print("=" * 60)
 
 
