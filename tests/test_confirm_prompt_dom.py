@@ -25,6 +25,7 @@ def test_the_prompt_driver_passes():
 @pytest.mark.parametrize('path, fragment', [
     (('static', 'js', 'settings-modal.js'), "tmConfirmedFetch('/api/auth/toggle'"),
     (('static', 'js', 'settings-modal.js'), "tmConfirmedFetch('/api/auth/otp/disable'"),
+    (('static', 'js', 'settings-modal.js'), "tmConfirmedFetch('/api/auth/otp/setup'"),
     (('static', 'js', 'settings.js'), "tmConfirmedFetch('/api/auth/apikey/generate'"),
     (('static', 'js', 'settings-modal.js'), "tmConfirmedFetch('/api/agents', { method: 'POST'"),
     (('static', 'js', 'settings-modal.js'), "tmConfirmedFetch('/api/agents/' + id, { method: 'DELETE'"),
@@ -43,7 +44,7 @@ def test_every_sensitive_call_can_prompt(path, fragment):
 
 def test_no_sensitive_call_skips_the_prompt():
     js = _read('static', 'js', 'settings-modal.js') + _read('static', 'js', 'settings.js')
-    for path in ("'/api/auth/otp/disable'", "'/api/auth/apikey/generate'", "'/rotate-key'", "'/api/auth/toggle'",
+    for path in ("'/api/auth/otp/disable'", "'/api/auth/otp/setup'", "'/api/auth/apikey/generate'", "'/rotate-key'", "'/api/auth/toggle'",
                  "'/api/auth/oidc', {"):
         for line in js.splitlines():
             if path in line and 'fetch(' in line:

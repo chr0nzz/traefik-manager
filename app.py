@@ -1703,12 +1703,24 @@ def login_otp():
                            csrf_token=_get_csrf_token())
 
 
+def _otp_replaces(settings: dict) -> str:
+    return hashlib.sha256(('otp_pending_replaces\0' + settings.get('otp_secret', '')).encode()).hexdigest()
+
+
 @app.route('/api/auth/otp/setup', methods=['POST'])
+@_confirm_limited
 @csrf_protect
 @login_required
 @session_only
 def api_otp_setup():
     import pyotp
+    settings = load_settings()
+    session.pop('otp_pending_replaces', None)
+    if settings.get('otp_enabled'):
+        refusal = _confirm.check(_confirm.REPLACE_OTP)
+        if refusal:
+            return refusal
+        session['otp_pending_replaces'] = _otp_replaces(settings)
     secret = pyotp.random_base32()
     uri    = pyotp.TOTP(secret).provisioning_uri(
         name='Traefik Manager',
@@ -1726,10 +1738,22 @@ def api_otp_enable():
     import pyotp
     code   = (request.get_json() or {}).get('code', '').strip()
     secret = session.pop('otp_pending_secret', '')
-    if not secret or not pyotp.TOTP(secret).verify(code, valid_window=1):
+    replaces = session.pop('otp_pending_replaces', '')
+    saved = []
+
+    def enable(current):
+        if current.get('otp_enabled') and replaces != _otp_replaces(current):
+            return None
+        saved.append(True)
+        return {'otp_secret': secret, 'otp_enabled': True}
+
+    if secret and pyotp.TOTP(secret).verify(code, valid_window=1):
+        _settings.modify_settings(enable)
+        if not saved:
+            logger.warning(f"A new two-factor secret from {request.remote_addr} was not saved, "
+                           "two-factor authentication is on and the change was not confirmed")
+    if not saved:
         return jsonify({'error': gettext('Invalid code - please try again.')}), 400
-    update_settings(otp_secret=secret,
-                    otp_enabled=True)
     logger.info(f"OTP enabled by {request.remote_addr}")
     return jsonify({'success': True})
 
@@ -8840,9 +8864,35 @@ def _oidc_discovery(provider_url: str) -> dict:
     return cfg
 
 
+_OIDC_AGAIN_SECONDS = 600
+_OIDC_AGAIN_LEEWAY = 60
+
+
+def _forget_sign_in_again():
+    session.pop(_confirm.SIGNED_IN_AGAIN, None)
+    started = session.pop(_confirm.SIGN_IN_AGAIN_STARTED, None)
+    if not isinstance(started, int) or not 0 <= int(time.time()) - started <= _OIDC_AGAIN_SECONDS:
+        return None
+    return started
+
+
+def _oidc_signed_in_since(claims: dict, started: int) -> bool:
+    sent = claims.get('auth_time')
+    if sent is None:
+        logger.info(f"OIDC sign-in from {request.remote_addr} counts as a new one, "
+                    "but the provider sent no auth_time to prove it")
+        return True
+    try:
+        at = int(sent)
+    except (TypeError, ValueError, OverflowError):
+        at = 0
+    return at >= max(started, int(time.time()) - _confirm.RECENT_SECONDS) - _OIDC_AGAIN_LEEWAY
+
+
 @app.route('/auth/oidc/login')
 @limiter.limit("10 per minute")
 def oidc_login():
+    _forget_sign_in_again()
     s = load_settings()
     silent = request.args.get('silent') == '1'
     if silent:
@@ -8888,12 +8938,14 @@ def oidc_login():
     elif request.args.get('reauth') == '1':
         auth_params['prompt'] = 'login'
         auth_params['max_age'] = '0'
+        session[_confirm.SIGN_IN_AGAIN_STARTED] = int(time.time())
     params = urlencode(auth_params)
     return redirect(f"{cfg['authorization_endpoint']}?{params}")
 
 
 @app.route('/auth/oidc/callback')
 def oidc_callback():
+    started_again = _forget_sign_in_again()
     s = load_settings()
     if not s.get('oidc_enabled'):
         return redirect(url_for('login'))
@@ -9023,6 +9075,11 @@ def oidc_callback():
         logger.warning(f"OIDC nonce mismatch from {request.remote_addr}")
         flash(gettext('OIDC login failed - nonce mismatch.'), "error")
         return redirect(url_for('login'))
+    if started_again is not None and not _oidc_signed_in_since(id_claims, started_again):
+        logger.warning(f"OIDC sign-in from {request.remote_addr} refused, the provider did not ask for a new "
+                       f"sign-in (auth_time {str(id_claims.get('auth_time'))[:40]!r}, asked for at {started_again})")
+        flash(gettext('Sign in again to confirm this action.'), "error")
+        return redirect(url_for('login'))
     access_token = tokens.get('access_token', '')
     groups_claim = str(s.get('oidc_groups_claim', '') or 'groups').strip()
     need_email  = not str(id_claims.get('email', '')).strip()
@@ -9084,6 +9141,8 @@ def oidc_callback():
     oidc_extra = {'oidc_email': email, 'oidc_name': name, 'auth_method': 'oidc'}
     if session.get('oidc_silent'):
         oidc_extra['oidc_silent'] = True
+    if started_again is not None:
+        oidc_extra[_confirm.SIGNED_IN_AGAIN] = True
     _start_session(False, oidc_extra,
                    note=_i18n.lazy_gettext('OIDC login: %(email)s from %(ip)s', email=email, ip=request.remote_addr))
     logger.info(f"OIDC login success for {email!r} from {request.remote_addr}")
