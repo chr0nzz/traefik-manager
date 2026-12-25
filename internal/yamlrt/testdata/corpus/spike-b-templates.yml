@@ -1,0 +1,39 @@
+http:
+  middlewares:
+    auth:
+      basicAuth:
+        users:
+          - "admin:$apr1$abc$xyz"
+    headers:
+      headers:
+        customResponseHeaders:
+          X-Env: '{{ env "TM_ENV" }}'
+        contentSecurityPolicy: >-
+          default-src 'self';
+          img-src 'self' data:
+    defaults: &defaults
+      retry:
+        attempts: 3
+  routers:
+    app:
+      rule: Host(`app.example.com`)
+      service: app
+      priority: 0100
+      middlewares: ["auth", "headers"]
+  services:
+    app:
+      loadBalancer:
+        servers:
+          - url: http://10.0.0.5:8080
+        healthCheck:
+          path: /health
+          interval: "10s"
+          timeout: 3s
+tls:
+  options:
+    modern:
+      minVersion: VersionTLS13
+      curvePreferences:
+        - X25519MLKEM768
+        - X25519
+      sniStrict: yes

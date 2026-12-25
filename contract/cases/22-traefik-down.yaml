@@ -1,0 +1,42 @@
+settings:
+  traefik_api_url: http://127.0.0.1:1
+  acme_json_path: /nonexistent-contract/acme.json
+  access_log_path: /nonexistent-contract/access.log
+  static_config_path: /nonexistent-contract/traefik.yml
+cases:
+  - name: overview unreachable
+    method: GET
+    path: /api/traefik/overview
+  - name: version unreachable
+    method: GET
+    path: /api/traefik/version
+  - name: entrypoints unreachable
+    method: GET
+    path: /api/traefik/entrypoints
+    status: 502
+  - name: routers unreachable
+    method: GET
+    path: /api/traefik/routers
+  - name: router detail unreachable
+    method: GET
+    path: /api/traefik/router/http/app@file
+  - name: services unreachable
+    method: GET
+    path: /api/traefik/services
+  - name: middlewares unreachable
+    method: GET
+    path: /api/traefik/middlewares
+    status: 502
+  - name: ping unreachable
+    method: GET
+    path: /api/traefik/ping
+    status: 503
+  - name: plugins static missing
+    method: GET
+    path: /api/traefik/plugins
+  - name: certs acme missing
+    method: GET
+    path: /api/traefik/certs
+  - name: logs missing
+    method: GET
+    path: /api/traefik/logs

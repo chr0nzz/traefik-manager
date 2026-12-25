@@ -1,0 +1,101 @@
+{{define "tabs/tab_plugins.html"}}<div id="tab-plugins" class="tab-content">
+    <div class="flex flex-wrap gap-2 mb-4 items-center filter-bar">
+        <div class="relative flex-1 min-w-48">
+            <i class="ph-bold ph-magnifying-glass absolute start-3 top-1/2 -translate-y-1/2 text-sm" style="color:var(--muted)"></i>
+            <input type="text" id="pluginsSearch" oninput="filterPlugins()" placeholder="{{t "Search plugins…"}}" class="input-field ps-9">
+        </div>
+        <div class="flex gap-1 p-1 rounded-lg" style="background:var(--input-bg); border:1px solid var(--border)">
+            <a href="https://plugins.traefik.io/plugins" target="_blank" class="proto-btn text-xs px-3 py-1.5" title="{{t "Browse Plugins"}}" style="text-decoration:none"><i class="ph-bold ph-puzzle-piece"></i></a>
+        </div>
+        <div id="pluginAddBtnWrap" style="display:none;background:var(--input-bg);border:1px solid var(--border)" class="flex gap-1 p-1 rounded-lg">
+            <button onclick="openPluginForm()" class="proto-btn text-xs px-3 py-1.5" title="{{t "Add Plugin"}}"><i class="ph-bold ph-plus"></i></button>
+        </div>
+        <div class="flex gap-1 p-1 rounded-lg" style="background:var(--input-bg); border:1px solid var(--border)">
+            <button onclick="refreshPluginsTab()" class="proto-btn text-xs px-3 py-1.5" title="{{tp "tooltip" "Refresh"}}"><i class="ph-bold ph-arrows-clockwise"></i></button>
+        </div>
+    </div>
+
+    <div id="pluginRestartBanner" style="display:none;margin-bottom:16px">
+        <div class="rounded-xl p-4 flex items-start gap-3" style="background:rgba(234,179,8,0.08);border:1px solid rgba(234,179,8,0.3)">
+            <i class="ph-bold ph-warning-circle text-base shrink-0 mt-0.5" style="color:var(--yellow)"></i>
+            <div class="flex-1 min-w-0">
+                <p class="text-sm font-semibold mb-0.5" style="color:var(--text)">{{t "Restart Traefik to activate"}}</p>
+                <p id="pluginRestartBannerDetail" class="text-xs" style="color:var(--muted)"></p>
+            </div>
+            <button onclick="triggerTraefikRestart();document.getElementById('pluginRestartBanner').style.display='none'" class="btn-primary text-xs shrink-0">{{t "Restart now"}}</button>
+        </div>
+    </div>
+
+    <div id="pluginsVerdict" class="sig-root mb-4" data-note="{{t "Plugin versions come from your static config. The latest version is checked against the Traefik plugin catalog once a day; updating means changing the version in traefik.yml and restarting Traefik."}}"></div>
+    <div id="pluginsContent">
+        <div class="text-center py-16" style="color:var(--muted)">
+            <i class="ph-light ph-spinner-gap text-4xl block mb-3 animate-spin opacity-40"></i>
+            <p>{{t "Loading plugins…"}}</p>
+        </div>
+    </div>
+</div>
+
+<div class="detail-backdrop" id="pluginFormBackdrop" onclick="closePluginForm()"></div>
+<div class="detail-panel detail-panel-form" id="pluginForm">
+    <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4" style="background:var(--card);border-bottom:1px solid var(--border)">
+        <div class="flex items-center gap-3">
+            <i class="ph-bold ph-puzzle-piece" style="color:var(--blue)"></i>
+            <h2 class="font-bold text-sm" style="color:var(--text)" id="pluginFormTitle">{{t "Add Plugin"}}</h2>
+        </div>
+        <button type="button" onclick="closePluginForm()" class="btn-icon"><i class="ph-bold ph-x text-base"></i></button>
+    </div>
+
+        <div class="px-6 py-5 space-y-4">
+            <div id="pluginFormAdd">
+                <div class="rounded-lg mb-3" style="background:rgba(168,85,247,0.07);border:1px solid rgba(168,85,247,0.2)">
+                    <button onclick="const b=this.parentElement.querySelector('.plugin-warn-body');b.classList.toggle('hidden');this.querySelector('i.caret').classList.toggle('ph-caret-down');this.querySelector('i.caret').classList.toggle('ph-caret-right')" class="w-full px-4 py-2.5 flex items-center gap-2 text-start" style="background:none;border:none;cursor:pointer">
+                        <i class="ph-bold ph-shield-warning text-sm shrink-0" style="color:var(--purple)"></i>
+                        <span class="text-xs font-semibold flex-1" style="color:var(--text)">{{t "Only install plugins from trusted sources"}}</span>
+                        <i class="ph-bold ph-caret-right caret text-xs" style="color:var(--muted)"></i>
+                    </button>
+                    <div class="plugin-warn-body px-4 pb-3 text-xs hidden" style="color:var(--muted)">
+                        {{t "Plugins run inside the Traefik process with full access to your traffic. Review the plugin source on GitHub before installing. A Traefik restart is required to activate the plugin after saving."}}
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="text-xs font-semibold mb-1.5 block" style="color:var(--muted)">{{t "Step 1 - Paste the static config snippet from the %(traefik_plugin_page)s" "traefik_plugin_page" (tag "a" (t "Traefik plugin page") "href" "https://plugins.traefik.io/plugins" "target" "_blank" "style_" "color:var(--blue)")}}</label>
+                    <div id="pluginStaticEditorContainer" style="height:130px;border:1px solid var(--border);border-radius:8px;overflow:hidden"></div>
+                </div>
+                <div class="mb-2">
+                    <label class="text-xs font-semibold mb-1.5 block" style="color:var(--muted)">{{t "Step 2 - Paste the middleware snippet and edit the settings for your needs"}}</label>
+                    <div id="pluginMwEditorContainer" style="height:200px;border:1px solid var(--border);border-radius:8px;overflow:hidden"></div>
+                </div>
+                <div class="mb-3" id="pluginMwFileSelectWrap">
+                    <label class="text-xs font-semibold mb-1.5 block" style="color:var(--muted)">{{t "Step 3 - Choose which config file the middleware is written to"}}</label>
+                    <select id="pluginMwFileSelect" class="input-field text-xs" onchange="onPluginMwFileChange(this)"></select>
+                    <input type="text" id="pluginMwNewFileName" class="input-field text-xs mt-2" placeholder="plugin-middlewares.yml" style="display:none">
+                </div>
+                <p class="text-xs flex items-center gap-1.5" style="color:var(--yellow)">
+                    <i class="ph-bold ph-warning-circle text-sm"></i>
+                    {{t "Edit the middleware before saving - replace all placeholder values and any %(code)s template blocks with real values or Traefik will crash" "code" (tag "code" "{{ }}" "style_" "font-family:monospace;background:rgba(234,179,8,0.15);padding:1px 4px;border-radius:3px")}}
+                </p>
+            </div>
+
+            <div id="pluginFormEdit" style="display:none">
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-xs font-semibold mb-1 block" style="color:var(--muted)">{{tp "setting" "Name"}}</label>
+                        <input type="text" id="pluginFormName" class="input-field text-xs" placeholder="myPlugin">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold mb-1 block" style="color:var(--muted)">{{tp "setting" "Module"}}</label>
+                        <input type="text" id="pluginFormModule" class="input-field text-xs" placeholder="github.com/author/plugin">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold mb-1 block" style="color:var(--muted)">{{tp "setting" "Version"}}</label>
+                        <input type="text" id="pluginFormVersion" class="input-field text-xs" placeholder="v0.1.0">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <div class="detail-panel-foot flex justify-end gap-2 px-6 py-4">
+        <button type="button" onclick="closePluginForm()" class="btn-secondary">{{tp "button" "Cancel"}}</button>
+        <button type="button" onclick="savePlugin()" class="btn-primary">{{tp "button" "Save"}}</button>
+    </div>
+</div>{{end}}

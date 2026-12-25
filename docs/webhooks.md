@@ -240,7 +240,7 @@ Country and network come from the `crowdsecurity/geoip-enrich` parser on the mac
 
 ## Background checks
 
-These run inside the container on their own schedule, so an instance nobody has open still reports. One worker runs them, never all of them.
+These run inside the container on their own schedule, so an instance nobody has open still reports.
 
 | Check | Every | Servers | Raises |
 |---|---|---|---|

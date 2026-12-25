@@ -1,0 +1,31 @@
+settings:
+  setup_password_reset: true
+  must_change_password: true
+  otp_enabled: false
+login: false
+cases:
+  - name: reset page
+    method: GET
+    path: /setup
+    as: guest
+    capture: {TOKEN: csrf}
+  - name: reset with the temporary password
+    method: POST
+    path: /setup
+    as: guest
+    form: {csrf_token: "{{TOKEN}}", current: contract-pass-1, password: New-pass-12345, confirm: New-pass-12345}
+    status: 302
+  - name: routes after the reset
+    method: GET
+    path: /api/routes
+    as: guest
+    status: 200
+  - name: reset page after the reset
+    method: GET
+    path: /setup
+    as: guest
+  - name: sign-in without csrf after the reset
+    method: POST
+    path: /login
+    as: anon
+    form: {password: contract-pass-1}

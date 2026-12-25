@@ -1,0 +1,9 @@
+plain_multi: this is
+  a plain scalar
+  over lines
+dq_multi: "this is
+  a double quoted
+  scalar"
+sq_multi: 'single
+  quoted multi'
+after: done

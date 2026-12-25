@@ -1,0 +1,31 @@
+plain: Host(`a.example.com`) && PathPrefix(`/api`)
+templated: "{{ .Name }}.example.com"
+templated_plain: Host(`{{ env "DOMAIN" }}`)
+templated_sq: '{{ index .Labels "x" }}'
+unicode: "caf\u00e9 \u2713"
+unicode_plain: café ✓
+emoji: "🚀 launch"
+escapes: "tab\there\nnewline \\ backslash \"quote\""
+sq_escape: 'it''s'
+colon_in: "a: b"
+hash_in: "a #b"
+url: http://example.com/a?b=1#frag
+empty_dq: ""
+empty_sq: ''
+spaces: '  lead'
+trail: 'trail  '
+long: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+num_like_sq: '010'
+bool_like_dq: "true"
+yes_plain: yes
+dash_value: "-"
+star_value: "*"
+question: "?"
+leading_dash: "-x"
+"key: with colon": v
+'single key': v
+? very long key aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+: v
+123: int key
+true: bool key
+null: null key

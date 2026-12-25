@@ -1,0 +1,50 @@
+http:
+  routers:
+    web:
+      rule: Host(`web.example.com`)
+      entryPoints:
+        - websecure
+      service: web-service
+      tls:
+        certResolver: letsencrypt
+      middlewares:
+        - secure-headers
+    app:
+      rule: Host(`app.example.com`)
+      entryPoints:
+        - websecure
+      service: app-service
+      tls:
+        certResolver: letsencrypt
+  services:
+    web-service:
+      loadBalancer:
+        servers:
+          - url: http://10.0.0.10:8080
+    app-service:
+      loadBalancer:
+        servers:
+          - url: http://10.0.0.11:3000
+  middlewares:
+    secure-headers:
+      headers:
+        stsSeconds: 31536000
+        frameDeny: true
+    admin-auth:
+      basicAuth:
+        users:
+          - admin:$apr1$fixture$0123456789abcdefghijk.
+tcp:
+  routers:
+    db:
+      rule: HostSNI(`db.example.com`)
+      entryPoints:
+        - postgres
+      service: db-service
+      tls:
+        certResolver: letsencrypt
+  services:
+    db-service:
+      loadBalancer:
+        servers:
+          - address: 10.0.0.20:5432

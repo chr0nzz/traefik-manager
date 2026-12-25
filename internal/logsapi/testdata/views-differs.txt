@@ -1,0 +1,11 @@
+defaults	session	defaults	/api/traefik/logs	refused: nobody can read manager.yml, 503 with the reason
+defaults	session	status-defaults	/api/geoip/status	refused: nobody can read manager.yml, 503 with the reason
+geo	session	save-nul	/api/settings/geoip	v1 answers 500, Go says why
+geo-path	session	lookup-body-list	/api/geoip/lookup	v1 answers 500, Go says why
+geo-path	session	lookup-body-loose	/api/geoip/lookup	a number is not looked up as an address
+geo-path	session	lookup-body-nan	/api/geoip/lookup	refused: bad_request
+geo-path	session	lookup-body-string	/api/geoip/lookup	v1 answers 500, Go says why
+geo-path	session	save-body-list	/api/settings/geoip	v1 answers 500, Go says why
+geo-path	session	save-body-nan	/api/settings/geoip	refused: bad_request
+geo-path	session	save-body-number	/api/settings/geoip	v1 answers 500, Go says why
+geo-path	session	save-body-string	/api/settings/geoip	v1 answers 500, Go says why

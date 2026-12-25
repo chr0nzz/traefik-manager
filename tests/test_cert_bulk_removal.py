@@ -29,15 +29,15 @@ def test_bulk_removal_behaves():
 
 
 def test_the_certs_tab_selects_like_the_routes_tab():
-    certs  = _read('templates', 'tabs', 'tab_certs.html')
-    routes = _read('templates', 'tabs', 'tab_services.html')
+    certs  = _read('internal/pages/templates', 'tabs', 'tab_certs.html')
+    routes = _read('internal/pages/templates', 'tabs', 'tab_services.html')
     for html in (certs, routes):
         assert 'ph-bold ph-selection' in html, \
             'both tabs use the same selection icon, and neither labels the button'
     assert '> Select<' not in certs and 'ph-check-square' not in certs, \
         'the routes toolbar button carries an icon only, the certs one invented a text label'
-    assert 'title="{{ _(\'Bulk select\') }}"' in certs
-    assert 'title="{{ _(\'Exit bulk mode\') }}"' in certs, 'the routes bar can be dismissed, this one has to be too'
+    assert 'title="{{t "Bulk select"}}"' in certs
+    assert 'title="{{t "Exit bulk mode"}}"' in certs, 'the routes bar can be dismissed, this one has to be too'
     for html in (certs, routes):
         bar = html[html.index('BulkBar"' if 'certBulkBar"' in html else 'bulkBar"'):][:200]
         assert 'margin-bottom:16px' in bar, \
@@ -74,7 +74,7 @@ def test_the_delete_dialog_opens_without_waiting_for_the_certificate_lookup():
 
 
 def test_the_confirmation_reads_as_a_dialog_not_a_wall_of_capitals():
-    html = _read('templates', 'index.html')
+    html = _read('internal/pages/templates', 'index.html')
     box  = html[html.index('<div id="customConfirmOverlay"'):html.index('id="customConfirmOk"')]
     assert 'class="confirm-opt"' in box, \
         'the option sat in a bare label, which the global label rule renders in shouting capitals'
@@ -106,7 +106,7 @@ def test_the_restart_screen_is_up_before_the_request_leaves():
 
 
 def test_the_certs_tab_can_be_filtered():
-    html = _read('templates', 'tabs', 'tab_certs.html')
+    html = _read('internal/pages/templates', 'tabs', 'tab_certs.html')
     assert 'id="certDomainFilter"' in html, 'a store with 145 certificates needs narrowing by domain'
     for kind in ('all', 'unused', 'orphaned', 'expiring'):
         assert 'id="certf-%s"' % kind in html
@@ -136,7 +136,7 @@ def test_certificate_state_is_bound_to_the_server_it_came_from():
         'the removal must go to the server the rows were loaded from, not whichever is selected now'
     refresh = certs[certs.index('async function refreshCertsTab('):certs.index('let _tlsOptions = [];')]
     assert '_certLoadSeq' in refresh and 'stale()' in refresh
-    index = _read('templates', 'index.html')
+    index = _read('internal/pages/templates', 'index.html')
     switch = index[index.index('function switchServer('):]
     switch = switch[:switch.index('\n}\n')]
     assert '_certServerChanged' in switch, 'switching servers must drop the certificate selection'

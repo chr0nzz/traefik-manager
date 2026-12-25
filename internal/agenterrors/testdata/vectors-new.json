@@ -1,0 +1,3122 @@
+[
+{
+"in": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": null
+},
+"lang": "en",
+"out": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": null
+}
+},
+{
+"in": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": {}
+},
+"lang": "en",
+"out": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": {}
+}
+},
+{
+"in": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+},
+"lang": "en",
+"out": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+}
+},
+{
+"in": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "ban_value_invalid"
+},
+"lang": "en",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "ban_value_invalid"
+}
+},
+{
+"in": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": null
+},
+"lang": "en",
+"out": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": null
+}
+},
+{
+"in": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": {}
+},
+"lang": "en",
+"out": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": {}
+}
+},
+{
+"in": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+},
+"lang": "en",
+"out": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+}
+},
+{
+"in": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "crowdsec_refused"
+},
+"lang": "en",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "crowdsec_refused"
+}
+},
+{
+"in": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": null
+},
+"lang": "en",
+"out": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": null
+}
+},
+{
+"in": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {}
+},
+"lang": "en",
+"out": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {}
+}
+},
+{
+"in": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+},
+"lang": "en",
+"out": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+}
+},
+{
+"in": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "decision_delete_failed"
+},
+"lang": "en",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "decision_delete_failed"
+}
+},
+{
+"in": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": null
+},
+"lang": "en",
+"out": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": null
+}
+},
+{
+"in": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {}
+},
+"lang": "en",
+"out": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {}
+}
+},
+{
+"in": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+},
+"lang": "en",
+"out": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+}
+},
+{
+"in": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "key_delete_failed"
+},
+"lang": "en",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "key_delete_failed"
+}
+},
+{
+"in": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": null
+},
+"lang": "en",
+"out": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": null
+}
+},
+{
+"in": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": {}
+},
+"lang": "en",
+"out": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": {}
+}
+},
+{
+"in": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+},
+"lang": "en",
+"out": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+}
+},
+{
+"in": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "keys_unreadable"
+},
+"lang": "en",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "keys_unreadable"
+}
+},
+{
+"in": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": null
+},
+"lang": "en",
+"out": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": null
+}
+},
+{
+"in": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": {}
+},
+"lang": "en",
+"out": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": {}
+}
+},
+{
+"in": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+},
+"lang": "en",
+"out": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+}
+},
+{
+"in": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "en",
+"out": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "main_key_required"
+},
+"lang": "en",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "main_key_required"
+}
+},
+{
+"in": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "ban_value_invalid",
+"error": "Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": null
+},
+"lang": "de",
+"out": {
+"code": "ban_value_invalid",
+"error": "Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec",
+"ok": false,
+"params": null
+}
+},
+{
+"in": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": {}
+},
+"lang": "de",
+"out": {
+"code": "ban_value_invalid",
+"error": "Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec",
+"ok": false,
+"params": {}
+}
+},
+{
+"in": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+},
+"lang": "de",
+"out": {
+"code": "ban_value_invalid",
+"error": "Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec",
+"ok": false,
+"params": [
+1
+]
+}
+},
+{
+"in": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "ban_value_invalid",
+"error": "Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "ban_value_invalid",
+"error": "Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "ban_value_invalid",
+"error": "Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "ban_value_invalid"
+},
+"lang": "de",
+"out": {
+"error": "plain",
+"reason": "Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec",
+"reason_code": "ban_value_invalid"
+}
+},
+{
+"in": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "crowdsec_refused",
+"error": "CrowdSec refused the credentials of this agent (HTTP 403). To add and remove bans, set CROWDSEC_MACHINE_ID and CROWDSEC_MACHINE_PASSWORD on the agent, or a client certificate CrowdSec accepts for machines",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": null
+},
+"lang": "de",
+"out": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": null
+}
+},
+{
+"in": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": {}
+},
+"lang": "de",
+"out": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": {}
+}
+},
+{
+"in": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+},
+"lang": "de",
+"out": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+}
+},
+{
+"in": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "crowdsec_refused",
+"error": "CrowdSec refused the credentials of this agent (HTTP 403). To add and remove bans, set CROWDSEC_MACHINE_ID and CROWDSEC_MACHINE_PASSWORD on the agent, or a client certificate CrowdSec accepts for machines",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "crowdsec_refused",
+"error": "CrowdSec refused the credentials of this agent (HTTP 403). To add and remove bans, set CROWDSEC_MACHINE_ID and CROWDSEC_MACHINE_PASSWORD on the agent, or a client certificate CrowdSec accepts for machines",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "crowdsec_refused",
+"error": "CrowdSec refused the credentials of this agent (HTTP 403). To add and remove bans, set CROWDSEC_MACHINE_ID and CROWDSEC_MACHINE_PASSWORD on the agent, or a client certificate CrowdSec accepts for machines",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "crowdsec_refused"
+},
+"lang": "de",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "crowdsec_refused"
+}
+},
+{
+"in": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "decision_delete_failed",
+"error": "Failed to delete decision: why %s 100%",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": null
+},
+"lang": "de",
+"out": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": null
+}
+},
+{
+"in": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {}
+},
+"lang": "de",
+"out": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {}
+}
+},
+{
+"in": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+},
+"lang": "de",
+"out": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+}
+},
+{
+"in": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "decision_delete_failed",
+"error": "Failed to delete decision: why %s 100%",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "decision_delete_failed",
+"error": "Failed to delete decision: why %s 100%",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "decision_delete_failed",
+"error": "Failed to delete decision: None",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "decision_delete_failed"
+},
+"lang": "de",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "decision_delete_failed"
+}
+},
+{
+"in": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "key_delete_failed",
+"error": "The key still works, it could not be deleted: why %s 100%",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": null
+},
+"lang": "de",
+"out": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": null
+}
+},
+{
+"in": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {}
+},
+"lang": "de",
+"out": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {}
+}
+},
+{
+"in": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+},
+"lang": "de",
+"out": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+}
+},
+{
+"in": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "key_delete_failed",
+"error": "The key still works, it could not be deleted: why %s 100%",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "key_delete_failed",
+"error": "The key still works, it could not be deleted: why %s 100%",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "key_delete_failed",
+"error": "The key still works, it could not be deleted: None",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "key_delete_failed"
+},
+"lang": "de",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "key_delete_failed"
+}
+},
+{
+"in": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "keys_unreadable",
+"error": "The agent cannot read its API key file, nothing was changed: why %s 100%",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": null
+},
+"lang": "de",
+"out": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": null
+}
+},
+{
+"in": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": {}
+},
+"lang": "de",
+"out": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": {}
+}
+},
+{
+"in": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+},
+"lang": "de",
+"out": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+}
+},
+{
+"in": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "keys_unreadable",
+"error": "The agent cannot read its API key file, nothing was changed: why %s 100%",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "keys_unreadable",
+"error": "The agent cannot read its API key file, nothing was changed: why %s 100%",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "keys_unreadable",
+"error": "The agent cannot read its API key file, nothing was changed: None",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "keys_unreadable"
+},
+"lang": "de",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "keys_unreadable"
+}
+},
+{
+"in": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "main_key_required",
+"error": "Only the main key of this agent (TMA_API_KEY) can create or delete API keys. This request used an extra key.",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": null
+},
+"lang": "de",
+"out": {
+"code": "main_key_required",
+"error": "Only the main key of this agent (TMA_API_KEY) can create or delete API keys. This request used an extra key.",
+"ok": false,
+"params": null
+}
+},
+{
+"in": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": {}
+},
+"lang": "de",
+"out": {
+"code": "main_key_required",
+"error": "Only the main key of this agent (TMA_API_KEY) can create or delete API keys. This request used an extra key.",
+"ok": false,
+"params": {}
+}
+},
+{
+"in": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": [
+1
+]
+},
+"lang": "de",
+"out": {
+"code": "main_key_required",
+"error": "Only the main key of this agent (TMA_API_KEY) can create or delete API keys. This request used an extra key.",
+"ok": false,
+"params": [
+1
+]
+}
+},
+{
+"in": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "main_key_required",
+"error": "Only the main key of this agent (TMA_API_KEY) can create or delete API keys. This request used an extra key.",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 1,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "main_key_required",
+"error": "Only the main key of this agent (TMA_API_KEY) can create or delete API keys. This request used an extra key.",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 1.5,
+"name": "n<b>",
+"path": "/p",
+"removed": "3",
+"seconds": "9",
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "de",
+"out": {
+"code": "main_key_required",
+"error": "Only the main key of this agent (TMA_API_KEY) can create or delete API keys. This request used an extra key.",
+"ok": false,
+"params": {
+"detail": null,
+"file": true,
+"limit": 5,
+"name": 5,
+"path": "/p",
+"removed": "x",
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "main_key_required"
+},
+"lang": "de",
+"out": {
+"error": "plain",
+"reason": "Only the main key of this agent (TMA_API_KEY) can create or delete API keys. This request used an extra key.",
+"reason_code": "main_key_required"
+}
+},
+{
+"in": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "pl",
+"out": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "ban_value_invalid"
+},
+"lang": "pl",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "ban_value_invalid"
+}
+},
+{
+"in": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "pl",
+"out": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "crowdsec_refused"
+},
+"lang": "pl",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "crowdsec_refused"
+}
+},
+{
+"in": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "pl",
+"out": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "decision_delete_failed"
+},
+"lang": "pl",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "decision_delete_failed"
+}
+},
+{
+"in": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "pl",
+"out": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "key_delete_failed"
+},
+"lang": "pl",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "key_delete_failed"
+}
+},
+{
+"in": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "pl",
+"out": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "keys_unreadable"
+},
+"lang": "pl",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "keys_unreadable"
+}
+},
+{
+"in": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "pl",
+"out": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "main_key_required"
+},
+"lang": "pl",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "main_key_required"
+}
+},
+{
+"in": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "ja",
+"out": {
+"code": "ban_value_invalid",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "ban_value_invalid"
+},
+"lang": "ja",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "ban_value_invalid"
+}
+},
+{
+"in": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "ja",
+"out": {
+"code": "crowdsec_refused",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "crowdsec_refused"
+},
+"lang": "ja",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "crowdsec_refused"
+}
+},
+{
+"in": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "ja",
+"out": {
+"code": "decision_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "decision_delete_failed"
+},
+"lang": "ja",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "decision_delete_failed"
+}
+},
+{
+"in": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "ja",
+"out": {
+"code": "key_delete_failed",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "key_delete_failed"
+},
+"lang": "ja",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "key_delete_failed"
+}
+},
+{
+"in": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "ja",
+"out": {
+"code": "keys_unreadable",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "keys_unreadable"
+},
+"lang": "ja",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "keys_unreadable"
+}
+},
+{
+"in": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+},
+"lang": "ja",
+"out": {
+"code": "main_key_required",
+"error": "agent text",
+"ok": false,
+"params": {
+"detail": "why %s 100%",
+"file": "acme.json",
+"limit": 5,
+"name": "n<b>",
+"path": "/p",
+"removed": 2,
+"seconds": 12,
+"status": 403,
+"url": "http://x",
+"users": "a, b"
+}
+}
+},
+{
+"in": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "main_key_required"
+},
+"lang": "ja",
+"out": {
+"error": "plain",
+"reason": "agent reason",
+"reason_code": "main_key_required"
+}
+}
+]

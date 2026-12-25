@@ -1,0 +1,303 @@
+[
+ {
+  "at": 272,
+  "is": {
+   "caller": "session",
+   "path": "/api/static/config?server=a1",
+   "request": "save-agent",
+   "setting": "s0"
+  },
+  "list": "cases",
+  "v2": {
+   "after_tree": {
+    "agents.yml": "644:agents:\n- {id: a1, name: edge, url: 'http://agent.test:9000', api_key: k1}\n",
+    "dynamic.yml": "644:http:\n  routers: {}\n",
+    "traefik.yml": "644:entryPoints:\n  web:\n    address: \":80\"   # plain\nexperimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/a/bouncer\n      version: v1\n    geo:\n      moduleName: github.com/a/geo\n"
+   },
+   "files": {},
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/static/config"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static\"}\n",
+   "status": 400
+  },
+  "why": "refused: this address saves the Host only"
+ },
+ {
+  "at": 273,
+  "is": {
+   "caller": "session",
+   "path": "/api/static/config?server=a1",
+   "request": "save-agent#2",
+   "setting": "s0"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"error\":\"This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static\"}\n"
+  },
+  "why": "refused: this address saves the Host only"
+ },
+ {
+  "at": 274,
+  "is": {
+   "caller": "session",
+   "path": "/api/static/config?server=a1",
+   "request": "save-agent#3",
+   "setting": "s0"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"error\":\"This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static\"}\n"
+  },
+  "why": "refused: this address saves the Host only"
+ },
+ {
+  "at": 275,
+  "is": {
+   "caller": "session",
+   "path": "/api/static/config?agent_id=a1",
+   "request": "save-agent",
+   "setting": "s0"
+  },
+  "list": "cases",
+  "v2": {
+   "after_tree": {
+    "agents.yml": "644:agents:\n- {id: a1, name: edge, url: 'http://agent.test:9000', api_key: k1}\n",
+    "dynamic.yml": "644:http:\n  routers: {}\n",
+    "traefik.yml": "644:entryPoints:\n  web:\n    address: \":80\"   # plain\nexperimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/a/bouncer\n      version: v1\n    geo:\n      moduleName: github.com/a/geo\n"
+   },
+   "files": {},
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/static/config"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static\"}\n",
+   "status": 400
+  },
+  "why": "refused: this address saves the Host only"
+ },
+ {
+  "at": 276,
+  "is": {
+   "caller": "session",
+   "path": "/api/static/config?agent_id=a1",
+   "request": "save-agent#2",
+   "setting": "s0"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"error\":\"This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static\"}\n"
+  },
+  "why": "refused: this address saves the Host only"
+ },
+ {
+  "at": 277,
+  "is": {
+   "caller": "session",
+   "path": "/api/static/config?agent_id=a1",
+   "request": "save-agent#3",
+   "setting": "s0"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"error\":\"This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static\"}\n"
+  },
+  "why": "refused: this address saves the Host only"
+ },
+ {
+  "at": 278,
+  "is": {
+   "caller": "session",
+   "path": "/api/static/config?server=%20nope",
+   "request": "save-agent",
+   "setting": "s0"
+  },
+  "list": "cases",
+  "v2": {
+   "after_tree": {
+    "agents.yml": "644:agents:\n- {id: a1, name: edge, url: 'http://agent.test:9000', api_key: k1}\n",
+    "dynamic.yml": "644:http:\n  routers: {}\n",
+    "traefik.yml": "644:entryPoints:\n  web:\n    address: \":80\"   # plain\nexperimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/a/bouncer\n      version: v1\n    geo:\n      moduleName: github.com/a/geo\n"
+   },
+   "files": {},
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/static/config"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static\"}\n",
+   "status": 400
+  },
+  "why": "refused: this address saves the Host only"
+ },
+ {
+  "at": 279,
+  "is": {
+   "caller": "session",
+   "path": "/api/static/config?server=%20nope",
+   "request": "save-agent#2",
+   "setting": "s0"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"error\":\"This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static\"}\n"
+  },
+  "why": "refused: this address saves the Host only"
+ },
+ {
+  "at": 280,
+  "is": {
+   "caller": "session",
+   "path": "/api/static/config?server=%20nope",
+   "request": "save-agent#3",
+   "setting": "s0"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"error\":\"This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static\"}\n"
+  },
+  "why": "refused: this address saves the Host only"
+ },
+ {
+  "at": 281,
+  "is": {
+   "caller": "session",
+   "path": "/api/static/config?x=1&server=a1",
+   "request": "save-agent",
+   "setting": "s0"
+  },
+  "list": "cases",
+  "v2": {
+   "after_tree": {
+    "agents.yml": "644:agents:\n- {id: a1, name: edge, url: 'http://agent.test:9000', api_key: k1}\n",
+    "dynamic.yml": "644:http:\n  routers: {}\n",
+    "traefik.yml": "644:entryPoints:\n  web:\n    address: \":80\"   # plain\nexperimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/a/bouncer\n      version: v1\n    geo:\n      moduleName: github.com/a/geo\n"
+   },
+   "files": {},
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/static/config"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static\"}\n",
+   "status": 400
+  },
+  "why": "refused: this address saves the Host only"
+ },
+ {
+  "at": 282,
+  "is": {
+   "caller": "session",
+   "path": "/api/static/config?x=1&server=a1",
+   "request": "save-agent#2",
+   "setting": "s0"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"error\":\"This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static\"}\n"
+  },
+  "why": "refused: this address saves the Host only"
+ },
+ {
+  "at": 283,
+  "is": {
+   "caller": "session",
+   "path": "/api/static/config?x=1&server=a1",
+   "request": "save-agent#3",
+   "setting": "s0"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"error\":\"This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static\"}\n"
+  },
+  "why": "refused: this address saves the Host only"
+ },
+ {
+  "at": 284,
+  "is": {
+   "caller": "session",
+   "path": "/api/static/config",
+   "request": "save-agent-body",
+   "setting": "s0"
+  },
+  "list": "cases",
+  "v2": {
+   "after_tree": {
+    "agents.yml": "644:agents:\n- {id: a1, name: edge, url: 'http://agent.test:9000', api_key: k1}\n",
+    "dynamic.yml": "644:http:\n  routers: {}\n",
+    "traefik.yml": "644:entryPoints:\n  web:\n    address: \":80\"   # plain\nexperimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/a/bouncer\n      version: v1\n    geo:\n      moduleName: github.com/a/geo\n"
+   },
+   "files": {},
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/static/config"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static\"}\n",
+   "status": 400
+  },
+  "why": "refused: this address saves the Host only"
+ },
+ {
+  "at": 285,
+  "is": {
+   "caller": "session",
+   "path": "/api/static/config",
+   "request": "save-agent-body#2",
+   "setting": "s0"
+  },
+  "list": "cases",
+  "v2": {
+   "after_tree": {
+    "agents.yml": "644:agents:\n- {id: a1, name: edge, url: 'http://agent.test:9000', api_key: k1}\n",
+    "dynamic.yml": "644:http:\n  routers: {}\n",
+    "traefik.yml": "644:entryPoints:\n  web:\n    address: \":80\"   # plain\nexperimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/a/bouncer\n      version: v1\n    geo:\n      moduleName: github.com/a/geo\n"
+   },
+   "files": {},
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/static/config"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static\"}\n",
+   "status": 400
+  },
+  "why": "refused: this address saves the Host only"
+ },
+ {
+  "at": 332,
+  "is": {
+   "caller": "session",
+   "path": "/api/static/config?server=a1",
+   "request": "large-save-agent",
+   "setting": "s0"
+  },
+  "list": "cases",
+  "v2": {
+   "after_tree": {
+    "agents.yml": "644:agents:\n- {id: a1, name: edge, url: 'http://agent.test:9000', api_key: k1}\n",
+    "dynamic.yml": "644:http:\n  routers: {}\n",
+    "traefik.yml": "644:entryPoints:\n  web:\n    address: \":80\"   # plain\nexperimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/a/bouncer\n      version: v1\n    geo:\n      moduleName: github.com/a/geo\n"
+   },
+   "files": {},
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/static/config"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static\"}\n",
+   "status": 400
+  },
+  "why": "refused: this address saves the Host only"
+ }
+]

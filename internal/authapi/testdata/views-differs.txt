@@ -1,0 +1,408 @@
+admin-env	german	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+admin-env	german	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+admin-env	german	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+admin-env	german	otp-setup	/api/auth/otp/setup	refused: Enter your password to confirm this action.
+admin-env	german	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	german	pw-int-current	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	german	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	german	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+admin-env	german	pw-nan	/api/auth/change-password	own text for the refusal
+admin-env	german	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	german	pw-unicode-current	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	key	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+admin-env	key	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	key	pw-int-current	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	key	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	key	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+admin-env	key	pw-nan	/api/auth/change-password	own text for the refusal
+admin-env	key	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	key	pw-unicode-current	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	oidc	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+admin-env	oidc	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+admin-env	oidc	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+admin-env	oidc	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+admin-env	oidc	otp-setup	/api/auth/otp/setup	refused: Enter your password to confirm this action.
+admin-env	oidc	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	oidc	pw-int-current	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	oidc	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	oidc	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+admin-env	oidc	pw-nan	/api/auth/change-password	own text for the refusal
+admin-env	oidc	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	oidc	pw-unicode-current	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	oidc	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+admin-env	permanent	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+admin-env	permanent	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+admin-env	permanent	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+admin-env	permanent	otp-setup	/api/auth/otp/setup	refused: Enter your password to confirm this action.
+admin-env	permanent	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	permanent	pw-int-current	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	permanent	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	permanent	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+admin-env	permanent	pw-nan	/api/auth/change-password	own text for the refusal
+admin-env	permanent	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	permanent	pw-unicode-current	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	proxied	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+admin-env	proxied	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+admin-env	proxied	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+admin-env	proxied	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+admin-env	proxied	otp-setup	/api/auth/otp/setup	refused: Enter your password to confirm this action.
+admin-env	proxied	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	proxied	pw-int-current	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	proxied	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	proxied	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+admin-env	proxied	pw-nan	/api/auth/change-password	own text for the refusal
+admin-env	proxied	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	proxied	pw-unicode-current	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	proxied	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+admin-env	session	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+admin-env	session	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+admin-env	session	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+admin-env	session	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+admin-env	session	otp-setup	/api/auth/otp/setup	refused: Enter your password to confirm this action.
+admin-env	session	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	session	pw-int-current	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	session	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	session	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+admin-env	session	pw-nan	/api/auth/change-password	own text for the refusal
+admin-env	session	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	session	pw-unicode-current	/api/auth/change-password	v1 answers 500, Go says why
+admin-env	session	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+authoff	csrfonly	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+authoff	german	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+authoff	german	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+authoff	german	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+authoff	german	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+authoff	german	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+authoff	german	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+authoff	german	pw-nan	/api/auth/change-password	own text for the refusal
+authoff	german	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+authoff	key	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+authoff	key	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+authoff	key	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+authoff	key	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+authoff	key	pw-nan	/api/auth/change-password	own text for the refusal
+authoff	key	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+authoff	oidc	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+authoff	oidc	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+authoff	oidc	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+authoff	oidc	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+authoff	oidc	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+authoff	oidc	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+authoff	oidc	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+authoff	oidc	pw-nan	/api/auth/change-password	own text for the refusal
+authoff	oidc	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+authoff	oidc	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+authoff	permanent	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+authoff	permanent	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+authoff	permanent	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+authoff	permanent	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+authoff	permanent	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+authoff	permanent	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+authoff	permanent	pw-nan	/api/auth/change-password	own text for the refusal
+authoff	permanent	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+authoff	proxied	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+authoff	proxied	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+authoff	proxied	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+authoff	proxied	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+authoff	proxied	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+authoff	proxied	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+authoff	proxied	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+authoff	proxied	pw-nan	/api/auth/change-password	own text for the refusal
+authoff	proxied	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+authoff	proxied	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+authoff	session	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+authoff	session	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+authoff	session	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+authoff	session	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+authoff	session	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+authoff	session	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+authoff	session	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+authoff	session	pw-nan	/api/auth/change-password	own text for the refusal
+authoff	session	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+authoff	session	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+german	german	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+german	german	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+german	german	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+german	german	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+german	german	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+german	german	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+german	german	pw-nan	/api/auth/change-password	own text for the refusal
+german	german	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+german	key	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+german	key	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+german	key	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+german	key	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+german	key	pw-nan	/api/auth/change-password	own text for the refusal
+german	key	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+german	oidc	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+german	oidc	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+german	oidc	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+german	oidc	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+german	oidc	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+german	oidc	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+german	oidc	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+german	oidc	pw-nan	/api/auth/change-password	own text for the refusal
+german	oidc	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+german	oidc	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+german	permanent	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+german	permanent	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+german	permanent	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+german	permanent	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+german	permanent	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+german	permanent	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+german	permanent	pw-nan	/api/auth/change-password	own text for the refusal
+german	permanent	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+german	proxied	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+german	proxied	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+german	proxied	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+german	proxied	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+german	proxied	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+german	proxied	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+german	proxied	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+german	proxied	pw-nan	/api/auth/change-password	own text for the refusal
+german	proxied	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+german	proxied	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+german	session	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+german	session	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+german	session	oidc-test-list-doc	/api/auth/oidc/test	own text for a failure outside, v1 shows a Python error
+german	session	oidc-test-upper-host	/api/auth/oidc/test	the host in the text is in lower case
+german	session	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+german	session	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+german	session	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+german	session	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+german	session	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+german	session	pw-nan	/api/auth/change-password	own text for the refusal
+german	session	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+german	session	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+no-keys	german	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+no-keys	german	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+no-keys	german	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+no-keys	german	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+no-keys	german	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+no-keys	german	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+no-keys	german	pw-nan	/api/auth/change-password	own text for the refusal
+no-keys	german	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+no-keys	oidc	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+no-keys	oidc	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+no-keys	oidc	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+no-keys	oidc	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+no-keys	oidc	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+no-keys	oidc	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+no-keys	oidc	pw-nan	/api/auth/change-password	own text for the refusal
+no-keys	oidc	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+no-keys	permanent	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+no-keys	permanent	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+no-keys	permanent	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+no-keys	permanent	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+no-keys	permanent	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+no-keys	permanent	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+no-keys	permanent	pw-nan	/api/auth/change-password	own text for the refusal
+no-keys	permanent	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+no-keys	proxied	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+no-keys	proxied	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+no-keys	proxied	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+no-keys	proxied	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+no-keys	proxied	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+no-keys	proxied	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+no-keys	proxied	pw-nan	/api/auth/change-password	own text for the refusal
+no-keys	proxied	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+no-keys	session	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+no-keys	session	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+no-keys	session	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+no-keys	session	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+no-keys	session	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+no-keys	session	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+no-keys	session	pw-nan	/api/auth/change-password	own text for the refusal
+no-keys	session	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+normal	german	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+normal	german	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+normal	german	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+normal	german	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+normal	german	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+normal	german	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+normal	german	pw-nan	/api/auth/change-password	own text for the refusal
+normal	german	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+normal	key	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+normal	key	oidc-test-list-doc	/api/auth/oidc/test	own text for a failure outside, v1 shows a Python error
+normal	key	oidc-test-upper-host	/api/auth/oidc/test	the host in the text is in lower case
+normal	key	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+normal	key	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+normal	key	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+normal	key	pw-nan	/api/auth/change-password	own text for the refusal
+normal	key	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+normal	odd-csrf	ack-false	/api/auth/external-ack	refused: Session expired - please refresh the page.
+normal	odd-csrf	ack-one	/api/auth/external-ack	403 instead of 400
+normal	odd-csrf	ack-true	/api/auth/external-ack	403 instead of 400
+normal	odd-csrf	key-revoke-id	/api/auth/apikey/revoke	refused: Session expired - please refresh the page.
+normal	odd-csrf	otp-enable-nothing	/api/auth/otp/enable	403 instead of 400
+normal	odd-csrf	otp-setup	/api/auth/otp/setup	refused: Session expired - please refresh the page.
+normal	odd-csrf	pw-right	/api/auth/change-password	refused: Session expired - please refresh the page.
+normal	odd-csrf	pw-wrong	/api/auth/change-password	own text for the refusal
+normal	odd-csrf	revoke-sessions	/api/auth/sessions/revoke	refused: Session expired - please refresh the page.
+normal	oidc	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+normal	oidc	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+normal	oidc	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+normal	oidc	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+normal	oidc	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+normal	oidc	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+normal	oidc	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+normal	oidc	pw-nan	/api/auth/change-password	own text for the refusal
+normal	oidc	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+normal	oidc	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+normal	permanent	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+normal	permanent	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+normal	permanent	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+normal	permanent	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+normal	permanent	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+normal	permanent	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+normal	permanent	pw-nan	/api/auth/change-password	own text for the refusal
+normal	permanent	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+normal	proxied	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+normal	proxied	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+normal	proxied	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+normal	proxied	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+normal	proxied	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+normal	proxied	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+normal	proxied	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+normal	proxied	pw-nan	/api/auth/change-password	own text for the refusal
+normal	proxied	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+normal	proxied	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+normal	session	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+normal	session	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+normal	session	oidc-test-list	/api/auth/oidc/test	v1 answers 500, Go says why
+normal	session	oidc-test-list-doc	/api/auth/oidc/test	own text for a failure outside, v1 shows a Python error
+normal	session	oidc-test-upper-host	/api/auth/oidc/test	the host in the text is in lower case
+normal	session	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+normal	session	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+normal	session	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+normal	session	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+normal	session	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+normal	session	pw-nan	/api/auth/change-password	own text for the refusal
+normal	session	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+normal	session	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+oidc	key	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+oidc	oidc	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+oidc	oidc	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+oidc	proxied	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+oidc	proxied	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+oidc	session	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+oidc	session	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+oidc-only	german	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+oidc-only	german	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+oidc-only	german	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+oidc-only	german	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+oidc-only	german	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+oidc-only	german	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+oidc-only	german	pw-nan	/api/auth/change-password	own text for the refusal
+oidc-only	german	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+oidc-only	key	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+oidc-only	key	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+oidc-only	key	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+oidc-only	key	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+oidc-only	key	pw-nan	/api/auth/change-password	own text for the refusal
+oidc-only	key	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+oidc-only	oidc	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+oidc-only	oidc	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+oidc-only	oidc	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+oidc-only	oidc	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+oidc-only	oidc	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+oidc-only	oidc	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+oidc-only	oidc	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+oidc-only	oidc	pw-nan	/api/auth/change-password	own text for the refusal
+oidc-only	oidc	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+oidc-only	oidc	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+oidc-only	permanent	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+oidc-only	permanent	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+oidc-only	permanent	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+oidc-only	permanent	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+oidc-only	permanent	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+oidc-only	permanent	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+oidc-only	permanent	pw-nan	/api/auth/change-password	own text for the refusal
+oidc-only	permanent	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+oidc-only	proxied	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+oidc-only	proxied	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+oidc-only	proxied	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+oidc-only	proxied	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+oidc-only	proxied	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+oidc-only	proxied	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+oidc-only	proxied	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+oidc-only	proxied	pw-nan	/api/auth/change-password	own text for the refusal
+oidc-only	proxied	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+oidc-only	proxied	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+oidc-only	session	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+oidc-only	session	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+oidc-only	session	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+oidc-only	session	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+oidc-only	session	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+oidc-only	session	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+oidc-only	session	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+oidc-only	session	pw-nan	/api/auth/change-password	own text for the refusal
+oidc-only	session	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+oidc-only	session	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+otp	german	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+otp	german	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+otp	german	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+otp	german	otp-setup	/api/auth/otp/setup	refused: Enter your password and two-factor code to confirm this action.
+otp	german	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+otp	german	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+otp	german	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+otp	german	pw-nan	/api/auth/change-password	own text for the refusal
+otp	german	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+otp	key	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+otp	key	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+otp	key	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+otp	key	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+otp	key	pw-nan	/api/auth/change-password	own text for the refusal
+otp	key	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+otp	oidc	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+otp	oidc	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+otp	oidc	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+otp	oidc	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+otp	oidc	otp-setup	/api/auth/otp/setup	refused: Enter your password and two-factor code to confirm this action.
+otp	oidc	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+otp	oidc	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+otp	oidc	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+otp	oidc	pw-nan	/api/auth/change-password	own text for the refusal
+otp	oidc	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+otp	oidc	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+otp	pending	otp-enable-code	/api/auth/otp/enable	refused: Invalid code - please try again.
+otp	pending	otp-enable-code#2	/api/auth/otp/enable	refused: Invalid code - please try again.
+otp	pending	otp-enable-code#6	/api/auth/otp/enable	refused: Invalid code - please try again.
+otp	permanent	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+otp	permanent	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+otp	permanent	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+otp	permanent	otp-setup	/api/auth/otp/setup	refused: Enter your password and two-factor code to confirm this action.
+otp	permanent	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+otp	permanent	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+otp	permanent	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+otp	permanent	pw-nan	/api/auth/change-password	own text for the refusal
+otp	permanent	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+otp	proxied	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+otp	proxied	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+otp	proxied	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+otp	proxied	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+otp	proxied	otp-setup	/api/auth/otp/setup	refused: Enter your password and two-factor code to confirm this action.
+otp	proxied	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+otp	proxied	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+otp	proxied	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+otp	proxied	pw-nan	/api/auth/change-password	own text for the refusal
+otp	proxied	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+otp	proxied	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+otp	session	ack-list	/api/auth/external-ack	v1 answers 500, Go says why
+otp	session	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+otp	session	otp-enable-int	/api/auth/otp/enable	v1 answers 500, Go says why
+otp	session	otp-enable-list	/api/auth/otp/enable	v1 answers 500, Go says why
+otp	session	otp-setup	/api/auth/otp/setup	refused: Enter your password and two-factor code to confirm this action.
+otp	session	pw-array	/api/auth/change-password	v1 answers 500, Go says why
+otp	session	pw-list-long	/api/auth/change-password	v1 answers 500, Go says why
+otp	session	pw-lone-surrogate	/api/auth/change-password	own text for the refusal
+otp	session	pw-nan	/api/auth/change-password	own text for the refusal
+otp	session	pw-null-new	/api/auth/change-password	v1 answers 500, Go says why
+otp	session	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+otp-unreadable	key	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+otp-unreadable	oidc	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+otp-unreadable	oidc	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+otp-unreadable	proxied	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+otp-unreadable	proxied	toggle-list	/api/auth/toggle	v1 answers 500, Go says why
+otp-unreadable	session	gen-list	/api/auth/apikey/generate	v1 answers 500, Go says why
+otp-unreadable	session	toggle-list	/api/auth/toggle	v1 answers 500, Go says why

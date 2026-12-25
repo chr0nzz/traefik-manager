@@ -150,12 +150,12 @@ Mount `traefik.yml` read-write (no `:ro`), set `STATIC_CONFIG_PATH`, and set `RE
 
 ### Method 1: Socket proxy (recommended)
 
-Traefik Manager restarts Traefik through a Docker socket proxy. These settings need Traefik Manager 1.16.0 or newer. The proxy allows restarting, stopping and killing any container, but not creating containers. `traefik-manager.*` container labels cannot be read through it, so set `STATIC_CONFIG_PATH`, `TRAEFIK_CONTAINER` and `RESTART_METHOD` explicitly.
+Traefik Manager restarts Traefik through a Docker socket proxy. The proxy allows restarting, stopping and killing any container, but not creating containers. `traefik-manager.*` container labels cannot be read through it, so set `STATIC_CONFIG_PATH`, `TRAEFIK_CONTAINER` and `RESTART_METHOD` explicitly.
 
 ```yaml
 services:
   socket-proxy:
-    image: tecnativa/docker-socket-proxy:3.4@sha256:027f9fa5ee70be5836eeaa10ce889d7a83f34a8db16a7f412818b92997e0beab
+    image: tecnativa/docker-socket-proxy:3.4@sha256:c515059ceacd2c91caae8c89476d2bdd16d5380cd87fd408dabc11a1ba106c78
     container_name: socket-proxy
     restart: unless-stopped
     environment:
@@ -439,12 +439,50 @@ environment:
 
 A mounted Docker socket keeps working: the user is added to the group that owns it. If the configuration directory is not writable by that user, the container stops at startup and says which directory and which `chown` to run. See [`PUID` / `PGID`](env-vars.md#puid-pgid) for the details.
 
+### Own start command
+
+A `command:` line that starts gunicorn is not needed since version 2, the image starts by itself. It still works, and the log says that it can go:
+
+| Option | |
+|---|---|
+| `--bind`, `--graceful-timeout`, `--env`, `--user`, `--group` | Used |
+| `--certfile`, `--keyfile`, `--ca-certs`, `--cert-reqs` | Used, for old start commands only. For anything new, let Traefik serve HTTPS |
+| `--config`, a `gunicorn.conf.py` in the working directory or mounted over `/app/gunicorn.conf.py` | Read, not run, see below |
+| Everything else | Ignored |
+
+`GUNICORN_CMD_ARGS` counts too, also without a `command:` line, because version 1 always started gunicorn. The order is that of gunicorn: command line, `GUNICORN_CMD_ARGS`, config file.
+
+| In the config file | |
+|---|---|
+| `bind`, `certfile`, `keyfile`, `ca_certs`, `cert_reqs`, `user`, `group`, `initgroups`, `graceful_timeout`, `raw_env`, `chdir` | Used when written as a plain value: `certfile = "/certs/tm.pem"`, `bind = ["0.0.0.0:5000"]`, `cert_reqs = 2` or `ssl.CERT_REQUIRED`. `None` counts as not set for `certfile`, `keyfile`, `ca_certs`, `user` and `group` |
+| One of these set in another way: computed, from the environment, inside `if` or a function, twice, imported | Traefik Manager does not start. The log names the file, the line and the option for the command line |
+| One of these as a text in code, such as `server.cfg.set('certfile', ...)` | Traefik Manager does not start, unless the option is on the command line |
+| `import *`, `exec`, `eval`, `globals()`, `sys.modules`, an `ssl_context` hook, a file that is missing or no text, `python:` modules | Traefik Manager does not start |
+| Everything else | Ignored |
+
+The `gunicorn.conf.py` of version 1 needs no change.
+
 ---
+
+## Updating
+
+```bash
+docker compose pull traefik-manager && docker compose up -d traefik-manager
+```
+
+| Tag | Gives you |
+|---|---|
+| `:latest` | The newest release |
+| `:1` | The newest version 1 |
+| `:1.17.1`, and so on | One release |
+| `:beta` | The next release before it is out, see [Beta](beta.md) |
+
+From version 1 there are no steps, see [From v1 to v2](upgrade-v2.md).
 
 ## Password reset
 
 ```bash
-docker exec -it traefik-manager flask reset-password --prompt
+docker exec -it traefik-manager traefik-manager reset-password --prompt
 ```
 
 Asks for the new password twice, hidden, and sets it. Drop `--prompt` to get a random temporary password and a forced change at next login instead. Two-factor authentication is preserved - add `--disable-otp` if you have also lost your TOTP app. Other recovery methods: [Reset Password](reset-password.md).

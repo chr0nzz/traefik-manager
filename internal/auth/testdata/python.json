@@ -1,0 +1,265 @@
+{
+ "secret_key": "f3b1c0ffee5eed0ddba11ab1edeadbeefcafe0123456789abcdef0123456789a",
+ "now": 1766100000,
+ "sessions": [
+  {
+   "name": "login",
+   "ts": 1766099940,
+   "cookie": ".eJylyEsOQDAURuG9_ONG1KOim2lu6koblNRlIvbOxAp8s3MuuI3zQomTwEo-WIEOCW9GT8LDN_2eRyfrxAkW9BMUeFt9gK0VZtrFkZd4MqzujCn7V1noqm5acz_XHDgp.aUSL5A.BtfnBUIx65sdt_1iWEn5kygqK20",
+   "payload": "{\"_permanent\":true,\"authenticated\":true,\"csrf_token\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"epoch\":3,\"last_active\":1766099990.123456}"
+  },
+  {
+   "name": "empty",
+   "ts": 1766099940,
+   "cookie": "e30.aUSL5A.j9TuLDnpFNG76YyfpgpulrF0BDk",
+   "payload": "{}"
+  },
+  {
+   "name": "unicode",
+   "ts": 1766099940,
+   "cookie": "eyJsYW5nIjoiZGUiLCJvdHBfbmV4dCI6Ii9yb3V0ZXM_cT1jYWZcdTAwZTkgXHUyNjAzIFx1ZDgzZFx1ZGUwMCJ9.aUSL5A.XmR5SJcmc3VZPDlumKt7rarc5d8",
+   "payload": "{\"lang\":\"de\",\"otp_next\":\"/routes?q=caf\\u00e9 \\u2603 \\ud83d\\ude00\"}"
+  },
+  {
+   "name": "control",
+   "ts": 1766099940,
+   "cookie": "eyJvdHBfbmV4dCI6ImFcImJcXGNcblx0XHUwMDAxXHUwMDdmLzw-JiJ9.aUSL5A.L3iu7gjl-yu0tJ4O50Uaqpj8xmQ",
+   "payload": "{\"otp_next\":\"a\\\"b\\\\c\\n\\t\\u0001\\u007f/<>&\"}"
+  },
+  {
+   "name": "tagged",
+   "ts": 1766099940,
+   "cookie": ".eJyrVkrKyU9SsqpWUgCSSo4BlvmJgba2SrU6SimZYGEoVRIfr2QVbRhbC5TJTAELlQI1GOAH5iCD8lKLS1LBWhKBRpQUlabq5JXm5OgY6ZnG6ihVKVkZAhUVJGYWQSwCWaOjVFKerwS0DABzPSub.aUSL5A.EK6_dTn2Vhe0ubG-5AU7sM7eLdw",
+   "payload": "{\"blob\":{\" b\":\"AP9oaQ==\"},\"di\":{\" di\":{\" t__\":[1]}},\"id\":{\" u\":\"00000000000000000000000000000007\"},\"nested\":{\"a\":[true,null,2.5],\"z\":1},\"pair\":{\" t\":[1,\"two\"]}}"
+  },
+  {
+   "name": "compressed",
+   "ts": 1766099940,
+   "cookie": ".eJyrVkosLclIzSvJTE4sSU1RsiopKk3VUUouLkqLL8nPTs1TslJKohAo6SjllxTE56VWlABN068YhaNwFOKCSrUALOovlA.aUSL5A.SYL_6qIaI6xceFwsORWTPhCj2Rw",
+   "payload": "{\"authenticated\":true,\"csrf_token\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"otp_next\":\"/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x\"}"
+  },
+  {
+   "name": "numbers",
+   "ts": 1766099940,
+   "cookie": ".eJyrVkrKTFeyMjQyNjE1M7ewNECwdJQyStNTgXKp2kZATl4qUJ2uqY5SfklBfHFJYlFJagpQ0tzMzMASCIAqSjLzKkHKdQ3MdZTKM_JzgJqN9QxqASNOGtw.aUSL5A.ze_snGO_wjfN8O3tb1QdSTjN_nw",
+   "payload": "{\"big\":12345678901234567890,\"huge\":1e+20,\"neg\":-5,\"otp_started\":1766099990,\"tiny\":1e-07,\"whole\":3.0}"
+  },
+  {
+   "name": "order",
+   "ts": 1766099940,
+   "cookie": "eyJCIjozLCJfeCI6NSwiYSI6MiwiYiI6MSwiXHUwMGU5Ijo0fQ.aUSL5A.8Z4sFj64eX0cTye2-4KCJ4KApIk",
+   "payload": "{\"B\":3,\"_x\":5,\"a\":2,\"b\":1,\"\\u00e9\":4}"
+  }
+ ],
+ "passwords": [
+  {
+   "password": "correct horse",
+   "hash": "$2b$04$Ay16jtQSSjhBI0paZBWDk.EnRc0c0xrzitCBSlly/adA8CW/xtz/a"
+  },
+  {
+   "password": "pässwörd 🔑",
+   "hash": "$2b$04$vu9srR7792YZoLoA7BvKSOLtllZgBamknZesoXXvgdb6jHXkHNa.K"
+  },
+  {
+   "password": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "hash": "$2b$04$vL8DgiktBwfWw3EtpkwCleAr9mXXIQpncufGzTTD/L7lYosJue1C2"
+  },
+  {
+   "password": "short",
+   "hash": "$2b$04$RyNA2eR.Qw0DoV2yGSTuVuLVsEqtOapp28/GU8Lr.pw6W0xQi8ceq"
+  },
+  {
+   "password": "cost twelve",
+   "hash": "$2b$12$kAUAcXdcAQf8g9/y2x9EduhZYjiAV048IersMI83CeeAdXyqjvCQW"
+  },
+  {
+   "password": "prefix",
+   "hash": "$2a$04$dPvth8MoIdsindsZxI/X9ucjUU6ruDsgoMh/hcNs8P0kaEycIjBVW"
+  },
+  {
+   "password": "prefix",
+   "hash": "$2y$04$dPvth8MoIdsindsZxI/X9ucjUU6ruDsgoMh/hcNs8P0kaEycIjBVW"
+  }
+ ],
+ "api_keys": [
+  {
+   "key": "tm_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "hash": "sha256:d4c9e0ed9c942542a2f2cd736cef2bd5c580d57aefc92e0cdf5cbef8e75e7433"
+  },
+  {
+   "key": "kéy",
+   "hash": "sha256:164af2efdbf2926ee7672d41d0a07f8e6d2720ce6919b5b563bebb8236b3c7a3"
+  },
+  {
+   "key": "legacy-key",
+   "hash": "$2b$04$GKy8FHa85zMHKxVxR.hUeeZBm9bLr8Jl994Lod39asCw3rZyTq/DS"
+  }
+ ],
+ "fernet": {
+  "key": "EKGUL-UwxsvQfj_X1-grY1-0ZEZOCxM7ZIoIdTDVt9E=",
+  "tokens": [
+   {
+    "plain": "",
+    "token": "gAAAAABpRIwgLT3Evmcj-05hSL70KRV-5rhyQ0UNQbvU95LFqcky7NglKdJpXsL5MPhw4ovVODLwooBIU5mslsgHJAGhuuQRAA=="
+   },
+   {
+    "plain": "JBSWY3DPEHPK3PXP",
+    "token": "gAAAAABpRIwgPEpVXPNn95YTUVMeSgYyOyhgCeJp1dXDnBV4LsdQ3A41aSa0e7WFouNZkcPyOS77zOnNqZam6ehPXtH_qcNtwHhKlhghhLzAU64Tmn_4NuU="
+   },
+   {
+    "plain": "ghpppppppppppppppppppppppppppppppppppppppp",
+    "token": "gAAAAABpRIwgp6p4fAynWzlC_fLGItRYvKV-TLw6_w8rIdpzk_WUDWNjAVqj1ZWTE2f74ckRZJupIfGzZLikYniOb4LhCFb5i00DfR8OnzELxV5fwOQ3rLhE7yRhrf6jlSnIPjP12ai1"
+   },
+   {
+    "plain": "café 😀",
+    "token": "gAAAAABpRIwgxrkb4GFUAvx3vr94VmsyGFmKiG9luSb1QozKhUHr8165xZVNrSmANMpHbj0SsS4kHGlzbYDVPyDdp6kynJWFmA=="
+   },
+   {
+    "plain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "token": "gAAAAABpRIwgtRNCsunTZAXeuCnaKeMz_vogRg5OSMerhG5fCIRnMaAndAnt9r8P_f_vt--QWY-06So3N1FXQkbA6Tj6rra5G2mEUmhNYKwaXuu-qQ4UuxZ3iBaJgu0D3axGVE4k2KmKoZMiJR1eF_M8MLl2X05ZEyvs3InfagKM4Sl22bib9tFJ5O0tLY8jjZYyaDLMF26lBRz_Z3CfWDo1OslKCzgQwg=="
+   }
+  ]
+ },
+ "totp": {
+  "codes": [
+   {
+    "secret": "JBSWY3DPEHPK3PXP",
+    "at": 59,
+    "code": "996554"
+   },
+   {
+    "secret": "JBSWY3DPEHPK3PXP",
+    "at": 1766100000,
+    "code": "393072"
+   },
+   {
+    "secret": "JBSWY3DPEHPK3PXP",
+    "at": 1766100029,
+    "code": "393072"
+   },
+   {
+    "secret": "JBSWY3DPEHPK3PXP",
+    "at": 2000000000,
+    "code": "890699"
+   },
+   {
+    "secret": "KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU",
+    "at": 59,
+    "code": "120829"
+   },
+   {
+    "secret": "KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU",
+    "at": 1766100000,
+    "code": "495673"
+   },
+   {
+    "secret": "KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU",
+    "at": 1766100029,
+    "code": "495673"
+   },
+   {
+    "secret": "KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU",
+    "at": 2000000000,
+    "code": "475764"
+   },
+   {
+    "secret": "jbswy3dpehpk3pxp",
+    "at": 59,
+    "code": "996554"
+   },
+   {
+    "secret": "jbswy3dpehpk3pxp",
+    "at": 1766100000,
+    "code": "393072"
+   },
+   {
+    "secret": "jbswy3dpehpk3pxp",
+    "at": 1766100029,
+    "code": "393072"
+   },
+   {
+    "secret": "jbswy3dpehpk3pxp",
+    "at": 2000000000,
+    "code": "890699"
+   },
+   {
+    "secret": "GEZDGNBVGY3TQOJQ",
+    "at": 59,
+    "code": "263420"
+   },
+   {
+    "secret": "GEZDGNBVGY3TQOJQ",
+    "at": 1766100000,
+    "code": "817333"
+   },
+   {
+    "secret": "GEZDGNBVGY3TQOJQ",
+    "at": 1766100029,
+    "code": "817333"
+   },
+   {
+    "secret": "GEZDGNBVGY3TQOJQ",
+    "at": 2000000000,
+    "code": "068722"
+   }
+  ],
+  "checks": [
+   {
+    "secret": "JBSWY3DPEHPK3PXP",
+    "at": 1766100000,
+    "given": "393072",
+    "ok": true
+   },
+   {
+    "secret": "JBSWY3DPEHPK3PXP",
+    "at": 1766100000,
+    "given": "３９３０７２",
+    "ok": true
+   },
+   {
+    "secret": "JBSWY3DPEHPK3PXP",
+    "at": 1766100000,
+    "given": "³⁹³⁰⁷²",
+    "ok": true
+   },
+   {
+    "secret": "JBSWY3DPEHPK3PXP",
+    "at": 1766100000,
+    "given": " 393072",
+    "ok": false
+   },
+   {
+    "secret": "JBSWY3DPEHPK3PXP",
+    "at": 1766100000,
+    "given": "39307",
+    "ok": false
+   },
+   {
+    "secret": "JBSWY3DPEHPK3PXP",
+    "at": 1766100000,
+    "given": "",
+    "ok": false
+   },
+   {
+    "secret": "JBSWY3DPEHPK3PXP",
+    "at": 1766100000,
+    "given": "3930720",
+    "ok": false
+   }
+  ]
+ },
+ "rates": {
+  "file": "{\"LIMITER/login/1/1/minute\":[2,1766100060.0],\"otp-attempts/abc\":[3,1766100600.0],\"gone\":[0,1766100600.0]}",
+  "written_at": 1766100000.0,
+  "counts": {
+   "LIMITER/login/1/1/minute": 2,
+   "otp-attempts/abc": 3,
+   "gone": 0
+  },
+  "expires": {
+   "LIMITER/login/1/1/minute": 1766100060.0,
+   "otp-attempts/abc": 1766100600.0,
+   "gone": 1766100600.0
+  }
+ }
+}

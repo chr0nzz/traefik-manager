@@ -22,7 +22,7 @@ Thanks for your interest in contributing. This guide covers everything you need 
 
 Please use the [Bug Report](.github/ISSUE_TEMPLATE/bug_report.yml) issue template. Include:
 
-- Traefik Manager version
+- Traefik Manager version (**Settings - About**), and whether it is the beta
 - How you're running it (Docker, Podman, native Linux)
 - Traefik version
 - Steps to reproduce
@@ -41,9 +41,9 @@ Start an [Idea discussion](https://github.com/chr0nzz/traefik-manager/discussion
 ## Submitting a pull request
 
 > [!IMPORTANT]
-> **All pull requests target `dev`.** Never open a PR against `main` - it only moves when a release is cut. PRs against `main` will be asked to retarget.
+> **Pull requests target `dev`**, which is version 2. A fix for version 1 targets `v1-dev`. Never open a PR against `main` - it only moves when a release is cut.
 
-1. Fork the repo and create your branch from `dev`.
+1. Fork the repo and create your branch from `dev` (`v1-dev` for a fix of version 1).
 2. Keep PRs focused - one fix or feature per PR.
 3. For anything beyond a small bug fix, open an issue first so we can align on approach.
 4. Test your changes with a real Traefik instance if possible.
@@ -57,7 +57,8 @@ Start an [Idea discussion](https://github.com/chr0nzz/traefik-manager/discussion
 
 ### Requirements
 
-- Python 3.11+
+- Go 1.27 or newer
+- Python 3.11+ and Node, for the tests and the translation tools
 - A running Traefik instance (or the Traefik API accessible at some URL)
 - Docker (optional, for building the image)
 
@@ -67,10 +68,7 @@ Start an [Idea discussion](https://github.com/chr0nzz/traefik-manager/discussion
 git clone https://github.com/chr0nzz/traefik-manager.git
 cd traefik-manager
 git checkout dev
-
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
+./scripts/setup-assets.sh --no-program
 ```
 
 ### Configuration
@@ -87,7 +85,7 @@ touch config/dynamic.yml
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `TRAEFIK_API_URL` | URL of the Traefik API | `http://traefik:8080` |
-| `CONFIG_PATH` | Path to your Traefik dynamic config | `config/dynamic.yml` |
+| `CONFIG_PATH` | Path to your Traefik dynamic config | `/app/config/dynamic.yml` |
 | `COOKIE_SECURE` | Set `true` when running behind HTTPS | `false` |
 | `RESTART_METHOD` | How TM restarts Traefik (`proxy`, `poison-pill`, `socket`) | `proxy` |
 | `STATIC_CONFIG_PATH` | Path to `traefik.yml` to enable the Static Config Editor | - |
@@ -97,9 +95,10 @@ These are the ones you need to run it locally. The full list is in the [Environm
 ### Run
 
 ```bash
-TRAEFIK_API_URL=http://your-traefik:8080 \
-CONFIG_PATH=config/dynamic.yml \
-python3 app.py
+TM_APP_DIR=$PWD SETTINGS_PATH=$PWD/config/manager.yml \
+CONFIG_PATH=$PWD/config/dynamic.yml BACKUP_DIR=$PWD/backups \
+COOKIE_SECURE=false TRAEFIK_API_URL=http://your-traefik:8080 \
+go run ./cmd/traefik-manager
 ```
 
 The UI is available at `http://localhost:5000`. There is no username - login is password-only. On first run a random password is generated and printed to the console with an `AUTO-GENERATED PASSWORD` banner; use that, then the setup wizard prompts you to set a permanent one. Set `ADMIN_PASSWORD` to choose it yourself instead.
@@ -114,17 +113,24 @@ docker run -p 5000:5000 \
   traefik-manager:local
 ```
 
+The agent has its own image:
+
+```bash
+docker build -f Dockerfile.agent -t traefik-manager-agent:local .
+```
+
 ### Tests
 
 ```bash
 pip install -r requirements-dev.txt
 
-pytest                                # Python suite
+pytest                                # page code, docs, styles, upgrade fixtures
 make lint                             # ruff - undefined names are a hard failure
-cd agent && go test ./...             # agent suite
+make go-test                          # Go vet and tests, host and agent
+cd contract && go test ./...          # the contract runner
 ```
 
-The suite runs against a temporary config directory - it never touches a real Traefik or your own config. Please run it before opening a pull request, and add a test when you change the config write path (`/save`, middleware saves, backups). Tests assert the YAML that actually lands on disk, not just the HTTP status, because that is where config-corrupting bugs show up.
+The tests use temporary folders - they never touch a real Traefik or your own config. Please run them before opening a pull request, and add a test when you change the config write path (`/save`, middleware saves, backups). Tests assert the YAML that actually lands on disk, not just the HTTP status, because that is where config-corrupting bugs show up.
 
 ---
 
@@ -134,10 +140,11 @@ Any text a user can see goes through the translation helpers, including error me
 
 | Where | Plain text | Text placed into HTML |
 |-------|------------|-----------------------|
-| Python and templates | `_()`, `ngettext()`, `pgettext()` | - |
+| Page templates | `{{t "Save"}}`, `{{tp "button" "Save"}}` | the same, both escape |
+| Go | `Gettext()`, `PGettext()`, `i18n.Spec` | - |
 | JavaScript | `t()`, `tn()`, `tc()` | `th()`, `thn()`, `thc()` |
 
-Pass plain string literals with named placeholders (`%(name)s` in Python and templates, `{name}` in JavaScript) and keep HTML outside the translated text.
+Pass plain string literals with named placeholders (`%(name)s` in Go and templates, `{name}` in JavaScript) and keep HTML outside the translated text.
 
 If your PR adds or rewords a string, regenerate the catalogues and commit the result with your change:
 
@@ -157,18 +164,19 @@ The [Development guide](https://traefik-manager.xyzlab.dev/development.html#tran
 ## Project structure
 
 ```
-app.py                        # Flask app, routes, CLI
-core/                         # Shared logic - settings, config I/O, auth, git, Traefik, agents
-tests/                        # pytest suite - run before opening a PR
-requirements.txt              # Python dependencies
-Dockerfile
-docker-compose.yml
-agent/                        # TMA - the Go agent for remote servers
-templates/
+cmd/                          # Go programs: traefik-manager (host) and tma (agent)
+internal/                     # Go packages, internal/agentrole is the agent
+internal/pages/templates/
     index.html                # Main SPA shell
     sections/                 # Navbar and stats bar
     tabs/                     # One file per tab (routes, middlewares, dashboard, etc.)
     modals/                   # Route, middleware, settings and other modals
+locale/                       # Translations
+contract/                     # HTTP contract suite, upgrade fixtures and v1 in one packed file, tests only
+tests/                        # pytest suite - run before opening a PR
+Dockerfile
+Dockerfile.agent              # Image of the agent
+docker-compose.yml
 static/
     css/app.css               # All custom styles
     js/                       # Application JS, one file per area
@@ -180,22 +188,24 @@ docs/                         # VitePress documentation site
     *.md                      # One page per doc
 .github/
     workflows/
-        docker.yml            # Builds and pushes Docker images on tag/branch push; on a tag, audits first and publishes the release last
-        audit.yml             # pip-audit + govulncheck, daily, per push, and before every tag build
-        tests.yml             # pytest + coverage + ruff, and the Go agent build/vet/test
-        pr-base-check.yml     # Fails a PR opened against main instead of dev
-        release-binaries.yml  # Builds agent binaries and publishes the GitHub release, called by docker.yml on a tag
+        docker.yml            # On a tag only: audits, checks and pushes the images, publishes the release last
+        audit.yml             # govulncheck, on every PR and push, and before every tag build
+        latest.yml            # Every Monday: is every pinned version the latest release
+        tests.yml             # pytest, ruff, Go vet and tests, the HTTP contract, both images, the pages in Chrome
+        pr-base.yml           # Fails a PR that does not target dev or v1-dev
+        recordings.yml        # Records the answers of v1 again when a recording or its generator changes
+        release-binaries.yml  # Builds the program files of host and agent and publishes the GitHub release, called by docker.yml on a tag
 wrangler.toml                 # Cloudflare Pages builds and deploys the docs site
 ```
 
-> [!NOTE]
-> **`app.py` still holds the route handlers.** Shared logic lives in `core/`, and the JavaScript is fully split into `static/js/`, but the Flask routes are still in `app.py`. Moving them into blueprints needs an app-factory restructure and has not been done. See the [Development guide](https://traefik-manager.xyzlab.dev/development.html) for the `core/` module graph and its conventions.
+The [Development guide](https://traefik-manager.xyzlab.dev/development.html) says what each Go package owns.
 
 ---
 
 ## Code style
 
-- **Python:** no strict formatter enforced, but follow the existing style - 4-space indent, single quotes, type hints on new functions.
+- **Go:** `gofmt` and `go vet`. A new dependency needs a reason.
+- **Python:** only tests and tools. 4-space indent, single quotes.
 - **HTML/JS:** keep changes within the existing Tailwind + vanilla JS patterns. No new frameworks.
 - **CSS:** add rules to `static/css/app.css`. No inline styles in HTML unless they're dynamic values.
 - **No comments:** don't add explanatory comments to code - use clear names instead. The existing codebase follows this convention.
@@ -206,9 +216,12 @@ wrangler.toml                 # Cloudflare Pages builds and deploys the docs sit
 
 ## Branch guide
 
-| Branch | Purpose | Accepts PRs? |
-|--------|---------|--------------|
-| `dev` | Active development - all features, bug fixes, and docs changes for the next release | **Yes - every PR targets `dev`** |
-| `main` | Release branch - only moves when a version is tagged | **No - never open PRs here** |
+| Branch | What | Pull requests |
+|---|---|---|
+| `dev` | Version 2: features, fixes, docs | **Yes, the usual target** |
+| `v1-dev` | Version 1: security, data loss and real bug fixes only | For a fix that version 1 needs too, or alone |
+| `main` | Releases. Version 1 until 2.0.0 is out, then version 2 | Never |
 
-Everything lands on `dev` first - features, bug fixes, and docs alike. When `dev` is ready for release it is merged to `main` and tagged. The tag runs the dependency audit, then publishes the Docker images, then attaches the agent binaries and publishes the GitHub release; a failed audit stops all three. Prepare the release notes as a draft release for the tag rather than publishing it by hand. Nothing else touches `main`: a PR merged there would sit unreleased, drift out of sync with `dev`, and risk being clobbered by the next release merge.
+A bug that is in both versions is fixed in `dev` first, then in `v1-dev`. Version 1 gets security, data loss and real bug fixes, no features and no new texts.
+
+A tag publishes: it runs the dependency audit, pushes the images, then attaches the program files and publishes the GitHub release. A failed audit stops all of it. Run `python3 -I scripts/check-latest.py` first, a release has nothing outdated in it. Prepare the release notes as a draft release for the tag. A merge into `dev` publishes nothing, `:beta` moves with a beta tag. More in the [Development guide](https://traefik-manager.xyzlab.dev/development.html#branches).

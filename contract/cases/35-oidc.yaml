@@ -1,0 +1,133 @@
+settings:
+  otp_enabled: false
+  oidc_enabled: true
+  oidc_provider_url: https://10.200.0.10
+  oidc_client_id: contract-client
+  oidc_display_name: Contract SSO
+  oidc_allowed_emails: admin@example.com
+  oidc_auto_login: false
+setup:
+  - name: start an oidc sign in on the session
+    method: GET
+    path: /auth/oidc/login
+cases:
+  - name: login page shows oidc
+    method: GET
+    path: /login
+    as: anon
+    status: 200
+  - name: callback wrong state with pending sign in
+    method: GET
+    path: /auth/oidc/callback?code=abc&state=wrong
+    status: 302
+  - name: callback state replay after it was used
+    method: GET
+    path: /auth/oidc/callback?code=abc&state=wrong
+    status: 302
+  - name: session still signed in after failed callback
+    method: GET
+    path: /api/auth/otp/status
+  - name: callback anon without state
+    method: GET
+    path: /auth/oidc/callback?code=abc
+    as: anon
+    status: 302
+  - name: callback anon with state but no session
+    method: GET
+    path: /auth/oidc/callback?code=abc&state=xyz
+    as: anon
+    status: 302
+  - name: callback anon provider error
+    method: GET
+    path: /auth/oidc/callback?error=login_required&state=xyz
+    as: anon
+    status: 302
+  - name: callback api key is not a sign in
+    method: GET
+    path: /auth/oidc/callback?code=abc&state=xyz
+    as: apikey
+    status: 302
+  - name: callback bad key
+    method: GET
+    path: /auth/oidc/callback?code=abc&state=xyz
+    as: badkey
+    status: 302
+  - name: turn on auto login
+    method: POST
+    path: /api/auth/oidc
+    json:
+      oidc_enabled: true
+      oidc_provider_url: https://10.200.0.10
+      oidc_client_id: contract-client
+      oidc_display_name: Contract SSO
+      oidc_allowed_emails: admin@example.com
+      oidc_auto_login: true
+  - name: login page anon auto login redirects
+    method: GET
+    path: /login
+    as: anon
+    status: 302
+  - name: login page anon auto login skipped
+    method: GET
+    path: /login?auto=0
+    as: anon
+    status: 200
+  - name: point provider at a host without discovery
+    method: POST
+    path: /api/auth/oidc
+    json:
+      oidc_enabled: true
+      oidc_provider_url: https://10.200.0.12
+      oidc_client_id: contract-client
+      oidc_display_name: Contract SSO
+      oidc_allowed_emails: admin@example.com
+      confirm_password: contract-pass-1
+  - name: oidc login provider unavailable
+    method: GET
+    path: /auth/oidc/login
+    as: anon
+    status: 302
+  - name: oidc silent login provider unavailable
+    method: GET
+    path: /auth/oidc/login?silent=1
+    as: anon
+    status: 302
+  - name: callback provider unavailable without state
+    method: GET
+    path: /auth/oidc/callback?code=abc
+    as: anon
+    status: 302
+  - name: point provider at a host with another issuer
+    method: POST
+    path: /api/auth/oidc
+    json:
+      oidc_enabled: true
+      oidc_provider_url: https://10.200.0.11
+      oidc_client_id: contract-client
+      oidc_display_name: Contract SSO
+      oidc_allowed_emails: admin@example.com
+      confirm_password: contract-pass-1
+  - name: oidc login issuer mismatch
+    method: GET
+    path: /auth/oidc/login
+    as: anon
+    status: 302
+  - name: oidc login issuer mismatch signed in
+    method: GET
+    path: /auth/oidc/login
+    status: 302
+  - name: clear provider url
+    method: POST
+    path: /api/auth/oidc
+    json:
+      oidc_enabled: true
+      oidc_provider_url: ""
+      oidc_client_id: contract-client
+      oidc_display_name: Contract SSO
+      oidc_allowed_emails: admin@example.com
+      confirm_password: contract-pass-1
+  - name: oidc login without provider url
+    method: GET
+    path: /auth/oidc/login
+    as: anon
+    status: 302

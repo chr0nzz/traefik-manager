@@ -80,11 +80,13 @@ At twelve middlewares or more the selector gains a filter box. Typing narrows th
 
 Click the pencil icon on any middleware card. Editing always opens the YAML editor, even for a middleware you created through a wizard.
 
-Renaming one moves every route that uses it to the new name, including routes in other config files.
+Renaming one moves every route and chain that uses it to the new name, including disabled routes and routes in other config files. A name another middleware has is refused.
 
 ## Deleting a middleware
 
-Deleting one a route still uses is refused, and the message names the routes. Confirm and Traefik Manager removes it from those routes and deletes it.
+Deleting one a route or chain still uses is refused, and the message names them. Confirm and Traefik Manager removes it from those routes and deletes it.
+
+When routes lose their sign-in or allow list this way, the message names them too: they are open afterwards. A chain that had only this middleware stays, empty: its routes keep working without it.
 
 Routers from other providers count too. Traefik Manager cannot edit Docker labels or other providers, so when one of them still uses the middleware the prompt says so and offers **Delete anyway**. Those routers keep the reference and stop working until you remove it there.
 

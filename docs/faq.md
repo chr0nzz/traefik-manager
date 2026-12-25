@@ -38,7 +38,7 @@ The Static Config editor's **Providers** section has a File card with a **Direct
 
 ### Where does Traefik Manager write my routes, and are my hand edits kept?
 
-To the file chosen in the **Config File** selector on the Add/Edit Route form, defaulting to `CONFIG_PATH` (or the first entry of `CONFIG_PATHS`). Saves merge rather than rewrite: comments, key order and anything Traefik Manager does not manage survive. Editing an existing router touches only `rule`, `entryPoints`, `service`, `middlewares`, `tls` and, when Traefik Manager manages the route's backends, `priority`. A timestamped copy goes to `BACKUP_DIR` before every write.
+To the file chosen in the **Config File** selector on the Add/Edit Route form, defaulting to `CONFIG_PATH` (or the first entry of `CONFIG_PATHS`). Saves merge rather than rewrite: comments, key order, anchors and anything Traefik Manager does not manage survive. An edit that cannot be made safely is refused, and the message names the file, the line and the reason. Editing an existing router touches only `rule`, `entryPoints`, `service`, `middlewares`, `tls` and, when Traefik Manager manages the route's backends, `priority`. A timestamped copy goes to `BACKUP_DIR` before every write.
 
 ### Can I manage several dynamic config files? Several static configs?
 
@@ -139,7 +139,7 @@ The provider's own error text is shown on the login page and written to the log.
 
 ### I turned off built-in auth and OIDC is still required
 
-That is intended. `AUTH_ENABLED=false` turns off the password form only; OIDC then becomes the sole login. Turn OIDC off as well to leave the UI open to a forward-auth proxy in front of it, and Traefik Manager will warn at startup that nothing authenticates. Your password hash is kept either way, so if the provider goes down you can set `auth_enabled: true` in `manager.yml` and restart. See [Authentication modes](security.md#authentication-modes).
+That is intended. `AUTH_ENABLED=false` turns off the password form only; OIDC then becomes the sole login. Turn OIDC off as well to leave the UI open to a forward-auth proxy in front of it, and Traefik Manager will warn at startup that nothing authenticates. Your password hash is kept either way, so if the provider goes down you can set `"auth_enabled": true` in `manager.yml` and restart. See [Authentication modes](security.md#authentication-modes).
 
 ---
 
@@ -179,6 +179,14 @@ The Docker agent logs to `docker logs <container>` instead. By default the agent
 
 ## Running Traefik Manager
 
+### Why is manager.yml not YAML any more?
+
+Since version 2 Traefik Manager stores its own files as JSON under the old names. You do not have to do anything, and a YAML file is still read. Traefik's files stay YAML. See [Format](manager-yml.md#format) and [From v1 to v2](upgrade-v2.md).
+
+### Everything answers that manager.yml cannot be read
+
+The file is broken, or a line that protects the sign-in is gone. The message and the log name the line. Correct it, no restart needed. See [Editing by hand](manager-yml.md#editing-by-hand).
+
 ### Is it safe to point at a production Traefik, and what does it change on disk?
 
 It writes to a fixed set of paths, and backs up every config file before it touches it.
@@ -187,7 +195,7 @@ It writes to a fixed set of paths, and backs up every config file before it touc
 |---|---|
 | `CONFIG_PATH` / `CONFIG_PATHS` / `CONFIG_DIR` | Routers, services and middlewares you add or edit, merged into the existing YAML |
 | `BACKUP_DIR` (`/app/backups`) | A timestamped copy of each config file before every write. `BACKUP_KEEP_COUNT` prunes old ones |
-| The `SETTINGS_PATH` directory (`/app/config`) | `manager.yml` plus `agents.yml`, `templates.yml`, `notifications.yml`, `dashboard.yml`, `.secret_key`, `.otp_key`, a `cache/` directory, and a `geoip/` directory with a `.geoip.lock` beside it when IP geolocation is on |
+| The `SETTINGS_PATH` directory (`/app/config`) | `manager.yml` and its [companion files](manager-yml.md#companion-files), the keys `.secret_key` and `.otp_key`, a `cache/` directory, and a `geoip/` directory when IP geolocation is on |
 | `STATIC_CONFIG_PATH` | Your `traefik.yml`, only when it is mounted read-write and only when you save in the Static Config editor |
 | `ACME_JSON_PATH` | Your `acme.json`, only when it is mounted read-write and a restart method is set, and only when you remove a certificate or restore one |
 
@@ -207,8 +215,8 @@ Match `(health check)` to filter route checks out of access logs, or the `traefi
 
 Set `default_theme` in `manager.yml` to `dark`, `light` or `system`. There is no environment variable for it.
 
-```yaml
-default_theme: system
+```json
+"default_theme": "system"
 ```
 
 It covers the login page and every browser that has not already used the nav bar theme toggle, which pins a per-browser choice. `POST /api/settings/theme` does the same thing over the API.

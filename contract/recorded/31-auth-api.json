@@ -1,0 +1,1735 @@
+[
+  {
+    "name": "apikey status session",
+    "method": "GET",
+    "path": "/api/auth/apikey/status",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "count": 1,
+      "enabled": true,
+      "keys": [
+        {
+          "created_at": "2026-01-01T00:00:00",
+          "id": "k7217e726e29d3188",
+          "name": "contract",
+          "preview": "tm_contr...cdef"
+        }
+      ]
+    }
+  },
+  {
+    "name": "apikey status api key",
+    "method": "GET",
+    "path": "/api/auth/apikey/status",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "count": 1,
+      "enabled": true,
+      "keys": [
+        {
+          "created_at": "2026-01-01T00:00:00",
+          "id": "k7217e726e29d3188",
+          "name": "contract",
+          "preview": "tm_contr...cdef"
+        }
+      ]
+    }
+  },
+  {
+    "name": "apikey status anon refused",
+    "method": "GET",
+    "path": "/api/auth/apikey/status",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "apikey status bad key refused",
+    "method": "GET",
+    "path": "/api/auth/apikey/status",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "otp status session",
+    "method": "GET",
+    "path": "/api/auth/otp/status",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "otp_enabled": false,
+      "otp_secret_unreadable": false
+    }
+  },
+  {
+    "name": "otp status api key",
+    "method": "GET",
+    "path": "/api/auth/otp/status",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "otp_enabled": false,
+      "otp_secret_unreadable": false
+    }
+  },
+  {
+    "name": "otp status anon refused",
+    "method": "GET",
+    "path": "/api/auth/otp/status",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "otp status bad key refused",
+    "method": "GET",
+    "path": "/api/auth/otp/status",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "oidc get session",
+    "method": "GET",
+    "path": "/api/auth/oidc",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "oidc_allow_any_authenticated": false,
+      "oidc_allowed_emails": "",
+      "oidc_allowed_groups": "",
+      "oidc_auto_login": false,
+      "oidc_client_id": "",
+      "oidc_client_secret_set": false,
+      "oidc_display_name": "OIDC",
+      "oidc_enabled": false,
+      "oidc_groups_claim": "groups",
+      "oidc_provider_url": ""
+    }
+  },
+  {
+    "name": "oidc get api key",
+    "method": "GET",
+    "path": "/api/auth/oidc",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "oidc_allow_any_authenticated": false,
+      "oidc_allowed_emails": "",
+      "oidc_allowed_groups": "",
+      "oidc_auto_login": false,
+      "oidc_client_id": "",
+      "oidc_client_secret_set": false,
+      "oidc_display_name": "OIDC",
+      "oidc_enabled": false,
+      "oidc_groups_claim": "groups",
+      "oidc_provider_url": ""
+    }
+  },
+  {
+    "name": "oidc get anon refused",
+    "method": "GET",
+    "path": "/api/auth/oidc",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "oidc get bad key refused",
+    "method": "GET",
+    "path": "/api/auth/oidc",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "oidc test reachable",
+    "method": "POST",
+    "path": "/api/auth/oidc/test",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "checked": "discovery only",
+      "issuer": "https://10.200.0.10",
+      "note": "Provider reachable. Credentials are not verified until you sign in.",
+      "ok": true
+    }
+  },
+  {
+    "name": "oidc test issuer mismatch",
+    "method": "POST",
+    "path": "/api/auth/oidc/test",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "error": "The provider URL must match the issuer in the discovery document: https://idp.other.test",
+      "ok": false
+    }
+  },
+  {
+    "name": "oidc test unreachable",
+    "method": "POST",
+    "path": "/api/auth/oidc/test",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "error": "502 Server Error: Bad Gateway for url: https://10.200.0.12/.well-known/openid-configuration",
+      "ok": false
+    }
+  },
+  {
+    "name": "oidc test no url",
+    "method": "POST",
+    "path": "/api/auth/oidc/test",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "error": "No provider URL",
+      "ok": false
+    }
+  },
+  {
+    "name": "oidc test not http",
+    "method": "POST",
+    "path": "/api/auth/oidc/test",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "error": "No provider URL",
+      "ok": false
+    }
+  },
+  {
+    "name": "oidc test link local refused",
+    "method": "POST",
+    "path": "/api/auth/oidc/test",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "error": "Target address not allowed",
+      "ok": false
+    }
+  },
+  {
+    "name": "oidc test api key",
+    "method": "POST",
+    "path": "/api/auth/oidc/test",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "checked": "discovery only",
+      "issuer": "https://10.200.0.10",
+      "note": "Provider reachable. Credentials are not verified until you sign in.",
+      "ok": true
+    }
+  },
+  {
+    "name": "oidc test anon refused",
+    "method": "POST",
+    "path": "/api/auth/oidc/test",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "oidc test bad key refused",
+    "method": "POST",
+    "path": "/api/auth/oidc/test",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "oidc test without csrf refused",
+    "method": "POST",
+    "path": "/api/auth/oidc/test",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "external ack refused while auth is on",
+    "method": "POST",
+    "path": "/api/auth/external-ack",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Built-in authentication or OIDC is active, so there is nothing to acknowledge"
+    },
+    "files": {
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "external ack clear",
+    "method": "POST",
+    "path": "/api/auth/external-ack",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "auth_external_ack": false,
+      "success": true
+    },
+    "files": {
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "external ack api key refused",
+    "method": "POST",
+    "path": "/api/auth/external-ack",
+    "as": "apikey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "error": "API keys cannot change sign-in settings. Use the web interface.",
+      "ok": false
+    }
+  },
+  {
+    "name": "external ack anon refused",
+    "method": "POST",
+    "path": "/api/auth/external-ack",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "external ack bad key refused",
+    "method": "POST",
+    "path": "/api/auth/external-ack",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "external ack without csrf refused",
+    "method": "POST",
+    "path": "/api/auth/external-ack",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "toggle keep on",
+    "method": "POST",
+    "path": "/api/auth/toggle",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "auth_enabled": true,
+      "reauth_required": false,
+      "success": true
+    },
+    "files": {
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "toggle off without confirmation refused",
+    "method": "POST",
+    "path": "/api/auth/toggle",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_required",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "Enter your password to confirm this action.",
+      "ok": false
+    }
+  },
+  {
+    "name": "toggle off api key refused",
+    "method": "POST",
+    "path": "/api/auth/toggle",
+    "as": "apikey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "error": "API keys cannot change sign-in settings. Use the web interface.",
+      "ok": false
+    }
+  },
+  {
+    "name": "toggle off anon refused",
+    "method": "POST",
+    "path": "/api/auth/toggle",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "toggle off bad key refused",
+    "method": "POST",
+    "path": "/api/auth/toggle",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "toggle off without csrf refused",
+    "method": "POST",
+    "path": "/api/auth/toggle",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "still protected after refused toggles",
+    "method": "GET",
+    "path": "/api/auth/otp/status",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "toggle off with confirmation",
+    "method": "POST",
+    "path": "/api/auth/toggle",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "auth_enabled": false,
+      "reauth_required": false,
+      "success": true
+    },
+    "files": {
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: false\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "anon allowed while auth is off",
+    "method": "GET",
+    "path": "/api/auth/otp/status",
+    "as": "anon",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "otp_enabled": false,
+      "otp_secret_unreadable": false
+    }
+  },
+  {
+    "name": "external ack while auth is off",
+    "method": "POST",
+    "path": "/api/auth/external-ack",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "auth_external_ack": true,
+      "success": true
+    },
+    "files": {
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: false\nauth_external_ack: true\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "toggle on again",
+    "method": "POST",
+    "path": "/api/auth/toggle",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "auth_enabled": true,
+      "reauth_required": false,
+      "success": true
+    },
+    "files": {
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: true\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "anon refused after toggle on",
+    "method": "GET",
+    "path": "/api/auth/otp/status",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "oidc save while off needs no confirmation",
+    "method": "POST",
+    "path": "/api/auth/oidc",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "reauth_required": false
+    },
+    "files": {
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: true\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: Contract SSO\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "oidc enable without confirmation refused",
+    "method": "POST",
+    "path": "/api/auth/oidc",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_required",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "Enter your password to confirm this action.",
+      "ok": false
+    }
+  },
+  {
+    "name": "oidc enable wrong confirmation refused",
+    "method": "POST",
+    "path": "/api/auth/oidc",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_invalid",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "The password or two-factor code is incorrect.",
+      "ok": false
+    }
+  },
+  {
+    "name": "oidc enable api key refused",
+    "method": "POST",
+    "path": "/api/auth/oidc",
+    "as": "apikey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "error": "API keys cannot change sign-in settings. Use the web interface.",
+      "ok": false
+    }
+  },
+  {
+    "name": "oidc enable anon refused",
+    "method": "POST",
+    "path": "/api/auth/oidc",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "oidc enable bad key refused",
+    "method": "POST",
+    "path": "/api/auth/oidc",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "oidc enable without csrf refused",
+    "method": "POST",
+    "path": "/api/auth/oidc",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "oidc settings unchanged after refusals",
+    "method": "GET",
+    "path": "/api/auth/oidc",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "oidc_allow_any_authenticated": false,
+      "oidc_allowed_emails": "",
+      "oidc_allowed_groups": "",
+      "oidc_auto_login": false,
+      "oidc_client_id": "",
+      "oidc_client_secret_set": false,
+      "oidc_display_name": "Contract SSO",
+      "oidc_enabled": false,
+      "oidc_groups_claim": "groups",
+      "oidc_provider_url": ""
+    }
+  },
+  {
+    "name": "oidc enable with confirmation",
+    "method": "POST",
+    "path": "/api/auth/oidc",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "reauth_required": false
+    }
+  },
+  {
+    "name": "oidc get after enable hides secret",
+    "method": "GET",
+    "path": "/api/auth/oidc",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "oidc_allow_any_authenticated": false,
+      "oidc_allowed_emails": "admin@example.com",
+      "oidc_allowed_groups": "",
+      "oidc_auto_login": false,
+      "oidc_client_id": "contract-client",
+      "oidc_client_secret_set": true,
+      "oidc_display_name": "Contract SSO",
+      "oidc_enabled": true,
+      "oidc_groups_claim": "groups",
+      "oidc_provider_url": "https://10.200.0.10"
+    }
+  },
+  {
+    "name": "oidc save display name only keeps secret",
+    "method": "POST",
+    "path": "/api/auth/oidc",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "reauth_required": false
+    }
+  },
+  {
+    "name": "oidc get after rename",
+    "method": "GET",
+    "path": "/api/auth/oidc",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "oidc_allow_any_authenticated": false,
+      "oidc_allowed_emails": "admin@example.com",
+      "oidc_allowed_groups": "",
+      "oidc_auto_login": false,
+      "oidc_client_id": "contract-client",
+      "oidc_client_secret_set": true,
+      "oidc_display_name": "Renamed SSO",
+      "oidc_enabled": true,
+      "oidc_groups_claim": "groups",
+      "oidc_provider_url": "https://10.200.0.10"
+    }
+  },
+  {
+    "name": "oidc disable with confirmation",
+    "method": "POST",
+    "path": "/api/auth/oidc",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "reauth_required": false
+    }
+  },
+  {
+    "name": "oidc get after disable",
+    "method": "GET",
+    "path": "/api/auth/oidc",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "oidc_allow_any_authenticated": false,
+      "oidc_allowed_emails": "",
+      "oidc_allowed_groups": "",
+      "oidc_auto_login": false,
+      "oidc_client_id": "",
+      "oidc_client_secret_set": true,
+      "oidc_display_name": "OIDC",
+      "oidc_enabled": false,
+      "oidc_groups_claim": "groups",
+      "oidc_provider_url": ""
+    }
+  },
+  {
+    "name": "otp setup session",
+    "method": "POST",
+    "path": "/api/auth/otp/setup",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "secret": "{{IGNORED}}",
+      "uri": "{{IGNORED}}"
+    }
+  },
+  {
+    "name": "otp setup api key",
+    "method": "POST",
+    "path": "/api/auth/otp/setup",
+    "as": "apikey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "error": "API keys cannot change sign-in settings. Use the web interface.",
+      "ok": false
+    }
+  },
+  {
+    "name": "otp setup anon refused",
+    "method": "POST",
+    "path": "/api/auth/otp/setup",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "otp setup bad key refused",
+    "method": "POST",
+    "path": "/api/auth/otp/setup",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "otp setup without csrf refused",
+    "method": "POST",
+    "path": "/api/auth/otp/setup",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "otp enable wrong code",
+    "method": "POST",
+    "path": "/api/auth/otp/enable",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid code - please try again."
+    }
+  },
+  {
+    "name": "otp enable no pending secret",
+    "method": "POST",
+    "path": "/api/auth/otp/enable",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid code - please try again."
+    }
+  },
+  {
+    "name": "otp enable not json",
+    "method": "POST",
+    "path": "/api/auth/otp/enable",
+    "as": "session",
+    "status": 415,
+    "type": "text/html"
+  },
+  {
+    "name": "otp enable api key",
+    "method": "POST",
+    "path": "/api/auth/otp/enable",
+    "as": "apikey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "error": "API keys cannot change sign-in settings. Use the web interface.",
+      "ok": false
+    }
+  },
+  {
+    "name": "otp enable anon refused",
+    "method": "POST",
+    "path": "/api/auth/otp/enable",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "otp enable bad key refused",
+    "method": "POST",
+    "path": "/api/auth/otp/enable",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "otp enable without csrf refused",
+    "method": "POST",
+    "path": "/api/auth/otp/enable",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "otp still off",
+    "method": "GET",
+    "path": "/api/auth/otp/status",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "otp_enabled": false,
+      "otp_secret_unreadable": false
+    }
+  },
+  {
+    "name": "otp disable without confirmation refused",
+    "method": "POST",
+    "path": "/api/auth/otp/disable",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_required",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "Enter your password to confirm this action.",
+      "ok": false
+    }
+  },
+  {
+    "name": "otp disable wrong confirmation refused",
+    "method": "POST",
+    "path": "/api/auth/otp/disable",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_invalid",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "The password or two-factor code is incorrect.",
+      "ok": false
+    }
+  },
+  {
+    "name": "otp disable anon refused",
+    "method": "POST",
+    "path": "/api/auth/otp/disable",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "otp disable bad key refused",
+    "method": "POST",
+    "path": "/api/auth/otp/disable",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "otp disable without csrf refused",
+    "method": "POST",
+    "path": "/api/auth/otp/disable",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "otp disable with confirmation",
+    "method": "POST",
+    "path": "/api/auth/otp/disable",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "success": true
+    }
+  },
+  {
+    "name": "session survives own otp disable",
+    "method": "GET",
+    "path": "/api/auth/otp/status",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "otp_enabled": false,
+      "otp_secret_unreadable": false
+    }
+  },
+  {
+    "name": "apikey generate no name",
+    "method": "POST",
+    "path": "/api/auth/apikey/generate",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "device_name is required",
+      "ok": false
+    }
+  },
+  {
+    "name": "apikey generate without confirmation refused",
+    "method": "POST",
+    "path": "/api/auth/apikey/generate",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_required",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "Enter your password to confirm this action.",
+      "ok": false
+    }
+  },
+  {
+    "name": "apikey generate wrong confirmation refused",
+    "method": "POST",
+    "path": "/api/auth/apikey/generate",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_invalid",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "The password or two-factor code is incorrect.",
+      "ok": false
+    }
+  },
+  {
+    "name": "apikey generate anon refused",
+    "method": "POST",
+    "path": "/api/auth/apikey/generate",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "apikey generate bad key refused",
+    "method": "POST",
+    "path": "/api/auth/apikey/generate",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "apikey generate without csrf refused",
+    "method": "POST",
+    "path": "/api/auth/apikey/generate",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "apikey generate session",
+    "method": "POST",
+    "path": "/api/auth/apikey/generate",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "key": "{{NEWKEY}}",
+      "ok": true
+    }
+  },
+  {
+    "name": "apikey generate by api key without confirmation",
+    "method": "POST",
+    "path": "/api/auth/apikey/generate",
+    "as": "apikey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_required",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "Enter your password to confirm this action.",
+      "ok": false
+    }
+  },
+  {
+    "name": "apikey generate by api key",
+    "method": "POST",
+    "path": "/api/auth/apikey/generate",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "key": "{{KEY2}}",
+      "ok": true
+    }
+  },
+  {
+    "name": "apikey status lists new keys",
+    "method": "GET",
+    "path": "/api/auth/apikey/status",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "count": 3,
+      "enabled": true,
+      "keys": [
+        {
+          "created_at": "{{IGNORED}}",
+          "id": "k7217e726e29d3188",
+          "name": "contract",
+          "preview": "{{IGNORED}}"
+        },
+        {
+          "created_at": "{{IGNORED}}",
+          "id": "{{NEWID}}",
+          "name": "phone",
+          "preview": "{{IGNORED}}"
+        },
+        {
+          "created_at": "{{IGNORED}}",
+          "id": "{{KEY2ID}}",
+          "name": "script",
+          "preview": "{{IGNORED}}"
+        }
+      ]
+    }
+  },
+  {
+    "name": "new key is accepted",
+    "method": "GET",
+    "path": "/api/auth/otp/status",
+    "as": "anon",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "otp_enabled": false,
+      "otp_secret_unreadable": false
+    }
+  },
+  {
+    "name": "apikey revoke no id",
+    "method": "POST",
+    "path": "/api/auth/apikey/revoke",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "id is required",
+      "ok": false
+    }
+  },
+  {
+    "name": "apikey revoke not an object",
+    "method": "POST",
+    "path": "/api/auth/apikey/revoke",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "id is required",
+      "ok": false
+    }
+  },
+  {
+    "name": "apikey revoke unknown id",
+    "method": "POST",
+    "path": "/api/auth/apikey/revoke",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Key not found",
+      "ok": false
+    }
+  },
+  {
+    "name": "apikey revoke unknown preview",
+    "method": "POST",
+    "path": "/api/auth/apikey/revoke",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "apikey revoke anon refused",
+    "method": "POST",
+    "path": "/api/auth/apikey/revoke",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "apikey revoke bad key refused",
+    "method": "POST",
+    "path": "/api/auth/apikey/revoke",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "apikey revoke without csrf refused",
+    "method": "POST",
+    "path": "/api/auth/apikey/revoke",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "apikey revoke session",
+    "method": "POST",
+    "path": "/api/auth/apikey/revoke",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "revoked key is refused",
+    "method": "GET",
+    "path": "/api/auth/otp/status",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "apikey revoke by api key",
+    "method": "POST",
+    "path": "/api/auth/apikey/revoke",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "apikey status after revokes",
+    "method": "GET",
+    "path": "/api/auth/apikey/status",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "count": 1,
+      "enabled": true,
+      "keys": [
+        {
+          "created_at": "2026-01-01T00:00:00",
+          "id": "k7217e726e29d3188",
+          "name": "contract",
+          "preview": "tm_contr...cdef"
+        }
+      ]
+    }
+  },
+  {
+    "name": "change password too short",
+    "method": "POST",
+    "path": "/api/auth/change-password",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "New password must be at least 8 characters."
+    }
+  },
+  {
+    "name": "change password too long",
+    "method": "POST",
+    "path": "/api/auth/change-password",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "New password must be 72 bytes or fewer, which is the bcrypt limit. Accented and non-Latin characters take more than one byte each."
+    }
+  },
+  {
+    "name": "change password mismatch",
+    "method": "POST",
+    "path": "/api/auth/change-password",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Passwords do not match."
+    }
+  },
+  {
+    "name": "change password wrong current",
+    "method": "POST",
+    "path": "/api/auth/change-password",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "error": "Current password is incorrect."
+    }
+  },
+  {
+    "name": "change password anon refused",
+    "method": "POST",
+    "path": "/api/auth/change-password",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "change password bad key refused",
+    "method": "POST",
+    "path": "/api/auth/change-password",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "change password without csrf refused",
+    "method": "POST",
+    "path": "/api/auth/change-password",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "change password api key wrong current",
+    "method": "POST",
+    "path": "/api/auth/change-password",
+    "as": "apikey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "error": "Current password is incorrect."
+    }
+  },
+  {
+    "name": "change password session",
+    "method": "POST",
+    "path": "/api/auth/change-password",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "success": true
+    }
+  },
+  {
+    "name": "session survives own password change",
+    "method": "GET",
+    "path": "/api/auth/otp/status",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "otp_enabled": false,
+      "otp_secret_unreadable": false
+    }
+  },
+  {
+    "name": "old password no longer confirms",
+    "method": "POST",
+    "path": "/api/auth/otp/disable",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_invalid",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "The password or two-factor code is incorrect.",
+      "ok": false
+    }
+  },
+  {
+    "name": "sessions revoke anon refused",
+    "method": "POST",
+    "path": "/api/auth/sessions/revoke",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "sessions revoke bad key refused",
+    "method": "POST",
+    "path": "/api/auth/sessions/revoke",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "sessions revoke without csrf refused",
+    "method": "POST",
+    "path": "/api/auth/sessions/revoke",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "sessions revoke session",
+    "method": "POST",
+    "path": "/api/auth/sessions/revoke",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "success": true
+    }
+  },
+  {
+    "name": "session survives own revoke",
+    "method": "GET",
+    "path": "/api/auth/otp/status",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "otp_enabled": false,
+      "otp_secret_unreadable": false
+    }
+  },
+  {
+    "name": "sessions revoke api key",
+    "method": "POST",
+    "path": "/api/auth/sessions/revoke",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "success": true
+    }
+  },
+  {
+    "name": "session signed out by api key revoke",
+    "method": "GET",
+    "path": "/api/auth/otp/status",
+    "as": "session",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "change password api key",
+    "method": "POST",
+    "path": "/api/auth/change-password",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "success": true
+    }
+  }
+]

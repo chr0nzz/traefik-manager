@@ -1,0 +1,16 @@
+domains:
+  - example.com
+cert_resolver: letsencrypt
+traefik_api_url: '{{TRAEFIK}}'
+auth_enabled: true
+setup_complete: true
+must_change_password: false
+password_hash: '$2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem'
+api_keys:
+  - name: contract
+    hash: 'sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73'
+    preview: 'tm_contr...cdef'
+    created_at: '2026-01-01T00:00:00'
+acme_json_path: '{{CONFIG}}/acme.json'
+access_log_path: '{{LOGS}}/access.log'
+static_config_path: '{{CONFIG}}/traefik.yml'

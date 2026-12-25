@@ -1,0 +1,246 @@
+[
+  {
+    "name": "self-route-save-default-entry-point",
+    "method": "POST",
+    "path": "/api/settings/self-route",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n    traefik-manager:\n      rule: Host(`tm.example.com`)\n      entryPoints:\n        - websecure\n      service: traefik-manager\n      tls:\n        certResolver: letsencrypt\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    traefik-manager:\n      loadBalancer:\n        servers:\n          - url: http://traefik-manager:5000\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: tm.example.com\n  service_url: http://traefik-manager:5000\n  router_name: traefik-manager\n  entry_point: websecure\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "self-route-get-saved-ignores-hostname",
+    "method": "GET",
+    "path": "/api/settings/self-route?hostname=app.example.com",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "default_entry_point": "websecure",
+      "domain": "tm.example.com",
+      "entry_point": "websecure",
+      "router_name": "traefik-manager",
+      "service_url": "http://traefik-manager:5000"
+    }
+  },
+  {
+    "name": "self-route-save-custom-router",
+    "method": "POST",
+    "path": "/api/settings/self-route",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n    traefik-manager:\n      rule: Host(`tm.example.com`)\n      entryPoints:\n        - websecure\n      service: traefik-manager\n      tls:\n        certResolver: letsencrypt\n    custom:\n      rule: Host(`tm2.example.com`)\n      entryPoints:\n        - web\n      service: custom\n      tls:\n        certResolver: letsencrypt\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    traefik-manager:\n      loadBalancer:\n        servers:\n          - url: http://traefik-manager:5000\n    custom:\n      loadBalancer:\n        servers:\n          - url: http://tm:5000\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: tm2.example.com\n  service_url: http://tm:5000\n  router_name: custom\n  entry_point: web\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "self-route-delete-keeps-custom-router",
+    "method": "POST",
+    "path": "/api/settings/self-route",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n    custom:\n      rule: Host(`tm2.example.com`)\n      entryPoints:\n        - web\n      service: custom\n      tls:\n        certResolver: letsencrypt\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    custom:\n      loadBalancer:\n        servers:\n          - url: http://tm:5000\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "self-route-get-found",
+    "method": "GET",
+    "path": "/api/settings/self-route?hostname=%20TM2.example.com%20",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "default_entry_point": "websecure",
+      "domain": "tm2.example.com",
+      "entry_point": "web",
+      "found": true,
+      "router_name": "custom",
+      "service_url": "http://tm:5000"
+    }
+  },
+  {
+    "name": "self-route-get-not-found",
+    "method": "GET",
+    "path": "/api/settings/self-route?hostname=nope.example.com",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "default_entry_point": "websecure",
+      "domain": "",
+      "entry_point": "",
+      "router_name": "traefik-manager",
+      "service_url": ""
+    }
+  },
+  {
+    "name": "self-route-list-body",
+    "method": "POST",
+    "path": "/api/settings/self-route",
+    "as": "session",
+    "status": 500,
+    "type": "text/html"
+  },
+  {
+    "name": "self-route-text-body-deletes",
+    "method": "POST",
+    "path": "/api/settings/self-route",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n    custom:\n      rule: Host(`tm2.example.com`)\n      entryPoints:\n        - web\n      service: custom\n      tls:\n        certResolver: letsencrypt\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    custom:\n      loadBalancer:\n        servers:\n          - url: http://tm:5000\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "self-route-anon",
+    "method": "POST",
+    "path": "/api/settings/self-route",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "ping-fallback-used",
+    "method": "GET",
+    "path": "/api/ping?url=http://9.9.9.9/\u0026fallback=http://1.1.1.1/",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "latency_ms": "{{IGNORED}}",
+      "ok": true,
+      "status_code": 200,
+      "via_target": true
+    }
+  },
+  {
+    "name": "ping-pool-degraded",
+    "method": "GET",
+    "path": "/api/ping?url=http://9.9.9.9/\u0026servers=http://1.1.1.1/\u0026servers=http://9.9.9.9/",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "down_servers": [
+        "http://9.9.9.9/"
+      ],
+      "ok": true,
+      "servers": {
+        "total": 2,
+        "up": 1
+      },
+      "source": "servers",
+      "state": "degraded"
+    }
+  },
+  {
+    "name": "ping-pool-up",
+    "method": "GET",
+    "path": "/api/ping?url=http://9.9.9.9/\u0026servers=http://1.1.1.1/\u0026servers=http://1.1.1.1/x",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "servers": {
+        "total": 2,
+        "up": 2
+      },
+      "source": "servers",
+      "state": "up"
+    }
+  },
+  {
+    "name": "ping-refused-german",
+    "method": "GET",
+    "path": "/api/ping?url=http://169.254.169.254/",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Zieladresse nicht erlaubt",
+      "ok": false
+    }
+  },
+  {
+    "name": "ping-invalid-german",
+    "method": "GET",
+    "path": "/api/ping?url=ftp://x",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Ungültige URL",
+      "ok": false
+    }
+  },
+  {
+    "name": "ping-self-forwarded-host",
+    "method": "GET",
+    "path": "/api/ping?url=http://1.1.1.1/",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "latency_ms": 0,
+      "ok": true,
+      "self": true,
+      "status_code": 200
+    }
+  },
+  {
+    "name": "self-route-save-ip-domain",
+    "method": "POST",
+    "path": "/api/settings/self-route",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n    custom:\n      rule: Host(`tm2.example.com`)\n      entryPoints:\n        - web\n      service: custom\n      tls:\n        certResolver: letsencrypt\n    traefik-manager:\n      rule: Host(`9.9.9.9`)\n      entryPoints:\n        - web\n      service: traefik-manager\n      tls:\n        certResolver: letsencrypt\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    custom:\n      loadBalancer:\n        servers:\n          - url: http://tm:5000\n    traefik-manager:\n      loadBalancer:\n        servers:\n          - url: http://traefik-manager:5000\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: 9.9.9.9\n  service_url: http://traefik-manager:5000\n  router_name: traefik-manager\n  entry_point: web\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "ping-self-domain-after-save",
+    "method": "GET",
+    "path": "/api/ping?url=http://9.9.9.9/",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "latency_ms": 0,
+      "ok": true,
+      "self": true,
+      "status_code": 200
+    }
+  }
+]

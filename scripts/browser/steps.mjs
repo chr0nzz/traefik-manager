@@ -1,0 +1,162 @@
+import { sleep } from './chrome.mjs';
+
+export const PASSWORD = 'contract-pass-1';
+export const SETTINGS_PARTS = {
+    connection: [''], routes: [''], notifications: [''], agents: [''], about: [''], 'agent-keys': [''],
+    system: ['crowdsec', 'logs', 'paths', 'tabs'], auth: ['password', 'apikeys', 'oidc'], backups: ['routes', 'static', 'certs', 'git'], ui: ['general', 'navbar', 'dashboard', 'tabs'],
+    static: ['entrypoints', 'resolvers', 'plugins', 'providers', 'api', 'log', 'observability', 'system'],
+};
+const PROVIDER_DETAILS = ['Docker', 'Kubernetes', 'Swarm', 'Nomad', 'Ecs', 'ConsulCatalog', 'Redis', 'Etcd', 'Consul', 'Zookeeper', 'HttpProvider', 'FileExternal', 'Internal'];
+export const NEVER_OPENED = {
+    serverSwitcherMenu: 'hidden by the style sheet, the side bar has the servers',
+};
+const HEAVY = { live: '_allServices.length', services: "document.querySelectorAll('.route-card').length", certs: '_allCerts.length' };
+
+export async function signIn(page, path = '/login') {
+    page.step = 'sign in';
+    await page.goto(path);
+    await page.js(`document.querySelector('input[name=password]').value = ${JSON.stringify(PASSWORD)}; document.querySelector('input[name=password]').form.requestSubmit();`);
+    await page.until("location.pathname.indexOf('/login') < 0 && document.readyState === 'complete' && typeof switchTab === 'function'", 20000);
+    await page.settle();
+}
+
+export async function addAgent(page) {
+    page.step = 'add an agent';
+    return page.js(`const have = await (await fetch('/api/agents')).json(); if (have.agents.length) return have.agents[0].id;
+        const r = await fetch('/api/agents', { method: 'POST', headers: { 'Content-Type': 'application/json', ..._csrfHeaders() }, body: JSON.stringify({ name: window.agentName || 'edge', url: 'http://stub:9000/_/agent', confirm_password: ${JSON.stringify(PASSWORD)} }) });
+        const d = await r.json(); if (!r.ok) throw new Error(JSON.stringify(d)); return d.agent.id;`);
+}
+
+export async function* steps(page, agent) {
+    const js = (code, quiet) => page.js(code).then(async v => { await page.settle(quiet); return v; });
+    const step = async (name, code, quiet) => { page.step = name; await js(code, quiet); return name; };
+
+    const tabs = await page.js('return TAB_DEFS.map(t => t.id)');
+    for (const tab of tabs) {
+        yield await step(`tab ${tab}`, `switchTab('${tab}')`);
+        if (HEAVY[tab]) await page.until(HEAVY[tab]);
+    }
+
+    yield await step('routes, list', "switchTab('services'); toggleRouteView()");
+    yield await step('routes, cards', 'toggleRouteView()');
+    yield await step('route details', "openRouteDetailFromCard(document.querySelector('.route-card'))");
+    yield await step('route menu', "closeRouteDetail(); const b = document.querySelector('.route-card [data-openurl]'); _openRouteMenu({ stopPropagation() {} }, b)");
+    yield await step('raw editor', "_closeRouteMenu(); openRouteYamlEditor(document.querySelector('.route-card').dataset.rid)");
+    await page.until("document.querySelector('#routeYamlPopoutEditor .monaco-editor')");
+    yield await step('raw editor, refused', "_routeYamlMonaco.setValue('http: ['); await saveRouteYaml()");
+    await page.until("document.getElementById('routeYamlRefusal').style.display === 'block'");
+    yield await step('add a route', 'closeRouteYamlEditor(); await openModal()');
+    for (const proto of ['tcp', 'udp', 'http']) yield await step(`add a route, ${proto}`, `setProtocol('${proto}'); for (const b of document.querySelectorAll('#appModal [onclick^="_routeTabClick"]')) if (b.offsetParent) b.click();`);
+    yield await step('edit a route', "closeModal(); await handleEdit(document.querySelector('.route-card [data-app][onclick*=handleEdit]'))");
+    yield await step('select routes', "closeModal(); toggleBulkMode(); toggleBulkSelect(document.querySelector('.route-card').dataset.rid)");
+    yield await step('question before a delete', "_confirmWith({ title: 'x', message: 'y', notes: ['z'], okLabel: 'Delete', typeWord: 'w' }); toggleBulkMode()");
+    yield await step('notice', "document.getElementById('customConfirmCancel').click(); _notice('x', 'y', ['z'])");
+    await js("document.getElementById('customConfirmOk').click()");
+    yield await step('password question', "_tmAskConfirmation({ error: 'x', confirm: { password: true, otp: true } }, async () => null)");
+    await js("document.getElementById('tmConfirmCancel').click()");
+
+    yield await step('middlewares, list', "switchTab('middlewares'); toggleMwView()");
+    yield await step('middlewares, cards', 'toggleMwView()');
+    yield await step('middleware details', "openMwDetail(document.querySelector('.mw-card'))");
+    yield await step('edit a middleware', "closeMwDetail(); await handleMwEdit(document.querySelector('.mw-card [data-mw][onclick*=handleMwEdit]'))");
+    yield await step('add a middleware', 'closeMwModal(); openMwModal()');
+    const kinds = await page.js("return [...document.querySelectorAll('#mwModal select option')].map(o => o.value).filter(v => v && !v.startsWith('_'))");
+    for (const kind of [...new Set(kinds)]) await page.js(`const s = [...document.querySelectorAll('#mwModal select')].find(s => [...s.options].some(o => o.value === ${JSON.stringify(kind)})); s.value = ${JSON.stringify(kind)}; s.dispatchEvent(new Event('change', { bubbles: true }));`);
+    yield await step(`${kinds.length} kinds of middleware`, '');
+    yield await step('templates', 'closeMwModal(); openTemplatesPanel()');
+    yield await step('new template', 'await openTemplateEditor(null)');
+    await js('closeTemplatesPanel()');
+
+    yield await step('services, list', "switchTab('live'); toggleSvcView()");
+    yield await step('services, cards', 'toggleSvcView()');
+    yield await step('service details', 'openSvcDetail(0)');
+    yield await step('add a service', 'closeSvcDetail(); await openServiceModal()');
+    yield await step('edit a service', "closeServiceModal(); await openServiceModal(_allServices.find(s => (s.provider || '') === 'file' && s.loadBalancer))");
+    await js('closeServiceModal()');
+
+    for (const name of PROVIDER_DETAILS) {
+        const tab = { HttpProvider: 'http_provider', FileExternal: 'file_external' }[name] || name.toLowerCase();
+        yield await step(`${tab}, details`, `switchTab('${tab}'); await new Promise(r => setTimeout(r, 250)); await open${name}RouteDetail(0)`);
+        await js('closeRouteDetail()');
+    }
+
+    yield await step('dashboard, icons', "switchTab('dashboard'); setDashPodDensity('icons')");
+    yield await step('dashboard, rows', "setDashPodDensity('list')");
+    yield await step('card settings', "rmOpenEditModal(document.querySelector('.dsk-row [data-rid]').dataset.rid)");
+    for (const type of ['slug', 'url', 'auto']) yield await step(`card settings, icon ${type}`, `rmEditSetIconType('${type}')`);
+    yield await step('groups', 'rmCloseEditModal(); rmOpenGroupsModal()');
+    yield await step('rename a group', 'rmStartGroupEdit(0)');
+    await js('rmCancelGroupEdit(); rmCloseGroupsModal()');
+
+    yield await step('route map node', "switchTab('routemap'); await new Promise(r => setTimeout(r, 400)); document.querySelector('.rm-node-svc').dispatchEvent(new MouseEvent('mouseenter')); document.querySelector('.rm-node-svc').click()");
+    yield await step('route map topology', "if (typeof closeRmNodeDetail === 'function') closeRmNodeDetail(); const n = document.querySelector('.rm-node-svc'); const live = window.rmLive; window.rmLive = null; n.click(); window.rmLive = live");
+    await js("(window.rmClosePopup || (() => {}))(); document.getElementById('rmPopupOverlay').click()");
+
+    yield await step('log line', "switchTab('logs'); await new Promise(r => setTimeout(r, 500)); openLogDetail(_logRows.find(Boolean))");
+    await js('closeLogDetail()');
+    yield await step('ban', "switchTab('crowdsec'); await new Promise(r => setTimeout(r, 500)); openCsBanModal('203.0.113.4')");
+    await page.until("document.querySelectorAll('#tab-crowdsec .sig-ep-row').length > 3");
+    yield await step('crowdsec, open rows', "closeCsBanModal(); [...document.querySelectorAll('#tab-crowdsec [data-atk]')].slice(0, 12).forEach(e => e.isConnected && e.click())");
+    yield await step('certificates, select', "switchTab('certs'); await new Promise(r => setTimeout(r, 400)); if (_certCanDelete()) { toggleCertBulkMode(); toggleCertBulkMode(); }");
+    yield await step('TLS profile', "switchTab('tls'); await new Promise(r => setTimeout(r, 400)); openTlsOptDetail(_tlsOptions[0])");
+    yield await step('edit a TLS profile', 'closeTlsOptDetail(); openTlsOptionModal(_tlsOptions[0])');
+    yield await step('plugin', "closeTlsOptionModal(); switchTab('plugins'); await new Promise(r => setTimeout(r, 400)); openPluginDetail(0)");
+    yield await step('add a plugin', 'closePluginDetail(); openPluginForm()');
+    yield await step('edit a plugin', 'closePluginForm(); openPluginForm(0)');
+    await js('closePluginForm()');
+
+    page.step = 'static config';
+    await js("switchTab('static')");
+    const sections = await page.js("return [...new Set([...document.querySelectorAll('[onclick*=openStaticAddForm]')].map(b => /openStaticAddForm\\('([^']+)/.exec(b.getAttribute('onclick'))?.[1]).filter(Boolean))]");
+    for (const s of sections || []) yield await step(`static config, add ${s}`, `openStaticAddForm('${s}')`);
+    for (const [s, name] of await page.js("return [...document.querySelectorAll('#tab-static [onclick*=openStaticEditForm]')].slice(0, 6).map((b, i) => [i, ''])") || []) {
+        yield await step(`static config, edit ${s}${name}`, `[...document.querySelectorAll('#tab-static [onclick*=openStaticEditForm]')][${s}].click()`);
+    }
+    yield await step('static config, YAML', 'openStaticYamlPopout()');
+    await page.until("document.querySelector('#staticYamlPopoutEditor .monaco-editor')");
+    yield await step('trusted addresses', "(window.closeStaticYamlPopout || (() => { document.getElementById('staticYamlPopout').style.display = 'none'; }))(); openTrustedIpsHelper()");
+    yield await step('git diff', "closeTrustedIpsModal(); openGitDiffPopout('abc1234', [{ filename: window.badFile || 'dynamic/a.yml', status: 'M', old: 'a: 1', new: 'a: 2' }, { filename: 'static/b.yml', status: 'A', old: '', new: 'b: 1' }])");
+    await page.until("document.querySelector('#gitDiffPopoutEditor .monaco-diff-editor')");
+    await js("(window.closeGitDiffPopout || (() => { document.getElementById('gitDiffPopout').style.display = 'none'; }))()");
+    yield await step('restart overlay', "_showRestartOverlay()");
+    await js('_hideRestartOverlay()');
+
+    page.step = 'settings';
+    await js("await openSettingsModal('connection')");
+    for (const [pane, parts] of Object.entries(SETTINGS_PARTS)) {
+        for (const part of parts) yield await step(`settings, ${pane} ${part}`, part ? `openSettingsChild('${pane}', '${part}')` : `switchSettingsPanel('${pane}')${pane === 'agents' ? "; loadAgentsList()" : ''}`);
+    }
+    yield await step('settings, language list', "openSettingsChild('ui', 'general'); toggleSettingsLangMenu(true)");
+    yield await step('settings, git history', "openSettingsChild('backups', 'git'); loadGitStatus(); loadGitCommits()");
+    yield await step('settings, notification channel', "switchSettingsPanel('notifications'); await new Promise(r => setTimeout(r, 300)); startAddChannel()");
+    yield await step('settings, edit a channel', "editChannel('ch1')");
+    yield await step('settings, API key form', "cancelChannelEdit(); openSettingsChild('auth', 'apikeys'); showAddApiKeyForm()");
+    yield await step('settings, new agent', "switchSettingsPanel('agents'); startAddAgent()");
+    for (const n of [1, 2, 3]) yield await step(`settings, new agent, page ${n}`, `showAgentWizStep(${n})`);
+    yield await step('settings, agent', `await openAgentSetup('${agent}')`);
+    yield await step('settings, agent, compose file', 'showAgentComposeConfig()');
+    yield await step('settings, keys of the agent', `switchSettingsPanel('agents'); openAgentKeys('${agent}', 'edge'); showAddKeyForm()`);
+    yield await step('settings, search', "closeAgentKeys(); const q = document.querySelector('#settingsModal input[type=search], #settingsSearch'); if (q) { q.value = 'zz'; filterSettings(); q.value = ''; filterSettings(); }");
+    await js('closeSettingsModal()');
+
+    yield await step('client address', 'openIpDiagModal()');
+    yield await step('notifications', 'closeIpDiagModal(); toggleNotifPanel()');
+    yield await step('shortcuts', 'toggleNotifPanel(); toggleShortcutsPanel()');
+    yield await step('languages', "toggleShortcutsPanel(); if (!document.getElementById('langPickerBtn')?.offsetParent) toggleNavMore(); toggleLangMenu()");
+    yield await step('more menu', "document.body.click(); if (!document.getElementById('navMoreMenu').offsetParent) toggleNavMore()");
+    yield await step('menu of the phone', 'document.body.click(); toggleSideNavDrawer()');
+    yield await step('toasts', "closeSideNavDrawer(); showToast('saved', 'success', false); showToast('refused', 'error', false)");
+    yield await step('every refresh button', "for (const tab of TAB_DEFS) { switchTab(tab.id); for (const b of document.querySelectorAll('#tab-' + tab.id + ' button[onclick^=refresh]')) if (b.offsetParent) b.click(); await new Promise(r => setTimeout(r, 60)); }");
+    yield await step('agent', `switchTab('services'); switchServer('${agent}')`);
+    await page.until("document.getElementById('configErrorBanner').style.display === 'block'");
+    for (const tab of ['dashboard', 'routemap', 'middlewares', 'live', 'certs', 'tls']) yield await step(`agent, tab ${tab}`, `switchTab('${tab}')`);
+    yield await step('host again', "switchServer(null); switchTab('services')");
+}
+
+export async function apiPage(page) {
+    page.step = 'API page';
+    await page.goto('/api');
+    await page.until("document.querySelector('#tm-app .scalar-app, #tm-app .scalar-api-reference, .scalar-app')", 20000);
+    await page.until("document.body.textContent.includes('Traefik Manager API')", 20000);
+    await sleep(300);
+}

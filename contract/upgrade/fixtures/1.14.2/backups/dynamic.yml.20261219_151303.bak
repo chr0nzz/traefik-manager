@@ -1,0 +1,14 @@
+http:
+  routers:
+    web:
+      rule: Host(`web.example.com`)
+      entryPoints:
+        - websecure
+      service: web-service
+      tls:
+        certResolver: letsencrypt
+  services:
+    web-service:
+      loadBalancer:
+        servers:
+          - url: http://10.0.0.10:8080

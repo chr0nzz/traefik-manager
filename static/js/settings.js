@@ -54,15 +54,16 @@ async function toggleTabVisibility(tab) {
         const reg = _agentRegistry[_activeAgent.id];
         const merged = { ...((reg && reg.visible_tabs) || {}), [tab]: newVal };
         if (reg) reg.visible_tabs = merged;
-        fetch('/api/agents/' + _activeAgent.id, { method: 'PUT', headers: { 'Content-Type': 'application/json', ..._csrfHeaders() }, body: JSON.stringify({ visible_tabs: merged }) }).catch(() => {});
+        fetch('/api/agents/' + _activeAgent.id, { method: 'PUT', headers: { 'Content-Type': 'application/json', ..._csrfHeaders() }, body: JSON.stringify({ visible_tabs: merged }) }).then(_sayRefused).catch(() => {});
     } else {
         _localTabsCache[tab] = newVal;
         try {
-            await fetch('/api/settings/tabs', {
+            const res = await fetch('/api/settings/tabs', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': _csrfHeaders()['X-CSRF-Token'] },
                 body: JSON.stringify({ [tab]: newVal })
             });
+            await _sayRefused(res);
         } catch(e) {
             console.error('Failed to save tab visibility', e);
         }
@@ -146,7 +147,7 @@ async function revokeApiKey(id, preview) {
 
 function copyApiKey() {
     const val = document.getElementById('apikeyValue')?.value || '';
-    if (val) navigator.clipboard.writeText(val).then(() => showToast(t('Key copied.'), 'success'));
+    if (val) _writeClipboard(val).then(() => showToast(t('Key copied.'), 'success')).catch(_copyFailed);
 }
 
 async function loadApiKeyStatus() {
@@ -221,7 +222,7 @@ async function checkForUpdate(currentVersion) {
         const linkEl   = document.getElementById('updateReleaseLink');
         if (curEl) curEl.textContent = t('v{current}', { current });
         if (latEl) latEl.textContent = latestTag ? t('v{latestTag}', { latestTag }) : '-';
-        if (linkEl && data.traefik_release_url) linkEl.href = data.traefik_release_url;
+        if (linkEl && data.traefik_release_url) linkEl.href = tmWebUrl(data.traefik_release_url) || '#';
 
         if (latestTag && latestTag !== current && compareVersions(latestTag, current) > 0) {
             const badge = document.getElementById('versionBadge');
@@ -231,7 +232,7 @@ async function checkForUpdate(currentVersion) {
                 badge.onclick = () => openSettingsModal('about');
             }
             document.getElementById('versionText').innerHTML =
-                `${th('v{current}', { current: tmHtml(current) })} <i class="ph-bold ph-arrow-circle-up" style="font-size:11px"></i>`;
+                `${th('v{current}', { current: current })} <i class="ph-bold ph-arrow-circle-up" style="font-size:11px"></i>`;
             const notice = document.getElementById('sm-traefik-update-notice');
             const text   = document.getElementById('sm-traefik-update-text');
             if (notice && text) { text.textContent = t('v{latestTag} available', { latestTag }); notice.classList.remove('hidden'); }
@@ -244,13 +245,19 @@ async function checkForUpdate(currentVersion) {
 }
 
 function compareVersions(a, b) {
-    const pa = a.split('.').map(Number);
-    const pb = b.split('.').map(Number);
-    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-        const diff = (pa[i] || 0) - (pb[i] || 0);
-        if (diff !== 0) return diff;
-    }
-    return 0;
+    const split = v => {
+        const at = v.indexOf('-');
+        return (at < 0 ? [v] : [v.slice(0, at), v.slice(at + 1)]).map(part => part.split('.').map(n => Number(n) || 0));
+    };
+    const [pa, ea] = split(a), [pb, eb] = split(b);
+    const compare = (x, y) => {
+        for (let i = 0; i < Math.max(x.length, y.length); i++) {
+            const diff = (x[i] || 0) - (y[i] || 0);
+            if (diff !== 0) return diff;
+        }
+        return 0;
+    };
+    return compare(pa, pb) || (ea && eb ? compare(ea, eb) : (ea ? -1 : 0) + (eb ? 1 : 0));
 }
 
 let _managerVersion = null;
@@ -304,7 +311,7 @@ async function checkManagerVersion() {
         const latEl  = document.getElementById('mgrUpdateLatestVer');
         const linkEl = document.getElementById('mgrUpdateReleaseLink');
         if (latEl) latEl.textContent = latestTag ? t('v{latestTag}', { latestTag }) : '-';
-        if (linkEl && d.release_url) linkEl.href = d.release_url;
+        if (linkEl && d.release_url) linkEl.href = tmWebUrl(d.release_url) || '#';
 
         const tfkEl = document.getElementById('traefikUpdateCurrentVer');
         const tfkLatEl = document.getElementById('traefikUpdateLatestVer');
@@ -321,7 +328,7 @@ async function checkManagerVersion() {
 
         if (latestTag && current && compareVersions(latestTag, current) > 0) {
             if (footerEl) {
-                footerEl.innerHTML   = `${th('v{current}', { current: tmHtml(current) })} <i class="ph-bold ph-arrow-circle-up" style="color:var(--orange);font-size:11px"></i>`;
+                footerEl.innerHTML   = `${th('v{current}', { current: current })} <i class="ph-bold ph-arrow-circle-up" style="color:var(--orange);font-size:11px"></i>`;
                 footerEl.title       = t('Update available: v{latestTag}', { latestTag });
                 footerEl.style.color = 'var(--orange)';
             }
@@ -336,7 +343,7 @@ async function checkManagerVersion() {
                 badge.onclick = () => openSettingsModal('about');
             }
             document.getElementById('tmVersionText').innerHTML =
-                `${th('v{current}', { current: tmHtml(current) })} <i class="ph-bold ph-arrow-circle-up" style="font-size:11px"></i>`;
+                `${th('v{current}', { current: current })} <i class="ph-bold ph-arrow-circle-up" style="font-size:11px"></i>`;
 
             if (localStorage.getItem('tmUpdateDismissed') !== latestTag) {
                 const popup   = document.getElementById('tmUpdatePopup');
@@ -344,7 +351,7 @@ async function checkManagerVersion() {
                 const popupL  = document.getElementById('tmUpdatePopupLink');
                 if (popup && popupV) {
                     popupV.textContent = t('v{latestTag} is available (current: v{current})', { latestTag, current });
-                    if (popupL && d.release_url) popupL.href = d.release_url;
+                    if (popupL && d.release_url) popupL.href = tmWebUrl(d.release_url) || '#';
                     popup.classList.remove('hidden');
                 }
             }
@@ -744,7 +751,7 @@ function checkTraefikAdvisories(version) {
     if (!popup || !txt) return;
     const fa = hit.forwardAuthRelated && _configHasForwardAuth();
     txt.innerHTML = `${th('Your Traefik {v} is affected by {b} ({severity}) - {summary}.{value}{fixedIn}', { v: tmHtml(`<b>v${_esc(version)}</b>`), b: tmHtml(`<b>${_esc(hit.id)}</b>`), severity: hit.severity, summary: hit.summary, value: tmHtml(fa ? ' ' + th('A forwardAuth middleware is in use, so this is high priority.') : ''), fixedIn: tmHtml(' ' + (hit.fixedIn ? th('Update Traefik to {version}.', { version: hit.fixedIn }) : th('Update Traefik to a patched version.'))) })}`;
-    if (link) link.href = hit.url;
+    if (link) link.href = tmWebUrl(hit.url) || '#';
     popup.dataset.advisory = hit.id;
     popup.dataset.version = version;
     popup.classList.remove('hidden');

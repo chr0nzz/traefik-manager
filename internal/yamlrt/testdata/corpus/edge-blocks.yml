@@ -1,0 +1,33 @@
+http:
+  middlewares:
+    script:
+      plugin:
+        lua:
+          code: |
+            local a = 1
+            # not a comment
+
+            return a
+          keep: |+
+            kept
+
+          strip: |-
+            stripped
+          indented: |2
+              two extra
+            base
+          folded: >
+            one two
+            three
+
+            new para
+              more indented
+            back
+    list:
+      chain:
+        middlewares:
+          - |
+            in a list
+          - >-
+            folded in
+            a list

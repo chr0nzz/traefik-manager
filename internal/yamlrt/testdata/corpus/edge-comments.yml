@@ -1,0 +1,17 @@
+# top comment
+
+http:
+  # routers block
+  routers:
+    a:    # eol on key
+      rule: Host(`a`)   # eol on value
+      service: s
+
+
+    b:
+      rule: Host(`b`)
+      entryPoints:
+      - web   # dash at col 0
+      - websecure
+  services: {}   # flow
+# trailing comment

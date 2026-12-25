@@ -116,6 +116,12 @@ function _atkCc(v) {
     return /^[A-Za-z]{2}$/.test(s) ? s.toUpperCase() : '';
 }
 
+function _atkScope(scope, value) {
+    const parts = /^([0-9a-fA-F.:]+)\/(\d{1,3})$/.exec(String(value || ''));
+    const range = parts && Number(parts[2]) < (parts[1].includes(':') ? 128 : 32);
+    return range && (scope || 'Ip') === 'Ip' ? 'Range' : (scope || 'Ip');
+}
+
 function _atkParseAlert(a, i) {
     const s = (a && a.source) || {};
     const meta = _atkMetaMap(a && a.meta);
@@ -136,7 +142,7 @@ function _atkParseAlert(a, i) {
         start: st,
         stop: isNaN(stopRaw) ? st : stopRaw,
         ip: s.ip || s.value || '',
-        scope: s.scope || 'Ip',
+        scope: _atkScope(s.scope, s.ip || s.value),
         cn: cn,
         cc: cn,
         asName: s.as_name || '',
@@ -161,7 +167,7 @@ function _atkParseDecision(d) {
         id: Number(d.id) || 0,
         value: d.value || '',
         type: d.type || 'ban',
-        scope: d.scope || 'Ip',
+        scope: _atkScope(d.scope, d.value),
         origin: String(d.origin || '').toLowerCase(),
         scenario: d.scenario || '',
         duration: d.duration || '',
@@ -205,7 +211,7 @@ function _atkSub(main, tail) {
 }
 
 function _atkCard(c) {
-    return '<article class="sig-card' + (c.cls ? ' ' + c.cls : '') + '" data-card="' + c.key + '"'
+    return '<article class="sig-card' + (c.cls ? ' ' + c.cls : '') + '" data-card="' + _esc(c.key) + '"'
         + (c.health ? ' data-health="' + c.health + '"' : '')
         + ' style="--tm-accent:' + c.accent + '">'
         + '<div class="sig-head"><span class="sig-ic"><i class="' + c.ic + '"></i></span>'
@@ -748,13 +754,13 @@ function _atkCalmCard(key, accent, ic, title, wide, line, note, extra) {
     return _atkCard({
         key: key, cls: wide ? 'lg-wide' : '', accent: accent, ic: ic, title: title,
         total: '0', flags: _atkOk(line) + (extra || ''),
-        sub: _atkSub(t('nothing to rank in the retained window')),
+        sub: _atkSub(th('nothing to rank in the retained window')),
         body: '<p class="lg-note">' + note + '</p>'
     });
 }
 
 function _atkFilterNote(retained) {
-    return tn('The retained window holds {retained} alert, and every filter on the window row is applied together, so this card has nothing left to rank. That is the filter talking, not the host.', 'The retained window holds {retained} alerts, and every filter on the window row is applied together, so this card has nothing left to rank. That is the filter talking, not the host.', retained, { retained: _sdNum(retained) });
+    return thn('The retained window holds {retained} alert, and every filter on the window row is applied together, so this card has nothing left to rank. That is the filter talking, not the host.', 'The retained window holds {retained} alerts, and every filter on the window row is applied together, so this card has nothing left to rank. That is the filter talking, not the host.', retained, { retained: _sdNum(retained) });
 }
 
 function _atkFilteredCard(key, accent, ic, title, wide, retained) {
@@ -790,7 +796,7 @@ function _atkCardSources(d) {
     if (!d.retained) {
         return _atkCalmCard('sources', 'var(--red)', 'ph-fill ph-crosshair', t('Attacking sources'), false,
             t('nobody tripped a scenario'),
-            t('The alert read succeeded and came back empty, which is not the same as being unable to read it. {atkOwnNote}', { atkOwnNote: _atkOwnNote(d.own) }),
+            th('The alert read succeeded and came back empty, which is not the same as being unable to read it. {atkOwnNote}', { atkOwnNote: _atkOwnNote(d.own) }),
             _atkOwnFlag(d.own));
     }
     if (!d.alerts.length) {
@@ -832,8 +838,8 @@ function _atkCardSources(d) {
                 go: _atkSpec({ outcome: 'banned' }),
                 tip: tn('{banned_count} source holds an active ban raised by your own scenarios. Nothing to do about it', '{banned_count} sources hold an active ban raised by your own scenarios. Nothing to do about these', banned.length, { banned_count: _sdNum(banned.length) }) })
             : _atkOk(t('every source banned')),
-        sub: _atkSub(top ? thn('worst {b} {ev} event', 'worst {b} {ev} events', top.ev, { b: tmHtml(`<b>${_esc(top.ip)}</b>`), ev: _sdNum(top.ev) }) : t('no sources'),
-            ccs.size ? tn('{count} country', '{count} countries', ccs.size, { count: _sdNum(ccs.size) }) : ''),
+        sub: _atkSub(top ? thn('worst {b} {ev} event', 'worst {b} {ev} events', top.ev, { b: tmHtml(`<b>${_esc(top.ip)}</b>`), ev: _sdNum(top.ev) }) : th('no sources'),
+            ccs.size ? thn('{count} country', '{count} countries', ccs.size, { count: _sdNum(ccs.size) }) : ''),
         body: _atkStrip([
             { cls: 'sig-cell-err', n: back.length, at: i => label(back[i]) },
             { cls: 'sig-cell-warn', n: once.length, at: i => label(once[i]) },
@@ -896,8 +902,8 @@ function _atkCardNetworks(d) {
         flags: _atkFlag({ cls: 'd-off', ic: 'ph-bold ph-tree-structure', n: ranges.size, label: tc('label', 'ranges'), tag: 'span',
             phrase: b => thn('{n} range', '{n} ranges', ranges.size, { n: b }),
             tip: tn('{size} distinct source range, from source.range. A subnet with several sources is usually one operator, not several', '{size} distinct source ranges, from source.range. A subnet with several sources is usually one operator, not several', ranges.size, { size: _sdNum(ranges.size) }) }),
-        sub: _atkSub(list.length ? thn('worst {b} {n} alert', 'worst {b} {n} alerts', list[0].n, { b: tmHtml(`<b>${_esc(nameOf(list[0]))}</b>`), n: _sdNum(list[0].n) }) : t('no networks'),
-            tn('{withAs} of {alerts_count} alert carries an AS', '{withAs} of {alerts_count} alerts carry an AS', d.alerts.length, { withAs: _sdNum(withAs), alerts_count: _sdNum(d.alerts.length) })),
+        sub: _atkSub(list.length ? thn('worst {b} {n} alert', 'worst {b} {n} alerts', list[0].n, { b: tmHtml(`<b>${_esc(nameOf(list[0]))}</b>`), n: _sdNum(list[0].n) }) : th('no networks'),
+            thn('{withAs} of {alerts_count} alert carries an AS', '{withAs} of {alerts_count} alerts carry an AS', d.alerts.length, { withAs: _sdNum(withAs), alerts_count: _sdNum(d.alerts.length) })),
         body: rb.body, tail: rb.tail
     });
 }
@@ -906,7 +912,7 @@ function _atkCardScenarios(d) {
     if (!d.alertsOk) {
         return _atkBlindCard({
             key: 'scenarios', wide: true, accent: 'var(--orange)', ic: 'ph-fill ph-lightning', title: t('Scenarios'),
-            state: t('needs a watcher login'), sub: t('the decision scenario is not the same question'),
+            state: t('needs a watcher login'), sub: th('the decision scenario is not the same question'),
             note: `${th('Ranking {v1_decisions} by scenario puts the community blocklist first on every instance and tells you what the blocklist contains rather than what attacked this host. Alerts carry the real triggering scenario plus {events_count}, so this card ranks those instead. {ATK_MACHINE_NOTE}', { v1_decisions: tmHtml(`<code>/v1/decisions</code>`), events_count: tmHtml(`<code>events_count</code>`), ATK_MACHINE_NOTE: tmHtml(ATK_MACHINE_NOTE) })}`,
             go: ATK_NEEDS_MACHINE, goLabel: tc('button', 'settings'), goTip: t('Open Settings, System Monitoring, CrowdSec')
         });
@@ -915,7 +921,7 @@ function _atkCardScenarios(d) {
         return _atkCard({
             key: 'scenarios', cls: 'lg-wide', accent: 'var(--orange)', ic: 'ph-fill ph-lightning', title: t('Scenarios'),
             total: '0', flags: _atkOk(t('nothing tripped')) + _atkOwnFlag(d.own),
-            sub: _atkSub(t('no local scenario has fired in the retained window')),
+            sub: _atkSub(th('no local scenario has fired in the retained window')),
             body: `<p class="lg-note">${d.own ? _esc(_atkOwnNote(d.own)) + ' ' + th('Everything else in force came from a subscribed list rather than from something this host saw.') : th('Every ban in force came from a subscribed list, not from something this host saw. That is the normal resting state of a homelab behind CrowdSec.')}</p>`
         });
     }
@@ -947,7 +953,7 @@ function _atkCardScenarios(d) {
                 tip: t('Leaky buckets have capacity above 0, so they need sustained pressure to fire. A slow prober trickling under the leak rate never trips one') })
             + _atkFlag({ cls: 'd-off', ic: 'ph-bold ph-lightning', n: list.length - leaky.length, label: tc('label', 'trigger'), tag: 'span',
                 tip: t('Trigger buckets have capacity 0 and fire on the first matching event. Capacity and leakspeed carry no meaning for these') }),
-        sub: _atkSub(`${th('worst {b}', { b: tmHtml(`<b>${_esc(_scenShort(list[0].key))}</b>`) })}`, tn('{evTotal} event rolled up', '{evTotal} events rolled up', evTotal, { evTotal: _sdNum(evTotal) })),
+        sub: _atkSub(`${th('worst {b}', { b: tmHtml(`<b>${_esc(_scenShort(list[0].key))}</b>`) })}`, thn('{evTotal} event rolled up', '{evTotal} events rolled up', evTotal, { evTotal: _sdNum(evTotal) })),
         body: rb.body, tail: rb.tail
     });
 }
@@ -1005,8 +1011,8 @@ function _atkCardRoutes(d) {
             cls: 'd-blue', ic: 'ph-bold ph-globe', n: h.n, label: h.key,
             go: _atkSpec({ host: h.key }), tip: tn('{n} alert named {key}. Click to filter the evidence below', '{n} alerts named {key}. Click to filter the evidence below', h.n, { n: _sdNum(h.n), key: h.key })
         })).join(''),
-        sub: _atkSub(list.length ? `${th('most wanted {b}', { b: tmHtml(`<b>${_esc(String(list[0].key).split('@')[0])}</b>`) })}` : t('no routers'),
-            tn('{withR} of {alerts_count} alert names a router', '{withR} of {alerts_count} alerts name a router', d.alerts.length, { withR: _sdNum(withR), alerts_count: _sdNum(d.alerts.length) })),
+        sub: _atkSub(list.length ? `${th('most wanted {b}', { b: tmHtml(`<b>${_esc(String(list[0].key).split('@')[0])}</b>`) })}` : th('no routers'),
+            thn('{withR} of {alerts_count} alert names a router', '{withR} of {alerts_count} alerts name a router', d.alerts.length, { withR: _sdNum(withR), alerts_count: _sdNum(d.alerts.length) })),
         body: rb.body, tail: rb.tail
     });
 }
@@ -1052,8 +1058,8 @@ function _atkCardTargets(d) {
                 cls: v.key === 'GET' ? 'd-off' : 'd-blue', ic: 'ph-bold ph-arrow-bend-right-up', n: v.n, label: v.key,
                 go: _atkSpec({ verb: v.key }), tip: tn('{n} alert used {key}. Click to filter the evidence below', '{n} alerts used {key}. Click to filter the evidence below', v.n, { n: _sdNum(v.n), key: v.key })
             })).join(''),
-            sub: _atkSub(list.length ? `${th('most wanted {b}', { b: tmHtml(`<b>${_esc(list[0].key)}</b>`) })}` : t('no paths'),
-                tn('{withUri} of {alerts_count} alert carries a path', '{withUri} of {alerts_count} alerts carry a path', d.alerts.length, { withUri: _sdNum(withUri), alerts_count: _sdNum(d.alerts.length) })),
+            sub: _atkSub(list.length ? `${th('most wanted {b}', { b: tmHtml(`<b>${_esc(list[0].key)}</b>`) })}` : th('no paths'),
+                thn('{withUri} of {alerts_count} alert carries a path', '{withUri} of {alerts_count} alerts carry a path', d.alerts.length, { withUri: _sdNum(withUri), alerts_count: _sdNum(d.alerts.length) })),
             body: rb.body, tail: rb.tail
         });
     }
@@ -1071,8 +1077,8 @@ function _atkCardTargets(d) {
             key: key, cls: 'lg-wide', accent: accent, ic: 'ph-fill ph-user-focus', title: t('Targeted accounts'),
             total: _lgSplitUnit(b => thn('{n} account', '{n} accounts', list.length, { n: b }), _sdNum(list.length), 'lg-unit'),
             flags: _atkOk(t('no HTTP scenario fired'), 'ph-bold ph-info'),
-            sub: _atkSub(list.length ? `${th('most wanted {b}', { b: tmHtml(`<b>${_esc(list[0].key)}</b>`) })}` : t('no accounts'),
-                tn('{withU} of {alerts_count} alert names an account', '{withU} of {alerts_count} alerts name an account', d.alerts.length, { withU: _sdNum(withU), alerts_count: _sdNum(d.alerts.length) })),
+            sub: _atkSub(list.length ? `${th('most wanted {b}', { b: tmHtml(`<b>${_esc(list[0].key)}</b>`) })}` : th('no accounts'),
+                thn('{withU} of {alerts_count} alert names an account', '{withU} of {alerts_count} alerts name an account', d.alerts.length, { withU: _sdNum(withU), alerts_count: _sdNum(d.alerts.length) })),
             body: rb.body,
             tail: `${rb.tail}<p class="lg-note">${th('SSH buckets carry {target_user} where HTTP buckets carry {target_uri}. This card follows whichever the host actually produces.', { target_user: tmHtml(`<code>target_user</code>`), target_uri: tmHtml(`<code>target_uri</code>`) })}</p>`
         });
@@ -1107,7 +1113,7 @@ function _atkCardAgents(d) {
         return _atkBlindCard({
             key: 'agents', accent: 'var(--teal)', ic: 'ph-fill ph-robot', title: t('Tooling'),
             state: httpFired ? t('not logged') : t('HTTP only'),
-            sub: httpFired ? t('the access log carries no user agent') : t('no HTTP scenario fired here'),
+            sub: httpFired ? th('the access log carries no user agent') : th('no HTTP scenario fired here'),
             note: httpFired
                 ? `${th('HTTP scenarios did fire and their paths, methods and status codes came through, so only the {user_agent} key is missing. Traefik drops request headers from its access log unless you keep them, so CrowdSec never sees one. Add {user_agent_keep} under {accesslog_fields_headers} in the static config, then restart Traefik.', { user_agent: tmHtml(`<code>user_agent</code>`), user_agent_keep: tmHtml(`<code>User-Agent: keep</code>`), accesslog_fields_headers: tmHtml(`<code>accessLog.fields.headers.names</code>`) })}`
                 : `${th('The {user_agent} meta key is written by HTTP scenarios. SSH buckets such as {crowdsecurity_ssh_bf} share none of the HTTP keys, so this card stays out of the way rather than rendering an empty list.', { user_agent: tmHtml(`<code>user_agent</code>`), crowdsecurity_ssh_bf: tmHtml(`<code>crowdsecurity/ssh-bf</code>`) })}`,
@@ -1132,8 +1138,8 @@ function _atkCardAgents(d) {
         flags: _atkFlag({ cls: 'd-off', ic: 'ph-bold ph-terminal-window', n: bots.length, label: tc('label', 'tools'), tag: 'span',
             phrase: b => thn('{n} tool', '{n} tools', bots.length, { n: b }),
             tip: tn('{bots_count} agent names a tool outright. The rest are copied browser strings, which tells you the operator bothered to lie', '{bots_count} agents name a tool outright. The rest are copied browser strings, which tells you the operator bothered to lie', bots.length, { bots_count: _sdNum(bots.length) }) }),
-        sub: _atkSub(list.length ? `${th('worst {b}', { b: tmHtml(`<b>${_esc(list[0].key)}</b>`) })}` : t('no agents'),
-            tn('{withUa} of {alerts_count} alert carries one', '{withUa} of {alerts_count} alerts carry one', d.alerts.length, { withUa: _sdNum(withUa), alerts_count: _sdNum(d.alerts.length) })),
+        sub: _atkSub(list.length ? `${th('worst {b}', { b: tmHtml(`<b>${_esc(list[0].key)}</b>`) })}` : th('no agents'),
+            thn('{withUa} of {alerts_count} alert carries one', '{withUa} of {alerts_count} alerts carry one', d.alerts.length, { withUa: _sdNum(withUa), alerts_count: _sdNum(d.alerts.length) })),
         body: rb.body, tail: rb.tail
     });
 }
@@ -1518,7 +1524,7 @@ function _atkFeed(d, sel) {
     const slice = isAlerts ? rows.slice(from, from + ATK_FEED_PAGE) : rows;
     const totalRows = isAlerts ? rows.length : sel.decTotal;
     const body = '<div class="sig-ep-rows' + (isAlerts ? '' : ' atk-decs') + '">'
-        + slice.map(isAlerts ? _atkAlertRow : _atkDecisionRow).join('') + '</div>'
+        + slice.map(e => (isAlerts ? _atkAlertRow(e) : _atkDecisionRow(e))).join('') + '</div>'
         + _atkPager(page, pages, totalRows, from + 1, from + slice.length, isAlerts ? 'alerts' : 'decisions');
     return '<section class="sig-ep atk-feed">' + head + body + '</section>';
 }
@@ -1720,7 +1726,7 @@ async function csUnban(id) {
         const res = await agentFetch('/api/crowdsec/decisions/' + id, { method: 'DELETE' });
         let data = {};
         try { data = await res.json() || {}; } catch (_) {}
-        if (res.ok && data.ok) { showToast(t('Decision {id} deleted', { id }), 'success'); refreshCrowdSecTab(); }
+        if (res.ok && (data.ok || (data.ok === undefined && data.nbDeleted !== undefined))) { showToast(t('Decision {id} deleted', { id }), 'success'); refreshCrowdSecTab(); }
         else showToast(data.error || data.message || (t('Failed to delete decision {id} (HTTP {status})', { id, status: res.status })), 'error');
     } catch(e) { showToast(_netErrText(e, t('Failed to delete decision {id}', { id })), 'error'); }
 }

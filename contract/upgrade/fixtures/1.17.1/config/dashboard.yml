@@ -1,0 +1,8 @@
+"custom_groups":
+- "name": "Apps"
+  "routes":
+  - "web"
+"route_overrides":
+  "web":
+    "icon": "nginx"
+    "name": "Web"

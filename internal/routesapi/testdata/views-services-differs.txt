@@ -1,0 +1,547 @@
+s0@single	german	as-rename	/api/services
+s0@single	key	as-rename	/api/services
+s0@single	session	as-rename	/api/services
+s0@single	session	b-marker	/api/services	layout of the file, same values
+s0@single	session	b-over	/api/services
+s0@single	session	b-over-owned	/api/services
+s0@single	session	f-anchors-del-fall	/api/services/fall	layout of the file, same values
+s0@single	session	f-anchors-del-hrw	/api/services/hrw	layout of the file, same values
+s0@single	session	f-anchors-del-mirror	/api/services/mirror	layout of the file, same values
+s0@single	session	f-anchors-edit-api	/api/services	layout of the file, same values
+s0@single	session	f-anchors-edit-fall	/api/services	layout of the file, same values
+s0@single	session	f-anchors-edit-hc-api	/api/services	layout of the file, same values
+s0@single	session	f-anchors-edit-hc-fall	/api/services	layout of the file, same values
+s0@single	session	f-anchors-edit-hc-hrw	/api/services	layout of the file, same values
+s0@single	session	f-anchors-edit-hc-loose	/api/services	layout of the file, same values
+s0@single	session	f-anchors-edit-hc-mirror	/api/services	layout of the file, same values
+s0@single	session	f-anchors-edit-hc-mix	/api/services	layout of the file, same values
+s0@single	session	f-anchors-edit-hc-mix-backend-1	/api/services	layout of the file, same values
+s0@single	session	f-anchors-edit-hc-nothere	/api/services	layout of the file, same values
+s0@single	session	f-anchors-edit-hc-web	/api/services	layout of the file, same values
+s0@single	session	f-anchors-edit-hrw	/api/services	layout of the file, same values
+s0@single	session	f-anchors-edit-loose	/api/services	layout of the file, same values
+s0@single	session	f-anchors-edit-mirror	/api/services	layout of the file, same values
+s0@single	session	f-anchors-edit-mix	/api/services	layout of the file, same values
+s0@single	session	f-anchors-edit-mix-backend-1	/api/services	layout of the file, same values
+s0@single	session	f-anchors-edit-nothere	/api/services	layout of the file, same values
+s0@single	session	f-anchors-edit-web	/api/services	layout of the file, same values
+s0@single	session	f-anchors-failover-fall	/api/services	layout of the file, same values
+s0@single	session	f-anchors-failover-hrw	/api/services	layout of the file, same values
+s0@single	session	f-anchors-failover-loose	/api/services	layout of the file, same values
+s0@single	session	f-anchors-failover-mirror	/api/services	layout of the file, same values
+s0@single	session	f-anchors-failover-mix	/api/services	layout of the file, same values
+s0@single	session	f-anchors-failover-mix-backend-1	/api/services	layout of the file, same values
+s0@single	session	f-anchors-failover-nothere	/api/services	layout of the file, same values
+s0@single	session	f-anchors-failover-web	/api/services	layout of the file, same values
+s0@single	session	f-anchors-force-api	/api/services/api?force=1	layout of the file, same values
+s0@single	session	f-anchors-force-fall	/api/services/fall?force=1	layout of the file, same values
+s0@single	session	f-anchors-force-hrw	/api/services/hrw?force=1	layout of the file, same values
+s0@single	session	f-anchors-force-mirror	/api/services/mirror?force=1	layout of the file, same values
+s0@single	session	f-anchors-force-mix	/api/services/mix?force=1	layout of the file, same values
+s0@single	session	f-anchors-force-mix-backend-1	/api/services/mix-backend-1?force=1	layout of the file, same values
+s0@single	session	f-anchors-force-web	/api/services/web?force=1	layout of the file, same values
+s0@single	session	f-anchors-mirroring-fall	/api/services	layout of the file, same values
+s0@single	session	f-anchors-mirroring-hrw	/api/services	layout of the file, same values
+s0@single	session	f-anchors-mirroring-loose	/api/services	layout of the file, same values
+s0@single	session	f-anchors-mirroring-mirror	/api/services	layout of the file, same values
+s0@single	session	f-anchors-mirroring-mix	/api/services	layout of the file, same values
+s0@single	session	f-anchors-mirroring-mix-backend-1	/api/services	layout of the file, same values
+s0@single	session	f-anchors-mirroring-nothere	/api/services	layout of the file, same values
+s0@single	session	f-anchors-mirroring-web	/api/services	layout of the file, same values
+s0@single	session	f-anchors-new	/api/services	layout of the file, same values
+s0@single	session	f-anchors-new-failover	/api/services	layout of the file, same values
+s0@single	session	f-anchors-new-hc	/api/services	layout of the file, same values
+s0@single	session	f-anchors-new-mirroring	/api/services	layout of the file, same values
+s0@single	session	f-anchors-new-weighted	/api/services	layout of the file, same values
+s0@single	session	f-anchors-rename-api	/api/services	layout of the file, same values
+s0@single	session	f-anchors-rename-fall	/api/services	layout of the file, same values
+s0@single	session	f-anchors-rename-hrw	/api/services	layout of the file, same values
+s0@single	session	f-anchors-rename-loose	/api/services	layout of the file, same values
+s0@single	session	f-anchors-rename-mirror	/api/services	layout of the file, same values
+s0@single	session	f-anchors-rename-mix	/api/services	layout of the file, same values
+s0@single	session	f-anchors-rename-mix-backend-1	/api/services	the other settings of a service stay on a rename
+s0@single	session	f-anchors-rename-web	/api/services	the other settings of a service stay on a rename
+s0@single	session	f-anchors-weighted-fall	/api/services	layout of the file, same values
+s0@single	session	f-anchors-weighted-hrw	/api/services	layout of the file, same values
+s0@single	session	f-anchors-weighted-loose	/api/services	layout of the file, same values
+s0@single	session	f-anchors-weighted-mirror	/api/services	layout of the file, same values
+s0@single	session	f-anchors-weighted-mix	/api/services	layout of the file, same values
+s0@single	session	f-anchors-weighted-mix-backend-1	/api/services	layout of the file, same values
+s0@single	session	f-anchors-weighted-nothere	/api/services	layout of the file, same values
+s0@single	session	f-anchors-weighted-web	/api/services	layout of the file, same values
+s0@single	session	f-broken-adopt-api	/api/services/api/ownership
+s0@single	session	f-broken-adopt-db	/api/services/db/ownership
+s0@single	session	f-broken-adopt-fall	/api/services/fall/ownership
+s0@single	session	f-broken-adopt-hrw	/api/services/hrw/ownership
+s0@single	session	f-broken-adopt-loose	/api/services/loose/ownership
+s0@single	session	f-broken-adopt-mirror	/api/services/mirror/ownership
+s0@single	session	f-broken-adopt-mix	/api/services/mix/ownership
+s0@single	session	f-broken-adopt-mix-backend-1	/api/services/mix-backend-1/ownership
+s0@single	session	f-broken-adopt-nothere	/api/services/nothere/ownership
+s0@single	session	f-broken-adopt-web	/api/services/web/ownership
+s0@single	session	f-broken-del-api	/api/services/api
+s0@single	session	f-broken-del-db	/api/services/db
+s0@single	session	f-broken-del-fall	/api/services/fall
+s0@single	session	f-broken-del-hrw	/api/services/hrw
+s0@single	session	f-broken-del-loose	/api/services/loose
+s0@single	session	f-broken-del-mirror	/api/services/mirror
+s0@single	session	f-broken-del-mix	/api/services/mix
+s0@single	session	f-broken-del-mix-backend-1	/api/services/mix-backend-1
+s0@single	session	f-broken-del-nothere	/api/services/nothere
+s0@single	session	f-broken-del-web	/api/services/web
+s0@single	session	f-broken-edit-api	/api/services
+s0@single	session	f-broken-edit-db	/api/services
+s0@single	session	f-broken-edit-fall	/api/services
+s0@single	session	f-broken-edit-hc-api	/api/services
+s0@single	session	f-broken-edit-hc-db	/api/services
+s0@single	session	f-broken-edit-hc-fall	/api/services
+s0@single	session	f-broken-edit-hc-hrw	/api/services
+s0@single	session	f-broken-edit-hc-loose	/api/services
+s0@single	session	f-broken-edit-hc-mirror	/api/services
+s0@single	session	f-broken-edit-hc-mix	/api/services
+s0@single	session	f-broken-edit-hc-mix-backend-1	/api/services
+s0@single	session	f-broken-edit-hc-nothere	/api/services
+s0@single	session	f-broken-edit-hc-web	/api/services
+s0@single	session	f-broken-edit-hrw	/api/services
+s0@single	session	f-broken-edit-loose	/api/services
+s0@single	session	f-broken-edit-mirror	/api/services
+s0@single	session	f-broken-edit-mix	/api/services
+s0@single	session	f-broken-edit-mix-backend-1	/api/services
+s0@single	session	f-broken-edit-nothere	/api/services
+s0@single	session	f-broken-edit-web	/api/services
+s0@single	session	f-broken-failover-api	/api/services
+s0@single	session	f-broken-failover-db	/api/services
+s0@single	session	f-broken-failover-fall	/api/services
+s0@single	session	f-broken-failover-hrw	/api/services
+s0@single	session	f-broken-failover-loose	/api/services
+s0@single	session	f-broken-failover-mirror	/api/services
+s0@single	session	f-broken-failover-mix	/api/services
+s0@single	session	f-broken-failover-mix-backend-1	/api/services
+s0@single	session	f-broken-failover-nothere	/api/services
+s0@single	session	f-broken-failover-web	/api/services
+s0@single	session	f-broken-force-api	/api/services/api?force=1
+s0@single	session	f-broken-force-db	/api/services/db?force=1
+s0@single	session	f-broken-force-fall	/api/services/fall?force=1
+s0@single	session	f-broken-force-hrw	/api/services/hrw?force=1
+s0@single	session	f-broken-force-loose	/api/services/loose?force=1
+s0@single	session	f-broken-force-mirror	/api/services/mirror?force=1
+s0@single	session	f-broken-force-mix	/api/services/mix?force=1
+s0@single	session	f-broken-force-mix-backend-1	/api/services/mix-backend-1?force=1
+s0@single	session	f-broken-force-nothere	/api/services/nothere?force=1
+s0@single	session	f-broken-force-web	/api/services/web?force=1
+s0@single	session	f-broken-mirroring-api	/api/services
+s0@single	session	f-broken-mirroring-db	/api/services
+s0@single	session	f-broken-mirroring-fall	/api/services
+s0@single	session	f-broken-mirroring-hrw	/api/services
+s0@single	session	f-broken-mirroring-loose	/api/services
+s0@single	session	f-broken-mirroring-mirror	/api/services
+s0@single	session	f-broken-mirroring-mix	/api/services
+s0@single	session	f-broken-mirroring-mix-backend-1	/api/services
+s0@single	session	f-broken-mirroring-nothere	/api/services
+s0@single	session	f-broken-mirroring-web	/api/services
+s0@single	session	f-broken-new	/api/services
+s0@single	session	f-broken-new-b	/api/services
+s0@single	session	f-broken-new-failover	/api/services
+s0@single	session	f-broken-new-hc	/api/services
+s0@single	session	f-broken-new-mirroring	/api/services
+s0@single	session	f-broken-new-weighted	/api/services
+s0@single	session	f-broken-release-api	/api/services/api/ownership
+s0@single	session	f-broken-release-db	/api/services/db/ownership
+s0@single	session	f-broken-release-fall	/api/services/fall/ownership
+s0@single	session	f-broken-release-hrw	/api/services/hrw/ownership
+s0@single	session	f-broken-release-loose	/api/services/loose/ownership
+s0@single	session	f-broken-release-mirror	/api/services/mirror/ownership
+s0@single	session	f-broken-release-mix	/api/services/mix/ownership
+s0@single	session	f-broken-release-mix-backend-1	/api/services/mix-backend-1/ownership
+s0@single	session	f-broken-release-nothere	/api/services/nothere/ownership
+s0@single	session	f-broken-release-web	/api/services/web/ownership
+s0@single	session	f-broken-rename-api	/api/services
+s0@single	session	f-broken-rename-db	/api/services
+s0@single	session	f-broken-rename-fall	/api/services
+s0@single	session	f-broken-rename-hrw	/api/services
+s0@single	session	f-broken-rename-loose	/api/services
+s0@single	session	f-broken-rename-mirror	/api/services
+s0@single	session	f-broken-rename-mix	/api/services
+s0@single	session	f-broken-rename-mix-backend-1	/api/services
+s0@single	session	f-broken-rename-nothere	/api/services
+s0@single	session	f-broken-rename-web	/api/services
+s0@single	session	f-broken-weighted-api	/api/services
+s0@single	session	f-broken-weighted-db	/api/services
+s0@single	session	f-broken-weighted-fall	/api/services
+s0@single	session	f-broken-weighted-hrw	/api/services
+s0@single	session	f-broken-weighted-loose	/api/services
+s0@single	session	f-broken-weighted-mirror	/api/services
+s0@single	session	f-broken-weighted-mix	/api/services
+s0@single	session	f-broken-weighted-mix-backend-1	/api/services
+s0@single	session	f-broken-weighted-nothere	/api/services
+s0@single	session	f-broken-weighted-web	/api/services
+s0@single	session	f-crlf-rename-api	/api/services
+s0@single	session	f-crlf-rename-fall	/api/services
+s0@single	session	f-crlf-rename-hrw	/api/services
+s0@single	session	f-crlf-rename-loose	/api/services
+s0@single	session	f-crlf-rename-mix-backend-1	/api/services
+s0@single	session	f-crlf-rename-web	/api/services
+s0@single	session	f-main-rename-api	/api/services
+s0@single	session	f-main-rename-fall	/api/services
+s0@single	session	f-main-rename-hrw	/api/services
+s0@single	session	f-main-rename-loose	/api/services
+s0@single	session	f-main-rename-mix-backend-1	/api/services
+s0@single	session	f-main-rename-web	/api/services
+s0@single	session	f-notes-rename-api	/api/services
+s0@single	session	f-notes-rename-fall	/api/services
+s0@single	session	f-notes-rename-hrw	/api/services
+s0@single	session	f-notes-rename-loose	/api/services
+s0@single	session	f-notes-rename-mix-backend-1	/api/services
+s0@single	session	f-notes-rename-web	/api/services
+s0@single	session	f-tap-rename-api	/api/services
+s0@single	session	f-tap-rename-fall	/api/services
+s0@single	session	f-tap-rename-hrw	/api/services
+s0@single	session	f-tap-rename-loose	/api/services
+s0@single	session	f-tap-rename-mix-backend-1	/api/services
+s0@single	session	f-tap-rename-web	/api/services
+s0@single	session	f-templates-adopt-mix	/api/services/mix/ownership
+s0@single	session	f-templates-rename-api	/api/services
+s0@single	session	f-templates-rename-fall	/api/services
+s0@single	session	f-templates-rename-hrw	/api/services
+s0@single	session	f-templates-rename-loose	/api/services
+s0@single	session	f-templates-rename-mix-backend-1	/api/services
+s0@single	session	f-templates-rename-web	/api/services
+s0@single	session	name-at-docker	/api/services/web@docker?force=1
+s0@single	session	name-own-at-docker	/api/services/web@docker/ownership
+s0@single	session	q-server=a1	/api/services/api?server=a1	404 instead of 409
+s0@single	session	raw-list1	/api/services
+s0@single	session	raw-text	/api/services
+s0@single	session	rnd-10-edit	/api/services
+s0@single	session	rnd-10-kind	/api/services
+s0@single	session	rnd-10-new	/api/services
+s0@single	session	rnd-116-edit	/api/services
+s0@single	session	rnd-116-force	/api/services/web?force=1
+s0@single	session	rnd-116-kind	/api/services
+s0@single	session	rnd-116-new	/api/services
+s0@single	session	rnd-158-edit	/api/services
+s0@single	session	rnd-158-force	/api/services/web?force=1
+s0@single	session	rnd-158-kind	/api/services
+s0@single	session	rnd-158-new	/api/services
+s0@single	session	rnd-182-edit	/api/services
+s0@single	session	rnd-182-new	/api/services
+s0@single	session	rnd-19-edit	/api/services
+s0@single	session	rnd-19-kind	/api/services
+s0@single	session	rnd-19-new	/api/services
+s0@single	session	rnd-225-edit	/api/services
+s0@single	session	rnd-225-kind	/api/services
+s0@single	session	rnd-225-new	/api/services
+s0@single	session	rnd-27-edit	/api/services
+s0@single	session	rnd-27-force	/api/services/fall?force=1
+s0@single	session	rnd-27-kind	/api/services
+s0@single	session	rnd-27-new	/api/services
+s0@single	session	rnd-35-edit	/api/services
+s0@single	session	rnd-35-force	/api/services/mirror?force=1
+s0@single	session	rnd-35-kind	/api/services
+s0@single	session	rnd-35-new	/api/services
+s1@multi	session	f-anchors-del-fall	/api/services/fall	layout of the file, same values
+s1@multi	session	f-anchors-del-hrw	/api/services/hrw	layout of the file, same values
+s1@multi	session	f-anchors-del-mirror	/api/services/mirror	layout of the file, same values
+s1@multi	session	f-anchors-edit-api	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-edit-fall	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-edit-hc-api	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-edit-hc-fall	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-edit-hc-hrw	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-edit-hc-loose	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-edit-hc-mirror	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-edit-hc-mix	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-edit-hc-mix-backend-1	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-edit-hc-nothere	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-edit-hc-web	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-edit-hrw	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-edit-loose	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-edit-mirror	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-edit-mix	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-edit-mix-backend-1	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-edit-nothere	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-edit-web	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-failover-fall	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-failover-hrw	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-failover-loose	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-failover-mirror	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-failover-mix	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-failover-mix-backend-1	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-failover-nothere	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-failover-web	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-force-api	/api/services/api?force=1	layout of the file, same values
+s1@multi	session	f-anchors-force-fall	/api/services/fall?force=1	layout of the file, same values
+s1@multi	session	f-anchors-force-hrw	/api/services/hrw?force=1	layout of the file, same values
+s1@multi	session	f-anchors-force-mirror	/api/services/mirror?force=1	layout of the file, same values
+s1@multi	session	f-anchors-force-mix	/api/services/mix?force=1	layout of the file, same values
+s1@multi	session	f-anchors-force-mix-backend-1	/api/services/mix-backend-1?force=1	layout of the file, same values
+s1@multi	session	f-anchors-force-web	/api/services/web?force=1	layout of the file, same values
+s1@multi	session	f-anchors-mirroring-fall	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-mirroring-hrw	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-mirroring-loose	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-mirroring-mirror	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-mirroring-mix	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-mirroring-mix-backend-1	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-mirroring-nothere	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-mirroring-web	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-new	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-new-b	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-new-failover	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-new-hc	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-new-mirroring	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-new-weighted	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-rename-api	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-rename-fall	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-rename-hrw	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-rename-loose	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-rename-mirror	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-rename-mix	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-rename-mix-backend-1	/api/services	the other settings of a service stay on a rename
+s1@multi	session	f-anchors-rename-web	/api/services	layout of the file, same values; the other settings of a service stay on a rename
+s1@multi	session	f-anchors-weighted-fall	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-weighted-hrw	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-weighted-loose	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-weighted-mirror	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-weighted-mix	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-weighted-mix-backend-1	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-weighted-nothere	/api/services	layout of the file, same values
+s1@multi	session	f-anchors-weighted-web	/api/services	layout of the file, same values
+s1@multi	session	f-broken-adopt-api	/api/services/api/ownership
+s1@multi	session	f-broken-adopt-db	/api/services/db/ownership
+s1@multi	session	f-broken-adopt-fall	/api/services/fall/ownership
+s1@multi	session	f-broken-adopt-hrw	/api/services/hrw/ownership
+s1@multi	session	f-broken-adopt-loose	/api/services/loose/ownership
+s1@multi	session	f-broken-adopt-mirror	/api/services/mirror/ownership
+s1@multi	session	f-broken-adopt-mix	/api/services/mix/ownership
+s1@multi	session	f-broken-adopt-mix-backend-1	/api/services/mix-backend-1/ownership
+s1@multi	session	f-broken-adopt-nothere	/api/services/nothere/ownership
+s1@multi	session	f-broken-adopt-web	/api/services/web/ownership
+s1@multi	session	f-broken-del-api	/api/services/api
+s1@multi	session	f-broken-del-db	/api/services/db
+s1@multi	session	f-broken-del-fall	/api/services/fall
+s1@multi	session	f-broken-del-hrw	/api/services/hrw
+s1@multi	session	f-broken-del-loose	/api/services/loose
+s1@multi	session	f-broken-del-mirror	/api/services/mirror
+s1@multi	session	f-broken-del-mix	/api/services/mix
+s1@multi	session	f-broken-del-mix-backend-1	/api/services/mix-backend-1
+s1@multi	session	f-broken-del-nothere	/api/services/nothere
+s1@multi	session	f-broken-del-web	/api/services/web
+s1@multi	session	f-broken-edit-api	/api/services
+s1@multi	session	f-broken-edit-db	/api/services
+s1@multi	session	f-broken-edit-fall	/api/services
+s1@multi	session	f-broken-edit-hc-api	/api/services
+s1@multi	session	f-broken-edit-hc-db	/api/services
+s1@multi	session	f-broken-edit-hc-fall	/api/services
+s1@multi	session	f-broken-edit-hc-hrw	/api/services
+s1@multi	session	f-broken-edit-hc-loose	/api/services
+s1@multi	session	f-broken-edit-hc-mirror	/api/services
+s1@multi	session	f-broken-edit-hc-mix	/api/services
+s1@multi	session	f-broken-edit-hc-mix-backend-1	/api/services
+s1@multi	session	f-broken-edit-hc-nothere	/api/services
+s1@multi	session	f-broken-edit-hc-web	/api/services
+s1@multi	session	f-broken-edit-hrw	/api/services
+s1@multi	session	f-broken-edit-loose	/api/services
+s1@multi	session	f-broken-edit-mirror	/api/services
+s1@multi	session	f-broken-edit-mix	/api/services
+s1@multi	session	f-broken-edit-mix-backend-1	/api/services
+s1@multi	session	f-broken-edit-nothere	/api/services
+s1@multi	session	f-broken-edit-web	/api/services
+s1@multi	session	f-broken-failover-api	/api/services
+s1@multi	session	f-broken-failover-db	/api/services
+s1@multi	session	f-broken-failover-fall	/api/services
+s1@multi	session	f-broken-failover-hrw	/api/services
+s1@multi	session	f-broken-failover-loose	/api/services
+s1@multi	session	f-broken-failover-mirror	/api/services
+s1@multi	session	f-broken-failover-mix	/api/services
+s1@multi	session	f-broken-failover-mix-backend-1	/api/services
+s1@multi	session	f-broken-failover-nothere	/api/services
+s1@multi	session	f-broken-failover-web	/api/services
+s1@multi	session	f-broken-force-api	/api/services/api?force=1
+s1@multi	session	f-broken-force-db	/api/services/db?force=1
+s1@multi	session	f-broken-force-fall	/api/services/fall?force=1
+s1@multi	session	f-broken-force-hrw	/api/services/hrw?force=1
+s1@multi	session	f-broken-force-loose	/api/services/loose?force=1
+s1@multi	session	f-broken-force-mirror	/api/services/mirror?force=1
+s1@multi	session	f-broken-force-mix	/api/services/mix?force=1
+s1@multi	session	f-broken-force-mix-backend-1	/api/services/mix-backend-1?force=1
+s1@multi	session	f-broken-force-nothere	/api/services/nothere?force=1
+s1@multi	session	f-broken-force-web	/api/services/web?force=1
+s1@multi	session	f-broken-mirroring-api	/api/services
+s1@multi	session	f-broken-mirroring-db	/api/services
+s1@multi	session	f-broken-mirroring-fall	/api/services
+s1@multi	session	f-broken-mirroring-hrw	/api/services
+s1@multi	session	f-broken-mirroring-loose	/api/services
+s1@multi	session	f-broken-mirroring-mirror	/api/services
+s1@multi	session	f-broken-mirroring-mix	/api/services
+s1@multi	session	f-broken-mirroring-mix-backend-1	/api/services
+s1@multi	session	f-broken-mirroring-nothere	/api/services
+s1@multi	session	f-broken-mirroring-web	/api/services
+s1@multi	session	f-broken-new	/api/services
+s1@multi	session	f-broken-new-b	/api/services
+s1@multi	session	f-broken-new-failover	/api/services
+s1@multi	session	f-broken-new-hc	/api/services
+s1@multi	session	f-broken-new-mirroring	/api/services
+s1@multi	session	f-broken-new-weighted	/api/services
+s1@multi	session	f-broken-release-api	/api/services/api/ownership
+s1@multi	session	f-broken-release-db	/api/services/db/ownership
+s1@multi	session	f-broken-release-fall	/api/services/fall/ownership
+s1@multi	session	f-broken-release-hrw	/api/services/hrw/ownership
+s1@multi	session	f-broken-release-loose	/api/services/loose/ownership
+s1@multi	session	f-broken-release-mirror	/api/services/mirror/ownership
+s1@multi	session	f-broken-release-mix	/api/services/mix/ownership
+s1@multi	session	f-broken-release-mix-backend-1	/api/services/mix-backend-1/ownership
+s1@multi	session	f-broken-release-nothere	/api/services/nothere/ownership
+s1@multi	session	f-broken-release-web	/api/services/web/ownership
+s1@multi	session	f-broken-rename-api	/api/services
+s1@multi	session	f-broken-rename-db	/api/services
+s1@multi	session	f-broken-rename-fall	/api/services
+s1@multi	session	f-broken-rename-hrw	/api/services
+s1@multi	session	f-broken-rename-loose	/api/services
+s1@multi	session	f-broken-rename-mirror	/api/services
+s1@multi	session	f-broken-rename-mix	/api/services
+s1@multi	session	f-broken-rename-mix-backend-1	/api/services
+s1@multi	session	f-broken-rename-nothere	/api/services
+s1@multi	session	f-broken-rename-web	/api/services
+s1@multi	session	f-broken-weighted-api	/api/services
+s1@multi	session	f-broken-weighted-db	/api/services
+s1@multi	session	f-broken-weighted-fall	/api/services
+s1@multi	session	f-broken-weighted-hrw	/api/services
+s1@multi	session	f-broken-weighted-loose	/api/services
+s1@multi	session	f-broken-weighted-mirror	/api/services
+s1@multi	session	f-broken-weighted-mix	/api/services
+s1@multi	session	f-broken-weighted-mix-backend-1	/api/services
+s1@multi	session	f-broken-weighted-nothere	/api/services
+s1@multi	session	f-broken-weighted-web	/api/services
+s1@multi	session	f-crlf-rename-api	/api/services
+s1@multi	session	f-crlf-rename-fall	/api/services
+s1@multi	session	f-crlf-rename-hrw	/api/services
+s1@multi	session	f-crlf-rename-loose	/api/services
+s1@multi	session	f-crlf-rename-mix-backend-1	/api/services
+s1@multi	session	f-crlf-rename-web	/api/services
+s1@multi	session	f-main-rename-api	/api/services
+s1@multi	session	f-main-rename-fall	/api/services
+s1@multi	session	f-main-rename-hrw	/api/services
+s1@multi	session	f-main-rename-loose	/api/services
+s1@multi	session	f-main-rename-mix-backend-1	/api/services
+s1@multi	session	f-main-rename-web	/api/services
+s1@multi	session	f-notes-rename-api	/api/services
+s1@multi	session	f-notes-rename-fall	/api/services
+s1@multi	session	f-notes-rename-hrw	/api/services
+s1@multi	session	f-notes-rename-loose	/api/services
+s1@multi	session	f-notes-rename-mix-backend-1	/api/services
+s1@multi	session	f-notes-rename-web	/api/services
+s1@multi	session	f-tap-rename-api	/api/services
+s1@multi	session	f-tap-rename-fall	/api/services
+s1@multi	session	f-tap-rename-hrw	/api/services
+s1@multi	session	f-tap-rename-loose	/api/services
+s1@multi	session	f-tap-rename-mix-backend-1	/api/services
+s1@multi	session	f-tap-rename-web	/api/services
+s1@multi	session	f-templates-adopt-mix	/api/services/mix/ownership
+s1@multi	session	f-templates-rename-api	/api/services
+s1@multi	session	f-templates-rename-fall	/api/services
+s1@multi	session	f-templates-rename-hrw	/api/services
+s1@multi	session	f-templates-rename-loose	/api/services
+s1@multi	session	f-templates-rename-mix-backend-1	/api/services
+s1@multi	session	f-templates-rename-web	/api/services
+s2@single	session	shape-bom-new	/api/services	layout of the file, same values
+s2@single	session	shape-broken-indent-new	/api/services
+s2@single	session	shape-broken-new	/api/services
+s2@single	session	shape-deep-new	/api/services	layout of the file, same values
+s2@single	session	shape-http-str-new	/api/services	v1 answers 500, Go says why
+s2@single	session	shape-merge-edit-s	/api/services	layout of the file, same values
+s2@single	session	shape-merge-force-s	/api/services/s?force=1	layout of the file, same values
+s2@single	session	shape-merge-new	/api/services	layout of the file, same values
+s2@single	session	shape-multi-doc-new	/api/services
+s2@single	session	shape-numbers-edit-s	/api/services	layout of the file, same values
+s2@single	session	shape-numbers-new	/api/services	layout of the file, same values
+s2@single	session	shape-routers-str-new	/api/services	v1 answers 500, Go says why
+s2@single	session	shape-service-refs-edit-web	/api/services	refused: raw_section_form
+s2@single	session	shape-service-refs-force-web	/api/services/web?force=1	refused: raw_section_form
+s2@single	session	shape-service-refs-new	/api/services	refused: raw_section_form
+s2@single	session	shape-tabs-new	/api/services
+s2@single	session	shape-tags-new	/api/services	layout of the file, same values
+s2@single	session	shape-template-key-force-s	/api/services/s?force=1
+s2@single	session	shape-template-literal-edit-s	/api/services	layout of the file, same values
+s2@single	session	shape-template-literal-new	/api/services	layout of the file, same values
+s6@single	session	off-rename-api	/api/services
+s6@single	session	off-rename-loose	/api/services
+s9@single	session	ag-broken-False-del-loose	/api/services/loose?agent_id=a1
+s9@single	session	ag-broken-False-del-mix	/api/services/mix?agent_id=a1
+s9@single	session	ag-broken-False-del-nothere	/api/services/nothere?agent_id=a1
+s9@single	session	ag-broken-False-del-web	/api/services/web?agent_id=a1
+s9@single	session	ag-broken-False-edit-loose	/api/services
+s9@single	session	ag-broken-False-edit-mix	/api/services
+s9@single	session	ag-broken-False-edit-nothere	/api/services
+s9@single	session	ag-broken-False-edit-web	/api/services
+s9@single	session	ag-broken-False-force-loose	/api/services/loose?force=1&agent_id=a1
+s9@single	session	ag-broken-False-force-mix	/api/services/mix?force=1&agent_id=a1
+s9@single	session	ag-broken-False-force-nothere	/api/services/nothere?force=1&agent_id=a1
+s9@single	session	ag-broken-False-force-web	/api/services/web?force=1&agent_id=a1
+s9@single	session	ag-broken-False-new	/api/services
+s9@single	session	ag-broken-False-new-cf	/api/services
+s9@single	session	ag-broken-False-own-loose	/api/services/loose/ownership
+s9@single	session	ag-broken-False-own-mix	/api/services/mix/ownership
+s9@single	session	ag-broken-False-own-nothere	/api/services/nothere/ownership
+s9@single	session	ag-broken-False-own-web	/api/services/web/ownership
+s9@single	session	ag-broken-False-query	/api/services?agent_id=a1
+s9@single	session	ag-broken-False-rename-loose	/api/services
+s9@single	session	ag-broken-False-rename-mix	/api/services
+s9@single	session	ag-broken-False-rename-nothere	/api/services
+s9@single	session	ag-broken-False-rename-web	/api/services
+s9@single	session	ag-broken-True-del-loose	/api/services/loose?agent_id=a1
+s9@single	session	ag-broken-True-del-mix	/api/services/mix?agent_id=a1
+s9@single	session	ag-broken-True-del-nothere	/api/services/nothere?agent_id=a1
+s9@single	session	ag-broken-True-del-web	/api/services/web?agent_id=a1
+s9@single	session	ag-broken-True-edit-loose	/api/services
+s9@single	session	ag-broken-True-edit-mix	/api/services
+s9@single	session	ag-broken-True-edit-nothere	/api/services
+s9@single	session	ag-broken-True-edit-web	/api/services
+s9@single	session	ag-broken-True-force-loose	/api/services/loose?force=1&agent_id=a1
+s9@single	session	ag-broken-True-force-mix	/api/services/mix?force=1&agent_id=a1
+s9@single	session	ag-broken-True-force-nothere	/api/services/nothere?force=1&agent_id=a1
+s9@single	session	ag-broken-True-force-web	/api/services/web?force=1&agent_id=a1
+s9@single	session	ag-broken-True-new	/api/services
+s9@single	session	ag-broken-True-new-cf	/api/services
+s9@single	session	ag-broken-True-own-loose	/api/services/loose/ownership
+s9@single	session	ag-broken-True-own-mix	/api/services/mix/ownership
+s9@single	session	ag-broken-True-own-nothere	/api/services/nothere/ownership
+s9@single	session	ag-broken-True-own-web	/api/services/web/ownership
+s9@single	session	ag-broken-True-query	/api/services?agent_id=a1
+s9@single	session	ag-broken-True-rename-loose	/api/services
+s9@single	session	ag-broken-True-rename-mix	/api/services
+s9@single	session	ag-broken-True-rename-nothere	/api/services
+s9@single	session	ag-broken-True-rename-web	/api/services
+s9@single	session	ag-broken-b-False-del-loose	/api/services/loose?agent_id=a1
+s9@single	session	ag-broken-b-False-del-mix	/api/services/mix?agent_id=a1
+s9@single	session	ag-broken-b-False-del-nothere	/api/services/nothere?agent_id=a1
+s9@single	session	ag-broken-b-False-del-web	/api/services/web?agent_id=a1
+s9@single	session	ag-broken-b-False-edit-loose	/api/services
+s9@single	session	ag-broken-b-False-edit-mix	/api/services
+s9@single	session	ag-broken-b-False-edit-nothere	/api/services
+s9@single	session	ag-broken-b-False-edit-web	/api/services
+s9@single	session	ag-broken-b-False-force-loose	/api/services/loose?force=1&agent_id=a1
+s9@single	session	ag-broken-b-False-force-mix	/api/services/mix?force=1&agent_id=a1
+s9@single	session	ag-broken-b-False-force-nothere	/api/services/nothere?force=1&agent_id=a1
+s9@single	session	ag-broken-b-False-force-web	/api/services/web?force=1&agent_id=a1
+s9@single	session	ag-broken-b-False-new	/api/services
+s9@single	session	ag-broken-b-False-new-cf	/api/services
+s9@single	session	ag-broken-b-False-own-nothere	/api/services/nothere/ownership
+s9@single	session	ag-broken-b-False-query	/api/services?agent_id=a1
+s9@single	session	ag-broken-b-False-rename-loose	/api/services
+s9@single	session	ag-broken-b-False-rename-mix	/api/services
+s9@single	session	ag-broken-b-False-rename-nothere	/api/services
+s9@single	session	ag-broken-b-False-rename-web	/api/services
+s9@single	session	ag-live-302	/api/traefik/services?agent_id=a1	v1 answers 500, Go says why
+s9@single	session	ag-live-down	/api/traefik/services?agent_id=a1	v1 answers 500, Go says why
+s9@single	session	ag-live-list	/api/traefik/services?agent_id=a1	v1 answers 500, Go says why
+s9@single	session	ag-live-text	/api/traefik/services?agent_id=a1	v1 answers 500, Go says why
+s9@single	session	ag-notes-False-rename-loose	/api/services
+s9@single	session	ag-notes-False-rename-web	/api/services
+s9@single	session	ag-notes-True-rename-loose	/api/services
+s9@single	session	ag-notes-True-rename-web	/api/services
+s9@single	session	ag-one-False-rename-loose	/api/services
+s9@single	session	ag-one-False-rename-web	/api/services
+s9@single	session	ag-one-True-rename-loose	/api/services
+s9@single	session	ag-one-True-rename-web	/api/services
+s9@single	session	ag-templates-False-rename-loose	/api/services
+s9@single	session	ag-templates-False-rename-web	/api/services
+s9@single	session	ag-two-False-rename-loose	/api/services
+s9@single	session	ag-two-False-rename-web	/api/services

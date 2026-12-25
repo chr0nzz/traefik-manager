@@ -1,0 +1,1128 @@
+{
+ "a chunked body over the limit": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_body",
+     "error": "invalid request body",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "a missing folder": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "config_path_not_found",
+     "error": "config path not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "none": "0644 http:\n  routers: {}\n"
+  }
+ },
+ "bad bodies": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_body",
+     "error": "invalid request body",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_body",
+     "error": "invalid request body",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_body",
+     "error": "invalid request body",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_body",
+     "error": "invalid request body",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid file name",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "config/trailing.yml": "0644 a: 1\n",
+   "config/upper.yml": "0644 a: 1\n"
+  }
+ },
+ "bad names": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid file name",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid file name",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid file name",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid file name",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid file name",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid file name",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid file name",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid file name",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid file name",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid file name",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid file name",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid file name",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid file name",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid file name",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid file name",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid file name",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid file name",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "no backup possible": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "backup_failed_nothing_written",
+     "error": "backup failed, nothing was written: mkdir <D>/backups/backups: not a directory",
+     "ok": false,
+     "params": {
+      "detail": "mkdir <D>/backups/backups: not a directory"
+     }
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "config/new.yml": "0644 http:\n  routers: {}\n"
+  },
+  "events": [
+   "backup: pre-write backup of <D>/config/dynamic.yml failed: mkdir <D>/backups/backups: not a directory"
+  ]
+ },
+ "no backup possible in a read-only folder": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "backup_failed_nothing_written",
+     "error": "backup failed, nothing was written: open <D>/backups/backups/dynamic.yml.<time>.bak: permission denied",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/backups/backups/dynamic.yml.<time>.bak: permission denied"
+     }
+    }
+   }
+  ],
+  "events": [
+   "backup: pre-write backup of <D>/config/dynamic.yml failed: open <D>/backups/backups/dynamic.yml.<time>.bak: permission denied"
+  ]
+ },
+ "one file: a link": {
+  "steps": [
+   {
+    "do": "GET /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "files": [
+      {
+       "content": "# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+       "name": "routes.yml"
+      }
+     ],
+     "single": true
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/routes.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/routes.yml": "0644 http:\n  routers: {}\n"
+  }
+ },
+ "one file: it is missing": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "single_config_file",
+     "error": "this agent manages only routes.yml, no other file can be used",
+     "ok": false,
+     "params": {
+      "file": "routes.yml"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "config/routes.yml": "0644 http:\n  routers: {}\n"
+  }
+ },
+ "one file: other names": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "single_config_file",
+     "error": "this agent manages only routes.yml, no other file can be used",
+     "ok": false,
+     "params": {
+      "file": "routes.yml"
+     }
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "single_config_file",
+     "error": "this agent manages only routes.yml, no other file can be used",
+     "ok": false,
+     "params": {
+      "file": "routes.yml"
+     }
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "single_config_file",
+     "error": "this agent manages only routes.yml, no other file can be used",
+     "ok": false,
+     "params": {
+      "file": "routes.yml"
+     }
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "single_config_file",
+     "error": "this agent manages only routes.yml, no other file can be used",
+     "ok": false,
+     "params": {
+      "file": "routes.yml"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "one file: write it": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/routes.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/routes.yml": "0644 http:\n  routers: {}\n"
+  }
+ },
+ "only some backups are kept": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups/backups/dynamic.yml.20250101_000000.bak": "gone",
+   "backups/backups/dynamic.yml.20250102_000000.bak": "gone",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 http:\n  routers: {}\n"
+  }
+ },
+ "read a folder": {
+  "steps": [
+   {
+    "do": "GET /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "files": [
+      {
+       "content": "a: 1\n",
+       "name": ".hidden.yml"
+      },
+      {
+       "content": "http:\n  routers:\n    other:\n      rule: Host(`other.example.test`)\n      service: other\n  services:\n    other:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.6:80\n",
+       "name": "a.yaml"
+      },
+      {
+       "content": "away: true\n",
+       "name": "away.yml"
+      },
+      {
+       "content": "# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+       "name": "b.yml"
+      },
+      {
+       "content": "a: [\n",
+       "name": "broken.yml"
+      },
+      {
+       "content": "a: 1\r\nb: 2\r\n",
+       "name": "crlf.yml"
+      },
+      {
+       "content": "",
+       "name": "empty.yml"
+      },
+      {
+       "content": "a: �\n",
+       "name": "latin.yml"
+      },
+      {
+       "content": "# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+       "name": "link.yml"
+      },
+      {
+       "content": "a: {{ env \"X\" }}\n# <b> & \u2028\n",
+       "name": "templates.yml"
+      }
+     ],
+     "single": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "read a folder with an unreadable file": {
+  "steps": [
+   {
+    "do": "GET /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "files": [
+      {
+       "content": "# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+       "name": "dynamic.yml"
+      }
+     ],
+     "single": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "read a missing folder": {
+  "steps": [
+   {
+    "do": "GET /api/configs",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "config_path_not_found",
+     "error": "config path not found",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "read an empty folder": {
+  "steps": [
+   {
+    "do": "GET /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "files": [],
+     "single": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "read an unreadable folder": {
+  "steps": [
+   {
+    "do": "GET /api/configs",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "config_dir_unreadable",
+     "error": "cannot read config dir",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "read one file": {
+  "steps": [
+   {
+    "do": "GET /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "files": [
+      {
+       "content": "# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+       "name": "routes.yml"
+      }
+     ],
+     "single": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "read one missing file": {
+  "steps": [
+   {
+    "do": "GET /api/configs",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "config_path_not_found",
+     "error": "config path not found",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "read one unreadable file": {
+  "steps": [
+   {
+    "do": "GET /api/configs",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "config_file_unreadable",
+     "error": "cannot read config file",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "replace a file": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "GET /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "files": [
+      {
+       "content": "http:\n  routers: {}\n",
+       "name": "dynamic.yml"
+      }
+     ],
+     "single": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 http:\n  routers: {}\n"
+  }
+ },
+ "replace a link": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 http:\n  routers: {}\n"
+  }
+ },
+ "replace a private file": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 http:\n  routers: {}\n"
+  }
+ },
+ "two writes in one second": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 a: 1\n",
+   "config/dynamic.yml": "0644 a: 2\n"
+  }
+ },
+ "two writes in two seconds": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "backups/backups/dynamic.yml.<time 2>.bak": "0644 a: 1\n",
+   "config/dynamic.yml": "0644 a: 2\n"
+  }
+ },
+ "write a new file": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "GET /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "files": [
+      {
+       "content": "# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+       "name": "dynamic.yml"
+      },
+      {
+       "content": "http:\n  routers: {}\n",
+       "name": "new.yml"
+      }
+     ],
+     "single": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "config/new.yml": "0644 http:\n  routers: {}\n"
+  }
+ },
+ "write a new yaml file": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "config/new.yaml": "0644 a: ü <&> \u2028\n"
+  }
+ },
+ "write an empty file": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 "
+  }
+ },
+ "write broken YAML": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 a: [\n"
+  }
+ },
+ "write into a read-only folder": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "write_failed",
+     "error": "write failed: open <D>/config/dynamic.yml.tmp-<n>: permission denied",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/config/dynamic.yml.tmp-<n>: permission denied"
+     }
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "write_failed",
+     "error": "write failed: open <D>/config/new.yml.tmp-<n>: permission denied",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/config/new.yml.tmp-<n>: permission denied"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n"
+  },
+  "events": [
+   "storage: Dynamic config at <D>/config is not writable (open <D>/config/.tma-write-probe.<pid>: permission denied)"
+  ]
+ },
+ "write over an unreadable file": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "backup_failed_nothing_written",
+     "error": "backup failed, nothing was written: open <D>/config/dynamic.yml: permission denied",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/config/dynamic.yml: permission denied"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "events": [
+   "backup: pre-write backup of <D>/config/dynamic.yml failed: open <D>/config/dynamic.yml: permission denied"
+  ]
+ },
+ "write where a folder is": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "backup_failed_nothing_written",
+     "error": "backup failed, nothing was written: read <D>/config/sub.yml: is a directory",
+     "ok": false,
+     "params": {
+      "detail": "read <D>/config/sub.yml: is a directory"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "events": [
+   "backup: pre-write backup of <D>/config/sub.yml failed: read <D>/config/sub.yml: is a directory"
+  ]
+ },
+ "write without content": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 "
+  }
+ }
+}

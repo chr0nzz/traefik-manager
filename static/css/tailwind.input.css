@@ -1,3 +1,24 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss/theme.css";
+@import "tailwindcss/preflight.css";
+@import "./tailwind.base.css";
+@import "tailwindcss/utilities.css" source(none);
+
+@source "../../internal/pages/templates/**/*.html";
+@source "../js/**/*.js";
+@source not inline("space-y-{1,1.5,2,2.5,3,4}");
+
+@theme {
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --text-xs--line-height: 1rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl--line-height: 2.5rem;
+  --color-red-400: #f87171;
+  --color-green-400: #4ade80;
+  --color-traefik-muted: #8b949e;
+}

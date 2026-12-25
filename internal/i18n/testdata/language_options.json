@@ -1,0 +1,276 @@
+[
+ {
+  "tags": [
+   "en"
+  ],
+  "options": [
+   {
+    "tag": "en",
+    "name": "English (Canada)",
+    "code": "EN",
+    "region": "CA"
+   }
+  ]
+ },
+ {
+  "tags": [
+   "en",
+   "cs",
+   "da",
+   "de",
+   "en-GB",
+   "en-US",
+   "es",
+   "fa",
+   "fr",
+   "fr-CA",
+   "ko",
+   "nl",
+   "pt",
+   "pt-BR",
+   "ru",
+   "zh-Hans"
+  ],
+  "options": [
+   {
+    "tag": "cs",
+    "name": "Čeština",
+    "code": "CS",
+    "region": "CZ"
+   },
+   {
+    "tag": "da",
+    "name": "Dansk",
+    "code": "DA",
+    "region": "DK"
+   },
+   {
+    "tag": "de",
+    "name": "Deutsch",
+    "code": "DE",
+    "region": "DE"
+   },
+   {
+    "tag": "en",
+    "name": "English (Canada)",
+    "code": "EN-CA",
+    "region": "CA"
+   },
+   {
+    "tag": "en-GB",
+    "name": "English (United Kingdom)",
+    "code": "EN-GB",
+    "region": "GB"
+   },
+   {
+    "tag": "en-US",
+    "name": "English (United States)",
+    "code": "EN-US",
+    "region": "US"
+   },
+   {
+    "tag": "es",
+    "name": "Español",
+    "code": "ES",
+    "region": "ES"
+   },
+   {
+    "tag": "fr",
+    "name": "Français",
+    "code": "FR",
+    "region": "FR"
+   },
+   {
+    "tag": "fr-CA",
+    "name": "Français (Canada)",
+    "code": "FR-CA",
+    "region": "CA"
+   },
+   {
+    "tag": "nl",
+    "name": "Nederlands",
+    "code": "NL",
+    "region": "NL"
+   },
+   {
+    "tag": "pt",
+    "name": "Português",
+    "code": "PT",
+    "region": "PT"
+   },
+   {
+    "tag": "pt-BR",
+    "name": "Português (Brasil)",
+    "code": "PT-BR",
+    "region": "BR"
+   },
+   {
+    "tag": "ru",
+    "name": "Русский",
+    "code": "RU",
+    "region": "RU"
+   },
+   {
+    "tag": "fa",
+    "name": "فارسی",
+    "code": "FA",
+    "region": "IR"
+   },
+   {
+    "tag": "ko",
+    "name": "한국어",
+    "code": "KO",
+    "region": "KR"
+   },
+   {
+    "tag": "zh-Hans",
+    "name": "中文 (简体)",
+    "code": "ZH",
+    "region": "CN"
+   }
+  ]
+ },
+ {
+  "tags": [
+   "en",
+   "en-GB",
+   "en-US"
+  ],
+  "options": [
+   {
+    "tag": "en",
+    "name": "English (Canada)",
+    "code": "EN-CA",
+    "region": "CA"
+   },
+   {
+    "tag": "en-GB",
+    "name": "English (United Kingdom)",
+    "code": "EN-GB",
+    "region": "GB"
+   },
+   {
+    "tag": "en-US",
+    "name": "English (United States)",
+    "code": "EN-US",
+    "region": "US"
+   }
+  ]
+ },
+ {
+  "tags": [
+   "en",
+   "fr",
+   "fr-CA",
+   "pt",
+   "pt-BR",
+   "zh-Hans"
+  ],
+  "options": [
+   {
+    "tag": "en",
+    "name": "English (Canada)",
+    "code": "EN",
+    "region": "CA"
+   },
+   {
+    "tag": "fr",
+    "name": "Français",
+    "code": "FR",
+    "region": "FR"
+   },
+   {
+    "tag": "fr-CA",
+    "name": "Français (Canada)",
+    "code": "FR-CA",
+    "region": "CA"
+   },
+   {
+    "tag": "pt",
+    "name": "Português",
+    "code": "PT",
+    "region": "PT"
+   },
+   {
+    "tag": "pt-BR",
+    "name": "Português (Brasil)",
+    "code": "PT-BR",
+    "region": "BR"
+   },
+   {
+    "tag": "zh-Hans",
+    "name": "中文 (简体)",
+    "code": "ZH",
+    "region": "CN"
+   }
+  ]
+ },
+ {
+  "tags": [
+   "en",
+   "ko",
+   "fa",
+   "ru",
+   "cs",
+   "de"
+  ],
+  "options": [
+   {
+    "tag": "cs",
+    "name": "Čeština",
+    "code": "CS",
+    "region": "CZ"
+   },
+   {
+    "tag": "de",
+    "name": "Deutsch",
+    "code": "DE",
+    "region": "DE"
+   },
+   {
+    "tag": "en",
+    "name": "English (Canada)",
+    "code": "EN",
+    "region": "CA"
+   },
+   {
+    "tag": "ru",
+    "name": "Русский",
+    "code": "RU",
+    "region": "RU"
+   },
+   {
+    "tag": "fa",
+    "name": "فارسی",
+    "code": "FA",
+    "region": "IR"
+   },
+   {
+    "tag": "ko",
+    "name": "한국어",
+    "code": "KO",
+    "region": "KR"
+   }
+  ]
+ },
+ {
+  "tags": [
+   "en",
+   "xx-Bogus"
+  ],
+  "options": [
+   {
+    "tag": "en",
+    "name": "English (Canada)",
+    "code": "EN",
+    "region": "CA"
+   },
+   {
+    "tag": "xx-Bogus",
+    "name": "Xx-Bogus",
+    "code": "XX",
+    "region": ""
+   }
+  ]
+ }
+]

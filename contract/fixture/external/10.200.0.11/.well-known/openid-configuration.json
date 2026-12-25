@@ -1,0 +1,6 @@
+{
+  "issuer": "https://idp.other.test",
+  "authorization_endpoint": "https://idp.other.test/authorize",
+  "token_endpoint": "https://idp.other.test/token",
+  "jwks_uri": "https://idp.other.test/jwks"
+}

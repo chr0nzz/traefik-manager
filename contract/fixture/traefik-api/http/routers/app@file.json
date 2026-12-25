@@ -1,0 +1,1 @@
+{"entryPoints":["websecure"],"middlewares":["secure-headers@file"],"service":"app-service","rule":"Host(`app.example.com`)","priority":27,"tls":{"certResolver":"letsencrypt"},"status":"enabled","using":["websecure"],"name":"app@file","provider":"file"}

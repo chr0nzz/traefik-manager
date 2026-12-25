@@ -103,7 +103,7 @@ def _handler_offenders(paths, pattern):
 
 def _sources(*exts):
     found = []
-    for base in (os.path.join(ROOT, 'static', 'js'), os.path.join(ROOT, 'templates')):
+    for base in (os.path.join(ROOT, 'static', 'js'), os.path.join(ROOT, 'internal/pages/templates')):
         for dirpath, _dirs, files in os.walk(base):
             found.extend(os.path.join(dirpath, f) for f in files if f.endswith(exts))
     return sorted(found)

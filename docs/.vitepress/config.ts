@@ -37,6 +37,8 @@ export default defineConfig({
           { text: 'Linux (native)', link: '/linux' },
           { text: 'Unraid', link: '/unraid' },
           { text: 'umbrelOS', link: '/umbrel' },
+          { text: 'From v1 to v2', link: '/upgrade-v2' },
+          { text: 'Beta', link: '/beta' },
         ],
       },
       {
@@ -50,9 +52,9 @@ export default defineConfig({
       },
       { text: 'Security', link: '/security' },
       {
-        text: 'v1.17.1',
+        text: 'v2.0.0-beta.1',
         items: [
-          { text: 'v1.17.1', link: 'https://github.com/chr0nzz/traefik-manager/releases/tag/v1.17.1' },
+          { text: 'v2.0.0-beta.1', link: 'https://github.com/chr0nzz/traefik-manager/releases/tag/v2.0.0-beta.1' },
           { text: 'All releases', link: 'https://github.com/chr0nzz/traefik-manager/releases' },
         ],
       },
@@ -77,7 +79,8 @@ export default defineConfig({
           { text: 'Linux (native)', link: '/linux' },
           { text: 'Unraid', link: '/unraid' },
           { text: 'umbrelOS', link: '/umbrel' },
-          { text: 'Beta Channel', link: '/beta' },
+          { text: 'From v1 to v2', link: '/upgrade-v2' },
+          { text: 'Beta', link: '/beta' },
         ],
       },
       {

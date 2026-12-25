@@ -1,0 +1,68 @@
+[
+  {
+    "name": "decisions not configured",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions",
+    "as": "session",
+    "status": 503,
+    "type": "application/json",
+    "json": {
+      "error": "CrowdSec not configured"
+    }
+  },
+  {
+    "name": "search not configured",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions/search",
+    "as": "session",
+    "status": 503,
+    "type": "application/json",
+    "json": {
+      "error": "CrowdSec not configured"
+    }
+  },
+  {
+    "name": "alerts not configured",
+    "method": "GET",
+    "path": "/api/crowdsec/alerts",
+    "as": "session",
+    "status": 503,
+    "type": "application/json",
+    "json": {
+      "error": "CrowdSec not configured"
+    }
+  },
+  {
+    "name": "summary not configured",
+    "method": "GET",
+    "path": "/api/crowdsec/summary",
+    "as": "session",
+    "status": 503,
+    "type": "application/json",
+    "json": {
+      "error": "CrowdSec not configured"
+    }
+  },
+  {
+    "name": "add not configured",
+    "method": "POST",
+    "path": "/api/crowdsec/decisions",
+    "as": "session",
+    "status": 503,
+    "type": "application/json",
+    "json": {
+      "error": "CrowdSec not configured"
+    }
+  },
+  {
+    "name": "delete not configured",
+    "method": "DELETE",
+    "path": "/api/crowdsec/decisions/101",
+    "as": "session",
+    "status": 503,
+    "type": "application/json",
+    "json": {
+      "error": "CrowdSec not configured"
+    }
+  }
+]

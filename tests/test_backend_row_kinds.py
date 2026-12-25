@@ -5,7 +5,7 @@ import subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JS = os.path.join(ROOT, 'static', 'js', 'routes.js')
-MODAL = os.path.join(ROOT, 'templates', 'modals', 'route_modal.html')
+MODAL = os.path.join(ROOT, 'internal/pages/templates', 'modals', 'route_modal.html')
 
 FNS = ['_bkRows', '_bkKindOf', '_bkAnyServiceRow', '_collectBackendChildren']
 
@@ -188,8 +188,8 @@ def test_a_single_service_row_still_sends_its_payload():
 
 def test_the_backend_mode_labels_say_what_they_do():
     html = _read(MODAL)
-    assert html.count(">{{ _('Build backends') }}</button>") == 3, 'http, tcp and udp each have the toggle'
-    assert html.count(">{{ _('Use a service') }}</button>") == 3
+    assert html.count('>{{t "Build backends"}}</button>') == 3, 'http, tcp and udp each have the toggle'
+    assert html.count('>{{t "Use a service"}}</button>') == 3
     assert "'Manual')" not in html, \
         'Manual read as the opposite of existing, when it means build the list here'
     assert "'Existing service')" not in html

@@ -35,7 +35,7 @@ Supported platforms: GitHub, Gitea, Forgejo, GitLab, and any Git host accessible
 | Field | Description |
 |---|---|
 | Enable Git Backup | Master toggle for git backup |
-| Repository URL | Full HTTPS URL, e.g. `https://github.com/user/traefik-backups.git`. Redirects are not followed: after moving or renaming the repository, enter its new URL |
+| Repository URL | Full HTTPS URL, e.g. `https://github.com/user/traefik-backups.git`. Docker installs cannot use `ssh://`. Redirects are not followed: after moving or renaming the repository, enter its new URL |
 | Branch | Branch to push to (default: `main`) |
 | Username | Your Git username (required for most hosts) |
 | Token / Password | The access token you generated |
@@ -90,6 +90,15 @@ The **History** section shows the last 50 commits. For each commit you can:
 
 Restoring creates a local backup of the current config first (visible under Settings - Backups on the Dynamic Config and Static Config tabs), then writes every dynamic config file and the static config stored in the selected commit. Files added since that commit are kept.
 
+On an agent, files that were deleted since that commit do not come back: Traefik Manager restores the files the agent still has and names the others. An agent without any config file gets all of them back. Empty files are never restored.
+
+On the Host, a file of the commit that Traefik Manager does not use any more is not restored either. After a restore, the page names every file that was left out.
+
+| Agent backup | Static config |
+|---|---|
+| Host repository | Not restored |
+| Autonomous | Restored when `STATIC_CONFIG_PATH` is set |
+
 **Reset local repository** (under Behaviour) deletes the local clone only. The remote repository and its commits are untouched, and the clone is recreated on the next push.
 
 ---
@@ -119,6 +128,13 @@ Traefik Manager backs up:
 
 Traefik Manager's own files are never pushed and are never read as Traefik config, even when `CONFIG_DIR` points at the folder that holds them: `manager.yml`, `agents.yml`, `notifications.yml`, `dashboard.yml`, `templates.yml`, the backup directory and the git clone inside it.
 
+| File in the repository | On the next push |
+|---|---|
+| Dynamic config file you deleted | Removed from `dynamic/`. Older commits still hold it |
+| File this Traefik Manager did not put there, or that someone else changed last | Kept |
+| Config file deleted before **Reset local repository** | Kept, delete it in the repository |
+| New config file listed in the repository's `.gitignore` | Not pushed |
+
 The repository is organised into subfolders:
 
 ```
@@ -143,7 +159,7 @@ them back - it records ownership only and leaves the restored file byte for byte
 
 No extra configuration is needed. The `git` binary is included in the Traefik Manager Docker image.
 
-The local clone lives at `{BACKUP_DIR}/git-repo/` (default `/app/backups/git-repo/`), and each agent that uses the Host repository gets its own clone at `{BACKUP_DIR}/git-agent-<id>/`. Removing an agent deletes its clone; the branch already pushed to the remote is left alone. To persist them across container restarts, mount `BACKUP_DIR` as a volume:
+A clone that belongs to another user than the one Traefik Manager runs as, or that other users can write to, is not used: the next push replaces it with a new one, or fails and names the folder. The local clone lives at `{BACKUP_DIR}/git-repo/` (default `/app/backups/git-repo/`), and each agent that uses the Host repository gets its own clone at `{BACKUP_DIR}/git-agent-<id>/`. Removing an agent deletes its clone; the branch already pushed to the remote is left alone. To persist them across container restarts, mount `BACKUP_DIR` as a volume:
 
 ```yaml
 volumes:
@@ -199,4 +215,5 @@ The clone paths are the same, relative to your `BACKUP_DIR` (default `/app/backu
 | `no_proxy` / `NO_PROXY` listing the host | The proxy variables do not apply |
 | Proxy type | Written with a lowercase scheme: `http://`, `https://`, `socks5h://`, `socks4a://`. `socks5://`, `socks4://` and values without a scheme are not used |
 
+- The Docker images of Traefik Manager and the agent have no ssh client. In Docker use an `https://` repository, `ssh://` only works on a native or binary install.
 - `ssh://` and `git://` hosts must resolve on the Traefik Manager machine, also behind a proxy.

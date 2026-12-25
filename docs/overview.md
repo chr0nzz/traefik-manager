@@ -32,7 +32,7 @@ curl -fsSL https://get-traefik.xyzlab.dev | bash
 <a class="vp-pick-card" href="./linux">
   <img src="/images/i-linux.png" alt="" width="28" height="28">
   <strong>Linux</strong>
-  <span>No container runtime. Python and a systemd service on the host.</span>
+  <span>No container runtime. One program and a systemd service on the host.</span>
 </a>
 <a class="vp-pick-card" href="./unraid">
   <img src="/images/i-unraid.png" alt="" width="28" height="28">
@@ -207,7 +207,7 @@ A verdict line above the search flags anything that needs attention, such as no 
 
 | Page                                   | Description                                                                                   |
 | ----------------------------------------| -----------------------------------------------------------------------------------------------|
-| [manager.yml](manager-yml.md)          | Full settings file reference - all keys, types, and defaults                                  |
+| [manager.yml](manager-yml.md)          | Full settings file reference - format, all keys, types, and defaults                                  |
 | [Environment Variables](env-vars.md)   | All supported environment variables with override behaviour                                   |
 | [OIDC / SSO Login](oidc.md)            | OpenID Connect as an additional login method alongside the built-in password                  |
 | [Notification Webhooks](webhooks.md)   | Forward events to Discord, Slack, ntfy or any JSON endpoint                                   |
@@ -220,6 +220,8 @@ A verdict line above the search flags anything that needs attention, such as no 
 | Page | Description |
 |------|-------------|
 | [Reset Password](reset-password.md) | Set a chosen password or a temporary one, TOTP recovery, and manual reset via manager.yml |
+| [From v1 to v2](upgrade-v2.md) | What changes with version 2, and what a few have to look at |
+| [Beta](beta.md) | Try the next version, and the way back |
 | [Security](security.md) | Security controls, API keys, sessions, and hardening recommendations |
 | [Traefik Hardening](hardening.md) | CVE advisories, header aliases, forwardAuth limits, and real client IPs |
 | [Development](development.md) | Project layout, running the test suite, and what a pull request needs |
@@ -368,13 +370,13 @@ Browse routes, middlewares, and services. Enable/disable routes. Add and edit wi
 
 | Layer | Technology |
 |-------|-----------|
-| Backend | Python 3.11 · Flask 3.1 · Gunicorn |
-| Agent | Go 1.25 · Alpine Linux (TMA - remote agent daemon) |
-| Config | ruamel.yaml (preserves comments and Go templates) |
-| Auth | bcrypt · pyotp (TOTP) · Flask sessions · CSRF · Flask-Limiter · Fernet |
-| Frontend | Vanilla JS · Tailwind CSS 3.4 · Phosphor Icons · Twemoji country flags (CC-BY 4.0) |
-| Editor | Monaco Editor 0.52 (VS Code engine) |
+| Backend | Go 1.27, one program |
+| Agent | Go 1.27 · Alpine Linux (TMA - remote agent daemon) |
+| Config | YAML that keeps comments and Go templates |
+| Auth | bcrypt · TOTP · OIDC · encrypted session cookie · CSRF · rate limits · Fernet |
+| Frontend | Vanilla JS · Tailwind CSS 4.3 · Phosphor Icons · Scalar (MIT) · Twemoji country flags (CC-BY 4.0) |
+| Editor | Monaco Editor 0.58 (VS Code engine) |
 | Route Map | dagre 3.1 (graph layout) |
-| Geolocation | maxminddb · DB-IP Lite (local lookups, no external calls) |
-| Tests | pytest · ruff · `go test` - run on every pull request |
+| Geolocation | DB-IP Lite (local lookups, no external calls) |
+| Tests | `go test` · pytest · Chrome - run on every pull request |
 | Container | Docker · Alpine Linux · all JS/CSS bundled at build time (no CDN at runtime) |

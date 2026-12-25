@@ -1,0 +1,474 @@
+[
+  {
+    "name": "status-no-repo",
+    "method": "GET",
+    "path": "/api/backup/git/status",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "configured": true,
+      "enabled": true,
+      "last_push": null,
+      "last_sha": null
+    }
+  },
+  {
+    "name": "status-unknown-agent",
+    "method": "GET",
+    "path": "/api/backup/git/status?agent_id=nope",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Agent not found"
+    }
+  },
+  {
+    "name": "status-anon",
+    "method": "GET",
+    "path": "/api/backup/git/status",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "commits-no-repo",
+    "method": "GET",
+    "path": "/api/backup/git/commits",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": []
+  },
+  {
+    "name": "commits-badkey",
+    "method": "GET",
+    "path": "/api/backup/git/commits",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "diff-no-repo",
+    "method": "GET",
+    "path": "/api/backup/git/commit/0123abcd/diff",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "files": [],
+      "stat": ""
+    }
+  },
+  {
+    "name": "diff-anon",
+    "method": "GET",
+    "path": "/api/backup/git/commit/0123abcd/diff",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "restore-no-repo",
+    "method": "POST",
+    "path": "/api/backup/git/restore/0123abcd",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Git repo not initialized"
+    }
+  },
+  {
+    "name": "push-remote-unreachable",
+    "method": "POST",
+    "path": "/api/backup/git/push",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "push-unknown-agent",
+    "method": "POST",
+    "path": "/api/backup/git/push?agent_id=nope",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Agent not found"
+    }
+  },
+  {
+    "name": "push-no-csrf",
+    "method": "POST",
+    "path": "/api/backup/git/push",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "push-anon",
+    "method": "POST",
+    "path": "/api/backup/git/push",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "commits",
+    "method": "GET",
+    "path": "/api/backup/git/commits",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": [
+      {
+        "message": "contract manual push",
+        "sha": "{{SHA}}",
+        "sha_short": "{{IGNORED}}",
+        "timestamp": "{{IGNORED}}"
+      }
+    ]
+  },
+  {
+    "name": "status-after-push",
+    "method": "GET",
+    "path": "/api/backup/git/status",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "configured": true,
+      "enabled": true,
+      "last_push": "{{IGNORED}}",
+      "last_sha": "{{IGNORED}}"
+    }
+  },
+  {
+    "name": "diff",
+    "method": "GET",
+    "path": "/api/backup/git/commit/{{SHA}}/diff",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "files": [],
+      "stat": "dynamic/dynamic.yml | 57 +++++++++++++++++++++++++++++++++++++++++++++++++++++\n static/traefik.yml  | 29 +++++++++++++++++++++++++++\n 2 files changed, 86 insertions(+)"
+    }
+  },
+  {
+    "name": "diff-apikey",
+    "method": "GET",
+    "path": "/api/backup/git/commit/{{SHA}}/diff",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "files": [],
+      "stat": "dynamic/dynamic.yml | 57 +++++++++++++++++++++++++++++++++++++++++++++++++++++\n static/traefik.yml  | 29 +++++++++++++++++++++++++++\n 2 files changed, 86 insertions(+)"
+    }
+  },
+  {
+    "name": "diff-bad-sha",
+    "method": "GET",
+    "path": "/api/backup/git/commit/HEAD/diff",
+    "as": "session",
+    "status": 400,
+    "type": "text/html"
+  },
+  {
+    "name": "diff-unknown-sha",
+    "method": "GET",
+    "path": "/api/backup/git/commit/0123abcd/diff",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "files": [],
+      "stat": ""
+    }
+  },
+  {
+    "name": "push-again-remote-unreachable",
+    "method": "POST",
+    "path": "/api/backup/git/push",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "restore",
+    "method": "POST",
+    "path": "/api/backup/git/restore/{{SHA}}",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13",
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n    http:\n      redirections:\n        entryPoint:\n          to: websecure\n          scheme: https\n  websecure:\n    address: ':443'\n  postgres:\n    address: ':5432'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n    watch: true\ncertificatesResolvers:\n  letsencrypt:\n    acme:\n      email: contract@example.com\n      storage: /letsencrypt/acme.json\n      dnsChallenge:\n        provider: cloudflare\naccessLog:\n  filePath: /var/log/traefik/access.log\n  format: json"
+    }
+  },
+  {
+    "name": "restore-unknown-sha",
+    "method": "POST",
+    "path": "/api/backup/git/restore/0123abcd",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13",
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n    http:\n      redirections:\n        entryPoint:\n          to: websecure\n          scheme: https\n  websecure:\n    address: ':443'\n  postgres:\n    address: ':5432'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n    watch: true\ncertificatesResolvers:\n  letsencrypt:\n    acme:\n      email: contract@example.com\n      storage: /letsencrypt/acme.json\n      dnsChallenge:\n        provider: cloudflare\naccessLog:\n  filePath: /var/log/traefik/access.log\n  format: json"
+    }
+  },
+  {
+    "name": "restore-bad-sha",
+    "method": "POST",
+    "path": "/api/backup/git/restore/..%2F..%2Fetc",
+    "as": "session",
+    "status": 404,
+    "type": "text/html"
+  },
+  {
+    "name": "restore-upper-sha",
+    "method": "POST",
+    "path": "/api/backup/git/restore/ABCDEF12",
+    "as": "session",
+    "status": 400,
+    "type": "text/html"
+  },
+  {
+    "name": "restore-unknown-agent",
+    "method": "POST",
+    "path": "/api/backup/git/restore/{{SHA}}?agent_id=nope",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Agent not found"
+    }
+  },
+  {
+    "name": "restore-no-csrf",
+    "method": "POST",
+    "path": "/api/backup/git/restore/{{SHA}}",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "restore-badkey",
+    "method": "POST",
+    "path": "/api/backup/git/restore/{{SHA}}",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "test-stub-404",
+    "method": "POST",
+    "path": "/api/backup/git/test",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "remote: 404 page not found\nfatal: repository 'http://{{STUB}}/_/git/repo.git/' not found",
+      "ok": false
+    }
+  },
+  {
+    "name": "test-saved-repo-unresolvable",
+    "method": "POST",
+    "path": "/api/backup/git/test",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Target address not allowed",
+      "ok": false
+    }
+  },
+  {
+    "name": "test-file-url",
+    "method": "POST",
+    "path": "/api/backup/git/test",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Unsupported URL - use https://, http://, ssh:// or git://",
+      "ok": false
+    }
+  },
+  {
+    "name": "test-ext-url",
+    "method": "POST",
+    "path": "/api/backup/git/test",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Unsupported URL - use https://, http://, ssh:// or git://",
+      "ok": false
+    }
+  },
+  {
+    "name": "test-link-local",
+    "method": "POST",
+    "path": "/api/backup/git/test",
+    "as": "apikey",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Target address not allowed",
+      "ok": false
+    }
+  },
+  {
+    "name": "test-no-csrf",
+    "method": "POST",
+    "path": "/api/backup/git/test",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "test-anon",
+    "method": "POST",
+    "path": "/api/backup/git/test",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "repo-delete-no-csrf",
+    "method": "DELETE",
+    "path": "/api/backup/git/repo",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "repo-delete-badkey",
+    "method": "DELETE",
+    "path": "/api/backup/git/repo",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "repo-delete-unknown-agent",
+    "method": "DELETE",
+    "path": "/api/backup/git/repo?agent_id=nope",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Agent not found"
+    }
+  },
+  {
+    "name": "repo-delete",
+    "method": "DELETE",
+    "path": "/api/backup/git/repo",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "commits-after-delete",
+    "method": "GET",
+    "path": "/api/backup/git/commits",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": []
+  },
+  {
+    "name": "status-after-delete",
+    "method": "GET",
+    "path": "/api/backup/git/status",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "configured": true,
+      "enabled": true,
+      "last_push": null,
+      "last_sha": null
+    }
+  },
+  {
+    "name": "repo-delete-again-apikey",
+    "method": "DELETE",
+    "path": "/api/backup/git/repo",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  }
+]

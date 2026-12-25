@@ -1,0 +1,136 @@
+env:
+  CONFIG_PATHS: "{{CONFIG}}/dynamic.yml,{{CONFIG}}/b.yml"
+setup:
+  - name: route-with-domains
+    method: POST
+    path: /api/routes/b.yml::other/raw
+    json:
+      content: |
+        http:
+          routers:
+            other:
+              rule: Host(`other.example.com`)
+              service: other-svc
+              tls:
+                certResolver: letsencrypt
+                domains:
+                  - main: example.com
+                  - main: other.example.com
+                    sans:
+                      - www.other.example.com
+          services:
+            other-svc:
+              loadBalancer:
+                servers:
+                  - url: http://10.0.0.41
+    status: 200
+cases:
+  - name: save-composite-weighted
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: mix
+      protocol: http
+      configFile: dynamic.yml
+      targetIp: 10.0.0.50
+      entryPoints: websecure
+      certResolver: letsencrypt
+      domains: example.com
+      subdomain: mix
+      backendsJsonHttp: '{"children": [{"kind": "manual", "address": "10.0.0.50:80", "weight": 3}, {"kind": "service", "name": "api-service", "weight": 1}], "compositeType": "weighted"}'
+      isEdit: "false"
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: save-composite-failover-three
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: fo
+      protocol: http
+      configFile: dynamic.yml
+      backendsJsonHttp: '{"children": [{"address": "a:1"}, {"address": "b:1"}, {"address": "c:1"}], "compositeType": "failover"}'
+    status: 400
+  - name: save-composite-self
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: loop
+      protocol: http
+      configFile: dynamic.yml
+      backendsJsonHttp: '{"children": [{"kind": "service", "name": "loop-service"}]}'
+    status: 400
+  - name: save-clone-domains
+    method: POST
+    path: /save
+    as: apikey
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: copy
+      protocol: http
+      configFile: b.yml
+      targetIp: 10.0.0.60
+      targetPort: "80"
+      cloneOf: b.yml::other
+      tlsWildcardMain: copy.example.com
+      certResolver: letsencrypt
+    status: 200
+    files: [config/b.yml]
+  - name: save-move-to-other-file
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: app
+      protocol: http
+      targetIp: 10.0.0.10
+      targetPort: "8080"
+      isEdit: "true"
+      originalId: dynamic.yml::app
+      originalName: app
+      configFile: b.yml
+      headersPresetPresent: "true"
+      headersPresetEnabled: "false"
+    status: 200
+    files: [config/dynamic.yml, config/b.yml, config/manager.yml]
+  - name: toggle-disable-api
+    method: POST
+    path: /api/routes/dynamic.yml::api/toggle
+    json:
+      enable: false
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: save-edit-disabled
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: api2
+      protocol: http
+      targetIp: 10.0.0.11
+      targetPort: "3000"
+      isEdit: "true"
+      originalId: dynamic.yml::api
+      originalName: api
+      configFile: dynamic.yml
+      insecureSkipVerify: "true"
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: save-composite-anon
+    method: POST
+    path: /save
+    as: anon
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: mix2
+      backendsJsonHttp: '{"children": [{"address": "a:1"}]}'
+    status: 403

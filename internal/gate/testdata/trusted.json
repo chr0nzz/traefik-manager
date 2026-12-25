@@ -1,0 +1,1254 @@
+[
+{
+"mode": "",
+"raw": "",
+"list": [
+"127.0.0.0/8",
+"::1/128",
+"10.0.0.0/8",
+"172.16.0.0/12",
+"192.168.0.0/16",
+"fc00::/7",
+"fe80::/10",
+"100.64.0.0/10"
+],
+"trusted": {
+"10.1.2.3": true,
+"10.9.9.9": true,
+"10.1.9.9": true,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": true,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": true,
+"::ffff:10.1.2.3": true,
+"fe80::1%eth0": true,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "10.0.0.0/8",
+"list": [
+"10.0.0.0/8"
+],
+"trusted": {
+"10.1.2.3": true,
+"10.9.9.9": true,
+"10.1.9.9": true,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": true,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "10.1.2.3/8",
+"list": [
+"10.0.0.0/8"
+],
+"trusted": {
+"10.1.2.3": true,
+"10.9.9.9": true,
+"10.1.9.9": true,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": true,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "10.1.2.3",
+"list": [
+"10.1.2.3/32"
+],
+"trusted": {
+"10.1.2.3": true,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": true,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "10.0.0.0/255.0.0.0",
+"list": [
+"10.0.0.0/8"
+],
+"trusted": {
+"10.1.2.3": true,
+"10.9.9.9": true,
+"10.1.9.9": true,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": true,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "10.1.2.3/255.255.0.0",
+"list": [
+"10.1.0.0/16"
+],
+"trusted": {
+"10.1.2.3": true,
+"10.9.9.9": false,
+"10.1.9.9": true,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": true,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "10.1.2.3/0.0.0.255",
+"list": [
+"10.1.2.0/24"
+],
+"trusted": {
+"10.1.2.3": true,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": true,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "10.1.2.3/255.0.255.0",
+"list": [],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "0.0.0.0/0",
+"list": [
+"0.0.0.0/0"
+],
+"trusted": {
+"10.1.2.3": true,
+"10.9.9.9": true,
+"10.1.9.9": true,
+"1.2.3.4": true,
+"1.2.3.5": true,
+"1.99.0.1": true,
+"203.0.113.1": true,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": true,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "0.0.0.0/0.0.0.0",
+"list": [
+"0.0.0.0/0"
+],
+"trusted": {
+"10.1.2.3": true,
+"10.9.9.9": true,
+"10.1.9.9": true,
+"1.2.3.4": true,
+"1.2.3.5": true,
+"1.99.0.1": true,
+"203.0.113.1": true,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": true,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "10.0.0.0/255.255.255.255",
+"list": [
+"10.0.0.0/32"
+],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "1.2.3.4/08",
+"list": [
+"1.0.0.0/8"
+],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": true,
+"1.2.3.5": true,
+"1.99.0.1": true,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "1.2.3.4/+8",
+"list": [],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "1.2.3.4/ 8",
+"list": [],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "1.2.3.4/",
+"list": [],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "1.2.3.4/33",
+"list": [],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "1.2.3.4/-1",
+"list": [],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "010.0.0.0/8",
+"list": [],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "1.2.3",
+"list": [],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "::1",
+"list": [
+"::1/128"
+],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": true,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "::1/128",
+"list": [
+"::1/128"
+],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": true,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "::/0",
+"list": [
+"::/0"
+],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": true,
+"2001:db8::1": true,
+"2001:db8:1::1": true,
+"fd00::1": true,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": true,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "2001:DB8::/32",
+"list": [
+"2001:db8::/32"
+],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": true,
+"2001:db8:1::1": true,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "2001:db8::1/64",
+"list": [
+"2001:db8::/64"
+],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": true,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "2001:db8:0:0:0:0:0:1",
+"list": [
+"2001:db8::1/128"
+],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": true,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "2001:db8::/ffff:ffff::",
+"list": [],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "2001:db8::/032",
+"list": [
+"2001:db8::/32"
+],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": true,
+"2001:db8:1::1": true,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "2001:db8::/129",
+"list": [],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "fd00::/8/8",
+"list": [],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "10.0.0.0/8/8",
+"list": [],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "x",
+"list": [],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "/8",
+"list": [],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "*",
+"list": [
+"*"
+],
+"trusted": {
+"10.1.2.3": true,
+"10.9.9.9": true,
+"10.1.9.9": true,
+"1.2.3.4": true,
+"1.2.3.5": true,
+"1.99.0.1": true,
+"203.0.113.1": true,
+"::1": true,
+"2001:db8::1": true,
+"2001:db8:1::1": true,
+"fd00::1": true,
+"::ffff:10.1.2.3": true,
+"fe80::1%eth0": true,
+"": true,
+"x": true
+}
+},
+{
+"mode": "",
+"raw": "10.0.0.0/8 ",
+"list": [
+"10.0.0.0/8"
+],
+"trusted": {
+"10.1.2.3": true,
+"10.9.9.9": true,
+"10.1.9.9": true,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": true,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "\t::1",
+"list": [
+"::1/128"
+],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": true,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "10.0.0.0/255.0.0.0.0",
+"list": [],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "10.0.0.0/256.0.0.0",
+"list": [],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "10.0.0.0/0255.0.0.0",
+"list": [],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "1.2.3.4/0.0.0.0",
+"list": [
+"0.0.0.0/0"
+],
+"trusted": {
+"10.1.2.3": true,
+"10.9.9.9": true,
+"10.1.9.9": true,
+"1.2.3.4": true,
+"1.2.3.5": true,
+"1.99.0.1": true,
+"203.0.113.1": true,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": true,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "1.2.3.4/0.0.0.1",
+"list": [
+"1.2.3.4/31"
+],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": true,
+"1.2.3.5": true,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "1.2.3.4/128.0.0.0",
+"list": [
+"0.0.0.0/1"
+],
+"trusted": {
+"10.1.2.3": true,
+"10.9.9.9": true,
+"10.1.9.9": true,
+"1.2.3.4": true,
+"1.2.3.5": true,
+"1.99.0.1": true,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": true,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "1.2.3.4/127.255.255.255",
+"list": [
+"0.0.0.0/1"
+],
+"trusted": {
+"10.1.2.3": true,
+"10.9.9.9": true,
+"10.1.9.9": true,
+"1.2.3.4": true,
+"1.2.3.5": true,
+"1.99.0.1": true,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": true,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "1.2.3.4/0.0.255.0",
+"list": [],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "::ffff:10.1.2.3/104",
+"list": [
+"::ffff:10.0.0.0/104"
+],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "::ffff:0:0/96",
+"list": [
+"::ffff:0.0.0.0/96"
+],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "::ffff:a01:203",
+"list": [
+"::ffff:10.1.2.3/128"
+],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "::/90",
+"list": [
+"::/90"
+],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": true,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "10.0.0.0/255.0.0.0, ::1, bad",
+"list": [
+"10.0.0.0/8",
+"::1/128"
+],
+"trusted": {
+"10.1.2.3": true,
+"10.9.9.9": true,
+"10.1.9.9": true,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": true,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": true,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": ",,",
+"list": [],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "*,::1",
+"list": [
+"::1/128"
+],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": true,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "",
+"raw": "10.0.0.0/8,10.0.0.0/8",
+"list": [
+"10.0.0.0/8",
+"10.0.0.0/8"
+],
+"trusted": {
+"10.1.2.3": true,
+"10.9.9.9": true,
+"10.1.9.9": true,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": false,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": true,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+},
+{
+"mode": "v1",
+"raw": "",
+"list": [
+"127.0.0.0/8",
+"::1/128",
+"10.0.0.0/8",
+"172.16.0.0/12",
+"192.168.0.0/16",
+"fc00::/7",
+"fe80::/10",
+"100.64.0.0/10"
+],
+"trusted": {
+"10.1.2.3": true,
+"10.9.9.9": true,
+"10.1.9.9": true,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": true,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": true,
+"::ffff:10.1.2.3": true,
+"fe80::1%eth0": true,
+"": false,
+"x": false
+}
+},
+{
+"mode": "narrow",
+"raw": "",
+"list": [
+"127.0.0.0/8",
+"::1/128",
+"172.16.0.0/12"
+],
+"trusted": {
+"10.1.2.3": false,
+"10.9.9.9": false,
+"10.1.9.9": false,
+"1.2.3.4": false,
+"1.2.3.5": false,
+"1.99.0.1": false,
+"203.0.113.1": false,
+"::1": true,
+"2001:db8::1": false,
+"2001:db8:1::1": false,
+"fd00::1": false,
+"::ffff:10.1.2.3": false,
+"fe80::1%eth0": false,
+"": false,
+"x": false
+}
+}
+]

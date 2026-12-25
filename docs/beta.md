@@ -1,32 +1,55 @@
 # Beta
 
-Beta tracks the `dev` branch, so it carries the next release before it ships. You get fixes early, and bugs get caught before they reach everyone else. Docker installs use the `:beta` image, Linux service installs follow the `dev` branch.
+::: warning The beta is version 2
+Installs on `:beta` or the beta channel get version 2 with their next update. To stay on version 1, switch to `:1` or the stable channel first, see [Stay on version 1](#stay-on-version-1).
+:::
 
----
+Version 2 is Traefik Manager as one Go program, host and agent. The pages and the API are the same, and the update needs no steps. What changes is in [From v1 to v2](upgrade-v2.md).
 
-## Switch to beta
+| Try the beta when | Stay on version 1 when |
+|---|---|
+| You can sign in to the server and change a tag back | Others depend on this Traefik and you cannot |
+| You have a copy of the config folder | You have your own `gunicorn` config file and have not read [what it means](docker.md#own-start-command) |
+
+## Image tags
+
+| Tag | Host and agent |
+|---|---|
+| `:beta` | The newest beta of version 2. Moves only when a beta is released |
+| `:2.0.0-beta.1`, and so on | One beta, never changes |
+| `:1` | The newest version 1, also after 2.0.0 is out |
+| `:latest` | The newest release: version 1 until 2.0.0 is out, then version 2 |
+| `:v1-beta` | Fixes for version 1 before their release |
+
+Every beta has [release notes](https://github.com/chr0nzz/traefik-manager/releases), marked as a pre-release.
+
+## Stay on version 1
+
+| Install | How |
+|---|---|
+| Docker, Podman, Unraid | Set the image to `ghcr.io/chr0nzz/traefik-manager:1`, pull, start again |
+| [tm](tm-cli.md) | `tm update --channel stable` |
+| Linux service by hand | `git checkout main` in the install directory, then the [update steps of version 1](https://github.com/chr0nzz/traefik-manager/blob/v1.17.1/docs/linux.md#updating) |
+
+The stable channel and `main` move to version 2 when 2.0.0 is released.
+
+## Switch to the beta
+
+Copy the config folder first (`manager.yml`, its companion files and the keys). Update Traefik Manager first, then the agents.
 
 ### With tm
-
-If the stack was installed with [tm](tm-cli.md), one command covers every install type, including the Linux service:
 
 ```bash
 tm update --channel beta
 ```
 
-`tm` remembers the channel, so a plain `tm update` keeps you where you are. `tm status` shows which channel an install is on, which is worth including in a bug report.
+It works for Docker installs and the Linux service. `tm` remembers the channel, and `tm status` shows it. See [Release channel](tm-cli.md#release-channel).
 
-::: warning Already on beta
-An install switched to beta with tm 1.16.0 or older: after updating `tm`, run `tm update --channel beta` once so the channel is saved.
+::: warning Switched to beta with tm 1.16.0 or older
+Update `tm`, then run `tm update --channel beta` once so the channel is saved.
 :::
 
-`--channel` works with `tm update` and `tm update app`. See [Release channel](tm-cli.md#release-channel).
-
-Agents are separate installs: run the same command on each agent host you want on beta.
-
-### By hand
-
-Docker, editing your `docker-compose.yml`:
+### Docker
 
 ```yaml
 image: ghcr.io/chr0nzz/traefik-manager:beta
@@ -36,61 +59,88 @@ image: ghcr.io/chr0nzz/traefik-manager:beta
 docker compose pull traefik-manager && docker compose up -d traefik-manager
 ```
 
-Agents have a `:beta` tag too (`ghcr.io/chr0nzz/traefik-manager-agent:beta`). Keep the Host and its agents on the same channel.
+### Linux service
 
-Linux service, from the install directory:
+As the user that owns the install directory:
 
 ```bash
-sudo -u traefik-manager git -C /opt/traefik-manager fetch origin dev
-sudo -u traefik-manager git -C /opt/traefik-manager checkout dev
-sudo -u traefik-manager git -C /opt/traefik-manager pull
-sudo systemctl restart traefik-manager
+cd /opt/traefik-manager
+git fetch origin dev && git checkout dev && git pull
+bash scripts/setup-assets.sh && sudo systemctl restart traefik-manager
 ```
 
-Run the git commands as the user that owns the install directory, or git refuses with a dubious ownership error and any file it writes ends up owned by root.
+Keep the old start line and the `venv` folder in the unit while you try the beta: the way back needs them. When `setup-assets.sh` stops with an error, do not restart. The running version goes on.
 
----
+### Agents
 
-## Roll back
+| Traefik Manager | Agent 1.x | Agent 2.x |
+|---|---|---|
+| 2.x | Works | Works |
+| 1.x | Works | Not supported |
+
+| Agent | Beta |
+|---|---|
+| Docker | `ghcr.io/chr0nzz/traefik-manager-agent:beta`, or `tm update --channel beta` on its machine |
+| Binary | Stays on 1.x with `tm`. By hand: `tma-linux-<arch>` from the files of the pre-release, see [Updating](agent.md#updating) |
+
+## Check it
+
+| | |
+|---|---|
+| You sign in once more | Old sessions end with the update |
+| **Settings - About** | Shows version 2 |
+| `manager.yml.before-json` in the config folder | The old settings file |
+| Routes, middlewares, agents, notifications | As before |
+
+## Back to version 1
+
+Version 1.17.2 reads everything version 2 wrote. Take the agents back first, then Traefik Manager.
 
 | Install | How |
 |---|---|
+| Docker, host and agent | Set the image to `:1`, pull, start again, on the same folders |
 | tm | `tm update --channel stable` |
-| Docker by hand | set the image back to `:latest`, then pull and up again |
-| Linux service | the same git commands with `main` in place of `dev` |
+| Linux service | [Back to version 1](linux.md#back-to-version-1) |
 
-Your `manager.yml` and backups are untouched by the switch, in either direction.
+| | |
+|---|---|
+| Kept | Routes, settings, passwords, 2FA, API keys, agents and their keys, notifications, backups. Changes made in version 2 too |
+| Not kept | Sign in once more |
+| A version older than 1.17.1 | Not tested. Go back to `:1` |
+| The settings from before the update | Stop Traefik Manager and rename `manager.yml.before-json` to `manager.yml`. Changes made since then are gone |
 
----
+You can go to version 2 again later. It makes a new copy of the old file each time.
 
-## Before you switch
+## Not in the beta
 
-`dev` is where fixes land the day they are written, so a beta image can be newer than any testing it has had:
+| | |
+|---|---|
+| umbrelOS | No beta app |
+| `tm` | `tm` 1.17 works with version 2. It still needs Python for Linux service installs |
+| Linux on arm64 and armv7 | Built, not tried on real machines. Tell us how it goes |
 
-- Take a backup first, from **Settings - Backups**, or copy your config directory
-- Expect the occasional rough edge. Anything that reaches `:latest` has been through a release
-- A new setting written by a beta may not be understood by the older `:latest` build if you roll back
-- There is no beta build of the standalone agent binary, which ships only in releases. Run the agent with Docker to put it on beta
+## Report a problem
 
----
+[Open an issue](https://github.com/chr0nzz/traefik-manager/issues/new/choose), or [start a discussion](https://github.com/chr0nzz/traefik-manager/discussions) if you are not sure that it is a bug.
 
-## Reporting
+| Please add | |
+|---|---|
+| Version | **Settings - About**, and that it is the beta |
+| What you did, what happened, what you expected | |
+| Logs from that moment | `docker compose logs traefik-manager`, or `journalctl -u traefik-manager` |
+| Does version 1 do the same? | When you know |
+| Your setup | Docker or Linux, a proxy in front, agents, OIDC provider, CrowdSec |
 
-The useful bug report says what you did, what happened, and what you expected. Beyond that:
+Remove passwords, tokens and domains you want to keep private. Report a security problem [in private](https://github.com/chr0nzz/traefik-manager/security/advisories/new).
 
-- **Logs from the moment it broke** - `docker compose logs traefik-manager` - are worth more than a description of the error
-- **Your version**, from **Settings - About**, and your channel, from `tm status`
-- **Your setup** where it is relevant: reverse proxy in front, agents, OIDC provider, CrowdSec
+## Test one fix
 
-[Open an issue](https://github.com/chr0nzz/traefik-manager/issues/new/choose), or [start a discussion](https://github.com/chr0nzz/traefik-manager/discussions) if you are unsure whether something is a bug.
+| Fix for | Image | |
+|---|---|---|
+| Version 2 | `:beta` | In the next beta |
+| Version 1 | `:v1-beta` | Before the next 1.x release |
 
----
-
-## Testing a specific fix
-
-A fix often lands on `dev` and needs confirming before release: pull `:beta` and try the exact thing that failed. That confirmation is the difference between a fix that is believed to work and one that is known to.
-
-Switching over for one test and rolling back afterwards is a perfectly good way to help.
+Switch, try what failed, tell us in the issue, and switch back if you like.
 
 ---
 
@@ -103,9 +153,3 @@ Switching over for one test and rolling back afterwards is a perfectly good way 
 Install the [TestFlight](https://apps.apple.com/app/testflight/id899247664) app, open the link and tap **Accept**. TestFlight updates the app when a new beta build is out. Send feedback from TestFlight or [open an issue](https://github.com/chr0nzz/traefik-manager-mobile/issues).
 
 To leave the beta, install [Traefik Manager from the App Store](https://apps.apple.com/us/app/traefik-manager/id6826725061).
-
----
-
-## What is in it
-
-The [release notes](https://github.com/chr0nzz/traefik-manager/releases) cover each release. For what is on `dev` right now, the [commit history](https://github.com/chr0nzz/traefik-manager/commits/dev) is the source of truth.

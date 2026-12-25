@@ -1,0 +1,42 @@
+s0	session	agent-left-broken	/api/static/config?server=a1	own text with the file and the reason
+s0	session	agent-left-down	/api/static/config?server=a1	v1 answers 500, Go says why
+s0	session	agent-left-list	/api/static/config?server=a1	v1 answers 500, Go says why
+s0	session	agent-left-number	/api/static/config?server=a1	v1 answers 500, Go says why
+s0	session	agent-left-registry	/api/static/config?server=a1	409 instead of 404
+s0	session	agent-left-text	/api/static/config?server=a1	v1 answers 500, Go says why
+s0	session	get-left-broken	/api/static/config	own text with the file and the reason
+s0	session	get-left-dir	/api/static/config	own text with the file and the reason
+s0	session	get-left-docs	/api/static/config	own text with the file and the reason
+s0	session	get-left-dup	/api/static/config	own text with the file and the reason
+s0	session	get-left-inf	/api/static/config	in the list: a number JSON cannot hold is text
+s0	session	get-left-latin1	/api/static/config	own text with the file and the reason
+s0	session	get-left-stamp	/api/static/config	in the list: a date is shown as written
+s0	session	get-left-tab	/api/static/config	own text with the file and the reason
+s0	session	get-left-template	/api/static/config	own text with the file and the reason
+s0	session	get-left-toml	/api/static/config	own text with the file and the reason
+s0	session	left-body	/api/static/section	v1 answers 500, Go says why
+s0	session	left-body	/api/static/trusted-ips/preview	v1 answers 500, Go says why
+s0	session	left-file-broken	/api/static/section	v1 answers 500, Go says why
+s0	session	left-file-broken	/api/static/trusted-ips/preview	v1 answers 500, Go says why
+s0	session	left-raw-broken	/api/static/section	v1 answers 500, Go says why
+s0	session	left-raw-broken	/api/static/trusted-ips/preview	v1 answers 500, Go says why
+s0	session	left-raw-cr	/api/static/section	the line ends stay
+s0	session	left-raw-list	/api/static/section	v1 answers 500, Go says why
+s0	session	left-raw-list	/api/static/trusted-ips/preview	v1 answers 500, Go says why
+s0	session	save-left-broken	/api/static/config	own text for the refusal
+s0	session	save-left-docs	/api/static/config	own text for the refusal
+s0	session	save-left-dup	/api/static/config	own text for the refusal
+s0	session	save-left-dyn-broken	/api/static/config	own text for the refusal
+s0	session	save-left-dyn-dup	/api/static/config	own text for the refusal
+s0	session	save-left-list	/api/static/config	v1 answers 500, Go says why
+s0	session	save-left-number	/api/static/config	v1 answers 500, Go says why
+s0	session	save-left-plugin-rename-both-names	/api/static/config	refused: raw_unsafe
+s0	session	save-left-plugin-rename-strips-comments	/api/static/config	layout of the file, same values
+s0	session	save-left-surrogate	/api/static/config	own text for the refusal
+s0	session	save-left-text-body	/api/static/config	v1 answers 500, Go says why
+s0	session	save-plugin-rename-same-file	/api/static/config	layout of the file, same values
+s0	session	too-large-save	/api/static/config	refused: too_large
+s9	session	left-relative	/api/static/config	the relative path means another file here: the recording ran in another folder
+s9	session	left-relative	/api/static/section	the relative path means another file here: the recording ran in another folder
+s9	session	left-relative	/api/static/trusted-ips/preview	the relative path means another file here: the recording ran in another folder
+s9	session	left-relative#2	/api/static/config	the relative path means another file here: the recording ran in another folder

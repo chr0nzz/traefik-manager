@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as acorn from 'acorn';
+import { maskActions } from '../page_actions.mjs';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 const KEYWORDS = {
@@ -48,13 +49,6 @@ function walkFiles(dir, suffix) {
     return out;
 }
 
-function maskJinja(text) {
-    return text.replace(/\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}|\{#[\s\S]*?#\}/g, m => {
-        const inner = m.replace(/[^\n]/g, ' ');
-        return m.startsWith('{{') ? 'null' + inner.slice(4) : inner;
-    });
-}
-
 function inlineScripts(html) {
     const blocks = [];
     const re = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
@@ -66,7 +60,7 @@ function inlineScripts(html) {
         if (type && !/javascript|module/i.test(type[1])) continue;
         const start = m.index + m[0].indexOf('>') + 1;
         const line = html.slice(0, start).split('\n').length;
-        blocks.push({ code: maskJinja(m[2]), line });
+        blocks.push({ code: maskActions(m[2]), line });
     }
     return blocks;
 }
@@ -251,7 +245,7 @@ export function run(root = ROOT) {
     for (const file of walkFiles(join(root, 'static', 'js'), '.js')) {
         extract(readFileSync(file, 'utf8'), rel(file), 0, messages, errors);
     }
-    for (const file of walkFiles(join(root, 'templates'), '.html')) {
+    for (const file of walkFiles(join(root, 'internal', 'pages', 'templates'), '.html')) {
         for (const block of inlineScripts(readFileSync(file, 'utf8'))) {
             extract(block.code, rel(file), block.line - 1, messages, errors);
         }

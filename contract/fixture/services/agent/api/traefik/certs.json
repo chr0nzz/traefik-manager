@@ -1,0 +1,21 @@
+{
+  "certs": [
+    {
+      "resolver": "le",
+      "main": "a.example.com",
+      "sans": [
+        "www.a.example.com"
+      ],
+      "not_after": "2030-01-01T00:00:00Z",
+      "source": "acme.json"
+    },
+    {
+      "resolver": "gone",
+      "main": "old.example.com",
+      "sans": [],
+      "not_after": "2030-01-01T00:00:00Z",
+      "source": "acme.json"
+    }
+  ],
+  "error": null
+}

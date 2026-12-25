@@ -1,0 +1,22 @@
+env:
+  CROWDSEC_LAPI_URL: "{{STUB}}/_/crowdsec"
+cases:
+  - name: decisions no key
+    method: GET
+    path: /api/crowdsec/decisions
+  - name: search no key
+    method: GET
+    path: /api/crowdsec/decisions/search
+  - name: alerts no key
+    method: GET
+    path: /api/crowdsec/alerts
+  - name: summary no key
+    method: GET
+    path: /api/crowdsec/summary
+  - name: add no key
+    method: POST
+    path: /api/crowdsec/decisions
+    json: {value: 203.0.113.50}
+  - name: delete no key
+    method: DELETE
+    path: /api/crowdsec/decisions/101

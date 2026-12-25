@@ -1,0 +1,108 @@
+{
+  "version": "1.17.1",
+  "image": "ghcr.io/chr0nzz/traefik-manager:1.17.1",
+  "password": "Fixture-pass-123",
+  "otp_secret": "S4HFPV3JAGVVEZ3V7PMGCFFQV3MTUCM5",
+  "steps": [
+    {
+      "step": "login temp password",
+      "status": 302,
+      "body": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/setup\">/setup</a>. If not, click the link.\n"
+    },
+    {
+      "step": "setup",
+      "status": 302,
+      "body": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/force-change-password\">/force-change-password</a>. If not, click the link.\n"
+    },
+    {
+      "step": "forced change",
+      "status": 302,
+      "body": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/\">/</a>. If not, click the link.\n"
+    },
+    {
+      "step": "login",
+      "status": 302,
+      "body": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/\">/</a>. If not, click the link.\n"
+    },
+    {
+      "step": "route http",
+      "status": 200,
+      "body": "{\"message\":\"Route web created\",\"ok\":true}\n"
+    },
+    {
+      "step": "route http second",
+      "status": 200,
+      "body": "{\"message\":\"Route app created\",\"ok\":true}\n"
+    },
+    {
+      "step": "route tcp",
+      "status": 200,
+      "body": "{\"message\":\"Route db created\",\"ok\":true}\n"
+    },
+    {
+      "step": "middleware headers",
+      "status": 200,
+      "body": "{\"message\":\"Middleware secure-headers created\",\"ok\":true}\n"
+    },
+    {
+      "step": "middleware basic auth",
+      "status": 200,
+      "body": "{\"message\":\"Middleware admin-auth created\",\"ok\":true}\n"
+    },
+    {
+      "step": "route edit with middleware",
+      "status": 200,
+      "body": "{\"message\":\"Route web updated\",\"ok\":true}\n"
+    },
+    {
+      "step": "toggle app off",
+      "status": 200,
+      "body": "{\"ok\":true}\n"
+    },
+    {
+      "step": "api key",
+      "status": 200,
+      "body": "{\"key\":\"T1b4cGM2It0rduiuknACwS2TqnxRG9GC-2pb2UlZMAE\",\"ok\":true}\n"
+    },
+    {
+      "step": "dashboard config",
+      "status": 200,
+      "body": "{\"ok\":true}\n"
+    },
+    {
+      "step": "middleware template",
+      "status": 200,
+      "body": "{\"ok\":true,\"template\":{\"id\":\"dde5d9e1-84c8-419a-b239-de43e20049c4\",\"name\":\"Fixture headers\",\"yaml\":\"headers:\\n  frameDeny: true\"}}\n"
+    },
+    {
+      "step": "agent",
+      "status": 200,
+      "body": "{\"agent\":{\"access_log_path\":\"\",\"acme_json_path\":\"\",\"acme_writable\":false,\"api_key\":\"***\",\"api_key_raw\":\"VhJudCDgz1ocWI_zbTlca3cEr_JBKm3quA0IizuEkA8\",\"backup_keep_count\":\"\",\"cert_resolver\":\"\",\"config_path\":\"/app/config\",\"created_at\":\"2026-12-23T18:49:24.608391+00:00\",\"crowdsec_api_key\":\"\",\"crowdsec_c"
+    },
+    {
+      "step": "notification channel",
+      "status": 200,
+      "body": "{\"channel\":{\"break_through\":false,\"categories\":[\"config\",\"backup\",\"security\",\"traefik\",\"certs\",\"crowdsec\",\"agent\",\"update\"],\"digest\":\"immediate\",\"enabled\":true,\"id\":\"ch_93051069\",\"kind\":\"generic\",\"min_severity\":\"info\",\"name\":\"Hook\",\"password\":\"***\",\"quiet_hours\":\"\",\"token\":\"\",\"token2\":\"\",\"url\":\"http"
+    },
+    {
+      "step": "webhook settings",
+      "status": 200,
+      "body": "{\"settings\":{\"access_log_path\":\"\",\"acme_json_path\":\"\",\"agent_api_rate_limit\":30,\"api_key_enabled\":true,\"auth_enabled\":true,\"auth_external_ack\":false,\"backup_keep_count\":0,\"cert_resolver\":\"letsencrypt\",\"crowdsec_alert_limit\":\"\",\"crowdsec_ca_cert\":\"\",\"crowdsec_client_cert\":\"\",\"crowdsec_client_key\":\"\","
+    },
+    {
+      "step": "otp setup",
+      "status": 200,
+      "body": "{\"secret\":\"S4HFPV3JAGVVEZ3V7PMGCFFQV3MTUCM5\",\"uri\":\"otpauth://totp/traefik-manager:Traefik%20Manager?secret=S4HFPV3JAGVVEZ3V7PMGCFFQV3MTUCM5&issuer=traefik-manager\"}\n"
+    },
+    {
+      "step": "otp enable",
+      "status": 200,
+      "body": "{\"success\":true}\n"
+    },
+    {
+      "step": "backup",
+      "status": 200,
+      "body": "{\"count\":1,\"names\":[\"dynamic.yml.20261223_184925.bak\"],\"success\":true}\n"
+    }
+  ]
+}

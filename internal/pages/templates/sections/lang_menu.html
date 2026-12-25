@@ -1,0 +1,75 @@
+{{define "sections/lang_menu.html#flag_or_globe"}}{{if and $.lang $.lang.Region}}<span class="tm-flag tm-lang-flag lang-link-icon" translate="no" aria-hidden="true">{{flag $.lang.Region}}</span>{{else}}<i class="ph-bold ph-globe lang-link-icon" style="color:var(--muted)"></i>{{end}}{{end}}
+{{define "sections/lang_menu.html#items"}}
+    {{if $.with_system}}
+    <a class="lang-link{{if not $.current}} active{{end}}" href="{{$.Page.LanguageHref ""}}" role="option" aria-selected="{{if not $.current}}true{{else}}false{{end}}">
+        <i class="ph-bold ph-desktop lang-link-icon" style="color:var(--muted)"></i>
+        <span class="lang-link-name">{{t "Follow system"}}</span>
+        {{if not $.current}}<i class="ph-bold ph-check" style="color:var(--blue)"></i>{{end}}
+    </a>
+    {{end}}
+    {{range $lang := $.Page.LanguageOptions}}
+    <a class="lang-link{{if eq $.current $lang.Tag}} active{{end}}" href="{{$.Page.LanguageHref $lang.Tag}}" hreflang="{{$lang.Tag}}" lang="{{$lang.Tag}}" role="option" aria-selected="{{if eq $.current $lang.Tag}}true{{else}}false{{end}}">
+        {{template "sections/lang_menu.html#flag_or_globe" (args $.Page "lang" $lang)}}
+        <span class="lang-link-name">{{$lang.Name}}</span>
+        {{if eq $.current $lang.Tag}}<i class="ph-bold ph-check" style="color:var(--blue)"></i>{{end}}
+    </a>
+    {{end}}
+{{end}}
+{{define "sections/lang_menu.html#field"}}
+{{$picked := language $.Page.LanguageOptions $.current}}
+<div class="lang-select" data-lang-menu>
+    <button type="button" class="input-field lang-select-btn" onclick="tmToggleLangLinks(this)" aria-haspopup="listbox" aria-expanded="false">
+        {{if $picked}}<span class="lang-select-cur" lang="{{$picked.Tag}}">{{template "sections/lang_menu.html#flag_or_globe" (args $.Page "lang" $picked)}}{{$picked.Name}}</span>
+        {{else}}<span class="lang-select-cur"><i class="ph-bold ph-desktop lang-link-icon" style="color:var(--muted)"></i>{{t "Follow system"}}</span>{{end}}
+        <i class="ph-bold ph-caret-down lang-select-caret"></i>
+    </button>
+    <div class="lang-select-menu" role="listbox">{{template "sections/lang_menu.html#items" (args $.Page "current" $.current "with_system" true)}}</div>
+</div>
+{{end}}
+{{define "sections/lang_menu.html#corner"}}
+{{$picked := language $.Page.LanguageOptions $.current}}
+<div class="lang-corner lang-select" data-lang-menu>
+    <button type="button" class="theme-toggle lang-corner-btn" onclick="tmToggleLangLinks(this)" title="{{t "Language"}}" aria-label="{{t "Language"}}" aria-haspopup="listbox" aria-expanded="false">
+        {{template "sections/lang_menu.html#flag_or_globe" (args $.Page "lang" $picked)}}<span translate="no">{{$.Page.HTMLLangCode}}</span>
+        <i class="ph-bold ph-caret-down lang-select-caret"></i>
+    </button>
+    <div class="lang-select-menu lang-corner-menu" role="listbox">{{template "sections/lang_menu.html#items" (args $.Page "current" $.current "with_system" false)}}</div>
+</div>
+{{end}}
+{{define "sections/lang_menu.html#script"}}
+<script>
+function tmToggleLangLinks(btn, force) {
+    const menu = btn.parentElement.querySelector('.lang-select-menu');
+    const open = force === undefined ? !menu.classList.contains('open') : force;
+    menu.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    const r = btn.getBoundingClientRect();
+    const below = window.innerHeight - r.bottom - 12;
+    const above = r.top - 12;
+    const up = below < 240 && above > below;
+    menu.classList.toggle('up', up);
+    menu.style.maxHeight = Math.max(120, Math.min(320, up ? above : below)) + 'px';
+    const active = menu.querySelector('.lang-link.active');
+    menu.scrollTop = active ? Math.max(0, active.offsetTop - (menu.clientHeight - active.offsetHeight) / 2) : 0;
+}
+document.addEventListener('click', e => {
+    document.querySelectorAll('[data-lang-menu]').forEach(wrap => {
+        if (!wrap.contains(e.target)) tmToggleLangLinks(wrap.querySelector('button'), false);
+    });
+});
+document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('[data-lang-menu]').forEach(wrap => tmToggleLangLinks(wrap.querySelector('button'), false));
+});
+</script>
+{{end}}
+{{define "sections/lang_menu.html"}}
+
+
+
+
+
+
+
+{{end}}

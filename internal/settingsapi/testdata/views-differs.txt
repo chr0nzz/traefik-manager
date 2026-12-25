@@ -1,0 +1,1576 @@
+admin-env-only	key	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+admin-env-only	key	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+admin-env-only	key	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+admin-env-only	key	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+admin-env-only	key	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+admin-env-only	key	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+admin-env-only	key	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+admin-env-only	key	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+admin-env-only	key	lang-list	/api/settings/language	v1 answers 500, Go says why
+admin-env-only	key	lang-string	/api/settings/language	v1 answers 500, Go says why
+admin-env-only	key	lang-true	/api/settings/language	v1 answers 500, Go says why
+admin-env-only	key	post-broken	/api/settings	v1 answers 500, Go says why
+admin-env-only	key	post-empty	/api/settings	v1 answers 500, Go says why
+admin-env-only	key	post-empty-list	/api/settings	v1 answers 500, Go says why
+admin-env-only	key	post-keep-bad	/api/settings	v1 answers 500, Go says why
+admin-env-only	key	post-keep-list	/api/settings	v1 answers 500, Go says why
+admin-env-only	key	post-keep-none	/api/settings	v1 answers 500, Go says why
+admin-env-only	key	post-list	/api/settings	v1 answers 500, Go says why
+admin-env-only	key	post-nul-acme	/api/settings	v1 answers 500, Go says why
+admin-env-only	key	post-nul-log	/api/settings	v1 answers 500, Go says why
+admin-env-only	key	post-nul-static	/api/settings	v1 answers 500, Go says why
+admin-env-only	key	post-null	/api/settings	v1 answers 500, Go says why
+admin-env-only	key	post-string	/api/settings	v1 answers 500, Go says why
+admin-env-only	key	post-text	/api/settings	v1 answers 500, Go says why
+admin-env-only	key	post-true	/api/settings	v1 answers 500, Go says why
+admin-env-only	key	post-zero	/api/settings	v1 answers 500, Go says why
+admin-env-only	key	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+admin-env-only	key	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+admin-env-only	key	tabs-list	/api/settings/tabs	refused: bad_request
+admin-env-only	key	tabs-string	/api/settings/tabs	refused: bad_request
+admin-env-only	key	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+admin-env-only	key	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+admin-env-only	key	theme-list	/api/settings/theme	v1 answers 500, Go says why
+admin-env-only	key	theme-string	/api/settings/theme	v1 answers 500, Go says why
+admin-env-only	key	theme-true	/api/settings/theme	v1 answers 500, Go says why
+admin-env-only	key	ui-list	/api/settings/ui	v1 answers 500, Go says why
+admin-env-only	key	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+admin-env-only	key	ui-true	/api/settings/ui	v1 answers 500, Go says why
+admin-env-only	session	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+admin-env-only	session	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+admin-env-only	session	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+admin-env-only	session	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+admin-env-only	session	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+admin-env-only	session	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+admin-env-only	session	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+admin-env-only	session	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+admin-env-only	session	lang-list	/api/settings/language	v1 answers 500, Go says why
+admin-env-only	session	lang-string	/api/settings/language	v1 answers 500, Go says why
+admin-env-only	session	lang-true	/api/settings/language	v1 answers 500, Go says why
+admin-env-only	session	post-broken	/api/settings	v1 answers 500, Go says why
+admin-env-only	session	post-empty	/api/settings	v1 answers 500, Go says why
+admin-env-only	session	post-empty-list	/api/settings	v1 answers 500, Go says why
+admin-env-only	session	post-keep-bad	/api/settings	v1 answers 500, Go says why
+admin-env-only	session	post-keep-list	/api/settings	v1 answers 500, Go says why
+admin-env-only	session	post-keep-none	/api/settings	v1 answers 500, Go says why
+admin-env-only	session	post-list	/api/settings	v1 answers 500, Go says why
+admin-env-only	session	post-nul-acme	/api/settings	v1 answers 500, Go says why
+admin-env-only	session	post-nul-log	/api/settings	v1 answers 500, Go says why
+admin-env-only	session	post-nul-static	/api/settings	v1 answers 500, Go says why
+admin-env-only	session	post-null	/api/settings	v1 answers 500, Go says why
+admin-env-only	session	post-string	/api/settings	v1 answers 500, Go says why
+admin-env-only	session	post-text	/api/settings	v1 answers 500, Go says why
+admin-env-only	session	post-true	/api/settings	v1 answers 500, Go says why
+admin-env-only	session	post-zero	/api/settings	v1 answers 500, Go says why
+admin-env-only	session	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+admin-env-only	session	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+admin-env-only	session	tabs-list	/api/settings/tabs	refused: bad_request
+admin-env-only	session	tabs-string	/api/settings/tabs	refused: bad_request
+admin-env-only	session	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+admin-env-only	session	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+admin-env-only	session	theme-list	/api/settings/theme	v1 answers 500, Go says why
+admin-env-only	session	theme-string	/api/settings/theme	v1 answers 500, Go says why
+admin-env-only	session	theme-true	/api/settings/theme	v1 answers 500, Go says why
+admin-env-only	session	ui-list	/api/settings/ui	v1 answers 500, Go says why
+admin-env-only	session	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+admin-env-only	session	ui-true	/api/settings/ui	v1 answers 500, Go says why
+authoff	key	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+authoff	key	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+authoff	key	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+authoff	key	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+authoff	key	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+authoff	key	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+authoff	key	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+authoff	key	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+authoff	key	lang-list	/api/settings/language	v1 answers 500, Go says why
+authoff	key	lang-string	/api/settings/language	v1 answers 500, Go says why
+authoff	key	lang-true	/api/settings/language	v1 answers 500, Go says why
+authoff	key	post-broken	/api/settings	v1 answers 500, Go says why
+authoff	key	post-empty	/api/settings	v1 answers 500, Go says why
+authoff	key	post-empty-list	/api/settings	v1 answers 500, Go says why
+authoff	key	post-keep-bad	/api/settings	v1 answers 500, Go says why
+authoff	key	post-keep-list	/api/settings	v1 answers 500, Go says why
+authoff	key	post-keep-none	/api/settings	v1 answers 500, Go says why
+authoff	key	post-list	/api/settings	v1 answers 500, Go says why
+authoff	key	post-nul-acme	/api/settings	v1 answers 500, Go says why
+authoff	key	post-nul-log	/api/settings	v1 answers 500, Go says why
+authoff	key	post-nul-static	/api/settings	v1 answers 500, Go says why
+authoff	key	post-null	/api/settings	v1 answers 500, Go says why
+authoff	key	post-string	/api/settings	v1 answers 500, Go says why
+authoff	key	post-text	/api/settings	v1 answers 500, Go says why
+authoff	key	post-true	/api/settings	v1 answers 500, Go says why
+authoff	key	post-zero	/api/settings	v1 answers 500, Go says why
+authoff	key	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+authoff	key	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+authoff	key	tabs-list	/api/settings/tabs	refused: bad_request
+authoff	key	tabs-string	/api/settings/tabs	refused: bad_request
+authoff	key	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+authoff	key	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+authoff	key	theme-list	/api/settings/theme	v1 answers 500, Go says why
+authoff	key	theme-string	/api/settings/theme	v1 answers 500, Go says why
+authoff	key	theme-true	/api/settings/theme	v1 answers 500, Go says why
+authoff	key	ui-list	/api/settings/ui	v1 answers 500, Go says why
+authoff	key	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+authoff	key	ui-true	/api/settings/ui	v1 answers 500, Go says why
+authoff	session	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+authoff	session	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+authoff	session	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+authoff	session	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+authoff	session	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+authoff	session	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+authoff	session	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+authoff	session	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+authoff	session	lang-list	/api/settings/language	v1 answers 500, Go says why
+authoff	session	lang-string	/api/settings/language	v1 answers 500, Go says why
+authoff	session	lang-true	/api/settings/language	v1 answers 500, Go says why
+authoff	session	post-broken	/api/settings	v1 answers 500, Go says why
+authoff	session	post-empty	/api/settings	v1 answers 500, Go says why
+authoff	session	post-empty-list	/api/settings	v1 answers 500, Go says why
+authoff	session	post-keep-bad	/api/settings	v1 answers 500, Go says why
+authoff	session	post-keep-list	/api/settings	v1 answers 500, Go says why
+authoff	session	post-keep-none	/api/settings	v1 answers 500, Go says why
+authoff	session	post-list	/api/settings	v1 answers 500, Go says why
+authoff	session	post-nul-acme	/api/settings	v1 answers 500, Go says why
+authoff	session	post-nul-log	/api/settings	v1 answers 500, Go says why
+authoff	session	post-nul-static	/api/settings	v1 answers 500, Go says why
+authoff	session	post-null	/api/settings	v1 answers 500, Go says why
+authoff	session	post-string	/api/settings	v1 answers 500, Go says why
+authoff	session	post-text	/api/settings	v1 answers 500, Go says why
+authoff	session	post-true	/api/settings	v1 answers 500, Go says why
+authoff	session	post-zero	/api/settings	v1 answers 500, Go says why
+authoff	session	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+authoff	session	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+authoff	session	tabs-list	/api/settings/tabs	refused: bad_request
+authoff	session	tabs-string	/api/settings/tabs	refused: bad_request
+authoff	session	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+authoff	session	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+authoff	session	theme-list	/api/settings/theme	v1 answers 500, Go says why
+authoff	session	theme-string	/api/settings/theme	v1 answers 500, Go says why
+authoff	session	theme-true	/api/settings/theme	v1 answers 500, Go says why
+authoff	session	ui-list	/api/settings/ui	v1 answers 500, Go says why
+authoff	session	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+authoff	session	ui-true	/api/settings/ui	v1 answers 500, Go says why
+cred-urls	key	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+cred-urls	key	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+cred-urls	key	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+cred-urls	key	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+cred-urls	key	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+cred-urls	key	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+cred-urls	key	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+cred-urls	key	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+cred-urls	key	lang-list	/api/settings/language	v1 answers 500, Go says why
+cred-urls	key	lang-string	/api/settings/language	v1 answers 500, Go says why
+cred-urls	key	lang-true	/api/settings/language	v1 answers 500, Go says why
+cred-urls	key	post-broken	/api/settings	v1 answers 500, Go says why
+cred-urls	key	post-empty	/api/settings	v1 answers 500, Go says why
+cred-urls	key	post-empty-list	/api/settings	v1 answers 500, Go says why
+cred-urls	key	post-keep-bad	/api/settings	v1 answers 500, Go says why
+cred-urls	key	post-keep-list	/api/settings	v1 answers 500, Go says why
+cred-urls	key	post-keep-none	/api/settings	v1 answers 500, Go says why
+cred-urls	key	post-list	/api/settings	v1 answers 500, Go says why
+cred-urls	key	post-nul-acme	/api/settings	v1 answers 500, Go says why
+cred-urls	key	post-nul-log	/api/settings	v1 answers 500, Go says why
+cred-urls	key	post-nul-static	/api/settings	v1 answers 500, Go says why
+cred-urls	key	post-null	/api/settings	v1 answers 500, Go says why
+cred-urls	key	post-string	/api/settings	v1 answers 500, Go says why
+cred-urls	key	post-text	/api/settings	v1 answers 500, Go says why
+cred-urls	key	post-true	/api/settings	v1 answers 500, Go says why
+cred-urls	key	post-zero	/api/settings	v1 answers 500, Go says why
+cred-urls	key	t-bool	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+cred-urls	key	t-empty-body	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+cred-urls	key	t-float	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+cred-urls	key	t-html	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+cred-urls	key	t-int	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+cred-urls	key	t-list	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+cred-urls	key	t-list-body	/api/settings/test-connection	v1 answers 500, Go says why
+cred-urls	key	t-null	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+cred-urls	key	t-spaces	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+cred-urls	key	t-str	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+cred-urls	key	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+cred-urls	key	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+cred-urls	key	tabs-list	/api/settings/tabs	refused: bad_request
+cred-urls	key	tabs-string	/api/settings/tabs	refused: bad_request
+cred-urls	key	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+cred-urls	key	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+cred-urls	key	theme-list	/api/settings/theme	v1 answers 500, Go says why
+cred-urls	key	theme-string	/api/settings/theme	v1 answers 500, Go says why
+cred-urls	key	theme-true	/api/settings/theme	v1 answers 500, Go says why
+cred-urls	key	ui-list	/api/settings/ui	v1 answers 500, Go says why
+cred-urls	key	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+cred-urls	key	ui-true	/api/settings/ui	v1 answers 500, Go says why
+cred-urls	key	w-list	/api/settings/webhook-test	v1 answers 500, Go says why
+cred-urls	session	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+cred-urls	session	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+cred-urls	session	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+cred-urls	session	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+cred-urls	session	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+cred-urls	session	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+cred-urls	session	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+cred-urls	session	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+cred-urls	session	lang-list	/api/settings/language	v1 answers 500, Go says why
+cred-urls	session	lang-string	/api/settings/language	v1 answers 500, Go says why
+cred-urls	session	lang-true	/api/settings/language	v1 answers 500, Go says why
+cred-urls	session	post-broken	/api/settings	v1 answers 500, Go says why
+cred-urls	session	post-empty	/api/settings	v1 answers 500, Go says why
+cred-urls	session	post-empty-list	/api/settings	v1 answers 500, Go says why
+cred-urls	session	post-keep-bad	/api/settings	v1 answers 500, Go says why
+cred-urls	session	post-keep-list	/api/settings	v1 answers 500, Go says why
+cred-urls	session	post-keep-none	/api/settings	v1 answers 500, Go says why
+cred-urls	session	post-list	/api/settings	v1 answers 500, Go says why
+cred-urls	session	post-nul-acme	/api/settings	v1 answers 500, Go says why
+cred-urls	session	post-nul-log	/api/settings	v1 answers 500, Go says why
+cred-urls	session	post-nul-static	/api/settings	v1 answers 500, Go says why
+cred-urls	session	post-null	/api/settings	v1 answers 500, Go says why
+cred-urls	session	post-string	/api/settings	v1 answers 500, Go says why
+cred-urls	session	post-text	/api/settings	v1 answers 500, Go says why
+cred-urls	session	post-true	/api/settings	v1 answers 500, Go says why
+cred-urls	session	post-zero	/api/settings	v1 answers 500, Go says why
+cred-urls	session	t-bool	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+cred-urls	session	t-empty-body	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+cred-urls	session	t-float	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+cred-urls	session	t-html	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+cred-urls	session	t-int	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+cred-urls	session	t-list	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+cred-urls	session	t-list-body	/api/settings/test-connection	v1 answers 500, Go says why
+cred-urls	session	t-null	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+cred-urls	session	t-spaces	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+cred-urls	session	t-str	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+cred-urls	session	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+cred-urls	session	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+cred-urls	session	tabs-list	/api/settings/tabs	refused: bad_request
+cred-urls	session	tabs-string	/api/settings/tabs	refused: bad_request
+cred-urls	session	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+cred-urls	session	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+cred-urls	session	theme-list	/api/settings/theme	v1 answers 500, Go says why
+cred-urls	session	theme-string	/api/settings/theme	v1 answers 500, Go says why
+cred-urls	session	theme-true	/api/settings/theme	v1 answers 500, Go says why
+cred-urls	session	ui-list	/api/settings/ui	v1 answers 500, Go says why
+cred-urls	session	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+cred-urls	session	ui-true	/api/settings/ui	v1 answers 500, Go says why
+cred-urls	session	w-list	/api/settings/webhook-test	v1 answers 500, Go says why
+cs-cert	key	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+cs-cert	key	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-cert	key	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-cert	key	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-cert	key	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-cert	key	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-cert	key	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-cert	key	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-cert	key	lang-list	/api/settings/language	v1 answers 500, Go says why
+cs-cert	key	lang-string	/api/settings/language	v1 answers 500, Go says why
+cs-cert	key	lang-true	/api/settings/language	v1 answers 500, Go says why
+cs-cert	key	post-broken	/api/settings	v1 answers 500, Go says why
+cs-cert	key	post-empty	/api/settings	v1 answers 500, Go says why
+cs-cert	key	post-empty-list	/api/settings	v1 answers 500, Go says why
+cs-cert	key	post-keep-bad	/api/settings	v1 answers 500, Go says why
+cs-cert	key	post-keep-list	/api/settings	v1 answers 500, Go says why
+cs-cert	key	post-keep-none	/api/settings	v1 answers 500, Go says why
+cs-cert	key	post-list	/api/settings	v1 answers 500, Go says why
+cs-cert	key	post-nul-acme	/api/settings	v1 answers 500, Go says why
+cs-cert	key	post-nul-log	/api/settings	v1 answers 500, Go says why
+cs-cert	key	post-nul-static	/api/settings	v1 answers 500, Go says why
+cs-cert	key	post-null	/api/settings	v1 answers 500, Go says why
+cs-cert	key	post-string	/api/settings	v1 answers 500, Go says why
+cs-cert	key	post-text	/api/settings	v1 answers 500, Go says why
+cs-cert	key	post-true	/api/settings	v1 answers 500, Go says why
+cs-cert	key	post-zero	/api/settings	v1 answers 500, Go says why
+cs-cert	key	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+cs-cert	key	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+cs-cert	key	tabs-list	/api/settings/tabs	refused: bad_request
+cs-cert	key	tabs-string	/api/settings/tabs	refused: bad_request
+cs-cert	key	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+cs-cert	key	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+cs-cert	key	theme-list	/api/settings/theme	v1 answers 500, Go says why
+cs-cert	key	theme-string	/api/settings/theme	v1 answers 500, Go says why
+cs-cert	key	theme-true	/api/settings/theme	v1 answers 500, Go says why
+cs-cert	key	ui-list	/api/settings/ui	v1 answers 500, Go says why
+cs-cert	key	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+cs-cert	key	ui-true	/api/settings/ui	v1 answers 500, Go says why
+cs-cert	session	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+cs-cert	session	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-cert	session	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-cert	session	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-cert	session	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-cert	session	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-cert	session	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-cert	session	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-cert	session	lang-list	/api/settings/language	v1 answers 500, Go says why
+cs-cert	session	lang-string	/api/settings/language	v1 answers 500, Go says why
+cs-cert	session	lang-true	/api/settings/language	v1 answers 500, Go says why
+cs-cert	session	post-broken	/api/settings	v1 answers 500, Go says why
+cs-cert	session	post-empty	/api/settings	v1 answers 500, Go says why
+cs-cert	session	post-empty-list	/api/settings	v1 answers 500, Go says why
+cs-cert	session	post-keep-bad	/api/settings	v1 answers 500, Go says why
+cs-cert	session	post-keep-list	/api/settings	v1 answers 500, Go says why
+cs-cert	session	post-keep-none	/api/settings	v1 answers 500, Go says why
+cs-cert	session	post-list	/api/settings	v1 answers 500, Go says why
+cs-cert	session	post-nul-acme	/api/settings	v1 answers 500, Go says why
+cs-cert	session	post-nul-log	/api/settings	v1 answers 500, Go says why
+cs-cert	session	post-nul-static	/api/settings	v1 answers 500, Go says why
+cs-cert	session	post-null	/api/settings	v1 answers 500, Go says why
+cs-cert	session	post-string	/api/settings	v1 answers 500, Go says why
+cs-cert	session	post-text	/api/settings	v1 answers 500, Go says why
+cs-cert	session	post-true	/api/settings	v1 answers 500, Go says why
+cs-cert	session	post-zero	/api/settings	v1 answers 500, Go says why
+cs-cert	session	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+cs-cert	session	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+cs-cert	session	tabs-list	/api/settings/tabs	refused: bad_request
+cs-cert	session	tabs-string	/api/settings/tabs	refused: bad_request
+cs-cert	session	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+cs-cert	session	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+cs-cert	session	theme-list	/api/settings/theme	v1 answers 500, Go says why
+cs-cert	session	theme-string	/api/settings/theme	v1 answers 500, Go says why
+cs-cert	session	theme-true	/api/settings/theme	v1 answers 500, Go says why
+cs-cert	session	ui-list	/api/settings/ui	v1 answers 500, Go says why
+cs-cert	session	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+cs-cert	session	ui-true	/api/settings/ui	v1 answers 500, Go says why
+cs-env	key	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+cs-env	key	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-env	key	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-env	key	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-env	key	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-env	key	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-env	key	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-env	key	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-env	key	lang-list	/api/settings/language	v1 answers 500, Go says why
+cs-env	key	lang-string	/api/settings/language	v1 answers 500, Go says why
+cs-env	key	lang-true	/api/settings/language	v1 answers 500, Go says why
+cs-env	key	post-broken	/api/settings	v1 answers 500, Go says why
+cs-env	key	post-empty	/api/settings	v1 answers 500, Go says why
+cs-env	key	post-empty-list	/api/settings	v1 answers 500, Go says why
+cs-env	key	post-keep-bad	/api/settings	v1 answers 500, Go says why
+cs-env	key	post-keep-list	/api/settings	v1 answers 500, Go says why
+cs-env	key	post-keep-none	/api/settings	v1 answers 500, Go says why
+cs-env	key	post-list	/api/settings	v1 answers 500, Go says why
+cs-env	key	post-nul-acme	/api/settings	v1 answers 500, Go says why
+cs-env	key	post-nul-log	/api/settings	v1 answers 500, Go says why
+cs-env	key	post-nul-static	/api/settings	v1 answers 500, Go says why
+cs-env	key	post-null	/api/settings	v1 answers 500, Go says why
+cs-env	key	post-string	/api/settings	v1 answers 500, Go says why
+cs-env	key	post-text	/api/settings	v1 answers 500, Go says why
+cs-env	key	post-true	/api/settings	v1 answers 500, Go says why
+cs-env	key	post-zero	/api/settings	v1 answers 500, Go says why
+cs-env	key	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+cs-env	key	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+cs-env	key	tabs-list	/api/settings/tabs	refused: bad_request
+cs-env	key	tabs-string	/api/settings/tabs	refused: bad_request
+cs-env	key	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+cs-env	key	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+cs-env	key	theme-list	/api/settings/theme	v1 answers 500, Go says why
+cs-env	key	theme-string	/api/settings/theme	v1 answers 500, Go says why
+cs-env	key	theme-true	/api/settings/theme	v1 answers 500, Go says why
+cs-env	key	ui-list	/api/settings/ui	v1 answers 500, Go says why
+cs-env	key	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+cs-env	key	ui-true	/api/settings/ui	v1 answers 500, Go says why
+cs-env	session	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+cs-env	session	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-env	session	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-env	session	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-env	session	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-env	session	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-env	session	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-env	session	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-env	session	lang-list	/api/settings/language	v1 answers 500, Go says why
+cs-env	session	lang-string	/api/settings/language	v1 answers 500, Go says why
+cs-env	session	lang-true	/api/settings/language	v1 answers 500, Go says why
+cs-env	session	post-broken	/api/settings	v1 answers 500, Go says why
+cs-env	session	post-empty	/api/settings	v1 answers 500, Go says why
+cs-env	session	post-empty-list	/api/settings	v1 answers 500, Go says why
+cs-env	session	post-keep-bad	/api/settings	v1 answers 500, Go says why
+cs-env	session	post-keep-list	/api/settings	v1 answers 500, Go says why
+cs-env	session	post-keep-none	/api/settings	v1 answers 500, Go says why
+cs-env	session	post-list	/api/settings	v1 answers 500, Go says why
+cs-env	session	post-nul-acme	/api/settings	v1 answers 500, Go says why
+cs-env	session	post-nul-log	/api/settings	v1 answers 500, Go says why
+cs-env	session	post-nul-static	/api/settings	v1 answers 500, Go says why
+cs-env	session	post-null	/api/settings	v1 answers 500, Go says why
+cs-env	session	post-string	/api/settings	v1 answers 500, Go says why
+cs-env	session	post-text	/api/settings	v1 answers 500, Go says why
+cs-env	session	post-true	/api/settings	v1 answers 500, Go says why
+cs-env	session	post-zero	/api/settings	v1 answers 500, Go says why
+cs-env	session	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+cs-env	session	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+cs-env	session	tabs-list	/api/settings/tabs	refused: bad_request
+cs-env	session	tabs-string	/api/settings/tabs	refused: bad_request
+cs-env	session	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+cs-env	session	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+cs-env	session	theme-list	/api/settings/theme	v1 answers 500, Go says why
+cs-env	session	theme-string	/api/settings/theme	v1 answers 500, Go says why
+cs-env	session	theme-true	/api/settings/theme	v1 answers 500, Go says why
+cs-env	session	ui-list	/api/settings/ui	v1 answers 500, Go says why
+cs-env	session	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+cs-env	session	ui-true	/api/settings/ui	v1 answers 500, Go says why
+cs-envkey	key	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+cs-envkey	key	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envkey	key	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envkey	key	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envkey	key	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envkey	key	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envkey	key	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envkey	key	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envkey	key	lang-list	/api/settings/language	v1 answers 500, Go says why
+cs-envkey	key	lang-string	/api/settings/language	v1 answers 500, Go says why
+cs-envkey	key	lang-true	/api/settings/language	v1 answers 500, Go says why
+cs-envkey	key	post-broken	/api/settings	v1 answers 500, Go says why
+cs-envkey	key	post-empty	/api/settings	v1 answers 500, Go says why
+cs-envkey	key	post-empty-list	/api/settings	v1 answers 500, Go says why
+cs-envkey	key	post-keep-bad	/api/settings	v1 answers 500, Go says why
+cs-envkey	key	post-keep-list	/api/settings	v1 answers 500, Go says why
+cs-envkey	key	post-keep-none	/api/settings	v1 answers 500, Go says why
+cs-envkey	key	post-list	/api/settings	v1 answers 500, Go says why
+cs-envkey	key	post-nul-acme	/api/settings	v1 answers 500, Go says why
+cs-envkey	key	post-nul-log	/api/settings	v1 answers 500, Go says why
+cs-envkey	key	post-nul-static	/api/settings	v1 answers 500, Go says why
+cs-envkey	key	post-null	/api/settings	v1 answers 500, Go says why
+cs-envkey	key	post-string	/api/settings	v1 answers 500, Go says why
+cs-envkey	key	post-text	/api/settings	v1 answers 500, Go says why
+cs-envkey	key	post-true	/api/settings	v1 answers 500, Go says why
+cs-envkey	key	post-zero	/api/settings	v1 answers 500, Go says why
+cs-envkey	key	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+cs-envkey	key	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+cs-envkey	key	tabs-list	/api/settings/tabs	refused: bad_request
+cs-envkey	key	tabs-string	/api/settings/tabs	refused: bad_request
+cs-envkey	key	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+cs-envkey	key	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+cs-envkey	key	theme-list	/api/settings/theme	v1 answers 500, Go says why
+cs-envkey	key	theme-string	/api/settings/theme	v1 answers 500, Go says why
+cs-envkey	key	theme-true	/api/settings/theme	v1 answers 500, Go says why
+cs-envkey	key	ui-list	/api/settings/ui	v1 answers 500, Go says why
+cs-envkey	key	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+cs-envkey	key	ui-true	/api/settings/ui	v1 answers 500, Go says why
+cs-envkey	session	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+cs-envkey	session	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envkey	session	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envkey	session	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envkey	session	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envkey	session	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envkey	session	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envkey	session	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envkey	session	lang-list	/api/settings/language	v1 answers 500, Go says why
+cs-envkey	session	lang-string	/api/settings/language	v1 answers 500, Go says why
+cs-envkey	session	lang-true	/api/settings/language	v1 answers 500, Go says why
+cs-envkey	session	post-broken	/api/settings	v1 answers 500, Go says why
+cs-envkey	session	post-empty	/api/settings	v1 answers 500, Go says why
+cs-envkey	session	post-empty-list	/api/settings	v1 answers 500, Go says why
+cs-envkey	session	post-keep-bad	/api/settings	v1 answers 500, Go says why
+cs-envkey	session	post-keep-list	/api/settings	v1 answers 500, Go says why
+cs-envkey	session	post-keep-none	/api/settings	v1 answers 500, Go says why
+cs-envkey	session	post-list	/api/settings	v1 answers 500, Go says why
+cs-envkey	session	post-nul-acme	/api/settings	v1 answers 500, Go says why
+cs-envkey	session	post-nul-log	/api/settings	v1 answers 500, Go says why
+cs-envkey	session	post-nul-static	/api/settings	v1 answers 500, Go says why
+cs-envkey	session	post-null	/api/settings	v1 answers 500, Go says why
+cs-envkey	session	post-string	/api/settings	v1 answers 500, Go says why
+cs-envkey	session	post-text	/api/settings	v1 answers 500, Go says why
+cs-envkey	session	post-true	/api/settings	v1 answers 500, Go says why
+cs-envkey	session	post-zero	/api/settings	v1 answers 500, Go says why
+cs-envkey	session	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+cs-envkey	session	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+cs-envkey	session	tabs-list	/api/settings/tabs	refused: bad_request
+cs-envkey	session	tabs-string	/api/settings/tabs	refused: bad_request
+cs-envkey	session	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+cs-envkey	session	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+cs-envkey	session	theme-list	/api/settings/theme	v1 answers 500, Go says why
+cs-envkey	session	theme-string	/api/settings/theme	v1 answers 500, Go says why
+cs-envkey	session	theme-true	/api/settings/theme	v1 answers 500, Go says why
+cs-envkey	session	ui-list	/api/settings/ui	v1 answers 500, Go says why
+cs-envkey	session	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+cs-envkey	session	ui-true	/api/settings/ui	v1 answers 500, Go says why
+cs-envmp	key	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+cs-envmp	key	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envmp	key	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envmp	key	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envmp	key	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envmp	key	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envmp	key	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envmp	key	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envmp	key	lang-list	/api/settings/language	v1 answers 500, Go says why
+cs-envmp	key	lang-string	/api/settings/language	v1 answers 500, Go says why
+cs-envmp	key	lang-true	/api/settings/language	v1 answers 500, Go says why
+cs-envmp	key	post-broken	/api/settings	v1 answers 500, Go says why
+cs-envmp	key	post-empty	/api/settings	v1 answers 500, Go says why
+cs-envmp	key	post-empty-list	/api/settings	v1 answers 500, Go says why
+cs-envmp	key	post-keep-bad	/api/settings	v1 answers 500, Go says why
+cs-envmp	key	post-keep-list	/api/settings	v1 answers 500, Go says why
+cs-envmp	key	post-keep-none	/api/settings	v1 answers 500, Go says why
+cs-envmp	key	post-list	/api/settings	v1 answers 500, Go says why
+cs-envmp	key	post-nul-acme	/api/settings	v1 answers 500, Go says why
+cs-envmp	key	post-nul-log	/api/settings	v1 answers 500, Go says why
+cs-envmp	key	post-nul-static	/api/settings	v1 answers 500, Go says why
+cs-envmp	key	post-null	/api/settings	v1 answers 500, Go says why
+cs-envmp	key	post-string	/api/settings	v1 answers 500, Go says why
+cs-envmp	key	post-text	/api/settings	v1 answers 500, Go says why
+cs-envmp	key	post-true	/api/settings	v1 answers 500, Go says why
+cs-envmp	key	post-zero	/api/settings	v1 answers 500, Go says why
+cs-envmp	key	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+cs-envmp	key	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+cs-envmp	key	tabs-list	/api/settings/tabs	refused: bad_request
+cs-envmp	key	tabs-string	/api/settings/tabs	refused: bad_request
+cs-envmp	key	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+cs-envmp	key	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+cs-envmp	key	theme-list	/api/settings/theme	v1 answers 500, Go says why
+cs-envmp	key	theme-string	/api/settings/theme	v1 answers 500, Go says why
+cs-envmp	key	theme-true	/api/settings/theme	v1 answers 500, Go says why
+cs-envmp	key	ui-list	/api/settings/ui	v1 answers 500, Go says why
+cs-envmp	key	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+cs-envmp	key	ui-true	/api/settings/ui	v1 answers 500, Go says why
+cs-envmp	session	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+cs-envmp	session	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envmp	session	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envmp	session	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envmp	session	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envmp	session	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envmp	session	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envmp	session	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-envmp	session	lang-list	/api/settings/language	v1 answers 500, Go says why
+cs-envmp	session	lang-string	/api/settings/language	v1 answers 500, Go says why
+cs-envmp	session	lang-true	/api/settings/language	v1 answers 500, Go says why
+cs-envmp	session	post-broken	/api/settings	v1 answers 500, Go says why
+cs-envmp	session	post-empty	/api/settings	v1 answers 500, Go says why
+cs-envmp	session	post-empty-list	/api/settings	v1 answers 500, Go says why
+cs-envmp	session	post-keep-bad	/api/settings	v1 answers 500, Go says why
+cs-envmp	session	post-keep-list	/api/settings	v1 answers 500, Go says why
+cs-envmp	session	post-keep-none	/api/settings	v1 answers 500, Go says why
+cs-envmp	session	post-list	/api/settings	v1 answers 500, Go says why
+cs-envmp	session	post-nul-acme	/api/settings	v1 answers 500, Go says why
+cs-envmp	session	post-nul-log	/api/settings	v1 answers 500, Go says why
+cs-envmp	session	post-nul-static	/api/settings	v1 answers 500, Go says why
+cs-envmp	session	post-null	/api/settings	v1 answers 500, Go says why
+cs-envmp	session	post-string	/api/settings	v1 answers 500, Go says why
+cs-envmp	session	post-text	/api/settings	v1 answers 500, Go says why
+cs-envmp	session	post-true	/api/settings	v1 answers 500, Go says why
+cs-envmp	session	post-zero	/api/settings	v1 answers 500, Go says why
+cs-envmp	session	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+cs-envmp	session	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+cs-envmp	session	tabs-list	/api/settings/tabs	refused: bad_request
+cs-envmp	session	tabs-string	/api/settings/tabs	refused: bad_request
+cs-envmp	session	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+cs-envmp	session	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+cs-envmp	session	theme-list	/api/settings/theme	v1 answers 500, Go says why
+cs-envmp	session	theme-string	/api/settings/theme	v1 answers 500, Go says why
+cs-envmp	session	theme-true	/api/settings/theme	v1 answers 500, Go says why
+cs-envmp	session	ui-list	/api/settings/ui	v1 answers 500, Go says why
+cs-envmp	session	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+cs-envmp	session	ui-true	/api/settings/ui	v1 answers 500, Go says why
+cs-half	key	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+cs-half	key	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-half	key	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-half	key	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-half	key	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-half	key	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-half	key	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-half	key	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-half	key	lang-list	/api/settings/language	v1 answers 500, Go says why
+cs-half	key	lang-string	/api/settings/language	v1 answers 500, Go says why
+cs-half	key	lang-true	/api/settings/language	v1 answers 500, Go says why
+cs-half	key	post-broken	/api/settings	v1 answers 500, Go says why
+cs-half	key	post-empty	/api/settings	v1 answers 500, Go says why
+cs-half	key	post-empty-list	/api/settings	v1 answers 500, Go says why
+cs-half	key	post-keep-bad	/api/settings	v1 answers 500, Go says why
+cs-half	key	post-keep-list	/api/settings	v1 answers 500, Go says why
+cs-half	key	post-keep-none	/api/settings	v1 answers 500, Go says why
+cs-half	key	post-list	/api/settings	v1 answers 500, Go says why
+cs-half	key	post-nul-acme	/api/settings	v1 answers 500, Go says why
+cs-half	key	post-nul-log	/api/settings	v1 answers 500, Go says why
+cs-half	key	post-nul-static	/api/settings	v1 answers 500, Go says why
+cs-half	key	post-null	/api/settings	v1 answers 500, Go says why
+cs-half	key	post-string	/api/settings	v1 answers 500, Go says why
+cs-half	key	post-text	/api/settings	v1 answers 500, Go says why
+cs-half	key	post-true	/api/settings	v1 answers 500, Go says why
+cs-half	key	post-zero	/api/settings	v1 answers 500, Go says why
+cs-half	key	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+cs-half	key	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+cs-half	key	tabs-list	/api/settings/tabs	refused: bad_request
+cs-half	key	tabs-string	/api/settings/tabs	refused: bad_request
+cs-half	key	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+cs-half	key	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+cs-half	key	theme-list	/api/settings/theme	v1 answers 500, Go says why
+cs-half	key	theme-string	/api/settings/theme	v1 answers 500, Go says why
+cs-half	key	theme-true	/api/settings/theme	v1 answers 500, Go says why
+cs-half	key	ui-list	/api/settings/ui	v1 answers 500, Go says why
+cs-half	key	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+cs-half	key	ui-true	/api/settings/ui	v1 answers 500, Go says why
+cs-half	session	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+cs-half	session	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-half	session	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-half	session	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-half	session	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-half	session	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-half	session	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-half	session	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+cs-half	session	lang-list	/api/settings/language	v1 answers 500, Go says why
+cs-half	session	lang-string	/api/settings/language	v1 answers 500, Go says why
+cs-half	session	lang-true	/api/settings/language	v1 answers 500, Go says why
+cs-half	session	post-broken	/api/settings	v1 answers 500, Go says why
+cs-half	session	post-empty	/api/settings	v1 answers 500, Go says why
+cs-half	session	post-empty-list	/api/settings	v1 answers 500, Go says why
+cs-half	session	post-keep-bad	/api/settings	v1 answers 500, Go says why
+cs-half	session	post-keep-list	/api/settings	v1 answers 500, Go says why
+cs-half	session	post-keep-none	/api/settings	v1 answers 500, Go says why
+cs-half	session	post-list	/api/settings	v1 answers 500, Go says why
+cs-half	session	post-nul-acme	/api/settings	v1 answers 500, Go says why
+cs-half	session	post-nul-log	/api/settings	v1 answers 500, Go says why
+cs-half	session	post-nul-static	/api/settings	v1 answers 500, Go says why
+cs-half	session	post-null	/api/settings	v1 answers 500, Go says why
+cs-half	session	post-string	/api/settings	v1 answers 500, Go says why
+cs-half	session	post-text	/api/settings	v1 answers 500, Go says why
+cs-half	session	post-true	/api/settings	v1 answers 500, Go says why
+cs-half	session	post-zero	/api/settings	v1 answers 500, Go says why
+cs-half	session	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+cs-half	session	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+cs-half	session	tabs-list	/api/settings/tabs	refused: bad_request
+cs-half	session	tabs-string	/api/settings/tabs	refused: bad_request
+cs-half	session	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+cs-half	session	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+cs-half	session	theme-list	/api/settings/theme	v1 answers 500, Go says why
+cs-half	session	theme-string	/api/settings/theme	v1 answers 500, Go says why
+cs-half	session	theme-true	/api/settings/theme	v1 answers 500, Go says why
+cs-half	session	ui-list	/api/settings/ui	v1 answers 500, Go says why
+cs-half	session	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+cs-half	session	ui-true	/api/settings/ui	v1 answers 500, Go says why
+env-steps	key	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+env-steps	key	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+env-steps	key	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+env-steps	key	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+env-steps	key	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+env-steps	key	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+env-steps	key	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+env-steps	key	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+env-steps	key	lang-list	/api/settings/language	v1 answers 500, Go says why
+env-steps	key	lang-string	/api/settings/language	v1 answers 500, Go says why
+env-steps	key	lang-true	/api/settings/language	v1 answers 500, Go says why
+env-steps	key	post-broken	/api/settings	v1 answers 500, Go says why
+env-steps	key	post-empty	/api/settings	v1 answers 500, Go says why
+env-steps	key	post-empty-list	/api/settings	v1 answers 500, Go says why
+env-steps	key	post-keep-bad	/api/settings	v1 answers 500, Go says why
+env-steps	key	post-keep-list	/api/settings	v1 answers 500, Go says why
+env-steps	key	post-keep-none	/api/settings	v1 answers 500, Go says why
+env-steps	key	post-list	/api/settings	v1 answers 500, Go says why
+env-steps	key	post-nul-acme	/api/settings	v1 answers 500, Go says why
+env-steps	key	post-nul-log	/api/settings	v1 answers 500, Go says why
+env-steps	key	post-nul-static	/api/settings	v1 answers 500, Go says why
+env-steps	key	post-null	/api/settings	v1 answers 500, Go says why
+env-steps	key	post-string	/api/settings	v1 answers 500, Go says why
+env-steps	key	post-text	/api/settings	v1 answers 500, Go says why
+env-steps	key	post-true	/api/settings	v1 answers 500, Go says why
+env-steps	key	post-zero	/api/settings	v1 answers 500, Go says why
+env-steps	key	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+env-steps	key	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+env-steps	key	tabs-list	/api/settings/tabs	refused: bad_request
+env-steps	key	tabs-string	/api/settings/tabs	refused: bad_request
+env-steps	key	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+env-steps	key	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+env-steps	key	theme-list	/api/settings/theme	v1 answers 500, Go says why
+env-steps	key	theme-string	/api/settings/theme	v1 answers 500, Go says why
+env-steps	key	theme-true	/api/settings/theme	v1 answers 500, Go says why
+env-steps	key	ui-list	/api/settings/ui	v1 answers 500, Go says why
+env-steps	key	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+env-steps	key	ui-true	/api/settings/ui	v1 answers 500, Go says why
+env-steps	session	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+env-steps	session	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+env-steps	session	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+env-steps	session	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+env-steps	session	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+env-steps	session	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+env-steps	session	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+env-steps	session	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+env-steps	session	lang-list	/api/settings/language	v1 answers 500, Go says why
+env-steps	session	lang-string	/api/settings/language	v1 answers 500, Go says why
+env-steps	session	lang-true	/api/settings/language	v1 answers 500, Go says why
+env-steps	session	post-broken	/api/settings	v1 answers 500, Go says why
+env-steps	session	post-empty	/api/settings	v1 answers 500, Go says why
+env-steps	session	post-empty-list	/api/settings	v1 answers 500, Go says why
+env-steps	session	post-keep-bad	/api/settings	v1 answers 500, Go says why
+env-steps	session	post-keep-list	/api/settings	v1 answers 500, Go says why
+env-steps	session	post-keep-none	/api/settings	v1 answers 500, Go says why
+env-steps	session	post-list	/api/settings	v1 answers 500, Go says why
+env-steps	session	post-nul-acme	/api/settings	v1 answers 500, Go says why
+env-steps	session	post-nul-log	/api/settings	v1 answers 500, Go says why
+env-steps	session	post-nul-static	/api/settings	v1 answers 500, Go says why
+env-steps	session	post-null	/api/settings	v1 answers 500, Go says why
+env-steps	session	post-string	/api/settings	v1 answers 500, Go says why
+env-steps	session	post-text	/api/settings	v1 answers 500, Go says why
+env-steps	session	post-true	/api/settings	v1 answers 500, Go says why
+env-steps	session	post-zero	/api/settings	v1 answers 500, Go says why
+env-steps	session	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+env-steps	session	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+env-steps	session	tabs-list	/api/settings/tabs	refused: bad_request
+env-steps	session	tabs-string	/api/settings/tabs	refused: bad_request
+env-steps	session	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+env-steps	session	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+env-steps	session	theme-list	/api/settings/theme	v1 answers 500, Go says why
+env-steps	session	theme-string	/api/settings/theme	v1 answers 500, Go says why
+env-steps	session	theme-true	/api/settings/theme	v1 answers 500, Go says why
+env-steps	session	ui-list	/api/settings/ui	v1 answers 500, Go says why
+env-steps	session	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+env-steps	session	ui-true	/api/settings/ui	v1 answers 500, Go says why
+hook	key	t-bool	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+hook	key	t-empty-body	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+hook	key	t-float	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+hook	key	t-html	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+hook	key	t-int	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+hook	key	t-list	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+hook	key	t-list-body	/api/settings/test-connection	v1 answers 500, Go says why
+hook	key	t-null	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+hook	key	t-spaces	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+hook	key	t-str	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+hook	key	w-list	/api/settings/webhook-test	v1 answers 500, Go says why
+hook	session	t-bool	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+hook	session	t-empty-body	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+hook	session	t-float	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+hook	session	t-html	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+hook	session	t-int	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+hook	session	t-list	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+hook	session	t-list-body	/api/settings/test-connection	v1 answers 500, Go says why
+hook	session	t-null	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+hook	session	t-spaces	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+hook	session	t-str	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+hook	session	w-list	/api/settings/webhook-test	v1 answers 500, Go says why
+insecure	key	t-bool	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure	key	t-empty-body	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure	key	t-float	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure	key	t-html	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure	key	t-int	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure	key	t-list	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure	key	t-list-body	/api/settings/test-connection	v1 answers 500, Go says why
+insecure	key	t-null	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure	key	t-spaces	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure	key	t-str	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure	key	w-list	/api/settings/webhook-test	v1 answers 500, Go says why
+insecure	session	t-bool	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure	session	t-empty-body	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure	session	t-float	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure	session	t-html	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure	session	t-int	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure	session	t-list	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure	session	t-list-body	/api/settings/test-connection	v1 answers 500, Go says why
+insecure	session	t-null	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure	session	t-spaces	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure	session	t-str	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure	session	w-list	/api/settings/webhook-test	v1 answers 500, Go says why
+insecure-off	key	t-bool	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure-off	key	t-empty-body	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure-off	key	t-float	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure-off	key	t-html	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure-off	key	t-int	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure-off	key	t-list	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure-off	key	t-list-body	/api/settings/test-connection	v1 answers 500, Go says why
+insecure-off	key	t-null	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure-off	key	t-spaces	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure-off	key	t-str	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure-off	key	w-list	/api/settings/webhook-test	v1 answers 500, Go says why
+insecure-off	session	t-bool	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure-off	session	t-empty-body	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure-off	session	t-float	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure-off	session	t-html	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure-off	session	t-int	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure-off	session	t-list	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure-off	session	t-list-body	/api/settings/test-connection	v1 answers 500, Go says why
+insecure-off	session	t-null	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure-off	session	t-spaces	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure-off	session	t-str	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+insecure-off	session	w-list	/api/settings/webhook-test	v1 answers 500, Go says why
+log-saved	key	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+log-saved	key	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+log-saved	key	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+log-saved	key	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+log-saved	key	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+log-saved	key	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+log-saved	key	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+log-saved	key	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+log-saved	key	lang-list	/api/settings/language	v1 answers 500, Go says why
+log-saved	key	lang-string	/api/settings/language	v1 answers 500, Go says why
+log-saved	key	lang-true	/api/settings/language	v1 answers 500, Go says why
+log-saved	key	post-broken	/api/settings	v1 answers 500, Go says why
+log-saved	key	post-empty	/api/settings	v1 answers 500, Go says why
+log-saved	key	post-empty-list	/api/settings	v1 answers 500, Go says why
+log-saved	key	post-keep-bad	/api/settings	v1 answers 500, Go says why
+log-saved	key	post-keep-list	/api/settings	v1 answers 500, Go says why
+log-saved	key	post-keep-none	/api/settings	v1 answers 500, Go says why
+log-saved	key	post-list	/api/settings	v1 answers 500, Go says why
+log-saved	key	post-nul-acme	/api/settings	v1 answers 500, Go says why
+log-saved	key	post-nul-log	/api/settings	v1 answers 500, Go says why
+log-saved	key	post-nul-static	/api/settings	v1 answers 500, Go says why
+log-saved	key	post-null	/api/settings	v1 answers 500, Go says why
+log-saved	key	post-string	/api/settings	v1 answers 500, Go says why
+log-saved	key	post-text	/api/settings	v1 answers 500, Go says why
+log-saved	key	post-true	/api/settings	v1 answers 500, Go says why
+log-saved	key	post-zero	/api/settings	v1 answers 500, Go says why
+log-saved	key	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+log-saved	key	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+log-saved	key	tabs-list	/api/settings/tabs	refused: bad_request
+log-saved	key	tabs-string	/api/settings/tabs	refused: bad_request
+log-saved	key	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+log-saved	key	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+log-saved	key	theme-list	/api/settings/theme	v1 answers 500, Go says why
+log-saved	key	theme-string	/api/settings/theme	v1 answers 500, Go says why
+log-saved	key	theme-true	/api/settings/theme	v1 answers 500, Go says why
+log-saved	key	ui-list	/api/settings/ui	v1 answers 500, Go says why
+log-saved	key	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+log-saved	key	ui-true	/api/settings/ui	v1 answers 500, Go says why
+log-saved	session	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+log-saved	session	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+log-saved	session	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+log-saved	session	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+log-saved	session	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+log-saved	session	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+log-saved	session	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+log-saved	session	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+log-saved	session	lang-list	/api/settings/language	v1 answers 500, Go says why
+log-saved	session	lang-string	/api/settings/language	v1 answers 500, Go says why
+log-saved	session	lang-true	/api/settings/language	v1 answers 500, Go says why
+log-saved	session	post-broken	/api/settings	v1 answers 500, Go says why
+log-saved	session	post-empty	/api/settings	v1 answers 500, Go says why
+log-saved	session	post-empty-list	/api/settings	v1 answers 500, Go says why
+log-saved	session	post-keep-bad	/api/settings	v1 answers 500, Go says why
+log-saved	session	post-keep-list	/api/settings	v1 answers 500, Go says why
+log-saved	session	post-keep-none	/api/settings	v1 answers 500, Go says why
+log-saved	session	post-list	/api/settings	v1 answers 500, Go says why
+log-saved	session	post-nul-acme	/api/settings	v1 answers 500, Go says why
+log-saved	session	post-nul-log	/api/settings	v1 answers 500, Go says why
+log-saved	session	post-nul-static	/api/settings	v1 answers 500, Go says why
+log-saved	session	post-null	/api/settings	v1 answers 500, Go says why
+log-saved	session	post-string	/api/settings	v1 answers 500, Go says why
+log-saved	session	post-text	/api/settings	v1 answers 500, Go says why
+log-saved	session	post-true	/api/settings	v1 answers 500, Go says why
+log-saved	session	post-zero	/api/settings	v1 answers 500, Go says why
+log-saved	session	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+log-saved	session	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+log-saved	session	tabs-list	/api/settings/tabs	refused: bad_request
+log-saved	session	tabs-string	/api/settings/tabs	refused: bad_request
+log-saved	session	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+log-saved	session	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+log-saved	session	theme-list	/api/settings/theme	v1 answers 500, Go says why
+log-saved	session	theme-string	/api/settings/theme	v1 answers 500, Go says why
+log-saved	session	theme-true	/api/settings/theme	v1 answers 500, Go says why
+log-saved	session	ui-list	/api/settings/ui	v1 answers 500, Go says why
+log-saved	session	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+log-saved	session	ui-true	/api/settings/ui	v1 answers 500, Go says why
+no-password	key	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+no-password	key	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+no-password	key	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+no-password	key	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+no-password	key	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+no-password	key	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+no-password	key	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+no-password	key	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+no-password	key	lang-list	/api/settings/language	v1 answers 500, Go says why
+no-password	key	lang-string	/api/settings/language	v1 answers 500, Go says why
+no-password	key	lang-true	/api/settings/language	v1 answers 500, Go says why
+no-password	key	post-broken	/api/settings	v1 answers 500, Go says why
+no-password	key	post-empty	/api/settings	v1 answers 500, Go says why
+no-password	key	post-empty-list	/api/settings	v1 answers 500, Go says why
+no-password	key	post-keep-bad	/api/settings	v1 answers 500, Go says why
+no-password	key	post-keep-list	/api/settings	v1 answers 500, Go says why
+no-password	key	post-keep-none	/api/settings	v1 answers 500, Go says why
+no-password	key	post-list	/api/settings	v1 answers 500, Go says why
+no-password	key	post-nul-acme	/api/settings	v1 answers 500, Go says why
+no-password	key	post-nul-log	/api/settings	v1 answers 500, Go says why
+no-password	key	post-nul-static	/api/settings	v1 answers 500, Go says why
+no-password	key	post-null	/api/settings	v1 answers 500, Go says why
+no-password	key	post-string	/api/settings	v1 answers 500, Go says why
+no-password	key	post-text	/api/settings	v1 answers 500, Go says why
+no-password	key	post-true	/api/settings	v1 answers 500, Go says why
+no-password	key	post-zero	/api/settings	v1 answers 500, Go says why
+no-password	key	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+no-password	key	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+no-password	key	tabs-list	/api/settings/tabs	refused: bad_request
+no-password	key	tabs-string	/api/settings/tabs	refused: bad_request
+no-password	key	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+no-password	key	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+no-password	key	theme-list	/api/settings/theme	v1 answers 500, Go says why
+no-password	key	theme-string	/api/settings/theme	v1 answers 500, Go says why
+no-password	key	theme-true	/api/settings/theme	v1 answers 500, Go says why
+no-password	key	ui-list	/api/settings/ui	v1 answers 500, Go says why
+no-password	key	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+no-password	key	ui-true	/api/settings/ui	v1 answers 500, Go says why
+no-password	session	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+no-password	session	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+no-password	session	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+no-password	session	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+no-password	session	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+no-password	session	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+no-password	session	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+no-password	session	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+no-password	session	lang-list	/api/settings/language	v1 answers 500, Go says why
+no-password	session	lang-string	/api/settings/language	v1 answers 500, Go says why
+no-password	session	lang-true	/api/settings/language	v1 answers 500, Go says why
+no-password	session	post-broken	/api/settings	v1 answers 500, Go says why
+no-password	session	post-empty	/api/settings	v1 answers 500, Go says why
+no-password	session	post-empty-list	/api/settings	v1 answers 500, Go says why
+no-password	session	post-keep-bad	/api/settings	v1 answers 500, Go says why
+no-password	session	post-keep-list	/api/settings	v1 answers 500, Go says why
+no-password	session	post-keep-none	/api/settings	v1 answers 500, Go says why
+no-password	session	post-list	/api/settings	v1 answers 500, Go says why
+no-password	session	post-nul-acme	/api/settings	v1 answers 500, Go says why
+no-password	session	post-nul-log	/api/settings	v1 answers 500, Go says why
+no-password	session	post-nul-static	/api/settings	v1 answers 500, Go says why
+no-password	session	post-null	/api/settings	v1 answers 500, Go says why
+no-password	session	post-string	/api/settings	v1 answers 500, Go says why
+no-password	session	post-text	/api/settings	v1 answers 500, Go says why
+no-password	session	post-true	/api/settings	v1 answers 500, Go says why
+no-password	session	post-zero	/api/settings	v1 answers 500, Go says why
+no-password	session	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+no-password	session	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+no-password	session	tabs-list	/api/settings/tabs	refused: bad_request
+no-password	session	tabs-string	/api/settings/tabs	refused: bad_request
+no-password	session	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+no-password	session	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+no-password	session	theme-list	/api/settings/theme	v1 answers 500, Go says why
+no-password	session	theme-string	/api/settings/theme	v1 answers 500, Go says why
+no-password	session	theme-true	/api/settings/theme	v1 answers 500, Go says why
+no-password	session	ui-list	/api/settings/ui	v1 answers 500, Go says why
+no-password	session	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+no-password	session	ui-true	/api/settings/ui	v1 answers 500, Go says why
+normal	german	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+normal	german	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	german	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	german	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	german	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	german	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	german	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	german	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	german	lang-list	/api/settings/language	v1 answers 500, Go says why
+normal	german	lang-string	/api/settings/language	v1 answers 500, Go says why
+normal	german	lang-true	/api/settings/language	v1 answers 500, Go says why
+normal	german	post-broken	/api/settings	v1 answers 500, Go says why
+normal	german	post-empty	/api/settings	v1 answers 500, Go says why
+normal	german	post-empty-list	/api/settings	v1 answers 500, Go says why
+normal	german	post-keep-bad	/api/settings	v1 answers 500, Go says why
+normal	german	post-keep-list	/api/settings	v1 answers 500, Go says why
+normal	german	post-keep-none	/api/settings	v1 answers 500, Go says why
+normal	german	post-list	/api/settings	v1 answers 500, Go says why
+normal	german	post-nul-acme	/api/settings	v1 answers 500, Go says why
+normal	german	post-nul-log	/api/settings	v1 answers 500, Go says why
+normal	german	post-nul-static	/api/settings	v1 answers 500, Go says why
+normal	german	post-null	/api/settings	v1 answers 500, Go says why
+normal	german	post-string	/api/settings	v1 answers 500, Go says why
+normal	german	post-text	/api/settings	v1 answers 500, Go says why
+normal	german	post-true	/api/settings	v1 answers 500, Go says why
+normal	german	post-zero	/api/settings	v1 answers 500, Go says why
+normal	german	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+normal	german	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+normal	german	tabs-list	/api/settings/tabs	refused: bad_request
+normal	german	tabs-string	/api/settings/tabs	refused: bad_request
+normal	german	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+normal	german	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+normal	german	theme-list	/api/settings/theme	v1 answers 500, Go says why
+normal	german	theme-string	/api/settings/theme	v1 answers 500, Go says why
+normal	german	theme-true	/api/settings/theme	v1 answers 500, Go says why
+normal	german	ui-list	/api/settings/ui	v1 answers 500, Go says why
+normal	german	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+normal	german	ui-true	/api/settings/ui	v1 answers 500, Go says why
+normal	key	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+normal	key	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	key	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	key	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	key	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	key	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	key	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	key	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	key	lang-list	/api/settings/language	v1 answers 500, Go says why
+normal	key	lang-string	/api/settings/language	v1 answers 500, Go says why
+normal	key	lang-true	/api/settings/language	v1 answers 500, Go says why
+normal	key	post-broken	/api/settings	v1 answers 500, Go says why
+normal	key	post-empty	/api/settings	v1 answers 500, Go says why
+normal	key	post-empty-list	/api/settings	v1 answers 500, Go says why
+normal	key	post-keep-bad	/api/settings	v1 answers 500, Go says why
+normal	key	post-keep-list	/api/settings	v1 answers 500, Go says why
+normal	key	post-keep-none	/api/settings	v1 answers 500, Go says why
+normal	key	post-list	/api/settings	v1 answers 500, Go says why
+normal	key	post-nul-acme	/api/settings	v1 answers 500, Go says why
+normal	key	post-nul-log	/api/settings	v1 answers 500, Go says why
+normal	key	post-nul-static	/api/settings	v1 answers 500, Go says why
+normal	key	post-null	/api/settings	v1 answers 500, Go says why
+normal	key	post-string	/api/settings	v1 answers 500, Go says why
+normal	key	post-text	/api/settings	v1 answers 500, Go says why
+normal	key	post-true	/api/settings	v1 answers 500, Go says why
+normal	key	post-zero	/api/settings	v1 answers 500, Go says why
+normal	key	t-bool	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+normal	key	t-empty-body	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+normal	key	t-float	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+normal	key	t-html	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+normal	key	t-int	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+normal	key	t-list	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+normal	key	t-list-body	/api/settings/test-connection	v1 answers 500, Go says why
+normal	key	t-null	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+normal	key	t-spaces	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+normal	key	t-str	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+normal	key	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+normal	key	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+normal	key	tabs-list	/api/settings/tabs	refused: bad_request
+normal	key	tabs-string	/api/settings/tabs	refused: bad_request
+normal	key	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+normal	key	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+normal	key	theme-list	/api/settings/theme	v1 answers 500, Go says why
+normal	key	theme-string	/api/settings/theme	v1 answers 500, Go says why
+normal	key	theme-true	/api/settings/theme	v1 answers 500, Go says why
+normal	key	ui-list	/api/settings/ui	v1 answers 500, Go says why
+normal	key	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+normal	key	ui-true	/api/settings/ui	v1 answers 500, Go says why
+normal	key	w-list	/api/settings/webhook-test	v1 answers 500, Go says why
+normal	proxied	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+normal	proxied	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	proxied	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	proxied	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	proxied	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	proxied	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	proxied	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	proxied	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	proxied	lang-list	/api/settings/language	v1 answers 500, Go says why
+normal	proxied	lang-string	/api/settings/language	v1 answers 500, Go says why
+normal	proxied	lang-true	/api/settings/language	v1 answers 500, Go says why
+normal	proxied	post-broken	/api/settings	v1 answers 500, Go says why
+normal	proxied	post-empty	/api/settings	v1 answers 500, Go says why
+normal	proxied	post-empty-list	/api/settings	v1 answers 500, Go says why
+normal	proxied	post-keep-bad	/api/settings	v1 answers 500, Go says why
+normal	proxied	post-keep-list	/api/settings	v1 answers 500, Go says why
+normal	proxied	post-keep-none	/api/settings	v1 answers 500, Go says why
+normal	proxied	post-list	/api/settings	v1 answers 500, Go says why
+normal	proxied	post-nul-acme	/api/settings	v1 answers 500, Go says why
+normal	proxied	post-nul-log	/api/settings	v1 answers 500, Go says why
+normal	proxied	post-nul-static	/api/settings	v1 answers 500, Go says why
+normal	proxied	post-null	/api/settings	v1 answers 500, Go says why
+normal	proxied	post-string	/api/settings	v1 answers 500, Go says why
+normal	proxied	post-text	/api/settings	v1 answers 500, Go says why
+normal	proxied	post-true	/api/settings	v1 answers 500, Go says why
+normal	proxied	post-zero	/api/settings	v1 answers 500, Go says why
+normal	proxied	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+normal	proxied	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+normal	proxied	tabs-list	/api/settings/tabs	refused: bad_request
+normal	proxied	tabs-string	/api/settings/tabs	refused: bad_request
+normal	proxied	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+normal	proxied	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+normal	proxied	theme-list	/api/settings/theme	v1 answers 500, Go says why
+normal	proxied	theme-string	/api/settings/theme	v1 answers 500, Go says why
+normal	proxied	theme-true	/api/settings/theme	v1 answers 500, Go says why
+normal	proxied	ui-list	/api/settings/ui	v1 answers 500, Go says why
+normal	proxied	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+normal	proxied	ui-true	/api/settings/ui	v1 answers 500, Go says why
+normal	session	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+normal	session	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	session	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	session	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	session	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	session	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	session	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	session	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+normal	session	lang-list	/api/settings/language	v1 answers 500, Go says why
+normal	session	lang-string	/api/settings/language	v1 answers 500, Go says why
+normal	session	lang-true	/api/settings/language	v1 answers 500, Go says why
+normal	session	post-broken	/api/settings	v1 answers 500, Go says why
+normal	session	post-empty	/api/settings	v1 answers 500, Go says why
+normal	session	post-empty-list	/api/settings	v1 answers 500, Go says why
+normal	session	post-keep-bad	/api/settings	v1 answers 500, Go says why
+normal	session	post-keep-list	/api/settings	v1 answers 500, Go says why
+normal	session	post-keep-none	/api/settings	v1 answers 500, Go says why
+normal	session	post-list	/api/settings	v1 answers 500, Go says why
+normal	session	post-nul-acme	/api/settings	v1 answers 500, Go says why
+normal	session	post-nul-log	/api/settings	v1 answers 500, Go says why
+normal	session	post-nul-static	/api/settings	v1 answers 500, Go says why
+normal	session	post-null	/api/settings	v1 answers 500, Go says why
+normal	session	post-string	/api/settings	v1 answers 500, Go says why
+normal	session	post-text	/api/settings	v1 answers 500, Go says why
+normal	session	post-true	/api/settings	v1 answers 500, Go says why
+normal	session	post-zero	/api/settings	v1 answers 500, Go says why
+normal	session	t-bool	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+normal	session	t-empty-body	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+normal	session	t-float	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+normal	session	t-html	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+normal	session	t-int	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+normal	session	t-list	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+normal	session	t-list-body	/api/settings/test-connection	v1 answers 500, Go says why
+normal	session	t-null	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+normal	session	t-spaces	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+normal	session	t-str	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+normal	session	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+normal	session	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+normal	session	tabs-list	/api/settings/tabs	refused: bad_request
+normal	session	tabs-string	/api/settings/tabs	refused: bad_request
+normal	session	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+normal	session	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+normal	session	theme-list	/api/settings/theme	v1 answers 500, Go says why
+normal	session	theme-string	/api/settings/theme	v1 answers 500, Go says why
+normal	session	theme-true	/api/settings/theme	v1 answers 500, Go says why
+normal	session	ui-list	/api/settings/ui	v1 answers 500, Go says why
+normal	session	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+normal	session	ui-true	/api/settings/ui	v1 answers 500, Go says why
+normal	session	w-list	/api/settings/webhook-test	v1 answers 500, Go says why
+odd	key	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+odd	key	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+odd	key	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+odd	key	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+odd	key	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+odd	key	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+odd	key	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+odd	key	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+odd	key	lang-list	/api/settings/language	v1 answers 500, Go says why
+odd	key	lang-string	/api/settings/language	v1 answers 500, Go says why
+odd	key	lang-true	/api/settings/language	v1 answers 500, Go says why
+odd	key	post-broken	/api/settings	v1 answers 500, Go says why
+odd	key	post-empty	/api/settings	v1 answers 500, Go says why
+odd	key	post-empty-list	/api/settings	v1 answers 500, Go says why
+odd	key	post-keep-bad	/api/settings	v1 answers 500, Go says why
+odd	key	post-keep-list	/api/settings	v1 answers 500, Go says why
+odd	key	post-keep-none	/api/settings	v1 answers 500, Go says why
+odd	key	post-list	/api/settings	v1 answers 500, Go says why
+odd	key	post-nul-acme	/api/settings	v1 answers 500, Go says why
+odd	key	post-nul-log	/api/settings	v1 answers 500, Go says why
+odd	key	post-nul-static	/api/settings	v1 answers 500, Go says why
+odd	key	post-null	/api/settings	v1 answers 500, Go says why
+odd	key	post-string	/api/settings	v1 answers 500, Go says why
+odd	key	post-text	/api/settings	v1 answers 500, Go says why
+odd	key	post-true	/api/settings	v1 answers 500, Go says why
+odd	key	post-zero	/api/settings	v1 answers 500, Go says why
+odd	key	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+odd	key	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+odd	key	tabs-list	/api/settings/tabs	refused: bad_request
+odd	key	tabs-string	/api/settings/tabs	refused: bad_request
+odd	key	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+odd	key	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+odd	key	theme-list	/api/settings/theme	v1 answers 500, Go says why
+odd	key	theme-string	/api/settings/theme	v1 answers 500, Go says why
+odd	key	theme-true	/api/settings/theme	v1 answers 500, Go says why
+odd	key	ui-list	/api/settings/ui	v1 answers 500, Go says why
+odd	key	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+odd	key	ui-true	/api/settings/ui	v1 answers 500, Go says why
+odd	session	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+odd	session	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+odd	session	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+odd	session	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+odd	session	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+odd	session	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+odd	session	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+odd	session	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+odd	session	lang-list	/api/settings/language	v1 answers 500, Go says why
+odd	session	lang-string	/api/settings/language	v1 answers 500, Go says why
+odd	session	lang-true	/api/settings/language	v1 answers 500, Go says why
+odd	session	post-broken	/api/settings	v1 answers 500, Go says why
+odd	session	post-empty	/api/settings	v1 answers 500, Go says why
+odd	session	post-empty-list	/api/settings	v1 answers 500, Go says why
+odd	session	post-keep-bad	/api/settings	v1 answers 500, Go says why
+odd	session	post-keep-list	/api/settings	v1 answers 500, Go says why
+odd	session	post-keep-none	/api/settings	v1 answers 500, Go says why
+odd	session	post-list	/api/settings	v1 answers 500, Go says why
+odd	session	post-nul-acme	/api/settings	v1 answers 500, Go says why
+odd	session	post-nul-log	/api/settings	v1 answers 500, Go says why
+odd	session	post-nul-static	/api/settings	v1 answers 500, Go says why
+odd	session	post-null	/api/settings	v1 answers 500, Go says why
+odd	session	post-string	/api/settings	v1 answers 500, Go says why
+odd	session	post-text	/api/settings	v1 answers 500, Go says why
+odd	session	post-true	/api/settings	v1 answers 500, Go says why
+odd	session	post-zero	/api/settings	v1 answers 500, Go says why
+odd	session	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+odd	session	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+odd	session	tabs-list	/api/settings/tabs	refused: bad_request
+odd	session	tabs-string	/api/settings/tabs	refused: bad_request
+odd	session	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+odd	session	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+odd	session	theme-list	/api/settings/theme	v1 answers 500, Go says why
+odd	session	theme-string	/api/settings/theme	v1 answers 500, Go says why
+odd	session	theme-true	/api/settings/theme	v1 answers 500, Go says why
+odd	session	ui-list	/api/settings/ui	v1 answers 500, Go says why
+odd	session	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+odd	session	ui-true	/api/settings/ui	v1 answers 500, Go says why
+odd-urls	key	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+odd-urls	key	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-urls	key	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-urls	key	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-urls	key	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-urls	key	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-urls	key	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-urls	key	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-urls	key	lang-list	/api/settings/language	v1 answers 500, Go says why
+odd-urls	key	lang-string	/api/settings/language	v1 answers 500, Go says why
+odd-urls	key	lang-true	/api/settings/language	v1 answers 500, Go says why
+odd-urls	key	post-broken	/api/settings	v1 answers 500, Go says why
+odd-urls	key	post-empty	/api/settings	v1 answers 500, Go says why
+odd-urls	key	post-empty-list	/api/settings	v1 answers 500, Go says why
+odd-urls	key	post-keep-bad	/api/settings	v1 answers 500, Go says why
+odd-urls	key	post-keep-list	/api/settings	v1 answers 500, Go says why
+odd-urls	key	post-keep-none	/api/settings	v1 answers 500, Go says why
+odd-urls	key	post-list	/api/settings	v1 answers 500, Go says why
+odd-urls	key	post-nul-acme	/api/settings	v1 answers 500, Go says why
+odd-urls	key	post-nul-log	/api/settings	v1 answers 500, Go says why
+odd-urls	key	post-nul-static	/api/settings	v1 answers 500, Go says why
+odd-urls	key	post-null	/api/settings	v1 answers 500, Go says why
+odd-urls	key	post-string	/api/settings	v1 answers 500, Go says why
+odd-urls	key	post-text	/api/settings	v1 answers 500, Go says why
+odd-urls	key	post-true	/api/settings	v1 answers 500, Go says why
+odd-urls	key	post-zero	/api/settings	v1 answers 500, Go says why
+odd-urls	key	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+odd-urls	key	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+odd-urls	key	tabs-list	/api/settings/tabs	refused: bad_request
+odd-urls	key	tabs-string	/api/settings/tabs	refused: bad_request
+odd-urls	key	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+odd-urls	key	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+odd-urls	key	theme-list	/api/settings/theme	v1 answers 500, Go says why
+odd-urls	key	theme-string	/api/settings/theme	v1 answers 500, Go says why
+odd-urls	key	theme-true	/api/settings/theme	v1 answers 500, Go says why
+odd-urls	key	ui-list	/api/settings/ui	v1 answers 500, Go says why
+odd-urls	key	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+odd-urls	key	ui-true	/api/settings/ui	v1 answers 500, Go says why
+odd-urls	session	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+odd-urls	session	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-urls	session	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-urls	session	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-urls	session	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-urls	session	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-urls	session	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-urls	session	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-urls	session	lang-list	/api/settings/language	v1 answers 500, Go says why
+odd-urls	session	lang-string	/api/settings/language	v1 answers 500, Go says why
+odd-urls	session	lang-true	/api/settings/language	v1 answers 500, Go says why
+odd-urls	session	post-broken	/api/settings	v1 answers 500, Go says why
+odd-urls	session	post-empty	/api/settings	v1 answers 500, Go says why
+odd-urls	session	post-empty-list	/api/settings	v1 answers 500, Go says why
+odd-urls	session	post-keep-bad	/api/settings	v1 answers 500, Go says why
+odd-urls	session	post-keep-list	/api/settings	v1 answers 500, Go says why
+odd-urls	session	post-keep-none	/api/settings	v1 answers 500, Go says why
+odd-urls	session	post-list	/api/settings	v1 answers 500, Go says why
+odd-urls	session	post-nul-acme	/api/settings	v1 answers 500, Go says why
+odd-urls	session	post-nul-log	/api/settings	v1 answers 500, Go says why
+odd-urls	session	post-nul-static	/api/settings	v1 answers 500, Go says why
+odd-urls	session	post-null	/api/settings	v1 answers 500, Go says why
+odd-urls	session	post-string	/api/settings	v1 answers 500, Go says why
+odd-urls	session	post-text	/api/settings	v1 answers 500, Go says why
+odd-urls	session	post-true	/api/settings	v1 answers 500, Go says why
+odd-urls	session	post-zero	/api/settings	v1 answers 500, Go says why
+odd-urls	session	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+odd-urls	session	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+odd-urls	session	tabs-list	/api/settings/tabs	refused: bad_request
+odd-urls	session	tabs-string	/api/settings/tabs	refused: bad_request
+odd-urls	session	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+odd-urls	session	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+odd-urls	session	theme-list	/api/settings/theme	v1 answers 500, Go says why
+odd-urls	session	theme-string	/api/settings/theme	v1 answers 500, Go says why
+odd-urls	session	theme-true	/api/settings/theme	v1 answers 500, Go says why
+odd-urls	session	ui-list	/api/settings/ui	v1 answers 500, Go says why
+odd-urls	session	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+odd-urls	session	ui-true	/api/settings/ui	v1 answers 500, Go says why
+odd-values	key	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+odd-values	key	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-values	key	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-values	key	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-values	key	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-values	key	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-values	key	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-values	key	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-values	key	lang-list	/api/settings/language	v1 answers 500, Go says why
+odd-values	key	lang-string	/api/settings/language	v1 answers 500, Go says why
+odd-values	key	lang-true	/api/settings/language	v1 answers 500, Go says why
+odd-values	key	post-broken	/api/settings	v1 answers 500, Go says why
+odd-values	key	post-empty	/api/settings	v1 answers 500, Go says why
+odd-values	key	post-empty-list	/api/settings	v1 answers 500, Go says why
+odd-values	key	post-keep-bad	/api/settings	v1 answers 500, Go says why
+odd-values	key	post-keep-list	/api/settings	v1 answers 500, Go says why
+odd-values	key	post-keep-none	/api/settings	v1 answers 500, Go says why
+odd-values	key	post-list	/api/settings	v1 answers 500, Go says why
+odd-values	key	post-nul-acme	/api/settings	v1 answers 500, Go says why
+odd-values	key	post-nul-log	/api/settings	v1 answers 500, Go says why
+odd-values	key	post-nul-static	/api/settings	v1 answers 500, Go says why
+odd-values	key	post-null	/api/settings	v1 answers 500, Go says why
+odd-values	key	post-string	/api/settings	v1 answers 500, Go says why
+odd-values	key	post-text	/api/settings	v1 answers 500, Go says why
+odd-values	key	post-true	/api/settings	v1 answers 500, Go says why
+odd-values	key	post-zero	/api/settings	v1 answers 500, Go says why
+odd-values	key	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+odd-values	key	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+odd-values	key	tabs-list	/api/settings/tabs	refused: bad_request
+odd-values	key	tabs-string	/api/settings/tabs	refused: bad_request
+odd-values	key	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+odd-values	key	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+odd-values	key	theme-list	/api/settings/theme	v1 answers 500, Go says why
+odd-values	key	theme-string	/api/settings/theme	v1 answers 500, Go says why
+odd-values	key	theme-true	/api/settings/theme	v1 answers 500, Go says why
+odd-values	key	ui-list	/api/settings/ui	v1 answers 500, Go says why
+odd-values	key	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+odd-values	key	ui-true	/api/settings/ui	v1 answers 500, Go says why
+odd-values	session	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+odd-values	session	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-values	session	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-values	session	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-values	session	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-values	session	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-values	session	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-values	session	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+odd-values	session	lang-list	/api/settings/language	v1 answers 500, Go says why
+odd-values	session	lang-string	/api/settings/language	v1 answers 500, Go says why
+odd-values	session	lang-true	/api/settings/language	v1 answers 500, Go says why
+odd-values	session	post-broken	/api/settings	v1 answers 500, Go says why
+odd-values	session	post-empty	/api/settings	v1 answers 500, Go says why
+odd-values	session	post-empty-list	/api/settings	v1 answers 500, Go says why
+odd-values	session	post-keep-bad	/api/settings	v1 answers 500, Go says why
+odd-values	session	post-keep-list	/api/settings	v1 answers 500, Go says why
+odd-values	session	post-keep-none	/api/settings	v1 answers 500, Go says why
+odd-values	session	post-list	/api/settings	v1 answers 500, Go says why
+odd-values	session	post-nul-acme	/api/settings	v1 answers 500, Go says why
+odd-values	session	post-nul-log	/api/settings	v1 answers 500, Go says why
+odd-values	session	post-nul-static	/api/settings	v1 answers 500, Go says why
+odd-values	session	post-null	/api/settings	v1 answers 500, Go says why
+odd-values	session	post-string	/api/settings	v1 answers 500, Go says why
+odd-values	session	post-text	/api/settings	v1 answers 500, Go says why
+odd-values	session	post-true	/api/settings	v1 answers 500, Go says why
+odd-values	session	post-zero	/api/settings	v1 answers 500, Go says why
+odd-values	session	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+odd-values	session	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+odd-values	session	tabs-list	/api/settings/tabs	refused: bad_request
+odd-values	session	tabs-string	/api/settings/tabs	refused: bad_request
+odd-values	session	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+odd-values	session	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+odd-values	session	theme-list	/api/settings/theme	v1 answers 500, Go says why
+odd-values	session	theme-string	/api/settings/theme	v1 answers 500, Go says why
+odd-values	session	theme-true	/api/settings/theme	v1 answers 500, Go says why
+odd-values	session	ui-list	/api/settings/ui	v1 answers 500, Go says why
+odd-values	session	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+odd-values	session	ui-true	/api/settings/ui	v1 answers 500, Go says why
+prefs	key	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+prefs	key	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+prefs	key	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+prefs	key	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+prefs	key	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+prefs	key	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+prefs	key	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+prefs	key	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+prefs	key	lang-list	/api/settings/language	v1 answers 500, Go says why
+prefs	key	lang-string	/api/settings/language	v1 answers 500, Go says why
+prefs	key	lang-true	/api/settings/language	v1 answers 500, Go says why
+prefs	key	post-broken	/api/settings	v1 answers 500, Go says why
+prefs	key	post-empty	/api/settings	v1 answers 500, Go says why
+prefs	key	post-empty-list	/api/settings	v1 answers 500, Go says why
+prefs	key	post-keep-bad	/api/settings	v1 answers 500, Go says why
+prefs	key	post-keep-list	/api/settings	v1 answers 500, Go says why
+prefs	key	post-keep-none	/api/settings	v1 answers 500, Go says why
+prefs	key	post-list	/api/settings	v1 answers 500, Go says why
+prefs	key	post-nul-acme	/api/settings	v1 answers 500, Go says why
+prefs	key	post-nul-log	/api/settings	v1 answers 500, Go says why
+prefs	key	post-nul-static	/api/settings	v1 answers 500, Go says why
+prefs	key	post-null	/api/settings	v1 answers 500, Go says why
+prefs	key	post-string	/api/settings	v1 answers 500, Go says why
+prefs	key	post-text	/api/settings	v1 answers 500, Go says why
+prefs	key	post-true	/api/settings	v1 answers 500, Go says why
+prefs	key	post-zero	/api/settings	v1 answers 500, Go says why
+prefs	key	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+prefs	key	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+prefs	key	tabs-list	/api/settings/tabs	refused: bad_request
+prefs	key	tabs-string	/api/settings/tabs	refused: bad_request
+prefs	key	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+prefs	key	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+prefs	key	theme-list	/api/settings/theme	v1 answers 500, Go says why
+prefs	key	theme-string	/api/settings/theme	v1 answers 500, Go says why
+prefs	key	theme-true	/api/settings/theme	v1 answers 500, Go says why
+prefs	key	ui-list	/api/settings/ui	v1 answers 500, Go says why
+prefs	key	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+prefs	key	ui-true	/api/settings/ui	v1 answers 500, Go says why
+prefs	session	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+prefs	session	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+prefs	session	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+prefs	session	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+prefs	session	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+prefs	session	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+prefs	session	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+prefs	session	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+prefs	session	lang-list	/api/settings/language	v1 answers 500, Go says why
+prefs	session	lang-string	/api/settings/language	v1 answers 500, Go says why
+prefs	session	lang-true	/api/settings/language	v1 answers 500, Go says why
+prefs	session	post-broken	/api/settings	v1 answers 500, Go says why
+prefs	session	post-empty	/api/settings	v1 answers 500, Go says why
+prefs	session	post-empty-list	/api/settings	v1 answers 500, Go says why
+prefs	session	post-keep-bad	/api/settings	v1 answers 500, Go says why
+prefs	session	post-keep-list	/api/settings	v1 answers 500, Go says why
+prefs	session	post-keep-none	/api/settings	v1 answers 500, Go says why
+prefs	session	post-list	/api/settings	v1 answers 500, Go says why
+prefs	session	post-nul-acme	/api/settings	v1 answers 500, Go says why
+prefs	session	post-nul-log	/api/settings	v1 answers 500, Go says why
+prefs	session	post-nul-static	/api/settings	v1 answers 500, Go says why
+prefs	session	post-null	/api/settings	v1 answers 500, Go says why
+prefs	session	post-string	/api/settings	v1 answers 500, Go says why
+prefs	session	post-text	/api/settings	v1 answers 500, Go says why
+prefs	session	post-true	/api/settings	v1 answers 500, Go says why
+prefs	session	post-zero	/api/settings	v1 answers 500, Go says why
+prefs	session	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+prefs	session	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+prefs	session	tabs-list	/api/settings/tabs	refused: bad_request
+prefs	session	tabs-string	/api/settings/tabs	refused: bad_request
+prefs	session	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+prefs	session	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+prefs	session	theme-list	/api/settings/theme	v1 answers 500, Go says why
+prefs	session	theme-string	/api/settings/theme	v1 answers 500, Go says why
+prefs	session	theme-true	/api/settings/theme	v1 answers 500, Go says why
+prefs	session	ui-list	/api/settings/ui	v1 answers 500, Go says why
+prefs	session	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+prefs	session	ui-true	/api/settings/ui	v1 answers 500, Go says why
+secrets	key	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+secrets	key	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+secrets	key	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+secrets	key	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+secrets	key	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+secrets	key	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+secrets	key	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+secrets	key	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+secrets	key	lang-list	/api/settings/language	v1 answers 500, Go says why
+secrets	key	lang-string	/api/settings/language	v1 answers 500, Go says why
+secrets	key	lang-true	/api/settings/language	v1 answers 500, Go says why
+secrets	key	post-broken	/api/settings	v1 answers 500, Go says why
+secrets	key	post-empty	/api/settings	v1 answers 500, Go says why
+secrets	key	post-empty-list	/api/settings	v1 answers 500, Go says why
+secrets	key	post-keep-bad	/api/settings	v1 answers 500, Go says why
+secrets	key	post-keep-list	/api/settings	v1 answers 500, Go says why
+secrets	key	post-keep-none	/api/settings	v1 answers 500, Go says why
+secrets	key	post-list	/api/settings	v1 answers 500, Go says why
+secrets	key	post-nul-acme	/api/settings	v1 answers 500, Go says why
+secrets	key	post-nul-log	/api/settings	v1 answers 500, Go says why
+secrets	key	post-nul-static	/api/settings	v1 answers 500, Go says why
+secrets	key	post-null	/api/settings	v1 answers 500, Go says why
+secrets	key	post-string	/api/settings	v1 answers 500, Go says why
+secrets	key	post-text	/api/settings	v1 answers 500, Go says why
+secrets	key	post-true	/api/settings	v1 answers 500, Go says why
+secrets	key	post-zero	/api/settings	v1 answers 500, Go says why
+secrets	key	t-bool	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+secrets	key	t-empty-body	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+secrets	key	t-float	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+secrets	key	t-html	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+secrets	key	t-int	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+secrets	key	t-list	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+secrets	key	t-list-body	/api/settings/test-connection	v1 answers 500, Go says why
+secrets	key	t-null	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+secrets	key	t-spaces	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+secrets	key	t-str	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+secrets	key	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+secrets	key	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+secrets	key	tabs-list	/api/settings/tabs	refused: bad_request
+secrets	key	tabs-string	/api/settings/tabs	refused: bad_request
+secrets	key	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+secrets	key	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+secrets	key	theme-list	/api/settings/theme	v1 answers 500, Go says why
+secrets	key	theme-string	/api/settings/theme	v1 answers 500, Go says why
+secrets	key	theme-true	/api/settings/theme	v1 answers 500, Go says why
+secrets	key	ui-list	/api/settings/ui	v1 answers 500, Go says why
+secrets	key	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+secrets	key	ui-true	/api/settings/ui	v1 answers 500, Go says why
+secrets	key	w-list	/api/settings/webhook-test	v1 answers 500, Go says why
+secrets	session	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+secrets	session	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+secrets	session	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+secrets	session	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+secrets	session	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+secrets	session	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+secrets	session	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+secrets	session	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+secrets	session	lang-list	/api/settings/language	v1 answers 500, Go says why
+secrets	session	lang-string	/api/settings/language	v1 answers 500, Go says why
+secrets	session	lang-true	/api/settings/language	v1 answers 500, Go says why
+secrets	session	post-broken	/api/settings	v1 answers 500, Go says why
+secrets	session	post-empty	/api/settings	v1 answers 500, Go says why
+secrets	session	post-empty-list	/api/settings	v1 answers 500, Go says why
+secrets	session	post-keep-bad	/api/settings	v1 answers 500, Go says why
+secrets	session	post-keep-list	/api/settings	v1 answers 500, Go says why
+secrets	session	post-keep-none	/api/settings	v1 answers 500, Go says why
+secrets	session	post-list	/api/settings	v1 answers 500, Go says why
+secrets	session	post-nul-acme	/api/settings	v1 answers 500, Go says why
+secrets	session	post-nul-log	/api/settings	v1 answers 500, Go says why
+secrets	session	post-nul-static	/api/settings	v1 answers 500, Go says why
+secrets	session	post-null	/api/settings	v1 answers 500, Go says why
+secrets	session	post-string	/api/settings	v1 answers 500, Go says why
+secrets	session	post-text	/api/settings	v1 answers 500, Go says why
+secrets	session	post-true	/api/settings	v1 answers 500, Go says why
+secrets	session	post-zero	/api/settings	v1 answers 500, Go says why
+secrets	session	t-bool	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+secrets	session	t-empty-body	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+secrets	session	t-float	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+secrets	session	t-html	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+secrets	session	t-int	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+secrets	session	t-list	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+secrets	session	t-list-body	/api/settings/test-connection	v1 answers 500, Go says why
+secrets	session	t-null	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+secrets	session	t-spaces	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+secrets	session	t-str	/api/settings/test-connection	own text for a failure outside, v1 shows a Python error
+secrets	session	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+secrets	session	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+secrets	session	tabs-list	/api/settings/tabs	refused: bad_request
+secrets	session	tabs-string	/api/settings/tabs	refused: bad_request
+secrets	session	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+secrets	session	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+secrets	session	theme-list	/api/settings/theme	v1 answers 500, Go says why
+secrets	session	theme-string	/api/settings/theme	v1 answers 500, Go says why
+secrets	session	theme-true	/api/settings/theme	v1 answers 500, Go says why
+secrets	session	ui-list	/api/settings/ui	v1 answers 500, Go says why
+secrets	session	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+secrets	session	ui-true	/api/settings/ui	v1 answers 500, Go says why
+secrets	session	w-list	/api/settings/webhook-test	v1 answers 500, Go says why
+ssh-urls	key	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+ssh-urls	key	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+ssh-urls	key	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+ssh-urls	key	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+ssh-urls	key	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+ssh-urls	key	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+ssh-urls	key	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+ssh-urls	key	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+ssh-urls	key	lang-list	/api/settings/language	v1 answers 500, Go says why
+ssh-urls	key	lang-string	/api/settings/language	v1 answers 500, Go says why
+ssh-urls	key	lang-true	/api/settings/language	v1 answers 500, Go says why
+ssh-urls	key	post-broken	/api/settings	v1 answers 500, Go says why
+ssh-urls	key	post-empty	/api/settings	v1 answers 500, Go says why
+ssh-urls	key	post-empty-list	/api/settings	v1 answers 500, Go says why
+ssh-urls	key	post-keep-bad	/api/settings	v1 answers 500, Go says why
+ssh-urls	key	post-keep-list	/api/settings	v1 answers 500, Go says why
+ssh-urls	key	post-keep-none	/api/settings	v1 answers 500, Go says why
+ssh-urls	key	post-list	/api/settings	v1 answers 500, Go says why
+ssh-urls	key	post-nul-acme	/api/settings	v1 answers 500, Go says why
+ssh-urls	key	post-nul-log	/api/settings	v1 answers 500, Go says why
+ssh-urls	key	post-nul-static	/api/settings	v1 answers 500, Go says why
+ssh-urls	key	post-null	/api/settings	v1 answers 500, Go says why
+ssh-urls	key	post-string	/api/settings	v1 answers 500, Go says why
+ssh-urls	key	post-text	/api/settings	v1 answers 500, Go says why
+ssh-urls	key	post-true	/api/settings	v1 answers 500, Go says why
+ssh-urls	key	post-zero	/api/settings	v1 answers 500, Go says why
+ssh-urls	key	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+ssh-urls	key	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+ssh-urls	key	tabs-list	/api/settings/tabs	refused: bad_request
+ssh-urls	key	tabs-string	/api/settings/tabs	refused: bad_request
+ssh-urls	key	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+ssh-urls	key	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+ssh-urls	key	theme-list	/api/settings/theme	v1 answers 500, Go says why
+ssh-urls	key	theme-string	/api/settings/theme	v1 answers 500, Go says why
+ssh-urls	key	theme-true	/api/settings/theme	v1 answers 500, Go says why
+ssh-urls	key	ui-list	/api/settings/ui	v1 answers 500, Go says why
+ssh-urls	key	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+ssh-urls	key	ui-true	/api/settings/ui	v1 answers 500, Go says why
+ssh-urls	session	health-inf	/api/settings/route-health	v1 answers 500, Go says why
+ssh-urls	session	keep-broken	/api/settings/backup-retention	v1 answers 500, Go says why
+ssh-urls	session	keep-empty	/api/settings/backup-retention	v1 answers 500, Go says why
+ssh-urls	session	keep-inf	/api/settings/backup-retention	v1 answers 500, Go says why
+ssh-urls	session	keep-list	/api/settings/backup-retention	v1 answers 500, Go says why
+ssh-urls	session	keep-string	/api/settings/backup-retention	v1 answers 500, Go says why
+ssh-urls	session	keep-text#2	/api/settings/backup-retention	v1 answers 500, Go says why
+ssh-urls	session	keep-true	/api/settings/backup-retention	v1 answers 500, Go says why
+ssh-urls	session	lang-list	/api/settings/language	v1 answers 500, Go says why
+ssh-urls	session	lang-string	/api/settings/language	v1 answers 500, Go says why
+ssh-urls	session	lang-true	/api/settings/language	v1 answers 500, Go says why
+ssh-urls	session	post-broken	/api/settings	v1 answers 500, Go says why
+ssh-urls	session	post-empty	/api/settings	v1 answers 500, Go says why
+ssh-urls	session	post-empty-list	/api/settings	v1 answers 500, Go says why
+ssh-urls	session	post-keep-bad	/api/settings	v1 answers 500, Go says why
+ssh-urls	session	post-keep-list	/api/settings	v1 answers 500, Go says why
+ssh-urls	session	post-keep-none	/api/settings	v1 answers 500, Go says why
+ssh-urls	session	post-list	/api/settings	v1 answers 500, Go says why
+ssh-urls	session	post-nul-acme	/api/settings	v1 answers 500, Go says why
+ssh-urls	session	post-nul-log	/api/settings	v1 answers 500, Go says why
+ssh-urls	session	post-nul-static	/api/settings	v1 answers 500, Go says why
+ssh-urls	session	post-null	/api/settings	v1 answers 500, Go says why
+ssh-urls	session	post-string	/api/settings	v1 answers 500, Go says why
+ssh-urls	session	post-text	/api/settings	v1 answers 500, Go says why
+ssh-urls	session	post-true	/api/settings	v1 answers 500, Go says why
+ssh-urls	session	post-zero	/api/settings	v1 answers 500, Go says why
+ssh-urls	session	tabs-broken	/api/settings/tabs	v1 answers 500, Go says why
+ssh-urls	session	tabs-empty#2	/api/settings/tabs	v1 answers 500, Go says why
+ssh-urls	session	tabs-list	/api/settings/tabs	refused: bad_request
+ssh-urls	session	tabs-string	/api/settings/tabs	refused: bad_request
+ssh-urls	session	tabs-text	/api/settings/tabs	v1 answers 500, Go says why
+ssh-urls	session	tabs-true	/api/settings/tabs	v1 answers 500, Go says why
+ssh-urls	session	theme-list	/api/settings/theme	v1 answers 500, Go says why
+ssh-urls	session	theme-string	/api/settings/theme	v1 answers 500, Go says why
+ssh-urls	session	theme-true	/api/settings/theme	v1 answers 500, Go says why
+ssh-urls	session	ui-list	/api/settings/ui	v1 answers 500, Go says why
+ssh-urls	session	ui-string#2	/api/settings/ui	v1 answers 500, Go says why
+ssh-urls	session	ui-true	/api/settings/ui	v1 answers 500, Go says why

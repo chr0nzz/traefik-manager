@@ -75,7 +75,7 @@ If the routes cannot be loaded for the selected server at all, the Routes and Mi
 
 Enable **Settings - Interface - Routes - Show app icons** to put an app icon next to each route name, in grid and list view. It is **off by default** and stored server-side in `manager.yml` under `ui_prefs`, so it applies to every browser and session, on the Host and on agents.
 
-Icons use the same source and per-route overrides as the [Dashboard](tab-dashboard.md#icon): the slug is auto-detected from the route or service name and served from jsDelivr's mirror of the selfh.st icon set, and any custom icon you set on a Dashboard card (a slug or a Custom URL) is used here too. An icon that cannot be resolved falls back to a two-letter monogram in grid view, and to nothing in list view.
+Icons use the same source and per-route overrides as the [Dashboard](tab-dashboard.md#icon): the slug is auto-detected from the route or service name and Traefik Manager fetches it once from the selfh.st icon set and serves it itself, and any custom icon you set on a Dashboard card (a slug or a Custom URL) is used here too. An icon that cannot be resolved falls back to a two-letter monogram in grid view, and to nothing in list view.
 
 ## Creating a route
 
@@ -181,7 +181,7 @@ A definition shown from another file that itself points at something missing - a
 
 **Deleting** a block that belongs to another file only removes it from this view. A route's editor never deletes a definition other routes may depend on.
 
-Every file that changes is backed up first, and dependencies are written before the route, so a router is never pointing at a definition that does not exist yet. TLS options are shown as a reference only - they are managed on the [TLS Options tab](tab-tls-options.md).
+Every file that changes is backed up first, and dependencies are written before the route, so a router is never pointing at a definition that does not exist yet. Comments, anchors and the rest of the file stay as they are. When a save would break or lose something, it is refused with the file, the line and the reason. TLS options are shown as a reference only - they are managed on the [TLS Options tab](tab-tls-options.md).
 
 Remote agents behave the same way. An agent older than v1.15.0 does not collect referenced definitions at all, so its route YAML holds just the router and service, as it did before.
 
@@ -308,4 +308,4 @@ A backup is created automatically before every create, edit, delete, or toggle o
 
 ## How it works
 
-Routes are stored in Traefik dynamic config files (the file provider config). traefik-manager reads and writes these files directly using `ruamel.yaml` to preserve comments and formatting. The tab shows the combined list from all config files plus live status from the Traefik API.
+Routes are stored in Traefik dynamic config files (the file provider config). traefik-manager reads and writes these files directly and keeps comments and formatting. The tab shows the combined list from all config files plus live status from the Traefik API.

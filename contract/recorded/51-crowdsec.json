@@ -1,0 +1,1324 @@
+[
+  {
+    "name": "decisions anon",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "decisions badkey",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "decisions",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": [
+      {
+        "duration": "100h",
+        "id": 101,
+        "origin": "cscli",
+        "scenario": "manual ban",
+        "scope": "Ip",
+        "type": "ban",
+        "value": "203.0.113.5"
+      },
+      {
+        "duration": "50h",
+        "id": 102,
+        "origin": "crowdsec",
+        "scenario": "crowdsecurity/http-probing",
+        "scope": "Ip",
+        "type": "ban",
+        "value": "198.51.100.7"
+      },
+      {
+        "duration": "150h",
+        "id": 103,
+        "origin": "CAPI",
+        "scenario": "crowdsecurity/ssh-bf",
+        "scope": "Ip",
+        "type": "ban",
+        "value": "192.0.2.9"
+      },
+      {
+        "duration": "150h",
+        "id": 104,
+        "origin": "lists",
+        "scenario": "lists:firehol",
+        "scope": "Range",
+        "type": "captcha",
+        "value": "192.0.2.0/24"
+      }
+    ]
+  },
+  {
+    "name": "decisions apikey",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": [
+      {
+        "duration": "100h",
+        "id": 101,
+        "origin": "cscli",
+        "scenario": "manual ban",
+        "scope": "Ip",
+        "type": "ban",
+        "value": "203.0.113.5"
+      },
+      {
+        "duration": "50h",
+        "id": 102,
+        "origin": "crowdsec",
+        "scenario": "crowdsecurity/http-probing",
+        "scope": "Ip",
+        "type": "ban",
+        "value": "198.51.100.7"
+      },
+      {
+        "duration": "150h",
+        "id": 103,
+        "origin": "CAPI",
+        "scenario": "crowdsecurity/ssh-bf",
+        "scope": "Ip",
+        "type": "ban",
+        "value": "192.0.2.9"
+      },
+      {
+        "duration": "150h",
+        "id": 104,
+        "origin": "lists",
+        "scenario": "lists:firehol",
+        "scope": "Range",
+        "type": "captcha",
+        "value": "192.0.2.0/24"
+      }
+    ]
+  },
+  {
+    "name": "decisions full",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions?full=1",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": [
+      {
+        "duration": "100h",
+        "id": 101,
+        "origin": "cscli",
+        "scenario": "manual ban",
+        "scope": "Ip",
+        "type": "ban",
+        "value": "203.0.113.5"
+      },
+      {
+        "duration": "50h",
+        "id": 102,
+        "origin": "crowdsec",
+        "scenario": "crowdsecurity/http-probing",
+        "scope": "Ip",
+        "type": "ban",
+        "value": "198.51.100.7"
+      },
+      {
+        "duration": "150h",
+        "id": 103,
+        "origin": "CAPI",
+        "scenario": "crowdsecurity/ssh-bf",
+        "scope": "Ip",
+        "type": "ban",
+        "value": "192.0.2.9"
+      },
+      {
+        "duration": "150h",
+        "id": 104,
+        "origin": "lists",
+        "scenario": "lists:firehol",
+        "scope": "Range",
+        "type": "captcha",
+        "value": "192.0.2.0/24"
+      }
+    ]
+  },
+  {
+    "name": "search anon",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions/search",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "search badkey",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions/search",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "search all",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions/search",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "facet_totals": {
+        "origin": 4,
+        "type": 4
+      },
+      "page": 1,
+      "pages": 1,
+      "per": 20,
+      "rows": [
+        {
+          "duration": "50h",
+          "id": 102,
+          "origin": "crowdsec",
+          "scenario": "crowdsecurity/http-probing",
+          "scope": "Ip",
+          "type": "ban",
+          "value": "198.51.100.7"
+        },
+        {
+          "duration": "100h",
+          "id": 101,
+          "origin": "cscli",
+          "scenario": "manual ban",
+          "scope": "Ip",
+          "type": "ban",
+          "value": "203.0.113.5"
+        },
+        {
+          "duration": "150h",
+          "id": 104,
+          "origin": "lists",
+          "scenario": "lists:firehol",
+          "scope": "Range",
+          "type": "captcha",
+          "value": "192.0.2.0/24"
+        },
+        {
+          "duration": "150h",
+          "id": 103,
+          "origin": "CAPI",
+          "scenario": "crowdsecurity/ssh-bf",
+          "scope": "Ip",
+          "type": "ban",
+          "value": "192.0.2.9"
+        }
+      ],
+      "total": 4
+    }
+  },
+  {
+    "name": "search apikey",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions/search?origin=own",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "facet_totals": {
+        "origin": 2,
+        "type": 4
+      },
+      "page": 1,
+      "pages": 1,
+      "per": 20,
+      "rows": [
+        {
+          "duration": "50h",
+          "id": 102,
+          "origin": "crowdsec",
+          "scenario": "crowdsecurity/http-probing",
+          "scope": "Ip",
+          "type": "ban",
+          "value": "198.51.100.7"
+        },
+        {
+          "duration": "100h",
+          "id": 101,
+          "origin": "cscli",
+          "scenario": "manual ban",
+          "scope": "Ip",
+          "type": "ban",
+          "value": "203.0.113.5"
+        }
+      ],
+      "total": 2
+    }
+  },
+  {
+    "name": "search subscribed",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions/search?origin=subscribed",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "facet_totals": {
+        "origin": 2,
+        "type": 4
+      },
+      "page": 1,
+      "pages": 1,
+      "per": 20,
+      "rows": [
+        {
+          "duration": "150h",
+          "id": 104,
+          "origin": "lists",
+          "scenario": "lists:firehol",
+          "scope": "Range",
+          "type": "captcha",
+          "value": "192.0.2.0/24"
+        },
+        {
+          "duration": "150h",
+          "id": 103,
+          "origin": "CAPI",
+          "scenario": "crowdsecurity/ssh-bf",
+          "scope": "Ip",
+          "type": "ban",
+          "value": "192.0.2.9"
+        }
+      ],
+      "total": 2
+    }
+  },
+  {
+    "name": "search byhand",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions/search?origin=byhand",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "facet_totals": {
+        "origin": 1,
+        "type": 4
+      },
+      "page": 1,
+      "pages": 1,
+      "per": 20,
+      "rows": [
+        {
+          "duration": "100h",
+          "id": 101,
+          "origin": "cscli",
+          "scenario": "manual ban",
+          "scope": "Ip",
+          "type": "ban",
+          "value": "203.0.113.5"
+        }
+      ],
+      "total": 1
+    }
+  },
+  {
+    "name": "search origin exact",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions/search?origin=CAPI",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "facet_totals": {
+        "origin": 1,
+        "type": 4
+      },
+      "page": 1,
+      "pages": 1,
+      "per": 20,
+      "rows": [
+        {
+          "duration": "150h",
+          "id": 103,
+          "origin": "CAPI",
+          "scenario": "crowdsecurity/ssh-bf",
+          "scope": "Ip",
+          "type": "ban",
+          "value": "192.0.2.9"
+        }
+      ],
+      "total": 1
+    }
+  },
+  {
+    "name": "search type",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions/search?type=captcha",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "facet_totals": {
+        "origin": 4,
+        "type": 1
+      },
+      "page": 1,
+      "pages": 1,
+      "per": 20,
+      "rows": [
+        {
+          "duration": "150h",
+          "id": 104,
+          "origin": "lists",
+          "scenario": "lists:firehol",
+          "scope": "Range",
+          "type": "captcha",
+          "value": "192.0.2.0/24"
+        }
+      ],
+      "total": 1
+    }
+  },
+  {
+    "name": "search ip",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions/search?ip=203.0.113.5",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "facet_totals": {
+        "origin": 4,
+        "type": 4
+      },
+      "page": 1,
+      "pages": 1,
+      "per": 20,
+      "rows": [
+        {
+          "duration": "100h",
+          "id": 101,
+          "origin": "cscli",
+          "scenario": "manual ban",
+          "scope": "Ip",
+          "type": "ban",
+          "value": "203.0.113.5"
+        }
+      ],
+      "total": 1
+    }
+  },
+  {
+    "name": "search scenario",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions/search?scenario=crowdsecurity/http-probing",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "facet_totals": {
+        "origin": 4,
+        "type": 4
+      },
+      "page": 1,
+      "pages": 1,
+      "per": 20,
+      "rows": [
+        {
+          "duration": "50h",
+          "id": 102,
+          "origin": "crowdsec",
+          "scenario": "crowdsecurity/http-probing",
+          "scope": "Ip",
+          "type": "ban",
+          "value": "198.51.100.7"
+        }
+      ],
+      "total": 1
+    }
+  },
+  {
+    "name": "search q",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions/search?q=SSH",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "facet_totals": {
+        "origin": 1,
+        "type": 1
+      },
+      "page": 1,
+      "pages": 1,
+      "per": 20,
+      "rows": [
+        {
+          "duration": "150h",
+          "id": 103,
+          "origin": "CAPI",
+          "scenario": "crowdsecurity/ssh-bf",
+          "scope": "Ip",
+          "type": "ban",
+          "value": "192.0.2.9"
+        }
+      ],
+      "total": 1
+    }
+  },
+  {
+    "name": "search paged",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions/search?per=1\u0026page=2",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "facet_totals": {
+        "origin": 4,
+        "type": 4
+      },
+      "page": 2,
+      "pages": 4,
+      "per": 1,
+      "rows": [
+        {
+          "duration": "100h",
+          "id": 101,
+          "origin": "cscli",
+          "scenario": "manual ban",
+          "scope": "Ip",
+          "type": "ban",
+          "value": "203.0.113.5"
+        }
+      ],
+      "total": 4
+    }
+  },
+  {
+    "name": "search page past end",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions/search?per=3\u0026page=99",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "facet_totals": {
+        "origin": 4,
+        "type": 4
+      },
+      "page": 2,
+      "pages": 2,
+      "per": 3,
+      "rows": [
+        {
+          "duration": "150h",
+          "id": 103,
+          "origin": "CAPI",
+          "scenario": "crowdsecurity/ssh-bf",
+          "scope": "Ip",
+          "type": "ban",
+          "value": "192.0.2.9"
+        }
+      ],
+      "total": 4
+    }
+  },
+  {
+    "name": "search bad numbers",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions/search?per=abc\u0026page=-4",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "facet_totals": {
+        "origin": 4,
+        "type": 4
+      },
+      "page": 1,
+      "pages": 1,
+      "per": 20,
+      "rows": [
+        {
+          "duration": "50h",
+          "id": 102,
+          "origin": "crowdsec",
+          "scenario": "crowdsecurity/http-probing",
+          "scope": "Ip",
+          "type": "ban",
+          "value": "198.51.100.7"
+        },
+        {
+          "duration": "100h",
+          "id": 101,
+          "origin": "cscli",
+          "scenario": "manual ban",
+          "scope": "Ip",
+          "type": "ban",
+          "value": "203.0.113.5"
+        },
+        {
+          "duration": "150h",
+          "id": 104,
+          "origin": "lists",
+          "scenario": "lists:firehol",
+          "scope": "Range",
+          "type": "captcha",
+          "value": "192.0.2.0/24"
+        },
+        {
+          "duration": "150h",
+          "id": 103,
+          "origin": "CAPI",
+          "scenario": "crowdsecurity/ssh-bf",
+          "scope": "Ip",
+          "type": "ban",
+          "value": "192.0.2.9"
+        }
+      ],
+      "total": 4
+    }
+  },
+  {
+    "name": "search per too big",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions/search?per=5000",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "facet_totals": {
+        "origin": 4,
+        "type": 4
+      },
+      "page": 1,
+      "pages": 1,
+      "per": 200,
+      "rows": [
+        {
+          "duration": "50h",
+          "id": 102,
+          "origin": "crowdsec",
+          "scenario": "crowdsecurity/http-probing",
+          "scope": "Ip",
+          "type": "ban",
+          "value": "198.51.100.7"
+        },
+        {
+          "duration": "100h",
+          "id": 101,
+          "origin": "cscli",
+          "scenario": "manual ban",
+          "scope": "Ip",
+          "type": "ban",
+          "value": "203.0.113.5"
+        },
+        {
+          "duration": "150h",
+          "id": 104,
+          "origin": "lists",
+          "scenario": "lists:firehol",
+          "scope": "Range",
+          "type": "captcha",
+          "value": "192.0.2.0/24"
+        },
+        {
+          "duration": "150h",
+          "id": 103,
+          "origin": "CAPI",
+          "scenario": "crowdsecurity/ssh-bf",
+          "scope": "Ip",
+          "type": "ban",
+          "value": "192.0.2.9"
+        }
+      ],
+      "total": 4
+    }
+  },
+  {
+    "name": "search no match",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions/search?q=nothing-matches",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "facet_totals": {
+        "origin": 0,
+        "type": 0
+      },
+      "page": 1,
+      "pages": 1,
+      "per": 20,
+      "rows": [],
+      "total": 0
+    }
+  },
+  {
+    "name": "alerts anon",
+    "method": "GET",
+    "path": "/api/crowdsec/alerts",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "alerts badkey",
+    "method": "GET",
+    "path": "/api/crowdsec/alerts",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "alerts",
+    "method": "GET",
+    "path": "/api/crowdsec/alerts",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": [
+      {
+        "created_at": "2026-01-01T00:02:00Z",
+        "decisions": [],
+        "events_count": 3,
+        "id": 12,
+        "machine_id": "m1",
+        "scenario": "crowdsecurity/ssh-bf",
+        "source": {
+          "cn": "DE",
+          "ip": "203.0.113.99",
+          "scope": "Ip",
+          "value": "203.0.113.99"
+        },
+        "start_at": "2026-01-01T00:00:00Z",
+        "stop_at": "2026-01-01T00:02:00Z",
+        "uuid": "a-12"
+      },
+      {
+        "capacity": 10,
+        "created_at": "2026-01-01T00:01:00Z",
+        "decisions": [],
+        "events_count": 5,
+        "id": 11,
+        "leakspeed": "10s",
+        "machine_id": "m1",
+        "message": "probing",
+        "meta": [],
+        "scenario": "crowdsecurity/http-probing",
+        "scenario_version": "0.1",
+        "simulated": false,
+        "source": {
+          "cn": "US",
+          "ip": "198.51.100.7",
+          "scope": "Ip",
+          "value": "198.51.100.7"
+        },
+        "start_at": "2026-01-01T00:00:00Z",
+        "stop_at": "2026-01-01T00:01:00Z",
+        "uuid": "a-11"
+      }
+    ]
+  },
+  {
+    "name": "alerts apikey",
+    "method": "GET",
+    "path": "/api/crowdsec/alerts?full=1",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": [
+      {
+        "created_at": "2026-01-01T00:02:00Z",
+        "decisions": [],
+        "events_count": 3,
+        "id": 12,
+        "machine_id": "m1",
+        "scenario": "crowdsecurity/ssh-bf",
+        "source": {
+          "cn": "DE",
+          "ip": "203.0.113.99",
+          "scope": "Ip",
+          "value": "203.0.113.99"
+        },
+        "start_at": "2026-01-01T00:00:00Z",
+        "stop_at": "2026-01-01T00:02:00Z",
+        "uuid": "a-12"
+      },
+      {
+        "capacity": 10,
+        "created_at": "2026-01-01T00:01:00Z",
+        "decisions": [],
+        "events_count": 5,
+        "id": 11,
+        "leakspeed": "10s",
+        "machine_id": "m1",
+        "message": "probing",
+        "meta": [],
+        "scenario": "crowdsecurity/http-probing",
+        "scenario_version": "0.1",
+        "simulated": false,
+        "source": {
+          "cn": "US",
+          "ip": "198.51.100.7",
+          "scope": "Ip",
+          "value": "198.51.100.7"
+        },
+        "start_at": "2026-01-01T00:00:00Z",
+        "stop_at": "2026-01-01T00:01:00Z",
+        "uuid": "a-11"
+      }
+    ]
+  },
+  {
+    "name": "summary anon",
+    "method": "GET",
+    "path": "/api/crowdsec/summary",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "summary badkey",
+    "method": "GET",
+    "path": "/api/crowdsec/summary",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "summary",
+    "method": "GET",
+    "path": "/api/crowdsec/summary",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "alerts": {
+        "capped": false,
+        "error": "",
+        "limit": 500,
+        "ok": true,
+        "rows": [
+          {
+            "created_at": "2026-01-01T00:02:00Z",
+            "events_count": 3,
+            "handled": false,
+            "id": 12,
+            "machine_id": "m1",
+            "scenario": "crowdsecurity/ssh-bf",
+            "source": {
+              "cn": "DE",
+              "ip": "203.0.113.99",
+              "scope": "Ip",
+              "value": "203.0.113.99"
+            },
+            "start_at": "2026-01-01T00:00:00Z",
+            "stop_at": "2026-01-01T00:02:00Z",
+            "uuid": "a-12"
+          },
+          {
+            "capacity": 10,
+            "created_at": "2026-01-01T00:01:00Z",
+            "events_count": 5,
+            "handled": true,
+            "id": 11,
+            "leakspeed": "10s",
+            "machine_id": "m1",
+            "message": "probing",
+            "meta": [],
+            "scenario": "crowdsecurity/http-probing",
+            "scenario_version": "0.1",
+            "simulated": false,
+            "source": {
+              "cn": "US",
+              "ip": "198.51.100.7",
+              "scope": "Ip",
+              "value": "198.51.100.7"
+            },
+            "start_at": "2026-01-01T00:00:00Z",
+            "stop_at": "2026-01-01T00:01:00Z",
+            "uuid": "a-11"
+          }
+        ],
+        "status": 200
+      },
+      "decisions": {
+        "error": "",
+        "ok": true,
+        "origins": {
+          "capi": 1,
+          "crowdsec": 1,
+          "cscli": 1,
+          "lists": 1
+        },
+        "own": 2,
+        "rows": [
+          {
+            "duration": "100h",
+            "id": 101,
+            "origin": "cscli",
+            "scenario": "manual ban",
+            "scope": "Ip",
+            "type": "ban",
+            "value": "203.0.113.5"
+          }
+        ],
+        "rows_more": 0,
+        "stale": "",
+        "subscribed": 2,
+        "total": 4,
+        "types": {
+          "ban": 3,
+          "captcha": 1
+        },
+        "wide": 1
+      },
+      "version": "{{CSVERSION}}"
+    }
+  },
+  {
+    "name": "summary unchanged",
+    "method": "GET",
+    "path": "/api/crowdsec/summary?version={{CSVERSION}}",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "unchanged": true,
+      "version": "{{CSVERSION}}"
+    }
+  },
+  {
+    "name": "summary other version",
+    "method": "GET",
+    "path": "/api/crowdsec/summary?version=0000000000000000",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "alerts": {
+        "capped": false,
+        "error": "",
+        "limit": 500,
+        "ok": true,
+        "rows": [
+          {
+            "created_at": "2026-01-01T00:02:00Z",
+            "events_count": 3,
+            "handled": false,
+            "id": 12,
+            "machine_id": "m1",
+            "scenario": "crowdsecurity/ssh-bf",
+            "source": {
+              "cn": "DE",
+              "ip": "203.0.113.99",
+              "scope": "Ip",
+              "value": "203.0.113.99"
+            },
+            "start_at": "2026-01-01T00:00:00Z",
+            "stop_at": "2026-01-01T00:02:00Z",
+            "uuid": "a-12"
+          },
+          {
+            "capacity": 10,
+            "created_at": "2026-01-01T00:01:00Z",
+            "events_count": 5,
+            "handled": true,
+            "id": 11,
+            "leakspeed": "10s",
+            "machine_id": "m1",
+            "message": "probing",
+            "meta": [],
+            "scenario": "crowdsecurity/http-probing",
+            "scenario_version": "0.1",
+            "simulated": false,
+            "source": {
+              "cn": "US",
+              "ip": "198.51.100.7",
+              "scope": "Ip",
+              "value": "198.51.100.7"
+            },
+            "start_at": "2026-01-01T00:00:00Z",
+            "stop_at": "2026-01-01T00:01:00Z",
+            "uuid": "a-11"
+          }
+        ],
+        "status": 200
+      },
+      "decisions": {
+        "error": "",
+        "ok": true,
+        "origins": {
+          "capi": 1,
+          "crowdsec": 1,
+          "cscli": 1,
+          "lists": 1
+        },
+        "own": 2,
+        "rows": [
+          {
+            "duration": "100h",
+            "id": 101,
+            "origin": "cscli",
+            "scenario": "manual ban",
+            "scope": "Ip",
+            "type": "ban",
+            "value": "203.0.113.5"
+          }
+        ],
+        "rows_more": 0,
+        "stale": "",
+        "subscribed": 2,
+        "total": 4,
+        "types": {
+          "ban": 3,
+          "captcha": 1
+        },
+        "wide": 1
+      },
+      "version": "{{CSVERSION}}"
+    }
+  },
+  {
+    "name": "summary apikey",
+    "method": "GET",
+    "path": "/api/crowdsec/summary?full=true",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "alerts": {
+        "capped": false,
+        "error": "",
+        "limit": 500,
+        "ok": true,
+        "rows": [
+          {
+            "created_at": "2026-01-01T00:02:00Z",
+            "events_count": 3,
+            "handled": false,
+            "id": 12,
+            "machine_id": "m1",
+            "scenario": "crowdsecurity/ssh-bf",
+            "source": {
+              "cn": "DE",
+              "ip": "203.0.113.99",
+              "scope": "Ip",
+              "value": "203.0.113.99"
+            },
+            "start_at": "2026-01-01T00:00:00Z",
+            "stop_at": "2026-01-01T00:02:00Z",
+            "uuid": "a-12"
+          },
+          {
+            "capacity": 10,
+            "created_at": "2026-01-01T00:01:00Z",
+            "events_count": 5,
+            "handled": true,
+            "id": 11,
+            "leakspeed": "10s",
+            "machine_id": "m1",
+            "message": "probing",
+            "meta": [],
+            "scenario": "crowdsecurity/http-probing",
+            "scenario_version": "0.1",
+            "simulated": false,
+            "source": {
+              "cn": "US",
+              "ip": "198.51.100.7",
+              "scope": "Ip",
+              "value": "198.51.100.7"
+            },
+            "start_at": "2026-01-01T00:00:00Z",
+            "stop_at": "2026-01-01T00:01:00Z",
+            "uuid": "a-11"
+          }
+        ],
+        "status": 200
+      },
+      "decisions": {
+        "error": "",
+        "ok": true,
+        "origins": {
+          "capi": 1,
+          "crowdsec": 1,
+          "cscli": 1,
+          "lists": 1
+        },
+        "own": 2,
+        "rows": [
+          {
+            "duration": "100h",
+            "id": 101,
+            "origin": "cscli",
+            "scenario": "manual ban",
+            "scope": "Ip",
+            "type": "ban",
+            "value": "203.0.113.5"
+          }
+        ],
+        "rows_more": 0,
+        "stale": "",
+        "subscribed": 2,
+        "total": 4,
+        "types": {
+          "ban": 3,
+          "captcha": 1
+        },
+        "wide": 1
+      },
+      "version": "{{CSVERSION}}"
+    }
+  },
+  {
+    "name": "add anon",
+    "method": "POST",
+    "path": "/api/crowdsec/decisions",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "add badkey",
+    "method": "POST",
+    "path": "/api/crowdsec/decisions",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "add no csrf",
+    "method": "POST",
+    "path": "/api/crowdsec/decisions",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "add missing value",
+    "method": "POST",
+    "path": "/api/crowdsec/decisions",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "IP/Range is required"
+    }
+  },
+  {
+    "name": "add blank value",
+    "method": "POST",
+    "path": "/api/crowdsec/decisions",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "IP/Range is required"
+    }
+  },
+  {
+    "name": "add bad type",
+    "method": "POST",
+    "path": "/api/crowdsec/decisions",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid type"
+    }
+  },
+  {
+    "name": "add value not string",
+    "method": "POST",
+    "path": "/api/crowdsec/decisions",
+    "as": "session",
+    "status": 500,
+    "type": "text/html"
+  },
+  {
+    "name": "add body list",
+    "method": "POST",
+    "path": "/api/crowdsec/decisions",
+    "as": "session",
+    "status": 500,
+    "type": "text/html"
+  },
+  {
+    "name": "add text body",
+    "method": "POST",
+    "path": "/api/crowdsec/decisions",
+    "as": "session",
+    "status": 415,
+    "type": "text/html"
+  },
+  {
+    "name": "add session",
+    "method": "POST",
+    "path": "/api/crowdsec/decisions",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "add apikey",
+    "method": "POST",
+    "path": "/api/crowdsec/decisions",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "delete anon",
+    "method": "DELETE",
+    "path": "/api/crowdsec/decisions/101",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "delete badkey",
+    "method": "DELETE",
+    "path": "/api/crowdsec/decisions/101",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "delete no csrf",
+    "method": "DELETE",
+    "path": "/api/crowdsec/decisions/101",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "delete not int",
+    "method": "DELETE",
+    "path": "/api/crowdsec/decisions/abc",
+    "as": "session",
+    "status": 404,
+    "type": "text/html"
+  },
+  {
+    "name": "delete negative",
+    "method": "DELETE",
+    "path": "/api/crowdsec/decisions/-1",
+    "as": "session",
+    "status": 404,
+    "type": "text/html"
+  },
+  {
+    "name": "delete unknown",
+    "method": "DELETE",
+    "path": "/api/crowdsec/decisions/999",
+    "as": "session",
+    "status": 500,
+    "type": "application/json",
+    "json": {
+      "error": "Failed to delete decision"
+    }
+  },
+  {
+    "name": "delete session",
+    "method": "DELETE",
+    "path": "/api/crowdsec/decisions/101",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "delete apikey",
+    "method": "DELETE",
+    "path": "/api/crowdsec/decisions/101",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  }
+]

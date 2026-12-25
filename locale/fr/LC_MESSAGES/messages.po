@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-22 23:39-0500\n"
+"POT-Creation-Date: 2026-12-24 18:31-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/traefik-manager/"
@@ -17,6 +17,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
 "Generated-By: Babel 2.18.0\n"
+
+msgid "\":\" and line breaks are not allowed in usernames and realms"
+msgstr ""
+"« : » et les sauts de ligne ne sont pas autorisés dans les noms "
+"d’utilisateur et les realms"
 
 #. Used in the browser
 #, python-brace-format
@@ -84,7 +89,98 @@ msgstr "%(claimed)s appartient déjà à %(claimed2)s. Choisissez un autre nom"
 
 #, python-format
 msgid "%(field)s must be a list of names"
+msgstr "%(field)s doit être une liste de noms"
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here without a loss, so nothing was saved. Edit "
+"the file itself."
 msgstr ""
+"%(file)s ne peut pas être modifié ici sans perte, donc rien n’a été "
+"enregistré. Modifiez le fichier lui-même."
+
+#, python-format
+msgid "%(file)s cannot be edited here. Only .yml and .yaml config files can."
+msgstr ""
+"%(file)s ne peut pas être modifié ici. Seuls les fichiers de "
+"configuration .yml et .yaml peuvent l’être."
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here: %(name)s is there twice, on line %(first)s "
+"and on line %(line)s. Remove one of them."
+msgstr ""
+"%(file)s ne peut pas être modifié ici : %(name)s y figure deux fois, à la "
+"ligne %(first)s et à la ligne %(line)s. Supprimez l’une des deux entrées."
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here: a second YAML document starts on line "
+"%(line)s."
+msgstr ""
+"%(file)s ne peut pas être modifié ici : un second document YAML commence à "
+"la ligne %(line)s."
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here: it is not valid YAML. Line %(line)s: "
+"%(detail)s"
+msgstr ""
+"%(file)s ne peut pas être modifié ici : ce n’est pas du YAML valide. Ligne "
+"%(line)s : %(detail)s"
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here: line %(line)s holds a character that YAML "
+"does not allow, or an unusual line break."
+msgstr ""
+"%(file)s ne peut pas être modifié ici : la ligne %(line)s contient un "
+"caractère que YAML n’autorise pas, ou un saut de ligne inhabituel."
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here: the template that starts on line %(line)s "
+"goes over more than one line."
+msgstr ""
+"%(file)s ne peut pas être modifié ici : le modèle qui commence à la ligne "
+"%(line)s s’étend sur plus d’une ligne."
+
+#, python-format
+msgid ""
+"%(file)s cannot be read, so it is not known whether the name %(name)s is "
+"free. Fix that file first."
+msgstr ""
+"%(file)s ne peut pas être lu, impossible donc de savoir si le nom %(name)s "
+"est libre. Corrigez d’abord ce fichier."
+
+#, python-format
+msgid ""
+"%(file)s cannot be read. It is not a normal file, or its permissions do not "
+"allow it."
+msgstr ""
+"%(file)s ne peut pas être lu. Ce n’est pas un fichier normal, ou ses "
+"autorisations ne le permettent pas."
+
+#, python-format
+msgid "%(file)s cannot be read: %(error)s"
+msgstr "%(file)s ne peut pas être lu : %(error)s"
+
+#, python-format
+msgid "%(file)s cannot be written here: the file or its folder is read-only."
+msgstr ""
+"Impossible d’écrire %(file)s ici : le fichier ou son dossier est en lecture "
+"seule."
+
+#, python-format
+msgid "%(file)s cannot be written, nothing was restored"
+msgstr "Impossible d’écrire %(file)s, rien n’a été restauré"
+
+#, python-format
+msgid ""
+"%(file)s changed on disk during the save, so nothing was written. Try again."
+msgstr ""
+"%(file)s a changé sur le disque pendant l’enregistrement, donc rien n’a été "
+"écrit. Réessayez."
 
 #, python-format
 msgid ""
@@ -107,6 +203,28 @@ msgid ""
 "%(file)s could not be parsed, so nothing was saved. Fix the file first: "
 "%(error)s"
 msgstr ""
+"%(file)s n’a pas pu être analysé, donc rien n’a été enregistré. Corrigez "
+"d’abord le fichier : %(error)s"
+
+#, python-format
+msgid ""
+"%(file)s could not be parsed, so nothing was saved. Fix the file first: it "
+"is not a map of sections"
+msgstr ""
+"%(file)s n’a pas pu être analysé, donc rien n’a été enregistré. Corrigez "
+"d’abord le fichier : ce n’est pas un mapping de sections"
+
+#, python-format
+msgid ""
+"%(file)s could not be read by the agent, the backup keeps its last version"
+msgstr ""
+"%(file)s n’a pas pu être lu par l’agent, la sauvegarde conserve sa dernière "
+"version"
+
+#, python-format
+msgid "%(file)s could not be written, so nothing was saved: %(detail)s"
+msgstr ""
+"%(file)s n’a pas pu être écrit, donc rien n’a été enregistré : %(detail)s"
 
 #, python-format
 msgid ""
@@ -119,6 +237,30 @@ msgstr ""
 #, python-format
 msgid "%(file)s does not hold a resolver map, nothing was changed"
 msgstr "%(file)s ne contient pas de table de résolveurs, rien n’a été modifié"
+
+#, python-format
+msgid "%(file)s has a name that git cannot use"
+msgstr "%(file)s a un nom que Git ne peut pas utiliser"
+
+#, python-format
+msgid "%(file)s holds Traefik Manager's own settings, not Traefik config"
+msgstr ""
+"%(file)s contient les paramètres propres à Traefik Manager, pas la "
+"configuration de Traefik"
+
+#, python-format
+msgid "%(file)s is a certificate store"
+msgstr "%(file)s est un magasin de certificats"
+
+#, python-format
+msgid "%(file)s is a certificate store and cannot be edited as a config file."
+msgstr ""
+"%(file)s est un magasin de certificats et ne peut pas être modifié comme un "
+"fichier de configuration."
+
+#, python-format
+msgid "%(file)s is excluded by the .gitignore of the backup repository"
+msgstr "%(file)s est exclu par le .gitignore du dépôt de sauvegarde"
 
 #, python-format
 msgid "%(file)s is mounted read only on this agent, nothing was changed"
@@ -135,6 +277,16 @@ msgid "%(file)s is mounted read only, nothing was changed"
 msgstr "%(file)s est monté en lecture seule, rien n’a été modifié"
 
 #, python-format
+msgid "%(file)s is not a .yml, .yaml or .toml file"
+msgstr "%(file)s n’est pas un fichier .yml, .yaml ou .toml"
+
+#, python-format
+msgid "%(file)s is not one of the config files, so nothing was saved."
+msgstr ""
+"%(file)s ne fait pas partie des fichiers de configuration, donc rien n’a été "
+"enregistré."
+
+#, python-format
 msgid "%(file)s is not valid JSON, nothing was changed: %(detail)s"
 msgstr ""
 "%(file)s n’est pas un fichier JSON valide, rien n’a été modifié : %(detail)s"
@@ -142,6 +294,27 @@ msgstr ""
 #, python-format
 msgid "%(file)s is not valid UTF-8, nothing was changed"
 msgstr "%(file)s n’est pas encodé en UTF-8 valide, rien n’a été modifié"
+
+#, python-format
+msgid "%(file)s is too large or too deeply nested to be edited here."
+msgstr ""
+"%(file)s est trop volumineux ou trop profondément imbriqué pour être modifié "
+"ici."
+
+#, python-format
+msgid "%(file)s was not changed: %(error)s"
+msgstr "%(file)s n’a pas été modifié : %(error)s"
+
+#, python-format
+msgid ""
+"%(file)s was not used: the link %(link)s belongs to another user (id "
+"%(uid)s) and leads out of the config folder. Give the link to root or to the "
+"user the agent runs as, for example with chown -h."
+msgstr ""
+"%(file)s n’a pas été utilisé : le lien %(link)s appartient à un autre "
+"utilisateur (id %(uid)s) et mène hors du dossier de configuration. Faites de "
+"root ou de l’utilisateur qui exécute l’agent le propriétaire du lien, par "
+"exemple avec chown -h."
 
 #, python-format
 msgid ""
@@ -225,14 +398,129 @@ msgid "%(name)s cannot use itself as a backend"
 msgstr "%(name)s ne peut pas se servir de lui-même comme backend"
 
 #, python-format
+msgid ""
+"%(name)s exists as an HTTP and as a TCP middleware. Send mwProtocol to pick "
+"one"
+msgstr ""
+"%(name)s existe à la fois comme middleware HTTP et comme middleware TCP. "
+"Envoyez mwProtocol pour en choisir un"
+
+#, python-format
+msgid ""
+"%(name)s in %(file)s comes from an alias or a merge key on line %(line)s, so "
+"it cannot be edited here. Edit the file itself."
+msgstr ""
+"%(name)s dans %(file)s provient d’un alias ou d’une clé de fusion à la ligne "
+"%(line)s et ne peut donc pas être modifié ici. Modifiez le fichier lui-même."
+
+#, python-format
+msgid ""
+"%(name)s in manager.yml is not a map of entries, so nothing was saved. "
+"Correct it in manager.yml"
+msgstr ""
+"%(name)s dans manager.yml n’est pas un mapping d’entrées, donc rien n’a été "
+"enregistré. Corrigez-le dans manager.yml"
+
+#, python-format
+msgid ""
+"%(name)s in manager.yml is not a map of entries. Correct it in manager.yml"
+msgstr ""
+"%(name)s dans manager.yml n’est pas un mapping d’entrées. Corrigez-le dans "
+"manager.yml"
+
+#, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
 msgstr "%(name)s est défini dans %(file)s, qui est en lecture seule."
+
+#, python-format
+msgid ""
+"%(name)s is defined in %(file)s. Confirm the change to save it for every "
+"route that uses it."
+msgstr ""
+"%(name)s est défini dans %(file)s. Confirmez la modification pour "
+"l’enregistrer pour toutes les routes qui l’utilisent."
+
+#, python-format
+msgid "%(name)s is defined in several files: %(files)s. Pick one of them"
+msgstr ""
+"%(name)s est défini dans plusieurs fichiers : %(files)s. Choisissez-en un"
 
 #, python-format
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr ""
 "%(name)s est toujours utilisé par %(users)s. Supprimez ces middlewares "
 "d’abord"
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s is not part of a route and would be lost, so "
+"nothing was saved. Remove it here, or add it to the file itself."
+msgstr ""
+"%(name)s à la ligne %(line)s ne fait pas partie d’une route et serait perdu, "
+"donc rien n’a été enregistré. Retirez-le d’ici, ou ajoutez-le dans le "
+"fichier lui-même."
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s must be a map of entries, so nothing was saved."
+msgstr ""
+"%(name)s à la ligne %(line)s doit être un mapping d’entrées, donc rien n’a "
+"été enregistré."
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s of %(file)s cannot be edited here without a loss "
+"somewhere else in the file, so nothing was saved. Edit the file itself."
+msgstr ""
+"%(name)s à la ligne %(line)s de %(file)s ne peut pas être modifié ici sans "
+"perte ailleurs dans le fichier, donc rien n’a été enregistré. Modifiez le "
+"fichier lui-même."
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s of %(file)s is not a plain map of entries, so it "
+"cannot be edited here. Edit the file itself."
+msgstr ""
+"%(name)s à la ligne %(line)s de %(file)s n’est pas un simple mapping "
+"d’entrées et ne peut donc pas être modifié ici. Modifiez le fichier lui-même."
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s of %(file)s is written in one line with braces, "
+"next to a comment that would be lost. Write it as an indented list of "
+"entries, or edit the file itself."
+msgstr ""
+"%(name)s à la ligne %(line)s de %(file)s est écrit sur une seule ligne avec "
+"des accolades, à côté d’un commentaire qui serait perdu. Écrivez-le sous "
+"forme de liste d’entrées indentée, ou modifiez le fichier lui-même."
+
+#, python-format
+msgid ""
+"%(name)s was not found, and %(file)s could not be read to look for it. Fix "
+"that file first."
+msgstr ""
+"%(name)s est introuvable, et %(file)s n’a pas pu être lu pour l’y chercher. "
+"Corrigez d’abord ce fichier."
+
+#, python-format
+msgid ""
+"%(name)s was not switched off: a disabled %(kept)s route with the same id is "
+"saved, and this %(live)s route would replace it. Delete or rename the "
+"disabled one first"
+msgstr ""
+"%(name)s n’a pas été désactivé : une route %(kept)s désactivée avec le même "
+"id est enregistrée, et cette route %(live)s la remplacerait. Supprimez ou "
+"renommez d’abord la route désactivée"
+
+#, python-format
+msgid ""
+"%(name)s was not switched on: %(file)s already has a live %(proto)s route "
+"with that name, and switching this one on would replace it. Delete or rename "
+"the live one first"
+msgstr ""
+"%(name)s n’a pas été activé : %(file)s contient déjà une route %(proto)s "
+"active portant ce nom, et activer celle-ci la remplacerait. Supprimez ou "
+"renommez d’abord la route active"
 
 #, python-format
 msgid "%(names)s and %(num)d more"
@@ -346,7 +634,7 @@ msgstr ""
 
 #, python-format
 msgid "%(path)s holds certificates or keys"
-msgstr ""
+msgstr "%(path)s contient des certificats ou des clés"
 
 #, python-format
 msgid "%(path)s is a directory, not a file"
@@ -366,7 +654,7 @@ msgstr "%(path)s n’est pas un fichier .yml, .yaml ou .toml"
 
 #, python-format
 msgid "%(path)s is not a GeoIP database"
-msgstr ""
+msgstr "%(path)s n’est pas une base de données GeoIP"
 
 #, python-format
 msgid "%(path)s is not an existing file"
@@ -390,8 +678,20 @@ msgstr ""
 "Routeurs %(provider)s détectés, l’onglet %(provider)s est désormais affiché"
 
 #, python-format
-msgid "%(section)s is not a map, so it is not shown"
+msgid ""
+"%(saved)s was saved, but %(file)s could not be changed. Check that file by "
+"hand."
 msgstr ""
+"%(saved)s a été enregistré, mais %(file)s n’a pas pu être modifié. Vérifiez "
+"ce fichier à la main."
+
+#, python-format
+msgid "%(saved)s was saved, but %(file)s was not: %(detail)s"
+msgstr "%(saved)s a été enregistré, mais pas %(file)s : %(detail)s"
+
+#, python-format
+msgid "%(section)s is not a map, so it is not shown"
+msgstr "%(section)s n’est pas un mapping et n’est donc pas affiché"
 
 #, python-format
 msgid "%(server)s: %(message)s"
@@ -691,6 +991,10 @@ msgid "7 days"
 msgstr "7 jours"
 
 #, python-format
+msgid "A TLS profile named %(name)s already exists"
+msgstr "Un profil TLS nommé %(name)s existe déjà"
+
+#, python-format
 msgid ""
 "A backend host is required for %(protocol)s routes. Send targetIp (repeated "
 "per protocol, index %(index)s) or %(field)s."
@@ -735,6 +1039,10 @@ msgid ""
 msgstr ""
 "Une clé API Bouncer lit {v1_decisions} et rien d’autre. {ATK_MACHINE_NOTE}"
 
+#, python-format
+msgid "A certificate resolver named %(name)s already exists"
+msgstr "Un résolveur de certificats nommé %(name)s existe déjà"
+
 msgid ""
 "A convenience list for the route form's host dropdown. It does not change "
 "your Traefik config, your TLS, or your routing - domains found in existing "
@@ -771,6 +1079,10 @@ msgid "A label for the device this key belongs to."
 msgstr "Une étiquette pour l’appareil auquel cette clé appartient."
 
 #, python-format
+msgid "A middleware named %(name)s already exists"
+msgstr "Un middleware nommé %(name)s existe déjà"
+
+#, python-format
 msgid ""
 "A middleware named '%(name)s' already exists and wasn't created by the route "
 "presets. Rename or remove it first, then re-save."
@@ -783,6 +1095,10 @@ msgstr ""
 msgid "A name cannot contain any of these characters: %(chars)s"
 msgstr "Un nom ne peut contenir aucun de ces caractères : %(chars)s"
 
+msgid "A number in this request is too large, so nothing was saved"
+msgstr ""
+"Un nombre dans cette requête est trop grand, donc rien n’a été enregistré"
+
 msgid ""
 "A personal access token with write access to that one repository. Stored "
 "encrypted, and never shown again after setup."
@@ -790,6 +1106,14 @@ msgstr ""
 "Un jeton d’accès personnel disposant d’un droit d’écriture sur ce dépôt "
 "spécifique. Il est stocké de manière chiffrée et n’est plus jamais affiché "
 "après sa configuration."
+
+#, python-format
+msgid "A plugin named %(name)s already exists"
+msgstr "Un plugin nommé %(name)s existe déjà"
+
+#, python-format
+msgid "A provider named %(name)s already exists"
+msgstr "Un fournisseur nommé %(name)s existe déjà"
 
 #. Used in the browser
 msgid ""
@@ -801,7 +1125,15 @@ msgstr ""
 
 #, python-format
 msgid "A route named %(name)s already exists"
+msgstr "Une route nommée %(name)s existe déjà"
+
+#, python-format
+msgid ""
+"A route named %(name)s already exists in %(file)s, so nothing was saved. "
+"Choose another name."
 msgstr ""
+"Une route nommée %(name)s existe déjà dans %(file)s, donc rien n’a été "
+"enregistré. Choisissez un autre nom."
 
 #, python-format
 msgid ""
@@ -820,6 +1152,11 @@ msgid ""
 msgstr ""
 "Un mot de passe temporaire a été généré au démarrage - vérifiez les journaux "
 "du conteneur."
+
+msgid "A value in this request has the wrong type, so nothing was saved"
+msgstr ""
+"Une valeur dans cette requête n’est pas du bon type, donc rien n’a été "
+"enregistré"
 
 msgid ""
 "A web interface for the routes, middlewares and services Traefik already "
@@ -920,9 +1257,13 @@ msgstr "La clé d’API a été renouvelée - mettez à jour votre agent"
 
 msgid "API keys cannot change sign-in settings. Use the web interface."
 msgstr ""
+"Les clés d’API ne peuvent pas modifier les paramètres de connexion. Utilisez "
+"l’interface web."
 
 msgid "API keys cannot manage agent keys. Use the web interface."
 msgstr ""
+"Les clés d’API ne peuvent pas gérer les clés d’agent. Utilisez l’interface "
+"web."
 
 #. Used in the browser
 #, python-brace-format
@@ -933,6 +1274,7 @@ msgstr "Les noms de systèmes autonomes (AS) dépendent de {alert_source}"
 msgid "AWS ECS"
 msgstr "AWS ECS"
 
+#. Used in the browser
 msgctxt "button"
 msgid "About"
 msgstr "À propos"
@@ -1244,7 +1586,7 @@ msgstr "Ajout en cours…"
 
 #. Used in the browser
 msgid "Address"
-msgstr ""
+msgstr "Adresse"
 
 #. Used in the browser
 msgctxt "label"
@@ -1403,12 +1745,6 @@ msgstr "L’agent a rejeté l’écriture de la configuration statique"
 msgid "Agent removed"
 msgstr "Agent supprimé"
 
-#, python-format
-msgid "Agent static config is not valid YAML: %(error)s"
-msgstr ""
-"La configuration statique de l’agent n’est pas un fichier YAML valide:"
-"%(error)s"
-
 msgid "Agent timed out"
 msgstr "Délai d’attente de l’agent expiré"
 
@@ -1553,7 +1889,7 @@ msgid "Allow any authenticated account"
 msgstr "Autoriser tout compte authentifié"
 
 msgid "Allow certificate removal"
-msgstr ""
+msgstr "Autoriser la suppression de certificats"
 
 msgid "Allow encoded backslash"
 msgstr "Autoriser la barre oblique inverse encodée"
@@ -1572,6 +1908,9 @@ msgstr "Autoriser le point-virgule encodé"
 
 msgid "Allow encoded slash"
 msgstr "Autoriser la barre oblique encodée"
+
+msgid "Allow unencrypted provider addresses"
+msgstr "Autoriser les adresses de fournisseur non chiffrées"
 
 #, python-format
 msgid "Allowed CIDRs %(one_per_line)s"
@@ -1657,12 +1996,21 @@ msgstr ""
 "Un agent s’exécute à côté de Traefik sur un hôte distant pour que cette "
 "instance puisse le gérer. Choisissez sa méthode d’installation."
 
+#, python-format
+msgid "An entry point named %(name)s already exists"
+msgstr "Un point d’entrée nommé %(name)s existe déjà"
+
 msgid ""
 "An overview of every router grouped by entry point, and a graph of how "
 "requests reach each service."
 msgstr ""
 "Vue d’ensemble de tous les routeurs regroupés par point d’entrée, avec un "
 "schéma montrant comment les requêtes atteignent chaque service."
+
+msgid "Another change is being saved, so nothing was changed. Try again"
+msgstr ""
+"Une autre modification est en cours d’enregistrement, donc rien n’a été "
+"modifié. Réessayez"
 
 msgid ""
 "Any HTTPS git remote: GitHub, GitLab, Gitea, Forgejo, or self-hosted. Use a "
@@ -1714,7 +2062,7 @@ msgstr "Appliqué via le point d’entrée"
 
 #. Used in the browser
 msgid "Apply"
-msgstr ""
+msgstr "Appliquer"
 
 msgid "Apply & Save"
 msgstr "Appliquer et enregistrer"
@@ -1742,6 +2090,8 @@ msgstr ""
 
 msgid "At 50,000 lines, up to 15 MB of data loads at each refresh."
 msgstr ""
+"À 50 000 lignes, jusqu’à 15 Mo de données sont chargés à chaque "
+"actualisation."
 
 msgid "At least 8 characters"
 msgstr "Au moins 8 caractères"
@@ -1786,6 +2136,7 @@ msgstr "URL du service d’authentification"
 msgid "Auth is %(auth_state)s"
 msgstr "L’authentification est %(auth_state)s"
 
+#. Used in the browser
 msgctxt "button"
 msgid "Authentication"
 msgstr "Authentification"
@@ -1887,21 +2238,22 @@ msgstr "Retour au flux d’alertes, la vue principale"
 
 #. Used in the browser
 msgid "Backend"
-msgstr ""
+msgstr "Backend"
 
 msgid "Backend TLS"
-msgstr ""
+msgstr "TLS du backend"
 
 msgid "Backend TLS cannot be used with TLS passthrough"
 msgstr ""
+"Le TLS du backend ne peut pas être utilisé avec la transmission directe TLS"
 
 #. Used in the browser
 msgid "Backend TLS versions"
-msgstr ""
+msgstr "Versions TLS du backend"
 
 #, python-format
 msgid "Backend TLS versions %(optional)s"
-msgstr ""
+msgstr "Versions TLS du backend %(optional)s"
 
 #. Used in the browser
 msgid "Backend URL"
@@ -1923,19 +2275,19 @@ msgstr ""
 
 #. Used in the browser
 msgid "Backend cipher suites"
-msgstr ""
+msgstr "Suites de chiffrement du backend"
 
 #, python-format
 msgid "Backend cipher suites %(one_per_line)s"
-msgstr ""
+msgstr "Suites de chiffrement du backend %(one_per_line)s"
 
 #. Used in the browser
 msgid "Backend curve preferences"
-msgstr ""
+msgstr "Préférences des courbes du backend"
 
 #, python-format
 msgid "Backend curve preferences %(one_per_line)s"
-msgstr ""
+msgstr "Préférences des courbes du backend %(one_per_line)s"
 
 #. Used in the browser
 #, python-brace-format
@@ -2043,13 +2395,17 @@ msgstr "Backends"
 
 #. Used in the browser
 msgid ""
-"Backends without TLS 1.3 and a post-quantum key exchange are refused, so "
+"Backends without TLS 1.3 or a post-quantum key exchange are refused, so "
 "their routes stop working."
 msgstr ""
+"Les backends sans TLS 1.3 ou sans échange de clés post-quantique sont "
+"refusés, donc leurs routes cessent de fonctionner."
 
 #. Used in the browser
 msgid "Backends without TLS 1.3 or a post-quantum key exchange are refused."
 msgstr ""
+"Les backends sans TLS 1.3 ou sans échange de clés post-quantique sont "
+"refusés."
 
 #, python-format
 msgid "Backup created (%(num)d file)"
@@ -2128,6 +2484,7 @@ msgstr ""
 msgid "Backups"
 msgstr "Sauvegardes"
 
+#. Used in the browser
 msgctxt "button"
 msgid "Backups"
 msgstr "Sauvegardes"
@@ -2310,7 +2667,7 @@ msgstr "Rafale"
 
 #, python-format
 msgid "Button %(n)s"
-msgstr ""
+msgstr "Bouton %(n)s"
 
 msgid "Button that switches the interface language."
 msgstr "Bouton permettant de changer la langue de l’interface."
@@ -2454,7 +2811,7 @@ msgstr ""
 "pour un résolveur qu’aucune route n’utilise encore."
 
 msgid "Certificate"
-msgstr ""
+msgstr "Certificat"
 
 #. Used in the browser
 msgid "Certificate Resolver"
@@ -2529,9 +2886,6 @@ msgstr "Certificats"
 
 msgid "Certificates and access logs"
 msgstr "Certificats et journaux d’accès"
-
-msgid "Certificates cannot be edited here"
-msgstr "Les certificats ne peuvent pas être modifiés ici"
 
 msgid "Certificates no router serves"
 msgstr "Certificats utilisés par aucun routeur"
@@ -2632,6 +2986,9 @@ msgctxt "tooltip"
 msgid "Checking…"
 msgstr "Vérification en cours…"
 
+msgid "Choose a domain, or write a rule"
+msgstr "Choisissez un domaine, ou écrivez une règle"
+
 #. Used in the browser
 msgid "Choose a notification destination."
 msgstr "Choisissez une destination pour les notifications."
@@ -2661,11 +3018,11 @@ msgstr ""
 
 #. Used in the browser
 msgid "Classic"
-msgstr ""
+msgstr "Classique"
 
 #. Used in the browser
 msgid "Classic only"
-msgstr ""
+msgstr "Classique uniquement"
 
 #. Used in the browser
 msgctxt "button"
@@ -2727,7 +3084,7 @@ msgstr ""
 "sélectionner plusieurs."
 
 msgid "Click any node for details"
-msgstr ""
+msgstr "Cliquez sur un nœud pour afficher ses détails"
 
 msgid "Click to copy"
 msgstr "Cliquez pour copier"
@@ -2783,7 +3140,7 @@ msgstr "Cliquez sur {add_tls_profile} pour en créer un."
 
 #. Used in the browser
 msgid "Client"
-msgstr ""
+msgstr "Client"
 
 #. Used in the browser
 msgid "Client Auth Type"
@@ -2828,10 +3185,12 @@ msgstr "Clients"
 
 #. Used in the browser
 msgid ""
-"Clients without TLS 1.3 and a post-quantum key exchange can no longer "
-"connect to routes using this profile. Older browsers and devices may be "
-"locked out."
+"Clients without TLS 1.3 or a post-quantum key exchange can no longer connect "
+"to routes using this profile. Older browsers and devices may be locked out."
 msgstr ""
+"Les clients sans TLS 1.3 ou sans échange de clés post-quantique ne peuvent "
+"plus se connecter aux routes qui utilisent ce profil. Les navigateurs et "
+"appareils plus anciens risquent d’être bloqués."
 
 #. Used in the browser
 msgctxt "button"
@@ -3009,7 +3368,7 @@ msgid "Confirm"
 msgstr "Confirmer"
 
 msgid "Confirm it is you"
-msgstr ""
+msgstr "Confirmez votre identité"
 
 msgid "Confirm new password"
 msgstr "Confirmer le nouveau mot de passe"
@@ -3029,12 +3388,13 @@ msgid "Connect to Traefik"
 msgstr "Se connecter à Traefik"
 
 msgid "Connect to the backend with TLS"
-msgstr ""
+msgstr "Se connecter au backend en TLS"
 
 #. Used in the browser
 msgid "Connected. The agent is answering and can see Traefik."
 msgstr "Connecté. L’agent répond et peut accéder à Traefik."
 
+#. Used in the browser
 msgctxt "button"
 msgid "Connection"
 msgstr "Connexion"
@@ -3269,10 +3629,10 @@ msgstr ""
 
 #. Used in the browser
 msgid "Could not read the access log"
-msgstr ""
+msgstr "Impossible de lire le journal d’accès"
 
 msgid "Could not read this file"
-msgstr ""
+msgstr "Impossible de lire ce fichier"
 
 #. Used in the browser
 msgid "Could not remove the certificate"
@@ -3289,6 +3649,10 @@ msgstr "Impossible d’enregistrer la route de cette instance."
 #. Used in the browser
 msgid "Could not save the service"
 msgstr "Impossible d’enregistrer le service"
+
+#. Used in the browser
+msgid "Could not save the setting"
+msgstr "Impossible d’enregistrer le paramètre"
 
 #. Used in the browser
 msgid "Could not sign out other sessions"
@@ -3426,6 +3790,7 @@ msgstr ""
 #. Used in the browser
 msgid "CrowdSec bouncer. Requests from banned addresses stop here."
 msgstr ""
+"Bouncer CrowdSec. Les requêtes provenant d’adresses bannies s’arrêtent ici."
 
 msgid "CrowdSec credentials saved"
 msgstr "Identifiants CrowdSec enregistrés"
@@ -3485,6 +3850,17 @@ msgstr ""
 
 msgid "CrowdSec not configured"
 msgstr "CrowdSec non configuré"
+
+#, python-format
+msgid ""
+"CrowdSec refused the credentials of this agent (HTTP %(status)s). To add and "
+"remove bans, set CROWDSEC_MACHINE_ID and CROWDSEC_MACHINE_PASSWORD on the "
+"agent, or a client certificate CrowdSec accepts for machines"
+msgstr ""
+"CrowdSec a refusé les identifiants de cet agent (HTTP %(status)s). Pour "
+"ajouter et supprimer des bannissements, définissez CROWDSEC_MACHINE_ID et "
+"CROWDSEC_MACHINE_PASSWORD sur l’agent, ou un certificat client que CrowdSec "
+"accepte pour les machines"
 
 #. Used in the browser
 #, python-brace-format
@@ -3727,7 +4103,7 @@ msgid "Default theme"
 msgstr "Thème par défaut"
 
 msgid "Defaults: 100, 200, 500, 1000."
-msgstr ""
+msgstr "Valeurs par défaut : 100, 200, 500, 1000."
 
 msgid "Defaults: port 8090, 300 requests per minute per IP."
 msgstr ""
@@ -3988,7 +4364,7 @@ msgid "Device name"
 msgstr "Nom de l’appareil"
 
 msgid "Dial timeout"
-msgstr ""
+msgstr "Délai de connexion"
 
 msgid ""
 "Dial timeout: how long Traefik waits to connect, default 30s, 0 means none. "
@@ -3996,6 +4372,11 @@ msgid ""
 "delay: how long a half-closed connection is kept, default 100ms, a negative "
 "value means no deadline. Adds them via a named serversTransport."
 msgstr ""
+"Délai de connexion : durée pendant laquelle Traefik attend la connexion, 30s "
+"par défaut, 0 signifie sans limite. Keep-alive : intervalle entre les sondes "
+"keep-alive, 15s par défaut. Délai de terminaison : durée pendant laquelle "
+"une connexion à moitié fermée est conservée, 100ms par défaut, une valeur "
+"négative signifie aucune limite. Les ajoute via un serversTransport nommé."
 
 msgctxt "label"
 msgid "Diff"
@@ -4114,6 +4495,8 @@ msgid ""
 "Disables certificate validation for the backend. Adds insecureSkipVerify via "
 "a named serversTransport."
 msgstr ""
+"Désactive la validation du certificat du backend. Ajoute insecureSkipVerify "
+"via un serversTransport nommé."
 
 msgid ""
 "Disables certificate validation for the backend. Use for self-signed certs "
@@ -4204,7 +4587,7 @@ msgstr "Documentation"
 
 #. Used in the browser
 msgid "Domain"
-msgstr ""
+msgstr "Domaine"
 
 #. Used in the browser
 msgctxt "label"
@@ -4333,10 +4716,10 @@ msgstr "EAB nécessite à la fois l’identifiant de clé et le HMAC"
 
 #, python-format
 msgid "Each line count must be a whole number from 1 to %(max)s"
-msgstr ""
+msgstr "Chaque nombre de lignes doit être un entier de 1 à %(max)s"
 
 msgid "Each line count must be different"
-msgstr ""
+msgstr "Chaque nombre de lignes doit être différent"
 
 msgid ""
 "Each of these adds a tab to the navigation. Turn on what you use - an unused "
@@ -4564,7 +4947,7 @@ msgid "Enter the Traefik API URL."
 msgstr "Saisissez l’URL de l’API Traefik."
 
 msgid "Enter the current agent API key to change the URL."
-msgstr ""
+msgstr "Saisissez la clé d’API actuelle de l’agent pour modifier l’URL."
 
 msgid "Enter the current code from your authenticator app."
 msgstr "Saisissez le code actuel de votre application d’authentification."
@@ -4578,18 +4961,22 @@ msgstr ""
 
 msgid "Enter the temporary password printed by the reset command."
 msgstr ""
+"Saisissez le mot de passe temporaire affiché par la commande de "
+"réinitialisation."
 
 msgid "Enter your password and two-factor code to confirm this action."
 msgstr ""
+"Saisissez votre mot de passe et votre code à deux facteurs pour confirmer "
+"cette action."
 
 msgid "Enter your password to access Traefik Manager."
 msgstr "Saisissez votre mot de passe pour accéder à Traefik Manager."
 
 msgid "Enter your password to confirm this action."
-msgstr ""
+msgstr "Saisissez votre mot de passe pour confirmer cette action."
 
 msgid "Enter your two-factor code to confirm this action."
-msgstr ""
+msgstr "Saisissez votre code à deux facteurs pour confirmer cette action."
 
 #. Used in the browser
 msgid "Entry Point"
@@ -4608,6 +4995,9 @@ msgid ""
 "Entry point TLS options are shared between routers, so an option with the "
 "same name from another provider can replace an mTLS option"
 msgstr ""
+"Les options TLS des points d’entrée sont partagées entre les routeurs, si "
+"bien qu’une option du même nom provenant d’un autre fournisseur peut "
+"remplacer une option mTLS"
 
 #. Used in the browser
 #, python-brace-format
@@ -4778,7 +5168,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "Every client that reaches Traefik"
-msgstr ""
+msgstr "Tous les clients qui atteignent Traefik"
 
 #. Used in the browser
 #, python-brace-format
@@ -4835,6 +5225,11 @@ msgstr "Toutes les autres sessions ont été déconnectées depuis %(ip)s"
 #. Used in the browser
 msgid "Every request that reached Traefik, read from the access log."
 msgstr ""
+"Toutes les requêtes ayant atteint Traefik, lues dans le journal d’accès."
+
+#, python-format
+msgid "Every route without a TLS profile of its own uses %(name)s"
+msgstr "Toutes les routes sans profil TLS propre utilisent %(name)s"
 
 msgid ""
 "Every save writes a timestamped copy of the config first, kept locally. Git "
@@ -4953,6 +5348,10 @@ msgstr "Échec de la suppression de la décision {id}"
 msgid "Failed to delete decision {id} (HTTP {status})"
 msgstr "Échec de la suppression de la décision {id} (HTTP {status})"
 
+#, python-format
+msgid "Failed to delete decision: %(detail)s"
+msgstr "Échec de la suppression de la décision : %(detail)s"
+
 #. Used in the browser
 msgid "Failed to generate key."
 msgstr "Échec de la génération de la clé."
@@ -5035,7 +5434,7 @@ msgstr "Échec de l’enregistrement du canal"
 
 #. Used in the browser
 msgid "Failed to save log line counts"
-msgstr ""
+msgstr "Échec de l’enregistrement des nombres de lignes de journal"
 
 #. Used in the browser
 msgid "Failed to save retention"
@@ -5219,11 +5618,12 @@ msgstr "Limiter les éléments à cette méthode"
 
 #. Used in the browser
 msgid "Filter the log list to post-quantum requests"
-msgstr ""
+msgstr "Limiter la liste des journaux aux requêtes post-quantiques"
 
 #. Used in the browser
 msgid "Filter the log list to requests with a classic key exchange"
 msgstr ""
+"Limiter la liste des journaux aux requêtes avec un échange de clés classique"
 
 #. Used in the browser
 msgid "Filter the log list to the held-open connections"
@@ -5504,7 +5904,7 @@ msgstr ""
 
 #, python-format
 msgid "GeoIP database path: %(problem)s"
-msgstr ""
+msgstr "Chemin de la base de données GeoIP : %(problem)s"
 
 #, python-format
 msgid "GeoIP database updated (DB-IP %(db_month)s)"
@@ -5554,6 +5954,7 @@ msgstr "Sauvegarde Git"
 msgid "Git Restore"
 msgstr "Restauration Git"
 
+#. Used in the browser
 msgid "Git backup"
 msgstr "Sauvegarde Git"
 
@@ -5605,7 +6006,7 @@ msgstr "GitHub a renvoyé HTTP %(status_code)d"
 
 #, python-format
 msgid "Give %(count)s line counts"
-msgstr ""
+msgstr "Indiquez %(count)s nombres de lignes"
 
 msgid "Give it a name"
 msgstr "Donnez-lui un nom"
@@ -5644,7 +6045,7 @@ msgstr "Google Play"
 
 #. Used in the browser
 msgid "Group"
-msgstr ""
+msgstr "Groupe"
 
 msgctxt "setting"
 msgid "Group"
@@ -5661,6 +6062,10 @@ msgstr "HSTS (sécurité stricte du transport)"
 
 msgid "HSTS (force HTTPS)"
 msgstr "HSTS (forcer HTTPS)"
+
+#, python-format
+msgid "HTTP %(status)s"
+msgstr "HTTP %(status)s"
 
 #, python-format
 msgid "HTTP %(status_code)s - check the API username and password"
@@ -6021,7 +6426,7 @@ msgstr "Inclure les sous-domaines"
 
 #. Used in the browser
 msgid "Incoming traffic"
-msgstr ""
+msgstr "Trafic entrant"
 
 #. Used in the browser
 msgid "Incoming webhook created in your Slack workspace."
@@ -6080,6 +6485,7 @@ msgstr "Installation des plugins"
 msgid "Insufficient Storage"
 msgstr "Espace de stockage insuffisant"
 
+#. Used in the browser
 msgctxt "button"
 msgid "Interface"
 msgstr "Interface"
@@ -6121,7 +6527,7 @@ msgstr "URL interne du service"
 
 #. Used in the browser
 msgid "Internet"
-msgstr ""
+msgstr "Internet"
 
 msgctxt "setting"
 msgid "Interval"
@@ -6145,11 +6551,14 @@ msgstr "Détection d’intrusion"
 msgid "Invalid IP/CIDR: %(bad)s"
 msgstr "Adresse IP/CIDR non valide : %(bad)s"
 
+msgid "Invalid JSON from the Traefik API"
+msgstr "JSON non valide reçu de l’API Traefik"
+
 msgid "Invalid OIDC state. Please try again."
 msgstr "État OIDC non valide. Veuillez réessayer."
 
 msgid "Invalid TCP transport setting"
-msgstr ""
+msgstr "Paramètre de transport TCP non valide"
 
 msgid "Invalid URL"
 msgstr "URL non valide"
@@ -6159,7 +6568,7 @@ msgid "Invalid YAML: %(error)s"
 msgstr "YAML non valide : %(error)s"
 
 msgid "Invalid agent path"
-msgstr ""
+msgstr "Chemin d’agent non valide"
 
 msgid "Invalid code - please try again."
 msgstr "Code non valide. Veuillez réessayer."
@@ -6232,7 +6641,7 @@ msgid "Invalid request body"
 msgstr "Corps de requête non valide"
 
 msgid "Invalid router name"
-msgstr ""
+msgstr "Nom de routeur non valide"
 
 #, python-format
 msgid "Invalid static config YAML: %(error)s"
@@ -6310,7 +6719,7 @@ msgid "Keep the name to %(max)d characters or fewer"
 msgstr "Limitez le nom à %(max)d caractères maximum"
 
 msgid "Keep-alive interval"
-msgstr ""
+msgstr "Intervalle keep-alive"
 
 #. Used in the browser
 msgid "Key copied"
@@ -6322,7 +6731,7 @@ msgstr "Clé copiée."
 
 #. Used in the browser
 msgid "Key exchange"
-msgstr ""
+msgstr "Échange de clés"
 
 msgid "Key not found"
 msgstr "Clé introuvable"
@@ -6369,12 +6778,16 @@ msgid ""
 "Kubernetes Ingress NGINX provider: a forged X-Original-URL header bypasses "
 "auth-url external authentication"
 msgstr ""
+"Fournisseur Kubernetes Ingress NGINX : un en-tête X-Original-URL falsifié "
+"contourne l’authentification externe auth-url"
 
 #. Used in the browser
 msgid ""
 "Kubernetes providers: an empty crossProviderNamespaces list allows every "
 "cross-provider reference instead of none"
 msgstr ""
+"Fournisseurs Kubernetes : une liste crossProviderNamespaces vide autorise "
+"toutes les références entre fournisseurs au lieu de n’en autoriser aucune"
 
 #, python-format
 msgid "LAPI %(status)s: %(error)s"
@@ -6426,8 +6839,8 @@ msgstr "Dernière utilisation : {date}"
 #, python-brace-format
 msgid "Last {n} minute"
 msgid_plural "Last {n} minutes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Dernière {n} minute"
+msgstr[1] "{n} dernières minutes"
 
 msgctxt "setting"
 msgid "Layout"
@@ -6500,10 +6913,10 @@ msgid "Light"
 msgstr "Clair"
 
 msgid "Line counts"
-msgstr ""
+msgstr "Nombres de lignes"
 
 msgid "Lines per button"
-msgstr ""
+msgstr "Lignes par bouton"
 
 #. Used in the browser
 msgid ""
@@ -6523,7 +6936,7 @@ msgstr "Lien local"
 
 #. Used in the browser
 msgid "Live"
-msgstr ""
+msgstr "En direct"
 
 #. Used in the browser
 msgid "Live data from Traefik API"
@@ -6538,11 +6951,13 @@ msgstr "État en direct indisponible : l’API Traefik n’a pas répondu"
 
 #. Used in the browser
 msgid "Live traffic is paused."
-msgstr ""
+msgstr "Le trafic en direct est en pause."
 
 #. Used in the browser
 msgid "Live traffic needs the access log. Set it up on the Logs tab."
 msgstr ""
+"Le trafic en direct nécessite le journal d’accès. Configurez-le dans "
+"l’onglet Journaux."
 
 #. Used in the browser
 msgid "Load Balancer"
@@ -6689,11 +7104,11 @@ msgstr "Niveau de journalisation"
 
 #. Used in the browser
 msgid "Log line counts saved"
-msgstr ""
+msgstr "Nombres de lignes de journal enregistrés"
 
 #. Used in the browser
 msgid "Log lines"
-msgstr ""
+msgstr "Lignes de journal"
 
 #. Used in the browser
 msgid "Log request failed"
@@ -6847,7 +7262,7 @@ msgid "Max recorded body %(bytes)s"
 msgstr "Taille maximale du corps enregistré %(bytes)s"
 
 msgid "Max: default"
-msgstr ""
+msgstr "Max : par défaut"
 
 msgid "Maximum of 10 API keys reached"
 msgstr "Nombre maximal de clés d’API (10) atteint"
@@ -6888,6 +7303,10 @@ msgstr "Middleware %(name)s créé"
 #, python-format
 msgid "Middleware %(name)s deleted"
 msgstr "Middleware %(name)s supprimé"
+
+#, python-format
+msgid "Middleware %(name)s not found"
+msgstr "Middleware %(name)s introuvable"
 
 #, python-format
 msgid "Middleware %(name)s updated"
@@ -6976,7 +7395,7 @@ msgid "Min duration filter {optional}"
 msgstr "Filtre de durée minimale {optional}"
 
 msgid "Min: default"
-msgstr ""
+msgstr "Min : par défaut"
 
 msgid "Minimum severity"
 msgstr "Gravité minimale"
@@ -7032,17 +7451,17 @@ msgid "More"
 msgstr "Plus"
 
 msgid "More TCP route options"
-msgstr ""
+msgstr "Plus d’options de route TCP"
 
 #. Used in the browser
 msgid "More filters"
 msgstr "Plus de filtres"
 
 msgid "More route options"
-msgstr ""
+msgstr "Plus d’options de route"
 
 msgid "More than one key has this preview, revoke it by id"
-msgstr ""
+msgstr "Plusieurs clés ont cet aperçu, révoquez la clé par son id"
 
 #. Used in the browser
 msgid ""
@@ -7086,6 +7505,8 @@ msgid ""
 "Mounts %(acme_json)s read-write so certificates can be removed from this "
 "agent. Also needs a restart method."
 msgstr ""
+"Monte %(acme_json)s en lecture-écriture pour permettre la suppression de "
+"certificats sur cet agent. Nécessite aussi une méthode de redémarrage."
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -7387,7 +7808,7 @@ msgstr "Aucun profil TLS défini."
 
 #. Used in the browser
 msgid "No TLS request in this window."
-msgstr ""
+msgstr "Aucune requête TLS dans cette période."
 
 #. Used in the browser
 msgid ""
@@ -7441,6 +7862,11 @@ msgstr ""
 "publiquement. Activez un mot de passe ou OIDC dans Paramètres - "
 "Authentification."
 
+msgid "No backup can be written to the backup folder, so nothing was saved."
+msgstr ""
+"Aucune sauvegarde ne peut être écrite dans le dossier de sauvegarde, donc "
+"rien n’a été enregistré."
+
 #. Used in the browser
 msgid "No backups yet"
 msgstr "Aucune sauvegarde pour le moment"
@@ -7470,9 +7896,6 @@ msgstr "Aucun certificat trouvé"
 msgid "No certificates match these filters"
 msgstr "Aucun certificat ne correspond à ces filtres"
 
-msgid "No changes"
-msgstr "Aucune modification"
-
 #. Used in the browser
 msgid "No changes in this commit"
 msgstr "Aucune modification dans ce commit"
@@ -7489,6 +7912,15 @@ msgid "No commits yet - push your first backup to see history"
 msgstr ""
 "Aucun commit pour le moment : envoyez votre première sauvegarde pour "
 "afficher l’historique"
+
+msgid ""
+"No config directory is configured, so there is no file to write the "
+"middleware to. Nothing was saved. Leave the middleware out to install only "
+"the plugin"
+msgstr ""
+"Aucun répertoire de configuration n’est défini, il n’y a donc aucun fichier "
+"où écrire le middleware. Rien n’a été enregistré. Omettez le middleware pour "
+"installer uniquement le plugin"
 
 #, python-format
 msgid "No config file matches %(filename)s"
@@ -7646,6 +8078,8 @@ msgstr "Aucun plugin ne correspond à votre recherche"
 #. Used in the browser
 msgid "No post-quantum key exchange. Traefik 3.8.1+ logs a warning for it."
 msgstr ""
+"Aucun échange de clés post-quantique. Traefik 3.8.1+ consigne un "
+"avertissement à ce sujet."
 
 msgid "No provider URL"
 msgstr "Aucune URL de fournisseur"
@@ -7676,7 +8110,7 @@ msgstr "Aucune requête n’a été traitée en moins de 100 ms"
 
 #. Used in the browser
 msgid "No requests in this window yet."
-msgstr ""
+msgstr "Aucune requête dans cette période pour le moment."
 
 msgid "No resolver"
 msgstr "Aucun résolveur"
@@ -7809,6 +8243,13 @@ msgstr "Non modifié"
 msgid "Not allowed. Your session may have expired."
 msgstr "Non autorisé. Il se peut que votre session ait expiré."
 
+msgid ""
+"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to "
+"CrowdSec"
+msgstr ""
+"Ce n’est ni une adresse IP ni une plage telle que 203.0.113.0/24. Rien n’a "
+"été envoyé à CrowdSec"
+
 msgid "Not authenticated"
 msgstr "Non authentifié"
 
@@ -7827,6 +8268,10 @@ msgstr "Pas installé avec %(tm)s ? %(it_adopts_an)s."
 msgid "Not permitted to read alerts"
 msgstr "Non autorisé à consulter les alertes"
 
+#, python-format
+msgid "Not pushed: %(reasons)s"
+msgstr "Non envoyé : %(reasons)s"
+
 #. Used in the browser
 msgid "Not reachable yet - check the URL, the port and any firewall."
 msgstr ""
@@ -7835,6 +8280,10 @@ msgstr ""
 #. Used in the browser
 msgid "Not referenced by any route"
 msgstr "N’est référencé par aucune route"
+
+#. Used in the browser
+msgid "Not saved yet"
+msgstr "Pas encore enregistré"
 
 #. Used in the browser
 msgid "Not served by Traefik while disabled - showing your saved configuration"
@@ -7931,6 +8380,7 @@ msgstr "Aucun élément n’a été sélectionné"
 msgid "Notification not found"
 msgstr "Notification introuvable"
 
+#. Used in the browser
 msgctxt "button"
 msgid "Notifications"
 msgstr "Notifications"
@@ -8002,11 +8452,6 @@ msgstr ""
 "Échec de la connexion OIDC : le fournisseur a rejeté la demande de jeton : "
 "%(detail)s"
 
-msgid "OIDC login failed - the provider returned no account details."
-msgstr ""
-"Échec de la connexion OIDC : le fournisseur n’a renvoyé aucune information "
-"de compte."
-
 msgid "OIDC login failed - the provider returned no id_token."
 msgstr ""
 "Échec de la connexion OIDC : le fournisseur n’a renvoyé aucun id_token."
@@ -8063,11 +8508,20 @@ msgid "Observability"
 msgstr "Observabilité"
 
 msgid "Off"
-msgstr ""
+msgstr "Désactivé"
 
 msgctxt "button"
 msgid "Off"
 msgstr "Désactivé"
+
+msgid ""
+"Off by default. Only needed when the provider URL uses https, but the "
+"provider itself names http addresses. The client secret is then sent "
+"unencrypted."
+msgstr ""
+"Désactivé par défaut. Nécessaire uniquement lorsque l’URL du fournisseur "
+"utilise https, mais que le fournisseur lui-même indique des adresses http. "
+"Le secret client est alors envoyé sans chiffrement."
 
 #, python-format
 msgid ""
@@ -8186,6 +8640,8 @@ msgid ""
 "Only TLS 1.3 with a post-quantum key exchange. Clients or backends without "
 "it are refused."
 msgstr ""
+"Uniquement TLS 1.3 avec un échange de clés post-quantique. Les clients ou "
+"backends qui ne le prennent pas en charge sont refusés."
 
 #. Used in the browser
 msgid "Only change this while migrating rules written for Traefik v2."
@@ -8274,6 +8730,15 @@ msgid ""
 "Only the JSON access log records the key exchange. Set "
 "{accesslog_format_json} in the static config."
 msgstr ""
+"Seul le journal d’accès JSON enregistre l’échange de clés. Définissez "
+"{accesslog_format_json} dans la configuration statique."
+
+msgid ""
+"Only the main key of this agent (TMA_API_KEY) can create or delete API keys. "
+"This request used an extra key."
+msgstr ""
+"Seule la clé principale de cet agent (TMA_API_KEY) peut créer ou supprimer "
+"des clés d’API. Cette requête a utilisé une clé supplémentaire."
 
 msgid ""
 "Only turn it on if every account at your provider should have full admin "
@@ -8296,7 +8761,7 @@ msgstr "Ouvrir"
 
 #. Used in the browser
 msgid "Open CrowdSec"
-msgstr ""
+msgstr "Ouvrir CrowdSec"
 
 #. Used in the browser
 msgid "Open Routes"
@@ -8435,8 +8900,17 @@ msgstr ""
 "D’autres routes peuvent les utiliser ; cet éditeur les affiche donc sans les "
 "modifier."
 
-msgid "PROXY protocol"
+#. Used in the browser
+msgid ""
+"Other routes use these too, so saving changes them for every route that uses "
+"them. Cancel to go back to the editor, nothing is saved."
 msgstr ""
+"D’autres routes les utilisent aussi, l’enregistrement les modifie donc pour "
+"toutes les routes qui les utilisent. Annulez pour revenir à l’éditeur, rien "
+"n’est enregistré."
+
+msgid "PROXY protocol"
+msgstr "Protocole PROXY"
 
 #. Used in the browser
 #, python-brace-format
@@ -8446,6 +8920,7 @@ msgstr "Protocole PROXY approuvé depuis {pp}"
 #, python-format
 msgid "PROXY protocol version must be 1 or 2, got %(value)s"
 msgstr ""
+"La version du protocole PROXY doit être 1 ou 2, valeur reçue : %(value)s"
 
 #. Used in the browser
 msgid "PUT or DELETE present"
@@ -8619,7 +9094,7 @@ msgstr "Chemins vers les certificats CA dans le conteneur, un par ligne."
 
 #. Used in the browser
 msgid "Paused"
-msgstr ""
+msgstr "En pause"
 
 #. Used in the browser
 msgctxt "status"
@@ -8795,18 +9270,6 @@ msgstr "Plugin supprimé : redémarrez Traefik pour appliquer la modification"
 msgid "Plugin saved - restart Traefik to apply"
 msgstr "Plugin enregistré : redémarrez Traefik pour appliquer la modification"
 
-#, python-format
-msgid "Plugin saved but middleware could not be written: %(error)s"
-msgstr ""
-"Plugin enregistré, mais le middleware n’a pas pu être écrit : %(error)s"
-
-msgid ""
-"Plugin saved, but the middleware was not written - no config directory is "
-"configured, so there is no file to write it to"
-msgstr ""
-"Plugin enregistré, mais le middleware n’a pas été écrit - aucun répertoire "
-"de configuration n’est défini, il n’y a donc aucun fichier où l’écrire"
-
 msgid ""
 "Plugin versions come from your static config. The latest version is checked "
 "against the Traefik plugin catalog once a day; updating means changing the "
@@ -8872,23 +9335,25 @@ msgstr "Port et limite de débit"
 
 #. Used in the browser
 msgid "Post-quantum"
-msgstr ""
+msgstr "Post-quantique"
 
 #. Used in the browser
 msgid "Post-quantum (compatible)"
-msgstr ""
+msgstr "Post-quantique (compatible)"
 
 #. Used in the browser
 msgid "Post-quantum key exchange first, classic curves still accepted."
 msgstr ""
+"Échange de clés post-quantique en premier, courbes classiques toujours "
+"acceptées."
 
 #. Used in the browser
 msgid "Post-quantum only"
-msgstr ""
+msgstr "Post-quantique uniquement"
 
 #. Used in the browser
 msgid "Post-quantum preferred"
-msgstr ""
+msgstr "Post-quantique préféré"
 
 #. Used in the browser
 msgid ""
@@ -8938,7 +9403,7 @@ msgid "Primary"
 msgstr "Principal"
 
 msgid "Printed by the reset command"
-msgstr ""
+msgstr "Affiché par la commande de réinitialisation"
 
 #. Used in the browser
 msgctxt "label"
@@ -8997,7 +9462,7 @@ msgstr "Protocole"
 
 #. Used in the browser
 msgid "Provider"
-msgstr ""
+msgstr "Fournisseur"
 
 msgctxt "heading"
 msgid "Provider"
@@ -9033,6 +9498,11 @@ msgid ""
 "Provider reachable. Using https://login.microsoftonline.com/%(tenant)s/v2.0 "
 "as the Provider URL is recommended."
 msgstr ""
+"Fournisseur joignable. Il est recommandé d’utiliser https://"
+"login.microsoftonline.com/%(tenant)s/v2.0 comme URL du fournisseur."
+
+msgid "Provider settings must be a YAML mapping"
+msgstr "Les paramètres du fournisseur doivent être un mapping YAML"
 
 msgid "Provider tabs"
 msgstr "Onglets des fournisseurs"
@@ -9145,6 +9615,10 @@ msgid "Pushed successfully"
 msgstr "Envoi réussi"
 
 #. Used in the browser
+msgid "Pushed, but some files were left out."
+msgstr "Envoyé, mais certains fichiers ont été laissés de côté."
+
+#. Used in the browser
 msgctxt "label"
 msgid "Pushing…"
 msgstr "Envoi en cours…"
@@ -9218,6 +9692,8 @@ msgstr "Éditeur YAML brut"
 
 msgid "Re-enter the CrowdSec credentials when changing the LAPI URL"
 msgstr ""
+"Saisissez de nouveau les identifiants CrowdSec lorsque vous modifiez l’URL "
+"LAPI"
 
 msgid "Re-enter the Traefik API password when changing the API URL"
 msgstr ""
@@ -9226,9 +9702,13 @@ msgstr ""
 
 msgid "Re-enter the channel secrets when changing its URL or type"
 msgstr ""
+"Saisissez de nouveau les secrets du canal lorsque vous modifiez son URL ou "
+"son type"
 
 msgid "Re-enter the client secret when changing the provider URL"
 msgstr ""
+"Saisissez de nouveau le secret client lorsque vous modifiez l’URL du "
+"fournisseur"
 
 #. Used in the browser
 msgid "Reachable"
@@ -9326,11 +9806,11 @@ msgstr "Reçoit un corps JSON que vous pouvez adapter en aval."
 
 #. Used in the browser
 msgid "Recent requests"
-msgstr ""
+msgstr "Requêtes récentes"
 
 #. Used in the browser
 msgid "Recently blocked"
-msgstr ""
+msgstr "Bloquées récemment"
 
 msgid "Recommended"
 msgstr "Recommandé"
@@ -9542,6 +10022,9 @@ msgid ""
 "Remove curvePreferences so Traefik uses its defaults, which include post-"
 "quantum key exchanges. Every client still connects."
 msgstr ""
+"Supprime curvePreferences pour que Traefik utilise ses valeurs par défaut, "
+"qui incluent des échanges de clés post-quantiques. Tous les clients peuvent "
+"toujours se connecter."
 
 #. Used in the browser
 msgid "Remove decision"
@@ -9870,7 +10353,7 @@ msgstr "Échec du redémarrage (HTTP {status})"
 #. Used in the browser
 #, python-brace-format
 msgid "Restart failed: {error}"
-msgstr ""
+msgstr "Échec du redémarrage : {error}"
 
 msgid "Restart method"
 msgstr "Méthode de redémarrage"
@@ -9942,6 +10425,10 @@ msgstr "Restauré depuis le commit Git %(sha)s"
 #. Used in the browser
 msgid "Restored successfully"
 msgstr "Restauration réussie"
+
+#. Used in the browser
+msgid "Restored, but check these files."
+msgstr "Restauré, mais vérifiez ces fichiers."
 
 msgid "Restoring overwrites your current config"
 msgstr "La restauration écrase votre configuration actuelle"
@@ -10217,7 +10704,7 @@ msgstr "Route vers Traefik Manager lui-même"
 
 #. Used in the browser
 msgid "Router"
-msgstr ""
+msgstr "Routeur"
 
 #. Used in the browser
 msgctxt "label"
@@ -10301,7 +10788,7 @@ msgstr "Priorité du routeur %(optional)s"
 
 #. Used in the browser
 msgid "Router timeouts"
-msgstr ""
+msgstr "Délais du routeur"
 
 #, python-format
 msgid "Router timeouts %(optional)s"
@@ -10871,7 +11358,7 @@ msgstr ""
 "{line_break}"
 
 msgid "Send PROXY protocol to the backend"
-msgstr ""
+msgstr "Envoyer le protocole PROXY au backend"
 
 msgid ""
 "Send a message when a route is saved or deleted, a backup runs, or a restore "
@@ -11135,6 +11622,8 @@ msgid ""
 "Set {containers}, {restarts} and {post} on the socket proxy, then recreate "
 "it."
 msgstr ""
+"Définissez {containers}, {restarts} et {post} sur le proxy de socket, puis "
+"recréez-le."
 
 #. Used in the browser
 #, python-brace-format
@@ -11218,10 +11707,12 @@ msgstr "Part"
 msgid ""
 "Share of TLS requests with a post-quantum key exchange, below the stat cards"
 msgstr ""
+"Part des requêtes TLS avec un échange de clés post-quantique, sous les "
+"cartes de statistiques"
 
 #. Used in the browser
 msgid "Show"
-msgstr ""
+msgstr "Afficher"
 
 msgctxt "setting"
 msgid "Show"
@@ -11292,7 +11783,7 @@ msgstr "L’afficher dans cette fenêtre Paramètres"
 
 #. Used in the browser
 msgid "Show its routes"
-msgstr ""
+msgstr "Afficher ses routes"
 
 msgid "Show keyboard shortcuts button"
 msgstr "Afficher le bouton des raccourcis clavier"
@@ -11301,7 +11792,7 @@ msgid "Show language selector"
 msgstr "Afficher le sélecteur de langue"
 
 msgid "Show live traffic from the access log"
-msgstr ""
+msgstr "Afficher le trafic en direct à partir du journal d’accès"
 
 msgid "Show on"
 msgstr "Afficher sur"
@@ -11322,7 +11813,7 @@ msgid "Show only captcha decisions"
 msgstr "Afficher uniquement les décisions de captcha"
 
 msgid "Show post-quantum card"
-msgstr ""
+msgstr "Afficher la carte post-quantique"
 
 msgid "Show stat cards"
 msgstr "Afficher les cartes de statistiques"
@@ -11425,6 +11916,8 @@ msgid ""
 "Showing the newest {shown} of {count} lines. Refine the filter to see older "
 "ones."
 msgstr ""
+"Affichage des {shown} lignes les plus récentes sur {count}. Affinez le "
+"filtre pour voir les plus anciennes."
 
 msgid "Shown on the login button: \"Sign in with …\""
 msgstr "Affiché sur le bouton de connexion : « Se connecter avec… »"
@@ -11443,10 +11936,10 @@ msgid "Sign in"
 msgstr "Se connecter"
 
 msgid "Sign in again"
-msgstr ""
+msgstr "Se reconnecter"
 
 msgid "Sign in again to confirm this action."
-msgstr ""
+msgstr "Reconnectez-vous pour confirmer cette action."
 
 #, python-format
 msgid "Sign in with %(oidc_display_name)s"
@@ -11782,7 +12275,7 @@ msgstr "Transmettre le corps de la requête en flux aux miroirs"
 
 #. Used in the browser
 msgid "Strict HTTP servers transports"
-msgstr ""
+msgstr "Transports des serveurs HTTP stricts"
 
 msgid "Strip Prefix"
 msgstr "Supprimer le préfixe"
@@ -11894,14 +12387,17 @@ msgid ""
 "TCP routers that terminate TLS have no handshake timeout, so unauthenticated "
 "clients can hold connections open"
 msgstr ""
+"Les routeurs TCP qui terminent le TLS n’ont pas de délai de négociation, si "
+"bien que des clients non authentifiés peuvent maintenir des connexions "
+"ouvertes"
 
 #. Used in the browser
 msgid "TCP servers transport defaults"
-msgstr ""
+msgstr "Valeurs par défaut du transport des serveurs TCP"
 
 #. Used in the browser
 msgid "TLS"
-msgstr ""
+msgstr "TLS"
 
 #. Used in the browser
 msgctxt "label"
@@ -11913,6 +12409,9 @@ msgid ""
 "TLS 1.3 and post-quantum key exchanges only. Clears the Traefik warning but "
 "refuses anything without them."
 msgstr ""
+"Uniquement TLS 1.3 et les échanges de clés post-quantiques. Supprime "
+"l’avertissement de Traefik, mais refuse tout ce qui ne les prend pas en "
+"charge."
 
 #. Used in the browser
 msgid "TLS Challenge"
@@ -11940,7 +12439,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "TLS curve"
-msgstr ""
+msgstr "Courbe TLS"
 
 msgctxt "check failure"
 msgid "TLS handshake failed"
@@ -12106,7 +12605,7 @@ msgid "Temporary Redirect"
 msgstr "Redirection temporaire"
 
 msgid "Temporary password"
-msgstr ""
+msgstr "Mot de passe temporaire"
 
 #. Used in the browser
 #, python-brace-format
@@ -12119,7 +12618,7 @@ msgid "Temporary redirect to {to} over {scheme}"
 msgstr "Redirection temporaire vers {to} via {scheme}"
 
 msgid "Termination delay"
-msgstr ""
+msgstr "Délai de terminaison"
 
 msgctxt "button"
 msgid "Test"
@@ -12205,6 +12704,8 @@ msgid ""
 "The Compress middleware reads Accept-Encoding without a limit, so "
 "unauthenticated clients can exhaust memory"
 msgstr ""
+"Le middleware Compress lit Accept-Encoding sans limite, si bien que des "
+"clients non authentifiés peuvent épuiser la mémoire"
 
 msgid "The CrowdSec alert cache is being refreshed"
 msgstr "Le cache des alertes CrowdSec est en cours d’actualisation"
@@ -12232,6 +12733,7 @@ msgstr ""
 #. Used in the browser
 msgid "The Docker socket proxy allows more than a restart needs"
 msgstr ""
+"Le proxy de socket Docker autorise plus que ce qu’un redémarrage nécessite"
 
 #, python-format
 msgid ""
@@ -12271,6 +12773,16 @@ msgstr ""
 "Les options TLS %(name)s ne sont définies nulle part. Créez-les d’abord ou "
 "corrigez le nom."
 
+msgid "The TLS profile could not be deleted. See the server log for details."
+msgstr ""
+"Le profil TLS n’a pas pu être supprimé. Consultez le journal du serveur pour "
+"plus de détails."
+
+msgid "The TLS profile could not be saved. See the server log for details."
+msgstr ""
+"Le profil TLS n’a pas pu être enregistré. Consultez le journal du serveur "
+"pour plus de détails."
+
 #, python-format
 msgid ""
 "The Traefik entry point to attach the router to, as named in your static "
@@ -12280,13 +12792,28 @@ msgstr ""
 "votre configuration statique, généralement %(websecure)s ou %(https)s."
 
 msgid "The agent API key is incorrect."
-msgstr ""
+msgstr "La clé d’API de l’agent est incorrecte."
 
 #, python-format
 msgid ""
 "The agent URL answers with a redirect (HTTP %(status)s). Set it to the final "
 "URL, for example https:// instead of http://"
 msgstr ""
+"L’URL de l’agent répond par une redirection (HTTP %(status)s). Indiquez "
+"l’URL finale, par exemple https:// au lieu de http://"
+
+#, python-format
+msgid "The agent cannot read its API key file, nothing was changed: %(detail)s"
+msgstr ""
+"L’agent ne peut pas lire son fichier de clés d’API, rien n’a été modifié : "
+"%(detail)s"
+
+msgid ""
+"The agent has no config file now and may only keep one, but the commit holds "
+"several. Nothing was restored"
+msgstr ""
+"L’agent n’a actuellement aucun fichier de configuration et ne peut en "
+"conserver qu’un, mais le commit en contient plusieurs. Rien n’a été restauré"
 
 #, python-format
 msgid ""
@@ -12341,6 +12868,24 @@ msgstr ""
 msgid "The alerts endpoint refused the read."
 msgstr "Le point de terminaison des alertes a refusé la lecture."
 
+#, python-format
+msgid ""
+"The anchor &%(anchor)s does not mean the same in this text and in %(file)s, "
+"so nothing was saved. Write its values out, or edit the file itself."
+msgstr ""
+"L’ancre &%(anchor)s n’a pas la même signification dans ce texte et dans "
+"%(file)s, donc rien n’a été enregistré. Écrivez ses valeurs au complet, ou "
+"modifiez le fichier lui-même."
+
+#, python-format
+msgid ""
+"The anchor &%(anchor)s in %(name)s is also used on line %(line)s of "
+"%(file)s. Saving would change or break that place too. Edit the file itself."
+msgstr ""
+"L’ancre &%(anchor)s dans %(name)s est aussi utilisée à la ligne %(line)s de "
+"%(file)s. L’enregistrement modifierait ou casserait aussi cet endroit. "
+"Modifiez le fichier lui-même."
+
 msgid ""
 "The bouncer key reads active decisions, the machine login reads alerts. They "
 "are complementary, not tiered. A client certificate covers both."
@@ -12375,8 +12920,30 @@ msgstr ""
 "correctement définis, sinon les véritables adresses IP clientes seront "
 "perdues pour les journaux, CrowdSec et ipAllowList."
 
+#, python-format
+msgid ""
+"The comment on line %(line)s would be lost: this text has no route, service "
+"or middleware it belongs to. Remove it, or add it to the file itself."
+msgstr ""
+"Le commentaire à la ligne %(line)s serait perdu : ce texte ne contient "
+"aucune route, aucun service ni aucun middleware auquel il appartient. "
+"Retirez-le, ou ajoutez-le dans le fichier lui-même."
+
 msgid "The commit holds no config files for this agent"
 msgstr "Le commit ne contient aucun fichier de configuration pour cet agent"
+
+msgid ""
+"The commit holds none of the config files this agent has, nothing was "
+"restored"
+msgstr ""
+"Le commit ne contient aucun des fichiers de configuration de cet agent, rien "
+"n’a été restauré"
+
+msgid ""
+"The commit holds none of the config files used here, nothing was restored"
+msgstr ""
+"Le commit ne contient aucun des fichiers de configuration utilisés ici, rien "
+"n’a été restauré"
 
 #. Used in the browser
 msgid ""
@@ -12397,7 +12964,7 @@ msgstr ""
 "jamais ; elle stocke les données envoyées par l’agent"
 
 msgid "The decision id must be a positive whole number"
-msgstr ""
+msgstr "L’id de la décision doit être un entier positif"
 
 #. Used in the browser
 msgid ""
@@ -12450,6 +13017,9 @@ msgstr ""
 "Connexion TCP directe : votre proxy inverse ou le véritable client en "
 "l’absence de proxy."
 
+msgid "The discovery document is not a JSON object"
+msgstr "Le document de découverte n’est pas un objet JSON"
+
 #. Used in the browser
 msgid ""
 "The feed below is listing active decisions rather than the alerts that "
@@ -12458,14 +13028,23 @@ msgstr ""
 "Le flux ci-dessous répertorie les décisions actives plutôt que les alertes "
 "qui les ont provoquées"
 
+#, python-format
+msgid "The file %(file)s cannot be used, so nothing was saved"
+msgstr ""
+"Le fichier %(file)s ne peut pas être utilisé, donc rien n’a été enregistré"
+
 msgid "The file is not a map of sections, so nothing in it is shown"
 msgstr ""
+"Le fichier n’est pas un mapping de sections, donc rien de son contenu n’est "
+"affiché"
 
 #. Used in the browser
 msgid ""
 "The file provider turns off client certificate authentication when a CA file "
 "cannot be read"
 msgstr ""
+"Le fournisseur de fichiers désactive l’authentification par certificat "
+"client lorsqu’un fichier CA ne peut pas être lu"
 
 #. Used in the browser
 msgid ""
@@ -12488,9 +13067,17 @@ msgstr ""
 "défaillance."
 
 msgid ""
+"The form in this request is broken or cut off. Reload the page and try again."
+msgstr ""
+"Le formulaire de cette requête est endommagé ou tronqué. Rechargez la page "
+"et réessayez."
+
+msgid ""
 "The four buttons on the Logs tab. Agents before 1.16.1 return at most 1000 "
 "lines."
 msgstr ""
+"Les quatre boutons de l’onglet Journaux. Les agents antérieurs à 1.16.1 "
+"renvoient au plus 1000 lignes."
 
 #. Used in the browser
 #, python-brace-format
@@ -12516,6 +13103,17 @@ msgid ""
 msgstr ""
 "La clé est transmise par l’environnement et n’apparaît donc pas dans la "
 "sortie de %(ps)s."
+
+#, python-format
+msgid "The key still works, it could not be deleted: %(detail)s"
+msgstr ""
+"La clé fonctionne toujours, elle n’a pas pu être supprimée : %(detail)s"
+
+msgid ""
+"The list of backends in this request cannot be read, so nothing was saved"
+msgstr ""
+"La liste des backends de cette requête ne peut pas être lue, donc rien n’a "
+"été enregistré"
 
 msgid ""
 "The login page silently tries OIDC first (prompt=none) and signs you in with "
@@ -12559,6 +13157,10 @@ msgstr ""
 msgid "The middleware body only, without the name above it."
 msgstr "Corps du middleware uniquement, sans le nom qui le précède."
 
+msgid "The middleware could not be saved, so the plugin was not installed"
+msgstr ""
+"Le middleware n’a pas pu être enregistré, donc le plugin n’a pas été installé"
+
 msgid "The middleware in that block has no configuration"
 msgstr "Le middleware de ce bloc n’a aucune configuration"
 
@@ -12573,13 +13175,21 @@ msgstr ""
 "l’enregistrement. Modifiez le middleware dans l’éditeur et remplacez tous "
 "les espaces réservés %(marker)s."
 
+msgid "The middleware snippet must hold http middlewares, so nothing was saved"
+msgstr ""
+"L’extrait de middleware doit contenir des middlewares http, donc rien n’a "
+"été enregistré"
+
 msgid "The minimum TLS version must not be above the maximum TLS version"
 msgstr ""
+"La version TLS minimale ne doit pas être supérieure à la version TLS maximale"
 
 msgid ""
 "The name Traefik sends as SNI and checks the backend certificate against. "
 "Adds serverName via a named serversTransport."
 msgstr ""
+"Le nom que Traefik envoie comme SNI et par rapport auquel il vérifie le "
+"certificat du backend. Ajoute serverName via un serversTransport nommé."
 
 msgid ""
 "The name Traefik sends as SNI and checks the backend certificate against. "
@@ -12592,7 +13202,17 @@ msgstr ""
 "nommé."
 
 msgid "The password or two-factor code is incorrect."
+msgstr "Le mot de passe ou le code à deux facteurs est incorrect."
+
+msgid "The plugin could not be saved, so nothing was changed"
+msgstr "Le plugin n’a pas pu être enregistré, donc rien n’a été modifié"
+
+msgid ""
+"The plugin was saved, but the middleware was not. Remove the plugin from the "
+"static config by hand, or add the middleware yourself"
 msgstr ""
+"Le plugin a été enregistré, mais pas le middleware. Retirez le plugin de la "
+"configuration statique à la main, ou ajoutez vous-même le middleware"
 
 #. Used in the browser
 msgid ""
@@ -12612,6 +13232,19 @@ msgstr "Vue principale"
 msgid ""
 "The provider URL must match the issuer in the discovery document: %(issuer)s"
 msgstr ""
+"L’URL du fournisseur doit correspondre à l’émetteur indiqué dans le document "
+"de découverte : %(issuer)s"
+
+#, python-format
+msgid ""
+"The provider uses https, but names http addresses: %(names)s. What is sent "
+"there, such as the client secret, is not encrypted. Correct the addresses in "
+"the provider's settings, or allow unencrypted addresses in the OIDC settings."
+msgstr ""
+"Le fournisseur utilise https, mais indique des adresses http : %(names)s. Ce "
+"qui y est envoyé, comme le secret client, n’est pas chiffré. Corrigez les "
+"adresses dans les paramètres du fournisseur, ou autorisez les adresses non "
+"chiffrées dans les paramètres OIDC."
 
 #, python-format
 msgid "The proxy answered %(code)s, the backend is not reachable"
@@ -12697,16 +13330,45 @@ msgstr ""
 "Le délai de lecture d’un routeur ne doit pas être plus long que son délai "
 "d’écriture"
 
+msgid "The request body holds NaN or Infinity, which JSON does not allow"
+msgstr ""
+"Le corps de la requête contient NaN ou Infinity, ce que JSON n’autorise pas"
+
+msgid "The request body holds text that is not valid Unicode"
+msgstr ""
+"Le corps de la requête contient du texte qui n’est pas de l’Unicode valide"
+
+msgid "The request body is nested too deeply"
+msgstr "Le corps de la requête est trop profondément imbriqué"
+
+msgid "The request body is not valid JSON"
+msgstr "Le corps de la requête n’est pas du JSON valide"
+
+msgid "The request body must be a JSON object"
+msgstr "Le corps de la requête doit être un objet JSON"
+
+msgid "The request ended before it was done, so nothing was saved."
+msgstr "La requête s’est arrêtée avant la fin, donc rien n’a été enregistré."
+
 #, python-format
 msgid ""
 "The request is larger than the agent accepts (%(limit)s MB, TMA_MAX_BODY_MB)"
 msgstr ""
+"La requête dépasse ce que l’agent accepte (%(limit)s Mo, TMA_MAX_BODY_MB)"
+
+msgid "The request is too large"
+msgstr "La requête est trop volumineuse"
+
+msgid "The request was cut off before it was complete. Try again."
+msgstr "La requête a été interrompue avant d’être complète. Réessayez."
 
 #. Used in the browser
 msgid ""
 "The requests selected right now carry no TLS curve. Clear the filters to "
 "measure the whole window."
 msgstr ""
+"Les requêtes actuellement sélectionnées ne contiennent aucune courbe TLS. "
+"Effacez les filtres pour mesurer toute la période."
 
 #. Used in the browser
 msgid ""
@@ -12769,6 +13431,23 @@ msgstr ""
 "lancement proviennent tous de cet appel ; rien ne peut donc être affiché. "
 "Vérifiez que traefik-manager peut accéder à l’API Traefik et à ses fichiers "
 "de configuration."
+
+#, python-format
+msgid ""
+"The route was saved in %(saved)s, but the old one could not be removed from "
+"%(file)s. Remove it there by hand."
+msgstr ""
+"La route a été enregistrée dans %(saved)s, mais l’ancienne n’a pas pu être "
+"retirée de %(file)s. Retirez-la de ce fichier à la main."
+
+#, python-format
+msgid ""
+"The saved copy of the disabled route %(name)s in manager.yml cannot be used, "
+"so nothing was saved. Delete that route, or correct it in manager.yml"
+msgstr ""
+"La copie enregistrée de la route désactivée %(name)s dans manager.yml ne "
+"peut pas être utilisée, donc rien n’a été enregistré. Supprimez cette route, "
+"ou corrigez-la dans manager.yml"
 
 #. Used in the browser
 #, python-brace-format
@@ -12854,11 +13533,45 @@ msgstr ""
 "Le service %(name)s n’est défini nulle part. Créez-le d’abord ou corrigez le "
 "nom."
 
+msgid "The service could not be deleted. See the server log for details."
+msgstr ""
+"Le service n’a pas pu être supprimé. Consultez le journal du serveur pour "
+"plus de détails."
+
+msgid "The service could not be saved. See the server log for details."
+msgstr ""
+"Le service n’a pas pu être enregistré. Consultez le journal du serveur pour "
+"plus de détails."
+
 msgid ""
 "The service that serves the error page. It must already exist in this config."
 msgstr ""
 "Service qui fournit la page d’erreur. Il doit déjà exister dans cette "
 "configuration."
+
+#. Used in the browser
+msgid "The settings cannot be read"
+msgstr "Les paramètres ne peuvent pas être lus"
+
+#, python-format
+msgid ""
+"The static config cannot be read, so it is not known whether an entry point "
+"uses %(name)s. Routes of such an entry point stop working without it"
+msgstr ""
+"La configuration statique ne peut pas être lue, impossible donc de savoir si "
+"un point d’entrée utilise %(name)s. Les routes d’un tel point d’entrée "
+"cessent de fonctionner sans ce middleware"
+
+msgid ""
+"The static config of the agent changed or could not be read again, so "
+"nothing was saved"
+msgstr ""
+"La configuration statique de l’agent a changé ou n’a pas pu être relue, donc "
+"rien n’a été enregistré"
+
+#, python-format
+msgid "The value of %(field)s is not valid"
+msgstr "La valeur de %(field)s n’est pas valide"
 
 #. Used in the browser
 #, python-brace-format
@@ -12917,15 +13630,6 @@ msgstr ""
 "Ces alertes ont été exécutées en mode simulation. CrowdSec les a détectées "
 "sans appliquer aucune mesure"
 
-#. Used in the browser
-msgid ""
-"These are defined in other files, so saving changes them for every route "
-"that uses them. Cancel to save this route only."
-msgstr ""
-"Ces éléments sont définis dans d’autres fichiers. Leur enregistrement les "
-"modifie donc pour toutes les routes qui les utilisent. Annulez pour "
-"enregistrer uniquement cette route."
-
 msgid "These build the compose snippet, they are not sent to the agent."
 msgstr ""
 "Ces éléments servent à générer l’extrait Compose ; ils ne sont pas envoyés à "
@@ -12935,6 +13639,40 @@ msgstr ""
 msgid "These counts only cover the object lists that could be read."
 msgstr ""
 "Ces nombres couvrent uniquement les listes d’objets qui ont pu être lues."
+
+#, python-format
+msgid ""
+"These entry points use it in the static config: %(points)s. Remove it there "
+"first, or their routes stop working"
+msgstr ""
+"Ces points d’entrée utilisent ce middleware dans la configuration statique : "
+"%(points)s. Retirez-le d’abord de cette configuration, sinon leurs routes "
+"cesseront de fonctionner"
+
+#, python-format
+msgid ""
+"These files were not restored from git commit %(sha)s, because Traefik "
+"Manager does not use them or they are empty: %(files)s"
+msgstr ""
+"Ces fichiers n’ont pas été restaurés depuis le commit Git %(sha)s, car "
+"Traefik Manager ne les utilise pas ou ils sont vides : %(files)s"
+
+#, python-format
+msgid ""
+"These files were not restored from git commit %(sha)s, because the agent "
+"does not have them or they are empty: %(files)s"
+msgstr ""
+"Ces fichiers n’ont pas été restaurés depuis le commit Git %(sha)s, car "
+"l’agent ne les a pas ou ils sont vides : %(files)s"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"These files were not restored, because the agent does not have them or they "
+"are empty: {files}"
+msgstr ""
+"Ces fichiers n’ont pas été restaurés, car l’agent ne les a pas ou ils sont "
+"vides : {files}"
 
 #. Used in the browser
 #, python-brace-format
@@ -12960,6 +13698,8 @@ msgstr ""
 #, python-brace-format
 msgid "These lines carry no {tlscurve}. Traefik writes it from 3.8.3 on."
 msgstr ""
+"Ces lignes ne contiennent pas {tlscurve}. Traefik l’écrit à partir de la "
+"version 3.8.3."
 
 #. Used in the browser
 #, python-brace-format
@@ -13081,6 +13821,12 @@ msgstr ""
 "et sont ici en lecture seule. Les routes gérées par traefik-manager sont "
 "affichées dans l’onglet Routes."
 
+#, python-format
+msgid ""
+"These routes have no TLS profile of their own and use %(name)s: %(routes)s"
+msgstr ""
+"Ces routes n’ont pas de profil TLS propre et utilisent %(name)s : %(routes)s"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -13124,15 +13870,20 @@ msgid ""
 "Traefik shares a Docker network with it, or set the label %(label)s on the "
 "container instead."
 msgstr ""
+"Cette adresse IP change lorsque le conteneur est recréé. Utilisez le nom du "
+"conteneur si Traefik partage un réseau Docker avec lui, ou définissez plutôt "
+"le label %(label)s sur le conteneur."
 
 #. Used in the browser
 msgid "This Traefik version needs a maximum TLS version too"
-msgstr ""
+msgstr "Cette version de Traefik nécessite aussi une version TLS maximale"
 
 msgid ""
 "This action cannot be confirmed with an API key on this server. Use the web "
 "interface."
 msgstr ""
+"Cette action ne peut pas être confirmée avec une clé d’API sur ce serveur. "
+"Utilisez l’interface web."
 
 #, python-format
 msgid ""
@@ -13141,6 +13892,15 @@ msgid ""
 msgstr ""
 "Cet agent peut également effectuer des envois de manière autonome à l’aide "
 "de ses propres variables d’environnement %(git_backup)s."
+
+#, python-format
+msgid ""
+"This agent has one config file, %(file)s, and does not say whether it can "
+"hold others, so nothing was saved. Choose %(file)s, or update the agent"
+msgstr ""
+"Cet agent a un seul fichier de configuration, %(file)s, et n’indique pas "
+"s’il peut en contenir d’autres, donc rien n’a été enregistré. Choisissez "
+"%(file)s, ou mettez l’agent à jour"
 
 #. Used in the browser
 msgid ""
@@ -13154,6 +13914,7 @@ msgstr ""
 #, python-format
 msgid "This agent manages only %(file)s, no other file can be used"
 msgstr ""
+"Cet agent gère uniquement %(file)s, aucun autre fichier ne peut être utilisé"
 
 #, python-format
 msgid ""
@@ -13204,6 +13965,9 @@ msgstr ""
 "falsifier des adresses IP clientes ; n’ajoutez donc que des proxys que vous "
 "contrôlez."
 
+msgid "This file is too large to be shown"
+msgstr "Ce fichier est trop volumineux pour être affiché"
+
 msgid ""
 "This interface is publicly accessible. Enable Built-in Authentication or "
 "configure OIDC / SSO. API keys still work but do not protect the web UI."
@@ -13211,6 +13975,14 @@ msgstr ""
 "Cette interface est accessible publiquement. Activez l’authentification "
 "intégrée ou configurez OIDC/SSO. Les clés API continuent de fonctionner, "
 "mais ne protègent pas l’interface web."
+
+#, python-format
+msgid ""
+"This is a plugin, or a chain that uses one. If that plugin does the sign-in, "
+"these routes lose it: %(routes)s"
+msgstr ""
+"Il s’agit d’un plugin, ou d’une chaîne qui en utilise un. Si ce plugin gère "
+"l’authentification, ces routes la perdent : %(routes)s"
 
 msgid ""
 "This is the last step. The password protects the whole interface and is "
@@ -13231,6 +14003,14 @@ msgstr ""
 "Cela ressemble à un renommage, mais la définition d’origine se trouve dans "
 "un autre fichier et l’enregistrement ici ne la renomme pas dans ce fichier. "
 "Pour la renommer partout, annulez et utilisez l’onglet Middlewares."
+
+#, python-format
+msgid ""
+"This makes a copy named %(to)s and leaves %(from)s in %(file)s. Confirm it "
+"to save."
+msgstr ""
+"Cette opération crée une copie nommée %(to)s et laisse %(from)s dans "
+"%(file)s. Confirmez pour enregistrer."
 
 msgid "This page will reconnect automatically."
 msgstr "Cette page se reconnectera automatiquement."
@@ -13318,10 +14098,17 @@ msgstr ""
 "votre fournisseur de fichiers, comme les autres fichiers d’un répertoire "
 "conf.d. Elles sont affichées en lecture seule."
 
+msgid "This text is too large or too deeply nested, so nothing was saved."
+msgstr ""
+"Ce texte est trop volumineux ou trop profondément imbriqué, donc rien n’a "
+"été enregistré."
+
 msgid ""
 "This transport also has client certificates, CA files or SPIFFE set outside "
 "Traefik Manager. They are kept."
 msgstr ""
+"Ce transport comporte aussi des certificats client, des fichiers CA ou "
+"SPIFFE définis en dehors de Traefik Manager. Ils sont conservés."
 
 #. Used in the browser
 msgid ""
@@ -13344,7 +14131,7 @@ msgid "Timeout"
 msgstr "Délai d’expiration"
 
 msgid "Timeouts"
-msgstr ""
+msgstr "Délais"
 
 #. Used in the browser
 #, python-brace-format
@@ -13379,7 +14166,7 @@ msgid "Too Many Requests"
 msgstr "Trop de requêtes"
 
 msgid "Too many failed confirmations. Try again later."
-msgstr ""
+msgstr "Trop de confirmations échouées. Réessayez ultérieurement."
 
 msgid "Too many failed sign-in attempts. Try again later."
 msgstr "Trop de tentatives de connexion échouées. Réessayez ultérieurement."
@@ -13391,7 +14178,7 @@ msgid "Too many requests to the agent, try again in a moment"
 msgstr "Trop de requêtes ont été envoyées à l’agent. Réessayez dans un instant"
 
 msgid "Too many wrong agent API keys. Try again later."
-msgstr ""
+msgstr "Trop de clés d’API d’agent erronées. Réessayez ultérieurement."
 
 msgid "Too many wrong codes. Enter your password again."
 msgstr "Trop de codes incorrects. Saisissez de nouveau votre mot de passe."
@@ -13412,7 +14199,7 @@ msgstr "En tête"
 
 #. Used in the browser
 msgid "Top clients"
-msgstr ""
+msgstr "Principaux clients"
 
 msgid ""
 "Topology connection map (Entry Points - Routes - Middlewares - Services)"
@@ -13433,17 +14220,25 @@ msgid ""
 "Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
 "defaults. Adds cipherSuites via a named serversTransport."
 msgstr ""
+"Traefik 3.7+. S’applique uniquement à TLS 1.0-1.2. Laissez vide pour "
+"utiliser les valeurs par défaut de Traefik. Ajoute cipherSuites via un "
+"serversTransport nommé."
 
 msgid ""
 "Traefik 3.7+. The TLS versions Traefik accepts from the backend. Adds "
 "minVersion and maxVersion via a named serversTransport."
 msgstr ""
+"Traefik 3.7+. Les versions TLS que Traefik accepte du backend. Ajoute "
+"minVersion et maxVersion via un serversTransport nommé."
 
 msgid ""
 "Traefik 3.7+. The TLS versions Traefik accepts from the backend. Before "
 "Traefik 3.7.22, and on 3.8.0 and 3.8.1, set a maximum too. Adds minVersion "
 "and maxVersion via a named serversTransport."
 msgstr ""
+"Traefik 3.7+. Les versions TLS que Traefik accepte du backend. Avant Traefik "
+"3.7.22, ainsi que sur 3.8.0 et 3.8.1, définissez aussi un maximum. Ajoute "
+"minVersion et maxVersion via un serversTransport nommé."
 
 #. Used in the browser
 msgid ""
@@ -13451,29 +14246,42 @@ msgid ""
 "options are put in error instead of using the default TLS settings. "
 "Recommended."
 msgstr ""
+"Traefik 3.7.22+ ou 3.8.2+. Les routeurs dont le transport des serveurs a des "
+"options TLS non valides sont mis en erreur au lieu d’utiliser les paramètres "
+"TLS par défaut. Recommandé."
 
 #. Used in the browser
 msgid ""
 "Traefik 3.7.22+ or 3.8.2+. TLS settings for TCP backends with TLS on, when "
 "the service has no servers transport of its own."
 msgstr ""
+"Traefik 3.7.22+ ou 3.8.2+. Paramètres TLS pour les backends TCP avec TLS "
+"activé, lorsque le service n’a pas son propre transport des serveurs."
 
 #. Used in the browser
 msgid ""
 "Traefik 3.7.22+ or 3.8.2+. TLS settings for backends of HTTP services "
 "without their own servers transport."
 msgstr ""
+"Traefik 3.7.22+ ou 3.8.2+. Paramètres TLS pour les backends des services "
+"HTTP sans transport des serveurs propre."
 
 msgid ""
 "Traefik 3.7.22+ or 3.8.2+. The key exchanges Traefik offers the backend, "
 "e.g. X25519MLKEM768. Adds curvePreferences via a named serversTransport."
 msgstr ""
+"Traefik 3.7.22+ ou 3.8.2+. Les échanges de clés que Traefik propose au "
+"backend, par exemple X25519MLKEM768. Ajoute curvePreferences via un "
+"serversTransport nommé."
 
 msgid ""
 "Traefik 3.7.22+ or 3.8.2+. The key exchanges Traefik offers the backend, "
 "e.g. X25519MLKEM768. Leave empty to use Traefik defaults. Adds "
 "curvePreferences via a named serversTransport."
 msgstr ""
+"Traefik 3.7.22+ ou 3.8.2+. Les échanges de clés que Traefik propose au "
+"backend, par exemple X25519MLKEM768. Laissez vide pour utiliser les valeurs "
+"par défaut de Traefik. Ajoute curvePreferences via un serversTransport nommé."
 
 msgid ""
 "Traefik 3.8+. Closes the connection to the backend when nothing is read or "
@@ -13593,6 +14401,26 @@ msgstr ""
 "restauré depuis une sauvegarde. Consultez le journal du conteneur pour "
 "connaître le chemin et la raison."
 
+#, python-format
+msgid ""
+"Traefik Manager cannot read manager.yml, so nothing is shown or changed "
+"until the file is fixed or restored from a backup: %(reason)s"
+msgstr ""
+"Traefik Manager ne peut pas lire manager.yml, donc rien n’est affiché ni "
+"modifié tant que le fichier n’est pas corrigé ou restauré depuis une "
+"sauvegarde : %(reason)s"
+
+msgid ""
+"Traefik Manager cannot write to its own config folder, so nothing was saved. "
+"Check the permissions of that folder"
+msgstr ""
+"Traefik Manager ne peut pas écrire dans son propre dossier de configuration, "
+"donc rien n’a été enregistré. Vérifiez les autorisations de ce dossier"
+
+msgid "Traefik Manager could not finish this request right now. Try again"
+msgstr ""
+"Traefik Manager n’a pas pu terminer cette requête pour le moment. Réessayez"
+
 msgid "Traefik Manager documentation."
 msgstr "Documentation de Traefik Manager."
 
@@ -13695,7 +14523,7 @@ msgstr "Tableau de bord et API Traefik"
 
 #. Used in the browser
 msgid "Traefik default"
-msgstr ""
+msgstr "Par défaut dans Traefik"
 
 msgid ""
 "Traefik discovers routes from providers other than your dynamic config file "
@@ -13770,12 +14598,16 @@ msgid ""
 "Traefik opens a TLS connection to the backend. Adds tls via a named "
 "serversTransport."
 msgstr ""
+"Traefik ouvre une connexion TLS vers le backend. Ajoute tls via un "
+"serversTransport nommé."
 
 #. Used in the browser
 msgid ""
 "Traefik picks the key exchanges. Traefik 3.8.1+ offers post-quantum ones by "
 "default."
 msgstr ""
+"Traefik choisit les échanges de clés. Traefik 3.8.1+ propose des échanges "
+"post-quantiques par défaut."
 
 msgid "Traefik plugin page"
 msgstr "Page des plugins Traefik"
@@ -13844,11 +14676,14 @@ msgid ""
 "The backend must expect it, or connections fail. Adds proxyProtocol via a "
 "named serversTransport."
 msgstr ""
+"Traefik envoie l’adresse du client au backend dans un en-tête du protocole "
+"PROXY. Le backend doit s’y attendre, sinon les connexions échouent. Ajoute "
+"proxyProtocol via un serversTransport nommé."
 
 #. Used in the browser
 #, python-brace-format
 msgid "Traefik sends traffic to {address}"
-msgstr ""
+msgstr "Traefik envoie le trafic vers {address}"
 
 #. Used in the browser
 msgid "Traefik serves these itself. The dashboard, API and ping live here"
@@ -13885,11 +14720,13 @@ msgstr ""
 msgid ""
 "Traefik was restarted several times in a row. Try again in %(seconds)s s."
 msgstr ""
+"Traefik a été redémarré plusieurs fois de suite. Réessayez dans %(seconds)s "
+"s."
 
 #. Used in the browser
 #, python-brace-format
 msgid "Traefik {version}+"
-msgstr ""
+msgstr "Traefik {version}+"
 
 #. Used in the browser
 #, python-brace-format
@@ -13971,6 +14808,11 @@ msgstr "Nombre de sauts approuvés"
 msgid "Trusted hops"
 msgstr "Sauts approuvés"
 
+#. Used in the browser
+msgctxt "button"
+msgid "Try again"
+msgstr "Réessayer"
+
 msgctxt "heading"
 msgid "Two-factor"
 msgstr "Authentification à deux facteurs"
@@ -13979,10 +14821,23 @@ msgid "Two-factor authentication"
 msgstr "Authentification à deux facteurs"
 
 msgid ""
+"Two-factor authentication is on, but its secret cannot be read, so the code "
+"cannot be checked. Run the reset command again with --disable-otp to turn it "
+"off, or restore the secret encryption key."
+msgstr ""
+"L’authentification à deux facteurs est activée, mais son secret ne peut pas "
+"être lu, le code ne peut donc pas être vérifié. Relancez la commande de "
+"réinitialisation avec --disable-otp pour la désactiver, ou restaurez la clé "
+"de chiffrement des secrets."
+
+msgid ""
 "Two-factor authentication is on, but its secret cannot be read, so this "
 "action cannot be confirmed. Restore the secret encryption key, or set "
 "ADMIN_PASSWORD."
 msgstr ""
+"L’authentification à deux facteurs est activée, mais son secret ne peut pas "
+"être lu, cette action ne peut donc pas être confirmée. Restaurez la clé de "
+"chiffrement des secrets, ou définissez ADMIN_PASSWORD."
 
 msgid ""
 "Two-factor authentication is switched on for this account, but its secret "
@@ -13997,7 +14852,7 @@ msgstr ""
 "Consultez le journal du serveur pour plus de détails."
 
 msgid "Two-factor code"
-msgstr ""
+msgstr "Code à deux facteurs"
 
 #. Used in the browser
 msgctxt "label"
@@ -14017,7 +14872,7 @@ msgstr ""
 "Saisissez-le de nouveau pour éviter qu’une faute de frappe ne vous bloque."
 
 msgid "Type the full URL, or leave the masked one unchanged"
-msgstr ""
+msgstr "Saisissez l’URL complète, ou laissez l’URL masquée inchangée"
 
 msgid "UDP routers don't support rules. Traffic is routed by entry point only."
 msgstr ""
@@ -14048,7 +14903,7 @@ msgstr "Indisponible pour des raisons juridiques"
 
 #. Used in the browser
 msgid "Unban"
-msgstr ""
+msgstr "Débannir"
 
 #. Used in the browser
 msgid "Unban, delete this decision"
@@ -14072,7 +14927,7 @@ msgstr "Méthode RESTART_METHOD inconnue : %(method)s"
 
 #, python-format
 msgid "Unknown client auth type: %(value)s"
-msgstr ""
+msgstr "Type d’authentification client inconnu : %(value)s"
 
 msgid "Unknown language"
 msgstr "Langue inconnue"
@@ -14086,7 +14941,7 @@ msgstr "Serveur inconnu"
 
 #, python-format
 msgid "Unknown value for %(field)s: %(value)s"
-msgstr ""
+msgstr "Valeur inconnue pour %(field)s : %(value)s"
 
 #. Used in the browser
 msgid ""
@@ -14218,7 +15073,7 @@ msgid "Use a service"
 msgstr "Utiliser un service"
 
 msgid "Use another port"
-msgstr ""
+msgstr "Utiliser un autre port"
 
 #. Used in the browser
 #, python-brace-format
@@ -14335,10 +15190,10 @@ msgid "Version"
 msgstr "Version"
 
 msgid "Version 1"
-msgstr ""
+msgstr "Version 1"
 
 msgid "Version 2"
-msgstr ""
+msgstr "Version 2"
 
 #. Used in the browser
 msgid "View Details"
@@ -14384,6 +15239,8 @@ msgid ""
 "WASM plugin mounts follow symbolic links and give the plugin access to the "
 "host filesystem"
 msgstr ""
+"Les montages de plugins WASM suivent les liens symboliques et donnent au "
+"plugin accès au système de fichiers de l’hôte"
 
 #. Used in the browser
 msgid "Warning"
@@ -14536,6 +15393,8 @@ msgid ""
 "Whole numbers from 1 to 50000, all different, sorted on save. The "
 "%(log_line_steps)s env var sets the starting values."
 msgstr ""
+"Entiers de 1 à 50000, tous différents, triés à l’enregistrement. La variable "
+"d’environnement %(log_line_steps)s définit les valeurs initiales."
 
 #. Used in the browser
 #, python-brace-format
@@ -14555,6 +15414,19 @@ msgstr ""
 "Avec le mTLS, les chemins des certificats sont résolus "
 "%(inside_the_agent)s ; montez-les donc également à cet emplacement. Un "
 "certificat client remplace la clé API et la connexion de la machine."
+
+#, python-format
+msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
+msgstr ""
+"Sans ce middleware, ces routes perdent leur authentification ou leur liste "
+"d’autorisation : %(routes)s"
+
+msgid "Without it, these routes no longer ask for a client certificate"
+msgstr "Sans ce profil, ces routes ne demandent plus de certificat client"
+
+msgid "Without it, these routes use the TLS defaults of Traefik"
+msgstr ""
+"Sans ce profil, ces routes utilisent les valeurs TLS par défaut de Traefik"
 
 msgctxt "button"
 msgid "Wizard"
@@ -14653,6 +15525,14 @@ msgid ""
 msgstr ""
 "Votre mot de passe a été réinitialisé. Choisissez-en un nouveau pour vous "
 "reconnecter ; aucun autre élément de votre configuration n’a été modifié."
+
+msgid ""
+"Your provider did not ask you to sign in again, so this sign-in confirms "
+"nothing. Sign out at the provider, then sign in again."
+msgstr ""
+"Votre fournisseur ne vous a pas demandé de vous reconnecter, cette connexion "
+"ne confirme donc rien. Déconnectez-vous chez le fournisseur, puis "
+"reconnectez-vous."
 
 msgid "Your sign-in expired. Enter your password again."
 msgstr "Votre session a expiré. Saisissez de nouveau votre mot de passe."
@@ -14804,9 +15684,6 @@ msgctxt "label"
 msgid "agent"
 msgstr "agent"
 
-msgid "agent rejected the middleware file write"
-msgstr "l’agent a refusé l’écriture du fichier de middleware"
-
 #. Used in the browser
 msgctxt "label"
 msgid "alert"
@@ -14868,12 +15745,12 @@ msgstr "tous dans {b} et {b2}"
 
 #. Used in the browser
 msgid "all post-quantum"
-msgstr ""
+msgstr "tout post-quantique"
 
 #. Used in the browser
 msgctxt "label"
 msgid "all post-quantum"
-msgstr ""
+msgstr "tout post-quantique"
 
 #. Used in the browser
 msgid "all served"
@@ -15050,10 +15927,10 @@ msgstr "block"
 
 #. Used in the browser
 msgid "blocked"
-msgstr ""
+msgstr "bloquées"
 
 msgid "blocked by CrowdSec"
-msgstr ""
+msgstr "bloquée par CrowdSec"
 
 #. Used in the browser
 msgid "bouncer key"
@@ -15135,7 +16012,7 @@ msgstr "vérifié il y a {floor} min"
 #. Used in the browser
 msgctxt "label"
 msgid "classic"
-msgstr ""
+msgstr "classiques"
 
 #. Used in the browser
 msgid "clean"
@@ -15172,7 +16049,7 @@ msgstr "clé client, par exemple /certs/tma-client.key"
 
 #. Used in the browser
 msgid "clients"
-msgstr ""
+msgstr "clients"
 
 #. Used in the browser
 msgctxt "label"
@@ -15293,7 +16170,7 @@ msgid "dial (30s)"
 msgstr "connexion (30s)"
 
 msgid "dial, e.g. 30s"
-msgstr ""
+msgstr "connexion, ex. 30s"
 
 #, python-format
 msgid "digest must be one of: %(channel_digests)s"
@@ -15421,7 +16298,7 @@ msgstr "erreurs uniquement"
 
 #. Used in the browser
 msgid "errors"
-msgstr ""
+msgstr "erreurs"
 
 #. Used in the browser
 msgid "etcd KV"
@@ -15574,7 +16451,7 @@ msgstr ""
 "contourner toute la chaîne de middlewares par un tunnel"
 
 msgid "has values"
-msgstr ""
+msgstr "contient des valeurs"
 
 #. Used in the browser
 msgid "health check"
@@ -15605,7 +16482,7 @@ msgid "http provider"
 msgstr "fournisseur HTTP"
 
 msgid "id is required"
-msgstr ""
+msgstr "id est requis"
 
 #. Used in the browser
 msgctxt "label"
@@ -15669,11 +16546,23 @@ msgctxt "label"
 msgid "internal"
 msgstr "interne"
 
-msgid "invalid middleware file name"
-msgstr "nom de fichier de middleware non valide"
+msgid "it cannot be read"
+msgstr "il ne peut pas être lu"
+
+msgid "it cannot be removed"
+msgstr "il ne peut pas être supprimé"
+
+msgid "it is a link that cannot be removed"
+msgstr "c’est un lien qui ne peut pas être supprimé"
 
 msgid "it is not a map of sections"
-msgstr ""
+msgstr "ce n’est pas un mapping de sections"
+
+msgid "it is not a normal file"
+msgstr "ce n’est pas un fichier normal"
+
+msgid "its folder cannot be made"
+msgstr "son dossier ne peut pas être créé"
 
 #. Used in the browser
 msgid "json access log"
@@ -15689,7 +16578,7 @@ msgid "k8s/{providerLabel}"
 msgstr "k8s/{providerLabel}"
 
 msgid "keep-alive, e.g. 15s"
-msgstr ""
+msgstr "keep-alive, ex. 15s"
 
 #, python-format
 msgid "kind must be one of: %(channel_kinds)s"
@@ -15712,7 +16601,7 @@ msgstr[1] "{n} dernières lignes"
 #. Used in the browser
 #, python-brace-format
 msgid "last {n} log lines"
-msgstr ""
+msgstr "{n} dernières lignes de journal"
 
 #. Used in the browser
 msgctxt "label"
@@ -15784,7 +16673,7 @@ msgstr "plugin local, chargé depuis le disque"
 #. Used in the browser
 msgctxt "label"
 msgid "log lines"
-msgstr ""
+msgstr "lignes de journal"
 
 #. Used in the browser
 #, python-brace-format
@@ -15857,11 +16746,7 @@ msgid "metrics {provider}"
 msgstr "métriques {provider}"
 
 msgid "middleware"
-msgstr ""
-
-#, python-format
-msgid "middleware file not allowed: %(file)s"
-msgstr "fichier de middleware non autorisé : %(file)s"
+msgstr "middleware"
 
 #. Used in the browser
 msgctxt "label"
@@ -15875,7 +16760,7 @@ msgstr "les middlewares n’ont pas pu être lus depuis l’API Traefik"
 #. Used in the browser
 #, python-brace-format
 msgid "min {min}, max {max}"
-msgstr ""
+msgstr "min {min}, max {max}"
 
 #, python-format
 msgid "min_severity must be one of: %(channel_severities)s"
@@ -16388,7 +17273,7 @@ msgstr "plus anciennes"
 
 #. Used in the browser
 msgid "on"
-msgstr ""
+msgstr "activé"
 
 #. Used in the browser
 msgctxt "label"
@@ -16518,7 +17403,7 @@ msgstr "plugins"
 
 #. Used in the browser
 msgid "post-quantum"
-msgstr ""
+msgstr "post-quantique"
 
 #. Used in the browser
 msgid "private"
@@ -16652,14 +17537,14 @@ msgid "reported by"
 msgstr "signalé par"
 
 msgid "req/s"
-msgstr ""
+msgstr "req/s"
 
 msgid "request"
-msgstr ""
+msgstr "requête"
 
 #. Used in the browser
 msgid "requests"
-msgstr ""
+msgstr "requêtes"
 
 #. Used in the browser
 msgid "reset all filters"
@@ -16808,7 +17693,7 @@ msgid "selfh.st slug"
 msgstr "slug selfh.st"
 
 msgid "server error"
-msgstr ""
+msgstr "erreur serveur"
 
 #. Used in the browser
 msgid "service"
@@ -16830,7 +17715,7 @@ msgstr "paramètres"
 
 #. Used in the browser
 msgid "share of TLS requests with a post-quantum key exchange"
-msgstr ""
+msgstr "part des requêtes TLS avec un échange de clés post-quantique"
 
 #. Used in the browser
 msgctxt "button"
@@ -16896,10 +17781,10 @@ msgstr "persistant"
 
 #. Used in the browser
 msgid "stopped"
-msgstr ""
+msgstr "arrêtées"
 
 msgid "stopped by a middleware"
-msgstr ""
+msgstr "arrêtée par un middleware"
 
 msgctxt "agent event"
 msgid "storage"
@@ -16940,7 +17825,7 @@ msgid "target_user, the SSH counterpart of target_uri"
 msgstr "target_user, l’équivalent SSH de target_uri"
 
 msgid "termination, e.g. 100ms"
-msgstr ""
+msgstr "terminaison, ex. 100ms"
 
 #. Used in the browser
 msgid ""
@@ -16958,6 +17843,8 @@ msgid ""
 "the Docker socket proxy refused the restart, set ALLOW_RESTARTS=1 and POST=1 "
 "on it"
 msgstr ""
+"le proxy de socket Docker a refusé le redémarrage, définissez-y "
+"ALLOW_RESTARTS=1 et POST=1"
 
 #. Used in the browser
 msgid "the access log carries no user agent"
@@ -16973,7 +17860,13 @@ msgstr ""
 
 #, python-format
 msgid "the agent answered HTTP %(status)s"
-msgstr ""
+msgstr "l’agent a répondu HTTP %(status)s"
+
+msgid "the answer is not the expected JSON"
+msgstr "la réponse n’est pas le JSON attendu"
+
+msgid "the answer is not valid JSON"
+msgstr "la réponse n’est pas du JSON valide"
 
 #. Used in the browser
 msgid "the decision scenario is not the same question"
@@ -16987,10 +17880,16 @@ msgstr ""
 "la lecture des décisions a échoué, l’état de bannissement de cette source ne "
 "peut donc pas être connu pour le moment"
 
+msgid "the file or the backup folder cannot be written"
+msgstr "impossible d’écrire dans le fichier ou le dossier de sauvegarde"
+
 #. Used in the browser
 #, python-brace-format
 msgid "the link override is not an http or https URL. {fix_it_in}"
 msgstr "le lien de remplacement n’est pas une URL http ou https. {fix_it_in}"
+
+msgid "the password is too long"
+msgstr "le mot de passe est trop long"
 
 #. Used in the browser
 msgid "the remote host"
@@ -17012,6 +17911,8 @@ msgstr ""
 msgctxt "check failure"
 msgid "the username, password or key has characters that cannot be sent"
 msgstr ""
+"le nom d’utilisateur, le mot de passe ou la clé contient des caractères qui "
+"ne peuvent pas être envoyés"
 
 #. Used in the browser
 msgid "this access log format carries no duration"
@@ -17038,9 +17939,6 @@ msgid "this alert carries no meta[]. cscli and blocklist alerts never do"
 msgstr ""
 "cette alerte ne contient aucun meta[]. Les alertes cscli et de liste de "
 "blocage n’en contiennent jamais"
-
-msgid "this certificate names no domain"
-msgstr "ce certificat n’indique aucun domaine"
 
 #. Used in the browser
 msgid "this server"
@@ -18697,7 +19595,11 @@ msgid "{n} TLS request used a classic key exchange. Click to filter to them."
 msgid_plural ""
 "{n} TLS requests used a classic key exchange. Click to filter to them."
 msgstr[0] ""
+"{n} requête TLS a utilisé un échange de clés classique. Cliquez pour la "
+"filtrer."
 msgstr[1] ""
+"{n} requêtes TLS ont utilisé un échange de clés classique. Cliquez pour les "
+"filtrer."
 
 #. Used in the browser
 #, python-brace-format
@@ -18705,7 +19607,11 @@ msgid "{n} TLS request used a classic key exchange. Click to see them in Logs."
 msgid_plural ""
 "{n} TLS requests used a classic key exchange. Click to see them in Logs."
 msgstr[0] ""
+"{n} requête TLS a utilisé un échange de clés classique. Cliquez pour la voir "
+"dans Journaux."
 msgstr[1] ""
+"{n} requêtes TLS ont utilisé un échange de clés classique. Cliquez pour les "
+"voir dans Journaux."
 
 #. Used in the browser
 #, python-brace-format
@@ -18820,8 +19726,8 @@ msgstr[1] "{n} suites de chiffrement"
 #, python-brace-format
 msgid "{n} classic"
 msgid_plural "{n} classic"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} classique"
+msgstr[1] "{n} classiques"
 
 #. Used in the browser
 #, python-brace-format
@@ -19497,23 +20403,26 @@ msgstr[1] "{plain} requêtes sont arrivées sans TLS"
 msgid "{pq} of {n} TLS request used a post-quantum key exchange"
 msgid_plural "{pq} of {n} TLS requests used a post-quantum key exchange"
 msgstr[0] ""
+"{pq} requête TLS sur {n} a utilisé un échange de clés post-quantique"
 msgstr[1] ""
+"{pq} requêtes TLS sur {n} ont utilisé un échange de clés post-quantique"
 
 #. Used in the browser
 #, python-brace-format
 msgid "{pq} of {tls} TLS requests"
-msgstr ""
+msgstr "{pq} requêtes TLS sur {tls}"
 
 #. Used in the browser
 #, python-brace-format
 msgid "{pq} of {tls} TLS requests used a post-quantum key exchange"
 msgstr ""
+"{pq} requêtes TLS sur {tls} ont utilisé un échange de clés post-quantique"
 
 #. Used in the browser
 #, python-brace-format
 msgctxt "route map node"
 msgid "{proto} router"
-msgstr ""
+msgstr "Routeur {proto}"
 
 #. Used in the browser
 #, python-brace-format
@@ -19758,7 +20667,7 @@ msgstr "{start} à {end}"
 #. Used in the browser
 #, python-brace-format
 msgid "{status} banned"
-msgstr ""
+msgstr "{status} banni"
 
 #. Used in the browser
 #, python-brace-format

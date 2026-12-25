@@ -1,0 +1,304 @@
+[
+  {
+    "name": "save-for-agent",
+    "method": "POST",
+    "path": "/api/static/config?server=agent-1",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/\u003cid\u003e/api/static"
+    },
+    "files": {
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n    http:\n      redirections:\n        entryPoint:\n          to: websecure\n          scheme: https\n  websecure:\n    address: ':443'\n  postgres:\n    address: ':5432'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n    watch: true\ncertificatesResolvers:\n  letsencrypt:\n    acme:\n      email: contract@example.com\n      storage: /letsencrypt/acme.json\n      dnsChallenge:\n        provider: cloudflare\naccessLog:\n  filePath: /var/log/traefik/access.log\n  format: json\n"
+    }
+  },
+  {
+    "name": "save-for-agent-body",
+    "method": "POST",
+    "path": "/api/static/config",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/\u003cid\u003e/api/static"
+    },
+    "files": {
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n    http:\n      redirections:\n        entryPoint:\n          to: websecure\n          scheme: https\n  websecure:\n    address: ':443'\n  postgres:\n    address: ':5432'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n    watch: true\ncertificatesResolvers:\n  letsencrypt:\n    acme:\n      email: contract@example.com\n      storage: /letsencrypt/acme.json\n      dnsChallenge:\n        provider: cloudflare\naccessLog:\n  filePath: /var/log/traefik/access.log\n  format: json\n"
+    }
+  },
+  {
+    "name": "save-warns-http3",
+    "method": "POST",
+    "path": "/api/static/config",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "warnings": [
+        "websecure serves HTTP/3 on UDP port 443, which the UDP entrypoint dns also listens on, so Traefik would not start. Change one of the ports or turn off HTTP/3 on websecure."
+      ]
+    },
+    "files": {
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'   # plain\n  websecure:\n    address: ':443'\n    http3: {}\n  dns:\n    address: ':443/udp'\nexperimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/example/bouncer\n      version: v1.0.0"
+    }
+  },
+  {
+    "name": "save-plugin-removed",
+    "method": "POST",
+    "path": "/api/static/config",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/traefik.yml": "log:\n  level: INFO"
+    }
+  },
+  {
+    "name": "section-plugin-add",
+    "method": "POST",
+    "path": "/api/static/section",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "parsed": {
+        "experimental": {
+          "plugins": {
+            "geo": {
+              "moduleName": "github.com/example/geo",
+              "version": "v0.1.0"
+            }
+          }
+        },
+        "log": {
+          "level": "INFO"
+        }
+      },
+      "raw": "log:\n  level: INFO\nexperimental:\n  plugins:\n    geo:\n      moduleName: github.com/example/geo\n      version: v0.1.0\n"
+    }
+  },
+  {
+    "name": "section-plugin-local",
+    "method": "POST",
+    "path": "/api/static/section",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "parsed": {
+        "experimental": {
+          "localPlugins": {
+            "geo": {
+              "moduleName": "github.com/example/geo"
+            }
+          }
+        }
+      },
+      "raw": "experimental:\n  localPlugins:\n    geo:\n      moduleName: github.com/example/geo\n"
+    }
+  },
+  {
+    "name": "section-log",
+    "method": "POST",
+    "path": "/api/static/section",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "parsed": {
+        "accessLog": {
+          "fields": {
+            "headers": {
+              "defaultMode": "redact"
+            }
+          },
+          "filters": {
+            "statusCodes": [
+              "200",
+              "500-599"
+            ]
+          }
+        },
+        "log": {
+          "filePath": "/var/log/t.log",
+          "level": "DEBUG",
+          "maxSize": 10
+        }
+      },
+      "raw": "log:\n  level: DEBUG\n  filePath: /var/log/t.log\n  maxSize: 10\naccessLog:\n  filters:\n    statusCodes:\n    - '200'\n    - 500-599\n  fields:\n    headers:\n      defaultMode: redact\n"
+    }
+  },
+  {
+    "name": "section-log-bad-codes",
+    "method": "POST",
+    "path": "/api/static/section",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid status code filter: 20x"
+    }
+  },
+  {
+    "name": "section-providers",
+    "method": "POST",
+    "path": "/api/static/section",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "parsed": {
+        "log": {
+          "level": "INFO"
+        },
+        "providers": {
+          "docker": {
+            "endpoint": "tcp://proxy:2375",
+            "exposedByDefault": false
+          },
+          "file": {
+            "directory": "/dyn"
+          },
+          "providersThrottleDuration": "5s"
+        }
+      },
+      "raw": "log:\n  level: INFO\nproviders:\n  docker:\n    endpoint: tcp://proxy:2375\n    exposedByDefault: false\n  file:\n    directory: /dyn\n  providersThrottleDuration: 5s\n"
+    }
+  },
+  {
+    "name": "section-provider-yaml",
+    "method": "POST",
+    "path": "/api/static/section",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "parsed": {
+        "log": {
+          "level": "INFO"
+        },
+        "providers": {
+          "consul": {
+            "endpoints": [
+              "127.0.0.1:8500"
+            ],
+            "rootKey": "traefik"
+          }
+        }
+      },
+      "raw": "log:\n  level: INFO\nproviders:\n  consul:\n    rootKey: traefik\n    endpoints:\n    - 127.0.0.1:8500\n"
+    }
+  },
+  {
+    "name": "section-observability",
+    "method": "POST",
+    "path": "/api/static/section",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "parsed": {
+        "log": {
+          "level": "INFO"
+        },
+        "metrics": {
+          "prometheus": {
+            "addRoutersLabels": true
+          }
+        },
+        "ping": {},
+        "tracing": {
+          "otlp": {
+            "http": {
+              "endpoint": "http://otel:4318"
+            }
+          },
+          "sampleRate": 0.25
+        }
+      },
+      "raw": "log:\n  level: INFO\nping: {}\nmetrics:\n  prometheus:\n    addRoutersLabels: true\ntracing:\n  sampleRate: 0.25\n  otlp:\n    http:\n      endpoint: http://otel:4318\n"
+    }
+  },
+  {
+    "name": "section-system",
+    "method": "POST",
+    "path": "/api/static/section",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "parsed": {
+        "experimental": {
+          "defaultRuntimeVersion": "v2"
+        },
+        "global": {
+          "sendAnonymousUsage": true
+        },
+        "log": {
+          "level": "INFO"
+        },
+        "serversTransport": {
+          "cipherSuites": [
+            "TLS_AES_128_GCM_SHA256"
+          ],
+          "forwardingTimeouts": {
+            "dialTimeout": "5s"
+          },
+          "minVersion": "VersionTLS12"
+        },
+        "tcpServersTransport": {
+          "tls": {
+            "minVersion": "VersionTLS13"
+          }
+        }
+      },
+      "raw": "log:\n  level: INFO\nglobal:\n  sendAnonymousUsage: true\nexperimental:\n  defaultRuntimeVersion: v2\nserversTransport:\n  forwardingTimeouts:\n    dialTimeout: 5s\n  cipherSuites:\n  - TLS_AES_128_GCM_SHA256\n  minVersion: VersionTLS12\ntcpServersTransport:\n  tls:\n    minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "section-system-bad-tls",
+    "method": "POST",
+    "path": "/api/static/section",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "The minimum TLS version must not be above the maximum TLS version"
+    }
+  },
+  {
+    "name": "section-unknown",
+    "method": "POST",
+    "path": "/api/static/section",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Unknown section: 'nope'"
+    }
+  },
+  {
+    "name": "section-badkey",
+    "method": "POST",
+    "path": "/api/static/section",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  }
+]

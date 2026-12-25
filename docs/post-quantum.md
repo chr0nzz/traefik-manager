@@ -9,7 +9,7 @@ Every place that sets curve preferences has two buttons:
 | Preset | Writes | Effect |
 |---|---|---|
 | Post-quantum (compatible) | Removes `curvePreferences` | Traefik uses its defaults, which include post-quantum key exchanges. Every client and backend still connects. This is what Traefik recommends |
-| Post-quantum only | `minVersion: VersionTLS13` and `curvePreferences: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024]`. A maximum below TLS 1.3 is removed | Clears the Traefik post-quantum warning. Clients or backends without TLS 1.3 and a post-quantum key exchange are refused. Asks for confirmation |
+| Post-quantum only | `minVersion: VersionTLS13` and `curvePreferences: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024]`. A maximum below TLS 1.3 is removed | Clears the Traefik post-quantum warning. Clients or backends without TLS 1.3 or a post-quantum key exchange are refused. Asks for confirmation |
 
 | Where | Applies to |
 |---|---|

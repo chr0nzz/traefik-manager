@@ -1,0 +1,64 @@
+import { check, checkText } from './markup/check.mjs';
+
+let fails = 0;
+const ok = (label, cond, detail) => {
+    console.log(`  ${cond ? 'ok  ' : 'FAIL'} ${label}${detail ? '  -> ' + detail : ''}`);
+    if (!cond) fails++;
+};
+const caught = (label, code) => ok('caught: ' + label, checkText(code).length > 0);
+const clean = (label, code) => ok('clean: ' + label, checkText(code).length === 0, checkText(code).map(p => p.text).join(' | '));
+const LOAD = "async function load() { const res = await fetch('/api/x'); return res.json(); }\n";
+
+console.log('the checker');
+caught('a value in an attribute', LOAD + 'async function f(el) { const d = await load(); el.innerHTML = `<img src="${d.icon}">`; }');
+caught('a value through a function', 'function url(a) { return a.icon; } function f(el, a) { el.innerHTML = `<img src="${url(a)}">`; }');
+caught('a value through a parameter', LOAD + 'function box(html) { return `<b>${html}</b>`; } async function f(el) { el.innerHTML = box((await load()).name); }');
+caught('a value in a list', LOAD + 'async function f(el) { const d = await load(); el.innerHTML = d.items.map(i => `<li>${i.name}</li>`).join(""); }');
+caught('half an escape', 'function f(el, v) { el.innerHTML = `<pre>${String(v).replace(/</g, "&lt;")}</pre>`; }');
+caught('JSON in an attribute', "function f(el, v) { el.innerHTML = `<b data-x='${JSON.stringify(v).replace(/'/g, '&#39;')}'></b>`; }");
+caught('text added with +', LOAD + "async function f(el) { let h = '<b>'; h += (await load()).name; el.innerHTML = h; }");
+caught('a value marked as markup', LOAD + "async function f() { const d = await load(); return th('{a}', { a: tmHtml(d.name) }); }");
+caught('a property set later', LOAD + "async function f(el) { const o = { a: 'x' }; o.a = (await load()).name; el.innerHTML = `<b>${o.a}</b>`; }");
+caught('insertAdjacentHTML', "function f(el, v) { el.insertAdjacentHTML('beforeend', v); }");
+caught('an escaped text in a handler', "function f(el, v) { el.innerHTML = `<b onclick=\"go(${_esc(v)})\"></b>`; }");
+caught('a translation without the escape', "function f(el) { el.innerHTML = `<b>${t('Hello')}</b>`; }");
+caught('a row marked as markup', "function f(el, d) { const rows = [['a', d.x, true]]; el.innerHTML = rows.map(([k, v, html]) => `<b>${html ? v : _esc(v)}</b>`).join(''); }");
+caught('a link from data', LOAD + "async function f(el) { el.href = (await load()).url; }");
+caught('a link from data in a template', LOAD + 'async function f(el) { const d = await load(); el.innerHTML = `<a href="${_esc(d.url)}">x</a>`; }');
+caught('a link from data after +', LOAD + "async function f(el) { const d = await load(); el.innerHTML = '<a href=\"' + _esc(d.url) + '\">x</a>'; }");
+caught('a form that sends to data', LOAD + 'async function f(el) { const d = await load(); el.innerHTML = `<button formaction="${_esc(d.url)}"></button>`; }');
+caught('a frame from data', LOAD + 'async function f(el) { const d = await load(); el.innerHTML = `<iframe src="${_esc(d.url)}"></iframe>`; }');
+caught('a scheme from data', 'function f(el, v) { el.innerHTML = `<a href="${_esc(v)}://x">x</a>`; }');
+caught('a scheme that runs, written out', "function f(el) { el.href = 'javascript:go()'; }");
+caught('a scheme that runs, with a value', 'function f(el, v) { el.innerHTML = `<a href="javascript:go(${_jsArg(v)})">x</a>`; }');
+caught('a link after a cut', LOAD + "async function f(el) { el.href = (await load()).url.slice(3); }");
+caught('a check of another value', "function f(el, a, b) { el.href = /^https?:/.test(a) ? b : ''; }");
+caught('src from data', LOAD + "async function f(el) { el.src = (await load()).url; }");
+caught('a page to go to', LOAD + "async function f() { window.location.href = (await load()).url; }");
+caught('location.assign', LOAD + "async function f() { window.location.assign((await load()).url); }");
+caught('location =', LOAD + "async function f() { location = (await load()).url; }");
+caught('window.open', LOAD + "async function f() { window.open((await load()).url); }");
+caught('setAttribute with a handler', "function f(el, v) { el.setAttribute('onclick', 'go(' + v + ')'); }");
+caught('setAttribute with a link', LOAD + "async function f(el) { el.setAttribute('href', (await load()).url); }");
+caught('setAttribute with srcdoc', "function f(el, v) { el.setAttribute('srcdoc', v); }");
+caught('setAttribute with a name from data', "function f(el, k, v) { el.setAttribute(k, v); }");
+caught('setAttribute with a list of names', "function f(el, v) { ['title', 'onclick'].forEach(k => el.setAttribute(k, v)); }");
+caught('Object.assign with markup', "function f(el, v) { Object.assign(el, { className: 'x', innerHTML: v }); }");
+caught('Object.assign on a new element', "function f(v) { return Object.assign(document.createElement('b'), { innerHTML: v }); }");
+caught('Object.assign with a link', LOAD + "async function f(el) { Object.assign(el, { href: (await load()).url }); }");
+caught("el['innerHTML']", "function f(el, v) { el['innerHTML'] = v; }");
+clean('links that start safe', 'function f(el, v) { el.href = "https://x.test/" + v; el.innerHTML = `<a href="/x/${_esc(v)}">x</a><a href="#${_esc(v)}">y</a><a href="mailto:${_esc(v)}">z</a>`; }');
+clean('a checked link', "function web(u) { return /^https?:\\/\\//i.test(String(u || '').trim()) ? String(u).trim() : null; } function f(el, v) { el.href = web(v) || '#'; el.innerHTML = `<a href=\"${_esc(web(v))}\">x</a>`; }");
+clean('an image from data', 'function f(el, v) { el.innerHTML = `<img src="${_esc(v)}">`; }');
+clean('harmless attributes', "function f(el, v) { el.setAttribute('title', v); el.setAttribute('onclick', 'go()'); ['width', 'height'].forEach(k => el.setAttribute(k, v)); }");
+clean('Object.assign with data', "function f(d) { return Object.assign({}, d, { href: d.x, src: d.y }); }");
+clean('escaped values', 'function f(el, v) { el.innerHTML = `<b title="${_esc(v)}" onclick="go(${_jsArg(v)})">${th("Hello")}${v.length}</b>`; }');
+clean('fixed words', "function f(el, v) { const c = v ? 'on' : 'off'; el.innerHTML = `<b class=\"${c}\"></b>`; }");
+clean('a plain row', "function f(el, d) { const rows = [['a', d.x]]; el.innerHTML = rows.map(([k, v, html]) => `<b>${html ? v : _esc(v)}</b>`).join(''); }");
+
+console.log('static/js and the scripts in templates');
+const found = check();
+ok('every value in markup is escaped, every link is checked', found.length === 0, found.map(p => `\n${p.file}:${p.line}: ${p.text.slice(0, 120)}`).join(''));
+
+console.log(fails ? `\n${fails} check(s) failed` : '\nall checks passed');
+process.exit(fails ? 1 : 0);

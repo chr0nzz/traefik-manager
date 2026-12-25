@@ -18,7 +18,9 @@ Needs Traefik Manager v1.12.0 or newer. On older versions `tm` says so and point
 
 ---
 
-## Method 2 - Flask CLI
+## Method 2 - reset-password command
+
+On [version 1](upgrade-v2.md#still-on-version-1) it is `flask reset-password`, with the same options. That name still works in version 2, in the image and as `venv/bin/flask` on Linux.
 
 ### Set your own password
 
@@ -35,56 +37,58 @@ Pass only one of the three. Nothing is written if the password is rejected. All 
 :::tabs
 == Docker
 ```bash
-docker exec -it traefik-manager flask reset-password --prompt
+docker exec -it traefik-manager traefik-manager reset-password --prompt
 ```
 
 From a script:
 ```bash
-printf '%s' "$NEW_PASSWORD" | docker exec -i traefik-manager flask reset-password --stdin
+printf '%s' "$NEW_PASSWORD" | docker exec -i traefik-manager traefik-manager reset-password --stdin
 ```
 
 == Podman
 ```bash
-podman exec -it traefik-manager flask reset-password --prompt
+podman exec -it traefik-manager traefik-manager reset-password --prompt
 ```
 
 From a script:
 ```bash
-printf '%s' "$NEW_PASSWORD" | podman exec -i traefik-manager flask reset-password --stdin
+printf '%s' "$NEW_PASSWORD" | podman exec -i traefik-manager traefik-manager reset-password --stdin
 ```
 
 == Unraid
 Open the Unraid dashboard → Docker tab → click the Traefik Manager icon → **Console**, then run:
 ```bash
-flask reset-password --prompt
+traefik-manager reset-password --prompt
 ```
 
 == umbrelOS
 Open a terminal on the Umbrel, over SSH or from **Settings**, **Advanced settings**, **Terminal**, then run:
 ```bash
-sudo docker exec -it tm-traefik-manager_web_1 flask reset-password --prompt
+sudo docker exec -it tm-traefik-manager_web_1 traefik-manager reset-password --prompt
 ```
 
 == Linux (native)
 ```bash
-cd /opt/traefik-manager
 SETTINGS_PATH=/var/lib/traefik-manager/manager.yml \
-  venv/bin/flask reset-password --prompt
+  /opt/traefik-manager/traefik-manager reset-password --prompt
 ```
 
 From a script:
 ```bash
-cd /opt/traefik-manager
 printf '%s' "$NEW_PASSWORD" | sudo -u traefik-manager \
   env SETTINGS_PATH=/var/lib/traefik-manager/manager.yml \
-  venv/bin/flask reset-password --stdin
+  /opt/traefik-manager/traefik-manager reset-password --stdin
 ```
 :::
+
+If `manager.yml` was missing, empty or cut off, the command says so and asks for a restart: a running Traefik Manager does not take over such a file.
 
 The password is confirmed but not printed back. Log in with it straight away: no forced change screen, and `/setup` stays closed.
 
 ::: info Lost your authenticator too?
 Two-factor authentication is **preserved** by default. Add `--disable-otp` to any form of the command to reset the password and turn 2FA off in one step, then re-enable it from **Settings → Authentication → Password & 2FA**.
+
+When the 2FA secret can no longer be read, for example after `.otp_key` or `OTP_ENCRYPTION_KEY` was lost, the reset page refuses the temporary password and asks for `--disable-otp`.
 :::
 
 ### Temporary password
@@ -94,36 +98,35 @@ Run the command with no password option. A random password is printed to the ter
 :::tabs
 == Docker
 ```bash
-docker exec traefik-manager flask reset-password
+docker exec traefik-manager traefik-manager reset-password
 ```
 
 == Podman
 ```bash
-podman exec traefik-manager flask reset-password
+podman exec traefik-manager traefik-manager reset-password
 ```
 
 == Unraid
 Open the Unraid dashboard → Docker tab → click the Traefik Manager icon → **Console**, then run:
 ```bash
-flask reset-password
+traefik-manager reset-password
 ```
 
 == umbrelOS
 Open a terminal on the Umbrel, over SSH or from **Settings**, **Advanced settings**, **Terminal**, then run:
 ```bash
-sudo docker exec tm-traefik-manager_web_1 flask reset-password
+sudo docker exec tm-traefik-manager_web_1 traefik-manager reset-password
 ```
 
 == Linux (native)
 ```bash
-cd /opt/traefik-manager
 SETTINGS_PATH=/var/lib/traefik-manager/manager.yml \
-  venv/bin/flask reset-password
+  /opt/traefik-manager/traefik-manager reset-password
 ```
 :::
 
 ::: info Temporary passwords only
-This form also sets `setup_password_reset: true` in `manager.yml`, which opens a reset page at `/setup`. The page asks for the temporary password, plus a current code when two-factor is on. Wrong temporary passwords count towards `LOGIN_FAILURE_LIMIT`. The flag clears on any password change and on your next successful sign-in, by password, two-factor or OIDC. With `ADMIN_PASSWORD` set, or local login turned off, the page refuses and clears the flag. `--prompt`, `--stdin` and `--password` never set it.
+This form also sets `"setup_password_reset": true` in `manager.yml`, which opens a reset page at `/setup`. The page asks for the temporary password, plus a current code when two-factor is on. Wrong temporary passwords count towards `LOGIN_FAILURE_LIMIT`. The flag clears on any password change and on your next successful sign-in, by password, two-factor or OIDC. With `ADMIN_PASSWORD` set, or local login turned off, the page refuses and clears the flag. `--prompt`, `--stdin` and `--password` never set it.
 
 Every reset signs out all browser sessions.
 :::
@@ -136,7 +139,9 @@ Use this if you cannot exec into the container (e.g. the container won't start).
 
 **1. Delete the `password_hash` line** from `manager.yml`.
 
-If two-factor is on and you no longer have the authenticator, also set `otp_enabled: false`, since sign-in asks for a current code.
+If two-factor is on and you no longer have the authenticator, also set `"otp_enabled": false`, since sign-in asks for a current code.
+
+A comma too many is no problem. Until the restart nobody can sign in with the old password, and signed-in browsers get the message that `manager.yml` cannot be read.
 
 **2. Restart:**
 
@@ -174,48 +179,57 @@ systemctl restart traefik-manager
 
 **3. Read the temporary password** from the log: look for `AUTO-GENERATED PASSWORD` (`docker logs traefik-manager`, or `journalctl -u traefik-manager` on Linux). Sign in with it and choose a new password on the next screen. Your settings and routes stay as they were.
 
+::: tip After a repair of manager.yml
+Check **Settings → Authentication → Password & 2FA** and your other settings, or put back a copy of the whole file.
+:::
+
 ---
 
 ## Method 4 - Write a password hash into manager.yml
 
-Use this if you cannot run the CLI at all. Generate a bcrypt hash:
+Use this if you cannot run the CLI at all. The command asks for the password twice and prints only its bcrypt hash, nothing is saved. It refuses a password on the command line. The limits are the ones of [Method 2](#set-your-own-password). The image must be [version 2](upgrade-v2.md#still-on-version-1).
 
 :::tabs
 == Docker
 ```bash
-docker run --rm ghcr.io/chr0nzz/traefik-manager:latest \
-  python3 -c "import bcrypt; print(bcrypt.hashpw(b'yournewpassword', bcrypt.gensalt()).decode())"
+docker run --rm -it ghcr.io/chr0nzz/traefik-manager:latest traefik-manager hash-password
+```
+
+From a script:
+```bash
+printf '%s' "$NEW_PASSWORD" | docker run --rm -i ghcr.io/chr0nzz/traefik-manager:latest traefik-manager hash-password --stdin
 ```
 
 == Podman
 ```bash
-podman run --rm ghcr.io/chr0nzz/traefik-manager:latest \
-  python3 -c "import bcrypt; print(bcrypt.hashpw(b'yournewpassword', bcrypt.gensalt()).decode())"
+podman run --rm -it ghcr.io/chr0nzz/traefik-manager:latest traefik-manager hash-password
 ```
 
 == Unraid
 Open a terminal from the Unraid dashboard, then run:
 ```bash
-docker run --rm ghcr.io/chr0nzz/traefik-manager:latest \
-  python3 -c "import bcrypt; print(bcrypt.hashpw(b'yournewpassword', bcrypt.gensalt()).decode())"
+docker run --rm -it ghcr.io/chr0nzz/traefik-manager:latest traefik-manager hash-password
 ```
 
 == Linux (native)
 ```bash
-cd /opt/traefik-manager
-venv/bin/python3 -c "import bcrypt; print(bcrypt.hashpw(b'yournewpassword', bcrypt.gensalt()).decode())"
+/opt/traefik-manager/traefik-manager hash-password
 ```
 :::
 
-Update `manager.yml`:
+::: info The python3 line from version 1
+The image of version 2 has no Python. The old `python3 -c "import bcrypt ..."` line stops with an error that names this command.
+:::
 
-```yaml
-password_hash: "$2b$12$..."
-must_change_password: false
-setup_complete: true
+Change these lines in `manager.yml`:
+
+```json
+"password_hash": "$2b$12$...",
+"must_change_password": false,
+"setup_complete": true,
 ```
 
-Restart the container - no wizard, no forced change, log in immediately with the password you set.
+Restart Traefik Manager - no wizard, no forced change, log in immediately with the password you set.
 
 Browsers signed in before the change stay signed in unless you also raise `session_epoch` by one.
 
@@ -233,7 +247,7 @@ See [manager.yml reference](manager-yml.md) for all available fields.
 
 ### Disable 2FA (while logged in)
 
-**Settings → Authentication → Password & 2FA → Disable 2FA**. No code is required - you are already authenticated.
+**Settings → Authentication → Password & 2FA → Disable 2FA**. Asks for the password and the current code.
 
 ### Disable 2FA (locked out)
 

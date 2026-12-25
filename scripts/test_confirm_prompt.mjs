@@ -49,6 +49,7 @@ function makeContext(replies) {
         },
     };
     vm.createContext(ctx);
+    vm.runInContext("let _tmNewToken = '';", ctx);
     for (const head of ['const _TM_CONFIRM_CODES', 'async function _tmConfirmRefusal(',
                         'function _tmAskConfirmation(', 'async function tmConfirmedFetch(']) {
         vm.runInContext(grab(head), ctx);
@@ -166,8 +167,34 @@ const refused = (code, confirm, status = 403) => response(status, { ok: false, c
     check('OIDC only: no password field', ctx.els.tmConfirmPasswordWrap.style.display === 'none' && ctx.els.tmConfirmOk.style.display === 'none');
     check('and a sign-in again link under the base path', ctx.els.tmConfirmReauthWrap.style.display === ''
           && ctx.els.tmConfirmReauth.href === '/base/auth/oidc/login?reauth=1');
+    ctx._tmSignInWindow = () => null;
+    let stayed = false;
+    ctx.els.tmConfirmReauth.onclick({ preventDefault() { stayed = true; } });
+    check('without a window the link is followed', !stayed);
     ctx.els.tmConfirmCancel.onclick();
     await pending;
+}
+
+{
+    const ctx = makeContext([refused('confirm_required', OIDC), refused('confirm_required', OIDC), response(200, { ok: true, key: 'k' })]);
+    const pending = ctx.tmConfirmedFetch('/api/auth/apikey/generate', { method: 'POST', headers: { 'X-CSRF-Token': 'old' }, body: JSON.stringify({ device_name: 'p' }) });
+    await tick();
+    let done = null, stops = 0, stayed = 0;
+    ctx._tmSignInWindow = (then) => { done = then; return () => { stops++; }; };
+    const click = () => ctx.els.tmConfirmReauth.onclick({ preventDefault() { stayed++; } });
+    click();
+    check('sign in again stays on the page', stayed === 1 && ctx.sent.length === 1);
+    done();
+    await tick();
+    check('a sign-in that does not count keeps the prompt open', ctx.sent.length === 2 && ctx.els.tmConfirmOverlay.style.display === 'flex' && ctx.els.tmConfirmErr.style.display === 'none');
+    click();
+    check('a second window ends the wait for the first', stops === 1);
+    vm.runInContext("_tmNewToken = 'new'", ctx);
+    done();
+    const res = await pending;
+    check('then the action is finished by itself', res.status === 200 && ctx.sent[2].body.device_name === 'p' && !('confirm_password' in ctx.sent[2].body));
+    check('with the token of the new session', ctx.sent[0].init.headers['X-CSRF-Token'] === 'old' && ctx.sent[2].init.headers['X-CSRF-Token'] === 'new');
+    check('and the prompt closes', ctx.els.tmConfirmOverlay.style.display === 'none' && ctx.els.tmConfirmReauth.onclick === null && stops === 2);
 }
 
 {
@@ -206,6 +233,162 @@ const refused = (code, confirm, status = 403) => response(status, { ok: false, c
     check('server text is set as text, not HTML', ctx.els.tmConfirmMsg.textContent === '<img src=x onerror=alert(1)>' && !('innerHTML' in ctx.els.tmConfirmMsg));
     ctx.els.tmConfirmCancel.onclick();
     await pending;
+}
+
+{
+    const modal = readFileSync(join(root, 'static', 'js', 'settings-modal.js'), 'utf8');
+    const start = modal.indexOf('async function otpToggleFlow(');
+    const flow = modal.slice(start, modal.indexOf('\n}\n', start) + 2);
+    const setup = (replies) => {
+        const ctx = makeContext(replies);
+        Object.assign(ctx, { _csrfHeaders: () => ({ 'X-CSRF-Token': 'x' }), toasts: [], showToast: (text) => ctx.toasts.push(text),
+                             _errText: async (res) => (await res.json()).error, _netErrText: (e) => String(e), th: (s) => s });
+        for (const id of ['otpManualSecret', 'otpQrCanvas', 'otpSetupFlow', 'otpVerifyCode'])
+            ctx.els[id] = { style: { display: 'none' }, value: '', textContent: '', appendChild() {}, classList: { remove() {}, add() {} } };
+        ctx.document.createElement = () => ({});
+        vm.runInContext('let _otpEnabled = false;\n' + flow, ctx);
+        return ctx;
+    };
+    const first = setup([response(200, { secret: 'S1', uri: 'u' })]);
+    await first.otpToggleFlow();
+    check('the first setup of 2FA asks nothing', first.sent.length === 1 && first.els.tmConfirmOverlay.style.display === 'none' && first.els.otpSetupFlow.style.display === 'flex');
+
+    const again = setup([refused('confirm_required', PW_OTP), response(200, { secret: 'S2', uri: 'u' })]);
+    const pending = again.otpToggleFlow();
+    await tick();
+    check('a setup while 2FA is on opens the prompt', again.els.tmConfirmOverlay.style.display === 'flex' && again.els.tmConfirmOtpWrap.style.display === ''
+          && again.els.otpSetupFlow.style.display === 'none' && again.toasts.length === 0);
+    again.els.tmConfirmPassword.value = 'pw';
+    again.els.tmConfirmOtp.value = '123456';
+    await submit(again);
+    await pending;
+    check('and goes on after it', again.sent[1].url === '/api/auth/otp/setup' && again.sent[1].body.confirm_otp === '123456'
+          && again.els.otpManualSecret.textContent === 'S2' && again.els.otpSetupFlow.style.display === 'flex');
+
+    const stopped = setup([refused('confirm_required', PW_OTP)]);
+    const left = stopped.otpToggleFlow();
+    await tick();
+    stopped.els.tmConfirmCancel.onclick();
+    await left;
+    check('and stops quietly on cancel', stopped.els.otpSetupFlow.style.display === 'none' && stopped.toasts.length === 0 && stopped.sent.length === 1);
+}
+
+{
+    const page = (base, channels) => {
+        const meta = { 'csrf-token': { content: 'old' }, 'tm-base-path': { content: base } };
+        let now = 0;
+        const timers = new Map(), opened = [];
+        const ctx = {
+            Date: { now: () => now }, URL, focused: true, opened, meta, closed: 0, done: 0,
+            document: {
+                querySelector: (q) => meta[(/name="([^"]+)"/.exec(q) || [])[1]] || null,
+                querySelectorAll: () => [],
+                hasFocus: () => ctx.focused,
+            },
+            setTimeout: () => 0,
+            setInterval: (fn) => { timers.set(timers.size + 1, fn); return timers.size; },
+            clearInterval: (id) => { timers.delete(id); },
+            tmUrl: (p) => base + p,
+            BroadcastChannel: class {
+                constructor(name) { this.name = name; this.more = []; channels.push(this); }
+                addEventListener(type, fn) { this.more.push(fn); }
+                postMessage(data) {
+                    for (const c of channels) if (c !== this && c.name === this.name) for (const fn of [c.onmessage, ...c.more]) if (fn) fn({ data });
+                }
+            },
+        };
+        ctx.window = {
+            navigator: {}, location: { href: '' }, history: { replaceState() {} }, close: () => { ctx.closed++; },
+            open: () => { const w = { closed: false, close() { w.closed = true; }, location: { replace(to) { w.at = to; } } }; opened.push(w); return w; },
+        };
+        ctx.tick = (ms) => { now += ms; for (const fn of [...timers.values()]) fn(); };
+        ctx.load = (query) => {
+            ctx.window.location.href = `http://host${base}/${query}`;
+            vm.createContext(ctx);
+            for (const head of ['const _tmFetches', 'function _tmHoldFetches(', 'function _tmReleaseFetches(', 'function _tmCounted(', 'function _tmUseToken(', 'const _TM_SIGN_IN_LIMIT', 'function _tmOpenSignInNews(',
+                                'function _tmHeardOfSignIn(', 'function _tmSignInWindow(', 'function _tmTellSignIn('])
+                vm.runInContext(grab(head), ctx);
+            vm.runInContext("let _tmNewToken = '', _tmSignInWait = null; const _tmSignInNews = _tmOpenSignInNews(); _tmTellSignIn();", ctx);
+            return ctx;
+        };
+        ctx.token = () => vm.runInContext('_tmNewToken', ctx) || meta['csrf-token'].content;
+        ctx.asks = () => { let ran = false; ctx._tmCounted(() => { ran = true; return Promise.resolve(); }); return () => ran; };
+        ctx.sign = () => ctx._tmSignInWindow(() => { ctx.done++; });
+        return ctx;
+    };
+    const channels = [];
+    const mine = page('/tm', channels).load('');
+    const stop = mine.sign();
+    await tick();
+    const held = mine.asks();
+    check('requests wait while the window is open', !held() && mine.opened[0].at === '/tm/auth/oidc/login?reauth=1');
+
+    const other = page('/other', channels);
+    other.meta['csrf-token'].content = 'foreign';
+    other.load('?signed_in_again=1');
+    check('another instance on the same address is not heard', mine.token() === 'old' && mine.done === 0 && other.closed === 0 && !held());
+
+    const plain = page('/tm', channels);
+    plain.meta['csrf-token'].content = 'plain';
+    plain.load('');
+    await tick();
+    check('a page that did not sign in again confirms nothing, its token counts', mine.token() === 'plain' && mine.done === 0 && plain.closed === 0 && held());
+
+    const popup = page('/tm', channels);
+    popup.meta['csrf-token'].content = 'new';
+    popup.load('?signed_in_again=1');
+    check('the finished sign-in is heard, even late', mine.token() === 'new' && plain.token() === 'new' && mine.done === 1 && popup.closed === 1);
+    page('/tm', channels).load('?signed_in_again=1');
+    check('and counts once', mine.done === 1);
+    stop();
+
+    const closing = async (change) => {
+        const p = page('/tm', []).load('');
+        p.sign();
+        await tick();
+        const waits = p.asks();
+        change(p);
+        p.tick(500);
+        await tick();
+        return [waits(), p];
+    };
+    check('a window that is still open keeps them waiting', !(await closing(() => {}))[0]);
+    check('a closed window lets them go on', (await closing(p => { p.opened[0].closed = true; }))[0]);
+    const [away, there] = await closing(p => { p.opened[0].closed = true; p.focused = false; });
+    check('a window that only looks closed does not', !away);
+    there.focused = true;
+    there.tick(500);
+    await tick();
+    check('until somebody is back on the page', there.asks()());
+    there.focused = false;
+    there.tick(500);
+    check('and they wait again when the window has the focus', !there.asks()());
+    there.tick(299000);
+    await tick();
+    check('but never longer than five minutes', there.asks()());
+    there.tick(500);
+    check('and not again after that', there.asks()());
+
+    const refusals = [];
+    const refusedPage = page('', refusals).load('');
+    refusedPage.sign();
+    await tick();
+    const waits = refusedPage.asks();
+    const login = readFileSync(join(root, 'internal', 'pages', 'templates', 'login.html'), 'utf8');
+    const from = login.indexOf("if (typeof BroadcastChannel === 'function') {");
+    const say = (base) => {
+        const c = page(base, refusals);
+        c.BroadcastChannel.prototype.close = () => {};
+        vm.runInContext(login.slice(from, login.indexOf('\n}\n', from) + 2), vm.createContext(c));
+    };
+    say('/other');
+    await tick();
+    check('a sign-in page of another instance changes nothing', from > 0 && !waits());
+    say('');
+    await tick();
+    check('a refused sign-in lets the requests go on', waits() && refusedPage.done === 0);
+    refusedPage.tick(500);
+    check('and they stay free', refusedPage.asks()());
 }
 
 process.exit(fails ? 1 : 0);

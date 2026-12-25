@@ -1,0 +1,10 @@
+http:
+  routers:
+  services: ~
+  middlewares: null
+tcp:
+udp: {}
+list:
+  -
+  - ~
+  - a

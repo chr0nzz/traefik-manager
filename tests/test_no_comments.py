@@ -5,10 +5,10 @@ import tokenize
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-PY_ROOTS = ['app.py', 'core', 'tests']
+PY_ROOTS = ['tests', 'scripts', 'contract', 'internal']
 JS_ROOTS = [os.path.join('static', 'js'), 'scripts']
 CSS_FILES = [os.path.join('static', 'css', 'app.css')]
-GO_ROOTS = ['agent']
+GO_ROOTS = ['cmd', 'internal', 'contract']
 
 SKIP_DIRS = {'.git', 'node_modules', '__pycache__', 'vendor', 'dist', '.vitepress', 'testdata'}
 
@@ -30,8 +30,6 @@ def _walk(rel, exts):
 
 def _python_offenders():
     found = []
-    for rel in _walk('app.py', ('.py',)):
-        pass
     for root in PY_ROOTS:
         for rel in _walk(root, ('.py',)):
             path = os.path.join(ROOT, rel)

@@ -1,0 +1,22 @@
+x-base: &base
+  passHostHeader: true
+  servers:
+    - url: http://10.0.0.1
+http:
+  services:
+    a:
+      loadBalancer:
+        <<: *base
+        sticky: true
+    b:
+      loadBalancer: *base
+    c: &unusedmap
+      loadBalancer:
+        servers: []
+  routers:
+    r:
+      service: &svc a
+      rule: Host(`r`)
+    s:
+      service: *svc
+      rule: Host(`s`)

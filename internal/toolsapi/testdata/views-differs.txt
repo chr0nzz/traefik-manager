@@ -1,0 +1,51 @@
+s0	session	dg-name-0	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	dg-name-0.0	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	dg-name-1.5	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	dg-name-5	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	dg-name-False	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	dg-name-None	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	dg-name-True	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	dg-name-[1]	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	dg-name-[]	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	dg-name-{'a': 1}	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	dg-name-{}	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	dg-realm-0	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	dg-realm-0.0	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	dg-realm-1.5	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	dg-realm-5	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	dg-realm-False	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	dg-realm-None	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	dg-realm-True	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	dg-realm-[1]	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	dg-realm-[]	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	dg-realm-{'a': 1}	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	dg-realm-{}	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	ht-name-0	/api/tools/htpasswd	v1 answers 500, Go says why
+s0	session	ht-name-0.0	/api/tools/htpasswd	v1 answers 500, Go says why
+s0	session	ht-name-1.5	/api/tools/htpasswd	v1 answers 500, Go says why
+s0	session	ht-name-5	/api/tools/htpasswd	v1 answers 500, Go says why
+s0	session	ht-name-False	/api/tools/htpasswd	v1 answers 500, Go says why
+s0	session	ht-name-None	/api/tools/htpasswd	v1 answers 500, Go says why
+s0	session	ht-name-True	/api/tools/htpasswd	v1 answers 500, Go says why
+s0	session	ht-name-[1]	/api/tools/htpasswd	v1 answers 500, Go says why
+s0	session	ht-name-[]	/api/tools/htpasswd	v1 answers 500, Go says why
+s0	session	ht-name-{'a': 1}	/api/tools/htpasswd	v1 answers 500, Go says why
+s0	session	ht-name-{}	/api/tools/htpasswd	v1 answers 500, Go says why
+s0	session	ht-pass-1.5	/api/tools/htpasswd	v1 answers 500, Go says why
+s0	session	ht-pass-5	/api/tools/htpasswd	v1 answers 500, Go says why
+s0	session	ht-pass-True	/api/tools/htpasswd	v1 answers 500, Go says why
+s0	session	ht-pass-[1]	/api/tools/htpasswd	v1 answers 500, Go says why
+s0	session	ht-pass-{'a': 1}	/api/tools/htpasswd	v1 answers 500, Go says why
+s0	session	raw-list	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	raw-list	/api/tools/htpasswd	v1 answers 500, Go says why
+s0	session	raw-nan	/api/tools/digestauth	own text for the refusal
+s0	session	raw-nan	/api/tools/htpasswd	v1 answers 500, Go says why
+s0	session	raw-number	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	raw-number	/api/tools/htpasswd	v1 answers 500, Go says why
+s0	session	raw-string	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	raw-string	/api/tools/htpasswd	v1 answers 500, Go says why
+s0	session	raw-surrogate	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	raw-surrogate	/api/tools/htpasswd	refused: bad_request
+s0	session	raw-true	/api/tools/digestauth	v1 answers 500, Go says why
+s0	session	raw-true	/api/tools/htpasswd	v1 answers 500, Go says why
+s37	session-h381	diag-381	/api/diagnostics/client-ip	a network with a zone is shown without it

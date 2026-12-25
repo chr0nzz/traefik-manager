@@ -1,0 +1,43 @@
+settings:
+  otp_enabled: true
+  otp_secret: JBSWY3DPEHPK3PXP
+env:
+  OTP_FAILURE_LIMIT: 2 per minute
+login: false
+cases:
+  - name: login page
+    method: GET
+    path: /login
+    as: guest
+    capture: {TOKEN: csrf}
+  - name: password step
+    method: POST
+    path: /login
+    as: guest
+    form: {csrf_token: "{{TOKEN}}", password: contract-pass-1}
+    status: 302
+  - name: otp page
+    method: GET
+    path: /login/otp
+    as: guest
+    capture: {OTPTOKEN: csrf}
+  - name: wrong code 1
+    method: POST
+    path: /login/otp
+    as: guest
+    form: {csrf_token: "{{OTPTOKEN}}", code: "000001"}
+  - name: wrong code 2
+    method: POST
+    path: /login/otp
+    as: guest
+    form: {csrf_token: "{{OTPTOKEN}}", code: "000002"}
+  - name: wrong code 3 limited
+    method: POST
+    path: /login/otp
+    as: guest
+    form: {csrf_token: "{{OTPTOKEN}}", code: "000003"}
+  - name: right code while limited
+    method: POST
+    path: /login/otp
+    as: guest
+    form: {csrf_token: "{{OTPTOKEN}}", code: "{{TOTP:JBSWY3DPEHPK3PXP}}"}

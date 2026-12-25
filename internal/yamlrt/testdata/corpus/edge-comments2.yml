@@ -1,0 +1,31 @@
+# Head comment line 1
+# Head comment line 2
+
+http:   # http eol
+  routers:
+    # before first router
+    web:
+      rule: Host(`web.example.com`)  # rule eol
+      service: web-svc
+      # after service, still in web
+
+    # before api
+    api:
+      rule: Host(`api.example.com`)
+      entryPoints:   # eps eol
+        # inside list
+        - web
+        - websecure  # item eol
+
+        # after items
+  services:
+    web-svc:
+      loadBalancer:
+        servers:
+          - url: http://10.0.0.1   # server eol
+          # between servers
+          - url: http://10.0.0.2
+    # space-indented comment
+# final comment
+
+

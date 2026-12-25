@@ -1,0 +1,65 @@
+domains:
+  - example.com
+cert_resolver: letsencrypt
+traefik_api_url: http://traefik:8080
+auth_enabled: true
+password_hash: $2b$12$W6ThY1pDlUWqwl0ojCnh2Ojyk.h.NdJuKB8L7JlOZ8RX6dtKyVd2S
+visible_tabs:
+  dashboard: false
+  routemap: false
+  docker: false
+  kubernetes: false
+  swarm: false
+  nomad: false
+  ecs: false
+  consulcatalog: false
+  redis: false
+  etcd: false
+  consul: false
+  zookeeper: false
+  http_provider: false
+  file_external: false
+  certs: false
+  plugins: false
+  logs: false
+must_change_password: false
+setup_complete: true
+otp_secret: gAAAAABrJp6Dn2mC064lMnv3SR9aIrOhGdsDPtF3ZD_jbisHJTwWF6CjMVg24Y7Wp9xZdiISWoqwdwEX96ytHCWQYsUtN4ohqGCd2WmX8aKAlm5f4jCPqkChPIEXtQwiVpuxDtx4azHN
+otp_enabled: true
+disabled_routes:
+  app:
+    protocol: http
+    router:
+      rule: Host(`app.example.com`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: app-service
+    service:
+      loadBalancer:
+        servers:
+          - url: http://10.0.0.11:3000
+    configFile: ''
+api_keys:
+  - name: fixture
+    hash: sha256:d1fddee38ccc45cce59d904744431e4b898471d79451a20fe3cc1a38a594baba
+    preview: Kjf80J0T...w8Ag
+    created_at: 2026-12-19 15:10
+api_key_enabled: true
+self_route:
+  domain: ''
+  service_url: ''
+  router_name: traefik-manager
+  entry_point: ''
+acme_json_path: ''
+access_log_path: ''
+static_config_path: ''
+oidc_enabled: false
+oidc_provider_url: ''
+oidc_client_id: ''
+oidc_client_secret: ''
+oidc_display_name: OIDC
+oidc_allowed_emails: ''
+oidc_allowed_groups: ''
+oidc_groups_claim: groups

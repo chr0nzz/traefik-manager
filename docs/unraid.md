@@ -69,7 +69,7 @@ The template survives reboots and array stops because it lives on the flash driv
 | **Settings File Path** | Custom path to `manager.yml` (`SETTINGS_PATH`). Its parent directory becomes the config directory: `agents.yml`, `templates.yml`, `notifications.yml`, `dashboard.yml`, the cache, the GeoIP database, `.otp_key` and `.secret_key` all live beside it, so that directory must be persistent |
 | **Inactivity Timeout** | Minutes before a non-remembered session is logged out - default `120` |
 | **OTP Encryption Key** | Fernet key for encrypting the 2FA secret at rest. Auto-generated if not set |
-| **Secret Key** | Session signing key. Auto-generated if not set. Set this to survive a full config wipe |
+| **Secret Key** | Key for the session cookies, at least 32 characters. Auto-generated if not set |
 | **Trusted Proxy Hops** | How many reverse-proxy hops to trust for `X-Forwarded-For`. Default `1` is right with Traefik alone; use `2` when Cloudflare or another proxy sits in front of Traefik as well, so the audit log records the real client |
 | **Skip Traefik API TLS Verification** | Set `true` when the Traefik API URL is https with a self-signed or Origin certificate |
 | **acme.json Path** | Only needed when it is not at the default location. Accepts several files comma-separated, or a directory, for setups with one storage file per cert resolver |
@@ -141,7 +141,7 @@ Run a Docker socket proxy container (e.g. `tecnativa/docker-socket-proxy:3.4`) a
 | `DOCKER_HOST` | `tcp://socket-proxy:2375` |
 | `TRAEFIK_CONTAINER` | `traefik` |
 
-Both containers must be on the same Docker network. In the socket proxy container, set `ALLOW_RESTARTS=1`, `POST=1`, `CONTAINERS=0` and `EVENTS=0`. These settings need Traefik Manager 1.16.0 or newer. The proxy allows restarting, stopping and killing any container, but not creating containers. `traefik-manager.*` container labels cannot be read through it, so set `STATIC_CONFIG_PATH`, `TRAEFIK_CONTAINER` and `RESTART_METHOD` explicitly.
+Both containers must be on the same Docker network. In the socket proxy container, set `ALLOW_RESTARTS=1`, `POST=1`, `CONTAINERS=0` and `EVENTS=0`. The proxy allows restarting, stopping and killing any container, but not creating containers. `traefik-manager.*` container labels cannot be read through it, so set `STATIC_CONFIG_PATH`, `TRAEFIK_CONTAINER` and `RESTART_METHOD` explicitly.
 
 ### Method 2: Poison pill
 
@@ -193,4 +193,6 @@ Traefik Manager needs to reach the Traefik API. The simplest way on Unraid is to
 
 ## Updating
 
-Click **Check for Updates** in the Unraid Docker tab. That updates the image, not the template. If you used the manual install, re-run the `wget` above to pick up new fields added to the template, and the Docker tab will offer them on the next edit. Traefik Manager follows semantic versioning - patch releases are safe to apply immediately. Check the [release notes](https://github.com/chr0nzz/traefik-manager/releases) before applying minor or major updates.
+Click **Check for Updates** in the Unraid Docker tab. That updates the image, not the template. If you used the manual install, re-run the `wget` above to pick up new fields added to the template, and the Docker tab will offer them on the next edit. Traefik Manager follows semantic versioning - patch releases are safe to apply immediately. Check the [release notes](https://github.com/chr0nzz/traefik-manager/releases) before applying minor or major updates, and [From v1 to v2](upgrade-v2.md) for version 2.
+
+For the [beta](beta.md), edit the container and set **Repository** to `ghcr.io/chr0nzz/traefik-manager:beta`. `:1` stays on version 1.

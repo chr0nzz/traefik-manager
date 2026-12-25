@@ -1,0 +1,4 @@
+http:
+  routers:
+    a:
+      rule: Host(`a`)

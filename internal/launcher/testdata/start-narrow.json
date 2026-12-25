@@ -1,0 +1,338 @@
+{
+ "fresh-narrow": {
+  "case": {
+   "env": {
+    "TM_TRUSTED_PROXIES_DEFAULT": "narrow"
+   }
+  },
+  "log": [
+   [
+    "INFO",
+    "==========================================="
+   ],
+   [
+    "INFO",
+    "Traefik Manager v1.17.1"
+   ],
+   [
+    "INFO",
+    "Config Path:    @/dynamic.yml"
+   ],
+   [
+    "INFO",
+    "Settings Path:  @/config/manager.yml"
+   ],
+   [
+    "INFO",
+    "Backup Dir:     @/backups"
+   ],
+   [
+    "INFO",
+    "Traefik API:    http://traefik:8080"
+   ],
+   [
+    "INFO",
+    "Restart Method: proxy"
+   ],
+   [
+    "INFO",
+    "Trusted Hops:   1"
+   ],
+   [
+    "INFO",
+    "Trusted Proxies: 127.0.0.0/8, ::1/128, 172.16.0.0/12"
+   ],
+   [
+    "INFO",
+    "Static Config:  not configured"
+   ],
+   [
+    "INFO",
+    "Domains:        ['example.com']"
+   ],
+   [
+    "INFO",
+    "Cert Resolver:  cloudflare"
+   ],
+   [
+    "INFO",
+    "Auth Enabled:   True"
+   ],
+   [
+    "INFO",
+    "==========================================="
+   ],
+   [
+    "WARNING",
+    "============================================================"
+   ],
+   [
+    "WARNING",
+    "  TRAEFIK MANAGER - AUTO-GENERATED PASSWORD"
+   ],
+   [
+    "WARNING",
+    "  Password: PASSWORD"
+   ],
+   [
+    "WARNING",
+    "  Log in with this password, complete setup, then"
+   ],
+   [
+    "WARNING",
+    "  you will be prompted to set a permanent password."
+   ],
+   [
+    "WARNING",
+    "============================================================"
+   ],
+   [
+    "INFO",
+    "TRUSTED_PROXIES is not set, so forwarding headers are only read from 127.0.0.0/8, ::1/128, 172.16.0.0/12 (loopback and Docker networks). If your reverse proxy connects from another address, set TRUSTED_PROXIES to it, or every client shares the proxy's address for rate limits and the audit log. Any container on those Docker networks can choose the client IP and the host used to build the OIDC redirect_uri: set TRUSTED_PROXIES to your proxy's address, and OIDC_REDIRECT_URI to the URL registered with your provider."
+   ]
+  ],
+  "notes": [],
+  "manager": "domains:\n  - example.com\ncert_resolver: cloudflare\ntraefik_api_url: http://traefik:8080\nauth_enabled: true\nauth_external_ack: false\npassword_hash: HASH\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: false\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: true\nsetup_password_reset: false\nsetup_complete: false\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys: []\napi_key_enabled: false\nself_route:\n  domain: ''\n  service_url: ''\nacme_json_path: ''\naccess_log_path: ''\nstatic_config_path: ''\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen: []\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n",
+  "mode": "0o600",
+  "keymode": "0o600"
+ },
+ "narrow": {
+  "case": {
+   "manager": "domains: [example.com]\npassword_hash: abc\nsetup_complete: true\notp_enabled: false\n",
+   "env": {
+    "TM_TRUSTED_PROXIES_DEFAULT": "narrow"
+   }
+  },
+  "log": [
+   [
+    "INFO",
+    "==========================================="
+   ],
+   [
+    "INFO",
+    "Traefik Manager v1.17.1"
+   ],
+   [
+    "INFO",
+    "Config Path:    @/dynamic.yml"
+   ],
+   [
+    "INFO",
+    "Settings Path:  @/config/manager.yml"
+   ],
+   [
+    "INFO",
+    "Backup Dir:     @/backups"
+   ],
+   [
+    "INFO",
+    "Traefik API:    http://traefik:8080"
+   ],
+   [
+    "INFO",
+    "Restart Method: proxy"
+   ],
+   [
+    "INFO",
+    "Trusted Hops:   1"
+   ],
+   [
+    "INFO",
+    "Trusted Proxies: 127.0.0.0/8, ::1/128, 172.16.0.0/12"
+   ],
+   [
+    "INFO",
+    "Static Config:  not configured"
+   ],
+   [
+    "INFO",
+    "Domains:        ['example.com']"
+   ],
+   [
+    "INFO",
+    "Cert Resolver:  cloudflare"
+   ],
+   [
+    "INFO",
+    "Auth Enabled:   True"
+   ],
+   [
+    "INFO",
+    "==========================================="
+   ],
+   [
+    "INFO",
+    "TRUSTED_PROXIES is not set, so forwarding headers are only read from 127.0.0.0/8, ::1/128, 172.16.0.0/12 (loopback and Docker networks). If your reverse proxy connects from another address, set TRUSTED_PROXIES to it, or every client shares the proxy's address for rate limits and the audit log. Any container on those Docker networks can choose the client IP and the host used to build the OIDC redirect_uri: set TRUSTED_PROXIES to your proxy's address, and OIDC_REDIRECT_URI to the URL registered with your provider."
+   ]
+  ],
+  "notes": [],
+  "manager": "domains: [example.com]\npassword_hash: abc\nsetup_complete: true\notp_enabled: false\n",
+  "mode": "0o600",
+  "keymode": "0o600"
+ },
+ "narrow-oidc": {
+  "case": {
+   "manager": "domains: [example.com]\npassword_hash: abc\nsetup_complete: true\notp_enabled: false\noidc_enabled: true\noidc_provider_url: https://u:pw@idp.test/x\n",
+   "env": {
+    "TM_TRUSTED_PROXIES_DEFAULT": "narrow"
+   }
+  },
+  "log": [
+   [
+    "INFO",
+    "==========================================="
+   ],
+   [
+    "INFO",
+    "Traefik Manager v1.17.1"
+   ],
+   [
+    "INFO",
+    "Config Path:    @/dynamic.yml"
+   ],
+   [
+    "INFO",
+    "Settings Path:  @/config/manager.yml"
+   ],
+   [
+    "INFO",
+    "Backup Dir:     @/backups"
+   ],
+   [
+    "INFO",
+    "Traefik API:    http://traefik:8080"
+   ],
+   [
+    "INFO",
+    "Restart Method: proxy"
+   ],
+   [
+    "INFO",
+    "Trusted Hops:   1"
+   ],
+   [
+    "INFO",
+    "Trusted Proxies: 127.0.0.0/8, ::1/128, 172.16.0.0/12"
+   ],
+   [
+    "INFO",
+    "Static Config:  not configured"
+   ],
+   [
+    "INFO",
+    "Domains:        ['example.com']"
+   ],
+   [
+    "INFO",
+    "Cert Resolver:  cloudflare"
+   ],
+   [
+    "INFO",
+    "Auth Enabled:   True"
+   ],
+   [
+    "INFO",
+    "OIDC:           enabled (https://***@idp.test/x)"
+   ],
+   [
+    "WARNING",
+    "SECURITY: OIDC is enabled with no allowed emails/groups - logins are denied until you set an allowlist or enable 'Allow any authenticated account'."
+   ],
+   [
+    "INFO",
+    "==========================================="
+   ],
+   [
+    "INFO",
+    "TRUSTED_PROXIES is not set, so forwarding headers are only read from 127.0.0.0/8, ::1/128, 172.16.0.0/12 (loopback and Docker networks). If your reverse proxy connects from another address, set TRUSTED_PROXIES to it, or every client shares the proxy's address for rate limits and the audit log. Any container on those Docker networks can choose the client IP and the host used to build the OIDC redirect_uri: set TRUSTED_PROXIES to your proxy's address, and OIDC_REDIRECT_URI to the URL registered with your provider."
+   ],
+   [
+    "WARNING",
+    "OIDC is on and OIDC_REDIRECT_URI is not set, so the sign-in callback URL is built from forwarding headers, which are only read from 127.0.0.0/8, ::1/128, 172.16.0.0/12. If your reverse proxy connects from another address, set TRUSTED_PROXIES to it or set OIDC_REDIRECT_URI, or OIDC sign-in sends the wrong callback URL."
+   ]
+  ],
+  "notes": [],
+  "manager": "domains: [example.com]\npassword_hash: abc\nsetup_complete: true\notp_enabled: false\noidc_enabled: true\noidc_provider_url: https://u:pw@idp.test/x\n",
+  "mode": "0o600",
+  "keymode": "0o600"
+ },
+ "narrow-oidc-uri": {
+  "case": {
+   "manager": "domains: [example.com]\npassword_hash: abc\nsetup_complete: true\notp_enabled: false\noidc_enabled: true\noidc_allowed_groups: ops\n",
+   "env": {
+    "TM_TRUSTED_PROXIES_DEFAULT": "narrow",
+    "OIDC_REDIRECT_URI": "https://tm.test/cb"
+   }
+  },
+  "log": [
+   [
+    "INFO",
+    "==========================================="
+   ],
+   [
+    "INFO",
+    "Traefik Manager v1.17.1"
+   ],
+   [
+    "INFO",
+    "Config Path:    @/dynamic.yml"
+   ],
+   [
+    "INFO",
+    "Settings Path:  @/config/manager.yml"
+   ],
+   [
+    "INFO",
+    "Backup Dir:     @/backups"
+   ],
+   [
+    "INFO",
+    "Traefik API:    http://traefik:8080"
+   ],
+   [
+    "INFO",
+    "Restart Method: proxy"
+   ],
+   [
+    "INFO",
+    "Trusted Hops:   1"
+   ],
+   [
+    "INFO",
+    "Trusted Proxies: 127.0.0.0/8, ::1/128, 172.16.0.0/12"
+   ],
+   [
+    "INFO",
+    "Static Config:  not configured"
+   ],
+   [
+    "INFO",
+    "Domains:        ['example.com']"
+   ],
+   [
+    "INFO",
+    "Cert Resolver:  cloudflare"
+   ],
+   [
+    "INFO",
+    "Auth Enabled:   True"
+   ],
+   [
+    "INFO",
+    "OIDC:           enabled ()"
+   ],
+   [
+    "INFO",
+    "==========================================="
+   ],
+   [
+    "INFO",
+    "TRUSTED_PROXIES is not set, so forwarding headers are only read from 127.0.0.0/8, ::1/128, 172.16.0.0/12 (loopback and Docker networks). If your reverse proxy connects from another address, set TRUSTED_PROXIES to it, or every client shares the proxy's address for rate limits and the audit log. Any container on those Docker networks can choose the client IP and the host used to build the OIDC redirect_uri: set TRUSTED_PROXIES to your proxy's address, and OIDC_REDIRECT_URI to the URL registered with your provider."
+   ]
+  ],
+  "notes": [],
+  "manager": "domains: [example.com]\npassword_hash: abc\nsetup_complete: true\notp_enabled: false\noidc_enabled: true\noidc_allowed_groups: ops\n",
+  "mode": "0o600",
+  "keymode": "0o600"
+ }
+}

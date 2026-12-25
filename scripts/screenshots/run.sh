@@ -34,21 +34,13 @@ sed '/certResolver: letsencrypt/d' "$HERE/config/dynamic.yml" > "$WORK/traefik/d
 cp "$HERE/config/manager.yml" "$WORK/config/manager.yml"
 cp "$HERE/config/traefik-static.yml" "$WORK/config/traefik-static.yml"
 
-docker run --rm -v "$WORK/config:/data" -v "$HERE/gen_data.py:/gen.py:ro" \
-  --entrypoint python3 "$IMAGE" /gen.py
+docker run --rm -v "$WORK/config:/data" -v "$HERE/gen_data.py:/gen.py:ro" python:3-slim sh -c '
+pip install -q cryptography >/dev/null 2>&1 && python3 /gen.py'
 
 if [ "$DO_SETUP" = 1 ] || [ "$DO_LOGIN" = 1 ]; then
-docker run --rm -v "$WORK/config:/c" --entrypoint python3 "$IMAGE" -c "
-import bcrypt, io
-h = bcrypt.hashpw(b'screenshot-demo-password', bcrypt.gensalt(rounds=12)).decode()
-base = io.open('/c/manager.yml', encoding='utf-8').read()
-io.open('/c/manager-setup.yml', 'w', encoding='utf-8').write(
-    base.replace('auth_enabled: false', 'auth_enabled: true')
-        .replace('setup_complete: true', 'setup_complete: false'))
-io.open('/c/manager-login.yml', 'w', encoding='utf-8').write(
-    base.replace('auth_enabled: false', 'auth_enabled: true')
-    + '\npassword_hash: ' + h + '\n')
-"
+  HASH="$(printf 'screenshot-demo-password' | docker run --rm -i "$IMAGE" traefik-manager hash-password --stdin)"
+  sed -e 's/auth_enabled: false/auth_enabled: true/' -e 's/setup_complete: true/setup_complete: false/' "$WORK/config/manager.yml" > "$WORK/config/manager-setup.yml"
+  { sed -e 's/auth_enabled: false/auth_enabled: true/' "$WORK/config/manager.yml"; printf '\npassword_hash: %s\n' "$HASH"; } > "$WORK/config/manager-login.yml"
 fi
 
 docker network create tmshot-net >/dev/null

@@ -33,7 +33,7 @@ def test_the_empty_state_names_the_server_it_is_empty_for():
 
 
 def test_switching_servers_empties_the_grid_first():
-    html = _read('templates', 'index.html')
+    html = _read('internal/pages/templates', 'index.html')
     body = html.split('function switchServer', 1)[1].split('\n}', 1)[0]
     assert 'renderRouteGrid([])' in body, (
         'without this the previous server stays on screen until the new load returns, '

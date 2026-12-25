@@ -1,0 +1,84 @@
+creds	session	detail-http/nan	/api/traefik/router/http/nan	an answer with NaN, half a character or 200 levels counts as not reachable
+dir	session	names-dir-bool-key	/api/manager/router-names	a name that is not text in YAML is text
+dir	session	names-dir-broken	/api/manager/router-names	own text with the reason
+dir	session	names-dir-complex-key	/api/manager/router-names	a name that is not text in YAML is text
+dir	session	names-dir-date-key	/api/manager/router-names	a name that is not text in YAML is text
+dir	session	names-dir-float-key	/api/manager/router-names	a name that is not text in YAML is text
+dir	session	names-dir-http-str	/api/manager/router-names	v1 answers 500
+dir	session	names-dir-int-key	/api/manager/router-names	a name that is not text in YAML is text
+dir	session	names-dir-null-key	/api/manager/router-names	a name that is not text in YAML is text
+dir	session	names-dir-routers-list	/api/manager/router-names	v1 answers 500
+dir	session	names-dir-routers-str	/api/manager/router-names	v1 answers 500
+dir	session	names-dir-tabs	/api/manager/router-names	own text with the reason
+dir	session	names-dir-templates	/api/manager/router-names	real names instead of template markers
+fallback-authenv-off	anon	fallback-configs	/api/configs	refused: nobody can read manager.yml, 503 with the reason
+fallback-authenv-off	anon	fallback-health	/api/routes/health	refused: nobody can read manager.yml, 503 with the reason
+fallback-authenv-off	anon	fallback-names	/api/manager/router-names	refused: nobody can read manager.yml, 503 with the reason
+fallback-authenv-off	anon	fallback-routers	/api/traefik/routers	refused: nobody can read manager.yml, 503 with the reason
+fallback-authenv-off	badkey	fallback-configs	/api/configs	refused: nobody can read manager.yml, 503 with the reason
+fallback-authenv-off	badkey	fallback-health	/api/routes/health	refused: nobody can read manager.yml, 503 with the reason
+fallback-authenv-off	badkey	fallback-names	/api/manager/router-names	refused: nobody can read manager.yml, 503 with the reason
+fallback-authenv-off	badkey	fallback-routers	/api/traefik/routers	refused: nobody can read manager.yml, 503 with the reason
+fallback-authenv-off	key	fallback-configs	/api/configs	refused: nobody can read manager.yml, 503 with the reason
+fallback-authenv-off	key	fallback-health	/api/routes/health	refused: nobody can read manager.yml, 503 with the reason
+fallback-authenv-off	key	fallback-names	/api/manager/router-names	refused: nobody can read manager.yml, 503 with the reason
+fallback-authenv-off	key	fallback-routers	/api/traefik/routers	refused: nobody can read manager.yml, 503 with the reason
+fallback-authenv-off	session	fallback-configs	/api/configs	refused: nobody can read manager.yml, 503 with the reason
+fallback-authenv-off	session	fallback-health	/api/routes/health	refused: nobody can read manager.yml, 503 with the reason
+fallback-authenv-off	session	fallback-names	/api/manager/router-names	refused: nobody can read manager.yml, 503 with the reason
+fallback-authenv-off	session	fallback-routers	/api/traefik/routers	refused: nobody can read manager.yml, 503 with the reason
+path-env	session	names-dir-as-file	/api/manager/router-names	v1 answers 500
+path-env	session	names-locked-dir	/api/manager/router-names	refused: the folder of the file cannot be opened
+path-env	session	names-locked-file	/api/manager/router-names	v1 answers 500
+single	german	health-de-bom	/api/routes/health	a value JSON cannot hold in monitor.json is left out
+single	german	health-de-fails-big	/api/routes/health	v1 answers 500
+single	german	health-de-fails-list	/api/routes/health	v1 answers 500
+single	german	health-de-fails-text	/api/routes/health	v1 answers 500
+single	german	health-de-inf-value	/api/routes/health	in the list: a number JSON cannot hold is text
+single	german	health-de-nan	/api/routes/health	in the list: a number JSON cannot hold is text
+single	german	health-de-spec-params-list	/api/routes/health	v1 answers 500
+single	german	health-de-spec-plural-int	/api/routes/health	a value JSON cannot hold in monitor.json is left out
+single	german	health-de-surrogate	/api/routes/health	a value JSON cannot hold in monitor.json is left out
+single	session	detail-http/nan	/api/traefik/router/http/nan	an answer with NaN, half a character or 200 levels counts as not reachable
+single	session	health-agent-broken-5	/api/routes/health?agent_id=5	agents.yml cannot be read: 409 with the reason, v1 says the agent is not found
+single	session	health-agent-broken-a1	/api/routes/health?agent_id=a1	agents.yml cannot be read: 409 with the reason, v1 says the agent is not found
+single	session	health-agent-broken-nope	/api/routes/health?agent_id=nope	agents.yml cannot be read: 409 with the reason, v1 says the agent is not found
+single	session	health-agent-not-list-5	/api/routes/health?agent_id=5	agents.yml cannot be read: 409 with the reason, v1 says the agent is not found
+single	session	health-agent-not-list-a1	/api/routes/health?agent_id=a1	agents.yml cannot be read: 409 with the reason, v1 says the agent is not found
+single	session	health-agent-not-list-nope	/api/routes/health?agent_id=nope	agents.yml cannot be read: 409 with the reason, v1 says the agent is not found
+single	session	health-agent-scalar-root-5	/api/routes/health?agent_id=5	agents.yml cannot be read: 409 with the reason, v1 says the agent is not found
+single	session	health-agent-scalar-root-a1	/api/routes/health?agent_id=a1	agents.yml cannot be read: 409 with the reason, v1 says the agent is not found
+single	session	health-agent-scalar-root-nope	/api/routes/health?agent_id=nope	agents.yml cannot be read: 409 with the reason, v1 says the agent is not found
+single	session	health-agent-tabs-int-5	/api/routes/health?agent_id=5	agents.yml cannot be read: 409 with the reason, v1 says the agent is not found
+single	session	health-agent-tabs-int-a1	/api/routes/health?agent_id=a1	agents.yml cannot be read: 409 with the reason, v1 says the agent is not found
+single	session	health-agent-tabs-int-nope	/api/routes/health?agent_id=nope	agents.yml cannot be read: 409 with the reason, v1 says the agent is not found
+single	session	health-bom	/api/routes/health	a value JSON cannot hold in monitor.json is left out
+single	session	health-fails-big	/api/routes/health	v1 answers 500
+single	session	health-fails-list	/api/routes/health	v1 answers 500
+single	session	health-fails-text	/api/routes/health	v1 answers 500
+single	session	health-inf-value	/api/routes/health	in the list: a number JSON cannot hold is text
+single	session	health-nan	/api/routes/health	in the list: a number JSON cannot hold is text
+single	session	health-spec-params-list	/api/routes/health	v1 answers 500
+single	session	health-spec-plural-int	/api/routes/health	a value JSON cannot hold in monitor.json is left out
+single	session	health-surrogate	/api/routes/health	a value JSON cannot hold in monitor.json is left out
+single	session	names-file-bool-key	/api/manager/router-names	a name that is not text in YAML is text
+single	session	names-file-broken	/api/manager/router-names	own text with the reason
+single	session	names-file-complex-key	/api/manager/router-names	a name that is not text in YAML is text
+single	session	names-file-date-key	/api/manager/router-names	a name that is not text in YAML is text
+single	session	names-file-float-key	/api/manager/router-names	a name that is not text in YAML is text
+single	session	names-file-http-str	/api/manager/router-names	v1 answers 500
+single	session	names-file-int-key	/api/manager/router-names	a name that is not text in YAML is text
+single	session	names-file-null-key	/api/manager/router-names	a name that is not text in YAML is text
+single	session	names-file-routers-list	/api/manager/router-names	v1 answers 500
+single	session	names-file-routers-str	/api/manager/router-names	v1 answers 500
+single	session	names-file-tabs	/api/manager/router-names	own text with the reason
+single	session	names-file-templates	/api/manager/router-names	real names instead of template markers
+single	session	routers-bom	/api/traefik/routers	an answer with a BOM or in UTF-16 is read
+single	session	routers-charset-utf16	/api/traefik/routers	an answer with a BOM or in UTF-16 is read
+single	session	routers-inf-number	/api/traefik/routers	an answer with NaN, half a character or 200 levels counts as not reachable
+single	session	routers-nan	/api/traefik/routers	an answer with NaN, half a character or 200 levels counts as not reachable
+single	session	routers-surrogate	/api/traefik/routers	an answer with NaN, half a character or 200 levels counts as not reachable
+single	session	routers-text-utf8	/api/traefik/routers	UTF-8 without a charset is read as UTF-8, v1 as Latin-1
+unreadable-open	anon	detail-unreadable	/api/traefik/router/http/app@file	refused: nobody can read manager.yml, 503 with the reason
+unreadable-open	anon	health-unreadable	/api/routes/health	refused: nobody can read manager.yml, 503 with the reason
+unreadable-open	anon	routers-unreadable	/api/traefik/routers	refused: nobody can read manager.yml, 503 with the reason

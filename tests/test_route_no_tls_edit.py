@@ -8,11 +8,6 @@ def _read(*parts):
         return fh.read()
 
 
-def test_an_http_route_without_tls_reports_tls_as_false():
-    src = _read('core', 'routes_build.py')
-    assert "tls_on   = 'tls' in rdata and rdata.get('tls') is not False" in src
-
-
 def test_editing_or_cloning_a_route_without_tls_keeps_no_tls():
     js = _read('static', 'js', 'routes.js')
     assert "app.tls !== false" not in js, \
@@ -21,7 +16,7 @@ def test_editing_or_cloning_a_route_without_tls_keeps_no_tls():
 
 
 def test_the_form_warns_when_tls_is_on_for_a_plain_http_entry_point():
-    html = _read('templates', 'modals', 'route_modal.html')
+    html = _read('internal/pages/templates', 'modals', 'route_modal.html')
     assert 'id="tlsPlainEpNote"' in html
     js = _read('static', 'js', 'routes.js')
     body = js[js.index('function _isPlainHttpEp('):js.index('function _showWildcardFields(')]

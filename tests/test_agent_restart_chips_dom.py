@@ -2,7 +2,7 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODAL = os.path.join(ROOT, 'templates', 'modals', 'settings_modal.html')
+MODAL = os.path.join(ROOT, 'internal/pages/templates', 'modals', 'settings_modal.html')
 JS = os.path.join(ROOT, 'static', 'js', 'settings-modal.js')
 
 CHIP = re.compile(

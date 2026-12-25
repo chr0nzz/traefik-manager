@@ -1,0 +1,2150 @@
+[
+  {
+    "name": "list empty",
+    "method": "GET",
+    "path": "/api/agents",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "agents": []
+    }
+  },
+  {
+    "name": "list anon",
+    "method": "GET",
+    "path": "/api/agents",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "list badkey",
+    "method": "GET",
+    "path": "/api/agents",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "list apikey",
+    "method": "GET",
+    "path": "/api/agents",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "agents": []
+    }
+  },
+  {
+    "name": "create anon",
+    "method": "POST",
+    "path": "/api/agents",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "create badkey",
+    "method": "POST",
+    "path": "/api/agents",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "create no csrf",
+    "method": "POST",
+    "path": "/api/agents",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "create missing name",
+    "method": "POST",
+    "path": "/api/agents",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "name and url are required"
+    }
+  },
+  {
+    "name": "create missing url",
+    "method": "POST",
+    "path": "/api/agents",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "name and url are required"
+    }
+  },
+  {
+    "name": "create no scheme",
+    "method": "POST",
+    "path": "/api/agents",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Agent URL must start with http:// or https:// - without a scheme the agent cannot be reached."
+    }
+  },
+  {
+    "name": "create no host",
+    "method": "POST",
+    "path": "/api/agents",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Agent URL must include a host, for example http://10.0.0.5:8090"
+    }
+  },
+  {
+    "name": "create body not object",
+    "method": "POST",
+    "path": "/api/agents",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid request body"
+    }
+  },
+  {
+    "name": "create no confirm",
+    "method": "POST",
+    "path": "/api/agents",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_required",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "Enter your password to confirm this action.",
+      "ok": false
+    }
+  },
+  {
+    "name": "create wrong confirm",
+    "method": "POST",
+    "path": "/api/agents",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_invalid",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "The password or two-factor code is incorrect.",
+      "ok": false
+    }
+  },
+  {
+    "name": "create session",
+    "method": "POST",
+    "path": "/api/agents",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "agent": {
+        "access_log_path": "",
+        "acme_json_path": "",
+        "acme_writable": false,
+        "api_key": "***",
+        "api_key_raw": "{{AGENTKEY}}",
+        "backup_keep_count": "",
+        "cert_resolver": "letsencrypt, agentle",
+        "config_path": "/app/config",
+        "created_at": "{{IGNORED}}",
+        "crowdsec_api_key": "***",
+        "crowdsec_ca_cert": "",
+        "crowdsec_client_cert": "",
+        "crowdsec_client_key": "",
+        "crowdsec_lapi_url": "",
+        "crowdsec_machine_id": "",
+        "crowdsec_machine_password": "",
+        "docker_host": "",
+        "git_backup_auto_push": true,
+        "git_backup_branch": "main",
+        "git_backup_commit_message": "traefik-manager: {action} at {timestamp}",
+        "git_backup_enabled": false,
+        "git_backup_repo": "",
+        "git_backup_token": "***",
+        "git_backup_username": "",
+        "id": "{{AGENT}}",
+        "install_method": "manual",
+        "name": "edge",
+        "plugins_dir": "",
+        "restart_method": "",
+        "signal_file_path": "",
+        "static_config_path": "",
+        "traefik_api_password": "",
+        "traefik_api_url": "http://traefik:8080",
+        "traefik_container": "traefik",
+        "url": "http://{{STUB}}/_/agent"
+      },
+      "ok": true
+    }
+  },
+  {
+    "name": "create loopback agent apikey without confirmation",
+    "method": "POST",
+    "path": "/api/agents",
+    "as": "apikey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_required",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "Enter your password to confirm this action.",
+      "ok": false
+    }
+  },
+  {
+    "name": "create loopback agent apikey",
+    "method": "POST",
+    "path": "/api/agents",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "agent": {
+        "access_log_path": "",
+        "acme_json_path": "",
+        "acme_writable": false,
+        "api_key": "***",
+        "api_key_raw": "{{DEADKEY}}",
+        "backup_keep_count": "",
+        "cert_resolver": "",
+        "config_path": "/app/config",
+        "created_at": "{{IGNORED}}",
+        "crowdsec_api_key": "",
+        "crowdsec_ca_cert": "",
+        "crowdsec_client_cert": "",
+        "crowdsec_client_key": "",
+        "crowdsec_lapi_url": "",
+        "crowdsec_machine_id": "",
+        "crowdsec_machine_password": "",
+        "docker_host": "",
+        "git_backup_auto_push": true,
+        "git_backup_branch": "main",
+        "git_backup_commit_message": "traefik-manager: {action} at {timestamp}",
+        "git_backup_enabled": false,
+        "git_backup_repo": "",
+        "git_backup_token": "",
+        "git_backup_username": "",
+        "id": "{{DEAD}}",
+        "install_method": "manual",
+        "name": "dead",
+        "plugins_dir": "",
+        "restart_method": "",
+        "signal_file_path": "",
+        "static_config_path": "",
+        "traefik_api_password": "",
+        "traefik_api_url": "http://traefik:8080",
+        "traefik_container": "traefik",
+        "url": "http://127.0.0.1:1"
+      },
+      "ok": true
+    }
+  },
+  {
+    "name": "list two",
+    "method": "GET",
+    "path": "/api/agents",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "agents": [
+        {
+          "access_log_path": "",
+          "acme_json_path": "",
+          "acme_writable": false,
+          "api_key": "***",
+          "backup_dir": "",
+          "backup_keep_count": "",
+          "cert_resolver": "letsencrypt, agentle",
+          "config_path": "/app/config",
+          "created_at": "{{IGNORED}}",
+          "crowdsec_api_key": "***",
+          "crowdsec_ca_cert": "",
+          "crowdsec_client_cert": "",
+          "crowdsec_client_key": "",
+          "crowdsec_lapi_url": "",
+          "crowdsec_machine_id": "",
+          "crowdsec_machine_password": "",
+          "docker_host": "",
+          "domains": [],
+          "git_backup_auto_push": true,
+          "git_backup_branch": "main",
+          "git_backup_commit_message": "traefik-manager: {action} at {timestamp}",
+          "git_backup_enabled": false,
+          "git_backup_repo": "",
+          "git_backup_token": "***",
+          "git_backup_username": "",
+          "git_host_backup": false,
+          "git_host_branch": "",
+          "id": "{{AGENT}}",
+          "install_method": "manual",
+          "name": "edge",
+          "plugins_dir": "",
+          "provider_tabs_seen": [],
+          "restart_method": "",
+          "signal_file_path": "",
+          "static_config_path": "",
+          "tma_port": "",
+          "tma_rate_limit": "",
+          "traefik_api_password": "",
+          "traefik_api_url": "http://traefik:8080",
+          "traefik_api_user": "",
+          "traefik_container": "traefik",
+          "traefik_insecure_skip_verify": false,
+          "url": "http://{{STUB}}/_/agent",
+          "visible_tabs": {}
+        },
+        {
+          "access_log_path": "",
+          "acme_json_path": "",
+          "acme_writable": false,
+          "api_key": "***",
+          "backup_dir": "",
+          "backup_keep_count": "",
+          "cert_resolver": "",
+          "config_path": "/app/config",
+          "created_at": "{{IGNORED}}",
+          "crowdsec_api_key": "",
+          "crowdsec_ca_cert": "",
+          "crowdsec_client_cert": "",
+          "crowdsec_client_key": "",
+          "crowdsec_lapi_url": "",
+          "crowdsec_machine_id": "",
+          "crowdsec_machine_password": "",
+          "docker_host": "",
+          "domains": [],
+          "git_backup_auto_push": true,
+          "git_backup_branch": "main",
+          "git_backup_commit_message": "traefik-manager: {action} at {timestamp}",
+          "git_backup_enabled": false,
+          "git_backup_repo": "",
+          "git_backup_token": "",
+          "git_backup_username": "",
+          "git_host_backup": false,
+          "git_host_branch": "",
+          "id": "{{DEAD}}",
+          "install_method": "manual",
+          "name": "dead",
+          "plugins_dir": "",
+          "provider_tabs_seen": [],
+          "restart_method": "",
+          "signal_file_path": "",
+          "static_config_path": "",
+          "tma_port": "",
+          "tma_rate_limit": "",
+          "traefik_api_password": "",
+          "traefik_api_url": "http://traefik:8080",
+          "traefik_api_user": "",
+          "traefik_container": "traefik",
+          "traefik_insecure_skip_verify": false,
+          "url": "http://127.0.0.1:1",
+          "visible_tabs": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "update anon",
+    "method": "PUT",
+    "path": "/api/agents/{{AGENT}}",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "update badkey",
+    "method": "PUT",
+    "path": "/api/agents/{{AGENT}}",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "update no csrf",
+    "method": "PUT",
+    "path": "/api/agents/{{AGENT}}",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "update not found",
+    "method": "PUT",
+    "path": "/api/agents/nope",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Agent not found"
+    }
+  },
+  {
+    "name": "update body not object",
+    "method": "PUT",
+    "path": "/api/agents/{{AGENT}}",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid request body",
+      "ok": false
+    }
+  },
+  {
+    "name": "update empty name",
+    "method": "PUT",
+    "path": "/api/agents/{{AGENT}}",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Name must not be empty.",
+      "ok": false
+    }
+  },
+  {
+    "name": "update bad url",
+    "method": "PUT",
+    "path": "/api/agents/{{AGENT}}",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Agent URL must start with http:// or https:// - without a scheme the agent cannot be reached.",
+      "ok": false
+    }
+  },
+  {
+    "name": "update url no key",
+    "method": "PUT",
+    "path": "/api/agents/{{AGENT}}",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "agent_key_required",
+      "error": "Enter the current agent API key to change the URL.",
+      "ok": false
+    }
+  },
+  {
+    "name": "update url wrong key",
+    "method": "PUT",
+    "path": "/api/agents/{{AGENT}}",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "agent_key_invalid",
+      "error": "The agent API key is incorrect.",
+      "ok": false
+    }
+  },
+  {
+    "name": "update url same no key",
+    "method": "PUT",
+    "path": "/api/agents/{{AGENT}}",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "update apikey",
+    "method": "PUT",
+    "path": "/api/agents/{{AGENT}}",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "update url with key",
+    "method": "PUT",
+    "path": "/api/agents/{{DEAD}}",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "list after update",
+    "method": "GET",
+    "path": "/api/agents",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "agents": [
+        {
+          "access_log_path": "",
+          "acme_json_path": "",
+          "acme_writable": false,
+          "api_key": "***",
+          "backup_dir": "",
+          "backup_keep_count": "",
+          "cert_resolver": "letsencrypt, agentle",
+          "config_path": "/app/config",
+          "created_at": "{{IGNORED}}",
+          "crowdsec_api_key": "***",
+          "crowdsec_ca_cert": "",
+          "crowdsec_client_cert": "",
+          "crowdsec_client_key": "",
+          "crowdsec_lapi_url": "",
+          "crowdsec_machine_id": "",
+          "crowdsec_machine_password": "",
+          "docker_host": "",
+          "domains": [
+            "a.example.com",
+            "b.example.com"
+          ],
+          "git_backup_auto_push": true,
+          "git_backup_branch": "main",
+          "git_backup_commit_message": "traefik-manager: {action} at {timestamp}",
+          "git_backup_enabled": false,
+          "git_backup_repo": "",
+          "git_backup_token": "***",
+          "git_backup_username": "",
+          "git_host_backup": false,
+          "git_host_branch": "",
+          "id": "{{AGENT}}",
+          "install_method": "manual",
+          "name": "edge",
+          "plugins_dir": "",
+          "provider_tabs_seen": [],
+          "restart_method": "",
+          "signal_file_path": "",
+          "static_config_path": "",
+          "tma_port": "",
+          "tma_rate_limit": "",
+          "traefik_api_password": "",
+          "traefik_api_url": "http://traefik:8080",
+          "traefik_api_user": "",
+          "traefik_container": "traefik",
+          "traefik_insecure_skip_verify": false,
+          "url": "http://{{STUB}}/_/agent",
+          "visible_tabs": {
+            "certs": true,
+            "crowdsec": false
+          }
+        },
+        {
+          "access_log_path": "",
+          "acme_json_path": "",
+          "acme_writable": false,
+          "api_key": "***",
+          "backup_dir": "",
+          "backup_keep_count": "",
+          "cert_resolver": "",
+          "config_path": "/app/config",
+          "created_at": "{{IGNORED}}",
+          "crowdsec_api_key": "",
+          "crowdsec_ca_cert": "",
+          "crowdsec_client_cert": "",
+          "crowdsec_client_key": "",
+          "crowdsec_lapi_url": "",
+          "crowdsec_machine_id": "",
+          "crowdsec_machine_password": "",
+          "docker_host": "",
+          "domains": [],
+          "git_backup_auto_push": true,
+          "git_backup_branch": "main",
+          "git_backup_commit_message": "traefik-manager: {action} at {timestamp}",
+          "git_backup_enabled": false,
+          "git_backup_repo": "",
+          "git_backup_token": "",
+          "git_backup_username": "",
+          "git_host_backup": false,
+          "git_host_branch": "",
+          "id": "{{DEAD}}",
+          "install_method": "manual",
+          "name": "dead",
+          "plugins_dir": "",
+          "provider_tabs_seen": [],
+          "restart_method": "",
+          "signal_file_path": "",
+          "static_config_path": "",
+          "tma_port": "",
+          "tma_rate_limit": "",
+          "traefik_api_password": "",
+          "traefik_api_url": "http://traefik:8080",
+          "traefik_api_user": "",
+          "traefik_container": "traefik",
+          "traefik_insecure_skip_verify": false,
+          "url": "http://127.0.0.1:2",
+          "visible_tabs": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "health anon",
+    "method": "GET",
+    "path": "/api/agents/{{AGENT}}/health",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "health badkey",
+    "method": "GET",
+    "path": "/api/agents/{{AGENT}}/health",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "health ok",
+    "method": "GET",
+    "path": "/api/agents/{{AGENT}}/health",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "latency_ms": "{{IGNORED}}",
+      "ok": true,
+      "status": 200,
+      "version": "contract-agent"
+    }
+  },
+  {
+    "name": "health apikey",
+    "method": "GET",
+    "path": "/api/agents/{{AGENT}}/health",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "latency_ms": "{{IGNORED}}",
+      "ok": true,
+      "status": 200,
+      "version": "contract-agent"
+    }
+  },
+  {
+    "name": "health unreachable",
+    "method": "GET",
+    "path": "/api/agents/{{DEAD}}/health",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "error": "connection refused",
+      "latency_ms": -1,
+      "ok": false
+    }
+  },
+  {
+    "name": "health not found",
+    "method": "GET",
+    "path": "/api/agents/nope/health",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Agent not found"
+    }
+  },
+  {
+    "name": "routes anon",
+    "method": "GET",
+    "path": "/api/agents/{{AGENT}}/routes",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "routes badkey",
+    "method": "GET",
+    "path": "/api/agents/{{AGENT}}/routes",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "routes ok",
+    "method": "GET",
+    "path": "/api/agents/{{AGENT}}/routes",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "apps": [
+        {
+          "backendReadTimeout": "",
+          "backendWriteTimeout": "",
+          "certResolver": "agentle",
+          "compositeChildren": [],
+          "configFile": "dynamic.yml",
+          "enabled": true,
+          "entryPoints": [
+            "websecure"
+          ],
+          "headersPreset": {
+            "exists": false,
+            "owned": false,
+            "state": "off",
+            "toggles": {
+              "frameDeny": true,
+              "hsts": true,
+              "nosniff": true,
+              "perms": {
+                "accelerometer": "block",
+                "autoplay": "self",
+                "camera": "self",
+                "display-capture": "block",
+                "fullscreen": "self",
+                "geolocation": "self",
+                "gyroscope": "block",
+                "magnetometer": "block",
+                "microphone": "self",
+                "payment": "block",
+                "usb": "block"
+              },
+              "referrer": "strict-origin-when-cross-origin"
+            }
+          },
+          "healthCheck": {},
+          "id": "whoami",
+          "insecureSkipVerify": false,
+          "middlewares": [],
+          "name": "whoami",
+          "passHostHeader": true,
+          "peerCertSans": [],
+          "priority": null,
+          "protocol": "http",
+          "provider": "file",
+          "routerReadTimeout": "",
+          "routerWriteTimeout": "",
+          "rule": "Host(`whoami.example.com`)",
+          "serverName": "",
+          "servers": [
+            "http://10.0.0.2:80"
+          ],
+          "serviceOwned": false,
+          "serviceType": "loadBalancer",
+          "service_name": "whoami",
+          "stCipherSuites": [],
+          "stCurvePreferences": [],
+          "stMaxVersion": "",
+          "stMinVersion": "",
+          "sticky": {},
+          "stickyEnabled": false,
+          "streaming": false,
+          "target": "http://10.0.0.2:80",
+          "tls": true,
+          "tlsDomains": [],
+          "tlsOptionsProfile": ""
+        },
+        {
+          "certResolver": "dnsresolver",
+          "configFile": "",
+          "enabled": true,
+          "entryPoints": [
+            "websecure"
+          ],
+          "id": "dash@docker",
+          "middlewares": [],
+          "name": "dash",
+          "protocol": "http",
+          "provider": "docker",
+          "rule": "Host(`dash.example.com`)",
+          "service_name": "dash",
+          "target": "http://10.0.0.3:80",
+          "tls": true,
+          "tlsDomains": [],
+          "tlsOptionsProfile": ""
+        }
+      ],
+      "configErrors": [],
+      "middlewares": [],
+      "services": {
+        "http": [
+          "whoami"
+        ],
+        "tcp": [],
+        "udp": []
+      }
+    }
+  },
+  {
+    "name": "routes apikey",
+    "method": "GET",
+    "path": "/api/agents/{{AGENT}}/routes",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "apps": [
+        {
+          "backendReadTimeout": "",
+          "backendWriteTimeout": "",
+          "certResolver": "agentle",
+          "compositeChildren": [],
+          "configFile": "dynamic.yml",
+          "enabled": true,
+          "entryPoints": [
+            "websecure"
+          ],
+          "headersPreset": {
+            "exists": false,
+            "owned": false,
+            "state": "off",
+            "toggles": {
+              "frameDeny": true,
+              "hsts": true,
+              "nosniff": true,
+              "perms": {
+                "accelerometer": "block",
+                "autoplay": "self",
+                "camera": "self",
+                "display-capture": "block",
+                "fullscreen": "self",
+                "geolocation": "self",
+                "gyroscope": "block",
+                "magnetometer": "block",
+                "microphone": "self",
+                "payment": "block",
+                "usb": "block"
+              },
+              "referrer": "strict-origin-when-cross-origin"
+            }
+          },
+          "healthCheck": {},
+          "id": "whoami",
+          "insecureSkipVerify": false,
+          "middlewares": [],
+          "name": "whoami",
+          "passHostHeader": true,
+          "peerCertSans": [],
+          "priority": null,
+          "protocol": "http",
+          "provider": "file",
+          "routerReadTimeout": "",
+          "routerWriteTimeout": "",
+          "rule": "Host(`whoami.example.com`)",
+          "serverName": "",
+          "servers": [
+            "http://10.0.0.2:80"
+          ],
+          "serviceOwned": false,
+          "serviceType": "loadBalancer",
+          "service_name": "whoami",
+          "stCipherSuites": [],
+          "stCurvePreferences": [],
+          "stMaxVersion": "",
+          "stMinVersion": "",
+          "sticky": {},
+          "stickyEnabled": false,
+          "streaming": false,
+          "target": "http://10.0.0.2:80",
+          "tls": true,
+          "tlsDomains": [],
+          "tlsOptionsProfile": ""
+        },
+        {
+          "certResolver": "dnsresolver",
+          "configFile": "",
+          "enabled": true,
+          "entryPoints": [
+            "websecure"
+          ],
+          "id": "dash@docker",
+          "middlewares": [],
+          "name": "dash",
+          "protocol": "http",
+          "provider": "docker",
+          "rule": "Host(`dash.example.com`)",
+          "service_name": "dash",
+          "target": "http://10.0.0.3:80",
+          "tls": true,
+          "tlsDomains": [],
+          "tlsOptionsProfile": ""
+        }
+      ],
+      "configErrors": [],
+      "middlewares": [],
+      "services": {
+        "http": [
+          "whoami"
+        ],
+        "tcp": [],
+        "udp": []
+      }
+    }
+  },
+  {
+    "name": "routes unreachable",
+    "method": "GET",
+    "path": "/api/agents/{{DEAD}}/routes",
+    "as": "session",
+    "status": 502,
+    "type": "application/json",
+    "json": {
+      "error": "Cannot reach agent (connection refused)"
+    }
+  },
+  {
+    "name": "routes not found",
+    "method": "GET",
+    "path": "/api/agents/nope/routes",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Agent not found"
+    }
+  },
+  {
+    "name": "cert resolvers anon",
+    "method": "GET",
+    "path": "/api/agents/{{AGENT}}/cert-resolvers",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "cert resolvers badkey",
+    "method": "GET",
+    "path": "/api/agents/{{AGENT}}/cert-resolvers",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "cert resolvers ok",
+    "method": "GET",
+    "path": "/api/agents/{{AGENT}}/cert-resolvers",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "resolvers": [
+        "letsencrypt",
+        "agentle",
+        "dnsresolver",
+        "staticonly"
+      ]
+    }
+  },
+  {
+    "name": "cert resolvers apikey",
+    "method": "GET",
+    "path": "/api/agents/{{AGENT}}/cert-resolvers",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "resolvers": [
+        "letsencrypt",
+        "agentle",
+        "dnsresolver",
+        "staticonly"
+      ]
+    }
+  },
+  {
+    "name": "cert resolvers unreachable",
+    "method": "GET",
+    "path": "/api/agents/{{DEAD}}/cert-resolvers",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "resolvers": []
+    }
+  },
+  {
+    "name": "cert resolvers not found",
+    "method": "GET",
+    "path": "/api/agents/nope/cert-resolvers",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "resolvers": []
+    }
+  },
+  {
+    "name": "proxy get anon",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/probe",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy get badkey",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/probe",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy get",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/probe",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "service": "agent-api"
+    }
+  },
+  {
+    "name": "proxy get apikey",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/probe",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "service": "agent-api"
+    }
+  },
+  {
+    "name": "proxy get query",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/probe?a=1\u0026b=two",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "service": "agent-api"
+    }
+  },
+  {
+    "name": "proxy get missing on agent",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/missing",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "the agent answered HTTP 404",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy get not found agent",
+    "method": "GET",
+    "path": "/api/agents/proxy/nope/probe",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Agent not found"
+    }
+  },
+  {
+    "name": "proxy get unreachable",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{DEAD}}/probe",
+    "as": "session",
+    "status": 502,
+    "type": "application/json",
+    "json": {
+      "error": "Cannot reach agent (connection refused)"
+    }
+  },
+  {
+    "name": "proxy post",
+    "method": "POST",
+    "path": "/api/agents/proxy/{{AGENT}}/probe",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "method": "POST",
+      "service": "agent-api"
+    }
+  },
+  {
+    "name": "proxy post no csrf",
+    "method": "POST",
+    "path": "/api/agents/proxy/{{AGENT}}/probe",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy post anon",
+    "method": "POST",
+    "path": "/api/agents/proxy/{{AGENT}}/probe",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy post apikey",
+    "method": "POST",
+    "path": "/api/agents/proxy/{{AGENT}}/probe",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "method": "POST",
+      "service": "agent-api"
+    }
+  },
+  {
+    "name": "proxy post raw",
+    "method": "POST",
+    "path": "/api/agents/proxy/{{AGENT}}/probe",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "method": "POST",
+      "service": "agent-api"
+    }
+  },
+  {
+    "name": "proxy put",
+    "method": "PUT",
+    "path": "/api/agents/proxy/{{AGENT}}/probe",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "method": "PUT",
+      "service": "agent-api"
+    }
+  },
+  {
+    "name": "proxy put no csrf",
+    "method": "PUT",
+    "path": "/api/agents/proxy/{{AGENT}}/probe",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy put badkey",
+    "method": "PUT",
+    "path": "/api/agents/proxy/{{AGENT}}/probe",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy patch",
+    "method": "PATCH",
+    "path": "/api/agents/proxy/{{AGENT}}/probe",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "method": "PATCH",
+      "service": "agent-api"
+    }
+  },
+  {
+    "name": "proxy patch no csrf",
+    "method": "PATCH",
+    "path": "/api/agents/proxy/{{AGENT}}/probe",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy patch anon",
+    "method": "PATCH",
+    "path": "/api/agents/proxy/{{AGENT}}/probe",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy delete",
+    "method": "DELETE",
+    "path": "/api/agents/proxy/{{AGENT}}/probe",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "method": "DELETE",
+      "service": "agent-api"
+    }
+  },
+  {
+    "name": "proxy delete no csrf",
+    "method": "DELETE",
+    "path": "/api/agents/proxy/{{AGENT}}/probe",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy delete anon",
+    "method": "DELETE",
+    "path": "/api/agents/proxy/{{AGENT}}/probe",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy delete apikey",
+    "method": "DELETE",
+    "path": "/api/agents/proxy/{{AGENT}}/probe",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "method": "DELETE",
+      "service": "agent-api"
+    }
+  },
+  {
+    "name": "proxy configs post",
+    "method": "POST",
+    "path": "/api/agents/proxy/{{AGENT}}/configs",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "proxy static restart",
+    "method": "POST",
+    "path": "/api/agents/proxy/{{AGENT}}/static/restart",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "restarted": true
+    }
+  },
+  {
+    "name": "proxy keys get session",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/keys",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "keys": [
+        {
+          "id": "k1",
+          "name": "contract",
+          "preview": "tma_...0001"
+        }
+      ]
+    }
+  },
+  {
+    "name": "proxy keys get apikey",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/keys",
+    "as": "apikey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "error": "API keys cannot manage agent keys. Use the web interface.",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy keys post apikey",
+    "method": "POST",
+    "path": "/api/agents/proxy/{{AGENT}}/keys",
+    "as": "apikey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "error": "API keys cannot manage agent keys. Use the web interface.",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy keys post no confirm",
+    "method": "POST",
+    "path": "/api/agents/proxy/{{AGENT}}/keys",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_required",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "Enter your password to confirm this action.",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy keys post wrong confirm",
+    "method": "POST",
+    "path": "/api/agents/proxy/{{AGENT}}/keys",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_invalid",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "The password or two-factor code is incorrect.",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy keys post confirmed",
+    "method": "POST",
+    "path": "/api/agents/proxy/{{AGENT}}/keys",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "id": "k2",
+      "ok": true
+    }
+  },
+  {
+    "name": "proxy keys delete apikey",
+    "method": "DELETE",
+    "path": "/api/agents/proxy/{{AGENT}}/keys/k1",
+    "as": "apikey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "error": "API keys cannot manage agent keys. Use the web interface.",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy keys upper apikey",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/KEYS",
+    "as": "apikey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "error": "API keys cannot manage agent keys. Use the web interface.",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy keys encoded apikey",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/%6beys",
+    "as": "apikey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "error": "API keys cannot manage agent keys. Use the web interface.",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy keys double encoded apikey",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/%256beys",
+    "as": "apikey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "error": "API keys cannot manage agent keys. Use the web interface.",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy keys dotted apikey",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/x/../keys",
+    "as": "apikey",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid agent path",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy keys dot segment apikey",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/./keys",
+    "as": "apikey",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid agent path",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy keys encoded dots apikey",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/x/%2e%2e/keys",
+    "as": "apikey",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid agent path",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy keys double slash apikey",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}//keys",
+    "as": "apikey",
+    "status": 308,
+    "type": "text/html",
+    "location": "http://{{TARGET}}/api/agents/proxy/{{AGENT}}/keys"
+  },
+  {
+    "name": "proxy keys encoded slash apikey",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/x%2f..%2fkeys",
+    "as": "apikey",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid agent path",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy keys semicolon apikey",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/keys;x=1",
+    "as": "apikey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "error": "API keys cannot manage agent keys. Use the web interface.",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy keys backslash apikey",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/x%5c..%5ckeys",
+    "as": "apikey",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid agent path",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy keys trailing slash apikey",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/keys/",
+    "as": "apikey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "error": "API keys cannot manage agent keys. Use the web interface.",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy keys tab apikey",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/ke%09ys",
+    "as": "apikey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "error": "API keys cannot manage agent keys. Use the web interface.",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy double encoded dotdot",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/%252e%252e/probe",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid agent path",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxy double slash",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}//probe",
+    "as": "session",
+    "status": 308,
+    "type": "text/html",
+    "location": "http://{{TARGET}}/api/agents/proxy/{{AGENT}}/probe"
+  },
+  {
+    "name": "proxy absolute url path",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/http://10.0.0.1/x",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "the agent answered HTTP 404",
+      "ok": false
+    }
+  },
+  {
+    "name": "rotate anon",
+    "method": "POST",
+    "path": "/api/agents/{{AGENT}}/rotate-key",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "rotate badkey",
+    "method": "POST",
+    "path": "/api/agents/{{AGENT}}/rotate-key",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "rotate no csrf",
+    "method": "POST",
+    "path": "/api/agents/{{AGENT}}/rotate-key",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "rotate not found",
+    "method": "POST",
+    "path": "/api/agents/nope/rotate-key",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Agent not found"
+    }
+  },
+  {
+    "name": "rotate no confirm",
+    "method": "POST",
+    "path": "/api/agents/{{AGENT}}/rotate-key",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_required",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "Enter your password to confirm this action.",
+      "ok": false
+    }
+  },
+  {
+    "name": "rotate wrong confirm",
+    "method": "POST",
+    "path": "/api/agents/{{AGENT}}/rotate-key",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_invalid",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "The password or two-factor code is incorrect.",
+      "ok": false
+    }
+  },
+  {
+    "name": "rotate session",
+    "method": "POST",
+    "path": "/api/agents/{{AGENT}}/rotate-key",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "agent": {
+        "access_log_path": "",
+        "acme_json_path": "",
+        "acme_writable": false,
+        "api_key": "***",
+        "api_key_raw": "{{AGENTKEY2}}",
+        "backup_dir": "",
+        "backup_keep_count": "",
+        "cert_resolver": "letsencrypt, agentle",
+        "config_path": "/app/config",
+        "created_at": "{{IGNORED}}",
+        "crowdsec_api_key": "***",
+        "crowdsec_ca_cert": "",
+        "crowdsec_client_cert": "",
+        "crowdsec_client_key": "",
+        "crowdsec_lapi_url": "",
+        "crowdsec_machine_id": "",
+        "crowdsec_machine_password": "",
+        "docker_host": "",
+        "domains": [
+          "a.example.com",
+          "b.example.com"
+        ],
+        "git_backup_auto_push": true,
+        "git_backup_branch": "main",
+        "git_backup_commit_message": "traefik-manager: {action} at {timestamp}",
+        "git_backup_enabled": false,
+        "git_backup_repo": "",
+        "git_backup_token": "***",
+        "git_backup_username": "",
+        "git_host_backup": false,
+        "git_host_branch": "",
+        "id": "{{AGENT}}",
+        "install_method": "manual",
+        "name": "edge",
+        "plugins_dir": "",
+        "provider_tabs_seen": [],
+        "restart_method": "",
+        "signal_file_path": "",
+        "static_config_path": "",
+        "tma_port": "",
+        "tma_rate_limit": "",
+        "traefik_api_password": "",
+        "traefik_api_url": "http://traefik:8080",
+        "traefik_api_user": "",
+        "traefik_container": "traefik",
+        "traefik_insecure_skip_verify": false,
+        "url": "http://{{STUB}}/_/agent",
+        "visible_tabs": {
+          "certs": true,
+          "crowdsec": false
+        }
+      },
+      "ok": true
+    }
+  },
+  {
+    "name": "rotate apikey without confirmation",
+    "method": "POST",
+    "path": "/api/agents/{{DEAD}}/rotate-key",
+    "as": "apikey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_required",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "Enter your password to confirm this action.",
+      "ok": false
+    }
+  },
+  {
+    "name": "rotate apikey",
+    "method": "POST",
+    "path": "/api/agents/{{DEAD}}/rotate-key",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "agent": {
+        "access_log_path": "",
+        "acme_json_path": "",
+        "acme_writable": false,
+        "api_key": "***",
+        "api_key_raw": "{{DEADKEY2}}",
+        "backup_dir": "",
+        "backup_keep_count": "",
+        "cert_resolver": "",
+        "config_path": "/app/config",
+        "created_at": "{{IGNORED}}",
+        "crowdsec_api_key": "",
+        "crowdsec_ca_cert": "",
+        "crowdsec_client_cert": "",
+        "crowdsec_client_key": "",
+        "crowdsec_lapi_url": "",
+        "crowdsec_machine_id": "",
+        "crowdsec_machine_password": "",
+        "docker_host": "",
+        "domains": [],
+        "git_backup_auto_push": true,
+        "git_backup_branch": "main",
+        "git_backup_commit_message": "traefik-manager: {action} at {timestamp}",
+        "git_backup_enabled": false,
+        "git_backup_repo": "",
+        "git_backup_token": "",
+        "git_backup_username": "",
+        "git_host_backup": false,
+        "git_host_branch": "",
+        "id": "{{DEAD}}",
+        "install_method": "manual",
+        "name": "dead",
+        "plugins_dir": "",
+        "provider_tabs_seen": [],
+        "restart_method": "",
+        "signal_file_path": "",
+        "static_config_path": "",
+        "tma_port": "",
+        "tma_rate_limit": "",
+        "traefik_api_password": "",
+        "traefik_api_url": "http://traefik:8080",
+        "traefik_api_user": "",
+        "traefik_container": "traefik",
+        "traefik_insecure_skip_verify": false,
+        "url": "http://127.0.0.1:2",
+        "visible_tabs": {}
+      },
+      "ok": true
+    }
+  },
+  {
+    "name": "delete anon",
+    "method": "DELETE",
+    "path": "/api/agents/{{AGENT}}",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "delete badkey",
+    "method": "DELETE",
+    "path": "/api/agents/{{AGENT}}",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "delete no csrf",
+    "method": "DELETE",
+    "path": "/api/agents/{{AGENT}}",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "delete no confirm",
+    "method": "DELETE",
+    "path": "/api/agents/{{AGENT}}",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_required",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "Enter your password to confirm this action.",
+      "ok": false
+    }
+  },
+  {
+    "name": "delete wrong confirm",
+    "method": "DELETE",
+    "path": "/api/agents/{{AGENT}}",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_invalid",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "The password or two-factor code is incorrect.",
+      "ok": false
+    }
+  },
+  {
+    "name": "delete session",
+    "method": "DELETE",
+    "path": "/api/agents/{{AGENT}}",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "delete missing id",
+    "method": "DELETE",
+    "path": "/api/agents/nope",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "delete apikey without confirmation",
+    "method": "DELETE",
+    "path": "/api/agents/{{DEAD}}",
+    "as": "apikey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_required",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": false,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "Enter your password to confirm this action.",
+      "ok": false
+    }
+  },
+  {
+    "name": "delete apikey",
+    "method": "DELETE",
+    "path": "/api/agents/{{DEAD}}",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/agents.yml": "{\n  \"agents\": []\n}\n"
+    }
+  },
+  {
+    "name": "list after delete",
+    "method": "GET",
+    "path": "/api/agents",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "agents": []
+    }
+  },
+  {
+    "name": "proxy after delete",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/probe",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Agent not found"
+    }
+  }
+]

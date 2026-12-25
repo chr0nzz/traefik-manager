@@ -1,0 +1,1615 @@
+{
+ "read": {
+  "steps": [
+   {
+    "do": "GET /api/routes/web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configFile": "dynamic.yml",
+     "fingerprints": {
+      "dynamic.yml": "9e50b666cd911d23"
+     },
+     "origins": {},
+     "proto": "http",
+     "raw": "http:\n    routers:\n        web:\n            entryPoints:\n                - websecure\n            rule: Host(`web.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.5:80\n",
+     "warnings": []
+    }
+   },
+   {
+    "do": "GET /api/routes/dynamic.yml::web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configFile": "dynamic.yml",
+     "fingerprints": {
+      "dynamic.yml": "9e50b666cd911d23"
+     },
+     "origins": {},
+     "proto": "http",
+     "raw": "http:\n    routers:\n        web:\n            entryPoints:\n                - websecure\n            rule: Host(`web.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.5:80\n",
+     "warnings": []
+    }
+   },
+   {
+    "do": "GET /api/routes/dynamic.yml%3A%3Aweb/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configFile": "dynamic.yml",
+     "fingerprints": {
+      "dynamic.yml": "9e50b666cd911d23"
+     },
+     "origins": {},
+     "proto": "http",
+     "raw": "http:\n    routers:\n        web:\n            entryPoints:\n                - websecure\n            rule: Host(`web.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.5:80\n",
+     "warnings": []
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "read a router that is no map": {
+  "steps": [
+   {
+    "do": "GET /api/routes/web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configFile": "dynamic.yml",
+     "fingerprints": {
+      "dynamic.yml": "be0474242ec76d83"
+     },
+     "origins": {},
+     "proto": "http",
+     "raw": "http:\n    routers:\n        web: text\n",
+     "warnings": []
+    }
+   },
+   {
+    "do": "GET /api/routes/empty/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configFile": "dynamic.yml",
+     "fingerprints": {
+      "dynamic.yml": "be0474242ec76d83"
+     },
+     "origins": {},
+     "proto": "http",
+     "raw": "http:\n    routers:\n        empty: null\n",
+     "warnings": []
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "read a store as a config file": {
+  "steps": [
+   {
+    "do": "GET /api/routes/acme.json::web/raw",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "route_not_found",
+     "error": "Route not found",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "read bad file names": {
+  "steps": [
+   {
+    "do": "GET /api/routes/..%2Fconfig%2Fdynamic.yml::web/raw",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_config_file",
+     "error": "invalid config file",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/routes/..::web/raw",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_config_file",
+     "error": "invalid config file",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/routes/sub%2Fx.yml::web/raw",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_config_file",
+     "error": "invalid config file",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/routes/x%00::web/raw",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_config_file",
+     "error": "invalid config file",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "read beside broken and unreadable files": {
+  "steps": [
+   {
+    "do": "GET /api/routes/web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configFile": "dynamic.yml",
+     "fingerprints": {
+      "dynamic.yml": "9e50b666cd911d23"
+     },
+     "origins": {},
+     "proto": "http",
+     "raw": "http:\n    routers:\n        web:\n            entryPoints:\n                - websecure\n            rule: Host(`web.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.5:80\n",
+     "warnings": []
+    }
+   },
+   {
+    "do": "GET /api/routes/a.yml::web/raw",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "route_not_found",
+     "error": "Route not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/routes/b.yml::web/raw",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "route_not_found",
+     "error": "Route not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/routes/c.yml::web/raw",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "route_not_found",
+     "error": "Route not found",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "read one file": {
+  "steps": [
+   {
+    "do": "GET /api/routes/web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configFile": "routes.yml",
+     "fingerprints": {
+      "routes.yml": "9e50b666cd911d23"
+     },
+     "origins": {},
+     "proto": "http",
+     "raw": "http:\n    routers:\n        web:\n            entryPoints:\n                - websecure\n            rule: Host(`web.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.5:80\n",
+     "warnings": []
+    }
+   },
+   {
+    "do": "GET /api/routes/routes.yml::web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configFile": "routes.yml",
+     "fingerprints": {
+      "routes.yml": "9e50b666cd911d23"
+     },
+     "origins": {},
+     "proto": "http",
+     "raw": "http:\n    routers:\n        web:\n            entryPoints:\n                - websecure\n            rule: Host(`web.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.5:80\n",
+     "warnings": []
+    }
+   },
+   {
+    "do": "GET /api/routes/dynamic.yml::other/raw",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "single_config_file",
+     "error": "this agent manages only routes.yml, no other file can be used",
+     "ok": false,
+     "params": {
+      "file": "routes.yml"
+     }
+    }
+   },
+   {
+    "do": "GET /api/routes/other/raw",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "route_not_found",
+     "error": "Route not found",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "read templates": {
+  "steps": [
+   {
+    "do": "GET /api/routes/web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configFile": "dynamic.yml",
+     "fingerprints": {
+      "dynamic.yml": "62377c5a91e7b74e"
+     },
+     "origins": {},
+     "proto": "http",
+     "raw": "http:\n    routers:\n        web:\n            entryPoints:\n                - websecure\n            rule: Host(`{{ env \"NAME\" }}.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.5:80\n",
+     "warnings": []
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "read what is not there": {
+  "steps": [
+   {
+    "do": "GET /api/routes/none/raw",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "route_not_found",
+     "error": "Route not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/routes/other.yml::web/raw",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "route_not_found",
+     "error": "Route not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/routes/dynamic.yml::/raw",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "route_not_found",
+     "error": "Route not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/routes/::web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configFile": "dynamic.yml",
+     "fingerprints": {
+      "dynamic.yml": "9e50b666cd911d23"
+     },
+     "origins": {},
+     "proto": "http",
+     "raw": "http:\n    routers:\n        web:\n            entryPoints:\n                - websecure\n            rule: Host(`web.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.5:80\n",
+     "warnings": []
+    }
+   },
+   {
+    "do": "GET /api/routes/a/b/raw",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "route_not_found",
+     "error": "Route not found",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "read with everything it uses": {
+  "steps": [
+   {
+    "do": "GET /api/routes/web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configFile": "dynamic.yml",
+     "fingerprints": {
+      "dynamic.yml": "70425e1a5f5c448e",
+      "shared.yml": "74fe59586dd2a37f"
+     },
+     "origins": {
+      "http": {
+       "middlewares": {
+        "auth": "shared.yml",
+        "chain": "shared.yml",
+        "local": "dynamic.yml"
+       },
+       "serversTransports": {
+        "relaxed": "shared.yml"
+       }
+      },
+      "tls": {
+       "options": {
+        "strict": "shared.yml"
+       }
+      }
+     },
+     "proto": "http",
+     "raw": "http:\n    middlewares:\n        auth:\n            basicAuth:\n                users:\n                    - someone:$apr1$made$up\n        chain:\n            chain:\n                middlewares:\n                    - auth\n                    - nowhere\n        local:\n            headers:\n                customRequestHeaders:\n                    X-Test: \"yes\"\n    routers:\n        web:\n            middlewares:\n                - auth\n                - local\n                - remote@docker\n                - chain@file\n            rule: Host(`web.example.test`)\n            service: web\n            tls:\n                options: strict\n    serversTransports:\n        relaxed:\n            insecureSkipVerify: true\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.5:80\n                serversTransport: relaxed\ntls:\n    options:\n        strict:\n            minVersion: VersionTLS13\n",
+     "warnings": [
+      {
+       "file": "shared.yml",
+       "kind": "middlewares",
+       "missing": "nowhere",
+       "name": "chain"
+      }
+     ]
+    }
+   },
+   {
+    "do": "GET /api/routes/second/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configFile": "dynamic.yml",
+     "fingerprints": {
+      "dynamic.yml": "70425e1a5f5c448e",
+      "shared.yml": "74fe59586dd2a37f"
+     },
+     "origins": {
+      "http": {
+       "serversTransports": {
+        "relaxed": "shared.yml"
+       }
+      }
+     },
+     "proto": "http",
+     "raw": "http:\n    routers:\n        second:\n            rule: Host(`second.example.test`)\n            service: web\n    serversTransports:\n        relaxed:\n            insecureSkipVerify: true\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.5:80\n                serversTransport: relaxed\n",
+     "warnings": []
+    }
+   },
+   {
+    "do": "GET /api/routes/db/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configFile": "dynamic.yml",
+     "fingerprints": {
+      "dynamic.yml": "70425e1a5f5c448e"
+     },
+     "origins": {},
+     "proto": "tcp",
+     "raw": "tcp:\n    routers:\n        db:\n            rule: HostSNI(`*`)\n            service: db\n    services:\n        db:\n            loadBalancer:\n                servers:\n                    - address: 10.0.0.7:5432\n",
+     "warnings": []
+    }
+   },
+   {
+    "do": "GET /api/routes/dns/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configFile": "dynamic.yml",
+     "fingerprints": {
+      "dynamic.yml": "70425e1a5f5c448e"
+     },
+     "origins": {},
+     "proto": "udp",
+     "raw": "udp:\n    routers:\n        dns:\n            service: dns\n    services:\n        dns:\n            loadBalancer:\n                servers:\n                    - address: 10.0.0.8:53\n",
+     "warnings": []
+    }
+   },
+   {
+    "do": "GET /api/routes/third/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configFile": "shared.yml",
+     "fingerprints": {
+      "shared.yml": "74fe59586dd2a37f"
+     },
+     "origins": {
+      "http": {
+       "middlewares": {
+        "auth": "shared.yml"
+       }
+      }
+     },
+     "proto": "http",
+     "raw": "http:\n    middlewares:\n        auth:\n            basicAuth:\n                users:\n                    - someone:$apr1$made$up\n    routers:\n        third:\n            middlewares:\n                - auth\n            rule: Host(`third.example.test`)\n            service: third\n    services:\n        third:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.9:80\n",
+     "warnings": []
+    }
+   },
+   {
+    "do": "GET /api/routes/shared.yml::third/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configFile": "shared.yml",
+     "fingerprints": {
+      "shared.yml": "74fe59586dd2a37f"
+     },
+     "origins": {
+      "http": {
+       "middlewares": {
+        "auth": "shared.yml"
+       }
+      }
+     },
+     "proto": "http",
+     "raw": "http:\n    middlewares:\n        auth:\n            basicAuth:\n                users:\n                    - someone:$apr1$made$up\n    routers:\n        third:\n            middlewares:\n                - auth\n            rule: Host(`third.example.test`)\n            service: third\n    services:\n        third:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.9:80\n",
+     "warnings": []
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "read without a config folder": {
+  "steps": [
+   {
+    "do": "GET /api/routes/web/raw",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "route_not_found",
+     "error": "Route not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/routes/dynamic.yml::web/raw",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "config_path_not_found",
+     "error": "config path not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/routes/none::web/raw",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "route_not_found",
+     "error": "Route not found",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "save": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "GET /api/routes/web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configFile": "dynamic.yml",
+     "fingerprints": {
+      "dynamic.yml": "7658232775709a3d"
+     },
+     "origins": {},
+     "proto": "http",
+     "raw": "http:\n    routers:\n        web:\n            rule: Host(`changed.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.99:80\n",
+     "warnings": []
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 http:\n    routers:\n        web:\n            rule: Host(`changed.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.99:80\n"
+  }
+ },
+ "save a new name": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "GET /api/routes/web/raw",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "route_not_found",
+     "error": "Route not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/routes/fresh/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configFile": "dynamic.yml",
+     "fingerprints": {
+      "dynamic.yml": "8619c58f4b76d516"
+     },
+     "origins": {},
+     "proto": "http",
+     "raw": "http:\n    routers:\n        fresh:\n            rule: Host(`web.example.test`)\n            service: fresh\n    services:\n        fresh:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.99:80\n",
+     "warnings": []
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 http:\n    routers:\n        fresh:\n            rule: Host(`web.example.test`)\n            service: fresh\n    services:\n        fresh:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.99:80\n"
+  }
+ },
+ "save a private file": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 http:\n    routers:\n        web:\n            rule: Host(`changed.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.99:80\n"
+  }
+ },
+ "save a renamed copy": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": false,
+     "renamedCopy": {
+      "file": "shared.yml",
+      "from": "auth",
+      "kind": "middlewares",
+      "to": "copy",
+      "usedBy": {
+       "count": 1,
+       "routes": [
+        "third"
+       ]
+      }
+     }
+    }
+   },
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 http:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      middlewares: [auth]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.99:80\n",
+   "config/dynamic.yml": "0644 http:\n    middlewares:\n        copy:\n            basicAuth:\n                users:\n                    - someone:$apr1$made$up\n    routers:\n        web:\n            middlewares:\n                - copy\n            rule: Host(`web.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.99:80\n"
+  }
+ },
+ "save a renamed shared part": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "shared_definition_renamed",
+     "error": "renaming auth here would leave it behind in shared.yml",
+     "ok": false,
+     "params": {
+      "file": "shared.yml",
+      "name": "auth"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "save an unknown middleware": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "middleware_not_defined",
+     "error": "The middleware nowhere is not defined anywhere. Create it first, or correct the name.",
+     "ok": false,
+     "params": {
+      "name": "nowhere"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "save an unknown route": {
+  "steps": [
+   {
+    "do": "POST /api/routes/none/raw",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "route_not_found",
+     "error": "Route not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/routes/dynamic.yml::none/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 http:\n    routers:\n        none:\n            rule: Host(`none.example.test`)\n            service: none\n        web:\n            entryPoints:\n                - websecure\n            rule: Host(`web.example.test`)\n            service: web\n    services:\n        none:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.99:80\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.5:80\n"
+  }
+ },
+ "save an unknown service": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "service_not_defined",
+     "error": "The service nowhere is not defined anywhere. Create it first, or correct the name.",
+     "ok": false,
+     "params": {
+      "name": "nowhere"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "save an unknown transport": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "transport_not_defined",
+     "error": "The serversTransport nowhere is not defined anywhere. Create it first, or correct the name.",
+     "ok": false,
+     "params": {
+      "name": "nowhere"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "save bad bodies": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_body",
+     "error": "invalid request body",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_body",
+     "error": "invalid request body",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_body",
+     "error": "invalid request body",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_body",
+     "error": "invalid request body",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_body",
+     "error": "invalid request body",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "save bad file names": {
+  "steps": [
+   {
+    "do": "POST /api/routes/..%2Fx.yml::web/raw",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_config_file",
+     "error": "invalid config file",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/routes/..::web/raw",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_config_file",
+     "error": "invalid config file",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "save by file": {
+  "steps": [
+   {
+    "do": "POST /api/routes/b.yml::other/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/b.yml.<time 1>.bak": "0644 http:\n  routers:\n    other:\n      rule: Host(`other.example.test`)\n      service: other\n  services:\n    other:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.6:80\n",
+   "config/b.yml": "0644 http:\n    routers:\n        other:\n            rule: Host(`changed.example.test`)\n            service: other\n    services:\n        other:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.99:80\n"
+  }
+ },
+ "save drops comments and sorts": {
+  "steps": [
+   {
+    "do": "POST /api/routes/db/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # the example with everything a route can use\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`) # the rule\n      service: web\n      middlewares: [auth, local, remote@docker, chain@file]\n      tls:\n        options: strict\n    second:\n      rule: Host(`second.example.test`)\n      service: web\n  services:\n    web:\n      loadBalancer:\n        serversTransport: relaxed\n        servers:\n          - url: \"http://10.0.0.5:80\"\n  middlewares:\n    local:\n      headers:\n        customRequestHeaders:\n          X-Test: \"yes\"\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`*`)\n      service: db\n  services:\n    db:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.7:5432\nudp:\n  routers:\n    dns:\n      service: dns\n  services:\n    dns:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.8:53\n",
+   "config/dynamic.yml": "0644 http:\n    middlewares:\n        local:\n            headers:\n                customRequestHeaders:\n                    X-Test: \"yes\"\n    routers:\n        second:\n            rule: Host(`second.example.test`)\n            service: web\n        web:\n            middlewares:\n                - auth\n                - local\n                - remote@docker\n                - chain@file\n            rule: Host(`web.example.test`)\n            service: web\n            tls:\n                options: strict\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.5:80\n                serversTransport: relaxed\ntcp:\n    routers:\n        db:\n            rule: HostSNI(`*`)\n            service: db\n    services:\n        db:\n            loadBalancer:\n                servers:\n                    - address: 10.0.0.70:5432\nudp:\n    routers:\n        dns:\n            service: dns\n    services:\n        dns:\n            loadBalancer:\n                servers:\n                    - address: 10.0.0.8:53\n"
+  }
+ },
+ "save into a broken file": {
+  "steps": [
+   {
+    "do": "POST /api/routes/dynamic.yml::web/raw",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_yaml",
+     "error": "invalid YAML: yaml: line 1: did not find expected node content",
+     "ok": false,
+     "params": {
+      "detail": "yaml: line 1: did not find expected node content"
+     }
+    }
+   },
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "route_not_found",
+     "error": "Route not found",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "save into a new file": {
+  "steps": [
+   {
+    "do": "POST /api/routes/new.yml::web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "config/new.yml": "0644 http:\n    routers:\n        web:\n            rule: Host(`changed.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.99:80\n"
+  }
+ },
+ "save into a read-only folder": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "write_failed",
+     "error": "write failed: open <D>/config/dynamic.yml.tmp-<n>: permission denied",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/config/dynamic.yml.tmp-<n>: permission denied"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n"
+  },
+  "events": [
+   "storage: Dynamic config at <D>/config is not writable (open <D>/config/.tma-write-probe.<pid>: permission denied)"
+  ]
+ },
+ "save into a script": {
+  "steps": [
+   {
+    "do": "POST /api/routes/evil.sh::web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "config/evil.sh": "0644 http:\n    routers:\n        web:\n            rule: Host(`changed.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.99:80\n"
+  }
+ },
+ "save into a store": {
+  "steps": [
+   {
+    "do": "POST /api/routes/acme.json::web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/acme.json.<time 1>.bak": "0644 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"app.example.test\",\"sans\":[\"www.app.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}",
+   "config/acme.json": "0644 http:\n    routers:\n        web:\n            rule: Host(`changed.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.99:80\nletsencrypt:\n    Account:\n        Email: someone@example.test\n        PrivateKey: bWFkZSB1cA==\n    Certificates:\n        - Store: default\n          certificate: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\n          domain:\n            main: app.example.test\n            sans:\n                - www.app.example.test\n          key: bWFkZSB1cA==\n"
+  }
+ },
+ "save into an empty file": {
+  "steps": [
+   {
+    "do": "POST /api/routes/dynamic.yml::web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 ",
+   "config/dynamic.yml": "0644 http:\n    routers:\n        web:\n            rule: Host(`changed.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.99:80\n"
+  }
+ },
+ "save into an unreadable file": {
+  "steps": [
+   {
+    "do": "POST /api/routes/dynamic.yml::web/raw",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "config_file_unreadable",
+     "error": "cannot read config file",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "route_not_found",
+     "error": "Route not found",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "save invalid YAML": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_yaml",
+     "error": "invalid YAML: yaml: line 1: did not find expected node content",
+     "ok": false,
+     "params": {
+      "detail": "yaml: line 1: did not find expected node content"
+     }
+    }
+   },
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_yaml",
+     "error": "invalid YAML: yaml: unmarshal errors:\n  line 1: cannot unmarshal !!seq into map[string]interface {}",
+     "ok": false,
+     "params": {
+      "detail": "yaml: unmarshal errors:\n  line 1: cannot unmarshal !!seq into map[string]interface {}"
+     }
+    }
+   },
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_yaml",
+     "error": "invalid YAML: yaml: unmarshal errors:\n  line 1: cannot unmarshal !!str `text` into map[string]interface {}",
+     "ok": false,
+     "params": {
+      "detail": "yaml: unmarshal errors:\n  line 1: cannot unmarshal !!str `text` into map[string]interface {}"
+     }
+    }
+   },
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_yaml",
+     "error": "invalid YAML: yaml: unmarshal errors:\n  line 2: mapping key \"a\" already defined at line 1",
+     "ok": false,
+     "params": {
+      "detail": "yaml: unmarshal errors:\n  line 2: mapping key \"a\" already defined at line 1"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "save names of other providers": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 http:\n    routers:\n        web:\n            middlewares:\n                - some@docker\n            rule: Host(`web.example.test`)\n            service: api@internal\n    services: {}\n"
+  }
+ },
+ "save one file": {
+  "steps": [
+   {
+    "do": "POST /api/routes/dynamic.yml::web/raw",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "single_config_file",
+     "error": "this agent manages only routes.yml, no other file can be used",
+     "ok": false,
+     "params": {
+      "file": "routes.yml"
+     }
+    }
+   },
+   {
+    "do": "POST /api/routes/routes.yml::web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/routes.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/routes.yml": "0644 http:\n    routers:\n        web:\n            rule: Host(`changed.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.99:80\n"
+  }
+ },
+ "save only a comment": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 http:\n    routers: {}\n    services: {}\n"
+  }
+ },
+ "save onto a taken name": {
+  "steps": [
+   {
+    "do": "POST /api/routes/second/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # the example with everything a route can use\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`) # the rule\n      service: web\n      middlewares: [auth, local, remote@docker, chain@file]\n      tls:\n        options: strict\n    second:\n      rule: Host(`second.example.test`)\n      service: web\n  services:\n    web:\n      loadBalancer:\n        serversTransport: relaxed\n        servers:\n          - url: \"http://10.0.0.5:80\"\n  middlewares:\n    local:\n      headers:\n        customRequestHeaders:\n          X-Test: \"yes\"\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`*`)\n      service: db\n  services:\n    db:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.7:5432\nudp:\n  routers:\n    dns:\n      service: dns\n  services:\n    dns:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.8:53\n",
+   "config/dynamic.yml": "0644 http:\n    middlewares:\n        local:\n            headers:\n                customRequestHeaders:\n                    X-Test: \"yes\"\n    routers:\n        web:\n            rule: Host(`taken.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.99:80\ntcp:\n    routers:\n        db:\n            rule: HostSNI(`*`)\n            service: db\n    services:\n        db:\n            loadBalancer:\n                servers:\n                    - address: 10.0.0.7:5432\nudp:\n    routers:\n        dns:\n            service: dns\n    services:\n        dns:\n            loadBalancer:\n                servers:\n                    - address: 10.0.0.8:53\n"
+  }
+ },
+ "save templates": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://{{ env \"IP\" }}:80\n",
+   "config/dynamic.yml": "0644 http:\n    routers:\n        web:\n            rule: Host(`{{ env \"NAME\" }}.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: 'http://{{ env \"IP\" }}:80'\n"
+  }
+ },
+ "save through a link": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 http:\n    routers:\n        web:\n            rule: Host(`changed.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.99:80\n"
+  }
+ },
+ "save unknown TLS options": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "tls_options_not_defined",
+     "error": "The TLS options nowhere are not defined anywhere. Create them first, or correct the name.",
+     "ok": false,
+     "params": {
+      "name": "nowhere"
+     }
+    }
+   },
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 http:\n    routers:\n        web:\n            rule: Host(`web.example.test`)\n            service: web\n            tls:\n                options: default\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.99:80\n"
+  }
+ },
+ "save when the shared file changed": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "shared_file_changed",
+     "error": "shared.yml changed on disk since this editor opened",
+     "ok": false,
+     "params": {
+      "file": "shared.yml"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "save when the shared file is read-only": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "shared_definition_read_only",
+     "error": "auth is defined in shared.yml, which is read-only here",
+     "ok": false,
+     "params": {
+      "file": "shared.yml",
+      "name": "auth"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "save with a changed shared part": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "needsConfirm": true,
+     "ok": false,
+     "sharedChanges": [
+      {
+       "file": "shared.yml",
+       "kind": "middlewares",
+       "name": "auth",
+       "usedBy": {
+        "count": 2,
+        "routes": [
+         "third",
+         "web"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 http:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      middlewares: [auth]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.99:80\n",
+   "backups/backups/shared.yml.<time 1>.bak": "0644 # shared parts\nhttp:\n  routers:\n    third:\n      rule: Host(`third.example.test`)\n      service: third\n      middlewares: [auth]\n  services:\n    third:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.9:80\n  middlewares:\n    auth:\n      basicAuth:\n        users: [\"someone:$apr1$made$up\"]\n    chain:\n      chain:\n        middlewares: [auth, nowhere]\n  serversTransports:\n    relaxed:\n      insecureSkipVerify: true\ntls:\n  options:\n    strict:\n      minVersion: VersionTLS13\n",
+   "config/dynamic.yml": "0644 http:\n    routers:\n        web:\n            middlewares:\n                - auth\n            rule: Host(`web.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.99:80\n",
+   "config/shared.yml": "0644 http:\n    middlewares:\n        auth:\n            basicAuth:\n                users:\n                    - other:$apr1$made$up\n        chain:\n            chain:\n                middlewares:\n                    - auth\n                    - nowhere\n    routers:\n        third:\n            middlewares:\n                - auth\n            rule: Host(`third.example.test`)\n            service: third\n    serversTransports:\n        relaxed:\n            insecureSkipVerify: true\n    services:\n        third:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.9:80\ntls:\n    options:\n        strict:\n            minVersion: VersionTLS13\n"
+  }
+ },
+ "save with an unchanged shared part": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 http:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      middlewares: [auth]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.99:80\n",
+   "config/dynamic.yml": "0644 http:\n    routers:\n        web:\n            middlewares:\n                - auth\n            rule: Host(`web.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.99:80\n"
+  }
+ },
+ "save with several changed shared parts": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "needsConfirm": true,
+     "ok": false,
+     "sharedChanges": [
+      {
+       "file": "shared.yml",
+       "kind": "middlewares",
+       "name": "auth",
+       "usedBy": {
+        "count": 2,
+        "routes": [
+         "third",
+         "web"
+        ]
+       }
+      },
+      {
+       "file": "shared.yml",
+       "kind": "options",
+       "name": "strict",
+       "usedBy": {
+        "count": 1,
+        "routes": [
+         "web"
+        ]
+       }
+      },
+      {
+       "file": "shared.yml",
+       "kind": "serversTransports",
+       "name": "relaxed",
+       "usedBy": {
+        "count": 2,
+        "routes": [
+         "second",
+         "web"
+        ]
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "save without a backup": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "backup_failed_nothing_written",
+     "error": "backup failed, nothing was written: mkdir <D>/backups/backups: not a directory",
+     "ok": false,
+     "params": {
+      "detail": "mkdir <D>/backups/backups: not a directory"
+     }
+    }
+   }
+  ],
+  "events": [
+   "backup: pre-write backup of <D>/config/dynamic.yml failed: mkdir <D>/backups/backups: not a directory"
+  ]
+ },
+ "save without the service another route uses": {
+  "steps": [
+   {
+    "do": "POST /api/routes/second/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # the example with everything a route can use\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`) # the rule\n      service: web\n      middlewares: [auth, local, remote@docker, chain@file]\n      tls:\n        options: strict\n    second:\n      rule: Host(`second.example.test`)\n      service: web\n  services:\n    web:\n      loadBalancer:\n        serversTransport: relaxed\n        servers:\n          - url: \"http://10.0.0.5:80\"\n  middlewares:\n    local:\n      headers:\n        customRequestHeaders:\n          X-Test: \"yes\"\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`*`)\n      service: db\n  services:\n    db:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.7:5432\nudp:\n  routers:\n    dns:\n      service: dns\n  services:\n    dns:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.8:53\n",
+   "config/dynamic.yml": "0644 http:\n    middlewares:\n        local:\n            headers:\n                customRequestHeaders:\n                    X-Test: \"yes\"\n    routers:\n        second:\n            rule: Host(`changed.example.test`)\n            service: third\n        web:\n            middlewares:\n                - auth\n                - local\n                - remote@docker\n                - chain@file\n            rule: Host(`web.example.test`)\n            service: web\n            tls:\n                options: strict\n    services: {}\ntcp:\n    routers:\n        db:\n            rule: HostSNI(`*`)\n            service: db\n    services:\n        db:\n            loadBalancer:\n                servers:\n                    - address: 10.0.0.7:5432\nudp:\n    routers:\n        dns:\n            service: dns\n    services:\n        dns:\n            loadBalancer:\n                servers:\n                    - address: 10.0.0.8:53\n"
+  }
+ }
+}

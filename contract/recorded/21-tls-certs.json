@@ -1,0 +1,726 @@
+[
+  {
+    "name": "tls list anon refused",
+    "method": "GET",
+    "path": "/api/tls-options",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "tls list badkey refused",
+    "method": "GET",
+    "path": "/api/tls-options",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "tls list",
+    "method": "GET",
+    "path": "/api/tls-options",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": [
+      {
+        "alpnProtocols": [],
+        "cipherSuites": [],
+        "clientAuthCAs": [],
+        "clientAuthType": "",
+        "configFile": "",
+        "configFilePath": "{{TMP}}/config/dynamic.yml",
+        "curvePreferences": [],
+        "maxVersion": "",
+        "minVersion": "VersionTLS13",
+        "name": "modern",
+        "sniStrict": false,
+        "yaml": "tls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+      }
+    ]
+  },
+  {
+    "name": "tls list via apikey",
+    "method": "GET",
+    "path": "/api/tls-options",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": [
+      {
+        "alpnProtocols": [],
+        "cipherSuites": [],
+        "clientAuthCAs": [],
+        "clientAuthType": "",
+        "configFile": "",
+        "configFilePath": "{{TMP}}/config/dynamic.yml",
+        "curvePreferences": [],
+        "maxVersion": "",
+        "minVersion": "VersionTLS13",
+        "name": "modern",
+        "sniStrict": false,
+        "yaml": "tls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+      }
+    ]
+  },
+  {
+    "name": "tls save anon refused",
+    "method": "POST",
+    "path": "/api/tls-options",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "tls save badkey refused",
+    "method": "POST",
+    "path": "/api/tls-options",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "tls save no csrf refused",
+    "method": "POST",
+    "path": "/api/tls-options",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "tls save missing name",
+    "method": "POST",
+    "path": "/api/tls-options",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "message": "Profile name is required",
+      "ok": false
+    }
+  },
+  {
+    "name": "tls save unknown version",
+    "method": "POST",
+    "path": "/api/tls-options",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "message": "Unknown value for minVersion: 'VersionTLS99'",
+      "ok": false
+    }
+  },
+  {
+    "name": "tls save min above max",
+    "method": "POST",
+    "path": "/api/tls-options",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "message": "The minimum TLS version must not be above the maximum TLS version",
+      "ok": false
+    }
+  },
+  {
+    "name": "tls save unknown cipher",
+    "method": "POST",
+    "path": "/api/tls-options",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "message": "Unknown value for cipherSuites: 'TLS_FAKE_CIPHER'",
+      "ok": false
+    }
+  },
+  {
+    "name": "tls save unknown curve",
+    "method": "POST",
+    "path": "/api/tls-options",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "message": "Unknown value for curvePreferences: 'CurveP999'",
+      "ok": false
+    }
+  },
+  {
+    "name": "tls save unknown client auth",
+    "method": "POST",
+    "path": "/api/tls-options",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "message": "Unknown client auth type: TrustEveryone",
+      "ok": false
+    }
+  },
+  {
+    "name": "tls save hostile name",
+    "method": "POST",
+    "path": "/api/tls-options",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n    \u003cb\u003ex\u003c/b\u003e:\n      minVersion: VersionTLS12\n"
+    }
+  },
+  {
+    "name": "tls save full profile",
+    "method": "POST",
+    "path": "/api/tls-options",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n    \u003cb\u003ex\u003c/b\u003e:\n      minVersion: VersionTLS12\n    strict:\n      cipherSuites:\n        - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384\n        - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384\n      minVersion: VersionTLS12\n      maxVersion: VersionTLS13\n      curvePreferences:\n        - X25519\n        - CurveP256\n      sniStrict: true\n      alpnProtocols:\n        - h2\n        - http/1.1\n      clientAuth:\n        clientAuthType: RequireAndVerifyClientCert\n        caFiles:\n          - /certs/ca.pem\n"
+    }
+  },
+  {
+    "name": "tls save no client cert via apikey",
+    "method": "POST",
+    "path": "/api/tls-options",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n    \u003cb\u003ex\u003c/b\u003e:\n      minVersion: VersionTLS12\n    strict:\n      cipherSuites:\n        - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384\n        - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384\n      minVersion: VersionTLS12\n      maxVersion: VersionTLS13\n      curvePreferences:\n        - X25519\n        - CurveP256\n      sniStrict: true\n      alpnProtocols:\n        - h2\n        - http/1.1\n      clientAuth:\n        clientAuthType: RequireAndVerifyClientCert\n        caFiles:\n          - /certs/ca.pem\n    plain:\n      minVersion: VersionTLS12\n"
+    }
+  },
+  {
+    "name": "tls rename",
+    "method": "POST",
+    "path": "/api/tls-options",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n    \u003cb\u003ex\u003c/b\u003e:\n      minVersion: VersionTLS12\n    plain:\n      minVersion: VersionTLS12\n    strict2:\n      cipherSuites:\n        - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384\n        - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384\n      minVersion: VersionTLS13\n      maxVersion: VersionTLS13\n      curvePreferences:\n        - X25519\n        - CurveP256\n      sniStrict: true\n      alpnProtocols:\n        - h2\n        - http/1.1\n      clientAuth:\n        clientAuthType: RequireAndVerifyClientCert\n        caFiles:\n          - /certs/ca.pem\n"
+    }
+  },
+  {
+    "name": "tls list after save",
+    "method": "GET",
+    "path": "/api/tls-options",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": [
+      {
+        "alpnProtocols": [],
+        "cipherSuites": [],
+        "clientAuthCAs": [],
+        "clientAuthType": "",
+        "configFile": "",
+        "configFilePath": "{{TMP}}/config/dynamic.yml",
+        "curvePreferences": [],
+        "maxVersion": "",
+        "minVersion": "VersionTLS13",
+        "name": "modern",
+        "sniStrict": false,
+        "yaml": "tls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+      },
+      {
+        "alpnProtocols": [],
+        "cipherSuites": [],
+        "clientAuthCAs": [],
+        "clientAuthType": "",
+        "configFile": "",
+        "configFilePath": "{{TMP}}/config/dynamic.yml",
+        "curvePreferences": [],
+        "maxVersion": "",
+        "minVersion": "VersionTLS12",
+        "name": "\u003cb\u003ex\u003c/b\u003e",
+        "sniStrict": false,
+        "yaml": "tls:\n  options:\n    \u003cb\u003ex\u003c/b\u003e:\n      minVersion: VersionTLS12\n"
+      },
+      {
+        "alpnProtocols": [],
+        "cipherSuites": [],
+        "clientAuthCAs": [],
+        "clientAuthType": "",
+        "configFile": "",
+        "configFilePath": "{{TMP}}/config/dynamic.yml",
+        "curvePreferences": [],
+        "maxVersion": "",
+        "minVersion": "VersionTLS12",
+        "name": "plain",
+        "sniStrict": false,
+        "yaml": "tls:\n  options:\n    plain:\n      minVersion: VersionTLS12\n"
+      },
+      {
+        "alpnProtocols": [
+          "h2",
+          "http/1.1"
+        ],
+        "cipherSuites": [
+          "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+          "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384"
+        ],
+        "clientAuthCAs": [
+          "/certs/ca.pem"
+        ],
+        "clientAuthType": "RequireAndVerifyClientCert",
+        "configFile": "",
+        "configFilePath": "{{TMP}}/config/dynamic.yml",
+        "curvePreferences": [
+          "X25519",
+          "CurveP256"
+        ],
+        "maxVersion": "VersionTLS13",
+        "minVersion": "VersionTLS13",
+        "name": "strict2",
+        "sniStrict": true,
+        "yaml": "tls:\n  options:\n    strict2:\n      cipherSuites:\n        - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384\n        - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384\n      minVersion: VersionTLS13\n      maxVersion: VersionTLS13\n      curvePreferences:\n        - X25519\n        - CurveP256\n      sniStrict: true\n      alpnProtocols:\n        - h2\n        - http/1.1\n      clientAuth:\n        clientAuthType: RequireAndVerifyClientCert\n        caFiles:\n          - /certs/ca.pem\n"
+      }
+    ]
+  },
+  {
+    "name": "tls delete anon refused",
+    "method": "DELETE",
+    "path": "/api/tls-options/plain",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "tls delete badkey refused",
+    "method": "DELETE",
+    "path": "/api/tls-options/plain",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "tls delete no csrf refused",
+    "method": "DELETE",
+    "path": "/api/tls-options/plain",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n    \u003cb\u003ex\u003c/b\u003e:\n      minVersion: VersionTLS12\n    plain:\n      minVersion: VersionTLS12\n    strict2:\n      cipherSuites:\n        - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384\n        - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384\n      minVersion: VersionTLS13\n      maxVersion: VersionTLS13\n      curvePreferences:\n        - X25519\n        - CurveP256\n      sniStrict: true\n      alpnProtocols:\n        - h2\n        - http/1.1\n      clientAuth:\n        clientAuthType: RequireAndVerifyClientCert\n        caFiles:\n          - /certs/ca.pem\n"
+    }
+  },
+  {
+    "name": "tls delete unknown",
+    "method": "DELETE",
+    "path": "/api/tls-options/nope",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "message": "Profile not found",
+      "ok": false
+    }
+  },
+  {
+    "name": "tls delete traversal name",
+    "method": "DELETE",
+    "path": "/api/tls-options/..%2F..%2Fmodern",
+    "as": "session",
+    "status": 404,
+    "type": "text/html"
+  },
+  {
+    "name": "tls delete via apikey",
+    "method": "DELETE",
+    "path": "/api/tls-options/plain",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n    \u003cb\u003ex\u003c/b\u003e:\n      minVersion: VersionTLS12\n    strict2:\n      cipherSuites:\n        - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384\n        - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384\n      minVersion: VersionTLS13\n      maxVersion: VersionTLS13\n      curvePreferences:\n        - X25519\n        - CurveP256\n      sniStrict: true\n      alpnProtocols:\n        - h2\n        - http/1.1\n      clientAuth:\n        clientAuthType: RequireAndVerifyClientCert\n        caFiles:\n          - /certs/ca.pem\n"
+    }
+  },
+  {
+    "name": "tls delete",
+    "method": "DELETE",
+    "path": "/api/tls-options/strict2",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n    \u003cb\u003ex\u003c/b\u003e:\n      minVersion: VersionTLS12\n"
+    }
+  },
+  {
+    "name": "tls list after delete",
+    "method": "GET",
+    "path": "/api/tls-options",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": [
+      {
+        "alpnProtocols": [],
+        "cipherSuites": [],
+        "clientAuthCAs": [],
+        "clientAuthType": "",
+        "configFile": "",
+        "configFilePath": "{{TMP}}/config/dynamic.yml",
+        "curvePreferences": [],
+        "maxVersion": "",
+        "minVersion": "VersionTLS13",
+        "name": "modern",
+        "sniStrict": false,
+        "yaml": "tls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+      },
+      {
+        "alpnProtocols": [],
+        "cipherSuites": [],
+        "clientAuthCAs": [],
+        "clientAuthType": "",
+        "configFile": "",
+        "configFilePath": "{{TMP}}/config/dynamic.yml",
+        "curvePreferences": [],
+        "maxVersion": "",
+        "minVersion": "VersionTLS12",
+        "name": "\u003cb\u003ex\u003c/b\u003e",
+        "sniStrict": false,
+        "yaml": "tls:\n  options:\n    \u003cb\u003ex\u003c/b\u003e:\n      minVersion: VersionTLS12\n"
+      }
+    ]
+  },
+  {
+    "name": "certs usage anon refused",
+    "method": "GET",
+    "path": "/api/certs/usage",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "certs usage badkey refused",
+    "method": "GET",
+    "path": "/api/certs/usage",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "certs usage",
+    "method": "GET",
+    "path": "/api/certs/usage",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "certs": [
+        {
+          "expired": false,
+          "main": "app.example.com",
+          "orphaned": false,
+          "resolver": "letsencrypt",
+          "source": "acme.json",
+          "unused": false,
+          "why": ""
+        }
+      ],
+      "resolvers_known": true,
+      "unused_known": true,
+      "why": ""
+    }
+  },
+  {
+    "name": "certs usage exclude via apikey",
+    "method": "GET",
+    "path": "/api/certs/usage?exclude=app\u0026exclude=api",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "certs": [
+        {
+          "expired": false,
+          "main": "app.example.com",
+          "orphaned": false,
+          "resolver": "letsencrypt",
+          "source": "acme.json",
+          "unused": true,
+          "why": ""
+        }
+      ],
+      "resolvers_known": true,
+      "unused_known": true,
+      "why": ""
+    }
+  },
+  {
+    "name": "certs usage unknown server",
+    "method": "GET",
+    "path": "/api/certs/usage?server=nope",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Unknown server"
+    }
+  },
+  {
+    "name": "certs manage anon refused",
+    "method": "GET",
+    "path": "/api/certs/manage",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "certs manage badkey refused",
+    "method": "GET",
+    "path": "/api/certs/manage",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "certs manage",
+    "method": "GET",
+    "path": "/api/certs/manage",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "available": true,
+      "paths": [
+        "{{TMP}}/config/acme.json"
+      ],
+      "reason": "",
+      "restart_method": "poison-pill",
+      "writable": true
+    }
+  },
+  {
+    "name": "certs manage via apikey",
+    "method": "GET",
+    "path": "/api/certs/manage",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "available": true,
+      "paths": [
+        "{{TMP}}/config/acme.json"
+      ],
+      "reason": "",
+      "restart_method": "poison-pill",
+      "writable": true
+    }
+  },
+  {
+    "name": "certs manage unknown server",
+    "method": "GET",
+    "path": "/api/certs/manage?server=nope",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Unknown server"
+    }
+  },
+  {
+    "name": "certs delete anon refused",
+    "method": "POST",
+    "path": "/api/certs/delete",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    },
+    "files": {
+      "config/acme.json": "{\n  \"letsencrypt\": {\n    \"Account\": {\"Email\": \"contract@example.com\", \"Registration\": {\"body\": {\"status\": \"valid\"}, \"uri\": \"https://acme.invalid/acct/1\"}, \"PrivateKey\": \"\", \"KeyType\": \"4096\"},\n    \"Certificates\": [\n      {\"domain\": {\"main\": \"app.example.com\", \"sans\": [\"www.example.com\"]}, \"certificate\": \"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJtRENDQVQyZ0F3SUJBZ0lVUEswWU5KaEc0dGJUTkw3dTE4aHRmVDhLYUpNd0NnWUlLb1pJemowRUF3SXcKR2pFWU1CWUdBMVVFQXd3UFlYQndMbVY0WVcxd2JHVXVZMjl0TUNBWERUSTJNVEl4T0RFM05UWXpPRm9ZRHpJeApNall4TVRJME1UYzFOak00V2pBYU1SZ3dGZ1lEVlFRRERBOWhjSEF1WlhoaGJYQnNaUzVqYjIwd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBUzA0d2xpZitTVGNGN3lWb0MzKzBJTWtuNWtlQ1lBREJUZUs2N0IKSldhMEhUenZFemd4K0JFUjJOYWszNmFhaUgvdm5qaXZWd1l5VkR5aGVpcjRZUVgvbzE4d1hUQWRCZ05WSFE0RQpGZ1FVU0IrTWtOeFAvVitldVNLcVkwd0pOZkM2emVnd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBckJnTlZIUkVFCkpEQWlnZzloY0hBdVpYaGhiWEJzWlM1amIyMkNEM2QzZHk1bGVHRnRjR3hsTG1OdmJUQUtCZ2dxaGtqT1BRUUQKQWdOSkFEQkdBaUVBdm16NnhTUUhUb0tWQUwrVjJ6ZUNzdTI3TnFDN3FhVmJCd2hjMXFndTZFc0NJUUNCZmx6ZAorSVJpRVZ0TTJSb2ZhZzdtbTM2LzhYQ0VqZXZDYWMwaXc3aGg5dz09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\", \"key\": \"\", \"Store\": \"default\"}\n    ]\n  }\n}\n"
+    }
+  },
+  {
+    "name": "certs delete badkey refused",
+    "method": "POST",
+    "path": "/api/certs/delete",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "certs delete no csrf refused",
+    "method": "POST",
+    "path": "/api/certs/delete",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    },
+    "files": {
+      "config/acme.json": "{\n  \"letsencrypt\": {\n    \"Account\": {\"Email\": \"contract@example.com\", \"Registration\": {\"body\": {\"status\": \"valid\"}, \"uri\": \"https://acme.invalid/acct/1\"}, \"PrivateKey\": \"\", \"KeyType\": \"4096\"},\n    \"Certificates\": [\n      {\"domain\": {\"main\": \"app.example.com\", \"sans\": [\"www.example.com\"]}, \"certificate\": \"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJtRENDQVQyZ0F3SUJBZ0lVUEswWU5KaEc0dGJUTkw3dTE4aHRmVDhLYUpNd0NnWUlLb1pJemowRUF3SXcKR2pFWU1CWUdBMVVFQXd3UFlYQndMbVY0WVcxd2JHVXVZMjl0TUNBWERUSTJNVEl4T0RFM05UWXpPRm9ZRHpJeApNall4TVRJME1UYzFOak00V2pBYU1SZ3dGZ1lEVlFRRERBOWhjSEF1WlhoaGJYQnNaUzVqYjIwd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBUzA0d2xpZitTVGNGN3lWb0MzKzBJTWtuNWtlQ1lBREJUZUs2N0IKSldhMEhUenZFemd4K0JFUjJOYWszNmFhaUgvdm5qaXZWd1l5VkR5aGVpcjRZUVgvbzE4d1hUQWRCZ05WSFE0RQpGZ1FVU0IrTWtOeFAvVitldVNLcVkwd0pOZkM2emVnd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBckJnTlZIUkVFCkpEQWlnZzloY0hBdVpYaGhiWEJzWlM1amIyMkNEM2QzZHk1bGVHRnRjR3hsTG1OdmJUQUtCZ2dxaGtqT1BRUUQKQWdOSkFEQkdBaUVBdm16NnhTUUhUb0tWQUwrVjJ6ZUNzdTI3TnFDN3FhVmJCd2hjMXFndTZFc0NJUUNCZmx6ZAorSVJpRVZ0TTJSb2ZhZzdtbTM2LzhYQ0VqZXZDYWMwaXc3aGg5dz09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\", \"key\": \"\", \"Store\": \"default\"}\n    ]\n  }\n}\n"
+    }
+  },
+  {
+    "name": "certs delete nothing selected",
+    "method": "POST",
+    "path": "/api/certs/delete",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Nothing was selected"
+    }
+  },
+  {
+    "name": "certs delete unknown server",
+    "method": "POST",
+    "path": "/api/certs/delete",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Unknown server"
+    }
+  },
+  {
+    "name": "certs delete no match",
+    "method": "POST",
+    "path": "/api/certs/delete",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "No matching certificate was found"
+    },
+    "files": {
+      "config/acme.json": "{\n  \"letsencrypt\": {\n    \"Account\": {\"Email\": \"contract@example.com\", \"Registration\": {\"body\": {\"status\": \"valid\"}, \"uri\": \"https://acme.invalid/acct/1\"}, \"PrivateKey\": \"\", \"KeyType\": \"4096\"},\n    \"Certificates\": [\n      {\"domain\": {\"main\": \"app.example.com\", \"sans\": [\"www.example.com\"]}, \"certificate\": \"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJtRENDQVQyZ0F3SUJBZ0lVUEswWU5KaEc0dGJUTkw3dTE4aHRmVDhLYUpNd0NnWUlLb1pJemowRUF3SXcKR2pFWU1CWUdBMVVFQXd3UFlYQndMbVY0WVcxd2JHVXVZMjl0TUNBWERUSTJNVEl4T0RFM05UWXpPRm9ZRHpJeApNall4TVRJME1UYzFOak00V2pBYU1SZ3dGZ1lEVlFRRERBOWhjSEF1WlhoaGJYQnNaUzVqYjIwd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBUzA0d2xpZitTVGNGN3lWb0MzKzBJTWtuNWtlQ1lBREJUZUs2N0IKSldhMEhUenZFemd4K0JFUjJOYWszNmFhaUgvdm5qaXZWd1l5VkR5aGVpcjRZUVgvbzE4d1hUQWRCZ05WSFE0RQpGZ1FVU0IrTWtOeFAvVitldVNLcVkwd0pOZkM2emVnd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBckJnTlZIUkVFCkpEQWlnZzloY0hBdVpYaGhiWEJzWlM1amIyMkNEM2QzZHk1bGVHRnRjR3hsTG1OdmJUQUtCZ2dxaGtqT1BRUUQKQWdOSkFEQkdBaUVBdm16NnhTUUhUb0tWQUwrVjJ6ZUNzdTI3TnFDN3FhVmJCd2hjMXFndTZFc0NJUUNCZmx6ZAorSVJpRVZ0TTJSb2ZhZzdtbTM2LzhYQ0VqZXZDYWMwaXc3aGg5dz09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\", \"key\": \"\", \"Store\": \"default\"}\n    ]\n  }\n}\n"
+    }
+  },
+  {
+    "name": "certs delete wrong resolver",
+    "method": "POST",
+    "path": "/api/certs/delete",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "No matching certificate was found"
+    },
+    "files": {
+      "config/acme.json": "{\n  \"letsencrypt\": {\n    \"Account\": {\"Email\": \"contract@example.com\", \"Registration\": {\"body\": {\"status\": \"valid\"}, \"uri\": \"https://acme.invalid/acct/1\"}, \"PrivateKey\": \"\", \"KeyType\": \"4096\"},\n    \"Certificates\": [\n      {\"domain\": {\"main\": \"app.example.com\", \"sans\": [\"www.example.com\"]}, \"certificate\": \"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJtRENDQVQyZ0F3SUJBZ0lVUEswWU5KaEc0dGJUTkw3dTE4aHRmVDhLYUpNd0NnWUlLb1pJemowRUF3SXcKR2pFWU1CWUdBMVVFQXd3UFlYQndMbVY0WVcxd2JHVXVZMjl0TUNBWERUSTJNVEl4T0RFM05UWXpPRm9ZRHpJeApNall4TVRJME1UYzFOak00V2pBYU1SZ3dGZ1lEVlFRRERBOWhjSEF1WlhoaGJYQnNaUzVqYjIwd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBUzA0d2xpZitTVGNGN3lWb0MzKzBJTWtuNWtlQ1lBREJUZUs2N0IKSldhMEhUenZFemd4K0JFUjJOYWszNmFhaUgvdm5qaXZWd1l5VkR5aGVpcjRZUVgvbzE4d1hUQWRCZ05WSFE0RQpGZ1FVU0IrTWtOeFAvVitldVNLcVkwd0pOZkM2emVnd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBckJnTlZIUkVFCkpEQWlnZzloY0hBdVpYaGhiWEJzWlM1amIyMkNEM2QzZHk1bGVHRnRjR3hsTG1OdmJUQUtCZ2dxaGtqT1BRUUQKQWdOSkFEQkdBaUVBdm16NnhTUUhUb0tWQUwrVjJ6ZUNzdTI3TnFDN3FhVmJCd2hjMXFndTZFc0NJUUNCZmx6ZAorSVJpRVZ0TTJSb2ZhZzdtbTM2LzhYQ0VqZXZDYWMwaXc3aGg5dz09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\", \"key\": \"\", \"Store\": \"default\"}\n    ]\n  }\n}\n"
+    }
+  },
+  {
+    "name": "certs delete",
+    "method": "POST",
+    "path": "/api/certs/delete",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "backup": "{{IGNORED}}",
+      "ok": true,
+      "removed": 1,
+      "restart_error": "",
+      "restarted": true
+    },
+    "files": {
+      "config/acme.json": "{\n  \"letsencrypt\": {\n    \"Account\": {\n      \"Email\": \"contract@example.com\",\n      \"Registration\": {\n        \"body\": {\n          \"status\": \"valid\"\n        },\n        \"uri\": \"https://acme.invalid/acct/1\"\n      },\n      \"PrivateKey\": \"\",\n      \"KeyType\": \"4096\"\n    },\n    \"Certificates\": []\n  }\n}",
+      "logs/signals/restart.sig": ""
+    }
+  },
+  {
+    "name": "certs usage after delete",
+    "method": "GET",
+    "path": "/api/certs/usage",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "certs": [],
+      "resolvers_known": true,
+      "unused_known": true,
+      "why": ""
+    }
+  }
+]

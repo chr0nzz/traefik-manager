@@ -438,7 +438,7 @@ function _sdCard(c) {
          + '<div class="sig-metric"><span class="sig-total">'
          + (c.total === null ? '-' : _sdNum(c.total)) + '</span>'
          + '<span class="sig-flags">' + flags + '</span></div>'
-         + '<div class="sig-sub" title="' + _esc(c.subFull || _sdPlain(c.sub)) + '">' + c.sub + '</div>'
+         + '<div class="sig-sub" title="' + _esc(c.subFull || _sdPlain(c.subHtml)) + '">' + c.subHtml + '</div>'
          + _sdStrip(c.cells, c.aria)
          + _sdProvFoot(c.provs, c.provNote)
          + '</article>';
@@ -466,7 +466,7 @@ function _sdSubOffender(objs, tail) {
 }
 
 function _sdSubPlain(text) {
-    return _sdSubParts(text, '');
+    return _sdSubParts(_esc(text), '');
 }
 
 function _sdHealth(t) {
@@ -684,14 +684,14 @@ function _sdPqCached() {
     if (_sdPq.key === _sdPqKey() && _sdPq.share) return _sdPq;
     const c = typeof tabCacheGet === 'function' ? tabCacheGet('pq') : null;
     if (!c || !c.share || c.picked !== _sdPqLines()) return null;
-    return { share: c.share, lines: c.lines };
+    return { share: c.share, lines: c.lines, seen: !!c.seen || c.share.tls > 0 };
 }
 
 function _sdPqHtml() {
     const cached = _sdPqCached();
     const s = cached ? cached.share : null;
-    if (!s || !s.tls) return '';
-    const flags = s.classic
+    if (!s || (!s.tls && !cached.seen)) return '';
+    const flags = !s.tls ? '' : s.classic
         ? _sdFlag({ cls: 'd-warn', ic: 'ph-bold ph-shield-warning', n: s.classic, label: tc('label', 'classic'), go: 'tab=logs;pq=classic',
             tip: tn('{n} TLS request used a classic key exchange. Click to see them in Logs.', '{n} TLS requests used a classic key exchange. Click to see them in Logs.', s.classic, { n: _sdNum(s.classic) }) })
         : `<span class="sig-ok"><i class="sig-dot"></i>${thc('label', 'all post-quantum')}</span>`;
@@ -699,9 +699,10 @@ function _sdPqHtml() {
          + '<div class="sig-head"><span class="sig-ic"><i class="ph-fill ph-shield-check"></i></span>'
          + '<span class="sig-title">' + _esc(t('Post-quantum')) + '</span>'
          + '<button type="button" class="sig-explore" data-sd="tab=logs">' + _esc(tc('button', 'Explore')) + ' <i class="ph-bold ph-arrow-right"></i></button></div>'
-         + '<div class="sig-metric"><span class="sig-total">' + _sdNum(s.pct) + '%</span><span class="sig-flags">' + flags + '</span></div>'
+         + '<div class="sig-metric"><span class="sig-total">' + (s.tls ? _sdNum(s.pct) + '%' : '-') + '</span><span class="sig-flags">' + flags + '</span></div>'
          + '<div class="sig-sub"><span class="sig-sub-main">'
-         + th('{pq} of {tls} TLS requests used a post-quantum key exchange', { pq: tmHtml('<b>' + _sdNum(s.pq) + '</b>'), tls: _sdNum(s.tls) })
+         + (s.tls ? th('{pq} of {tls} TLS requests used a post-quantum key exchange', { pq: tmHtml('<b>' + _sdNum(s.pq) + '</b>'), tls: _sdNum(s.tls) })
+             : th('No TLS request in this window.'))
          + '</span><span class="sig-sub-tail">' + SD_SEP + th('last {n} log lines', { n: _sdNum(cached.lines) }) + '</span></div>'
          + _sdPqStepsHtml()
          + '</article>';
@@ -721,6 +722,8 @@ async function _sdPqLoad() {
     if (typeof tmPref === 'function' && tmPref('showPqCard') === false) return;
     if (_sdPq.busy || (_sdPq.key === key && Date.now() - _sdPq.at < SD_PQ_TTL)) return;
     if (typeof parseLogLine !== 'function' || typeof pqShare !== 'function') return;
+    const before = _sdPqCached();
+    const keep = () => { _sdPq = { key, at: Date.now(), share: before ? before.share : null, lines: before ? before.lines : 0, seen: !!before && !!before.seen, busy: false }; };
     _sdPq.busy = true;
     const want = _sdPqLines();
     try {
@@ -728,13 +731,15 @@ async function _sdPqLoad() {
         let data = {};
         try { data = await res.json() || {}; } catch (_) {}
         if (key !== _sdPqKey()) return;
-        const lines = res.ok && !data.error && Array.isArray(data.lines) ? data.lines : [];
+        if (!res.ok || data.error || !Array.isArray(data.lines)) { keep(); return; }
+        const lines = data.lines;
         const rows = lines.map(l => parseLogLine(String(l))).filter(Boolean);
-        _sdPq = { key, at: Date.now(), share: pqShare(rows), lines: lines.length, busy: false };
-        if (typeof tabCachePut === 'function') tabCachePut('pq', { share: _sdPq.share, lines: _sdPq.lines, picked: want });
+        const share = pqShare(rows);
+        _sdPq = { key, at: Date.now(), share, lines: lines.length, seen: share.tls > 0 || (!!before && !!before.seen), busy: false };
+        if (typeof tabCachePut === 'function') tabCachePut('pq', { share, lines: _sdPq.lines, picked: want, seen: _sdPq.seen });
         _sdPqPaint();
     } catch (_) {
-        _sdPq = { key, at: Date.now(), share: null, lines: 0, busy: false };
+        keep();
     } finally {
         _sdPq.busy = false;
         if (want !== _sdPqLines()) { _sdPq.at = 0; _sdPqLoad(); }
@@ -915,12 +920,12 @@ function _sdBackendRoll(objs) {
 function _sdBackendTxt(b, total) {
     const bits = [];
     if (b.checked) {
-        bits.push(b.down === 0 ? tn('{up} of {n} backend up', '{up} of {n} backends up', b.total, { up: _sdNum(b.up), n: _sdNum(b.total) })
-                               : tn('{down} of {n} backend down', '{down} of {n} backends down', b.total, { down: _sdNum(b.down), n: _sdNum(b.total) }));
+        bits.push(b.down === 0 ? thn('{up} of {n} backend up', '{up} of {n} backends up', b.total, { up: _sdNum(b.up), n: _sdNum(b.total) })
+                               : thn('{down} of {n} backend down', '{down} of {n} backends down', b.total, { down: _sdNum(b.down), n: _sdNum(b.total) }));
     }
-    if (b.composite) bits.push(tn('{count} composite', '{count} composite', b.composite, { count: _sdNum(b.composite) }));
+    if (b.composite) bits.push(thn('{count} composite', '{count} composite', b.composite, { count: _sdNum(b.composite) }));
     if (bits.length) return bits.join(SD_SEP);
-    return total ? t('no health checks configured') : '';
+    return total ? th('no health checks configured') : '';
 }
 
 function _sdShowSkeleton() {
@@ -1037,7 +1042,7 @@ function _sdRender(model) {
 
     cards.forEach(c => {
         c.subFull = c.sub.full;
-        c.sub = c.sub.html;
+        c.subHtml = c.sub.html;
         c.provNote = c.total === 0 ? emptyTxt(c.key) : t('no provider data');
     });
 
@@ -1048,8 +1053,8 @@ function _sdRender(model) {
         c.cells = { err: [], warn: [], idle: [], ok: 0, blind: true };
         if (cm.known) {
             c.provNote = t('provider breakdown needs the object list');
-            c.sub = SD_CARD_META[c.key].listGone();
-            c.subFull = c.sub;
+            c.subFull = SD_CARD_META[c.key].listGone();
+            c.subHtml = _esc(c.subFull);
             c.aria = SD_CARD_META[c.key].overviewOnly(c.total);
             return;
         }
@@ -1057,8 +1062,8 @@ function _sdRender(model) {
         c.health = 'warn';
         c.flags = [];
         c.provNote = t('no provider data');
-        c.sub = t('Traefik API unreachable');
-        c.subFull = c.sub;
+        c.subFull = t('Traefik API unreachable');
+        c.subHtml = _esc(c.subFull);
         c.aria = SD_CARD_META[c.key].unread();
     });
 
@@ -1096,8 +1101,8 @@ function _sdRender(model) {
         let where = '';
         if (names.length === 1)      where = `${th('all inside {b}', { b: tmHtml(`<b>${_esc(names[0])}</b>`) })}`;
         else if (names.length === 2) where = `${th('all inside {b} and {b2}', { b: tmHtml(`<b>${_esc(names[0])}</b>`), b2: tmHtml(`<b>${_esc(names[1])}</b>`) })}`;
-        else if (names.length > 2)   where = tn('across {n} provider', 'across {n} providers', names.length, { n: _sdNum(names.length) });
-        else if (b.total > 0)        where = tn('{up} of {n} backend up', '{up} of {n} backends up', b.total, { up: _sdNum(b.up), n: _sdNum(b.total) });
+        else if (names.length > 2)   where = thn('across {n} provider', 'across {n} providers', names.length, { n: _sdNum(names.length) });
+        else if (b.total > 0)        where = thn('{up} of {n} backend up', '{up} of {n} backends up', b.total, { up: _sdNum(b.up), n: _sdNum(b.total) });
         else if (total4 > 0)         where = thn('{n} object', '{n} objects', total4, { n: _sdNum(total4) });
 
         const shown = items.slice(0, 4);
@@ -1127,7 +1132,7 @@ function _sdRender(model) {
         verdEl.setAttribute('data-health', (issues || off.length) ? 'down' : 'up');
         verdEl.innerHTML =
             `<i class="ph-fill ${issues || off.length ? 'ph-warning-octagon' : 'ph-check-circle'} sig-verdict-ic"></i><span class="sig-verdict-txt">${_esc(txt)}</span><span class="sig-verdict-items">${shown.length ? shown.map(f => _sdFlag(f, 'full')).join('')
-                            + (rest > 0 ? '<span class="sig-mono">' + thn('+{n} more', '+{n} more', rest, { n: _sdNum(rest) }) + '</span>' : '') : ''}${quiet ? '<span class="sig-mono">' + _esc(quiet) + '</span>' : ''}</span><span class="sig-verdict-meta">${!dead && where ? where + SD_SEP : ''}<b id="sigAge">${_sdAgo(_sdStamp)}</b></span>`;
+                            + (rest > 0 ? '<span class="sig-mono">' + thn('+{n} more', '+{n} more', rest, { n: _sdNum(rest) }) + '</span>' : '') : ''}${quiet ? '<span class="sig-mono">' + _esc(quiet) + '</span>' : ''}</span><span class="sig-verdict-meta">${!dead && where ? where + SD_SEP : ''}<b id="sigAge">${_esc(_sdAgo(_sdStamp))}</b></span>`;
     }
 
     if (keyEl) {

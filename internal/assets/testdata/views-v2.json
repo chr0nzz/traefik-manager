@@ -1,0 +1,25 @@
+[
+ {
+  "at": 791,
+  "is": {
+   "caller": "c68",
+   "path": "/api//settings",
+   "request": "GET /api//settings",
+   "setting": "s0"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.9 → GET /api//settings"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ }
+]

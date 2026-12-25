@@ -10,14 +10,14 @@ def _read(*parts):
 
 
 def _host_origin():
-    src = _read('app.py')
-    m = re.search(r"'decisions': \[\{[^}]*'origin': '([a-z]+)'", src)
+    src = _read('internal', 'crowdsecapi', 'writes.go')
+    m = re.search(r'"decisions", \[\]any\{item\([^)]*"origin", "([a-z]+)"', src)
     assert m, 'the host decision payload moved'
     return m.group(1)
 
 
 def _agent_origin():
-    src = _read('agent', 'handlers.go')
+    src = _read('internal', 'agentrole', 'crowdsec.go')
     m = re.search(r'"duration": duration, "origin": "([a-z]+)"', src)
     assert m, 'the agent decision payload moved'
     return m.group(1)

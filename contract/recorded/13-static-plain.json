@@ -1,0 +1,222 @@
+[
+  {
+    "name": "static-css",
+    "method": "GET",
+    "path": "/static/css/app.css",
+    "as": "anon",
+    "status": 200,
+    "type": "text/css"
+  },
+  {
+    "name": "static-svg-with-version",
+    "method": "GET",
+    "path": "/static/world-map.svg?v=1",
+    "as": "session",
+    "status": 200,
+    "type": "image/svg+xml"
+  },
+  {
+    "name": "static-head",
+    "method": "HEAD",
+    "path": "/static/css/app.css",
+    "as": "anon",
+    "status": 200,
+    "type": "text/css"
+  },
+  {
+    "name": "static-not-modified",
+    "method": "GET",
+    "path": "/static/css/app.css",
+    "as": "anon",
+    "status": 304
+  },
+  {
+    "name": "static-range",
+    "method": "GET",
+    "path": "/static/css/app.css",
+    "as": "anon",
+    "status": 206,
+    "type": "text/css",
+    "text": "\n@font-face {\n    fo"
+  },
+  {
+    "name": "static-bad-range",
+    "method": "GET",
+    "path": "/static/css/app.css",
+    "as": "anon",
+    "status": 416,
+    "type": "text/html"
+  },
+  {
+    "name": "static-dots-inside",
+    "method": "GET",
+    "path": "/static/js/../css/app.css",
+    "as": "anon",
+    "status": 200,
+    "type": "text/css"
+  },
+  {
+    "name": "static-missing",
+    "method": "GET",
+    "path": "/static/css/none.css",
+    "as": "anon",
+    "status": 404,
+    "type": "text/html",
+    "text": "\u003c!doctype html\u003e\n\u003chtml lang=en\u003e\n\u003ctitle\u003e404 Not Found\u003c/title\u003e\n\u003ch1\u003eNot Found\u003c/h1\u003e\n\u003cp\u003eThe requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\u003c/p\u003e\n"
+  },
+  {
+    "name": "static-folder",
+    "method": "GET",
+    "path": "/static/css/",
+    "as": "anon",
+    "status": 404,
+    "type": "text/html"
+  },
+  {
+    "name": "static-dots-outside",
+    "method": "GET",
+    "path": "/static/../app.py",
+    "as": "anon",
+    "status": 404,
+    "type": "text/html"
+  },
+  {
+    "name": "static-encoded-dots",
+    "method": "GET",
+    "path": "/static/%2e%2e/app.py",
+    "as": "session",
+    "status": 404,
+    "type": "text/html"
+  },
+  {
+    "name": "static-encoded-slash",
+    "method": "GET",
+    "path": "/static/..%2Fapp.py",
+    "as": "session",
+    "status": 404,
+    "type": "text/html"
+  },
+  {
+    "name": "static-twice-encoded",
+    "method": "GET",
+    "path": "/static/%252e%252e%252fapp.py",
+    "as": "session",
+    "status": 404,
+    "type": "text/html"
+  },
+  {
+    "name": "static-backslash",
+    "method": "GET",
+    "path": "/static/..%5Capp.py",
+    "as": "session",
+    "status": 404,
+    "type": "text/html"
+  },
+  {
+    "name": "static-nul",
+    "method": "GET",
+    "path": "/static/css/app.css%00",
+    "as": "session",
+    "status": 404,
+    "type": "text/html"
+  },
+  {
+    "name": "static-absolute",
+    "method": "GET",
+    "path": "/static//etc/passwd",
+    "as": "session",
+    "status": 308,
+    "type": "text/html",
+    "location": "http://{{TARGET}}/static/etc/passwd",
+    "text": "\u003c!doctype html\u003e\n\u003chtml lang=en\u003e\n\u003ctitle\u003eRedirecting...\u003c/title\u003e\n\u003ch1\u003eRedirecting...\u003c/h1\u003e\n\u003cp\u003eYou should be redirected automatically to the target URL: \u003ca href=\"http://{{TARGET}}/static/etc/passwd\"\u003ehttp://{{TARGET}}/static/etc/passwd\u003c/a\u003e. If not, click the link.\n"
+  },
+  {
+    "name": "static-post",
+    "method": "POST",
+    "path": "/static/css/app.css",
+    "as": "session",
+    "status": 405,
+    "type": "text/html",
+    "text": "\u003c!doctype html\u003e\n\u003chtml lang=en\u003e\n\u003ctitle\u003e405 Method Not Allowed\u003c/title\u003e\n\u003ch1\u003eMethod Not Allowed\u003c/h1\u003e\n\u003cp\u003eThe method is not allowed for the requested URL.\u003c/p\u003e\n"
+  },
+  {
+    "name": "static-options",
+    "method": "OPTIONS",
+    "path": "/static/css/app.css",
+    "as": "anon",
+    "status": 200,
+    "type": "text/html"
+  },
+  {
+    "name": "unknown",
+    "method": "GET",
+    "path": "/nope",
+    "as": "anon",
+    "status": 404,
+    "type": "text/html",
+    "text": "\u003c!doctype html\u003e\n\u003chtml lang=en\u003e\n\u003ctitle\u003e404 Not Found\u003c/title\u003e\n\u003ch1\u003eNot Found\u003c/h1\u003e\n\u003cp\u003eThe requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\u003c/p\u003e\n"
+  },
+  {
+    "name": "unknown-api-session",
+    "method": "POST",
+    "path": "/api/nope",
+    "as": "session",
+    "status": 404,
+    "type": "text/html",
+    "text": "\u003c!doctype html\u003e\n\u003chtml lang=en\u003e\n\u003ctitle\u003e404 Not Found\u003c/title\u003e\n\u003ch1\u003eNot Found\u003c/h1\u003e\n\u003cp\u003eThe requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\u003c/p\u003e\n"
+  },
+  {
+    "name": "unknown-api-badkey",
+    "method": "GET",
+    "path": "/api/nope",
+    "as": "badkey",
+    "status": 404,
+    "type": "text/html",
+    "text": "\u003c!doctype html\u003e\n\u003chtml lang=en\u003e\n\u003ctitle\u003e404 Not Found\u003c/title\u003e\n\u003ch1\u003eNot Found\u003c/h1\u003e\n\u003cp\u003eThe requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\u003c/p\u003e\n"
+  },
+  {
+    "name": "wrong-method",
+    "method": "DELETE",
+    "path": "/api/settings",
+    "as": "session",
+    "status": 405,
+    "type": "text/html",
+    "text": "\u003c!doctype html\u003e\n\u003chtml lang=en\u003e\n\u003ctitle\u003e405 Method Not Allowed\u003c/title\u003e\n\u003ch1\u003eMethod Not Allowed\u003c/h1\u003e\n\u003cp\u003eThe method is not allowed for the requested URL.\u003c/p\u003e\n"
+  },
+  {
+    "name": "wrong-method-anon",
+    "method": "GET",
+    "path": "/save",
+    "as": "anon",
+    "status": 405,
+    "type": "text/html",
+    "text": "\u003c!doctype html\u003e\n\u003chtml lang=en\u003e\n\u003ctitle\u003e405 Method Not Allowed\u003c/title\u003e\n\u003ch1\u003eMethod Not Allowed\u003c/h1\u003e\n\u003cp\u003eThe method is not allowed for the requested URL.\u003c/p\u003e\n"
+  },
+  {
+    "name": "double-slash",
+    "method": "GET",
+    "path": "/api//settings?a=1\u0026b=2",
+    "as": "anon",
+    "status": 308,
+    "type": "text/html",
+    "location": "http://{{TARGET}}/api/settings?a=1\u0026b=2",
+    "text": "\u003c!doctype html\u003e\n\u003chtml lang=en\u003e\n\u003ctitle\u003eRedirecting...\u003c/title\u003e\n\u003ch1\u003eRedirecting...\u003c/h1\u003e\n\u003cp\u003eYou should be redirected automatically to the target URL: \u003ca href=\"http://{{TARGET}}/api/settings?a=1\u0026amp;b=2\"\u003ehttp://{{TARGET}}/api/settings?a=1\u0026amp;b=2\u003c/a\u003e. If not, click the link.\n"
+  },
+  {
+    "name": "options-api",
+    "method": "OPTIONS",
+    "path": "/api/settings",
+    "as": "anon",
+    "status": 200,
+    "type": "text/html"
+  },
+  {
+    "name": "options-unknown",
+    "method": "OPTIONS",
+    "path": "/nope",
+    "as": "anon",
+    "status": 404,
+    "type": "text/html",
+    "text": "\u003c!doctype html\u003e\n\u003chtml lang=en\u003e\n\u003ctitle\u003e404 Not Found\u003c/title\u003e\n\u003ch1\u003eNot Found\u003c/h1\u003e\n\u003cp\u003eThe requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\u003c/p\u003e\n"
+  }
+]

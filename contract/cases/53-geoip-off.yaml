@@ -1,0 +1,12 @@
+cases:
+  - name: status disabled
+    method: GET
+    path: /api/geoip/status
+  - name: lookup disabled
+    method: POST
+    path: /api/geoip/lookup
+    json: {ips: [8.8.8.8]}
+  - name: lookup disabled aggregate
+    method: POST
+    path: /api/geoip/lookup
+    json: {ips: [8.8.8.8], aggregate: true}

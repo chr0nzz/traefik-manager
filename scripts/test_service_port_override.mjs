@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = readFileSync(join(root, 'static', 'js', 'routes.js'), 'utf8');
-const html = readFileSync(join(root, 'templates', 'modals', 'route_modal.html'), 'utf8');
+const html = readFileSync(join(root, 'internal', 'pages', 'templates', 'modals', 'route_modal.html'), 'utf8');
 const grab = name => 'function ' + name + '(' + src.split('function ' + name + '(')[1].split('\n}\n')[0] + '\n}';
 const constLine = name => src.split('\n').find(l => l.startsWith('const ' + name + ' '));
 
@@ -135,7 +135,7 @@ check('udp detach untouched', env._svcDetach.udp, false);
 
 ['http', 'tcp', 'udp'].forEach(p => {
     check(p + ' template has the live box, button and hint',
-        [`id="${p}RefLive"`, `id="${p}RefLiveText"`, `_useAnotherPort('${p}')`, `id="${p}PortShortcutHint"`, `id='${p}PortShortcutLabel'`]
+        [`id="${p}RefLive"`, `id="${p}RefLiveText"`, `_useAnotherPort('${p}')`, `id="${p}PortShortcutHint"`, `"id" "${p}PortShortcutLabel"`]
             .every(s => html.includes(s)), true);
 });
 check('save sends detachServiceRef only on edit', /_svcDetach\[currentProto\] && document\.getElementById\('isEdit'\)\.value === 'true'\)\s*\{\s*fd\.append\('detachServiceRef', 'true'\)/.test(src), true);

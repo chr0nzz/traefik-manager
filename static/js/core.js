@@ -5,8 +5,12 @@ function showToast(msg, type='success', record=true, category='') {
     el.className = `toast-item ${type}`;
     el.innerHTML = `<i class="ph-fill ${icon} ${color} text-lg"></i><span>${_esc(msg)}</span>`;
     document.getElementById('toastContainer').appendChild(el);
-    setTimeout(() => { el.style.animation='slideOut 0.3s ease forwards'; setTimeout(()=>el.remove(),300); }, 4000);
+    setTimeout(() => { el.style.animation='slideOut 0.3s ease forwards'; setTimeout(()=>el.remove(),300); }, _toastTime(msg));
     if (record) _recordNotification(msg, type, category);
+}
+
+function _toastTime(msg) {
+    return Math.min(15000, Math.max(4000, String(msg || '').length * 60));
 }
 
 const _TOAST_CATEGORY_BY_PANEL = {
@@ -118,7 +122,7 @@ function buildSideNav() {
         item.title = collapsed ? def.label : '';
         item.onclick = () => { closeSideNavDrawer(); switchTab(def.id); };
         const count = _tabCounts[def.id];
-        item.innerHTML = `<i class="ph-bold ${def.icon}"></i>`
+        item.innerHTML = `<i class="ph-bold ${_esc(def.icon)}"></i>`
             + `<span class="side-nav-label">${_esc(def.label)}</span>`
             + `<span class="side-nav-count"${count === null || count === undefined ? ' style="display:none"' : ''}>`
             + `${count === null || count === undefined ? '' : _esc(tmDigits(count))}</span>`;
@@ -428,7 +432,7 @@ function _dState(state) {
 function renderSection(title, icon, rows) {
     const rowsHtml = rows.map(([key, val, isHtml]) => {
         const displayVal = isHtml ? val
-            : `<span class="font-mono" style="color:var(--text)">${String(val).replace(/</g, '&lt;')}</span>`;
+            : `<span class="font-mono" style="color:var(--text)">${_esc(val)}</span>`;
         return `<div class="detail-key">${_esc(key)}</div><div class="detail-val">${displayVal}</div>`;
     }).join('');
     return `<div class="detail-section">
@@ -457,33 +461,42 @@ function _dCount(n) {
     return `<span class="d-n">${tmDigits(n)}</span>`;
 }
 
-async function _errText(res, fallback) {
-    if (res && res.status === 502) {
-        try {
-            const data = await res.json();
-            if (data && data.error) return String(data.error).slice(0, 300);
-        } catch (e) {}
-        return t('Cannot reach the agent. Check that it is running and reachable.');
-    }
-    if (res && res.status === 401) { tabCacheClear(); return t('Session expired. Sign in again.'); }
-    if (res && (res.status === 403 || res.status === 429)) {
-        try {
-            const data = await res.clone().json();
-            if (data && _TM_CONFIRM_CODES.includes(data.code) && data.error) return String(data.error).slice(0, 300);
-        } catch (e) {}
-    }
-    if (res && res.status === 403) return t('Not allowed. Your session may have expired.');
-    if (res && res.status === 404) return t('{fallback} (not found)', { fallback });
+const _ERR_TEXT_MAX = 600;
+
+async function _serverText(res) {
+    let body = '';
+    try { body = await res.clone().text(); } catch (e) { return ''; }
     try {
-        const data = await res.json();
-        const detail = data.error || data.message;
-        if (detail) return String(detail).slice(0, 300);
+        const data = JSON.parse(body);
+        const text = data && (data.error || data.message);
+        return typeof text === 'string' ? text.slice(0, _ERR_TEXT_MAX) : '';
     } catch (e) {}
-    return res && res.status ? `${fallback} (HTTP ${res.status})` : fallback;
+    const type = (res.headers && res.headers.get('Content-Type')) || '';
+    return res.status === 503 && type.startsWith('text/plain') ? body.trim().slice(0, _ERR_TEXT_MAX) : '';
+}
+
+async function _errText(res, fallback) {
+    if (!res || !res.status) return fallback;
+    const said = await _serverText(res);
+    if (res.status === 502) return said || t('Cannot reach the agent. Check that it is running and reachable.');
+    if (res.status === 401) {
+        const data = await res.clone().json().catch(() => null);
+        if (data && !data.auth_required && data.error) return said;
+        tabCacheClear();
+        return t('Session expired. Sign in again.');
+    }
+    if (res.status === 403) {
+        const data = await res.clone().json().catch(() => null);
+        const known = data && (_TM_CONFIRM_CODES.includes(data.code) || _TM_REFUSAL_CODES.includes(data.code));
+        return known && said ? said : t('Not allowed. Your session may have expired.');
+    }
+    if (said) return said;
+    return res.status === 404 ? t('{fallback} (not found)', { fallback }) : `${fallback} (HTTP ${res.status})`;
 }
 
 
 const _TM_CONFIRM_CODES = ['confirm_required', 'confirm_otp_required', 'confirm_invalid', 'confirm_unavailable', 'confirm_rate_limited'];
+const _TM_REFUSAL_CODES = ['main_key_required'];
 
 async function _tmConfirmRefusal(res) {
     if (!res || (res.status !== 403 && res.status !== 429)) return null;
@@ -494,6 +507,88 @@ async function _tmConfirmRefusal(res) {
         return null;
     }
 }
+
+let _tmNewToken = '';
+
+function _tmUseToken(token) {
+    _tmNewToken = token;
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    if (meta) meta.content = token;
+    document.querySelectorAll('input[name="csrf_token"]').forEach(el => { el.value = token; });
+}
+
+const _TM_SIGN_IN_LIMIT = 300000;
+let _tmSignInWait = null;
+
+function _tmOpenSignInNews() {
+    if (typeof BroadcastChannel !== 'function') return null;
+    const base = (document.querySelector('meta[name="tm-base-path"]')?.content || '').replace(/\/$/, '');
+    const news = new BroadcastChannel('tm-sign-in:' + base);
+    news.onmessage = e => _tmHeardOfSignIn(e.data || {});
+    return news;
+}
+
+const _tmSignInNews = _tmOpenSignInNews();
+
+function _tmHeardOfSignIn(said) {
+    const wait = _tmSignInWait;
+    if (said.refused && wait) wait.rest();
+    if (typeof said.token !== 'string' || !said.token) return;
+    _tmUseToken(said.token);
+    if (!wait) return;
+    if (!said.again) { wait.rest(); return; }
+    _tmSignInNews.postMessage({ seen: true });
+    wait.done();
+}
+
+function _tmSignInWindow(done) {
+    if (!_tmSignInNews || window.navigator.standalone) return null;
+    const win = window.open('', '_blank', 'popup,width=520,height=720');
+    if (!win) return null;
+    win.opener = null;
+    const until = Date.now() + _TM_SIGN_IN_LIMIT;
+    let over = false;
+    const wait = {
+        rest() {
+            clearInterval(watch);
+            _tmReleaseFetches();
+        },
+        stop() {
+            if (over) return;
+            over = true;
+            _tmSignInWait = null;
+            wait.rest();
+        },
+        done() {
+            wait.stop();
+            win.close();
+            done();
+        },
+    };
+    const watch = setInterval(() => {
+        if (Date.now() >= until) wait.rest();
+        else if (win.closed && document.hasFocus()) _tmReleaseFetches();
+        else if (!_tmFetches.held) _tmHoldFetches();
+    }, 500);
+    _tmSignInWait = wait;
+    _tmHoldFetches().then(() => { if (over) win.close(); else win.location.replace(tmUrl('/auth/oidc/login?reauth=1')); });
+    return wait.stop;
+}
+
+function _tmTellSignIn() {
+    const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    const here = new URL(window.location.href);
+    const again = here.searchParams.get('signed_in_again') === '1';
+    if (again) {
+        here.searchParams.delete('signed_in_again');
+        window.history.replaceState(null, '', here.href);
+    }
+    if (!_tmSignInNews || !token) return;
+    if (again) _tmSignInNews.addEventListener('message', e => { if (e.data && e.data.seen) window.close(); });
+    _tmSignInNews.postMessage({ token, again });
+}
+
+_tmTellSignIn();
 
 function _tmAskConfirmation(first, submit) {
     return new Promise(resolve => {
@@ -512,6 +607,7 @@ function _tmAskConfirmation(first, submit) {
         if (!overlay || !form) { resolve(null); return; }
         let info = first.confirm || {};
         let busy = false;
+        let stopWaiting = null;
         const paint = (data, showError) => {
             info = data.confirm || info;
             const canType = !!info.password;
@@ -522,7 +618,7 @@ function _tmAskConfirmation(first, submit) {
             if (ok)      ok.style.display      = canType ? '' : 'none';
             if (err) {
                 err.textContent   = showError ? String(data.error || '') : '';
-                err.style.display = showError && data.error ? '' : 'none';
+                err.style.display = showError && canType && data.error ? '' : 'none';
             }
         };
         const close = (value) => {
@@ -530,6 +626,8 @@ function _tmAskConfirmation(first, submit) {
             if (pw)  pw.value  = '';
             if (otp) otp.value = '';
             form.onsubmit = null;
+            if (reauth) reauth.onclick = null;
+            if (stopWaiting) stopWaiting();
             if (cancel) cancel.onclick = null;
             document.removeEventListener('keydown', onKey);
             resolve(value);
@@ -543,13 +641,9 @@ function _tmAskConfirmation(first, submit) {
         setTimeout(() => { if (pwWrap && pwWrap.style.display !== 'none' && pw) pw.focus(); }, 60);
         document.addEventListener('keydown', onKey);
         if (cancel) cancel.onclick = () => { if (!busy) close(null); };
-        form.onsubmit = async (e) => {
-            e.preventDefault();
-            if (busy || !pw || !pw.value) return;
+        const attempt = async (extra) => {
             busy = true;
             if (ok) ok.disabled = true;
-            const extra = { confirm_password: pw.value };
-            if (otp && otpWrap && otpWrap.style.display !== 'none') extra.confirm_otp = otp.value.trim();
             let res = null;
             try {
                 res = await submit(extra);
@@ -571,6 +665,20 @@ function _tmAskConfirmation(first, submit) {
             }
             close(res);
         };
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            if (busy || !pw || !pw.value) return;
+            if (stopWaiting) stopWaiting();
+            const extra = { confirm_password: pw.value };
+            if (otp && otpWrap && otpWrap.style.display !== 'none') extra.confirm_otp = otp.value.trim();
+            await attempt(extra);
+        };
+        if (reauth) reauth.onclick = (e) => {
+            if (busy) { e.preventDefault(); return; }
+            if (stopWaiting) stopWaiting();
+            stopWaiting = _tmSignInWindow(() => { if (!busy) attempt(null); });
+            if (stopWaiting) e.preventDefault();
+        };
     });
 }
 
@@ -582,7 +690,7 @@ async function tmConfirmedFetch(url, init) {
     }
     const send = (extra) => fetch(url, {
         ...base,
-        headers: { ...(base.headers || {}), 'Content-Type': 'application/json' },
+        headers: { ...(base.headers || {}), ...(_tmNewToken ? { 'X-CSRF-Token': _tmNewToken } : {}), 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...body, ...(extra || {}) }),
     });
     const res = await send(null);
@@ -615,21 +723,27 @@ function _netErrText(err, fallback) {
 
 
 const REFRESH_SPIN_MIN_MS = 400;
-const _refreshCallRe = /^\s*(refresh\w*)\(([^)]*)\)\s*;?\s*$/;
+const _refreshCallRe = /^\s*(refresh\w*)\((true|false|)\)\s*;?\s*$/;
+
+function _refreshCall(el) {
+    const m = _refreshCallRe.exec(el.getAttribute('onclick') || '');
+    const fn = m && globalThis[m[1]];
+    return typeof fn === 'function' ? () => (m[2] ? fn(m[2] === 'true') : fn()) : null;
+}
 
 function _refreshSpinTarget(el) {
     const btn = el && el.closest ? el.closest('button[onclick]') : null;
     if (!btn || !btn.querySelector('.ph-arrows-clockwise')) return null;
-    return _refreshCallRe.test(btn.getAttribute('onclick') || '') ? btn : null;
+    return _refreshCall(btn) ? btn : null;
 }
 
 function _spinRefreshButton(btn) {
     const icon = btn.querySelector('.ph-arrows-clockwise');
-    const code = btn.getAttribute('onclick');
+    const run = _refreshCall(btn);
     let result;
     btn.disabled = true;
     if (icon) icon.classList.add('animate-spin');
-    try { result = new Function('return ' + code)(); } catch (e) { console.error('refresh failed:', e); }
+    try { result = run(); } catch (e) { console.error('refresh failed:', e); }
     const done = Promise.allSettled([Promise.resolve(result), new Promise(r => setTimeout(r, REFRESH_SPIN_MIN_MS))]);
     done.then(() => {
         btn.disabled = false;
@@ -767,6 +881,66 @@ async function refreshStorageBanner() {
 
 let _tmAuthLost = false;
 
+const _tmFetches = { open: 0, held: null, release: null, idle: [] };
+
+function _tmHoldFetches() {
+    if (!_tmFetches.held) _tmFetches.held = new Promise(resolve => { _tmFetches.release = resolve; });
+    const idle = _tmFetches.open ? new Promise(resolve => _tmFetches.idle.push(resolve)) : Promise.resolve();
+    return Promise.race([idle, new Promise(resolve => setTimeout(resolve, 5000))]);
+}
+
+function _tmReleaseFetches() {
+    const release = _tmFetches.release;
+    _tmFetches.held = _tmFetches.release = null;
+    if (release) release();
+}
+
+function _tmCounted(run) {
+    const go = () => {
+        _tmFetches.open++;
+        return run().finally(() => {
+            _tmFetches.open--;
+            if (!_tmFetches.open) _tmFetches.idle.splice(0).forEach(resolve => resolve());
+        });
+    };
+    return _tmFetches.held ? _tmFetches.held.then(go) : go();
+}
+
+let _tmLockedShown = false;
+
+function _showLockedNotice(text) {
+    const el = document.getElementById('storageBanner');
+    if (!el || !text) return;
+    _tmLockedShown = true;
+    el.style.display = 'block';
+    el.innerHTML = `<div class="flex items-start gap-2">
+            <i class="ph-bold ph-warning-octagon flex-shrink-0 mt-0.5" style="color:var(--red)"></i>
+            <div class="text-xs">
+                <div class="font-semibold" style="color:var(--text)">${th('The settings cannot be read')}</div>
+                <div class="mt-1" style="color:var(--muted)">${_esc(text)}</div>
+            </div>
+        </div>`;
+}
+
+let _tmBusyAsked = null;
+
+function _askBusyAgain(text) {
+    if (typeof _confirmWith !== 'function') return Promise.resolve(false);
+    if (!_tmBusyAsked) {
+        _tmBusyAsked = _confirmWith({ title: t('Not saved yet'), message: text, okLabel: tc('button', 'Try again') }).then(r => r.ok);
+        _tmBusyAsked.finally(() => { _tmBusyAsked = null; });
+    }
+    return _tmBusyAsked;
+}
+
+async function _afterUnavailable(res, send, method) {
+    const data = await res.clone().json().catch(() => null);
+    if (!data) return res;
+    if (data.code === 'settings_unreadable') _showLockedNotice(data.error);
+    if (data.code !== 'edit_busy' || method === 'GET') return res;
+    return await _askBusyAgain(data.error) ? send() : res;
+}
+
 const TM_BASE = (document.querySelector('meta[name="tm-base-path"]')?.content || '').replace(/\/$/, '');
 
 function tmUrl(path) {
@@ -774,6 +948,15 @@ function tmUrl(path) {
     if (typeof path !== 'string' || !path.startsWith('/')) return path;
     if (path === TM_BASE || path.startsWith(TM_BASE + '/')) return path;
     return TM_BASE + path;
+}
+
+function tmWebUrl(u) {
+    return /^https?:\/\/\S/i.test(String(u || '').trim()) ? String(u).trim() : '';
+}
+
+function tmIconUrl(slug) {
+    const name = String(slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+    return name ? tmUrl('/api/dashboard/icon/' + name) : '';
 }
 
 function _tmAppPath(pathname) {
@@ -792,15 +975,27 @@ function _tmHandleAuthLoss() {
     const orig = window.fetch;
     window.fetch = function (input, init) {
         if (typeof input === 'string') input = tmUrl(input);
-        return orig.call(this, input, init).then(res => {
+        const send = () => _tmCounted(() => orig.call(window, input, init)).then(res => (res.status === 503 && typeof input === 'string'
+            ? _afterUnavailable(res, send, String((init && init.method) || 'GET').toUpperCase()) : res));
+        return send().then(res => {
+            if (_tmLockedShown && res.ok && typeof input === 'string' && _tmAppPath(input).startsWith('/api/routes')) {
+                _tmLockedShown = false;
+                refreshStorageBanner();
+            }
             if (res.status !== 401) return res;
             let url = '';
             try { url = new URL(typeof input === 'string' ? input : input.url, window.location.origin).pathname; }
             catch (e) { url = String(input || ''); }
-            if (_tmAppPath(url).startsWith('/api/') && !_tmAppPath(window.location.pathname).startsWith('/login')) {
+            const path = _tmAppPath(url);
+            if (!path.startsWith('/api/') || _tmAppPath(window.location.pathname).startsWith('/login')) return res;
+            if (!path.startsWith('/api/agents/proxy/')) {
                 _tmHandleAuthLoss();
+                return res;
             }
-            return res;
+            return res.clone().json().catch(() => null).then(body => {
+                if (!body || body.auth_required) _tmHandleAuthLoss();
+                return res;
+            });
         });
     };
 })();
@@ -925,7 +1120,7 @@ function _tmFlushPrefs() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ..._csrfHeaders() },
         body: JSON.stringify({ ui_prefs: payload })
-    }).catch(() => {});
+    }).then(_sayRefused).catch(() => {});
 }
 
 function _tmAdoptLocalPrefs() {
@@ -955,6 +1150,11 @@ function _tmSyncViewIcons() {
         });
 }
 
+async function _sayRefused(res) {
+    if (res && !res.ok && res.status !== 401) showToast(await _errText(res, t('Could not save the setting')), 'error');
+    return res;
+}
+
 function setTheme(theme) {
     localStorage.setItem('tm-theme', theme);
     applyTheme(theme);
@@ -964,7 +1164,7 @@ function setTheme(theme) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ..._csrfHeaders() },
         body: JSON.stringify({ default_theme: theme })
-    }).catch(() => {});
+    }).then(_sayRefused).catch(() => {});
 }
 
 function cycleTheme() {
@@ -1035,9 +1235,10 @@ function setLanguage(tag) {
         headers: { 'Content-Type': 'application/json', ..._csrfHeaders() },
         body: JSON.stringify({ default_language: value })
     })
-        .then(r => r.json().then(d => ({ ok: r.ok, d })))
-        .then(({ ok, d }) => {
-            if (!ok || !d.success) throw new Error(d.error || t('save failed'));
+        .then(async r => {
+            if (!r.ok) { showToast(await _errText(r, t('Could not save the language')), 'error'); return; }
+            const d = await r.json();
+            if (!d.success) throw new Error(d.error || t('save failed'));
             window.TM_LANGUAGE = d.default_language;
             window.location.href = _tmLanguageUrl();
         })
@@ -1097,10 +1298,10 @@ function installPWA() {
 function _emptyMountState({ icon, title, description, steps, note }) {
     const stepHtml = steps.map((step, i) => `
         <div class="text-start" style="max-width:480px;margin:0 auto">
-            <p class="text-xs mb-2" style="color:var(--muted)">${steps.length > 1 ? `<span class="font-bold" style="color:var(--text)">${th('Step {n}.', { n: i + 1 })}</span> ` : ''}${step.label}</p>
+            <p class="text-xs mb-2" style="color:var(--muted)">${steps.length > 1 ? `<span class="font-bold" style="color:var(--text)">${th('Step {n}.', { n: i + 1 })}</span> ` : ''}${step.html}</p>
             <div class="relative rounded-lg overflow-hidden" style="background:var(--input-bg);border:1px solid var(--border)">
-                <pre class="text-xs font-mono px-4 py-3 pe-16 leading-relaxed overflow-x-auto" style="color:var(--blue);white-space:pre">${step.code}</pre>
-                <button onclick="_copyCode(this, ${JSON.stringify(step.code)})"
+                <pre class="text-xs font-mono px-4 py-3 pe-16 leading-relaxed overflow-x-auto" style="color:var(--blue);white-space:pre">${_esc(step.code)}</pre>
+                <button onclick="_copyCode(this, ${_jsArg(step.code)})"
                     class="absolute top-2 end-2 flex items-center gap-1 text-xs px-2 py-1 rounded"
                     style="background:var(--btn-secondary-bg);border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all 0.15s"
                     onmouseover="this.style.borderColor='var(--blue)';this.style.color='var(--blue)'"
@@ -1121,8 +1322,26 @@ function _emptyMountState({ icon, title, description, steps, note }) {
     </div>`;
 }
 
+function _writeClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    const copied = document.execCommand('copy');
+    area.remove();
+    return copied ? Promise.resolve() : Promise.reject(new Error('copy'));
+}
+
+function _copyFailed() {
+    showToast(navigator.clipboard ? t('Could not copy - select the text and copy it manually')
+        : t('Copying needs HTTPS or localhost - select the text and copy it manually'), 'error');
+}
+
 function _copyCode(btn, text) {
-    navigator.clipboard.writeText(text).then(() => {
+    _writeClipboard(text).then(() => {
         const orig = btn.innerHTML;
         btn.innerHTML = `<i class="ph-bold ph-check text-sm"></i> ${thc('label', 'Copied')}`;
         btn.style.color      = 'var(--green)';
@@ -1132,7 +1351,7 @@ function _copyCode(btn, text) {
             btn.style.color      = 'var(--muted)';
             btn.style.borderColor = 'var(--border)';
         }, 2000);
-    });
+    }).catch(_copyFailed);
 }
 
 let _tlsOptionsCache = { server: null, list: null, inflight: null };
@@ -1235,7 +1454,7 @@ async function geoLookup(ips) {
 
 function _flagEmoji(cc) {
     if (!cc || cc.length !== 2) return '';
-    try { return '<span class="tm-flag">' + String.fromCodePoint(...[...cc.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) + '</span>'; }
+    try { return '<span class="tm-flag">' + _esc(String.fromCodePoint(...[...cc.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65))) + '</span>'; }
     catch(_) { return ''; }
 }
 
@@ -1297,7 +1516,7 @@ async function renderGeoMap(container, countryData, onCountryClick, activeCC) {
         if (!p) { tip.style.display = 'none'; return; }
         const cc = p.getAttribute('data-cc');
         const d  = countryData[cc] || {};
-        tip.innerHTML = `${_flagEmoji(cc)} ${_esc(d.name || p.getAttribute('data-name') || cc)} <span style="color:var(--muted);margin-inline-start:4px">${d.count || 0}</span>`;
+        tip.innerHTML = `${_flagEmoji(cc)} ${_esc(d.name || p.getAttribute('data-name') || cc)} <span style="color:var(--muted);margin-inline-start:4px">${Number(d.count) || 0}</span>`;
         tip.style.display = 'block';
         tip.style.left = (e.clientX + 12) + 'px';
         tip.style.top  = (e.clientY + 12) + 'px';
@@ -1319,7 +1538,7 @@ function _geoPanelHtml(panelId, countryData, activeCC, onClearAttr) {
     const top = entries.slice(0, 8).map(([cc, d]) => {
         const sel = activeCC === cc;
         const pct = (d.count / total * 100).toFixed(1);
-        return `<div class="lg-row${sel ? ' lg-row-on' : ''}" role="button" tabindex="0" onclick="${panelId}_click(${_jsArg(cc)})" title="${thn('{name} - {count} request, {pct}%', '{name} - {count} requests, {pct}%', d.count, { name: d.name, count: tmHtml(d.count.toLocaleString()), pct: tmHtml(pct) })}">
+        return `<div class="lg-row${sel ? ' lg-row-on' : ''}" role="button" tabindex="0" onclick="${panelId}_click(${_jsArg(cc)})" title="${thn('{name} - {count} request, {pct}%', '{name} - {count} requests, {pct}%', d.count, { name: d.name, count: d.count.toLocaleString(), pct })}">
             <span class="lg-id"><span class="lg-g">${_flagEmoji(cc)}</span><span class="lg-name">${_esc(d.name)}</span></span>
             <span class="lg-bad"></span>
             <span class="lg-n">${tmDigits(d.count.toLocaleString())}</span>
@@ -1444,7 +1663,7 @@ async function loadIpDiagnostic() {
             </div>
             <div class="flex items-center gap-2 py-2">
                 <span class="text-xs" style="color:var(--muted);min-width:120px">${th('Trusted hops')}</span>
-                <span class="text-xs font-mono" style="color:var(--text)">${d.proxy_hops}</span>
+                <span class="text-xs font-mono" style="color:var(--text)">${_esc(d.proxy_hops)}</span>
             </div>
         </div>
         <div class="text-xs font-semibold uppercase tracking-wide mb-2" style="color:var(--muted)">${th('Forwarding Headers')}</div>
@@ -1618,10 +1837,10 @@ function _renderNotifPanel() {
         const type  = n.type || 'info';
         const icon  = _NOTIF_ICONS[type] || 'ph-info';
         return `<div class="notif-item${isUnread ? ' unread' : ''}">
-            <div class="notif-icon ${type}"><i class="ph-bold ${icon}"></i></div>
+            <div class="notif-icon ${_esc(type)}"><i class="ph-bold ${icon}"></i></div>
             <div class="notif-body">
                 <div class="notif-msg">${_esc(n.msg)}</div>
-                <div class="notif-ts">${_notifRelTime(n.ts)}<span class="notif-cat">${_esc(NOTIF_CATEGORY_LABELS[n.category] || n.category || t('Config'))}</span></div>
+                <div class="notif-ts">${_esc(_notifRelTime(n.ts))}<span class="notif-cat">${_esc(NOTIF_CATEGORY_LABELS[n.category] || n.category || t('Config'))}</span></div>
             </div>
             <button class="notif-delete-btn" onclick="deleteNotification(${_jsArg(n.ts)}, ${Number(n.id) || 0})" title="${thc('tooltip', 'Dismiss')}"><i class="ph-bold ph-x"></i></button>
         </div>`;
@@ -2039,8 +2258,8 @@ async function pqPreset(btn, kind) {
     if (!curves || curves.disabled) return;
     if (kind === 'strict') {
         const msg = bar.dataset.pqWho === 'clients'
-            ? t('Clients without TLS 1.3 and a post-quantum key exchange can no longer connect to routes using this profile. Older browsers and devices may be locked out.')
-            : t('Backends without TLS 1.3 and a post-quantum key exchange are refused, so their routes stop working.');
+            ? t('Clients without TLS 1.3 or a post-quantum key exchange can no longer connect to routes using this profile. Older browsers and devices may be locked out.')
+            : t('Backends without TLS 1.3 or a post-quantum key exchange are refused, so their routes stop working.');
         if (!await _confirm(msg, t('Post-quantum only'), t('Apply'))) return;
         _pqSetSelect(_pqField(bar, 'pqMin'), 'VersionTLS13');
         const max = _pqField(bar, 'pqMax');

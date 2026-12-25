@@ -25,7 +25,7 @@ let _atkFacet = { scenario: '', ip: '', asn: '', cc: '', uri: '', user: '', agen
 
 def _run(body):
     src = _read('static', 'js', 'crowdsec.js')
-    stub = (HARNESS + _fn('_atkMetaMap', src) + '\n' + _fn('_atkCc', src) + '\n'
+    stub = (HARNESS + _fn('_atkMetaMap', src) + '\n' + _fn('_atkCc', src) + '\n' + _fn('_atkScope', src) + '\n'
             + _fn('_atkParseAlert', src) + '\n' + _fn('_atkMatchAlert', src) + '\n' + body)
     out = subprocess.run(['node', '-e', stub], capture_output=True, text=True)
     assert out.returncode == 0, out.stderr

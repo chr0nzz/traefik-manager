@@ -1,0 +1,72 @@
+env:
+  OIDC_ENABLED: "true"
+  OIDC_PROVIDER_URL: https://10.200.0.50
+  OIDC_CLIENT_ID: tm-contract
+  OIDC_CLIENT_SECRET: contract-oidc-client-secret-0123456789
+  OIDC_ALLOWED_EMAILS: admin@example.com
+login: false
+cases:
+  - name: start, a code that was used
+    method: GET
+    path: /auth/oidc/login
+    as: guest
+    status: 302
+    capture: {STATE1: "location:state", NONCE1: "location:nonce", CHALLENGE1: "location:code_challenge"}
+  - name: a code that was used
+    method: GET
+    path: /auth/oidc/callback?code=used.{{NONCE1}}&state={{STATE1}}
+    as: guest
+    status: 302
+  - name: routes after a code that was used
+    method: GET
+    path: /api/routes
+    as: guest
+    status: 401
+  - name: start, a redirect of the token request
+    method: GET
+    path: /auth/oidc/login
+    as: guest
+    status: 302
+    capture: {STATE2: "location:state", NONCE2: "location:nonce", CHALLENGE2: "location:code_challenge"}
+  - name: a redirect of the token request
+    method: GET
+    path: /auth/oidc/callback?code=redirect.{{NONCE2}}&state={{STATE2}}
+    as: guest
+    status: 302
+  - name: routes after a redirect of the token request
+    method: GET
+    path: /api/routes
+    as: guest
+    status: 401
+  - name: start, an answer without a token
+    method: GET
+    path: /auth/oidc/login
+    as: guest
+    status: 302
+    capture: {STATE3: "location:state", NONCE3: "location:nonce", CHALLENGE3: "location:code_challenge"}
+  - name: an answer without a token
+    method: GET
+    path: /auth/oidc/callback?code=no-token.{{NONCE3}}&state={{STATE3}}
+    as: guest
+    status: 302
+  - name: routes after an answer without a token
+    method: GET
+    path: /api/routes
+    as: guest
+    status: 401
+  - name: start, a userinfo of another subject
+    method: GET
+    path: /auth/oidc/login
+    as: guest
+    status: 302
+    capture: {STATE4: "location:state", NONCE4: "location:nonce", CHALLENGE4: "location:code_challenge"}
+  - name: a userinfo of another subject
+    method: GET
+    path: /auth/oidc/callback?code=other-subject.{{NONCE4}}&state={{STATE4}}
+    as: guest
+    status: 302
+  - name: routes after a userinfo of another subject
+    method: GET
+    path: /api/routes
+    as: guest
+    status: 401

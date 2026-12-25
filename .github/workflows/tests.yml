@@ -4,65 +4,76 @@ on:
   push:
     branches:
       - dev
-      - "refactor/**"
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: tests-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   pytest:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.11"
+          python-version: "3.15"
           cache: pip
+          cache-dependency-path: requirements-dev.txt
 
       - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
-          pip install -r requirements-dev.txt
+        run: pip install -r requirements-dev.txt
 
       - name: Lint (ruff)
-        run: ruff check app.py core tests
+        run: ruff check tests scripts contract
 
       - name: Set up Node
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "22"
+          node-version: "26"
+
+      - name: Set up Go for the texts in Go files
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
 
       - name: Install translation tools
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends gettext
-          npm install --prefix scripts/i18n --no-save --ignore-scripts --no-audit --no-fund acorn@8.18.0
+          npm install --prefix scripts/i18n --no-save --ignore-scripts --no-audit --no-fund acorn@8.19.2
 
       - name: Check translations
         run: python scripts/i18n/check.py --require-tools
 
-      - name: Run tests with coverage
+      - name: Check the packed v1 files
         run: |
-          set -o pipefail
-          pytest -q --cov=core --cov=app --cov-report=term | tee pytest.out
-          echo '## Coverage' >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          sed -n '/^---------/,$p' pytest.out | head -40 >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          python -I contract/tools/host_v1.py --check
+          python -I contract/tools/agent_v1.py --check
+          python -I contract/tools/record.py --list > /dev/null
+
+      - name: Run tests
+        run: pytest
 
   weblate-scope:
     if: github.event_name == 'pull_request' && (github.event.pull_request.user.login == 'weblate' || startsWith(github.head_ref, 'weblate'))
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -82,24 +93,220 @@ jobs:
 
   go:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Go
-        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: agent/go.mod
-          cache-dependency-path: agent/go.sum
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            contract/go.sum
 
-      - name: Build agent
-        working-directory: agent
-        run: go build ./...
+      - name: Check the modules
+        run: |
+          go mod verify
+          go mod tidy -diff
 
-      - name: Vet agent
-        working-directory: agent
+      - name: Vet host, agent and contract runner
+        run: |
+          go vet ./cmd/... ./internal/... ./scripts/...
+          cd contract && go vet ./...
+
+      - name: Build the host and agent programs for armv7
+        env:
+          GOOS: linux
+          GOARCH: arm
+          GOARM: "7"
+          CGO_ENABLED: "0"
+        run: |
+          mkdir -p "$RUNNER_TEMP/armv7"
+          go build -o "$RUNNER_TEMP/armv7/" ./cmd/...
+          go vet ./cmd/... ./internal/...
+
+      - name: Check the recorded answers of the v1 agent
+        run: go run ./internal/agentcorpus/gen -check
+
+      - name: Vet the frozen v1 agent
+        working-directory: contract/agent-v1
         run: go vet ./...
 
-      - name: Test agent
-        working-directory: agent
+      - name: Test the contract runner
+        working-directory: contract
         run: go test ./...
+
+      - name: Test file owners as root
+        run: |
+          set -o pipefail
+          go test -count=1 -v -exec sudo -run '^(TestACopyMadeByRootBelongsToTheOwnerOfTheFile|TestAResetByRootKeepsTheOwnerOfTheProgram|TestAStartAsRootDropsToTheOldUser)$' ./internal/ownfile ./internal/command | tee "$RUNNER_TEMP/owners.out"
+          test "$(grep -c '^--- PASS' "$RUNNER_TEMP/owners.out")" = 3
+
+  go-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [routes, pages, rest]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            contract/go.sum
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: contract/recorder/packages.lock
+
+      - name: Install the packages of v1 for the Go tests that run it
+        run: pip install --no-deps --require-hashes -r contract/recorder/packages.lock
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+
+      - name: Install acorn for the page compare
+        run: npm install --prefix scripts/i18n --no-save --ignore-scripts --no-audit --no-fund acorn@8.19.2
+
+      - name: Test host and agent
+        env:
+          PART: ${{ matrix.part }}
+          TM_PYTHON: python3
+          TM_NODE: node
+        run: |
+          all="$(go list ./cmd/... ./internal/... ./scripts/...)"
+          alone='/internal/yamlperf$'
+          routes='/internal/(routes|routesapi)$'
+          pages='/internal/(launcher|pagecorpus|pages|setup|signin)$'
+          case "$PART" in
+            routes) packages="$(grep -E "$routes" <<< "$all")" ;;
+            pages) packages="$(grep -E "$pages" <<< "$all")" ;;
+            rest) packages="$(grep -vE "$routes|$pages|$alone" <<< "$all")" ;;
+          esac
+          xargs go test -timeout 40m <<< "$packages"
+
+      - name: Measure time and memory, with nothing beside it
+        if: matrix.part == 'routes'
+        run: go test -timeout 40m ./internal/yamlperf
+
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            contract/go.sum
+
+      - name: Ask the program every request of the contract
+        working-directory: contract
+        env:
+          TM_GO_BIN: ${{ runner.temp }}/traefik-manager
+        run: |
+          targets/compile.sh "$TM_GO_BIN"
+          go run . check -start "$PWD/targets/go.sh"
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the image
+        run: docker build -t tm-check .
+
+      - name: Compare the stylesheet of a release with the one in the image
+        run: |
+          docker build --target stylesheet --output "$RUNNER_TEMP/release" .
+          docker run --rm --network none --entrypoint cat tm-check /app/static/css/tailwind.css | cmp - "$RUNNER_TEMP/release/tailwind.css"
+
+      - name: List what is in the image, start it in every way and upgrade a volume of 1.17.1
+        run: python3 -I scripts/check-image.py tm-check --start
+
+  agent-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the agent image
+        run: docker build -f Dockerfile.agent -t tma-check .
+
+      - name: List what is in the agent image and start it
+        run: python3 -I scripts/check-agent-image.py tma-check --start
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            contract/go.sum
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+
+      - name: Open every page in Chrome
+        env:
+          TM_CHROME: google-chrome
+          TM_SHOTS: ${{ runner.temp }}/browser/shots
+          TM_LOGS: ${{ runner.temp }}/browser/container.log
+        run: |
+          set -o pipefail
+          mkdir -p "$TM_SHOTS"
+          scripts/browser/run.sh | tee "$RUNNER_TEMP/browser/run.log"
+
+      - name: Keep the pictures and logs of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser
+          path: ${{ runner.temp }}/browser
+          retention-days: 7
+          if-no-files-found: ignore

@@ -1,0 +1,4 @@
+templates:
+  - id: 0a939cbe-f958-4478-9419-ba368d16c22a
+    name: Fixture headers
+    yaml: "headers:\n  frameDeny: true"

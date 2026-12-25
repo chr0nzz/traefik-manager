@@ -1,0 +1,6 @@
+{
+ "secret_key": "made-up-secret-key-for-the-cookie-test-0123456789",
+ "at": 1766100000,
+ "values": "{\"authenticated\":true,\"csrf_token\":\"made-up\",\"epoch\":4}",
+ "cookie": "AgABAgMEBQYHCAkKC8VJ2AlbNfG2EaLr9_YbRnXZqpgNq2qcf4ZlS_XKpElYgs0MVeCogcOy4qWt5bh_rnzFEACksQA9iNneGCVZZYv9N9_KeB4BCbStvJaLA3c"
+}

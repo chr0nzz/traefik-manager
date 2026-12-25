@@ -1,0 +1,1134 @@
+[
+  {
+    "name": "overview anon refused",
+    "method": "GET",
+    "path": "/api/traefik/overview",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "overview badkey refused",
+    "method": "GET",
+    "path": "/api/traefik/overview",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "overview",
+    "method": "GET",
+    "path": "/api/traefik/overview",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "features": {
+        "accessLog": true,
+        "hub": false,
+        "metrics": "",
+        "tracing": ""
+      },
+      "http": {
+        "middlewares": {
+          "errors": 0,
+          "total": 2,
+          "warnings": 0
+        },
+        "routers": {
+          "errors": 0,
+          "total": 3,
+          "warnings": 0
+        },
+        "services": {
+          "errors": 0,
+          "total": 3,
+          "warnings": 0
+        }
+      },
+      "providers": [
+        "File",
+        "Docker"
+      ],
+      "tcp": {
+        "middlewares": {
+          "errors": 0,
+          "total": 0,
+          "warnings": 0
+        },
+        "routers": {
+          "errors": 0,
+          "total": 1,
+          "warnings": 0
+        },
+        "services": {
+          "errors": 0,
+          "total": 1,
+          "warnings": 0
+        }
+      },
+      "udp": {
+        "routers": {
+          "errors": 0,
+          "total": 0,
+          "warnings": 0
+        },
+        "services": {
+          "errors": 0,
+          "total": 0,
+          "warnings": 0
+        }
+      }
+    }
+  },
+  {
+    "name": "overview via apikey",
+    "method": "GET",
+    "path": "/api/traefik/overview",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "features": {
+        "accessLog": true,
+        "hub": false,
+        "metrics": "",
+        "tracing": ""
+      },
+      "http": {
+        "middlewares": {
+          "errors": 0,
+          "total": 2,
+          "warnings": 0
+        },
+        "routers": {
+          "errors": 0,
+          "total": 3,
+          "warnings": 0
+        },
+        "services": {
+          "errors": 0,
+          "total": 3,
+          "warnings": 0
+        }
+      },
+      "providers": [
+        "File",
+        "Docker"
+      ],
+      "tcp": {
+        "middlewares": {
+          "errors": 0,
+          "total": 0,
+          "warnings": 0
+        },
+        "routers": {
+          "errors": 0,
+          "total": 1,
+          "warnings": 0
+        },
+        "services": {
+          "errors": 0,
+          "total": 1,
+          "warnings": 0
+        }
+      },
+      "udp": {
+        "routers": {
+          "errors": 0,
+          "total": 0,
+          "warnings": 0
+        },
+        "services": {
+          "errors": 0,
+          "total": 0,
+          "warnings": 0
+        }
+      }
+    }
+  },
+  {
+    "name": "version anon refused",
+    "method": "GET",
+    "path": "/api/traefik/version",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "version badkey refused",
+    "method": "GET",
+    "path": "/api/traefik/version",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "version",
+    "method": "GET",
+    "path": "/api/traefik/version",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "Codename": "contract",
+      "Version": "3.8.0",
+      "startDate": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "name": "entrypoints anon refused",
+    "method": "GET",
+    "path": "/api/traefik/entrypoints",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "entrypoints badkey refused",
+    "method": "GET",
+    "path": "/api/traefik/entrypoints",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "entrypoints",
+    "method": "GET",
+    "path": "/api/traefik/entrypoints",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": [
+      {
+        "address": ":80",
+        "forwardedHeaders": {},
+        "http": {
+          "redirections": {
+            "entryPoint": {
+              "permanent": true,
+              "priority": 2147483646,
+              "scheme": "https",
+              "to": "websecure"
+            }
+          }
+        },
+        "name": "web",
+        "transport": {
+          "lifeCycle": {
+            "graceTimeOut": "10s"
+          },
+          "respondingTimeouts": {
+            "idleTimeout": "3m0s",
+            "readTimeout": "1m0s"
+          }
+        }
+      },
+      {
+        "address": ":443",
+        "forwardedHeaders": {},
+        "http": {},
+        "name": "websecure",
+        "transport": {
+          "lifeCycle": {
+            "graceTimeOut": "10s"
+          },
+          "respondingTimeouts": {
+            "idleTimeout": "3m0s",
+            "readTimeout": "1m0s"
+          }
+        }
+      },
+      {
+        "address": ":5432",
+        "forwardedHeaders": {},
+        "http": {},
+        "name": "postgres",
+        "transport": {
+          "lifeCycle": {
+            "graceTimeOut": "10s"
+          },
+          "respondingTimeouts": {}
+        }
+      },
+      {
+        "address": ":8080",
+        "forwardedHeaders": {},
+        "http": {},
+        "name": "traefik",
+        "transport": {
+          "lifeCycle": {
+            "graceTimeOut": "10s"
+          },
+          "respondingTimeouts": {}
+        }
+      }
+    ]
+  },
+  {
+    "name": "routers anon refused",
+    "method": "GET",
+    "path": "/api/traefik/routers",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "routers badkey refused",
+    "method": "GET",
+    "path": "/api/traefik/routers",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "routers",
+    "method": "GET",
+    "path": "/api/traefik/routers",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "complete": true,
+      "http": [
+        {
+          "entryPoints": [
+            "websecure"
+          ],
+          "middlewares": [
+            "secure-headers@file"
+          ],
+          "name": "app@file",
+          "priority": 27,
+          "provider": "file",
+          "rule": "Host(`app.example.com`)",
+          "service": "app-service",
+          "status": "enabled",
+          "tls": {
+            "certResolver": "letsencrypt"
+          },
+          "using": [
+            "websecure"
+          ]
+        },
+        {
+          "entryPoints": [
+            "websecure"
+          ],
+          "name": "api@file",
+          "priority": 44,
+          "provider": "file",
+          "rule": "Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)",
+          "service": "api-service",
+          "status": "enabled",
+          "tls": {},
+          "using": [
+            "websecure"
+          ]
+        },
+        {
+          "entryPoints": [
+            "websecure"
+          ],
+          "name": "whoami@docker",
+          "priority": 29,
+          "provider": "docker",
+          "rule": "Host(`whoami.example.com`)",
+          "service": "whoami-whoami",
+          "status": "enabled",
+          "tls": {
+            "certResolver": "letsencrypt"
+          },
+          "using": [
+            "websecure"
+          ]
+        }
+      ],
+      "reachable": true,
+      "tcp": [
+        {
+          "entryPoints": [
+            "postgres"
+          ],
+          "name": "db@file",
+          "provider": "file",
+          "rule": "HostSNI(`db.example.com`)",
+          "service": "db-service",
+          "status": "enabled",
+          "tls": {
+            "passthrough": true
+          },
+          "using": [
+            "postgres"
+          ]
+        }
+      ],
+      "udp": []
+    }
+  },
+  {
+    "name": "routers via apikey",
+    "method": "GET",
+    "path": "/api/traefik/routers",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "complete": true,
+      "http": [
+        {
+          "entryPoints": [
+            "websecure"
+          ],
+          "middlewares": [
+            "secure-headers@file"
+          ],
+          "name": "app@file",
+          "priority": 27,
+          "provider": "file",
+          "rule": "Host(`app.example.com`)",
+          "service": "app-service",
+          "status": "enabled",
+          "tls": {
+            "certResolver": "letsencrypt"
+          },
+          "using": [
+            "websecure"
+          ]
+        },
+        {
+          "entryPoints": [
+            "websecure"
+          ],
+          "name": "api@file",
+          "priority": 44,
+          "provider": "file",
+          "rule": "Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)",
+          "service": "api-service",
+          "status": "enabled",
+          "tls": {},
+          "using": [
+            "websecure"
+          ]
+        },
+        {
+          "entryPoints": [
+            "websecure"
+          ],
+          "name": "whoami@docker",
+          "priority": 29,
+          "provider": "docker",
+          "rule": "Host(`whoami.example.com`)",
+          "service": "whoami-whoami",
+          "status": "enabled",
+          "tls": {
+            "certResolver": "letsencrypt"
+          },
+          "using": [
+            "websecure"
+          ]
+        }
+      ],
+      "reachable": true,
+      "tcp": [
+        {
+          "entryPoints": [
+            "postgres"
+          ],
+          "name": "db@file",
+          "provider": "file",
+          "rule": "HostSNI(`db.example.com`)",
+          "service": "db-service",
+          "status": "enabled",
+          "tls": {
+            "passthrough": true
+          },
+          "using": [
+            "postgres"
+          ]
+        }
+      ],
+      "udp": []
+    }
+  },
+  {
+    "name": "router detail anon refused",
+    "method": "GET",
+    "path": "/api/traefik/router/http/app@file",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "router detail badkey refused",
+    "method": "GET",
+    "path": "/api/traefik/router/http/app@file",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "router detail http",
+    "method": "GET",
+    "path": "/api/traefik/router/http/app@file",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "entryPoints": [
+        "websecure"
+      ],
+      "middlewares": [
+        "secure-headers@file"
+      ],
+      "name": "app@file",
+      "priority": 27,
+      "provider": "file",
+      "rule": "Host(`app.example.com`)",
+      "service": "app-service",
+      "status": "enabled",
+      "tls": {
+        "certResolver": "letsencrypt"
+      },
+      "using": [
+        "websecure"
+      ]
+    }
+  },
+  {
+    "name": "router detail upper protocol",
+    "method": "GET",
+    "path": "/api/traefik/router/HTTP/app@file",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "entryPoints": [
+        "websecure"
+      ],
+      "middlewares": [
+        "secure-headers@file"
+      ],
+      "name": "app@file",
+      "priority": 27,
+      "provider": "file",
+      "rule": "Host(`app.example.com`)",
+      "service": "app-service",
+      "status": "enabled",
+      "tls": {
+        "certResolver": "letsencrypt"
+      },
+      "using": [
+        "websecure"
+      ]
+    }
+  },
+  {
+    "name": "router detail unknown protocol falls back to http",
+    "method": "GET",
+    "path": "/api/traefik/router/ftp/app@file",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "entryPoints": [
+        "websecure"
+      ],
+      "middlewares": [
+        "secure-headers@file"
+      ],
+      "name": "app@file",
+      "priority": 27,
+      "provider": "file",
+      "rule": "Host(`app.example.com`)",
+      "service": "app-service",
+      "status": "enabled",
+      "tls": {
+        "certResolver": "letsencrypt"
+      },
+      "using": [
+        "websecure"
+      ]
+    }
+  },
+  {
+    "name": "router detail missing",
+    "method": "GET",
+    "path": "/api/traefik/router/tcp/nope@file",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {}
+  },
+  {
+    "name": "router detail dot name refused",
+    "method": "GET",
+    "path": "/api/traefik/router/http/%2e%2e",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid router name",
+      "ok": false
+    }
+  },
+  {
+    "name": "router detail encoded dots refused",
+    "method": "GET",
+    "path": "/api/traefik/router/udp/%2E",
+    "as": "apikey",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid router name",
+      "ok": false
+    }
+  },
+  {
+    "name": "router detail dot name anon refused",
+    "method": "GET",
+    "path": "/api/traefik/router/http/%2e%2e",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "services anon refused",
+    "method": "GET",
+    "path": "/api/traefik/services",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "services badkey refused",
+    "method": "GET",
+    "path": "/api/traefik/services",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "services",
+    "method": "GET",
+    "path": "/api/traefik/services",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "complete": true,
+      "http": [
+        {
+          "loadBalancer": {
+            "passHostHeader": true,
+            "responseForwarding": {
+              "flushInterval": "100ms"
+            },
+            "servers": [
+              {
+                "url": "http://10.0.0.10:8080"
+              }
+            ]
+          },
+          "name": "app-service@file",
+          "provider": "file",
+          "serverStatus": {
+            "http://10.0.0.10:8080": "UP"
+          },
+          "status": "enabled",
+          "type": "loadbalancer",
+          "usedBy": [
+            "app@file"
+          ]
+        },
+        {
+          "loadBalancer": {
+            "healthCheck": {
+              "interval": "30s",
+              "path": "/health"
+            },
+            "passHostHeader": true,
+            "servers": [
+              {
+                "url": "http://10.0.0.11:3000"
+              },
+              {
+                "url": "http://10.0.0.12:3000"
+              }
+            ]
+          },
+          "name": "api-service@file",
+          "provider": "file",
+          "serverStatus": {
+            "http://10.0.0.11:3000": "UP",
+            "http://10.0.0.12:3000": "DOWN"
+          },
+          "status": "enabled",
+          "type": "loadbalancer",
+          "usedBy": [
+            "api@file"
+          ]
+        },
+        {
+          "loadBalancer": {
+            "passHostHeader": true,
+            "servers": [
+              {
+                "url": "http://172.18.0.5:80"
+              }
+            ]
+          },
+          "name": "whoami-whoami@docker",
+          "provider": "docker",
+          "serverStatus": {
+            "http://172.18.0.5:80": "UP"
+          },
+          "status": "enabled",
+          "type": "loadbalancer",
+          "usedBy": [
+            "whoami@docker"
+          ]
+        }
+      ],
+      "ownedChildren": [],
+      "ownedServices": [],
+      "reachable": true,
+      "tcp": [
+        {
+          "loadBalancer": {
+            "servers": [
+              {
+                "address": "10.0.0.20:5432"
+              }
+            ]
+          },
+          "name": "db-service@file",
+          "provider": "file",
+          "status": "enabled",
+          "type": "loadbalancer",
+          "usedBy": [
+            "db@file"
+          ]
+        }
+      ],
+      "udp": []
+    }
+  },
+  {
+    "name": "services unknown agent",
+    "method": "GET",
+    "path": "/api/traefik/services?agent_id=nope",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Agent not found",
+      "ok": false
+    }
+  },
+  {
+    "name": "middlewares anon refused",
+    "method": "GET",
+    "path": "/api/traefik/middlewares",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "middlewares badkey refused",
+    "method": "GET",
+    "path": "/api/traefik/middlewares",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "middlewares",
+    "method": "GET",
+    "path": "/api/traefik/middlewares",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "http": [
+        {
+          "headers": {
+            "frameDeny": true,
+            "stsSeconds": 31536000
+          },
+          "name": "secure-headers@file",
+          "provider": "file",
+          "status": "enabled",
+          "type": "headers",
+          "usedBy": [
+            "app@file"
+          ]
+        },
+        {
+          "basicAuth": {
+            "users": [
+              "admin:$apr1$contract$0123456789abcdefghijk."
+            ]
+          },
+          "name": "basic-auth@file",
+          "provider": "file",
+          "status": "enabled",
+          "type": "basicauth"
+        }
+      ],
+      "tcp": []
+    }
+  },
+  {
+    "name": "ping anon refused",
+    "method": "GET",
+    "path": "/api/traefik/ping",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "ping badkey refused",
+    "method": "GET",
+    "path": "/api/traefik/ping",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "ping",
+    "method": "GET",
+    "path": "/api/traefik/ping",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "latency_ms": "{{IGNORED}}",
+      "ok": true
+    }
+  },
+  {
+    "name": "runtime anon refused",
+    "method": "GET",
+    "path": "/api/traefik/runtime",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "runtime badkey refused",
+    "method": "GET",
+    "path": "/api/traefik/runtime",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "runtime",
+    "method": "GET",
+    "path": "/api/traefik/runtime",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "container": "traefik",
+      "method": "proxy",
+      "proxy_too_open": false,
+      "runtime": "docker"
+    }
+  },
+  {
+    "name": "plugins anon refused",
+    "method": "GET",
+    "path": "/api/traefik/plugins",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "plugins badkey refused",
+    "method": "GET",
+    "path": "/api/traefik/plugins",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "plugins none configured",
+    "method": "GET",
+    "path": "/api/traefik/plugins",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "plugins": []
+    }
+  },
+  {
+    "name": "certs anon refused",
+    "method": "GET",
+    "path": "/api/traefik/certs",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "certs badkey refused",
+    "method": "GET",
+    "path": "/api/traefik/certs",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "certs",
+    "method": "GET",
+    "path": "/api/traefik/certs",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "certs": [
+        {
+          "main": "app.example.com",
+          "not_after": "2126-11-24T17:56:38Z",
+          "resolver": "letsencrypt",
+          "sans": [
+            "www.example.com"
+          ],
+          "source": "acme.json"
+        }
+      ]
+    }
+  },
+  {
+    "name": "certs via apikey",
+    "method": "GET",
+    "path": "/api/traefik/certs",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "certs": [
+        {
+          "main": "app.example.com",
+          "not_after": "2126-11-24T17:56:38Z",
+          "resolver": "letsencrypt",
+          "sans": [
+            "www.example.com"
+          ],
+          "source": "acme.json"
+        }
+      ]
+    }
+  },
+  {
+    "name": "logs anon refused",
+    "method": "GET",
+    "path": "/api/traefik/logs",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "logs badkey refused",
+    "method": "GET",
+    "path": "/api/traefik/logs",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "logs default",
+    "method": "GET",
+    "path": "/api/traefik/logs",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "lines": [
+        "{\"ClientHost\":\"203.0.113.1\",\"DownstreamStatus\":200,\"Duration\":1200000,\"RequestHost\":\"app.example.com\",\"RequestMethod\":\"GET\",\"RequestPath\":\"/p1\",\"RequestProtocol\":\"HTTP/2.0\",\"RouterName\":\"app@file\",\"ServiceName\":\"app-service@file\",\"StartUTC\":\"2026-01-01T00:00:01Z\",\"entryPointName\":\"websecure\",\"level\":\"info\",\"msg\":\"\",\"time\":\"2026-01-01T00:00:01Z\"}",
+        "{\"ClientHost\":\"203.0.113.2\",\"DownstreamStatus\":200,\"Duration\":1200000,\"RequestHost\":\"app.example.com\",\"RequestMethod\":\"GET\",\"RequestPath\":\"/p2\",\"RequestProtocol\":\"HTTP/2.0\",\"RouterName\":\"app@file\",\"ServiceName\":\"app-service@file\",\"StartUTC\":\"2026-01-01T00:00:02Z\",\"entryPointName\":\"websecure\",\"level\":\"info\",\"msg\":\"\",\"time\":\"2026-01-01T00:00:02Z\"}",
+        "{\"ClientHost\":\"203.0.113.3\",\"DownstreamStatus\":200,\"Duration\":1200000,\"RequestHost\":\"app.example.com\",\"RequestMethod\":\"GET\",\"RequestPath\":\"/p3\",\"RequestProtocol\":\"HTTP/2.0\",\"RouterName\":\"app@file\",\"ServiceName\":\"app-service@file\",\"StartUTC\":\"2026-01-01T00:00:03Z\",\"entryPointName\":\"websecure\",\"level\":\"info\",\"msg\":\"\",\"time\":\"2026-01-01T00:00:03Z\"}",
+        "{\"ClientHost\":\"198.51.100.7\",\"DownstreamStatus\":404,\"Duration\":300000,\"RequestHost\":\"api.example.com\",\"RequestMethod\":\"POST\",\"RequestPath\":\"/v1/x\",\"RequestProtocol\":\"HTTP/1.1\",\"RouterName\":\"api@file\",\"ServiceName\":\"api-service@file\",\"StartUTC\":\"2026-01-01T00:00:05Z\",\"entryPointName\":\"websecure\",\"level\":\"info\",\"msg\":\"\",\"time\":\"2026-01-01T00:00:05Z\"}"
+      ]
+    }
+  },
+  {
+    "name": "logs two lines",
+    "method": "GET",
+    "path": "/api/traefik/logs?lines=2",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "lines": [
+        "{\"ClientHost\":\"203.0.113.3\",\"DownstreamStatus\":200,\"Duration\":1200000,\"RequestHost\":\"app.example.com\",\"RequestMethod\":\"GET\",\"RequestPath\":\"/p3\",\"RequestProtocol\":\"HTTP/2.0\",\"RouterName\":\"app@file\",\"ServiceName\":\"app-service@file\",\"StartUTC\":\"2026-01-01T00:00:03Z\",\"entryPointName\":\"websecure\",\"level\":\"info\",\"msg\":\"\",\"time\":\"2026-01-01T00:00:03Z\"}",
+        "{\"ClientHost\":\"198.51.100.7\",\"DownstreamStatus\":404,\"Duration\":300000,\"RequestHost\":\"api.example.com\",\"RequestMethod\":\"POST\",\"RequestPath\":\"/v1/x\",\"RequestProtocol\":\"HTTP/1.1\",\"RouterName\":\"api@file\",\"ServiceName\":\"api-service@file\",\"StartUTC\":\"2026-01-01T00:00:05Z\",\"entryPointName\":\"websecure\",\"level\":\"info\",\"msg\":\"\",\"time\":\"2026-01-01T00:00:05Z\"}"
+      ]
+    }
+  },
+  {
+    "name": "logs huge count capped",
+    "method": "GET",
+    "path": "/api/traefik/logs?lines=999999999",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "lines": [
+        "{\"ClientHost\":\"203.0.113.1\",\"DownstreamStatus\":200,\"Duration\":1200000,\"RequestHost\":\"app.example.com\",\"RequestMethod\":\"GET\",\"RequestPath\":\"/p1\",\"RequestProtocol\":\"HTTP/2.0\",\"RouterName\":\"app@file\",\"ServiceName\":\"app-service@file\",\"StartUTC\":\"2026-01-01T00:00:01Z\",\"entryPointName\":\"websecure\",\"level\":\"info\",\"msg\":\"\",\"time\":\"2026-01-01T00:00:01Z\"}",
+        "{\"ClientHost\":\"203.0.113.2\",\"DownstreamStatus\":200,\"Duration\":1200000,\"RequestHost\":\"app.example.com\",\"RequestMethod\":\"GET\",\"RequestPath\":\"/p2\",\"RequestProtocol\":\"HTTP/2.0\",\"RouterName\":\"app@file\",\"ServiceName\":\"app-service@file\",\"StartUTC\":\"2026-01-01T00:00:02Z\",\"entryPointName\":\"websecure\",\"level\":\"info\",\"msg\":\"\",\"time\":\"2026-01-01T00:00:02Z\"}",
+        "{\"ClientHost\":\"203.0.113.3\",\"DownstreamStatus\":200,\"Duration\":1200000,\"RequestHost\":\"app.example.com\",\"RequestMethod\":\"GET\",\"RequestPath\":\"/p3\",\"RequestProtocol\":\"HTTP/2.0\",\"RouterName\":\"app@file\",\"ServiceName\":\"app-service@file\",\"StartUTC\":\"2026-01-01T00:00:03Z\",\"entryPointName\":\"websecure\",\"level\":\"info\",\"msg\":\"\",\"time\":\"2026-01-01T00:00:03Z\"}",
+        "{\"ClientHost\":\"198.51.100.7\",\"DownstreamStatus\":404,\"Duration\":300000,\"RequestHost\":\"api.example.com\",\"RequestMethod\":\"POST\",\"RequestPath\":\"/v1/x\",\"RequestProtocol\":\"HTTP/1.1\",\"RouterName\":\"api@file\",\"ServiceName\":\"api-service@file\",\"StartUTC\":\"2026-01-01T00:00:05Z\",\"entryPointName\":\"websecure\",\"level\":\"info\",\"msg\":\"\",\"time\":\"2026-01-01T00:00:05Z\"}"
+      ]
+    }
+  },
+  {
+    "name": "logs zero",
+    "method": "GET",
+    "path": "/api/traefik/logs?lines=0",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid lines parameter"
+    }
+  },
+  {
+    "name": "logs not a number",
+    "method": "GET",
+    "path": "/api/traefik/logs?lines=abc",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid lines parameter"
+    }
+  }
+]

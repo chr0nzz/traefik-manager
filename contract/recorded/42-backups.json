@@ -1,0 +1,300 @@
+[
+  {
+    "name": "list-empty",
+    "method": "GET",
+    "path": "/api/backups",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": []
+  },
+  {
+    "name": "list-anon",
+    "method": "GET",
+    "path": "/api/backups",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "list-badkey",
+    "method": "GET",
+    "path": "/api/backups",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "create",
+    "method": "POST",
+    "path": "/api/backup/create",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "count": 1,
+      "names": [
+        "{{DYN_BACKUP}}"
+      ],
+      "success": true
+    }
+  },
+  {
+    "name": "list-one",
+    "method": "GET",
+    "path": "/api/backups",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": [
+      {
+        "kind": "routes",
+        "modified": "{{IGNORED}}",
+        "name": "{{DYN_BACKUP}}",
+        "size": 1201
+      }
+    ]
+  },
+  {
+    "name": "create-no-csrf",
+    "method": "POST",
+    "path": "/api/backup/create",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "create-anon",
+    "method": "POST",
+    "path": "/api/backup/create",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "static-create",
+    "method": "POST",
+    "path": "/api/backup/static/create",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "name": "{{STATIC_BACKUP}}",
+      "success": true
+    }
+  },
+  {
+    "name": "static-create-no-csrf",
+    "method": "POST",
+    "path": "/api/backup/static/create",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "static-create-badkey",
+    "method": "POST",
+    "path": "/api/backup/static/create",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "restore-dynamic",
+    "method": "POST",
+    "path": "/api/restore/{{DYN_BACKUP}}",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "success": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "restore-static-apikey",
+    "method": "POST",
+    "path": "/api/restore/{{STATIC_BACKUP}}",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "success": true
+    },
+    "files": {
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n    http:\n      redirections:\n        entryPoint:\n          to: websecure\n          scheme: https\n  websecure:\n    address: ':443'\n  postgres:\n    address: ':5432'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n    watch: true\ncertificatesResolvers:\n  letsencrypt:\n    acme:\n      email: contract@example.com\n      storage: /letsencrypt/acme.json\n      dnsChallenge:\n        provider: cloudflare\naccessLog:\n  filePath: /var/log/traefik/access.log\n  format: json\n"
+    }
+  },
+  {
+    "name": "restore-missing",
+    "method": "POST",
+    "path": "/api/restore/dynamic.yml.20200101_000000.bak",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Backup not found"
+    }
+  },
+  {
+    "name": "restore-bad-name",
+    "method": "POST",
+    "path": "/api/restore/manager.yml",
+    "as": "session",
+    "status": 500,
+    "type": "application/json",
+    "json": {
+      "error": "400 Bad Request: The browser (or proxy) sent a request that this server could not understand."
+    }
+  },
+  {
+    "name": "restore-traversal-encoded",
+    "method": "POST",
+    "path": "/api/restore/..%2F..%2Fconfig%2Fdynamic.yml.20200101_000000.bak",
+    "as": "session",
+    "status": 404,
+    "type": "text/html"
+  },
+  {
+    "name": "restore-traversal-dots",
+    "method": "POST",
+    "path": "/api/restore/..dynamic.yml.20200101_000000.bak",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Backup not found"
+    }
+  },
+  {
+    "name": "restore-no-csrf",
+    "method": "POST",
+    "path": "/api/restore/{{DYN_BACKUP}}",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "restore-anon",
+    "method": "POST",
+    "path": "/api/restore/{{DYN_BACKUP}}",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "delete-no-csrf",
+    "method": "POST",
+    "path": "/api/backup/delete/{{DYN_BACKUP}}",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "delete-badkey",
+    "method": "POST",
+    "path": "/api/backup/delete/{{DYN_BACKUP}}",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "delete",
+    "method": "POST",
+    "path": "/api/backup/delete/{{DYN_BACKUP}}",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "success": true
+    }
+  },
+  {
+    "name": "delete-again",
+    "method": "POST",
+    "path": "/api/backup/delete/{{DYN_BACKUP}}",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "success": true
+    }
+  },
+  {
+    "name": "delete-bad-name",
+    "method": "POST",
+    "path": "/api/backup/delete/traefik.yml",
+    "as": "session",
+    "status": 500,
+    "type": "application/json",
+    "json": {
+      "error": "400 Bad Request: The browser (or proxy) sent a request that this server could not understand."
+    }
+  },
+  {
+    "name": "delete-traversal-encoded",
+    "method": "POST",
+    "path": "/api/backup/delete/..%2Fconfig%2Ftraefik.yml.20200101_000000.bak",
+    "as": "session",
+    "status": 404,
+    "type": "text/html",
+    "files": {
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n    http:\n      redirections:\n        entryPoint:\n          to: websecure\n          scheme: https\n  websecure:\n    address: ':443'\n  postgres:\n    address: ':5432'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n    watch: true\ncertificatesResolvers:\n  letsencrypt:\n    acme:\n      email: contract@example.com\n      storage: /letsencrypt/acme.json\n      dnsChallenge:\n        provider: cloudflare\naccessLog:\n  filePath: /var/log/traefik/access.log\n  format: json\n"
+    }
+  },
+  {
+    "name": "restore-deleted",
+    "method": "POST",
+    "path": "/api/restore/{{DYN_BACKUP}}",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Backup not found"
+    }
+  }
+]

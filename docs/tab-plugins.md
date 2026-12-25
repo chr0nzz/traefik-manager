@@ -65,4 +65,6 @@ If the file is not found, the tab explains that the static config is not configu
 
 ## Renaming and removing
 
+Installing from a snippet writes the plugin and its middleware together, or neither. A middleware name that is already used is refused.
+
 Renaming a plugin moves every middleware using it to the new name. Removing one a middleware still uses is refused, and the message names the middlewares.

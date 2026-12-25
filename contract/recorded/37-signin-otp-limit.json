@@ -1,0 +1,59 @@
+[
+  {
+    "name": "login page",
+    "method": "GET",
+    "path": "/login",
+    "as": "guest",
+    "status": 200,
+    "type": "text/html"
+  },
+  {
+    "name": "password step",
+    "method": "POST",
+    "path": "/login",
+    "as": "guest",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login/otp"
+  },
+  {
+    "name": "otp page",
+    "method": "GET",
+    "path": "/login/otp",
+    "as": "guest",
+    "status": 200,
+    "type": "text/html"
+  },
+  {
+    "name": "wrong code 1",
+    "method": "POST",
+    "path": "/login/otp",
+    "as": "guest",
+    "status": 200,
+    "type": "text/html"
+  },
+  {
+    "name": "wrong code 2",
+    "method": "POST",
+    "path": "/login/otp",
+    "as": "guest",
+    "status": 200,
+    "type": "text/html"
+  },
+  {
+    "name": "wrong code 3 limited",
+    "method": "POST",
+    "path": "/login/otp",
+    "as": "guest",
+    "status": 429,
+    "type": "text/html"
+  },
+  {
+    "name": "right code while limited",
+    "method": "POST",
+    "path": "/login/otp",
+    "as": "guest",
+    "status": 429,
+    "type": "text/html"
+  }
+]

@@ -1,0 +1,121 @@
+cases:
+  - name: list-empty
+    method: GET
+    path: /api/backups
+    status: 200
+  - name: list-anon
+    method: GET
+    path: /api/backups
+    as: anon
+    status: 401
+  - name: list-badkey
+    method: GET
+    path: /api/backups
+    as: badkey
+    status: 401
+
+  - name: create
+    method: POST
+    path: /api/backup/create
+    status: 200
+    capture: {DYN_BACKUP: "$.names[0]"}
+  - name: list-one
+    method: GET
+    path: /api/backups
+    as: apikey
+    status: 200
+    ignore: ["$[*].modified"]
+  - name: create-no-csrf
+    method: POST
+    path: /api/backup/create
+    csrf: false
+    status: 403
+  - name: create-anon
+    method: POST
+    path: /api/backup/create
+    as: anon
+    status: 403
+
+  - name: static-create
+    method: POST
+    path: /api/backup/static/create
+    status: 200
+    capture: {STATIC_BACKUP: "$.name"}
+  - name: static-create-no-csrf
+    method: POST
+    path: /api/backup/static/create
+    csrf: false
+    status: 403
+  - name: static-create-badkey
+    method: POST
+    path: /api/backup/static/create
+    as: badkey
+    status: 403
+
+  - name: restore-dynamic
+    method: POST
+    path: /api/restore/{{DYN_BACKUP}}
+    status: 200
+    files: [config/dynamic.yml]
+  - name: restore-static-apikey
+    method: POST
+    path: /api/restore/{{STATIC_BACKUP}}
+    as: apikey
+    status: 200
+    files: [config/traefik.yml]
+  - name: restore-missing
+    method: POST
+    path: /api/restore/dynamic.yml.20200101_000000.bak
+    status: 404
+  - name: restore-bad-name
+    method: POST
+    path: /api/restore/manager.yml
+    differs: {status: 400, why: "v1 answers 500"}
+  - name: restore-traversal-encoded
+    method: POST
+    path: /api/restore/..%2F..%2Fconfig%2Fdynamic.yml.20200101_000000.bak
+  - name: restore-traversal-dots
+    method: POST
+    path: /api/restore/..dynamic.yml.20200101_000000.bak
+  - name: restore-no-csrf
+    method: POST
+    path: /api/restore/{{DYN_BACKUP}}
+    csrf: false
+    status: 403
+  - name: restore-anon
+    method: POST
+    path: /api/restore/{{DYN_BACKUP}}
+    as: anon
+    status: 403
+
+  - name: delete-no-csrf
+    method: POST
+    path: /api/backup/delete/{{DYN_BACKUP}}
+    csrf: false
+    status: 403
+  - name: delete-badkey
+    method: POST
+    path: /api/backup/delete/{{DYN_BACKUP}}
+    as: badkey
+    status: 403
+  - name: delete
+    method: POST
+    path: /api/backup/delete/{{DYN_BACKUP}}
+    status: 200
+  - name: delete-again
+    method: POST
+    path: /api/backup/delete/{{DYN_BACKUP}}
+    as: apikey
+    status: 200
+  - name: delete-bad-name
+    method: POST
+    path: /api/backup/delete/traefik.yml
+    differs: {status: 400, why: "v1 answers 500"}
+  - name: delete-traversal-encoded
+    method: POST
+    path: /api/backup/delete/..%2Fconfig%2Ftraefik.yml.20200101_000000.bak
+    files: [config/traefik.yml]
+  - name: restore-deleted
+    method: POST
+    path: /api/restore/{{DYN_BACKUP}}
+    status: 404

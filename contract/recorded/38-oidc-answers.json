@@ -1,0 +1,126 @@
+[
+  {
+    "name": "start, a code that was used",
+    "method": "GET",
+    "path": "/auth/oidc/login",
+    "as": "guest",
+    "status": 302,
+    "type": "text/html",
+    "location": "https://10.200.0.50/authorize?response_type=code\u0026client_id=tm-contract\u0026redirect_uri=http%3A%2F%2F{{TARGET}}%2Fauth%2Foidc%2Fcallback\u0026scope=openid+email+profile\u0026state={{STATE1}}\u0026nonce={{NONCE1}}\u0026code_challenge={{CHALLENGE1}}\u0026code_challenge_method=S256"
+  },
+  {
+    "name": "a code that was used",
+    "method": "GET",
+    "path": "/auth/oidc/callback?code=used.{{NONCE1}}\u0026state={{STATE1}}",
+    "as": "guest",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login"
+  },
+  {
+    "name": "routes after a code that was used",
+    "method": "GET",
+    "path": "/api/routes",
+    "as": "guest",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "start, a redirect of the token request",
+    "method": "GET",
+    "path": "/auth/oidc/login",
+    "as": "guest",
+    "status": 302,
+    "type": "text/html",
+    "location": "https://10.200.0.50/authorize?response_type=code\u0026client_id=tm-contract\u0026redirect_uri=http%3A%2F%2F{{TARGET}}%2Fauth%2Foidc%2Fcallback\u0026scope=openid+email+profile\u0026state={{STATE2}}\u0026nonce={{NONCE2}}\u0026code_challenge={{CHALLENGE2}}\u0026code_challenge_method=S256"
+  },
+  {
+    "name": "a redirect of the token request",
+    "method": "GET",
+    "path": "/auth/oidc/callback?code=redirect.{{NONCE2}}\u0026state={{STATE2}}",
+    "as": "guest",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login"
+  },
+  {
+    "name": "routes after a redirect of the token request",
+    "method": "GET",
+    "path": "/api/routes",
+    "as": "guest",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "start, an answer without a token",
+    "method": "GET",
+    "path": "/auth/oidc/login",
+    "as": "guest",
+    "status": 302,
+    "type": "text/html",
+    "location": "https://10.200.0.50/authorize?response_type=code\u0026client_id=tm-contract\u0026redirect_uri=http%3A%2F%2F{{TARGET}}%2Fauth%2Foidc%2Fcallback\u0026scope=openid+email+profile\u0026state={{STATE3}}\u0026nonce={{NONCE3}}\u0026code_challenge={{CHALLENGE3}}\u0026code_challenge_method=S256"
+  },
+  {
+    "name": "an answer without a token",
+    "method": "GET",
+    "path": "/auth/oidc/callback?code=no-token.{{NONCE3}}\u0026state={{STATE3}}",
+    "as": "guest",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login"
+  },
+  {
+    "name": "routes after an answer without a token",
+    "method": "GET",
+    "path": "/api/routes",
+    "as": "guest",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "start, a userinfo of another subject",
+    "method": "GET",
+    "path": "/auth/oidc/login",
+    "as": "guest",
+    "status": 302,
+    "type": "text/html",
+    "location": "https://10.200.0.50/authorize?response_type=code\u0026client_id=tm-contract\u0026redirect_uri=http%3A%2F%2F{{TARGET}}%2Fauth%2Foidc%2Fcallback\u0026scope=openid+email+profile\u0026state={{STATE4}}\u0026nonce={{NONCE4}}\u0026code_challenge={{CHALLENGE4}}\u0026code_challenge_method=S256"
+  },
+  {
+    "name": "a userinfo of another subject",
+    "method": "GET",
+    "path": "/auth/oidc/callback?code=other-subject.{{NONCE4}}\u0026state={{STATE4}}",
+    "as": "guest",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login"
+  },
+  {
+    "name": "routes after a userinfo of another subject",
+    "method": "GET",
+    "path": "/api/routes",
+    "as": "guest",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  }
+]

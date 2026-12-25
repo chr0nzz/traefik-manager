@@ -1,0 +1,944 @@
+[
+  {
+    "name": "service-create-weighted",
+    "method": "POST",
+    "path": "/api/services",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "name": "pool",
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    pool:\n      weighted:\n        services:\n          - name: pool-backend-1\n            weight: 3\n          - name: pool-backend-2\n            weight: 1\n    pool-backend-1:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.50:80\n    pool-backend-2:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.51:80\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares:\n  svc::pool:\n    kind: composite-service\n    type: weighted\n    children:\n      - pool-backend-1\n      - pool-backend-2\n    file: dynamic.yml\n  svc::pool-backend-1:\n    kind: composite-service\n    type: loadBalancer\n    child: true\n    parent: pool\n    file: dynamic.yml\n  svc::pool-backend-2:\n    kind: composite-service\n    type: loadBalancer\n    child: true\n    parent: pool\n    file: dynamic.yml\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "service-read-back",
+    "method": "GET",
+    "path": "/api/routes",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "apps": [
+        {
+          "backendReadTimeout": "",
+          "backendWriteTimeout": "",
+          "certResolver": "letsencrypt",
+          "compositeChildren": [],
+          "configFile": "",
+          "enabled": true,
+          "entryPoints": [
+            "websecure"
+          ],
+          "entrypointMiddlewares": [],
+          "headersPreset": {
+            "exists": false,
+            "owned": false,
+            "state": "off",
+            "toggles": {
+              "frameDeny": true,
+              "hsts": true,
+              "nosniff": true,
+              "perms": {
+                "accelerometer": "block",
+                "autoplay": "self",
+                "camera": "self",
+                "display-capture": "block",
+                "fullscreen": "self",
+                "geolocation": "self",
+                "gyroscope": "block",
+                "magnetometer": "block",
+                "microphone": "self",
+                "payment": "block",
+                "usb": "block"
+              },
+              "referrer": "strict-origin-when-cross-origin"
+            }
+          },
+          "healthCheck": {},
+          "id": "app",
+          "insecureSkipVerify": false,
+          "middlewares": [
+            "secure-headers"
+          ],
+          "name": "app",
+          "passHostHeader": true,
+          "peerCertSans": [],
+          "priority": null,
+          "protocol": "http",
+          "provider": "file",
+          "routerReadTimeout": "",
+          "routerWriteTimeout": "",
+          "rule": "Host(`app.example.com`)",
+          "serverName": "",
+          "servers": [
+            "http://10.0.0.10:8080"
+          ],
+          "serviceOwned": false,
+          "serviceType": "loadBalancer",
+          "service_name": "app-service",
+          "stCipherSuites": [],
+          "stCurvePreferences": [],
+          "stMaxVersion": "",
+          "stMinVersion": "",
+          "sticky": {},
+          "stickyEnabled": false,
+          "streaming": false,
+          "target": "http://10.0.0.10:8080",
+          "tls": true,
+          "tlsDomains": [],
+          "tlsOptionsProfile": ""
+        },
+        {
+          "backendReadTimeout": "",
+          "backendWriteTimeout": "",
+          "certResolver": "",
+          "compositeChildren": [],
+          "configFile": "",
+          "enabled": true,
+          "entryPoints": [
+            "websecure"
+          ],
+          "entrypointMiddlewares": [],
+          "headersPreset": {
+            "exists": false,
+            "owned": false,
+            "state": "off",
+            "toggles": {
+              "frameDeny": true,
+              "hsts": true,
+              "nosniff": true,
+              "perms": {
+                "accelerometer": "block",
+                "autoplay": "self",
+                "camera": "self",
+                "display-capture": "block",
+                "fullscreen": "self",
+                "geolocation": "self",
+                "gyroscope": "block",
+                "magnetometer": "block",
+                "microphone": "self",
+                "payment": "block",
+                "usb": "block"
+              },
+              "referrer": "strict-origin-when-cross-origin"
+            }
+          },
+          "healthCheck": {
+            "interval": "30s",
+            "path": "/health"
+          },
+          "id": "api",
+          "insecureSkipVerify": false,
+          "middlewares": [],
+          "name": "api",
+          "passHostHeader": true,
+          "peerCertSans": [],
+          "priority": null,
+          "protocol": "http",
+          "provider": "file",
+          "routerReadTimeout": "",
+          "routerWriteTimeout": "",
+          "rule": "Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)",
+          "serverName": "",
+          "servers": [
+            "http://10.0.0.11:3000",
+            "http://10.0.0.12:3000"
+          ],
+          "serviceOwned": false,
+          "serviceType": "loadBalancer",
+          "service_name": "api-service",
+          "stCipherSuites": [],
+          "stCurvePreferences": [],
+          "stMaxVersion": "",
+          "stMinVersion": "",
+          "sticky": {},
+          "stickyEnabled": false,
+          "streaming": false,
+          "target": "http://10.0.0.11:3000",
+          "tls": true,
+          "tlsDomains": [],
+          "tlsOptionsProfile": ""
+        },
+        {
+          "certResolver": "",
+          "configFile": "",
+          "enabled": true,
+          "entryPoints": [
+            "postgres"
+          ],
+          "entrypointMiddlewares": [],
+          "id": "db",
+          "middlewares": [],
+          "name": "db",
+          "priority": null,
+          "protocol": "tcp",
+          "provider": "file",
+          "rule": "HostSNI(`db.example.com`)",
+          "servers": [
+            "10.0.0.20:5432"
+          ],
+          "serviceType": "loadBalancer",
+          "service_name": "db-service",
+          "target": "10.0.0.20:5432",
+          "tcpBackendServerName": "",
+          "tcpBackendTls": false,
+          "tcpDialKeepAlive": "",
+          "tcpDialTimeout": "",
+          "tcpInsecureSkipVerify": false,
+          "tcpPeerCertSans": [],
+          "tcpProxyProtocol": "",
+          "tcpStCipherSuites": [],
+          "tcpStCurvePreferences": [],
+          "tcpStMaxVersion": "",
+          "tcpStMinVersion": "",
+          "tcpTerminationDelay": "",
+          "tcpTransport": "",
+          "tcpTransportFiles": false,
+          "tls": {
+            "passthrough": true
+          },
+          "tlsDomains": []
+        }
+      ],
+      "configErrors": [],
+      "middlewares": [
+        {
+          "configFile": "",
+          "name": "secure-headers",
+          "type": "http",
+          "yaml": "headers:\n  stsSeconds: 31536000\n  frameDeny: true\n"
+        },
+        {
+          "configFile": "",
+          "name": "basic-auth",
+          "type": "http",
+          "yaml": "basicAuth:\n  users:\n    - 'admin:$apr1$contract$0123456789abcdefghijk.'\n"
+        }
+      ],
+      "services": {
+        "http": [
+          "api-service",
+          "app-service",
+          "pool",
+          "pool-backend-1",
+          "pool-backend-2"
+        ],
+        "tcp": [
+          "db-service"
+        ],
+        "udp": []
+      }
+    }
+  },
+  {
+    "name": "service-create-loadbalancer-apikey",
+    "method": "POST",
+    "path": "/api/services",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "name": "plain-lb",
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    pool:\n      weighted:\n        services:\n          - name: pool-backend-1\n            weight: 3\n          - name: pool-backend-2\n            weight: 1\n    pool-backend-1:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.50:80\n    pool-backend-2:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.51:80\n    plain-lb:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.60:8080\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares:\n  svc::pool:\n    kind: composite-service\n    type: weighted\n    children:\n      - pool-backend-1\n      - pool-backend-2\n    file: dynamic.yml\n  svc::pool-backend-1:\n    kind: composite-service\n    type: loadBalancer\n    child: true\n    parent: pool\n    file: dynamic.yml\n  svc::pool-backend-2:\n    kind: composite-service\n    type: loadBalancer\n    child: true\n    parent: pool\n    file: dynamic.yml\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "service-create-failover",
+    "method": "POST",
+    "path": "/api/services",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "name": "fo",
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    pool:\n      weighted:\n        services:\n          - name: pool-backend-1\n            weight: 3\n          - name: pool-backend-2\n            weight: 1\n    pool-backend-1:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.50:80\n    pool-backend-2:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.51:80\n    plain-lb:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.60:8080\n    fo:\n      failover:\n        service: app-service\n        fallback: api-service\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares:\n  svc::pool:\n    kind: composite-service\n    type: weighted\n    children:\n      - pool-backend-1\n      - pool-backend-2\n    file: dynamic.yml\n  svc::pool-backend-1:\n    kind: composite-service\n    type: loadBalancer\n    child: true\n    parent: pool\n    file: dynamic.yml\n  svc::pool-backend-2:\n    kind: composite-service\n    type: loadBalancer\n    child: true\n    parent: pool\n    file: dynamic.yml\n  svc::fo:\n    kind: composite-service\n    type: failover\n    children:\n      - app-service\n      - api-service\n    file: dynamic.yml\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "service-edit-weighted",
+    "method": "POST",
+    "path": "/api/services",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "name": "pool",
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    pool:\n      weighted:\n        services:\n          - name: pool-backend-1\n            weight: 1\n          - name: pool-backend-2\n            weight: 1\n    pool-backend-1:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.50:80\n    pool-backend-2:\n      loadBalancer:\n        servers:\n          - url: https://10.0.0.52:80\n    plain-lb:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.60:8080\n    fo:\n      failover:\n        service: app-service\n        fallback: api-service\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares:\n  svc::pool:\n    kind: composite-service\n    type: weighted\n    children:\n      - pool-backend-1\n      - pool-backend-2\n    file: dynamic.yml\n  svc::pool-backend-1:\n    kind: composite-service\n    type: loadBalancer\n    child: true\n    parent: pool\n    file: dynamic.yml\n  svc::pool-backend-2:\n    kind: composite-service\n    type: loadBalancer\n    child: true\n    parent: pool\n    file: dynamic.yml\n  svc::fo:\n    kind: composite-service\n    type: failover\n    children:\n      - app-service\n      - api-service\n    file: dynamic.yml\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "service-rename",
+    "method": "POST",
+    "path": "/api/services",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "name": "pool2",
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    plain-lb:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.60:8080\n    fo:\n      failover:\n        service: app-service\n        fallback: api-service\n    pool2:\n      weighted:\n        services:\n          - name: pool2-backend-1\n            weight: 1\n    pool2-backend-1:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.50:80\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares:\n  svc::fo:\n    kind: composite-service\n    type: failover\n    children:\n      - app-service\n      - api-service\n    file: dynamic.yml\n  svc::pool2:\n    kind: composite-service\n    type: weighted\n    children:\n      - pool2-backend-1\n    file: dynamic.yml\n  svc::pool2-backend-1:\n    kind: composite-service\n    type: loadBalancer\n    child: true\n    parent: pool2\n    file: dynamic.yml\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "service-missing-name",
+    "method": "POST",
+    "path": "/api/services",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Give it a name",
+      "ok": false
+    }
+  },
+  {
+    "name": "service-bad-name",
+    "method": "POST",
+    "path": "/api/services",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "A name cannot contain any of these characters: @ / , : { }",
+      "ok": false
+    }
+  },
+  {
+    "name": "service-hostile-name",
+    "method": "POST",
+    "path": "/api/services",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "A name cannot contain any of these characters: @ / , : { }",
+      "ok": false
+    }
+  },
+  {
+    "name": "service-bad-type",
+    "method": "POST",
+    "path": "/api/services",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Choose load balancer, weighted, mirroring or failover",
+      "ok": false
+    }
+  },
+  {
+    "name": "service-no-children",
+    "method": "POST",
+    "path": "/api/services",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Add at least one backend",
+      "ok": false
+    }
+  },
+  {
+    "name": "service-failover-too-many",
+    "method": "POST",
+    "path": "/api/services",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Failover takes two backends: the one that serves and the one that takes over",
+      "ok": false
+    }
+  },
+  {
+    "name": "service-name-taken-unmanaged",
+    "method": "POST",
+    "path": "/api/services",
+    "as": "session",
+    "status": 409,
+    "type": "application/json",
+    "json": {
+      "error": "A service named 'app-service' already exists",
+      "ok": false
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    plain-lb:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.60:8080\n    fo:\n      failover:\n        service: app-service\n        fallback: api-service\n    pool2:\n      weighted:\n        services:\n          - name: pool2-backend-1\n            weight: 1\n    pool2-backend-1:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.50:80\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "service-tcp-name-clash",
+    "method": "POST",
+    "path": "/api/services",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "That name belongs to a TCP service, and only HTTP services can be edited here",
+      "ok": false
+    }
+  },
+  {
+    "name": "service-self-cycle",
+    "method": "POST",
+    "path": "/api/services",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "pool2 cannot use itself as a backend",
+      "ok": false
+    }
+  },
+  {
+    "name": "service-unknown-agent",
+    "method": "POST",
+    "path": "/api/services",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Agent not found",
+      "ok": false
+    }
+  },
+  {
+    "name": "service-config-file-traversal",
+    "method": "POST",
+    "path": "/api/services",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Cannot write to '../manager.yml'",
+      "ok": false
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    plain-lb:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.60:8080\n    fo:\n      failover:\n        service: app-service\n        fallback: api-service\n    pool2:\n      weighted:\n        services:\n          - name: pool2-backend-1\n            weight: 1\n    pool2-backend-1:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.50:80\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares:\n  svc::fo:\n    kind: composite-service\n    type: failover\n    children:\n      - app-service\n      - api-service\n    file: dynamic.yml\n  svc::pool2:\n    kind: composite-service\n    type: weighted\n    children:\n      - pool2-backend-1\n    file: dynamic.yml\n  svc::pool2-backend-1:\n    kind: composite-service\n    type: loadBalancer\n    child: true\n    parent: pool2\n    file: dynamic.yml\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "service-create-no-csrf",
+    "method": "POST",
+    "path": "/api/services",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    plain-lb:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.60:8080\n    fo:\n      failover:\n        service: app-service\n        fallback: api-service\n    pool2:\n      weighted:\n        services:\n          - name: pool2-backend-1\n            weight: 1\n    pool2-backend-1:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.50:80\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "service-create-anon",
+    "method": "POST",
+    "path": "/api/services",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "service-create-badkey",
+    "method": "POST",
+    "path": "/api/services",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    plain-lb:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.60:8080\n    fo:\n      failover:\n        service: app-service\n        fallback: api-service\n    pool2:\n      weighted:\n        services:\n          - name: pool2-backend-1\n            weight: 1\n    pool2-backend-1:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.50:80\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "ownership-release",
+    "method": "POST",
+    "path": "/api/services/pool2/ownership",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "owned": false
+    },
+    "files": {
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares:\n  svc::fo:\n    kind: composite-service\n    type: failover\n    children:\n      - app-service\n      - api-service\n    file: dynamic.yml\n  svc::pool2-backend-1:\n    kind: composite-service\n    type: loadBalancer\n    child: true\n    parent: pool2\n    file: dynamic.yml\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "ownership-adopt",
+    "method": "POST",
+    "path": "/api/services/pool2@file/ownership",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "owned": true
+    },
+    "files": {
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares:\n  svc::fo:\n    kind: composite-service\n    type: failover\n    children:\n      - app-service\n      - api-service\n    file: dynamic.yml\n  svc::pool2-backend-1:\n    kind: composite-service\n    type: loadBalancer\n    child: true\n    parent: pool2\n    file: dynamic.yml\n  svc::pool2:\n    kind: composite-service\n    type: weighted\n    children:\n      - pool2-backend-1\n    file: dynamic.yml\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "ownership-adopt-loadbalancer-refused",
+    "method": "POST",
+    "path": "/api/services/api-service/ownership",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Only weighted, mirroring, failover and highestRandomWeight services can be managed here",
+      "ok": false
+    }
+  },
+  {
+    "name": "ownership-missing",
+    "method": "POST",
+    "path": "/api/services/ghost/ownership",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Service not found",
+      "ok": false
+    }
+  },
+  {
+    "name": "ownership-traversal-name",
+    "method": "POST",
+    "path": "/api/services/..%2F..%2Fmanager/ownership",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Service not found",
+      "ok": false
+    }
+  },
+  {
+    "name": "ownership-unknown-agent",
+    "method": "POST",
+    "path": "/api/services/pool2/ownership?agent_id=nope",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Agent not found",
+      "ok": false
+    }
+  },
+  {
+    "name": "ownership-no-csrf",
+    "method": "POST",
+    "path": "/api/services/pool2/ownership",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    },
+    "files": {
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares:\n  svc::fo:\n    kind: composite-service\n    type: failover\n    children:\n      - app-service\n      - api-service\n    file: dynamic.yml\n  svc::pool2-backend-1:\n    kind: composite-service\n    type: loadBalancer\n    child: true\n    parent: pool2\n    file: dynamic.yml\n  svc::pool2:\n    kind: composite-service\n    type: weighted\n    children:\n      - pool2-backend-1\n    file: dynamic.yml\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "ownership-anon",
+    "method": "POST",
+    "path": "/api/services/pool2/ownership",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "ownership-badkey",
+    "method": "POST",
+    "path": "/api/services/pool2/ownership",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    },
+    "files": {
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares:\n  svc::fo:\n    kind: composite-service\n    type: failover\n    children:\n      - app-service\n      - api-service\n    file: dynamic.yml\n  svc::pool2-backend-1:\n    kind: composite-service\n    type: loadBalancer\n    child: true\n    parent: pool2\n    file: dynamic.yml\n  svc::pool2:\n    kind: composite-service\n    type: weighted\n    children:\n      - pool2-backend-1\n    file: dynamic.yml\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "delete-in-use-by-router",
+    "method": "DELETE",
+    "path": "/api/services/app-service",
+    "as": "session",
+    "status": 409,
+    "type": "application/json",
+    "json": {
+      "error": "app-service is still used by app and is still a backend of fo",
+      "inUseBy": [
+        "app"
+      ],
+      "ok": false,
+      "parents": [
+        "fo"
+      ]
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    plain-lb:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.60:8080\n    fo:\n      failover:\n        service: app-service\n        fallback: api-service\n    pool2:\n      weighted:\n        services:\n          - name: pool2-backend-1\n            weight: 1\n    pool2-backend-1:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.50:80\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "delete-in-use-by-parent",
+    "method": "DELETE",
+    "path": "/api/services/api-service",
+    "as": "session",
+    "status": 409,
+    "type": "application/json",
+    "json": {
+      "error": "api-service is still used by api and is still a backend of fo",
+      "inUseBy": [
+        "api"
+      ],
+      "ok": false,
+      "parents": [
+        "fo"
+      ]
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    plain-lb:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.60:8080\n    fo:\n      failover:\n        service: app-service\n        fallback: api-service\n    pool2:\n      weighted:\n        services:\n          - name: pool2-backend-1\n            weight: 1\n    pool2-backend-1:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.50:80\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "delete-no-csrf",
+    "method": "DELETE",
+    "path": "/api/services/pool2",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    plain-lb:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.60:8080\n    fo:\n      failover:\n        service: app-service\n        fallback: api-service\n    pool2:\n      weighted:\n        services:\n          - name: pool2-backend-1\n            weight: 1\n    pool2-backend-1:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.50:80\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "delete-anon",
+    "method": "DELETE",
+    "path": "/api/services/pool2",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "delete-badkey",
+    "method": "DELETE",
+    "path": "/api/services/pool2",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    plain-lb:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.60:8080\n    fo:\n      failover:\n        service: app-service\n        fallback: api-service\n    pool2:\n      weighted:\n        services:\n          - name: pool2-backend-1\n            weight: 1\n    pool2-backend-1:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.50:80\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "delete-missing",
+    "method": "DELETE",
+    "path": "/api/services/ghost",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Service not found",
+      "ok": false
+    }
+  },
+  {
+    "name": "delete-traversal-name",
+    "method": "DELETE",
+    "path": "/api/services/..%2F..%2Fmanager.yml",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Service not found",
+      "ok": false
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    plain-lb:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.60:8080\n    fo:\n      failover:\n        service: app-service\n        fallback: api-service\n    pool2:\n      weighted:\n        services:\n          - name: pool2-backend-1\n            weight: 1\n    pool2-backend-1:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.50:80\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares:\n  svc::fo:\n    kind: composite-service\n    type: failover\n    children:\n      - app-service\n      - api-service\n    file: dynamic.yml\n  svc::pool2-backend-1:\n    kind: composite-service\n    type: loadBalancer\n    child: true\n    parent: pool2\n    file: dynamic.yml\n  svc::pool2:\n    kind: composite-service\n    type: weighted\n    children:\n      - pool2-backend-1\n    file: dynamic.yml\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "delete-weighted",
+    "method": "DELETE",
+    "path": "/api/services/pool2",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "deleted": {
+        "routers": [],
+        "services": [
+          "pool2"
+        ]
+      },
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    plain-lb:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.60:8080\n    fo:\n      failover:\n        service: app-service\n        fallback: api-service\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares:\n  svc::fo:\n    kind: composite-service\n    type: failover\n    children:\n      - app-service\n      - api-service\n    file: dynamic.yml\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "delete-failover-apikey",
+    "method": "DELETE",
+    "path": "/api/services/fo@file",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "deleted": {
+        "routers": [],
+        "services": [
+          "fo"
+        ]
+      },
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    plain-lb:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.60:8080\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "delete-forced",
+    "method": "DELETE",
+    "path": "/api/services/api-service?force=1",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "deleted": {
+        "routers": [
+          "api"
+        ],
+        "services": []
+      },
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    plain-lb:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.60:8080\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "delete-loadbalancer",
+    "method": "DELETE",
+    "path": "/api/services/plain-lb",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "deleted": {
+        "routers": [],
+        "services": [
+          "plain-lb"
+        ]
+      },
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 0\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "services-after",
+    "method": "GET",
+    "path": "/api/routes",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "apps": [
+        {
+          "backendReadTimeout": "",
+          "backendWriteTimeout": "",
+          "certResolver": "letsencrypt",
+          "compositeChildren": [],
+          "configFile": "",
+          "enabled": true,
+          "entryPoints": [
+            "websecure"
+          ],
+          "entrypointMiddlewares": [],
+          "headersPreset": {
+            "exists": false,
+            "owned": false,
+            "state": "off",
+            "toggles": {
+              "frameDeny": true,
+              "hsts": true,
+              "nosniff": true,
+              "perms": {
+                "accelerometer": "block",
+                "autoplay": "self",
+                "camera": "self",
+                "display-capture": "block",
+                "fullscreen": "self",
+                "geolocation": "self",
+                "gyroscope": "block",
+                "magnetometer": "block",
+                "microphone": "self",
+                "payment": "block",
+                "usb": "block"
+              },
+              "referrer": "strict-origin-when-cross-origin"
+            }
+          },
+          "healthCheck": {},
+          "id": "app",
+          "insecureSkipVerify": false,
+          "middlewares": [
+            "secure-headers"
+          ],
+          "name": "app",
+          "passHostHeader": true,
+          "peerCertSans": [],
+          "priority": null,
+          "protocol": "http",
+          "provider": "file",
+          "routerReadTimeout": "",
+          "routerWriteTimeout": "",
+          "rule": "Host(`app.example.com`)",
+          "serverName": "",
+          "servers": [
+            "http://10.0.0.10:8080"
+          ],
+          "serviceOwned": false,
+          "serviceType": "loadBalancer",
+          "service_name": "app-service",
+          "stCipherSuites": [],
+          "stCurvePreferences": [],
+          "stMaxVersion": "",
+          "stMinVersion": "",
+          "sticky": {},
+          "stickyEnabled": false,
+          "streaming": false,
+          "target": "http://10.0.0.10:8080",
+          "tls": true,
+          "tlsDomains": [],
+          "tlsOptionsProfile": ""
+        },
+        {
+          "certResolver": "",
+          "configFile": "",
+          "enabled": true,
+          "entryPoints": [
+            "postgres"
+          ],
+          "entrypointMiddlewares": [],
+          "id": "db",
+          "middlewares": [],
+          "name": "db",
+          "priority": null,
+          "protocol": "tcp",
+          "provider": "file",
+          "rule": "HostSNI(`db.example.com`)",
+          "servers": [
+            "10.0.0.20:5432"
+          ],
+          "serviceType": "loadBalancer",
+          "service_name": "db-service",
+          "target": "10.0.0.20:5432",
+          "tcpBackendServerName": "",
+          "tcpBackendTls": false,
+          "tcpDialKeepAlive": "",
+          "tcpDialTimeout": "",
+          "tcpInsecureSkipVerify": false,
+          "tcpPeerCertSans": [],
+          "tcpProxyProtocol": "",
+          "tcpStCipherSuites": [],
+          "tcpStCurvePreferences": [],
+          "tcpStMaxVersion": "",
+          "tcpStMinVersion": "",
+          "tcpTerminationDelay": "",
+          "tcpTransport": "",
+          "tcpTransportFiles": false,
+          "tls": {
+            "passthrough": true
+          },
+          "tlsDomains": []
+        }
+      ],
+      "configErrors": [],
+      "middlewares": [
+        {
+          "configFile": "",
+          "name": "secure-headers",
+          "type": "http",
+          "yaml": "headers:\n  stsSeconds: 31536000\n  frameDeny: true\n"
+        },
+        {
+          "configFile": "",
+          "name": "basic-auth",
+          "type": "http",
+          "yaml": "basicAuth:\n  users:\n    - 'admin:$apr1$contract$0123456789abcdefghijk.'\n"
+        }
+      ],
+      "services": {
+        "http": [
+          "app-service"
+        ],
+        "tcp": [
+          "db-service"
+        ],
+        "udp": []
+      }
+    }
+  }
+]

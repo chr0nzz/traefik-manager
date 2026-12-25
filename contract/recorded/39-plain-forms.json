@@ -1,0 +1,223 @@
+[
+  {
+    "name": "save a route",
+    "method": "POST",
+    "path": "/save",
+    "as": "session",
+    "status": 302,
+    "type": "text/html",
+    "location": "/",
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n    formroute:\n      rule: Host(`formroute.example.com`)\n      entryPoints:\n        - https\n      service: formroute-service\n      tls:\n        certResolver: letsencrypt\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    formroute-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.9:80\n        passHostHeader: false\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "save without a name",
+    "method": "POST",
+    "path": "/save",
+    "as": "session",
+    "status": 302,
+    "type": "text/html",
+    "location": "/",
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n    formroute:\n      rule: Host(`formroute.example.com`)\n      entryPoints:\n        - https\n      service: formroute-service\n      tls:\n        certResolver: letsencrypt\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    formroute-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.9:80\n        passHostHeader: false\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "save for an agent nobody knows",
+    "method": "POST",
+    "path": "/save",
+    "as": "session",
+    "status": 302,
+    "type": "text/html",
+    "location": "/",
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n    formroute:\n      rule: Host(`formroute.example.com`)\n      entryPoints:\n        - https\n      service: formroute-service\n      tls:\n        certResolver: letsencrypt\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    formroute-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.9:80\n        passHostHeader: false\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "save without a token",
+    "method": "POST",
+    "path": "/save",
+    "as": "session",
+    "status": 403,
+    "type": "text/html",
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n    formroute:\n      rule: Host(`formroute.example.com`)\n      entryPoints:\n        - https\n      service: formroute-service\n      tls:\n        certResolver: letsencrypt\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    formroute-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.9:80\n        passHostHeader: false\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "save as nobody",
+    "method": "POST",
+    "path": "/save",
+    "as": "anon",
+    "status": 403,
+    "type": "text/html"
+  },
+  {
+    "name": "save a middleware",
+    "method": "POST",
+    "path": "/save-middleware",
+    "as": "session",
+    "status": 302,
+    "type": "text/html",
+    "location": "/",
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n    formroute:\n      rule: Host(`formroute.example.com`)\n      entryPoints:\n        - https\n      service: formroute-service\n      tls:\n        certResolver: letsencrypt\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    formroute-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.9:80\n        passHostHeader: false\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    formmw:\n      compress: {}\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "save a middleware with an api key",
+    "method": "POST",
+    "path": "/save-middleware",
+    "as": "apikey",
+    "status": 302,
+    "type": "text/html",
+    "location": "/",
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n    formroute:\n      rule: Host(`formroute.example.com`)\n      entryPoints:\n        - https\n      service: formroute-service\n      tls:\n        certResolver: letsencrypt\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    formroute-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.9:80\n        passHostHeader: false\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    formmw:\n      compress: {}\n    formmw2:\n      compress: {}\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "delete a middleware for an agent nobody knows",
+    "method": "POST",
+    "path": "/delete-middleware/formmw",
+    "as": "session",
+    "status": 302,
+    "type": "text/html",
+    "location": "/",
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n    formroute:\n      rule: Host(`formroute.example.com`)\n      entryPoints:\n        - https\n      service: formroute-service\n      tls:\n        certResolver: letsencrypt\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    formroute-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.9:80\n        passHostHeader: false\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    formmw:\n      compress: {}\n    formmw2:\n      compress: {}\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "delete a middleware",
+    "method": "POST",
+    "path": "/delete-middleware/formmw",
+    "as": "session",
+    "status": 302,
+    "type": "text/html",
+    "location": "/",
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n    formroute:\n      rule: Host(`formroute.example.com`)\n      entryPoints:\n        - https\n      service: formroute-service\n      tls:\n        certResolver: letsencrypt\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    formroute-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.9:80\n        passHostHeader: false\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    formmw2:\n      compress: {}\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "delete a route for an agent nobody knows",
+    "method": "POST",
+    "path": "/delete/formroute",
+    "as": "session",
+    "status": 302,
+    "type": "text/html",
+    "location": "/",
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n    formroute:\n      rule: Host(`formroute.example.com`)\n      entryPoints:\n        - https\n      service: formroute-service\n      tls:\n        certResolver: letsencrypt\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    formroute-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.9:80\n        passHostHeader: false\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    formmw2:\n      compress: {}\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "delete a route",
+    "method": "POST",
+    "path": "/delete/formroute",
+    "as": "session",
+    "status": 302,
+    "type": "text/html",
+    "location": "/",
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    formmw2:\n      compress: {}\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "delete a route that is gone",
+    "method": "POST",
+    "path": "/delete/formroute",
+    "as": "session",
+    "status": 302,
+    "type": "text/html",
+    "location": "/",
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    formmw2:\n      compress: {}\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "notifications of the forms",
+    "method": "GET",
+    "path": "/api/notifications",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": [
+      {
+        "at": "{{IGNORED}}",
+        "category": "config",
+        "id": 9,
+        "msg": "Route formroute deleted",
+        "ts": "{{IGNORED}}",
+        "type": "warning"
+      },
+      {
+        "at": "{{IGNORED}}",
+        "category": "config",
+        "id": 8,
+        "msg": "Middleware formmw deleted",
+        "ts": "{{IGNORED}}",
+        "type": "warning"
+      },
+      {
+        "at": "{{IGNORED}}",
+        "category": "config",
+        "id": 7,
+        "msg": "Middleware formmw2 created",
+        "ts": "{{IGNORED}}",
+        "type": "success"
+      },
+      {
+        "at": "{{IGNORED}}",
+        "category": "config",
+        "id": 6,
+        "msg": "Middleware formmw created",
+        "ts": "{{IGNORED}}",
+        "type": "success"
+      },
+      {
+        "at": "{{IGNORED}}",
+        "category": "config",
+        "id": 5,
+        "msg": "Route formroute created",
+        "ts": "{{IGNORED}}",
+        "type": "success"
+      },
+      {
+        "at": "{{IGNORED}}",
+        "category": "security",
+        "id": 4,
+        "msg": "Login from 127.0.0.1",
+        "ts": "{{IGNORED}}",
+        "type": "info"
+      },
+      {
+        "at": "{{IGNORED}}",
+        "category": "update",
+        "id": 3,
+        "msg": "Traefik v3.9.0 is available - update now",
+        "ts": "{{IGNORED}}",
+        "type": "info"
+      },
+      {
+        "at": "{{IGNORED}}",
+        "category": "update",
+        "id": 2,
+        "msg": "Traefik Manager v9.9.0 is available - update now",
+        "ts": "{{IGNORED}}",
+        "type": "info"
+      },
+      {
+        "at": "{{IGNORED}}",
+        "category": "config",
+        "id": 1,
+        "msg": "Docker routers found, the Docker tab is now shown",
+        "ts": "{{IGNORED}}",
+        "type": "info"
+      }
+    ]
+  }
+]

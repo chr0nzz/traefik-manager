@@ -27,7 +27,7 @@ def test_the_38_fields_follow_the_traefik_version():
 
 
 def test_every_route_field_starts_disabled_so_it_is_not_sent():
-    html = _read('templates', 'modals', 'route_modal.html')
+    html = _read('internal/pages/templates', 'modals', 'route_modal.html')
     for name in ('routerReadTimeout', 'routerWriteTimeout', 'backendReadTimeout', 'backendWriteTimeout', 'peerCertSans'):
         tag = re.search(r'<(?:input|textarea)[^>]*name="%s"[^>]*>' % name, html).group(0)
         assert re.search(r'\sdisabled>$', tag), tag

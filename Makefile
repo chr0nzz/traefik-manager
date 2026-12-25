@@ -1,15 +1,15 @@
-.PHONY: test lint coverage docs docs-dev agent-test i18n-tools i18n-extract i18n-check i18n-compile i18n-pseudo
+.PHONY: browser-test image test lint docs docs-dev go-test agent-test agent-image i18n-tools i18n-extract i18n-check i18n-pseudo
 
-ACORN_VERSION = 8.18.0
+ACORN_VERSION = 8.19.2
 
 test:
 	pytest -q
 
 lint:
-	ruff check app.py core tests
+	ruff check tests scripts contract
 
-coverage:
-	pytest -q --cov=core --cov=app --cov-report=term-missing
+browser-test:
+	scripts/browser/run.sh $(IMAGE)
 
 docs:
 	npm run docs:build
@@ -17,8 +17,19 @@ docs:
 docs-dev:
 	npm run docs:dev
 
+go-test:
+	go vet ./cmd/... ./internal/... ./scripts/... && go test ./cmd/... ./internal/... ./scripts/...
+
 agent-test:
-	cd agent && go build ./... && go vet ./... && go test ./...
+	go vet ./cmd/tma ./internal/agentrole && go test ./cmd/tma ./internal/agentrole
+
+image:
+	docker build -t traefik-manager:local .
+	python3 -I scripts/check-image.py traefik-manager:local --start
+
+agent-image:
+	docker build -f Dockerfile.agent -t traefik-manager-agent:local .
+	python3 -I scripts/check-agent-image.py traefik-manager-agent:local --start
 
 i18n-tools:
 	npm install --prefix scripts/i18n --no-save --ignore-scripts --no-audit --no-fund acorn@$(ACORN_VERSION)
@@ -28,9 +39,6 @@ i18n-extract:
 
 i18n-check:
 	python scripts/i18n/check.py --require-tools
-
-i18n-compile:
-	pybabel compile -d locale -D messages --statistics
 
 i18n-pseudo:
 	python scripts/i18n/pseudo.py $(or $(OUT),/tmp/tm-pseudo-locale)

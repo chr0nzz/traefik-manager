@@ -403,7 +403,7 @@ OIDC provider configured, `/api/*` answers without a key at all.
 
 | | |
 |---|---|
-| Traefik Manager (server) | **v1.14.0 or higher**, v1.15.0 for server messages in the app's language |
+| Traefik Manager (server) | **1.14.0 or higher**, 1.15.0 for server messages in the app's language. Version 2 works with the same API key |
 | Android | 13+ (API 33) |
 | iPhone and iPad | iOS and iPadOS 17+ |
 | Push on Android (optional) | A UnifiedPush distributor, such as the ntfy app |

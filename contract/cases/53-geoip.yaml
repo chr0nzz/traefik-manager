@@ -1,0 +1,77 @@
+settings:
+  geoip_enabled: true
+cases:
+  - name: status anon
+    method: GET
+    path: /api/geoip/status
+    as: anon
+  - name: status badkey
+    method: GET
+    path: /api/geoip/status
+    as: badkey
+  - name: status
+    method: GET
+    path: /api/geoip/status
+  - name: status apikey
+    method: GET
+    path: /api/geoip/status
+    as: apikey
+
+  - name: lookup anon
+    method: POST
+    path: /api/geoip/lookup
+    as: anon
+    json: {ips: [8.8.8.8]}
+  - name: lookup badkey
+    method: POST
+    path: /api/geoip/lookup
+    as: badkey
+    json: {ips: [8.8.8.8]}
+  - name: lookup no csrf
+    method: POST
+    path: /api/geoip/lookup
+    csrf: false
+    json: {ips: [8.8.8.8]}
+  - name: lookup no database
+    method: POST
+    path: /api/geoip/lookup
+    json: {ips: [8.8.8.8, 8.8.8.8, "", not-an-ip]}
+  - name: lookup aggregate no database
+    method: POST
+    path: /api/geoip/lookup
+    json: {ips: [8.8.8.8], aggregate: true}
+  - name: lookup ips not list
+    method: POST
+    path: /api/geoip/lookup
+    json: {ips: 8.8.8.8}
+  - name: lookup empty body
+    method: POST
+    path: /api/geoip/lookup
+  - name: lookup apikey
+    method: POST
+    path: /api/geoip/lookup
+    as: apikey
+    json: {ips: [1.1.1.1]}
+
+  - name: update anon
+    method: POST
+    path: /api/geoip/update
+    as: anon
+  - name: update badkey
+    method: POST
+    path: /api/geoip/update
+    as: badkey
+  - name: update no csrf
+    method: POST
+    path: /api/geoip/update
+    csrf: false
+  - name: update download fails
+    method: POST
+    path: /api/geoip/update
+  - name: update apikey download fails
+    method: POST
+    path: /api/geoip/update
+    as: apikey
+  - name: status after failed update
+    method: GET
+    path: /api/geoip/status

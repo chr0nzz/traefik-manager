@@ -3,9 +3,9 @@ import re
 from fnmatch import fnmatch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONFIG = os.path.join(ROOT, 'tailwind.config.js')
+CSS = os.path.join(ROOT, 'static', 'css')
 
-SKIP_DIRS = {'.git', 'node_modules', 'vendor', 'docs', 'tests', 'agent',
+SKIP_DIRS = {'.git', 'node_modules', 'vendor', 'docs', 'tests',
              '.github', 'unraid', 'images', '__pycache__', '.pytest_cache'}
 
 TAILWIND_MARKERS = re.compile(
@@ -17,11 +17,15 @@ TAILWIND_MARKERS = re.compile(
 )
 
 
+def _css(name):
+    with open(os.path.join(CSS, name), encoding='utf-8') as fh:
+        return fh.read()
+
+
 def _content_globs():
-    src = open(CONFIG).read()
-    block = re.search(r'content\s*:\s*\[(.*?)\]', src, re.S)
-    assert block, 'could not find the content array in tailwind.config.js'
-    return re.findall(r'["\']([^"\']+)["\']', block.group(1))
+    found = re.findall(r'^@source "([^"]+)";$', _css('tailwind.input.css'), re.M)
+    assert found, 'could not find an @source in tailwind.input.css'
+    return [os.path.relpath(os.path.join(CSS, g), ROOT) for g in found]
 
 
 def _covered(rel_path, globs):
@@ -62,7 +66,7 @@ def test_tailwind_content_globs_cover_every_markup_source():
         'These files emit Tailwind classes but are not scanned by Tailwind, so '
         'their classes will be purged from the built CSS:\n  '
         + '\n  '.join(uncovered)
-        + '\n\nFix: add the path to `content` in tailwind.config.js.\n'
+        + '\n\nFix: add an @source to static/css/tailwind.input.css.\n'
           'Current globs: %r' % (globs,)
     )
 
@@ -72,6 +76,23 @@ def test_static_js_is_scanned():
     assert _covered('static/js/routes.js', globs), (
         'static/js is not in the tailwind content globs - classes used only in '
         'JS-generated markup will be purged. Current globs: %r' % (globs,))
+
+
+def test_tailwind_is_imported_without_layers():
+    imports = re.findall(r'^@import (.+);$', _css('tailwind.input.css'), re.M)
+    assert imports == ['"tailwindcss/theme.css"', '"tailwindcss/preflight.css"', '"./tailwind.base.css"', '"tailwindcss/utilities.css" source(none)'], (
+        'utilities in a cascade layer lose against every rule of app.css')
+
+
+def test_every_space_class_has_its_rule():
+    used = set()
+    for rel in _markup_sources():
+        with open(os.path.join(ROOT, rel), encoding='utf-8') as fh:
+            used |= set(re.findall(r'(?<![\w-])space-[xy]-[\d.]+', fh.read()))
+    written = {name.replace('\\', '') for name in re.findall(r'^\.(space-\S+) > ', _css('tailwind.base.css'), re.M)}
+    left_out = re.search(r'@source not inline\("space-y-\{([^}]+)\}"\)', _css('tailwind.input.css')).group(1).split(',')
+    assert used and used <= written, f'add a rule to tailwind.base.css for {sorted(used - written)}'
+    assert written == {f'space-y-{size}' for size in left_out}
 
 
 def test_known_js_only_classes_are_still_referenced():
@@ -92,7 +113,7 @@ ICON_BUTTON = re.compile(
 
 def test_info_buttons_use_the_icon_not_a_bare_letter():
     bad = []
-    for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, 'templates')):
+    for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, 'internal', 'pages', 'templates')):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
         for fn in filenames:
             if not fn.endswith('.html'):

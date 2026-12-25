@@ -1,0 +1,40 @@
+env:
+  BASE_PATH: /tm
+login: false
+cases:
+  - name: base-static
+    method: GET
+    path: /tm/static/css/app.css
+    as: anon
+    status: 200
+    body: skip
+  - name: base-static-stripped
+    method: GET
+    path: /static/css/app.css
+    as: anon
+    status: 200
+    body: skip
+  - name: base-static-outside
+    method: GET
+    path: /tm/static/../app.py
+    as: anon
+    status: 404
+    body: text
+  - name: base-unknown
+    method: GET
+    path: /tm/nope
+    as: anon
+    status: 404
+    body: text
+  - name: base-double-slash
+    method: GET
+    path: /tm/api//settings?x=1
+    as: anon
+    status: 308
+    body: text
+  - name: base-wrong-method
+    method: DELETE
+    path: /tm/api/settings
+    as: anon
+    status: 405
+    body: text

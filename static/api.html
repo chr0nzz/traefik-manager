@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>API Reference – Traefik Manager</title>
   <script>
+    window._tmBase = window.location.pathname.replace(/\/(api|static\/api\.html)\/?$/, '');
+    (function() {
+      const icon = document.createElement('link');
+      icon.rel = 'icon';
+      icon.href = window._tmBase + '/static/icons/icon.png';
+      document.head.appendChild(icon);
+    })();
     (function() {
       const pref = localStorage.getItem('tm-theme') || 'dark';
       const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -55,20 +62,28 @@
 </head>
 <body>
   <div id="topbar">
-    <a href="/">← Dashboard</a>
+    <a id="home" href="/">← Dashboard</a>
     <span>/</span>
     <span>API Reference</span>
   </div>
   <div id="tm-app"></div>
-  <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
   <script>
+    const _base = window._tmBase;
+    document.getElementById('home').href = _base + '/';
     const _isDark = window._tmIsDark;
-    Scalar.createApiReference('#tm-app', {
-      url: '/static/openapi.yaml',
+    const _viewer = document.createElement('script');
+    _viewer.src = _base + '/static/vendor/scalar/standalone.js';
+    _viewer.onload = () => Scalar.createApiReference('#tm-app', {
+      url: _base + '/static/openapi.yaml',
       theme: 'none',
+      telemetry: false,
+      showDeveloperTools: 'never',
+      hideClientButton: true,
+      agent: { disabled: true, hideAddApi: true },
+      mcp: { disabled: true },
       forceDarkModeState: _isDark ? 'dark' : 'light',
       hideDarkModeToggle: true,
-      servers: [{ url: window.location.origin, description: 'This Traefik Manager instance' }],
+      servers: [{ url: window.location.origin + _base, description: 'This Traefik Manager instance' }],
       customCss: _isDark ? `
         .dark-mode {
           --scalar-background-1: #0d1117;
@@ -95,6 +110,7 @@
         }
       `
     });
+    document.body.appendChild(_viewer);
   </script>
 </body>
 </html>

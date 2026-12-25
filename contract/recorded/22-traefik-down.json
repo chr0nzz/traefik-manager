@@ -1,0 +1,131 @@
+[
+  {
+    "name": "overview unreachable",
+    "method": "GET",
+    "path": "/api/traefik/overview",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {}
+  },
+  {
+    "name": "version unreachable",
+    "method": "GET",
+    "path": "/api/traefik/version",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {}
+  },
+  {
+    "name": "entrypoints unreachable",
+    "method": "GET",
+    "path": "/api/traefik/entrypoints",
+    "as": "session",
+    "status": 502,
+    "type": "application/json",
+    "json": {
+      "error": "Traefik API unreachable"
+    }
+  },
+  {
+    "name": "routers unreachable",
+    "method": "GET",
+    "path": "/api/traefik/routers",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "complete": false,
+      "http": [],
+      "reachable": false,
+      "tcp": [],
+      "udp": []
+    }
+  },
+  {
+    "name": "router detail unreachable",
+    "method": "GET",
+    "path": "/api/traefik/router/http/app@file",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {}
+  },
+  {
+    "name": "services unreachable",
+    "method": "GET",
+    "path": "/api/traefik/services",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "complete": false,
+      "http": [],
+      "ownedChildren": [],
+      "ownedServices": [],
+      "reachable": false,
+      "tcp": [],
+      "udp": []
+    }
+  },
+  {
+    "name": "middlewares unreachable",
+    "method": "GET",
+    "path": "/api/traefik/middlewares",
+    "as": "session",
+    "status": 502,
+    "type": "application/json",
+    "json": {
+      "error": "Traefik API unreachable"
+    }
+  },
+  {
+    "name": "ping unreachable",
+    "method": "GET",
+    "path": "/api/traefik/ping",
+    "as": "session",
+    "status": 503,
+    "type": "application/json",
+    "json": {
+      "latency_ms": null,
+      "ok": false
+    }
+  },
+  {
+    "name": "plugins static missing",
+    "method": "GET",
+    "path": "/api/traefik/plugins",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "error": "Static config not found at . Set STATIC_CONFIG_PATH env var or configure the path in Settings.",
+      "plugins": []
+    }
+  },
+  {
+    "name": "certs acme missing",
+    "method": "GET",
+    "path": "/api/traefik/certs",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "certs": [],
+      "error": "acme.json not found at /nonexistent-contract/acme.json. | Set ACME_JSON_PATH env var or configure the path in Settings. Several files can be given comma-separated, or point it at a directory."
+    }
+  },
+  {
+    "name": "logs missing",
+    "method": "GET",
+    "path": "/api/traefik/logs",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "error": "Access log not found. Set ACCESS_LOG_PATH env var or configure the path in Settings.",
+      "lines": []
+    }
+  }
+]

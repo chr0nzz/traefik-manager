@@ -1,0 +1,62 @@
+[
+ {
+  "at": 11,
+  "is": {
+   "a": "http://t:99999",
+   "b": "http://t:99999"
+  },
+  "list": "",
+  "v2": {
+   "same": true
+  },
+  "why": "the same text is the same address"
+ },
+ {
+  "at": 12,
+  "is": {
+   "a": "http://[::1",
+   "b": "http://[::1"
+  },
+  "list": "",
+  "v2": {
+   "same": true
+  },
+  "why": "the same text is the same address"
+ },
+ {
+  "at": 18,
+  "is": {
+   "a": "http://",
+   "b": "http://"
+  },
+  "list": "",
+  "v2": {
+   "same": true
+  },
+  "why": "the same text is the same address"
+ },
+ {
+  "at": 25,
+  "is": {
+   "a": "//t:80",
+   "b": "//t:80"
+  },
+  "list": "",
+  "v2": {
+   "same": true
+  },
+  "why": "the same text is the same address"
+ },
+ {
+  "at": 26,
+  "is": {
+   "a": "t:80",
+   "b": "t:80"
+  },
+  "list": "",
+  "v2": {
+   "same": true
+  },
+  "why": "the same text is the same address"
+ }
+]

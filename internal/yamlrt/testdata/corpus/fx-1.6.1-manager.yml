@@ -1,0 +1,87 @@
+domains:
+  - example.com
+cert_resolver: letsencrypt
+traefik_api_url: http://traefik:8080
+auth_enabled: true
+password_hash: $2b$12$YSODjFUUMEB57/TAkSX2buulK7R4PyBMNPBXF1n7xfB6.A2F6fHxW
+visible_tabs:
+  dashboard: false
+  routemap: false
+  docker: false
+  kubernetes: false
+  swarm: false
+  nomad: false
+  ecs: false
+  consulcatalog: false
+  redis: false
+  etcd: false
+  consul: false
+  zookeeper: false
+  http_provider: false
+  file_external: false
+  certs: false
+  tls: false
+  crowdsec: false
+  plugins: false
+  logs: false
+must_change_password: false
+setup_complete: true
+otp_secret: gAAAAABrJp62VYVMvwVjCJFEXBdEqd3jlPbz7Q-s8j0cMJtQ8wYcDFX_xMG94u3SjsFT8gUKMrAFkESr-5FccvMN5QKdtGPjtHgDxQ_SBrGTS7FLdawTtzALgU8hltZz8o0R_TLplu3c
+otp_enabled: true
+disabled_routes:
+  app:
+    protocol: http
+    router:
+      rule: Host(`app.example.com`)
+      entryPoints:
+        - websecure
+      service: app-service
+      tls:
+        certResolver: letsencrypt
+    service:
+      loadBalancer:
+        servers:
+          - url: http://10.0.0.11:3000
+    configFile: ''
+    serviceConfigFile: ''
+api_keys:
+  - name: fixture
+    hash: sha256:e5b39af42c82088e926614616c37fcd138cb0f7f8d72ebcf007907bc322412ec
+    preview: uKm0WLgg...R7SE
+    created_at: 2026-12-19 15:11
+api_key_enabled: true
+self_route:
+  domain: ''
+  service_url: ''
+  router_name: traefik-manager
+  entry_point: ''
+acme_json_path: ''
+access_log_path: ''
+static_config_path: ''
+oidc_enabled: false
+oidc_provider_url: ''
+oidc_client_id: ''
+oidc_client_secret: ''
+oidc_display_name: OIDC
+oidc_allowed_emails: ''
+oidc_allowed_groups: ''
+oidc_groups_claim: groups
+webhook_url: http://10.0.0.60/legacy
+webhook_type: generic
+webhook_username: ''
+webhook_password: ''
+crowdsec_lapi_url: ''
+crowdsec_api_key: ''
+crowdsec_machine_id: ''
+crowdsec_machine_password: ''
+traefik_api_user: ''
+traefik_api_password: ''
+git_backup_enabled: false
+git_backup_repo: ''
+git_backup_branch: main
+git_backup_username: ''
+git_backup_token: ''
+git_backup_commit_message: 'traefik-manager: {action} at {timestamp}'
+git_backup_auto_push: true
+agent_api_rate_limit: 30
+backup_keep_count: 0

@@ -1,0 +1,573 @@
+line wins	starts
+environment wins over the file	starts
+the file of the line hides the one of the environment	starts
+the file of the environment	starts
+the last file of the line	starts
+the default file	starts
+an own file hides the default one	starts
+an empty name means the default file	starts
+the default file is not looked for in --chdir	starts
+the own file is not looked for in --chdir	starts
+--chdir moves the certificate	starts
+chdir of the file moves the certificate	starts
+--chdir wins over the file	starts
+file:	starts
+file: in the environment	starts
+a module	Error: --config python:own is a Python module and cannot be read. Name a file with plain values, or put the options on the command line instead.
+another ending	starts
+no file	Error: <DIR>/none.py cannot be read: no such file or directory. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+a folder	Error: <DIR>/sub cannot be read: it is no file with settings. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+a folder with the default name	Error: <DIR>/gunicorn.conf.py cannot be read: it is no file with settings. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+an expression the line replaces	starts
+an expression the environment replaces	starts
+environment of the line replaces the one of the file	starts
+the shipped file	starts
+the shipped file with certificates	starts
+a hook for the certificates	Error: <DIR>/own.py line 5: ssl_context is a hook and there is no option for it. Take it out and use --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead.
+a hook for the certificates, options on the line	Error: <DIR>/own.py line 1: ssl_context is a hook and there is no option for it. Take it out and use --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead.
+capital letters	starts
+an error in the file	starts
+a syntax error	Error: <DIR>/own.py line 6: a bracket is not closed. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+other names	starts
+way 0 certfile	starts
+way 1 certfile	starts
+way 2 certfile	starts
+way 3 certfile	starts
+way 4 certfile	starts
+way 5 certfile	Error: <DIR>/own.py line 1: certfile is not written as "text". Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 6 certfile	Error: <DIR>/own.py line 1: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 7 certfile	starts
+way 8 certfile	Error: <DIR>/own.py line 2: certfile is set inside another block. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 9 certfile	Error: <DIR>/own.py line 1: certfile is set inside another block. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 10 certfile	Error: <DIR>/own.py line 2: certfile is set inside another block. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 11 certfile	Error: <DIR>/own.py line 1: certfile is set inside another block. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 12 certfile	Error: <DIR>/own.py line 2: certfile is set inside another block. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 13 certfile	Error: <DIR>/own.py line 1: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 14 certfile	Error: <DIR>/own.py line 1: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 15 certfile	Error: <DIR>/own.py line 1: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 16 certfile	Error: <DIR>/own.py line 1: certfile is not written as "text". Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 17 certfile	Error: <DIR>/own.py line 1: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 18 certfile	Error: <DIR>/own.py line 1: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 19 certfile	Error: <DIR>/own.py line 1: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 20 certfile	Error: <DIR>/own.py line 1: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 21 certfile	Error: <DIR>/own.py line 1: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 22 certfile	Error: <DIR>/own.py line 1: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 23 certfile	Error: <DIR>/own.py line 1: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 24 certfile	Error: <DIR>/own.py line 1: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 25 certfile	Error: <DIR>/own.py line 1: a text with { } in it cannot be read. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 26 certfile	Error: <DIR>/own.py line 2: certfile is set twice. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 27 certfile	Error: <DIR>/own.py line 2: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 28 certfile	Error: <DIR>/own.py line 1: certfile is not written as "text". Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 29 certfile	Error: <DIR>/own.py line 1: certfile is not written as "text". Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 30 certfile	starts
+way 31 certfile	Error: <DIR>/own.py line 1: certfile is not written as "text". Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 32 certfile	Error: <DIR>/own.py line 2: certfile is not written as "text". Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 33 certfile	Error: <DIR>/own.py line 2: certfile is not written as "text". Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 34 certfile	Error: <DIR>/own.py line 2: certfile is not written as "text". Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 35 certfile	Error: <DIR>/own.py line 3: certfile is not written as "text". Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 36 certfile	Error: <DIR>/own.py line 2: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 37 certfile	Error: <DIR>/own.py line 2: certfile is set inside another block. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 38 certfile	Error: <DIR>/own.py line 1: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 39 certfile	Error: <DIR>/own.py line 1: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 40 certfile	Error: <DIR>/own.py line 2: certfile is set inside another block. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 41 certfile	Error: <DIR>/own.py line 1: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 42 certfile	Error: <DIR>/own.py line 1: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 43 certfile	Error: <DIR>/own.py line 1: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 44 certfile	Error: <DIR>/own.py line 1: 'import *' can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 45 certfile	Error: <DIR>/own.py line 2: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 46 certfile	Error: <DIR>/own.py line 1: 'import *' can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 47 certfile	Error: <DIR>/own.py line 1: globals can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 48 certfile	Error: <DIR>/own.py line 1: vars can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 49 certfile	Error: <DIR>/own.py line 1: locals can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 50 certfile	Error: <DIR>/own.py line 1: exec can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 51 certfile	Error: <DIR>/own.py line 2: exec can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 52 certfile	Error: <DIR>/own.py line 2: modules can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 53 certfile	Error: <DIR>/own.py line 1: modules can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 54 certfile	Error: <DIR>/own.py line 2: setattr can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 55 certfile	Error: <DIR>/own.py line 1: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 56 certfile	Error: <DIR>/own.py line 2: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 57 certfile	Error: <DIR>/own.py line 3: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 58 certfile	Error: <DIR>/own.py line 2: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 59 certfile	Error: <DIR>/own.py line 2: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 60 certfile	Error: <DIR>/own.py line 1: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 61 certfile	Error: <DIR>/own.py line 2: certfile is set inside another block. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 62 certfile	starts
+way 63 certfile	starts
+way 64 certfile	starts
+way 65 certfile	starts
+way 66 certfile	Error: <DIR>/own.py line 1: a text is not closed. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 67 certfile	starts
+way 68 certfile	starts
+way 69 certfile	starts
+way 70 certfile	starts
+way 71 certfile	starts
+way 72 certfile	starts
+way 73 certfile	starts
+way 74 certfile	starts
+way 75 certfile	starts
+way 76 certfile	starts
+way 77 certfile	starts
+way 78 certfile	Error: <DIR>/own.py line 1: the encoding is not UTF-8. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 79 certfile	Error: <DIR>/own.py line 1: the encoding is not UTF-8. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 80 certfile	starts
+way 81 certfile	starts
+way 82 certfile	Error: <DIR>/own.py line 2: certfile is set inside another block. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 83 certfile	Error: <DIR>/own.py line 1: a character cannot be read. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 84 certfile	Error: <DIR>/own.py line 1: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 85 certfile	Error: <DIR>/own.py line 2: certfile is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 86 certfile	Error: <DIR>/own.py line 1: certfile is set twice. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 87 certfile	starts
+way 88 certfile	Error: <DIR>/own.py line 1: certfile is set inside another block. Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+way 89 certfile	starts
+way 90 certfile	starts
+way 0 bind	starts
+way 1 bind	starts
+way 2 bind	starts
+way 3 bind	starts
+way 4 bind	starts
+way 5 bind	Error: <DIR>/own.py line 1: bind is not written as "text" or ["text"]. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 6 bind	Error: <DIR>/own.py line 1: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 7 bind	starts
+way 8 bind	Error: <DIR>/own.py line 2: bind is set inside another block. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 9 bind	Error: <DIR>/own.py line 1: bind is set inside another block. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 10 bind	Error: <DIR>/own.py line 2: bind is set inside another block. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 11 bind	Error: <DIR>/own.py line 1: bind is set inside another block. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 12 bind	Error: <DIR>/own.py line 2: bind is set inside another block. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 13 bind	Error: <DIR>/own.py line 1: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 14 bind	Error: <DIR>/own.py line 1: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 15 bind	Error: <DIR>/own.py line 1: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 16 bind	Error: <DIR>/own.py line 1: bind is not written as "text" or ["text"]. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 17 bind	Error: <DIR>/own.py line 1: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 18 bind	Error: <DIR>/own.py line 1: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 19 bind	Error: <DIR>/own.py line 1: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 20 bind	Error: <DIR>/own.py line 1: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 21 bind	Error: <DIR>/own.py line 1: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 22 bind	Error: <DIR>/own.py line 1: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 23 bind	Error: <DIR>/own.py line 1: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 24 bind	Error: <DIR>/own.py line 1: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 25 bind	Error: <DIR>/own.py line 1: a text with { } in it cannot be read. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 26 bind	Error: <DIR>/own.py line 2: bind is set twice. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 27 bind	Error: <DIR>/own.py line 2: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 28 bind	Error: <DIR>/own.py line 1: bind is not written as "text" or ["text"]. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 29 bind	Error: <DIR>/own.py line 1: bind is not written as "text" or ["text"]. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 30 bind	Error: <DIR>/own.py line 1: bind is not written as "text" or ["text"]. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 31 bind	Error: <DIR>/own.py line 1: bind is not written as "text" or ["text"]. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 32 bind	Error: <DIR>/own.py line 2: bind is not written as "text" or ["text"]. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 33 bind	Error: <DIR>/own.py line 2: bind is not written as "text" or ["text"]. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 34 bind	Error: <DIR>/own.py line 2: bind is not written as "text" or ["text"]. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 35 bind	Error: <DIR>/own.py line 3: bind is not written as "text" or ["text"]. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 36 bind	Error: <DIR>/own.py line 2: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 37 bind	Error: <DIR>/own.py line 2: bind is set inside another block. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 38 bind	Error: <DIR>/own.py line 1: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 39 bind	Error: <DIR>/own.py line 1: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 40 bind	Error: <DIR>/own.py line 2: bind is set inside another block. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 41 bind	Error: <DIR>/own.py line 1: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 42 bind	Error: <DIR>/own.py line 1: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 43 bind	Error: <DIR>/own.py line 1: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 44 bind	Error: <DIR>/own.py line 1: 'import *' can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 45 bind	Error: <DIR>/own.py line 2: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 46 bind	Error: <DIR>/own.py line 1: 'import *' can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 47 bind	Error: <DIR>/own.py line 1: globals can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 48 bind	Error: <DIR>/own.py line 1: vars can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 49 bind	Error: <DIR>/own.py line 1: locals can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 50 bind	Error: <DIR>/own.py line 1: exec can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 51 bind	Error: <DIR>/own.py line 2: exec can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 52 bind	Error: <DIR>/own.py line 2: modules can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 53 bind	Error: <DIR>/own.py line 1: modules can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 54 bind	Error: <DIR>/own.py line 2: setattr can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 55 bind	Error: <DIR>/own.py line 1: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 56 bind	Error: <DIR>/own.py line 2: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 57 bind	Error: <DIR>/own.py line 3: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 58 bind	Error: <DIR>/own.py line 2: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 59 bind	Error: <DIR>/own.py line 2: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 60 bind	Error: <DIR>/own.py line 1: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 61 bind	Error: <DIR>/own.py line 2: bind is set inside another block. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 62 bind	starts
+way 63 bind	starts
+way 64 bind	starts
+way 65 bind	starts
+way 66 bind	Error: <DIR>/own.py line 1: a text is not closed. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 67 bind	starts
+way 68 bind	starts
+way 69 bind	starts
+way 70 bind	starts
+way 71 bind	starts
+way 72 bind	starts
+way 73 bind	starts
+way 74 bind	starts
+way 75 bind	starts
+way 76 bind	starts
+way 77 bind	starts
+way 78 bind	Error: <DIR>/own.py line 1: the encoding is not UTF-8. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 79 bind	Error: <DIR>/own.py line 1: the encoding is not UTF-8. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 80 bind	starts
+way 81 bind	starts
+way 82 bind	Error: <DIR>/own.py line 2: bind is set inside another block. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 83 bind	Error: <DIR>/own.py line 1: a character cannot be read. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 84 bind	Error: <DIR>/own.py line 1: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 85 bind	Error: <DIR>/own.py line 2: bind is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 86 bind	Error: <DIR>/own.py line 1: bind is set twice. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 87 bind	starts
+way 88 bind	Error: <DIR>/own.py line 1: bind is set inside another block. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+way 89 bind	starts
+way 90 bind	starts
+way 0 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 1 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 2 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 3 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 4 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 5 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is not written as 0, 1, 2 or ssl.CERT_REQUIRED. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 6 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 7 cert_reqs	starts
+way 8 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is set inside another block. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 9 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set inside another block. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 10 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is set inside another block. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 11 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set inside another block. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 12 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is set inside another block. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 13 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 14 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 15 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 16 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is not written as 0, 1, 2 or ssl.CERT_REQUIRED. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 17 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 18 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 19 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 20 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 21 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 22 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 23 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 24 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 25 cert_reqs	Error: <DIR>/own.py line 1: a text with { } in it cannot be read. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 26 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is set twice. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 27 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 28 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is not written as 0, 1, 2 or ssl.CERT_REQUIRED. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 29 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is not written as 0, 1, 2 or ssl.CERT_REQUIRED. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 30 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is not written as 0, 1, 2 or ssl.CERT_REQUIRED. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 31 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is not written as 0, 1, 2 or ssl.CERT_REQUIRED. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 32 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is not written as 0, 1, 2 or ssl.CERT_REQUIRED. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 33 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is not written as 0, 1, 2 or ssl.CERT_REQUIRED. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 34 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is not written as 0, 1, 2 or ssl.CERT_REQUIRED. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 35 cert_reqs	Error: <DIR>/own.py line 3: cert_reqs is not written as 0, 1, 2 or ssl.CERT_REQUIRED. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 36 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 37 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is set inside another block. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 38 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 39 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 40 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is set inside another block. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 41 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 42 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 43 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 44 cert_reqs	Error: <DIR>/own.py line 1: 'import *' can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 45 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 46 cert_reqs	Error: <DIR>/own.py line 1: 'import *' can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 47 cert_reqs	Error: <DIR>/own.py line 1: globals can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 48 cert_reqs	Error: <DIR>/own.py line 1: vars can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 49 cert_reqs	Error: <DIR>/own.py line 1: locals can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 50 cert_reqs	Error: <DIR>/own.py line 1: exec can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 51 cert_reqs	Error: <DIR>/own.py line 2: exec can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 52 cert_reqs	Error: <DIR>/own.py line 2: modules can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 53 cert_reqs	Error: <DIR>/own.py line 1: modules can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 54 cert_reqs	Error: <DIR>/own.py line 2: setattr can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 55 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 56 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 57 cert_reqs	Error: <DIR>/own.py line 3: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 58 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 59 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 60 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 61 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is set inside another block. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 62 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 63 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 64 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 65 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 66 cert_reqs	Error: <DIR>/own.py line 1: a text is not closed. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 67 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 68 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 69 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 70 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 71 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 72 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 73 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 74 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 75 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 76 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 77 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 78 cert_reqs	Error: <DIR>/own.py line 1: the encoding is not UTF-8. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 79 cert_reqs	Error: <DIR>/own.py line 1: the encoding is not UTF-8. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 80 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 81 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 82 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is set inside another block. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 83 cert_reqs	Error: <DIR>/own.py line 1: a character cannot be read. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 84 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 85 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 86 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set twice. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 87 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 88 cert_reqs	Error: <DIR>/own.py line 1: cert_reqs is set inside another block. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+way 89 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 90 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+way 0 raw_env	starts
+way 1 raw_env	starts
+way 2 raw_env	starts
+way 3 raw_env	starts
+way 4 raw_env	starts
+way 5 raw_env	Error: <DIR>/own.py line 1: raw_env is not written as ["NAME=value"]. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 6 raw_env	Error: <DIR>/own.py line 1: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 7 raw_env	starts
+way 8 raw_env	Error: <DIR>/own.py line 2: raw_env is set inside another block. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 9 raw_env	Error: <DIR>/own.py line 1: raw_env is set inside another block. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 10 raw_env	Error: <DIR>/own.py line 2: raw_env is set inside another block. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 11 raw_env	Error: <DIR>/own.py line 1: raw_env is set inside another block. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 12 raw_env	Error: <DIR>/own.py line 2: raw_env is set inside another block. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 13 raw_env	Error: <DIR>/own.py line 1: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 14 raw_env	Error: <DIR>/own.py line 1: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 15 raw_env	Error: <DIR>/own.py line 1: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 16 raw_env	Error: <DIR>/own.py line 1: raw_env is not written as ["NAME=value"]. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 17 raw_env	Error: <DIR>/own.py line 1: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 18 raw_env	Error: <DIR>/own.py line 1: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 19 raw_env	Error: <DIR>/own.py line 1: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 20 raw_env	Error: <DIR>/own.py line 1: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 21 raw_env	Error: <DIR>/own.py line 1: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 22 raw_env	Error: <DIR>/own.py line 1: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 23 raw_env	Error: <DIR>/own.py line 1: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 24 raw_env	Error: <DIR>/own.py line 1: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 25 raw_env	Error: <DIR>/own.py line 1: a text with { } in it cannot be read. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 26 raw_env	Error: <DIR>/own.py line 2: raw_env is set twice. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 27 raw_env	Error: <DIR>/own.py line 2: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 28 raw_env	Error: <DIR>/own.py line 1: raw_env is not written as ["NAME=value"]. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 29 raw_env	Error: <DIR>/own.py line 1: raw_env is not written as ["NAME=value"]. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 30 raw_env	Error: <DIR>/own.py line 1: raw_env is not written as ["NAME=value"]. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 31 raw_env	Error: <DIR>/own.py line 1: raw_env is not written as ["NAME=value"]. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 32 raw_env	Error: <DIR>/own.py line 2: raw_env is not written as ["NAME=value"]. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 33 raw_env	Error: <DIR>/own.py line 2: raw_env is not written as ["NAME=value"]. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 34 raw_env	Error: <DIR>/own.py line 2: raw_env is not written as ["NAME=value"]. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 35 raw_env	Error: <DIR>/own.py line 3: raw_env is not written as ["NAME=value"]. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 36 raw_env	Error: <DIR>/own.py line 2: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 37 raw_env	Error: <DIR>/own.py line 2: raw_env is set inside another block. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 38 raw_env	Error: <DIR>/own.py line 1: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 39 raw_env	Error: <DIR>/own.py line 1: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 40 raw_env	Error: <DIR>/own.py line 2: raw_env is set inside another block. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 41 raw_env	Error: <DIR>/own.py line 1: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 42 raw_env	Error: <DIR>/own.py line 1: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 43 raw_env	Error: <DIR>/own.py line 1: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 44 raw_env	Error: <DIR>/own.py line 1: 'import *' can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 45 raw_env	Error: <DIR>/own.py line 2: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 46 raw_env	Error: <DIR>/own.py line 1: 'import *' can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 47 raw_env	Error: <DIR>/own.py line 1: globals can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 48 raw_env	Error: <DIR>/own.py line 1: vars can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 49 raw_env	Error: <DIR>/own.py line 1: locals can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 50 raw_env	Error: <DIR>/own.py line 1: exec can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 51 raw_env	Error: <DIR>/own.py line 2: exec can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 52 raw_env	Error: <DIR>/own.py line 2: modules can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 53 raw_env	Error: <DIR>/own.py line 1: modules can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 54 raw_env	Error: <DIR>/own.py line 2: setattr can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 55 raw_env	Error: <DIR>/own.py line 1: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 56 raw_env	Error: <DIR>/own.py line 2: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 57 raw_env	Error: <DIR>/own.py line 3: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 58 raw_env	Error: <DIR>/own.py line 2: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 59 raw_env	Error: <DIR>/own.py line 2: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 60 raw_env	Error: <DIR>/own.py line 1: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 61 raw_env	Error: <DIR>/own.py line 2: raw_env is set inside another block. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 62 raw_env	starts
+way 63 raw_env	starts
+way 64 raw_env	starts
+way 65 raw_env	starts
+way 66 raw_env	Error: <DIR>/own.py line 1: a text is not closed. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 67 raw_env	starts
+way 68 raw_env	starts
+way 69 raw_env	starts
+way 70 raw_env	starts
+way 71 raw_env	starts
+way 72 raw_env	starts
+way 73 raw_env	starts
+way 74 raw_env	starts
+way 75 raw_env	starts
+way 76 raw_env	starts
+way 77 raw_env	starts
+way 78 raw_env	Error: <DIR>/own.py line 1: the encoding is not UTF-8. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 79 raw_env	Error: <DIR>/own.py line 1: the encoding is not UTF-8. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 80 raw_env	starts
+way 81 raw_env	starts
+way 82 raw_env	Error: <DIR>/own.py line 2: raw_env is set inside another block. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 83 raw_env	Error: <DIR>/own.py line 1: a character cannot be read. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 84 raw_env	Error: <DIR>/own.py line 1: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 85 raw_env	Error: <DIR>/own.py line 2: raw_env is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 86 raw_env	Error: <DIR>/own.py line 1: raw_env is set twice. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 87 raw_env	starts
+way 88 raw_env	Error: <DIR>/own.py line 1: raw_env is set inside another block. Traefik Manager reads this file without running it. Put --env on the command line instead.
+way 89 raw_env	starts
+way 90 raw_env	starts
+way 0 chdir	starts
+way 1 chdir	starts
+way 2 chdir	starts
+way 3 chdir	starts
+way 4 chdir	starts
+way 5 chdir	Error: <DIR>/own.py line 1: chdir is not written as "text". Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 6 chdir	Error: <DIR>/own.py line 1: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 7 chdir	starts
+way 8 chdir	Error: <DIR>/own.py line 2: chdir is set inside another block. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 9 chdir	Error: <DIR>/own.py line 1: chdir is set inside another block. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 10 chdir	Error: <DIR>/own.py line 2: chdir is set inside another block. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 11 chdir	Error: <DIR>/own.py line 1: chdir is set inside another block. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 12 chdir	Error: <DIR>/own.py line 2: chdir is set inside another block. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 13 chdir	Error: <DIR>/own.py line 1: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 14 chdir	Error: <DIR>/own.py line 1: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 15 chdir	Error: <DIR>/own.py line 1: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 16 chdir	Error: <DIR>/own.py line 1: chdir is not written as "text". Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 17 chdir	Error: <DIR>/own.py line 1: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 18 chdir	Error: <DIR>/own.py line 1: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 19 chdir	Error: <DIR>/own.py line 1: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 20 chdir	Error: <DIR>/own.py line 1: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 21 chdir	Error: <DIR>/own.py line 1: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 22 chdir	Error: <DIR>/own.py line 1: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 23 chdir	Error: <DIR>/own.py line 1: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 24 chdir	Error: <DIR>/own.py line 1: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 25 chdir	Error: <DIR>/own.py line 1: a text with { } in it cannot be read. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 26 chdir	Error: <DIR>/own.py line 2: chdir is set twice. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 27 chdir	Error: <DIR>/own.py line 2: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 28 chdir	Error: <DIR>/own.py line 1: chdir is not written as "text". Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 29 chdir	Error: <DIR>/own.py line 1: chdir is not written as "text". Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 30 chdir	Error: <DIR>/own.py line 1: chdir is not written as "text". Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 31 chdir	Error: <DIR>/own.py line 1: chdir is not written as "text". Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 32 chdir	Error: <DIR>/own.py line 2: chdir is not written as "text". Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 33 chdir	Error: <DIR>/own.py line 2: chdir is not written as "text". Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 34 chdir	Error: <DIR>/own.py line 2: chdir is not written as "text". Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 35 chdir	Error: <DIR>/own.py line 3: chdir is not written as "text". Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 36 chdir	Error: <DIR>/own.py line 2: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 37 chdir	Error: <DIR>/own.py line 2: chdir is set inside another block. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 38 chdir	Error: <DIR>/own.py line 1: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 39 chdir	Error: <DIR>/own.py line 1: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 40 chdir	Error: <DIR>/own.py line 2: chdir is set inside another block. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 41 chdir	Error: <DIR>/own.py line 1: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 42 chdir	Error: <DIR>/own.py line 1: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 43 chdir	Error: <DIR>/own.py line 1: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 44 chdir	Error: <DIR>/own.py line 1: 'import *' can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 45 chdir	Error: <DIR>/own.py line 2: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 46 chdir	Error: <DIR>/own.py line 1: 'import *' can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 47 chdir	Error: <DIR>/own.py line 1: globals can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 48 chdir	Error: <DIR>/own.py line 1: vars can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 49 chdir	Error: <DIR>/own.py line 1: locals can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 50 chdir	Error: <DIR>/own.py line 1: exec can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 51 chdir	Error: <DIR>/own.py line 2: exec can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 52 chdir	Error: <DIR>/own.py line 2: modules can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 53 chdir	Error: <DIR>/own.py line 1: modules can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 54 chdir	Error: <DIR>/own.py line 2: setattr can set any name. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 55 chdir	Error: <DIR>/own.py line 1: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 56 chdir	Error: <DIR>/own.py line 2: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 57 chdir	Error: <DIR>/own.py line 3: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 58 chdir	Error: <DIR>/own.py line 2: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 59 chdir	Error: <DIR>/own.py line 2: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 60 chdir	Error: <DIR>/own.py line 1: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 61 chdir	Error: <DIR>/own.py line 2: chdir is set inside another block. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 62 chdir	starts
+way 63 chdir	starts
+way 64 chdir	starts
+way 65 chdir	starts
+way 66 chdir	Error: <DIR>/own.py line 1: a text is not closed. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 67 chdir	starts
+way 68 chdir	starts
+way 69 chdir	starts
+way 70 chdir	starts
+way 71 chdir	starts
+way 72 chdir	starts
+way 73 chdir	starts
+way 74 chdir	starts
+way 75 chdir	starts
+way 76 chdir	starts
+way 77 chdir	starts
+way 78 chdir	Error: <DIR>/own.py line 1: the encoding is not UTF-8. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 79 chdir	Error: <DIR>/own.py line 1: the encoding is not UTF-8. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 80 chdir	starts
+way 81 chdir	starts
+way 82 chdir	Error: <DIR>/own.py line 2: chdir is set inside another block. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 83 chdir	Error: <DIR>/own.py line 1: a character cannot be read. Traefik Manager reads this file without running it. Put --bind, --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead and take --config or the file away.
+way 84 chdir	Error: <DIR>/own.py line 1: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 85 chdir	Error: <DIR>/own.py line 2: chdir is set in a way that needs the file to run. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 86 chdir	Error: <DIR>/own.py line 1: chdir is set twice. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 87 chdir	starts
+way 88 chdir	Error: <DIR>/own.py line 1: chdir is set inside another block. Traefik Manager reads this file without running it. Put --chdir on the command line instead.
+way 89 chdir	starts
+way 90 chdir	starts
+value 0 certfile	starts
+value 1 certfile	starts
+value 2 certfile	starts
+value 3 certfile	starts
+value 4 certfile	starts
+value 5 certfile	starts
+value 6 certfile	starts
+value 7 certfile	starts
+value 8 certfile	starts
+value 9 certfile	Error: <DIR>/own.py line 2: certfile is not written as "text". Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+value 10 certfile	Error: <DIR>/own.py line 2: certfile is not written as "text". Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+value 11 certfile	starts
+value 12 certfile	starts
+value 13 certfile	starts
+value 14 certfile	Error: <DIR>/own.py line 2: certfile is not written as "text". Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+value 15 certfile	Error: <DIR>/own.py line 2: certfile is not written as "text". Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+value 16 certfile	starts
+value 17 certfile	Error: <DIR>/own.py line 2: certfile is not written as "text". Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+value 18 certfile	Error: <DIR>/own.py line 2: certfile is not written as "text". Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+value 19 certfile	Error: <DIR>/own.py line 2: certfile is not written as "text". Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+value 20 certfile	Error: <DIR>/own.py line 2: certfile is not written as "text". Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+value 21 certfile	Error: <DIR>/own.py line 2: certfile is not written as "text". Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+value 22 certfile	Error: <DIR>/own.py line 2: certfile is not written as "text". Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+value 23 certfile	starts
+value 24 certfile	Error: <DIR>/own.py line 2: certfile is not written as "text". Traefik Manager reads this file without running it. Put --certfile on the command line instead.
+value 25 certfile	starts
+value 0 bind	starts
+value 1 bind	starts
+value 2 bind	starts
+value 3 bind	starts
+value 4 bind	Error: <DIR>/own.py line 2: bind is not written as "text" or ["text"]. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+value 5 bind	starts
+value 6 bind	starts
+value 7 bind	starts
+value 8 bind	Error: <DIR>/own.py line 2: bind is not written as "text" or ["text"]. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+value 9 bind	Error: <DIR>/own.py line 2: bind is not written as "text" or ["text"]. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+value 10 bind	Error: <DIR>/own.py line 2: bind is not written as "text" or ["text"]. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+value 11 bind	starts
+value 12 bind	Error: <DIR>/own.py line 2: bind is not written as "text" or ["text"]. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+value 13 bind	Error: <DIR>/own.py line 2: bind is not written as "text" or ["text"]. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+value 14 bind	Error: <DIR>/own.py line 2: bind is not written as "text" or ["text"]. Traefik Manager reads this file without running it. Put --bind on the command line instead.
+value 0 cert_reqs	starts
+value 1 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+value 2 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+value 3 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+value 4 cert_reqs	Error: --cert-reqs must be 0, 1 or 2.
+value 5 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is not written as 0, 1, 2 or ssl.CERT_REQUIRED. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+value 6 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is not written as 0, 1, 2 or ssl.CERT_REQUIRED. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+value 7 cert_reqs	Error: --cert-reqs must be 0, 1 or 2.
+value 8 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is not written as 0, 1, 2 or ssl.CERT_REQUIRED. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+value 9 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is not written as 0, 1, 2 or ssl.CERT_REQUIRED. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+value 10 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is not written as 0, 1, 2 or ssl.CERT_REQUIRED. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+value 11 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+value 12 cert_reqs	Error: --ca-certs and --cert-reqs need --certfile and --keyfile.
+value 13 cert_reqs	starts
+value 14 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is not written as 0, 1, 2 or ssl.CERT_REQUIRED. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+value 15 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is not written as 0, 1, 2 or ssl.CERT_REQUIRED. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+value 16 cert_reqs	Error: <DIR>/own.py line 2: cert_reqs is not written as 0, 1, 2 or ssl.CERT_REQUIRED. Traefik Manager reads this file without running it. Put --cert-reqs on the command line instead.
+value 0 user	starts
+value 1 user	starts
+value 2 user	Error: <DIR>/own.py line 2: user is not written as "text" or a number. Traefik Manager reads this file without running it. Put --user on the command line instead.
+value 3 user	starts
+value 4 user	starts
+value 5 user	Error: <DIR>/own.py line 2: user is not written as "text" or a number. Traefik Manager reads this file without running it. Put --user on the command line instead.
+value 0 group	starts
+value 1 group	starts
+value 0 initgroups	starts
+value 1 initgroups	starts
+value 2 initgroups	Error: <DIR>/own.py line 2: initgroups is not written as True or False. Traefik Manager reads this file without running it. Put --initgroups on the command line instead.
+value 3 initgroups	Error: <DIR>/own.py line 2: initgroups is not written as True or False. Traefik Manager reads this file without running it. Put --initgroups on the command line instead.
+value 4 initgroups	Error: <DIR>/own.py line 2: initgroups is not written as True or False. Traefik Manager reads this file without running it. Put --initgroups on the command line instead.
+value 0 graceful_timeout	starts
+value 1 graceful_timeout	Error: <DIR>/own.py line 2: graceful_timeout is not written as a number. Traefik Manager reads this file without running it. Put --graceful-timeout on the command line instead.
+value 2 graceful_timeout	Error: <DIR>/own.py line 2: graceful_timeout is not written as a number. Traefik Manager reads this file without running it. Put --graceful-timeout on the command line instead.
+value 3 graceful_timeout	starts
+value 0 raw_env	starts
+value 1 raw_env	starts
+value 2 raw_env	Error: <DIR>/own.py line 2: raw_env is not written as ["NAME=value"]. Traefik Manager reads this file without running it. Put --env on the command line instead.
+value 3 raw_env	Error: <DIR>/own.py line 2: raw_env is not written as ["NAME=value"]. Traefik Manager reads this file without running it. Put --env on the command line instead.
+value 4 raw_env	starts
+value 0 chdir	starts
+value 1 chdir	starts
+value 2 chdir	starts
+value 3 chdir	starts
+value 4 chdir	starts
+value 0 ssl_context	Error: <DIR>/own.py line 2: ssl_context is a hook and there is no option for it. Take it out and use --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead.
+value 1 ssl_context	Error: <DIR>/own.py line 2: ssl_context is a hook and there is no option for it. Take it out and use --certfile, --keyfile, --ca-certs and --cert-reqs on the command line instead.

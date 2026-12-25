@@ -1,0 +1,446 @@
+cases:
+  - name: list anon
+    method: GET
+    path: /api/notifications
+    as: anon
+  - name: list badkey
+    method: GET
+    path: /api/notifications
+    as: badkey
+  - name: list initial
+    method: GET
+    path: /api/notifications
+    ignore: ["$[*].ts", "$[*].at"]
+  - name: state anon
+    method: GET
+    path: /api/notifications/state
+    as: anon
+  - name: state badkey
+    method: GET
+    path: /api/notifications/state
+    as: badkey
+  - name: state initial
+    method: GET
+    path: /api/notifications/state
+
+  - name: add anon
+    method: POST
+    path: /api/notifications/add
+    as: anon
+    json: {message: hi}
+  - name: add badkey
+    method: POST
+    path: /api/notifications/add
+    as: badkey
+    json: {message: hi}
+  - name: add no csrf
+    method: POST
+    path: /api/notifications/add
+    csrf: false
+    json: {message: hi}
+  - name: add missing message
+    method: POST
+    path: /api/notifications/add
+    json: {type: info}
+  - name: add blank message
+    method: POST
+    path: /api/notifications/add
+    json: {message: "   "}
+  - name: add session
+    method: POST
+    path: /api/notifications/add
+    json: {type: warning, message: "Contract <b>one</b>", category: backup}
+  - name: add unknown category
+    method: POST
+    path: /api/notifications/add
+    json: {type: odd-type, message: Contract two, category: nope}
+  - name: add upper case type
+    method: POST
+    path: /api/notifications/add
+    json: {type: ERROR, message: Contract upper}
+  - name: add long message
+    method: POST
+    path: /api/notifications/add
+    json: {message: "01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789 end"}
+  - name: add apikey
+    method: POST
+    path: /api/notifications/add
+    as: apikey
+    json: {message: Contract three}
+
+  - name: log anon
+    method: POST
+    path: /api/notifications/log
+    as: anon
+    json: {message: hi}
+  - name: log badkey
+    method: POST
+    path: /api/notifications/log
+    as: badkey
+    json: {message: hi}
+  - name: log no csrf
+    method: POST
+    path: /api/notifications/log
+    csrf: false
+    json: {message: hi}
+  - name: log missing message
+    method: POST
+    path: /api/notifications/log
+    json: {}
+  - name: log session
+    method: POST
+    path: /api/notifications/log
+    json: {type: ERROR, message: Contract log, category: security}
+  - name: log bad type
+    method: POST
+    path: /api/notifications/log
+    json: {type: fatal, message: Contract log two, category: nope}
+  - name: log apikey
+    method: POST
+    path: /api/notifications/log
+    as: apikey
+    json: {message: Contract log three}
+
+  - name: update anon
+    method: POST
+    path: /api/notifications/update
+    as: anon
+    json: {version: 9.9.9}
+  - name: update badkey
+    method: POST
+    path: /api/notifications/update
+    as: badkey
+    json: {version: 9.9.9}
+  - name: update no csrf
+    method: POST
+    path: /api/notifications/update
+    csrf: false
+    json: {version: 9.9.9}
+  - name: update no version
+    method: POST
+    path: /api/notifications/update
+    json: {}
+  - name: update manager
+    method: POST
+    path: /api/notifications/update
+    json: {version: 9.9.9, product: manager}
+  - name: update traefik apikey
+    method: POST
+    path: /api/notifications/update
+    as: apikey
+    json: {version: 4.0.0}
+
+  - name: list after adds
+    v2_only: an unknown type is info and a message ends after 2,000 letters
+    method: GET
+    path: /api/notifications
+    ignore: ["$[*].ts", "$[*].at"]
+  - name: state after adds
+    method: GET
+    path: /api/notifications/state
+
+  - name: read anon
+    method: POST
+    path: /api/notifications/read
+    as: anon
+    json: {all: true}
+  - name: read badkey
+    method: POST
+    path: /api/notifications/read
+    as: badkey
+    json: {all: true}
+  - name: read no csrf
+    method: POST
+    path: /api/notifications/read
+    csrf: false
+    json: {all: true}
+  - name: read missing id
+    method: POST
+    path: /api/notifications/read
+    json: {}
+  - name: read bad id
+    method: POST
+    path: /api/notifications/read
+    json: {id: abc}
+  - name: read id
+    method: POST
+    path: /api/notifications/read
+    json: {id: 2}
+    files: [config/manager.yml]
+  - name: state after read id
+    method: GET
+    path: /api/notifications/state
+  - name: read negative
+    method: POST
+    path: /api/notifications/read
+    json: {id: -5}
+  - name: read all apikey
+    method: POST
+    path: /api/notifications/read
+    as: apikey
+    json: {all: true}
+  - name: state after read all apikey
+    method: GET
+    path: /api/notifications/state
+    as: apikey
+
+  - name: delete anon
+    method: POST
+    path: /api/notifications/delete
+    as: anon
+    json: {id: 1}
+  - name: delete badkey
+    method: POST
+    path: /api/notifications/delete
+    as: badkey
+    json: {id: 1}
+  - name: delete no csrf
+    method: POST
+    path: /api/notifications/delete
+    csrf: false
+    json: {id: 1}
+  - name: delete missing
+    method: POST
+    path: /api/notifications/delete
+    json: {}
+  - name: delete unknown id
+    method: POST
+    path: /api/notifications/delete
+    json: {id: 999}
+  - name: delete bad id
+    method: POST
+    path: /api/notifications/delete
+    json: {id: abc}
+  - name: delete id
+    method: POST
+    path: /api/notifications/delete
+    json: {id: 1}
+  - name: delete unknown ts
+    method: POST
+    path: /api/notifications/delete
+    json: {ts: "2000-01-01 00:00:00"}
+  - name: delete id apikey
+    method: POST
+    path: /api/notifications/delete
+    as: apikey
+    json: {id: 2}
+  - name: list after delete
+    v2_only: an unknown type is info and a message ends after 2,000 letters
+    method: GET
+    path: /api/notifications
+    ignore: ["$[*].ts", "$[*].at"]
+
+  - name: clear anon
+    method: POST
+    path: /api/notifications/clear
+    as: anon
+  - name: clear badkey
+    method: POST
+    path: /api/notifications/clear
+    as: badkey
+  - name: clear no csrf
+    method: POST
+    path: /api/notifications/clear
+    csrf: false
+  - name: clear session
+    method: POST
+    path: /api/notifications/clear
+  - name: list after clear
+    method: GET
+    path: /api/notifications
+  - name: add after clear
+    method: POST
+    path: /api/notifications/add
+    json: {message: Contract after clear}
+  - name: clear apikey
+    method: POST
+    path: /api/notifications/clear
+    as: apikey
+  - name: state after clear
+    method: GET
+    path: /api/notifications/state
+
+  - name: channels anon
+    method: GET
+    path: /api/notifications/channels
+    as: anon
+  - name: channels badkey
+    method: GET
+    path: /api/notifications/channels
+    as: badkey
+  - name: channels empty
+    method: GET
+    path: /api/notifications/channels
+
+  - name: channel create anon
+    method: POST
+    path: /api/notifications/channels
+    as: anon
+    json: {kind: generic, url: "{{STUB}}/_/hook/ok"}
+  - name: channel create badkey
+    method: POST
+    path: /api/notifications/channels
+    as: badkey
+    json: {kind: generic, url: "{{STUB}}/_/hook/ok"}
+  - name: channel create no csrf
+    method: POST
+    path: /api/notifications/channels
+    csrf: false
+    json: {kind: generic, url: "{{STUB}}/_/hook/ok"}
+  - name: channel create missing kind
+    method: POST
+    path: /api/notifications/channels
+    json: {url: "{{STUB}}/_/hook/ok"}
+  - name: channel create bad kind
+    method: POST
+    path: /api/notifications/channels
+    json: {kind: email}
+  - name: channel create categories not list
+    method: POST
+    path: /api/notifications/channels
+    json: {kind: generic, categories: config}
+  - name: channel create unknown category
+    method: POST
+    path: /api/notifications/channels
+    json: {kind: generic, categories: [config, nope]}
+  - name: channel create bad severity
+    method: POST
+    path: /api/notifications/channels
+    json: {kind: generic, min_severity: loud}
+  - name: channel create bad digest
+    method: POST
+    path: /api/notifications/channels
+    json: {kind: generic, digest: weekly}
+  - name: channel create bad quiet hours
+    method: POST
+    path: /api/notifications/channels
+    json: {kind: generic, quiet_hours: "25:00-07:00"}
+  - name: channel create generic
+    method: POST
+    path: /api/notifications/channels
+    json: {kind: generic, name: Hook, url: "{{STUB}}/_/hook/ok", username: user1, password: hook-secret-pass, categories: [config, security], min_severity: warning, digest: immediate, quiet_hours: "23:00-07:00", break_through: true}
+    capture: {CHGEN: $.channel.id}
+  - name: channel create failing hook
+    method: POST
+    path: /api/notifications/channels
+    json: {kind: generic, url: "{{STUB}}/_/hook/missing-endpoint"}
+    capture: {CHFAIL: $.channel.id}
+  - name: channel create external
+    method: POST
+    path: /api/notifications/channels
+    as: apikey
+    json: {kind: discord, name: Discord, url: "https://discord.example.net/api/webhooks/1234/secret-token-abcdef", enabled: false}
+    capture: {CHEXT: $.channel.id}
+  - name: channel create telegram missing token
+    method: POST
+    path: /api/notifications/channels
+    json: {kind: telegram}
+    capture: {CHTG: $.channel.id}
+  - name: channels list
+    method: GET
+    path: /api/notifications/channels
+  - name: channels list apikey
+    method: GET
+    path: /api/notifications/channels
+    as: apikey
+
+  - name: channel update anon
+    method: PUT
+    path: /api/notifications/channels/{{CHGEN}}
+    as: anon
+    json: {name: x}
+  - name: channel update badkey
+    method: PUT
+    path: /api/notifications/channels/{{CHGEN}}
+    as: badkey
+    json: {name: x}
+  - name: channel update no csrf
+    method: PUT
+    path: /api/notifications/channels/{{CHGEN}}
+    csrf: false
+    json: {name: x}
+  - name: channel update not found
+    method: PUT
+    path: /api/notifications/channels/ch_nope
+    json: {name: x}
+  - name: channel update bad kind
+    method: PUT
+    path: /api/notifications/channels/{{CHGEN}}
+    json: {kind: email}
+  - name: channel update masked keeps secrets
+    method: PUT
+    path: /api/notifications/channels/{{CHGEN}}
+    json: {name: Hook renamed, url: "{{STUB}}/***", password: "***", enabled: true}
+  - name: channel update moved without secrets
+    method: PUT
+    path: /api/notifications/channels/{{CHGEN}}
+    json: {url: "{{STUB}}/_/hook/other"}
+  - name: channel update edited masked url
+    method: PUT
+    path: /api/notifications/channels/{{CHGEN}}
+    json: {url: "{{STUB}}/***x"}
+  - name: channel update body without fields
+    method: PUT
+    path: /api/notifications/channels/{{CHGEN}}
+    json: {}
+    files: [config/notifications.yml.next_id]
+  - name: channel update apikey
+    method: PUT
+    path: /api/notifications/channels/{{CHEXT}}
+    as: apikey
+    json: {min_severity: error, quiet_hours: ""}
+
+  - name: channel test anon
+    method: POST
+    path: /api/notifications/channels/{{CHGEN}}/test
+    as: anon
+  - name: channel test badkey
+    method: POST
+    path: /api/notifications/channels/{{CHGEN}}/test
+    as: badkey
+  - name: channel test no csrf
+    method: POST
+    path: /api/notifications/channels/{{CHGEN}}/test
+    csrf: false
+  - name: channel test not found
+    method: POST
+    path: /api/notifications/channels/ch_nope/test
+  - name: channel test missing fields
+    method: POST
+    path: /api/notifications/channels/{{CHTG}}/test
+  - name: channel test ok
+    method: POST
+    path: /api/notifications/channels/{{CHGEN}}/test
+  - name: channel test hook 404
+    method: POST
+    path: /api/notifications/channels/{{CHFAIL}}/test
+  - name: channel test external blocked
+    method: POST
+    path: /api/notifications/channels/{{CHEXT}}/test
+    as: apikey
+
+  - name: channel delete anon
+    method: DELETE
+    path: /api/notifications/channels/{{CHGEN}}
+    as: anon
+  - name: channel delete badkey
+    method: DELETE
+    path: /api/notifications/channels/{{CHGEN}}
+    as: badkey
+  - name: channel delete no csrf
+    method: DELETE
+    path: /api/notifications/channels/{{CHGEN}}
+    csrf: false
+  - name: channel delete not found
+    method: DELETE
+    path: /api/notifications/channels/ch_nope
+  - name: channel delete session
+    method: DELETE
+    path: /api/notifications/channels/{{CHFAIL}}
+  - name: channel delete apikey
+    method: DELETE
+    path: /api/notifications/channels/{{CHTG}}
+    as: apikey
+  - name: channels after delete
+    method: GET
+    path: /api/notifications/channels

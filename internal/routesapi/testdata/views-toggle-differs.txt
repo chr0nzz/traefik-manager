@@ -1,0 +1,707 @@
+s0@single	fetch	ag-get-302-del-api	/delete/api	v1 answers 500, Go says why
+s0@single	fetch	ag-get-302-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
+s0@single	fetch	ag-get-302-del-db	/delete/db	v1 answers 500, Go says why
+s0@single	fetch	ag-get-302-del-dynamic.yml::api	/delete/dynamic.yml::api	v1 answers 500, Go says why
+s0@single	fetch	ag-get-302-del-gone	/delete/gone	v1 answers 500, Go says why
+s0@single	fetch	ag-get-302-del-lan	/delete/lan	v1 answers 500, Go says why
+s0@single	fetch	ag-get-302-del-nope	/delete/nope	v1 answers 500, Go says why
+s0@single	fetch	ag-get-302-del-web	/delete/web	v1 answers 500, Go says why
+s0@single	fetch	ag-get-302-json-del-api	/delete/api	v1 answers 500, Go says why
+s0@single	fetch	ag-get-302-json-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
+s0@single	fetch	ag-get-302-json-del-db	/delete/db	v1 answers 500, Go says why
+s0@single	fetch	ag-get-302-json-del-dynamic.yml::api	/delete/dynamic.yml::api	v1 answers 500, Go says why
+s0@single	fetch	ag-get-302-json-del-gone	/delete/gone	v1 answers 500, Go says why
+s0@single	fetch	ag-get-302-json-del-lan	/delete/lan	v1 answers 500, Go says why
+s0@single	fetch	ag-get-302-json-del-nope	/delete/nope	v1 answers 500, Go says why
+s0@single	fetch	ag-get-302-json-del-web	/delete/web	v1 answers 500, Go says why
+s0@single	fetch	ag-get-500-del-api	/delete/api	v1 answers 500, Go says why
+s0@single	fetch	ag-get-500-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
+s0@single	fetch	ag-get-500-del-db	/delete/db	v1 answers 500, Go says why
+s0@single	fetch	ag-get-500-del-dynamic.yml::api	/delete/dynamic.yml::api	v1 answers 500, Go says why
+s0@single	fetch	ag-get-500-del-gone	/delete/gone	v1 answers 500, Go says why
+s0@single	fetch	ag-get-500-del-lan	/delete/lan	v1 answers 500, Go says why
+s0@single	fetch	ag-get-500-del-nope	/delete/nope	v1 answers 500, Go says why
+s0@single	fetch	ag-get-500-del-web	/delete/web	v1 answers 500, Go says why
+s0@single	fetch	ag-get-badjson-del-api	/delete/api	v1 answers 500, Go says why
+s0@single	fetch	ag-get-badjson-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
+s0@single	fetch	ag-get-badjson-del-db	/delete/db	v1 answers 500, Go says why
+s0@single	fetch	ag-get-badjson-del-dynamic.yml::api	/delete/dynamic.yml::api	v1 answers 500, Go says why
+s0@single	fetch	ag-get-badjson-del-gone	/delete/gone	v1 answers 500, Go says why
+s0@single	fetch	ag-get-badjson-del-lan	/delete/lan	v1 answers 500, Go says why
+s0@single	fetch	ag-get-badjson-del-nope	/delete/nope	v1 answers 500, Go says why
+s0@single	fetch	ag-get-badjson-del-web	/delete/web	v1 answers 500, Go says why
+s0@single	fetch	ag-get-broken-yaml-del-api	/delete/api	409 instead of 404
+s0@single	fetch	ag-get-broken-yaml-del-b.yml::lan	/delete/b.yml::lan	refused: raw_file_broken
+s0@single	fetch	ag-get-broken-yaml-del-db	/delete/db	409 instead of 404
+s0@single	fetch	ag-get-broken-yaml-del-dynamic.yml::api	/delete/dynamic.yml::api	409 instead of 404
+s0@single	fetch	ag-get-broken-yaml-del-gone	/delete/gone	409 instead of 404
+s0@single	fetch	ag-get-broken-yaml-del-lan	/delete/lan	refused: raw_file_broken
+s0@single	fetch	ag-get-broken-yaml-del-nope	/delete/nope	409 instead of 404
+s0@single	fetch	ag-get-broken-yaml-del-web	/delete/web	409 instead of 404
+s0@single	fetch	ag-get-list-del-api	/delete/api	502 instead of 404
+s0@single	fetch	ag-get-list-del-b.yml::lan	/delete/b.yml::lan	502 instead of 404
+s0@single	fetch	ag-get-list-del-db	/delete/db	502 instead of 404
+s0@single	fetch	ag-get-list-del-dynamic.yml::api	/delete/dynamic.yml::api	502 instead of 404
+s0@single	fetch	ag-get-list-del-gone	/delete/gone	502 instead of 404
+s0@single	fetch	ag-get-list-del-lan	/delete/lan	502 instead of 404
+s0@single	fetch	ag-get-list-del-nope	/delete/nope	502 instead of 404
+s0@single	fetch	ag-get-list-del-web	/delete/web	502 instead of 404
+s0@single	fetch	ag-get-refused-del-api	/delete/api	v1 answers 500, Go says why
+s0@single	fetch	ag-get-refused-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
+s0@single	fetch	ag-get-refused-del-db	/delete/db	v1 answers 500, Go says why
+s0@single	fetch	ag-get-refused-del-dynamic.yml::api	/delete/dynamic.yml::api	v1 answers 500, Go says why
+s0@single	fetch	ag-get-refused-del-gone	/delete/gone	v1 answers 500, Go says why
+s0@single	fetch	ag-get-refused-del-lan	/delete/lan	v1 answers 500, Go says why
+s0@single	fetch	ag-get-refused-del-nope	/delete/nope	v1 answers 500, Go says why
+s0@single	fetch	ag-get-refused-del-web	/delete/web	v1 answers 500, Go says why
+s0@single	fetch	agx-badurl-del	/delete/web	v1 answers 500, Go says why
+s0@single	fetch	fs-backups-file-del	/delete/web	v1 answers 500, Go says why
+s0@single	fetch	fs-is-dir-del	/delete/web	v1 answers 500, Go says why
+s0@single	fetch	mpodd-empty-body-s	/delete/web	refused: bad_request
+s0@single	fetch	own-app1-service-transport-other-none-del-app1	/delete/app1	an entry that was not edited stays as it is
+s0@single	fetch	own-app1-service-transport-ttp-none-del-app1	/delete/app1	an entry that was not edited stays as it is
+s0@single	fetch	own-app2-service-transport-other-none-del-app1	/delete/app1	an entry that was not edited stays as it is
+s0@single	fetch	own-app2-service-transport-ttp-none-del-app1	/delete/app1	an entry that was not edited stays as it is
+s0@single	fetch	own-custom-tp-other-none-del-app1	/delete/app1	an entry that was not edited stays as it is
+s0@single	fetch	own-custom-tp-ttp-none-del-app1	/delete/app1	an entry that was not edited stays as it is
+s0@single	fetch	sh-broken-single-del-web	/delete/web	v1 answers 500, Go says why
+s0@single	fetch	sh-comments-elsewhere-single-del-db	/delete/db	layout of the file, same values
+s0@single	fetch	sh-dup-single-del-web	/delete/web	v1 answers 500, Go says why
+s0@single	fetch	sh-odd-values-single-del-lsvc	/delete/lsvc	refused: raw_section_form
+s0@single	fetch	sh-odd-values-single-del-str	/delete/str	v1 answers 500, Go says why
+s0@single	fetch	sh-services-list-single-del-web	/delete/web	v1 answers 500, Go says why
+s0@single	fetch	shape-bom-del-a	/delete/a	layout of the file, same values
+s0@single	fetch	shape-keys-del-123	/delete/123	works, v1 refuses with 404
+s0@single	fetch	shape-keys-deloff-123	/delete/123	works, v1 refuses with 404
+s0@single	fetch	shape-merge-del-m	/delete/m	layout of the file, same values
+s0@single	fetch	shape-numbers-del-a	/delete/a	layout of the file, same values
+s0@single	fetch	shape-numbers-del-b	/delete/b	layout of the file, same values
+s0@single	fetch	shape-numbers-del-c	/delete/c	layout of the file, same values
+s0@single	fetch	shape-numbers-del-d	/delete/d	layout of the file, same values
+s0@single	fetch	shape-routers-odd-del-lst	/delete/lst	v1 answers 500, Go says why
+s0@single	fetch	shape-routers-odd-del-num	/delete/num	v1 answers 500, Go says why
+s0@single	fetch	shape-routers-odd-del-str	/delete/str	v1 answers 500, Go says why
+s0@single	fetch	shape-template-key-del-app-{{ .Name }}	/delete/app-%7B%7B%20.Name%20%7D%7D	works, v1 refuses with 404
+s0@single	fetch	shape-template-key-del-{{ env `N` }}-web	/delete/%7B%7B%20env%20%60N%60%20%7D%7D-web	works, v1 refuses with 404
+s0@single	fetch	shape-template-key-deloff-app-{{ .Name }}	/delete/app-%7B%7B%20.Name%20%7D%7D	works, v1 refuses with 404
+s0@single	fetch	shape-template-key-deloff-{{ env `N` }}-web	/delete/%7B%7B%20env%20%60N%60%20%7D%7D-web	works, v1 refuses with 404
+s0@single	fetch	shape-udp-del-bad	/delete/bad	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-302-del-api	/delete/api	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-302-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-302-del-db	/delete/db	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-302-del-dynamic.yml::api	/delete/dynamic.yml::api	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-302-del-gone	/delete/gone	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-302-del-lan	/delete/lan	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-302-del-nope	/delete/nope	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-302-del-web	/delete/web	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-302-json-del-api	/delete/api	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-302-json-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-302-json-del-db	/delete/db	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-302-json-del-dynamic.yml::api	/delete/dynamic.yml::api	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-302-json-del-gone	/delete/gone	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-302-json-del-lan	/delete/lan	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-302-json-del-nope	/delete/nope	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-302-json-del-web	/delete/web	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-500-del-api	/delete/api	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-500-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-500-del-db	/delete/db	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-500-del-dynamic.yml::api	/delete/dynamic.yml::api	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-500-del-gone	/delete/gone	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-500-del-lan	/delete/lan	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-500-del-nope	/delete/nope	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-500-del-web	/delete/web	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-badjson-del-api	/delete/api	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-badjson-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-badjson-del-db	/delete/db	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-badjson-del-dynamic.yml::api	/delete/dynamic.yml::api	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-badjson-del-gone	/delete/gone	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-badjson-del-lan	/delete/lan	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-badjson-del-nope	/delete/nope	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-badjson-del-web	/delete/web	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-broken-yaml-del-api	/delete/api	409 instead of 404
+s0@single	fetch-nocsrf	mp-ag-get-broken-yaml-del-b.yml::lan	/delete/b.yml::lan	refused: raw_file_broken
+s0@single	fetch-nocsrf	mp-ag-get-broken-yaml-del-db	/delete/db	409 instead of 404
+s0@single	fetch-nocsrf	mp-ag-get-broken-yaml-del-dynamic.yml::api	/delete/dynamic.yml::api	409 instead of 404
+s0@single	fetch-nocsrf	mp-ag-get-broken-yaml-del-gone	/delete/gone	409 instead of 404
+s0@single	fetch-nocsrf	mp-ag-get-broken-yaml-del-lan	/delete/lan	refused: raw_file_broken
+s0@single	fetch-nocsrf	mp-ag-get-broken-yaml-del-nope	/delete/nope	409 instead of 404
+s0@single	fetch-nocsrf	mp-ag-get-broken-yaml-del-web	/delete/web	409 instead of 404
+s0@single	fetch-nocsrf	mp-ag-get-list-del-api	/delete/api	502 instead of 404
+s0@single	fetch-nocsrf	mp-ag-get-list-del-b.yml::lan	/delete/b.yml::lan	502 instead of 404
+s0@single	fetch-nocsrf	mp-ag-get-list-del-db	/delete/db	502 instead of 404
+s0@single	fetch-nocsrf	mp-ag-get-list-del-dynamic.yml::api	/delete/dynamic.yml::api	502 instead of 404
+s0@single	fetch-nocsrf	mp-ag-get-list-del-gone	/delete/gone	502 instead of 404
+s0@single	fetch-nocsrf	mp-ag-get-list-del-lan	/delete/lan	502 instead of 404
+s0@single	fetch-nocsrf	mp-ag-get-list-del-nope	/delete/nope	502 instead of 404
+s0@single	fetch-nocsrf	mp-ag-get-list-del-web	/delete/web	502 instead of 404
+s0@single	fetch-nocsrf	mp-ag-get-refused-del-api	/delete/api	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-refused-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-refused-del-db	/delete/db	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-refused-del-dynamic.yml::api	/delete/dynamic.yml::api	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-refused-del-gone	/delete/gone	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-refused-del-lan	/delete/lan	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-refused-del-nope	/delete/nope	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-ag-get-refused-del-web	/delete/web	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-agx-badurl-del	/delete/web	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-fs-backups-file-del	/delete/web	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-fs-is-dir-del	/delete/web	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-own-app1-service-transport-other-none-del-app1	/delete/app1	an entry that was not edited stays as it is
+s0@single	fetch-nocsrf	mp-own-app1-service-transport-ttp-none-del-app1	/delete/app1	an entry that was not edited stays as it is
+s0@single	fetch-nocsrf	mp-own-app2-service-transport-other-none-del-app1	/delete/app1	an entry that was not edited stays as it is
+s0@single	fetch-nocsrf	mp-own-app2-service-transport-ttp-none-del-app1	/delete/app1	an entry that was not edited stays as it is
+s0@single	fetch-nocsrf	mp-own-custom-tp-other-none-del-app1	/delete/app1	an entry that was not edited stays as it is
+s0@single	fetch-nocsrf	mp-own-custom-tp-ttp-none-del-app1	/delete/app1	an entry that was not edited stays as it is
+s0@single	fetch-nocsrf	mp-sh-broken-single-del-web	/delete/web	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-sh-comments-elsewhere-single-del-db	/delete/db	layout of the file, same values
+s0@single	fetch-nocsrf	mp-sh-dup-single-del-web	/delete/web	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-sh-odd-values-single-del-lsvc	/delete/lsvc	refused: raw_section_form
+s0@single	fetch-nocsrf	mp-sh-odd-values-single-del-str	/delete/str	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-sh-services-list-single-del-web	/delete/web	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-shape-bom-del-a	/delete/a	layout of the file, same values
+s0@single	fetch-nocsrf	mp-shape-keys-del-123	/delete/123	works, v1 refuses with 404
+s0@single	fetch-nocsrf	mp-shape-keys-deloff-123	/delete/123	works, v1 refuses with 404
+s0@single	fetch-nocsrf	mp-shape-merge-del-m	/delete/m	layout of the file, same values
+s0@single	fetch-nocsrf	mp-shape-numbers-del-a	/delete/a	layout of the file, same values
+s0@single	fetch-nocsrf	mp-shape-numbers-del-b	/delete/b	layout of the file, same values
+s0@single	fetch-nocsrf	mp-shape-numbers-del-c	/delete/c	layout of the file, same values
+s0@single	fetch-nocsrf	mp-shape-numbers-del-d	/delete/d	layout of the file, same values
+s0@single	fetch-nocsrf	mp-shape-routers-odd-del-lst	/delete/lst	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-shape-routers-odd-del-num	/delete/num	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-shape-routers-odd-del-str	/delete/str	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-shape-template-key-del-app-{{ .Name }}	/delete/app-%7B%7B%20.Name%20%7D%7D	works, v1 refuses with 404
+s0@single	fetch-nocsrf	mp-shape-template-key-del-{{ env `N` }}-web	/delete/%7B%7B%20env%20%60N%60%20%7D%7D-web	works, v1 refuses with 404
+s0@single	fetch-nocsrf	mp-shape-template-key-deloff-app-{{ .Name }}	/delete/app-%7B%7B%20.Name%20%7D%7D	works, v1 refuses with 404
+s0@single	fetch-nocsrf	mp-shape-template-key-deloff-{{ env `N` }}-web	/delete/%7B%7B%20env%20%60N%60%20%7D%7D-web	works, v1 refuses with 404
+s0@single	fetch-nocsrf	mp-shape-udp-del-bad	/delete/bad	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mpodd-latin1-token-s	/delete/web	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mpodd-parts-1001-s	/delete/web	403 instead of 413
+s0@single	session	ag-get-302-json-names-%20a1%20	/api/manager/router-names?server=%20a1%20	v1 answers 500, Go says why
+s0@single	session	ag-get-302-json-names-a1	/api/manager/router-names?server=a1	v1 answers 500, Go says why
+s0@single	session	ag-get-302-json-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s0@single	session	ag-get-302-json-off-api	/api/routes/api/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-302-json-off-b.yml::lan	/api/routes/b.yml::lan/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-302-json-off-db	/api/routes/db/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-302-json-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-302-json-off-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-302-json-off-lan	/api/routes/lan/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-302-json-off-nope	/api/routes/nope/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-302-json-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-302-names-%20a1%20	/api/manager/router-names?server=%20a1%20	v1 answers 500, Go says why
+s0@single	session	ag-get-302-names-a1	/api/manager/router-names?server=a1	v1 answers 500, Go says why
+s0@single	session	ag-get-302-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s0@single	session	ag-get-302-off-api	/api/routes/api/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-302-off-b.yml::lan	/api/routes/b.yml::lan/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-302-off-db	/api/routes/db/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-302-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-302-off-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-302-off-lan	/api/routes/lan/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-302-off-nope	/api/routes/nope/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-302-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-500-names-%20a1%20	/api/manager/router-names?server=%20a1%20	v1 answers 500, Go says why
+s0@single	session	ag-get-500-names-a1	/api/manager/router-names?server=a1	v1 answers 500, Go says why
+s0@single	session	ag-get-500-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s0@single	session	ag-get-500-off-api	/api/routes/api/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-500-off-b.yml::lan	/api/routes/b.yml::lan/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-500-off-db	/api/routes/db/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-500-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-500-off-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-500-off-lan	/api/routes/lan/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-500-off-nope	/api/routes/nope/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-500-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-badjson-names-%20a1%20	/api/manager/router-names?server=%20a1%20	v1 answers 500, Go says why
+s0@single	session	ag-get-badjson-names-a1	/api/manager/router-names?server=a1	v1 answers 500, Go says why
+s0@single	session	ag-get-badjson-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s0@single	session	ag-get-badjson-off-api	/api/routes/api/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-badjson-off-b.yml::lan	/api/routes/b.yml::lan/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-badjson-off-db	/api/routes/db/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-badjson-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-badjson-off-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-badjson-off-lan	/api/routes/lan/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-badjson-off-nope	/api/routes/nope/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-badjson-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-broken-yaml-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s0@single	session	ag-get-broken-yaml-off-api	/api/routes/api/toggle	refused: raw_file_broken
+s0@single	session	ag-get-broken-yaml-off-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: raw_file_broken
+s0@single	session	ag-get-broken-yaml-off-db	/api/routes/db/toggle	refused: raw_file_broken
+s0@single	session	ag-get-broken-yaml-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: raw_file_broken
+s0@single	session	ag-get-broken-yaml-off-gone	/api/routes/gone/toggle	refused: raw_file_broken
+s0@single	session	ag-get-broken-yaml-off-lan	/api/routes/lan/toggle	refused: raw_file_broken
+s0@single	session	ag-get-broken-yaml-off-nope	/api/routes/nope/toggle	refused: raw_file_broken
+s0@single	session	ag-get-broken-yaml-off-web	/api/routes/web/toggle	refused: raw_file_broken
+s0@single	session	ag-get-dup-names-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s0@single	session	ag-get-list-names-%20a1%20	/api/manager/router-names?server=%20a1%20	refused: agent_unreachable
+s0@single	session	ag-get-list-names-a1	/api/manager/router-names?server=a1	refused: agent_unreachable
+s0@single	session	ag-get-list-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s0@single	session	ag-get-list-off-api	/api/routes/api/toggle	refused: agent_unreachable
+s0@single	session	ag-get-list-off-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: agent_unreachable
+s0@single	session	ag-get-list-off-db	/api/routes/db/toggle	refused: agent_unreachable
+s0@single	session	ag-get-list-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: agent_unreachable
+s0@single	session	ag-get-list-off-gone	/api/routes/gone/toggle	refused: agent_unreachable
+s0@single	session	ag-get-list-off-lan	/api/routes/lan/toggle	refused: agent_unreachable
+s0@single	session	ag-get-list-off-nope	/api/routes/nope/toggle	refused: agent_unreachable
+s0@single	session	ag-get-list-off-web	/api/routes/web/toggle	refused: agent_unreachable
+s0@single	session	ag-get-nofiles-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s0@single	session	ag-get-null-block-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s0@single	session	ag-get-refused-names-%20a1%20	/api/manager/router-names?server=%20a1%20	v1 answers 500, Go says why
+s0@single	session	ag-get-refused-names-a1	/api/manager/router-names?server=a1	v1 answers 500, Go says why
+s0@single	session	ag-get-refused-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s0@single	session	ag-get-refused-off-api	/api/routes/api/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-refused-off-b.yml::lan	/api/routes/b.yml::lan/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-refused-off-db	/api/routes/db/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-refused-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-refused-off-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-refused-off-lan	/api/routes/lan/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-refused-off-nope	/api/routes/nope/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-refused-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-unicode-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s0@single	session	ag-post-302-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s0@single	session	ag-post-403-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s0@single	session	ag-post-500-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s0@single	session	agx-badurl-names	/api/manager/router-names?server=a1	v1 answers 500, Go says why
+s0@single	session	agx-badurl-off	/api/routes/web/toggle	v1 answers 500, Go says why
+s0@single	session	agx-broken-names	/api/manager/router-names?server=a1	agents.yml cannot be read: 409 with the reason, v1 says the agent is not found
+s0@single	session	body-agent-int	/api/routes/web/toggle	v1 answers 500, Go says why
+s0@single	session	body-agent-null	/api/routes/web/toggle	v1 answers 500, Go says why
+s0@single	session	body-list	/api/routes/web/toggle	v1 answers 500, Go says why
+s0@single	session	body-nan	/api/routes/web/toggle	refused: bad_request
+s0@single	session	body-server	/api/routes/web/toggle	refused: Agent not found
+s0@single	session	body-str	/api/routes/web/toggle	v1 answers 500, Go says why
+s0@single	session	fs-backups-file-off	/api/routes/web/toggle	v1 answers 500, Go says why
+s0@single	session	fs-is-dir-off	/api/routes/web/toggle	v1 answers 500, Go says why
+s0@single	session	sh-broken-single-off-web	/api/routes/web/toggle	own text for the refusal
+s0@single	session	sh-comments-elsewhere-single-off-db	/api/routes/db/toggle	layout of the file, same values; the text of the disabled route is kept
+s0@single	session	sh-comments-section-single-off-web	/api/routes/web/toggle	the text of the disabled route is kept
+s0@single	session	sh-dup-single-off-web	/api/routes/web/toggle	own text for the refusal
+s0@single	session	sh-odd-values-single-off-nul	/api/routes/nul/toggle	v1 answers 500, Go says why
+s0@single	session	sh-odd-values-single-off-str	/api/routes/str/toggle	v1 answers 500, Go says why
+s0@single	session	sh-proto-odd-single-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s0@single	session	sh-services-list-single-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s0@single	session	sh-svc-forms-single-off-a	/api/routes/a/toggle	v1 answers 500, Go says why
+s0@single	session	sh-svc-forms-single-off-c	/api/routes/c/toggle	v1 answers 500, Go says why
+s0@single	session	sh-svc-other-tmpl-single-off-web	/api/routes/web/toggle	the text of the disabled route is kept
+s0@single	session	sh-templates-single-off-tpl	/api/routes/tpl/toggle	the text of the disabled route is kept
+s0@single	session	shape-alias-router-off-a	/api/routes/a/toggle	the text of the disabled route is kept
+s0@single	session	shape-alias-router-off-b	/api/routes/b/toggle	the text of the disabled route is kept
+s0@single	session	shape-bom-off-a	/api/routes/a/toggle	layout of the file, same values
+s0@single	session	shape-keys-off-123	/api/routes/123/toggle	a route that v1 does not find is switched off
+s0@single	session	shape-lb-odd-off-d	/api/routes/d/toggle	v1 answers 500, Go says why
+s0@single	session	shape-merge-off-m	/api/routes/m/toggle	layout of the file, same values; the text of the disabled route is kept
+s0@single	session	shape-numbers-off-a	/api/routes/a/toggle	layout of the file, same values
+s0@single	session	shape-numbers-off-b	/api/routes/b/toggle	layout of the file, same values
+s0@single	session	shape-numbers-off-c	/api/routes/c/toggle	layout of the file, same values
+s0@single	session	shape-numbers-off-d	/api/routes/d/toggle	layout of the file, same values
+s0@single	session	shape-routers-odd-off-lst	/api/routes/lst/toggle	v1 answers 500, Go says why
+s0@single	session	shape-routers-odd-off-nul	/api/routes/nul/toggle	v1 answers 500, Go says why
+s0@single	session	shape-routers-odd-off-num	/api/routes/num/toggle	v1 answers 500, Go says why
+s0@single	session	shape-routers-odd-off-str	/api/routes/str/toggle	v1 answers 500, Go says why
+s0@single	session	shape-tags-off-a	/api/routes/a/toggle	the text of the disabled route is kept
+s0@single	session	shape-template-key-off-app-{{ .Name }}	/api/routes/app-%7B%7B%20.Name%20%7D%7D/toggle	a route that v1 does not find is switched off
+s0@single	session	shape-template-key-off-{{ env `N` }}-web	/api/routes/%7B%7B%20env%20%60N%60%20%7D%7D-web/toggle	a route that v1 does not find is switched off
+s0@single	session	shape-templates-off-plain	/api/routes/plain/toggle	the text of the disabled route is kept
+s0@single	session	shape-templates-off-tpl	/api/routes/tpl/toggle	the text of the disabled route is kept
+s0@single	session	shape-templates-off-tpl2	/api/routes/tpl2/toggle	the text of the disabled route is kept
+s0@single	session	shape-udp-off-bad	/api/routes/bad/toggle	v1 answers 500, Go says why
+s135@single	session	shape-c-next-section-on-r	/api/routes/r/toggle	layout of the file, same values
+s136@multi	session	shape-c-next-section-multi-on-r	/api/routes/r/toggle	layout of the file, same values
+s153@multi	session	sh-same-name-multi-on-app	/api/routes/app/toggle	refused: route_live
+s154@dir	session	sh-same-name-dir-on-app	/api/routes/app/toggle	refused: route_live
+s155@dir	session	sh-comments-elsewhere-dir-on-web	/api/routes/web/toggle	layout of the file, same values
+s186@single	fetch	own-app1-service-transport-other-tp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s186@single	fetch	own-app1-service-transport-ttp-tp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s186@single	fetch	own-app2-service-transport-other-tp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s186@single	fetch	own-app2-service-transport-ttp-tp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s186@single	fetch	own-custom-tp-other-tp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s186@single	fetch	own-custom-tp-ttp-tp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s186@single	fetch-nocsrf	mp-own-app1-service-transport-other-tp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s186@single	fetch-nocsrf	mp-own-app1-service-transport-ttp-tp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s186@single	fetch-nocsrf	mp-own-app2-service-transport-other-tp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s186@single	fetch-nocsrf	mp-own-app2-service-transport-ttp-tp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s186@single	fetch-nocsrf	mp-own-custom-tp-other-tp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s186@single	fetch-nocsrf	mp-own-custom-tp-ttp-tp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s188@single	fetch	own-app1-service-transport-other-tp-custom-del-app1	/delete/app1	an entry that was not edited stays as it is
+s188@single	fetch	own-app1-service-transport-ttp-tp-custom-del-app1	/delete/app1	an entry that was not edited stays as it is
+s188@single	fetch	own-app2-service-transport-other-tp-custom-del-app1	/delete/app1	an entry that was not edited stays as it is
+s188@single	fetch	own-app2-service-transport-ttp-tp-custom-del-app1	/delete/app1	an entry that was not edited stays as it is
+s188@single	fetch	own-custom-tp-other-tp-custom-del-app1	/delete/app1	an entry that was not edited stays as it is
+s188@single	fetch	own-custom-tp-ttp-tp-custom-del-app1	/delete/app1	an entry that was not edited stays as it is
+s188@single	fetch-nocsrf	mp-own-app1-service-transport-other-tp-custom-del-app1	/delete/app1	an entry that was not edited stays as it is
+s188@single	fetch-nocsrf	mp-own-app1-service-transport-ttp-tp-custom-del-app1	/delete/app1	an entry that was not edited stays as it is
+s188@single	fetch-nocsrf	mp-own-app2-service-transport-other-tp-custom-del-app1	/delete/app1	an entry that was not edited stays as it is
+s188@single	fetch-nocsrf	mp-own-app2-service-transport-ttp-tp-custom-del-app1	/delete/app1	an entry that was not edited stays as it is
+s188@single	fetch-nocsrf	mp-own-custom-tp-other-tp-custom-del-app1	/delete/app1	an entry that was not edited stays as it is
+s188@single	fetch-nocsrf	mp-own-custom-tp-ttp-tp-custom-del-app1	/delete/app1	an entry that was not edited stays as it is
+s189@single	fetch	own-app1-service-transport-other-children-del-app1	/delete/app1	an entry that was not edited stays as it is
+s189@single	fetch	own-app1-service-transport-ttp-children-del-app1	/delete/app1	an entry that was not edited stays as it is
+s189@single	fetch	own-app2-service-transport-other-children-del-app1	/delete/app1	an entry that was not edited stays as it is
+s189@single	fetch	own-app2-service-transport-ttp-children-del-app1	/delete/app1	an entry that was not edited stays as it is
+s189@single	fetch	own-custom-tp-other-children-del-app1	/delete/app1	an entry that was not edited stays as it is
+s189@single	fetch	own-custom-tp-ttp-children-del-app1	/delete/app1	an entry that was not edited stays as it is
+s189@single	fetch-nocsrf	mp-own-app1-service-transport-other-children-del-app1	/delete/app1	an entry that was not edited stays as it is
+s189@single	fetch-nocsrf	mp-own-app1-service-transport-ttp-children-del-app1	/delete/app1	an entry that was not edited stays as it is
+s189@single	fetch-nocsrf	mp-own-app2-service-transport-other-children-del-app1	/delete/app1	an entry that was not edited stays as it is
+s189@single	fetch-nocsrf	mp-own-app2-service-transport-ttp-children-del-app1	/delete/app1	an entry that was not edited stays as it is
+s189@single	fetch-nocsrf	mp-own-custom-tp-other-children-del-app1	/delete/app1	an entry that was not edited stays as it is
+s189@single	fetch-nocsrf	mp-own-custom-tp-ttp-children-del-app1	/delete/app1	an entry that was not edited stays as it is
+s191@single	fetch	own-app1-service-transport-other-tcp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s191@single	fetch	own-app1-service-transport-ttp-tcp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s191@single	fetch	own-app2-service-transport-other-tcp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s191@single	fetch	own-app2-service-transport-ttp-tcp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s191@single	fetch	own-custom-tp-other-tcp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s191@single	fetch	own-custom-tp-ttp-tcp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s191@single	fetch-nocsrf	mp-own-app1-service-transport-other-tcp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s191@single	fetch-nocsrf	mp-own-app1-service-transport-ttp-tcp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s191@single	fetch-nocsrf	mp-own-app2-service-transport-other-tcp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s191@single	fetch-nocsrf	mp-own-app2-service-transport-ttp-tcp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s191@single	fetch-nocsrf	mp-own-custom-tp-other-tcp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s191@single	fetch-nocsrf	mp-own-custom-tp-ttp-tcp-del-app1	/delete/app1	an entry that was not edited stays as it is
+s193@single	fetch	own-app1-service-transport-other-agent-keys-del-app1	/delete/app1	an entry that was not edited stays as it is
+s193@single	fetch	own-app1-service-transport-ttp-agent-keys-del-app1	/delete/app1	an entry that was not edited stays as it is
+s193@single	fetch	own-app2-service-transport-other-agent-keys-del-app1	/delete/app1	an entry that was not edited stays as it is
+s193@single	fetch	own-app2-service-transport-ttp-agent-keys-del-app1	/delete/app1	an entry that was not edited stays as it is
+s193@single	fetch	own-custom-tp-other-agent-keys-del-app1	/delete/app1	an entry that was not edited stays as it is
+s193@single	fetch	own-custom-tp-ttp-agent-keys-del-app1	/delete/app1	an entry that was not edited stays as it is
+s193@single	fetch-nocsrf	mp-own-app1-service-transport-other-agent-keys-del-app1	/delete/app1	an entry that was not edited stays as it is
+s193@single	fetch-nocsrf	mp-own-app1-service-transport-ttp-agent-keys-del-app1	/delete/app1	an entry that was not edited stays as it is
+s193@single	fetch-nocsrf	mp-own-app2-service-transport-other-agent-keys-del-app1	/delete/app1	an entry that was not edited stays as it is
+s193@single	fetch-nocsrf	mp-own-app2-service-transport-ttp-agent-keys-del-app1	/delete/app1	an entry that was not edited stays as it is
+s193@single	fetch-nocsrf	mp-own-custom-tp-other-agent-keys-del-app1	/delete/app1	an entry that was not edited stays as it is
+s193@single	fetch-nocsrf	mp-own-custom-tp-ttp-agent-keys-del-app1	/delete/app1	an entry that was not edited stays as it is
+s194@single	session	fs-backups-file-on	/api/routes/web/toggle	v1 answers 500, Go says why
+s194@single	session	fs-is-dir-on	/api/routes/web/toggle	v1 answers 500, Go says why
+s194@single	session	fs-readonly-file-on	/api/routes/web/toggle	refused: route_live
+s194@single	session	snap-plain-on-single	/api/routes/web/toggle	refused: route_live
+s195@multi	session	snap-plain-on-multi	/api/routes/web/toggle	refused: route_live
+s196@dir	session	fs-readonly-dir-on	/api/routes/web/toggle	v1 answers 500, Go says why
+s196@dir	session	snap-plain-on-dir	/api/routes/web/toggle	refused: route_live
+s197@single	session	snap-nocf-on-single	/api/routes/web/toggle	refused: route_live
+s198@multi	session	snap-nocf-on-multi	/api/routes/web/toggle	refused: route_live
+s199@dir	session	snap-nocf-on-dir	/api/routes/web/toggle	refused: route_live
+s203@single	session	snap-svc-elsewhere-on-single	/api/routes/web3/toggle	layout of the file, same values
+s221@single	session	snap-router-exists-on-single	/api/routes/web/toggle	refused: route_live
+s222@multi	session	snap-router-exists-on-multi	/api/routes/web/toggle	refused: route_live
+s223@dir	session	snap-router-exists-on-dir	/api/routes/web/toggle	refused: route_live
+s230@single	session	snap-null-router-on-single	/api/routes/web11/toggle	v1 answers 500, Go says why
+s231@multi	session	snap-null-router-on-multi	/api/routes/web11/toggle	v1 answers 500, Go says why
+s232@dir	session	snap-null-router-on-dir	/api/routes/web11/toggle	v1 answers 500, Go says why
+s233@single	session	snap-not-map-on-single	/api/routes/web12/toggle	v1 answers 500, Go says why
+s234@multi	session	snap-not-map-on-multi	/api/routes/web12/toggle	v1 answers 500, Go says why
+s235@dir	session	snap-not-map-on-dir	/api/routes/web12/toggle	v1 answers 500, Go says why
+s239@single	session	snap-proto-num-on-single	/api/routes/web14/toggle	refused: disabled_copy_odd
+s240@multi	session	snap-proto-num-on-multi	/api/routes/web14/toggle	refused: disabled_copy_odd
+s241@dir	session	snap-proto-num-on-dir	/api/routes/web14/toggle	refused: disabled_copy_odd
+s242@single	session	snap-cf-num-on-single	/api/routes/web15/toggle	v1 answers 500, Go says why
+s243@multi	session	snap-cf-num-on-multi	/api/routes/web15/toggle	v1 answers 500, Go says why
+s244@dir	session	snap-cf-num-on-dir	/api/routes/web15/toggle	v1 answers 500, Go says why
+s251@single	session	snap-dated-on-single	/api/routes/web17/toggle	layout of the file, same values
+s252@multi	session	snap-dated-on-multi	/api/routes/web17/toggle	layout of the file, same values
+s253@dir	session	snap-dated-on-dir	/api/routes/web17/toggle	layout of the file, same values
+s254@single	session	snap-agent-snap-on-single	/api/routes/agent_a1::web/toggle	refused: route_live
+s255@multi	session	snap-agent-snap-on-multi	/api/routes/agent_a1::web/toggle	refused: route_live
+s256@dir	session	snap-agent-snap-on-dir	/api/routes/agent_a1::web/toggle	refused: route_live
+s265@single	fetch	ag-get-302-json-snap-del-api	/delete/api	v1 answers 500, Go says why
+s265@single	fetch	ag-get-302-json-snap-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
+s265@single	fetch	ag-get-302-json-snap-del-db	/delete/db	v1 answers 500, Go says why
+s265@single	fetch	ag-get-302-json-snap-del-dynamic.yml::api	/delete/dynamic.yml::api	v1 answers 500, Go says why
+s265@single	fetch	ag-get-302-json-snap-del-gone	/delete/gone	v1 answers 500, Go says why
+s265@single	fetch	ag-get-302-json-snap-del-lan	/delete/lan	v1 answers 500, Go says why
+s265@single	fetch	ag-get-302-json-snap-del-nope	/delete/nope	v1 answers 500, Go says why
+s265@single	fetch	ag-get-302-json-snap-del-web	/delete/web	v1 answers 500, Go says why
+s265@single	fetch	ag-get-302-snap-del-api	/delete/api	v1 answers 500, Go says why
+s265@single	fetch	ag-get-302-snap-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
+s265@single	fetch	ag-get-302-snap-del-db	/delete/db	v1 answers 500, Go says why
+s265@single	fetch	ag-get-302-snap-del-dynamic.yml::api	/delete/dynamic.yml::api	v1 answers 500, Go says why
+s265@single	fetch	ag-get-302-snap-del-gone	/delete/gone	v1 answers 500, Go says why
+s265@single	fetch	ag-get-302-snap-del-lan	/delete/lan	v1 answers 500, Go says why
+s265@single	fetch	ag-get-302-snap-del-nope	/delete/nope	v1 answers 500, Go says why
+s265@single	fetch	ag-get-302-snap-del-web	/delete/web	v1 answers 500, Go says why
+s265@single	fetch	ag-get-500-snap-del-api	/delete/api	v1 answers 500, Go says why
+s265@single	fetch	ag-get-500-snap-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
+s265@single	fetch	ag-get-500-snap-del-db	/delete/db	v1 answers 500, Go says why
+s265@single	fetch	ag-get-500-snap-del-dynamic.yml::api	/delete/dynamic.yml::api	v1 answers 500, Go says why
+s265@single	fetch	ag-get-500-snap-del-gone	/delete/gone	v1 answers 500, Go says why
+s265@single	fetch	ag-get-500-snap-del-lan	/delete/lan	v1 answers 500, Go says why
+s265@single	fetch	ag-get-500-snap-del-nope	/delete/nope	v1 answers 500, Go says why
+s265@single	fetch	ag-get-500-snap-del-web	/delete/web	v1 answers 500, Go says why
+s265@single	fetch	ag-get-badjson-snap-del-api	/delete/api	v1 answers 500, Go says why
+s265@single	fetch	ag-get-badjson-snap-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
+s265@single	fetch	ag-get-badjson-snap-del-db	/delete/db	v1 answers 500, Go says why
+s265@single	fetch	ag-get-badjson-snap-del-dynamic.yml::api	/delete/dynamic.yml::api	v1 answers 500, Go says why
+s265@single	fetch	ag-get-badjson-snap-del-gone	/delete/gone	v1 answers 500, Go says why
+s265@single	fetch	ag-get-badjson-snap-del-lan	/delete/lan	v1 answers 500, Go says why
+s265@single	fetch	ag-get-badjson-snap-del-nope	/delete/nope	v1 answers 500, Go says why
+s265@single	fetch	ag-get-badjson-snap-del-web	/delete/web	v1 answers 500, Go says why
+s265@single	fetch	ag-get-broken-yaml-snap-del-api	/delete/api	409 instead of 404
+s265@single	fetch	ag-get-broken-yaml-snap-del-b.yml::lan	/delete/b.yml::lan	refused: raw_file_broken
+s265@single	fetch	ag-get-broken-yaml-snap-del-db	/delete/db	409 instead of 404
+s265@single	fetch	ag-get-broken-yaml-snap-del-dynamic.yml::api	/delete/dynamic.yml::api	refused: raw_file_broken
+s265@single	fetch	ag-get-broken-yaml-snap-del-gone	/delete/gone	refused: raw_file_broken
+s265@single	fetch	ag-get-broken-yaml-snap-del-lan	/delete/lan	refused: raw_file_broken
+s265@single	fetch	ag-get-broken-yaml-snap-del-nope	/delete/nope	409 instead of 404
+s265@single	fetch	ag-get-broken-yaml-snap-del-web	/delete/web	refused: raw_file_broken
+s265@single	fetch	ag-get-list-snap-del-api	/delete/api	502 instead of 404
+s265@single	fetch	ag-get-list-snap-del-b.yml::lan	/delete/b.yml::lan	502 instead of 404
+s265@single	fetch	ag-get-list-snap-del-db	/delete/db	502 instead of 404
+s265@single	fetch	ag-get-list-snap-del-dynamic.yml::api	/delete/dynamic.yml::api	refused: agent_unreachable
+s265@single	fetch	ag-get-list-snap-del-gone	/delete/gone	refused: agent_unreachable
+s265@single	fetch	ag-get-list-snap-del-lan	/delete/lan	502 instead of 404
+s265@single	fetch	ag-get-list-snap-del-nope	/delete/nope	502 instead of 404
+s265@single	fetch	ag-get-list-snap-del-web	/delete/web	refused: agent_unreachable
+s265@single	fetch	ag-get-refused-snap-del-api	/delete/api	v1 answers 500, Go says why
+s265@single	fetch	ag-get-refused-snap-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
+s265@single	fetch	ag-get-refused-snap-del-db	/delete/db	v1 answers 500, Go says why
+s265@single	fetch	ag-get-refused-snap-del-dynamic.yml::api	/delete/dynamic.yml::api	v1 answers 500, Go says why
+s265@single	fetch	ag-get-refused-snap-del-gone	/delete/gone	v1 answers 500, Go says why
+s265@single	fetch	ag-get-refused-snap-del-lan	/delete/lan	v1 answers 500, Go says why
+s265@single	fetch	ag-get-refused-snap-del-nope	/delete/nope	v1 answers 500, Go says why
+s265@single	fetch	ag-get-refused-snap-del-web	/delete/web	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-302-json-snap-del-api	/delete/api	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-302-json-snap-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-302-json-snap-del-db	/delete/db	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-302-json-snap-del-dynamic.yml::api	/delete/dynamic.yml::api	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-302-json-snap-del-gone	/delete/gone	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-302-json-snap-del-lan	/delete/lan	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-302-json-snap-del-nope	/delete/nope	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-302-json-snap-del-web	/delete/web	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-302-snap-del-api	/delete/api	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-302-snap-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-302-snap-del-db	/delete/db	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-302-snap-del-dynamic.yml::api	/delete/dynamic.yml::api	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-302-snap-del-gone	/delete/gone	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-302-snap-del-lan	/delete/lan	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-302-snap-del-nope	/delete/nope	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-302-snap-del-web	/delete/web	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-500-snap-del-api	/delete/api	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-500-snap-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-500-snap-del-db	/delete/db	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-500-snap-del-dynamic.yml::api	/delete/dynamic.yml::api	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-500-snap-del-gone	/delete/gone	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-500-snap-del-lan	/delete/lan	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-500-snap-del-nope	/delete/nope	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-500-snap-del-web	/delete/web	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-badjson-snap-del-api	/delete/api	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-badjson-snap-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-badjson-snap-del-db	/delete/db	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-badjson-snap-del-dynamic.yml::api	/delete/dynamic.yml::api	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-badjson-snap-del-gone	/delete/gone	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-badjson-snap-del-lan	/delete/lan	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-badjson-snap-del-nope	/delete/nope	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-badjson-snap-del-web	/delete/web	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-broken-yaml-snap-del-api	/delete/api	409 instead of 404
+s265@single	fetch-nocsrf	mp-ag-get-broken-yaml-snap-del-b.yml::lan	/delete/b.yml::lan	refused: raw_file_broken
+s265@single	fetch-nocsrf	mp-ag-get-broken-yaml-snap-del-db	/delete/db	409 instead of 404
+s265@single	fetch-nocsrf	mp-ag-get-broken-yaml-snap-del-dynamic.yml::api	/delete/dynamic.yml::api	refused: raw_file_broken
+s265@single	fetch-nocsrf	mp-ag-get-broken-yaml-snap-del-gone	/delete/gone	refused: raw_file_broken
+s265@single	fetch-nocsrf	mp-ag-get-broken-yaml-snap-del-lan	/delete/lan	refused: raw_file_broken
+s265@single	fetch-nocsrf	mp-ag-get-broken-yaml-snap-del-nope	/delete/nope	409 instead of 404
+s265@single	fetch-nocsrf	mp-ag-get-broken-yaml-snap-del-web	/delete/web	refused: raw_file_broken
+s265@single	fetch-nocsrf	mp-ag-get-list-snap-del-api	/delete/api	502 instead of 404
+s265@single	fetch-nocsrf	mp-ag-get-list-snap-del-b.yml::lan	/delete/b.yml::lan	502 instead of 404
+s265@single	fetch-nocsrf	mp-ag-get-list-snap-del-db	/delete/db	502 instead of 404
+s265@single	fetch-nocsrf	mp-ag-get-list-snap-del-dynamic.yml::api	/delete/dynamic.yml::api	refused: agent_unreachable
+s265@single	fetch-nocsrf	mp-ag-get-list-snap-del-gone	/delete/gone	refused: agent_unreachable
+s265@single	fetch-nocsrf	mp-ag-get-list-snap-del-lan	/delete/lan	502 instead of 404
+s265@single	fetch-nocsrf	mp-ag-get-list-snap-del-nope	/delete/nope	502 instead of 404
+s265@single	fetch-nocsrf	mp-ag-get-list-snap-del-web	/delete/web	refused: agent_unreachable
+s265@single	fetch-nocsrf	mp-ag-get-refused-snap-del-api	/delete/api	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-refused-snap-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-refused-snap-del-db	/delete/db	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-refused-snap-del-dynamic.yml::api	/delete/dynamic.yml::api	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-refused-snap-del-gone	/delete/gone	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-refused-snap-del-lan	/delete/lan	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-refused-snap-del-nope	/delete/nope	v1 answers 500, Go says why
+s265@single	fetch-nocsrf	mp-ag-get-refused-snap-del-web	/delete/web	v1 answers 500, Go says why
+s265@single	session	ag-get-302-json-snap-names-%20a1%20	/api/manager/router-names?server=%20a1%20	v1 answers 500, Go says why
+s265@single	session	ag-get-302-json-snap-names-a1	/api/manager/router-names?server=a1	v1 answers 500, Go says why
+s265@single	session	ag-get-302-json-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-get-302-json-snap-off-api	/api/routes/api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-json-snap-off-b.yml::lan	/api/routes/b.yml::lan/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-json-snap-off-db	/api/routes/db/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-json-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-json-snap-off-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-json-snap-off-lan	/api/routes/lan/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-json-snap-off-nope	/api/routes/nope/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-json-snap-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-json-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-json-snap-on-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-json-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-snap-names-%20a1%20	/api/manager/router-names?server=%20a1%20	v1 answers 500, Go says why
+s265@single	session	ag-get-302-snap-names-a1	/api/manager/router-names?server=a1	v1 answers 500, Go says why
+s265@single	session	ag-get-302-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-get-302-snap-off-api	/api/routes/api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-snap-off-b.yml::lan	/api/routes/b.yml::lan/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-snap-off-db	/api/routes/db/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-snap-off-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-snap-off-lan	/api/routes/lan/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-snap-off-nope	/api/routes/nope/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-snap-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-snap-on-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-500-snap-names-%20a1%20	/api/manager/router-names?server=%20a1%20	v1 answers 500, Go says why
+s265@single	session	ag-get-500-snap-names-a1	/api/manager/router-names?server=a1	v1 answers 500, Go says why
+s265@single	session	ag-get-500-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-get-500-snap-off-api	/api/routes/api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-500-snap-off-b.yml::lan	/api/routes/b.yml::lan/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-500-snap-off-db	/api/routes/db/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-500-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-500-snap-off-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-500-snap-off-lan	/api/routes/lan/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-500-snap-off-nope	/api/routes/nope/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-500-snap-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-500-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-500-snap-on-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-500-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-badjson-snap-names-%20a1%20	/api/manager/router-names?server=%20a1%20	v1 answers 500, Go says why
+s265@single	session	ag-get-badjson-snap-names-a1	/api/manager/router-names?server=a1	v1 answers 500, Go says why
+s265@single	session	ag-get-badjson-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-get-badjson-snap-off-api	/api/routes/api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-badjson-snap-off-b.yml::lan	/api/routes/b.yml::lan/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-badjson-snap-off-db	/api/routes/db/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-badjson-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-badjson-snap-off-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-badjson-snap-off-lan	/api/routes/lan/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-badjson-snap-off-nope	/api/routes/nope/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-badjson-snap-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-badjson-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-badjson-snap-on-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-badjson-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-broken-yaml-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-get-broken-yaml-snap-off-api	/api/routes/api/toggle	refused: raw_file_broken
+s265@single	session	ag-get-broken-yaml-snap-off-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: raw_file_broken
+s265@single	session	ag-get-broken-yaml-snap-off-db	/api/routes/db/toggle	refused: raw_file_broken
+s265@single	session	ag-get-broken-yaml-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: raw_file_broken
+s265@single	session	ag-get-broken-yaml-snap-off-gone	/api/routes/gone/toggle	refused: raw_file_broken
+s265@single	session	ag-get-broken-yaml-snap-off-lan	/api/routes/lan/toggle	refused: raw_file_broken
+s265@single	session	ag-get-broken-yaml-snap-off-nope	/api/routes/nope/toggle	refused: raw_file_broken
+s265@single	session	ag-get-broken-yaml-snap-off-web	/api/routes/web/toggle	refused: raw_file_broken
+s265@single	session	ag-get-broken-yaml-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	own text for the refusal
+s265@single	session	ag-get-broken-yaml-snap-on-gone	/api/routes/gone/toggle	refused: raw_file_broken
+s265@single	session	ag-get-broken-yaml-snap-on-web	/api/routes/web/toggle	own text for the refusal
+s265@single	session	ag-get-dup-names-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-get-dup-names-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: route_live
+s265@single	session	ag-get-dup-names-snap-on-gone	/api/routes/gone/toggle	refused: agent_one_file
+s265@single	session	ag-get-dup-names-snap-on-web	/api/routes/web/toggle	refused: route_live
+s265@single	session	ag-get-list-snap-names-%20a1%20	/api/manager/router-names?server=%20a1%20	refused: agent_unreachable
+s265@single	session	ag-get-list-snap-names-a1	/api/manager/router-names?server=a1	refused: agent_unreachable
+s265@single	session	ag-get-list-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-get-list-snap-off-api	/api/routes/api/toggle	refused: agent_unreachable
+s265@single	session	ag-get-list-snap-off-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: agent_unreachable
+s265@single	session	ag-get-list-snap-off-db	/api/routes/db/toggle	refused: agent_unreachable
+s265@single	session	ag-get-list-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: agent_unreachable
+s265@single	session	ag-get-list-snap-off-gone	/api/routes/gone/toggle	refused: agent_unreachable
+s265@single	session	ag-get-list-snap-off-lan	/api/routes/lan/toggle	refused: agent_unreachable
+s265@single	session	ag-get-list-snap-off-nope	/api/routes/nope/toggle	refused: agent_unreachable
+s265@single	session	ag-get-list-snap-off-web	/api/routes/web/toggle	refused: agent_unreachable
+s265@single	session	ag-get-list-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-list-snap-on-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-list-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-nofiles-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-get-null-block-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-get-null-block-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: route_live
+s265@single	session	ag-get-null-block-snap-on-web	/api/routes/web/toggle	refused: route_live
+s265@single	session	ag-get-refused-snap-names-%20a1%20	/api/manager/router-names?server=%20a1%20	v1 answers 500, Go says why
+s265@single	session	ag-get-refused-snap-names-a1	/api/manager/router-names?server=a1	v1 answers 500, Go says why
+s265@single	session	ag-get-refused-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-get-refused-snap-off-api	/api/routes/api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-refused-snap-off-b.yml::lan	/api/routes/b.yml::lan/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-refused-snap-off-db	/api/routes/db/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-refused-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-refused-snap-off-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-refused-snap-off-lan	/api/routes/lan/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-refused-snap-off-nope	/api/routes/nope/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-refused-snap-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-refused-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-refused-snap-on-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-refused-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-unicode-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-get-unicode-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: route_live
+s265@single	session	ag-get-unicode-snap-on-gone	/api/routes/gone/toggle	refused: agent_one_file
+s265@single	session	ag-get-unicode-snap-on-web	/api/routes/web/toggle	refused: route_live
+s265@single	session	ag-ok-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: route_live
+s265@single	session	ag-ok-snap-on-web	/api/routes/web/toggle	refused: route_live
+s265@single	session	ag-post-302-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-post-302-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-post-302-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s265@single	session	ag-post-403-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-post-403-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-post-403-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s265@single	session	ag-post-500-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-post-500-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-post-500-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s273@single	session	twin-off-http-http-single-True	/api/routes/twin/toggle	refused: route_live
+s274@multi	session	twin-off-http-http-multi-True	/api/routes/dynamic.yml::twin/toggle	refused: route_live
+s275@dir	session	twin-off-http-http-dir-True	/api/routes/dynamic.yml::twin/toggle	refused: route_live
+s276@single	session	twin-off-none-http-single-True	/api/routes/twin/toggle	refused: route_live
+s277@multi	session	twin-off-none-http-multi-True	/api/routes/dynamic.yml::twin/toggle	refused: route_live
+s278@dir	session	twin-off-none-http-dir-True	/api/routes/dynamic.yml::twin/toggle	refused: route_live
+s3@multi	fetch	mpodd-empty-body-m	/delete/web	refused: bad_request
+s3@multi	fetch	shape-bom-multi-del-a	/delete/a	layout of the file, same values
+s3@multi	fetch	shape-keys-multi-del-123	/delete/123	works, v1 refuses with 404
+s3@multi	fetch	shape-keys-multi-deloff-123	/delete/123	works, v1 refuses with 404
+s3@multi	fetch	shape-merge-multi-del-m	/delete/m	layout of the file, same values
+s3@multi	fetch	shape-numbers-multi-del-a	/delete/a	layout of the file, same values
+s3@multi	fetch	shape-numbers-multi-del-b	/delete/b	layout of the file, same values
+s3@multi	fetch	shape-routers-odd-multi-del-lst	/delete/lst	v1 answers 500, Go says why
+s3@multi	fetch	shape-routers-odd-multi-del-str	/delete/str	v1 answers 500, Go says why
+s3@multi	fetch	shape-template-key-multi-del-app-{{ .Name }}	/delete/app-%7B%7B%20.Name%20%7D%7D	works, v1 refuses with 404
+s3@multi	fetch	shape-template-key-multi-del-{{ env `N` }}-web	/delete/%7B%7B%20env%20%60N%60%20%7D%7D-web	works, v1 refuses with 404
+s3@multi	fetch	shape-template-key-multi-deloff-app-{{ .Name }}	/delete/app-%7B%7B%20.Name%20%7D%7D	works, v1 refuses with 404
+s3@multi	fetch	shape-template-key-multi-deloff-{{ env `N` }}-web	/delete/%7B%7B%20env%20%60N%60%20%7D%7D-web	works, v1 refuses with 404
+s3@multi	fetch-nocsrf	mp-shape-bom-multi-del-a	/delete/a	layout of the file, same values
+s3@multi	fetch-nocsrf	mp-shape-keys-multi-del-123	/delete/123	works, v1 refuses with 404
+s3@multi	fetch-nocsrf	mp-shape-keys-multi-deloff-123	/delete/123	works, v1 refuses with 404
+s3@multi	fetch-nocsrf	mp-shape-merge-multi-del-m	/delete/m	layout of the file, same values
+s3@multi	fetch-nocsrf	mp-shape-numbers-multi-del-a	/delete/a	layout of the file, same values
+s3@multi	fetch-nocsrf	mp-shape-numbers-multi-del-b	/delete/b	layout of the file, same values
+s3@multi	fetch-nocsrf	mp-shape-routers-odd-multi-del-lst	/delete/lst	v1 answers 500, Go says why
+s3@multi	fetch-nocsrf	mp-shape-routers-odd-multi-del-str	/delete/str	v1 answers 500, Go says why
+s3@multi	fetch-nocsrf	mp-shape-template-key-multi-del-app-{{ .Name }}	/delete/app-%7B%7B%20.Name%20%7D%7D	works, v1 refuses with 404
+s3@multi	fetch-nocsrf	mp-shape-template-key-multi-del-{{ env `N` }}-web	/delete/%7B%7B%20env%20%60N%60%20%7D%7D-web	works, v1 refuses with 404
+s3@multi	fetch-nocsrf	mp-shape-template-key-multi-deloff-app-{{ .Name }}	/delete/app-%7B%7B%20.Name%20%7D%7D	works, v1 refuses with 404
+s3@multi	fetch-nocsrf	mp-shape-template-key-multi-deloff-{{ env `N` }}-web	/delete/%7B%7B%20env%20%60N%60%20%7D%7D-web	works, v1 refuses with 404
+s3@multi	fetch-nocsrf	mpodd-latin1-token-m	/delete/web	v1 answers 500, Go says why
+s3@multi	fetch-nocsrf	mpodd-parts-1001-m	/delete/web	403 instead of 413
+s3@multi	session	sh-svc-other-tmpl-multi-off-web	/api/routes/web/toggle	the text of the disabled route is kept
+s3@multi	session	shape-alias-router-multi-off-a	/api/routes/a/toggle	the text of the disabled route is kept
+s3@multi	session	shape-alias-router-multi-off-b	/api/routes/b/toggle	the text of the disabled route is kept
+s3@multi	session	shape-bom-multi-off-a	/api/routes/a/toggle	layout of the file, same values
+s3@multi	session	shape-keys-multi-off-123	/api/routes/123/toggle	a route that v1 does not find is switched off
+s3@multi	session	shape-merge-multi-off-m	/api/routes/m/toggle	layout of the file, same values; the text of the disabled route is kept
+s3@multi	session	shape-numbers-multi-off-a	/api/routes/a/toggle	layout of the file, same values
+s3@multi	session	shape-numbers-multi-off-b	/api/routes/b/toggle	layout of the file, same values
+s3@multi	session	shape-routers-odd-multi-off-lst	/api/routes/lst/toggle	v1 answers 500, Go says why
+s3@multi	session	shape-routers-odd-multi-off-str	/api/routes/str/toggle	v1 answers 500, Go says why
+s3@multi	session	shape-tags-multi-off-a	/api/routes/a/toggle	the text of the disabled route is kept
+s3@multi	session	shape-template-key-multi-off-app-{{ .Name }}	/api/routes/app-%7B%7B%20.Name%20%7D%7D/toggle	a route that v1 does not find is switched off
+s3@multi	session	shape-template-key-multi-off-{{ env `N` }}-web	/api/routes/%7B%7B%20env%20%60N%60%20%7D%7D-web/toggle	a route that v1 does not find is switched off
+s3@multi	session	shape-templates-multi-off-plain	/api/routes/plain/toggle	the text of the disabled route is kept
+s3@multi	session	shape-templates-multi-off-tpl	/api/routes/tpl/toggle	the text of the disabled route is kept
+s7@dir	fetch	fs-readonly-dir-del	/delete/web	v1 answers 500, Go saves
+s7@dir	fetch	sh-broken-dir-del-web	/delete/web	v1 answers 500, Go says why
+s7@dir	fetch	sh-comments-elsewhere-dir-del-db	/delete/db	layout of the file, same values
+s7@dir	fetch	sh-dup-dir-del-web	/delete/web	v1 answers 500, Go says why
+s7@dir	fetch	sh-odd-values-dir-del-lsvc	/delete/lsvc	refused: raw_section_form
+s7@dir	fetch	sh-odd-values-dir-del-str	/delete/str	v1 answers 500, Go says why
+s7@dir	fetch	sh-services-list-dir-del-web	/delete/web	v1 answers 500, Go says why
+s7@dir	fetch-nocsrf	mp-fs-readonly-dir-del	/delete/web	v1 answers 500, Go saves
+s7@dir	fetch-nocsrf	mp-sh-broken-dir-del-web	/delete/web	v1 answers 500, Go says why
+s7@dir	fetch-nocsrf	mp-sh-comments-elsewhere-dir-del-db	/delete/db	layout of the file, same values
+s7@dir	fetch-nocsrf	mp-sh-dup-dir-del-web	/delete/web	v1 answers 500, Go says why
+s7@dir	fetch-nocsrf	mp-sh-odd-values-dir-del-lsvc	/delete/lsvc	refused: raw_section_form
+s7@dir	fetch-nocsrf	mp-sh-odd-values-dir-del-str	/delete/str	v1 answers 500, Go says why
+s7@dir	fetch-nocsrf	mp-sh-services-list-dir-del-web	/delete/web	v1 answers 500, Go says why
+s7@dir	session	fs-readonly-dir-off	/api/routes/web/toggle	v1 answers 500, Go saves
+s7@dir	session	sh-broken-dir-off-web	/api/routes/web/toggle	own text for the refusal
+s7@dir	session	sh-comments-elsewhere-dir-off-db	/api/routes/db/toggle	layout of the file, same values; the text of the disabled route is kept
+s7@dir	session	sh-comments-section-dir-off-web	/api/routes/web/toggle	the text of the disabled route is kept
+s7@dir	session	sh-dup-dir-off-web	/api/routes/web/toggle	own text for the refusal
+s7@dir	session	sh-odd-values-dir-off-nul	/api/routes/nul/toggle	v1 answers 500, Go says why
+s7@dir	session	sh-odd-values-dir-off-str	/api/routes/str/toggle	v1 answers 500, Go says why
+s7@dir	session	sh-proto-odd-dir-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s7@dir	session	sh-services-list-dir-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s7@dir	session	sh-svc-forms-dir-off-a	/api/routes/a/toggle	v1 answers 500, Go says why
+s7@dir	session	sh-svc-forms-dir-off-c	/api/routes/c/toggle	v1 answers 500, Go says why
+s7@dir	session	sh-svc-other-tmpl-dir-off-web	/api/routes/web/toggle	the text of the disabled route is kept
+s7@dir	session	sh-templates-dir-off-tpl	/api/routes/tpl/toggle	the text of the disabled route is kept
+s97@single	session	sh-comments-elsewhere-single-on-web	/api/routes/web/toggle	layout of the file, same values

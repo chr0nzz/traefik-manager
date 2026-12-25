@@ -1,0 +1,769 @@
+[
+  {
+    "name": "save mw anon refused",
+    "method": "POST",
+    "path": "/save-middleware",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "save mw badkey refused",
+    "method": "POST",
+    "path": "/save-middleware",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "save mw no csrf refused",
+    "method": "POST",
+    "path": "/save-middleware",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "save mw missing name",
+    "method": "POST",
+    "path": "/save-middleware",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "message": "Middleware name is required",
+      "ok": false
+    }
+  },
+  {
+    "name": "save mw bad name traversal",
+    "method": "POST",
+    "path": "/save-middleware",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "message": "A name cannot contain any of these characters: @ / , : { }",
+      "ok": false
+    }
+  },
+  {
+    "name": "save mw hostile name",
+    "method": "POST",
+    "path": "/save-middleware",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "message": "A name cannot contain any of these characters: @ / , : { }",
+      "ok": false
+    }
+  },
+  {
+    "name": "save mw empty content",
+    "method": "POST",
+    "path": "/save-middleware",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "message": "Middleware content cannot be empty",
+      "ok": false
+    }
+  },
+  {
+    "name": "save mw invalid yaml",
+    "method": "POST",
+    "path": "/save-middleware",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "message": "Invalid YAML: while parsing a flow sequence\n  in \"\u003cunicode string\u003e\", line 1, column 12:\n    rateLimit: [unclosed\n               ^ (line: 1)\nexpected ',' or ']', but got '\u003cstream end\u003e'\n  in \"\u003cunicode string\u003e\", line 1, column 21:\n    rateLimit: [unclosed\n                        ^ (line: 1)",
+      "ok": false
+    }
+  },
+  {
+    "name": "save mw scalar content",
+    "method": "POST",
+    "path": "/save-middleware",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "message": "Middleware content is empty or invalid",
+      "ok": false
+    }
+  },
+  {
+    "name": "save mw udp wrapper refused",
+    "method": "POST",
+    "path": "/save-middleware",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "message": "Paste the middleware body, or a full http:/tcp: block holding a single middleware",
+      "ok": false
+    }
+  },
+  {
+    "name": "save mw wrapper with two",
+    "method": "POST",
+    "path": "/save-middleware",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "message": "That block defines several middlewares - paste one at a time",
+      "ok": false
+    }
+  },
+  {
+    "name": "save mw tcp wrong type",
+    "method": "POST",
+    "path": "/save-middleware",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "message": "TCP middlewares support only ipAllowList and inFlightConn",
+      "ok": false
+    }
+  },
+  {
+    "name": "save mw create http",
+    "method": "POST",
+    "path": "/save-middleware",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "message": "Middleware rate-limit created",
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    rate-limit:\n      rateLimit:\n        average: 100\n        burst: 50\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "save mw create from wrapper",
+    "method": "POST",
+    "path": "/save-middleware",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "message": "Middleware tcp-allow created",
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    rate-limit:\n      rateLimit:\n        average: 100\n        burst: 50\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\n  middlewares:\n    tcp-allow:\n      ipAllowList:\n        sourceRange:\n          - 10.0.0.0/8\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "save mw create via apikey",
+    "method": "POST",
+    "path": "/save-middleware",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "message": "Middleware compress created",
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    rate-limit:\n      rateLimit:\n        average: 100\n        burst: 50\n    compress:\n      compress: {}\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\n  middlewares:\n    tcp-allow:\n      ipAllowList:\n        sourceRange:\n          - 10.0.0.0/8\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "save mw create non fetch redirects",
+    "method": "POST",
+    "path": "/save-middleware",
+    "as": "session",
+    "status": 302,
+    "type": "text/html",
+    "location": "/",
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    rate-limit:\n      rateLimit:\n        average: 100\n        burst: 50\n    compress:\n      compress: {}\n    strip:\n      stripPrefix:\n        prefixes:\n          - /v1\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\n  middlewares:\n    tcp-allow:\n      ipAllowList:\n        sourceRange:\n          - 10.0.0.0/8\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "save mw edit content",
+    "method": "POST",
+    "path": "/save-middleware",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "message": "Middleware rate-limit updated",
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    rate-limit:\n      rateLimit:\n        average: 200\n        burst: 100\n    compress:\n      compress: {}\n    strip:\n      stripPrefix:\n        prefixes:\n          - /v1\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\n  middlewares:\n    tcp-allow:\n      ipAllowList:\n        sourceRange:\n          - 10.0.0.0/8\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "save mw rename cascades to routers",
+    "method": "POST",
+    "path": "/save-middleware",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "message": "Middleware sec-headers updated",
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - sec-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    rate-limit:\n      rateLimit:\n        average: 200\n        burst: 100\n    compress:\n      compress: {}\n    strip:\n      stripPrefix:\n        prefixes:\n          - /v1\n    sec-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\n  middlewares:\n    tcp-allow:\n      ipAllowList:\n        sourceRange:\n          - 10.0.0.0/8\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "delete mw anon refused",
+    "method": "POST",
+    "path": "/delete-middleware/rate-limit",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "delete mw badkey refused",
+    "method": "POST",
+    "path": "/delete-middleware/rate-limit",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "delete mw no csrf refused",
+    "method": "POST",
+    "path": "/delete-middleware/rate-limit",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - sec-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    rate-limit:\n      rateLimit:\n        average: 200\n        burst: 100\n    compress:\n      compress: {}\n    strip:\n      stripPrefix:\n        prefixes:\n          - /v1\n    sec-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\n  middlewares:\n    tcp-allow:\n      ipAllowList:\n        sourceRange:\n          - 10.0.0.0/8\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "delete mw in use refused",
+    "method": "POST",
+    "path": "/delete-middleware/sec-headers",
+    "as": "session",
+    "status": 409,
+    "type": "application/json",
+    "json": {
+      "externalUsers": [],
+      "inUseBy": [
+        "app"
+      ],
+      "message": "sec-headers is still used by app",
+      "ok": false
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - sec-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    rate-limit:\n      rateLimit:\n        average: 200\n        burst: 100\n    compress:\n      compress: {}\n    strip:\n      stripPrefix:\n        prefixes:\n          - /v1\n    sec-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\n  middlewares:\n    tcp-allow:\n      ipAllowList:\n        sourceRange:\n          - 10.0.0.0/8\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "delete mw unused",
+    "method": "POST",
+    "path": "/delete-middleware/rate-limit",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "message": "Middleware rate-limit deleted",
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - sec-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    compress:\n      compress: {}\n    strip:\n      stripPrefix:\n        prefixes:\n          - /v1\n    sec-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\n  middlewares:\n    tcp-allow:\n      ipAllowList:\n        sourceRange:\n          - 10.0.0.0/8\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "delete mw force in use",
+    "method": "POST",
+    "path": "/delete-middleware/sec-headers",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "message": "Middleware sec-headers deleted",
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    compress:\n      compress: {}\n    strip:\n      stripPrefix:\n        prefixes:\n          - /v1\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\n  middlewares:\n    tcp-allow:\n      ipAllowList:\n        sourceRange:\n          - 10.0.0.0/8\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "delete mw via apikey",
+    "method": "POST",
+    "path": "/delete-middleware/compress",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "message": "Middleware compress deleted",
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    strip:\n      stripPrefix:\n        prefixes:\n          - /v1\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\n  middlewares:\n    tcp-allow:\n      ipAllowList:\n        sourceRange:\n          - 10.0.0.0/8\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "delete mw missing name",
+    "method": "POST",
+    "path": "/delete-middleware/does-not-exist",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "message": "Middleware does-not-exist deleted",
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    strip:\n      stripPrefix:\n        prefixes:\n          - /v1\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\n  middlewares:\n    tcp-allow:\n      ipAllowList:\n        sourceRange:\n          - 10.0.0.0/8\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "delete mw hostile name",
+    "method": "POST",
+    "path": "/delete-middleware/%3Cscript%3E",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "message": "Middleware \u003cscript\u003e deleted",
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    strip:\n      stripPrefix:\n        prefixes:\n          - /v1\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\n  middlewares:\n    tcp-allow:\n      ipAllowList:\n        sourceRange:\n          - 10.0.0.0/8\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "delete mw traversal config file",
+    "method": "POST",
+    "path": "/delete-middleware/strip",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "message": "Middleware strip deleted",
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\n  middlewares:\n    tcp-allow:\n      ipAllowList:\n        sourceRange:\n          - 10.0.0.0/8\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "templates list anon refused",
+    "method": "GET",
+    "path": "/api/mw/templates",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "templates list badkey refused",
+    "method": "GET",
+    "path": "/api/mw/templates",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "templates list empty",
+    "method": "GET",
+    "path": "/api/mw/templates",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "templates": []
+    }
+  },
+  {
+    "name": "templates create anon refused",
+    "method": "POST",
+    "path": "/api/mw/templates",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "templates create badkey refused",
+    "method": "POST",
+    "path": "/api/mw/templates",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "templates create no csrf refused",
+    "method": "POST",
+    "path": "/api/mw/templates",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    },
+    "files": {
+      "config/templates.yml": "\u003cmissing\u003e"
+    }
+  },
+  {
+    "name": "templates create missing name",
+    "method": "POST",
+    "path": "/api/mw/templates",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "name is required"
+    }
+  },
+  {
+    "name": "templates delete unknown writes empty file",
+    "method": "DELETE",
+    "path": "/api/mw/templates/not-a-real-id",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/templates.yml": "{\n  \"templates\": []\n}\n"
+    }
+  },
+  {
+    "name": "templates create",
+    "method": "POST",
+    "path": "/api/mw/templates",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "template": {
+        "id": "{{TPL_A}}",
+        "name": "Rate limit",
+        "yaml": "rateLimit:\n  average: 10"
+      }
+    },
+    "files": {
+      "config/templates.yml": "{\n  \"templates\": [\n    {\n      \"id\": \"{{TPL_A}}\",\n      \"name\": \"Rate limit\",\n      \"yaml\": \"rateLimit:\\n  average: 10\"\n    }\n  ]\n}\n"
+    }
+  },
+  {
+    "name": "templates create via apikey hostile name",
+    "method": "POST",
+    "path": "/api/mw/templates",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "template": {
+        "id": "{{TPL_B}}",
+        "name": "\u003cimg src=x onerror=alert(1)\u003e",
+        "yaml": "headers: {}"
+      }
+    },
+    "files": {
+      "config/templates.yml": "{\n  \"templates\": [\n    {\n      \"id\": \"{{TPL_A}}\",\n      \"name\": \"Rate limit\",\n      \"yaml\": \"rateLimit:\\n  average: 10\"\n    },\n    {\n      \"id\": \"{{TPL_B}}\",\n      \"name\": \"\u003cimg src=x onerror=alert(1)\u003e\",\n      \"yaml\": \"headers: {}\"\n    }\n  ]\n}\n"
+    }
+  },
+  {
+    "name": "templates list after create",
+    "method": "GET",
+    "path": "/api/mw/templates",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "templates": [
+        {
+          "id": "{{TPL_A}}",
+          "name": "Rate limit",
+          "yaml": "rateLimit:\n  average: 10"
+        },
+        {
+          "id": "{{TPL_B}}",
+          "name": "\u003cimg src=x onerror=alert(1)\u003e",
+          "yaml": "headers: {}"
+        }
+      ]
+    }
+  },
+  {
+    "name": "templates update anon refused",
+    "method": "PUT",
+    "path": "/api/mw/templates/not-a-real-id",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "templates update badkey refused",
+    "method": "PUT",
+    "path": "/api/mw/templates/not-a-real-id",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "templates update no csrf refused",
+    "method": "PUT",
+    "path": "/api/mw/templates/not-a-real-id",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "templates update unknown id",
+    "method": "PUT",
+    "path": "/api/mw/templates/not-a-real-id",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Template not found"
+    }
+  },
+  {
+    "name": "templates update anon refused real id",
+    "method": "PUT",
+    "path": "/api/mw/templates/{{TPL_A}}",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    },
+    "files": {
+      "config/templates.yml": "{\n  \"templates\": [\n    {\n      \"id\": \"{{TPL_A}}\",\n      \"name\": \"Rate limit\",\n      \"yaml\": \"rateLimit:\\n  average: 10\"\n    },\n    {\n      \"id\": \"{{TPL_B}}\",\n      \"name\": \"\u003cimg src=x onerror=alert(1)\u003e\",\n      \"yaml\": \"headers: {}\"\n    }\n  ]\n}\n"
+    }
+  },
+  {
+    "name": "templates update name and yaml",
+    "method": "PUT",
+    "path": "/api/mw/templates/{{TPL_A}}",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/templates.yml": "{\n  \"templates\": [\n    {\n      \"id\": \"{{TPL_A}}\",\n      \"name\": \"Rate limit strict\",\n      \"yaml\": \"rateLimit:\\n  average: 5\\n  burst: 10\"\n    },\n    {\n      \"id\": \"{{TPL_B}}\",\n      \"name\": \"\u003cimg src=x onerror=alert(1)\u003e\",\n      \"yaml\": \"headers: {}\"\n    }\n  ]\n}\n"
+    }
+  },
+  {
+    "name": "templates update name only via apikey long name",
+    "method": "PUT",
+    "path": "/api/mw/templates/{{TPL_B}}",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/templates.yml": "{\n  \"templates\": [\n    {\n      \"id\": \"{{TPL_A}}\",\n      \"name\": \"Rate limit strict\",\n      \"yaml\": \"rateLimit:\\n  average: 5\\n  burst: 10\"\n    },\n    {\n      \"id\": \"{{TPL_B}}\",\n      \"name\": \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\",\n      \"yaml\": \"headers: {}\"\n    }\n  ]\n}\n"
+    }
+  },
+  {
+    "name": "templates list after update",
+    "method": "GET",
+    "path": "/api/mw/templates",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "templates": [
+        {
+          "id": "{{TPL_A}}",
+          "name": "Rate limit strict",
+          "yaml": "rateLimit:\n  average: 5\n  burst: 10"
+        },
+        {
+          "id": "{{TPL_B}}",
+          "name": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+          "yaml": "headers: {}"
+        }
+      ]
+    }
+  },
+  {
+    "name": "templates update traversal id",
+    "method": "PUT",
+    "path": "/api/mw/templates/..%2F..%2Fmanager",
+    "as": "session",
+    "status": 404,
+    "type": "text/html"
+  },
+  {
+    "name": "templates delete anon refused",
+    "method": "DELETE",
+    "path": "/api/mw/templates/not-a-real-id",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "templates delete badkey refused",
+    "method": "DELETE",
+    "path": "/api/mw/templates/not-a-real-id",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "templates delete no csrf refused",
+    "method": "DELETE",
+    "path": "/api/mw/templates/not-a-real-id",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "templates delete real id no csrf refused",
+    "method": "DELETE",
+    "path": "/api/mw/templates/{{TPL_A}}",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    },
+    "files": {
+      "config/templates.yml": "{\n  \"templates\": [\n    {\n      \"id\": \"{{TPL_A}}\",\n      \"name\": \"Rate limit strict\",\n      \"yaml\": \"rateLimit:\\n  average: 5\\n  burst: 10\"\n    },\n    {\n      \"id\": \"{{TPL_B}}\",\n      \"name\": \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\",\n      \"yaml\": \"headers: {}\"\n    }\n  ]\n}\n"
+    }
+  },
+  {
+    "name": "templates delete unknown via apikey",
+    "method": "DELETE",
+    "path": "/api/mw/templates/not-a-real-id",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/templates.yml": "{\n  \"templates\": [\n    {\n      \"id\": \"{{TPL_A}}\",\n      \"name\": \"Rate limit strict\",\n      \"yaml\": \"rateLimit:\\n  average: 5\\n  burst: 10\"\n    },\n    {\n      \"id\": \"{{TPL_B}}\",\n      \"name\": \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\",\n      \"yaml\": \"headers: {}\"\n    }\n  ]\n}\n"
+    }
+  },
+  {
+    "name": "templates delete real id",
+    "method": "DELETE",
+    "path": "/api/mw/templates/{{TPL_A}}",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/templates.yml": "{\n  \"templates\": [\n    {\n      \"id\": \"{{TPL_B}}\",\n      \"name\": \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\",\n      \"yaml\": \"headers: {}\"\n    }\n  ]\n}\n"
+    }
+  },
+  {
+    "name": "templates delete real id via apikey",
+    "method": "DELETE",
+    "path": "/api/mw/templates/{{TPL_B}}",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/templates.yml": "{\n  \"templates\": []\n}\n"
+    }
+  },
+  {
+    "name": "templates list after delete",
+    "method": "GET",
+    "path": "/api/mw/templates",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "templates": []
+    }
+  }
+]

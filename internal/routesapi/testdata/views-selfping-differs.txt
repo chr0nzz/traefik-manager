@@ -1,0 +1,113 @@
+s0@single	session	get-ep-int-%20Manager.TEST%20	/api/settings/self-route?hostname=%20Manager.TEST%20	a name that is not text in YAML is text
+s0@single	session	get-ep-int-manager.test	/api/settings/self-route?hostname=manager.test	a name that is not text in YAML is text
+s0@single	session	get-ep-str-%20Manager.TEST%20	/api/settings/self-route?hostname=%20Manager.TEST%20	the whole entry point is shown, v1 shows its first letter
+s0@single	session	get-ep-str-manager.test	/api/settings/self-route?hostname=manager.test	the whole entry point is shown, v1 shows its first letter
+s0@single	session	get-eps-addr-int	/api/settings/self-route	v1 answers 500, Go saves
+s0@single	session	get-eps-addr-int-found	/api/settings/self-route?hostname=manager.test	v1 answers 500, Go saves
+s0@single	session	get-eps-addr-null	/api/settings/self-route	v1 answers 500, Go saves
+s0@single	session	get-eps-addr-null-found	/api/settings/self-route?hostname=manager.test	v1 answers 500, Go saves
+s0@single	session	get-eps-dict	/api/settings/self-route	v1 answers 500, Go saves
+s0@single	session	get-eps-dict-found	/api/settings/self-route?hostname=manager.test	v1 answers 500, Go saves
+s0@single	session	get-eps-list-int	/api/settings/self-route	v1 answers 500, Go saves
+s0@single	session	get-eps-list-int-found	/api/settings/self-route?hostname=manager.test	v1 answers 500, Go saves
+s0@single	session	get-eps-name-int	/api/settings/self-route	an entry point whose name is not text is not used
+s0@single	session	get-eps-name-int-found	/api/settings/self-route?hostname=manager.test	an entry point whose name is not text is not used
+s0@single	session	get-eps-name-null	/api/settings/self-route	an entry point whose name is not text is not used
+s0@single	session	get-eps-name-null-found	/api/settings/self-route?hostname=manager.test	an entry point whose name is not text is not used
+s0@single	session	get-eps-str	/api/settings/self-route	v1 answers 500, Go saves
+s0@single	session	get-eps-str-found	/api/settings/self-route?hostname=manager.test	v1 answers 500, Go saves
+s0@single	session	get-int-key-%20Manager.TEST%20	/api/settings/self-route?hostname=%20Manager.TEST%20	a name that is not text in YAML is text
+s0@single	session	get-int-key-manager.test	/api/settings/self-route?hostname=manager.test	a name that is not text in YAML is text
+s0@single	session	get-templated-url-%20Manager.TEST%20	/api/settings/self-route?hostname=%20Manager.TEST%20	real names instead of template markers
+s0@single	session	get-templated-url-manager.test	/api/settings/self-route?hostname=manager.test	real names instead of template markers
+s0@single	session	ping-odd-http://0x7f.1/	/api/ping?url=http%3A%2F%2F0x7f.1%2F	refused: a host written as a number, or port 0
+s0@single	session	ping-odd-http://127.1/	/api/ping?url=http%3A%2F%2F127.1%2F	refused: a host written as a number, or port 0
+s0@single	session	ping-odd-http://app.test:0/	/api/ping?url=http%3A%2F%2Fapp.test%3A0%2F	refused: a host written as a number, or port 0
+s0@single	session	ping-odd-http://app.test:99999/	/api/ping?url=http%3A%2F%2Fapp.test%3A99999%2F	refused: a port that does not exist, own text
+s0@single	session	post-body-list	/api/settings/self-route	refused: bad_request
+s0@single	session	post-body-long	/api/settings/self-route	layout of the file, same values
+s0@single	session	post-body-obj	/api/settings/self-route	refused: bad_request
+s0@single	session	post-eps-addr-int	/api/settings/self-route	v1 answers 500, Go saves
+s0@single	session	post-eps-addr-int-delete	/api/settings/self-route	v1 answers 500, Go saves
+s0@single	session	post-eps-dict	/api/settings/self-route	v1 answers 500, Go saves
+s0@single	session	post-eps-dict-delete	/api/settings/self-route	v1 answers 500, Go saves
+s0@single	session	post-eps-name-int	/api/settings/self-route	an entry point whose name is not text is not used
+s0@single	session	post-eps-name-null	/api/settings/self-route	an entry point whose name is not text is not used
+s0@single	session	post-raw-list-body	/api/settings/self-route	v1 answers 500, Go says why
+s0@single	session	post-raw-nan	/api/settings/self-route	refused: bad_request
+s0@single	session	post-raw-string	/api/settings/self-route	v1 answers 500, Go says why
+s0@single	session	post-single-broken-delete	/api/settings/self-route	own text for the refusal
+s0@single	session	post-single-broken-delete-router	/api/settings/self-route	own text for the refusal
+s0@single	session	post-single-broken-domain	/api/settings/self-route	own text for the refusal
+s0@single	session	post-single-broken-full	/api/settings/self-route	own text for the refusal
+s0@single	session	post-single-comments-domain	/api/settings/self-route	layout of the file, same values
+s0@single	session	post-single-comments-full	/api/settings/self-route	layout of the file, same values
+s0@single	session	post-single-comments-other-delete	/api/settings/self-route	layout of the file, same values
+s0@single	session	post-single-comments-other-delete-router	/api/settings/self-route	layout of the file, same values
+s0@single	session	post-single-dup-delete	/api/settings/self-route	own text for the refusal
+s0@single	session	post-single-dup-delete-router	/api/settings/self-route	own text for the refusal
+s0@single	session	post-single-dup-domain	/api/settings/self-route	own text for the refusal
+s0@single	session	post-single-dup-full	/api/settings/self-route	own text for the refusal
+s0@single	session	post-single-http-list-delete	/api/settings/self-route	v1 answers 500, Go says why
+s0@single	session	post-single-http-list-delete-router	/api/settings/self-route	v1 answers 500, Go says why
+s0@single	session	post-single-http-list-domain	/api/settings/self-route	v1 answers 500, Go says why
+s0@single	session	post-single-http-list-full	/api/settings/self-route	v1 answers 500, Go says why
+s0@single	session	post-single-http-str-delete	/api/settings/self-route	v1 answers 500, Go says why
+s0@single	session	post-single-http-str-delete-router	/api/settings/self-route	v1 answers 500, Go says why
+s0@single	session	post-single-http-str-domain	/api/settings/self-route	v1 answers 500, Go says why
+s0@single	session	post-single-http-str-full	/api/settings/self-route	v1 answers 500, Go says why
+s0@single	session	post-single-routers-list-delete	/api/settings/self-route	v1 answers 500, Go says why
+s0@single	session	post-single-routers-list-delete-router	/api/settings/self-route	v1 answers 500, Go says why
+s0@single	session	post-single-routers-list-domain	/api/settings/self-route	v1 answers 500, Go says why
+s0@single	session	post-single-routers-list-full	/api/settings/self-route	v1 answers 500, Go says why
+s7@multi	session	get-ep-int-%20Manager.TEST%20	/api/settings/self-route?hostname=%20Manager.TEST%20	a name that is not text in YAML is text
+s7@multi	session	get-ep-int-manager.test	/api/settings/self-route?hostname=manager.test	a name that is not text in YAML is text
+s7@multi	session	get-ep-str-%20Manager.TEST%20	/api/settings/self-route?hostname=%20Manager.TEST%20	the whole entry point is shown, v1 shows its first letter
+s7@multi	session	get-ep-str-manager.test	/api/settings/self-route?hostname=manager.test	the whole entry point is shown, v1 shows its first letter
+s7@multi	session	get-int-key-%20Manager.TEST%20	/api/settings/self-route?hostname=%20Manager.TEST%20	a name that is not text in YAML is text
+s7@multi	session	get-int-key-manager.test	/api/settings/self-route?hostname=manager.test	a name that is not text in YAML is text
+s7@multi	session	get-templated-url-%20Manager.TEST%20	/api/settings/self-route?hostname=%20Manager.TEST%20	real names instead of template markers
+s7@multi	session	get-templated-url-manager.test	/api/settings/self-route?hostname=manager.test	real names instead of template markers
+s7@multi	session	post-multi-broken-delete	/api/settings/self-route	own text for the refusal
+s7@multi	session	post-multi-broken-delete-router	/api/settings/self-route	own text for the refusal
+s7@multi	session	post-multi-broken-domain	/api/settings/self-route	own text for the refusal
+s7@multi	session	post-multi-broken-full	/api/settings/self-route	own text for the refusal
+s7@multi	session	post-multi-comments-domain	/api/settings/self-route	layout of the file, same values
+s7@multi	session	post-multi-comments-full	/api/settings/self-route	layout of the file, same values
+s7@multi	session	post-multi-comments-other-delete	/api/settings/self-route	layout of the file, same values
+s7@multi	session	post-multi-comments-other-delete-router	/api/settings/self-route	layout of the file, same values
+s7@multi	session	post-multi-dup-delete	/api/settings/self-route	own text for the refusal
+s7@multi	session	post-multi-dup-delete-router	/api/settings/self-route	own text for the refusal
+s7@multi	session	post-multi-dup-domain	/api/settings/self-route	own text for the refusal
+s7@multi	session	post-multi-dup-full	/api/settings/self-route	own text for the refusal
+s7@multi	session	post-multi-http-list-delete	/api/settings/self-route	v1 answers 500, Go says why
+s7@multi	session	post-multi-http-list-delete-router	/api/settings/self-route	v1 answers 500, Go says why
+s7@multi	session	post-multi-http-list-domain	/api/settings/self-route	v1 answers 500, Go says why
+s7@multi	session	post-multi-http-list-full	/api/settings/self-route	v1 answers 500, Go says why
+s7@multi	session	post-multi-http-str-delete	/api/settings/self-route	v1 answers 500, Go says why
+s7@multi	session	post-multi-http-str-delete-router	/api/settings/self-route	v1 answers 500, Go says why
+s7@multi	session	post-multi-http-str-domain	/api/settings/self-route	v1 answers 500, Go says why
+s7@multi	session	post-multi-http-str-full	/api/settings/self-route	v1 answers 500, Go says why
+s7@multi	session	post-multi-routers-list-delete	/api/settings/self-route	v1 answers 500, Go says why
+s7@multi	session	post-multi-routers-list-delete-router	/api/settings/self-route	v1 answers 500, Go says why
+s7@multi	session	post-multi-routers-list-domain	/api/settings/self-route	v1 answers 500, Go says why
+s7@multi	session	post-multi-routers-list-full	/api/settings/self-route	v1 answers 500, Go says why
+s9@dir	session	get-ep-int-%20Manager.TEST%20	/api/settings/self-route?hostname=%20Manager.TEST%20	a name that is not text in YAML is text
+s9@dir	session	get-ep-int-manager.test	/api/settings/self-route?hostname=manager.test	a name that is not text in YAML is text
+s9@dir	session	get-ep-str-%20Manager.TEST%20	/api/settings/self-route?hostname=%20Manager.TEST%20	the whole entry point is shown, v1 shows its first letter
+s9@dir	session	get-ep-str-manager.test	/api/settings/self-route?hostname=manager.test	the whole entry point is shown, v1 shows its first letter
+s9@dir	session	get-int-key-%20Manager.TEST%20	/api/settings/self-route?hostname=%20Manager.TEST%20	a name that is not text in YAML is text
+s9@dir	session	get-int-key-manager.test	/api/settings/self-route?hostname=manager.test	a name that is not text in YAML is text
+s9@dir	session	get-templated-url-%20Manager.TEST%20	/api/settings/self-route?hostname=%20Manager.TEST%20	real names instead of template markers
+s9@dir	session	get-templated-url-manager.test	/api/settings/self-route?hostname=manager.test	real names instead of template markers
+s9@dir	session	post-dir-is-dir-delete	/api/settings/self-route	v1 answers 500, Go says why
+s9@dir	session	post-dir-is-dir-domain	/api/settings/self-route	v1 answers 500, Go says why
+s9@dir	session	post-dir-is-dir-full	/api/settings/self-route	v1 answers 500, Go says why
+s9@dir	session	post-dir-is-dir-int	/api/settings/self-route	v1 answers 500, Go says why
+s9@dir	session	post-dir-is-dir-quotes	/api/settings/self-route	v1 answers 500, Go says why
+s9@dir	session	post-dir-is-dir-unicode	/api/settings/self-route	v1 answers 500, Go says why
+s9@dir	session	post-dir-mode600-domain	/api/settings/self-route	the rights of the file stay
+s9@dir	session	post-dir-mode600-full	/api/settings/self-route	the rights of the file stay
+s9@dir	session	post-dir-mode600-int	/api/settings/self-route	the rights of the file stay
+s9@dir	session	post-dir-mode600-quotes	/api/settings/self-route	the rights of the file stay
+s9@dir	session	post-dir-mode600-unicode	/api/settings/self-route	the rights of the file stay

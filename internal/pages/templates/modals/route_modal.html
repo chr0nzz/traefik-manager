@@ -1,0 +1,636 @@
+{{define "modals/route_modal.html#streaming_transport"}}<code><span id="streamingTpName"></span></code>{{end}}
+{{define "modals/route_modal.html"}}<div class="detail-backdrop" id="appModalBackdrop" onclick="closeModal()"></div>
+<div class="detail-panel" id="appModal">
+        <form id="routeForm" class="detail-panel-form" style="height:100%" action="{{$.URLFor "save_entry"}}" method="POST" onsubmit="saveRouteAjax(event)">
+            <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4" style="background:var(--card);border-bottom:1px solid var(--border)">
+                <div class="flex items-center gap-3">
+                    <i class="ph-bold ph-layout" style="color:var(--blue)"></i>
+                    <h2 class="font-bold text-sm" style="color:var(--text)" id="modalTitle">{{t "Add Route"}}</h2>
+                </div>
+                <button type="button" onclick="closeModal()" class="btn-icon"><i class="ph-bold ph-x text-base"></i></button>
+            </div>
+
+            <div class="px-6 py-5 space-y-4">
+                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                <input type="hidden" name="isEdit" id="isEdit" value="false">
+                <input type="hidden" name="originalId" id="originalId" value="">
+                <input type="hidden" name="cloneOf" id="cloneOf" value="">
+                <input type="hidden" name="cloneOfFile" id="cloneOfFile" value="">
+                <input type="hidden" name="protocol" id="protocolHidden" value="http">
+                <input type="hidden" name="configFile" id="configFile" value="">
+                <div id="configFileSelectWrap" {{if and (not $.MultiConfig) (not $.ConfigDirSet)}}style="display:none"{{end}}>
+                    <label>{{t "Config File"}}</label>
+                    <select id="configFileSelect" class="input-field" onchange="onRouteConfigFileChange(this)">
+                        <option value="">{{t "Select a file…"}}</option>
+                        <option value="__new__" id="cfNewFileOpt" {{if not $.ConfigDirSet}}style="display:none"{{end}}>{{t "+ New file…"}}</option>
+                        {{range $cp := $.ConfigFiles}}
+                        <option value="{{$cp.Label}}">{{$cp.Label}}</option>
+                        {{end}}
+                    </select>
+                    <input type="text" id="newRouteFileName" class="input-field mt-2" placeholder="app-myservice.yml" style="display:none" oninput="document.getElementById('configFile').value=this.value">
+                </div>
+                <div>
+                    <label>{{tp "setting" "Protocol"}}</label>
+                    <div class="proto-toggle">
+                        <button type="button" class="proto-btn active-http" id="protoHTTP" onclick="setProtocol('http')">HTTP</button>
+                        <button type="button" class="proto-btn" id="protoTCP" onclick="setProtocol('tcp')">TCP</button>
+                        <button type="button" class="proto-btn" id="protoUDP" onclick="setProtocol('udp')">UDP</button>
+                    </div>
+                </div>
+
+                <div id="svcTypeNotice" class="modal-inline-notice" style="display:none">
+                    <i class="ph-bold ph-warning-circle"></i>
+                    <span id="svcTypeNoticeText"></span>
+                </div>
+
+                <div>
+                    <label>{{t "Route / Service Name"}}</label>
+                    <input type="text" name="serviceName" id="serviceName" required maxlength="100" class="input-field" placeholder="{{t "e.g. my-app"}}">
+                </div>
+
+                <div id="httpSection" class="protocol-section active space-y-4">
+                    <div class="flex gap-2">
+                        <button type="button" id="httpModeSimpleBtn" onclick="setHttpRuleMode('simple')" class="proto-btn active-http" style="padding:4px 12px;font-size:11px;border-radius:6px">{{tp "button" "Simple"}}</button>
+                        <button type="button" id="httpModeAdvancedBtn" onclick="setHttpRuleMode('advanced')" class="proto-btn" style="padding:4px 12px;font-size:11px;border-radius:6px">{{t "Advanced rule"}}</button>
+                    </div>
+
+                    <div id="httpSimpleFields">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label id="routeSubdomainLabel">{{tp "setting" "Subdomain"}}</label>
+                            <input type="text" name="subdomain" id="subdomain" class="input-field" placeholder="app">
+                        </div>
+                        <div id="routeDomainCol">
+                            <label id="agentDomainLabel">{{if gt (len $.Domains) 1}}{{tp "setting" "Domains"}}{{else}}{{tp "setting" "Domain"}}{{end}}</label>
+                            <div id="routeDomainBody">
+                            {{if gt (len $.Domains) 1}}
+                            <div id="domainChips" class="flex flex-wrap gap-1.5 p-2 rounded-lg" style="background:var(--input-bg);border:1px solid var(--border);min-height:38px"></div>
+                            <div id="domainHiddenInputs"></div>
+                            {{else}}
+                            <select name="domains" id="domainSelect" class="input-field" onchange="_refreshWildcardFromDomain()">
+                                {{range $d := $.Domains}}
+                                <option value="{{$d}}">{{$d}}</option>
+                                {{end}}
+                            </select>
+                            {{end}}
+                            </div>
+                        </div>
+                    </div>
+                    <p id="httpSimpleLossNote" class="text-xs mt-2" style="display:none;color:var(--yellow)"><i class="ph-bold ph-warning"></i> {{t "This route's original rule does not fit the simple form. Saving in Simple mode replaces it with a rule built from these fields. Switch back to Advanced rule to keep it as it is."}}</p>
+                    </div>
+
+                    <div id="httpAdvancedFields" style="display:none">
+                        <label>{{tp "setting" "Rule"}}</label>
+                        <textarea name="httpRule" id="httpRule" rows="1" oninput="_onHttpRuleInput(this)" onkeydown="_onHttpRuleKey(event)" onfocus="_fitHttpRule(this)" class="input-field font-mono text-sm" style="resize:vertical;overflow-y:hidden;box-sizing:border-box" placeholder="Host(`app.example.com`) || PathPrefix(`/api`)"></textarea>
+                        <p class="text-xs mt-1" style="color:var(--muted)">{{t "Any valid %(traefik_router_rule)s expression." "traefik_router_rule" (tag "a" (t "Traefik router rule") "href" "https://doc.traefik.io/traefik/routing/routers/#rule" "target" "_blank" "style_" "color:var(--blue)")}}</p>
+                    </div>
+                    <div>
+                        <div class="flex gap-2 mb-3">
+                            <button type="button" id="httpSvcModeManualBtn" onclick="setServiceRefMode('http', false)" class="proto-btn active-http" style="padding:4px 12px;font-size:11px;border-radius:6px">{{t "Build backends"}}</button>
+                            <button type="button" id="httpSvcModeRefBtn" onclick="setServiceRefMode('http', true)" class="proto-btn" style="padding:4px 12px;font-size:11px;border-radius:6px">{{t "Use a service"}}</button>
+                        </div>
+                        <div id="httpRefBackend" style="display:none">
+                            <label>{{t "Backend service"}}</label>
+                            <select id="serviceRefHttp" class="input-field" onchange="_updateRefTarget('http')"></select>
+                            <div id="httpRefTarget" class="text-xs mt-1" style="color:var(--muted);font-family:monospace;display:none"></div>
+                            <div id="httpRefLive" class="flex items-center justify-between gap-2 mt-1" style="display:none">
+                                <span id="httpRefLiveText" class="text-xs" style="color:var(--muted);font-family:monospace;word-break:break-all"></span>
+                                <button type="button" onclick="_useAnotherPort('http')" class="btn-secondary text-xs" style="height:24px;padding:0 8px;flex-shrink:0"><i class="ph-bold ph-arrows-left-right text-xs"></i> {{t "Use another port"}}</button>
+                            </div>
+                            <p class="text-xs mt-1" style="color:var(--muted)">{{t "This route will reference the selected service. Backends, sticky sessions and health checks are managed where the service is defined."}}</p>
+                        </div>
+                        <div id="httpBackendsHead" class="flex items-center justify-between mb-1">
+                            <label style="margin:0">{{tp "setting" "Backends"}}</label>
+                            <button type="button" onclick="addBackendRow('http')" class="btn-secondary text-xs" style="height:24px;padding:0 8px">
+                                <i class="ph-bold ph-plus text-xs"></i> {{t "Add backend"}}
+                            </button>
+                        </div>
+                        <div id="httpTargetGrid" class="tm-backend-row grid gap-3" style="grid-template-columns:104px 96px 1fr 1fr 74px">
+                            <select class="input-field bk-kind text-sm" onchange="_bkKindChanged(this)">
+                                <option value="manual">{{t "IP : Port"}}</option>
+                                <option value="service">{{tp "option" "Service"}}</option>
+                            </select>
+                            <select name="scheme" id="scheme" class="input-field bk-scheme text-sm">
+                                <option value="http">HTTP</option>
+                                <option value="https">HTTPS</option>
+                                <option value="h2c">h2c</option>
+                            </select>
+                            <input type="text" name="targetIp" id="targetIp" class="input-field bk-host" placeholder="10.0.0.10">
+                            <input type="text" name="targetPort" id="targetPort" class="input-field bk-port" placeholder="8080">
+                            <select class="input-field bk-svc text-sm" style="display:none"></select>
+                            <input type="number" class="input-field bk-weight text-sm" value="1" min="0" title="{{tp "tooltip" "Weight"}}" style="display:none">
+                        </div>
+                        <div id="httpBackendRows"></div>
+                        <p id="httpPortShortcutHint" class="text-xs mt-1" style="display:none;color:var(--yellow);word-break:break-word"><i class="ph-bold ph-warning"></i> {{t "This IP changes when the container is recreated. Use the container name if Traefik shares a Docker network with it, or set the label %(label)s on the container instead." "label" (tag "code" "" "id" "httpPortShortcutLabel" "class_" "font-mono")}}</p>
+                        <div id="httpCompositeRow" class="flex items-center gap-2 mt-2" style="display:none">
+                            <span class="text-xs" style="color:var(--muted)">{{t "Combine backends as"}}</span>
+                            <select id="httpCompositeType" class="input-field text-sm" style="width:150px" onchange="_bkCompositeChanged()">
+                                <option value="weighted">{{tp "option" "Weighted"}}</option>
+                                <option value="mirroring">{{tp "option" "Mirroring"}}</option>
+                                <option value="failover">{{tp "option" "Failover"}}</option>
+                            </select>
+                            <span id="httpCompositeHint" class="text-xs" style="color:var(--muted)"></span>
+                        </div>
+                        <p id="httpBackendsHint" class="text-xs mt-1" style="color:var(--muted)">{{t "Add more backends to load-balance across several servers."}}</p>
+                    </div>
+                    <div id="httpLbAdvanced">
+                        <button type="button" onclick="toggleLbAdvanced('http')" class="text-xs flex items-center gap-1" style="background:none;border:none;cursor:pointer;padding:0;color:var(--muted)">
+                            <i id="httpLbAdvChevron" class="ph-bold ph-caret-right text-xs"></i>
+                            <span class="font-semibold uppercase tracking-wider">{{t "Load balancing"}}</span>
+                        </button>
+                        <div id="httpLbAdvBody" class="mt-2 p-3 rounded-lg space-y-3" style="display:none;background:var(--input-bg);border:1px solid var(--border)">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <input type="checkbox" id="lbStickyEnabled" onchange="_lbSyncToggles()" class="rounded" style="accent-color:var(--blue)">
+                                    <label for="lbStickyEnabled" class="text-sm" style="margin:0;color:var(--text)">{{t "Sticky sessions"}}</label>
+                                </div>
+                                <span class="tm-info-btn" data-tip="{{t "Pins a client to the same backend using a cookie (loadBalancer.sticky.cookie)."}}"><i class="ph-bold ph-info"></i></span>
+                            </div>
+                            <div id="lbStickyBody" style="display:none" class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label>{{t "Cookie name"}}</label>
+                                    <input type="text" id="lbStickyCookie" class="input-field" placeholder="tm_sticky">
+                                </div>
+                                <div class="flex items-end gap-3 pb-1">
+                                    <label class="flex items-center gap-2 text-sm" style="color:var(--text)"><input type="checkbox" id="lbStickySecure" class="rounded" style="accent-color:var(--blue)"> {{tp "setting" "Secure"}}</label>
+                                    <label class="flex items-center gap-2 text-sm" style="color:var(--text)"><input type="checkbox" id="lbStickyHttpOnly" class="rounded" style="accent-color:var(--blue)"> {{tp "setting" "HttpOnly"}}</label>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <input type="checkbox" id="lbHealthEnabled" onchange="_lbSyncToggles()" class="rounded" style="accent-color:var(--blue)">
+                                    <label for="lbHealthEnabled" class="text-sm" style="margin:0;color:var(--text)">{{t "Health check"}}</label>
+                                </div>
+                                <span class="tm-info-btn" data-tip="{{t "Traefik polls this path and stops sending traffic to backends that fail (loadBalancer.healthCheck)."}}"><i class="ph-bold ph-info"></i></span>
+                            </div>
+                            <div id="lbHealthBody" style="display:none" class="grid grid-cols-3 gap-3">
+                                <div>
+                                    <label>{{tp "setting" "Path"}}</label>
+                                    <input type="text" id="lbHealthPath" class="input-field" placeholder="{{tp "placeholder" "/health"}}">
+                                </div>
+                                <div>
+                                    <label>{{tp "setting" "Interval"}}</label>
+                                    <input type="text" id="lbHealthInterval" class="input-field" placeholder="10s">
+                                </div>
+                                <div>
+                                    <label>{{tp "setting" "Timeout"}}</label>
+                                    <input type="text" id="lbHealthTimeout" class="input-field" placeholder="3s">
+                                </div>
+                            </div>
+                            <div>
+                                <label>{{t "Router priority %(optional)s" "optional" (tag "span" (t "(optional)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                <input type="number" id="lbPriority" class="input-field" placeholder="{{t "leave empty for Traefik's default"}}" style="width:260px">
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" name="backendsJsonHttp" id="backendsJsonHttp">
+                    <div>
+                        <label>{{t "Entry Points"}}</label>
+                        <div id="httpEntrypointChips" class="flex flex-wrap gap-1.5 p-2 rounded-lg" style="background:var(--input-bg);border:1px solid var(--border);min-height:38px">
+                            <span class="text-xs" style="color:var(--muted);align-self:center">{{tp "label" "Loading…"}}</span>
+                        </div>
+                        <input type="hidden" name="entryPoints" id="entryPoints">
+                    </div>
+                    <div>
+                        <label>{{tp "setting" "Middlewares"}}</label>
+                        <div id="middlewareChipsFilterWrap" class="relative mb-1.5" style="display:none"><i class="ph-bold ph-magnifying-glass absolute start-3 top-1/2 -translate-y-1/2 text-xs" style="color:var(--muted)"></i><input type="text" id="middlewareChipsFilter" class="input-field ps-9 text-xs" style="height:30px" placeholder="{{t "Filter middlewares…"}}" oninput="window._mwChipFilter_http && window._mwChipFilter_http()"></div>
+                        <div id="middlewareChips" class="flex flex-wrap gap-1.5 p-2 rounded-lg" style="background:var(--input-bg);border:1px solid var(--border);min-height:38px">
+                            <span class="text-xs" style="color:var(--muted);align-self:center">{{tp "label" "Loading…"}}</span>
+                        </div>
+                        <input type="hidden" name="middlewares" id="middlewares">
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" name="passHostHeader" id="passHostHeader" value="true" checked class="rounded" style="accent-color:var(--blue)">
+                            <span class="text-sm" style="color:var(--text)">{{t "Pass Host Header"}}</span>
+                        </div>
+                        <span class="tm-info-btn" data-tip="{{t "Forward the original Host header to the backend. Disable if the backend needs to see its own hostname."}}"><i class="ph-bold ph-info"></i></span>
+                    </div>
+                    <div id="routeTabs" class="route-tabs" role="tablist" aria-label="{{t "More route options"}}">
+                        <button type="button" class="proto-btn proto-btn-sm route-tab" id="routeTabTls" role="tab" aria-selected="false" aria-expanded="false" aria-controls="routePanelTls" tabindex="0" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)">{{t "Backend TLS"}}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{t "has values"}}</span><span class="route-tab-hint"></span></button>
+                        <button type="button" class="proto-btn proto-btn-sm route-tab" id="routeTabTimeouts" role="tab" aria-selected="false" aria-expanded="false" aria-controls="routePanelTimeouts" tabindex="-1" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)">{{t "Timeouts"}}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{t "has values"}}</span><span class="route-tab-hint"></span></button>
+                        <button type="button" class="proto-btn proto-btn-sm route-tab" id="routeTabHeaders" role="tab" aria-selected="false" aria-expanded="false" aria-controls="routePanelHeaders" tabindex="-1" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)">{{tp "setting" "Headers"}}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{t "has values"}}</span><span class="route-tab-hint"></span></button>
+                        <button type="button" class="proto-btn proto-btn-sm route-tab" id="routeTabCert" role="tab" aria-selected="false" aria-expanded="false" aria-controls="routePanelCert" tabindex="-1" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)">{{t "Certificate"}}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{t "has values"}}</span><span class="route-tab-hint"></span></button>
+                    </div>
+                    <div id="routePanelTls" class="route-tab-panel route-tab-off" role="tabpanel" aria-labelledby="routeTabTls">
+                    <div id="httpSkipVerifyRow" class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" name="insecureSkipVerify" id="insecureSkipVerify" value="true" class="rounded" style="accent-color:var(--blue)">
+                            <span class="text-sm" style="color:var(--text)">{{t "Skip TLS Verification"}}</span>
+                        </div>
+                        <span class="tm-info-btn" data-tip="{{t "Disables certificate validation for the backend. Use for self-signed certs (e.g. Proxmox, Kasm). Adds insecureSkipVerify via a named serversTransport."}}"><i class="ph-bold ph-info"></i></span>
+                    </div>
+                    <div id="httpServerNameRow">
+                        <div class="flex items-center justify-between mb-1">
+                            <label style="margin:0">{{t "Backend server name (SNI)"}}</label>
+                            <span class="tm-info-btn" data-tip="{{t "The name Traefik sends as SNI and checks the backend certificate against. Use it when the backend serves its certificate for a different name than the target address. Adds serverName via a named serversTransport."}}"><i class="ph-bold ph-info"></i></span>
+                        </div>
+                        <input type="text" name="backendServerName" id="backendServerName" class="input-field font-mono text-sm" placeholder="backend.example.com" autocomplete="off" spellcheck="false">
+                    </div>
+                    <div id="httpBackend38Row" class="route-tab-stack">
+                        <div id="httpBackendSans38" style="display:none" data-gate="3.8">
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label style="margin:0">{{t "Backend certificate names %(one_per_line)s" "one_per_line" (tag "span" (t "(one per line)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                    <span class="tm-info-btn" data-tip="{{t "Traefik 3.8+. The backend certificate must carry one of these names. A value with a colon is matched as a URI, anything else as a DNS name. Adds peerCertSANs via a named serversTransport."}}"><i class="ph-bold ph-info"></i></span>
+                                </div>
+                                <textarea name="peerCertSans" id="peerCertSans" class="input-field font-mono text-sm" rows="2" placeholder="backend.example.com&#10;spiffe://example.org/backend" spellcheck="false" disabled></textarea>
+                            </div>
+                        </div>
+                        <div id="httpBackendTls" class="space-y-4" style="display:none" data-gate="3.7">
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label style="margin:0">{{t "Backend TLS versions %(optional)s" "optional" (tag "span" (t "(optional)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                    <span class="tm-info-btn" data-tip="{{t "Traefik 3.7+. The TLS versions Traefik accepts from the backend. Before Traefik 3.7.22, and on 3.8.0 and 3.8.1, set a maximum too. Adds minVersion and maxVersion via a named serversTransport."}}"><i class="ph-bold ph-info"></i></span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <select name="stMinVersion" id="stMinVersion" class="input-field text-sm" aria-label="{{t "Min TLS Version"}}" disabled>
+                                        <option value="">{{t "Min: default"}}</option>
+                                        <option value="VersionTLS10">TLS 1.0</option>
+                                        <option value="VersionTLS11">TLS 1.1</option>
+                                        <option value="VersionTLS12">TLS 1.2</option>
+                                        <option value="VersionTLS13">TLS 1.3</option>
+                                    </select>
+                                    <select name="stMaxVersion" id="stMaxVersion" class="input-field text-sm" aria-label="{{t "Max TLS Version"}}" disabled>
+                                        <option value="">{{t "Max: default"}}</option>
+                                        <option value="VersionTLS10">TLS 1.0</option>
+                                        <option value="VersionTLS11">TLS 1.1</option>
+                                        <option value="VersionTLS12">TLS 1.2</option>
+                                        <option value="VersionTLS13">TLS 1.3</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label style="margin:0">{{t "Backend cipher suites %(one_per_line)s" "one_per_line" (tag "span" (t "(one per line)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                    <span class="tm-info-btn" data-tip="{{t "Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik defaults. Adds cipherSuites via a named serversTransport."}}"><i class="ph-bold ph-info"></i></span>
+                                </div>
+                                <textarea name="stCipherSuites" id="stCipherSuites" class="input-field font-mono text-xs" rows="2" placeholder="TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384&#10;TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305" spellcheck="false" style="resize:vertical" disabled></textarea>
+                            </div>
+                            <div id="httpBackendCurves" style="display:none" data-gate="3.7.22">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label style="margin:0">{{t "Backend curve preferences %(one_per_line)s" "one_per_line" (tag "span" (t "(one per line)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                    <span class="tm-info-btn" data-tip="{{t "Traefik 3.7.22+ or 3.8.2+. The key exchanges Traefik offers the backend, e.g. X25519MLKEM768. Leave empty to use Traefik defaults. Adds curvePreferences via a named serversTransport."}}"><i class="ph-bold ph-info"></i></span>
+                                </div>
+                                <textarea name="stCurvePreferences" id="stCurvePreferences" class="input-field font-mono text-xs" rows="2" placeholder="X25519MLKEM768&#10;X25519" spellcheck="false" style="resize:vertical" disabled></textarea>
+                                <div class="pq-bar" data-pq-min="stMinVersion" data-pq-max="stMaxVersion" data-pq-curves="stCurvePreferences" data-pq-who="backends"></div>
+                            </div>
+                            <p id="stTlsWarn" class="text-xs" style="display:none;color:var(--yellow, #d4a017)"><i class="ph-bold ph-warning"></i> {{t "Backends without TLS 1.3 or a post-quantum key exchange are refused."}}</p>
+                        </div>
+                    </div>
+                    </div>
+                    <div id="routePanelTimeouts" class="route-tab-panel route-tab-off" role="tabpanel" aria-labelledby="routeTabTimeouts">
+                    <div id="httpRouterTimeouts38" style="display:none" data-gate="3.8">
+                        <div class="flex items-center justify-between mb-1">
+                            <label style="margin:0">{{t "Router timeouts %(optional)s" "optional" (tag "span" (t "(optional)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                            <span class="tm-info-btn" data-tip="{{t "Traefik 3.8+. Replaces the entry point's respondingTimeouts for this route. 0 means no timeout. Leave the write timeout empty or 0 on routes that stream responses."}}"><i class="ph-bold ph-info"></i></span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <input type="text" name="routerReadTimeout" id="routerReadTimeout" class="input-field text-sm" placeholder="{{t "read, e.g. 30s"}}" disabled>
+                            <input type="text" name="routerWriteTimeout" id="routerWriteTimeout" class="input-field text-sm" placeholder="{{t "write, e.g. 60s"}}" disabled>
+                        </div>
+                    </div>
+                    <div id="httpBackendTimeoutsRow">
+                        <div id="httpBackend38" style="display:none" data-gate="3.8">
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label style="margin:0">{{t "Backend timeouts %(optional)s" "optional" (tag "span" (t "(optional)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                    <span class="tm-info-btn" data-tip="{{t "Traefik 3.8+. Closes the connection to the backend when nothing is read or written for this long. Adds forwardingTimeouts via a named serversTransport."}}"><i class="ph-bold ph-info"></i></span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <input type="text" name="backendReadTimeout" id="backendReadTimeout" class="input-field text-sm" placeholder="{{t "read, e.g. 30s"}}" disabled>
+                                    <input type="text" name="backendWriteTimeout" id="backendWriteTimeout" class="input-field text-sm" placeholder="{{t "write, e.g. 60s"}}" disabled>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="streamingPresetSection">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="streamingEnabled" onchange="_onStreamingToggle(this.checked)" class="rounded" style="accent-color:var(--blue)">
+                                <span class="text-sm" style="color:var(--text)">{{t "Optimize for streaming (Jellyfin / Emby / Plex)"}}</span>
+                            </div>
+                            <span class="tm-info-btn" data-tip="{{t "Sets forwardingTimeouts on the service's serversTransport (unlimited response-header timeout for long transcodes) and forces passHostHeader. Composes with Skip TLS Verification on the same transport."}}"><i class="ph-bold ph-info"></i></span>
+                        </div>
+                        <input type="hidden" name="streamingPresetPresent" id="streamingPresetPresent" value="">
+                        <input type="hidden" name="streamingPresetEnabled" id="streamingPresetEnabled" value="false">
+                        <div id="streamingNote" class="text-xs mt-2 p-2 rounded-lg" style="display:none;background:var(--input-bg);border:1px solid var(--border);color:var(--muted)">
+                            {{t "Forces %(pass_host_header)s and sets long %(forwarding_timeouts)s on %(transport)s. Entry-point %(responding_timeouts)s are global and static - adjust them in the Static Config editor if long transcodes still cut off." "pass_host_header" (tag "code" "passHostHeader") "forwarding_timeouts" (tag "code" "forwardingTimeouts") "transport" (captured "modals/route_modal.html#streaming_transport" $) "responding_timeouts" (tag "code" "respondingTimeouts")}}
+                            <span id="streamingBufWarn" style="display:none;color:var(--yellow, #d4a017)">{{t "%(line_break)s⚠ A %(buffering)s/%(compress)s middleware is attached - remove it for smooth streaming and seeking." "line_break" (tag "br" "") "buffering" (tag "code" "buffering") "compress" (tag "code" "compress")}}</span>
+                        </div>
+                    </div>
+                    </div>
+                    <div id="routePanelHeaders" class="route-tab-panel route-tab-off" role="tabpanel" aria-labelledby="routeTabHeaders">
+                    <div id="headersPresetSection">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="hpEnabled" onchange="_onHeadersPresetToggle(this.checked)" class="rounded" style="accent-color:var(--blue)">
+                                <span class="text-sm" style="color:var(--text)">{{t "Security headers preset"}}</span>
+                            </div>
+                            <span class="tm-info-btn" data-tip="{{t "Creates a tool-managed %(middleware_name)s middleware: a Permissions-Policy plus common security headers (HSTS, nosniff, frame-deny, referrer). It stays a normal, editable file middleware in the Middlewares tab." "middleware_name" "<route>-headers"}}"><i class="ph-bold ph-info"></i></span>
+                        </div>
+                        <input type="hidden" name="headersPresetPresent" id="headersPresetPresent" value="">
+                        <input type="hidden" name="headersPresetEnabled" id="headersPresetEnabled" value="false">
+                        <input type="hidden" name="headersPresetCustom" id="headersPresetCustom" value="false">
+                        <div id="hpCustomNotice" class="text-xs mt-2 p-2 rounded-lg" style="display:none;background:rgba(240,180,0,0.1);border:1px solid rgba(240,180,0,0.3);color:var(--text)">
+                            {{t "The %(hp_custom_name)s middleware has been hand-edited beyond what these toggles cover, so it's shown as custom and kept as-is. Edit it in the Middlewares tab, or turn the preset off and on again to replace it with the toggle defaults. Turn it off to remove it." "hp_custom_name" (tag "code" "" "id_" "hpCustomName")}}
+                        </div>
+                        <div id="hpBody" class="mt-2 p-3 rounded-lg" style="display:none;background:var(--input-bg);border:1px solid var(--border)">
+                            <p class="text-xs mb-2" style="color:var(--muted)">{{t "Permissions-Policy - who may use each browser feature. %(self)s = only your own site · %(all)s = any site, including embedded iframes · %(block)s = no one." "self" (tag "code" "self") "all" (tag "code" "all") "block" (tag "code" "block")}}</p>
+                            <div id="hpPerms" class="grid grid-cols-2 gap-2"></div>
+                            <div class="grid grid-cols-2 gap-2 mt-3">
+                                <label class="flex items-center gap-2 text-sm" style="color:var(--text)"><input type="checkbox" name="hp_hsts" id="hp_hsts" value="true" onchange="_hpUserEdited()" class="rounded" style="accent-color:var(--blue)"> {{t "HSTS (force HTTPS)"}}</label>
+                                <label class="flex items-center gap-2 text-sm" style="color:var(--text)"><input type="checkbox" name="hp_nosniff" id="hp_nosniff" value="true" onchange="_hpUserEdited()" class="rounded" style="accent-color:var(--blue)"> {{t "Content-Type nosniff"}}</label>
+                                <label class="flex items-center gap-2 text-sm" style="color:var(--text)"><input type="checkbox" name="hp_frameDeny" id="hp_frameDeny" value="true" onchange="_hpUserEdited()" class="rounded" style="accent-color:var(--blue)"> {{t "Frame deny (anti-clickjacking)"}}</label>
+                                <div>
+                                    <label class="text-sm" style="color:var(--text)">{{tp "setting" "Referrer-Policy"}}</label>
+                                    <select name="hp_referrer" id="hp_referrer" onchange="_hpUserEdited()" class="input-field">
+                                        <option value="">{{tp "option" "(none)"}}</option>
+                                        <option value="no-referrer">no-referrer</option>
+                                        <option value="strict-origin-when-cross-origin">strict-origin-when-cross-origin</option>
+                                        <option value="same-origin">same-origin</option>
+                                        <option value="strict-origin">strict-origin</option>
+                                        <option value="origin-when-cross-origin">origin-when-cross-origin</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                    <div id="routePanelCert" class="route-tab-panel route-tab-off" role="tabpanel" aria-labelledby="routeTabCert">
+                    <div id="wildcardCheckboxRow" style="display:none" class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" id="wildcardCheckbox" onchange="_onWildcardToggle(this.checked)" class="rounded" style="accent-color:var(--blue)">
+                            <span class="text-sm" style="color:var(--text)">{{t "Request wildcard certificate"}}</span>
+                        </div>
+                        <span class="tm-info-btn" data-tip="{{t "Adds a tls.domains block with main: domain.com and sans: *.domain.com. Use with DNS challenge resolvers (Cloudflare, Route 53, etc.) to issue wildcard certs."}}"><i class="ph-bold ph-info"></i></span>
+                    </div>
+                    <div id="wildcardFields" style="display:none" class="space-y-2">
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label style="margin:0">{{t "Certificate domain"}}</label>
+                                <span class="tm-info-btn" data-tip="{{t "The main entry of the tls.domains block. Traefik asks your resolver for a certificate covering this name."}}"><i class="ph-bold ph-info"></i></span>
+                            </div>
+                            <input type="text" name="tlsWildcardMain" id="tlsWildcardMain" class="input-field font-mono text-sm" placeholder="example.com">
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label style="margin:0">{{t "Extra domains"}}</label>
+                                <span class="tm-info-btn" data-tip="{{t "One per line, written as sans. A wildcard needs a DNS challenge resolver such as Cloudflare or Route 53."}}"><i class="ph-bold ph-info"></i></span>
+                            </div>
+                            <textarea name="tlsWildcardSans" id="tlsWildcardSans" class="input-field font-mono text-sm" rows="2" placeholder="*.example.com"></textarea>
+                        </div>
+                    </div>
+                    <div>
+                        <label>{{t "Cert Resolver"}}</label>
+                        <select name="certResolver" id="certResolver" class="input-field" onchange="toggleWildcardSection(this.value)">
+                            <option value="__disabled__">{{t "No TLS"}}</option>
+                            {{range $r := $.CertResolvers}}
+                            <option value="{{$r}}">{{$r}}</option>
+                            {{end}}
+                            <option value="__none__">{{t "None (external / custom cert)"}}</option>
+                        </select>
+                        <p id="tlsPlainEpNote" class="text-xs mt-2" style="display:none;color:var(--yellow)"></p>
+                    </div>
+                    <div id="wildcardSection" style="display:none">
+                        <div class="flex items-center justify-between mb-1">
+                            <label style="margin:0">{{t "TLS Options Profile"}}</label>
+                            <span class="tm-info-btn" data-tip="{{t "Assigns a tls.options profile to this router (e.g. min version, ciphers). Enable and manage profiles via the TLS Options tab in Settings - Interface - TABS."}}"><i class="ph-bold ph-info"></i></span>
+                        </div>
+                        <select name="tlsOptionsProfile" id="tlsOptionsProfileSelect" class="input-field">
+                            <option value="">{{t "None (default)"}}</option>
+                        </select>
+                    </div>
+                    </div>
+                </div>
+
+                <div id="tcpSection" class="protocol-section space-y-4">
+                    <div>
+                        <label>{{t "Rule (SNI)"}}</label>
+                        <input type="text" name="tcpRule" id="tcpRule" class="input-field" placeholder="{{t "HostSNI(`tcp.example.com`) or HostSNI(`*`)"}}">
+                        <p class="text-xs mt-1" style="color:var(--muted)">{{t "Use %(hostsni)s to match all TLS or leave empty for passthrough" "hostsni" (tag "code" "HostSNI(`*`)" "class_" "font-mono")}}</p>
+                    </div>
+                    <div class="flex gap-2 mb-3">
+                        <button type="button" id="tcpSvcModeManualBtn" onclick="setServiceRefMode('tcp', false)" class="proto-btn active-tcp" style="padding:4px 12px;font-size:11px;border-radius:6px">{{t "Build backends"}}</button>
+                        <button type="button" id="tcpSvcModeRefBtn" onclick="setServiceRefMode('tcp', true)" class="proto-btn" style="padding:4px 12px;font-size:11px;border-radius:6px">{{t "Use a service"}}</button>
+                    </div>
+                    <div id="tcpRefBackend" style="display:none">
+                        <label>{{t "Backend service"}}</label>
+                        <select id="serviceRefTcp" class="input-field" onchange="_updateRefTarget('tcp')"></select>
+                        <div id="tcpRefTarget" class="text-xs mt-1" style="color:var(--muted);font-family:monospace;display:none"></div>
+                        <div id="tcpRefLive" class="flex items-center justify-between gap-2 mt-1" style="display:none">
+                            <span id="tcpRefLiveText" class="text-xs" style="color:var(--muted);font-family:monospace;word-break:break-all"></span>
+                            <button type="button" onclick="_useAnotherPort('tcp')" class="btn-secondary text-xs" style="height:24px;padding:0 8px;flex-shrink:0"><i class="ph-bold ph-arrows-left-right text-xs"></i> {{t "Use another port"}}</button>
+                        </div>
+                        <p class="text-xs mt-1" style="color:var(--muted)">{{t "This route will reference the selected service. Backends, sticky sessions and health checks are managed where the service is defined."}}</p>
+                    </div>
+                    <div id="tcpTargetGrid" class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label>{{t "Target IP / Host"}}</label>
+                            <input type="text" name="targetIp" id="targetIpTcp" class="input-field" placeholder="10.0.0.10">
+                        </div>
+                        <div>
+                            <label>{{tp "setting" "Port"}}</label>
+                            <input type="text" name="targetPort" id="targetPortTcp" class="input-field" placeholder="5432">
+                        </div>
+                    </div>
+                    <div id="tcpBackendRows"></div>
+                    <p id="tcpPortShortcutHint" class="text-xs mt-1" style="display:none;color:var(--yellow);word-break:break-word"><i class="ph-bold ph-warning"></i> {{t "This IP changes when the container is recreated. Use the container name if Traefik shares a Docker network with it, or set the label %(label)s on the container instead." "label" (tag "code" "" "id" "tcpPortShortcutLabel" "class_" "font-mono")}}</p>
+                    <div id="tcpBackendsFoot" class="flex items-center justify-between mt-1">
+                        <p class="text-xs" style="color:var(--muted)">{{t "Add more backends to load-balance across several servers."}}</p>
+                        <button type="button" onclick="addBackendRow('tcp')" class="btn-secondary text-xs" style="height:24px;padding:0 8px"><i class="ph-bold ph-plus text-xs"></i> {{t "Add backend"}}</button>
+                    </div>
+                    <div id="tcpPriorityRow" class="mt-2">
+                        <label>{{t "Router priority %(optional)s" "optional" (tag "span" (t "(optional)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                        <input type="number" id="lbPriorityTcp" class="input-field" placeholder="{{t "leave empty for Traefik's default"}}" style="width:260px">
+                    </div>
+                    <input type="hidden" name="backendsJsonTcp" id="backendsJsonTcp">
+                    <div>
+                        <label>{{t "Entry Points"}}</label>
+                        <div id="tcpEntrypointChips" class="flex flex-wrap gap-1.5 p-2 rounded-lg" style="background:var(--input-bg);border:1px solid var(--border);min-height:38px">
+                            <span class="text-xs" style="color:var(--muted);align-self:center">{{tp "label" "Loading…"}}</span>
+                        </div>
+                        <input type="hidden" name="entryPoints" id="entryPointsTcp">
+                    </div>
+                    <div>
+                        <label>{{tp "setting" "Middlewares"}}</label>
+                        <div id="tcpMiddlewareChipsFilterWrap" class="relative mb-1.5" style="display:none"><i class="ph-bold ph-magnifying-glass absolute start-3 top-1/2 -translate-y-1/2 text-xs" style="color:var(--muted)"></i><input type="text" id="tcpMiddlewareChipsFilter" class="input-field ps-9 text-xs" style="height:30px" placeholder="{{t "Filter middlewares…"}}" oninput="window._mwChipFilter_tcp && window._mwChipFilter_tcp()"></div>
+                        <div id="tcpMiddlewareChips" class="flex flex-wrap gap-1.5 p-2 rounded-lg" style="background:var(--input-bg);border:1px solid var(--border);min-height:38px">
+                            <span class="text-xs" style="color:var(--muted);align-self:center">{{tp "label" "Loading…"}}</span>
+                        </div>
+                        <input type="hidden" name="middlewaresTcp" id="middlewaresTcp">
+                    </div>
+                    <div>
+                        <label>{{t "TLS Mode"}}</label>
+                        <div class="flex gap-1 p-1 rounded-lg" style="background:var(--input-bg);border:1px solid var(--border);width:fit-content">
+                            <button type="button" onclick="setTcpTlsMode('none',this)" id="tcpTlsNone" class="proto-btn active-http text-xs px-3 py-1.5">{{t "No TLS"}}</button>
+                            <button type="button" onclick="setTcpTlsMode('tls',this)" id="tcpTlsTls" class="proto-btn text-xs px-3 py-1.5">TLS</button>
+                            <button type="button" onclick="setTcpTlsMode('passthrough',this)" id="tcpTlsPassthrough" class="proto-btn text-xs px-3 py-1.5">{{tp "button" "Passthrough"}}</button>
+                        </div>
+                        <input type="hidden" name="useTls" id="useTls" value="">
+                        <input type="hidden" name="tlsPassthrough" id="tlsPassthrough" value="">
+                    </div>
+                    <div id="tcpCertResolverRow" style="display:none">
+                        <label>{{t "Cert Resolver"}}</label>
+                        <select name="certResolver" id="certResolverTcp" class="input-field">
+                            {{range $r := $.CertResolvers}}
+                            <option value="{{$r}}">{{$r}}</option>
+                            {{end}}
+                            <option value="__none__">{{t "None (external / custom cert)"}}</option>
+                        </select>
+                    </div>
+                    <div id="tcpTransportBlock">
+                    <div id="tcpRouteTabs" class="route-tabs" role="tablist" aria-label="{{t "More TCP route options"}}">
+                        <button type="button" class="proto-btn proto-btn-sm route-tab" id="tcpTabTls" role="tab" aria-selected="false" aria-expanded="false" aria-controls="tcpPanelTls" tabindex="0" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)">{{t "Backend TLS"}}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{t "has values"}}</span><span class="route-tab-hint"></span></button>
+                        <button type="button" class="proto-btn proto-btn-sm route-tab" id="tcpTabTimeouts" role="tab" aria-selected="false" aria-expanded="false" aria-controls="tcpPanelTimeouts" tabindex="-1" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)">{{t "Timeouts"}}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{t "has values"}}</span><span class="route-tab-hint"></span></button>
+                        <button type="button" class="proto-btn proto-btn-sm route-tab" id="tcpTabProxy" role="tab" aria-selected="false" aria-expanded="false" aria-controls="tcpPanelProxy" tabindex="-1" onclick="_routeTabClick(this)" onkeydown="_routeTabKey(event)">{{t "PROXY protocol"}}<span class="route-tab-dot" aria-hidden="true"></span><span class="route-tab-sr">{{t "has values"}}</span><span class="route-tab-hint"></span></button>
+                    </div>
+                    <div id="tcpPanelTls" class="route-tab-panel route-tab-off" role="tabpanel" aria-labelledby="tcpTabTls">
+                    <div id="tcpBackendTlsWrap" class="space-y-4">
+                        <input type="hidden" name="tcpBackendTls" id="tcpBackendTls" value="false">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="tcpBackendTlsOn" class="rounded" style="accent-color:var(--blue)" onchange="_tcpBackendTlsToggle(this.checked, true)">
+                                <span class="text-sm" style="color:var(--text)">{{t "Connect to the backend with TLS"}}</span>
+                            </div>
+                            <span class="tm-info-btn" data-tip="{{t "Traefik opens a TLS connection to the backend. Adds tls via a named serversTransport."}}"><i class="ph-bold ph-info"></i></span>
+                        </div>
+                        <div id="tcpBackendTlsFields" class="space-y-4" style="display:none">
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label style="margin:0">{{t "Backend server name (SNI)"}}</label>
+                                    <span class="tm-info-btn" data-tip="{{t "The name Traefik sends as SNI and checks the backend certificate against. Adds serverName via a named serversTransport."}}"><i class="ph-bold ph-info"></i></span>
+                                </div>
+                                <input type="text" name="tcpBackendServerName" id="tcpBackendServerName" class="input-field font-mono text-sm" placeholder="backend.example.com" autocomplete="off" spellcheck="false">
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <input type="checkbox" name="tcpInsecureSkipVerify" id="tcpInsecureSkipVerify" value="true" class="rounded" style="accent-color:var(--blue)">
+                                    <span class="text-sm" style="color:var(--text)">{{t "Skip TLS Verification"}}</span>
+                                </div>
+                                <span class="tm-info-btn" data-tip="{{t "Disables certificate validation for the backend. Adds insecureSkipVerify via a named serversTransport."}}"><i class="ph-bold ph-info"></i></span>
+                            </div>
+                            <div id="tcpBackendSans38" style="display:none" data-gate="3.8">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label style="margin:0">{{t "Backend certificate names %(one_per_line)s" "one_per_line" (tag "span" (t "(one per line)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                    <span class="tm-info-btn" data-tip="{{t "Traefik 3.8+. The backend certificate must carry one of these names. A value with a colon is matched as a URI, anything else as a DNS name. Adds peerCertSANs via a named serversTransport."}}"><i class="ph-bold ph-info"></i></span>
+                                </div>
+                                <textarea name="tcpPeerCertSans" id="tcpPeerCertSans" class="input-field font-mono text-sm" rows="2" placeholder="backend.example.com&#10;spiffe://example.org/backend" spellcheck="false" disabled></textarea>
+                            </div>
+                            <div id="tcpBackendTlsVersions" class="space-y-4" style="display:none" data-gate="3.7">
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label style="margin:0">{{t "Backend TLS versions %(optional)s" "optional" (tag "span" (t "(optional)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                        <span class="tm-info-btn" data-tip="{{t "Traefik 3.7+. The TLS versions Traefik accepts from the backend. Adds minVersion and maxVersion via a named serversTransport."}}"><i class="ph-bold ph-info"></i></span>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <select name="tcpStMinVersion" id="tcpStMinVersion" class="input-field text-sm" aria-label="{{t "Min TLS Version"}}" disabled>
+                                            <option value="">{{t "Min: default"}}</option>
+                                            <option value="VersionTLS10">TLS 1.0</option>
+                                            <option value="VersionTLS11">TLS 1.1</option>
+                                            <option value="VersionTLS12">TLS 1.2</option>
+                                            <option value="VersionTLS13">TLS 1.3</option>
+                                        </select>
+                                        <select name="tcpStMaxVersion" id="tcpStMaxVersion" class="input-field text-sm" aria-label="{{t "Max TLS Version"}}" disabled>
+                                            <option value="">{{t "Max: default"}}</option>
+                                            <option value="VersionTLS10">TLS 1.0</option>
+                                            <option value="VersionTLS11">TLS 1.1</option>
+                                            <option value="VersionTLS12">TLS 1.2</option>
+                                            <option value="VersionTLS13">TLS 1.3</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label style="margin:0">{{t "Backend cipher suites %(one_per_line)s" "one_per_line" (tag "span" (t "(one per line)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                        <span class="tm-info-btn" data-tip="{{t "Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik defaults. Adds cipherSuites via a named serversTransport."}}"><i class="ph-bold ph-info"></i></span>
+                                    </div>
+                                    <textarea name="tcpStCipherSuites" id="tcpStCipherSuites" class="input-field font-mono text-xs" rows="2" placeholder="TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384" spellcheck="false" style="resize:vertical" disabled></textarea>
+                                </div>
+                                <div id="tcpBackendCurves" style="display:none" data-gate="3.7.22">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label style="margin:0">{{t "Backend curve preferences %(one_per_line)s" "one_per_line" (tag "span" (t "(one per line)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                        <span class="tm-info-btn" data-tip="{{t "Traefik 3.7.22+ or 3.8.2+. The key exchanges Traefik offers the backend, e.g. X25519MLKEM768. Adds curvePreferences via a named serversTransport."}}"><i class="ph-bold ph-info"></i></span>
+                                    </div>
+                                    <textarea name="tcpStCurvePreferences" id="tcpStCurvePreferences" class="input-field font-mono text-xs" rows="2" placeholder="X25519MLKEM768&#10;X25519" spellcheck="false" style="resize:vertical" disabled></textarea>
+                                    <div class="pq-bar" data-pq-min="tcpStMinVersion" data-pq-max="tcpStMaxVersion" data-pq-curves="tcpStCurvePreferences" data-pq-who="backends"></div>
+                                </div>
+                            </div>
+                            <p id="tcpTransportFilesNote" class="text-xs" style="display:none;color:var(--muted)"><i class="ph-bold ph-info"></i> {{t "This transport also has client certificates, CA files or SPIFFE set outside Traefik Manager. They are kept."}}</p>
+                        </div>
+                    </div>
+                    </div>
+                    <div id="tcpPanelTimeouts" class="route-tab-panel route-tab-off" role="tabpanel" aria-labelledby="tcpTabTimeouts">
+                        <div class="flex items-center justify-between mb-1">
+                            <label style="margin:0">{{t "Backend timeouts %(optional)s" "optional" (tag "span" (t "(optional)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                            <span class="tm-info-btn" data-tip="{{t "Dial timeout: how long Traefik waits to connect, default 30s, 0 means none. Keep-alive: interval between keep-alive probes, default 15s. Termination delay: how long a half-closed connection is kept, default 100ms, a negative value means no deadline. Adds them via a named serversTransport."}}"><i class="ph-bold ph-info"></i></span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <input type="text" name="tcpDialTimeout" id="tcpDialTimeout" class="input-field text-sm" placeholder="{{t "dial, e.g. 30s"}}" aria-label="{{t "Dial timeout"}}">
+                            <input type="text" name="tcpDialKeepAlive" id="tcpDialKeepAlive" class="input-field text-sm" placeholder="{{t "keep-alive, e.g. 15s"}}" aria-label="{{t "Keep-alive interval"}}">
+                            <input type="text" name="tcpTerminationDelay" id="tcpTerminationDelay" class="input-field text-sm" placeholder="{{t "termination, e.g. 100ms"}}" aria-label="{{t "Termination delay"}}">
+                        </div>
+                    </div>
+                    <div id="tcpPanelProxy" class="route-tab-panel route-tab-off" role="tabpanel" aria-labelledby="tcpTabProxy">
+                        <div class="flex items-center justify-between mb-1">
+                            <label style="margin:0">{{t "Send PROXY protocol to the backend"}}</label>
+                            <span class="tm-info-btn" data-tip="{{t "Traefik sends the client address to the backend in a PROXY protocol header. The backend must expect it, or connections fail. Adds proxyProtocol via a named serversTransport."}}"><i class="ph-bold ph-info"></i></span>
+                        </div>
+                        <select name="tcpProxyProtocol" id="tcpProxyProtocol" class="input-field text-sm">
+                            <option value="">{{t "Off"}}</option>
+                            <option value="1">{{t "Version 1"}}</option>
+                            <option value="2">{{t "Version 2"}}</option>
+                        </select>
+                    </div>
+                    </div>
+                </div>
+
+                <div id="udpSection" class="protocol-section space-y-4">
+                    <div class="flex gap-2 mb-3">
+                        <button type="button" id="udpSvcModeManualBtn" onclick="setServiceRefMode('udp', false)" class="proto-btn active-udp" style="padding:4px 12px;font-size:11px;border-radius:6px">{{t "Build backends"}}</button>
+                        <button type="button" id="udpSvcModeRefBtn" onclick="setServiceRefMode('udp', true)" class="proto-btn" style="padding:4px 12px;font-size:11px;border-radius:6px">{{t "Use a service"}}</button>
+                    </div>
+                    <div id="udpRefBackend" style="display:none">
+                        <label>{{t "Backend service"}}</label>
+                        <select id="serviceRefUdp" class="input-field" onchange="_updateRefTarget('udp')"></select>
+                        <div id="udpRefTarget" class="text-xs mt-1" style="color:var(--muted);font-family:monospace;display:none"></div>
+                        <div id="udpRefLive" class="flex items-center justify-between gap-2 mt-1" style="display:none">
+                            <span id="udpRefLiveText" class="text-xs" style="color:var(--muted);font-family:monospace;word-break:break-all"></span>
+                            <button type="button" onclick="_useAnotherPort('udp')" class="btn-secondary text-xs" style="height:24px;padding:0 8px;flex-shrink:0"><i class="ph-bold ph-arrows-left-right text-xs"></i> {{t "Use another port"}}</button>
+                        </div>
+                        <p class="text-xs mt-1" style="color:var(--muted)">{{t "This route will reference the selected service. Backends, sticky sessions and health checks are managed where the service is defined."}}</p>
+                    </div>
+                    <div id="udpTargetGrid" class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label>{{t "Target IP / Host"}}</label>
+                            <input type="text" name="targetIp" id="targetIpUdp" class="input-field" placeholder="10.0.0.10">
+                        </div>
+                        <div>
+                            <label>{{tp "setting" "Port"}}</label>
+                            <input type="text" name="targetPort" id="targetPortUdp" class="input-field" placeholder="53">
+                        </div>
+                    </div>
+                    <div id="udpBackendRows"></div>
+                    <p id="udpPortShortcutHint" class="text-xs mt-1" style="display:none;color:var(--yellow);word-break:break-word"><i class="ph-bold ph-warning"></i> {{t "This IP changes when the container is recreated. Use the container name if Traefik shares a Docker network with it, or set the label %(label)s on the container instead." "label" (tag "code" "" "id" "udpPortShortcutLabel" "class_" "font-mono")}}</p>
+                    <div id="udpBackendsFoot" class="flex items-center justify-between mt-1">
+                        <p class="text-xs" style="color:var(--muted)">{{t "Add more backends to load-balance across several servers."}}</p>
+                        <button type="button" onclick="addBackendRow('udp')" class="btn-secondary text-xs" style="height:24px;padding:0 8px"><i class="ph-bold ph-plus text-xs"></i> {{t "Add backend"}}</button>
+                    </div>
+                    <input type="hidden" name="backendsJsonUdp" id="backendsJsonUdp">
+                    <div>
+                        <label>{{t "Entry Point"}}</label>
+                        <input type="hidden" name="udpEntryPoint" id="entryPointsUdp">
+                        <div id="udpEntrypointChips" class="flex flex-wrap gap-1.5 p-2 rounded-lg" style="background:var(--input-bg);border:1px solid var(--border);min-height:38px"></div>
+                    </div>
+                    <div class="rounded-md p-3 text-xs" style="background:rgba(240,136,62,0.08);border:1px solid rgba(240,136,62,0.25);color:#d29922">
+                        <i class="ph-bold ph-info"></i> {{t "UDP routers don't support rules. Traffic is routed by entry point only."}}
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-panel-foot flex justify-end gap-2 px-6 py-4">
+                <button type="button" onclick="closeModal()" class="btn-secondary">{{tp "button" "Cancel"}}</button>
+                <button type="submit" class="btn-primary">{{t "Save Route"}}</button>
+            </div>
+        </form>
+</div>{{end}}

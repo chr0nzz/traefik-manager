@@ -1,0 +1,1 @@
+[{"entryPoints":["postgres"],"service":"db-service","rule":"HostSNI(`db.example.com`)","tls":{"passthrough":true},"status":"enabled","using":["postgres"],"name":"db@file","provider":"file"}]

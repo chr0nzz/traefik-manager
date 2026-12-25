@@ -1,64 +1,20 @@
-# Git
-.git
-.gitignore
-
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-.env
-.venv
-env/
-venv/
-build/
-dist/
-images/
-docs/
-build.sh
-
-# Tests / tooling
-tests/
-pytest.ini
-requirements-dev.txt
-.pytest_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-ruff.toml
-Makefile
-scripts/
-# ...except the asset fetcher and its checksums, which the image build runs, and the entrypoint it ships.
+*
+!go.mod
+!go.sum
+!third_party
+!cmd/traefik-manager
+!internal
+!static
+!locale
+!scripts/docker-entrypoint.sh
 !scripts/fetch-asset.sh
 !scripts/vendor-assets.sha256
-!scripts/docker-entrypoint.sh
-
-# Docker
-docker-compose.yml
-Dockerfile
-manager.yml
-mkdocs.yml
-
-# Node
-node_modules/
-package.json
-package-lock.json
-
-# Unraid
-unraid/
-
-# Metadata
-.DS_Store
-Thumbs.db
-README.md
-LICENSE
-
-.openclaw/
-.openclaw-cli-images/
-.claude/
-.codex/
-.agents/
-AGENTS.md
-CLAUDE.md
-GEMINI.md
-logs/
-media/
+!scripts/image
+internal/**/*_test.go
+internal/**/testdata
+internal/**/*.md
+static/vendor
+static/css/tailwind.css
+**/*.mo
+**/__pycache__
+**/.DS_Store

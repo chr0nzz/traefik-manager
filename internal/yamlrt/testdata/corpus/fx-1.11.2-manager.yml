@@ -1,0 +1,100 @@
+domains:
+  - example.com
+cert_resolver: letsencrypt
+traefik_api_url: http://traefik:8080
+auth_enabled: true
+auth_external_ack: false
+password_hash: $2b$12$Hf1LiznpO24oliOCtapiie6fC26GKAQhmL8UPebUKB78j4TXvbto2
+visible_tabs:
+  dashboard: false
+  routemap: false
+  docker: false
+  kubernetes: false
+  swarm: false
+  nomad: false
+  ecs: false
+  consulcatalog: false
+  redis: false
+  etcd: false
+  consul: false
+  zookeeper: false
+  http_provider: false
+  file_external: false
+  certs: false
+  tls: false
+  crowdsec: false
+  plugins: false
+  logs: false
+  static: false
+must_change_password: false
+setup_password_reset: false
+setup_complete: true
+otp_secret: gAAAAABrJp7jHK4uY7CmsZRLdECPEPpN3W2hzAG4GpEVmilW8Fpx-gmpGQB9SelUIrQKQnEYC1zLqlqeruvqREmkopYClCI7FZdZM8UCWKldhVMTK6_OyFE17KSNHYVmTgd-jW6G2ypb
+otp_enabled: true
+disabled_routes:
+  app:
+    protocol: http
+    router:
+      rule: Host(`app.example.com`)
+      entryPoints:
+        - websecure
+      service: app-service
+      tls:
+        certResolver: letsencrypt
+    service:
+      loadBalancer:
+        servers:
+          - url: http://10.0.0.11:3000
+    configFile: ''
+    serviceConfigFile: ''
+managed_middlewares: {}
+api_keys:
+  - name: fixture
+    hash: sha256:8c0d399b167ffd2f5f5ac6457a1f01d190edf1c1b7ef848cbeed945256dcf4fa
+    preview: A0M81s86...a2uc
+    created_at: 2026-12-19 15:12
+api_key_enabled: true
+self_route:
+  domain: ''
+  service_url: ''
+  router_name: traefik-manager
+  entry_point: ''
+acme_json_path: ''
+access_log_path: ''
+static_config_path: ''
+oidc_enabled: false
+oidc_provider_url: ''
+oidc_client_id: ''
+oidc_client_secret: ''
+oidc_display_name: OIDC
+oidc_allowed_emails: ''
+oidc_allowed_groups: ''
+oidc_allow_any_authenticated: false
+oidc_auto_login: false
+default_theme: dark
+ui_prefs: {}
+geoip_enabled: false
+geoip_db_path: ''
+oidc_groups_claim: groups
+webhook_url: http://10.0.0.60/legacy
+webhook_type: generic
+webhook_username: ''
+webhook_password: ''
+crowdsec_lapi_url: ''
+crowdsec_api_key: ''
+crowdsec_machine_id: ''
+crowdsec_machine_password: ''
+crowdsec_client_cert: ''
+crowdsec_client_key: ''
+crowdsec_ca_cert: ''
+traefik_api_user: ''
+traefik_api_password: ''
+git_backup_enabled: false
+git_backup_repo: ''
+git_backup_branch: main
+git_backup_username: ''
+git_backup_token: ''
+git_backup_commit_message: 'traefik-manager: {action} at {timestamp}'
+git_backup_auto_push: true
+agent_api_rate_limit: 30
+backup_keep_count: 0

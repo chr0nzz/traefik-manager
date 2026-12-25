@@ -1,0 +1,13 @@
+http:
+    routers:
+        web:
+            entryPoints:
+            - web
+            - websecure
+            rule: Host(`x`)
+    services:
+            svc:
+                    loadBalancer:
+                        servers:
+                        -   url: http://a
+                        -   url: http://b

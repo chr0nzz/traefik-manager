@@ -149,7 +149,7 @@ async function loadGitStatus() {
         if (!line) return;
         if (data.last_sha) {
             line.style.display = '';
-            line.innerHTML = `<i class="ph-bold ph-check-circle" style="color:var(--green)"></i> ${th('Last push: {span} · {last_push}', { span: tmHtml(`<span class="font-mono">${data.last_sha}</span>`), last_push: tmHtml(data.last_push || '') })}`;
+            line.innerHTML = `<i class="ph-bold ph-check-circle" style="color:var(--green)"></i> ${th('Last push: {span} · {last_push}', { span: tmHtml(`<span class="font-mono">${_esc(data.last_sha)}</span>`), last_push: data.last_push || '' })}`;
         } else {
             line.style.display = 'none';
         }
@@ -175,10 +175,10 @@ async function loadGitCommits() {
             <div class="sc-set">
                 <div class="sc-set-l">
                     <div class="flex items-center gap-1.5">
-                        <span class="font-mono text-xs px-1.5 py-0.5 rounded" style="background:var(--input-bg);color:var(--muted);flex-shrink:0;">${c.sha_short}</span>
+                        <span class="font-mono text-xs px-1.5 py-0.5 rounded" style="background:var(--input-bg);color:var(--muted);flex-shrink:0;">${_esc(c.sha_short)}</span>
                         <span class="sc-set-n truncate">${_esc(c.message)}</span>
                     </div>
-                    <div class="sc-set-d">${c.timestamp}</div>
+                    <div class="sc-set-d">${_esc(c.timestamp)}</div>
                 </div>
                 <div class="sc-set-v">
                     <button onclick="gitViewDiff(${_jsArg(c.sha)})" class="btn-secondary text-xs py-1 px-2" title="${th('View diff')}">
@@ -254,6 +254,19 @@ async function gitTestConnection() {
     }
 }
 
+function _gitByAgent() {
+    return typeof _activeAgent !== 'undefined' && !!_activeAgent && !_activeAgent.git_host_backup;
+}
+
+function _gitLeftOut(data, restored) {
+    const missed = Array.isArray(data.unreadable) ? data.unreadable.map(u => u.error || u.name) : [];
+    const names  = Array.isArray(data.skipped) ? data.skipped : [];
+    if (restored && _gitByAgent() && names.length) {
+        return [t('These files were not restored, because the agent does not have them or they are empty: {files}', { files: names.join(', ') })];
+    }
+    return (data.warning ? String(data.warning).split('\n') : []).concat(missed);
+}
+
 async function gitPushNow() {
     const btn = document.getElementById('gitPushBtn');
     if (btn) { btn.disabled = true; btn.innerHTML = `<i class="ph-light ph-spinner-gap animate-spin text-xs"></i> ${thc('label', 'Pushing…')}`; }
@@ -268,7 +281,9 @@ async function gitPushNow() {
         if (!res.ok) { showToast(await _errText(res, t('Push failed')), 'error'); return; }
         const data = await res.json();
         if (data.ok) {
+            const left = _gitLeftOut(data, false);
             showToast(t('Pushed successfully'), 'success');
+            if (left.length) _notice(t('Git backup'), t('Pushed, but some files were left out.'), left);
             if (msgEl) msgEl.value = '';
             loadGitStatus();
             loadGitCommits();
@@ -314,9 +329,11 @@ async function gitRestoreCommit(sha, shaShort) {
         if (!res.ok) { showToast(await _errText(res, t('Restore failed')), 'error'); return; }
         const data = await res.json();
         if (data.ok) {
+            const left = _gitLeftOut(data, true);
             showToast(t('Restored successfully'), 'success');
             closeSettingsModal();
-            setTimeout(() => location.reload(), 1500);
+            if (left.length) await _notice(t('Git Restore'), t('Restored, but check these files.'), left);
+            setTimeout(() => location.reload(), left.length ? 0 : 1500);
         } else {
             showToast(t('Restore failed: {error}', { error: data.error || data.message || t('the server did not say why') }), 'error');
         }
@@ -527,7 +544,7 @@ function switchSettingsPanel(id, btn) {
     if (id === 'about') _loadAboutAgentInfo();
     if (id === 'notifications') { loadChannelsList(); renderBrowserNotifs(); }
     if (window.innerWidth < 640) {
-        const titles = {connection:'Connection',routes:t('Route Monitoring'),system:t('System Monitoring'),auth:'Authentication',backups:'Backups',ui:'Interface',notifications:'Notifications',about:'About','agent-keys':t('API Keys'),static:t('Static Config')};
+        const titles = {connection:tc('button', 'Connection'),routes:t('Route Monitoring'),system:t('System Monitoring'),auth:tc('button', 'Authentication'),backups:tc('button', 'Backups'),ui:tc('button', 'Interface'),notifications:tc('button', 'Notifications'),about:tc('button', 'About'),'agent-keys':t('API Keys'),static:t('Static Config')};
         document.getElementById('settingsModalTitle').textContent = titles[id] || tc('label', 'Settings');
         document.getElementById('settingsGearIcon').style.display = 'none';
         document.getElementById('settingsMobileRoot').style.display = 'none';
@@ -938,13 +955,13 @@ function _channelById(id) {
 function _renderChannelChips() {
     const cats = document.getElementById('chCategories');
     if (cats) cats.innerHTML = Object.keys(CHANNEL_CATEGORY_LABELS).map(c =>
-        `<button type="button" class="agent-chip${_chCats.includes(c) ? ' active' : ''}" onclick="toggleChannelCategory(${_jsArg(c)})">${CHANNEL_CATEGORY_LABELS[c]}</button>`).join('');
+        `<button type="button" class="agent-chip${_chCats.includes(c) ? ' active' : ''}" onclick="toggleChannelCategory(${_jsArg(c)})">${_esc(CHANNEL_CATEGORY_LABELS[c])}</button>`).join('');
     const sev = document.getElementById('chSeverity');
     if (sev) sev.innerHTML = Object.keys(CHANNEL_SEVERITY_LABELS).map(s =>
-        `<button type="button" class="agent-chip${_chSeverity === s ? ' active' : ''}" onclick="selectChannelSeverity(${_jsArg(s)})">${CHANNEL_SEVERITY_LABELS[s]}</button>`).join('');
+        `<button type="button" class="agent-chip${_chSeverity === s ? ' active' : ''}" onclick="selectChannelSeverity(${_jsArg(s)})">${_esc(CHANNEL_SEVERITY_LABELS[s])}</button>`).join('');
     const dig = document.getElementById('chDigest');
     if (dig) dig.innerHTML = Object.keys(CHANNEL_DIGEST_LABELS).map(d =>
-        `<button type="button" class="agent-chip${_chDigest === d ? ' active' : ''}" onclick="selectChannelDigest(${_jsArg(d)})">${CHANNEL_DIGEST_LABELS[d]}</button>`).join('');
+        `<button type="button" class="agent-chip${_chDigest === d ? ' active' : ''}" onclick="selectChannelDigest(${_jsArg(d)})">${_esc(CHANNEL_DIGEST_LABELS[d])}</button>`).join('');
 }
 
 function toggleChannelCategory(cat) {
@@ -1219,7 +1236,7 @@ function renderBrowserNotifs() {
     if (fld) fld.style.display = on ? '' : 'none';
     const sev = document.getElementById('browserNotifSeverity');
     if (sev) sev.innerHTML = Object.keys(BROWSER_NOTIF_SEVERITY_LABELS).map(s =>
-        `<button type="button" class="agent-chip${browserNotifSeverity() === s ? ' active' : ''}" onclick="selectBrowserNotifSeverity(${_jsArg(s)})">${BROWSER_NOTIF_SEVERITY_LABELS[s]}</button>`).join('');
+        `<button type="button" class="agent-chip${browserNotifSeverity() === s ? ' active' : ''}" onclick="selectBrowserNotifSeverity(${_jsArg(s)})">${_esc(BROWSER_NOTIF_SEVERITY_LABELS[s])}</button>`).join('');
     if (!support.ok) { _browserNotifNote(BROWSER_NOTIF_NOTES[support.reason], 'var(--yellow)'); return; }
     if (Notification.permission === 'denied') { _browserNotifNote(BROWSER_NOTIF_NOTES.denied, 'var(--yellow)'); return; }
     _browserNotifNote('');
@@ -1895,11 +1912,6 @@ function _applyApiLinkVisibility() {
 }
 
 function renderReleaseNotes(md) {
-    function esc(s) {
-        return String(s == null ? '' : s)
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
     function safeUrl(u) {
         try {
             const parsed = new URL(u, window.location.origin);
@@ -1910,13 +1922,13 @@ function renderReleaseNotes(md) {
         }
     }
     function inline(s) {
-        return esc(s)
+        return _esc(s)
             .replace(/\*\*(.+?)\*\*/g, '<strong style="color:var(--text)">$1</strong>')
             .replace(/`([^`]+)`/g, '<code style="background:var(--border);padding:1px 5px;border-radius:3px;font-size:11px;font-family:monospace">$1</code>')
             .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, (m, text, url) => {
                 const href = safeUrl(url.replace(/&amp;/g, '&'));
                 return href
-                    ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);text-decoration:none">${text}</a>`
+                    ? `<a href="${_esc(href)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);text-decoration:none">${text}</a>`
                     : text;
             });
     }
@@ -1969,7 +1981,7 @@ function renderReleaseNotes(md) {
             const body = (key ? quote.slice(1) : quote).filter(l => l.trim()).map(inline).join('<br>');
             const head = key
                 ? `<div style="font-weight:700;color:${col};display:flex;align-items:center;gap:5px;margin-bottom:3px">`
-                    + `<i class="ph-bold ${ALERTS[key][1]}"></i>${key.charAt(0)}${key.slice(1).toLowerCase()}</div>`
+                    + `<i class="ph-bold ${ALERTS[key][1]}"></i>${_esc(key.charAt(0) + key.slice(1).toLowerCase())}</div>`
                 : '';
             html += `<div style="margin:8px 0;padding:7px 10px;border-inline-start:3px solid ${col};`
                 + `background:color-mix(in srgb, ${col} 8%, transparent);border-start-start-radius:0; border-start-end-radius:4px; border-end-end-radius:4px; border-end-start-radius:0;`
@@ -2173,7 +2185,8 @@ async function otpToggleFlow() {
         return;
     }
     try {
-        const res  = await fetch('/api/auth/otp/setup', { method: 'POST', headers: _csrfHeaders() });
+        const res  = await tmConfirmedFetch('/api/auth/otp/setup', { method: 'POST', headers: _csrfHeaders() });
+        if (!res) return;
         if (!res.ok) { showToast(await _errText(res, t('Failed to start 2FA setup')), 'error'); return; }
         const data = await res.json();
         if (data.error) { showToast(data.error, 'error'); return; }
@@ -2250,6 +2263,7 @@ async function loadOidcStatus() {
         set(['oidcAllowedGroups', data.oidc_allowed_groups]);
         set(['oidcGroupsClaim', data.oidc_groups_claim]);
         const _anyEl = document.getElementById('oidcAllowAny'); if (_anyEl) _anyEl.checked = !!data.oidc_allow_any_authenticated;
+        const _httpEl = document.getElementById('oidcAllowHttp'); if (_httpEl) _httpEl.checked = !!data.oidc_allow_http;
         const _autoEl = document.getElementById('oidcAutoLogin'); if (_autoEl) _autoEl.checked = !!data.oidc_auto_login;
         document.getElementById('oidcClientSecret') && (document.getElementById('oidcClientSecret').value = '');
         const secretLabel = document.getElementById('oidcSecretSetLabel');
@@ -2270,11 +2284,12 @@ async function oidcToggleEnabled() {
     const gc    = document.getElementById('oidcGroupsClaim')?.value.trim() || 'groups';
     const any   = document.getElementById('oidcAllowAny')?.checked || false;
     const auto  = document.getElementById('oidcAutoLogin')?.checked || false;
+    const http  = document.getElementById('oidcAllowHttp')?.checked || false;
     try {
         const res = await tmConfirmedFetch('/api/auth/oidc', {
             method: 'POST',
             headers: {'Content-Type': 'application/json', 'X-CSRF-Token': _csrfHeaders()['X-CSRF-Token']},
-            body: JSON.stringify({ oidc_enabled: !isOn, oidc_provider_url: url, oidc_client_id: id, oidc_client_secret: sec, oidc_display_name: disp, oidc_allowed_emails: ae, oidc_allowed_groups: ag, oidc_groups_claim: gc, oidc_allow_any_authenticated: any, oidc_auto_login: auto })
+            body: JSON.stringify({ oidc_enabled: !isOn, oidc_provider_url: url, oidc_client_id: id, oidc_client_secret: sec, oidc_display_name: disp, oidc_allowed_emails: ae, oidc_allowed_groups: ag, oidc_groups_claim: gc, oidc_allow_any_authenticated: any, oidc_auto_login: auto, oidc_allow_http: http })
         });
         if (!res) return;
         if (!res.ok) { showToast(await _errText(res, t('Failed to update OIDC')), 'error'); return; }
@@ -2303,13 +2318,14 @@ async function saveOidcConfig() {
     const gc   = document.getElementById('oidcGroupsClaim')?.value.trim() || 'groups';
     const any  = document.getElementById('oidcAllowAny')?.checked || false;
     const auto = document.getElementById('oidcAutoLogin')?.checked || false;
+    const http = document.getElementById('oidcAllowHttp')?.checked || false;
     const label = document.getElementById('oidcStatusLabel');
     const isOn  = !!label && label.dataset.state === 'on';
     try {
         const res = await tmConfirmedFetch('/api/auth/oidc', {
             method: 'POST',
             headers: {'Content-Type': 'application/json', 'X-CSRF-Token': _csrfHeaders()['X-CSRF-Token']},
-            body: JSON.stringify({ oidc_enabled: isOn, oidc_provider_url: url, oidc_client_id: id, oidc_client_secret: sec, oidc_display_name: disp, oidc_allowed_emails: ae, oidc_allowed_groups: ag, oidc_groups_claim: gc, oidc_allow_any_authenticated: any, oidc_auto_login: auto })
+            body: JSON.stringify({ oidc_enabled: isOn, oidc_provider_url: url, oidc_client_id: id, oidc_client_secret: sec, oidc_display_name: disp, oidc_allowed_emails: ae, oidc_allowed_groups: ag, oidc_groups_claim: gc, oidc_allow_any_authenticated: any, oidc_auto_login: auto, oidc_allow_http: http })
         });
         if (!res) return;
         if (!res.ok) { showToast(await _errText(res, t('Failed to save OIDC config')), 'error'); return; }
@@ -2334,7 +2350,7 @@ async function testOidcProvider() {
         const res  = await fetch('/api/auth/oidc/test', {
             method: 'POST',
             headers: {'Content-Type': 'application/json', 'X-CSRF-Token': _csrfHeaders()['X-CSRF-Token']},
-            body: JSON.stringify({ provider_url: url })
+            body: JSON.stringify({ provider_url: url, allow_http: document.getElementById('oidcAllowHttp')?.checked || false })
         });
         const data = await res.json();
         if (result) {
@@ -2382,10 +2398,10 @@ async function loadAgentsList() {
             return;
         }
         body.innerHTML = agents.map(a => `
-            <div class="sc-set" data-agent-id="${a.id}">
+            <div class="sc-set" data-agent-id="${_esc(a.id)}">
                 <div class="sc-set-l">
                     <div class="flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full flex-shrink-0" id="agent-dot-${a.id}" style="background:var(--muted)"></span>
+                        <span class="w-2 h-2 rounded-full flex-shrink-0" id="agent-dot-${_esc(a.id)}" style="background:var(--muted)"></span>
                         <span class="agent-name-label sc-set-n truncate">${_esc(a.name)}</span>
                     </div>
                     <div class="flex items-center gap-1">
@@ -2496,7 +2512,7 @@ async function createAgentKey() {
 
 function copyNewAgentKey() {
     const val = document.getElementById('agentKeyNewValue').textContent;
-    navigator.clipboard.writeText(val).then(() => showToast(t('Key copied'), 'success')).catch(() => {});
+    _writeClipboard(val).then(() => showToast(t('Key copied'), 'success')).catch(_copyFailed);
 }
 
 async function deleteAgentKey(agentId, keyId, keyName) {
@@ -2589,7 +2605,7 @@ async function createActiveAgentKey() {
 
 function copyActiveAgentKey() {
     const val = document.getElementById('activeAgentKeyNewValue').textContent;
-    navigator.clipboard.writeText(val).then(() => showToast(t('Key copied'), 'success')).catch(() => {});
+    _writeClipboard(val).then(() => showToast(t('Key copied'), 'success')).catch(_copyFailed);
 }
 
 async function deleteActiveAgentKey(keyId, keyName) {
@@ -2990,13 +3006,9 @@ async function agentWizDone() {
 }
 
 function _agentCopy(text, okMsg) {
-    if (!navigator.clipboard || !navigator.clipboard.writeText) {
-        showToast(t('Copying needs HTTPS or localhost - select the text and copy it manually'), 'warning');
-        return;
-    }
-    navigator.clipboard.writeText(text || '')
+    _writeClipboard(text || '')
         .then(() => showToast(okMsg, 'success'))
-        .catch(() => showToast(t('Could not copy - select the text and copy it manually'), 'error'));
+        .catch(_copyFailed);
 }
 
 function copyAgentKey() {
@@ -3209,7 +3221,7 @@ function agentCfgChanged() {
     if (proxyName) compose += `\n    networks:\n      - ${proxyNet}`;
 
     if (proxyName) {
-        compose += `\n\n  ${proxyName}:\n    image: tecnativa/docker-socket-proxy:3.4@sha256:027f9fa5ee70be5836eeaa10ce889d7a83f34a8db16a7f412818b92997e0beab\n    restart: unless-stopped\n    environment:\n      ALLOW_RESTARTS: 1\n      POST: 1\n      CONTAINERS: 0\n      EVENTS: 0\n    volumes:\n      - /var/run/docker.sock:/var/run/docker.sock:ro\n    networks:\n      - ${proxyNet}`;
+        compose += `\n\n  ${proxyName}:\n    image: tecnativa/docker-socket-proxy:3.4@sha256:c515059ceacd2c91caae8c89476d2bdd16d5380cd87fd408dabc11a1ba106c78\n    restart: unless-stopped\n    environment:\n      ALLOW_RESTARTS: 1\n      POST: 1\n      CONTAINERS: 0\n      EVENTS: 0\n    volumes:\n      - /var/run/docker.sock:/var/run/docker.sock:ro\n    networks:\n      - ${proxyNet}`;
         if (proxyPort !== '2375') compose += `\n    expose:\n      - "${proxyPort}"`;
     }
 

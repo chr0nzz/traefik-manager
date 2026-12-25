@@ -1,0 +1,333 @@
+cases:
+  - name: index-session
+    method: GET
+    path: /
+    status: 200
+    v2:
+      why: "the other headers stay as in v1"
+      headers: {X-Frame-Options: DENY, X-Content-Type-Options: nosniff, Referrer-Policy: strict-origin-when-cross-origin, Cache-Control: "no-store, no-cache, must-revalidate"}
+  - name: index-anon-redirects
+    method: GET
+    path: /
+    as: anon
+    status: 302
+  - name: index-badkey-redirects
+    method: GET
+    path: /
+    as: badkey
+    status: 302
+
+  - name: api-docs
+    method: GET
+    path: /api
+    as: anon
+    status: 200
+  - name: openapi-yaml
+    method: GET
+    path: /openapi.yaml
+    as: anon
+    status: 200
+    body: skip
+  - name: manifest
+    method: GET
+    path: /static/manifest.json
+    as: anon
+    status: 200
+    body: json
+
+  - name: health-anon
+    method: GET
+    path: /api/health
+    as: anon
+    status: 200
+  - name: health-badkey
+    method: GET
+    path: /api/health
+    as: badkey
+    status: 200
+
+  - name: ping-self-host
+    method: GET
+    path: /api/ping?url=http://127.0.0.1/
+    status: 200
+  - name: ping-reachable
+    method: GET
+    path: /api/ping?url=http://1.1.1.1/
+    status: 200
+    ignore: [..latency_ms]
+  - name: ping-missing-url
+    method: GET
+    path: /api/ping
+    status: 400
+  - name: ping-bad-scheme
+    method: GET
+    path: /api/ping?url=ftp://example.com/
+    status: 400
+  - name: ping-metadata-ssrf
+    method: GET
+    path: /api/ping?url=http://169.254.169.254/latest/meta-data/
+    status: 400
+  - name: ping-unresolvable-host
+    method: GET
+    path: /api/ping?url=https://unreachable.example.com/
+    status: 400
+  - name: ping-external-unreachable
+    method: GET
+    path: /api/ping?url=http://9.9.9.9/
+    as: apikey
+    status: 200
+    ignore: [..latency_ms]
+  - name: ping-anon
+    method: GET
+    path: /api/ping?url=https://unreachable.example.com/
+    as: anon
+    status: 401
+  - name: ping-badkey
+    method: GET
+    path: /api/ping?url=https://unreachable.example.com/
+    as: badkey
+    status: 401
+
+  - name: router-names
+    method: GET
+    path: /api/manager/router-names
+    status: 200
+    unordered: ["$"]
+  - name: router-names-apikey
+    method: GET
+    path: /api/manager/router-names
+    as: apikey
+    status: 200
+    unordered: ["$"]
+  - name: router-names-unknown-server
+    method: GET
+    path: /api/manager/router-names?server=nope
+    status: 404
+  - name: router-names-anon
+    method: GET
+    path: /api/manager/router-names
+    as: anon
+    status: 401
+
+  - name: manager-version
+    method: GET
+    path: /api/manager/version
+    status: 200
+    ignore: [$.version]
+  - name: manager-version-badkey
+    method: GET
+    path: /api/manager/version
+    as: badkey
+    status: 401
+
+  - name: client-ip
+    method: GET
+    path: /api/diagnostics/client-ip
+    status: 200
+  - name: client-ip-forwarded
+    method: GET
+    path: /api/diagnostics/client-ip
+    as: apikey
+    headers:
+      X-Forwarded-For: 203.0.113.7, 10.1.2.3
+      X-Real-IP: 203.0.113.7
+      X-Forwarded-Proto: https
+      X-Forwarded-Host: tm.example.com
+    status: 200
+  - name: client-ip-badkey
+    method: GET
+    path: /api/diagnostics/client-ip
+    as: badkey
+    status: 401
+  - name: client-ip-odd-forwarded
+    method: GET
+    path: /api/diagnostics/client-ip
+    headers:
+      X-Forwarded-For: "unknown, 1.2.3.4:80, [::1], fe80::1%eth0, 100.64.0.1, 169.254.1.1, 8.8.8.8"
+    status: 200
+  - name: client-ip-anon
+    method: GET
+    path: /api/diagnostics/client-ip
+    as: anon
+    status: 401
+
+  - name: storage-status
+    method: GET
+    path: /api/storage/status
+    status: 200
+  - name: storage-status-anon
+    method: GET
+    path: /api/storage/status
+    as: anon
+    status: 401
+
+  - name: configs
+    method: GET
+    path: /api/configs
+    status: 200
+  - name: configs-apikey
+    method: GET
+    path: /api/configs
+    as: apikey
+    status: 200
+  - name: configs-badkey
+    method: GET
+    path: /api/configs
+    as: badkey
+    status: 401
+
+  - name: dashboard-config-empty
+    method: GET
+    path: /api/dashboard/config
+    status: 200
+  - name: dashboard-config-save
+    method: POST
+    path: /api/dashboard/config
+    json:
+      custom_groups:
+        - name: Media
+          icon: film
+          routes: [app]
+      route_overrides:
+        app:
+          group: Media
+          url: https://app.example.com/home
+        api:
+          url: javascript:alert(1)
+          name: API
+    status: 200
+    files: [config/dashboard.yml]
+  - name: dashboard-config-read-back
+    method: GET
+    path: /api/dashboard/config
+    status: 200
+  - name: dashboard-config-save-server-scope
+    method: POST
+    path: /api/dashboard/config
+    as: apikey
+    write:
+      config/agents.yml: '{"agents": [{"id": "agent-one", "name": "one", "url": "http://10.0.0.9:8090", "api_key": "k"}]}'
+    json:
+      server: agent-one
+      custom_groups: []
+      route_overrides:
+        db:
+          group: Data
+    status: 200
+    files: [config/dashboard.yml]
+  - name: dashboard-config-read-server-scope
+    method: GET
+    path: /api/dashboard/config?server=agent-one
+    status: 200
+  - name: dashboard-config-host-scope-unchanged
+    method: GET
+    path: /api/dashboard/config?server=host
+    status: 200
+  - name: dashboard-config-no-csrf
+    method: POST
+    path: /api/dashboard/config
+    csrf: false
+    json:
+      custom_groups: []
+      route_overrides: {}
+    status: 403
+    files: [config/dashboard.yml]
+  - name: dashboard-config-post-anon
+    method: POST
+    path: /api/dashboard/config
+    as: anon
+    json:
+      custom_groups: []
+    status: 401
+    files: [config/dashboard.yml]
+  - name: dashboard-config-post-badkey
+    method: POST
+    path: /api/dashboard/config
+    as: badkey
+    json:
+      custom_groups: []
+    status: 401
+    files: [config/dashboard.yml]
+  - name: dashboard-config-get-anon
+    method: GET
+    path: /api/dashboard/config
+    as: anon
+    status: 401
+
+  - name: dashboard-icon-hit
+    method: GET
+    path: /api/dashboard/icon/contract-icon
+    status: 200
+    body: skip
+  - name: dashboard-icon-hit-cached
+    method: GET
+    path: /api/dashboard/icon/Contract-Icon
+    status: 200
+    body: skip
+  - name: dashboard-icon-miss
+    method: GET
+    path: /api/dashboard/icon/notarealicon
+    status: 404
+  - name: dashboard-icon-miss-cached
+    method: GET
+    path: /api/dashboard/icon/notarealicon
+    status: 404
+  - name: dashboard-icon-traversal-stripped
+    method: GET
+    path: /api/dashboard/icon/..%2F..%2Fmanager
+    status: 404
+  - name: dashboard-icon-only-symbols
+    method: GET
+    path: /api/dashboard/icon/%2E%2E
+    status: 404
+  - name: dashboard-icon-badkey
+    method: GET
+    path: /api/dashboard/icon/plex
+    as: badkey
+    status: 401
+  - name: dashboard-icon-not-modified
+    method: GET
+    path: /api/dashboard/icon/contract-icon
+    headers: {If-None-Match: "*"}
+    status: 304
+    body: skip
+  - name: dashboard-icon-range
+    method: GET
+    path: /api/dashboard/icon/contract-icon
+    headers: {Range: "bytes=0-3"}
+    status: 206
+    body: skip
+  - name: dashboard-icon-bad-range
+    method: GET
+    path: /api/dashboard/icon/contract-icon
+    headers: {Range: "bytes=99999999-"}
+    status: 416
+  - name: api-docs-not-modified
+    method: GET
+    path: /api
+    as: anon
+    headers: {If-None-Match: "*"}
+    status: 304
+  - name: api-docs-range
+    method: GET
+    path: /api
+    as: anon
+    headers: {Range: "bytes=0-14"}
+    status: 206
+    body: text
+  - name: manager-version-anon
+    method: GET
+    path: /api/manager/version
+    as: anon
+    status: 401
+  - name: manager-version-apikey
+    method: GET
+    path: /api/manager/version
+    as: apikey
+    status: 200
+    ignore: [$.version]
+  - name: dashboard-icon-anon
+    method: GET
+    path: /api/dashboard/icon/plex
+    as: anon
+    status: 401

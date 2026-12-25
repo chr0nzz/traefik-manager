@@ -1,0 +1,57 @@
+[
+ {
+  "at": 5015,
+  "is": {
+   "caller": "fetch",
+   "path": "/save-middleware",
+   "request": "ag-unknown-new",
+   "setting": "s0@single"
+  },
+  "list": "cases",
+  "v2": {
+   "after_tree": {
+    "agents.yml": "644:agents:\n- {id: a1, name: edge, url: 'http://agent.test:9000/', api_key: agent-key-1}\n",
+    "dynamic.yml": "644:http:\n  routers:\n    web:\n      rule: Host(`w`)\n      service: web\n      middlewares:\n        - gzip\n        - \"limit\"\n        - gzip@docker\n    quoted: {rule: Host(`q`), service: web, middlewares: ['gzip', limit@file, \"hdr\"]}\n    only: {rule: Host(`o`), service: web, middlewares: [gzip]}\n    none: {rule: Host(`n`), service: web}\n    empty: {rule: Host(`e`), service: web, middlewares: []}\n  services:\n    web: {loadBalancer: {servers: [{url: 'http://w'}]}}\n  middlewares:\n    gzip:\n      compress: {}\n    limit: {rateLimit: {average: 5}}\n    'hdr':\n      headers: {customRequestHeaders: {X-A: \"b\"}}\n    unused: {stripPrefix: {prefixes: [/x]}}\n    guard: {basicAuth: {users: ['a:b']}}\ntcp:\n  routers:\n    db: {rule: HostSNI(`*`), service: db, middlewares: [conns]}\n  services:\n    db: {loadBalancer: {servers: [{address: 'x:1'}]}}\n  middlewares:\n    conns: {inFlightConn: {amount: 3}}\n    allow: {ipAllowList: {sourceRange: [10.0.0.0/8]}}\ntls:\n  options:\n    modern: {minVersion: VersionTLS13}\n"
+   },
+   "files": {},
+   "git_pushes": [],
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /save-middleware"
+    ]
+   ],
+   "resp_body": "{\"message\":\"Agent not found\",\"ok\":false}\n",
+   "status": 404
+  },
+  "why": "refused: Agent not found"
+ },
+ {
+  "at": 5016,
+  "is": {
+   "caller": "fetch",
+   "path": "/delete-middleware/unused",
+   "request": "ag-unknown-del",
+   "setting": "s0@single"
+  },
+  "list": "cases",
+  "v2": {
+   "after_tree": {
+    "agents.yml": "644:agents:\n- {id: a1, name: edge, url: 'http://agent.test:9000/', api_key: agent-key-1}\n",
+    "dynamic.yml": "644:http:\n  routers:\n    web:\n      rule: Host(`w`)\n      service: web\n      middlewares:\n        - gzip\n        - \"limit\"\n        - gzip@docker\n    quoted: {rule: Host(`q`), service: web, middlewares: ['gzip', limit@file, \"hdr\"]}\n    only: {rule: Host(`o`), service: web, middlewares: [gzip]}\n    none: {rule: Host(`n`), service: web}\n    empty: {rule: Host(`e`), service: web, middlewares: []}\n  services:\n    web: {loadBalancer: {servers: [{url: 'http://w'}]}}\n  middlewares:\n    gzip:\n      compress: {}\n    limit: {rateLimit: {average: 5}}\n    'hdr':\n      headers: {customRequestHeaders: {X-A: \"b\"}}\n    unused: {stripPrefix: {prefixes: [/x]}}\n    guard: {basicAuth: {users: ['a:b']}}\ntcp:\n  routers:\n    db: {rule: HostSNI(`*`), service: db, middlewares: [conns]}\n  services:\n    db: {loadBalancer: {servers: [{address: 'x:1'}]}}\n  middlewares:\n    conns: {inFlightConn: {amount: 3}}\n    allow: {ipAllowList: {sourceRange: [10.0.0.0/8]}}\ntls:\n  options:\n    modern: {minVersion: VersionTLS13}\n"
+   },
+   "files": {},
+   "git_pushes": [],
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /delete-middleware/unused"
+    ]
+   ],
+   "resp_body": "{\"message\":\"Agent not found\",\"ok\":false}\n",
+   "sent": [],
+   "status": 404
+  },
+  "why": "refused: Agent not found"
+ }
+]

@@ -1,0 +1,1 @@
+s104	session	left-relative	/api/static/available	the relative path means another file here: the recording ran in another folder

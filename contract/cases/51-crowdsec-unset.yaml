@@ -1,0 +1,20 @@
+cases:
+  - name: decisions not configured
+    method: GET
+    path: /api/crowdsec/decisions
+  - name: search not configured
+    method: GET
+    path: /api/crowdsec/decisions/search
+  - name: alerts not configured
+    method: GET
+    path: /api/crowdsec/alerts
+  - name: summary not configured
+    method: GET
+    path: /api/crowdsec/summary
+  - name: add not configured
+    method: POST
+    path: /api/crowdsec/decisions
+    json: {value: 203.0.113.50}
+  - name: delete not configured
+    method: DELETE
+    path: /api/crowdsec/decisions/101

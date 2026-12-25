@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-22 23:39-0500\n"
+"POT-Creation-Date: 2026-12-24 18:31-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United Kingdom) <https://hosted.weblate.org/projects/"
@@ -17,6 +17,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "Generated-By: Babel 2.18.0\n"
+
+msgid "\":\" and line breaks are not allowed in usernames and realms"
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format
@@ -79,6 +82,75 @@ msgstr ""
 
 #, python-format
 msgid ""
+"%(file)s cannot be edited here without a loss, so nothing was saved. Edit "
+"the file itself."
+msgstr ""
+
+#, python-format
+msgid "%(file)s cannot be edited here. Only .yml and .yaml config files can."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here: %(name)s is there twice, on line %(first)s "
+"and on line %(line)s. Remove one of them."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here: a second YAML document starts on line "
+"%(line)s."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here: it is not valid YAML. Line %(line)s: "
+"%(detail)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here: line %(line)s holds a character that YAML "
+"does not allow, or an unusual line break."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here: the template that starts on line %(line)s "
+"goes over more than one line."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(file)s cannot be read, so it is not known whether the name %(name)s is "
+"free. Fix that file first."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(file)s cannot be read. It is not a normal file, or its permissions do not "
+"allow it."
+msgstr ""
+
+#, python-format
+msgid "%(file)s cannot be read: %(error)s"
+msgstr ""
+
+#, python-format
+msgid "%(file)s cannot be written here: the file or its folder is read-only."
+msgstr ""
+
+#, python-format
+msgid "%(file)s cannot be written, nothing was restored"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(file)s changed on disk during the save, so nothing was written. Try again."
+msgstr ""
+
+#, python-format
+msgid ""
 "%(file)s changed on disk since this editor opened. Reopen it and make the "
 "change again."
 msgstr ""
@@ -97,12 +169,47 @@ msgstr ""
 
 #, python-format
 msgid ""
+"%(file)s could not be parsed, so nothing was saved. Fix the file first: it "
+"is not a map of sections"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(file)s could not be read by the agent, the backup keeps its last version"
+msgstr ""
+
+#, python-format
+msgid "%(file)s could not be written, so nothing was saved: %(detail)s"
+msgstr ""
+
+#, python-format
+msgid ""
 "%(file)s did not read back as valid JSON after writing, the previous copy "
 "was put back"
 msgstr ""
 
 #, python-format
 msgid "%(file)s does not hold a resolver map, nothing was changed"
+msgstr ""
+
+#, python-format
+msgid "%(file)s has a name that git cannot use"
+msgstr ""
+
+#, python-format
+msgid "%(file)s holds Traefik Manager's own settings, not Traefik config"
+msgstr ""
+
+#, python-format
+msgid "%(file)s is a certificate store"
+msgstr ""
+
+#, python-format
+msgid "%(file)s is a certificate store and cannot be edited as a config file."
+msgstr ""
+
+#, python-format
+msgid "%(file)s is excluded by the .gitignore of the backup repository"
 msgstr ""
 
 #, python-format
@@ -118,11 +225,34 @@ msgid "%(file)s is mounted read only, nothing was changed"
 msgstr ""
 
 #, python-format
+msgid "%(file)s is not a .yml, .yaml or .toml file"
+msgstr ""
+
+#, python-format
+msgid "%(file)s is not one of the config files, so nothing was saved."
+msgstr ""
+
+#, python-format
 msgid "%(file)s is not valid JSON, nothing was changed: %(detail)s"
 msgstr ""
 
 #, python-format
 msgid "%(file)s is not valid UTF-8, nothing was changed"
+msgstr ""
+
+#, python-format
+msgid "%(file)s is too large or too deeply nested to be edited here."
+msgstr ""
+
+#, python-format
+msgid "%(file)s was not changed: %(error)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(file)s was not used: the link %(link)s belongs to another user (id "
+"%(uid)s) and leads out of the config folder. Give the link to root or to the "
+"user the agent runs as, for example with chown -h."
 msgstr ""
 
 #, python-format
@@ -194,11 +324,94 @@ msgid "%(name)s cannot use itself as a backend"
 msgstr ""
 
 #, python-format
+msgid ""
+"%(name)s exists as an HTTP and as a TCP middleware. Send mwProtocol to pick "
+"one"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(name)s in %(file)s comes from an alias or a merge key on line %(line)s, so "
+"it cannot be edited here. Edit the file itself."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(name)s in manager.yml is not a map of entries, so nothing was saved. "
+"Correct it in manager.yml"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(name)s in manager.yml is not a map of entries. Correct it in manager.yml"
+msgstr ""
+
+#, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
 msgstr ""
 
 #, python-format
+msgid ""
+"%(name)s is defined in %(file)s. Confirm the change to save it for every "
+"route that uses it."
+msgstr ""
+
+#, python-format
+msgid "%(name)s is defined in several files: %(files)s. Pick one of them"
+msgstr ""
+
+#, python-format
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s is not part of a route and would be lost, so "
+"nothing was saved. Remove it here, or add it to the file itself."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s must be a map of entries, so nothing was saved."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s of %(file)s cannot be edited here without a loss "
+"somewhere else in the file, so nothing was saved. Edit the file itself."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s of %(file)s is not a plain map of entries, so it "
+"cannot be edited here. Edit the file itself."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s of %(file)s is written in one line with braces, "
+"next to a comment that would be lost. Write it as an indented list of "
+"entries, or edit the file itself."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(name)s was not found, and %(file)s could not be read to look for it. Fix "
+"that file first."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(name)s was not switched off: a disabled %(kept)s route with the same id is "
+"saved, and this %(live)s route would replace it. Delete or rename the "
+"disabled one first"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(name)s was not switched on: %(file)s already has a live %(proto)s route "
+"with that name, and switching this one on would replace it. Delete or rename "
+"the live one first"
 msgstr ""
 
 #, python-format
@@ -343,6 +556,16 @@ msgstr ""
 
 #, python-format
 msgid "%(provider)s routers found, the %(provider)s tab is now shown"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(saved)s was saved, but %(file)s could not be changed. Check that file by "
+"hand."
+msgstr ""
+
+#, python-format
+msgid "%(saved)s was saved, but %(file)s was not: %(detail)s"
 msgstr ""
 
 #, python-format
@@ -642,6 +865,10 @@ msgid "7 days"
 msgstr ""
 
 #, python-format
+msgid "A TLS profile named %(name)s already exists"
+msgstr ""
+
+#, python-format
 msgid ""
 "A backend host is required for %(protocol)s routes. Send targetIp (repeated "
 "per protocol, index %(index)s) or %(field)s."
@@ -677,6 +904,10 @@ msgid ""
 "A bouncer API key reads {v1_decisions} and nothing else. {ATK_MACHINE_NOTE}"
 msgstr ""
 
+#, python-format
+msgid "A certificate resolver named %(name)s already exists"
+msgstr ""
+
 msgid ""
 "A convenience list for the route form's host dropdown. It does not change "
 "your Traefik config, your TLS, or your routing - domains found in existing "
@@ -703,6 +934,10 @@ msgid "A label for the device this key belongs to."
 msgstr ""
 
 #, python-format
+msgid "A middleware named %(name)s already exists"
+msgstr ""
+
+#, python-format
 msgid ""
 "A middleware named '%(name)s' already exists and wasn't created by the route "
 "presets. Rename or remove it first, then re-save."
@@ -712,9 +947,20 @@ msgstr ""
 msgid "A name cannot contain any of these characters: %(chars)s"
 msgstr ""
 
+msgid "A number in this request is too large, so nothing was saved"
+msgstr ""
+
 msgid ""
 "A personal access token with write access to that one repository. Stored "
 "encrypted, and never shown again after setup."
+msgstr ""
+
+#, python-format
+msgid "A plugin named %(name)s already exists"
+msgstr ""
+
+#, python-format
+msgid "A provider named %(name)s already exists"
 msgstr ""
 
 #. Used in the browser
@@ -729,6 +975,12 @@ msgstr ""
 
 #, python-format
 msgid ""
+"A route named %(name)s already exists in %(file)s, so nothing was saved. "
+"Choose another name."
+msgstr ""
+
+#, python-format
+msgid ""
 "A secret was written to %(files)s in plain text. It has been encrypted in "
 "place and is no longer stored in the clear"
 msgstr ""
@@ -739,6 +991,9 @@ msgstr ""
 
 msgid ""
 "A temporary password was generated at startup - check your container logs."
+msgstr ""
+
+msgid "A value in this request has the wrong type, so nothing was saved"
 msgstr ""
 
 msgid ""
@@ -843,6 +1098,7 @@ msgstr ""
 msgid "AWS ECS"
 msgstr ""
 
+#. Used in the browser
 msgctxt "button"
 msgid "About"
 msgstr ""
@@ -1260,10 +1516,6 @@ msgstr ""
 msgid "Agent removed"
 msgstr ""
 
-#, python-format
-msgid "Agent static config is not valid YAML: %(error)s"
-msgstr ""
-
 msgid "Agent timed out"
 msgstr ""
 
@@ -1414,6 +1666,9 @@ msgstr ""
 msgid "Allow encoded slash"
 msgstr ""
 
+msgid "Allow unencrypted provider addresses"
+msgstr ""
+
 #, python-format
 msgid "Allowed CIDRs %(one_per_line)s"
 msgstr ""
@@ -1483,9 +1738,16 @@ msgid ""
 "it. Pick how you want to install it."
 msgstr ""
 
+#, python-format
+msgid "An entry point named %(name)s already exists"
+msgstr ""
+
 msgid ""
 "An overview of every router grouped by entry point, and a graph of how "
 "requests reach each service."
+msgstr ""
+
+msgid "Another change is being saved, so nothing was changed. Try again"
 msgstr ""
 
 msgid ""
@@ -1598,6 +1860,7 @@ msgstr ""
 msgid "Auth is %(auth_state)s"
 msgstr ""
 
+#. Used in the browser
 msgctxt "button"
 msgid "Authentication"
 msgstr ""
@@ -1838,7 +2101,7 @@ msgstr ""
 
 #. Used in the browser
 msgid ""
-"Backends without TLS 1.3 and a post-quantum key exchange are refused, so "
+"Backends without TLS 1.3 or a post-quantum key exchange are refused, so "
 "their routes stop working."
 msgstr ""
 
@@ -1921,6 +2184,7 @@ msgstr ""
 msgid "Backups"
 msgstr ""
 
+#. Used in the browser
 msgctxt "button"
 msgid "Backups"
 msgstr ""
@@ -2295,9 +2559,6 @@ msgstr ""
 msgid "Certificates and access logs"
 msgstr ""
 
-msgid "Certificates cannot be edited here"
-msgstr ""
-
 msgid "Certificates no router serves"
 msgstr ""
 
@@ -2385,6 +2646,9 @@ msgstr ""
 #. Used in the browser
 msgctxt "tooltip"
 msgid "Checking…"
+msgstr ""
+
+msgid "Choose a domain, or write a rule"
 msgstr ""
 
 #. Used in the browser
@@ -2572,9 +2836,8 @@ msgstr ""
 
 #. Used in the browser
 msgid ""
-"Clients without TLS 1.3 and a post-quantum key exchange can no longer "
-"connect to routes using this profile. Older browsers and devices may be "
-"locked out."
+"Clients without TLS 1.3 or a post-quantum key exchange can no longer connect "
+"to routes using this profile. Older browsers and devices may be locked out."
 msgstr ""
 
 #. Used in the browser
@@ -2758,6 +3021,7 @@ msgstr ""
 msgid "Connected. The agent is answering and can see Traefik."
 msgstr ""
 
+#. Used in the browser
 msgctxt "button"
 msgid "Connection"
 msgstr ""
@@ -2997,6 +3261,10 @@ msgid "Could not save the service"
 msgstr ""
 
 #. Used in the browser
+msgid "Could not save the setting"
+msgstr ""
+
+#. Used in the browser
 msgid "Could not sign out other sessions"
 msgstr ""
 
@@ -3162,6 +3430,13 @@ msgid ""
 msgstr ""
 
 msgid "CrowdSec not configured"
+msgstr ""
+
+#, python-format
+msgid ""
+"CrowdSec refused the credentials of this agent (HTTP %(status)s). To add and "
+"remove bans, set CROWDSEC_MACHINE_ID and CROWDSEC_MACHINE_PASSWORD on the "
+"agent, or a client certificate CrowdSec accepts for machines"
 msgstr ""
 
 #. Used in the browser
@@ -4398,6 +4673,10 @@ msgstr ""
 msgid "Every request that reached Traefik, read from the access log."
 msgstr ""
 
+#, python-format
+msgid "Every route without a TLS profile of its own uses %(name)s"
+msgstr ""
+
 msgid ""
 "Every save writes a timestamped copy of the config first, kept locally. Git "
 "backup adds an off-box copy with history, diffs and restore from any commit. "
@@ -4503,6 +4782,10 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "Failed to delete decision {id} (HTTP {status})"
+msgstr ""
+
+#, python-format
+msgid "Failed to delete decision: %(detail)s"
 msgstr ""
 
 #. Used in the browser
@@ -5061,6 +5344,7 @@ msgstr ""
 msgid "Git Restore"
 msgstr ""
 
+#. Used in the browser
 msgid "Git backup"
 msgstr ""
 
@@ -5162,6 +5446,10 @@ msgid "HSTS (Strict Transport Security)"
 msgstr ""
 
 msgid "HSTS (force HTTPS)"
+msgstr ""
+
+#, python-format
+msgid "HTTP %(status)s"
 msgstr ""
 
 #, python-format
@@ -5535,6 +5823,7 @@ msgstr ""
 msgid "Insufficient Storage"
 msgstr ""
 
+#. Used in the browser
 msgctxt "button"
 msgid "Interface"
 msgstr ""
@@ -5595,6 +5884,9 @@ msgstr ""
 
 #, python-format
 msgid "Invalid IP/CIDR: %(bad)s"
+msgstr ""
+
+msgid "Invalid JSON from the Traefik API"
 msgstr ""
 
 msgid "Invalid OIDC state. Please try again."
@@ -6303,6 +6595,10 @@ msgid "Middleware %(name)s deleted"
 msgstr ""
 
 #, python-format
+msgid "Middleware %(name)s not found"
+msgstr ""
+
+#, python-format
 msgid "Middleware %(name)s updated"
 msgstr ""
 
@@ -6799,6 +7095,9 @@ msgid ""
 "a password or OIDC in Settings - Authentication."
 msgstr ""
 
+msgid "No backup can be written to the backup folder, so nothing was saved."
+msgstr ""
+
 #. Used in the browser
 msgid "No backups yet"
 msgstr ""
@@ -6825,9 +7124,6 @@ msgstr ""
 msgid "No certificates match these filters"
 msgstr ""
 
-msgid "No changes"
-msgstr ""
-
 #. Used in the browser
 msgid "No changes in this commit"
 msgstr ""
@@ -6841,6 +7137,12 @@ msgid "No commits yet"
 msgstr ""
 
 msgid "No commits yet - push your first backup to see history"
+msgstr ""
+
+msgid ""
+"No config directory is configured, so there is no file to write the "
+"middleware to. Nothing was saved. Leave the middleware out to install only "
+"the plugin"
 msgstr ""
 
 #, python-format
@@ -7138,6 +7440,11 @@ msgstr ""
 msgid "Not allowed. Your session may have expired."
 msgstr ""
 
+msgid ""
+"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to "
+"CrowdSec"
+msgstr ""
+
 msgid "Not authenticated"
 msgstr ""
 
@@ -7156,12 +7463,20 @@ msgstr ""
 msgid "Not permitted to read alerts"
 msgstr ""
 
+#, python-format
+msgid "Not pushed: %(reasons)s"
+msgstr ""
+
 #. Used in the browser
 msgid "Not reachable yet - check the URL, the port and any firewall."
 msgstr ""
 
 #. Used in the browser
 msgid "Not referenced by any route"
+msgstr ""
+
+#. Used in the browser
+msgid "Not saved yet"
 msgstr ""
 
 #. Used in the browser
@@ -7247,6 +7562,7 @@ msgstr ""
 msgid "Notification not found"
 msgstr ""
 
+#. Used in the browser
 msgctxt "button"
 msgid "Notifications"
 msgstr ""
@@ -7307,9 +7623,6 @@ msgstr ""
 msgid "OIDC login failed - the provider rejected the token request: %(detail)s"
 msgstr ""
 
-msgid "OIDC login failed - the provider returned no account details."
-msgstr ""
-
 msgid "OIDC login failed - the provider returned no id_token."
 msgstr ""
 
@@ -7367,6 +7680,12 @@ msgstr ""
 
 msgctxt "button"
 msgid "Off"
+msgstr ""
+
+msgid ""
+"Off by default. Only needed when the provider URL uses https, but the "
+"provider itself names http addresses. The client secret is then sent "
+"unencrypted."
 msgstr ""
 
 #, python-format
@@ -7520,6 +7839,11 @@ msgid ""
 msgstr ""
 
 msgid ""
+"Only the main key of this agent (TMA_API_KEY) can create or delete API keys. "
+"This request used an extra key."
+msgstr ""
+
+msgid ""
 "Only turn it on if every account at your provider should have full admin "
 "access."
 msgstr ""
@@ -7656,6 +7980,12 @@ msgstr ""
 msgid ""
 "Other routes may use these, so this editor shows them but does not write "
 "them."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Other routes use these too, so saving changes them for every route that uses "
+"them. Cancel to go back to the editor, nothing is saved."
 msgstr ""
 
 msgid "PROXY protocol"
@@ -7981,15 +8311,6 @@ msgstr ""
 msgid "Plugin saved - restart Traefik to apply"
 msgstr ""
 
-#, python-format
-msgid "Plugin saved but middleware could not be written: %(error)s"
-msgstr ""
-
-msgid ""
-"Plugin saved, but the middleware was not written - no config directory is "
-"configured, so there is no file to write it to"
-msgstr ""
-
 msgid ""
 "Plugin versions come from your static config. The latest version is checked "
 "against the Traefik plugin catalog once a day; updating means changing the "
@@ -8198,6 +8519,9 @@ msgid ""
 "as the Provider URL is recommended."
 msgstr ""
 
+msgid "Provider settings must be a YAML mapping"
+msgstr ""
+
 msgid "Provider tabs"
 msgstr ""
 
@@ -8298,6 +8622,10 @@ msgstr ""
 
 #. Used in the browser
 msgid "Pushed successfully"
+msgstr ""
+
+#. Used in the browser
+msgid "Pushed, but some files were left out."
 msgstr ""
 
 #. Used in the browser
@@ -9024,6 +9352,10 @@ msgstr ""
 
 #. Used in the browser
 msgid "Restored successfully"
+msgstr ""
+
+#. Used in the browser
+msgid "Restored, but check these files."
 msgstr ""
 
 msgid "Restoring overwrites your current config"
@@ -11118,6 +11450,12 @@ msgid ""
 "correct the name."
 msgstr ""
 
+msgid "The TLS profile could not be deleted. See the server log for details."
+msgstr ""
+
+msgid "The TLS profile could not be saved. See the server log for details."
+msgstr ""
+
 #, python-format
 msgid ""
 "The Traefik entry point to attach the router to, as named in your static "
@@ -11131,6 +11469,15 @@ msgstr ""
 msgid ""
 "The agent URL answers with a redirect (HTTP %(status)s). Set it to the final "
 "URL, for example https:// instead of http://"
+msgstr ""
+
+#, python-format
+msgid "The agent cannot read its API key file, nothing was changed: %(detail)s"
+msgstr ""
+
+msgid ""
+"The agent has no config file now and may only keep one, but the commit holds "
+"several. Nothing was restored"
 msgstr ""
 
 #, python-format
@@ -11172,6 +11519,18 @@ msgstr ""
 msgid "The alerts endpoint refused the read."
 msgstr ""
 
+#, python-format
+msgid ""
+"The anchor &%(anchor)s does not mean the same in this text and in %(file)s, "
+"so nothing was saved. Write its values out, or edit the file itself."
+msgstr ""
+
+#, python-format
+msgid ""
+"The anchor &%(anchor)s in %(name)s is also used on line %(line)s of "
+"%(file)s. Saving would change or break that place too. Edit the file itself."
+msgstr ""
+
 msgid ""
 "The bouncer key reads active decisions, the machine login reads alerts. They "
 "are complementary, not tiered. A client certificate covers both."
@@ -11194,7 +11553,22 @@ msgid ""
 "IPs will be lost to logs, CrowdSec and ipAllowList."
 msgstr ""
 
+#, python-format
+msgid ""
+"The comment on line %(line)s would be lost: this text has no route, service "
+"or middleware it belongs to. Remove it, or add it to the file itself."
+msgstr ""
+
 msgid "The commit holds no config files for this agent"
+msgstr ""
+
+msgid ""
+"The commit holds none of the config files this agent has, nothing was "
+"restored"
+msgstr ""
+
+msgid ""
+"The commit holds none of the config files used here, nothing was restored"
 msgstr ""
 
 #. Used in the browser
@@ -11254,10 +11628,17 @@ msgid ""
 "The direct TCP connection - your reverse proxy, or the real client if none."
 msgstr ""
 
+msgid "The discovery document is not a JSON object"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The feed below is listing active decisions rather than the alerts that "
 "caused them"
+msgstr ""
+
+#, python-format
+msgid "The file %(file)s cannot be used, so nothing was saved"
 msgstr ""
 
 msgid "The file is not a map of sections, so nothing in it is shown"
@@ -11284,6 +11665,10 @@ msgid "The first backend serves; the second takes over if it fails."
 msgstr ""
 
 msgid ""
+"The form in this request is broken or cut off. Reload the page and try again."
+msgstr ""
+
+msgid ""
 "The four buttons on the Logs tab. Agents before 1.16.1 return at most 1000 "
 "lines."
 msgstr ""
@@ -11304,6 +11689,14 @@ msgstr ""
 #, python-format
 msgid ""
 "The key is passed through the environment, so it stays out of %(ps)s output."
+msgstr ""
+
+#, python-format
+msgid "The key still works, it could not be deleted: %(detail)s"
+msgstr ""
+
+msgid ""
+"The list of backends in this request cannot be read, so nothing was saved"
 msgstr ""
 
 msgid ""
@@ -11336,6 +11729,9 @@ msgstr ""
 msgid "The middleware body only, without the name above it."
 msgstr ""
 
+msgid "The middleware could not be saved, so the plugin was not installed"
+msgstr ""
+
 msgid "The middleware in that block has no configuration"
 msgstr ""
 
@@ -11344,6 +11740,9 @@ msgid ""
 "The middleware snippet contains template placeholders (%(example)s) that "
 "must be replaced with real values before saving. Edit the middleware in the "
 "editor and replace all %(marker)s placeholders."
+msgstr ""
+
+msgid "The middleware snippet must hold http middlewares, so nothing was saved"
 msgstr ""
 
 msgid "The minimum TLS version must not be above the maximum TLS version"
@@ -11363,6 +11762,14 @@ msgstr ""
 msgid "The password or two-factor code is incorrect."
 msgstr ""
 
+msgid "The plugin could not be saved, so nothing was changed"
+msgstr ""
+
+msgid ""
+"The plugin was saved, but the middleware was not. Remove the plugin from the "
+"static config by hand, or add the middleware yourself"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "The port clients use for HTTP/3 when it differs from the one Traefik listens "
@@ -11377,6 +11784,13 @@ msgstr ""
 #, python-format
 msgid ""
 "The provider URL must match the issuer in the discovery document: %(issuer)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"The provider uses https, but names http addresses: %(names)s. What is sent "
+"there, such as the client secret, is not encrypted. Correct the addresses in "
+"the provider's settings, or allow unencrypted addresses in the OIDC settings."
 msgstr ""
 
 #, python-format
@@ -11443,9 +11857,33 @@ msgstr ""
 msgid "The read timeout of a router must not be longer than its write timeout"
 msgstr ""
 
+msgid "The request body holds NaN or Infinity, which JSON does not allow"
+msgstr ""
+
+msgid "The request body holds text that is not valid Unicode"
+msgstr ""
+
+msgid "The request body is nested too deeply"
+msgstr ""
+
+msgid "The request body is not valid JSON"
+msgstr ""
+
+msgid "The request body must be a JSON object"
+msgstr ""
+
+msgid "The request ended before it was done, so nothing was saved."
+msgstr ""
+
 #, python-format
 msgid ""
 "The request is larger than the agent accepts (%(limit)s MB, TMA_MAX_BODY_MB)"
+msgstr ""
+
+msgid "The request is too large"
+msgstr ""
+
+msgid "The request was cut off before it was complete. Try again."
 msgstr ""
 
 #. Used in the browser
@@ -11496,6 +11934,18 @@ msgid ""
 "The route list could not be read. Names, icons and launch links all come "
 "from that call, so nothing can be drawn. Check that traefik-manager can "
 "reach the Traefik API and its config files."
+msgstr ""
+
+#, python-format
+msgid ""
+"The route was saved in %(saved)s, but the old one could not be removed from "
+"%(file)s. Remove it there by hand."
+msgstr ""
+
+#, python-format
+msgid ""
+"The saved copy of the disabled route %(name)s in manager.yml cannot be used, "
+"so nothing was saved. Delete that route, or correct it in manager.yml"
 msgstr ""
 
 #. Used in the browser
@@ -11565,8 +12015,33 @@ msgid ""
 "the name."
 msgstr ""
 
+msgid "The service could not be deleted. See the server log for details."
+msgstr ""
+
+msgid "The service could not be saved. See the server log for details."
+msgstr ""
+
 msgid ""
 "The service that serves the error page. It must already exist in this config."
+msgstr ""
+
+#. Used in the browser
+msgid "The settings cannot be read"
+msgstr ""
+
+#, python-format
+msgid ""
+"The static config cannot be read, so it is not known whether an entry point "
+"uses %(name)s. Routes of such an entry point stop working without it"
+msgstr ""
+
+msgid ""
+"The static config of the agent changed or could not be read again, so "
+"nothing was saved"
+msgstr ""
+
+#, python-format
+msgid "The value of %(field)s is not valid"
 msgstr ""
 
 #. Used in the browser
@@ -11614,17 +12089,36 @@ msgid ""
 "These alerts ran in simulation mode. CrowdSec saw them and enforced nothing"
 msgstr ""
 
-#. Used in the browser
-msgid ""
-"These are defined in other files, so saving changes them for every route "
-"that uses them. Cancel to save this route only."
-msgstr ""
-
 msgid "These build the compose snippet, they are not sent to the agent."
 msgstr ""
 
 #. Used in the browser
 msgid "These counts only cover the object lists that could be read."
+msgstr ""
+
+#, python-format
+msgid ""
+"These entry points use it in the static config: %(points)s. Remove it there "
+"first, or their routes stop working"
+msgstr ""
+
+#, python-format
+msgid ""
+"These files were not restored from git commit %(sha)s, because Traefik "
+"Manager does not use them or they are empty: %(files)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"These files were not restored from git commit %(sha)s, because the agent "
+"does not have them or they are empty: %(files)s"
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"These files were not restored, because the agent does not have them or they "
+"are empty: {files}"
 msgstr ""
 
 #. Used in the browser
@@ -11737,6 +12231,11 @@ msgid ""
 "instead."
 msgstr ""
 
+#, python-format
+msgid ""
+"These routes have no TLS profile of their own and use %(name)s: %(routes)s"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -11783,6 +12282,12 @@ msgstr ""
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
 "environment variables."
+msgstr ""
+
+#, python-format
+msgid ""
+"This agent has one config file, %(file)s, and does not say whether it can "
+"hold others, so nothing was saved. Choose %(file)s, or update the agent"
 msgstr ""
 
 #. Used in the browser
@@ -11832,9 +12337,18 @@ msgid ""
 "trusted range can forge client IPs, so only add proxies you control."
 msgstr ""
 
+msgid "This file is too large to be shown"
+msgstr ""
+
 msgid ""
 "This interface is publicly accessible. Enable Built-in Authentication or "
 "configure OIDC / SSO. API keys still work but do not protect the web UI."
+msgstr ""
+
+#, python-format
+msgid ""
+"This is a plugin, or a chain that uses one. If that plugin does the sign-in, "
+"these routes lose it: %(routes)s"
 msgstr ""
 
 msgid ""
@@ -11848,6 +12362,12 @@ msgid ""
 "This looks like a rename, but the definition it came from lives in another "
 "file and saving here does not rename it there. To rename it everywhere, "
 "cancel and use the Middlewares tab."
+msgstr ""
+
+#, python-format
+msgid ""
+"This makes a copy named %(to)s and leaves %(from)s in %(file)s. Confirm it "
+"to save."
 msgstr ""
 
 msgid "This page will reconnect automatically."
@@ -11908,6 +12428,9 @@ msgstr ""
 msgid ""
 "This tab lists routes from other files your file provider loads, such as the "
 "rest of a conf.d directory. They are shown read-only."
+msgstr ""
+
+msgid "This text is too large or too deeply nested, so nothing was saved."
 msgstr ""
 
 msgid ""
@@ -12148,6 +12671,20 @@ msgid ""
 "Traefik Manager cannot read its configuration file, so it cannot tell "
 "whether this is a new install. Setup is disabled until the file is fixed or "
 "restored from a backup. See the container log for the path and the reason."
+msgstr ""
+
+#, python-format
+msgid ""
+"Traefik Manager cannot read manager.yml, so nothing is shown or changed "
+"until the file is fixed or restored from a backup: %(reason)s"
+msgstr ""
+
+msgid ""
+"Traefik Manager cannot write to its own config folder, so nothing was saved. "
+"Check the permissions of that folder"
+msgstr ""
+
+msgid "Traefik Manager could not finish this request right now. Try again"
 msgstr ""
 
 msgid "Traefik Manager documentation."
@@ -12471,11 +13008,22 @@ msgstr ""
 msgid "Trusted hops"
 msgstr ""
 
+#. Used in the browser
+msgctxt "button"
+msgid "Try again"
+msgstr ""
+
 msgctxt "heading"
 msgid "Two-factor"
 msgstr ""
 
 msgid "Two-factor authentication"
+msgstr ""
+
+msgid ""
+"Two-factor authentication is on, but its secret cannot be read, so the code "
+"cannot be checked. Run the reset command again with --disable-otp to turn it "
+"off, or restore the secret encryption key."
 msgstr ""
 
 msgid ""
@@ -12993,6 +13541,16 @@ msgid ""
 "there too. A client certificate replaces the API key and machine login."
 msgstr ""
 
+#, python-format
+msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
+msgstr ""
+
+msgid "Without it, these routes no longer ask for a client certificate"
+msgstr ""
+
+msgid "Without it, these routes use the TLS defaults of Traefik"
+msgstr ""
+
 msgctxt "button"
 msgid "Wizard"
 msgstr ""
@@ -13076,6 +13634,11 @@ msgstr ""
 msgid ""
 "Your password was reset. Choose a new one to get back in - nothing else "
 "about your configuration has changed."
+msgstr ""
+
+msgid ""
+"Your provider did not ask you to sign in again, so this sign-in confirms "
+"nothing. Sign out at the provider, then sign in again."
 msgstr ""
 
 msgid "Your sign-in expired. Enter your password again."
@@ -13211,9 +13774,6 @@ msgstr ""
 #. Used in the browser
 msgctxt "label"
 msgid "agent"
-msgstr ""
-
-msgid "agent rejected the middleware file write"
 msgstr ""
 
 #. Used in the browser
@@ -14062,10 +14622,22 @@ msgctxt "label"
 msgid "internal"
 msgstr ""
 
-msgid "invalid middleware file name"
+msgid "it cannot be read"
+msgstr ""
+
+msgid "it cannot be removed"
+msgstr ""
+
+msgid "it is a link that cannot be removed"
 msgstr ""
 
 msgid "it is not a map of sections"
+msgstr ""
+
+msgid "it is not a normal file"
+msgstr ""
+
+msgid "its folder cannot be made"
 msgstr ""
 
 #. Used in the browser
@@ -14250,10 +14822,6 @@ msgid "metrics {provider}"
 msgstr ""
 
 msgid "middleware"
-msgstr ""
-
-#, python-format
-msgid "middleware file not allowed: %(file)s"
 msgstr ""
 
 #. Used in the browser
@@ -15346,6 +15914,12 @@ msgstr ""
 msgid "the agent answered HTTP %(status)s"
 msgstr ""
 
+msgid "the answer is not the expected JSON"
+msgstr ""
+
+msgid "the answer is not valid JSON"
+msgstr ""
+
 #. Used in the browser
 msgid "the decision scenario is not the same question"
 msgstr ""
@@ -15356,9 +15930,15 @@ msgid ""
 "right now"
 msgstr ""
 
+msgid "the file or the backup folder cannot be written"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid "the link override is not an http or https URL. {fix_it_in}"
+msgstr ""
+
+msgid "the password is too long"
 msgstr ""
 
 #. Used in the browser
@@ -15401,9 +15981,6 @@ msgstr ""
 
 #. Used in the browser
 msgid "this alert carries no meta[]. cscli and blocklist alerts never do"
-msgstr ""
-
-msgid "this certificate names no domain"
 msgstr ""
 
 #. Used in the browser

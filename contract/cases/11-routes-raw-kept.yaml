@@ -1,0 +1,64 @@
+env:
+  CONFIG_PATHS: "{{CONFIG}}/b.yml,{{CONFIG}}/dynamic.yml"
+setup:
+  - name: route-with-service
+    method: POST
+    path: /api/routes/b.yml::solo/raw
+    json:
+      content: |
+        http:
+          routers:
+            solo:
+              rule: Host(`solo.example.com`)
+              service: solo-svc
+          services:
+            solo-svc:
+              loadBalancer:
+                servers:
+                  - url: http://10.0.0.50
+    status: 200
+cases:
+  - name: raw-named-service-stays
+    method: POST
+    path: /api/routes/b.yml::solo/raw
+    json:
+      content: |
+        http:
+          routers:
+            solo:
+              rule: Host(`new.example.com`)
+              service: solo-svc
+    status: 200
+    files: [config/b.yml]
+    differs:
+      why: "a service the route still names stays"
+      files:
+        config/b.yml: |
+          http:
+            routers:
+              solo:
+                rule: Host(`new.example.com`)
+                service: solo-svc
+            services:
+              solo-svc:
+                loadBalancer:
+                  servers:
+                    - url: http://10.0.0.50
+  - name: raw-taken-name-other-file
+    method: POST
+    path: /api/routes/b.yml::solo/raw
+    json:
+      content: |
+        http:
+          routers:
+            app: {rule: Host(`solo.example.com`), service: api@internal}
+    differs: {status: 409, why: "a taken name is refused"}
+  - name: raw-taken-name-same-file
+    method: POST
+    path: /api/routes/dynamic.yml::api/raw
+    json:
+      content: |
+        http:
+          routers:
+            app: {rule: Host(`api.example.com`), service: api@internal}
+    differs: {status: 409, why: "a taken name is refused"}

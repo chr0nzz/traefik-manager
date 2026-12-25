@@ -1,0 +1,19 @@
+s0	session	mw-http-nan	/api/traefik/middlewares	an answer with NaN, half a character or 200 levels counts as not reachable
+s0	session	mw-http-surrogate	/api/traefik/middlewares	an answer with NaN, half a character or 200 levels counts as not reachable
+s0	session	mw-tcp-nan	/api/traefik/middlewares	an answer with NaN, half a character or 200 levels counts as not reachable
+s0	session	mw-tcp-surrogate	/api/traefik/middlewares	an answer with NaN, half a character or 200 levels counts as not reachable
+s0	session	pl-broken	/api/traefik/plugins	own text with the file and the reason
+s0	session	pl-date	/api/traefik/plugins	in the list: a date is shown as written
+s0	session	pl-dup	/api/traefik/plugins	own text with the file and the reason
+s0	session	pl-experimental-list	/api/traefik/plugins	own text with the file and the reason
+s0	session	pl-folder	/api/traefik/plugins	own text with the file and the reason
+s0	session	pl-int-key	/api/traefik/plugins	a name that is not text in YAML is text
+s0	session	pl-list	/api/traefik/plugins	own text with the file and the reason
+s0	session	pl-plugins-list	/api/traefik/plugins	own text with the file and the reason
+s0	session	pl-plugins-text	/api/traefik/plugins	own text with the file and the reason
+s0	session	pl-tab	/api/traefik/plugins	own text with the file and the reason
+s0	session	pl-tag	/api/traefik/plugins	a value with a tag is shown as its text
+s0	session	pl-text	/api/traefik/plugins	own text with the file and the reason
+s0	session	pl-two-docs	/api/traefik/plugins	own text with the file and the reason
+s0	session	tpl-new-raw-nan	/api/mw/templates	refused: bad_request
+s0	session	tpl-new-raw-surrogate	/api/mw/templates	refused: bad_request

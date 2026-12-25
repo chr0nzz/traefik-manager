@@ -1,0 +1,581 @@
+ledger@dir	session	shape-bare-servers-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-basic-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-big-ints-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-bom-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-broken-down	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@dir	session	shape-broken-down	/api/routes/all	in the list: own text with the line for a file nobody can read
+ledger@dir	session	shape-broken-odd	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@dir	session	shape-broken-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-broken-up	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@dir	session	shape-broken-up	/api/routes/all	in the list: own text with the line for a file nobody can read
+ledger@dir	session	shape-c-key-eol-down	/api/routes	in the list: layout of a middleware text, same values
+ledger@dir	session	shape-c-key-eol-down	/api/routes/all	in the list: layout of a middleware text, same values
+ledger@dir	session	shape-c-key-eol-odd	/api/routes	in the list: layout of a middleware text, same values
+ledger@dir	session	shape-c-key-eol-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-c-key-eol-up	/api/routes	in the list: layout of a middleware text, same values
+ledger@dir	session	shape-c-key-eol-up	/api/routes/all	in the list: layout of a middleware text, same values
+ledger@dir	session	shape-c-list-items-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-comment-only-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-composites-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-crlf-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-dup-mw-down	/api/routes	in the list: layout of a middleware text, same values
+ledger@dir	session	shape-dup-mw-down	/api/routes/all	in the list: layout of a middleware text, same values
+ledger@dir	session	shape-dup-mw-odd	/api/routes	in the list: layout of a middleware text, same values
+ledger@dir	session	shape-dup-mw-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-dup-mw-up	/api/routes	in the list: layout of a middleware text, same values
+ledger@dir	session	shape-dup-mw-up	/api/routes/all	in the list: layout of a middleware text, same values
+ledger@dir	session	shape-dup-router-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-empty-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-flow-mws-down	/api/routes	in the list: layout of a middleware text, same values
+ledger@dir	session	shape-flow-mws-down	/api/routes/all	in the list: layout of a middleware text, same values
+ledger@dir	session	shape-flow-mws-odd	/api/routes	in the list: layout of a middleware text, same values
+ledger@dir	session	shape-flow-mws-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-flow-mws-up	/api/routes	in the list: layout of a middleware text, same values
+ledger@dir	session	shape-flow-mws-up	/api/routes/all	in the list: layout of a middleware text, same values
+ledger@dir	session	shape-headers-variants-down	/api/routes	v1 answers 500
+ledger@dir	session	shape-headers-variants-down	/api/routes/all	v1 answers 500
+ledger@dir	session	shape-headers-variants-odd	/api/routes	v1 answers 500
+ledger@dir	session	shape-headers-variants-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-headers-variants-up	/api/routes	v1 answers 500
+ledger@dir	session	shape-headers-variants-up	/api/routes/all	v1 answers 500
+ledger@dir	session	shape-keys-down	/api/routes	in the list: a name that is a number is text
+ledger@dir	session	shape-keys-down	/api/routes/all	in the list: a name that is a number is text
+ledger@dir	session	shape-keys-odd	/api/routes	in the list: a name that is a number is text
+ledger@dir	session	shape-keys-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-keys-up	/api/routes	in the list: a name that is a number is text
+ledger@dir	session	shape-keys-up	/api/routes/all	in the list: a name that is a number is text
+ledger@dir	session	shape-lb-odd-down	/api/routes	v1 answers 500
+ledger@dir	session	shape-lb-odd-down	/api/routes/all	v1 answers 500
+ledger@dir	session	shape-lb-odd-odd	/api/routes	v1 answers 500
+ledger@dir	session	shape-lb-odd-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-lb-odd-up	/api/routes	v1 answers 500
+ledger@dir	session	shape-lb-odd-up	/api/routes/all	v1 answers 500
+ledger@dir	session	shape-list-root-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-lists-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-merge-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-mixed-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-multi-backend-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-multi-doc-down	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@dir	session	shape-multi-doc-down	/api/routes/all	in the list: own text with the line for a file nobody can read
+ledger@dir	session	shape-multi-doc-odd	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@dir	session	shape-multi-doc-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-multi-doc-up	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@dir	session	shape-multi-doc-up	/api/routes/all	in the list: own text with the line for a file nobody can read
+ledger@dir	session	shape-mw-alias-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-mw-comments-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-mw-shapes-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-null-sections-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-numbers-down	/api/routes	in the list: a number JSON cannot hold is text; a date is shown as written
+ledger@dir	session	shape-numbers-down	/api/routes/all	in the list: a number JSON cannot hold is text; a date is shown as written
+ledger@dir	session	shape-numbers-odd	/api/routes	in the list: a number JSON cannot hold is text; a date is shown as written
+ledger@dir	session	shape-numbers-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-numbers-up	/api/routes	in the list: a number JSON cannot hold is text; a date is shown as written
+ledger@dir	session	shape-numbers-up	/api/routes/all	in the list: a number JSON cannot hold is text; a date is shown as written
+ledger@dir	session	shape-routers-odd-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-routers-str-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-self-route-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-service-refs-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-tabs-down	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@dir	session	shape-tabs-down	/api/routes/all	in the list: own text with the line for a file nobody can read
+ledger@dir	session	shape-tabs-odd	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@dir	session	shape-tabs-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-tabs-up	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@dir	session	shape-tabs-up	/api/routes/all	in the list: own text with the line for a file nobody can read
+ledger@dir	session	shape-tcp-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-tcp-proxy-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-template-key-down	/api/routes	in the list: real names instead of template markers
+ledger@dir	session	shape-template-key-down	/api/routes/all	in the list: real names instead of template markers
+ledger@dir	session	shape-template-key-odd	/api/routes	in the list: real names instead of template markers
+ledger@dir	session	shape-template-key-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-template-key-up	/api/routes	in the list: real names instead of template markers
+ledger@dir	session	shape-template-key-up	/api/routes/all	in the list: real names instead of template markers
+ledger@dir	session	shape-template-mw-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-templates-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-tls-forms-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-transports-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-udp-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@dir	session	shape-unicode-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	script-nan	/api/routes/all	an answer with NaN, half a character or 200 levels counts as not reachable
+ledger@multi	session	script-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-bare-servers-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-basic-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-big-ints-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-bom-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-broken-down	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@multi	session	shape-broken-down	/api/routes/all	in the list: own text with the line for a file nobody can read
+ledger@multi	session	shape-broken-odd	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@multi	session	shape-broken-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-broken-up	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@multi	session	shape-broken-up	/api/routes/all	in the list: own text with the line for a file nobody can read
+ledger@multi	session	shape-c-key-eol-down	/api/routes	in the list: layout of a middleware text, same values
+ledger@multi	session	shape-c-key-eol-down	/api/routes/all	in the list: layout of a middleware text, same values
+ledger@multi	session	shape-c-key-eol-odd	/api/routes	in the list: layout of a middleware text, same values
+ledger@multi	session	shape-c-key-eol-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-c-key-eol-up	/api/routes	in the list: layout of a middleware text, same values
+ledger@multi	session	shape-c-key-eol-up	/api/routes/all	in the list: layout of a middleware text, same values
+ledger@multi	session	shape-c-list-items-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-comment-only-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-composites-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-crlf-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-dup-mw-down	/api/routes	in the list: layout of a middleware text, same values
+ledger@multi	session	shape-dup-mw-down	/api/routes/all	in the list: layout of a middleware text, same values
+ledger@multi	session	shape-dup-mw-odd	/api/routes	in the list: layout of a middleware text, same values
+ledger@multi	session	shape-dup-mw-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-dup-mw-up	/api/routes	in the list: layout of a middleware text, same values
+ledger@multi	session	shape-dup-mw-up	/api/routes/all	in the list: layout of a middleware text, same values
+ledger@multi	session	shape-dup-router-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-empty-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-flow-mws-down	/api/routes	in the list: layout of a middleware text, same values
+ledger@multi	session	shape-flow-mws-down	/api/routes/all	in the list: layout of a middleware text, same values
+ledger@multi	session	shape-flow-mws-odd	/api/routes	in the list: layout of a middleware text, same values
+ledger@multi	session	shape-flow-mws-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-flow-mws-up	/api/routes	in the list: layout of a middleware text, same values
+ledger@multi	session	shape-flow-mws-up	/api/routes/all	in the list: layout of a middleware text, same values
+ledger@multi	session	shape-headers-variants-down	/api/routes	v1 answers 500
+ledger@multi	session	shape-headers-variants-down	/api/routes/all	v1 answers 500
+ledger@multi	session	shape-headers-variants-odd	/api/routes	v1 answers 500
+ledger@multi	session	shape-headers-variants-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-headers-variants-up	/api/routes	v1 answers 500
+ledger@multi	session	shape-headers-variants-up	/api/routes/all	v1 answers 500
+ledger@multi	session	shape-keys-down	/api/routes	in the list: a name that is a number is text
+ledger@multi	session	shape-keys-down	/api/routes/all	in the list: a name that is a number is text
+ledger@multi	session	shape-keys-odd	/api/routes	in the list: a name that is a number is text
+ledger@multi	session	shape-keys-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-keys-up	/api/routes	in the list: a name that is a number is text
+ledger@multi	session	shape-keys-up	/api/routes/all	in the list: a name that is a number is text
+ledger@multi	session	shape-lb-odd-down	/api/routes	v1 answers 500
+ledger@multi	session	shape-lb-odd-down	/api/routes/all	v1 answers 500
+ledger@multi	session	shape-lb-odd-odd	/api/routes	v1 answers 500
+ledger@multi	session	shape-lb-odd-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-lb-odd-up	/api/routes	v1 answers 500
+ledger@multi	session	shape-lb-odd-up	/api/routes/all	v1 answers 500
+ledger@multi	session	shape-list-root-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-lists-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-merge-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-mixed-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-multi-backend-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-multi-doc-down	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@multi	session	shape-multi-doc-down	/api/routes/all	in the list: own text with the line for a file nobody can read
+ledger@multi	session	shape-multi-doc-odd	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@multi	session	shape-multi-doc-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-multi-doc-up	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@multi	session	shape-multi-doc-up	/api/routes/all	in the list: own text with the line for a file nobody can read
+ledger@multi	session	shape-mw-alias-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-mw-comments-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-mw-shapes-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-null-sections-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-numbers-down	/api/routes	in the list: a number JSON cannot hold is text; a date is shown as written
+ledger@multi	session	shape-numbers-down	/api/routes/all	in the list: a number JSON cannot hold is text; a date is shown as written
+ledger@multi	session	shape-numbers-odd	/api/routes	in the list: a number JSON cannot hold is text; a date is shown as written
+ledger@multi	session	shape-numbers-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-numbers-up	/api/routes	in the list: a number JSON cannot hold is text; a date is shown as written
+ledger@multi	session	shape-numbers-up	/api/routes/all	in the list: a number JSON cannot hold is text; a date is shown as written
+ledger@multi	session	shape-routers-odd-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-routers-str-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-self-route-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-service-refs-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-tabs-down	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@multi	session	shape-tabs-down	/api/routes/all	in the list: own text with the line for a file nobody can read
+ledger@multi	session	shape-tabs-odd	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@multi	session	shape-tabs-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-tabs-up	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@multi	session	shape-tabs-up	/api/routes/all	in the list: own text with the line for a file nobody can read
+ledger@multi	session	shape-tcp-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-tcp-proxy-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-template-key-down	/api/routes	in the list: real names instead of template markers
+ledger@multi	session	shape-template-key-down	/api/routes/all	in the list: real names instead of template markers
+ledger@multi	session	shape-template-key-odd	/api/routes	in the list: real names instead of template markers
+ledger@multi	session	shape-template-key-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-template-key-up	/api/routes	in the list: real names instead of template markers
+ledger@multi	session	shape-template-key-up	/api/routes/all	in the list: real names instead of template markers
+ledger@multi	session	shape-template-mw-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-templates-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-tls-forms-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-transports-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-udp-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@multi	session	shape-unicode-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	script-nan	/api/routes/all	an answer with NaN, half a character or 200 levels counts as not reachable
+ledger@single	session	script-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	script-tpl-nan	/api/routes/all	an answer with NaN, half a character or 200 levels counts as not reachable
+ledger@single	session	script-tpl-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-bare-servers-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-basic-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-big-ints-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-bom-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-broken-down	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@single	session	shape-broken-down	/api/routes/all	in the list: own text with the line for a file nobody can read
+ledger@single	session	shape-broken-odd	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@single	session	shape-broken-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-broken-up	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@single	session	shape-broken-up	/api/routes/all	in the list: own text with the line for a file nobody can read
+ledger@single	session	shape-c-key-eol-down	/api/routes	in the list: layout of a middleware text, same values
+ledger@single	session	shape-c-key-eol-down	/api/routes/all	in the list: layout of a middleware text, same values
+ledger@single	session	shape-c-key-eol-odd	/api/routes	in the list: layout of a middleware text, same values
+ledger@single	session	shape-c-key-eol-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-c-key-eol-up	/api/routes	in the list: layout of a middleware text, same values
+ledger@single	session	shape-c-key-eol-up	/api/routes/all	in the list: layout of a middleware text, same values
+ledger@single	session	shape-c-list-items-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-comment-only-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-composites-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-crlf-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-dup-mw-down	/api/routes	in the list: layout of a middleware text, same values
+ledger@single	session	shape-dup-mw-down	/api/routes/all	in the list: layout of a middleware text, same values
+ledger@single	session	shape-dup-mw-odd	/api/routes	in the list: layout of a middleware text, same values
+ledger@single	session	shape-dup-mw-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-dup-mw-up	/api/routes	in the list: layout of a middleware text, same values
+ledger@single	session	shape-dup-mw-up	/api/routes/all	in the list: layout of a middleware text, same values
+ledger@single	session	shape-dup-router-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-empty-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-flow-mws-down	/api/routes	in the list: layout of a middleware text, same values
+ledger@single	session	shape-flow-mws-down	/api/routes/all	in the list: layout of a middleware text, same values
+ledger@single	session	shape-flow-mws-odd	/api/routes	in the list: layout of a middleware text, same values
+ledger@single	session	shape-flow-mws-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-flow-mws-up	/api/routes	in the list: layout of a middleware text, same values
+ledger@single	session	shape-flow-mws-up	/api/routes/all	in the list: layout of a middleware text, same values
+ledger@single	session	shape-headers-variants-down	/api/routes	v1 answers 500
+ledger@single	session	shape-headers-variants-down	/api/routes/all	v1 answers 500
+ledger@single	session	shape-headers-variants-odd	/api/routes	v1 answers 500
+ledger@single	session	shape-headers-variants-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-headers-variants-up	/api/routes	v1 answers 500
+ledger@single	session	shape-headers-variants-up	/api/routes/all	v1 answers 500
+ledger@single	session	shape-keys-down	/api/routes	in the list: a name that is a number is text
+ledger@single	session	shape-keys-down	/api/routes/all	in the list: a name that is a number is text
+ledger@single	session	shape-keys-odd	/api/routes	in the list: a name that is a number is text
+ledger@single	session	shape-keys-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-keys-up	/api/routes	in the list: a name that is a number is text
+ledger@single	session	shape-keys-up	/api/routes/all	in the list: a name that is a number is text
+ledger@single	session	shape-lb-odd-down	/api/routes	v1 answers 500
+ledger@single	session	shape-lb-odd-down	/api/routes/all	v1 answers 500
+ledger@single	session	shape-lb-odd-odd	/api/routes	v1 answers 500
+ledger@single	session	shape-lb-odd-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-lb-odd-up	/api/routes	v1 answers 500
+ledger@single	session	shape-lb-odd-up	/api/routes/all	v1 answers 500
+ledger@single	session	shape-list-root-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-lists-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-merge-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-mixed-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-multi-backend-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-multi-doc-down	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@single	session	shape-multi-doc-down	/api/routes/all	in the list: own text with the line for a file nobody can read
+ledger@single	session	shape-multi-doc-odd	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@single	session	shape-multi-doc-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-multi-doc-up	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@single	session	shape-multi-doc-up	/api/routes/all	in the list: own text with the line for a file nobody can read
+ledger@single	session	shape-mw-alias-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-mw-comments-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-mw-shapes-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-null-sections-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-numbers-down	/api/routes	in the list: a number JSON cannot hold is text; a date is shown as written
+ledger@single	session	shape-numbers-down	/api/routes/all	in the list: a number JSON cannot hold is text; a date is shown as written
+ledger@single	session	shape-numbers-odd	/api/routes	in the list: a number JSON cannot hold is text; a date is shown as written
+ledger@single	session	shape-numbers-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-numbers-up	/api/routes	in the list: a number JSON cannot hold is text; a date is shown as written
+ledger@single	session	shape-numbers-up	/api/routes/all	in the list: a number JSON cannot hold is text; a date is shown as written
+ledger@single	session	shape-routers-odd-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-routers-str-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-self-route-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-service-refs-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-tabs-down	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@single	session	shape-tabs-down	/api/routes/all	in the list: own text with the line for a file nobody can read
+ledger@single	session	shape-tabs-odd	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@single	session	shape-tabs-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-tabs-up	/api/routes	in the list: own text with the line for a file nobody can read
+ledger@single	session	shape-tabs-up	/api/routes/all	in the list: own text with the line for a file nobody can read
+ledger@single	session	shape-tcp-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-tcp-proxy-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-template-key-down	/api/routes	in the list: real names instead of template markers
+ledger@single	session	shape-template-key-down	/api/routes/all	in the list: real names instead of template markers
+ledger@single	session	shape-template-key-odd	/api/routes	in the list: real names instead of template markers
+ledger@single	session	shape-template-key-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-template-key-up	/api/routes	in the list: real names instead of template markers
+ledger@single	session	shape-template-key-up	/api/routes/all	in the list: real names instead of template markers
+ledger@single	session	shape-template-mw-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-templates-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-tls-forms-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-transports-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-udp-odd	/api/routes/all	v1 answers 500, Go saves
+ledger@single	session	shape-unicode-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-bare-servers-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-basic-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-big-ints-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-bom-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-broken-down	/api/routes	in the list: own text with the line for a file nobody can read
+plain@dir	session	shape-broken-down	/api/routes/all	in the list: own text with the line for a file nobody can read
+plain@dir	session	shape-broken-odd	/api/routes	in the list: own text with the line for a file nobody can read
+plain@dir	session	shape-broken-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-broken-up	/api/routes	in the list: own text with the line for a file nobody can read
+plain@dir	session	shape-broken-up	/api/routes/all	in the list: own text with the line for a file nobody can read
+plain@dir	session	shape-c-key-eol-down	/api/routes	in the list: layout of a middleware text, same values
+plain@dir	session	shape-c-key-eol-down	/api/routes/all	in the list: layout of a middleware text, same values
+plain@dir	session	shape-c-key-eol-odd	/api/routes	in the list: layout of a middleware text, same values
+plain@dir	session	shape-c-key-eol-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-c-key-eol-up	/api/routes	in the list: layout of a middleware text, same values
+plain@dir	session	shape-c-key-eol-up	/api/routes/all	in the list: layout of a middleware text, same values
+plain@dir	session	shape-c-list-items-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-comment-only-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-composites-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-crlf-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-dup-mw-down	/api/routes	in the list: layout of a middleware text, same values
+plain@dir	session	shape-dup-mw-down	/api/routes/all	in the list: layout of a middleware text, same values
+plain@dir	session	shape-dup-mw-odd	/api/routes	in the list: layout of a middleware text, same values
+plain@dir	session	shape-dup-mw-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-dup-mw-up	/api/routes	in the list: layout of a middleware text, same values
+plain@dir	session	shape-dup-mw-up	/api/routes/all	in the list: layout of a middleware text, same values
+plain@dir	session	shape-dup-router-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-empty-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-flow-mws-down	/api/routes	in the list: layout of a middleware text, same values
+plain@dir	session	shape-flow-mws-down	/api/routes/all	in the list: layout of a middleware text, same values
+plain@dir	session	shape-flow-mws-odd	/api/routes	in the list: layout of a middleware text, same values
+plain@dir	session	shape-flow-mws-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-flow-mws-up	/api/routes	in the list: layout of a middleware text, same values
+plain@dir	session	shape-flow-mws-up	/api/routes/all	in the list: layout of a middleware text, same values
+plain@dir	session	shape-headers-variants-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-keys-down	/api/routes	in the list: a name that is a number is text
+plain@dir	session	shape-keys-down	/api/routes/all	in the list: a name that is a number is text
+plain@dir	session	shape-keys-odd	/api/routes	in the list: a name that is a number is text
+plain@dir	session	shape-keys-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-keys-up	/api/routes	in the list: a name that is a number is text
+plain@dir	session	shape-keys-up	/api/routes/all	in the list: a name that is a number is text
+plain@dir	session	shape-lb-odd-down	/api/routes	v1 answers 500
+plain@dir	session	shape-lb-odd-down	/api/routes/all	v1 answers 500
+plain@dir	session	shape-lb-odd-odd	/api/routes	v1 answers 500
+plain@dir	session	shape-lb-odd-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-lb-odd-up	/api/routes	v1 answers 500
+plain@dir	session	shape-lb-odd-up	/api/routes/all	v1 answers 500
+plain@dir	session	shape-list-root-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-lists-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-merge-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-mixed-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-multi-backend-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-multi-doc-down	/api/routes	in the list: own text with the line for a file nobody can read
+plain@dir	session	shape-multi-doc-down	/api/routes/all	in the list: own text with the line for a file nobody can read
+plain@dir	session	shape-multi-doc-odd	/api/routes	in the list: own text with the line for a file nobody can read
+plain@dir	session	shape-multi-doc-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-multi-doc-up	/api/routes	in the list: own text with the line for a file nobody can read
+plain@dir	session	shape-multi-doc-up	/api/routes/all	in the list: own text with the line for a file nobody can read
+plain@dir	session	shape-mw-alias-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-mw-comments-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-mw-shapes-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-null-sections-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-numbers-down	/api/routes	in the list: a number JSON cannot hold is text; a date is shown as written
+plain@dir	session	shape-numbers-down	/api/routes/all	in the list: a number JSON cannot hold is text; a date is shown as written
+plain@dir	session	shape-numbers-odd	/api/routes	in the list: a number JSON cannot hold is text; a date is shown as written
+plain@dir	session	shape-numbers-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-numbers-up	/api/routes	in the list: a number JSON cannot hold is text; a date is shown as written
+plain@dir	session	shape-numbers-up	/api/routes/all	in the list: a number JSON cannot hold is text; a date is shown as written
+plain@dir	session	shape-routers-odd-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-routers-str-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-self-route-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-service-refs-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-tabs-down	/api/routes	in the list: own text with the line for a file nobody can read
+plain@dir	session	shape-tabs-down	/api/routes/all	in the list: own text with the line for a file nobody can read
+plain@dir	session	shape-tabs-odd	/api/routes	in the list: own text with the line for a file nobody can read
+plain@dir	session	shape-tabs-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-tabs-up	/api/routes	in the list: own text with the line for a file nobody can read
+plain@dir	session	shape-tabs-up	/api/routes/all	in the list: own text with the line for a file nobody can read
+plain@dir	session	shape-tcp-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-tcp-proxy-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-template-key-down	/api/routes	in the list: real names instead of template markers
+plain@dir	session	shape-template-key-down	/api/routes/all	in the list: real names instead of template markers
+plain@dir	session	shape-template-key-odd	/api/routes	in the list: real names instead of template markers
+plain@dir	session	shape-template-key-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-template-key-up	/api/routes	in the list: real names instead of template markers
+plain@dir	session	shape-template-key-up	/api/routes/all	in the list: real names instead of template markers
+plain@dir	session	shape-template-mw-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-templates-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-tls-forms-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-transports-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-udp-odd	/api/routes/all	v1 answers 500, Go saves
+plain@dir	session	shape-unicode-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-bare-servers-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-basic-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-big-ints-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-bom-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-broken-down	/api/routes	in the list: own text with the line for a file nobody can read
+plain@multi	session	shape-broken-down	/api/routes/all	in the list: own text with the line for a file nobody can read
+plain@multi	session	shape-broken-odd	/api/routes	in the list: own text with the line for a file nobody can read
+plain@multi	session	shape-broken-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-broken-up	/api/routes	in the list: own text with the line for a file nobody can read
+plain@multi	session	shape-broken-up	/api/routes/all	in the list: own text with the line for a file nobody can read
+plain@multi	session	shape-c-key-eol-down	/api/routes	in the list: layout of a middleware text, same values
+plain@multi	session	shape-c-key-eol-down	/api/routes/all	in the list: layout of a middleware text, same values
+plain@multi	session	shape-c-key-eol-odd	/api/routes	in the list: layout of a middleware text, same values
+plain@multi	session	shape-c-key-eol-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-c-key-eol-up	/api/routes	in the list: layout of a middleware text, same values
+plain@multi	session	shape-c-key-eol-up	/api/routes/all	in the list: layout of a middleware text, same values
+plain@multi	session	shape-c-list-items-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-comment-only-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-composites-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-crlf-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-dup-mw-down	/api/routes	in the list: layout of a middleware text, same values
+plain@multi	session	shape-dup-mw-down	/api/routes/all	in the list: layout of a middleware text, same values
+plain@multi	session	shape-dup-mw-odd	/api/routes	in the list: layout of a middleware text, same values
+plain@multi	session	shape-dup-mw-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-dup-mw-up	/api/routes	in the list: layout of a middleware text, same values
+plain@multi	session	shape-dup-mw-up	/api/routes/all	in the list: layout of a middleware text, same values
+plain@multi	session	shape-dup-router-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-empty-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-flow-mws-down	/api/routes	in the list: layout of a middleware text, same values
+plain@multi	session	shape-flow-mws-down	/api/routes/all	in the list: layout of a middleware text, same values
+plain@multi	session	shape-flow-mws-odd	/api/routes	in the list: layout of a middleware text, same values
+plain@multi	session	shape-flow-mws-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-flow-mws-up	/api/routes	in the list: layout of a middleware text, same values
+plain@multi	session	shape-flow-mws-up	/api/routes/all	in the list: layout of a middleware text, same values
+plain@multi	session	shape-headers-variants-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-keys-down	/api/routes	in the list: a name that is a number is text
+plain@multi	session	shape-keys-down	/api/routes/all	in the list: a name that is a number is text
+plain@multi	session	shape-keys-odd	/api/routes	in the list: a name that is a number is text
+plain@multi	session	shape-keys-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-keys-up	/api/routes	in the list: a name that is a number is text
+plain@multi	session	shape-keys-up	/api/routes/all	in the list: a name that is a number is text
+plain@multi	session	shape-lb-odd-down	/api/routes	v1 answers 500
+plain@multi	session	shape-lb-odd-down	/api/routes/all	v1 answers 500
+plain@multi	session	shape-lb-odd-odd	/api/routes	v1 answers 500
+plain@multi	session	shape-lb-odd-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-lb-odd-up	/api/routes	v1 answers 500
+plain@multi	session	shape-lb-odd-up	/api/routes/all	v1 answers 500
+plain@multi	session	shape-list-root-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-lists-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-merge-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-mixed-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-multi-backend-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-multi-doc-down	/api/routes	in the list: own text with the line for a file nobody can read
+plain@multi	session	shape-multi-doc-down	/api/routes/all	in the list: own text with the line for a file nobody can read
+plain@multi	session	shape-multi-doc-odd	/api/routes	in the list: own text with the line for a file nobody can read
+plain@multi	session	shape-multi-doc-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-multi-doc-up	/api/routes	in the list: own text with the line for a file nobody can read
+plain@multi	session	shape-multi-doc-up	/api/routes/all	in the list: own text with the line for a file nobody can read
+plain@multi	session	shape-mw-alias-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-mw-comments-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-mw-shapes-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-null-sections-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-numbers-down	/api/routes	in the list: a number JSON cannot hold is text; a date is shown as written
+plain@multi	session	shape-numbers-down	/api/routes/all	in the list: a number JSON cannot hold is text; a date is shown as written
+plain@multi	session	shape-numbers-odd	/api/routes	in the list: a number JSON cannot hold is text; a date is shown as written
+plain@multi	session	shape-numbers-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-numbers-up	/api/routes	in the list: a number JSON cannot hold is text; a date is shown as written
+plain@multi	session	shape-numbers-up	/api/routes/all	in the list: a number JSON cannot hold is text; a date is shown as written
+plain@multi	session	shape-routers-odd-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-routers-str-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-self-route-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-service-refs-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-tabs-down	/api/routes	in the list: own text with the line for a file nobody can read
+plain@multi	session	shape-tabs-down	/api/routes/all	in the list: own text with the line for a file nobody can read
+plain@multi	session	shape-tabs-odd	/api/routes	in the list: own text with the line for a file nobody can read
+plain@multi	session	shape-tabs-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-tabs-up	/api/routes	in the list: own text with the line for a file nobody can read
+plain@multi	session	shape-tabs-up	/api/routes/all	in the list: own text with the line for a file nobody can read
+plain@multi	session	shape-tcp-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-tcp-proxy-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-template-key-down	/api/routes	in the list: real names instead of template markers
+plain@multi	session	shape-template-key-down	/api/routes/all	in the list: real names instead of template markers
+plain@multi	session	shape-template-key-odd	/api/routes	in the list: real names instead of template markers
+plain@multi	session	shape-template-key-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-template-key-up	/api/routes	in the list: real names instead of template markers
+plain@multi	session	shape-template-key-up	/api/routes/all	in the list: real names instead of template markers
+plain@multi	session	shape-template-mw-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-templates-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-tls-forms-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-transports-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-udp-odd	/api/routes/all	v1 answers 500, Go saves
+plain@multi	session	shape-unicode-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-bare-servers-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-basic-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-big-ints-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-bom-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-broken-down	/api/routes	in the list: own text with the line for a file nobody can read
+plain@single	session	shape-broken-down	/api/routes/all	in the list: own text with the line for a file nobody can read
+plain@single	session	shape-broken-odd	/api/routes	in the list: own text with the line for a file nobody can read
+plain@single	session	shape-broken-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-broken-up	/api/routes	in the list: own text with the line for a file nobody can read
+plain@single	session	shape-broken-up	/api/routes/all	in the list: own text with the line for a file nobody can read
+plain@single	session	shape-c-key-eol-down	/api/routes	in the list: layout of a middleware text, same values
+plain@single	session	shape-c-key-eol-down	/api/routes/all	in the list: layout of a middleware text, same values
+plain@single	session	shape-c-key-eol-odd	/api/routes	in the list: layout of a middleware text, same values
+plain@single	session	shape-c-key-eol-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-c-key-eol-up	/api/routes	in the list: layout of a middleware text, same values
+plain@single	session	shape-c-key-eol-up	/api/routes/all	in the list: layout of a middleware text, same values
+plain@single	session	shape-c-list-items-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-comment-only-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-composites-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-crlf-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-dup-mw-down	/api/routes	in the list: layout of a middleware text, same values
+plain@single	session	shape-dup-mw-down	/api/routes/all	in the list: layout of a middleware text, same values
+plain@single	session	shape-dup-mw-odd	/api/routes	in the list: layout of a middleware text, same values
+plain@single	session	shape-dup-mw-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-dup-mw-up	/api/routes	in the list: layout of a middleware text, same values
+plain@single	session	shape-dup-mw-up	/api/routes/all	in the list: layout of a middleware text, same values
+plain@single	session	shape-dup-router-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-empty-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-flow-mws-down	/api/routes	in the list: layout of a middleware text, same values
+plain@single	session	shape-flow-mws-down	/api/routes/all	in the list: layout of a middleware text, same values
+plain@single	session	shape-flow-mws-odd	/api/routes	in the list: layout of a middleware text, same values
+plain@single	session	shape-flow-mws-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-flow-mws-up	/api/routes	in the list: layout of a middleware text, same values
+plain@single	session	shape-flow-mws-up	/api/routes/all	in the list: layout of a middleware text, same values
+plain@single	session	shape-headers-variants-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-keys-down	/api/routes	in the list: a name that is a number is text
+plain@single	session	shape-keys-down	/api/routes/all	in the list: a name that is a number is text
+plain@single	session	shape-keys-odd	/api/routes	in the list: a name that is a number is text
+plain@single	session	shape-keys-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-keys-up	/api/routes	in the list: a name that is a number is text
+plain@single	session	shape-keys-up	/api/routes/all	in the list: a name that is a number is text
+plain@single	session	shape-lb-odd-down	/api/routes	v1 answers 500
+plain@single	session	shape-lb-odd-down	/api/routes/all	v1 answers 500
+plain@single	session	shape-lb-odd-odd	/api/routes	v1 answers 500
+plain@single	session	shape-lb-odd-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-lb-odd-up	/api/routes	v1 answers 500
+plain@single	session	shape-lb-odd-up	/api/routes/all	v1 answers 500
+plain@single	session	shape-list-root-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-lists-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-merge-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-mixed-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-multi-backend-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-multi-doc-down	/api/routes	in the list: own text with the line for a file nobody can read
+plain@single	session	shape-multi-doc-down	/api/routes/all	in the list: own text with the line for a file nobody can read
+plain@single	session	shape-multi-doc-odd	/api/routes	in the list: own text with the line for a file nobody can read
+plain@single	session	shape-multi-doc-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-multi-doc-up	/api/routes	in the list: own text with the line for a file nobody can read
+plain@single	session	shape-multi-doc-up	/api/routes/all	in the list: own text with the line for a file nobody can read
+plain@single	session	shape-mw-alias-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-mw-comments-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-mw-shapes-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-null-sections-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-numbers-down	/api/routes	in the list: a number JSON cannot hold is text; a date is shown as written
+plain@single	session	shape-numbers-down	/api/routes/all	in the list: a number JSON cannot hold is text; a date is shown as written
+plain@single	session	shape-numbers-odd	/api/routes	in the list: a number JSON cannot hold is text; a date is shown as written
+plain@single	session	shape-numbers-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-numbers-up	/api/routes	in the list: a number JSON cannot hold is text; a date is shown as written
+plain@single	session	shape-numbers-up	/api/routes/all	in the list: a number JSON cannot hold is text; a date is shown as written
+plain@single	session	shape-routers-odd-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-routers-str-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-self-route-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-service-refs-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-tabs-down	/api/routes	in the list: own text with the line for a file nobody can read
+plain@single	session	shape-tabs-down	/api/routes/all	in the list: own text with the line for a file nobody can read
+plain@single	session	shape-tabs-odd	/api/routes	in the list: own text with the line for a file nobody can read
+plain@single	session	shape-tabs-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-tabs-up	/api/routes	in the list: own text with the line for a file nobody can read
+plain@single	session	shape-tabs-up	/api/routes/all	in the list: own text with the line for a file nobody can read
+plain@single	session	shape-tcp-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-tcp-proxy-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-template-key-down	/api/routes	in the list: real names instead of template markers
+plain@single	session	shape-template-key-down	/api/routes/all	in the list: real names instead of template markers
+plain@single	session	shape-template-key-odd	/api/routes	in the list: real names instead of template markers
+plain@single	session	shape-template-key-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-template-key-up	/api/routes	in the list: real names instead of template markers
+plain@single	session	shape-template-key-up	/api/routes/all	in the list: real names instead of template markers
+plain@single	session	shape-template-mw-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-templates-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-tls-forms-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-transports-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-udp-odd	/api/routes/all	v1 answers 500, Go saves
+plain@single	session	shape-unicode-odd	/api/routes/all	v1 answers 500, Go saves
+static-backup@single	session	static-backup	/api/routes/all	the warning about a refused path: v1 wrote it once, for an earlier request
+static-refused@single	session	static-refused	/api/routes/all	the warning about a refused path: v1 wrote it once, for an earlier request
+used-defaults-authoff@single	anon	used-defaults	/api/routes	refused: nobody can read manager.yml, 503 with the reason
+used-defaults-authoff@single	anon	used-defaults	/api/routes/all	refused: nobody can read manager.yml, 503 with the reason
+used-defaults-authoff@single	key	used-defaults	/api/routes	refused: nobody can read manager.yml, 503 with the reason
+used-defaults-authoff@single	key	used-defaults	/api/routes/all	refused: nobody can read manager.yml, 503 with the reason
+used-defaults-authoff@single	session	used-defaults	/api/routes	refused: nobody can read manager.yml, 503 with the reason
+used-defaults-authoff@single	session	used-defaults	/api/routes/all	refused: nobody can read manager.yml, 503 with the reason

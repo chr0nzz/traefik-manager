@@ -1,0 +1,186 @@
+{
+ "tree": [
+  [
+   "dir",
+   "a"
+  ],
+  [
+   "dir",
+   "a/b"
+  ],
+  [
+   "file",
+   "a/b/f.yml"
+  ],
+  [
+   "dir",
+   "c"
+  ],
+  [
+   "link",
+   "c/rel",
+   "../a/b"
+  ],
+  [
+   "link",
+   "c/abs",
+   "<R>/a"
+  ],
+  [
+   "link",
+   "c/chain",
+   "rel"
+  ],
+  [
+   "link",
+   "c/file",
+   "../a/b/f.yml"
+  ],
+  [
+   "link",
+   "c/dangling",
+   "nowhere/x"
+  ],
+  [
+   "link",
+   "c/loop1",
+   "loop2"
+  ],
+  [
+   "link",
+   "c/loop2",
+   "loop1"
+  ],
+  [
+   "link",
+   "c/self",
+   "self"
+  ],
+  [
+   "link",
+   "c/dots",
+   "./../a/./b/../b"
+  ],
+  [
+   "link",
+   "c/up",
+   ".."
+  ],
+  [
+   "link",
+   "c/root",
+   "/"
+  ],
+  [
+   "link",
+   "c/trail",
+   "../a/b/"
+  ]
+ ],
+ "cases": [
+  {
+   "query": "a",
+   "want": "<R>/a"
+  },
+  {
+   "query": "a/b/f.yml",
+   "want": "<R>/a/b/f.yml"
+  },
+  {
+   "query": "a//b///f.yml",
+   "want": "<R>/a/b/f.yml"
+  },
+  {
+   "query": "a/./b/../b/f.yml",
+   "want": "<R>/a/b/f.yml"
+  },
+  {
+   "query": "c/rel",
+   "want": "<R>/a/b"
+  },
+  {
+   "query": "c/rel/f.yml",
+   "want": "<R>/a/b/f.yml"
+  },
+  {
+   "query": "c/abs/b/f.yml",
+   "want": "<R>/a/b/f.yml"
+  },
+  {
+   "query": "c/chain/f.yml",
+   "want": "<R>/a/b/f.yml"
+  },
+  {
+   "query": "c/file",
+   "want": "<R>/a/b/f.yml"
+  },
+  {
+   "query": "c/file/x",
+   "want": "<R>/a/b/f.yml/x"
+  },
+  {
+   "query": "c/dangling",
+   "want": "<R>/c/nowhere/x"
+  },
+  {
+   "query": "c/dangling/y",
+   "want": "<R>/c/nowhere/x/y"
+  },
+  {
+   "query": "c/loop1",
+   "want": "<R>/c/loop1"
+  },
+  {
+   "query": "c/loop1/z",
+   "want": "<R>/c/loop1/z"
+  },
+  {
+   "query": "c/self",
+   "want": "<R>/c/self"
+  },
+  {
+   "query": "c/self/q",
+   "want": "<R>/c/self/q"
+  },
+  {
+   "query": "c/dots/f.yml",
+   "want": "<R>/a/b/f.yml"
+  },
+  {
+   "query": "c/up/a",
+   "want": "<R>/a"
+  },
+  {
+   "query": "c/up/c/rel/..",
+   "want": "<R>/a"
+  },
+  {
+   "query": "c/rel/..",
+   "want": "<R>/a"
+  },
+  {
+   "query": "c/root",
+   "want": "/"
+  },
+  {
+   "query": "c/trail/f.yml",
+   "want": "<R>/a/b/f.yml"
+  },
+  {
+   "query": "missing/x/../y",
+   "want": "<R>/missing/y"
+  },
+  {
+   "query": "c/../c/rel",
+   "want": "<R>/a/b"
+  },
+  {
+   "query": "a/b/f.yml/..",
+   "want": "<R>/a/b"
+  },
+  {
+   "query": "c/rel/../../a",
+   "want": "<R>/a"
+  }
+ ]
+}

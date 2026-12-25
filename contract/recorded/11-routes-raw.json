@@ -1,0 +1,360 @@
+[
+  {
+    "name": "raw-shared-get",
+    "method": "GET",
+    "path": "/api/routes/web2/raw",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "configFile": "dynamic.yml",
+      "fingerprints": {
+        "b.yml": "e4928b49e619a3b4",
+        "dynamic.yml": "a65c0b4f0abcf9e2"
+      },
+      "origins": {
+        "http": {
+          "middlewares": {
+            "secure-headers": "dynamic.yml",
+            "shared-mw": "b.yml"
+          }
+        }
+      },
+      "proto": "http",
+      "raw": "http:\n  routers:\n    web2:\n      rule: Host(`web2.example.com`)\n      service: web2-svc\n      middlewares:\n        - shared-mw\n        - secure-headers\n  services:\n    web2-svc:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.40\n  middlewares:\n    shared-mw:\n      headers:\n        frameDeny: true\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n",
+      "warnings": []
+    }
+  },
+  {
+    "name": "raw-shared-get-other-file",
+    "method": "GET",
+    "path": "/api/routes/b.yml::other/raw",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "configFile": "b.yml",
+      "fingerprints": {
+        "b.yml": "e4928b49e619a3b4"
+      },
+      "origins": {
+        "http": {
+          "middlewares": {
+            "shared-mw": "b.yml"
+          }
+        }
+      },
+      "proto": "http",
+      "raw": "http:\n  routers:\n    other:\n      rule: Host(`other.example.com`)\n      service: other-svc\n      middlewares:\n        - shared-mw\n  services:\n    other-svc:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.41\n  middlewares:\n    shared-mw:\n      headers:\n        frameDeny: true\n",
+      "warnings": []
+    }
+  },
+  {
+    "name": "raw-shared-unchanged",
+    "method": "POST",
+    "path": "/api/routes/web2/raw",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/b.yml": "http:\n  routers:\n    other:\n      rule: Host(`other.example.com`)\n      service: other-svc\n      middlewares:\n        - shared-mw\n  services:\n    other-svc:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.41\n  middlewares:\n    shared-mw:\n      headers:\n        frameDeny: true\n    keep-mw:\n      headers:\n        contentTypeNosniff: true\n",
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n    web2:\n      rule: Host(`web2.example.com`)\n      service: web2-svc\n      middlewares:\n        - shared-mw\n        - secure-headers\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    web2-svc:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.40\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "raw-shared-change-asks",
+    "method": "POST",
+    "path": "/api/routes/web2/raw",
+    "as": "session",
+    "status": 409,
+    "type": "application/json",
+    "json": {
+      "needsConfirm": true,
+      "ok": false,
+      "sharedChanges": [
+        {
+          "file": "b.yml",
+          "kind": "middlewares",
+          "name": "shared-mw",
+          "usedBy": {
+            "count": 2,
+            "routes": [
+              "other",
+              "web2"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "raw-shared-change-asks-german",
+    "method": "POST",
+    "path": "/api/routes/web2/raw",
+    "as": "session",
+    "status": 409,
+    "type": "application/json",
+    "json": {
+      "needsConfirm": true,
+      "ok": false,
+      "sharedChanges": [
+        {
+          "file": "b.yml",
+          "kind": "middlewares",
+          "name": "shared-mw",
+          "usedBy": {
+            "count": 2,
+            "routes": [
+              "other",
+              "web2"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "raw-shared-stale",
+    "method": "POST",
+    "path": "/api/routes/web2/raw",
+    "as": "session",
+    "status": 409,
+    "type": "application/json",
+    "json": {
+      "error": "b.yml changed on disk since this editor opened. Reopen it and make the change again.",
+      "ok": false,
+      "stale": "b.yml"
+    },
+    "files": {
+      "config/b.yml": "http:\n  routers:\n    other:\n      rule: Host(`other.example.com`)\n      service: other-svc\n      middlewares:\n        - shared-mw\n  services:\n    other-svc:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.41\n  middlewares:\n    shared-mw:\n      headers:\n        frameDeny: true\n    keep-mw:\n      headers:\n        contentTypeNosniff: true\n"
+    }
+  },
+  {
+    "name": "raw-shared-apply",
+    "method": "POST",
+    "path": "/api/routes/web2/raw",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/b.yml": "http:\n  routers:\n    other:\n      rule: Host(`other.example.com`)\n      service: other-svc\n      middlewares:\n        - shared-mw\n  services:\n    other-svc:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.41\n  middlewares:\n    shared-mw: {headers: {frameDeny: false}}\n    keep-mw:\n      headers:\n        contentTypeNosniff: true\n",
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n    web2: {rule: Host(`web2.example.com`), service: web2-svc, middlewares: [shared-mw]}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    web2-svc:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.40\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "raw-shared-renamed",
+    "method": "POST",
+    "path": "/api/routes/web2/raw",
+    "as": "session",
+    "status": 409,
+    "type": "application/json",
+    "json": {
+      "error": "Renaming shared-mw here would leave it behind in b.yml. Rename it on the Middlewares tab.",
+      "ok": false,
+      "renamed": "shared-mw"
+    }
+  },
+  {
+    "name": "raw-copy-asks",
+    "method": "POST",
+    "path": "/api/routes/web2/raw",
+    "as": "session",
+    "status": 409,
+    "type": "application/json",
+    "json": {
+      "ok": false,
+      "renamedCopy": {
+        "file": "b.yml",
+        "from": "shared-mw",
+        "kind": "middlewares",
+        "to": "shared-mw-copy",
+        "usedBy": {
+          "count": 1,
+          "routes": [
+            "other"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "raw-copy-apply",
+    "method": "POST",
+    "path": "/api/routes/web2/raw",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/b.yml": "http:\n  routers:\n    other:\n      rule: Host(`other.example.com`)\n      service: other-svc\n      middlewares:\n        - shared-mw\n  services:\n    other-svc:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.41\n  middlewares:\n    shared-mw: {headers: {frameDeny: false}}\n    keep-mw:\n      headers:\n        contentTypeNosniff: true\n",
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n    web2: {rule: Host(`web2.example.com`), service: web2-svc, middlewares: [shared-mw-copy]}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    web2-svc:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.40\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    shared-mw-copy: {headers: {frameDeny: false}}\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "raw-missing-reference",
+    "method": "POST",
+    "path": "/api/routes/web2/raw",
+    "as": "session",
+    "status": 409,
+    "type": "application/json",
+    "json": {
+      "error": "The middleware gone is not defined anywhere. Create it first, or correct the name.",
+      "missingReferences": [
+        {
+          "kind": "middlewares",
+          "name": "gone"
+        },
+        {
+          "kind": "services",
+          "name": "nowhere"
+        },
+        {
+          "kind": "options",
+          "name": "missing-opt"
+        }
+      ],
+      "ok": false
+    }
+  },
+  {
+    "name": "raw-templates",
+    "method": "POST",
+    "path": "/api/routes/web2/raw",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n    web2:\n      rule: Host(`{{ env \"DOMAIN\" }}`)\n      service: web2-svc\n    \"{{ .Name }}-extra\":\n      rule: \"{{ .Rule }}\"\n      service: web2-svc\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    web2-svc:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.40\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    shared-mw-copy: {headers: {frameDeny: false}}\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "raw-templates-read-back",
+    "method": "GET",
+    "path": "/api/routes/web2/raw",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "configFile": "dynamic.yml",
+      "fingerprints": {
+        "dynamic.yml": "67d03f5ac47f8020"
+      },
+      "origins": {},
+      "proto": "http",
+      "raw": "http:\n  routers:\n    web2:\n      rule: Host(`{{ env \"DOMAIN\" }}`)\n      service: web2-svc\n  services:\n    web2-svc:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.40\n",
+      "warnings": []
+    }
+  },
+  {
+    "name": "raw-traversal-save",
+    "method": "POST",
+    "path": "/api/routes/..%2Fb.yml::web2/raw",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/b.yml": "http:\n  routers:\n    other:\n      rule: Host(`other.example.com`)\n      service: other-svc\n      middlewares:\n        - shared-mw\n  services:\n    other-svc:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.41\n  middlewares:\n    shared-mw: {headers: {frameDeny: false}}\n    keep-mw:\n      headers:\n        contentTypeNosniff: true\n",
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n    \"{{ .Name }}-extra\":\n      rule: \"{{ .Rule }}\"\n      service: web2-svc\n    web2: {rule: Host(`web2.example.com`), service: web2-svc}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    web2-svc:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.40\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    shared-mw-copy: {headers: {frameDeny: false}}\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "raw-traversal-get",
+    "method": "GET",
+    "path": "/api/routes/..%2F..%2F..%2Fetc%2Fhosts::other/raw",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "configFile": "b.yml",
+      "fingerprints": {
+        "b.yml": "420c9c4e3659b6b9"
+      },
+      "origins": {
+        "http": {
+          "middlewares": {
+            "shared-mw": "b.yml"
+          }
+        }
+      },
+      "proto": "http",
+      "raw": "http:\n  routers:\n    other:\n      rule: Host(`other.example.com`)\n      service: other-svc\n      middlewares:\n        - shared-mw\n  services:\n    other-svc:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.41\n  middlewares:\n    shared-mw:\n      headers: {frameDeny: false}\n",
+      "warnings": []
+    }
+  },
+  {
+    "name": "raw-agent-scope-left-to-v1",
+    "method": "POST",
+    "path": "/api/routes/web2/raw",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n    \"{{ .Name }}-extra\":\n      rule: \"{{ .Rule }}\"\n      service: web2-svc\n    web2: {rule: Host(`web2.example.com`), service: web2-svc}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    web2-svc:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.40\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    shared-mw-copy: {headers: {frameDeny: false}}\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "raw-not-json",
+    "method": "POST",
+    "path": "/api/routes/web2/raw",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "No content",
+      "ok": false
+    }
+  },
+  {
+    "name": "raw-delete-by-empty-map",
+    "method": "POST",
+    "path": "/api/routes/b.yml::other/raw",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/b.yml": "http:\n  middlewares:\n    shared-mw: {headers: {frameDeny: false}}\n    keep-mw:\n      headers:\n        contentTypeNosniff: true\n"
+    }
+  },
+  {
+    "name": "raw-gone-after-delete",
+    "method": "GET",
+    "path": "/api/routes/other/raw",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Route not found"
+    }
+  },
+  {
+    "name": "raw-extra-section",
+    "method": "POST",
+    "path": "/api/routes/web2/raw",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  }
+]

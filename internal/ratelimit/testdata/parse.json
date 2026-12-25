@@ -1,0 +1,226 @@
+[
+{
+"in": "5 per minute",
+"items": [
+[
+5,
+1,
+"minute",
+"LIMITER/1.2.3.4/scope/5/1/minute",
+60
+]
+]
+},
+{
+"in": "30 per minute;200 per hour",
+"items": [
+[
+30,
+1,
+"minute",
+"LIMITER/1.2.3.4/scope/30/1/minute",
+60
+],
+[
+200,
+1,
+"hour",
+"LIMITER/1.2.3.4/scope/200/1/hour",
+3600
+]
+]
+},
+{
+"in": "10/hour",
+"items": [
+[
+10,
+1,
+"hour",
+"LIMITER/1.2.3.4/scope/10/1/hour",
+3600
+]
+]
+},
+{
+"in": "5 per 15 minutes",
+"items": [
+[
+5,
+15,
+"minute",
+"LIMITER/1.2.3.4/scope/5/15/minute",
+900
+]
+]
+},
+{
+"in": "1 PER Second",
+"items": [
+[
+1,
+1,
+"second",
+"LIMITER/1.2.3.4/scope/1/1/second",
+1
+]
+]
+},
+{
+"in": "3/2 days",
+"items": [
+[
+3,
+2,
+"day",
+"LIMITER/1.2.3.4/scope/3/2/day",
+172800
+]
+]
+},
+{
+"in": " 7 per month , 9 per years ",
+"items": [
+[
+7,
+1,
+"month",
+"LIMITER/1.2.3.4/scope/7/1/month",
+2592000
+],
+[
+9,
+1,
+"year",
+"LIMITER/1.2.3.4/scope/9/1/year",
+31104000
+]
+]
+},
+{
+"in": "2 per 0 minute",
+"items": [
+[
+2,
+1,
+"minute",
+"LIMITER/1.2.3.4/scope/2/1/minute",
+60
+]
+]
+},
+{
+"in": "5 per fortnight",
+"error": "ValueError"
+},
+{
+"in": "per minute",
+"error": "ValueError"
+},
+{
+"in": "",
+"error": "ValueError"
+},
+{
+"in": "5 per minute;",
+"error": "ValueError"
+},
+{
+"in": "5 per minute|6 per hour",
+"items": [
+[
+5,
+1,
+"minute",
+"LIMITER/1.2.3.4/scope/5/1/minute",
+60
+],
+[
+6,
+1,
+"hour",
+"LIMITER/1.2.3.4/scope/6/1/hour",
+3600
+]
+]
+},
+{
+"in": "5 per minute ; 6 per hours",
+"items": [
+[
+5,
+1,
+"minute",
+"LIMITER/1.2.3.4/scope/5/1/minute",
+60
+],
+[
+6,
+1,
+"hour",
+"LIMITER/1.2.3.4/scope/6/1/hour",
+3600
+]
+]
+},
+{
+"in": "0 per minute",
+"items": [
+[
+0,
+1,
+"minute",
+"LIMITER/1.2.3.4/scope/0/1/minute",
+60
+]
+]
+},
+{
+"in": "5per minute",
+"items": [
+[
+5,
+1,
+"minute",
+"LIMITER/1.2.3.4/scope/5/1/minute",
+60
+]
+]
+},
+{
+"in": "5 /minute",
+"items": [
+[
+5,
+1,
+"minute",
+"LIMITER/1.2.3.4/scope/5/1/minute",
+60
+]
+]
+},
+{
+"in": "12345678901234567890 per second",
+"items": [
+[
+12345678901234567890,
+1,
+"second",
+"LIMITER/1.2.3.4/scope/12345678901234567890/1/second",
+1
+]
+]
+},
+{
+"in": "x",
+"error": "ValueError"
+},
+{
+"in": "5 per minute:6 per hour",
+"error": "ValueError"
+},
+{
+"in": "1 per minute,",
+"error": "ValueError"
+}
+]

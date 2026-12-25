@@ -1,0 +1,281 @@
+cases:
+  - name: available
+    method: GET
+    path: /api/static/available
+    status: 200
+  - name: available-apikey
+    method: GET
+    path: /api/static/available
+    as: apikey
+    status: 200
+  - name: available-anon
+    method: GET
+    path: /api/static/available
+    as: anon
+    status: 401
+
+  - name: status
+    method: GET
+    path: /api/static/status
+    status: 200
+  - name: status-apikey
+    method: GET
+    path: /api/static/status
+    as: apikey
+    status: 200
+  - name: status-badkey
+    method: GET
+    path: /api/static/status
+    as: badkey
+    status: 401
+
+  - name: config-get
+    method: GET
+    path: /api/static/config
+    status: 200
+  - name: config-get-apikey
+    method: GET
+    path: /api/static/config
+    as: apikey
+    status: 200
+  - name: config-get-unknown-agent
+    method: GET
+    path: /api/static/config?server=nope
+    status: 404
+  - name: config-get-anon
+    method: GET
+    path: /api/static/config
+    as: anon
+    status: 401
+
+  - name: config-save
+    method: POST
+    path: /api/static/config
+    json:
+      content: |
+        entryPoints:
+          web:
+            address: ':80'
+          websecure:
+            address: ':443'
+        api:
+          dashboard: true
+        providers:
+          file:
+            directory: /etc/traefik/dynamic
+            watch: true
+        log:
+          level: INFO
+    files: [config/traefik.yml]
+  - name: config-save-raw-key
+    method: POST
+    path: /api/static/config
+    as: apikey
+    json:
+      raw: |
+        entryPoints:
+          web:
+            address: ':80'
+          websecure:
+            address: ':443'
+        api:
+          dashboard: true
+          insecure: true
+        providers:
+          file:
+            directory: /etc/traefik/dynamic
+    files: [config/traefik.yml]
+  - name: config-save-empty
+    method: POST
+    path: /api/static/config
+    json: {content: "   "}
+    status: 400
+  - name: config-save-bad-yaml
+    method: POST
+    path: /api/static/config
+    json: {content: "entryPoints: [unclosed"}
+    status: 400
+    differs: {status: 400, why: "same refusal, the text of the parser is Go's own"}
+    files: [config/traefik.yml]
+  - name: config-save-no-csrf
+    method: POST
+    path: /api/static/config
+    csrf: false
+    json: {content: "log: {level: DEBUG}"}
+    status: 403
+  - name: config-save-anon
+    method: POST
+    path: /api/static/config
+    as: anon
+    json: {content: "log: {level: DEBUG}"}
+    status: 403
+  - name: config-save-badkey
+    method: POST
+    path: /api/static/config
+    as: badkey
+    json: {content: "log: {level: DEBUG}"}
+    status: 403
+
+  - name: section-entrypoint-add
+    method: POST
+    path: /api/static/section
+    json:
+      action: add
+      section: entrypoints
+      name: metrics
+      data: {address: ":8082"}
+    files: [config/traefik.yml]
+  - name: section-entrypoint-bad-address
+    method: POST
+    path: /api/static/section
+    json:
+      action: add
+      section: entrypoints
+      name: broken
+      data: {address: "http://0.0.0.0:99999"}
+    status: 400
+  - name: section-entrypoint-bad-duration
+    method: POST
+    path: /api/static/section
+    json:
+      action: add
+      section: entrypoints
+      name: slow
+      data: {address: ":8443", read_timeout: "forever"}
+  - name: section-entrypoint-bad-cidr
+    method: POST
+    path: /api/static/section
+    json:
+      action: add
+      section: entrypoints
+      name: proxied
+      data: {address: ":8444", trusted_ips: "10.0.0.0/8, not-an-ip"}
+    status: 400
+  - name: section-entrypoint-remove
+    method: POST
+    path: /api/static/section
+    json: {action: remove, section: entrypoints, name: metrics}
+    files: [config/traefik.yml]
+  - name: section-resolver-current-raw
+    method: POST
+    path: /api/static/section
+    json:
+      action: add
+      section: resolvers
+      name: cf
+      current_raw: "entryPoints:\n  web:\n    address: ':80'\n"
+      data:
+        email: admin@example.com
+        storage: /letsencrypt/acme.json
+        challenge_type: dnsChallenge
+        provider: cloudflare
+        dns_resolvers: "1.1.1.1:53, 8.8.8.8:53"
+        dns_delay: "30"
+    files: [config/traefik.yml]
+  - name: section-resolver-bad-delay
+    method: POST
+    path: /api/static/section
+    json:
+      action: add
+      section: resolvers
+      name: cf
+      data: {email: admin@example.com, challenge_type: dnsChallenge, provider: cloudflare, dns_delay: "soon"}
+    status: 400
+  - name: section-missing-fields
+    method: POST
+    path: /api/static/section
+    json: {section: entrypoints}
+    status: 400
+  - name: section-no-csrf
+    method: POST
+    path: /api/static/section
+    csrf: false
+    json: {action: remove, section: entrypoints, name: web}
+    status: 403
+  - name: section-apikey
+    method: POST
+    path: /api/static/section
+    as: apikey
+    json: {action: set, section: api, data: {dashboard: true, insecure: false}}
+
+  - name: trusted-ips-summary
+    method: POST
+    path: /api/static/trusted-ips/preview
+    json: {}
+    status: 200
+  - name: trusted-ips-preview
+    method: POST
+    path: /api/static/trusted-ips/preview
+    json: {entrypoint: websecure, private: true, custom_cidrs: ["203.0.113.0/24", "bogus"]}
+    status: 200
+  - name: trusted-ips-preview-cloudflare-raw
+    method: POST
+    path: /api/static/trusted-ips/preview
+    json:
+      entrypoint: web
+      cloudflare: true
+      current_raw: "entryPoints:\n  web:\n    address: ':80'\n    forwardedHeaders:\n      trustedIPs:\n        - 10.0.0.0/8\n"
+    status: 200
+  - name: trusted-ips-unknown-entrypoint
+    method: POST
+    path: /api/static/trusted-ips/preview
+    json: {entrypoint: nope}
+    status: 400
+  - name: trusted-ips-not-mapping
+    method: POST
+    path: /api/static/trusted-ips/preview
+    json: {current_raw: "- a\n- b\n"}
+    status: 400
+  - name: trusted-ips-no-csrf
+    method: POST
+    path: /api/static/trusted-ips/preview
+    csrf: false
+    json: {}
+    status: 403
+  - name: trusted-ips-apikey
+    method: POST
+    path: /api/static/trusted-ips/preview
+    as: apikey
+    json: {}
+    status: 200
+
+  - name: backup-create
+    method: POST
+    path: /api/static/backup/create
+    status: 200
+    capture: {STATIC_BACKUP: $.name}
+  - name: backup-create-no-csrf
+    method: POST
+    path: /api/static/backup/create
+    csrf: false
+    status: 403
+  - name: backup-create-badkey
+    method: POST
+    path: /api/static/backup/create
+    as: badkey
+    status: 403
+
+  - name: restart-fails
+    method: POST
+    path: /api/static/restart
+    status: 500
+  - name: restart-apikey-fails
+    method: POST
+    path: /api/static/restart
+    as: apikey
+    status: 500
+  - name: restart-no-csrf
+    method: POST
+    path: /api/static/restart
+    csrf: false
+    status: 403
+  - name: restart-anon
+    method: POST
+    path: /api/static/restart
+    as: anon
+    status: 403
+
+  - name: config-get-after
+    method: GET
+    path: /api/static/config
+    status: 200

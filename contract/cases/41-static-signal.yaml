@@ -1,0 +1,41 @@
+env:
+  RESTART_METHOD: poison-pill
+  SIGNAL_FILE_PATH: "{{LOGS}}/signals/restart.sig"
+cases:
+  - name: signal-status
+    method: GET
+    path: /api/static/status
+    status: 200
+  - name: signal-runtime
+    method: GET
+    path: /api/traefik/runtime
+    status: 200
+  - name: signal-restart-badkey
+    method: POST
+    path: /api/static/restart
+    as: badkey
+    status: 403
+  - name: signal-restart
+    method: POST
+    path: /api/static/restart
+    status: 200
+    files: [logs/signals/restart.sig]
+  - name: signal-restart-apikey
+    method: POST
+    path: /api/static/restart
+    as: apikey
+    json: {}
+    status: 200
+  - name: signal-restart-third
+    method: POST
+    path: /api/static/restart
+    status: 200
+  - name: signal-restart-limited
+    method: POST
+    path: /api/static/restart
+    status: 429
+    ignore: [$.retry_after, $.error]
+  - name: signal-notifications
+    method: GET
+    path: /api/notifications
+    ignore: ["..ts", "..at", "..id"]

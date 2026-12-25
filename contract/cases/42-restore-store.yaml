@@ -1,0 +1,49 @@
+env:
+  RESTART_METHOD: poison-pill
+  SIGNAL_FILE_PATH: "{{LOGS}}/signals/restart.sig"
+setup:
+  - {name: backup-folder, method: POST, path: /api/backup/create}
+cases:
+  - name: list
+    method: GET
+    path: /api/backups
+    write:
+      backups/acme.json.20260101_000000.bak: "{\"letsencrypt\": {\"Certificates\": []}}\n"
+    status: 200
+    ignore: ["$[*].modified", "$[*].name", "$[*].size"]
+    unordered: ["$"]
+  - name: restore-no-csrf
+    method: POST
+    path: /api/restore/acme.json.20260101_000000.bak
+    csrf: false
+    status: 403
+    files: [config/acme.json]
+  - name: restore-badkey
+    method: POST
+    path: /api/restore/acme.json.20260101_000000.bak
+    as: badkey
+    status: 403
+    files: [config/acme.json]
+  - name: restore
+    method: POST
+    path: /api/restore/acme.json.20260101_000000.bak
+    status: 200
+    files: [config/acme.json, logs/signals/restart.sig]
+  - name: restore-apikey
+    method: POST
+    path: /api/restore/acme.json.20260101_000000.bak
+    as: apikey
+    status: 200
+    files: [config/acme.json]
+  - name: restore-another-name
+    method: POST
+    path: /api/restore/other.json.20260101_000000.bak
+    write:
+      backups/other.json.20260101_000000.bak: "{}\n"
+    status: 400
+  - name: restore-not-json
+    method: POST
+    path: /api/restore/acme.json.20260102_000000.bak
+    write:
+      backups/acme.json.20260102_000000.bak: "{\"letsencrypt\": \n"
+    differs: {status: 400, why: "only a JSON object goes into a certificate store"}

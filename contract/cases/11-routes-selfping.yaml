@@ -1,0 +1,91 @@
+cases:
+  - name: self-route-save-default-entry-point
+    method: POST
+    path: /api/settings/self-route
+    json: {domain: tm.example.com}
+    status: 200
+    files: [config/manager.yml, config/dynamic.yml]
+  - name: self-route-get-saved-ignores-hostname
+    method: GET
+    path: /api/settings/self-route?hostname=app.example.com
+    status: 200
+  - name: self-route-save-custom-router
+    method: POST
+    path: /api/settings/self-route
+    json: {domain: " tm2.example.com ", router_name: custom, service_url: "http://tm:5000", entry_point: web}
+    status: 200
+    files: [config/manager.yml, config/dynamic.yml]
+  - name: self-route-delete-keeps-custom-router
+    method: POST
+    path: /api/settings/self-route
+    json: {domain: ""}
+    status: 200
+    files: [config/manager.yml, config/dynamic.yml]
+  - name: self-route-get-found
+    method: GET
+    path: /api/settings/self-route?hostname=%20TM2.example.com%20
+    as: apikey
+    status: 200
+  - name: self-route-get-not-found
+    method: GET
+    path: /api/settings/self-route?hostname=nope.example.com
+    status: 200
+  - name: self-route-list-body
+    method: POST
+    path: /api/settings/self-route
+    raw: "[1]"
+    headers: {Content-Type: application/json}
+    differs: {status: 400, why: "v1 answers 500"}
+  - name: self-route-text-body-deletes
+    method: POST
+    path: /api/settings/self-route
+    raw: "domain=x"
+    headers: {Content-Type: text/plain}
+    status: 200
+    files: [config/manager.yml, config/dynamic.yml]
+  - name: self-route-anon
+    method: POST
+    path: /api/settings/self-route
+    as: anon
+    json: {domain: tm.example.com}
+    status: 403
+
+  - name: ping-fallback-used
+    method: GET
+    path: /api/ping?url=http://9.9.9.9/&fallback=http://1.1.1.1/
+    status: 200
+    ignore: [..latency_ms]
+  - name: ping-pool-degraded
+    method: GET
+    path: /api/ping?url=http://9.9.9.9/&servers=http://1.1.1.1/&servers=http://9.9.9.9/
+    status: 200
+  - name: ping-pool-up
+    method: GET
+    path: /api/ping?url=http://9.9.9.9/&servers=http://1.1.1.1/&servers=http://1.1.1.1/x
+    as: apikey
+    status: 200
+  - name: ping-refused-german
+    method: GET
+    path: /api/ping?url=http://169.254.169.254/
+    headers: {Accept-Language: de}
+    status: 400
+  - name: ping-invalid-german
+    method: GET
+    path: /api/ping?url=ftp://x
+    headers: {Accept-Language: de}
+    status: 400
+  - name: ping-self-forwarded-host
+    method: GET
+    path: /api/ping?url=http://1.1.1.1/
+    headers: {X-Forwarded-Host: 1.1.1.1}
+    status: 200
+  - name: self-route-save-ip-domain
+    method: POST
+    path: /api/settings/self-route
+    json: {domain: 9.9.9.9, entry_point: web}
+    status: 200
+    files: [config/manager.yml, config/dynamic.yml]
+  - name: ping-self-domain-after-save
+    method: GET
+    path: /api/ping?url=http://9.9.9.9/
+    status: 200

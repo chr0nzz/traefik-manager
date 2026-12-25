@@ -1,0 +1,366 @@
+{
+ "version": "1.13.5",
+ "image": "ghcr.io/chr0nzz/traefik-manager-agent:1.13.5",
+ "kind": "folder",
+ "puid": "",
+ "commits_on_the_remote": [
+  "66609e557123f4312ae3f54baa2697488a00952e Traefik Manager Agent fixture last",
+  "713d7cdd4f430b99a4dc877aeb9c55b494d548cd Traefik Manager Agent fixture 8082",
+  "e8a9971e4b6323cc8bda81a390268f7fd452df8c Someone first"
+ ],
+ "files": {
+  "backups": [
+   "0o755",
+   1000,
+   1000
+  ],
+  "backups/.git-askpass.sh": [
+   "0o700",
+   0,
+   0,
+   "fbb104f12d0e3c4bfcb480b0adf7da368381b3452a72b51278c3ccdc7e779d51"
+  ],
+  "backups/api_keys.json": [
+   "0o600",
+   0,
+   0,
+   "d8600afdb1ce780e85daacce64c08d605eacf570f8c945f9d37e62acde51501a"
+  ],
+  "backups/backups": [
+   "0o755",
+   0,
+   0
+  ],
+  "backups/backups/apps.yaml.20261224_010119.bak": [
+   "0o644",
+   0,
+   0,
+   "564d1808129172caca2c1edd120165ca4af9966f6138428ab8da222c729fec8c"
+  ],
+  "backups/backups/apps.yaml.20261224_010121.bak": [
+   "0o644",
+   0,
+   0,
+   "8cfe94aa7708d92984e2fe3de56f2e39d611d829b895a8fd64162c1b59ab16d1"
+  ],
+  "backups/backups/apps.yaml.20261224_010123.bak": [
+   "0o644",
+   0,
+   0,
+   "504459a1a2a73e892dae6dc05564bcfbba0e95691465574f1cd3bdcb40f45eee"
+  ],
+  "backups/backups/dynamic.yml.20261224_010119.bak": [
+   "0o644",
+   0,
+   0,
+   "8ef0ff792e93bbbf85d9add3d69ef92a5f2c7eacfc9b8e54f452d262642c859e"
+  ],
+  "backups/backups/dynamic.yml.20261224_010121.bak": [
+   "0o644",
+   0,
+   0,
+   "e58c2222dedd208eef4bbd49a92724e828c0833247558d4d7b10be47cd9c314d"
+  ],
+  "backups/backups/dynamic.yml.20261224_010122.bak": [
+   "0o644",
+   0,
+   0,
+   "0b7078cb566b8086aefec72ecb5c995f6855c19c31ea1847e5e277a2ca928d90"
+  ],
+  "backups/backups/dynamic.yml.20261224_010123.bak": [
+   "0o644",
+   0,
+   0,
+   "c38f5dbf39ab9229ff0d7b81c9c56c2a8d74c390545767219b493ebda68ec7a7"
+  ],
+  "backups/backups/traefik.yml.20261224_010122.bak": [
+   "0o644",
+   0,
+   0,
+   "decd6e9741e600f9cb6988e6f24bc5abcbda529420fe9144ef45c76cd545b90e"
+  ],
+  "backups/backups/traefik.yml.20261224_010123.bak": [
+   "0o644",
+   0,
+   0,
+   "e8b22b4fcf774cc3d5c69ec8b62d7f5bf419b449ce1f7ea46cd3b5716537263e"
+  ],
+  "backups/git-repo": [
+   "0o755",
+   0,
+   0
+  ],
+  "backups/git-repo/.git": [
+   "0o755",
+   0,
+   0
+  ],
+  "backups/git-repo/README.md": [
+   "0o644",
+   0,
+   0,
+   "e19f16fcd9610bca7d026b4673f1cb06cc89e6d8134e091a2deade1af28e4cf6"
+  ],
+  "backups/git-repo/dynamic": [
+   "0o755",
+   0,
+   0
+  ],
+  "backups/git-repo/dynamic/apps.yaml": [
+   "0o644",
+   0,
+   0,
+   "504459a1a2a73e892dae6dc05564bcfbba0e95691465574f1cd3bdcb40f45eee"
+  ],
+  "backups/git-repo/dynamic/dynamic.yml": [
+   "0o644",
+   0,
+   0,
+   "c38f5dbf39ab9229ff0d7b81c9c56c2a8d74c390545767219b493ebda68ec7a7"
+  ],
+  "backups/git-repo/static": [
+   "0o755",
+   0,
+   0
+  ],
+  "backups/git-repo/static/traefik.yml": [
+   "0o644",
+   0,
+   0,
+   "e8b22b4fcf774cc3d5c69ec8b62d7f5bf419b449ce1f7ea46cd3b5716537263e"
+  ],
+  "config": [
+   "0o755",
+   1000,
+   1000
+  ],
+  "config/apps.yaml": [
+   "0o644",
+   0,
+   0,
+   "504459a1a2a73e892dae6dc05564bcfbba0e95691465574f1cd3bdcb40f45eee"
+  ],
+  "config/dynamic.yml": [
+   "0o644",
+   0,
+   0,
+   "c38f5dbf39ab9229ff0d7b81c9c56c2a8d74c390545767219b493ebda68ec7a7"
+  ],
+  "remote": [
+   "0o755",
+   1000,
+   1000
+  ],
+  "remote/r.git": [
+   "0o755",
+   0,
+   0
+  ],
+  "traefik": [
+   "0o755",
+   1000,
+   1000
+  ],
+  "traefik/acme.json": [
+   "0o600",
+   1000,
+   1000,
+   "887d06f796b3f9f83aab5e98d9d1dfed881838eb16c6a6b291eff87cf01fdeae"
+  ],
+  "traefik/traefik.yml": [
+   "0o644",
+   0,
+   0,
+   "e8b22b4fcf774cc3d5c69ec8b62d7f5bf419b449ce1f7ea46cd3b5716537263e"
+  ]
+ },
+ "log": [
+  "2026/12/24 01:01:19 TMA v1.13.5 listening on :8090 (traefik=http://traefik:8080, insecure-tls=false, traefik-auth=false, debug=false)",
+  "2026/12/24 01:01:21 git backup pushed: fixture 8082",
+  "2026/12/24 01:01:23 git backup pushed: fixture last"
+ ],
+ "steps": [
+  {
+   "step": "key phone",
+   "status": 200,
+   "answer": "{\"id\": \"051fd83b3995813f\", \"key\": \"<key>\", \"name\": \"phone\", \"ok\": true}"
+  },
+  {
+   "step": "key gone",
+   "status": 200,
+   "answer": "{\"id\": \"b5a53dc8352642ee\", \"key\": \"<key>\", \"name\": \"gone\", \"ok\": true}"
+  },
+  {
+   "step": "delete a key",
+   "status": 200,
+   "answer": "{\"ok\": true}"
+  },
+  {
+   "step": "use the key",
+   "status": 200,
+   "answer": "{\"files\": [{\"name\": \"apps.yaml\", \"content\": \"tcp:\\n  routers:\\n    db:\\n      rule: HostSNI(`db.example.com`)\\n      service: db\\n      tls: {passthrough: true}\\n  services:\\n    db:\\n      loadBalancer:\\n        servers:\\n          - address: 10.0.0.20:1\\n\"}, {\"name\": \"dynamic.yml\", \"content\": \"# m"
+  },
+  {
+   "step": "save dynamic.yml 8081",
+   "status": 200,
+   "answer": "{\"ok\": true}"
+  },
+  {
+   "step": "save apps.yaml 8081",
+   "status": 200,
+   "answer": "{\"ok\": true}"
+  },
+  {
+   "step": "git push 8081",
+   "status": 500,
+   "answer": "{\"error\": \"commit failed: Author identity unknown\\n\\n*** Please tell me who you are.\\n\\nRun\\n\\n  git config --global user.email \\\"you@example.com\\\"\\n  git config --global user.name \\\"Your Name\\\"\\n\\nto set your account's default identity.\\nOmit --global to set the identity only in this repository.\\n\\"
+  },
+  {
+   "step": "save dynamic.yml 8082",
+   "status": 200,
+   "answer": "{\"ok\": true}"
+  },
+  {
+   "step": "save apps.yaml 8082",
+   "status": 200,
+   "answer": "{\"ok\": true}"
+  },
+  {
+   "step": "git push 8082",
+   "status": 200,
+   "answer": "{\"ok\": true}"
+  },
+  {
+   "step": "save static",
+   "status": 200,
+   "answer": "{\"ok\": true}"
+  },
+  {
+   "step": "raw read",
+   "status": 200,
+   "answer": "{\"configFile\": \"dynamic.yml\", \"proto\": \"http\", \"raw\": \"http:\\n    routers:\\n        app:\\n            middlewares:\\n                - secure-headers\\n            rule: Host(`app.example.com`)\\n            service: app\\n    services:\\n        app:\\n            loadBalancer:\\n                servers:\\"
+  },
+  {
+   "step": "raw save",
+   "status": 200,
+   "answer": "{\"ok\": true}"
+  },
+  {
+   "step": "backup",
+   "status": 200,
+   "answer": "{\"count\": 3, \"name\": \"traefik.yml.20261224_010123.bak\", \"ok\": true}"
+  },
+  {
+   "step": "git push last",
+   "status": 200,
+   "answer": "{\"ok\": true}"
+  },
+  {
+   "step": "backups",
+   "status": 200,
+   "answer": "{\"backups\": [{\"name\": \"apps.yaml.20261224_010119.bak\", \"size\": 201, \"date\": \"2026-12-24T01:01:19Z\", \"kind\": \"routes\"}, {\"name\": \"apps.yaml.20261224_010121.bak\", \"size\": 204, \"date\": \"2026-12-24T01:01:21Z\", \"kind\": \"routes\"}, {\"name\": \"apps.yaml.20261224_010123.bak\", \"size\": 204, \"date\": \"2026-12-24T"
+  },
+  {
+   "step": "commits",
+   "status": 200,
+   "answer": "[{\"sha\": \"66609e557123f4312ae3f54baa2697488a00952e\", \"sha_short\": \"66609e55\", \"timestamp\": \"2026-12-24 01:01:23 +0000\", \"message\": \"fixture last\"}, {\"sha\": \"713d7cdd4f430b99a4dc877aeb9c55b494d548cd\", \"sha_short\": \"713d7cdd\", \"timestamp\": \"2026-12-24 01:01:21 +0000\", \"message\": \"fixture 8082\"}, {\"sha"
+  },
+  {
+   "step": "keys",
+   "status": 200,
+   "answer": "{\"keys\": [{\"created_at\": \"2026-12-24T01:01:19.76600402Z\", \"id\": \"051fd83b3995813f\", \"last_used_at\": \"2026-12-24T01:01:19.768249188Z\", \"name\": \"phone\"}]}"
+  }
+ ],
+ "phone": "a218a20933ca8427abcefd2cf6d8986c5d9ab749fb018b8f5dfa635e81a912cb",
+ "gone": "873d1454c281fa4e055ebea102be90e2b5c17404c3716048fd8061472681f203",
+ "phone_id": "051fd83b3995813f",
+ "backups": {
+  "backups": [
+   {
+    "name": "apps.yaml.20261224_010119.bak",
+    "size": 201,
+    "date": "2026-12-24T01:01:19Z",
+    "kind": "routes"
+   },
+   {
+    "name": "apps.yaml.20261224_010121.bak",
+    "size": 204,
+    "date": "2026-12-24T01:01:21Z",
+    "kind": "routes"
+   },
+   {
+    "name": "apps.yaml.20261224_010123.bak",
+    "size": 204,
+    "date": "2026-12-24T01:01:23Z",
+    "kind": "routes"
+   },
+   {
+    "name": "dynamic.yml.20261224_010119.bak",
+    "size": 523,
+    "date": "2026-12-24T01:01:19Z",
+    "kind": "routes"
+   },
+   {
+    "name": "dynamic.yml.20261224_010121.bak",
+    "size": 526,
+    "date": "2026-12-24T01:01:21Z",
+    "kind": "routes"
+   },
+   {
+    "name": "dynamic.yml.20261224_010122.bak",
+    "size": 526,
+    "date": "2026-12-24T01:01:22Z",
+    "kind": "routes"
+   },
+   {
+    "name": "dynamic.yml.20261224_010123.bak",
+    "size": 683,
+    "date": "2026-12-24T01:01:23Z",
+    "kind": "routes"
+   },
+   {
+    "name": "traefik.yml.20261224_010122.bak",
+    "size": 99,
+    "date": "2026-12-24T01:01:22Z",
+    "kind": "static"
+   },
+   {
+    "name": "traefik.yml.20261224_010123.bak",
+    "size": 108,
+    "date": "2026-12-24T01:01:23Z",
+    "kind": "static"
+   }
+  ],
+  "static_configured": true
+ },
+ "commits": [
+  {
+   "sha": "66609e557123f4312ae3f54baa2697488a00952e",
+   "sha_short": "66609e55",
+   "timestamp": "2026-12-24 01:01:23 +0000",
+   "message": "fixture last"
+  },
+  {
+   "sha": "713d7cdd4f430b99a4dc877aeb9c55b494d548cd",
+   "sha_short": "713d7cdd",
+   "timestamp": "2026-12-24 01:01:21 +0000",
+   "message": "fixture 8082"
+  },
+  {
+   "sha": "e8a9971e4b6323cc8bda81a390268f7fd452df8c",
+   "sha_short": "e8a9971e",
+   "timestamp": "2026-12-24 01:01:17 +0000",
+   "message": "first"
+  }
+ ],
+ "keys": {
+  "keys": [
+   {
+    "created_at": "2026-12-24T01:01:19.76600402Z",
+    "id": "051fd83b3995813f",
+    "last_used_at": "2026-12-24T01:01:19.768249188Z",
+    "name": "phone"
+   }
+  ]
+ }
+}

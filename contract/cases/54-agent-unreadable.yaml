@@ -1,0 +1,26 @@
+setup:
+  - name: add the agent
+    method: POST
+    path: /api/agents
+    json: {name: edge, url: "{{STUB}}/_/agent-unreadable", confirm_password: contract-pass-1}
+    capture: {AGENT: "$.agent.id"}
+cases:
+  - name: routes-name-the-files
+    method: GET
+    path: /api/agents/{{AGENT}}/routes
+    status: 200
+    v2:
+      why: "v1 does not know the list of files the agent cannot read"
+      json:
+        configErrors:
+          - {file: linked.yml, error: "linked.yml was not used: the link /etc/linked.yml belongs to another user (id 1001) and leads out of the config folder. Give the link to root or to the user the agent runs as, for example with chown -h."}
+          - {file: secret.yml, error: "could not read secret.yml: permission denied"}
+  - name: routes-anon
+    method: GET
+    path: /api/agents/{{AGENT}}/routes
+    as: anon
+    status: 401
+  - name: proxied-list-keeps-them
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/configs
+    status: 200

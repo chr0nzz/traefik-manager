@@ -1,0 +1,159 @@
+[
+  {
+    "name": "routes-name-the-files",
+    "method": "GET",
+    "path": "/api/agents/{{AGENT}}/routes",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "apps": [
+        {
+          "backendReadTimeout": "",
+          "backendWriteTimeout": "",
+          "certResolver": "agentle",
+          "compositeChildren": [],
+          "configFile": "dynamic.yml",
+          "enabled": true,
+          "entryPoints": [
+            "websecure"
+          ],
+          "headersPreset": {
+            "exists": false,
+            "owned": false,
+            "state": "off",
+            "toggles": {
+              "frameDeny": true,
+              "hsts": true,
+              "nosniff": true,
+              "perms": {
+                "accelerometer": "block",
+                "autoplay": "self",
+                "camera": "self",
+                "display-capture": "block",
+                "fullscreen": "self",
+                "geolocation": "self",
+                "gyroscope": "block",
+                "magnetometer": "block",
+                "microphone": "self",
+                "payment": "block",
+                "usb": "block"
+              },
+              "referrer": "strict-origin-when-cross-origin"
+            }
+          },
+          "healthCheck": {},
+          "id": "whoami",
+          "insecureSkipVerify": false,
+          "middlewares": [],
+          "name": "whoami",
+          "passHostHeader": true,
+          "peerCertSans": [],
+          "priority": null,
+          "protocol": "http",
+          "provider": "file",
+          "routerReadTimeout": "",
+          "routerWriteTimeout": "",
+          "rule": "Host(`whoami.example.com`)",
+          "serverName": "",
+          "servers": [
+            "http://10.0.0.2:80"
+          ],
+          "serviceOwned": false,
+          "serviceType": "loadBalancer",
+          "service_name": "whoami",
+          "stCipherSuites": [],
+          "stCurvePreferences": [],
+          "stMaxVersion": "",
+          "stMinVersion": "",
+          "sticky": {},
+          "stickyEnabled": false,
+          "streaming": false,
+          "target": "http://10.0.0.2:80",
+          "tls": true,
+          "tlsDomains": [],
+          "tlsOptionsProfile": ""
+        },
+        {
+          "certResolver": "dnsresolver",
+          "configFile": "",
+          "enabled": true,
+          "entryPoints": [
+            "websecure"
+          ],
+          "id": "dash@docker",
+          "middlewares": [],
+          "name": "dash",
+          "protocol": "http",
+          "provider": "docker",
+          "rule": "Host(`dash.example.com`)",
+          "service_name": "dash",
+          "target": "http://10.0.0.3:80",
+          "tls": true,
+          "tlsDomains": [],
+          "tlsOptionsProfile": ""
+        }
+      ],
+      "configErrors": [],
+      "middlewares": [],
+      "services": {
+        "http": [
+          "whoami"
+        ],
+        "tcp": [],
+        "udp": []
+      }
+    }
+  },
+  {
+    "name": "routes-anon",
+    "method": "GET",
+    "path": "/api/agents/{{AGENT}}/routes",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "proxied-list-keeps-them",
+    "method": "GET",
+    "path": "/api/agents/proxy/{{AGENT}}/configs",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "files": [
+        {
+          "content": "http:\n  routers:\n    whoami:\n      rule: Host(`whoami.example.com`)\n      entryPoints:\n      - websecure\n      service: whoami\n      tls:\n        certResolver: agentle\n  services:\n    whoami:\n      loadBalancer:\n        servers:\n        - url: http://10.0.0.2:80\n",
+          "name": "dynamic.yml"
+        }
+      ],
+      "single": false,
+      "unreadable": [
+        {
+          "code": "link_owner",
+          "error": "linked.yml was not used: the link /etc/linked.yml belongs to another user (id 1001) and leads out of the config folder. Give the link to root or to the user the agent runs as, for example with chown -h.",
+          "name": "linked.yml",
+          "params": {
+            "file": "linked.yml",
+            "link": "/etc/linked.yml",
+            "uid": 1001
+          }
+        },
+        {
+          "code": "file_unreadable",
+          "error": "could not read secret.yml: permission denied",
+          "name": "secret.yml",
+          "params": {
+            "detail": "permission denied",
+            "file": "secret.yml"
+          }
+        }
+      ]
+    }
+  }
+]
