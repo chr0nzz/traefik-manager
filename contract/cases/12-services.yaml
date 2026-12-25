@@ -1,0 +1,327 @@
+cases:
+  - name: service-create-weighted
+    method: POST
+    path: /api/services
+    json:
+      name: pool
+      type: weighted
+      children:
+        - {kind: manual, address: "10.0.0.50:80", scheme: http, weight: 3, percent: 0}
+        - {kind: manual, address: "10.0.0.51:80", scheme: http, weight: 1, percent: 0}
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: service-read-back
+    method: GET
+    path: /api/routes
+    status: 200
+  - name: service-create-loadbalancer-apikey
+    method: POST
+    path: /api/services
+    as: apikey
+    json:
+      name: plain-lb
+      type: loadBalancer
+      children:
+        - {kind: manual, address: "10.0.0.60:8080", scheme: http, weight: 1, percent: 0}
+      healthCheck:
+        path: /healthz
+        interval: 10s
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: service-create-failover
+    method: POST
+    path: /api/services
+    json:
+      name: fo
+      type: failover
+      children:
+        - {kind: service, name: app-service}
+        - {kind: service, name: api-service}
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: service-edit-weighted
+    method: POST
+    path: /api/services
+    json:
+      name: pool
+      originalName: pool
+      type: weighted
+      children:
+        - {kind: manual, address: "10.0.0.50:80", scheme: http, weight: 1, percent: 0}
+        - {kind: manual, address: "10.0.0.52:80", scheme: https, weight: 1, percent: 0}
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: service-rename
+    method: POST
+    path: /api/services
+    json:
+      name: pool2
+      originalName: pool
+      type: weighted
+      children:
+        - {kind: manual, address: "10.0.0.50:80", scheme: http, weight: 1, percent: 0}
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+
+  - name: service-missing-name
+    method: POST
+    path: /api/services
+    json:
+      type: weighted
+      children:
+        - {kind: manual, address: "10.0.0.50:80", scheme: http, weight: 1, percent: 0}
+    status: 400
+  - name: service-bad-name
+    method: POST
+    path: /api/services
+    json:
+      name: "../etc/passwd"
+      type: weighted
+      children:
+        - {kind: manual, address: "10.0.0.50:80", scheme: http, weight: 1, percent: 0}
+    status: 400
+  - name: service-hostile-name
+    method: POST
+    path: /api/services
+    json:
+      name: "a{{.Env}}@docker"
+      type: loadBalancer
+      children:
+        - {kind: manual, address: "10.0.0.50:80", scheme: http, weight: 1, percent: 0}
+    status: 400
+  - name: service-bad-type
+    method: POST
+    path: /api/services
+    json:
+      name: badtype
+      type: roundrobin
+      children:
+        - {kind: manual, address: "10.0.0.50:80", scheme: http, weight: 1, percent: 0}
+    status: 400
+  - name: service-no-children
+    method: POST
+    path: /api/services
+    json:
+      name: empty
+      type: weighted
+      children: []
+    status: 400
+  - name: service-failover-too-many
+    method: POST
+    path: /api/services
+    json:
+      name: fo3
+      type: failover
+      children:
+        - {kind: service, name: app-service}
+        - {kind: service, name: api-service}
+        - {kind: manual, address: "10.0.0.50:80", scheme: http, weight: 1, percent: 0}
+    status: 400
+  - name: service-name-taken-unmanaged
+    method: POST
+    path: /api/services
+    json:
+      name: app-service
+      type: weighted
+      children:
+        - {kind: manual, address: "10.0.0.50:80", scheme: http, weight: 1, percent: 0}
+    status: 409
+    files: [config/dynamic.yml]
+  - name: service-tcp-name-clash
+    method: POST
+    path: /api/services
+    json:
+      name: db-service
+      type: weighted
+      children:
+        - {kind: manual, address: "10.0.0.50:80", scheme: http, weight: 1, percent: 0}
+    status: 400
+  - name: service-self-cycle
+    method: POST
+    path: /api/services
+    json:
+      name: pool2
+      originalName: pool2
+      type: weighted
+      children:
+        - {kind: service, name: pool2}
+    status: 400
+  - name: service-unknown-agent
+    method: POST
+    path: /api/services
+    json:
+      name: agentpool
+      type: weighted
+      agent_id: nope
+      children:
+        - {kind: manual, address: "10.0.0.50:80", scheme: http, weight: 1, percent: 0}
+    status: 404
+  - name: service-config-file-traversal
+    method: POST
+    path: /api/services
+    json:
+      name: escaped
+      type: weighted
+      configFile: ../manager.yml
+      children:
+        - {kind: manual, address: "10.0.0.70:80", scheme: http, weight: 1, percent: 0}
+    status: 400
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: service-create-no-csrf
+    method: POST
+    path: /api/services
+    csrf: false
+    json:
+      name: nocsrf
+      type: weighted
+      children:
+        - {kind: manual, address: "10.0.0.50:80", scheme: http, weight: 1, percent: 0}
+    status: 403
+    files: [config/dynamic.yml]
+  - name: service-create-anon
+    method: POST
+    path: /api/services
+    as: anon
+    json:
+      name: anon
+      type: weighted
+      children:
+        - {kind: manual, address: "10.0.0.50:80", scheme: http, weight: 1, percent: 0}
+    status: 403
+  - name: service-create-badkey
+    method: POST
+    path: /api/services
+    as: badkey
+    json:
+      name: badkey
+      type: weighted
+      children:
+        - {kind: manual, address: "10.0.0.50:80", scheme: http, weight: 1, percent: 0}
+    status: 403
+    files: [config/dynamic.yml]
+
+  - name: ownership-release
+    method: POST
+    path: /api/services/pool2/ownership
+    json:
+      adopt: false
+    status: 200
+    files: [config/manager.yml]
+  - name: ownership-adopt
+    method: POST
+    path: /api/services/pool2@file/ownership
+    as: apikey
+    json:
+      adopt: true
+    status: 200
+    files: [config/manager.yml]
+  - name: ownership-adopt-loadbalancer-refused
+    method: POST
+    path: /api/services/api-service/ownership
+    json:
+      adopt: true
+    status: 400
+  - name: ownership-missing
+    method: POST
+    path: /api/services/ghost/ownership
+    json:
+      adopt: true
+    status: 404
+  - name: ownership-traversal-name
+    method: POST
+    path: /api/services/..%2F..%2Fmanager/ownership
+    json:
+      adopt: true
+    status: 404
+  - name: ownership-unknown-agent
+    method: POST
+    path: /api/services/pool2/ownership?agent_id=nope
+    json:
+      adopt: true
+      agent_id: nope
+    status: 404
+  - name: ownership-no-csrf
+    method: POST
+    path: /api/services/pool2/ownership
+    csrf: false
+    json:
+      adopt: false
+    status: 403
+    files: [config/manager.yml]
+  - name: ownership-anon
+    method: POST
+    path: /api/services/pool2/ownership
+    as: anon
+    json:
+      adopt: false
+    status: 403
+  - name: ownership-badkey
+    method: POST
+    path: /api/services/pool2/ownership
+    as: badkey
+    json:
+      adopt: false
+    status: 403
+    files: [config/manager.yml]
+
+  - name: delete-in-use-by-router
+    method: DELETE
+    path: /api/services/app-service
+    status: 409
+    files: [config/dynamic.yml]
+  - name: delete-in-use-by-parent
+    method: DELETE
+    path: /api/services/api-service
+    status: 409
+    files: [config/dynamic.yml]
+  - name: delete-no-csrf
+    method: DELETE
+    path: /api/services/pool2
+    csrf: false
+    status: 403
+    files: [config/dynamic.yml]
+  - name: delete-anon
+    method: DELETE
+    path: /api/services/pool2
+    as: anon
+    status: 403
+  - name: delete-badkey
+    method: DELETE
+    path: /api/services/pool2
+    as: badkey
+    status: 403
+    files: [config/dynamic.yml]
+  - name: delete-missing
+    method: DELETE
+    path: /api/services/ghost
+    status: 404
+  - name: delete-traversal-name
+    method: DELETE
+    path: /api/services/..%2F..%2Fmanager.yml
+    status: 404
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: delete-weighted
+    method: DELETE
+    path: /api/services/pool2
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: delete-failover-apikey
+    method: DELETE
+    path: /api/services/fo@file
+    as: apikey
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: delete-forced
+    method: DELETE
+    path: /api/services/api-service?force=1
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: delete-loadbalancer
+    method: DELETE
+    path: /api/services/plain-lb
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: services-after
+    method: GET
+    path: /api/routes
+    status: 200

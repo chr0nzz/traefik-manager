@@ -1,0 +1,393 @@
+[
+  {
+    "name": "login page",
+    "method": "GET",
+    "path": "/login",
+    "as": "guest",
+    "status": 200,
+    "type": "text/html"
+  },
+  {
+    "name": "otp page before password",
+    "method": "GET",
+    "path": "/login/otp",
+    "as": "guest",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login"
+  },
+  {
+    "name": "password step",
+    "method": "POST",
+    "path": "/login",
+    "as": "guest",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login/otp"
+  },
+  {
+    "name": "routes after password only",
+    "method": "GET",
+    "path": "/api/routes",
+    "as": "guest",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "otp page",
+    "method": "GET",
+    "path": "/login/otp",
+    "as": "guest",
+    "status": 200,
+    "type": "text/html"
+  },
+  {
+    "name": "otp without csrf",
+    "method": "POST",
+    "path": "/login/otp",
+    "as": "guest",
+    "status": 403,
+    "type": "text/html"
+  },
+  {
+    "name": "otp wrong code",
+    "method": "POST",
+    "path": "/login/otp",
+    "as": "guest",
+    "status": 200,
+    "type": "text/html"
+  },
+  {
+    "name": "otp letters",
+    "method": "POST",
+    "path": "/login/otp",
+    "as": "guest",
+    "status": 200,
+    "type": "text/html"
+  },
+  {
+    "name": "otp right code",
+    "method": "POST",
+    "path": "/login/otp",
+    "as": "guest",
+    "status": 302,
+    "type": "text/html",
+    "location": "/"
+  },
+  {
+    "name": "routes after otp",
+    "method": "GET",
+    "path": "/api/routes",
+    "as": "guest",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "apps": [
+        {
+          "backendReadTimeout": "",
+          "backendWriteTimeout": "",
+          "certResolver": "letsencrypt",
+          "compositeChildren": [],
+          "configFile": "",
+          "enabled": true,
+          "entryPoints": [
+            "websecure"
+          ],
+          "entrypointMiddlewares": [],
+          "headersPreset": {
+            "exists": false,
+            "owned": false,
+            "state": "off",
+            "toggles": {
+              "frameDeny": true,
+              "hsts": true,
+              "nosniff": true,
+              "perms": {
+                "accelerometer": "block",
+                "autoplay": "self",
+                "camera": "self",
+                "display-capture": "block",
+                "fullscreen": "self",
+                "geolocation": "self",
+                "gyroscope": "block",
+                "magnetometer": "block",
+                "microphone": "self",
+                "payment": "block",
+                "usb": "block"
+              },
+              "referrer": "strict-origin-when-cross-origin"
+            }
+          },
+          "healthCheck": {},
+          "id": "app",
+          "insecureSkipVerify": false,
+          "middlewares": [
+            "secure-headers"
+          ],
+          "name": "app",
+          "passHostHeader": true,
+          "peerCertSans": [],
+          "priority": null,
+          "protocol": "http",
+          "provider": "file",
+          "routerReadTimeout": "",
+          "routerWriteTimeout": "",
+          "rule": "Host(`app.example.com`)",
+          "serverName": "",
+          "servers": [
+            "http://10.0.0.10:8080"
+          ],
+          "serviceOwned": false,
+          "serviceType": "loadBalancer",
+          "service_name": "app-service",
+          "stCipherSuites": [],
+          "stCurvePreferences": [],
+          "stMaxVersion": "",
+          "stMinVersion": "",
+          "sticky": {},
+          "stickyEnabled": false,
+          "streaming": false,
+          "target": "http://10.0.0.10:8080",
+          "tls": true,
+          "tlsDomains": [],
+          "tlsOptionsProfile": ""
+        },
+        {
+          "backendReadTimeout": "",
+          "backendWriteTimeout": "",
+          "certResolver": "",
+          "compositeChildren": [],
+          "configFile": "",
+          "enabled": true,
+          "entryPoints": [
+            "websecure"
+          ],
+          "entrypointMiddlewares": [],
+          "headersPreset": {
+            "exists": false,
+            "owned": false,
+            "state": "off",
+            "toggles": {
+              "frameDeny": true,
+              "hsts": true,
+              "nosniff": true,
+              "perms": {
+                "accelerometer": "block",
+                "autoplay": "self",
+                "camera": "self",
+                "display-capture": "block",
+                "fullscreen": "self",
+                "geolocation": "self",
+                "gyroscope": "block",
+                "magnetometer": "block",
+                "microphone": "self",
+                "payment": "block",
+                "usb": "block"
+              },
+              "referrer": "strict-origin-when-cross-origin"
+            }
+          },
+          "healthCheck": {
+            "interval": "30s",
+            "path": "/health"
+          },
+          "id": "api",
+          "insecureSkipVerify": false,
+          "middlewares": [],
+          "name": "api",
+          "passHostHeader": true,
+          "peerCertSans": [],
+          "priority": null,
+          "protocol": "http",
+          "provider": "file",
+          "routerReadTimeout": "",
+          "routerWriteTimeout": "",
+          "rule": "Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)",
+          "serverName": "",
+          "servers": [
+            "http://10.0.0.11:3000",
+            "http://10.0.0.12:3000"
+          ],
+          "serviceOwned": false,
+          "serviceType": "loadBalancer",
+          "service_name": "api-service",
+          "stCipherSuites": [],
+          "stCurvePreferences": [],
+          "stMaxVersion": "",
+          "stMinVersion": "",
+          "sticky": {},
+          "stickyEnabled": false,
+          "streaming": false,
+          "target": "http://10.0.0.11:3000",
+          "tls": true,
+          "tlsDomains": [],
+          "tlsOptionsProfile": ""
+        },
+        {
+          "certResolver": "",
+          "configFile": "",
+          "enabled": true,
+          "entryPoints": [
+            "postgres"
+          ],
+          "entrypointMiddlewares": [],
+          "id": "db",
+          "middlewares": [],
+          "name": "db",
+          "priority": null,
+          "protocol": "tcp",
+          "provider": "file",
+          "rule": "HostSNI(`db.example.com`)",
+          "servers": [
+            "10.0.0.20:5432"
+          ],
+          "serviceType": "loadBalancer",
+          "service_name": "db-service",
+          "target": "10.0.0.20:5432",
+          "tcpBackendServerName": "",
+          "tcpBackendTls": false,
+          "tcpDialKeepAlive": "",
+          "tcpDialTimeout": "",
+          "tcpInsecureSkipVerify": false,
+          "tcpPeerCertSans": [],
+          "tcpProxyProtocol": "",
+          "tcpStCipherSuites": [],
+          "tcpStCurvePreferences": [],
+          "tcpStMaxVersion": "",
+          "tcpStMinVersion": "",
+          "tcpTerminationDelay": "",
+          "tcpTransport": "",
+          "tcpTransportFiles": false,
+          "tls": {
+            "passthrough": true
+          },
+          "tlsDomains": []
+        }
+      ],
+      "configErrors": [],
+      "middlewares": [
+        {
+          "configFile": "",
+          "name": "secure-headers",
+          "type": "http",
+          "yaml": "headers:\n  stsSeconds: 31536000\n  frameDeny: true\n"
+        },
+        {
+          "configFile": "",
+          "name": "basic-auth",
+          "type": "http",
+          "yaml": "basicAuth:\n  users:\n    - 'admin:$apr1$contract$0123456789abcdefghijk.'\n"
+        }
+      ],
+      "services": {
+        "http": [
+          "api-service",
+          "app-service"
+        ],
+        "tcp": [
+          "db-service"
+        ],
+        "udp": []
+      }
+    }
+  },
+  {
+    "name": "otp status signed in",
+    "method": "GET",
+    "path": "/api/auth/otp/status",
+    "as": "guest",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "otp_enabled": true,
+      "otp_secret_unreadable": false
+    }
+  },
+  {
+    "name": "token of the page",
+    "method": "GET",
+    "path": "/",
+    "as": "guest",
+    "status": 200,
+    "type": "text/html"
+  },
+  {
+    "name": "another otp secret without confirmation refused",
+    "method": "POST",
+    "path": "/api/auth/otp/setup",
+    "as": "guest",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_required",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": true,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "Enter your password and two-factor code to confirm this action.",
+      "ok": false
+    }
+  },
+  {
+    "name": "another otp secret with the password only refused",
+    "method": "POST",
+    "path": "/api/auth/otp/setup",
+    "as": "guest",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "code": "confirm_otp_required",
+      "confirm": {
+        "actions": [
+          "otp_disable",
+          "auth_disable",
+          "apikey_create",
+          "agent_create",
+          "agent_delete",
+          "agent_rotate_key",
+          "agent_key_create",
+          "oidc_change"
+        ],
+        "otp": true,
+        "password": true,
+        "recent_seconds": 300,
+        "recent_sign_in": false,
+        "required": true,
+        "version": 1
+      },
+      "error": "Enter your two-factor code to confirm this action.",
+      "ok": false
+    }
+  },
+  {
+    "name": "another otp secret with password and code",
+    "method": "POST",
+    "path": "/api/auth/otp/setup",
+    "as": "guest",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "secret": "{{IGNORED}}",
+      "uri": "{{IGNORED}}"
+    }
+  }
+]

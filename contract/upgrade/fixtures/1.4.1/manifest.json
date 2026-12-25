@@ -1,0 +1,108 @@
+{
+  "version": "1.4.1",
+  "image": "ghcr.io/chr0nzz/traefik-manager:1.4.1",
+  "password": "Fixture-pass-123",
+  "otp_secret": "XWITP6AO36WRAFTLONJ7BTJG3W73ZRKO",
+  "steps": [
+    {
+      "step": "login temp password",
+      "status": 302,
+      "body": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/setup\">/setup</a>. If not, click the link.\n"
+    },
+    {
+      "step": "setup",
+      "status": 302,
+      "body": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/force-change-password\">/force-change-password</a>. If not, click the link.\n"
+    },
+    {
+      "step": "forced change",
+      "status": 302,
+      "body": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/\">/</a>. If not, click the link.\n"
+    },
+    {
+      "step": "login",
+      "status": 302,
+      "body": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/\">/</a>. If not, click the link.\n"
+    },
+    {
+      "step": "route http",
+      "status": 200,
+      "body": "{\"message\":\"Successfully saved web\",\"ok\":true}\n"
+    },
+    {
+      "step": "route http second",
+      "status": 200,
+      "body": "{\"message\":\"Successfully saved app\",\"ok\":true}\n"
+    },
+    {
+      "step": "route tcp",
+      "status": 200,
+      "body": "{\"message\":\"Successfully saved db\",\"ok\":true}\n"
+    },
+    {
+      "step": "middleware headers",
+      "status": 200,
+      "body": "{\"message\":\"Successfully saved middleware secure-headers\",\"ok\":true}\n"
+    },
+    {
+      "step": "middleware basic auth",
+      "status": 200,
+      "body": "{\"message\":\"Successfully saved middleware admin-auth\",\"ok\":true}\n"
+    },
+    {
+      "step": "route edit with middleware",
+      "status": 200,
+      "body": "{\"message\":\"Successfully saved web\",\"ok\":true}\n"
+    },
+    {
+      "step": "toggle app off",
+      "status": 200,
+      "body": "{\"ok\":true}\n"
+    },
+    {
+      "step": "api key",
+      "status": 200,
+      "body": "{\"key\":\"wQhIqJPqBwN6LyvOYEdeHpzprzxnVOpI__x3erC1cJY\",\"ok\":true}\n"
+    },
+    {
+      "step": "dashboard config",
+      "status": 200,
+      "body": "{\"ok\":true}\n"
+    },
+    {
+      "step": "middleware template",
+      "status": 404,
+      "body": "<!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1>\n<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>\n"
+    },
+    {
+      "step": "agent",
+      "status": 404,
+      "body": "<!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1>\n<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>\n"
+    },
+    {
+      "step": "notification channel",
+      "status": 404,
+      "body": "<!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1>\n<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>\n"
+    },
+    {
+      "step": "webhook settings",
+      "status": 200,
+      "body": "{\"settings\":{\"access_log_path\":\"\",\"acme_json_path\":\"\",\"api_key_enabled\":true,\"api_keys\":[{\"created_at\":\"2026-12-19 15:11\",\"hash\":\"sha256:68602e72df5e6adb73af50e8f22a8f0a1d44c8307b1d0bffb2a6d13fdcb60470\",\"name\":\"fixture\",\"preview\":\"wQhIqJPq...1cJY\"}],\"auth_enabled\":true,\"cert_resolver\":\"letsencrypt\","
+    },
+    {
+      "step": "otp setup",
+      "status": 200,
+      "body": "{\"secret\":\"XWITP6AO36WRAFTLONJ7BTJG3W73ZRKO\",\"uri\":\"otpauth://totp/traefik-manager:Traefik%20Manager?secret=XWITP6AO36WRAFTLONJ7BTJG3W73ZRKO&issuer=traefik-manager\"}\n"
+    },
+    {
+      "step": "otp enable",
+      "status": 200,
+      "body": "{\"success\":true}\n"
+    },
+    {
+      "step": "backup",
+      "status": 200,
+      "body": "{\"count\":1,\"names\":[\"dynamic.yml.20261219_151132.bak\"],\"success\":true}\n"
+    }
+  ]
+}

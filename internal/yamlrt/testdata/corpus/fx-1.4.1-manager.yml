@@ -1,0 +1,76 @@
+domains:
+  - example.com
+cert_resolver: letsencrypt
+traefik_api_url: http://traefik:8080
+auth_enabled: true
+password_hash: $2b$12$PdVKgLawRhSC14FCuGbsbOkZpOYhDpcNFdzNr1lVLw8bzE5YbMFK6
+visible_tabs:
+  dashboard: false
+  routemap: false
+  docker: false
+  kubernetes: false
+  swarm: false
+  nomad: false
+  ecs: false
+  consulcatalog: false
+  redis: false
+  etcd: false
+  consul: false
+  zookeeper: false
+  http_provider: false
+  file_external: false
+  certs: false
+  tls: false
+  crowdsec: false
+  plugins: false
+  logs: false
+must_change_password: false
+setup_complete: true
+otp_secret: gAAAAABrJp6kG3NQ7lxF5ILemFTQt_sKzJ4i8ezIw_m84t5Bd8mbtXpnNAhsGp7z3FNzw0PHBhX5ACIxRV8pKCmO9Bepor-9mQc5ZFq9mncg2ZslQaTYkBMVKmq7gP9SfLRplNYGEOwU
+otp_enabled: true
+disabled_routes:
+  app:
+    protocol: http
+    router:
+      rule: Host(`app.example.com`)
+      entryPoints:
+        - websecure
+      service: app-service
+      tls:
+        certResolver: letsencrypt
+    service:
+      loadBalancer:
+        servers:
+          - url: http://10.0.0.11:3000
+    configFile: ''
+    serviceConfigFile: ''
+api_keys:
+  - name: fixture
+    hash: sha256:68602e72df5e6adb73af50e8f22a8f0a1d44c8307b1d0bffb2a6d13fdcb60470
+    preview: wQhIqJPq...1cJY
+    created_at: 2026-12-19 15:11
+api_key_enabled: true
+self_route:
+  domain: ''
+  service_url: ''
+  router_name: traefik-manager
+  entry_point: ''
+acme_json_path: ''
+access_log_path: ''
+static_config_path: ''
+oidc_enabled: false
+oidc_provider_url: ''
+oidc_client_id: ''
+oidc_client_secret: ''
+oidc_display_name: OIDC
+oidc_allowed_emails: ''
+oidc_allowed_groups: ''
+oidc_groups_claim: groups
+webhook_url: http://10.0.0.60/legacy
+webhook_type: generic
+webhook_username: ''
+webhook_password: ''
+crowdsec_lapi_url: ''
+crowdsec_api_key: ''
+traefik_api_user: ''
+traefik_api_password: ''

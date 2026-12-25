@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -18,6 +18,7 @@ function button(onclick, withIcon = true) {
 }
 
 const calls = [];
+globalThis.refreshNothing = 'not a function';
 const harness = `
 const REFRESH_SPIN_MIN_MS = 5;
 ${block}
@@ -40,7 +41,17 @@ check('refresh call with argument is a target', api._refreshSpinTarget(button('r
 check('no icon is not a target', api._refreshSpinTarget(button('refreshLogs()', false)) === null);
 check('other handlers are not targets', api._refreshSpinTarget(button('openCsBanModal()')) === null);
 check('compound code is not a target', api._refreshSpinTarget(button('refreshLogs(); alert(1)')) === null);
+check('a name that is not a function is not a target', api._refreshSpinTarget(button('refreshNothing()')) === null);
+check('a name nobody defined is not a target', api._refreshSpinTarget(button('refreshUnknown()')) === null);
+check('an argument that is code is not a target', api._refreshSpinTarget(button('refreshLogs(alert(1))')) === null);
+check('an argument that is a name is not a target', api._refreshSpinTarget(button('refreshLogs(secret)')) === null);
 check('null element is safe', api._refreshSpinTarget(null) === null);
+
+console.log('no text is run as code');
+for (const f of readdirSync(join(root, 'static', 'js'))) {
+    const code = readFileSync(join(root, 'static', 'js', f), 'utf8');
+    check(f, !/new Function|[^\w.]eval\s*\(|\b(setTimeout|setInterval)\s*\(\s*['"`]/.test(code));
+}
 
 console.log('spin');
 {

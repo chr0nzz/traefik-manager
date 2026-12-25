@@ -1,0 +1,301 @@
+cases:
+  - name: save mw anon refused
+    method: POST
+    path: /save-middleware
+    as: anon
+    headers: {X-Requested-With: fetch}
+    form: {middlewareName: rl, middlewareContent: "rateLimit:\n  average: 10"}
+  - name: save mw badkey refused
+    method: POST
+    path: /save-middleware
+    as: badkey
+    headers: {X-Requested-With: fetch}
+    form: {middlewareName: rl, middlewareContent: "rateLimit:\n  average: 10"}
+  - name: save mw no csrf refused
+    method: POST
+    path: /save-middleware
+    csrf: false
+    headers: {X-Requested-With: fetch}
+    form: {middlewareName: rl, middlewareContent: "rateLimit:\n  average: 10"}
+    files: [config/dynamic.yml]
+  - name: save mw missing name
+    method: POST
+    path: /save-middleware
+    headers: {X-Requested-With: fetch}
+    form: {middlewareName: "", middlewareContent: "rateLimit:\n  average: 10"}
+    status: 400
+  - name: save mw bad name traversal
+    method: POST
+    path: /save-middleware
+    headers: {X-Requested-With: fetch}
+    form: {middlewareName: "../evil", middlewareContent: "rateLimit:\n  average: 10"}
+    status: 400
+  - name: save mw hostile name
+    method: POST
+    path: /save-middleware
+    headers: {X-Requested-With: fetch}
+    form: {middlewareName: "<script>x</script>", middlewareContent: "rateLimit:\n  average: 10"}
+    status: 400
+  - name: save mw empty content
+    method: POST
+    path: /save-middleware
+    headers: {X-Requested-With: fetch}
+    form: {middlewareName: rl, middlewareContent: ""}
+    status: 400
+  - name: save mw invalid yaml
+    method: POST
+    path: /save-middleware
+    headers: {X-Requested-With: fetch}
+    form: {middlewareName: rl, middlewareContent: "rateLimit: [unclosed"}
+    status: 400
+    differs: {status: 400, why: "same refusal, the text of the parser is Go's own"}
+  - name: save mw scalar content
+    method: POST
+    path: /save-middleware
+    headers: {X-Requested-With: fetch}
+    form: {middlewareName: rl, middlewareContent: "just a string"}
+    status: 400
+  - name: save mw udp wrapper refused
+    method: POST
+    path: /save-middleware
+    headers: {X-Requested-With: fetch}
+    form: {middlewareName: rl, middlewareContent: "udp:\n  middlewares:\n    x:\n      foo: 1"}
+    status: 400
+  - name: save mw wrapper with two
+    method: POST
+    path: /save-middleware
+    headers: {X-Requested-With: fetch}
+    form: {middlewareName: rl, middlewareContent: "http:\n  middlewares:\n    a:\n      rateLimit: {average: 1}\n    b:\n      rateLimit: {average: 2}"}
+    status: 400
+  - name: save mw tcp wrong type
+    method: POST
+    path: /save-middleware
+    headers: {X-Requested-With: fetch}
+    form: {middlewareName: rl, mwProtocol: tcp, middlewareContent: "rateLimit:\n  average: 10"}
+    status: 400
+  - name: save mw create http
+    method: POST
+    path: /save-middleware
+    headers: {X-Requested-With: fetch}
+    form: {middlewareName: rate-limit, mwProtocol: http, configFile: "", middlewareContent: "rateLimit:\n  average: 100\n  burst: 50"}
+    files: [config/dynamic.yml]
+  - name: save mw create from wrapper
+    method: POST
+    path: /save-middleware
+    headers: {X-Requested-With: fetch}
+    form: {middlewareName: tcp-allow, middlewareContent: "tcp:\n  middlewares:\n    whatever:\n      ipAllowList:\n        sourceRange:\n          - 10.0.0.0/8"}
+    files: [config/dynamic.yml]
+  - name: save mw create via apikey
+    method: POST
+    path: /save-middleware
+    as: apikey
+    headers: {X-Requested-With: fetch}
+    form: {middlewareName: compress, middlewareContent: "compress: {}"}
+    files: [config/dynamic.yml]
+  - name: save mw create non fetch redirects
+    method: POST
+    path: /save-middleware
+    form: {middlewareName: strip, middlewareContent: "stripPrefix:\n  prefixes:\n    - /v1"}
+    body: skip
+    files: [config/dynamic.yml]
+  - name: save mw edit content
+    method: POST
+    path: /save-middleware
+    headers: {X-Requested-With: fetch}
+    form: {middlewareName: rate-limit, isMwEdit: "true", originalMwId: rate-limit, originalMwProtocol: http, mwProtocol: http, middlewareContent: "rateLimit:\n  average: 200\n  burst: 100"}
+    files: [config/dynamic.yml]
+  - name: save mw rename cascades to routers
+    method: POST
+    path: /save-middleware
+    headers: {X-Requested-With: fetch}
+    form: {middlewareName: sec-headers, isMwEdit: "true", originalMwId: secure-headers, originalMwProtocol: http, mwProtocol: http, middlewareContent: "headers:\n  stsSeconds: 31536000\n  frameDeny: true"}
+    files: [config/dynamic.yml]
+  - name: delete mw anon refused
+    method: POST
+    path: /delete-middleware/rate-limit
+    as: anon
+    headers: {X-Requested-With: fetch}
+  - name: delete mw badkey refused
+    method: POST
+    path: /delete-middleware/rate-limit
+    as: badkey
+    headers: {X-Requested-With: fetch}
+  - name: delete mw no csrf refused
+    method: POST
+    path: /delete-middleware/rate-limit
+    csrf: false
+    headers: {X-Requested-With: fetch}
+    files: [config/dynamic.yml]
+  - name: delete mw in use refused
+    method: POST
+    path: /delete-middleware/sec-headers
+    headers: {X-Requested-With: fetch}
+    status: 409
+    files: [config/dynamic.yml]
+  - name: delete mw unused
+    method: POST
+    path: /delete-middleware/rate-limit
+    headers: {X-Requested-With: fetch}
+    files: [config/dynamic.yml]
+  - name: delete mw force in use
+    method: POST
+    path: /delete-middleware/sec-headers
+    headers: {X-Requested-With: fetch}
+    form: {force: "true"}
+    files: [config/dynamic.yml]
+  - name: delete mw via apikey
+    method: POST
+    path: /delete-middleware/compress
+    as: apikey
+    headers: {X-Requested-With: fetch}
+    files: [config/dynamic.yml]
+  - name: delete mw missing name
+    method: POST
+    path: /delete-middleware/does-not-exist
+    headers: {X-Requested-With: fetch}
+    files: [config/dynamic.yml]
+    differs: {status: 404, why: "a name that does not exist is refused"}
+  - name: delete mw hostile name
+    method: POST
+    path: /delete-middleware/%3Cscript%3E
+    headers: {X-Requested-With: fetch}
+    files: [config/dynamic.yml]
+    differs: {status: 404, why: "a name that does not exist is refused"}
+  - name: delete mw traversal config file
+    method: POST
+    path: /delete-middleware/strip
+    headers: {X-Requested-With: fetch}
+    form: {configFile: "../../etc/passwd"}
+    files: [config/dynamic.yml]
+    differs: {status: 400, why: "a file name that cannot be used is refused"}
+  - name: templates list anon refused
+    method: GET
+    path: /api/mw/templates
+    as: anon
+  - name: templates list badkey refused
+    method: GET
+    path: /api/mw/templates
+    as: badkey
+  - name: templates list empty
+    method: GET
+    path: /api/mw/templates
+  - name: templates create anon refused
+    method: POST
+    path: /api/mw/templates
+    as: anon
+    json: {name: Rate limit, yaml: "rateLimit:\n  average: 10"}
+  - name: templates create badkey refused
+    method: POST
+    path: /api/mw/templates
+    as: badkey
+    json: {name: Rate limit, yaml: "rateLimit:\n  average: 10"}
+  - name: templates create no csrf refused
+    method: POST
+    path: /api/mw/templates
+    csrf: false
+    json: {name: Rate limit, yaml: "rateLimit:\n  average: 10"}
+    files: [config/templates.yml]
+  - name: templates create missing name
+    method: POST
+    path: /api/mw/templates
+    json: {name: "  ", yaml: "rateLimit:\n  average: 10"}
+    status: 400
+  - name: templates delete unknown writes empty file
+    method: DELETE
+    path: /api/mw/templates/not-a-real-id
+    files: [config/templates.yml]
+  - name: templates create
+    method: POST
+    path: /api/mw/templates
+    json: {name: Rate limit, yaml: "rateLimit:\n  average: 10"}
+    capture: {TPL_A: $.template.id}
+    files: [config/templates.yml]
+  - name: templates create via apikey hostile name
+    method: POST
+    path: /api/mw/templates
+    as: apikey
+    json: {name: "<img src=x onerror=alert(1)>", yaml: "headers: {}"}
+    capture: {TPL_B: $.template.id}
+    files: [config/templates.yml]
+  - name: templates list after create
+    method: GET
+    path: /api/mw/templates
+    as: apikey
+  - name: templates update anon refused
+    method: PUT
+    path: /api/mw/templates/not-a-real-id
+    as: anon
+    json: {name: x}
+  - name: templates update badkey refused
+    method: PUT
+    path: /api/mw/templates/not-a-real-id
+    as: badkey
+    json: {name: x}
+  - name: templates update no csrf refused
+    method: PUT
+    path: /api/mw/templates/not-a-real-id
+    csrf: false
+    json: {name: x}
+  - name: templates update unknown id
+    method: PUT
+    path: /api/mw/templates/not-a-real-id
+    json: {name: x, yaml: "compress: {}"}
+    status: 404
+  - name: templates update anon refused real id
+    method: PUT
+    path: /api/mw/templates/{{TPL_A}}
+    as: anon
+    json: {name: hijack}
+    files: [config/templates.yml]
+  - name: templates update name and yaml
+    method: PUT
+    path: /api/mw/templates/{{TPL_A}}
+    json: {name: Rate limit strict, yaml: "rateLimit:\n  average: 5\n  burst: 10"}
+    files: [config/templates.yml]
+  - name: templates update name only via apikey long name
+    method: PUT
+    path: /api/mw/templates/{{TPL_B}}
+    as: apikey
+    json: {name: "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"}
+    files: [config/templates.yml]
+  - name: templates list after update
+    method: GET
+    path: /api/mw/templates
+  - name: templates update traversal id
+    method: PUT
+    path: /api/mw/templates/..%2F..%2Fmanager
+    json: {name: x}
+  - name: templates delete anon refused
+    method: DELETE
+    path: /api/mw/templates/not-a-real-id
+    as: anon
+  - name: templates delete badkey refused
+    method: DELETE
+    path: /api/mw/templates/not-a-real-id
+    as: badkey
+  - name: templates delete no csrf refused
+    method: DELETE
+    path: /api/mw/templates/not-a-real-id
+    csrf: false
+  - name: templates delete real id no csrf refused
+    method: DELETE
+    path: /api/mw/templates/{{TPL_A}}
+    csrf: false
+    files: [config/templates.yml]
+  - name: templates delete unknown via apikey
+    method: DELETE
+    path: /api/mw/templates/not-a-real-id
+    as: apikey
+    files: [config/templates.yml]
+  - name: templates delete real id
+    method: DELETE
+    path: /api/mw/templates/{{TPL_A}}
+    files: [config/templates.yml]
+  - name: templates delete real id via apikey
+    method: DELETE
+    path: /api/mw/templates/{{TPL_B}}
+    as: apikey
+    files: [config/templates.yml]
+  - name: templates list after delete
+    method: GET
+    path: /api/mw/templates

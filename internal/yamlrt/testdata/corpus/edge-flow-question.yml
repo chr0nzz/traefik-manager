@@ -1,0 +1,19 @@
+http:
+  services:
+    api:
+      loadBalancer:
+        servers: [{url: http://10.0.0.1/health?x=1}, {url: 'http://10.0.0.2/?a=b&c=d'}]
+        healthCheck: {path: /health?full=1, interval: 10s}
+  routers:
+    web:
+      entryPoints: [web?x, websecure]
+      rule: PathRegexp(`^/api/v[0-9]+/?$`)
+flow:
+  trailing: [x?, y]
+  spaced: [x ?y, z]
+  keyq: {k?: v}
+  startkey: [?x, ? y]
+  startmapkey: {?k: v}
+  colon: [a:b]
+  plain: x?y
+  plainstart: ?x

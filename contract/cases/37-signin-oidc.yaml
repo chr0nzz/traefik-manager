@@ -1,0 +1,63 @@
+env:
+  OIDC_ENABLED: "true"
+  OIDC_PROVIDER_URL: https://10.200.0.50
+  OIDC_CLIENT_ID: tm-contract
+  OIDC_CLIENT_SECRET: contract-oidc-client-secret-0123456789
+  OIDC_ALLOWED_EMAILS: admin@example.com
+login: false
+cases:
+  - name: oidc login redirects to the provider
+    method: GET
+    path: /auth/oidc/login
+    as: guest
+    status: 302
+    capture: {STATE: "location:state", NONCE: "location:nonce", CHALLENGE: "location:code_challenge"}
+  - name: callback with a wrong state
+    method: GET
+    path: /auth/oidc/callback?code={{NONCE}}&state=wrong-state
+    as: guest
+  - name: oidc login again
+    method: GET
+    path: /auth/oidc/login
+    as: guest
+    status: 302
+    capture: {STATE2: "location:state", NONCE2: "location:nonce", CHALLENGE2: "location:code_challenge"}
+  - name: callback with a wrong nonce
+    method: GET
+    path: /auth/oidc/callback?code=wrong-nonce&state={{STATE2}}
+    as: guest
+  - name: routes after failed callbacks
+    method: GET
+    path: /api/routes
+    as: guest
+    status: 401
+  - name: oidc login third
+    method: GET
+    path: /auth/oidc/login
+    as: guest
+    status: 302
+    capture: {STATE3: "location:state", NONCE3: "location:nonce", CHALLENGE3: "location:code_challenge"}
+  - name: callback with an error from the provider
+    method: GET
+    path: /auth/oidc/callback?error=access_denied&state={{STATE3}}
+    as: guest
+  - name: oidc login fourth
+    method: GET
+    path: /auth/oidc/login
+    as: guest
+    status: 302
+    capture: {STATE4: "location:state", NONCE4: "location:nonce", CHALLENGE4: "location:code_challenge"}
+  - name: callback signs in
+    method: GET
+    path: /auth/oidc/callback?code={{NONCE4}}&state={{STATE4}}
+    as: guest
+    status: 302
+  - name: routes after oidc sign in
+    method: GET
+    path: /api/routes
+    as: guest
+    status: 200
+  - name: callback replayed
+    method: GET
+    path: /auth/oidc/callback?code={{NONCE4}}&state={{STATE4}}
+    as: guest

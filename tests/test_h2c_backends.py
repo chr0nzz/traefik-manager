@@ -10,7 +10,7 @@ def _read(*parts):
 
 
 def test_every_scheme_picker_offers_h2c():
-    route = _read('templates', 'modals', 'route_modal.html')
+    route = _read('internal/pages/templates', 'modals', 'route_modal.html')
     block = route[route.index('name="scheme"'):route.index('name="targetIp"')]
     assert 'value="h2c"' in block, (
         'Traefik 3.7.13 stopped forwarding the h2c upgrade, so a cleartext HTTP/2 backend can '
@@ -46,14 +46,6 @@ def test_the_route_form_no_longer_hardcodes_two_schemes():
         'every read of a server URL has to go through the shared scheme helper'
     svc = _read('static', 'js', 'services.js')
     assert "u.startsWith('https://') ? 'https' : 'http'" not in svc
-
-
-def test_a_full_url_typed_into_the_host_field_is_passed_through():
-    src = _read('app.py')
-    block = src[src.index('_SCHEME_IN_HOST'):src.index('_HC_TEXT')]
-    assert 'h2c' in block, (
-        'a host typed as h2c://box was not recognised as a full URL, so the scheme was '
-        'prefixed again and Traefik got http://h2c://box')
 
 
 def test_the_docs_say_when_to_pick_h2c():

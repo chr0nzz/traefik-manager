@@ -1,0 +1,1021 @@
+[
+  {
+    "name": "available",
+    "method": "GET",
+    "path": "/api/static/available",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "available": true
+    }
+  },
+  {
+    "name": "available-apikey",
+    "method": "GET",
+    "path": "/api/static/available",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "available": true
+    }
+  },
+  {
+    "name": "available-anon",
+    "method": "GET",
+    "path": "/api/static/available",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "status",
+    "method": "GET",
+    "path": "/api/static/status",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "configured": true,
+      "path": "{{TMP}}/config/traefik.yml",
+      "proxy_too_open": false,
+      "restart_error": "",
+      "restart_method": "proxy",
+      "traefik_container": "traefik",
+      "up": true
+    }
+  },
+  {
+    "name": "status-apikey",
+    "method": "GET",
+    "path": "/api/static/status",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "configured": true,
+      "path": "{{TMP}}/config/traefik.yml",
+      "proxy_too_open": false,
+      "restart_error": "",
+      "restart_method": "proxy",
+      "traefik_container": "traefik",
+      "up": true
+    }
+  },
+  {
+    "name": "status-badkey",
+    "method": "GET",
+    "path": "/api/static/status",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "config-get",
+    "method": "GET",
+    "path": "/api/static/config",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "parsed": {
+        "accessLog": {
+          "filePath": "/var/log/traefik/access.log",
+          "format": "json"
+        },
+        "api": {
+          "dashboard": true,
+          "insecure": true
+        },
+        "certificatesResolvers": {
+          "letsencrypt": {
+            "acme": {
+              "dnsChallenge": {
+                "provider": "cloudflare"
+              },
+              "email": "contract@example.com",
+              "storage": "/letsencrypt/acme.json"
+            }
+          }
+        },
+        "entryPoints": {
+          "postgres": {
+            "address": ":5432"
+          },
+          "web": {
+            "address": ":80",
+            "http": {
+              "redirections": {
+                "entryPoint": {
+                  "scheme": "https",
+                  "to": "websecure"
+                }
+              }
+            }
+          },
+          "websecure": {
+            "address": ":443"
+          }
+        },
+        "providers": {
+          "file": {
+            "directory": "/etc/traefik/dynamic",
+            "watch": true
+          }
+        }
+      },
+      "path": "{{TMP}}/config/traefik.yml",
+      "raw": "entryPoints:\n  web:\n    address: ':80'\n    http:\n      redirections:\n        entryPoint:\n          to: websecure\n          scheme: https\n  websecure:\n    address: ':443'\n  postgres:\n    address: ':5432'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n    watch: true\ncertificatesResolvers:\n  letsencrypt:\n    acme:\n      email: contract@example.com\n      storage: /letsencrypt/acme.json\n      dnsChallenge:\n        provider: cloudflare\naccessLog:\n  filePath: /var/log/traefik/access.log\n  format: json\n"
+    }
+  },
+  {
+    "name": "config-get-apikey",
+    "method": "GET",
+    "path": "/api/static/config",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "parsed": {
+        "accessLog": {
+          "filePath": "/var/log/traefik/access.log",
+          "format": "json"
+        },
+        "api": {
+          "dashboard": true,
+          "insecure": true
+        },
+        "certificatesResolvers": {
+          "letsencrypt": {
+            "acme": {
+              "dnsChallenge": {
+                "provider": "cloudflare"
+              },
+              "email": "contract@example.com",
+              "storage": "/letsencrypt/acme.json"
+            }
+          }
+        },
+        "entryPoints": {
+          "postgres": {
+            "address": ":5432"
+          },
+          "web": {
+            "address": ":80",
+            "http": {
+              "redirections": {
+                "entryPoint": {
+                  "scheme": "https",
+                  "to": "websecure"
+                }
+              }
+            }
+          },
+          "websecure": {
+            "address": ":443"
+          }
+        },
+        "providers": {
+          "file": {
+            "directory": "/etc/traefik/dynamic",
+            "watch": true
+          }
+        }
+      },
+      "path": "{{TMP}}/config/traefik.yml",
+      "raw": "entryPoints:\n  web:\n    address: ':80'\n    http:\n      redirections:\n        entryPoint:\n          to: websecure\n          scheme: https\n  websecure:\n    address: ':443'\n  postgres:\n    address: ':5432'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n    watch: true\ncertificatesResolvers:\n  letsencrypt:\n    acme:\n      email: contract@example.com\n      storage: /letsencrypt/acme.json\n      dnsChallenge:\n        provider: cloudflare\naccessLog:\n  filePath: /var/log/traefik/access.log\n  format: json\n"
+    }
+  },
+  {
+    "name": "config-get-unknown-agent",
+    "method": "GET",
+    "path": "/api/static/config?server=nope",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Agent not found"
+    }
+  },
+  {
+    "name": "config-get-anon",
+    "method": "GET",
+    "path": "/api/static/config",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "config-save",
+    "method": "POST",
+    "path": "/api/static/config",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n  websecure:\n    address: ':443'\napi:\n  dashboard: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n    watch: true\nlog:\n  level: INFO"
+    }
+  },
+  {
+    "name": "config-save-raw-key",
+    "method": "POST",
+    "path": "/api/static/config",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n  websecure:\n    address: ':443'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic"
+    }
+  },
+  {
+    "name": "config-save-empty",
+    "method": "POST",
+    "path": "/api/static/config",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "No content provided"
+    }
+  },
+  {
+    "name": "config-save-bad-yaml",
+    "method": "POST",
+    "path": "/api/static/config",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid YAML: while parsing a flow sequence\n  in \"\u003cunicode string\u003e\", line 1, column 14:\n    entryPoints: [unclosed\n                 ^ (line: 1)\nexpected ',' or ']', but got '\u003cstream end\u003e'\n  in \"\u003cunicode string\u003e\", line 1, column 23:\n    entryPoints: [unclosed\n                          ^ (line: 1)"
+    },
+    "files": {
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n  websecure:\n    address: ':443'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic"
+    }
+  },
+  {
+    "name": "config-save-no-csrf",
+    "method": "POST",
+    "path": "/api/static/config",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "config-save-anon",
+    "method": "POST",
+    "path": "/api/static/config",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "config-save-badkey",
+    "method": "POST",
+    "path": "/api/static/config",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "section-entrypoint-add",
+    "method": "POST",
+    "path": "/api/static/section",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "parsed": {
+        "api": {
+          "dashboard": true,
+          "insecure": true
+        },
+        "entryPoints": {
+          "metrics": {
+            "address": ":8082"
+          },
+          "web": {
+            "address": ":80"
+          },
+          "websecure": {
+            "address": ":443"
+          }
+        },
+        "providers": {
+          "file": {
+            "directory": "/etc/traefik/dynamic"
+          }
+        }
+      },
+      "raw": "entryPoints:\n  web:\n    address: ':80'\n  websecure:\n    address: ':443'\n  metrics:\n    address: \":8082\"\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n"
+    },
+    "files": {
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n  websecure:\n    address: ':443'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic"
+    }
+  },
+  {
+    "name": "section-entrypoint-bad-address",
+    "method": "POST",
+    "path": "/api/static/section",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Entrypoint address must be a port such as :443, optionally with a host and /tcp or /udp, got 'http://0.0.0.0:99999'"
+    }
+  },
+  {
+    "name": "section-entrypoint-bad-duration",
+    "method": "POST",
+    "path": "/api/static/section",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid duration for readTimeout: 'forever' - use forms like 30, 30s, 1m30s"
+    }
+  },
+  {
+    "name": "section-entrypoint-bad-cidr",
+    "method": "POST",
+    "path": "/api/static/section",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid IP/CIDR: not-an-ip"
+    }
+  },
+  {
+    "name": "section-entrypoint-remove",
+    "method": "POST",
+    "path": "/api/static/section",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "parsed": {
+        "api": {
+          "dashboard": true,
+          "insecure": true
+        },
+        "entryPoints": {
+          "web": {
+            "address": ":80"
+          },
+          "websecure": {
+            "address": ":443"
+          }
+        },
+        "providers": {
+          "file": {
+            "directory": "/etc/traefik/dynamic"
+          }
+        }
+      },
+      "raw": "entryPoints:\n  web:\n    address: ':80'\n  websecure:\n    address: ':443'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n"
+    },
+    "files": {
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n  websecure:\n    address: ':443'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic"
+    }
+  },
+  {
+    "name": "section-resolver-current-raw",
+    "method": "POST",
+    "path": "/api/static/section",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "parsed": {
+        "certificatesResolvers": {
+          "cf": {
+            "acme": {
+              "dnsChallenge": {
+                "propagation": {
+                  "delayBeforeChecks": 30
+                },
+                "provider": "cloudflare",
+                "resolvers": [
+                  "1.1.1.1:53",
+                  "8.8.8.8:53"
+                ]
+              },
+              "email": "admin@example.com",
+              "storage": "/letsencrypt/acme.json"
+            }
+          }
+        },
+        "entryPoints": {
+          "web": {
+            "address": ":80"
+          }
+        }
+      },
+      "raw": "entryPoints:\n  web:\n    address: ':80'\ncertificatesResolvers:\n  cf:\n    acme:\n      email: admin@example.com\n      storage: /letsencrypt/acme.json\n      dnsChallenge:\n        provider: cloudflare\n        resolvers:\n        - 1.1.1.1:53\n        - 8.8.8.8:53\n        propagation:\n          delayBeforeChecks: 30\n"
+    },
+    "files": {
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n  websecure:\n    address: ':443'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic"
+    }
+  },
+  {
+    "name": "section-resolver-bad-delay",
+    "method": "POST",
+    "path": "/api/static/section",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid propagation delay: 'soon' - use forms like 30, 30s, 2m"
+    }
+  },
+  {
+    "name": "section-missing-fields",
+    "method": "POST",
+    "path": "/api/static/section",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Missing required fields"
+    }
+  },
+  {
+    "name": "section-no-csrf",
+    "method": "POST",
+    "path": "/api/static/section",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "section-apikey",
+    "method": "POST",
+    "path": "/api/static/section",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "parsed": {
+        "api": {
+          "dashboard": true,
+          "insecure": false
+        },
+        "entryPoints": {
+          "web": {
+            "address": ":80"
+          },
+          "websecure": {
+            "address": ":443"
+          }
+        },
+        "providers": {
+          "file": {
+            "directory": "/etc/traefik/dynamic"
+          }
+        }
+      },
+      "raw": "entryPoints:\n  web:\n    address: ':80'\n  websecure:\n    address: ':443'\napi:\n  dashboard: true\n  insecure: false\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n"
+    }
+  },
+  {
+    "name": "trusted-ips-summary",
+    "method": "POST",
+    "path": "/api/static/trusted-ips/preview",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "cloudflare_captured": "2026-07-23",
+      "cloudflare_ranges": [
+        "173.245.48.0/20",
+        "103.21.244.0/22",
+        "103.22.200.0/22",
+        "103.31.4.0/22",
+        "141.101.64.0/18",
+        "108.162.192.0/18",
+        "190.93.240.0/20",
+        "188.114.96.0/20",
+        "197.234.240.0/22",
+        "198.41.128.0/17",
+        "162.158.0.0/15",
+        "104.16.0.0/13",
+        "104.24.0.0/14",
+        "172.64.0.0/13",
+        "131.0.72.0/22",
+        "2400:cb00::/32",
+        "2606:4700::/32",
+        "2803:f800::/32",
+        "2405:b500::/32",
+        "2405:8100::/32",
+        "2a06:98c0::/29",
+        "2c0f:f248::/32"
+      ],
+      "entrypoints": [
+        {
+          "address": ":80",
+          "name": "web",
+          "trusted_ips": []
+        },
+        {
+          "address": ":443",
+          "name": "websecure",
+          "trusted_ips": []
+        }
+      ],
+      "ok": true,
+      "private_ranges": [
+        "10.0.0.0/8",
+        "172.16.0.0/12",
+        "192.168.0.0/16",
+        "fc00::/7"
+      ]
+    }
+  },
+  {
+    "name": "trusted-ips-preview",
+    "method": "POST",
+    "path": "/api/static/trusted-ips/preview",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "added": [
+        "10.0.0.0/8",
+        "172.16.0.0/12",
+        "192.168.0.0/16",
+        "fc00::/7",
+        "203.0.113.0/24"
+      ],
+      "cloudflare_captured": "2026-07-23",
+      "cloudflare_ranges": [
+        "173.245.48.0/20",
+        "103.21.244.0/22",
+        "103.22.200.0/22",
+        "103.31.4.0/22",
+        "141.101.64.0/18",
+        "108.162.192.0/18",
+        "190.93.240.0/20",
+        "188.114.96.0/20",
+        "197.234.240.0/22",
+        "198.41.128.0/17",
+        "162.158.0.0/15",
+        "104.16.0.0/13",
+        "104.24.0.0/14",
+        "172.64.0.0/13",
+        "131.0.72.0/22",
+        "2400:cb00::/32",
+        "2606:4700::/32",
+        "2803:f800::/32",
+        "2405:b500::/32",
+        "2405:8100::/32",
+        "2a06:98c0::/29",
+        "2c0f:f248::/32"
+      ],
+      "entrypoint": "websecure",
+      "entrypoints": [
+        {
+          "address": ":80",
+          "name": "web",
+          "trusted_ips": []
+        },
+        {
+          "address": ":443",
+          "name": "websecure",
+          "trusted_ips": []
+        }
+      ],
+      "existing": [],
+      "final": [
+        "10.0.0.0/8",
+        "172.16.0.0/12",
+        "192.168.0.0/16",
+        "fc00::/7",
+        "203.0.113.0/24"
+      ],
+      "invalid": [
+        "bogus"
+      ],
+      "ok": true,
+      "parsed": {
+        "api": {
+          "dashboard": true,
+          "insecure": true
+        },
+        "entryPoints": {
+          "web": {
+            "address": ":80"
+          },
+          "websecure": {
+            "address": ":443",
+            "forwardedHeaders": {
+              "trustedIPs": [
+                "10.0.0.0/8",
+                "172.16.0.0/12",
+                "192.168.0.0/16",
+                "fc00::/7",
+                "203.0.113.0/24"
+              ]
+            }
+          }
+        },
+        "providers": {
+          "file": {
+            "directory": "/etc/traefik/dynamic"
+          }
+        }
+      },
+      "private_ranges": [
+        "10.0.0.0/8",
+        "172.16.0.0/12",
+        "192.168.0.0/16",
+        "fc00::/7"
+      ],
+      "raw": "entryPoints:\n  web:\n    address: ':80'\n  websecure:\n    address: ':443'\n    forwardedHeaders:\n      trustedIPs:\n      - \"10.0.0.0/8\"\n      - \"172.16.0.0/12\"\n      - \"192.168.0.0/16\"\n      - \"fc00::/7\"\n      - \"203.0.113.0/24\"\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n"
+    }
+  },
+  {
+    "name": "trusted-ips-preview-cloudflare-raw",
+    "method": "POST",
+    "path": "/api/static/trusted-ips/preview",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "added": [
+        "173.245.48.0/20",
+        "103.21.244.0/22",
+        "103.22.200.0/22",
+        "103.31.4.0/22",
+        "141.101.64.0/18",
+        "108.162.192.0/18",
+        "190.93.240.0/20",
+        "188.114.96.0/20",
+        "197.234.240.0/22",
+        "198.41.128.0/17",
+        "162.158.0.0/15",
+        "104.16.0.0/13",
+        "104.24.0.0/14",
+        "172.64.0.0/13",
+        "131.0.72.0/22",
+        "2400:cb00::/32",
+        "2606:4700::/32",
+        "2803:f800::/32",
+        "2405:b500::/32",
+        "2405:8100::/32",
+        "2a06:98c0::/29",
+        "2c0f:f248::/32"
+      ],
+      "cloudflare_captured": "2026-07-23",
+      "cloudflare_ranges": [
+        "173.245.48.0/20",
+        "103.21.244.0/22",
+        "103.22.200.0/22",
+        "103.31.4.0/22",
+        "141.101.64.0/18",
+        "108.162.192.0/18",
+        "190.93.240.0/20",
+        "188.114.96.0/20",
+        "197.234.240.0/22",
+        "198.41.128.0/17",
+        "162.158.0.0/15",
+        "104.16.0.0/13",
+        "104.24.0.0/14",
+        "172.64.0.0/13",
+        "131.0.72.0/22",
+        "2400:cb00::/32",
+        "2606:4700::/32",
+        "2803:f800::/32",
+        "2405:b500::/32",
+        "2405:8100::/32",
+        "2a06:98c0::/29",
+        "2c0f:f248::/32"
+      ],
+      "entrypoint": "web",
+      "entrypoints": [
+        {
+          "address": ":80",
+          "name": "web",
+          "trusted_ips": [
+            "10.0.0.0/8"
+          ]
+        }
+      ],
+      "existing": [
+        "10.0.0.0/8"
+      ],
+      "final": [
+        "10.0.0.0/8",
+        "173.245.48.0/20",
+        "103.21.244.0/22",
+        "103.22.200.0/22",
+        "103.31.4.0/22",
+        "141.101.64.0/18",
+        "108.162.192.0/18",
+        "190.93.240.0/20",
+        "188.114.96.0/20",
+        "197.234.240.0/22",
+        "198.41.128.0/17",
+        "162.158.0.0/15",
+        "104.16.0.0/13",
+        "104.24.0.0/14",
+        "172.64.0.0/13",
+        "131.0.72.0/22",
+        "2400:cb00::/32",
+        "2606:4700::/32",
+        "2803:f800::/32",
+        "2405:b500::/32",
+        "2405:8100::/32",
+        "2a06:98c0::/29",
+        "2c0f:f248::/32"
+      ],
+      "invalid": [],
+      "ok": true,
+      "parsed": {
+        "entryPoints": {
+          "web": {
+            "address": ":80",
+            "forwardedHeaders": {
+              "trustedIPs": [
+                "10.0.0.0/8",
+                "173.245.48.0/20",
+                "103.21.244.0/22",
+                "103.22.200.0/22",
+                "103.31.4.0/22",
+                "141.101.64.0/18",
+                "108.162.192.0/18",
+                "190.93.240.0/20",
+                "188.114.96.0/20",
+                "197.234.240.0/22",
+                "198.41.128.0/17",
+                "162.158.0.0/15",
+                "104.16.0.0/13",
+                "104.24.0.0/14",
+                "172.64.0.0/13",
+                "131.0.72.0/22",
+                "2400:cb00::/32",
+                "2606:4700::/32",
+                "2803:f800::/32",
+                "2405:b500::/32",
+                "2405:8100::/32",
+                "2a06:98c0::/29",
+                "2c0f:f248::/32"
+              ]
+            }
+          }
+        }
+      },
+      "private_ranges": [
+        "10.0.0.0/8",
+        "172.16.0.0/12",
+        "192.168.0.0/16",
+        "fc00::/7"
+      ],
+      "raw": "entryPoints:\n  web:\n    address: ':80'\n    forwardedHeaders:\n      trustedIPs:\n      - 10.0.0.0/8\n      - \"173.245.48.0/20\"\n      - \"103.21.244.0/22\"\n      - \"103.22.200.0/22\"\n      - \"103.31.4.0/22\"\n      - \"141.101.64.0/18\"\n      - \"108.162.192.0/18\"\n      - \"190.93.240.0/20\"\n      - \"188.114.96.0/20\"\n      - \"197.234.240.0/22\"\n      - \"198.41.128.0/17\"\n      - \"162.158.0.0/15\"\n      - \"104.16.0.0/13\"\n      - \"104.24.0.0/14\"\n      - \"172.64.0.0/13\"\n      - \"131.0.72.0/22\"\n      - \"2400:cb00::/32\"\n      - \"2606:4700::/32\"\n      - \"2803:f800::/32\"\n      - \"2405:b500::/32\"\n      - \"2405:8100::/32\"\n      - \"2a06:98c0::/29\"\n      - \"2c0f:f248::/32\"\n"
+    }
+  },
+  {
+    "name": "trusted-ips-unknown-entrypoint",
+    "method": "POST",
+    "path": "/api/static/trusted-ips/preview",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Entrypoint \"nope\" not found in static config"
+    }
+  },
+  {
+    "name": "trusted-ips-not-mapping",
+    "method": "POST",
+    "path": "/api/static/trusted-ips/preview",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Static config is not a mapping"
+    }
+  },
+  {
+    "name": "trusted-ips-no-csrf",
+    "method": "POST",
+    "path": "/api/static/trusted-ips/preview",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "trusted-ips-apikey",
+    "method": "POST",
+    "path": "/api/static/trusted-ips/preview",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "cloudflare_captured": "2026-07-23",
+      "cloudflare_ranges": [
+        "173.245.48.0/20",
+        "103.21.244.0/22",
+        "103.22.200.0/22",
+        "103.31.4.0/22",
+        "141.101.64.0/18",
+        "108.162.192.0/18",
+        "190.93.240.0/20",
+        "188.114.96.0/20",
+        "197.234.240.0/22",
+        "198.41.128.0/17",
+        "162.158.0.0/15",
+        "104.16.0.0/13",
+        "104.24.0.0/14",
+        "172.64.0.0/13",
+        "131.0.72.0/22",
+        "2400:cb00::/32",
+        "2606:4700::/32",
+        "2803:f800::/32",
+        "2405:b500::/32",
+        "2405:8100::/32",
+        "2a06:98c0::/29",
+        "2c0f:f248::/32"
+      ],
+      "entrypoints": [
+        {
+          "address": ":80",
+          "name": "web",
+          "trusted_ips": []
+        },
+        {
+          "address": ":443",
+          "name": "websecure",
+          "trusted_ips": []
+        }
+      ],
+      "ok": true,
+      "private_ranges": [
+        "10.0.0.0/8",
+        "172.16.0.0/12",
+        "192.168.0.0/16",
+        "fc00::/7"
+      ]
+    }
+  },
+  {
+    "name": "backup-create",
+    "method": "POST",
+    "path": "/api/static/backup/create",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "name": "{{STATIC_BACKUP}}",
+      "success": true
+    }
+  },
+  {
+    "name": "backup-create-no-csrf",
+    "method": "POST",
+    "path": "/api/static/backup/create",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "backup-create-badkey",
+    "method": "POST",
+    "path": "/api/static/backup/create",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "restart-fails",
+    "method": "POST",
+    "path": "/api/static/restart",
+    "as": "session",
+    "status": 500,
+    "type": "application/json",
+    "json": {
+      "error": "Docker restart failed - check DOCKER_HOST and TRAEFIK_CONTAINER ('traefik')",
+      "ok": false
+    }
+  },
+  {
+    "name": "restart-apikey-fails",
+    "method": "POST",
+    "path": "/api/static/restart",
+    "as": "apikey",
+    "status": 500,
+    "type": "application/json",
+    "json": {
+      "error": "Docker restart failed - check DOCKER_HOST and TRAEFIK_CONTAINER ('traefik')",
+      "ok": false
+    }
+  },
+  {
+    "name": "restart-no-csrf",
+    "method": "POST",
+    "path": "/api/static/restart",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "restart-anon",
+    "method": "POST",
+    "path": "/api/static/restart",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "config-get-after",
+    "method": "GET",
+    "path": "/api/static/config",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "parsed": {
+        "api": {
+          "dashboard": true,
+          "insecure": true
+        },
+        "entryPoints": {
+          "web": {
+            "address": ":80"
+          },
+          "websecure": {
+            "address": ":443"
+          }
+        },
+        "providers": {
+          "file": {
+            "directory": "/etc/traefik/dynamic"
+          }
+        }
+      },
+      "path": "{{TMP}}/config/traefik.yml",
+      "raw": "entryPoints:\n  web:\n    address: ':80'\n  websecure:\n    address: ':443'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic"
+    }
+  }
+]

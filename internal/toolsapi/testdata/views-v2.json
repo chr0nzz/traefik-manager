@@ -1,0 +1,1957 @@
+[
+ {
+  "at": 689,
+  "is": {
+   "caller": "session-h242",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-242",
+   "setting": "s2"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 691,
+  "is": {
+   "caller": "session-h244",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-244",
+   "setting": "s2"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 693,
+  "is": {
+   "caller": "session-h246",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-246",
+   "setting": "s3"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 695,
+  "is": {
+   "caller": "session-h248",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-248",
+   "setting": "s3"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 697,
+  "is": {
+   "caller": "session-h250",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-250",
+   "setting": "s4"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 699,
+  "is": {
+   "caller": "session-h252",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-252",
+   "setting": "s4"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 701,
+  "is": {
+   "caller": "session-h254",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-254",
+   "setting": "s5"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 703,
+  "is": {
+   "caller": "session-h256",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-256",
+   "setting": "s5"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 705,
+  "is": {
+   "caller": "session-h258",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-258",
+   "setting": "s6"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 707,
+  "is": {
+   "caller": "session-h260",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-260",
+   "setting": "s6"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 729,
+  "is": {
+   "caller": "session-h282",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-282",
+   "setting": "s12"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 731,
+  "is": {
+   "caller": "session-h284",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-284",
+   "setting": "s12"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 733,
+  "is": {
+   "caller": "session-h286",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-286",
+   "setting": "s13"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 735,
+  "is": {
+   "caller": "session-h288",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-288",
+   "setting": "s13"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 737,
+  "is": {
+   "caller": "session-h290",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-290",
+   "setting": "s14"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 739,
+  "is": {
+   "caller": "session-h292",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-292",
+   "setting": "s14"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 741,
+  "is": {
+   "caller": "session-h294",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-294",
+   "setting": "s15"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 743,
+  "is": {
+   "caller": "session-h296",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-296",
+   "setting": "s15"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 745,
+  "is": {
+   "caller": "session-h298",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-298",
+   "setting": "s16"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 747,
+  "is": {
+   "caller": "session-h300",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-300",
+   "setting": "s16"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 749,
+  "is": {
+   "caller": "session-h302",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-302",
+   "setting": "s17"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 750,
+  "is": {
+   "caller": "session-h303",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-303",
+   "setting": "s17"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from ::1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "::1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 751,
+  "is": {
+   "caller": "session-h304",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-304",
+   "setting": "s17"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 753,
+  "is": {
+   "caller": "session-h306",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-306",
+   "setting": "s18"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 754,
+  "is": {
+   "caller": "session-h307",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-307",
+   "setting": "s18"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from ::1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "::1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 755,
+  "is": {
+   "caller": "session-h308",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-308",
+   "setting": "s18"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 757,
+  "is": {
+   "caller": "session-h310",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-310",
+   "setting": "s19"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 758,
+  "is": {
+   "caller": "session-h311",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-311",
+   "setting": "s19"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from ::1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "::1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 759,
+  "is": {
+   "caller": "session-h312",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-312",
+   "setting": "s19"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 761,
+  "is": {
+   "caller": "session-h314",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-314",
+   "setting": "s20"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 762,
+  "is": {
+   "caller": "session-h315",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-315",
+   "setting": "s20"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from ::1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "::1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 763,
+  "is": {
+   "caller": "session-h316",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-316",
+   "setting": "s20"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 765,
+  "is": {
+   "caller": "session-h318",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-318",
+   "setting": "s21"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 766,
+  "is": {
+   "caller": "session-h319",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-319",
+   "setting": "s21"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from ::1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "::1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 767,
+  "is": {
+   "caller": "session-h320",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-320",
+   "setting": "s21"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 768,
+  "is": {
+   "caller": "session-h321",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-321",
+   "setting": "s22"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 10.1.2.3 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "10.1.2.3 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 769,
+  "is": {
+   "caller": "session-h322",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-322",
+   "setting": "s22"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 770,
+  "is": {
+   "caller": "session-h323",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-323",
+   "setting": "s22"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from ::1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "::1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 771,
+  "is": {
+   "caller": "session-h324",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-324",
+   "setting": "s22"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 772,
+  "is": {
+   "caller": "session-h325",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-325",
+   "setting": "s23"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 10.1.2.3 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "10.1.2.3 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 773,
+  "is": {
+   "caller": "session-h326",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-326",
+   "setting": "s23"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 774,
+  "is": {
+   "caller": "session-h327",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-327",
+   "setting": "s23"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from ::1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "::1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 775,
+  "is": {
+   "caller": "session-h328",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-328",
+   "setting": "s23"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 776,
+  "is": {
+   "caller": "session-h329",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-329",
+   "setting": "s24"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 10.1.2.3 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "10.1.2.3 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 777,
+  "is": {
+   "caller": "session-h330",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-330",
+   "setting": "s24"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 778,
+  "is": {
+   "caller": "session-h331",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-331",
+   "setting": "s24"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from ::1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "::1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 779,
+  "is": {
+   "caller": "session-h332",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-332",
+   "setting": "s24"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 780,
+  "is": {
+   "caller": "session-h333",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-333",
+   "setting": "s25"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 10.1.2.3 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "10.1.2.3 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 781,
+  "is": {
+   "caller": "session-h334",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-334",
+   "setting": "s25"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 782,
+  "is": {
+   "caller": "session-h335",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-335",
+   "setting": "s25"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from ::1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "::1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 783,
+  "is": {
+   "caller": "session-h336",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-336",
+   "setting": "s25"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 784,
+  "is": {
+   "caller": "session-h337",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-337",
+   "setting": "s26"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 10.1.2.3 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "10.1.2.3 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 785,
+  "is": {
+   "caller": "session-h338",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-338",
+   "setting": "s26"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 786,
+  "is": {
+   "caller": "session-h339",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-339",
+   "setting": "s26"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from ::1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "::1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 787,
+  "is": {
+   "caller": "session-h340",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-340",
+   "setting": "s26"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 789,
+  "is": {
+   "caller": "session-h342",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-342",
+   "setting": "s27"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 790,
+  "is": {
+   "caller": "session-h343",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-343",
+   "setting": "s27"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from ::1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "::1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 793,
+  "is": {
+   "caller": "session-h346",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-346",
+   "setting": "s28"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 794,
+  "is": {
+   "caller": "session-h347",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-347",
+   "setting": "s28"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from ::1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "::1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 797,
+  "is": {
+   "caller": "session-h350",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-350",
+   "setting": "s29"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 798,
+  "is": {
+   "caller": "session-h351",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-351",
+   "setting": "s29"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from ::1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "::1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 801,
+  "is": {
+   "caller": "session-h354",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-354",
+   "setting": "s30"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 802,
+  "is": {
+   "caller": "session-h355",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-355",
+   "setting": "s30"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from ::1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "::1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 805,
+  "is": {
+   "caller": "session-h358",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-358",
+   "setting": "s31"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 806,
+  "is": {
+   "caller": "session-h359",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-359",
+   "setting": "s31"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from ::1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "::1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 808,
+  "is": {
+   "caller": "session-h361",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-361",
+   "setting": "s32"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 10.1.2.3 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "10.1.2.3 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 809,
+  "is": {
+   "caller": "session-h362",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-362",
+   "setting": "s32"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 810,
+  "is": {
+   "caller": "session-h363",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-363",
+   "setting": "s32"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from ::1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "::1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 811,
+  "is": {
+   "caller": "session-h364",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-364",
+   "setting": "s32"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 812,
+  "is": {
+   "caller": "session-h365",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-365",
+   "setting": "s33"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 10.1.2.3 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "10.1.2.3 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 813,
+  "is": {
+   "caller": "session-h366",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-366",
+   "setting": "s33"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 814,
+  "is": {
+   "caller": "session-h367",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-367",
+   "setting": "s33"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from ::1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "::1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 815,
+  "is": {
+   "caller": "session-h368",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-368",
+   "setting": "s33"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 816,
+  "is": {
+   "caller": "session-h369",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-369",
+   "setting": "s34"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 10.1.2.3 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "10.1.2.3 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 817,
+  "is": {
+   "caller": "session-h370",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-370",
+   "setting": "s34"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 818,
+  "is": {
+   "caller": "session-h371",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-371",
+   "setting": "s34"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from ::1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "::1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 819,
+  "is": {
+   "caller": "session-h372",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-372",
+   "setting": "s34"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 820,
+  "is": {
+   "caller": "session-h373",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-373",
+   "setting": "s35"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 10.1.2.3 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "10.1.2.3 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 821,
+  "is": {
+   "caller": "session-h374",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-374",
+   "setting": "s35"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 822,
+  "is": {
+   "caller": "session-h375",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-375",
+   "setting": "s35"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from ::1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "::1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 823,
+  "is": {
+   "caller": "session-h376",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-376",
+   "setting": "s35"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 824,
+  "is": {
+   "caller": "session-h377",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-377",
+   "setting": "s36"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 10.1.2.3 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "10.1.2.3 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 825,
+  "is": {
+   "caller": "session-h378",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-378",
+   "setting": "s36"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 203.0.113.1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "203.0.113.1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 826,
+  "is": {
+   "caller": "session-h379",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-379",
+   "setting": "s36"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from ::1 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "::1 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ },
+ {
+  "at": 827,
+  "is": {
+   "caller": "session-h380",
+   "path": "/api/diagnostics/client-ip",
+   "request": "diag-380",
+   "setting": "s36"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Forwarding headers from 2001:db8::9 were ignored because it is not in TRUSTED_PROXIES. If it is your reverse proxy, add its address to TRUSTED_PROXIES"
+    ],
+    [
+     "INFO",
+     "2001:db8::9 → GET /api/diagnostics/client-ip"
+    ]
+   ]
+  },
+  "why": "the log names a proxy that is not trusted, once for each address"
+ }
+]

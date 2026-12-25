@@ -1,0 +1,561 @@
+cases:
+  - name: routes-list
+    method: GET
+    path: /api/routes
+    status: 200
+  - name: routes-list-apikey
+    method: GET
+    path: /api/routes
+    as: apikey
+    status: 200
+  - name: routes-list-anon
+    method: GET
+    path: /api/routes
+    as: anon
+    status: 401
+  - name: routes-list-badkey
+    method: GET
+    path: /api/routes
+    as: badkey
+    status: 401
+
+  - name: routes-all
+    method: GET
+    path: /api/routes/all
+    status: 200
+  - name: routes-all-anon
+    method: GET
+    path: /api/routes/all
+    as: anon
+    status: 401
+
+  - name: routes-health
+    method: GET
+    path: /api/routes/health
+    status: 200
+    ignore: [$.checked_at]
+  - name: routes-health-unknown-agent
+    method: GET
+    path: /api/routes/health?agent_id=nope
+    status: 404
+  - name: routes-health-badkey
+    method: GET
+    path: /api/routes/health
+    as: badkey
+    status: 401
+  - name: routes-health-missing-state
+    method: GET
+    path: /api/routes/health
+    write:
+      config/monitor.json: null
+    status: 200
+    ignore: [$.checked_at]
+  - name: routes-health-truncated-state
+    method: GET
+    path: /api/routes/health
+    write:
+      config/monitor.json: '{"routes": {"host|a": {"state": "up"'
+    status: 200
+    ignore: [$.checked_at]
+  - name: routes-health-spec-state
+    method: GET
+    path: /api/routes/health
+    write:
+      config/monitor.json: '{"routes": {"host|web": {"state": "up", "fails": 0, "last": {"source": "ping", "latency_ms": 12, "status_code": 200, "at": 1766100000}}, "host|slow": {"state": "up", "fails": 1, "last": {"source": "ping", "error": {"id": "%(url)s is not an allowed address", "params": {"url": "http://x"}}}}, "host|pool": {"state": "degraded", "fails": 0, "last": {"source": "servers", "note": {"id": "%(num)d server is down", "plural": "%(num)d servers are down", "n": 2}, "servers": {"up": 1, "total": 2}, "down_servers": ["http://b"]}}, "agent1|other": {"state": "down", "last": {"source": "ping"}}, "legacy": {"state": "down", "fails": 3, "last": {"source": "ping"}}}, "routes_meta": {"checked_at": 1766099990}}'
+    status: 200
+  - name: routes-health-spec-state-german
+    method: GET
+    path: /api/routes/health
+    as: apikey
+    headers:
+      Accept-Language: de
+    status: 200
+  - name: routes-health-spec-state-anon
+    method: GET
+    path: /api/routes/health
+    as: anon
+    status: 401
+
+  - name: raw-get-app
+    method: GET
+    path: /api/routes/app/raw
+    status: 200
+  - name: raw-get-with-file
+    method: GET
+    path: /api/routes/dynamic.yml::api/raw
+    as: apikey
+    status: 200
+  - name: raw-get-tcp
+    method: GET
+    path: /api/routes/db/raw
+    status: 200
+  - name: raw-get-missing
+    method: GET
+    path: /api/routes/nope/raw
+    status: 404
+  - name: raw-get-traversal-file
+    method: GET
+    path: /api/routes/..%2F..%2F..%2Fetc%2Fpasswd::app/raw
+    status: 200
+  - name: raw-get-traversal-file-missing-router
+    method: GET
+    path: /api/routes/..%2Fmanager.yml::password_hash/raw
+    status: 404
+  - name: raw-get-anon
+    method: GET
+    path: /api/routes/app/raw
+    as: anon
+    status: 401
+
+  - name: save-create-http
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: web
+      subdomain: web
+      domain: example.com
+      protocol: http
+      scheme: http
+      targetIp: 10.0.0.30
+      targetPort: "8080"
+      entryPoints: websecure
+      certResolver: letsencrypt
+      middlewares: secure-headers
+      passHostHeader: "true"
+      isEdit: "false"
+      originalId: ""
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: save-create-tcp-apikey
+    method: POST
+    path: /save
+    as: apikey
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: cache
+      protocol: tcp
+      tcpRule: HostSNI(`cache.example.com`)
+      backendsJsonTcp: '{"servers": [{"host": "10.0.0.40", "port": "6379"}]}'
+      entryPoints: websecure
+      useTls: "true"
+      tlsPassthrough: "true"
+      isEdit: "false"
+    status: 200
+    files: [config/dynamic.yml]
+  - name: save-duplicate-name
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: app
+      subdomain: dup
+      domain: example.com
+      protocol: http
+      targetIp: 10.0.0.31
+      targetPort: "80"
+      isEdit: "false"
+    status: 409
+    files: [config/dynamic.yml]
+  - name: save-missing-name
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      subdomain: x
+      protocol: http
+      targetIp: 10.0.0.30
+      targetPort: "80"
+    status: 400
+  - name: save-bad-name
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: "../evil name"
+      subdomain: x
+      protocol: http
+      targetIp: 10.0.0.30
+      targetPort: "80"
+    status: 400
+    files: [config/dynamic.yml]
+  - name: save-hostile-name
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: "<script>alert(1)</script>"
+      subdomain: x
+      protocol: http
+      targetIp: 10.0.0.30
+      targetPort: "80"
+    status: 400
+  - name: save-bad-protocol
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: weird
+      protocol: sctp
+      targetIp: 10.0.0.30
+      targetPort: "80"
+    status: 400
+  - name: save-missing-backend
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: nobackend
+      subdomain: nb
+      domain: example.com
+      protocol: http
+    status: 400
+  - name: save-empty-service-ref
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: refd
+      subdomain: refd
+      domain: example.com
+      protocol: http
+      serviceRef: ""
+    status: 400
+  - name: save-config-file-traversal
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: escape
+      subdomain: escape
+      domain: example.com
+      protocol: http
+      targetIp: 10.0.0.30
+      targetPort: "80"
+      configFile: ../manager.yml
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: save-no-fetch-redirects
+    method: POST
+    path: /save
+    form:
+      subdomain: x
+      protocol: http
+    status: 302
+  - name: save-no-csrf
+    method: POST
+    path: /save
+    csrf: false
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: nocsrf
+      subdomain: nocsrf
+      domain: example.com
+      protocol: http
+      targetIp: 10.0.0.30
+      targetPort: "80"
+    status: 403
+    files: [config/dynamic.yml]
+  - name: save-anon
+    method: POST
+    path: /save
+    as: anon
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: anon
+      protocol: http
+      targetIp: 10.0.0.30
+      targetPort: "80"
+    status: 403
+  - name: save-badkey
+    method: POST
+    path: /save
+    as: badkey
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: badkey
+      protocol: http
+      targetIp: 10.0.0.30
+      targetPort: "80"
+    status: 403
+    files: [config/dynamic.yml]
+
+  - name: raw-get-created
+    method: GET
+    path: /api/routes/web/raw
+    status: 200
+  - name: raw-save-edit
+    method: POST
+    path: /api/routes/dynamic.yml::web/raw
+    json:
+      content: |
+        http:
+          routers:
+            web:
+              rule: Host(`web.example.com`)
+              entryPoints:
+                - websecure
+              service: web
+              middlewares:
+                - secure-headers
+              tls:
+                certResolver: letsencrypt
+          services:
+            web:
+              loadBalancer:
+                servers:
+                  - url: http://10.0.0.30:9090
+                passHostHeader: true
+    status: 200
+    files: [config/dynamic.yml]
+  - name: raw-read-back
+    method: GET
+    path: /api/routes/web/raw
+    status: 200
+  - name: raw-save-empty
+    method: POST
+    path: /api/routes/web/raw
+    json:
+      content: "   "
+    status: 400
+  - name: raw-save-not-mapping
+    method: POST
+    path: /api/routes/web/raw
+    json:
+      content: "- just\n- a list\n"
+    status: 400
+  - name: raw-save-invalid-yaml
+    method: POST
+    path: /api/routes/web/raw
+    json:
+      content: "http: [unclosed"
+    status: 400
+    differs: {status: 400, why: "same refusal, the text of the parser is Go's own"}
+  - name: raw-save-missing-route
+    method: POST
+    path: /api/routes/ghost/raw
+    json:
+      content: "http:\n  routers:\n    ghost:\n      rule: Host(`g.example.com`)\n"
+    status: 404
+  - name: raw-save-traversal-file
+    method: POST
+    path: /api/routes/..%2Fmanager.yml::web/raw
+    json:
+      content: "http:\n  routers:\n    web:\n      rule: Host(`web.example.com`)\n      service: api-service\n"
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: raw-save-no-csrf
+    method: POST
+    path: /api/routes/web/raw
+    csrf: false
+    json:
+      content: "http:\n  routers:\n    web:\n      rule: Host(`x.example.com`)\n"
+    status: 403
+    files: [config/dynamic.yml]
+  - name: raw-save-anon
+    method: POST
+    path: /api/routes/web/raw
+    as: anon
+    json:
+      content: "http:\n  routers:\n    web:\n      rule: Host(`x.example.com`)\n"
+    status: 403
+  - name: raw-save-badkey
+    method: POST
+    path: /api/routes/web/raw
+    as: badkey
+    json:
+      content: "http:\n  routers:\n    web:\n      rule: Host(`x.example.com`)\n"
+    status: 403
+    files: [config/dynamic.yml]
+
+  - name: save-edit-http
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: web
+      subdomain: www2
+      domain: example.com
+      protocol: http
+      scheme: http
+      targetIp: 10.0.0.32
+      targetPort: "8081"
+      entryPoints: websecure
+      certResolver: letsencrypt
+      isEdit: "true"
+      originalId: web
+      originalName: web
+    status: 200
+    files: [config/dynamic.yml]
+
+  - name: toggle-disable
+    method: POST
+    path: /api/routes/web/toggle
+    json:
+      enable: false
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: routes-list-with-disabled
+    method: GET
+    path: /api/routes
+    status: 200
+  - name: toggle-disable-again
+    method: POST
+    path: /api/routes/web/toggle
+    as: apikey
+    json:
+      enable: false
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: toggle-enable
+    method: POST
+    path: /api/routes/web/toggle
+    json:
+      enable: true
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: toggle-missing-route
+    method: POST
+    path: /api/routes/ghost/toggle
+    json:
+      enable: false
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: toggle-unknown-agent
+    v2_only: an agent nobody knows is refused
+    method: POST
+    path: /api/routes/web/toggle
+    json:
+      enable: false
+      agent_id: nope
+    status: 404
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: toggle-enable-after-unknown-agent
+    method: POST
+    path: /api/routes/web/toggle
+    json:
+      enable: true
+    status: 200
+    files: [config/dynamic.yml]
+  - name: toggle-no-csrf
+    method: POST
+    path: /api/routes/web/toggle
+    csrf: false
+    json:
+      enable: false
+    status: 403
+    files: [config/dynamic.yml]
+  - name: toggle-anon
+    method: POST
+    path: /api/routes/web/toggle
+    as: anon
+    json:
+      enable: false
+    status: 403
+  - name: toggle-badkey
+    method: POST
+    path: /api/routes/web/toggle
+    as: badkey
+    json:
+      enable: false
+    status: 403
+    files: [config/dynamic.yml]
+
+  - name: delete-no-csrf
+    method: POST
+    path: /delete/web
+    csrf: false
+    headers:
+      X-Requested-With: fetch
+    status: 403
+    files: [config/dynamic.yml]
+  - name: delete-anon
+    method: POST
+    path: /delete/web
+    as: anon
+    headers:
+      X-Requested-With: fetch
+    status: 403
+  - name: delete-badkey
+    method: POST
+    path: /delete/web
+    as: badkey
+    headers:
+      X-Requested-With: fetch
+    status: 403
+    files: [config/dynamic.yml]
+  - name: delete-route
+    method: POST
+    path: /delete/web
+    headers:
+      X-Requested-With: fetch
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: delete-route-with-file-prefix-apikey
+    method: POST
+    path: /delete/dynamic.yml::cache
+    as: apikey
+    headers:
+      X-Requested-With: fetch
+    form:
+      configFile: dynamic.yml
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: delete-missing
+    method: POST
+    path: /delete/ghost
+    headers:
+      X-Requested-With: fetch
+    status: 404
+    files: [config/dynamic.yml]
+  - name: delete-config-file-traversal
+    method: POST
+    path: /delete/app
+    headers:
+      X-Requested-With: fetch
+    form:
+      configFile: ../manager.yml
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: delete-multipart-wrong-token
+    method: POST
+    path: /delete/ghost
+    csrf: false
+    headers:
+      X-Requested-With: fetch
+      Content-Type: "multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW"
+    raw: "------WebKitFormBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"csrf_token\"\r\n\r\nwrong\r\n------WebKitFormBoundary7MA4YWxkTrZu0gW--\r\n"
+    status: 403
+    files: [config/dynamic.yml]
+  - name: delete-multipart-browser
+    method: POST
+    path: /delete/ghost
+    csrf: false
+    headers:
+      X-Requested-With: fetch
+      Content-Type: "multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW"
+    raw: "------WebKitFormBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"csrf_token\"\r\n\r\n{{CSRF}}\r\n------WebKitFormBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"configFile\"\r\n\r\ndynamic.yml\r\n------WebKitFormBoundary7MA4YWxkTrZu0gW--\r\n"
+    status: 404
+    files: [config/dynamic.yml]
+  - name: delete-no-fetch-redirects
+    method: POST
+    path: /delete/ghost
+    status: 302
+  - name: routes-list-after
+    method: GET
+    path: /api/routes
+    status: 200

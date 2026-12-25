@@ -1,0 +1,82 @@
+v2_only: only the route with the sent protocol is changed, and an agent nobody knows is refused
+settings:
+  disabled_routes:
+    app:
+      protocol: tcp
+      router: {rule: "HostSNI(`*`)", service: app-tcp, entryPoints: [postgres]}
+      service: {loadBalancer: {servers: [{address: "10.0.0.30:5432"}]}}
+      configFile: dynamic.yml
+    api:
+      protocol: udp
+      router: {service: api-udp, entryPoints: [dns]}
+      service: {loadBalancer: {servers: [{address: "10.0.0.31:53"}]}}
+      configFile: dynamic.yml
+    db:
+      protocol: http
+      router: {rule: "Host(`db.example.com`)", service: db-http}
+      service: {loadBalancer: {servers: [{url: "http://10.0.0.32"}]}}
+      configFile: dynamic.yml
+cases:
+  - name: switch-off-keeps-disabled-twin
+    method: POST
+    path: /api/routes/app/toggle
+    json: {enable: false}
+    status: 409
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: delete-disabled-keeps-live-twin
+    method: POST
+    path: /delete/app
+    headers: {X-Requested-With: fetch}
+    form: {configFile: dynamic.yml}
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: delete-disabled-by-protocol
+    method: POST
+    path: /delete/api
+    as: apikey
+    headers: {X-Requested-With: fetch}
+    form: {configFile: dynamic.yml, protocol: udp}
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: delete-live-by-protocol-keeps-disabled-twin
+    method: POST
+    path: /delete/db
+    headers: {X-Requested-With: fetch}
+    form: {configFile: dynamic.yml, protocol: tcp}
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: delete-other-protocol-finds-nothing
+    method: POST
+    path: /delete/app
+    headers: {X-Requested-With: fetch}
+    form: {configFile: dynamic.yml, protocol: udp}
+    status: 404
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: delete-by-protocol-anon
+    method: POST
+    path: /delete/app
+    as: anon
+    headers: {X-Requested-With: fetch}
+    form: {protocol: http}
+    status: 403
+    files: [config/dynamic.yml]
+  - name: save-unknown-agent
+    method: POST
+    path: /save
+    headers: {X-Requested-With: fetch}
+    form: {serviceName: ghosted, subdomain: ghosted.example.com, targetIp: 10.0.0.1, targetPort: "80", agent_id: nope}
+    status: 404
+    files: [config/dynamic.yml]
+  - name: toggle-unknown-agent
+    method: POST
+    path: /api/routes/app/toggle
+    json: {enable: false, agent_id: nope}
+    status: 404
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: delete-unknown-agent
+    method: POST
+    path: /delete/app
+    headers: {X-Requested-With: fetch}
+    form: {agent_id: nope}
+    status: 404
+    files: [config/dynamic.yml, config/manager.yml]

@@ -1,0 +1,6 @@
+[
+  {"id": "1", "name": "crowdsec-bouncer-traefik-plugin", "displayName": "CrowdSec Bouncer", "import": "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin", "latestVersion": "v1.4.2", "type": "middleware"},
+  {"id": "2", "name": "traefik-real-ip", "displayName": "Real IP", "import": "GitHub.com/Soulbalanced/Traefik-Real-IP", "latestVersion": "v1.0.3", "type": "middleware"},
+  {"id": "3", "name": "no-version", "import": "github.com/example/no-version", "latestVersion": "", "type": "middleware"},
+  {"id": "4", "name": "no-import", "latestVersion": "v0.1.0", "type": "middleware"}
+]

@@ -7,14 +7,9 @@ UNDOCUMENTED_BY_DESIGN = set()
 
 
 def _api_routes():
-    src = open(os.path.join(ROOT, 'app.py')).read()
-    routes = set()
-    for m in re.finditer(r"@app\.route\(\s*'([^']+)'(?:\s*,\s*methods\s*=\s*\[([^\]]+)\])?", src):
-        path = m.group(1)
-        if not path.startswith('/api/'):
-            continue
-        for meth in re.findall(r"'(\w+)'", m.group(2) or "'GET'"):
-            routes.add((meth, path))
+    with open(os.path.join(ROOT, 'contract', 'routes.txt')) as fh:
+        routes = {tuple(line.split()) for line in fh if ' /api/' in line}
+    assert len(routes) > 100
     return routes
 
 
@@ -44,13 +39,13 @@ def test_every_api_route_is_in_api_md():
 
 
 def test_every_agent_route_is_documented():
-    main = open(os.path.join(ROOT, 'agent/main.go')).read()
-    paths = set(re.findall(r'p == "(/api/[^"]+)"', main))
-    paths |= set(re.findall(r'strings\.HasPrefix\(p, "(/api/[^"]+)"', main))
+    table = open(os.path.join(ROOT, 'internal/agentrole/routes.go')).read()
+    routes = {(m, _normalise(p)) for m, p in re.findall(r'method: "(\w+)", path: "([^"]+)"', table)}
+    assert len(routes) > 40
     doc = open(os.path.join(ROOT, 'docs/api-agent.md')).read()
-    missing = sorted(p for p in paths if p.rstrip('/') not in doc)
-    assert not missing, ('endpoints missing from docs/api-agent.md:\n  '
-                         + '\n  '.join(missing))
+    written = {(m, re.sub(r'\{[^}]+\}', '{}', _normalise(p)).replace('router/{}/{}', 'router/{}'))
+               for m, p in re.findall(r'^\| (\w+) \| `(/api/[^`]+)`', doc, re.M)}
+    assert written == routes, f'docs/api-agent.md and the agent differ: {sorted(written ^ routes)}'
 
 
 def test_published_openapi_matches_the_served_one():

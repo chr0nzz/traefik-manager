@@ -1,0 +1,661 @@
+{{define "modals/mw_modal.html"}}<div class="detail-backdrop" id="mwBackdrop" onclick="closeMwModal()"></div>
+<div class="detail-panel" id="mwModal">
+        <form id="mwForm" class="detail-panel-form" style="height:100%" action="{{$.URLFor "save_middleware"}}" method="POST" onsubmit="saveMwAjax(event)">
+            <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4" style="background:var(--card);border-bottom:1px solid var(--border)">
+                <div class="flex items-center gap-3">
+                    <i class="ph-bold ph-stack" style="color:var(--purple)"></i>
+                    <h2 class="font-bold text-sm" style="color:var(--text)" id="mwModalTitle">{{t "Add Middleware"}}</h2>
+                </div>
+                <button type="button" onclick="closeMwModal()" class="btn-icon"><i class="ph-bold ph-x text-base"></i></button>
+            </div>
+
+            <div class="px-6 py-5 space-y-4">
+                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                <input type="hidden" name="isMwEdit" id="isMwEdit" value="false">
+                <input type="hidden" name="originalMwId" id="originalMwId" value="">
+                <input type="hidden" name="configFile" id="mwConfigFile" value="">
+                <div id="mwConfigFileSelectWrap" {{if and (not $.MultiConfig) (not $.ConfigDirSet)}}style="display:none"{{end}}>
+                    <label>{{t "Config File"}}</label>
+                    <select id="mwConfigFileSelect" class="input-field" onchange="onMwConfigFileChange(this)">
+                        <option value="">{{t "Select a file…"}}</option>
+                        <option value="__new__" id="mwCfNewFileOpt" {{if not $.ConfigDirSet}}style="display:none"{{end}}>{{t "+ New file…"}}</option>
+                        {{range $cp := $.ConfigFiles}}
+                        <option value="{{$cp.Label}}">{{$cp.Label}}</option>
+                        {{end}}
+                    </select>
+                    <input type="text" id="newMwFileName" class="input-field mt-2" placeholder="middlewares-myauth.yml" style="display:none" oninput="document.getElementById('mwConfigFile').value=this.value">
+                </div>
+                <input type="hidden" id="mwCurrentMode" value="yaml">
+                <input type="hidden" name="mwProtocol" id="mwProtocol" value="http">
+                <input type="hidden" name="originalMwProtocol" id="originalMwProtocol" value="">
+                <div>
+                    <label>{{tp "setting" "Protocol"}}</label>
+                    <div class="flex gap-1.5">
+                        <button type="button" class="proto-btn active-http" id="mwProtoHTTP" onclick="setMwProtocol('http')">HTTP</button>
+                        <button type="button" class="proto-btn" id="mwProtoTCP" onclick="setMwProtocol('tcp')">TCP</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label>{{tp "setting" "Name"}}</label>
+                        <input type="text" name="middlewareName" id="middlewareName" required maxlength="100" class="input-field" placeholder="my-auth">
+                    </div>
+                    <div id="mwTemplateWrap">
+                        <label>{{tp "setting" "Template"}}</label>
+                        <select id="mwTemplate" onchange="applyMwTemplate(this)" class="input-field">
+                            <option value="">{{tp "option" "Custom…"}}</option>
+                            <optgroup label="Auth">
+                                <option value="basicAuth">{{t "Basic Auth"}}</option>
+                                <option value="digestAuth">{{t "Digest Auth"}}</option>
+                                <option value="forwardAuth">{{t "Forward Auth"}}</option>
+                                <option value="forwardAuthAuthentik">{{t "Forward Auth (Authentik)"}}</option>
+                                <option value="forwardAuthAuthelia">{{t "Forward Auth (Authelia)"}}</option>
+                                <option value="forwardAuthGatekeeper">{{t "Forward Auth (Gatekeeper)"}}</option>
+                                <option value="oidcAuth">{{t "OIDC Auth (traefik-oidc-auth)"}}</option>
+                            </optgroup>
+                            <optgroup label="Security">
+                                <option value="ipAllowList">{{t "IP Allow List"}}</option>
+                                <option value="ipAllowListPrivate">{{t "IP Allow List (Private Ranges)"}}</option>
+                                <option value="rateLimit">{{t "Rate Limit"}}</option>
+                                <option value="secureHeaders">{{t "Secure Headers"}}</option>
+                                <option value="corsHeaders">{{t "CORS Headers"}}</option>
+                                <option value="encodedCharacters">{{t "Encoded Characters (Traefik 3.7+)"}}</option>
+                            </optgroup>
+                            <optgroup label="Routing">
+                                <option value="redirectScheme">{{t "Redirect to HTTPS"}}</option>
+                                <option value="redirectRegex">{{t "Redirect Regex"}}</option>
+                                <option value="stripPrefix">{{t "Strip Prefix"}}</option>
+                                <option value="addPrefix">{{t "Add Prefix"}}</option>
+                                <option value="replacePath">{{t "Replace Path"}}</option>
+                                <option value="replacePathRegex">{{t "Replace Path Regex"}}</option>
+                                <option value="stripPrefixRegex">{{t "Strip Prefix Regex"}}</option>
+                            </optgroup>
+                            <optgroup label="Advanced">
+                                <option value="compress">{{t "Gzip Compress"}}</option>
+                                <option value="retry">{{tp "option" "Retry"}}</option>
+                                <option value="circuitBreaker">{{t "Circuit Breaker"}}</option>
+                                <option value="buffering">{{tp "option" "Buffering"}}</option>
+                                <option value="chain">{{t "Middleware Chain"}}</option>
+                                <option value="inFlightReq">{{t "In-Flight Limit"}}</option>
+                                <option value="errors">{{t "Custom Error Pages"}}</option>
+                                <option value="contentType">{{t "Content Type"}}</option>
+                                <option value="grpcWeb">gRPC-Web</option>
+                                <option value="passTLSClientCert">{{t "Pass TLS Client Cert"}}</option>
+                                <option value="tap" id="mwTplTap" hidden disabled>{{t "Tap (Traefik 3.8+)"}}</option>
+                            </optgroup>
+                            <optgroup label="My Templates" id="mwCustomOptgroup" style="display:none"></optgroup>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button type="button" id="mwModeWizBtn" onclick="setMwMode('wizard')" class="proto-btn" style="padding:4px 12px;font-size:11px;border-radius:6px"><i class="ph-bold ph-magic-wand" style="margin-inline-end:4px"></i>{{tp "button" "Wizard"}}</button>
+                    <button type="button" id="mwModeYamlBtn" onclick="setMwMode('yaml')" class="proto-btn active-http" style="padding:4px 12px;font-size:11px;border-radius:6px"><i class="ph-bold ph-code" style="margin-inline-end:4px"></i>YAML</button>
+                </div>
+
+                <div id="mwWizardSection" style="display:none">
+                    <div id="mwWiz-none" class="mw-wiz-form text-sm py-4 text-center" style="color:var(--muted)">{{t "Select a template above to use the wizard."}}</div>
+
+                    <div id="mwWiz-basicAuth" class="mw-wiz-form space-y-3" style="display:none">
+                        <div class="rounded-lg p-3 space-y-2" style="background:var(--input-bg);border:1px solid var(--border)">
+                            <div class="text-xs font-semibold" style="color:var(--muted)">{{t "Generate entry"}}</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" id="wizBaGenUser" class="input-field text-sm" placeholder="{{tp "placeholder" "Username"}}">
+                                <div class="relative">
+                                    <input type="password" id="wizBaGenPass" class="input-field text-sm pe-8" placeholder="{{tp "placeholder" "Password"}}">
+                                    <button type="button" onclick="togglePwVis('wizBaGenPass',this)" class="absolute end-2 top-1/2 -translate-y-1/2" style="background:none;border:none;cursor:pointer;color:var(--muted);padding:0"><i class="ph-bold ph-eye text-sm"></i></button>
+                                </div>
+                            </div>
+                            <button type="button" onclick="generateHtpasswd()" class="proto-btn active-http text-xs px-3 py-1" style="border-radius:6px"><i class="ph-bold ph-plus" style="margin-inline-end:4px"></i>{{t "Generate & Add"}}</button>
+                        </div>
+                        <div>
+                            <label>{{tp "setting" "Users"}} <span class="text-xs font-normal" style="color:var(--muted)">{{t "(one per line, format: %(user_htpasswd_hash)s)" "user_htpasswd_hash" (tag "code" "user:htpasswd-hash" "class_" "font-mono")}}</span></label>
+                            <textarea id="wizBaUsers" class="input-field font-mono text-xs" rows="4" placeholder="admin:$apr1$H6uskkkW$IgXLP6ewTrSuBkTrqE8wj/"></textarea>
+                        </div>
+                        <div>
+                            <label>{{t "Realm %(optional)s" "optional" (tag "span" (t "(optional)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                            <input type="text" id="wizBaRealm" class="input-field" placeholder="{{t "My Protected Area"}}">
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-forwardAuth" class="mw-wiz-form space-y-3" style="display:none">
+                        <div>
+                            <label>{{t "Auth Service URL"}}</label>
+                            <input type="text" id="wizFaAddress" class="input-field font-mono text-sm" placeholder="http://auth-service:4181">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" id="wizFaTrust" checked class="rounded" style="accent-color:var(--blue)">
+                            <span class="text-sm" style="color:var(--text)">{{t "Trust the existing %(x_forwarded)s headers" "x_forwarded" (tag "code" "X-Forwarded-*" "class_" "font-mono")}}</span>
+                        </div>
+                        <div>
+                            <label>{{t "Auth Response Headers %(one_per_line)s" "one_per_line" (tag "span" (t "(one per line)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                            <textarea id="wizFaHeaders" class="input-field font-mono text-xs" rows="4" placeholder="X-Auth-User&#10;X-Auth-Token"></textarea>
+                        </div>
+                        <div>
+                            <label>{{t "Max Response Body Size %(bytes_optional_traefik)s" "bytes_optional_traefik" (tag "span" (t "(bytes, optional - Traefik 3.7+)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                            <input type="number" min="0" id="wizFaMaxBody" class="input-field text-sm" placeholder="4096">
+                            <p class="text-xs mt-1" style="color:var(--muted)">{{t "Caps the auth server response body. Auth responses are tiny, so a small limit is safe."}}</p>
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-forwardAuthGatekeeper" class="mw-wiz-form space-y-3" style="display:none">
+                        <div>
+                            <label>{{t "Gatekeeper URL"}}</label>
+                            <input type="text" id="wizGkUrl" class="input-field font-mono text-sm" placeholder="https://auth.example.com">
+                            <p class="text-xs mt-1" style="color:var(--muted)">{{t "%(auth_verify)s is appended automatically" "auth_verify" (tag "code" "/auth/verify" "class_" "font-mono")}}</p>
+                        </div>
+                        <div>
+                            <label>{{t "Rule %(optional)s" "optional" (tag "span" (t "(optional)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                            <input type="text" id="wizGkRule" class="input-field" placeholder="admin">
+                            <p class="text-xs mt-1" style="color:var(--muted)">{{t "Appends %(policy_name)s to the verify URL" "policy_name" (tag "code" "?rule=name" "class_" "font-mono")}}</p>
+                            <p class="text-xs mt-1" style="color:var(--muted)">{{t "Needs Gatekeeper v1.0.2 or newer. Older versions ignore the rule and let in everyone who is signed in."}}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" id="wizGkTrust" class="rounded" style="accent-color:var(--blue)">
+                            <span class="text-sm" style="color:var(--text)">{{t "Trust the existing %(x_forwarded)s headers" "x_forwarded" (tag "code" "X-Forwarded-*" "class_" "font-mono")}}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" id="wizGkAuthorization" class="rounded" style="accent-color:var(--blue)">
+                            <span class="text-sm" style="color:var(--text)">{{t "Forward Authorization header"}}</span>
+                        </div>
+                        <div>
+                            <label>{{t "Auth Response Headers %(one_per_line)s" "one_per_line" (tag "span" (t "(one per line)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                            <textarea id="wizGkHeaders" class="input-field font-mono text-xs" rows="4">X-Auth-User
+X-Auth-Email
+X-Auth-Groups</textarea>
+                        </div>
+                        <div>
+                            <label>{{t "Max Response Body Size %(bytes_optional_traefik)s" "bytes_optional_traefik" (tag "span" (t "(bytes, optional - Traefik 3.7+)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                            <input type="number" min="0" id="wizGkMaxBody" class="input-field text-sm" placeholder="4096">
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-oidcAuth" class="mw-wiz-form space-y-3" style="display:none">
+                        <div class="rounded-md px-3 py-2 text-xs" style="background:rgba(163,113,247,0.08);border:1px solid rgba(163,113,247,0.25);color:var(--purple)">
+                            <i class="ph-bold ph-info me-1"></i>{{t "Requires the %(sevensolutions_traefik_oidc)s plugin installed via the Plugins tab." "sevensolutions_traefik_oidc" (tag "code" "sevensolutions/traefik-oidc-auth" "class_" "font-mono")}}
+                        </div>
+                        <div class="grid grid-cols-1 gap-3">
+                            <div>
+                                <label>{{t "Provider URL"}}</label>
+                                <input type="text" id="wizOidcProviderUrl" class="input-field font-mono text-sm" placeholder="https://login.microsoftonline.com/{tenant}/v2.0">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label>{{t "Client ID"}}</label>
+                                    <input type="text" id="wizOidcClientId" class="input-field font-mono text-sm" placeholder="client-id">
+                                </div>
+                                <div>
+                                    <label>{{t "Client Secret"}}</label>
+                                    <input type="text" id="wizOidcClientSecret" class="input-field font-mono text-sm" placeholder="client-secret">
+                                </div>
+                            </div>
+                            <div>
+                                <label>{{t "Session Secret %(n32_character_random)s" "n32_character_random" (tag "span" (t "(32+ character random string)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                <input type="text" id="wizOidcSecret" class="input-field font-mono text-sm" placeholder="change-me-with-own-32-character-secret">
+                            </div>
+                            <div>
+                                <label>{{t "Scopes %(one_per_line)s" "one_per_line" (tag "span" (t "(one per line)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                <textarea id="wizOidcScopes" class="input-field font-mono text-xs" rows="3">openid
+profile
+email</textarea>
+                            </div>
+                            <div>
+                                <label>{{t "Session Max Age %(seconds)s" "seconds" (tag "span" (t "(seconds)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                <input type="number" id="wizOidcSessionMaxAge" class="input-field" value="86400" min="0">
+                            </div>
+                            <div>
+                                <label>{{t "Forward Claims as Headers %(name_claim_one)s" "name_claim_one" (tag "span" (t "(Name: claim, one per line)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                <textarea id="wizOidcHeaders" class="input-field font-mono text-xs" rows="4">X-Forwarded-User: preferred_username
+X-Forwarded-Email: email
+X-Forwarded-Name: name</textarea>
+                                <p class="text-xs mt-1" style="color:var(--muted)">{{t "Format: %(header_name_claim)s" "header_name_claim" (tag "code" "Header-Name: claim_field" "class_" "font-mono")}}</p>
+                            </div>
+                            <div>
+                                <label>{{t "Bypass Rules %(regex_one_per)s" "regex_one_per" (tag "span" (t "(regex, one per line - optional)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                <textarea id="wizOidcBypass" class="input-field font-mono text-xs" rows="3" placeholder="^/health$&#10;^/metrics$&#10;^/api/public/.*"></textarea>
+                                <p class="text-xs mt-1" style="color:var(--muted)">{{t "Paths matching these patterns skip authentication."}}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-rateLimit" class="mw-wiz-form space-y-3" style="display:none">
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label>{{t "Average %(req_s)s" "req_s" (tag "span" "(req/s)" "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                <input type="number" id="wizRlAvg" class="input-field" value="100" min="1">
+                            </div>
+                            <div>
+                                <label>{{tp "setting" "Burst"}}</label>
+                                <input type="number" id="wizRlBurst" class="input-field" value="50" min="1">
+                            </div>
+                            <div>
+                                <label>{{tp "setting" "Period"}}</label>
+                                <input type="text" id="wizRlPeriod" class="input-field" value="1s" placeholder="1s">
+                            </div>
+                        </div>
+                        <p class="text-xs" style="color:var(--muted)">{{t "Allows %(average)s req/s sustained, with a %(burst)s of extra requests over the %(period)s." "average" (tag "strong" (t "average")) "burst" (tag "strong" (t "burst")) "period" (tag "strong" (t "period"))}}</p>
+                    </div>
+
+                    <div id="mwWiz-ipAllowList" class="mw-wiz-form space-y-3" style="display:none">
+                        <div>
+                            <label>{{t "Allowed CIDRs %(one_per_line)s" "one_per_line" (tag "span" (t "(one per line)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                            <textarea id="wizIpCidrs" class="input-field font-mono text-sm" rows="5" placeholder="192.168.1.0/24&#10;10.0.0.0/8&#10;127.0.0.1/32"></textarea>
+                        </div>
+                        <div>
+                            <label>{{t "Client IP source %(ipstrategy)s" "ipstrategy" (tag "span" "(ipStrategy)" "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                            <select id="wizIpStrategy" class="input-field" onchange="_wizIpStrategySync()">
+                                <option value="direct">{{t "Direct connection - Traefik is exposed directly"}}</option>
+                                <option value="depth">{{t "Behind proxies - trusted hop depth"}}</option>
+                                <option value="excluded">{{t "Behind proxies - exclude proxy IPs"}}</option>
+                            </select>
+                            <p class="text-xs mt-1" style="color:var(--muted)">{{t "If a reverse proxy (Cloudflare, another Traefik, nginx) sits in front, the list must read the real client IP from %(x_forwarded_for)s instead of the proxy's connection IP - otherwise every request looks like it comes from the proxy." "x_forwarded_for" (tag "code" "X-Forwarded-For" "class_" "font-mono")}}</p>
+                        </div>
+                        <div id="wizIpDepthRow" style="display:none">
+                            <label>{{t "Trusted hop depth"}}</label>
+                            <input type="number" id="wizIpDepth" class="input-field" value="1" min="1" style="width:120px">
+                            <p class="text-xs mt-1" style="color:var(--muted)">{{t "Number of trusted proxies in front of Traefik. It takes the IP that many positions from the right of %(x_forwarded_for)s. One proxy (e.g. Cloudflare only) = %(n1)s." "x_forwarded_for" (tag "code" "X-Forwarded-For" "class_" "font-mono") "n1" (tag "code" "1" "class_" "font-mono")}}</p>
+                        </div>
+                        <div id="wizIpExcludedRow" style="display:none">
+                            <label>{{t "Proxy IPs to exclude %(one_per_line)s" "one_per_line" (tag "span" (t "(one per line)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                            <textarea id="wizIpExcluded" class="input-field font-mono text-sm" rows="3" placeholder="173.245.48.0/20&#10;103.21.244.0/22"></textarea>
+                            <p class="text-xs mt-1" style="color:var(--muted)">{{t "Traefik strips these from the right of %(x_forwarded_for)s and uses the next IP. Use when the proxy's own IPs vary. Cannot be combined with a fixed depth." "x_forwarded_for" (tag "code" "X-Forwarded-For" "class_" "font-mono")}}</p>
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-secureHeaders" class="mw-wiz-form space-y-3" style="display:none">
+                        <div class="rounded-lg p-3 space-y-2.5" style="background:var(--input-bg);border:1px solid var(--border)">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="wizShSsl" checked class="rounded" style="accent-color:var(--blue)">
+                                <span class="text-sm" style="color:var(--text)">{{t "SSL Redirect (force HTTPS)"}}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="wizShHsts" checked class="rounded" style="accent-color:var(--blue)" onchange="document.getElementById('wizShHstsOptions').style.display=this.checked?'':'none'">
+                                <span class="text-sm" style="color:var(--text)">{{t "HSTS (Strict Transport Security)"}}</span>
+                            </div>
+                            <div id="wizShHstsOptions" class="ps-6 space-y-1.5">
+                                <div class="flex items-center gap-3">
+                                    <label class="text-xs" style="color:var(--muted)">{{t "Max Age (seconds)"}}</label>
+                                    <input type="number" id="wizShHstsAge" class="input-field text-xs" value="315360000" style="width:130px">
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <input type="checkbox" id="wizShSub" checked class="rounded" style="accent-color:var(--blue)">
+                                    <span class="text-xs" style="color:var(--text)">{{t "Include Subdomains"}}</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <input type="checkbox" id="wizShPreload" checked class="rounded" style="accent-color:var(--blue)">
+                                    <span class="text-xs" style="color:var(--text)">{{tp "label" "Preload"}}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="wizShNosniff" checked class="rounded" style="accent-color:var(--blue)">
+                                <span class="text-sm" style="color:var(--text)">{{t "X-Content-Type-Options (nosniff)"}}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="wizShXss" checked class="rounded" style="accent-color:var(--blue)">
+                                <span class="text-sm" style="color:var(--text)">{{tp "label" "X-XSS-Protection"}}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="wizShFrame" checked class="rounded" style="accent-color:var(--blue)">
+                                <span class="text-sm" style="color:var(--text)">{{t "X-Frame-Options (deny)"}}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="wizShReferrer" class="rounded" style="accent-color:var(--blue)">
+                                <span class="text-sm" style="color:var(--text)">{{t "Same-origin Referrer Policy"}}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-digestAuth" class="mw-wiz-form space-y-3" style="display:none">
+                        <div class="rounded-lg p-3 space-y-2" style="background:var(--input-bg);border:1px solid var(--border)">
+                            <div class="text-xs font-semibold" style="color:var(--muted)">{{t "Generate entry"}}</div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <input type="text" id="wizDaGenUser" class="input-field text-sm" placeholder="{{tp "placeholder" "Username"}}">
+                                <input type="text" id="wizDaGenRealm" class="input-field text-sm" placeholder="{{t "Realm (e.g. traefik)"}}">
+                                <div class="relative">
+                                    <input type="password" id="wizDaGenPass" class="input-field text-sm pe-8" placeholder="{{tp "placeholder" "Password"}}">
+                                    <button type="button" onclick="togglePwVis('wizDaGenPass',this)" class="absolute end-2 top-1/2 -translate-y-1/2" style="background:none;border:none;cursor:pointer;color:var(--muted);padding:0"><i class="ph-bold ph-eye text-sm"></i></button>
+                                </div>
+                            </div>
+                            <button type="button" onclick="generateDigestAuth()" class="proto-btn active-http text-xs px-3 py-1" style="border-radius:6px"><i class="ph-bold ph-plus" style="margin-inline-end:4px"></i>{{t "Generate & Add"}}</button>
+                        </div>
+                        <div>
+                            <label>{{tp "setting" "Users"}} <span class="text-xs font-normal" style="color:var(--muted)">{{t "(one per line, format: %(user_realm_md5hash)s)" "user_realm_md5hash" (tag "code" "user:realm:md5hash" "class_" "font-mono")}}</span></label>
+                            <textarea id="wizDaUsers" class="input-field font-mono text-xs" rows="4" placeholder="admin:traefik:a2688e031edb4be6fe3079ef99a6274e"></textarea>
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-corsHeaders" class="mw-wiz-form space-y-3" style="display:none">
+                        <div>
+                            <label>{{t "Allowed Methods"}}</label>
+                            <div class="flex flex-wrap gap-2 rounded-lg p-2.5" style="background:var(--input-bg);border:1px solid var(--border)">
+                                <label class="flex items-center gap-1.5 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsGet" checked style="accent-color:var(--blue)"> GET</label>
+                                <label class="flex items-center gap-1.5 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsPost" checked style="accent-color:var(--blue)"> POST</label>
+                                <label class="flex items-center gap-1.5 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsPut" checked style="accent-color:var(--blue)"> PUT</label>
+                                <label class="flex items-center gap-1.5 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsDelete" checked style="accent-color:var(--blue)"> DELETE</label>
+                                <label class="flex items-center gap-1.5 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsPatch" checked style="accent-color:var(--blue)"> PATCH</label>
+                                <label class="flex items-center gap-1.5 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsOptions" checked style="accent-color:var(--blue)"> OPTIONS</label>
+                                <label class="flex items-center gap-1.5 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsHead" style="accent-color:var(--blue)"> HEAD</label>
+                            </div>
+                        </div>
+                        <div>
+                            <label>{{t "Allowed Origins %(one_per_line)s" "one_per_line" (tag "span" (t "(one per line)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                            <textarea id="wizCorsOrigins" class="input-field font-mono text-xs" rows="3" placeholder="https://example.com&#10;https://app.example.com"></textarea>
+                        </div>
+                        <div>
+                            <label>{{t "Allowed Headers %(one_per_line)s" "one_per_line" (tag "span" (t "(one per line, * for all)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                            <textarea id="wizCorsHeaders" class="input-field font-mono text-xs" rows="2" placeholder="*"></textarea>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label>{{t "Max Age %(seconds)s" "seconds" (tag "span" (t "(seconds)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                <input type="number" id="wizCorsMaxAge" class="input-field" value="100" min="0">
+                            </div>
+                            <div class="flex items-end pb-2">
+                                <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsVary" checked style="accent-color:var(--blue)"> {{t "Add Vary Header"}}</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-encodedCharacters" class="mw-wiz-form space-y-3" style="display:none">
+                        <p class="text-xs" style="color:var(--muted)">{{t "All are rejected by default (secure). Check a character only if a backend genuinely needs it in the request path. Requires Traefik 3.7+."}}</p>
+                        <div class="flex flex-col gap-2 rounded-lg p-2.5" style="background:var(--input-bg);border:1px solid var(--border)">
+                            <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizEcSlash" style="accent-color:var(--blue)"> {{t "Allow encoded slash"}} <code class="font-mono text-xs" style="color:var(--muted)">%2F</code></label>
+                            <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizEcBackSlash" style="accent-color:var(--blue)"> {{t "Allow encoded backslash"}} <code class="font-mono text-xs" style="color:var(--muted)">%5C</code></label>
+                            <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizEcSemicolon" style="accent-color:var(--blue)"> {{t "Allow encoded semicolon"}} <code class="font-mono text-xs" style="color:var(--muted)">%3B</code></label>
+                            <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizEcPercent" style="accent-color:var(--blue)"> {{t "Allow encoded percent"}} <code class="font-mono text-xs" style="color:var(--muted)">%25</code></label>
+                            <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizEcQuestion" style="accent-color:var(--blue)"> {{t "Allow encoded question mark"}} <code class="font-mono text-xs" style="color:var(--muted)">%3F</code></label>
+                            <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizEcHash" style="accent-color:var(--blue)"> {{t "Allow encoded hash"}} <code class="font-mono text-xs" style="color:var(--muted)">%23</code></label>
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-redirectScheme" class="mw-wiz-form space-y-3" style="display:none">
+                        <div>
+                            <label>{{tp "setting" "Scheme"}}</label>
+                            <select id="wizRsScheme" class="input-field">
+                                <option value="https">https</option>
+                                <option value="http">http</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" id="wizRsPermanent" checked class="rounded" style="accent-color:var(--blue)">
+                            <span class="text-sm" style="color:var(--text)">{{t "Permanent redirect (301)"}}</span>
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-redirectRegex" class="mw-wiz-form space-y-3" style="display:none">
+                        <div>
+                            <label>{{tp "setting" "Regex"}}</label>
+                            <input type="text" id="wizRrRegex" class="input-field font-mono text-sm" placeholder="^http://(.*)">
+                        </div>
+                        <div>
+                            <label>{{tp "setting" "Replacement"}}</label>
+                            <input type="text" id="wizRrReplacement" class="input-field font-mono text-sm" placeholder="https://${1}">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" id="wizRrPermanent" checked class="rounded" style="accent-color:var(--blue)">
+                            <span class="text-sm" style="color:var(--text)">{{t "Permanent redirect (301)"}}</span>
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-stripPrefix" class="mw-wiz-form space-y-3" style="display:none">
+                        <div>
+                            <label>{{t "Prefixes %(one_per_line)s" "one_per_line" (tag "span" (t "(one per line)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                            <textarea id="wizSpPrefixes" class="input-field font-mono text-sm" rows="4" placeholder="/api&#10;/v1"></textarea>
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-stripPrefixRegex" class="mw-wiz-form space-y-3" style="display:none">
+                        <div>
+                            <label>{{t "Regexes %(one_per_line)s" "one_per_line" (tag "span" (t "(one per line)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                            <textarea id="wizSprRegex" class="input-field font-mono text-sm" rows="3" placeholder="^/api/v[0-9]+"></textarea>
+                            <p class="text-xs mt-1" style="color:var(--muted)">{{t "The matched prefix is removed before the request is forwarded. Anchor with %(code)s or it can match mid-path." "code" (tag "code" "^" "class_" "font-mono")}}</p>
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-replacePathRegex" class="mw-wiz-form space-y-3" style="display:none">
+                        <div>
+                            <label>{{tp "setting" "Regex"}}</label>
+                            <input id="wizRprRegex" type="text" class="input-field font-mono text-sm" placeholder="^/foo/(.*)">
+                        </div>
+                        <div>
+                            <label>{{tp "setting" "Replacement"}}</label>
+                            <input id="wizRprReplacement" type="text" class="input-field font-mono text-sm" placeholder="/bar/$1">
+                            <p class="text-xs mt-1" style="color:var(--muted)">{{t "Capture groups are %(n1)s, %(n2)s and so on. In a compose file %(code)s must be written %(code2)s." "n1" (tag "code" "$1" "class_" "font-mono") "n2" (tag "code" "$2" "class_" "font-mono") "code" (tag "code" "$" "class_" "font-mono") "code2" (tag "code" "$$" "class_" "font-mono")}}</p>
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-errors" class="mw-wiz-form space-y-3" style="display:none">
+                        <div>
+                            <label>{{t "Status codes %(one_per_line)s" "one_per_line" (tag "span" (t "(one per line)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                            <textarea id="wizErrStatus" class="input-field font-mono text-sm" rows="3" placeholder="500-599&#10;404"></textarea>
+                            <p class="text-xs mt-1" style="color:var(--muted)">{{t "Single codes or ranges. Only these responses are replaced."}}</p>
+                        </div>
+                        <div>
+                            <label>{{tp "setting" "Service"}}</label>
+                            <select id="wizErrService" class="input-field text-sm"></select>
+                            <p class="text-xs mt-1" style="color:var(--muted)">{{t "The service that serves the error page. It must already exist in this config."}}</p>
+                        </div>
+                        <div>
+                            <label>{{t "Query %(optional)s" "optional" (tag "span" (t "(optional)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                            <input id="wizErrQuery" type="text" class="input-field font-mono text-sm" placeholder="/{status}.html">
+                            <p class="text-xs mt-1" style="color:var(--muted)">{{t "%(status)s is replaced with the response code." "status" (tag "code" "{status}" "class_" "font-mono")}}</p>
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-tap" class="mw-wiz-form space-y-3" style="display:none">
+                        <p class="text-xs p-2 rounded-lg" style="background:rgba(240,180,0,0.1);border:1px solid rgba(240,180,0,0.3);color:var(--text)">{{t "Needs Traefik 3.8 or newer. Records carry every header, including Authorization and Cookie. Treat the tap services and their storage as holding secrets."}}</p>
+                        <div class="rounded-lg p-3 space-y-2.5" style="background:var(--input-bg);border:1px solid var(--border)">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="wizTapReqOn" checked class="rounded" style="accent-color:var(--blue)" onchange="document.getElementById('wizTapReqBody').style.display=this.checked?'':'none'">
+                                <span class="text-sm" style="color:var(--text)">{{t "Record requests"}}</span>
+                            </div>
+                            <div id="wizTapReqBody" class="space-y-2.5">
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label>{{tp "setting" "Service"}}</label>
+                                        <select id="wizTapReqService" class="input-field text-sm"></select>
+                                    </div>
+                                    <div>
+                                        <label>{{tp "setting" "Path"}}</label>
+                                        <input type="text" id="wizTapReqPath" class="input-field font-mono text-sm" placeholder="/">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label>{{tp "setting" "Timeout"}}</label>
+                                        <input type="text" id="wizTapReqTimeout" class="input-field text-sm" placeholder="10s">
+                                    </div>
+                                    <div>
+                                        <label>{{t "Max recorded body %(bytes)s" "bytes" (tag "span" (t "(bytes)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                        <input type="number" min="-1" id="wizTapReqBodySize" class="input-field text-sm" placeholder="{{t "empty: body not recorded"}}">
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <input type="checkbox" id="wizTapReqReject" class="rounded" style="accent-color:var(--blue)">
+                                    <span class="text-sm" style="color:var(--text)">{{t "Reject the request when the record cannot be sent"}}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="rounded-lg p-3 space-y-2.5" style="background:var(--input-bg);border:1px solid var(--border)">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="wizTapResOn" class="rounded" style="accent-color:var(--blue)" onchange="document.getElementById('wizTapResBody').style.display=this.checked?'':'none'">
+                                <span class="text-sm" style="color:var(--text)">{{t "Record responses"}}</span>
+                            </div>
+                            <div id="wizTapResBody" class="space-y-2.5" style="display:none">
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label>{{tp "setting" "Service"}}</label>
+                                        <select id="wizTapResService" class="input-field text-sm"></select>
+                                    </div>
+                                    <div>
+                                        <label>{{tp "setting" "Path"}}</label>
+                                        <input type="text" id="wizTapResPath" class="input-field font-mono text-sm" placeholder="/">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label>{{tp "setting" "Timeout"}}</label>
+                                        <input type="text" id="wizTapResTimeout" class="input-field text-sm" placeholder="10s">
+                                    </div>
+                                    <div>
+                                        <label>{{t "Max recorded body %(bytes)s" "bytes" (tag "span" (t "(bytes)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                        <input type="number" min="-1" id="wizTapResBodySize" class="input-field text-sm" placeholder="{{t "empty: body not recorded"}}">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label>{{t "Request headers to include %(one_per_line)s" "one_per_line" (tag "span" (t "(one per line)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                    <textarea id="wizTapResHeaders" class="input-field font-mono text-xs" rows="2" placeholder="X-Request-Id"></textarea>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <input type="checkbox" id="wizTapResReject" class="rounded" style="accent-color:var(--blue)">
+                                    <span class="text-sm" style="color:var(--text)">{{t "Reject the request when the record cannot be sent"}}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-contentType" class="mw-wiz-form space-y-3" style="display:none">
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" id="wizCtAutoDetect" class="rounded" style="accent-color:var(--blue)">
+                            <span class="text-sm" style="color:var(--text)">{{t "Auto-detect the content type"}}</span>
+                        </div>
+                        <p class="text-xs" style="color:var(--muted)">{{t "Off leaves the Content-Type header alone when the backend does not set one. On restores Go's automatic detection."}}</p>
+                    </div>
+
+                    <div id="mwWiz-grpcWeb" class="mw-wiz-form space-y-3" style="display:none">
+                        <div>
+                            <label>{{t "Allowed origins %(one_per_line)s" "one_per_line" (tag "span" (t "(one per line)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                            <textarea id="wizGrpcOrigins" class="input-field font-mono text-sm" rows="3" placeholder="https://app.example.com&#10;*"></textarea>
+                            <p class="text-xs mt-1" style="color:var(--muted)">{{t "Converts gRPC-Web requests to gRPC before forwarding. %(code)s allows any origin." "code" (tag "code" "*" "class_" "font-mono")}}</p>
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-passTLSClientCert" class="mw-wiz-form space-y-3" style="display:none">
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" id="wizPtcPem" checked class="rounded" style="accent-color:var(--blue)">
+                            <span class="text-sm" style="color:var(--text)">{{t "Pass the whole certificate"}}</span>
+                        </div>
+                        <p class="text-xs" style="color:var(--muted)">{{t "Adds %(x_forwarded_tls)s carrying the PEM. Only forward this to a backend you trust." "x_forwarded_tls" (tag "code" "X-Forwarded-Tls-Client-Cert" "class_" "font-mono")}}</p>
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" id="wizPtcInfo" class="rounded" style="accent-color:var(--blue)" onchange="document.getElementById('wizPtcInfoFields').style.display=this.checked?'':'none'">
+                            <span class="text-sm" style="color:var(--text)">{{t "Also pass selected certificate fields"}}</span>
+                        </div>
+                        <div id="wizPtcInfoFields" class="rounded-lg p-3 space-y-2.5" style="display:none;background:var(--input-bg);border:1px solid var(--border)">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="wizPtcSubjectCN" checked class="rounded" style="accent-color:var(--blue)">
+                                <span class="text-sm" style="color:var(--text)">{{t "Subject Common Name"}}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="wizPtcIssuerCN" class="rounded" style="accent-color:var(--blue)">
+                                <span class="text-sm" style="color:var(--text)">{{t "Issuer Common Name"}}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="wizPtcSerial" class="rounded" style="accent-color:var(--blue)">
+                                <span class="text-sm" style="color:var(--text)">{{t "Serial Number"}}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="wizPtcNotAfter" class="rounded" style="accent-color:var(--blue)">
+                                <span class="text-sm" style="color:var(--text)">{{t "Expiry Date"}}</span>
+                            </div>
+                            <p class="text-xs" style="color:var(--muted)">{{t "Adds %(x_forwarded_tls)s. Traefik supports more fields than these, use the YAML editor for the rest." "x_forwarded_tls" (tag "code" "X-Forwarded-Tls-Client-Cert-Info" "class_" "font-mono")}}</p>
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-addPrefix" class="mw-wiz-form space-y-3" style="display:none">
+                        <div>
+                            <label>{{tp "setting" "Prefix"}}</label>
+                            <input type="text" id="wizApPrefix" class="input-field font-mono text-sm" placeholder="/api">
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-replacePath" class="mw-wiz-form space-y-3" style="display:none">
+                        <div>
+                            <label>{{tp "setting" "Path"}}</label>
+                            <input type="text" id="wizRpPath" class="input-field font-mono text-sm" placeholder="/foo">
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-compress" class="mw-wiz-form space-y-3" style="display:none">
+                        <div>
+                            <label>{{t "Min Response Body Bytes %(responses_smaller_than)s" "responses_smaller_than" (tag "span" (t "(responses smaller than this are not compressed)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                            <input type="number" id="wizCmpMin" class="input-field" value="1200" min="0">
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-retry" class="mw-wiz-form space-y-3" style="display:none">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label>{{tp "setting" "Attempts"}}</label>
+                                <input type="number" id="wizRtAttempts" class="input-field" value="4" min="1">
+                            </div>
+                            <div>
+                                <label>{{t "Initial Interval"}}</label>
+                                <input type="text" id="wizRtInterval" class="input-field" value="100ms" placeholder="100ms">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-circuitBreaker" class="mw-wiz-form space-y-3" style="display:none">
+                        <div>
+                            <label>{{tp "setting" "Expression"}}</label>
+                            <input type="text" id="wizCbExpr" class="input-field font-mono text-sm" value="NetworkErrorRatio() > 0.5">
+                        </div>
+                        <p class="text-xs" style="color:var(--muted)">{{t "Supported functions: %(networkerrorratio)s, %(responsecoderatio)s, %(latencyatquantilems)s" "networkerrorratio" (tag "code" "NetworkErrorRatio()" "class_" "font-mono") "responsecoderatio" (tag "code" "ResponseCodeRatio()" "class_" "font-mono") "latencyatquantilems" (tag "code" "LatencyAtQuantileMS()" "class_" "font-mono")}}</p>
+                    </div>
+
+                    <div id="mwWiz-buffering" class="mw-wiz-form space-y-3" style="display:none">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label>{{t "Max Request Body %(bytes)s" "bytes" (tag "span" (t "(bytes)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                <input type="number" id="wizBufReq" class="input-field" value="10485760" min="0">
+                            </div>
+                            <div>
+                                <label>{{t "Max Response Body %(bytes)s" "bytes" (tag "span" (t "(bytes)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                                <input type="number" id="wizBufRes" class="input-field" value="10485760" min="0">
+                            </div>
+                        </div>
+                        <div>
+                            <label>{{t "Retry Expression %(optional)s" "optional" (tag "span" (t "(optional)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                            <input type="text" id="wizBufRetry" class="input-field font-mono text-sm" placeholder="IsNetworkError() &amp;&amp; Attempts() &lt; 2">
+                        </div>
+                        <div id="wizBuf38" class="space-y-2" style="display:none">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="wizBufNoReq" class="rounded" style="accent-color:var(--blue)">
+                                <span class="text-sm" style="color:var(--text)">{{t "Stream requests without buffering"}}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="wizBufNoRes" class="rounded" style="accent-color:var(--blue)">
+                                <span class="text-sm" style="color:var(--text)">{{t "Stream responses without buffering"}}</span>
+                            </div>
+                            <p class="text-xs" style="color:var(--muted)">{{t "Traefik 3.8+. The size limit of that direction is not enforced, and a retry expression cannot be used."}}</p>
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-chain" class="mw-wiz-form space-y-3" style="display:none">
+                        <div>
+                            <label>{{t "Middlewares %(one_per_line)s" "one_per_line" (tag "span" (t "(one per line)") "class_" "text-xs font-normal" "style_" "color:var(--muted)")}}</label>
+                            <textarea id="wizChMiddlewares" class="input-field font-mono text-sm" rows="4" placeholder="redirect-https&#10;secure-headers&#10;rate-limit"></textarea>
+                        </div>
+                    </div>
+
+                    <div id="mwWiz-inFlightReq" class="mw-wiz-form space-y-3" style="display:none">
+                        <div>
+                            <label>{{t "Max In-Flight Requests"}}</label>
+                            <input type="number" id="wizIfAmount" class="input-field" value="10" min="1">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="mwEditorSection">
+                    <label>{{t "Configuration (YAML)"}}</label>
+                    <div id="mwEditorContainer" class="rounded-lg overflow-hidden" style="height:260px;border:1px solid var(--border)"></div>
+                    <textarea name="middlewareContent" id="middlewareContent" style="display:none"></textarea>
+                </div>
+            </div>
+
+            <div class="detail-panel-foot flex justify-end gap-2 px-6 py-4">
+                <button type="button" onclick="closeMwModal()" class="btn-secondary">{{tp "button" "Cancel"}}</button>
+                <button type="submit" class="btn-primary">{{t "Save Middleware"}}</button>
+            </div>
+        </form>
+</div>{{end}}

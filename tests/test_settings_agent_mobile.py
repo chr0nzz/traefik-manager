@@ -10,7 +10,7 @@ def _read(*parts):
 
 
 def _mobile_rows():
-    html = _read('templates', 'modals', 'settings_modal.html')
+    html = _read('internal/pages/templates', 'modals', 'settings_modal.html')
     root = html.split('id="settingsMobileRoot"', 1)[1]
     return re.findall(r'<button class="settings-mobile-row[^"]*"[^>]*onclick="([^"]+)"', root)
 

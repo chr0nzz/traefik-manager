@@ -1,0 +1,338 @@
+s0@single	session	ag-broken-False-del-strict	/api/tls-options/strict?server=a1
+s0@single	session	ag-broken-False-del-unused	/api/tls-options/unused?server=a1
+s0@single	session	ag-broken-False-edit-strict	/api/tls-options
+s0@single	session	ag-broken-False-edit-unused	/api/tls-options
+s0@single	session	ag-broken-False-list	/api/tls-options?server=a1	refused: 409 with the reason for a file nobody can read
+s0@single	session	ag-broken-False-new	/api/tls-options
+s0@single	session	ag-broken-False-new-query	/api/tls-options?server=a1
+s0@single	session	ag-broken-False-rename-strict	/api/tls-options
+s0@single	session	ag-broken-False-rename-unused	/api/tls-options
+s0@single	session	ag-broken-False-same-strict	/api/tls-options
+s0@single	session	ag-broken-False-same-unused	/api/tls-options
+s0@single	session	ag-broken-True-del-strict	/api/tls-options/strict?server=a1
+s0@single	session	ag-broken-True-del-unused	/api/tls-options/unused?server=a1
+s0@single	session	ag-broken-True-edit-strict	/api/tls-options
+s0@single	session	ag-broken-True-edit-unused	/api/tls-options
+s0@single	session	ag-broken-True-list	/api/tls-options?server=a1	refused: 409 with the reason for a file nobody can read
+s0@single	session	ag-broken-True-new	/api/tls-options
+s0@single	session	ag-broken-True-new-cf	/api/tls-options
+s0@single	session	ag-broken-True-new-query	/api/tls-options?server=a1
+s0@single	session	ag-broken-True-rename-strict	/api/tls-options
+s0@single	session	ag-broken-True-rename-unused	/api/tls-options
+s0@single	session	ag-broken-True-same-strict	/api/tls-options
+s0@single	session	ag-broken-True-same-unused	/api/tls-options
+s0@single	session	ag-broken-b-False-del-strict	/api/tls-options/strict?server=a1
+s0@single	session	ag-broken-b-False-del-unused	/api/tls-options/unused?server=a1
+s0@single	session	ag-broken-b-False-rename-strict	/api/tls-options
+s0@single	session	ag-broken-b-False-rename-unused	/api/tls-options
+s0@single	session	ag-down	/api/tls-options?server=a1	v1 answers 500, Go says why
+s0@single	session	ag-templates-False-list	/api/tls-options?server=a1	layout of the text, same values
+s0@single	session	b-cf-bad	/api/tls-options
+s0@single	session	b-cf-list	/api/tls-options
+s0@single	session	b-cf-own	/api/tls-options
+s0@single	session	b-number	/api/tls-options
+s0@single	session	b-rename-taken	/api/tls-options
+s0@single	session	b-stored-above	/api/tls-options
+s0@single	session	b-taken	/api/tls-options
+s0@single	session	del-bad-file	/api/tls-options/unused?configFile=..%2Fx
+s0@single	session	f-anchors-del-empty	/api/tls-options/empty	layout of the file, same values
+s0@single	session	f-anchors-del-nothing	/api/tls-options/nothing	layout of the file, same values
+s0@single	session	f-anchors-del-unused	/api/tls-options/unused	layout of the file, same values
+s0@single	session	f-anchors-edit-basic-auth	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-basic-auth-type	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-basic-clear	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-basic-lists	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-basic-max	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-basic-min	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-basic-no-auth	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-basic-no-files	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-basic-same	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-basic-sni	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-empty-auth	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-empty-auth-type	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-empty-clear	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-empty-lists	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-empty-max	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-empty-min	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-empty-no-auth	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-empty-no-files	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-empty-same	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-empty-sni	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-nothing-auth	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-nothing-auth-type	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-nothing-clear	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-nothing-lists	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-nothing-max	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-nothing-min	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-nothing-no-auth	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-nothing-no-files	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-nothing-same	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-nothing-sni	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-strict-auth	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-strict-auth-type	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-strict-clear	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-strict-lists	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-strict-max	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-strict-min	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-strict-no-auth	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-strict-no-files	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-strict-same	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-strict-sni	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-unused-auth	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-unused-auth-type	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-unused-clear	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-unused-lists	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-unused-min	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-unused-no-auth	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-unused-no-files	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-unused-same	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-edit-unused-sni	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-list	/api/tls-options	layout of the text, same values
+s0@single	session	f-anchors-new	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-new-lists	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-rename-basic	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-rename-empty	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-rename-min-basic	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-rename-min-empty	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-rename-min-nothing	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-rename-min-strict	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-rename-min-unused	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-rename-nothing	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-rename-strict	/api/tls-options	layout of the file, same values
+s0@single	session	f-anchors-rename-unused	/api/tls-options	layout of the file, same values
+s0@single	session	f-broken-del-basic	/api/tls-options/basic
+s0@single	session	f-broken-del-empty	/api/tls-options/empty
+s0@single	session	f-broken-del-nothing	/api/tls-options/nothing
+s0@single	session	f-broken-del-strict	/api/tls-options/strict
+s0@single	session	f-broken-del-unused	/api/tls-options/unused
+s0@single	session	f-broken-edit-basic-auth	/api/tls-options
+s0@single	session	f-broken-edit-basic-auth-type	/api/tls-options
+s0@single	session	f-broken-edit-basic-clear	/api/tls-options
+s0@single	session	f-broken-edit-basic-lists	/api/tls-options
+s0@single	session	f-broken-edit-basic-max	/api/tls-options
+s0@single	session	f-broken-edit-basic-min	/api/tls-options
+s0@single	session	f-broken-edit-basic-no-auth	/api/tls-options
+s0@single	session	f-broken-edit-basic-no-files	/api/tls-options
+s0@single	session	f-broken-edit-basic-same	/api/tls-options
+s0@single	session	f-broken-edit-basic-sni	/api/tls-options
+s0@single	session	f-broken-edit-empty-auth	/api/tls-options
+s0@single	session	f-broken-edit-empty-auth-type	/api/tls-options
+s0@single	session	f-broken-edit-empty-clear	/api/tls-options
+s0@single	session	f-broken-edit-empty-lists	/api/tls-options
+s0@single	session	f-broken-edit-empty-max	/api/tls-options
+s0@single	session	f-broken-edit-empty-min	/api/tls-options
+s0@single	session	f-broken-edit-empty-no-auth	/api/tls-options
+s0@single	session	f-broken-edit-empty-no-files	/api/tls-options
+s0@single	session	f-broken-edit-empty-same	/api/tls-options
+s0@single	session	f-broken-edit-empty-sni	/api/tls-options
+s0@single	session	f-broken-edit-nothing-auth	/api/tls-options
+s0@single	session	f-broken-edit-nothing-auth-type	/api/tls-options
+s0@single	session	f-broken-edit-nothing-clear	/api/tls-options
+s0@single	session	f-broken-edit-nothing-lists	/api/tls-options
+s0@single	session	f-broken-edit-nothing-max	/api/tls-options
+s0@single	session	f-broken-edit-nothing-min	/api/tls-options
+s0@single	session	f-broken-edit-nothing-no-auth	/api/tls-options
+s0@single	session	f-broken-edit-nothing-no-files	/api/tls-options
+s0@single	session	f-broken-edit-nothing-same	/api/tls-options
+s0@single	session	f-broken-edit-nothing-sni	/api/tls-options
+s0@single	session	f-broken-edit-strict-auth	/api/tls-options
+s0@single	session	f-broken-edit-strict-auth-type	/api/tls-options
+s0@single	session	f-broken-edit-strict-clear	/api/tls-options
+s0@single	session	f-broken-edit-strict-lists	/api/tls-options
+s0@single	session	f-broken-edit-strict-max	/api/tls-options
+s0@single	session	f-broken-edit-strict-min	/api/tls-options
+s0@single	session	f-broken-edit-strict-no-auth	/api/tls-options
+s0@single	session	f-broken-edit-strict-no-files	/api/tls-options
+s0@single	session	f-broken-edit-strict-same	/api/tls-options
+s0@single	session	f-broken-edit-strict-sni	/api/tls-options
+s0@single	session	f-broken-edit-unused-auth	/api/tls-options
+s0@single	session	f-broken-edit-unused-auth-type	/api/tls-options
+s0@single	session	f-broken-edit-unused-clear	/api/tls-options
+s0@single	session	f-broken-edit-unused-lists	/api/tls-options
+s0@single	session	f-broken-edit-unused-max	/api/tls-options
+s0@single	session	f-broken-edit-unused-min	/api/tls-options
+s0@single	session	f-broken-edit-unused-no-auth	/api/tls-options
+s0@single	session	f-broken-edit-unused-no-files	/api/tls-options
+s0@single	session	f-broken-edit-unused-same	/api/tls-options
+s0@single	session	f-broken-edit-unused-sni	/api/tls-options
+s0@single	session	f-broken-list	/api/tls-options	refused: 409 with the reason for a file nobody can read
+s0@single	session	f-broken-new	/api/tls-options
+s0@single	session	f-broken-new-lists	/api/tls-options
+s0@single	session	f-broken-rename-basic	/api/tls-options
+s0@single	session	f-broken-rename-empty	/api/tls-options
+s0@single	session	f-broken-rename-min-basic	/api/tls-options
+s0@single	session	f-broken-rename-min-empty	/api/tls-options
+s0@single	session	f-broken-rename-min-nothing	/api/tls-options
+s0@single	session	f-broken-rename-min-strict	/api/tls-options
+s0@single	session	f-broken-rename-min-unused	/api/tls-options
+s0@single	session	f-broken-rename-nothing	/api/tls-options
+s0@single	session	f-broken-rename-strict	/api/tls-options
+s0@single	session	f-broken-rename-unused	/api/tls-options
+s0@single	session	f-dup-del-basic	/api/tls-options/basic
+s0@single	session	f-dup-del-empty	/api/tls-options/empty
+s0@single	session	f-dup-del-nothing	/api/tls-options/nothing
+s0@single	session	f-dup-del-strict	/api/tls-options/strict
+s0@single	session	f-dup-del-unused	/api/tls-options/unused
+s0@single	session	f-dup-list	/api/tls-options	layout of the text, same values
+s0@single	session	f-list-profile-list	/api/tls-options	v1 answers 500
+s0@single	session	f-templates-list	/api/tls-options	layout of the text, same values
+s0@single	session	list-unknown-server	/api/tls-options?server=zz
+s0@single	session	raw-list1	/api/tls-options
+s0@single	session	raw-text	/api/tls-options
+s0@single	session	shape-bom-new	/api/tls-options	layout of the file, same values
+s0@single	session	shape-broken-indent-list	/api/tls-options	refused: 409 with the reason for a file nobody can read
+s0@single	session	shape-broken-indent-new	/api/tls-options
+s0@single	session	shape-broken-list	/api/tls-options	refused: 409 with the reason for a file nobody can read
+s0@single	session	shape-broken-new	/api/tls-options
+s0@single	session	shape-deep-new	/api/tls-options	layout of the file, same values
+s0@single	session	shape-merge-new	/api/tls-options	layout of the file, same values
+s0@single	session	shape-multi-doc-list	/api/tls-options	refused: 409 with the reason for a file nobody can read
+s0@single	session	shape-multi-doc-new	/api/tls-options
+s0@single	session	shape-numbers-new	/api/tls-options	layout of the file, same values
+s0@single	session	shape-tabs-list	/api/tls-options	refused: 409 with the reason for a file nobody can read
+s0@single	session	shape-tabs-new	/api/tls-options
+s0@single	session	shape-tags-new	/api/tls-options	layout of the file, same values
+s0@single	session	shape-template-literal-new	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-del-empty	/api/tls-options/empty?configFile=dynamic.yml	layout of the file, same values
+s1@multi	session	f-anchors-del-nothing	/api/tls-options/nothing?configFile=dynamic.yml	layout of the file, same values
+s1@multi	session	f-anchors-del-unused	/api/tls-options/unused?configFile=dynamic.yml	layout of the file, same values
+s1@multi	session	f-anchors-edit-basic-min	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-edit-basic-same	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-edit-empty-min	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-edit-empty-same	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-edit-nothing-min	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-edit-nothing-same	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-edit-strict-min	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-edit-strict-same	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-edit-unused-min	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-edit-unused-same	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-list	/api/tls-options	layout of the text, same values
+s1@multi	session	f-anchors-move	/api/tls-options	layout of the file, same values; the entry moves
+s1@multi	session	f-anchors-move-back	/api/tls-options	the entry moves; layout of the file, same values
+s1@multi	session	f-anchors-new	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-new-lists	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-rename-basic	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-rename-empty	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-rename-min-basic	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-rename-min-empty	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-rename-min-nothing	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-rename-min-strict	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-rename-min-unused	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-rename-nothing	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-rename-strict	/api/tls-options	layout of the file, same values
+s1@multi	session	f-anchors-rename-unused	/api/tls-options	layout of the file, same values
+s1@multi	session	f-broken-del-basic	/api/tls-options/basic?configFile=dynamic.yml
+s1@multi	session	f-broken-del-empty	/api/tls-options/empty?configFile=dynamic.yml
+s1@multi	session	f-broken-del-nothing	/api/tls-options/nothing?configFile=dynamic.yml
+s1@multi	session	f-broken-del-second	/api/tls-options/second?configFile=b.yml
+s1@multi	session	f-broken-del-strict	/api/tls-options/strict?configFile=dynamic.yml
+s1@multi	session	f-broken-del-unused	/api/tls-options/unused?configFile=dynamic.yml
+s1@multi	session	f-broken-edit-basic-min	/api/tls-options
+s1@multi	session	f-broken-edit-basic-same	/api/tls-options
+s1@multi	session	f-broken-edit-empty-min	/api/tls-options
+s1@multi	session	f-broken-edit-empty-same	/api/tls-options
+s1@multi	session	f-broken-edit-nothing-min	/api/tls-options
+s1@multi	session	f-broken-edit-nothing-same	/api/tls-options
+s1@multi	session	f-broken-edit-strict-min	/api/tls-options
+s1@multi	session	f-broken-edit-strict-same	/api/tls-options
+s1@multi	session	f-broken-edit-unused-min	/api/tls-options
+s1@multi	session	f-broken-edit-unused-same	/api/tls-options
+s1@multi	session	f-broken-move-back	/api/tls-options
+s1@multi	session	f-broken-new	/api/tls-options
+s1@multi	session	f-broken-new-lists	/api/tls-options
+s1@multi	session	f-broken-rename-basic	/api/tls-options
+s1@multi	session	f-broken-rename-empty	/api/tls-options
+s1@multi	session	f-broken-rename-min-basic	/api/tls-options
+s1@multi	session	f-broken-rename-min-empty	/api/tls-options
+s1@multi	session	f-broken-rename-min-nothing	/api/tls-options
+s1@multi	session	f-broken-rename-min-strict	/api/tls-options
+s1@multi	session	f-broken-rename-min-unused	/api/tls-options
+s1@multi	session	f-broken-rename-nothing	/api/tls-options
+s1@multi	session	f-broken-rename-strict	/api/tls-options
+s1@multi	session	f-broken-rename-unused	/api/tls-options
+s1@multi	session	f-crlf-move	/api/tls-options
+s1@multi	session	f-crlf-move-back	/api/tls-options
+s1@multi	session	f-dup-del-basic	/api/tls-options/basic?configFile=dynamic.yml
+s1@multi	session	f-dup-del-empty	/api/tls-options/empty?configFile=dynamic.yml
+s1@multi	session	f-dup-del-nothing	/api/tls-options/nothing?configFile=dynamic.yml
+s1@multi	session	f-dup-del-second	/api/tls-options/second?configFile=b.yml
+s1@multi	session	f-dup-del-strict	/api/tls-options/strict?configFile=dynamic.yml
+s1@multi	session	f-dup-del-unused	/api/tls-options/unused?configFile=dynamic.yml
+s1@multi	session	f-dup-list	/api/tls-options	layout of the text, same values
+s1@multi	session	f-dup-move	/api/tls-options
+s1@multi	session	f-empty-move-back	/api/tls-options
+s1@multi	session	f-flow-move	/api/tls-options
+s1@multi	session	f-flow-move-back	/api/tls-options
+s1@multi	session	f-list-profile-list	/api/tls-options	v1 answers 500
+s1@multi	session	f-list-profile-move	/api/tls-options
+s1@multi	session	f-list-profile-move-back	/api/tls-options
+s1@multi	session	f-main-move	/api/tls-options
+s1@multi	session	f-main-move-back	/api/tls-options
+s1@multi	session	f-no-options-move-back	/api/tls-options
+s1@multi	session	f-notes-move	/api/tls-options
+s1@multi	session	f-notes-move-back	/api/tls-options
+s1@multi	session	f-null-options-move-back	/api/tls-options
+s1@multi	session	f-null-tls-move-back	/api/tls-options
+s1@multi	session	f-templates-list	/api/tls-options	layout of the text, same values
+s1@multi	session	f-templates-move	/api/tls-options
+s1@multi	session	f-templates-move-back	/api/tls-options
+s1@multi	session	f-types-move-back	/api/tls-options
+s2@dir	session	f-anchors-del-empty	/api/tls-options/empty?configFile=dynamic.yml	layout of the file, same values
+s2@dir	session	f-anchors-del-nothing	/api/tls-options/nothing?configFile=dynamic.yml	layout of the file, same values
+s2@dir	session	f-anchors-del-unused	/api/tls-options/unused?configFile=dynamic.yml	layout of the file, same values
+s2@dir	session	f-anchors-edit-basic-min	/api/tls-options	layout of the file, same values
+s2@dir	session	f-anchors-edit-basic-same	/api/tls-options	layout of the file, same values
+s2@dir	session	f-anchors-edit-empty-min	/api/tls-options	layout of the file, same values
+s2@dir	session	f-anchors-edit-empty-same	/api/tls-options	layout of the file, same values
+s2@dir	session	f-anchors-edit-nothing-min	/api/tls-options	layout of the file, same values
+s2@dir	session	f-anchors-edit-nothing-same	/api/tls-options	layout of the file, same values
+s2@dir	session	f-anchors-edit-strict-min	/api/tls-options	layout of the file, same values
+s2@dir	session	f-anchors-edit-strict-same	/api/tls-options	layout of the file, same values
+s2@dir	session	f-anchors-edit-unused-min	/api/tls-options	layout of the file, same values
+s2@dir	session	f-anchors-edit-unused-same	/api/tls-options	layout of the file, same values
+s2@dir	session	f-anchors-list	/api/tls-options	layout of the text, same values
+s2@dir	session	f-anchors-rename-basic	/api/tls-options	layout of the file, same values
+s2@dir	session	f-anchors-rename-empty	/api/tls-options	layout of the file, same values
+s2@dir	session	f-anchors-rename-min-basic	/api/tls-options	layout of the file, same values
+s2@dir	session	f-anchors-rename-min-empty	/api/tls-options	layout of the file, same values
+s2@dir	session	f-anchors-rename-min-nothing	/api/tls-options	layout of the file, same values
+s2@dir	session	f-anchors-rename-min-strict	/api/tls-options	layout of the file, same values
+s2@dir	session	f-anchors-rename-min-unused	/api/tls-options	layout of the file, same values
+s2@dir	session	f-anchors-rename-nothing	/api/tls-options	layout of the file, same values
+s2@dir	session	f-anchors-rename-strict	/api/tls-options	layout of the file, same values
+s2@dir	session	f-anchors-rename-unused	/api/tls-options	layout of the file, same values
+s2@dir	session	f-broken-del-basic	/api/tls-options/basic?configFile=dynamic.yml
+s2@dir	session	f-broken-del-empty	/api/tls-options/empty?configFile=dynamic.yml
+s2@dir	session	f-broken-del-nothing	/api/tls-options/nothing?configFile=dynamic.yml
+s2@dir	session	f-broken-del-strict	/api/tls-options/strict?configFile=dynamic.yml
+s2@dir	session	f-broken-del-unused	/api/tls-options/unused?configFile=dynamic.yml
+s2@dir	session	f-broken-edit-basic-min	/api/tls-options
+s2@dir	session	f-broken-edit-basic-same	/api/tls-options
+s2@dir	session	f-broken-edit-empty-min	/api/tls-options
+s2@dir	session	f-broken-edit-empty-same	/api/tls-options
+s2@dir	session	f-broken-edit-nothing-min	/api/tls-options
+s2@dir	session	f-broken-edit-nothing-same	/api/tls-options
+s2@dir	session	f-broken-edit-strict-min	/api/tls-options
+s2@dir	session	f-broken-edit-strict-same	/api/tls-options
+s2@dir	session	f-broken-edit-unused-min	/api/tls-options
+s2@dir	session	f-broken-edit-unused-same	/api/tls-options
+s2@dir	session	f-broken-rename-basic	/api/tls-options
+s2@dir	session	f-broken-rename-empty	/api/tls-options
+s2@dir	session	f-broken-rename-min-basic	/api/tls-options
+s2@dir	session	f-broken-rename-min-empty	/api/tls-options
+s2@dir	session	f-broken-rename-min-nothing	/api/tls-options
+s2@dir	session	f-broken-rename-min-strict	/api/tls-options
+s2@dir	session	f-broken-rename-min-unused	/api/tls-options
+s2@dir	session	f-broken-rename-nothing	/api/tls-options
+s2@dir	session	f-broken-rename-strict	/api/tls-options
+s2@dir	session	f-broken-rename-unused	/api/tls-options
+s2@dir	session	f-dup-del-basic	/api/tls-options/basic?configFile=dynamic.yml
+s2@dir	session	f-dup-del-empty	/api/tls-options/empty?configFile=dynamic.yml
+s2@dir	session	f-dup-del-nothing	/api/tls-options/nothing?configFile=dynamic.yml
+s2@dir	session	f-dup-del-strict	/api/tls-options/strict?configFile=dynamic.yml
+s2@dir	session	f-dup-del-unused	/api/tls-options/unused?configFile=dynamic.yml
+s2@dir	session	f-dup-list	/api/tls-options	layout of the text, same values
+s2@dir	session	f-list-profile-list	/api/tls-options	v1 answers 500
+s2@dir	session	f-templates-list	/api/tls-options	layout of the text, same values
+s3@single	session	off-del	/api/tls-options/unused
+s3@single	session	off-rename	/api/tls-options

@@ -1,0 +1,258 @@
+cases:
+  - name: login page signed in redirects home
+    method: GET
+    path: /login
+    status: 302
+  - name: login page anon
+    method: GET
+    path: /login
+    as: anon
+    status: 200
+  - name: login page anon with next
+    method: GET
+    path: /login?next=/settings
+    as: anon
+    status: 200
+  - name: login page api key is not a session
+    method: GET
+    path: /login
+    as: apikey
+    status: 200
+  - name: login page bad key
+    method: GET
+    path: /login
+    as: badkey
+    status: 200
+  - name: login post anon right password without csrf refused
+    method: POST
+    path: /login
+    as: anon
+    form:
+      password: contract-pass-1
+    status: 403
+  - name: login post anon wrong csrf refused
+    method: POST
+    path: /login
+    as: anon
+    form:
+      password: contract-pass-1
+      csrf_token: not-the-token
+    status: 403
+  - name: login post api key without csrf refused
+    method: POST
+    path: /login
+    as: apikey
+    form:
+      password: contract-pass-1
+    status: 403
+  - name: login post signed in redirects home
+    method: POST
+    path: /login
+    form:
+      password: wrong-password-123
+    status: 302
+  - name: login post rate limited
+    method: POST
+    path: /login
+    as: anon
+    form:
+      password: contract-pass-1
+    status: 429
+  - name: otp page without pending sign in
+    method: GET
+    path: /login/otp
+    as: anon
+    status: 302
+  - name: otp page signed in without pending
+    method: GET
+    path: /login/otp
+    status: 302
+  - name: otp post without pending sign in
+    method: POST
+    path: /login/otp
+    as: anon
+    form:
+      code: "123456"
+    status: 302
+  - name: otp post api key without pending
+    method: POST
+    path: /login/otp
+    as: apikey
+    form:
+      code: "123456"
+    status: 302
+  - name: otp post signed in without pending
+    method: POST
+    path: /login/otp
+    form:
+      code: "123456"
+    status: 302
+  - name: force change page not required
+    method: GET
+    path: /force-change-password
+    status: 302
+  - name: force change page anon
+    method: GET
+    path: /force-change-password
+    as: anon
+    status: 302
+  - name: force change page api key refused
+    method: GET
+    path: /force-change-password
+    as: apikey
+    status: 403
+  - name: force change page bad key
+    method: GET
+    path: /force-change-password
+    as: badkey
+    status: 302
+  - name: force change post not required
+    method: POST
+    path: /force-change-password
+    form:
+      new_password: contract-pass-9
+      confirm_password: contract-pass-9
+    status: 302
+  - name: force change post without csrf not required
+    method: POST
+    path: /force-change-password
+    csrf: false
+    form:
+      new_password: contract-pass-9
+      confirm_password: contract-pass-9
+    status: 302
+  - name: force change post anon
+    method: POST
+    path: /force-change-password
+    as: anon
+    form:
+      new_password: contract-pass-9
+      confirm_password: contract-pass-9
+    status: 302
+  - name: force change post api key refused
+    method: POST
+    path: /force-change-password
+    as: apikey
+    form:
+      new_password: contract-pass-9
+      confirm_password: contract-pass-9
+    status: 403
+  - name: force change post bad key
+    method: POST
+    path: /force-change-password
+    as: badkey
+    form:
+      new_password: contract-pass-9
+      confirm_password: contract-pass-9
+    status: 302
+  - name: setup page after setup
+    method: GET
+    path: /setup
+    status: 302
+  - name: setup page anon after setup
+    method: GET
+    path: /setup
+    as: anon
+    status: 302
+  - name: setup post anon after setup
+    method: POST
+    path: /setup
+    as: anon
+    form:
+      domains: evil.example
+      traefik_api_url: http://evil.example
+      password: attacker-pass-1
+      confirm: attacker-pass-1
+    status: 302
+  - name: setup post session after setup
+    method: POST
+    path: /setup
+    form:
+      domains: evil.example
+      traefik_api_url: http://evil.example
+      password: attacker-pass-1
+      confirm: attacker-pass-1
+    status: 302
+    files: [config/manager.yml]
+  - name: setup crowdsec test after setup
+    method: POST
+    path: /setup/test-crowdsec
+    json:
+      url: https://10.200.0.20
+      key: k
+    status: 404
+  - name: setup crowdsec test anon after setup
+    method: POST
+    path: /setup/test-crowdsec
+    as: anon
+    json:
+      url: https://10.200.0.20
+      key: k
+    status: 404
+  - name: setup git test after setup
+    method: POST
+    path: /setup/test-git
+    json:
+      repo_url: https://10.200.0.30/repo.git
+    status: 404
+  - name: setup git test api key after setup
+    method: POST
+    path: /setup/test-git
+    as: apikey
+    json:
+      repo_url: https://10.200.0.30/repo.git
+    status: 404
+  - name: oidc login while oidc off
+    method: GET
+    path: /auth/oidc/login
+    as: anon
+    status: 302
+  - name: oidc silent login while oidc off
+    method: GET
+    path: /auth/oidc/login?silent=1
+    status: 302
+  - name: oidc callback while oidc off
+    method: GET
+    path: /auth/oidc/callback?code=abc&state=xyz
+    as: anon
+    status: 302
+  - name: oidc callback api key while oidc off
+    method: GET
+    path: /auth/oidc/callback?code=abc&state=xyz
+    as: apikey
+    status: 302
+  - name: logout anon without csrf refused
+    method: POST
+    path: /logout
+    as: anon
+    status: 403
+  - name: logout bad key refused
+    method: POST
+    path: /logout
+    as: badkey
+    status: 403
+  - name: logout api key
+    method: POST
+    path: /logout
+    as: apikey
+    status: 302
+  - name: logout session without csrf refused
+    method: POST
+    path: /logout
+    csrf: false
+    status: 403
+  - name: still signed in after refused logout
+    method: GET
+    path: /api/auth/otp/status
+  - name: logout session
+    method: POST
+    path: /logout
+    status: 302
+  - name: signed out after logout
+    method: GET
+    path: /api/auth/otp/status
+    status: 401
+  - name: login page after logout
+    method: GET
+    path: /login
+    status: 200

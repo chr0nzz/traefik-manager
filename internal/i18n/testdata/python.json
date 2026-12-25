@@ -1,0 +1,4015 @@
+{
+ "hrefs": [
+  {
+   "tag": "",
+   "base": "",
+   "path": "/",
+   "query": "",
+   "href": "/"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/",
+   "query": "",
+   "href": "/de/"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/",
+   "query": "",
+   "href": "/tm/pt-BR/"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/",
+   "query": "lang=de",
+   "href": "/"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/",
+   "query": "lang=de",
+   "href": "/de/"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/",
+   "query": "lang=de",
+   "href": "/tm/pt-BR/"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/",
+   "query": "a=1&lang=de&b=2",
+   "href": "/?a=1&b=2"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/",
+   "query": "a=1&lang=de&b=2",
+   "href": "/de/?a=1&b=2"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/",
+   "query": "a=1&lang=de&b=2",
+   "href": "/tm/pt-BR/?a=1&b=2"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/",
+   "query": "b=2&a=1&b=3&lang=x&lang=y",
+   "href": "/?b=2&b=3&a=1"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/",
+   "query": "b=2&a=1&b=3&lang=x&lang=y",
+   "href": "/de/?b=2&b=3&a=1"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/",
+   "query": "b=2&a=1&b=3&lang=x&lang=y",
+   "href": "/tm/pt-BR/?b=2&b=3&a=1"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/",
+   "query": "next=%2Froutes%3Fx%3D1%26y&x",
+   "href": "/?next=%2Froutes%3Fx%3D1%26y&x="
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/",
+   "query": "next=%2Froutes%3Fx%3D1%26y&x",
+   "href": "/de/?next=%2Froutes%3Fx%3D1%26y&x="
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/",
+   "query": "next=%2Froutes%3Fx%3D1%26y&x",
+   "href": "/tm/pt-BR/?next=%2Froutes%3Fx%3D1%26y&x="
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/",
+   "query": "&&=v&k=",
+   "href": "/?=v&k="
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/",
+   "query": "&&=v&k=",
+   "href": "/de/?=v&k="
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/",
+   "query": "&&=v&k=",
+   "href": "/tm/pt-BR/?=v&k="
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/",
+   "query": "q=a+b%20c~*()%C3%A9",
+   "href": "/?q=a+b+c~%2A%28%29%C3%A9"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/",
+   "query": "q=a+b%20c~*()%C3%A9",
+   "href": "/de/?q=a+b+c~%2A%28%29%C3%A9"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/",
+   "query": "q=a+b%20c~*()%C3%A9",
+   "href": "/tm/pt-BR/?q=a+b+c~%2A%28%29%C3%A9"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/",
+   "query": "bad=%C3%28%ff&half=%E2%82&pct=%zz%4",
+   "href": "/?bad=%25C3%28%25FF&half=%25E2%2582&pct=%25zz%254"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/",
+   "query": "bad=%C3%28%ff&half=%E2%82&pct=%zz%4",
+   "href": "/de/?bad=%25C3%28%25FF&half=%25E2%2582&pct=%25zz%254"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/",
+   "query": "bad=%C3%28%ff&half=%E2%82&pct=%zz%4",
+   "href": "/tm/pt-BR/?bad=%25C3%28%25FF&half=%25E2%2582&pct=%25zz%254"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/",
+   "query": "e=é",
+   "href": "/?e=%C3%A9"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/",
+   "query": "e=é",
+   "href": "/de/?e=%C3%A9"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/",
+   "query": "e=é",
+   "href": "/tm/pt-BR/?e=%C3%A9"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/",
+   "query": "%6Cang=de&L=1",
+   "href": "/?L=1"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/",
+   "query": "%6Cang=de&L=1",
+   "href": "/de/?L=1"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/",
+   "query": "%6Cang=de&L=1",
+   "href": "/tm/pt-BR/?L=1"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/",
+   "query": "x=%11%1G",
+   "href": "/?x=%11%251G"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/",
+   "query": "x=%11%1G",
+   "href": "/de/?x=%11%251G"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/",
+   "query": "x=%11%1G",
+   "href": "/tm/pt-BR/?x=%11%251G"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/login",
+   "query": "",
+   "href": "/login"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/login",
+   "query": "",
+   "href": "/de/login"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/login",
+   "query": "",
+   "href": "/tm/pt-BR/login"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/login",
+   "query": "lang=de",
+   "href": "/login"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/login",
+   "query": "lang=de",
+   "href": "/de/login"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/login",
+   "query": "lang=de",
+   "href": "/tm/pt-BR/login"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/login",
+   "query": "a=1&lang=de&b=2",
+   "href": "/login?a=1&b=2"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/login",
+   "query": "a=1&lang=de&b=2",
+   "href": "/de/login?a=1&b=2"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/login",
+   "query": "a=1&lang=de&b=2",
+   "href": "/tm/pt-BR/login?a=1&b=2"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/login",
+   "query": "b=2&a=1&b=3&lang=x&lang=y",
+   "href": "/login?b=2&b=3&a=1"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/login",
+   "query": "b=2&a=1&b=3&lang=x&lang=y",
+   "href": "/de/login?b=2&b=3&a=1"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/login",
+   "query": "b=2&a=1&b=3&lang=x&lang=y",
+   "href": "/tm/pt-BR/login?b=2&b=3&a=1"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/login",
+   "query": "next=%2Froutes%3Fx%3D1%26y&x",
+   "href": "/login?next=%2Froutes%3Fx%3D1%26y&x="
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/login",
+   "query": "next=%2Froutes%3Fx%3D1%26y&x",
+   "href": "/de/login?next=%2Froutes%3Fx%3D1%26y&x="
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/login",
+   "query": "next=%2Froutes%3Fx%3D1%26y&x",
+   "href": "/tm/pt-BR/login?next=%2Froutes%3Fx%3D1%26y&x="
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/login",
+   "query": "&&=v&k=",
+   "href": "/login?=v&k="
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/login",
+   "query": "&&=v&k=",
+   "href": "/de/login?=v&k="
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/login",
+   "query": "&&=v&k=",
+   "href": "/tm/pt-BR/login?=v&k="
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/login",
+   "query": "q=a+b%20c~*()%C3%A9",
+   "href": "/login?q=a+b+c~%2A%28%29%C3%A9"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/login",
+   "query": "q=a+b%20c~*()%C3%A9",
+   "href": "/de/login?q=a+b+c~%2A%28%29%C3%A9"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/login",
+   "query": "q=a+b%20c~*()%C3%A9",
+   "href": "/tm/pt-BR/login?q=a+b+c~%2A%28%29%C3%A9"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/login",
+   "query": "bad=%C3%28%ff&half=%E2%82&pct=%zz%4",
+   "href": "/login?bad=%25C3%28%25FF&half=%25E2%2582&pct=%25zz%254"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/login",
+   "query": "bad=%C3%28%ff&half=%E2%82&pct=%zz%4",
+   "href": "/de/login?bad=%25C3%28%25FF&half=%25E2%2582&pct=%25zz%254"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/login",
+   "query": "bad=%C3%28%ff&half=%E2%82&pct=%zz%4",
+   "href": "/tm/pt-BR/login?bad=%25C3%28%25FF&half=%25E2%2582&pct=%25zz%254"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/login",
+   "query": "e=é",
+   "href": "/login?e=%C3%A9"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/login",
+   "query": "e=é",
+   "href": "/de/login?e=%C3%A9"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/login",
+   "query": "e=é",
+   "href": "/tm/pt-BR/login?e=%C3%A9"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/login",
+   "query": "%6Cang=de&L=1",
+   "href": "/login?L=1"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/login",
+   "query": "%6Cang=de&L=1",
+   "href": "/de/login?L=1"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/login",
+   "query": "%6Cang=de&L=1",
+   "href": "/tm/pt-BR/login?L=1"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/login",
+   "query": "x=%11%1G",
+   "href": "/login?x=%11%251G"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/login",
+   "query": "x=%11%1G",
+   "href": "/de/login?x=%11%251G"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/login",
+   "query": "x=%11%1G",
+   "href": "/tm/pt-BR/login?x=%11%251G"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "//setup",
+   "query": "",
+   "href": "/setup"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "//setup",
+   "query": "",
+   "href": "/de/setup"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "//setup",
+   "query": "",
+   "href": "/tm/pt-BR/setup"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "//setup",
+   "query": "lang=de",
+   "href": "/setup"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "//setup",
+   "query": "lang=de",
+   "href": "/de/setup"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "//setup",
+   "query": "lang=de",
+   "href": "/tm/pt-BR/setup"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "//setup",
+   "query": "a=1&lang=de&b=2",
+   "href": "/setup?a=1&b=2"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "//setup",
+   "query": "a=1&lang=de&b=2",
+   "href": "/de/setup?a=1&b=2"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "//setup",
+   "query": "a=1&lang=de&b=2",
+   "href": "/tm/pt-BR/setup?a=1&b=2"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "//setup",
+   "query": "b=2&a=1&b=3&lang=x&lang=y",
+   "href": "/setup?b=2&b=3&a=1"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "//setup",
+   "query": "b=2&a=1&b=3&lang=x&lang=y",
+   "href": "/de/setup?b=2&b=3&a=1"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "//setup",
+   "query": "b=2&a=1&b=3&lang=x&lang=y",
+   "href": "/tm/pt-BR/setup?b=2&b=3&a=1"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "//setup",
+   "query": "next=%2Froutes%3Fx%3D1%26y&x",
+   "href": "/setup?next=%2Froutes%3Fx%3D1%26y&x="
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "//setup",
+   "query": "next=%2Froutes%3Fx%3D1%26y&x",
+   "href": "/de/setup?next=%2Froutes%3Fx%3D1%26y&x="
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "//setup",
+   "query": "next=%2Froutes%3Fx%3D1%26y&x",
+   "href": "/tm/pt-BR/setup?next=%2Froutes%3Fx%3D1%26y&x="
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "//setup",
+   "query": "&&=v&k=",
+   "href": "/setup?=v&k="
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "//setup",
+   "query": "&&=v&k=",
+   "href": "/de/setup?=v&k="
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "//setup",
+   "query": "&&=v&k=",
+   "href": "/tm/pt-BR/setup?=v&k="
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "//setup",
+   "query": "q=a+b%20c~*()%C3%A9",
+   "href": "/setup?q=a+b+c~%2A%28%29%C3%A9"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "//setup",
+   "query": "q=a+b%20c~*()%C3%A9",
+   "href": "/de/setup?q=a+b+c~%2A%28%29%C3%A9"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "//setup",
+   "query": "q=a+b%20c~*()%C3%A9",
+   "href": "/tm/pt-BR/setup?q=a+b+c~%2A%28%29%C3%A9"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "//setup",
+   "query": "bad=%C3%28%ff&half=%E2%82&pct=%zz%4",
+   "href": "/setup?bad=%25C3%28%25FF&half=%25E2%2582&pct=%25zz%254"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "//setup",
+   "query": "bad=%C3%28%ff&half=%E2%82&pct=%zz%4",
+   "href": "/de/setup?bad=%25C3%28%25FF&half=%25E2%2582&pct=%25zz%254"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "//setup",
+   "query": "bad=%C3%28%ff&half=%E2%82&pct=%zz%4",
+   "href": "/tm/pt-BR/setup?bad=%25C3%28%25FF&half=%25E2%2582&pct=%25zz%254"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "//setup",
+   "query": "e=é",
+   "href": "/setup?e=%C3%A9"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "//setup",
+   "query": "e=é",
+   "href": "/de/setup?e=%C3%A9"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "//setup",
+   "query": "e=é",
+   "href": "/tm/pt-BR/setup?e=%C3%A9"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "//setup",
+   "query": "%6Cang=de&L=1",
+   "href": "/setup?L=1"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "//setup",
+   "query": "%6Cang=de&L=1",
+   "href": "/de/setup?L=1"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "//setup",
+   "query": "%6Cang=de&L=1",
+   "href": "/tm/pt-BR/setup?L=1"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "//setup",
+   "query": "x=%11%1G",
+   "href": "/setup?x=%11%251G"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "//setup",
+   "query": "x=%11%1G",
+   "href": "/de/setup?x=%11%251G"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "//setup",
+   "query": "x=%11%1G",
+   "href": "/tm/pt-BR/setup?x=%11%251G"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/a b/é",
+   "query": "",
+   "href": "/a b/é"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/a b/é",
+   "query": "",
+   "href": "/de/a b/é"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/a b/é",
+   "query": "",
+   "href": "/tm/pt-BR/a b/é"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/a b/é",
+   "query": "lang=de",
+   "href": "/a b/é"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/a b/é",
+   "query": "lang=de",
+   "href": "/de/a b/é"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/a b/é",
+   "query": "lang=de",
+   "href": "/tm/pt-BR/a b/é"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/a b/é",
+   "query": "a=1&lang=de&b=2",
+   "href": "/a b/é?a=1&b=2"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/a b/é",
+   "query": "a=1&lang=de&b=2",
+   "href": "/de/a b/é?a=1&b=2"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/a b/é",
+   "query": "a=1&lang=de&b=2",
+   "href": "/tm/pt-BR/a b/é?a=1&b=2"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/a b/é",
+   "query": "b=2&a=1&b=3&lang=x&lang=y",
+   "href": "/a b/é?b=2&b=3&a=1"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/a b/é",
+   "query": "b=2&a=1&b=3&lang=x&lang=y",
+   "href": "/de/a b/é?b=2&b=3&a=1"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/a b/é",
+   "query": "b=2&a=1&b=3&lang=x&lang=y",
+   "href": "/tm/pt-BR/a b/é?b=2&b=3&a=1"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/a b/é",
+   "query": "next=%2Froutes%3Fx%3D1%26y&x",
+   "href": "/a b/é?next=%2Froutes%3Fx%3D1%26y&x="
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/a b/é",
+   "query": "next=%2Froutes%3Fx%3D1%26y&x",
+   "href": "/de/a b/é?next=%2Froutes%3Fx%3D1%26y&x="
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/a b/é",
+   "query": "next=%2Froutes%3Fx%3D1%26y&x",
+   "href": "/tm/pt-BR/a b/é?next=%2Froutes%3Fx%3D1%26y&x="
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/a b/é",
+   "query": "&&=v&k=",
+   "href": "/a b/é?=v&k="
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/a b/é",
+   "query": "&&=v&k=",
+   "href": "/de/a b/é?=v&k="
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/a b/é",
+   "query": "&&=v&k=",
+   "href": "/tm/pt-BR/a b/é?=v&k="
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/a b/é",
+   "query": "q=a+b%20c~*()%C3%A9",
+   "href": "/a b/é?q=a+b+c~%2A%28%29%C3%A9"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/a b/é",
+   "query": "q=a+b%20c~*()%C3%A9",
+   "href": "/de/a b/é?q=a+b+c~%2A%28%29%C3%A9"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/a b/é",
+   "query": "q=a+b%20c~*()%C3%A9",
+   "href": "/tm/pt-BR/a b/é?q=a+b+c~%2A%28%29%C3%A9"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/a b/é",
+   "query": "bad=%C3%28%ff&half=%E2%82&pct=%zz%4",
+   "href": "/a b/é?bad=%25C3%28%25FF&half=%25E2%2582&pct=%25zz%254"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/a b/é",
+   "query": "bad=%C3%28%ff&half=%E2%82&pct=%zz%4",
+   "href": "/de/a b/é?bad=%25C3%28%25FF&half=%25E2%2582&pct=%25zz%254"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/a b/é",
+   "query": "bad=%C3%28%ff&half=%E2%82&pct=%zz%4",
+   "href": "/tm/pt-BR/a b/é?bad=%25C3%28%25FF&half=%25E2%2582&pct=%25zz%254"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/a b/é",
+   "query": "e=é",
+   "href": "/a b/é?e=%C3%A9"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/a b/é",
+   "query": "e=é",
+   "href": "/de/a b/é?e=%C3%A9"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/a b/é",
+   "query": "e=é",
+   "href": "/tm/pt-BR/a b/é?e=%C3%A9"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/a b/é",
+   "query": "%6Cang=de&L=1",
+   "href": "/a b/é?L=1"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/a b/é",
+   "query": "%6Cang=de&L=1",
+   "href": "/de/a b/é?L=1"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/a b/é",
+   "query": "%6Cang=de&L=1",
+   "href": "/tm/pt-BR/a b/é?L=1"
+  },
+  {
+   "tag": "",
+   "base": "",
+   "path": "/a b/é",
+   "query": "x=%11%1G",
+   "href": "/a b/é?x=%11%251G"
+  },
+  {
+   "tag": "de",
+   "base": "",
+   "path": "/a b/é",
+   "query": "x=%11%1G",
+   "href": "/de/a b/é?x=%11%251G"
+  },
+  {
+   "tag": "pt-BR",
+   "base": "/tm",
+   "path": "/a b/é",
+   "query": "x=%11%1G",
+   "href": "/tm/pt-BR/a b/é?x=%11%251G"
+  }
+ ],
+ "compiled": [
+  "cs",
+  "da",
+  "de",
+  "en_GB",
+  "en_US",
+  "es",
+  "fa",
+  "fr",
+  "fr_CA",
+  "ko",
+  "nl",
+  "pt",
+  "pt_BR",
+  "ru",
+  "zh_Hans"
+ ],
+ "tags": [
+  "en",
+  "en-GB",
+  "en-US",
+  "fr",
+  "de",
+  "es",
+  "pt",
+  "nl",
+  "zh-Hans",
+  "ru",
+  "cs",
+  "da",
+  "pt-BR",
+  "fr-CA",
+  "ko",
+  "fa"
+ ],
+ "catalogs": {
+  "en": {
+   "dir": "ltr",
+   "client": "3d4d750a7197bed4716731d9aef019e3bfc3d24366efab6641b06ba6f158f7de",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "count": 0,
+   "strings": {
+    "Not authenticated": "Not authenticated",
+    "Session expired - please refresh the page.": "Session expired - please refresh the page.",
+    "API keys cannot change sign-in settings. Use the web interface.": "API keys cannot change sign-in settings. Use the web interface.",
+    "password change required": "password change required"
+   }
+  },
+  "en-GB": {
+   "dir": "ltr",
+   "client": "5ff27671779a29cace153b2b27393e243d8903a5d05ed7bf10042c270c943521",
+   "sha256": "3db189cc50569fbd210325cc87f0fa3cd4da33f4f93ef2e19eb38387898335cb",
+   "count": 10,
+   "strings": {
+    "Not authenticated": "Not authenticated",
+    "Session expired - please refresh the page.": "Session expired - please refresh the page.",
+    "API keys cannot change sign-in settings. Use the web interface.": "API keys cannot change sign-in settings. Use the web interface.",
+    "password change required": "password change required"
+   }
+  },
+  "en-US": {
+   "dir": "ltr",
+   "client": "9448693400d314e004fce272785455a720e67b9e0ca6a3f2df987b5cc42fafae",
+   "sha256": "af904bf5b61c2b668531148e3ecf45e4074a2fd501cfce337412cecebf4e2c77",
+   "count": 2,
+   "strings": {
+    "Not authenticated": "Not authenticated",
+    "Session expired - please refresh the page.": "Session expired - please refresh the page.",
+    "API keys cannot change sign-in settings. Use the web interface.": "API keys cannot change sign-in settings. Use the web interface.",
+    "password change required": "password change required"
+   }
+  },
+  "fr": {
+   "dir": "ltr",
+   "client": "29d90f346d0668a6fed7b28bdd58235098fa037410916cf0a67e85a570abef9c",
+   "sha256": "e4d96a7ae215959915872df643ffd140bb81fee68a5714ea12713d505ce4ab45",
+   "count": 2912,
+   "strings": {
+    "Not authenticated": "Non authentifié",
+    "Session expired - please refresh the page.": "Session expirée : veuillez actualiser la page.",
+    "API keys cannot change sign-in settings. Use the web interface.": "API keys cannot change sign-in settings. Use the web interface.",
+    "password change required": "changement de mot de passe requis"
+   }
+  },
+  "de": {
+   "dir": "ltr",
+   "client": "b266623550fe7223ac599022ca51b2358d1a42aa6d471424e15814948dc9db2e",
+   "sha256": "c67d105f95ad52844e32c5af0ef0833a93d37eba25e510c4260c5a0b73efc4bf",
+   "count": 2912,
+   "strings": {
+    "Not authenticated": "Nicht authentifiziert",
+    "Session expired - please refresh the page.": "Sitzung abgelaufen - bitte lade die Seite neu.",
+    "API keys cannot change sign-in settings. Use the web interface.": "API keys cannot change sign-in settings. Use the web interface.",
+    "password change required": "Passwortänderung erforderlich"
+   }
+  },
+  "es": {
+   "dir": "ltr",
+   "client": "6369210e2a3edf0ba7e51153fcedd250c8b2f9f6db017e5a2ac9829f1c3f07d7",
+   "sha256": "c509a77a99f7fc611a265ad7be83dd11d986a02d4726108de6f909bcf97c9bbe",
+   "count": 2912,
+   "strings": {
+    "Not authenticated": "No autenticado",
+    "Session expired - please refresh the page.": "Sesión caducada - actualiza la página.",
+    "API keys cannot change sign-in settings. Use the web interface.": "API keys cannot change sign-in settings. Use the web interface.",
+    "password change required": "se requiere cambiar la contraseña"
+   }
+  },
+  "pt": {
+   "dir": "ltr",
+   "client": "2e13a37f13aef7686d80718c406ec486aaae5159cc7ef964b6a5107e7871b295",
+   "sha256": "ad1ee922dc186dcc992d75048bc32f198fafd6ca1947f4c5d8992f80b128bb30",
+   "count": 2912,
+   "strings": {
+    "Not authenticated": "Não autenticado",
+    "Session expired - please refresh the page.": "A sessão expirou - atualizar a página.",
+    "API keys cannot change sign-in settings. Use the web interface.": "API keys cannot change sign-in settings. Use the web interface.",
+    "password change required": "alteração de palavra-passe obrigatória"
+   }
+  },
+  "nl": {
+   "dir": "ltr",
+   "client": "a2063bd78843bcc8f9bf0f7c27b5d9c2dd7150d33909ac984e22772eca18b782",
+   "sha256": "43b4dfa6f71a12adf006f4f4bdbb7d0c5d9efa9304f158703829e1130ab4fa09",
+   "count": 2912,
+   "strings": {
+    "Not authenticated": "Niet geauthenticeerd",
+    "Session expired - please refresh the page.": "Sessie verlopen - vernieuw de pagina.",
+    "API keys cannot change sign-in settings. Use the web interface.": "API keys cannot change sign-in settings. Use the web interface.",
+    "password change required": "wachtwoordwijziging vereist"
+   }
+  },
+  "zh-Hans": {
+   "dir": "ltr",
+   "client": "14af9ad0635ff988615cca36119303905d4feabd02bac65912bbbea99c6f64fd",
+   "sha256": "0c923d9205feea0de9c7f0628f57fac4cc3b624633c2c544e82324083aa92d2f",
+   "count": 2912,
+   "strings": {
+    "Not authenticated": "未认证",
+    "Session expired - please refresh the page.": "会话已过期，请刷新页面。",
+    "API keys cannot change sign-in settings. Use the web interface.": "API keys cannot change sign-in settings. Use the web interface.",
+    "password change required": "需要更改密码"
+   }
+  },
+  "ru": {
+   "dir": "ltr",
+   "client": "76143fd6c8950b78b970cae1ea6a794dd4c8515671e157d52228ef08617461cf",
+   "sha256": "d9be3188188dc38bf517ebb2d0e1016c766bddf9b2224122c16f89dbb84d897f",
+   "count": 2912,
+   "strings": {
+    "Not authenticated": "Не аутентифицирован",
+    "Session expired - please refresh the page.": "Сессия истекла: обновите страницу.",
+    "API keys cannot change sign-in settings. Use the web interface.": "API keys cannot change sign-in settings. Use the web interface.",
+    "password change required": "требуется смена пароля"
+   }
+  },
+  "cs": {
+   "dir": "ltr",
+   "client": "58362a083908f1cde555729e2eb373a6539358d73754efcd79416c4fb0f810e6",
+   "sha256": "5e7f09030a2765b677f318c54cab469cec9f787f8163a84a9c26ba079144aa65",
+   "count": 2912,
+   "strings": {
+    "Not authenticated": "Nepřihlášeno",
+    "Session expired - please refresh the page.": "Relace vypršela: obnovte prosím stránku.",
+    "API keys cannot change sign-in settings. Use the web interface.": "API keys cannot change sign-in settings. Use the web interface.",
+    "password change required": "vyžadována změna hesla"
+   }
+  },
+  "da": {
+   "dir": "ltr",
+   "client": "033e3213f4ee0ec69c127802975884d8f59d5c31766f036943f2f32200c0453e",
+   "sha256": "8cae3d9a548917f77f6f527873b5afcc05ab0b2a970735be3f7fc51376737554",
+   "count": 2912,
+   "strings": {
+    "Not authenticated": "Ikke godkendt",
+    "Session expired - please refresh the page.": "Sessionen er udløbet - opdater siden.",
+    "API keys cannot change sign-in settings. Use the web interface.": "API keys cannot change sign-in settings. Use the web interface.",
+    "password change required": "adgangskodeskift påkrævet"
+   }
+  },
+  "pt-BR": {
+   "dir": "ltr",
+   "client": "feafe69721734c1b7ef304ed251ee03928cd574c7f87ce52d92becb49647ef71",
+   "sha256": "4a247e7632de5389ded86b062138c16a1050408f70bf58a9bf8678a0501b8ddf",
+   "count": 2912,
+   "strings": {
+    "Not authenticated": "Não autenticado",
+    "Session expired - please refresh the page.": "Sessão expirada - atualize a página.",
+    "API keys cannot change sign-in settings. Use the web interface.": "API keys cannot change sign-in settings. Use the web interface.",
+    "password change required": "troca de senha obrigatória"
+   }
+  },
+  "fr-CA": {
+   "dir": "ltr",
+   "client": "05c2664928209a1e3d6e8e3fc1f1043645f720d1e74368eb9df17d20fa2382a1",
+   "sha256": "5bff776fb8cfa5b9ea9c0d7bbfc6f7989936fedda21112baea7bc55721714c5e",
+   "count": 2912,
+   "strings": {
+    "Not authenticated": "Non authentifié",
+    "Session expired - please refresh the page.": "Session expirée : veuillez actualiser la page.",
+    "API keys cannot change sign-in settings. Use the web interface.": "API keys cannot change sign-in settings. Use the web interface.",
+    "password change required": "changement de mot de passe requis"
+   }
+  },
+  "ko": {
+   "dir": "ltr",
+   "client": "a2295b89d0752425d033628fcaed902b9b52f98f45aa0888cefbad36be8e3a7f",
+   "sha256": "d03907b29251b6b736d5ba7e757562246cdd27adfd533970c27b66ca9298761e",
+   "count": 2912,
+   "strings": {
+    "Not authenticated": "인증되지 않음",
+    "Session expired - please refresh the page.": "세션이 만료되었습니다. 페이지를 새로 고침하세요.",
+    "API keys cannot change sign-in settings. Use the web interface.": "API keys cannot change sign-in settings. Use the web interface.",
+    "password change required": "비밀번호 변경 필요"
+   }
+  },
+  "fa": {
+   "dir": "rtl",
+   "client": "6b18e9a2ac887ce12ae2833a77f6a89c13e6615eae4305aa3222ccbf0c077d52",
+   "sha256": "1ef6344df1302b39affd0810ba5b331bfd03982fec789fbbbd4f5d599c8a5b47",
+   "count": 2912,
+   "strings": {
+    "Not authenticated": "احراز هویت نشده",
+    "Session expired - please refresh the page.": "نشست منقضی شده است - لطفاً صفحه را تازه‌سازی کنید.",
+    "API keys cannot change sign-in settings. Use the web interface.": "API keys cannot change sign-in settings. Use the web interface.",
+    "password change required": "تغییر گذرواژه الزامی است"
+   }
+  }
+ },
+ "resolve": [
+  {
+   "accept": "",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "de",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "de",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "de",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "de",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "de",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "de",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "de-DE",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "de-DE",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de-DE",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "de-DE",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "de-DE",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "de-DE",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "de-DE",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "de-AT,de;q=0.9",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "de-AT,de;q=0.9",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de-AT,de;q=0.9",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "de-AT,de;q=0.9",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "de-AT,de;q=0.9",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "de-AT,de;q=0.9",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "de-AT,de;q=0.9",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "fr-CA",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr-CA"
+  },
+  {
+   "accept": "fr-CA",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "fr-CA",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "fr-CA",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "fr-CA"
+  },
+  {
+   "accept": "fr-CA",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "fr-CA",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "fr-CA",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "fr-FR",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "fr-FR",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "fr-FR",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "fr-FR",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "fr-FR",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "fr-FR",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "fr-FR",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "fr",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "fr",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "fr",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "fr",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "fr",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "fr",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "fr",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "pt",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "pt"
+  },
+  {
+   "accept": "pt",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "pt",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "pt",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "pt"
+  },
+  {
+   "accept": "pt",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "pt",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "pt",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "pt-PT",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "pt"
+  },
+  {
+   "accept": "pt-PT",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "pt-PT",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "pt-PT",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "pt"
+  },
+  {
+   "accept": "pt-PT",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "pt-PT",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "pt-PT",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "pt-BR,pt;q=0.8",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "pt-BR,pt;q=0.8",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "pt-BR,pt;q=0.8",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "pt-BR,pt;q=0.8",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "pt-BR,pt;q=0.8",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "pt-BR,pt;q=0.8",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "pt-BR,pt;q=0.8",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "en-US",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "en-US"
+  },
+  {
+   "accept": "en-US",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "en-US",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "en-US",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "en-US"
+  },
+  {
+   "accept": "en-US",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "en-US",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "en-US",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "en",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "en",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "en",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "en",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "en",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "en",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "en",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "en-CA",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "en-CA",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "en-CA",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "en-CA",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "en-CA",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "en-CA",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "en-CA",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "en-GB;q=0.5,de;q=0.6",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "en-GB;q=0.5,de;q=0.6",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "en-GB;q=0.5,de;q=0.6",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "en-GB;q=0.5,de;q=0.6",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "en-GB;q=0.5,de;q=0.6",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "en-GB;q=0.5,de;q=0.6",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "en-GB;q=0.5,de;q=0.6",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "zh-CN",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "zh-Hans"
+  },
+  {
+   "accept": "zh-CN",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "zh-CN",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "zh-CN",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "zh-Hans"
+  },
+  {
+   "accept": "zh-CN",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "zh-CN",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "zh-CN",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "zh-Hans",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "zh-Hans"
+  },
+  {
+   "accept": "zh-Hans",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "zh-Hans",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "zh-Hans",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "zh-Hans"
+  },
+  {
+   "accept": "zh-Hans",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "zh-Hans",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "zh-Hans",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "zh",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "zh-Hans"
+  },
+  {
+   "accept": "zh",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "zh",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "zh",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "zh-Hans"
+  },
+  {
+   "accept": "zh",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "zh",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "zh",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "ZH-hans",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "zh-Hans"
+  },
+  {
+   "accept": "ZH-hans",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "ZH-hans",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "ZH-hans",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "zh-Hans"
+  },
+  {
+   "accept": "ZH-hans",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "ZH-hans",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "ZH-hans",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "xx,de",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "xx,de",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "xx,de",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "xx,de",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "xx,de",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "xx,de",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "xx,de",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "*",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "*",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "*",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "*",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "*",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "*",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "*",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "*,de;q=0.1",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "*,de;q=0.1",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "*,de;q=0.1",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "*,de;q=0.1",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "*,de;q=0.1",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "*,de;q=0.1",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "*,de;q=0.1",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=0",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "de;q=0",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=0",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "de;q=0",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "de;q=0",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "de;q=0",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "de;q=0",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=0,fr",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=0,fr",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=0,fr",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "de;q=0,fr",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=0,fr",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "de;q=0,fr",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "de;q=0,fr",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=1.5,fr",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=1.5,fr",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=1.5,fr",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "de;q=1.5,fr",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=1.5,fr",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "de;q=1.5,fr",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "de;q=1.5,fr",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=abc,fr",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=abc,fr",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=abc,fr",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "de;q=abc,fr",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=abc,fr",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "de;q=abc,fr",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "de;q=abc,fr",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=-0,fr;q=0.5",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=-0,fr;q=0.5",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=-0,fr;q=0.5",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "de;q=-0,fr;q=0.5",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=-0,fr;q=0.5",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "de;q=-0,fr;q=0.5",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "de;q=-0,fr;q=0.5",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "de;level=1,fr",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;level=1,fr",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;level=1,fr",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "de;level=1,fr",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;level=1,fr",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "de;level=1,fr",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "de;level=1,fr",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "de-AT;level=1",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "de-AT;level=1",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de-AT;level=1",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "de-AT;level=1",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "de-AT;level=1",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "de-AT;level=1",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "de-AT;level=1",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=0.5;level=1",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "de;q=0.5;level=1",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=0.5;level=1",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "de;q=0.5;level=1",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "de;q=0.5;level=1",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "de;q=0.5;level=1",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "de;q=0.5;level=1",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "\"de\",fr",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "\"de\",fr",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "\"de\",fr",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "\"de\",fr",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "\"de\",fr",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "\"de\",fr",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "\"de\",fr",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "\"de",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "\"de",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "\"de",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "\"de",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "\"de",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "\"de",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "\"de",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "de,,fr",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "de,,fr",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de,,fr",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "de,,fr",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "de,,fr",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "de,,fr",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "de,,fr",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": " ,de",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": " ,de",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": " ,de",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": " ,de",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": " ,de",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": " ,de",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": " ,de",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "es-419",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "es"
+  },
+  {
+   "accept": "es-419",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "es-419",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "es-419",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "es"
+  },
+  {
+   "accept": "es-419",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "es-419",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "es-419",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "es-MX,es;q=0.9",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "es"
+  },
+  {
+   "accept": "es-MX,es;q=0.9",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "es-MX,es;q=0.9",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "es-MX,es;q=0.9",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "es"
+  },
+  {
+   "accept": "es-MX,es;q=0.9",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "es-MX,es;q=0.9",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "es-MX,es;q=0.9",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "ko-KR",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "ko"
+  },
+  {
+   "accept": "ko-KR",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "ko-KR",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "ko-KR",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "ko"
+  },
+  {
+   "accept": "ko-KR",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "ko-KR",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "ko-KR",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "nl-BE",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "nl"
+  },
+  {
+   "accept": "nl-BE",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "nl-BE",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "nl-BE",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "nl"
+  },
+  {
+   "accept": "nl-BE",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "nl-BE",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "nl-BE",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "ru-RU",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "ru"
+  },
+  {
+   "accept": "ru-RU",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "ru-RU",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "ru-RU",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "ru"
+  },
+  {
+   "accept": "ru-RU",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "ru-RU",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "ru-RU",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "cs",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "cs"
+  },
+  {
+   "accept": "cs",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "cs",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "cs",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "cs"
+  },
+  {
+   "accept": "cs",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "cs",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "cs",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "da-DK",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "da"
+  },
+  {
+   "accept": "da-DK",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "da-DK",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "da-DK",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "da"
+  },
+  {
+   "accept": "da-DK",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "da-DK",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "da-DK",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "fa-IR",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fa"
+  },
+  {
+   "accept": "fa-IR",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "fa-IR",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "fa-IR",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "fa"
+  },
+  {
+   "accept": "fa-IR",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "fa-IR",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "fa-IR",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "sv",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "sv",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "sv",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "sv",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "sv",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "sv",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "sv",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "fr;q=0.5,de;q=0.5",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "fr;q=0.5,de;q=0.5",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "fr;q=0.5,de;q=0.5",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "fr;q=0.5,de;q=0.5",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "fr;q=0.5,de;q=0.5",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "fr;q=0.5,de;q=0.5",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "fr;q=0.5,de;q=0.5",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "de_DE",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "de_DE",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de_DE",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "de_DE",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "de_DE",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "de_DE",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "de_DE",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "pt_br",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "pt_br",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "pt_br",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "pt_br",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "pt_br",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "pt_br",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "pt_br",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "de; q=0.3, fr; q=0.7",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de; q=0.3, fr; q=0.7",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de; q=0.3, fr; q=0.7",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "de; q=0.3, fr; q=0.7",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de; q=0.3, fr; q=0.7",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "de; q=0.3, fr; q=0.7",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "de; q=0.3, fr; q=0.7",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "en-US,en;q=0.9,de;q=0.8",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "en-US"
+  },
+  {
+   "accept": "en-US,en;q=0.9,de;q=0.8",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "en-US,en;q=0.9,de;q=0.8",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "en-US,en;q=0.9,de;q=0.8",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "en-US"
+  },
+  {
+   "accept": "en-US,en;q=0.9,de;q=0.8",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "en-US,en;q=0.9,de;q=0.8",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "en-US,en;q=0.9,de;q=0.8",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "de;Q=0.1,fr;q=0.2",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;Q=0.1,fr;q=0.2",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;Q=0.1,fr;q=0.2",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "de;Q=0.1,fr;q=0.2",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;Q=0.1,fr;q=0.2",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "de;Q=0.1,fr;q=0.2",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "de;Q=0.1,fr;q=0.2",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=\"0.1\",fr;q=0.2",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=\"0.1\",fr;q=0.2",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=\"0.1\",fr;q=0.2",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "de;q=\"0.1\",fr;q=0.2",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=\"0.1\",fr;q=0.2",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "de;q=\"0.1\",fr;q=0.2",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "de;q=\"0.1\",fr;q=0.2",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=0.10000,fr",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=0.10000,fr",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=0.10000,fr",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "de;q=0.10000,fr",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=0.10000,fr",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "de;q=0.10000,fr",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "de;q=0.10000,fr",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=1.0,fr;q=1",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "de;q=1.0,fr;q=1",
+   "saved": "fr",
+   "lang": null,
+   "apikey": false,
+   "url": null,
+   "tag": "fr"
+  },
+  {
+   "accept": "de;q=1.0,fr;q=1",
+   "saved": "",
+   "lang": "pt-BR",
+   "apikey": false,
+   "url": null,
+   "tag": "pt-BR"
+  },
+  {
+   "accept": "de;q=1.0,fr;q=1",
+   "saved": "",
+   "lang": "xx",
+   "apikey": false,
+   "url": null,
+   "tag": "de"
+  },
+  {
+   "accept": "de;q=1.0,fr;q=1",
+   "saved": "de",
+   "lang": null,
+   "apikey": true,
+   "url": null,
+   "tag": "en"
+  },
+  {
+   "accept": "de;q=1.0,fr;q=1",
+   "saved": "",
+   "lang": null,
+   "apikey": false,
+   "url": "ko",
+   "tag": "ko"
+  },
+  {
+   "accept": "de;q=1.0,fr;q=1",
+   "saved": "",
+   "lang": "de",
+   "apikey": false,
+   "url": "fr",
+   "tag": "fr"
+  }
+ ]
+}

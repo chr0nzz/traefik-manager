@@ -1,0 +1,2536 @@
+{
+ "a broken server": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "push failed: fatal: unable to access 'http://<git>/repo.git/': The requested URL returned error: 500",
+     "ok": false
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack"
+    ]
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "fatal: unable to access 'http://<git>/repo.git/': The requested URL returned error: 500",
+     "ok": false
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-upload-pack"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "clone": "main at <commit 1>"
+ },
+ "a config save pushes": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-receive-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   },
+   {
+    "do": "GET /api/backup/git/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": true,
+     "enabled": true,
+     "last_push": "<now>",
+     "last_sha": "<commit 1>"
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 a: 1\n"
+  },
+  "remote": {
+   "main": [
+    "Traefik Manager Agent <traefik-manager-agent@localhost>: saved: config save\n100644 dynamic/dynamic.yml\na: 1"
+   ]
+  },
+  "clone": "main at <commit 1>"
+ },
+ "a config save when the backup is off": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 a: 1\n"
+  },
+  "clone": "none"
+ },
+ "a config save whose push fails": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 a: 1\n"
+  },
+  "clone": "main at <commit 1>",
+  "events": [
+   "git: auto-push failed: push failed: fatal: unable to access 'http://<git>/repo.git/': The requested URL returned error: 500"
+  ]
+ },
+ "a config save with nothing new": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   },
+   {
+    "do": "GET /api/backup/git/commits",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": [
+     {
+      "message": "only",
+      "sha": "<commit 1>",
+      "sha_short": "<commit 1>",
+      "timestamp": "2025-03-01 10:00:00 +0000"
+     }
+    ]
+   }
+  ],
+  "files": {
+   "config/dynamic.yml": "0644 a: 1\n"
+  },
+  "remote": {
+   "main": [
+    "as before"
+   ]
+  },
+  "clone": "main at <commit 1>"
+ },
+ "a config save without auto-push": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 a: 1\n"
+  },
+  "clone": "none"
+ },
+ "a raw save pushes": {
+  "steps": [
+   {
+    "do": "POST /api/routes/web/raw",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-receive-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   },
+   {
+    "do": "GET /api/backup/git/commits",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": [
+     {
+      "message": "saved: route raw save",
+      "sha": "<commit 1>",
+      "sha_short": "<commit 1>",
+      "timestamp": "<now>"
+     }
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 http:\n    routers:\n        web:\n            entryPoints:\n                - websecure\n            rule: Host(`web.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.5:80\n"
+  },
+  "remote": {
+   "main": [
+    "Traefik Manager Agent <traefik-manager-agent@localhost>: saved: route raw save\n100644 dynamic/dynamic.yml\nhttp:\n    routers:\n        web:\n            entryPoints:\n                - websecure\n            rule: Host(`web.example.test`)\n            service: web\n    services:\n        web:\n            loadBalancer:\n                servers:\n                    - url: http://10.0.0.5:80"
+   ]
+  },
+  "clone": "main at <commit 1>"
+ },
+ "a repository that moved": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "push failed: fatal: unable to access 'http://<git>/repo.git/': The requested URL returned error: 302",
+     "ok": false
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack"
+    ]
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "fatal: unable to access 'http://<git>/repo.git/': The requested URL returned error: 302",
+     "ok": false
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-upload-pack"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "clone": "main at <commit 1>"
+ },
+ "a server that redirects": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "fatal: unable to access 'http://<git>/repo.git/': The requested URL returned error: 302",
+     "ok": false
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-upload-pack"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "clone": "none"
+ },
+ "a static save does not push": {
+  "steps": [
+   {
+    "do": "POST /api/static",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "GET /api/backup/git/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": true,
+     "enabled": true,
+     "last_push": null,
+     "last_sha": null
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/traefik.yml.<time 1>.bak": "0644 a: 1\n",
+   "static/traefik.yml": "0644 a: 2\n"
+  },
+  "clone": "none"
+ },
+ "addresses that are not allowed": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "repo init failed: target address not allowed",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "target_not_allowed",
+     "error": "target address not allowed",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "target_not_allowed",
+     "error": "target address not allowed",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "target_not_allowed",
+     "error": "target address not allowed",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "target_not_allowed",
+     "error": "target address not allowed",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "target_not_allowed",
+     "error": "target address not allowed",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "target_not_allowed",
+     "error": "target address not allowed",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "target_not_allowed",
+     "error": "target address not allowed",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "an address that holds the token": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "push failed: fatal: repository 'http://<git>/***.git/' not found",
+     "ok": false
+    },
+    "sent": [
+     "git GET /made-up-token.git/info/refs?service=git-receive-pack",
+     "git GET /made-up-token.git/info/refs?service=git-upload-pack"
+    ]
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "fatal: repository 'http://<git>/***.git/' not found",
+     "ok": false
+    },
+    "sent": [
+     "git GET /made-up-token.git/info/refs?service=git-upload-pack"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/.git-askpass.sh": "0700 #!/bin/sh\np=$(printf '%s' \"$1\" | tr 'A-Z' 'a-z')\no=\"$GIT_ASKPASS_SCHEME://$GIT_ASKPASS_HOST\"\ncase \"$p\" in\n  \"username for '$o': \"|\"username for '$o/\"*) printf '%s' \"$GIT_ASKPASS_USER\" ;;\n  \"password for '$o': \"|\"password for '$o/\"*|\"password for '$GIT_ASKPASS_SCHEME://\"*\"@$GIT_ASKPASS_HOST': \"|\"password for '$GIT_ASKPASS_SCHEME://\"*\"@$GIT_ASKPASS_HOST/\"*) printf '%s' \"$GIT_ASKPASS_PASS\" ;;\nesac\n"
+  },
+  "clone": "main at <commit 1>"
+ },
+ "bad commits": {
+  "steps": [
+   {
+    "do": "GET /api/backup/git/commit/x/diff",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_sha",
+     "error": "invalid sha",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/restore/x",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_sha",
+     "error": "invalid sha",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commit/HEAD/diff",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_sha",
+     "error": "invalid sha",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/restore/HEAD",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_sha",
+     "error": "invalid sha",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commit/abc/diff",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_sha",
+     "error": "invalid sha",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/restore/abc",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_sha",
+     "error": "invalid sha",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commit/ABCDEF1/diff",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_sha",
+     "error": "invalid sha",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/restore/ABCDEF1",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_sha",
+     "error": "invalid sha",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commit/{commit 1}0/diff",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_sha",
+     "error": "invalid sha",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/restore/{commit 1}0",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_sha",
+     "error": "invalid sha",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commit/..%2Fx/diff",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_sha",
+     "error": "invalid sha",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/restore/..%2Fx",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_sha",
+     "error": "invalid sha",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commit/--all/diff",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_sha",
+     "error": "invalid sha",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/restore/--all",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_sha",
+     "error": "invalid sha",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commit/main/diff",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_sha",
+     "error": "invalid sha",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/restore/main",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_sha",
+     "error": "invalid sha",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commit/{commit 1}%5E/diff",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_sha",
+     "error": "invalid sha",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/restore/{commit 1}%5E",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_sha",
+     "error": "invalid sha",
+     "ok": false
+    }
+   }
+  ],
+  "remote": {
+   "main": [
+    "as before",
+    "as before",
+    "as before"
+   ]
+  },
+  "clone": "main at <commit 3>"
+ },
+ "bad kinds of address": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "invalid repository URL scheme",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "git_bad_scheme",
+     "error": "invalid repository URL scheme",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "git_bad_scheme",
+     "error": "invalid repository URL scheme",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "git_bad_scheme",
+     "error": "invalid repository URL scheme",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "git_bad_scheme",
+     "error": "invalid repository URL scheme",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "git_bad_scheme",
+     "error": "invalid repository URL scheme",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "down": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "push failed: fatal: unable to access 'http://127.0.0.1:1/repo.git/': <git cannot connect>",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "fatal: unable to access 'http://127.0.0.1:1/repo.git/': <git cannot connect>",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backup/git/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": true,
+     "enabled": true,
+     "last_push": "<now>",
+     "last_sha": "<commit 1>"
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commits",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": [
+     {
+      "message": "saved: manual",
+      "sha": "<commit 1>",
+      "sha_short": "<commit 1>",
+      "timestamp": "<now>"
+     }
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "clone": "main at <commit 1>"
+ },
+ "first push to an empty repository": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-receive-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   },
+   {
+    "do": "GET /api/backup/git/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": true,
+     "enabled": true,
+     "last_push": "<now>",
+     "last_sha": "<commit 1>"
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commits",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": [
+     {
+      "message": "saved: manual",
+      "sha": "<commit 1>",
+      "sha_short": "<commit 1>",
+      "timestamp": "<now>"
+     }
+    ]
+   },
+   {
+    "do": "GET /api/backup/git/commit/{commit 1}/diff",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "files": null,
+     "stat": "dynamic/.hidden.yml |  1 +\n dynamic/U.YML       |  1 +\n dynamic/b.yaml      | 10 ++++++++++\n dynamic/dynamic.yml | 12 ++++++++++++\n dynamic/t.toml      |  1 +\n 5 files changed, 25 insertions(+)"
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "remote": {
+   "main": [
+    "Traefik Manager Agent <traefik-manager-agent@localhost>: saved: manual\n100644 dynamic/.hidden.yml\nh: 1\n100644 dynamic/U.YML\nu: 1\n100644 dynamic/b.yaml\nhttp:\n  routers:\n    other:\n      rule: Host(`other.example.test`)\n      service: other\n  services:\n    other:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.6:80\n100644 dynamic/dynamic.yml\n# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n100644 dynamic/t.toml\nt = 1"
+   ]
+  },
+  "clone": "main at <commit 1>"
+ },
+ "forget a clone that cannot be removed": {
+  "steps": [
+   {
+    "do": "DELETE /api/backup/git/repo",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "reset_failed",
+     "error": "reset failed: unlinkat <D>/backups/git-repo: permission denied",
+     "ok": false,
+     "params": {
+      "detail": "unlinkat <D>/backups/git-repo: permission denied"
+     }
+    }
+   }
+  ],
+  "remote": {
+   "main": [
+    "as before",
+    "as before",
+    "as before"
+   ]
+  },
+  "clone": "none",
+  "events": [
+   "storage: Backups at <D>/backups is not writable (open <D>/backups/.tma-write-probe.<pid>: permission denied)"
+  ]
+ },
+ "forget the clone": {
+  "steps": [
+   {
+    "do": "DELETE /api/backup/git/repo",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "GET /api/backup/git/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": true,
+     "enabled": true,
+     "last_push": null,
+     "last_sha": null
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commits",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": []
+   },
+   {
+    "do": "DELETE /api/backup/git/repo",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "remote": {
+   "main": [
+    "as before",
+    "as before",
+    "as before"
+   ]
+  },
+  "clone": "none"
+ },
+ "history": {
+  "steps": [
+   {
+    "do": "GET /api/backup/git/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": true,
+     "enabled": true,
+     "last_push": "2025-03-03 10:00:00 +0000",
+     "last_sha": "<commit 3>"
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commits",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": [
+     {
+      "message": "third",
+      "sha": "<commit 3>",
+      "sha_short": "<commit 3>",
+      "timestamp": "2025-03-03 10:00:00 +0000"
+     },
+     {
+      "message": "second | with a bar",
+      "sha": "<commit 2>",
+      "sha_short": "<commit 2>",
+      "timestamp": "2025-03-02 10:00:00 +0000"
+     },
+     {
+      "message": "first",
+      "sha": "<commit 1>",
+      "sha_short": "<commit 1>",
+      "timestamp": "2025-03-01 10:00:00 +0000"
+     }
+    ]
+   },
+   {
+    "do": "GET /api/backup/git/commit/{commit 1}/diff",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "files": null,
+     "stat": "README.md           | 1 +\n dynamic/dynamic.yml | 1 +\n static/traefik.yml  | 1 +\n 3 files changed, 3 insertions(+)"
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commit/{commit 2}/diff",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "files": [
+      {
+       "filename": "dynamic/dynamic.yml",
+       "new": "a: 2",
+       "old": "a: 1",
+       "status": "M"
+      },
+      {
+       "filename": "dynamic/more.yaml",
+       "new": "m: 1",
+       "old": "",
+       "status": "A"
+      },
+      {
+       "filename": "dynamic/old.toml",
+       "new": "t = 1",
+       "old": "",
+       "status": "A"
+      },
+      {
+       "filename": "static/traefik.yml",
+       "new": "s: 2",
+       "old": "s: 1",
+       "status": "M"
+      }
+     ],
+     "stat": "dynamic/dynamic.yml | 2 +-\n dynamic/more.yaml   | 1 +\n dynamic/old.toml    | 1 +\n static/traefik.yml  | 2 +-\n 4 files changed, 4 insertions(+), 2 deletions(-)"
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commit/{commit 3 short}/diff",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "files": [
+      {
+       "filename": "dynamic/dynamic.yml",
+       "new": "a: 3 # ü",
+       "old": "a: 2",
+       "status": "M"
+      },
+      {
+       "filename": "dynamic/old.toml",
+       "new": "",
+       "old": "t = 1",
+       "status": "D"
+      }
+     ],
+     "stat": "dynamic/dynamic.yml | 2 +-\n dynamic/old.toml    | 1 -\n 2 files changed, 1 insertion(+), 2 deletions(-)"
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commit/0123456789/diff",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "diff_failed",
+     "error": "diff failed",
+     "ok": false
+    }
+   }
+  ],
+  "remote": {
+   "main": [
+    "as before",
+    "as before",
+    "as before"
+   ]
+  },
+  "clone": "main at <commit 3>"
+ },
+ "not set": {
+  "steps": [
+   {
+    "do": "GET /api/backup/git/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "enabled": false,
+     "last_push": null,
+     "last_sha": null
+    }
+   },
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "no repository configured",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commits",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": []
+   },
+   {
+    "do": "GET /api/backup/git/commit/abcdef1/diff",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "files": [],
+     "stat": ""
+    }
+   },
+   {
+    "do": "POST /api/backup/git/restore/abcdef1",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "git_not_initialized",
+     "error": "git repo not initialized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "git_no_repo",
+     "error": "no repository URL configured",
+     "ok": false
+    }
+   },
+   {
+    "do": "DELETE /api/backup/git/repo",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "push after someone else": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-receive-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   },
+   {
+    "do": "GET /api/backup/git/commits",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": [
+     {
+      "message": "saved: manual",
+      "sha": "<commit 4>",
+      "sha_short": "<commit 4>",
+      "timestamp": "<now>"
+     },
+     {
+      "message": "third",
+      "sha": "<commit 3>",
+      "sha_short": "<commit 3>",
+      "timestamp": "2025-03-03 10:00:00 +0000"
+     },
+     {
+      "message": "second | with a bar",
+      "sha": "<commit 2>",
+      "sha_short": "<commit 2>",
+      "timestamp": "2025-03-02 10:00:00 +0000"
+     },
+     {
+      "message": "first",
+      "sha": "<commit 1>",
+      "sha_short": "<commit 1>",
+      "timestamp": "2025-03-01 10:00:00 +0000"
+     }
+    ]
+   }
+  ],
+  "remote": {
+   "main": [
+    "as before",
+    "as before",
+    "as before",
+    "Traefik Manager Agent <traefik-manager-agent@localhost>: saved: manual\n100644 README.md\nhello\n100644 dynamic/dynamic.yml\n# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n100644 dynamic/more.yaml\nm: 1\n100644 static/traefik.yml\ns: 2"
+   ]
+  },
+  "clone": "main at <commit 4>"
+ },
+ "push into a folder without a clone": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-receive-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   }
+  ],
+  "remote": {
+   "main": [
+    "Traefik Manager Agent <traefik-manager-agent@localhost>: saved: manual\n100644 dynamic/dynamic.yml\n# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80"
+   ]
+  },
+  "clone": "main at <commit 1>"
+ },
+ "push onto a history": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "commit failed: Author identity unknown\n\n*** Please tell me who you are.\n\nRun\n\n  git config --global user.email \"you@example.com\"\n  git config --global user.name \"Your Name\"\n\nto set your account's default identity.\nOmit --global to set the identity only in this repository.\n\nfatal: no email was given and auto-detection is disabled",
+     "ok": false
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   },
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-receive-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   },
+   {
+    "do": "GET /api/backup/git/commits",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": [
+     {
+      "message": "saved: manual",
+      "sha": "<commit 4>",
+      "sha_short": "<commit 4>",
+      "timestamp": "<now>"
+     },
+     {
+      "message": "third",
+      "sha": "<commit 3>",
+      "sha_short": "<commit 3>",
+      "timestamp": "2025-03-03 10:00:00 +0000"
+     },
+     {
+      "message": "second | with a bar",
+      "sha": "<commit 2>",
+      "sha_short": "<commit 2>",
+      "timestamp": "2025-03-02 10:00:00 +0000"
+     },
+     {
+      "message": "first",
+      "sha": "<commit 1>",
+      "sha_short": "<commit 1>",
+      "timestamp": "2025-03-01 10:00:00 +0000"
+     }
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "static": "folder 0755"
+  },
+  "remote": {
+   "main": [
+    "as before",
+    "as before",
+    "as before",
+    "Traefik Manager Agent <traefik-manager-agent@localhost>: saved: manual\n100644 README.md\nhello\n100644 dynamic/dynamic.yml\n# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n100644 dynamic/more.yaml\nm: 1\n100644 static/traefik.yml\ns: 2"
+   ]
+  },
+  "clone": "main at <commit 4>"
+ },
+ "push over a linked file in the repository": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-receive-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   }
+  ],
+  "remote": {
+   "main": [
+    "as before",
+    "Traefik Manager Agent <traefik-manager-agent@localhost>: saved: manual\n100644 dynamic/dynamic.yml\n# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80"
+   ]
+  },
+  "clone": "main at <commit 2>"
+ },
+ "push over links in the repository": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-receive-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   }
+  ],
+  "remote": {
+   "main": [
+    "as before",
+    "Traefik Manager Agent <traefik-manager-agent@localhost>: saved: manual\n100644 dynamic/dynamic.yml\n# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80"
+   ]
+  },
+  "clone": "main at <commit 2>"
+ },
+ "push that is not allowed": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "push failed: fatal: unable to access 'http://<git>/repo.git/': The requested URL returned error: 403",
+     "ok": false
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   },
+   {
+    "do": "GET /api/backup/git/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": true,
+     "enabled": true,
+     "last_push": "<now>",
+     "last_sha": "<commit 4>"
+    }
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   }
+  ],
+  "remote": {
+   "main": [
+    "as before",
+    "as before",
+    "as before"
+   ]
+  },
+  "clone": "main at <commit 4>"
+ },
+ "push to another branch": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-receive-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   },
+   {
+    "do": "GET /api/backup/git/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": true,
+     "enabled": true,
+     "last_push": "<now>",
+     "last_sha": "<commit 4>"
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "remote": {
+   "agents/one": [
+    "Traefik Manager Agent <traefik-manager-agent@localhost>: saved: manual\n100644 dynamic/dynamic.yml\n# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80"
+   ],
+   "main": [
+    "as before",
+    "as before",
+    "as before"
+   ]
+  },
+  "clone": "main at <commit 4>"
+ },
+ "push twice": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-receive-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   },
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   },
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-receive-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   },
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "config/dynamic.yml": "gone"
+  },
+  "remote": {
+   "main": [
+    "Traefik Manager Agent <traefik-manager-agent@localhost>: saved: manual\n100644 dynamic/dynamic.yml\n# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80",
+    "Traefik Manager Agent <traefik-manager-agent@localhost>: saved: manual\n100644 dynamic/dynamic.yml\na: 2"
+   ]
+  },
+  "clone": "main at <commit 2>"
+ },
+ "push when the backup is off": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-receive-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   },
+   {
+    "do": "GET /api/backup/git/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": true,
+     "enabled": false,
+     "last_push": "<now>",
+     "last_sha": "<commit 1>"
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "remote": {
+   "main": [
+    "Traefik Manager Agent <traefik-manager-agent@localhost>: saved: manual\n100644 dynamic/dynamic.yml\n# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80"
+   ]
+  },
+  "clone": "main at <commit 1>"
+ },
+ "push with a bad body": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-receive-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "remote": {
+   "main": [
+    "Traefik Manager Agent <traefik-manager-agent@localhost>: saved: manual\n100644 dynamic/dynamic.yml\n# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80"
+   ]
+  },
+  "clone": "main at <commit 1>"
+ },
+ "push with a message": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-receive-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "remote": {
+   "main": [
+    "Traefik Manager Agent <traefik-manager-agent@localhost>: my <own> words\n100644 dynamic/dynamic.yml\n# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80"
+   ]
+  },
+  "clone": "main at <commit 1>"
+ },
+ "push with a sign-in": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-receive-pack | someone:made-up-token",
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack | someone:made-up-token",
+     "git POST /repo.git/git-receive-pack | someone:made-up-token",
+     "git POST /repo.git/git-upload-pack | someone:made-up-token"
+    ]
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack | someone:made-up-token",
+     "git POST /repo.git/git-upload-pack | someone:made-up-token"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/.git-askpass.sh": "0700 #!/bin/sh\np=$(printf '%s' \"$1\" | tr 'A-Z' 'a-z')\no=\"$GIT_ASKPASS_SCHEME://$GIT_ASKPASS_HOST\"\ncase \"$p\" in\n  \"username for '$o': \"|\"username for '$o/\"*) printf '%s' \"$GIT_ASKPASS_USER\" ;;\n  \"password for '$o': \"|\"password for '$o/\"*|\"password for '$GIT_ASKPASS_SCHEME://\"*\"@$GIT_ASKPASS_HOST': \"|\"password for '$GIT_ASKPASS_SCHEME://\"*\"@$GIT_ASKPASS_HOST/\"*) printf '%s' \"$GIT_ASKPASS_PASS\" ;;\nesac\n"
+  },
+  "remote": {
+   "main": [
+    "Traefik Manager Agent <traefik-manager-agent@localhost>: saved: manual\n100644 dynamic/dynamic.yml\n# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80"
+   ]
+  },
+  "clone": "main at <commit 1>"
+ },
+ "push with a static config": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-receive-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "remote": {
+   "main": [
+    "Traefik Manager Agent <traefik-manager-agent@localhost>: saved: manual\n100644 dynamic/dynamic.yml\n# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n100644 static/traefik.yml\nentryPoints:\n  web:\n    address: \":80\"\nexperimental:\n  plugins:\n    demo:\n      moduleName: github.com/example/demo\n      version: v1.2.3\n    second:\n      moduleName: github.com/example/second\n      version: v0.1.0\n      settings:\n        useUnsafe: true"
+   ]
+  },
+  "clone": "main at <commit 1>"
+ },
+ "push with a wrong token": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "push failed: fatal: Authentication failed for 'http://<git>/repo.git/'",
+     "ok": false
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-receive-pack | someone:wrong-made-up",
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack | someone:wrong-made-up"
+    ]
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "fatal: Authentication failed for 'http://<git>/repo.git/'",
+     "ok": false
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack | someone:wrong-made-up"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/.git-askpass.sh": "0700 #!/bin/sh\np=$(printf '%s' \"$1\" | tr 'A-Z' 'a-z')\no=\"$GIT_ASKPASS_SCHEME://$GIT_ASKPASS_HOST\"\ncase \"$p\" in\n  \"username for '$o': \"|\"username for '$o/\"*) printf '%s' \"$GIT_ASKPASS_USER\" ;;\n  \"password for '$o': \"|\"password for '$o/\"*|\"password for '$GIT_ASKPASS_SCHEME://\"*\"@$GIT_ASKPASS_HOST': \"|\"password for '$GIT_ASKPASS_SCHEME://\"*\"@$GIT_ASKPASS_HOST/\"*) printf '%s' \"$GIT_ASKPASS_PASS\" ;;\nesac\n"
+  },
+  "clone": "main at <commit 1>"
+ },
+ "push with nothing to save": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   },
+   {
+    "do": "GET /api/backup/git/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": true,
+     "enabled": true,
+     "last_push": null,
+     "last_sha": null
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "clone": "no commit"
+ },
+ "push with one config file": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-receive-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "remote": {
+   "main": [
+    "Traefik Manager Agent <traefik-manager-agent@localhost>: saved: manual\n100644 dynamic/routes.yml\n# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80"
+   ]
+  },
+  "clone": "main at <commit 1>"
+ },
+ "push with the usual message": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-receive-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "remote": {
+   "main": [
+    "Traefik Manager Agent <traefik-manager-agent@localhost>: traefik-manager: manual at <now>\n100644 dynamic/dynamic.yml\n# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80"
+   ]
+  },
+  "clone": "main at <commit 1>"
+ },
+ "push without a sign-in": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "push failed: fatal: could not read Username for 'http://<git>': terminal prompts disabled",
+     "ok": false
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack"
+    ]
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "fatal: could not read Username for 'http://<git>': terminal prompts disabled",
+     "ok": false
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-upload-pack"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "clone": "main at <commit 1>"
+ },
+ "push without the stores and links": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-receive-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-receive-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "remote": {
+   "main": [
+    "Traefik Manager Agent <traefik-manager-agent@localhost>: saved: manual\n100644 dynamic/away.yml\naway: 1\n100644 dynamic/dynamic.yml\n# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n100644 dynamic/link.yml\n# routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80"
+   ]
+  },
+  "clone": "main at <commit 1>"
+ },
+ "restore a file at the top": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/restore/{commit 1}",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restored": 1
+    }
+   }
+  ],
+  "files": {
+   "backups/backups": "folder 0755",
+   "backups/backups/routes.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/routes.yml": "0644 top: 1"
+  },
+  "remote": {
+   "main": [
+    "as before"
+   ]
+  },
+  "clone": "main at <commit 1>"
+ },
+ "restore a folder": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/restore/{commit 2}",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restored": 4
+    }
+   }
+  ],
+  "files": {
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 a: 2",
+   "config/more.yaml": "0644 m: 1",
+   "config/old.toml": "0644 t = 1",
+   "static": "folder 0755",
+   "static/traefik.yml": "0644 s: 2"
+  },
+  "remote": {
+   "main": [
+    "as before",
+    "as before",
+    "as before"
+   ]
+  },
+  "clone": "main at <commit 3>"
+ },
+ "restore a link": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/restore/{commit 1}",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restored": 1
+    }
+   }
+  ],
+  "files": {
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 /etc/hostname"
+  },
+  "remote": {
+   "main": [
+    "as before"
+   ]
+  },
+  "clone": "main at <commit 1>"
+ },
+ "restore an empty file": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/restore/{commit 1}",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restored": 1
+    }
+   }
+  ],
+  "files": {
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 "
+  },
+  "remote": {
+   "main": [
+    "as before"
+   ]
+  },
+  "clone": "main at <commit 1>"
+ },
+ "restore an unknown commit": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/restore/0123456789",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "commit_not_found",
+     "error": "commit not found",
+     "ok": false
+    }
+   }
+  ],
+  "remote": {
+   "main": [
+    "as before",
+    "as before",
+    "as before"
+   ]
+  },
+  "clone": "main at <commit 3>"
+ },
+ "restore into a read-only folder": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/restore/{commit 1}",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "restore_stopped",
+     "error": "restore stopped at dynamic/dynamic.yml: open <D>/config/dynamic.yml.tmp-<n>: permission denied. A backup was taken before the restore",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/config/dynamic.yml.tmp-<n>: permission denied",
+      "file": "dynamic/dynamic.yml"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n"
+  },
+  "remote": {
+   "main": [
+    "as before",
+    "as before",
+    "as before"
+   ]
+  },
+  "clone": "main at <commit 3>",
+  "events": [
+   "storage: Dynamic config at <D>/config is not writable (open <D>/config/.tma-write-probe.<pid>: permission denied)",
+   "git: restore of <commit 1> stopped at dynamic/dynamic.yml: open <D>/config/dynamic.yml.tmp-<n>: permission denied"
+  ]
+ },
+ "restore odd names": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/restore/{commit 1}",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restored": 2
+    }
+   }
+  ],
+  "files": {
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/a.yml": "0644 a: 1",
+   "config/f.TOML": "0644 f = 1"
+  },
+  "remote": {
+   "main": [
+    "as before"
+   ]
+  },
+  "clone": "main at <commit 1>"
+ },
+ "restore one file": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/restore/{commit 1}",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restored": 1
+    }
+   }
+  ],
+  "files": {
+   "backups/backups": "folder 0755",
+   "backups/backups/routes.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/routes.yml": "0644 r: 1"
+  },
+  "remote": {
+   "main": [
+    "as before"
+   ]
+  },
+  "clone": "main at <commit 1>"
+ },
+ "restore one file the commit does not hold": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/restore/{commit 1}",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "commit_no_configs",
+     "error": "the commit holds no config files for this agent",
+     "ok": false
+    }
+   }
+  ],
+  "remote": {
+   "main": [
+    "as before",
+    "as before",
+    "as before"
+   ]
+  },
+  "clone": "main at <commit 3>"
+ },
+ "restore over a link": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/restore/{commit 1}",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restored": 1
+    }
+   }
+  ],
+  "files": {
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 a: 1"
+  },
+  "remote": {
+   "main": [
+    "as before",
+    "as before",
+    "as before"
+   ]
+  },
+  "clone": "main at <commit 3>"
+ },
+ "restore the same content": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/restore/{commit 1}",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restored": 1
+    }
+   }
+  ],
+  "files": {
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 a: 1"
+  },
+  "remote": {
+   "main": [
+    "as before",
+    "as before",
+    "as before"
+   ]
+  },
+  "clone": "main at <commit 3>"
+ },
+ "restore the static config too": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/restore/{commit 1 short}",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restored": 2
+    }
+   }
+  ],
+  "files": {
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "backups/backups/traefik.yml.<time 1>.bak": "0644 entryPoints:\n  web:\n    address: \":80\"\nexperimental:\n  plugins:\n    demo:\n      moduleName: github.com/example/demo\n      version: v1.2.3\n    second:\n      moduleName: github.com/example/second\n      version: v0.1.0\n      settings:\n        useUnsafe: true\n",
+   "config/dynamic.yml": "0644 a: 1",
+   "static/traefik.yml": "0644 s: 1"
+  },
+  "remote": {
+   "main": [
+    "as before",
+    "as before",
+    "as before"
+   ]
+  },
+  "clone": "main at <commit 3>"
+ },
+ "restore without a backup": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/restore/{commit 1}",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "backup_failed_nothing_restored",
+     "error": "backup failed, nothing was restored: mkdir <D>/backups/backups: not a directory",
+     "ok": false,
+     "params": {
+      "detail": "mkdir <D>/backups/backups: not a directory"
+     }
+    }
+   }
+  ],
+  "remote": {
+   "main": [
+    "as before",
+    "as before",
+    "as before"
+   ]
+  },
+  "clone": "main at <commit 3>",
+  "events": [
+   "backup: pre-restore backup failed: mkdir <D>/backups/backups: not a directory"
+  ]
+ },
+ "set but never used": {
+  "steps": [
+   {
+    "do": "GET /api/backup/git/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": true,
+     "enabled": true,
+     "last_push": null,
+     "last_sha": null
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commits",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": []
+   },
+   {
+    "do": "GET /api/backup/git/commit/abcdef1/diff",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "files": [],
+     "stat": ""
+    }
+   },
+   {
+    "do": "POST /api/backup/git/restore/abcdef1",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "git_not_initialized",
+     "error": "git repo not initialized",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "clone": "none"
+ },
+ "test": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git POST /repo.git/git-upload-pack"
+    ]
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "fatal: unable to access 'http://127.0.0.1:1/x.git/': <git cannot connect>",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "fatal: repository 'http://<git>/none.git/' not found",
+     "ok": false
+    },
+    "sent": [
+     "git GET /none.git/info/refs?service=git-upload-pack"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "remote": {
+   "main": [
+    "as before",
+    "as before",
+    "as before"
+   ]
+  },
+  "clone": "none"
+ },
+ "test with other credentials": {
+  "steps": [
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack | someone:made-up-token",
+     "git POST /repo.git/git-upload-pack | someone:made-up-token"
+    ]
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "fatal: Authentication failed for 'http://<git>/repo.git/'",
+     "ok": false
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack | other:made-up-token"
+    ]
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "fatal: could not read Username for 'http://<git>': terminal prompts disabled",
+     "ok": false
+    },
+    "sent": [
+     "git GET /other.git/info/refs?service=git-upload-pack"
+    ]
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "fatal: Authentication failed for 'http://<git>/repo.git/'",
+     "ok": false
+    },
+    "sent": [
+     "git GET /repo.git/info/refs?service=git-upload-pack",
+     "git GET /repo.git/info/refs?service=git-upload-pack | someone:wrong-made-up"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/.git-askpass.sh": "0700 #!/bin/sh\np=$(printf '%s' \"$1\" | tr 'A-Z' 'a-z')\no=\"$GIT_ASKPASS_SCHEME://$GIT_ASKPASS_HOST\"\ncase \"$p\" in\n  \"username for '$o': \"|\"username for '$o/\"*) printf '%s' \"$GIT_ASKPASS_USER\" ;;\n  \"password for '$o': \"|\"password for '$o/\"*|\"password for '$GIT_ASKPASS_SCHEME://\"*\"@$GIT_ASKPASS_HOST': \"|\"password for '$GIT_ASKPASS_SCHEME://\"*\"@$GIT_ASKPASS_HOST/\"*) printf '%s' \"$GIT_ASKPASS_PASS\" ;;\nesac\n"
+  },
+  "clone": "none"
+ }
+}

@@ -26,13 +26,9 @@ Every `/api/` endpoint except `GET /api/health` answers an unauthenticated or ex
 { "ok": false, "error": "Not authenticated", "auth_required": true }
 ```
 
-Treat `401` on any `/api/` path as "log in again", not as an empty result. Sessions expire on inactivity (`INACTIVITY_TIMEOUT_MINUTES`, default 120), so a long-lived script on session auth will start getting `401` even though it authenticated earlier. API keys do not expire.
+Treat `401` with `auth_required` on any `/api/` path as "log in again", not as an empty result. A `401` without it, under `/api/agents/proxy/`, comes from the agent: it refused its API key. Sessions expire on inactivity (`INACTIVITY_TIMEOUT_MINUTES`, default 120), so a long-lived script on session auth will start getting `401` even though it authenticated earlier. API keys do not expire.
 
 Page routes (everything outside `/api/`) still redirect to `/login` as a browser expects.
-
-::: tip Changed in v1.10.1
-Before v1.10.1, `/api/` paths also redirected to `/login`, which returned the login page's HTML with status `200`. Clients could not distinguish "logged out" from "no data". If you parsed those responses, switch to checking for `401`.
-:::
 
 ### Language of error messages
 
@@ -40,9 +36,7 @@ Before v1.10.1, `/api/` paths also redirected to `/login`, which returned the lo
 
 Requests authenticated with an API key always get English, whatever the settings or headers say, so scripts and the mobile app see the same text on every instance. Add `?lang=de` (any language the instance ships) to ask for one explicitly.
 
-::: tip New in v1.15.0
-Before v1.15.0 every message was English. Nothing changes for API key clients; branch on the status code and fields such as `ok`, not on the wording.
-:::
+Branch on the status code and fields such as `ok` and `code`, not on the wording.
 
 ### Confirmation
 
@@ -51,7 +45,8 @@ These actions take a confirmation in the JSON body of the same request:
 | Action | Endpoint |
 |---|---|
 | Turn 2FA off | [`POST /api/auth/otp/disable`](#post-api-auth-otp-disable) |
-| Turn sign-in off | [`POST /api/auth/toggle`](#post-api-auth-toggle) with `auth_enabled: false` |
+| Set 2FA up again while it is on | [`POST /api/auth/otp/setup`](#post-api-auth-otp-setup) |
+| Turn sign-in off | [`POST /api/auth/toggle`](#post-api-auth-toggle) with `"auth_enabled": false` |
 | Create an API key | [`POST /api/auth/apikey/generate`](#post-api-auth-apikey-generate) |
 | Add an agent | [`POST /api/agents`](#post-api-agents) |
 | Remove an agent | [`DELETE /api/agents/{id}`](#delete-api-agents-id) |
@@ -71,8 +66,8 @@ These actions take a confirmation in the JSON body of the same request:
 | Caller | Without a confirmation |
 |---|---|
 | Browser session, password sign-in | Refused |
-| Browser session, OIDC sign-in | Accepted within 5 minutes of signing in. Later: sign in again, or send the password when password sign-in is on |
-| API key | Refused since v1.17.0. With password sign-in off it cannot confirm (`confirm_unavailable`) |
+| Browser session, OIDC sign-in | Accepted within 5 minutes of a sign-in started at `/auth/oidc/login?reauth=1`, which asks the provider for a new login. Or send the password when password sign-in is on |
+| API key | Refused. With password sign-in off it cannot confirm (`confirm_unavailable`) |
 | Sign-in off | Accepted, nothing to confirm |
 
 Refusals are `403` with `{ "ok": false, "code": "...", "error": "...", "confirm": {...} }`:
@@ -86,7 +81,7 @@ Refusals are `403` with `{ "ok": false, "code": "...", "error": "...", "confirm"
 
 Wrong confirmations are limited to 5 per minute per address (`429`, `code` `confirm_rate_limited`) and count towards `LOGIN_FAILURE_LIMIT` and `OTP_FAILURE_LIMIT`. Requests without a confirmation are not counted. TM never forwards the two fields to an agent.
 
-[`GET /api/auth/apikey/status`](#get-api-auth-apikey-status) returns the `confirm` object for the caller. It is missing on versions before v1.16.1.
+[`GET /api/auth/apikey/status`](#get-api-auth-apikey-status) returns the `confirm` object for the caller. It is missing on versions before 1.16.1.
 
 ---
 
@@ -97,7 +92,7 @@ All `/api/` endpoints return JSON. The form endpoints `POST /save`, `POST /delet
 | Outcome | Shape |
 |---|---|
 | Success | `{ "ok": true }` or `{ "success": true }` |
-| Error | `{ "ok": false, "message": "..." }` or `{ "error": "..." }` |
+| Error | `{ "ok": false, "message": "..." }` or `{ "error": "..." }`, mostly both. Often with a stable `code`, and `params` with the values in the text, such as `file` and `line` |
 
 Common status codes:
 
@@ -105,10 +100,15 @@ Common status codes:
 | -------| -------------------------------------------------------------------------------|
 | `400` | Invalid or missing parameters                                                 |
 | `401` | Not authenticated, or the session expired                                     |
-| `403` | CSRF token missing or invalid                                                 |
+| `403` | CSRF token missing or invalid, a missing or wrong [confirmation](#confirmation), or an API key on an address that needs a session |
 | `404` | Object not found                                                              |
+| `409` | The change does not fit what is there now, for example a taken name or a config file that cannot be parsed. Nothing was saved |
+| `413` | The body is too large, `code` `too_large`: 1 MB for JSON, 500 kB for forms, 16 MB through the agent proxy |
 | `429` | Rate limit exceeded                                                           |
 | `502` | An upstream (Traefik, an agent, CrowdSec, a remote repo) could not be reached |
+| `503` | Busy or not ready. `code` `edit_busy`: another change is being saved, and `try_again`: send the request again. `settings_unreadable`: [`manager.yml` cannot be read](manager-yml.md#editing-while-traefik-manager-runs), the text says why. API keys get `401` then, because the keys are in that file |
+
+A request that cannot be read (JSON that is not an object, `NaN`, a field of the wrong type, a form that is cut off) answers `400` with `code` `bad_request` and what is wrong. An agent that is down or answers something else gives `502` with `code` `agent_unreachable`. Nothing is written in both cases.
 
 State-changing endpoints (POST / PUT / DELETE / PATCH) require an `X-CSRF-Token` header when using session auth. API key requests skip this.
 
@@ -117,6 +117,30 @@ State-changing endpoints (POST / PUT / DELETE / PATCH) require an `X-CSRF-Token`
 Responses are sent with `Cache-Control: no-store, no-cache, must-revalidate` by default. Two things keep their own caching: anything under `/static/`, and any endpoint that sets the header itself - `GET /api/dashboard/icon/<slug>` serves icons with `max-age=86400`.
 
 ---
+
+## Edits of config files
+
+These rules hold for every request that changes a dynamic or static config file, on the Host and on agents.
+
+| | |
+|---|---|
+| Comments, anchors, templates | Kept. In a file with anchors, merge keys, tags or comments at the edited entry, only the lines that change are written |
+| `409` | The edit is not safe, or something it needs is not there. `message` or `error` says why, mostly with file and line, and often with a `code` and `params`. Nothing is written |
+| `409` with `raw_file_changed` | The file changed on disk during the edit. Send it again |
+| `503` | Another change is being saved. Nothing is written, send it again |
+| `agent_id` or `server` | Both name the agent of an edit, in the body or the URL. Two different names: `400`. An unknown one: `404`, the Host is never changed instead. Raw saves and `POST /api/static/config` only edit the Host and answer `400` |
+
+A refusal with its place in the file:
+
+```json
+{
+  "ok": false,
+  "code": "raw_duplicate_key",
+  "error": "dynamic.yml cannot be edited here: api is there twice, on line 3 and on line 6. Remove one of them.",
+  "message": "dynamic.yml cannot be edited here: api is there twice, on line 3 and on line 6. Remove one of them.",
+  "params": { "file": "dynamic.yml", "name": "api", "first": 3, "line": 6 }
+}
+```
 
 ## Routes & Middlewares
 
@@ -130,7 +154,7 @@ All managed routes and middlewares from every loaded config file.
 {
   "apps": [ /* Route[] */ ],
   "middlewares": [ /* Middleware[] */ ],
-  "configErrors": [ { "file": "dynamic.yml", "error": "..." } ],
+  "configErrors": [ { "file": "dynamic.yml", "error": "line 5: a key was expected" } ],
   "services": { "http": ["app-service"], "tcp": [], "udp": [] }
 }
 ```
@@ -141,8 +165,8 @@ All managed routes and middlewares from every loaded config file.
 
 | Problem | `error` | From that file |
 |---|---|---|
-| YAML does not parse | First line of the parser error | Nothing |
-| Duplicate key | First line of the parser error | Everything, read with the first value of each key |
+| YAML does not parse, characters that are not allowed | `line <n>: <reason>` | Nothing |
+| Duplicate key | `while constructing a mapping` | Everything, read with the first value of each key |
 | `http`, `tcp`, `udp`, `tls` or a section in them (`routers`, `services`, ...) is not a map | `<section> is not a map, so it is not shown` | Everything except that section |
 | The file is not a map | `The file is not a map of sections, so nothing in it is shown` | Nothing |
 | The file cannot be read | `Could not read this file` | Nothing |
@@ -198,13 +222,7 @@ Use this for everything Traefik is serving, and `/api/routes` for only what this
 Create or update a route. Accepts `application/x-www-form-urlencoded`.
 
 | Field | Type | Description |
-|
-`backendsJsonHttp` may also carry `children` and `compositeType` to make the route's service a
-`weighted`, `mirroring` or `failover` composite - see the [OpenAPI spec](#openapi-spec) for the row
-shape. The key only takes effect when present, so older clients cannot flatten a composite, and
-`children: []` reverts to a plain `loadBalancer`.
-
----|---|---|
+|---|---|---|
 | `serviceName` | string | Route name. Required |
 | `protocol` | string | `http`, `tcp`, or `udp` (default: `http`) |
 | `subdomain` | string | Hostname. A value containing a dot is used as-is; a bare label is combined with the configured domain(s). Becomes `Host()` for HTTP and `HostSNI()` for TCP |
@@ -240,11 +258,16 @@ shape. The key only takes effect when present, so older clients cannot flatten a
 | `tlsWildcardSans` | string | Newline-separated SANs for `tls.domains` (e.g. `*.example.com`) |
 | `tlsOptionsProfile` | string | `tls.options` profile name to attach to the router. HTTP only |
 | `configFile` | string | Target config file (multi-config only) |
-| `agent_id` | string | Write to this agent instead of the Host |
+| `agent_id` | string | Write to this agent instead of the Host. An unknown id is a `404`, nothing is written |
 | `isEdit` | boolean | `true` when updating an existing route |
 | `originalId` | string | Original route ID when renaming. A new or renamed route whose name another route of the same protocol already uses on that server gets `409` |
 | `cloneOf` | string | ID of the route a new one is cloned from, on the same server. Copies the TLS settings the form does not show: the other `tls.domains` entries on HTTP, `tls.domains` and `tls.options` on TCP. Ignored on an edit |
 | `cloneOfFile` | string | Config file of the `cloneOf` route, used when its ID has no `file::` prefix. Without either, the target file is searched first, then the others |
+
+`backendsJsonHttp` may also carry `children` and `compositeType` to make the route's service a
+`weighted`, `mirroring` or `failover` composite - see the [OpenAPI spec](#openapi-spec) for the row
+shape. The key only takes effect when present, so older clients cannot flatten a composite, and
+`"children": []` reverts to a plain `loadBalancer`.
 
 #### Multiple backends
 
@@ -284,35 +307,44 @@ The same protection covers shared services: an edit that omits `serviceRef` on a
 
 ### `POST /delete/{route_id}`
 
-Delete a route by ID. Accepts `application/x-www-form-urlencoded`. Removes the router and, unless another router still uses it, its service. `404` when no config file and no disabled-route record holds that router.
+Delete a route by ID. Accepts `application/x-www-form-urlencoded`. Removes the router and, unless another router still uses it, its service. `404` when no config file and no disabled-route record holds that router. When a disabled route has the same ID as a live route of another protocol, only the disabled one is deleted, unless `protocol` names the live one.
 
 | Param | Description |
 |---|---|
 | `route_id` | Route ID (path) |
 | `configFile` | Config file basename (body, multi-config only) |
-| `agent_id` | Delete on this agent instead of the Host (body) |
+| `protocol` | `http`, `tcp` or `udp`: only delete a route of this protocol (body) |
+| `enabled` | `true` deletes only the live route, `false` only the saved copy of a disabled route (body). `404` when that one does not exist |
+| `agent_id` | Delete on this agent instead of the Host (body). An unknown id is a `404`, nothing is deleted |
 
 ---
 
 ### `POST /api/routes/{route_id}/toggle`
 
-Enable or disable a route without deleting it. Config is preserved in `manager.yml`. Pass `agent_id` to toggle a route on an agent.
+Enable or disable a route without deleting it. Config is preserved in `manager.yml`. Pass `agent_id` to toggle a route on an agent. An unknown id is a `404`, nothing is changed.
 
 ```json
 { "enable": true, "agent_id": "" }
 ```
 
+`409` when a disabled route with the same id and another protocol is saved: switching this one off would replace its settings. `message` names both. Delete or rename the disabled one first.
+
+`409` when switching a route on and a live route of the same protocol already has its name, in any config file of that server. `message` names the file. Nothing is changed. The same while a config file cannot be read (`code` `raw_name_unchecked`), because the name may be in it.
+
 ---
 
 ### `GET /api/routes/{route_id}/raw`
 
-The YAML for one route and its service, as stored. `route_id` is either the router name or `file.yml::router` on a multi-file install. Go template expressions are preserved rather than being expanded.
+The YAML for one route and its service, as stored, with their comments. `route_id` is either the router name or `file.yml::router` on a multi-file install. Go template expressions are preserved rather than being expanded.
 
 ```json
-{ "raw": "http:\n  routers:\n    my-app:\n      ...", "configFile": "dynamic.yml", "proto": "http" }
+{ "raw": "http:\n  routers:\n    my-app:\n      ...", "configFile": "dynamic.yml", "proto": "http",
+  "origins": {}, "fingerprints": { "dynamic.yml": "..." }, "warnings": [] }
 ```
 
-`404` if no config file contains that router.
+`origins` names the file of every definition that comes from another one, `warnings` the definitions that point at something missing. Send `fingerprints` back on save: a file that changed since then refuses the save.
+
+`404` if no config file contains that router. `409` if the file cannot be edited: `error` says why and on which line.
 
 ---
 
@@ -324,7 +356,28 @@ Replace that route's YAML. A backup is taken first, and Go templates in your con
 { "content": "http:\n  routers:\n    my-app:\n      rule: Host(`app.example.com`)" }
 ```
 
-Returns `400` for empty content or invalid YAML, `404` if the route cannot be located.
+Comments, anchors and tags are kept, and the rest of the file is not changed by an edit next to them.
+
+| Status | When |
+|---|---|
+| `400` | Empty content or invalid YAML |
+| `404` | The route cannot be located |
+| `409` | The save needs a confirmation, or was refused. Nothing is written |
+
+`needsConfirm` with `sharedChanges` lists changed middlewares, services, transports and TLS profiles that are in another file, or in the same file and used by other routes. A route counts when it uses the definition through a chain, a weighted service, an error page, an entry point or the TLS profile `default`, and when it is disabled. `usedBy` has the number and the first three names. Send the content again with `applyShared: true` to save them.
+
+A refusal that names a place in the file has a `code` and `params` next to `error`:
+
+```json
+{
+  "ok": false,
+  "error": "The anchor &r in web is also used on line 5 of dynamic.yml. Saving would change or break that place too. Edit the file itself.",
+  "code": "raw_anchor_used",
+  "params": { "anchor": "r", "name": "web", "file": "dynamic.yml", "line": 5 }
+}
+```
+
+Only listed `.yml` and `.yaml` config files can be edited. Content that is not part of a route, such as `tls.certificates`, is refused. A service left out of the content stays when the route still names it or something else uses it. A route name that another route of the same protocol already has, in any config file, is refused.
 
 ---
 
@@ -356,6 +409,14 @@ Create or update a middleware. Config is provided as raw YAML. Accepts `applicat
 | `originalMwId` | Original ID when renaming |
 | `originalMwProtocol` | Original protocol when moving between `http` and `tcp` |
 
+| Answer | When |
+|---|---|
+| `400` | No name, a name with forbidden characters, content that is not a middleware, or a `configFile` that cannot be used |
+| `404` | Unknown `agent_id` |
+| `409` | The name is taken, a config file cannot be parsed, or the protocol changes while something still uses the middleware |
+
+A rename changes the routes, chains and disabled routes that use the middleware, in every file. References to a middleware of another provider (`auth@docker`) stay as they are.
+
 ---
 
 ### `POST /delete-middleware/{name}`
@@ -368,13 +429,16 @@ Delete a middleware by name. Accepts `application/x-www-form-urlencoded`.
 | `configFile` | Config file basename (body, multi-config only) |
 | `agent_id` | Delete on this agent instead of the Host (body) |
 | `force` | Remove the middleware from the routes using it, then delete it (body) |
+| `mwProtocol` | `http` or `tcp`. Needed when both have a middleware of that name (body) |
 
-Refused with `409` while a router still references it. That includes routers from other providers
+Refused with `409` while a router, a chain or a disabled route still references it. That includes routers from other providers
 (Docker labels, Kubernetes and so on) that Traefik lists in the middleware's `usedBy`. The response
 carries `inUseBy` with the router names (routers from other providers keep their `@provider` suffix)
 and `externalUsers` with only those from other providers. Send `force` to remove it from the routers
 in the config files and delete it; routers from other providers keep the reference and fail until it
 is removed there. When the Traefik API cannot be reached, only the config files are checked.
+
+When routes would lose their sign-in or allow list, the `409` names them under `opens`, with the same as a sentence in `warning`. `mayOpen` names routes that would lose a plugin, which may be their sign-in. `entryPoints` names entry points of the static config that use the middleware: take it out there first, with `force` their routes stop working. With `force`, a chain that had only this middleware stays with an empty list (`chain: {middlewares: []}`), and its routes run without it. `404` when no middleware has that name.
 
 ---
 
@@ -423,16 +487,16 @@ Router, service, and middleware counts plus Traefik feature flags. Passes throug
 All routers across HTTP, TCP, and UDP, following Traefik's pagination.
 
 ```json
-{ "http": [...], "tcp": [...], "udp": [...], "reachable": true }
+{ "http": [...], "tcp": [...], "udp": [...], "reachable": true, "complete": true }
 ```
 
-`reachable` is `false` when no protocol could be fetched, which separates an unreachable Traefik from one with no routers.
+`reachable` is `false` when no protocol could be fetched, which separates an unreachable Traefik from one with no routers. `complete` is `false` when a list is missing or cut.
 
 ---
 
 ### `GET /api/traefik/services`
 
-All services across HTTP, TCP, and UDP, in the same `{http, tcp, udp, reachable}` shape as
+All services across HTTP, TCP, and UDP, in the same `{http, tcp, udp, reachable, complete}` shape as
 `GET /api/traefik/routers`, plus two lists naming what Traefik Manager manages:
 
 | Field | Meaning |
@@ -450,7 +514,7 @@ All middlewares across HTTP and TCP.
 { "http": [...], "tcp": [...] }
 ```
 
-Returns `502` with `{"error": "Traefik API unreachable"}` if the Traefik API cannot be reached. Earlier versions returned `200` with empty lists.
+Returns `502` with `{"error": "Traefik API unreachable"}` if the Traefik API cannot be reached.
 
 ---
 
@@ -462,7 +526,7 @@ All configured entrypoints.
 [{ "name": "websecure", "address": ":443" }]
 ```
 
-Returns `502` with `{"error": "Traefik API unreachable"}` if the Traefik API cannot be reached. Earlier versions returned `200` with an empty list.
+Returns `502` with `{"error": "Traefik API unreachable"}` if the Traefik API cannot be reached.
 
 ---
 
@@ -525,11 +589,11 @@ List TLS certificates from ACME (`acme.json`) and from `tls.certificates` entrie
 | `source` | acme.json file the certificate came from (ACME entries) |
 | `certFile` | Certificate path (file-provider entries) |
 
-When nothing could be read, the response also carries an `error` string.
+When a store cannot be read, the response also carries an `error` string. Config files that cannot be read are in `configErrors`, as in [`GET /api/routes`](#get-api-routes).
 
 ### Restoring a certificate store
 
-`POST /api/restore/<filename>` also accepts an `acme.json` backup, which `GET /api/backups` reports with `kind: certs`. It writes the file back in place, keeps mode `600` and restarts Traefik, and answers `403` when the mount is read only or no restart method is set, `429` when the restart limit is reached. When two stores share a file name, their backups carry the store's folder, for example `a-acme.json.20260914_101010.bak`, and restore into that store. An older backup that matches more than one store answers `409`.
+`POST /api/restore/<filename>` also accepts an `acme.json` backup, which `GET /api/backups` reports with `kind: certs`. It writes the file back in place, keeps mode `600` and restarts Traefik, and answers `400` when the backup is not a valid store, `403` when the mount is read only or no restart method is set, `429` when the restart limit is reached. `restarted` and `restart_error` tell whether Traefik was restarted. When two stores share a file name, their backups carry the store's folder, for example `a-acme.json.20260914_101010.bak`, and restore into that store. An older backup that matches more than one store answers `409`.
 
 ### `GET /api/certs/manage`
 
@@ -603,7 +667,7 @@ Tail Traefik access logs. Requires an access log path, from `ACCESS_LOG_PATH` or
 
 ### `GET /api/diagnostics/client-ip`
 
-Read-only diagnostic for the current request: the client as seen after `ProxyFix`, the raw socket peer, the forwarding headers as received, the trusted proxy hop count (`PROXY_FIX_HOPS`), and a scope class (`public`, `private`, `cgnat`, `loopback`, `link-local` or `unknown`) per observed IP.
+Read-only diagnostic for the current request: the client Traefik Manager sees behind its trusted proxies, the raw socket peer, the forwarding headers as received, the trusted proxy hop count (`PROXY_FIX_HOPS`), whether the peer is in [`TRUSTED_PROXIES`](env-vars.md#trusted-proxies), and a scope class (`public`, `private`, `cgnat`, `loopback`, `link-local` or `unknown`) per observed IP.
 
 ```json
 {
@@ -620,6 +684,8 @@ Read-only diagnostic for the current request: the client as seen after `ProxyFix
   },
   "forwarded_for_chain": ["203.0.113.5"],
   "proxy_hops": 1,
+  "proxy_trusted": true,
+  "trusted_proxies": ["127.0.0.0/8", "::1/128", "172.16.0.0/12"],
   "classes": { "203.0.113.5": "public", "172.20.0.1": "private" }
 }
 ```
@@ -681,7 +747,7 @@ Pass `?server=<agent-id>`, or a `server` key in the body, to write an agent's co
 
 Serve a cached app icon by slug (e.g. `plex`, `grafana`). On a cache miss it fetches the [selfh.st](https://selfh.st/icons/) icon set from jsDelivr and stores the PNG on disk, with `Cache-Control: max-age=86400`.
 
-Misses are cached too: a slug with no icon returns `404` at once on later requests. Prefer this over the CDN directly - a client hitting the CDN itself makes one request per route on every render and loses the negative cache.
+Misses are cached too: a slug with no icon returns `404` at once for 7 days, then it is looked up again. When jsDelivr cannot be reached, it is not asked again for a minute. The pages of Traefik Manager use this route for every icon. Prefer this over the CDN directly - a client hitting the CDN itself makes one request per route on every render and loses the negative cache.
 
 The slug is lowercased and stripped to `a-z0-9-`; anything else returns `404`.
 
@@ -871,7 +937,7 @@ Set the default theme for new browsers. One of `dark`, `light`, `system`.
 Enable GeoIP and set the database path. Omitted keys keep their current value.
 
 ```json
-{ "geoip_enabled": true, "geoip_db_path": "/app/config/geoip/dbip-city-lite.mmdb" }
+{ "geoip_enabled": true, "geoip_db_path": "/app/config/geoip/dbip-country-lite.mmdb" }
 ```
 
 `400` for a changed `geoip_db_path` that is [not allowed](geoip.md#allowed-paths).
@@ -937,7 +1003,7 @@ List all `tls.options` profiles from every mounted config file.
 
 Pass `originalName` to rename a profile, which moves every router using it to the new name.
 
-Create or update a TLS options profile. JSON body. Only the fields that are sent and differ from the stored profile change: a field that is not sent keeps its value, an empty one is removed, and settings that are not in the table below (e.g. `disableSessionTickets`) are kept. `clientAuthType: NoClientCert` removes the `clientAuth` block, and `clientAuth` with only `caFiles` keeps that form. `400` without a `name`, for an unknown TLS version, cipher suite, curve or client auth type, and for a minimum above the maximum.
+Create or update a TLS options profile. JSON body. Only the fields that are sent and differ from the stored profile change: a field that is not sent keeps its value, an empty one is removed, and settings that are not in the table below (e.g. `disableSessionTickets`) are kept. Without `originalName` an existing profile is edited; send it empty to create one. A new `configFile` moves the profile. `409` when another profile has the name, `404` for an unknown `server`. `clientAuthType: NoClientCert` removes the `clientAuth` block, and `clientAuth` with only `caFiles` keeps that form. `400` without a `name`, for an unknown TLS version, cipher suite, curve or client auth type, and for a minimum above the maximum.
 
 | Field | Type | Description |
 |---|---|---|
@@ -951,17 +1017,21 @@ Create or update a TLS options profile. JSON body. Only the fields that are sent
 | `alpnProtocols` | string[] | ALPN list |
 | `clientAuthType` | string | Client auth type |
 | `clientAuthCAs` | string[] | CA file paths |
+| `force` | boolean | Rename `default` although routes use it, see the delete below |
 
 ---
 
 ### `DELETE /api/tls-options/{name}`
 
 Delete a TLS options profile by name. `404` if the profile does not exist, `409` while a router
-still uses it, with `inUseBy` naming the routers.
+still uses it, with `inUseBy` naming the routers. An entry point of the static config that uses it counts too (`entryPoints`).
+
+The profile `default` covers every route that has TLS and no profile of its own. Deleting or renaming it is refused with `409` and `needsConfirm: true` when it covers a route or asks for client certificates. `covers` names the routes, `clientCertificates` says whether they would stop asking for one. Send `force` to go on.
 
 | Query param | Description |
 |---|---|
 | `configFile` | Config file basename (multi-config only) |
+| `force` | `true` deletes `default` although routes use it |
 
 ---
 
@@ -987,7 +1057,7 @@ Config files that share a name carry their folder in the backup name, for exampl
 
 ### `POST /api/restore/{filename}`
 
-Restore configuration from a backup file. Rate-limited to 10/min. The current file is backed up first. `404` if the backup is missing, `400` if its name matches no loaded config file or the static config.
+Restore configuration from a backup file. Rate-limited to 10/min. The current file is backed up first. `404` if the backup is missing, `400` if its name matches no loaded config file or the static config. A restored file that is not valid YAML adds `warning`.
 
 ---
 
@@ -1035,11 +1105,13 @@ Every endpoint here accepts an optional `?agent_id=<agent-id>` to act on an agen
 
 ### `POST /api/backup/git/push`
 
-Commit and push the current config. An optional `message` overrides the configured commit template for this push only. Returns `400` with the git error on failure.
+Commit and push the current config. An optional `message` overrides the configured commit template for this push only. Returns `400` with the git error on failure, also when the remote cannot be reached.
 
 ```json
 { "message": "before the entrypoint change" }
 ```
+
+Files that were left out are named in `skipped`, with the reasons in `warning`: certificate stores, Traefik Manager's own files, files the agent cannot read, names git cannot use, files excluded by a `.gitignore` in the repository.
 
 ---
 
@@ -1073,13 +1145,22 @@ The diffstat plus the old and new content of every file in that commit, which is
 { "stat": " dynamic/app.yml | 4 ++--", "files": [{ "filename": "dynamic/app.yml", "status": "M", "old": "...", "new": "..." }] }
 ```
 
-`400` if `sha` is not a hex SHA of 7 to 40 characters.
+`400` if `sha` is not a hex SHA of 7 to 40 characters. `truncated: true` when files or contents were left out: at most 300 files, 1 MiB per side and 8 MiB in total.
 
 ---
 
 ### `POST /api/backup/git/restore/{sha}`
 
-Restore the config from a commit. On the Host, every config file and the static config are backed up locally first; on an agent the files are pushed back through the agent instead.
+Restore the config from a commit. On the Host, every config file and the static config are backed up locally first; on an agent the files are pushed back through the agent instead. A file the commit does not hold, or holds empty, stays as it is.
+
+| Case | Answer |
+|---|---|
+| Commit unknown, or none of its files is used here | `404`, nothing changes |
+| A target cannot be written, or a backup fails | `500`, nothing changes |
+| A write fails halfway | `500`, the error names the file it stopped at |
+| File of the commit that the Host or the agent does not use | Not restored, named in `skipped` and `warning`. An agent without any config file gets all of them |
+| Agent without a config file that keeps only one, or does not say so (older agents), and a commit with several | `409`, nothing changes |
+| Restored file is not valid YAML | `warning` |
 
 ---
 
@@ -1107,12 +1188,6 @@ plain array, not an object.
 | `at` | Unix epoch seconds, UTC. Convert to the reader's own timezone |
 | `ts` | Server-local time as a string, kept for older clients |
 | `category` | `config`, `backup`, `security`, `traefik`, `certs`, `crowdsec`, `agent`, `update` |
-
-::: tip Added in v1.12.0
-`id`, `at` and `category` are new. Rows written by an earlier version are given an
-`id` and an `at` the first time the file is read; a `ts` that will not parse gets
-`at: 0` rather than being dropped.
-:::
 
 ---
 
@@ -1165,15 +1240,11 @@ because the length stops changing. Use this instead.
 
 Clear all notifications.
 
-::: tip Changed in v1.10.1
-`add`, `delete` and `clear` enforced CSRF unconditionally, so an API key request was rejected with `403` even though API keys are meant to skip CSRF. All three now honour the key. On v1.10.0 and earlier, they are session-only.
-:::
-
 ---
 
 ### `POST /api/notifications/add`
 
-Add a notification. Unlike `/log`, this also fires the configured webhook. `category` is one of the eight channel categories and falls back to `config`.
+Add a notification and send it to the notification channels. `type` is one of `info`, `success`, `warning`, `error` and falls back to `info`; `category` is one of the eight channel categories and falls back to `config`. The message is cut at 2,000 characters.
 
 ```json
 { "type": "info", "message": "Deployment finished", "category": "config" }
@@ -1198,7 +1269,7 @@ Record a UI toast in the notification history without firing a webhook. `type` i
 Record an "update available" notification. `product` is `manager` for Traefik Manager, anything else means Traefik.
 
 ```json
-{ "version": "1.10.1", "product": "manager" }
+{ "version": "2.0.1", "product": "manager" }
 ```
 
 ---
@@ -1313,7 +1384,7 @@ Check whether TOTP is enabled.
 
 ### `POST /api/auth/otp/setup`
 
-Generate a TOTP secret and QR code URI for scanning with an authenticator app. Returns `secret` and `uri`.
+Generate a TOTP secret and QR code URI for scanning with an authenticator app. Returns `secret` and `uri`. The first setup needs no [confirmation](#confirmation), another one while 2FA is on does.
 
 ---
 
@@ -1344,7 +1415,7 @@ List active API keys. Full keys are never returned after generation.
   "keys": [{ "id": "k3f9a0c2d1b4e5f60", "name": "My Phone", "preview": "abcd1234...ef56", "created_at": "2026-04-03 12:00" }],
   "confirm": {
     "version": 1,
-    "required": false,
+    "required": true,
     "password": true,
     "otp": true,
     "recent_sign_in": false,
@@ -1361,7 +1432,7 @@ List active API keys. Full keys are never returned after generation.
 | `required` | A missing confirmation is refused for this caller |
 | `password` | `confirm_password` is accepted |
 | `otp` | `confirm_otp` is needed with the password |
-| `recent_sign_in` | A sign-in within `recent_seconds` counts (OIDC browser sessions) |
+| `recent_sign_in` | A new sign-in through `/auth/oidc/login?reauth=1` within `recent_seconds` counts (OIDC browser sessions) |
 | `actions` | Actions that take a confirmation |
 
 ---
@@ -1415,6 +1486,7 @@ Save OIDC configuration. This is a full replace: omitted fields fall back to the
 | `oidc_allow_any_authenticated` | Accept any user the provider authenticates |
 | `oidc_groups_claim` | Claim name containing groups (default `groups`) |
 | `oidc_auto_login` | Send the login page straight to the provider |
+| `oidc_allow_http` | Allow `http` addresses named by an `https` provider. Omitted: the stored value stays |
 
 ---
 
@@ -1425,6 +1497,8 @@ Test connectivity to an OIDC provider's discovery endpoint. Credentials are not 
 ```json
 { "provider_url": "https://accounts.google.com" }
 ```
+
+An `https` provider that names `http` addresses fails the test, unless `allow_http` is `true`. Without `allow_http`, the saved `oidc_allow_http` counts.
 
 ---
 
@@ -1478,7 +1552,11 @@ Validate and write an updated static config. A timestamped backup is created bef
 { "content": "entryPoints:\n  web:\n    address: ':80'\n" }
 ```
 
-Returns `400` with `{ "error": "..." }` for empty content, invalid YAML or no configured path, and `403` if the path resolves outside the allowed directories.
+Returns `400` with `{ "error": "..." }` for empty content, invalid YAML, content that is not a mapping or no configured path, and `403` if the path resolves outside the allowed directories.
+
+Only the Host's file is saved here: requests with `server` or `agent_id` return `400`. For an agent use `POST /api/agents/proxy/<agent-id>/api/static`.
+
+A plugin that is removed while middlewares still use it returns `409` with `inUseBy`. A renamed plugin is renamed in the middlewares too.
 
 When the saved config has an HTTP/3 entrypoint and a `/udp` entrypoint on the same UDP port and address, which Traefik will not start with, the file is still written and the response lists the clashes: `{ "ok": true, "warnings": ["..."] }`.
 
@@ -1551,7 +1629,7 @@ Edit one named section of the static config without writing raw YAML. **Nothing 
 | `observability` | `set` | `ping`, `prometheus`, `prom_ep_labels`, `prom_router_labels`, `prom_svc_labels` |
 | `system` | `set` | `check_new_version`, `send_usage`, `global_alias_headers`, `rule_syntax`, `plugin_runtime` (empty or `v2`, Traefik 3.8+, left unchanged when omitted), `st_insecure`, `st_root_cas`, `st_max_idle`, `st_dial`, `st_resp_header`, `st_idle_conn`, and on Traefik 3.7.22+ or 3.8.2+ `strict_http_st` (boolean), `st_min_version`, `st_max_version`, `st_cipher_suites`, `st_curve_preferences` for the default HTTP transport and the same with `tcp_st_` for `tcpServersTransport.tls` (versions as strings, the others as lists of names). Each of these is left unchanged when omitted and removed when empty |
 
-Returns `{ "ok": true, "raw": "...", "parsed": { } }`. `400` for an unknown section, a missing field, an invalid duration, CIDR or number, or an unknown TLS version, cipher suite or curve.
+Returns `{ "ok": true, "raw": "...", "parsed": { } }`. `400` for an unknown section, a missing field, an invalid duration, CIDR or number, invalid YAML in `yaml_config`, or an unknown TLS version, cipher suite or curve. `409` when `old_name` is renamed to a name that is already used.
 
 On `entrypoints`, a save that would leave the saved entrypoint and another one listening on the same UDP port and address, one with HTTP/3 and the other a `/udp` entrypoint, returns `400`, because Traefik does not start with both. Clashes between other entrypoints are left to the raw editor's warning.
 
@@ -1617,11 +1695,11 @@ Get the deployed Traefik Manager version.
 
 ```json
 {
-  "version": "1.13.0", "repo": "chr0nzz/traefik-manager", "static_config_configured": true,
-  "latest": "1.13.0", "release_url": "https://github.com/chr0nzz/traefik-manager/releases/tag/v1.13.0",
+  "version": "2.0.0", "repo": "chr0nzz/traefik-manager", "static_config_configured": true,
+  "latest": "2.0.0", "release_url": "https://github.com/chr0nzz/traefik-manager/releases/tag/v2.0.0",
   "release_notes": "...", "release_error": "",
-  "traefik_latest": "v3.6.25", "traefik_release_url": "https://github.com/traefik/traefik/releases/tag/v3.6.25",
-  "traefik_running": "v3.6.25"
+  "traefik_latest": "v3.8.3", "traefik_release_url": "https://github.com/traefik/traefik/releases/tag/v3.8.3",
+  "traefik_running": "v3.8.3"
 }
 ```
 
@@ -1629,7 +1707,7 @@ Get the deployed Traefik Manager version.
 
 ### `GET /api/manager/router-names`
 
-Router names across every protocol, from the default config file only. Useful for autocomplete.
+Router names across every protocol, from the first config file only. Useful for autocomplete. With `?server=<agent-id>`, from every config file of that agent. `409` when the file cannot be read.
 
 ```json
 ["my-app", "api"]
@@ -1721,11 +1799,15 @@ moves its children with it, along with every router and parent service that refe
 name, across all config files. `configFile` picks the file for a new service; an existing service is
 always rewritten in the file it already lives in.
 
+Send `originalName` with the same name to edit a service, and empty to create one: a taken name is then refused with `409`. Without the field, a service with that name and type is updated.
+
+A rename keeps every setting of the service. `409` when the name of a new or renamed service is taken in any file, when a config file cannot be parsed, or when a generated child is still used elsewhere.
+
 Pass `agent_id` to author on a remote agent instead of the Host. The service is written to that
 agent's config files and its ownership is recorded against that server, so the same name can be
 managed independently on the Host and on each agent.
 
-Refuses with `409` if a service of that name exists and Traefik Manager does not manage it, if one
+Refuses with `409` if another service has that name, if one
 of its generated children is still used elsewhere, or if that child name already belongs to another
 service; with `403` when renaming something it does not manage; and with `400` for an invalid name,
 type, a name that belongs to a TCP or UDP service, or a `service` backend that would make the
@@ -1833,6 +1915,8 @@ Generate an APR1 hash for a basicauth middleware.
 { "ok": true, "hash": "admin:$apr1$..." }
 ```
 
+The password is hashed as UTF-8 and can be up to 1,024 bytes. A username with `:` or a line break returns `400`.
+
 ---
 
 ### `POST /api/tools/digestauth`
@@ -1846,6 +1930,8 @@ Generate an MD5 hash for a digestauth middleware. `realm` is required as well.
 ```json
 { "ok": true, "hash": "admin:traefik:5f4dcc3b..." }
 ```
+
+A username or realm with `:` or a line break returns `400`.
 
 ---
 
@@ -1863,6 +1949,8 @@ Resolve a batch of IPs. Set `aggregate` to get per-country counts instead of per
 { "ips": ["1.2.3.4", "5.6.7.8"], "aggregate": false }
 ```
 
+At most 5,000 addresses count.
+
 Per-IP: `{ "enabled": true, "available": true, "results": { "1.2.3.4": { "country": "...", "country_code": "..." } } }`
 
 Aggregated: `{ "enabled": true, "available": true, "counts": { "US": { "count": 2, "country": "United States" } }, "codes": { "1.2.3.4": "US" } }`
@@ -1873,13 +1961,13 @@ Duplicate and unresolvable addresses are skipped. When GeoIP is off, returns `{ 
 
 ### `POST /api/geoip/update`
 
-Download the current DB-IP city-lite database. Rate-limited to 6/hour.
+Download the current DB-IP Lite country database. Rate-limited to 6/hour.
 
 ```json
 { "success": true, "db_month": "2026-08", "status": { } }
 ```
 
-Returns `502` if the download fails.
+Returns `502` if the download fails or is not a complete GeoIP database. The old database then stays in place.
 
 ---
 
@@ -1898,7 +1986,13 @@ Install a Traefik plugin by pasting the YAML from its plugin page. `static_yaml`
 { "static_yaml": "experimental:\n  plugins:\n    ...", "middleware_yaml": "...", "middleware_file": "dynamic.yml", "server": "" }
 ```
 
-Returns `{ "ok": true, "plugins": ["name"] }`, plus `middleware_file` when one was written and `warning` when the plugin saved but the middleware did not. `400` for invalid YAML, no plugins block, or a middleware snippet that still contains `{{ }}` placeholders; `404` for an unknown agent or a missing static config.
+Returns `{ "ok": true, "plugins": ["name"] }`, plus `middleware_file` when one was written. Both files are written or none.
+
+| Answer | When |
+|---|---|
+| `400` | Invalid YAML, no plugins block, a middleware snippet with `{{ }}` placeholders, a file that cannot be used, or a middleware without a config directory |
+| `404` | Unknown agent, or no static config |
+| `409` | Another middleware has the name, or a config file cannot be parsed |
 
 ---
 
@@ -1928,7 +2022,7 @@ Returns `{ "ok": true, "template": { "id": "uuid", "name": "...", "yaml": "..." 
 
 ### `PUT /api/mw/templates/{template_id}`
 
-Update a template. `name` and `yaml` are both optional; only what you send is changed. `404` if the id is unknown.
+Update a template. `name` and `yaml` are both optional; only what you send is changed. `404` if the id is unknown, `400` if `name` is empty.
 
 ---
 
@@ -1936,13 +2030,15 @@ Update a template. `name` and `yaml` are both optional; only what you send is ch
 
 Delete a template. Succeeds even if the id does not exist.
 
+Create, update and delete answer `409` when `templates.yml` cannot be read. The file is left as it is.
+
 ---
 
 ## CrowdSec
 
 ### `GET /api/crowdsec/decisions`
 
-List active CrowdSec decisions (bans, captchas, bypasses). Expired ones are filtered out. Pass `?full=1` to force a full stream refresh instead of an incremental one. This is the whole list, 56,000 rows on a host with the community blocklist; the UI reads `/api/crowdsec/summary` and `/api/crowdsec/decisions/search` instead.
+List active CrowdSec decisions (bans, captchas, bypasses). Expired ones are filtered out. Ranges always have scope `Range`, also when CrowdSec holds them with scope `Ip`. Pass `?full=1` to force a full stream refresh instead of an incremental one. This is the whole list, 56,000 rows on a host with the community blocklist; the UI reads `/api/crowdsec/summary` and `/api/crowdsec/decisions/search` instead.
 
 `503` when no LAPI URL is configured, or when there is no bouncer API key and no client certificate - `/v1/decisions` refuses the machine token. `502` when the LAPI cannot be reached.
 
@@ -1956,6 +2052,7 @@ List active CrowdSec decisions (bans, captchas, bypasses). Expired ones are filt
     "type": "ban",
     "duration": "3h59m",
     "scenario": "crowdsecurity/http-bf",
+    "scope": "Ip",
     "origin": "CAPI"
   }
 ]
@@ -1972,7 +2069,7 @@ Everything the CrowdSec tab draws, in one small response: decision counts, the d
 | Field | Notes |
 |-------|-------|
 | `version` | Changes when the active decision set or the alert set changes |
-| `decisions.ok`, `decisions.error`, `decisions.stale` | `stale` carries the same text as the `X-CS-Stale` header when the cache is served stale |
+| `decisions.ok`, `decisions.error`, `decisions.stale` | `stale` says since when the cache is stale. The `X-CS-Stale` header has the same text in English and ASCII |
 | `decisions.total`, `own`, `subscribed`, `wide` | Active decisions, the ones not from CAPI or lists, and the Range or Country scoped ones |
 | `decisions.origins`, `decisions.types` | Counts keyed by lowercase origin and type |
 | `decisions.rows`, `decisions.rows_more` | Decisions added by hand or from an unknown origin, newest first, at most 500 |
@@ -2021,10 +2118,13 @@ List recent CrowdSec alerts. The default cap is 500, configurable with the `crow
 ```json
 [
   {
-    "startAt": "2026-05-28T10:00:00Z",
-    "source": { "ip": "1.2.3.4" },
+    "id": 4,
+    "created_at": "2026-05-28T10:00:05Z",
+    "start_at": "2026-05-28T10:00:00Z",
+    "stop_at": "2026-05-28T10:00:05Z",
+    "source": { "ip": "1.2.3.4", "cn": "US", "as_name": "EXAMPLE" },
     "scenario": "crowdsecurity/http-bf",
-    "decisions": [{ "type": "ban", "duration": "4h" }]
+    "events_count": 11
   }
 ]
 ```
@@ -2038,7 +2138,7 @@ credentials when configured, otherwise the bouncer API key.
 
 | Field | Type | Notes |
 |-------|------|-------|
-| `value` | string | **Required.** IP or CIDR range |
+| `value` | string | **Required.** IP or CIDR range. A range gets scope `Range`, a single address (also `/32` and `/128`) scope `Ip` |
 | `type` | string | `ban` (default), `captcha` or `bypass` |
 | `duration` | string | Go duration, default `24h` |
 | `reason` | string | Defaults to `manual ban from Traefik Manager` |
@@ -2047,7 +2147,7 @@ credentials when configured, otherwise the bouncer API key.
 { "value": "203.0.113.10", "type": "ban", "duration": "24h", "reason": "brute force" }
 ```
 
-Returns `{ "ok": true }`. Errors: `400` when `value` is missing or `type` is not one of the three,
+Returns `{ "ok": true }`. Errors: `400` when `value` is missing or not an IP address or range (names, countries and AS numbers are refused, nothing is sent to CrowdSec) or `type` is not one of the three,
 `503` when CrowdSec is not configured, `502` when the LAPI call fails (commonly missing write permission).
 
 ### `DELETE /api/crowdsec/decisions/{id}`
@@ -2070,7 +2170,7 @@ Manage remote TMA agents registered in TM.
 
 ### `GET /api/agents`
 
-List all registered agents. The agent API key, the Traefik API password, the CrowdSec secrets and the git token are redacted to `***`. Credentials in `traefik_api_url`, `crowdsec_lapi_url` and `git_backup_repo` read back as `***@`; send them back unchanged to keep the stored URL (an edited masked URL gets `400`).
+List all registered agents. The agent API key, the Traefik API password, the CrowdSec secrets and the git token are redacted to `***`. Credentials in `traefik_api_url`, `crowdsec_lapi_url` and `git_backup_repo` read back as `***@`, also in an address without `http://`; send them back unchanged to keep the stored URL (an edited masked URL gets `400`).
 
 **Response**
 
@@ -2162,7 +2262,7 @@ Check connectivity to an agent by calling its `/health`.
 **Response**
 
 ```json
-{ "ok": true, "latency_ms": 12, "version": "1.5.1", "status": 200 }
+{ "ok": true, "latency_ms": 12, "version": "2.0.0", "status": 200 }
 ```
 
 If the agent is unreachable, `ok` is `false`, `latency_ms` is `-1` and `error` names the cause, such as `connection refused`, `DNS name agent.example.com does not resolve`, `connection timed out` or `TLS handshake failed (wrong version number)`. A certificate Traefik Manager does not trust returns `TLS verification failed - the agent certificate is not trusted by Traefik Manager` with the verification reason in parentheses, such as `self-signed certificate` or `unable to get local issuer certificate`. An agent URL that answers with a redirect returns `ok: false` with an error asking for the final URL; redirects are not followed.

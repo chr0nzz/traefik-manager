@@ -4,11 +4,65 @@ set -e
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VENDOR="$REPO_ROOT/static/vendor"
 FETCH="$REPO_ROOT/scripts/fetch-asset.sh"   # verifies every download against vendor-assets.sha256
+PROGRAM="$REPO_ROOT/traefik-manager"
 cd "$REPO_ROOT"
 
+case "$#:${1:-}" in
+  0:) WANTED=yes ;;
+  1:--no-program) WANTED= ;;
+  *) echo "usage: $0 [--no-program]   --no-program: the page files only, for a program you build yourself" >&2; exit 2 ;;
+esac
+
+NEW=
 WORK="$(mktemp -d)"
-trap 'rm -rf "$WORK"' EXIT
+trap 'rm -rf "$WORK" ${NEW:+"$NEW"}' EXIT
 trap 'exit 1' HUP INT TERM
+
+refuse() {
+  echo "ERROR: $1" >&2
+  echo "       The program was not replaced. Do not restart Traefik Manager now: a running one goes on as before." >&2
+  echo "       Then run this again: bash $REPO_ROOT/scripts/setup-assets.sh" >&2
+  exit 1
+}
+
+fetch() {
+  curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --tlsv1.2 \
+       --retry 3 --retry-delay 2 --max-time 600 --max-filesize 268435456 -o "$2" "$1"
+}
+
+if [ -n "$WANTED" ]; then
+  VERSION="$(sed -n 's/^const App = "\([^"]*\)"$/\1/p' internal/version/version.go)"
+  printf '%s\n' "$VERSION" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?' || refuse "No version in internal/version/version.go."
+  case "$(uname -m)" in
+    x86_64|amd64)  NAME=traefik-manager-linux-amd64 ;;
+    aarch64|arm64) NAME=traefik-manager-linux-arm64 ;;
+    armv7*|armv8l) NAME=traefik-manager-linux-armv7 ;;
+    *) refuse "There is no program for $(uname -m), only for amd64, arm64 and armv7." ;;
+  esac
+  if [ -d "$PROGRAM" ] && [ ! -L "$PROGRAM" ]; then
+    refuse "$PROGRAM is a folder. Move it away."
+  fi
+  if [ -n "$(find "$REPO_ROOT" -prune -perm -0002)" ]; then
+    echo "WARNING: every user of this machine can change $REPO_ROOT. Run: chmod o-w $REPO_ROOT" >&2
+  fi
+  BASE="https://github.com/chr0nzz/traefik-manager/releases/download/v$VERSION"
+  fetch "$BASE/SHA256SUMS" "$WORK/SHA256SUMS" || refuse "Could not download the checksums of version $VERSION from $BASE."
+  EXPECTED="$(awk -v n="$NAME" '$2 == n || $2 == "*" n { print $1 }' "$WORK/SHA256SUMS")"
+  printf '%s\n' "$EXPECTED" | grep -Eqx '[0-9a-f]{64}' && [ "${#EXPECTED}" = 64 ] || refuse "Version $VERSION has no checksum for $NAME."
+  sum() { sha256sum < "$1" | cut -d' ' -f1; }
+  if [ -f "$PROGRAM" ] && [ ! -L "$PROGRAM" ] && [ "$(sum "$PROGRAM")" = "$EXPECTED" ]; then
+    chmod 755 "$PROGRAM"
+    echo "Traefik Manager $VERSION is there already."
+  else
+    echo "Downloading Traefik Manager $VERSION ($NAME)..."
+    NEW="$(mktemp "$REPO_ROOT/.traefik-manager.XXXXXX")"
+    fetch "$BASE/$NAME" "$NEW" || refuse "Could not download $BASE/$NAME."
+    [ "$(sum "$NEW")" = "$EXPECTED" ] || refuse "$NAME does not match its checksum, it is not used."
+    chmod 755 "$NEW"
+    IS="$("$NEW" --version)" || refuse "$NAME does not run on this machine."
+    [ "$IS" = "$VERSION" ] || refuse "$NAME says it is version $IS, not $VERSION."
+  fi
+fi
 
 mkdir -p "$VENDOR/monaco" "$VENDOR/fonts/inter" "$VENDOR/fonts/jetbrains-mono" "$VENDOR/phosphor" "$VENDOR/monaco-themes"
 
@@ -31,6 +85,12 @@ echo "Downloading Monaco Editor..."
 "$FETCH" --tar-xz "https://registry.npmjs.org/monaco-editor/-/monaco-editor-0.52.0.tgz" "$WORK"
 rm -rf "$VENDOR/monaco/vs"
 mv "$WORK/package/min/vs" "$VENDOR/monaco/vs"
+rm -rf "$WORK/package"
+
+echo "Downloading the API viewer..."
+"$FETCH" --tar-xz "https://registry.npmjs.org/@scalar/api-reference/-/api-reference-1.89.0.tgz" "$WORK"
+mkdir -p "$VENDOR/scalar"
+cp "$WORK/package/dist/browser/standalone.js" "$WORK/package/LICENSE" "$WORK/package/THIRD_PARTY_NOTICES" "$VENDOR/scalar/"
 rm -rf "$WORK/package"
 
 echo "Downloading Monaco themes..."
@@ -91,23 +151,16 @@ fi
   -o "$REPO_ROOT/static/css/tailwind.css" --minify
 
 if ! grep -q "\.flex{" "$REPO_ROOT/static/css/tailwind.css"; then
-  echo "ERROR: Tailwind build produced no utility classes - check that $REPO_ROOT/templates exists and is readable."
+  echo "ERROR: Tailwind build produced no utility classes - check that $REPO_ROOT/internal/pages/templates exists and is readable."
   exit 1
 fi
 
-PYBABEL=""
-if [ -x "$REPO_ROOT/venv/bin/pybabel" ]; then
-  PYBABEL="$REPO_ROOT/venv/bin/pybabel"
-elif command -v pybabel >/dev/null 2>&1; then
-  PYBABEL="pybabel"
+if [ -n "$NEW" ]; then
+  mv -fT "$NEW" "$PROGRAM"
+  NEW=
 fi
-if [ -d "$REPO_ROOT/locale" ]; then
-  if [ -n "$PYBABEL" ]; then
-    echo "Compiling translations..."
-    "$PYBABEL" compile -d "$REPO_ROOT/locale" -D messages || echo "WARNING: translations did not compile, the interface stays in English."
-  else
-    echo "WARNING: pybabel not found, the interface stays in English. Install requirements.txt and run this script again."
-  fi
+if [ -d "$REPO_ROOT/venv/bin" ] && [ ! -e "$REPO_ROOT/venv/bin/flask" ]; then
+  ln -sfn ../../traefik-manager "$REPO_ROOT/venv/bin/flask"
 fi
 
 echo "Done."

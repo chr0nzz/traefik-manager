@@ -1,0 +1,128 @@
+[
+  {
+    "name": "decisions no key",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions",
+    "as": "session",
+    "status": 503,
+    "type": "application/json",
+    "json": {
+      "error": "No bouncer API key or client certificate. CrowdSec only accepts a bouncer key or a TLS client certificate on /v1/decisions, the machine token is refused there"
+    }
+  },
+  {
+    "name": "search no key",
+    "method": "GET",
+    "path": "/api/crowdsec/decisions/search",
+    "as": "session",
+    "status": 503,
+    "type": "application/json",
+    "json": {
+      "error": "No bouncer API key or client certificate. CrowdSec only accepts a bouncer key or a TLS client certificate on /v1/decisions, the machine token is refused there"
+    }
+  },
+  {
+    "name": "alerts no key",
+    "method": "GET",
+    "path": "/api/crowdsec/alerts",
+    "as": "session",
+    "status": 503,
+    "type": "application/json",
+    "json": {
+      "error": "CrowdSec not configured"
+    }
+  },
+  {
+    "name": "summary no key",
+    "method": "GET",
+    "path": "/api/crowdsec/summary",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "alerts": {
+        "capped": false,
+        "error": "",
+        "limit": 500,
+        "ok": true,
+        "rows": [
+          {
+            "created_at": "2026-01-01T00:02:00Z",
+            "events_count": 3,
+            "id": 12,
+            "machine_id": "m1",
+            "scenario": "crowdsecurity/ssh-bf",
+            "source": {
+              "cn": "DE",
+              "ip": "203.0.113.99",
+              "scope": "Ip",
+              "value": "203.0.113.99"
+            },
+            "start_at": "2026-01-01T00:00:00Z",
+            "stop_at": "2026-01-01T00:02:00Z",
+            "uuid": "a-12"
+          },
+          {
+            "capacity": 10,
+            "created_at": "2026-01-01T00:01:00Z",
+            "events_count": 5,
+            "id": 11,
+            "leakspeed": "10s",
+            "machine_id": "m1",
+            "message": "probing",
+            "meta": [],
+            "scenario": "crowdsecurity/http-probing",
+            "scenario_version": "0.1",
+            "simulated": false,
+            "source": {
+              "cn": "US",
+              "ip": "198.51.100.7",
+              "scope": "Ip",
+              "value": "198.51.100.7"
+            },
+            "start_at": "2026-01-01T00:00:00Z",
+            "stop_at": "2026-01-01T00:01:00Z",
+            "uuid": "a-11"
+          }
+        ],
+        "status": 200
+      },
+      "decisions": {
+        "error": "No bouncer API key or client certificate. CrowdSec only accepts a bouncer key or a TLS client certificate on /v1/decisions, the machine token is refused there",
+        "ok": false,
+        "origins": {},
+        "own": 0,
+        "rows": [],
+        "rows_more": 0,
+        "stale": "",
+        "subscribed": 0,
+        "total": 0,
+        "types": {},
+        "wide": 0
+      },
+      "version": "2f5ea5ad4332efcb"
+    }
+  },
+  {
+    "name": "add no key",
+    "method": "POST",
+    "path": "/api/crowdsec/decisions",
+    "as": "session",
+    "status": 503,
+    "type": "application/json",
+    "json": {
+      "error": "CrowdSec not configured"
+    }
+  },
+  {
+    "name": "delete no key",
+    "method": "DELETE",
+    "path": "/api/crowdsec/decisions/101",
+    "as": "session",
+    "status": 503,
+    "type": "application/json",
+    "json": {
+      "error": "CrowdSec not configured"
+    }
+  }
+]

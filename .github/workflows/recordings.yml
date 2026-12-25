@@ -1,0 +1,54 @@
+name: Recordings
+
+on:
+  push:
+    branches:
+      - dev
+    paths:
+      - "contract/host-v1/**"
+      - "contract/recorder/**"
+      - "contract/tools/host_v1.py"
+      - "contract/tools/record.py"
+      - "contract/upgrade/fixtures/**"
+      - "internal/**/testdata/**"
+      - "internal/viewtest/harness.py"
+      - "internal/localetest/**"
+      - ".github/workflows/recordings.yml"
+  pull_request:
+    paths:
+      - "contract/host-v1/**"
+      - "contract/recorder/**"
+      - "contract/tools/host_v1.py"
+      - "contract/tools/record.py"
+      - "contract/upgrade/fixtures/**"
+      - "internal/**/testdata/**"
+      - "internal/viewtest/harness.py"
+      - "internal/localetest/**"
+      - ".github/workflows/recordings.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: recordings-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the packed v1 against its commit
+        run: |
+          python3 -I contract/tools/host_v1.py --check
+          python3 -I contract/tools/agent_v1.py --check
+
+      - name: Record v1 again and compare
+        run: python3 -I contract/tools/record.py --check --jobs 4

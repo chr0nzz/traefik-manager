@@ -33,6 +33,9 @@ needs_node = pytest.mark.skipif(not _node_ready(), reason='node and acorn are ne
                                 '(make i18n-tools)')
 
 
+needs_go = pytest.mark.skipif(not shutil.which('go') and not os.environ.get('CI'), reason='go is needed for the texts in Go files')
+
+
 def _po(tmp_path, body, header=DE_HEADER, identifier='de'):
     path = tmp_path / identifier / 'LC_MESSAGES' / 'messages.po'
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -203,39 +206,10 @@ def test_layout_rejects_unexpected_files_and_names(tmp_path):
     assert any('fr has no catalogue' in m for m in messages)
 
 
-@pytest.mark.parametrize('rel, line, fragment', [
-    ('core/x.py', 'msg = _(f"Hello {name}")', 'f-string'),
-    ('app.py', "msg = gettext('Hi {name}').format(name=user)", 'str.format'),
-    ('core/x.py', "html = Markup(_('Hi'))", 'Markup()'),
-    ('templates/x.html', "{{ _('Hi') | safe }}", '|safe'),
-    ('templates/x.html', '{% trans name=name|safe %}Hi {{ name }}{% endtrans %}', 'trans block'),
-    ('templates/x.html', '{% autoescape false %}x{% endautoescape %}', 'autoescape false'),
-])
-def test_code_rules(tmp_path, rel, line, fragment):
-    root = _tree(tmp_path, {rel: line + '\n'})
-    assert any(fragment in p.message for p in tmi18n.check_code(root))
-
-
-def test_code_rules_leave_normal_code_alone(tmp_path):
-    root = _tree(tmp_path, {
-        'core/x.py': "msg = _('Hello %(name)s', name=name)\nlabel = 'x'.format()\n",
-        'templates/x.html': "{{ _('Hi') }} {{ body | safe }}\n",
-    })
-    assert tmi18n.check_code(root) == []
-
-
-def test_builds_must_compile_without_fuzzy(tmp_path):
-    good = 'RUN pybabel compile -d locale -D messages\n'
-    assets = '"$PYBABEL" compile -d "$REPO_ROOT/locale" -D messages\n'
-    root = _tree(tmp_path, {'Dockerfile': 'FROM x\n', 'scripts/setup-assets.sh': assets})
-    assert any(p.where == 'Dockerfile' for p in tmi18n.check_dockerfile(root))
-    root = _tree(tmp_path, {'Dockerfile': good, 'scripts/setup-assets.sh': 'echo done\n'})
-    assert any('setup-assets' in p.where for p in tmi18n.check_dockerfile(root))
-    root = _tree(tmp_path, {'Dockerfile': good.replace('messages', 'messages --use-fuzzy'), 'scripts/setup-assets.sh': assets})
-    assert any('fuzzy' in p.message for p in tmi18n.check_dockerfile(root))
-    root = _tree(tmp_path, {'Dockerfile': good, 'scripts/setup-assets.sh': assets.replace('messages', 'messages -f')})
-    assert any('fuzzy' in p.message for p in tmi18n.check_dockerfile(root))
-    assert tmi18n.check_dockerfile(ROOT) == []
+def test_the_image_ships_the_catalogues(tmp_path):
+    root = _tree(tmp_path, {'Dockerfile': 'FROM x\nCOPY static ./static\n'})
+    assert any(p.where == 'Dockerfile' for p in tmi18n.check_builds(root))
+    assert tmi18n.check_builds(ROOT) == []
 
 
 def test_mo_files_are_never_committed():
@@ -286,7 +260,7 @@ def test_js_extractor_survives_what_broke_babel(tmp_path):
         label = tc('status', 'Down');
         const tpl = t(`Plain template`);
     ''')
-    result = _extract_js(tmp_path, {'static/js/a.js': js, 'templates/x.html': ''})
+    result = _extract_js(tmp_path, {'static/js/a.js': js, 'internal/pages/templates/x.html': ''})
     assert result['errors'] == []
     got = {(m['context'], m['msgid'], m['plural']) for m in result['messages']}
     assert got == {
@@ -308,35 +282,36 @@ def test_js_extractor_survives_what_broke_babel(tmp_path):
     ('t()', 'needs 1'),
 ])
 def test_js_extractor_rejects_dynamic_messages(tmp_path, call, fragment):
-    result = _extract_js(tmp_path, {'static/js/a.js': call + ';\n', 'templates/x.html': ''})
+    result = _extract_js(tmp_path, {'static/js/a.js': call + ';\n', 'internal/pages/templates/x.html': ''})
     assert any(fragment in e for e in result['errors']), result
 
 
 @needs_node
 def test_js_extractor_reads_inline_template_scripts(tmp_path):
     html = textwrap.dedent('''\
-        <script type="application/json" id="i18n-catalog">{{ i18n_catalog | tojson }}</script>
+        <script type="application/json" id="i18n-catalog">{{json $.I18NCatalog}}</script>
         <script src="/static/js/core.js"></script>
-        <p>{{ _('Not JS') }}</p>
+        <p>{{t "Not JS"}}</p>
         <script>
-            window.X = {{ prefs | tojson }};
-            var theme = '{{ default_theme }}' || 'dark';
-            {% if auth_enabled %}var on = true;{% endif %}
+            window.X = {{json $.Prefs}};
+            var theme = '{{$.DefaultTheme}}' || 'dark';
+            {{if $.AuthEnabled}}var on = {{if $.X}}true{{else}}false{{end}};{{end}}
             alert(t('Inline message'));
         </script>
     ''')
-    result = _extract_js(tmp_path, {'static/js/.keep.js': '', 'templates/page.html': html})
+    result = _extract_js(tmp_path, {'static/js/.keep.js': '', 'internal/pages/templates/page.html': html})
     assert result['errors'] == []
-    assert [(m['msgid'], m['location']) for m in result['messages']] == [('Inline message', 'templates/page.html:8')]
+    assert [(m['msgid'], m['location']) for m in result['messages']] == [('Inline message', 'internal/pages/templates/page.html:8')]
 
 
 @needs_node
 def test_js_extractor_reports_unparseable_files(tmp_path):
-    result = _extract_js(tmp_path, {'static/js/a.js': 'function (\n', 'templates/x.html': ''})
+    result = _extract_js(tmp_path, {'static/js/a.js': 'function (\n', 'internal/pages/templates/x.html': ''})
     assert any('cannot parse' in e for e in result['errors'])
 
 
 @needs_node
+@needs_go
 def test_repository_catalogues_pass_every_check():
     problems = tmi18n.check_all(require_tools=bool(os.environ.get('CI')))
     assert problems == [], '\n'.join(str(p) for p in problems)
@@ -433,6 +408,9 @@ def test_ci_runs_the_translation_checks():
     steps = ' '.join(str(s.get('run', '')) for s in jobs['pytest']['steps'])
     assert 'acorn@8.18.0' in steps and '--ignore-scripts' in steps
     assert 'scripts/i18n/check.py --require-tools' in steps
+    names = [str(s.get('uses', '')) + str(s.get('run', '')) for s in jobs['pytest']['steps']]
+    assert next(i for i, n in enumerate(names) if 'actions/setup-go@' in n) < next(
+        i for i, n in enumerate(names) if 'scripts/i18n/check.py' in n)
     scope = jobs['weblate-scope']
     assert 'weblate' in scope['if']
     scope_run = ' '.join(str(s.get('run', '')) for s in scope['steps'])
@@ -476,32 +454,12 @@ def test_normalising_a_catalogue_is_skipped_without_the_template(tmp_path):
     assert open(path, encoding='utf-8').read() == DE_HEADER
 
 
-def test_the_language_picker_pairs_a_language_with_a_flag_region():
-    from core import i18n as i18n_mod
-    assert i18n_mod.region_for('de') == 'DE' and i18n_mod.region_for('fr') == 'FR'
-    assert i18n_mod.region_for('zh-Hans') == 'CN' and i18n_mod.region_for('zh-Hant') == 'TW', \
-        'a script subtag decides the flag when the tag names no region'
-    assert i18n_mod.region_for('pt-BR') == 'BR', 'an explicit region wins over the language default'
-    assert i18n_mod.region_for('en') == 'CA', 'the source strings are Canadian English'
-    assert i18n_mod.region_for('en-GB') == 'GB' and i18n_mod.region_for('en-US') == 'US'
-    assert i18n_mod.region_for('ar') == '', 'a language spanning many countries takes the globe too'
-    assert i18n_mod.region_for('xx') == '', 'an unknown language must not invent a flag'
-
-
-def test_the_flag_filter_only_builds_flags_from_real_region_codes():
-    from core import i18n as i18n_mod
-    assert i18n_mod.flag_emoji('DE') == '\U0001F1E9\U0001F1EA'
-    assert i18n_mod.flag_emoji('de') == '\U0001F1E9\U0001F1EA', 'case must not matter'
-    for junk in ('', 'D', 'DEU', '12', None, 'D1'):
-        assert i18n_mod.flag_emoji(junk) == '', 'junk must render nothing, not a broken glyph: %r' % (junk,)
-
-
 def test_the_picker_shows_a_flag_or_a_globe_and_keeps_the_code_for_screen_readers():
-    with open(os.path.join(ROOT, 'templates', 'sections', 'navbar.html'), encoding='utf-8') as fh:
+    with open(os.path.join(ROOT, 'internal', 'pages', 'templates', 'sections', 'navbar.html'), encoding='utf-8') as fh:
         navbar = fh.read()
-    assert "{{ html_lang_region | flag }}" in navbar and "ph-globe" in navbar
-    assert "{{ lang.region | flag }}" in navbar, 'every row in the menu needs its flag'
-    assert 'class="sr-only" translate="no">{{ html_lang_code }}' in navbar, \
+    assert "{{flag $.HTMLLangRegion}}" in navbar and "ph-globe" in navbar
+    assert "{{flag $lang.Region}}" in navbar, 'every row in the menu needs its flag'
+    assert 'class="sr-only" translate="no">{{$.HTMLLangCode}}' in navbar, \
         'the flag alone is not a label, the code stays for screen readers'
 
 
@@ -610,3 +568,48 @@ def test_a_missing_spelling_in_an_english_catalogue_fails_the_check(tmp_path):
     assert messages == ['1 strings are missing their en_GB spelling; run make i18n-extract']
     de = _po(tmp_path, _entry('Save', 'Speichern') + _entry('Optimize', '') + _entry('Visualize', ''))
     assert tmi18n.check_catalogue(de, 'de', template) == [], 'other languages may leave strings for translators'
+
+
+def _found(*messages, errors=()):
+    return {'errors': list(errors), 'messages': [
+        {'context': c, 'msgid': i, 'plural': p, 'location': f'internal/a/a.go:{n}'} for n, (c, i, p) in enumerate(messages, 1)]}
+
+
+def _template_with(monkeypatch, tmp_path, go, js=()):
+    monkeypatch.setattr(tmi18n, 'run_go_extractor', lambda root: go)
+    monkeypatch.setattr(tmi18n, 'run_js_extractor', lambda root: _found(*js))
+    root = _tree(tmp_path, {'internal/version/version.go': 'package version\n\nconst App = "1.0.0"\n'})
+    return tmi18n.build_template(root)
+
+
+def test_texts_in_go_join_the_template_without_the_browser_mark(monkeypatch, tmp_path):
+    go = _found((None, 'Shared', None), (None, 'Only Go', None), ('menu', 'Save', None), (None, '%(num)d row', '%(num)d rows'),
+                (None, 'In JS too', None), errors=['internal/a/a.go:9: the text is not a constant'])
+    catalog, problems = _template_with(monkeypatch, tmp_path, go, js=[(None, 'In JS too', None)])
+    assert catalog.version == '1.0'
+    assert tmi18n.message_set(catalog) == {
+        (None, 'Shared', None, False), (None, 'Only Go', None, False), ('menu', 'Save', None, False),
+        (None, '%(num)d row', '%(num)d rows', False), (None, 'In JS too', None, True)}
+    assert [str(p) for p in problems] == ['internal/a/a.go:9: the text is not a constant']
+
+
+def test_a_go_text_with_another_plural_is_a_problem(monkeypatch, tmp_path):
+    _, problems = _template_with(monkeypatch, tmp_path, _found((None, 'Shared', 'Shares')), js=[(None, 'Shared', None)])
+    assert 'both with and without the plural' in str(problems[0])
+
+
+@needs_go
+def test_the_go_extractor_reads_the_repository():
+    found = tmi18n.run_go_extractor()
+    assert found['errors'] == []
+    texts = {(m['context'], m['msgid']) for m in found['messages']}
+    assert {(None, 'Agent not found'), ('notification category', 'Config'), ('agent event', 'git backup'), ('check failure', 'connection timed out'),
+            (None, 'Follow system'), ('tooltip', 'Navigation'), (None, 'A provider named %(name)s already exists'), (None, 'The request ended before it was done, so nothing was saved.')} <= texts
+    assert len(texts) > 1500
+
+
+def test_the_go_extractor_reports_code_that_does_not_build(tmp_path):
+    if not shutil.which('go'):
+        pytest.skip('go is not installed')
+    with pytest.raises(RuntimeError, match='Go extraction failed'):
+        tmi18n.run_go_extractor(_tree(tmp_path, {'internal/a/a.go': 'package a\n'}))

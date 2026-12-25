@@ -1,0 +1,826 @@
+[
+ {
+  "at": 512,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "ranges",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "[{\"duration\":\"3h59m30.5s\",\"id\":41,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":42,\"origin\":\"cscli\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":43,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"2001:db8::/32\"},{\"duration\":\"3h59m30.5s\",\"id\":44,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"198.51.100.7/32\"},{\"duration\":\"3h59m30.5s\",\"id\":45,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"198.51.100.7\"},{\"duration\":\"3h59m30.5s\",\"id\":46,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Country\",\"type\":\"ban\",\"value\":\"DE\"},{\"duration\":\"3h59m30.5s\",\"id\":47,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"not/24\"},{\"duration\":\"3h59m30.5s\",\"id\":48,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"ip\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":49,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"010.0.0.0/8\"},{\"duration\":\"3h59m30.5s\",\"id\":50,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"fe80::%eth0/64\"},{\"duration\":\"3h59m30.5s\",\"id\":51,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.0/255.0.0.0\"},{\"duration\":\"3h59m30.5s\",\"id\":52,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.9/08\"},{\"duration\":\"3h59m30.5s\",\"id\":53,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"0.0.0.0/0\"},{\"duration\":\"3h59m30.5s\",\"id\":54,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.9/33\"},{\"duration\":\"3h59m30.5s\",\"id\":55,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.\\u0669/8\"},{\"duration\":\"3h59m30.5s\",\"id\":56,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":5},{\"duration\":\"3h59m30.5s\",\"id\":57,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"10.0.0.9/8\"}]\n"
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 513,
+  "is": {
+   "caller": "german",
+   "path": "/api/crowdsec/decisions",
+   "request": "ranges",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "[{\"duration\":\"3h59m30.5s\",\"id\":41,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":42,\"origin\":\"cscli\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":43,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"2001:db8::/32\"},{\"duration\":\"3h59m30.5s\",\"id\":44,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"198.51.100.7/32\"},{\"duration\":\"3h59m30.5s\",\"id\":45,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"198.51.100.7\"},{\"duration\":\"3h59m30.5s\",\"id\":46,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Country\",\"type\":\"ban\",\"value\":\"DE\"},{\"duration\":\"3h59m30.5s\",\"id\":47,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"not/24\"},{\"duration\":\"3h59m30.5s\",\"id\":48,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"ip\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":49,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"010.0.0.0/8\"},{\"duration\":\"3h59m30.5s\",\"id\":50,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"fe80::%eth0/64\"},{\"duration\":\"3h59m30.5s\",\"id\":51,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.0/255.0.0.0\"},{\"duration\":\"3h59m30.5s\",\"id\":52,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.9/08\"},{\"duration\":\"3h59m30.5s\",\"id\":53,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"0.0.0.0/0\"},{\"duration\":\"3h59m30.5s\",\"id\":54,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.9/33\"},{\"duration\":\"3h59m30.5s\",\"id\":55,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.\\u0669/8\"},{\"duration\":\"3h59m30.5s\",\"id\":56,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":5},{\"duration\":\"3h59m30.5s\",\"id\":57,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"10.0.0.9/8\"}]\n"
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 514,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "ranges-walk",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "[{\"duration\":\"3h59m30.5s\",\"id\":41,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":42,\"origin\":\"cscli\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":43,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"2001:db8::/32\"},{\"duration\":\"3h59m30.5s\",\"id\":44,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"198.51.100.7/32\"},{\"duration\":\"3h59m30.5s\",\"id\":45,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"198.51.100.7\"},{\"duration\":\"3h59m30.5s\",\"id\":46,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Country\",\"type\":\"ban\",\"value\":\"DE\"},{\"duration\":\"3h59m30.5s\",\"id\":47,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"not/24\"},{\"duration\":\"3h59m30.5s\",\"id\":48,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"ip\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":49,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"010.0.0.0/8\"},{\"duration\":\"3h59m30.5s\",\"id\":50,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"fe80::%eth0/64\"},{\"duration\":\"3h59m30.5s\",\"id\":51,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.0/255.0.0.0\"},{\"duration\":\"3h59m30.5s\",\"id\":52,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.9/08\"},{\"duration\":\"3h59m30.5s\",\"id\":53,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"0.0.0.0/0\"},{\"duration\":\"3h59m30.5s\",\"id\":54,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.9/33\"},{\"duration\":\"3h59m30.5s\",\"id\":55,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.\\u0669/8\"},{\"duration\":\"3h59m30.5s\",\"id\":56,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":5},{\"duration\":\"3h59m30.5s\",\"id\":57,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"10.0.0.9/8\"}]\n"
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 515,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/summary",
+   "request": "ranges",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"alerts\":{\"capped\":false,\"error\":\"\",\"limit\":500,\"ok\":true,\"rows\":[{\"created_at\":\"2025-12-18T10:00:00Z\",\"events_count\":5,\"handled\":true,\"id\":63,\"message\":\"alert 63\",\"scenario\":\"crowdsecurity/http-probing\",\"source\":{\"as_name\":\"Net \\u00fc\",\"cn\":\"DE\",\"ip\":\"2001:db8::/32\",\"scope\":\"Range\",\"value\":\"2001:db8::/32\"},\"start_at\":\"2025-12-18T10:00:00Z\",\"uuid\":\"u63\"},{\"created_at\":\"2025-12-18T10:00:00Z\",\"events_count\":5,\"handled\":true,\"id\":62,\"message\":\"alert 62\",\"scenario\":\"crowdsecurity/http-probing\",\"source\":{\"as_name\":\"Net \\u00fc\",\"cn\":\"DE\",\"ip\":\"198.51.100.7\",\"scope\":\"Ip\",\"value\":\"198.51.100.7\"},\"start_at\":\"2025-12-18T10:00:00Z\",\"uuid\":\"u62\"},{\"created_at\":\"2025-12-18T10:00:00Z\",\"events_count\":5,\"handled\":true,\"id\":61,\"message\":\"alert 61\",\"scenario\":\"crowdsecurity/http-probing\",\"source\":{\"as_name\":\"Net \\u00fc\",\"cn\":\"DE\",\"ip\":\"198.51.100.0/24\",\"scope\":\"Range\",\"value\":\"198.51.100.0/24\"},\"start_at\":\"2025-12-18T10:00:00Z\",\"uuid\":\"u61\"}],\"status\":200},\"decisions\":{\"error\":\"\",\"ok\":true,\"origins\":{\"crowdsec\":12,\"cscli\":1,\"manual\":4},\"own\":17,\"rows\":[{\"duration\":\"3h59m30.5s\",\"id\":45,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"198.51.100.7\"},{\"duration\":\"3h59m30.5s\",\"id\":44,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"198.51.100.7/32\"},{\"duration\":\"3h59m30.5s\",\"id\":43,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"2001:db8::/32\"},{\"duration\":\"3h59m30.5s\",\"id\":42,\"origin\":\"cscli\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":41,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"}],\"rows_more\":0,\"stale\":\"\",\"subscribed\":0,\"total\":17,\"types\":{\"ban\":17},\"wide\":7},\"version\":\"7fc86e5dfeda64fa\"}\n"
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 516,
+  "is": {
+   "caller": "german",
+   "path": "/api/crowdsec/summary",
+   "request": "ranges",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"alerts\":{\"capped\":false,\"error\":\"\",\"limit\":500,\"ok\":true,\"rows\":[{\"created_at\":\"2025-12-18T10:00:00Z\",\"events_count\":5,\"handled\":true,\"id\":63,\"message\":\"alert 63\",\"scenario\":\"crowdsecurity/http-probing\",\"source\":{\"as_name\":\"Net \\u00fc\",\"cn\":\"DE\",\"ip\":\"2001:db8::/32\",\"scope\":\"Range\",\"value\":\"2001:db8::/32\"},\"start_at\":\"2025-12-18T10:00:00Z\",\"uuid\":\"u63\"},{\"created_at\":\"2025-12-18T10:00:00Z\",\"events_count\":5,\"handled\":true,\"id\":62,\"message\":\"alert 62\",\"scenario\":\"crowdsecurity/http-probing\",\"source\":{\"as_name\":\"Net \\u00fc\",\"cn\":\"DE\",\"ip\":\"198.51.100.7\",\"scope\":\"Ip\",\"value\":\"198.51.100.7\"},\"start_at\":\"2025-12-18T10:00:00Z\",\"uuid\":\"u62\"},{\"created_at\":\"2025-12-18T10:00:00Z\",\"events_count\":5,\"handled\":true,\"id\":61,\"message\":\"alert 61\",\"scenario\":\"crowdsecurity/http-probing\",\"source\":{\"as_name\":\"Net \\u00fc\",\"cn\":\"DE\",\"ip\":\"198.51.100.0/24\",\"scope\":\"Range\",\"value\":\"198.51.100.0/24\"},\"start_at\":\"2025-12-18T10:00:00Z\",\"uuid\":\"u61\"}],\"status\":200},\"decisions\":{\"error\":\"\",\"ok\":true,\"origins\":{\"crowdsec\":12,\"cscli\":1,\"manual\":4},\"own\":17,\"rows\":[{\"duration\":\"3h59m30.5s\",\"id\":45,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"198.51.100.7\"},{\"duration\":\"3h59m30.5s\",\"id\":44,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"198.51.100.7/32\"},{\"duration\":\"3h59m30.5s\",\"id\":43,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"2001:db8::/32\"},{\"duration\":\"3h59m30.5s\",\"id\":42,\"origin\":\"cscli\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":41,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"}],\"rows_more\":0,\"stale\":\"\",\"subscribed\":0,\"total\":17,\"types\":{\"ban\":17},\"wide\":7},\"version\":\"7fc86e5dfeda64fa\"}\n"
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 517,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/summary",
+   "request": "ranges-walk",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"alerts\":{\"capped\":false,\"error\":\"\",\"limit\":500,\"ok\":true,\"rows\":[{\"created_at\":\"2025-12-18T10:00:00Z\",\"events_count\":5,\"handled\":true,\"id\":63,\"message\":\"alert 63\",\"scenario\":\"crowdsecurity/http-probing\",\"source\":{\"as_name\":\"Net \\u00fc\",\"cn\":\"DE\",\"ip\":\"2001:db8::/32\",\"scope\":\"Range\",\"value\":\"2001:db8::/32\"},\"start_at\":\"2025-12-18T10:00:00Z\",\"uuid\":\"u63\"},{\"created_at\":\"2025-12-18T10:00:00Z\",\"events_count\":5,\"handled\":true,\"id\":62,\"message\":\"alert 62\",\"scenario\":\"crowdsecurity/http-probing\",\"source\":{\"as_name\":\"Net \\u00fc\",\"cn\":\"DE\",\"ip\":\"198.51.100.7\",\"scope\":\"Ip\",\"value\":\"198.51.100.7\"},\"start_at\":\"2025-12-18T10:00:00Z\",\"uuid\":\"u62\"},{\"created_at\":\"2025-12-18T10:00:00Z\",\"events_count\":5,\"handled\":true,\"id\":61,\"message\":\"alert 61\",\"scenario\":\"crowdsecurity/http-probing\",\"source\":{\"as_name\":\"Net \\u00fc\",\"cn\":\"DE\",\"ip\":\"198.51.100.0/24\",\"scope\":\"Range\",\"value\":\"198.51.100.0/24\"},\"start_at\":\"2025-12-18T10:00:00Z\",\"uuid\":\"u61\"}],\"status\":200},\"decisions\":{\"error\":\"\",\"ok\":true,\"origins\":{\"crowdsec\":12,\"cscli\":1,\"manual\":4},\"own\":17,\"rows\":[{\"duration\":\"3h59m30.5s\",\"id\":45,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"198.51.100.7\"},{\"duration\":\"3h59m30.5s\",\"id\":44,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"198.51.100.7/32\"},{\"duration\":\"3h59m30.5s\",\"id\":43,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"2001:db8::/32\"},{\"duration\":\"3h59m30.5s\",\"id\":42,\"origin\":\"cscli\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":41,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"}],\"rows_more\":0,\"stale\":\"\",\"subscribed\":0,\"total\":17,\"types\":{\"ban\":17},\"wide\":7},\"version\":\"7fc86e5dfeda64fa\"}\n"
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 518,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/alerts",
+   "request": "ranges",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "[{\"created_at\":\"2025-12-18T10:00:00Z\",\"decisions\":5,\"events\":[{\"meta\":[]}],\"events_count\":5,\"id\":63,\"labels\":null,\"message\":\"alert 63\",\"scenario\":\"crowdsecurity/http-probing\",\"source\":{\"as_name\":\"Net \\u00fc\",\"cn\":\"DE\",\"ip\":\"2001:db8::/32\",\"scope\":\"Range\",\"value\":\"2001:db8::/32\"},\"start_at\":\"2025-12-18T10:00:00Z\",\"uuid\":\"u63\"},{\"created_at\":\"2025-12-18T10:00:00Z\",\"decisions\":[],\"events\":[{\"meta\":[]}],\"events_count\":5,\"id\":62,\"labels\":null,\"message\":\"alert 62\",\"scenario\":\"crowdsecurity/http-probing\",\"source\":{\"as_name\":\"Net \\u00fc\",\"cn\":\"DE\",\"ip\":\"198.51.100.7\",\"scope\":\"Ip\",\"value\":\"198.51.100.7\"},\"start_at\":\"2025-12-18T10:00:00Z\",\"uuid\":\"u62\"},{\"created_at\":\"2025-12-18T10:00:00Z\",\"decisions\":[{\"duration\":\"3h59m30.5s\",\"id\":41,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},\"x\"],\"events\":[{\"meta\":[]}],\"events_count\":5,\"id\":61,\"labels\":null,\"message\":\"alert 61\",\"scenario\":\"crowdsecurity/http-probing\",\"source\":{\"as_name\":\"Net \\u00fc\",\"cn\":\"DE\",\"ip\":\"198.51.100.0/24\",\"scope\":\"Range\",\"value\":\"198.51.100.0/24\"},\"start_at\":\"2025-12-18T10:00:00Z\",\"uuid\":\"u61\"}]\n"
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 519,
+  "is": {
+   "caller": "german",
+   "path": "/api/crowdsec/alerts",
+   "request": "ranges",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "[{\"created_at\":\"2025-12-18T10:00:00Z\",\"decisions\":5,\"events\":[{\"meta\":[]}],\"events_count\":5,\"id\":63,\"labels\":null,\"message\":\"alert 63\",\"scenario\":\"crowdsecurity/http-probing\",\"source\":{\"as_name\":\"Net \\u00fc\",\"cn\":\"DE\",\"ip\":\"2001:db8::/32\",\"scope\":\"Range\",\"value\":\"2001:db8::/32\"},\"start_at\":\"2025-12-18T10:00:00Z\",\"uuid\":\"u63\"},{\"created_at\":\"2025-12-18T10:00:00Z\",\"decisions\":[],\"events\":[{\"meta\":[]}],\"events_count\":5,\"id\":62,\"labels\":null,\"message\":\"alert 62\",\"scenario\":\"crowdsecurity/http-probing\",\"source\":{\"as_name\":\"Net \\u00fc\",\"cn\":\"DE\",\"ip\":\"198.51.100.7\",\"scope\":\"Ip\",\"value\":\"198.51.100.7\"},\"start_at\":\"2025-12-18T10:00:00Z\",\"uuid\":\"u62\"},{\"created_at\":\"2025-12-18T10:00:00Z\",\"decisions\":[{\"duration\":\"3h59m30.5s\",\"id\":41,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},\"x\"],\"events\":[{\"meta\":[]}],\"events_count\":5,\"id\":61,\"labels\":null,\"message\":\"alert 61\",\"scenario\":\"crowdsecurity/http-probing\",\"source\":{\"as_name\":\"Net \\u00fc\",\"cn\":\"DE\",\"ip\":\"198.51.100.0/24\",\"scope\":\"Range\",\"value\":\"198.51.100.0/24\"},\"start_at\":\"2025-12-18T10:00:00Z\",\"uuid\":\"u61\"}]\n"
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 520,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/alerts",
+   "request": "ranges-walk",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "[{\"created_at\":\"2025-12-18T10:00:00Z\",\"decisions\":5,\"events\":[{\"meta\":[]}],\"events_count\":5,\"id\":63,\"labels\":null,\"message\":\"alert 63\",\"scenario\":\"crowdsecurity/http-probing\",\"source\":{\"as_name\":\"Net \\u00fc\",\"cn\":\"DE\",\"ip\":\"2001:db8::/32\",\"scope\":\"Range\",\"value\":\"2001:db8::/32\"},\"start_at\":\"2025-12-18T10:00:00Z\",\"uuid\":\"u63\"},{\"created_at\":\"2025-12-18T10:00:00Z\",\"decisions\":[],\"events\":[{\"meta\":[]}],\"events_count\":5,\"id\":62,\"labels\":null,\"message\":\"alert 62\",\"scenario\":\"crowdsecurity/http-probing\",\"source\":{\"as_name\":\"Net \\u00fc\",\"cn\":\"DE\",\"ip\":\"198.51.100.7\",\"scope\":\"Ip\",\"value\":\"198.51.100.7\"},\"start_at\":\"2025-12-18T10:00:00Z\",\"uuid\":\"u62\"},{\"created_at\":\"2025-12-18T10:00:00Z\",\"decisions\":[{\"duration\":\"3h59m30.5s\",\"id\":41,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},\"x\"],\"events\":[{\"meta\":[]}],\"events_count\":5,\"id\":61,\"labels\":null,\"message\":\"alert 61\",\"scenario\":\"crowdsecurity/http-probing\",\"source\":{\"as_name\":\"Net \\u00fc\",\"cn\":\"DE\",\"ip\":\"198.51.100.0/24\",\"scope\":\"Range\",\"value\":\"198.51.100.0/24\"},\"start_at\":\"2025-12-18T10:00:00Z\",\"uuid\":\"u61\"}]\n"
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 521,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions/search?q=range",
+   "request": "ranges",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"facet_totals\":{\"origin\":5,\"type\":5},\"page\":1,\"pages\":1,\"per\":20,\"rows\":[{\"duration\":\"3h59m30.5s\",\"id\":57,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"10.0.0.9/8\"},{\"duration\":\"3h59m30.5s\",\"id\":53,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"0.0.0.0/0\"},{\"duration\":\"3h59m30.5s\",\"id\":43,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"2001:db8::/32\"},{\"duration\":\"3h59m30.5s\",\"id\":42,\"origin\":\"cscli\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":41,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"}],\"total\":5}\n"
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 522,
+  "is": {
+   "caller": "german",
+   "path": "/api/crowdsec/decisions/search?q=range",
+   "request": "ranges",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"facet_totals\":{\"origin\":5,\"type\":5},\"page\":1,\"pages\":1,\"per\":20,\"rows\":[{\"duration\":\"3h59m30.5s\",\"id\":57,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"10.0.0.9/8\"},{\"duration\":\"3h59m30.5s\",\"id\":53,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"0.0.0.0/0\"},{\"duration\":\"3h59m30.5s\",\"id\":43,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"2001:db8::/32\"},{\"duration\":\"3h59m30.5s\",\"id\":42,\"origin\":\"cscli\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":41,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"}],\"total\":5}\n"
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 523,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions/search?q=range",
+   "request": "ranges-walk",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"facet_totals\":{\"origin\":5,\"type\":5},\"page\":1,\"pages\":1,\"per\":20,\"rows\":[{\"duration\":\"3h59m30.5s\",\"id\":57,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"10.0.0.9/8\"},{\"duration\":\"3h59m30.5s\",\"id\":53,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"0.0.0.0/0\"},{\"duration\":\"3h59m30.5s\",\"id\":43,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"2001:db8::/32\"},{\"duration\":\"3h59m30.5s\",\"id\":42,\"origin\":\"cscli\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":41,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"}],\"total\":5}\n"
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 524,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions/search?q=ip",
+   "request": "ranges",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"facet_totals\":{\"origin\":11,\"type\":11},\"page\":1,\"pages\":1,\"per\":20,\"rows\":[{\"duration\":\"3h59m30.5s\",\"id\":56,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":5},{\"duration\":\"3h59m30.5s\",\"id\":55,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.\\u0669/8\"},{\"duration\":\"3h59m30.5s\",\"id\":54,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.9/33\"},{\"duration\":\"3h59m30.5s\",\"id\":52,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.9/08\"},{\"duration\":\"3h59m30.5s\",\"id\":51,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.0/255.0.0.0\"},{\"duration\":\"3h59m30.5s\",\"id\":50,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"fe80::%eth0/64\"},{\"duration\":\"3h59m30.5s\",\"id\":49,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"010.0.0.0/8\"},{\"duration\":\"3h59m30.5s\",\"id\":48,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"ip\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":47,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"not/24\"},{\"duration\":\"3h59m30.5s\",\"id\":45,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"198.51.100.7\"},{\"duration\":\"3h59m30.5s\",\"id\":44,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"198.51.100.7/32\"}],\"total\":11}\n"
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 525,
+  "is": {
+   "caller": "german",
+   "path": "/api/crowdsec/decisions/search?q=ip",
+   "request": "ranges",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"facet_totals\":{\"origin\":11,\"type\":11},\"page\":1,\"pages\":1,\"per\":20,\"rows\":[{\"duration\":\"3h59m30.5s\",\"id\":56,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":5},{\"duration\":\"3h59m30.5s\",\"id\":55,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.\\u0669/8\"},{\"duration\":\"3h59m30.5s\",\"id\":54,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.9/33\"},{\"duration\":\"3h59m30.5s\",\"id\":52,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.9/08\"},{\"duration\":\"3h59m30.5s\",\"id\":51,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.0/255.0.0.0\"},{\"duration\":\"3h59m30.5s\",\"id\":50,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"fe80::%eth0/64\"},{\"duration\":\"3h59m30.5s\",\"id\":49,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"010.0.0.0/8\"},{\"duration\":\"3h59m30.5s\",\"id\":48,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"ip\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":47,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"not/24\"},{\"duration\":\"3h59m30.5s\",\"id\":45,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"198.51.100.7\"},{\"duration\":\"3h59m30.5s\",\"id\":44,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"198.51.100.7/32\"}],\"total\":11}\n"
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 526,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions/search?q=ip",
+   "request": "ranges-walk",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"facet_totals\":{\"origin\":11,\"type\":11},\"page\":1,\"pages\":1,\"per\":20,\"rows\":[{\"duration\":\"3h59m30.5s\",\"id\":56,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":5},{\"duration\":\"3h59m30.5s\",\"id\":55,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.\\u0669/8\"},{\"duration\":\"3h59m30.5s\",\"id\":54,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.9/33\"},{\"duration\":\"3h59m30.5s\",\"id\":52,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.9/08\"},{\"duration\":\"3h59m30.5s\",\"id\":51,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"10.0.0.0/255.0.0.0\"},{\"duration\":\"3h59m30.5s\",\"id\":50,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"fe80::%eth0/64\"},{\"duration\":\"3h59m30.5s\",\"id\":49,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"010.0.0.0/8\"},{\"duration\":\"3h59m30.5s\",\"id\":48,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"ip\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":47,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"not/24\"},{\"duration\":\"3h59m30.5s\",\"id\":45,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"198.51.100.7\"},{\"duration\":\"3h59m30.5s\",\"id\":44,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Ip\",\"type\":\"ban\",\"value\":\"198.51.100.7/32\"}],\"total\":11}\n"
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 527,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions/search?ip=198.51.100.0/24",
+   "request": "ranges",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"facet_totals\":{\"origin\":17,\"type\":17},\"page\":1,\"pages\":1,\"per\":20,\"rows\":[{\"duration\":\"3h59m30.5s\",\"id\":48,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"ip\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":42,\"origin\":\"cscli\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":41,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"}],\"total\":3}\n"
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 528,
+  "is": {
+   "caller": "german",
+   "path": "/api/crowdsec/decisions/search?ip=198.51.100.0/24",
+   "request": "ranges",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"facet_totals\":{\"origin\":17,\"type\":17},\"page\":1,\"pages\":1,\"per\":20,\"rows\":[{\"duration\":\"3h59m30.5s\",\"id\":48,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"ip\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":42,\"origin\":\"cscli\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":41,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"}],\"total\":3}\n"
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 529,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions/search?ip=198.51.100.0/24",
+   "request": "ranges-walk",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"facet_totals\":{\"origin\":17,\"type\":17},\"page\":1,\"pages\":1,\"per\":20,\"rows\":[{\"duration\":\"3h59m30.5s\",\"id\":48,\"origin\":\"crowdsec\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"ip\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":42,\"origin\":\"cscli\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"},{\"duration\":\"3h59m30.5s\",\"id\":41,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"}],\"total\":3}\n"
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 530,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions/search?origin=byhand&per=2&page=2",
+   "request": "ranges",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"facet_totals\":{\"origin\":5,\"type\":17},\"page\":2,\"pages\":3,\"per\":2,\"rows\":[{\"duration\":\"3h59m30.5s\",\"id\":43,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"2001:db8::/32\"},{\"duration\":\"3h59m30.5s\",\"id\":42,\"origin\":\"cscli\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"}],\"total\":5}\n"
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 531,
+  "is": {
+   "caller": "german",
+   "path": "/api/crowdsec/decisions/search?origin=byhand&per=2&page=2",
+   "request": "ranges",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"facet_totals\":{\"origin\":5,\"type\":17},\"page\":2,\"pages\":3,\"per\":2,\"rows\":[{\"duration\":\"3h59m30.5s\",\"id\":43,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"2001:db8::/32\"},{\"duration\":\"3h59m30.5s\",\"id\":42,\"origin\":\"cscli\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"}],\"total\":5}\n"
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 532,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions/search?origin=byhand&per=2&page=2",
+   "request": "ranges-walk",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"facet_totals\":{\"origin\":5,\"type\":17},\"page\":2,\"pages\":3,\"per\":2,\"rows\":[{\"duration\":\"3h59m30.5s\",\"id\":43,\"origin\":\"manual\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"2001:db8::/32\"},{\"duration\":\"3h59m30.5s\",\"id\":42,\"origin\":\"cscli\",\"scenario\":\"crowdsecurity/ssh-bf\",\"scope\":\"Range\",\"type\":\"ban\",\"value\":\"198.51.100.0/24\"}],\"total\":5}\n"
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 1478,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-bypass",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "sent": [
+    {
+     "body": "[{\"capacity\": 0, \"decisions\": [{\"duration\": \"24h\", \"origin\": \"manual\", \"scenario\": \"manual ban from Traefik Manager\", \"scope\": \"Range\", \"type\": \"bypass\", \"value\": \"198.51.100.0/24\", \"simulated\": false}], \"events\": [], \"events_count\": 1, \"labels\": null, \"leakspeed\": \"0\", \"message\": \"manual ban from Traefik Manager\", \"scenario\": \"manual ban from Traefik Manager\", \"scenario_hash\": \"\", \"scenario_version\": \"\", \"simulated\": false, \"source\": {\"ip\": \"198.51.100.0/24\", \"scope\": \"Range\", \"value\": \"198.51.100.0/24\"}, \"start_at\": \"2025-12-18T23:20:00Z\", \"stop_at\": \"2025-12-18T23:20:00Z\"}]",
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Api-Key": "bouncer"
+     },
+     "method": "POST",
+     "timeout": 20,
+     "url": "http://cs.test:8080/v1/alerts",
+     "verify": true
+    }
+   ]
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 1479,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-range-6",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "sent": [
+    {
+     "body": "[{\"capacity\": 0, \"decisions\": [{\"duration\": \"24h\", \"origin\": \"manual\", \"scenario\": \"manual ban from Traefik Manager\", \"scope\": \"Range\", \"type\": \"ban\", \"value\": \"2001:db8::/32\", \"simulated\": false}], \"events\": [], \"events_count\": 1, \"labels\": null, \"leakspeed\": \"0\", \"message\": \"manual ban from Traefik Manager\", \"scenario\": \"manual ban from Traefik Manager\", \"scenario_hash\": \"\", \"scenario_version\": \"\", \"simulated\": false, \"source\": {\"ip\": \"2001:db8::/32\", \"scope\": \"Range\", \"value\": \"2001:db8::/32\"}, \"start_at\": \"2025-12-18T23:20:00Z\", \"stop_at\": \"2025-12-18T23:20:00Z\"}]",
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Api-Key": "bouncer"
+     },
+     "method": "POST",
+     "timeout": 20,
+     "url": "http://cs.test:8080/v1/alerts",
+     "verify": true
+    }
+   ]
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 1480,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-one-4",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "sent": [
+    {
+     "body": "[{\"capacity\": 0, \"decisions\": [{\"duration\": \"24h\", \"origin\": \"manual\", \"scenario\": \"manual ban from Traefik Manager\", \"scope\": \"Ip\", \"type\": \"ban\", \"value\": \"203.0.113.50\", \"simulated\": false}], \"events\": [], \"events_count\": 1, \"labels\": null, \"leakspeed\": \"0\", \"message\": \"manual ban from Traefik Manager\", \"scenario\": \"manual ban from Traefik Manager\", \"scenario_hash\": \"\", \"scenario_version\": \"\", \"simulated\": false, \"source\": {\"ip\": \"203.0.113.50\", \"scope\": \"Ip\", \"value\": \"203.0.113.50\"}, \"start_at\": \"2025-12-18T23:20:00Z\", \"stop_at\": \"2025-12-18T23:20:00Z\"}]",
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Api-Key": "bouncer"
+     },
+     "method": "POST",
+     "timeout": 20,
+     "url": "http://cs.test:8080/v1/alerts",
+     "verify": true
+    }
+   ]
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 1481,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-one-6",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "sent": [
+    {
+     "body": "[{\"capacity\": 0, \"decisions\": [{\"duration\": \"24h\", \"origin\": \"manual\", \"scenario\": \"manual ban from Traefik Manager\", \"scope\": \"Ip\", \"type\": \"ban\", \"value\": \"2001:db8::5\", \"simulated\": false}], \"events\": [], \"events_count\": 1, \"labels\": null, \"leakspeed\": \"0\", \"message\": \"manual ban from Traefik Manager\", \"scenario\": \"manual ban from Traefik Manager\", \"scenario_hash\": \"\", \"scenario_version\": \"\", \"simulated\": false, \"source\": {\"ip\": \"2001:db8::5\", \"scope\": \"Ip\", \"value\": \"2001:db8::5\"}, \"start_at\": \"2025-12-18T23:20:00Z\", \"stop_at\": \"2025-12-18T23:20:00Z\"}]",
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Api-Key": "bouncer"
+     },
+     "method": "POST",
+     "timeout": 20,
+     "url": "http://cs.test:8080/v1/alerts",
+     "verify": true
+    }
+   ]
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 1482,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-host-bits",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "sent": [
+    {
+     "body": "[{\"capacity\": 0, \"decisions\": [{\"duration\": \"24h\", \"origin\": \"manual\", \"scenario\": \"manual ban from Traefik Manager\", \"scope\": \"Range\", \"type\": \"ban\", \"value\": \"10.0.0.9/8\", \"simulated\": false}], \"events\": [], \"events_count\": 1, \"labels\": null, \"leakspeed\": \"0\", \"message\": \"manual ban from Traefik Manager\", \"scenario\": \"manual ban from Traefik Manager\", \"scenario_hash\": \"\", \"scenario_version\": \"\", \"simulated\": false, \"source\": {\"ip\": \"10.0.0.9/8\", \"scope\": \"Range\", \"value\": \"10.0.0.9/8\"}, \"start_at\": \"2025-12-18T23:20:00Z\", \"stop_at\": \"2025-12-18T23:20:00Z\"}]",
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Api-Key": "bouncer"
+     },
+     "method": "POST",
+     "timeout": 20,
+     "url": "http://cs.test:8080/v1/alerts",
+     "verify": true
+    }
+   ]
+  },
+  "why": "a range has the scope Range"
+ },
+ {
+  "at": 1493,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-not-x",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "caches": {
+    "crowdsec-alerts.json": "same",
+    "crowdsec-decisions.json": "same"
+   },
+   "resp_body": "{\"error\":\"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec\"}\n",
+   "sent": [],
+   "status": 400
+  },
+  "why": "refused: not an address or a range, nothing is sent to CrowdSec"
+ },
+ {
+  "at": 1494,
+  "is": {
+   "caller": "german",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-not-x",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "caches": {
+    "crowdsec-alerts.json": "same",
+    "crowdsec-decisions.json": "same"
+   },
+   "resp_body": "{\"error\":\"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec\"}\n",
+   "sent": [],
+   "status": 400
+  },
+  "why": "refused: not an address or a range, nothing is sent to CrowdSec"
+ },
+ {
+  "at": 1495,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-not-DE",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "caches": {
+    "crowdsec-alerts.json": "same",
+    "crowdsec-decisions.json": "same"
+   },
+   "resp_body": "{\"error\":\"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec\"}\n",
+   "sent": [],
+   "status": 400
+  },
+  "why": "refused: not an address or a range, nothing is sent to CrowdSec"
+ },
+ {
+  "at": 1496,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-not-AS64500",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "caches": {
+    "crowdsec-alerts.json": "same",
+    "crowdsec-decisions.json": "same"
+   },
+   "resp_body": "{\"error\":\"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec\"}\n",
+   "sent": [],
+   "status": 400
+  },
+  "why": "refused: not an address or a range, nothing is sent to CrowdSec"
+ },
+ {
+  "at": 1497,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-not-64500",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "caches": {
+    "crowdsec-alerts.json": "same",
+    "crowdsec-decisions.json": "same"
+   },
+   "resp_body": "{\"error\":\"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec\"}\n",
+   "sent": [],
+   "status": 400
+  },
+  "why": "refused: not an address or a range, nothing is sent to CrowdSec"
+ },
+ {
+  "at": 1498,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-not-203.0.113",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "caches": {
+    "crowdsec-alerts.json": "same",
+    "crowdsec-decisions.json": "same"
+   },
+   "resp_body": "{\"error\":\"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec\"}\n",
+   "sent": [],
+   "status": 400
+  },
+  "why": "refused: not an address or a range, nothing is sent to CrowdSec"
+ },
+ {
+  "at": 1499,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-not-203.0.113.05",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "caches": {
+    "crowdsec-alerts.json": "same",
+    "crowdsec-decisions.json": "same"
+   },
+   "resp_body": "{\"error\":\"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec\"}\n",
+   "sent": [],
+   "status": 400
+  },
+  "why": "refused: not an address or a range, nothing is sent to CrowdSec"
+ },
+ {
+  "at": 1500,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-not-203.0.113.5/33",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "caches": {
+    "crowdsec-alerts.json": "same",
+    "crowdsec-decisions.json": "same"
+   },
+   "resp_body": "{\"error\":\"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec\"}\n",
+   "sent": [],
+   "status": 400
+  },
+  "why": "refused: not an address or a range, nothing is sent to CrowdSec"
+ },
+ {
+  "at": 1501,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-not-203.0.113.5/08",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "caches": {
+    "crowdsec-alerts.json": "same",
+    "crowdsec-decisions.json": "same"
+   },
+   "resp_body": "{\"error\":\"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec\"}\n",
+   "sent": [],
+   "status": 400
+  },
+  "why": "refused: not an address or a range, nothing is sent to CrowdSec"
+ },
+ {
+  "at": 1502,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-not-10.0.0.0/255.0.0.0",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "caches": {
+    "crowdsec-alerts.json": "same",
+    "crowdsec-decisions.json": "same"
+   },
+   "resp_body": "{\"error\":\"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec\"}\n",
+   "sent": [],
+   "status": 400
+  },
+  "why": "refused: not an address or a range, nothing is sent to CrowdSec"
+ },
+ {
+  "at": 1503,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-not-fe80::1%eth0",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "caches": {
+    "crowdsec-alerts.json": "same",
+    "crowdsec-decisions.json": "same"
+   },
+   "resp_body": "{\"error\":\"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec\"}\n",
+   "sent": [],
+   "status": 400
+  },
+  "why": "refused: not an address or a range, nothing is sent to CrowdSec"
+ },
+ {
+  "at": 1504,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-not-203.0.113.5,203.0.113.6",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "caches": {
+    "crowdsec-alerts.json": "same",
+    "crowdsec-decisions.json": "same"
+   },
+   "resp_body": "{\"error\":\"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec\"}\n",
+   "sent": [],
+   "status": 400
+  },
+  "why": "refused: not an address or a range, nothing is sent to CrowdSec"
+ },
+ {
+  "at": 1505,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-not-١.1.1.1",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "caches": {
+    "crowdsec-alerts.json": "same",
+    "crowdsec-decisions.json": "same"
+   },
+   "resp_body": "{\"error\":\"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec\"}\n",
+   "sent": [],
+   "status": 400
+  },
+  "why": "refused: not an address or a range, nothing is sent to CrowdSec"
+ },
+ {
+  "at": 1506,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-not-1.1.1.1/2/3",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "caches": {
+    "crowdsec-alerts.json": "same",
+    "crowdsec-decisions.json": "same"
+   },
+   "resp_body": "{\"error\":\"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec\"}\n",
+   "sent": [],
+   "status": 400
+  },
+  "why": "refused: not an address or a range, nothing is sent to CrowdSec"
+ },
+ {
+  "at": 1507,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-not-/",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "caches": {
+    "crowdsec-alerts.json": "same",
+    "crowdsec-decisions.json": "same"
+   },
+   "resp_body": "{\"error\":\"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec\"}\n",
+   "sent": [],
+   "status": 400
+  },
+  "why": "refused: not an address or a range, nothing is sent to CrowdSec"
+ },
+ {
+  "at": 1508,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-not-<b>",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "caches": {
+    "crowdsec-alerts.json": "same",
+    "crowdsec-decisions.json": "same"
+   },
+   "resp_body": "{\"error\":\"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec\"}\n",
+   "sent": [],
+   "status": 400
+  },
+  "why": "refused: not an address or a range, nothing is sent to CrowdSec"
+ },
+ {
+  "at": 1509,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-not-203.0.113.5 - 203.0.113.9",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "caches": {
+    "crowdsec-alerts.json": "same",
+    "crowdsec-decisions.json": "same"
+   },
+   "resp_body": "{\"error\":\"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec\"}\n",
+   "sent": [],
+   "status": 400
+  },
+  "why": "refused: not an address or a range, nothing is sent to CrowdSec"
+ },
+ {
+  "at": 1510,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-not-example.com",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "caches": {
+    "crowdsec-alerts.json": "same",
+    "crowdsec-decisions.json": "same"
+   },
+   "resp_body": "{\"error\":\"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec\"}\n",
+   "sent": [],
+   "status": 400
+  },
+  "why": "refused: not an address or a range, nothing is sent to CrowdSec"
+ },
+ {
+  "at": 1511,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-not-country",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "caches": {
+    "crowdsec-alerts.json": "same",
+    "crowdsec-decisions.json": "same"
+   },
+   "resp_body": "{\"error\":\"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec\"}\n",
+   "sent": [],
+   "status": 400
+  },
+  "why": "refused: not an address or a range, nothing is sent to CrowdSec"
+ },
+ {
+  "at": 1512,
+  "is": {
+   "caller": "session",
+   "path": "/api/crowdsec/decisions",
+   "request": "add-not-as",
+   "setting": "key"
+  },
+  "list": "cases",
+  "v2": {
+   "caches": {
+    "crowdsec-alerts.json": "same",
+    "crowdsec-decisions.json": "same"
+   },
+   "resp_body": "{\"error\":\"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec\"}\n",
+   "sent": [],
+   "status": 400
+  },
+  "why": "refused: not an address or a range, nothing is sent to CrowdSec"
+ }
+]

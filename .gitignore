@@ -42,7 +42,10 @@ docs/.vitepress/cache
 # Vendored assets (downloaded at Docker build time)
 static/vendor/
 static/css/tailwind.css
-agent/agent
 
 /logs/
 /media/
+
+# The program, downloaded or built (scripts/setup-assets.sh)
+/traefik-manager
+/.traefik-manager.*

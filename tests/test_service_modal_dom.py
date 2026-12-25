@@ -10,24 +10,24 @@ def _read(*parts):
 
 
 def test_the_services_tab_offers_a_way_to_create_one():
-    html = _read('templates', 'tabs', 'tab_live.html')
+    html = _read('internal/pages/templates', 'tabs', 'tab_live.html')
     assert 'openServiceModal()' in html
-    assert 'title="{{ _(\'Add service\') }}"' in html
+    assert 'title="{{t "Add service"}}"' in html
 
 
 def test_the_modal_is_included_in_the_page():
-    assert "modals/service_modal.html" in _read('templates', 'index.html')
+    assert "modals/service_modal.html" in _read('internal/pages/templates', 'index.html')
 
 
 def test_the_modal_has_every_control_the_save_needs():
-    html = _read('templates', 'modals', 'service_modal.html')
+    html = _read('internal/pages/templates', 'modals', 'service_modal.html')
     for el in ('svcName', 'svcType', 'svcRows', 'svcOriginalName', 'svcConfigFileSelect',
                'svcDeleteBtn', 'svcSaveBtn', 'svcError'):
         assert f'id="{el}"' in html, f'missing {el}'
 
 
 def test_the_modal_offers_every_authorable_type():
-    html = _read('templates', 'modals', 'service_modal.html')
+    html = _read('internal/pages/templates', 'modals', 'service_modal.html')
     for kind in ('loadBalancer', 'weighted', 'mirroring', 'failover'):
         assert f'value="{kind}"' in html, kind
 
@@ -41,7 +41,7 @@ def test_a_plain_load_balancer_hides_the_kind_and_weight_columns():
 
 
 def test_the_edit_button_matches_the_route_detail_panel():
-    html = _read('templates', 'modals', 'detail_panels.html')
+    html = _read('internal/pages/templates', 'modals', 'detail_panels.html')
     route = re.search(r'<button id="detailEditBtn"([^>]*)>(.*?)</button>', html, re.S)
     svc = re.search(r'<button id="svcDetailEditBtn"([^>]*)>(.*?)</button>', html, re.S)
     assert route and svc, 'one of the edit buttons moved'
@@ -50,7 +50,7 @@ def test_the_edit_button_matches_the_route_detail_panel():
 
 
 def test_the_modal_footer_uses_the_shared_class():
-    html = _read('templates', 'modals', 'service_modal.html')
+    html = _read('internal/pages/templates', 'modals', 'service_modal.html')
     assert 'detail-panel-foot' in html, 'every other modal foot uses this'
     assert 'sticky bottom-0' not in html, 'do not hand roll a footer'
 
@@ -78,7 +78,7 @@ def test_the_detail_panel_wires_its_edit_button():
 
 
 def test_delete_is_hidden_when_creating():
-    html = _read('templates', 'modals', 'service_modal.html')
+    html = _read('internal/pages/templates', 'modals', 'service_modal.html')
     m = re.search(r'id="svcDeleteBtn"[^>]*', html)
     assert m and 'display:none' in m.group(0)
 
@@ -130,7 +130,7 @@ def test_the_management_block_only_offers_adoption():
 
 
 def test_the_add_button_matches_the_other_toolbar_buttons():
-    html = _read('templates', 'tabs', 'tab_live.html')
+    html = _read('internal/pages/templates', 'tabs', 'tab_live.html')
     m = re.search(r'<button onclick="openServiceModal\(\)"[^>]*>', html)
     assert m, 'the add button moved'
     assert 'proto-btn' in m.group(0), 'it must use the same class as Refresh and the view toggle'
@@ -138,7 +138,7 @@ def test_the_add_button_matches_the_other_toolbar_buttons():
 
 
 def test_the_add_button_sits_in_a_toolbar_group():
-    html = _read('templates', 'tabs', 'tab_live.html')
+    html = _read('internal/pages/templates', 'tabs', 'tab_live.html')
     i = html.index('openServiceModal()')
     before = html[:i]
     group = before.rindex('<div class="flex gap-1 p-1 rounded-lg')
@@ -164,7 +164,7 @@ def test_the_config_file_picker_uses_the_shared_helper():
     js = _read('static', 'js', 'services.js')
     assert "_populateConfigFileSelect('service')" in js, \
         'rolling our own picker is what produced [object Object]'
-    html = _read('templates', 'modals', 'service_modal.html')
+    html = _read('internal/pages/templates', 'modals', 'service_modal.html')
     for el in ('svcConfigFileSelectWrap', 'svcConfigFileSelect', 'newSvcFileName'):
         assert f'id="{el}"' in html, f'the shared helper expects {el}'
 
@@ -236,7 +236,7 @@ HC_FIELDS = ('svcHcEnabled', 'svcHcPath', 'svcHcInterval', 'svcHcTimeout', 'svcH
 
 
 def test_the_modal_can_author_every_health_check_field_traefik_supports():
-    html = _read('templates', 'modals', 'service_modal.html')
+    html = _read('internal/pages/templates', 'modals', 'service_modal.html')
     for el in HC_FIELDS:
         assert f'id="{el}"' in html, f'missing {el}'
 

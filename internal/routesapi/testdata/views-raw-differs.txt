@@ -1,0 +1,465 @@
+plain@dir	session	dir-as-file	/api/routes/dynamic.yml::web/raw
+plain@dir	session	dir-as-file	/api/routes/web/raw
+plain@dir	session	locked-file	/api/routes/app/raw
+plain@dir	session	other-broken-other	/api/routes/web/raw
+plain@dir	session	other-dup-other	/api/routes/web/raw
+plain@dir	session	p-edit-anchors	/api/routes/web/raw
+plain@dir	session	p-edit-big	/api/routes/web/raw
+plain@dir	session	p-edit-blank	/api/routes/web/raw
+plain@dir	session	p-edit-bom	/api/routes/web/raw
+plain@dir	session	p-edit-comment	/api/routes/web/raw
+plain@dir	session	p-edit-crlf	/api/routes/web/raw
+plain@dir	session	p-edit-deep	/api/routes/web/raw
+plain@dir	session	p-edit-dup	/api/routes/web/raw
+plain@dir	session	p-edit-invalid	/api/routes/web/raw
+plain@dir	session	p-edit-invalid2	/api/routes/web/raw
+plain@dir	session	p-edit-markers	/api/routes/web/raw
+plain@dir	session	p-edit-markers2	/api/routes/web/raw
+plain@dir	session	p-edit-multi-doc	/api/routes/web/raw
+plain@dir	session	p-edit-mw-list	/api/routes/web/raw
+plain@dir	session	p-edit-proto-list	/api/routes/web/raw
+plain@dir	session	p-edit-proto-str	/api/routes/web/raw
+plain@dir	session	p-edit-routers-list	/api/routes/web/raw
+plain@dir	session	p-edit-routers-str	/api/routes/web/raw
+plain@dir	session	p-edit-tabs	/api/routes/web/raw
+plain@dir	session	p-edit-tls-certs	/api/routes/web/raw
+plain@dir	session	p-edit-tls-options-list	/api/routes/web/raw
+plain@dir	session	p-edit-tls-str	/api/routes/web/raw
+plain@dir	session	p-edit-trailing	/api/routes/web/raw
+plain@dir	session	p-file-blank-lines	/api/routes/web/raw
+plain@dir	session	p-file-comments-after	/api/routes/web/raw
+plain@dir	session	p-file-comments-router	/api/routes/web/raw
+plain@dir	session	p-file-proto-str	/api/routes/web/raw
+plain@dir	session	p-file-routers-list	/api/routes/web/raw
+plain@dir	session	p-file-values	/api/routes/web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@dir	session	p-raw-anchors-unchanged	/api/routes/web/raw
+plain@dir	session	p-raw-anchors-unchanged-fp	/api/routes/web/raw
+plain@dir	session	p-raw-blank-lines-unchanged	/api/routes/web/raw
+plain@dir	session	p-raw-blank-lines-unchanged-fp	/api/routes/web/raw
+plain@dir	session	p-raw-comments-after-unchanged	/api/routes/web/raw
+plain@dir	session	p-raw-comments-after-unchanged-fp	/api/routes/web/raw
+plain@dir	session	p-raw-comments-elsewhere-unchanged	/api/routes/db/raw
+plain@dir	session	p-raw-comments-elsewhere-unchanged-fp	/api/routes/db/raw
+plain@dir	session	p-raw-comments-router-unchanged	/api/routes/web/raw
+plain@dir	session	p-raw-comments-router-unchanged-fp	/api/routes/web/raw
+plain@dir	session	p-raw-svc-forms-unchanged	/api/routes/at/raw
+plain@dir	session	p-raw-svc-forms-unchanged-fp	/api/routes/at/raw
+plain@dir	session	p-raw-templates-unchanged	/api/routes/tpl/raw
+plain@dir	session	p-raw-templates-unchanged-fp	/api/routes/tpl/raw
+plain@dir	session	p-sh-changed	/api/routes/web/raw	the question names up to ten routes, v1 three
+plain@dir	session	p-target- spaced ::web	/api/routes/%20spaced%20::web/raw
+plain@dir	session	p-target-..%2F..%2Fetc%2Fpasswd::web	/api/routes/..%2F..%2Fetc%2Fpasswd::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@dir	session	p-target-..%2Fmanager.yml::web	/api/routes/..%2Fmanager.yml::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@dir	session	p-target-..::web	/api/routes/..::web/raw
+plain@dir	session	p-target-a\b::web	/api/routes/a%5Cb::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@dir	session	p-target-b.yml::other	/api/routes/b.yml::other/raw
+plain@dir	session	p-target-b.yml::web	/api/routes/b.yml::web/raw
+plain@dir	session	p-target-backups::web	/api/routes/backups::web/raw
+plain@dir	session	p-target-dynamic.yml::ghost	/api/routes/dynamic.yml::ghost/raw
+plain@dir	session	p-target-dynamic::web	/api/routes/dynamic::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@dir	session	p-target-manager::web	/api/routes/manager::web/raw
+plain@dir	session	p-target-newfile.yaml::web	/api/routes/newfile.yaml::web/raw
+plain@dir	session	p-target-newfile::web	/api/routes/newfile::web/raw
+plain@dir	session	p-target-readonly-dir	/api/routes/web/raw
+plain@dir	session	p-target-sub%2Fx::web	/api/routes/sub%2Fx::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@dir	session	p-target-symlink-in	/api/routes/inner::web/raw
+plain@dir	session	p-target-symlink-out	/api/routes/evil::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@dir	session	raw-anchors	/api/routes/api/raw
+plain@dir	session	raw-anchors	/api/routes/web/raw
+plain@dir	session	raw-blank-lines	/api/routes/api/raw
+plain@dir	session	raw-blank-lines	/api/routes/web/raw
+plain@dir	session	raw-broken	/api/routes/a/raw
+plain@dir	session	raw-broken	/api/routes/api/raw
+plain@dir	session	raw-broken	/api/routes/at/raw
+plain@dir	session	raw-broken	/api/routes/b/raw
+plain@dir	session	raw-broken	/api/routes/c/raw
+plain@dir	session	raw-broken	/api/routes/caf%C3%A9/raw
+plain@dir	session	raw-broken	/api/routes/d/raw
+plain@dir	session	raw-broken	/api/routes/db/raw
+plain@dir	session	raw-broken	/api/routes/dns/raw
+plain@dir	session	raw-broken	/api/routes/dq/raw
+plain@dir	session	raw-broken	/api/routes/e/raw
+plain@dir	session	raw-broken	/api/routes/emoji-%F0%9F%98%80/raw
+plain@dir	session	raw-broken	/api/routes/empty/raw
+plain@dir	session	raw-broken	/api/routes/intsvc/raw
+plain@dir	session	raw-broken	/api/routes/k-%7B%7B%20.N%20%7D%7D/raw
+plain@dir	session	raw-broken	/api/routes/none/raw
+plain@dir	session	raw-broken	/api/routes/nul/raw
+plain@dir	session	raw-broken	/api/routes/nullsvc/raw
+plain@dir	session	raw-broken	/api/routes/quoted/raw
+plain@dir	session	raw-broken	/api/routes/str/raw
+plain@dir	session	raw-broken	/api/routes/tpl/raw
+plain@dir	session	raw-broken	/api/routes/web/raw
+plain@dir	session	raw-comments-after	/api/routes/api/raw
+plain@dir	session	raw-comments-after	/api/routes/web/raw
+plain@dir	session	raw-comments-elsewhere	/api/routes/db/raw
+plain@dir	session	raw-comments-router	/api/routes/web/raw
+plain@dir	session	raw-dep-null	/api/routes/web/raw
+plain@dir	session	raw-dup	/api/routes/a/raw
+plain@dir	session	raw-dup	/api/routes/api/raw
+plain@dir	session	raw-dup	/api/routes/at/raw
+plain@dir	session	raw-dup	/api/routes/b/raw
+plain@dir	session	raw-dup	/api/routes/c/raw
+plain@dir	session	raw-dup	/api/routes/caf%C3%A9/raw
+plain@dir	session	raw-dup	/api/routes/d/raw
+plain@dir	session	raw-dup	/api/routes/db/raw
+plain@dir	session	raw-dup	/api/routes/dns/raw
+plain@dir	session	raw-dup	/api/routes/dq/raw
+plain@dir	session	raw-dup	/api/routes/e/raw
+plain@dir	session	raw-dup	/api/routes/emoji-%F0%9F%98%80/raw
+plain@dir	session	raw-dup	/api/routes/empty/raw
+plain@dir	session	raw-dup	/api/routes/intsvc/raw
+plain@dir	session	raw-dup	/api/routes/k-%7B%7B%20.N%20%7D%7D/raw
+plain@dir	session	raw-dup	/api/routes/none/raw
+plain@dir	session	raw-dup	/api/routes/nul/raw
+plain@dir	session	raw-dup	/api/routes/nullsvc/raw
+plain@dir	session	raw-dup	/api/routes/quoted/raw
+plain@dir	session	raw-dup	/api/routes/str/raw
+plain@dir	session	raw-dup	/api/routes/tpl/raw
+plain@dir	session	raw-dup	/api/routes/web/raw
+plain@dir	session	raw-mw-forms	/api/routes/e/raw
+plain@dir	session	raw-proto-str	/api/routes/a/raw
+plain@dir	session	raw-proto-str	/api/routes/api/raw
+plain@dir	session	raw-proto-str	/api/routes/at/raw
+plain@dir	session	raw-proto-str	/api/routes/b/raw
+plain@dir	session	raw-proto-str	/api/routes/c/raw
+plain@dir	session	raw-proto-str	/api/routes/caf%C3%A9/raw
+plain@dir	session	raw-proto-str	/api/routes/d/raw
+plain@dir	session	raw-proto-str	/api/routes/db/raw
+plain@dir	session	raw-proto-str	/api/routes/dns/raw
+plain@dir	session	raw-proto-str	/api/routes/dq/raw
+plain@dir	session	raw-proto-str	/api/routes/e/raw
+plain@dir	session	raw-proto-str	/api/routes/emoji-%F0%9F%98%80/raw
+plain@dir	session	raw-proto-str	/api/routes/empty/raw
+plain@dir	session	raw-proto-str	/api/routes/intsvc/raw
+plain@dir	session	raw-proto-str	/api/routes/k-%7B%7B%20.N%20%7D%7D/raw
+plain@dir	session	raw-proto-str	/api/routes/none/raw
+plain@dir	session	raw-proto-str	/api/routes/nul/raw
+plain@dir	session	raw-proto-str	/api/routes/nullsvc/raw
+plain@dir	session	raw-proto-str	/api/routes/quoted/raw
+plain@dir	session	raw-proto-str	/api/routes/str/raw
+plain@dir	session	raw-proto-str	/api/routes/tpl/raw
+plain@dir	session	raw-svc-forms	/api/routes/at/raw
+plain@dir	session	raw-svc-forms	/api/routes/nul/raw
+plain@dir	session	raw-svc-forms	/api/routes/str/raw
+plain@multi	german	p-ref-svc-at-german	/api/routes/web/raw
+plain@multi	german	p-ref-tcp-only-german	/api/routes/web/raw
+plain@multi	german	p-ref-tls-default-german	/api/routes/web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@multi	german	p-ref-udp-german	/api/routes/web/raw
+plain@multi	german	p-sh-changed-german	/api/routes/web/raw	the question names up to ten routes, v1 three
+plain@multi	session	other-broken-other	/api/routes/web/raw
+plain@multi	session	other-is-dir	/api/routes/b.yml::web/raw
+plain@multi	session	p-body-agent-body	/api/routes/web/raw	refused: agents are edited through the proxy
+plain@multi	session	p-body-content-int	/api/routes/web/raw	v1 answers 500, Go says why
+plain@multi	session	p-body-content-list	/api/routes/web/raw	v1 answers 500, Go says why
+plain@multi	session	p-body-content-null	/api/routes/web/raw	v1 answers 500, Go says why
+plain@multi	session	p-body-huge	/api/routes/web/raw	refused: raw_extra_section
+plain@multi	session	p-body-list	/api/routes/web/raw	v1 answers 500, Go says why
+plain@multi	session	p-body-nan	/api/routes/web/raw	own text for the refusal
+plain@multi	session	p-body-near-limit	/api/routes/web/raw
+plain@multi	session	p-body-server-body	/api/routes/web/raw	refused: agents are edited through the proxy
+plain@multi	session	p-body-str	/api/routes/web/raw	v1 answers 500, Go says why
+plain@multi	session	p-body-surrogate	/api/routes/web/raw	own text for the refusal
+plain@multi	session	p-body-true	/api/routes/web/raw	v1 answers 500, Go says why
+plain@multi	session	p-body-unicode-escape	/api/routes/web/raw
+plain@multi	session	p-edit-add-transport-sh	/api/routes/web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@multi	session	p-edit-anchors-sh	/api/routes/web/raw
+plain@multi	session	p-edit-big-sh	/api/routes/web/raw
+plain@multi	session	p-edit-blank-sh	/api/routes/web/raw
+plain@multi	session	p-edit-bom-sh	/api/routes/web/raw
+plain@multi	session	p-edit-comment-sh	/api/routes/web/raw
+plain@multi	session	p-edit-crlf-sh	/api/routes/web/raw
+plain@multi	session	p-edit-deep-sh	/api/routes/web/raw
+plain@multi	session	p-edit-dup-sh	/api/routes/web/raw
+plain@multi	session	p-edit-http-null-sh	/api/routes/web/raw
+plain@multi	session	p-edit-invalid-sh	/api/routes/web/raw
+plain@multi	session	p-edit-invalid2-sh	/api/routes/web/raw
+plain@multi	session	p-edit-markers-sh	/api/routes/web/raw
+plain@multi	session	p-edit-markers2-sh	/api/routes/web/raw
+plain@multi	session	p-edit-move-tcp-sh	/api/routes/web/raw
+plain@multi	session	p-edit-multi-doc-sh	/api/routes/web/raw
+plain@multi	session	p-edit-mw-list-sh	/api/routes/web/raw
+plain@multi	session	p-edit-nulls-sh	/api/routes/web/raw
+plain@multi	session	p-edit-proto-list-sh	/api/routes/web/raw
+plain@multi	session	p-edit-proto-str-sh	/api/routes/web/raw
+plain@multi	session	p-edit-routers-list-sh	/api/routes/web/raw
+plain@multi	session	p-edit-routers-str-sh	/api/routes/web/raw
+plain@multi	session	p-edit-tabs-sh	/api/routes/web/raw
+plain@multi	session	p-edit-templates-sh	/api/routes/web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@multi	session	p-edit-tls-certs-sh	/api/routes/web/raw
+plain@multi	session	p-edit-tls-options-list-sh	/api/routes/web/raw
+plain@multi	session	p-edit-tls-str-sh	/api/routes/web/raw
+plain@multi	session	p-edit-trailing-sh	/api/routes/web/raw
+plain@multi	session	p-edit-unicode-sh	/api/routes/web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@multi	session	p-raw-anchors-unchanged	/api/routes/b/raw
+plain@multi	session	p-raw-anchors-unchanged	/api/routes/web/raw
+plain@multi	session	p-raw-anchors-unchanged-fp	/api/routes/b/raw
+plain@multi	session	p-raw-anchors-unchanged-fp	/api/routes/web/raw
+plain@multi	session	p-raw-blank-lines-unchanged	/api/routes/web/raw
+plain@multi	session	p-raw-blank-lines-unchanged-fp	/api/routes/web/raw
+plain@multi	session	p-raw-comments-after-unchanged	/api/routes/web/raw
+plain@multi	session	p-raw-comments-after-unchanged-fp	/api/routes/web/raw
+plain@multi	session	p-raw-comments-elsewhere-unchanged	/api/routes/db/raw
+plain@multi	session	p-raw-comments-elsewhere-unchanged-fp	/api/routes/db/raw
+plain@multi	session	p-raw-comments-router-unchanged	/api/routes/web/raw
+plain@multi	session	p-raw-comments-router-unchanged-fp	/api/routes/web/raw
+plain@multi	session	p-raw-proto-str-unchanged	/api/routes/web/raw
+plain@multi	session	p-raw-proto-str-unchanged-fp	/api/routes/web/raw
+plain@multi	session	p-raw-routers-list-unchanged	/api/routes/web/raw
+plain@multi	session	p-raw-routers-list-unchanged-fp	/api/routes/web/raw
+plain@multi	session	p-raw-svc-forms-unchanged	/api/routes/at/raw
+plain@multi	session	p-raw-svc-forms-unchanged-fp	/api/routes/at/raw
+plain@multi	session	p-raw-templates-unchanged	/api/routes/tpl/raw
+plain@multi	session	p-raw-templates-unchanged-fp	/api/routes/tpl/raw
+plain@multi	session	p-ref-svc-at	/api/routes/web/raw
+plain@multi	session	p-ref-tcp-only	/api/routes/web/raw
+plain@multi	session	p-ref-tls-default	/api/routes/web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@multi	session	p-ref-udp	/api/routes/web/raw
+plain@multi	session	p-sh-apply-falsy	/api/routes/web/raw	the question names up to ten routes, v1 three
+plain@multi	session	p-sh-apply-fp-list	/api/routes/web/raw
+plain@multi	session	p-sh-changed	/api/routes/web/raw	the question names up to ten routes, v1 three
+plain@multi	session	p-target- spaced ::web	/api/routes/%20spaced%20::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@multi	session	p-target-..%2F..%2Fetc%2Fpasswd::web	/api/routes/..%2F..%2Fetc%2Fpasswd::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@multi	session	p-target-..%2Fmanager.yml::web	/api/routes/..%2Fmanager.yml::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@multi	session	p-target-..::web	/api/routes/..::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@multi	session	p-target-a\b::web	/api/routes/a%5Cb::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@multi	session	p-target-b.yml::other	/api/routes/b.yml::other/raw
+plain@multi	session	p-target-b.yml::web	/api/routes/b.yml::web/raw
+plain@multi	session	p-target-backups::web	/api/routes/backups::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@multi	session	p-target-dynamic.yml::ghost	/api/routes/dynamic.yml::ghost/raw
+plain@multi	session	p-target-dynamic::web	/api/routes/dynamic::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@multi	session	p-target-manager::web	/api/routes/manager::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@multi	session	p-target-newfile.yaml::web	/api/routes/newfile.yaml::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@multi	session	p-target-newfile::web	/api/routes/newfile::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@multi	session	p-target-sub%2Fx::web	/api/routes/sub%2Fx::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@multi	session	raw-anchors	/api/routes/api/raw
+plain@multi	session	raw-anchors	/api/routes/b/raw
+plain@multi	session	raw-anchors	/api/routes/web/raw
+plain@multi	session	raw-blank-lines	/api/routes/api/raw
+plain@multi	session	raw-blank-lines	/api/routes/web/raw
+plain@multi	session	raw-broken	/api/routes/a/raw
+plain@multi	session	raw-broken	/api/routes/api/raw
+plain@multi	session	raw-broken	/api/routes/at/raw
+plain@multi	session	raw-broken	/api/routes/b/raw
+plain@multi	session	raw-broken	/api/routes/c/raw
+plain@multi	session	raw-broken	/api/routes/caf%C3%A9/raw
+plain@multi	session	raw-broken	/api/routes/d/raw
+plain@multi	session	raw-broken	/api/routes/db/raw
+plain@multi	session	raw-broken	/api/routes/dns/raw
+plain@multi	session	raw-broken	/api/routes/dq/raw
+plain@multi	session	raw-broken	/api/routes/e/raw
+plain@multi	session	raw-broken	/api/routes/emoji-%F0%9F%98%80/raw
+plain@multi	session	raw-broken	/api/routes/empty/raw
+plain@multi	session	raw-broken	/api/routes/intsvc/raw
+plain@multi	session	raw-broken	/api/routes/k-%7B%7B%20.N%20%7D%7D/raw
+plain@multi	session	raw-broken	/api/routes/none/raw
+plain@multi	session	raw-broken	/api/routes/nul/raw
+plain@multi	session	raw-broken	/api/routes/nullsvc/raw
+plain@multi	session	raw-broken	/api/routes/quoted/raw
+plain@multi	session	raw-broken	/api/routes/str/raw
+plain@multi	session	raw-broken	/api/routes/tpl/raw
+plain@multi	session	raw-broken	/api/routes/web/raw
+plain@multi	session	raw-comments-after	/api/routes/api/raw
+plain@multi	session	raw-comments-after	/api/routes/web/raw
+plain@multi	session	raw-comments-elsewhere	/api/routes/db/raw
+plain@multi	session	raw-comments-router	/api/routes/web/raw
+plain@multi	session	raw-dep-null	/api/routes/web/raw
+plain@multi	session	raw-dup	/api/routes/a/raw
+plain@multi	session	raw-dup	/api/routes/api/raw
+plain@multi	session	raw-dup	/api/routes/at/raw
+plain@multi	session	raw-dup	/api/routes/b/raw
+plain@multi	session	raw-dup	/api/routes/c/raw
+plain@multi	session	raw-dup	/api/routes/caf%C3%A9/raw
+plain@multi	session	raw-dup	/api/routes/d/raw
+plain@multi	session	raw-dup	/api/routes/db/raw
+plain@multi	session	raw-dup	/api/routes/dns/raw
+plain@multi	session	raw-dup	/api/routes/dq/raw
+plain@multi	session	raw-dup	/api/routes/e/raw
+plain@multi	session	raw-dup	/api/routes/emoji-%F0%9F%98%80/raw
+plain@multi	session	raw-dup	/api/routes/empty/raw
+plain@multi	session	raw-dup	/api/routes/intsvc/raw
+plain@multi	session	raw-dup	/api/routes/k-%7B%7B%20.N%20%7D%7D/raw
+plain@multi	session	raw-dup	/api/routes/none/raw
+plain@multi	session	raw-dup	/api/routes/nul/raw
+plain@multi	session	raw-dup	/api/routes/nullsvc/raw
+plain@multi	session	raw-dup	/api/routes/quoted/raw
+plain@multi	session	raw-dup	/api/routes/str/raw
+plain@multi	session	raw-dup	/api/routes/tpl/raw
+plain@multi	session	raw-dup	/api/routes/web/raw
+plain@multi	session	raw-mw-forms	/api/routes/e/raw
+plain@multi	session	raw-proto-str	/api/routes/a/raw
+plain@multi	session	raw-proto-str	/api/routes/api/raw
+plain@multi	session	raw-proto-str	/api/routes/at/raw
+plain@multi	session	raw-proto-str	/api/routes/b/raw
+plain@multi	session	raw-proto-str	/api/routes/c/raw
+plain@multi	session	raw-proto-str	/api/routes/caf%C3%A9/raw
+plain@multi	session	raw-proto-str	/api/routes/d/raw
+plain@multi	session	raw-proto-str	/api/routes/db/raw
+plain@multi	session	raw-proto-str	/api/routes/dns/raw
+plain@multi	session	raw-proto-str	/api/routes/dq/raw
+plain@multi	session	raw-proto-str	/api/routes/e/raw
+plain@multi	session	raw-proto-str	/api/routes/emoji-%F0%9F%98%80/raw
+plain@multi	session	raw-proto-str	/api/routes/empty/raw
+plain@multi	session	raw-proto-str	/api/routes/intsvc/raw
+plain@multi	session	raw-proto-str	/api/routes/k-%7B%7B%20.N%20%7D%7D/raw
+plain@multi	session	raw-proto-str	/api/routes/none/raw
+plain@multi	session	raw-proto-str	/api/routes/nul/raw
+plain@multi	session	raw-proto-str	/api/routes/nullsvc/raw
+plain@multi	session	raw-proto-str	/api/routes/quoted/raw
+plain@multi	session	raw-proto-str	/api/routes/str/raw
+plain@multi	session	raw-proto-str	/api/routes/tpl/raw
+plain@multi	session	raw-svc-forms	/api/routes/at/raw
+plain@multi	session	raw-svc-forms	/api/routes/nul/raw
+plain@multi	session	raw-svc-forms	/api/routes/str/raw
+plain@root	session	p-sh-changed	/api/routes/web/raw	the question names up to ten routes, v1 three
+plain@root	session	p-target- spaced ::web	/api/routes/%20spaced%20::web/raw
+plain@root	session	p-target-..%2F..%2Fetc%2Fpasswd::web	/api/routes/..%2F..%2Fetc%2Fpasswd::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@root	session	p-target-..%2Fmanager.yml::web	/api/routes/..%2Fmanager.yml::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@root	session	p-target-..::web	/api/routes/..::web/raw
+plain@root	session	p-target-a\b::web	/api/routes/a%5Cb::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@root	session	p-target-b.yml::other	/api/routes/b.yml::other/raw
+plain@root	session	p-target-b.yml::web	/api/routes/b.yml::web/raw
+plain@root	session	p-target-backups::web	/api/routes/backups::web/raw
+plain@root	session	p-target-dynamic.yml::ghost	/api/routes/dynamic.yml::ghost/raw
+plain@root	session	p-target-dynamic::web	/api/routes/dynamic::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@root	session	p-target-manager::web	/api/routes/manager::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@root	session	p-target-newfile.yaml::web	/api/routes/newfile.yaml::web/raw
+plain@root	session	p-target-newfile::web	/api/routes/newfile::web/raw
+plain@root	session	p-target-sub%2Fx::web	/api/routes/sub%2Fx::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@single	session	dir-as-file	/api/routes/dynamic.yml::web/raw
+plain@single	session	dir-as-file	/api/routes/web/raw
+plain@single	session	locked-file	/api/routes/app/raw
+plain@single	session	p-edit-anchors	/api/routes/web/raw
+plain@single	session	p-edit-big	/api/routes/web/raw
+plain@single	session	p-edit-blank	/api/routes/web/raw
+plain@single	session	p-edit-bom	/api/routes/web/raw
+plain@single	session	p-edit-comment	/api/routes/web/raw
+plain@single	session	p-edit-crlf	/api/routes/web/raw
+plain@single	session	p-edit-deep	/api/routes/web/raw
+plain@single	session	p-edit-dup	/api/routes/web/raw
+plain@single	session	p-edit-invalid	/api/routes/web/raw
+plain@single	session	p-edit-invalid2	/api/routes/web/raw
+plain@single	session	p-edit-markers	/api/routes/web/raw
+plain@single	session	p-edit-markers2	/api/routes/web/raw
+plain@single	session	p-edit-multi-doc	/api/routes/web/raw
+plain@single	session	p-edit-mw-list	/api/routes/web/raw
+plain@single	session	p-edit-proto-list	/api/routes/web/raw
+plain@single	session	p-edit-proto-str	/api/routes/web/raw
+plain@single	session	p-edit-routers-list	/api/routes/web/raw
+plain@single	session	p-edit-routers-str	/api/routes/web/raw
+plain@single	session	p-edit-tabs	/api/routes/web/raw
+plain@single	session	p-edit-tls-certs	/api/routes/web/raw
+plain@single	session	p-edit-tls-options-list	/api/routes/web/raw
+plain@single	session	p-edit-tls-str	/api/routes/web/raw
+plain@single	session	p-edit-trailing	/api/routes/web/raw
+plain@single	session	p-file-blank-lines	/api/routes/web/raw
+plain@single	session	p-file-blank-lines-tcp	/api/routes/dynamic.yml::web/raw
+plain@single	session	p-file-comments-after	/api/routes/web/raw
+plain@single	session	p-file-comments-after-tcp	/api/routes/dynamic.yml::web/raw
+plain@single	session	p-file-comments-elsewhere-tcp	/api/routes/dynamic.yml::web/raw
+plain@single	session	p-file-comments-router	/api/routes/web/raw
+plain@single	session	p-file-comments-router-tcp	/api/routes/dynamic.yml::web/raw
+plain@single	session	p-file-proto-str	/api/routes/web/raw
+plain@single	session	p-file-proto-str-tcp	/api/routes/dynamic.yml::web/raw
+plain@single	session	p-file-routers-list	/api/routes/web/raw
+plain@single	session	p-file-routers-list-tcp	/api/routes/dynamic.yml::web/raw
+plain@single	session	p-file-values	/api/routes/web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@single	session	p-file-values-tcp	/api/routes/dynamic.yml::web/raw
+plain@single	session	p-raw-anchors-unchanged	/api/routes/web/raw
+plain@single	session	p-raw-anchors-unchanged-fp	/api/routes/web/raw
+plain@single	session	p-raw-blank-lines-unchanged	/api/routes/web/raw
+plain@single	session	p-raw-blank-lines-unchanged-fp	/api/routes/web/raw
+plain@single	session	p-raw-comments-after-unchanged	/api/routes/web/raw
+plain@single	session	p-raw-comments-after-unchanged-fp	/api/routes/web/raw
+plain@single	session	p-raw-comments-elsewhere-unchanged	/api/routes/db/raw
+plain@single	session	p-raw-comments-elsewhere-unchanged-fp	/api/routes/db/raw
+plain@single	session	p-raw-comments-router-unchanged	/api/routes/web/raw
+plain@single	session	p-raw-comments-router-unchanged-fp	/api/routes/web/raw
+plain@single	session	p-raw-svc-forms-unchanged	/api/routes/at/raw
+plain@single	session	p-raw-svc-forms-unchanged-fp	/api/routes/at/raw
+plain@single	session	p-raw-templates-unchanged	/api/routes/tpl/raw
+plain@single	session	p-raw-templates-unchanged-fp	/api/routes/tpl/raw
+plain@single	session	p-target-backups-file	/api/routes/web/raw
+plain@single	session	p-target-backups-readonly	/api/routes/web/raw
+plain@single	session	p-target-dynamic.yml::ghost	/api/routes/dynamic.yml::ghost/raw
+plain@single	session	p-target-symlink	/api/routes/web/raw
+plain@single	session	p-wide-edit	/api/routes/narrow/raw
+plain@single	session	raw-anchors	/api/routes/api/raw
+plain@single	session	raw-anchors	/api/routes/web/raw
+plain@single	session	raw-blank-lines	/api/routes/api/raw
+plain@single	session	raw-blank-lines	/api/routes/web/raw
+plain@single	session	raw-broken	/api/routes/a/raw
+plain@single	session	raw-broken	/api/routes/api/raw
+plain@single	session	raw-broken	/api/routes/at/raw
+plain@single	session	raw-broken	/api/routes/b/raw
+plain@single	session	raw-broken	/api/routes/c/raw
+plain@single	session	raw-broken	/api/routes/caf%C3%A9/raw
+plain@single	session	raw-broken	/api/routes/d/raw
+plain@single	session	raw-broken	/api/routes/db/raw
+plain@single	session	raw-broken	/api/routes/dns/raw
+plain@single	session	raw-broken	/api/routes/dq/raw
+plain@single	session	raw-broken	/api/routes/e/raw
+plain@single	session	raw-broken	/api/routes/emoji-%F0%9F%98%80/raw
+plain@single	session	raw-broken	/api/routes/empty/raw
+plain@single	session	raw-broken	/api/routes/intsvc/raw
+plain@single	session	raw-broken	/api/routes/k-%7B%7B%20.N%20%7D%7D/raw
+plain@single	session	raw-broken	/api/routes/none/raw
+plain@single	session	raw-broken	/api/routes/nul/raw
+plain@single	session	raw-broken	/api/routes/nullsvc/raw
+plain@single	session	raw-broken	/api/routes/quoted/raw
+plain@single	session	raw-broken	/api/routes/str/raw
+plain@single	session	raw-broken	/api/routes/tpl/raw
+plain@single	session	raw-broken	/api/routes/web/raw
+plain@single	session	raw-comments-after	/api/routes/api/raw
+plain@single	session	raw-comments-after	/api/routes/web/raw
+plain@single	session	raw-comments-elsewhere	/api/routes/db/raw
+plain@single	session	raw-comments-router	/api/routes/web/raw
+plain@single	session	raw-dep-null	/api/routes/web/raw
+plain@single	session	raw-dup	/api/routes/a/raw
+plain@single	session	raw-dup	/api/routes/api/raw
+plain@single	session	raw-dup	/api/routes/at/raw
+plain@single	session	raw-dup	/api/routes/b/raw
+plain@single	session	raw-dup	/api/routes/c/raw
+plain@single	session	raw-dup	/api/routes/caf%C3%A9/raw
+plain@single	session	raw-dup	/api/routes/d/raw
+plain@single	session	raw-dup	/api/routes/db/raw
+plain@single	session	raw-dup	/api/routes/dns/raw
+plain@single	session	raw-dup	/api/routes/dq/raw
+plain@single	session	raw-dup	/api/routes/e/raw
+plain@single	session	raw-dup	/api/routes/emoji-%F0%9F%98%80/raw
+plain@single	session	raw-dup	/api/routes/empty/raw
+plain@single	session	raw-dup	/api/routes/intsvc/raw
+plain@single	session	raw-dup	/api/routes/k-%7B%7B%20.N%20%7D%7D/raw
+plain@single	session	raw-dup	/api/routes/none/raw
+plain@single	session	raw-dup	/api/routes/nul/raw
+plain@single	session	raw-dup	/api/routes/nullsvc/raw
+plain@single	session	raw-dup	/api/routes/quoted/raw
+plain@single	session	raw-dup	/api/routes/str/raw
+plain@single	session	raw-dup	/api/routes/tpl/raw
+plain@single	session	raw-dup	/api/routes/web/raw
+plain@single	session	raw-mw-forms	/api/routes/e/raw
+plain@single	session	raw-proto-str	/api/routes/a/raw
+plain@single	session	raw-proto-str	/api/routes/api/raw
+plain@single	session	raw-proto-str	/api/routes/at/raw
+plain@single	session	raw-proto-str	/api/routes/b/raw
+plain@single	session	raw-proto-str	/api/routes/c/raw
+plain@single	session	raw-proto-str	/api/routes/caf%C3%A9/raw
+plain@single	session	raw-proto-str	/api/routes/d/raw
+plain@single	session	raw-proto-str	/api/routes/db/raw
+plain@single	session	raw-proto-str	/api/routes/dns/raw
+plain@single	session	raw-proto-str	/api/routes/dq/raw
+plain@single	session	raw-proto-str	/api/routes/e/raw
+plain@single	session	raw-proto-str	/api/routes/emoji-%F0%9F%98%80/raw
+plain@single	session	raw-proto-str	/api/routes/empty/raw
+plain@single	session	raw-proto-str	/api/routes/intsvc/raw
+plain@single	session	raw-proto-str	/api/routes/k-%7B%7B%20.N%20%7D%7D/raw
+plain@single	session	raw-proto-str	/api/routes/none/raw
+plain@single	session	raw-proto-str	/api/routes/nul/raw
+plain@single	session	raw-proto-str	/api/routes/nullsvc/raw
+plain@single	session	raw-proto-str	/api/routes/quoted/raw
+plain@single	session	raw-proto-str	/api/routes/str/raw
+plain@single	session	raw-proto-str	/api/routes/tpl/raw
+plain@single	session	raw-svc-forms	/api/routes/at/raw
+plain@single	session	raw-svc-forms	/api/routes/nul/raw
+plain@single	session	raw-svc-forms	/api/routes/str/raw
+plain@single	session	wide	/api/routes/web/raw

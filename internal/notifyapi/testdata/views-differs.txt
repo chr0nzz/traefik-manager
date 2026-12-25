@@ -1,0 +1,51 @@
+s0	session	body-list	/api/notifications/add	v1 answers 500, Go says why
+s0	session	body-list	/api/notifications/delete	v1 answers 500, Go says why
+s0	session	body-list	/api/notifications/log	v1 answers 500, Go says why
+s0	session	body-list	/api/notifications/read	v1 answers 500, Go says why
+s0	session	body-list	/api/notifications/update	v1 answers 500, Go says why
+s0	session	body-nan	/api/notifications/add	v1 answers 500, Go says why
+s0	session	body-nan	/api/notifications/delete	400 instead of 404
+s0	session	body-nan	/api/notifications/log	refused: bad_request
+s0	session	body-nan	/api/notifications/read	own text for the refusal
+s0	session	body-nan	/api/notifications/update	refused: bad_request
+s0	session	body-number	/api/notifications/add	v1 answers 500, Go says why
+s0	session	body-number	/api/notifications/delete	v1 answers 500, Go says why
+s0	session	body-number	/api/notifications/log	v1 answers 500, Go says why
+s0	session	body-number	/api/notifications/read	v1 answers 500, Go says why
+s0	session	body-number	/api/notifications/update	v1 answers 500, Go says why
+s0	session	body-string	/api/notifications/add	v1 answers 500, Go says why
+s0	session	body-string	/api/notifications/delete	v1 answers 500, Go says why
+s0	session	body-string	/api/notifications/log	v1 answers 500, Go says why
+s0	session	body-string	/api/notifications/read	v1 answers 500, Go says why
+s0	session	body-string	/api/notifications/update	v1 answers 500, Go says why
+s0	session	body-surrogate	/api/notifications/add	refused: bad_request
+s0	session	body-surrogate	/api/notifications/delete	refused: bad_request
+s0	session	body-surrogate	/api/notifications/log	refused: bad_request
+s0	session	body-surrogate	/api/notifications/read	refused: bad_request
+s0	session	body-surrogate	/api/notifications/update	refused: bad_request
+s0	session	body-true	/api/notifications/add	v1 answers 500, Go says why
+s0	session	body-true	/api/notifications/delete	v1 answers 500, Go says why
+s0	session	body-true	/api/notifications/log	v1 answers 500, Go says why
+s0	session	body-true	/api/notifications/read	v1 answers 500, Go says why
+s0	session	body-true	/api/notifications/update	v1 answers 500, Go says why
+s0	session	inf	/api/notifications/delete	v1 answers 500, Go says why
+s0	session	inf	/api/notifications/read	v1 answers 500, Go says why
+s0	session	list-spec-odd	/api/notifications	a stored text with a list in it shows the plain message
+s0	session	read-all-inf	/api/notifications/read	refused: bad_request
+s6	session	add-msg-"['a', 1]"-8	/api/notifications/add	v1 answers 500, Go says why
+s6	session	add-msg-"{'a': None}"-11	/api/notifications/add	v1 answers 500, Go says why
+s6	session	add-msg-'1.5'-3	/api/notifications/add	v1 answers 500, Go says why
+s6	session	add-msg-'5'-1	/api/notifications/add	v1 answers 500, Go says why
+s6	session	add-msg-'True'-4	/api/notifications/add	v1 answers 500, Go says why
+s8	session	body-list	/api/notifications/channels	v1 answers 500, Go says why
+s8	session	body-list	/api/notifications/channels/g1	refused: bad_request
+s8	session	body-nan	/api/notifications/channels	own text for the refusal
+s8	session	body-nan	/api/notifications/channels/g1	refused: bad_request
+s8	session	body-number	/api/notifications/channels	v1 answers 500, Go says why
+s8	session	body-number	/api/notifications/channels/g1	v1 answers 500, Go says why
+s8	session	body-string	/api/notifications/channels	v1 answers 500, Go says why
+s8	session	body-string	/api/notifications/channels/g1	refused: bad_request
+s8	session	body-surrogate	/api/notifications/channels	own text for the refusal
+s8	session	body-surrogate	/api/notifications/channels/g1	refused: bad_request
+s8	session	body-true	/api/notifications/channels	v1 answers 500, Go says why
+s8	session	body-true	/api/notifications/channels/g1	v1 answers 500, Go says why

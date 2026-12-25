@@ -1,0 +1,110 @@
+{{define "modals/tls_options_modal.html"}}<div class="detail-backdrop" id="tlsOptionsBackdrop" onclick="closeTlsOptionModal()"></div>
+<div class="detail-panel detail-panel-form" id="tlsOptionsModal">
+    <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4" style="background:var(--card);border-bottom:1px solid var(--border)">
+        <div class="flex items-center gap-3">
+            <i class="ph-bold ph-lock-key" style="color:var(--blue)"></i>
+            <h2 class="font-bold text-sm" style="color:var(--text)" id="tlsOptionsModalTitle">{{t "Add TLS Profile"}}</h2>
+        </div>
+        <button type="button" onclick="closeTlsOptionModal()" class="btn-icon"><i class="ph-bold ph-x text-base"></i></button>
+    </div>
+
+        <div class="px-6 py-5 space-y-4">
+            <input type="hidden" id="tlsOptEditName">
+            <input type="hidden" id="tlsOptConfigFile">
+
+            {{if or $.MultiConfig $.ConfigDirSet}}
+            <div>
+                <label>{{t "Config File"}}</label>
+                <select id="tlsOptConfigFileSelect" class="input-field" onchange="onTlsOptConfigFileChange(this)">
+                    <option value="">{{t "Select a file…"}}</option>
+                    {{if $.ConfigDirSet}}
+                    <option value="__new__">{{t "+ New file…"}}</option>
+                    {{end}}
+                    {{range $cp := $.ConfigFiles}}
+                    <option value="{{$cp.Label}}">{{$cp.Label}}</option>
+                    {{end}}
+                </select>
+                {{if $.ConfigDirSet}}
+                <input type="text" id="tlsOptNewFileName" class="input-field mt-2" placeholder="tls-options.yml" style="display:none">
+                {{end}}
+            </div>
+            {{end}}
+
+            <div>
+                <label>{{t "Profile Name"}}</label>
+                <input type="text" id="tlsOptName" class="input-field font-mono" placeholder="e.g. modern, strict, default">
+                <p class="text-xs mt-1" style="color:var(--muted)">{{t "Used as the %(tls_options)s key and referenced in router configs." "tls_options" (tag "code" "tls.options" "class_" "font-mono")}}</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label>{{t "Min TLS Version"}}</label>
+                    <select id="tlsOptMinVersion" class="input-field">
+                        <option value="">{{tp "option" "Default"}}</option>
+                        <option value="VersionTLS10">TLS 1.0</option>
+                        <option value="VersionTLS11">TLS 1.1</option>
+                        <option value="VersionTLS12">TLS 1.2</option>
+                        <option value="VersionTLS13">TLS 1.3</option>
+                    </select>
+                </div>
+                <div>
+                    <label>{{t "Max TLS Version"}}</label>
+                    <select id="tlsOptMaxVersion" class="input-field">
+                        <option value="">{{tp "option" "Default"}}</option>
+                        <option value="VersionTLS10">TLS 1.0</option>
+                        <option value="VersionTLS11">TLS 1.1</option>
+                        <option value="VersionTLS12">TLS 1.2</option>
+                        <option value="VersionTLS13">TLS 1.3</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <input type="checkbox" id="tlsOptSniStrict" class="rounded" style="accent-color:var(--blue)">
+                <span class="text-sm" style="color:var(--text)">{{t "SNI Strict"}}</span>
+            </div>
+            <p class="text-xs -mt-2" style="color:var(--muted)">{{t "Reject connections with no or mismatched SNI. Requires non-wildcard certificates."}}</p>
+
+            <div>
+                <label>{{t "Cipher Suites"}}</label>
+                <textarea id="tlsOptCiphers" class="input-field font-mono text-xs" rows="5" placeholder="TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384&#10;TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384&#10;TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305&#10;TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305" style="resize:vertical"></textarea>
+                <p class="text-xs mt-1" style="color:var(--muted)">{{t "One per line. Leave empty to use Traefik defaults. Only applies to TLS 1.0-1.2."}}</p>
+            </div>
+
+            <div>
+                <label>{{t "Curve Preferences"}}</label>
+                <textarea id="tlsOptCurves" class="input-field font-mono text-xs" rows="3" placeholder="X25519&#10;CurveP256&#10;CurveP384" style="resize:vertical"></textarea>
+                <p class="text-xs mt-1" style="color:var(--muted)">{{t "One per line. Leave empty to use Traefik defaults."}}</p>
+                <div class="pq-bar" id="tlsOptPqBar" style="display:none" data-pq-min="tlsOptMinVersion" data-pq-max="tlsOptMaxVersion" data-pq-curves="tlsOptCurves" data-pq-who="clients"></div>
+            </div>
+
+            <div>
+                <label>{{t "ALPN Protocols"}}</label>
+                <textarea id="tlsOptAlpn" class="input-field font-mono text-xs" rows="3" placeholder="h2&#10;http/1.1&#10;acme-tls/1" style="resize:vertical"></textarea>
+                <p class="text-xs mt-1" style="color:var(--muted)">{{t "One per line. Default: %(h2_http_1)s - leave empty to use Traefik defaults. Include %(acme_tls_1)s if using ACME cert challenges." "h2_http_1" (tag "code" "h2, http/1.1, acme-tls/1" "class_" "font-mono") "acme_tls_1" (tag "code" "acme-tls/1" "class_" "font-mono")}}</p>
+            </div>
+
+            <div>
+                <label>{{t "Client Auth Type"}}</label>
+                <select id="tlsOptClientAuthType" class="input-field" onchange="toggleTlsClientAuthCAs(this.value)">
+                    <option value="">{{tp "option" "None"}}</option>
+                    <option value="NoClientCert">{{tp "option" "NoClientCert"}}</option>
+                    <option value="RequestClientCert">{{tp "option" "RequestClientCert"}}</option>
+                    <option value="RequireAnyClientCert">{{tp "option" "RequireAnyClientCert"}}</option>
+                    <option value="VerifyClientCertIfGiven">{{tp "option" "VerifyClientCertIfGiven"}}</option>
+                    <option value="RequireAndVerifyClientCert">{{t "RequireAndVerifyClientCert"}}</option>
+                </select>
+            </div>
+
+            <div id="tlsClientAuthCAsRow" style="display:none">
+                <label>{{t "CA Files"}}</label>
+                <textarea id="tlsOptClientAuthCAs" class="input-field font-mono text-xs" rows="3" placeholder="/certs/ca.pem" style="resize:vertical"></textarea>
+                <p class="text-xs mt-1" style="color:var(--muted)">{{t "Paths to CA certificate files inside the container, one per line."}}</p>
+            </div>
+        </div>
+
+    <div class="detail-panel-foot flex justify-end gap-2 px-6 py-4">
+        <button type="button" onclick="closeTlsOptionModal()" class="btn-secondary">{{tp "button" "Cancel"}}</button>
+        <button type="button" onclick="saveTlsOption()" class="btn-primary">{{t "Save Profile"}}</button>
+    </div>
+</div>{{end}}

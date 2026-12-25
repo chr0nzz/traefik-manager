@@ -1,0 +1,141 @@
+cases:
+  - name: static-css
+    method: GET
+    path: /static/css/app.css
+    as: anon
+    status: 200
+    body: skip
+  - name: static-svg-with-version
+    method: GET
+    path: /static/world-map.svg?v=1
+    status: 200
+    body: skip
+  - name: static-head
+    method: HEAD
+    path: /static/css/app.css
+    as: anon
+    status: 200
+  - name: static-not-modified
+    method: GET
+    path: /static/css/app.css
+    as: anon
+    headers: {If-None-Match: "*"}
+    status: 304
+  - name: static-range
+    method: GET
+    path: /static/css/app.css
+    as: anon
+    headers: {Range: "bytes=0-19"}
+    status: 206
+  - name: static-bad-range
+    method: GET
+    path: /static/css/app.css
+    as: anon
+    headers: {Range: "bytes=99999999-"}
+    status: 416
+  - name: static-dots-inside
+    method: GET
+    path: /static/js/../css/app.css
+    as: anon
+    status: 200
+    body: skip
+  - name: static-missing
+    method: GET
+    path: /static/css/none.css
+    as: anon
+    status: 404
+    body: text
+  - name: static-folder
+    method: GET
+    path: /static/css/
+    as: anon
+    status: 404
+  - name: static-dots-outside
+    method: GET
+    path: /static/../app.py
+    as: anon
+    status: 404
+  - name: static-encoded-dots
+    method: GET
+    path: /static/%2e%2e/app.py
+    status: 404
+  - name: static-encoded-slash
+    method: GET
+    path: /static/..%2Fapp.py
+    status: 404
+  - name: static-twice-encoded
+    method: GET
+    path: /static/%252e%252e%252fapp.py
+    status: 404
+  - name: static-backslash
+    method: GET
+    path: /static/..%5Capp.py
+    status: 404
+  - name: static-nul
+    method: GET
+    path: /static/css/app.css%00
+    status: 404
+  - name: static-absolute
+    method: GET
+    path: /static//etc/passwd
+    status: 308
+    body: text
+  - name: static-post
+    method: POST
+    path: /static/css/app.css
+    status: 405
+    body: text
+  - name: static-options
+    method: OPTIONS
+    path: /static/css/app.css
+    as: anon
+    status: 200
+    body: text
+
+  - name: unknown
+    method: GET
+    path: /nope
+    as: anon
+    status: 404
+    body: text
+  - name: unknown-api-session
+    method: POST
+    path: /api/nope
+    json: {}
+    status: 404
+    body: text
+  - name: unknown-api-badkey
+    method: GET
+    path: /api/nope
+    as: badkey
+    status: 404
+    body: text
+  - name: wrong-method
+    method: DELETE
+    path: /api/settings
+    status: 405
+    body: text
+  - name: wrong-method-anon
+    method: GET
+    path: /save
+    as: anon
+    status: 405
+    body: text
+  - name: double-slash
+    method: GET
+    path: /api//settings?a=1&b=2
+    as: anon
+    status: 308
+    body: text
+  - name: options-api
+    method: OPTIONS
+    path: /api/settings
+    as: anon
+    status: 200
+    body: text
+  - name: options-unknown
+    method: OPTIONS
+    path: /nope
+    as: anon
+    status: 404
+    body: text

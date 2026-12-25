@@ -1,0 +1,91 @@
+settings:
+  otp_enabled: true
+  otp_secret: JBSWY3DPEHPK3PXP
+env:
+  OTP_FAILURE_LIMIT: 3 per minute
+login: false
+cases:
+  - name: login page
+    method: GET
+    path: /login
+    as: guest
+    capture: {TOKEN: csrf}
+  - name: otp page before password
+    method: GET
+    path: /login/otp
+    as: guest
+  - name: password step
+    method: POST
+    path: /login
+    as: guest
+    form: {csrf_token: "{{TOKEN}}", password: contract-pass-1}
+    status: 302
+  - name: routes after password only
+    method: GET
+    path: /api/routes
+    as: guest
+    status: 401
+  - name: otp page
+    method: GET
+    path: /login/otp
+    as: guest
+    capture: {OTPTOKEN: csrf}
+  - name: otp without csrf
+    method: POST
+    path: /login/otp
+    as: guest
+    form: {code: "000000"}
+  - name: otp wrong code
+    method: POST
+    path: /login/otp
+    as: guest
+    form: {csrf_token: "{{OTPTOKEN}}", code: "000000"}
+  - name: otp letters
+    method: POST
+    path: /login/otp
+    as: guest
+    form: {csrf_token: "{{OTPTOKEN}}", code: abcdef}
+  - name: otp right code
+    method: POST
+    path: /login/otp
+    as: guest
+    form: {csrf_token: "{{OTPTOKEN}}", code: "{{TOTP:JBSWY3DPEHPK3PXP}}"}
+    status: 302
+  - name: routes after otp
+    method: GET
+    path: /api/routes
+    as: guest
+    status: 200
+  - name: otp status signed in
+    method: GET
+    path: /api/auth/otp/status
+    as: guest
+  - name: token of the page
+    method: GET
+    path: /
+    as: guest
+    capture: {PAGETOKEN: csrf}
+  - name: another otp secret without confirmation refused
+    method: POST
+    path: /api/auth/otp/setup
+    as: guest
+    headers: {X-CSRF-Token: "{{PAGETOKEN}}"}
+    json: {}
+    status: 403
+    v2_only: 2FA is on, so another secret needs the confirmation that switching off needs
+  - name: another otp secret with the password only refused
+    method: POST
+    path: /api/auth/otp/setup
+    as: guest
+    headers: {X-CSRF-Token: "{{PAGETOKEN}}"}
+    json: {confirm_password: contract-pass-1}
+    status: 403
+    v2_only: 2FA is on, so another secret needs the confirmation that switching off needs
+  - name: another otp secret with password and code
+    method: POST
+    path: /api/auth/otp/setup
+    as: guest
+    headers: {X-CSRF-Token: "{{PAGETOKEN}}"}
+    json: {confirm_password: contract-pass-1, confirm_otp: "{{TOTP:JBSWY3DPEHPK3PXP}}"}
+    ignore: [$.secret, $.uri]
+    status: 200

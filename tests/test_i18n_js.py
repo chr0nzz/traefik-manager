@@ -6,11 +6,7 @@ import sys
 import textwrap
 
 import pytest
-from babel.messages.catalog import Catalog
-from babel.messages.mofile import write_mo
-from babel.messages.pofile import write_po
 
-from core import i18n
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts', 'i18n'))
@@ -25,7 +21,7 @@ needs_node = pytest.mark.skipif(
 
 def _extract(tmp_path, code):
     (tmp_path / 'static' / 'js').mkdir(parents=True)
-    (tmp_path / 'templates').mkdir()
+    (tmp_path / 'internal' / 'pages' / 'templates').mkdir(parents=True)
     (tmp_path / 'static' / 'js' / 'a.js').write_text(textwrap.dedent(code), encoding='utf-8')
     return tmi18n.run_js_extractor(str(tmp_path))
 
@@ -134,55 +130,6 @@ def test_shadowing_elsewhere_does_not_hide_the_helper(tmp_path):
         el.title = cond ? t('Saved') : t('Failed');
     """)
     assert result['errors'] == [], result
-
-
-def _catalogues(locale_dir, marked):
-    template = Catalog()
-    catalog = Catalog(locale='de')
-    for msgid, text, browser in (('Save', 'Speichern', True), ('Only on the server', 'Nur Server', False),
-                                 ('Down', 'Aus', True)):
-        context = 'status' if msgid == 'Down' else None
-        template.add(msgid, context=context, auto_comments=[i18n.BROWSER_MARK] if browser and marked else [])
-        catalog.add(msgid, text, context=context)
-    with open(locale_dir / 'messages.pot', 'wb') as fh:
-        write_po(fh, template)
-    target = locale_dir / 'de' / 'LC_MESSAGES'
-    target.mkdir(parents=True)
-    with open(target / 'messages.mo', 'wb') as fh:
-        write_mo(fh, catalog)
-
-
-@pytest.fixture
-def fresh_caches():
-    i18n._template_index.cache_clear()
-    i18n.client_catalog.cache_clear()
-    yield
-    i18n._template_index.cache_clear()
-    i18n.client_catalog.cache_clear()
-
-
-def test_the_browser_only_gets_strings_javascript_uses(tmp_path, fresh_caches):
-    _catalogues(tmp_path, marked=True)
-    messages = i18n.client_catalog('de', str(tmp_path))['messages']
-    assert messages == {'Save': 'Speichern', 'status\x04Down': 'Aus'}
-
-
-def test_without_a_template_the_browser_gets_everything(tmp_path, fresh_caches):
-    _catalogues(tmp_path, marked=True)
-    (tmp_path / 'messages.pot').unlink()
-    messages = i18n.client_catalog('de', str(tmp_path))['messages']
-    assert set(messages) == {'Save', 'Only on the server', 'status\x04Down'}
-
-
-def test_the_real_template_marks_browser_strings(fresh_caches):
-    keys = i18n.browser_keys()
-    assert keys is not None and 'Could not save the language' in keys
-    template = tmi18n.read_catalog(tmi18n.POT_PATH)
-    total = sum(1 for m in template if m.id)
-    assert len(keys) < total, 'strings only the server renders stay out of the browser catalogue'
-    assert 'Unknown language' not in keys, 'a message only app.py uses must not be sent to the browser'
-    assert not any(k.startswith('setting\x04') for k in keys if k.endswith('Show language selector')), \
-        'a template-only label must not be sent to the browser'
 
 
 def _js_source():

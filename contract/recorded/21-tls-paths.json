@@ -1,0 +1,55 @@
+[
+  {
+    "name": "tls save traversal config file",
+    "method": "POST",
+    "path": "/api/tls-options",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n    escaped:\n      minVersion: VersionTLS12\n"
+    }
+  },
+  {
+    "name": "tls delete traversal config file",
+    "method": "DELETE",
+    "path": "/api/tls-options/modern?configFile=..%2F..%2Fetc%2Fpasswd",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    escaped:\n      minVersion: VersionTLS12\n"
+    }
+  },
+  {
+    "name": "tls save over another profile",
+    "method": "POST",
+    "path": "/api/tls-options",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    escaped:\n      minVersion: VersionTLS12\n    modern:\n      minVersion: VersionTLS10\n"
+    }
+  },
+  {
+    "name": "tls save unknown server",
+    "method": "POST",
+    "path": "/api/tls-options",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  }
+]

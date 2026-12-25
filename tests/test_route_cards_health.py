@@ -136,7 +136,7 @@ card('db', 'db', 'tcp'); card('bad', 'bad');
 def test_the_cards_carry_the_route_id_and_pings_are_remembered():
     routes = _read('static', 'js', 'routes.js')
     assert routes.count('data-rid="${_esc(app.id)}"') == 2, 'both card layouts must expose the route id'
-    ping_all = routes[routes.index('async function pingAllRoutes'):routes.index('const _ROUTE_ICON_CDN')]
+    ping_all = routes[routes.index('async function pingAllRoutes'):routes.index('function _routeIconSlug')]
     assert 'window._rhRemember(' in ping_all and '_sdApplyRouteCards()' in ping_all
     assert '_sdApplyRouteCards(false)' not in routes and '_sdApplyRouteCards(true)' not in _read('static', 'js', 'dashboard.js')
 
@@ -148,7 +148,7 @@ def test_the_overview_refresh_loads_and_polls_the_background_result():
 
 
 def test_settings_expose_the_toggle_and_interval():
-    tpl = _read('templates', 'modals', 'settings_modal.html')
+    tpl = _read('internal/pages/templates', 'modals', 'settings_modal.html')
     assert 'id="toggle-route-check"' in tpl and 'id="routeCheckInterval"' in tpl
     for v in ('60', '300', '900', '1800'):
         assert 'value="%s"' % v in tpl[tpl.index('id="routeCheckInterval"'):tpl.index('</select>', tpl.index('id="routeCheckInterval"'))]
@@ -218,7 +218,7 @@ def test_the_unreachable_flag_reaches_the_card_and_the_routes_filter():
 def test_icon_urls_are_pinned_to_the_branch_the_cdn_keeps_fresh():
     import glob
     hits = []
-    for path in glob.glob(os.path.join(ROOT, 'static', 'js', '*.js')) + [os.path.join(ROOT, 'app.py')]:
+    for path in glob.glob(os.path.join(ROOT, 'static', 'js', '*.js')) + glob.glob(os.path.join(ROOT, 'internal', 'dashboard', '*.go')):
         with open(path, encoding='utf-8') as fh:
             for i, line in enumerate(fh, 1):
                 if 'selfhst/icons' in line and 'selfhst/icons@main' not in line:

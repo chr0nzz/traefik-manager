@@ -1,0 +1,700 @@
+cases:
+  - name: apikey status session
+    method: GET
+    path: /api/auth/apikey/status
+  - name: apikey status api key
+    method: GET
+    path: /api/auth/apikey/status
+    as: apikey
+  - name: apikey status anon refused
+    method: GET
+    path: /api/auth/apikey/status
+    as: anon
+    status: 401
+  - name: apikey status bad key refused
+    method: GET
+    path: /api/auth/apikey/status
+    as: badkey
+    status: 401
+  - name: otp status session
+    method: GET
+    path: /api/auth/otp/status
+  - name: otp status api key
+    method: GET
+    path: /api/auth/otp/status
+    as: apikey
+  - name: otp status anon refused
+    method: GET
+    path: /api/auth/otp/status
+    as: anon
+    status: 401
+  - name: otp status bad key refused
+    method: GET
+    path: /api/auth/otp/status
+    as: badkey
+    status: 401
+  - name: oidc get session
+    method: GET
+    path: /api/auth/oidc
+  - name: oidc get api key
+    method: GET
+    path: /api/auth/oidc
+    as: apikey
+  - name: oidc get anon refused
+    method: GET
+    path: /api/auth/oidc
+    as: anon
+    status: 401
+  - name: oidc get bad key refused
+    method: GET
+    path: /api/auth/oidc
+    as: badkey
+    status: 401
+  - name: oidc test reachable
+    method: POST
+    path: /api/auth/oidc/test
+    json:
+      provider_url: https://10.200.0.10/
+  - name: oidc test issuer mismatch
+    method: POST
+    path: /api/auth/oidc/test
+    json:
+      provider_url: https://10.200.0.11
+  - name: oidc test unreachable
+    method: POST
+    path: /api/auth/oidc/test
+    json:
+      provider_url: https://10.200.0.12
+  - name: oidc test no url
+    method: POST
+    path: /api/auth/oidc/test
+    json: {}
+  - name: oidc test not http
+    method: POST
+    path: /api/auth/oidc/test
+    json:
+      provider_url: ftp://10.200.0.10
+  - name: oidc test link local refused
+    method: POST
+    path: /api/auth/oidc/test
+    json:
+      provider_url: http://169.254.169.254
+  - name: oidc test api key
+    method: POST
+    path: /api/auth/oidc/test
+    as: apikey
+    json:
+      provider_url: https://10.200.0.10
+  - name: oidc test anon refused
+    method: POST
+    path: /api/auth/oidc/test
+    as: anon
+    json:
+      provider_url: https://10.200.0.10
+    status: 403
+  - name: oidc test bad key refused
+    method: POST
+    path: /api/auth/oidc/test
+    as: badkey
+    json:
+      provider_url: https://10.200.0.10
+    status: 403
+  - name: oidc test without csrf refused
+    method: POST
+    path: /api/auth/oidc/test
+    csrf: false
+    json:
+      provider_url: https://10.200.0.10
+    status: 403
+  - name: external ack refused while auth is on
+    method: POST
+    path: /api/auth/external-ack
+    json:
+      auth_external_ack: true
+    status: 400
+    files: [config/manager.yml]
+  - name: external ack clear
+    method: POST
+    path: /api/auth/external-ack
+    json:
+      auth_external_ack: false
+    files: [config/manager.yml]
+  - name: external ack api key refused
+    method: POST
+    path: /api/auth/external-ack
+    as: apikey
+    json:
+      auth_external_ack: false
+    status: 403
+  - name: external ack anon refused
+    method: POST
+    path: /api/auth/external-ack
+    as: anon
+    json:
+      auth_external_ack: false
+    status: 403
+  - name: external ack bad key refused
+    method: POST
+    path: /api/auth/external-ack
+    as: badkey
+    json:
+      auth_external_ack: false
+    status: 403
+  - name: external ack without csrf refused
+    method: POST
+    path: /api/auth/external-ack
+    csrf: false
+    json:
+      auth_external_ack: false
+    status: 403
+  - name: toggle keep on
+    method: POST
+    path: /api/auth/toggle
+    json:
+      auth_enabled: true
+    files: [config/manager.yml]
+  - name: toggle off without confirmation refused
+    method: POST
+    path: /api/auth/toggle
+    json:
+      auth_enabled: false
+    status: 403
+  - name: toggle off api key refused
+    method: POST
+    path: /api/auth/toggle
+    as: apikey
+    json:
+      auth_enabled: false
+      confirm_password: contract-pass-1
+    status: 403
+  - name: toggle off anon refused
+    method: POST
+    path: /api/auth/toggle
+    as: anon
+    json:
+      auth_enabled: false
+    status: 403
+  - name: toggle off bad key refused
+    method: POST
+    path: /api/auth/toggle
+    as: badkey
+    json:
+      auth_enabled: false
+    status: 403
+  - name: toggle off without csrf refused
+    method: POST
+    path: /api/auth/toggle
+    csrf: false
+    json:
+      auth_enabled: false
+      confirm_password: contract-pass-1
+    status: 403
+  - name: still protected after refused toggles
+    method: GET
+    path: /api/auth/otp/status
+    as: anon
+    status: 401
+  - name: toggle off with confirmation
+    method: POST
+    path: /api/auth/toggle
+    json:
+      auth_enabled: false
+      confirm_password: contract-pass-1
+    files: [config/manager.yml]
+  - name: anon allowed while auth is off
+    method: GET
+    path: /api/auth/otp/status
+    as: anon
+  - name: external ack while auth is off
+    method: POST
+    path: /api/auth/external-ack
+    json:
+      auth_external_ack: true
+    files: [config/manager.yml]
+  - name: toggle on again
+    method: POST
+    path: /api/auth/toggle
+    json:
+      auth_enabled: true
+    files: [config/manager.yml]
+  - name: anon refused after toggle on
+    method: GET
+    path: /api/auth/otp/status
+    as: anon
+    status: 401
+  - name: oidc save while off needs no confirmation
+    method: POST
+    path: /api/auth/oidc
+    json:
+      oidc_enabled: false
+      oidc_display_name: Contract SSO
+    files: [config/manager.yml]
+  - name: oidc enable without confirmation refused
+    method: POST
+    path: /api/auth/oidc
+    json:
+      oidc_enabled: true
+      oidc_provider_url: https://10.200.0.10
+      oidc_client_id: contract-client
+      oidc_client_secret: contract-oidc-secret
+      oidc_allowed_emails: admin@example.com
+    status: 403
+  - name: oidc enable wrong confirmation refused
+    method: POST
+    path: /api/auth/oidc
+    json:
+      oidc_enabled: true
+      oidc_provider_url: https://10.200.0.10
+      oidc_client_id: contract-client
+      oidc_client_secret: contract-oidc-secret
+      oidc_allowed_emails: admin@example.com
+      confirm_password: wrong-password-123
+    status: 403
+  - name: oidc enable api key refused
+    method: POST
+    path: /api/auth/oidc
+    as: apikey
+    json:
+      oidc_enabled: true
+      oidc_provider_url: https://10.200.0.10
+      oidc_client_id: contract-client
+      oidc_allow_any_authenticated: true
+      confirm_password: contract-pass-1
+    status: 403
+  - name: oidc enable anon refused
+    method: POST
+    path: /api/auth/oidc
+    as: anon
+    json:
+      oidc_enabled: true
+      oidc_provider_url: https://10.200.0.10
+      oidc_allow_any_authenticated: true
+    status: 403
+  - name: oidc enable bad key refused
+    method: POST
+    path: /api/auth/oidc
+    as: badkey
+    json:
+      oidc_enabled: true
+      oidc_provider_url: https://10.200.0.10
+      oidc_allow_any_authenticated: true
+    status: 403
+  - name: oidc enable without csrf refused
+    method: POST
+    path: /api/auth/oidc
+    csrf: false
+    json:
+      oidc_enabled: true
+      oidc_provider_url: https://10.200.0.10
+      oidc_allow_any_authenticated: true
+      confirm_password: contract-pass-1
+    status: 403
+  - name: oidc settings unchanged after refusals
+    method: GET
+    path: /api/auth/oidc
+  - name: oidc enable with confirmation
+    method: POST
+    path: /api/auth/oidc
+    json:
+      oidc_enabled: true
+      oidc_provider_url: https://10.200.0.10
+      oidc_client_id: contract-client
+      oidc_client_secret: contract-oidc-secret
+      oidc_display_name: Contract SSO
+      oidc_allowed_emails: admin@example.com
+      confirm_password: contract-pass-1
+  - name: oidc get after enable hides secret
+    method: GET
+    path: /api/auth/oidc
+  - name: oidc save display name only keeps secret
+    method: POST
+    path: /api/auth/oidc
+    json:
+      oidc_enabled: true
+      oidc_provider_url: https://10.200.0.10
+      oidc_client_id: contract-client
+      oidc_display_name: Renamed SSO
+      oidc_allowed_emails: admin@example.com
+  - name: oidc get after rename
+    method: GET
+    path: /api/auth/oidc
+  - name: oidc disable with confirmation
+    method: POST
+    path: /api/auth/oidc
+    json:
+      oidc_enabled: false
+      confirm_password: contract-pass-1
+  - name: oidc get after disable
+    method: GET
+    path: /api/auth/oidc
+  - name: otp setup session
+    method: POST
+    path: /api/auth/otp/setup
+    ignore: [$.secret, $.uri]
+  - name: otp setup api key
+    method: POST
+    path: /api/auth/otp/setup
+    as: apikey
+    ignore: [$.secret, $.uri]
+  - name: otp setup anon refused
+    method: POST
+    path: /api/auth/otp/setup
+    as: anon
+    status: 403
+  - name: otp setup bad key refused
+    method: POST
+    path: /api/auth/otp/setup
+    as: badkey
+    status: 403
+  - name: otp setup without csrf refused
+    method: POST
+    path: /api/auth/otp/setup
+    csrf: false
+    status: 403
+  - name: otp enable wrong code
+    method: POST
+    path: /api/auth/otp/enable
+    json:
+      code: "000000"
+    status: 400
+  - name: otp enable no pending secret
+    method: POST
+    path: /api/auth/otp/enable
+    json:
+      code: "000000"
+    status: 400
+  - name: otp enable not json
+    method: POST
+    path: /api/auth/otp/enable
+    raw: code=000000
+  - name: otp enable api key
+    method: POST
+    path: /api/auth/otp/enable
+    as: apikey
+    json:
+      code: "000000"
+    status: 403
+  - name: otp enable anon refused
+    method: POST
+    path: /api/auth/otp/enable
+    as: anon
+    json:
+      code: "000000"
+    status: 403
+  - name: otp enable bad key refused
+    method: POST
+    path: /api/auth/otp/enable
+    as: badkey
+    json:
+      code: "000000"
+    status: 403
+  - name: otp enable without csrf refused
+    method: POST
+    path: /api/auth/otp/enable
+    csrf: false
+    json:
+      code: "000000"
+    status: 403
+  - name: otp still off
+    method: GET
+    path: /api/auth/otp/status
+  - name: otp disable without confirmation refused
+    method: POST
+    path: /api/auth/otp/disable
+    json: {}
+    status: 403
+  - name: otp disable wrong confirmation refused
+    method: POST
+    path: /api/auth/otp/disable
+    json:
+      confirm_password: wrong-password-123
+    status: 403
+  - name: otp disable anon refused
+    method: POST
+    path: /api/auth/otp/disable
+    as: anon
+    json: {}
+    status: 403
+  - name: otp disable bad key refused
+    method: POST
+    path: /api/auth/otp/disable
+    as: badkey
+    json: {}
+    status: 403
+  - name: otp disable without csrf refused
+    method: POST
+    path: /api/auth/otp/disable
+    csrf: false
+    json:
+      confirm_password: contract-pass-1
+    status: 403
+  - name: otp disable with confirmation
+    method: POST
+    path: /api/auth/otp/disable
+    json:
+      confirm_password: contract-pass-1
+  - name: session survives own otp disable
+    method: GET
+    path: /api/auth/otp/status
+  - name: apikey generate no name
+    method: POST
+    path: /api/auth/apikey/generate
+    json:
+      confirm_password: contract-pass-1
+    status: 400
+  - name: apikey generate without confirmation refused
+    method: POST
+    path: /api/auth/apikey/generate
+    json:
+      device_name: phone
+    status: 403
+  - name: apikey generate wrong confirmation refused
+    method: POST
+    path: /api/auth/apikey/generate
+    json:
+      device_name: phone
+      confirm_password: wrong-password-123
+    status: 403
+  - name: apikey generate anon refused
+    method: POST
+    path: /api/auth/apikey/generate
+    as: anon
+    json:
+      device_name: phone
+    status: 403
+  - name: apikey generate bad key refused
+    method: POST
+    path: /api/auth/apikey/generate
+    as: badkey
+    json:
+      device_name: phone
+    status: 403
+  - name: apikey generate without csrf refused
+    method: POST
+    path: /api/auth/apikey/generate
+    csrf: false
+    json:
+      device_name: phone
+      confirm_password: contract-pass-1
+    status: 403
+  - name: apikey generate session
+    method: POST
+    path: /api/auth/apikey/generate
+    json:
+      device_name: phone
+      confirm_password: contract-pass-1
+    capture:
+      NEWKEY: $.key
+  - name: apikey generate by api key without confirmation
+    method: POST
+    path: /api/auth/apikey/generate
+    as: apikey
+    json:
+      device_name: script
+    status: 403
+  - name: apikey generate by api key
+    method: POST
+    path: /api/auth/apikey/generate
+    as: apikey
+    json:
+      device_name: script
+      confirm_password: contract-pass-1
+    capture:
+      KEY2: $.key
+  - name: apikey status lists new keys
+    method: GET
+    path: /api/auth/apikey/status
+    ignore: ["$.keys[*].created_at", "$.keys[*].preview"]
+    capture:
+      NEWID: $.keys[1].id
+      KEY2ID: $.keys[2].id
+  - name: new key is accepted
+    method: GET
+    path: /api/auth/otp/status
+    as: anon
+    headers:
+      X-Api-Key: "{{NEWKEY}}"
+  - name: apikey revoke no id
+    method: POST
+    path: /api/auth/apikey/revoke
+    json: {}
+    status: 400
+  - name: apikey revoke not an object
+    method: POST
+    path: /api/auth/apikey/revoke
+    json: [1]
+    status: 400
+  - name: apikey revoke unknown id
+    method: POST
+    path: /api/auth/apikey/revoke
+    json:
+      id: nope
+    status: 404
+  - name: apikey revoke unknown preview
+    method: POST
+    path: /api/auth/apikey/revoke
+    json:
+      preview: nope...nope
+  - name: apikey revoke anon refused
+    method: POST
+    path: /api/auth/apikey/revoke
+    as: anon
+    json:
+      id: "{{NEWID}}"
+    status: 403
+  - name: apikey revoke bad key refused
+    method: POST
+    path: /api/auth/apikey/revoke
+    as: badkey
+    json:
+      id: "{{NEWID}}"
+    status: 403
+  - name: apikey revoke without csrf refused
+    method: POST
+    path: /api/auth/apikey/revoke
+    csrf: false
+    json:
+      id: "{{NEWID}}"
+    status: 403
+  - name: apikey revoke session
+    method: POST
+    path: /api/auth/apikey/revoke
+    json:
+      id: "{{NEWID}}"
+  - name: revoked key is refused
+    method: GET
+    path: /api/auth/otp/status
+    as: anon
+    headers:
+      X-Api-Key: "{{NEWKEY}}"
+    status: 401
+  - name: apikey revoke by api key
+    method: POST
+    path: /api/auth/apikey/revoke
+    as: apikey
+    json:
+      id: "{{KEY2ID}}"
+  - name: apikey status after revokes
+    method: GET
+    path: /api/auth/apikey/status
+  - name: change password too short
+    method: POST
+    path: /api/auth/change-password
+    json:
+      current_password: contract-pass-1
+      new_password: short
+      confirm_password: short
+    status: 400
+  - name: change password too long
+    method: POST
+    path: /api/auth/change-password
+    json:
+      current_password: contract-pass-1
+      new_password: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      confirm_password: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    status: 400
+  - name: change password mismatch
+    method: POST
+    path: /api/auth/change-password
+    json:
+      current_password: contract-pass-1
+      new_password: contract-pass-2
+      confirm_password: contract-pass-3
+    status: 400
+  - name: change password wrong current
+    method: POST
+    path: /api/auth/change-password
+    json:
+      current_password: wrong-password-123
+      new_password: contract-pass-2
+      confirm_password: contract-pass-2
+    status: 403
+  - name: change password anon refused
+    method: POST
+    path: /api/auth/change-password
+    as: anon
+    json:
+      current_password: contract-pass-1
+      new_password: contract-pass-2
+      confirm_password: contract-pass-2
+    status: 403
+  - name: change password bad key refused
+    method: POST
+    path: /api/auth/change-password
+    as: badkey
+    json:
+      current_password: contract-pass-1
+      new_password: contract-pass-2
+      confirm_password: contract-pass-2
+    status: 403
+  - name: change password without csrf refused
+    method: POST
+    path: /api/auth/change-password
+    csrf: false
+    json:
+      current_password: contract-pass-1
+      new_password: contract-pass-2
+      confirm_password: contract-pass-2
+    status: 403
+  - name: change password api key wrong current
+    method: POST
+    path: /api/auth/change-password
+    as: apikey
+    json:
+      current_password: wrong-password-123
+      new_password: contract-pass-2
+      confirm_password: contract-pass-2
+    status: 403
+  - name: change password session
+    method: POST
+    path: /api/auth/change-password
+    json:
+      current_password: contract-pass-1
+      new_password: contract-pass-2
+      confirm_password: contract-pass-2
+  - name: session survives own password change
+    method: GET
+    path: /api/auth/otp/status
+  - name: old password no longer confirms
+    method: POST
+    path: /api/auth/otp/disable
+    json:
+      confirm_password: contract-pass-1
+    status: 403
+  - name: sessions revoke anon refused
+    method: POST
+    path: /api/auth/sessions/revoke
+    as: anon
+    status: 403
+  - name: sessions revoke bad key refused
+    method: POST
+    path: /api/auth/sessions/revoke
+    as: badkey
+    status: 403
+  - name: sessions revoke without csrf refused
+    method: POST
+    path: /api/auth/sessions/revoke
+    csrf: false
+    status: 403
+  - name: sessions revoke session
+    method: POST
+    path: /api/auth/sessions/revoke
+  - name: session survives own revoke
+    method: GET
+    path: /api/auth/otp/status
+  - name: sessions revoke api key
+    method: POST
+    path: /api/auth/sessions/revoke
+    as: apikey
+  - name: session signed out by api key revoke
+    method: GET
+    path: /api/auth/otp/status
+    status: 401
+  - name: change password api key
+    method: POST
+    path: /api/auth/change-password
+    as: apikey
+    json:
+      current_password: contract-pass-2
+      new_password: contract-pass-3
+      confirm_password: contract-pass-3

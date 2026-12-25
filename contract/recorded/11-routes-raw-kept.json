@@ -1,0 +1,38 @@
+[
+  {
+    "name": "raw-named-service-stays",
+    "method": "POST",
+    "path": "/api/routes/b.yml::solo/raw",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/b.yml": "http:\n  routers:\n    solo:\n      rule: Host(`new.example.com`)\n      service: solo-svc\n"
+    }
+  },
+  {
+    "name": "raw-taken-name-other-file",
+    "method": "POST",
+    "path": "/api/routes/b.yml::solo/raw",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "raw-taken-name-same-file",
+    "method": "POST",
+    "path": "/api/routes/dynamic.yml::api/raw",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  }
+]

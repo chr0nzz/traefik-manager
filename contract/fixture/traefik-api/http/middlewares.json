@@ -1,0 +1,1 @@
+[{"headers":{"frameDeny":true,"stsSeconds":31536000},"status":"enabled","usedBy":["app@file"],"name":"secure-headers@file","provider":"file","type":"headers"},{"basicAuth":{"users":["admin:$apr1$contract$0123456789abcdefghijk."]},"status":"enabled","name":"basic-auth@file","provider":"file","type":"basicauth"}]

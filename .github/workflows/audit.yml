@@ -23,28 +23,9 @@ permissions:
   contents: read
 
 jobs:
-  python:
+  dependencies:
     runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          ref: ${{ inputs.ref }}
-          persist-credentials: false
-
-      - name: Set up Python
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version: "3.11"
-
-      - name: Install pip-audit
-        run: pip install pip-audit==2.10.1
-
-      - name: Fail on a dependency with a known vulnerability
-        run: pip-audit -r requirements.txt
-
-  go:
-    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -55,12 +36,14 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
-          go-version-file: agent/go.mod
-          cache-dependency-path: agent/go.sum
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
 
       - name: Install govulncheck
         run: go install golang.org/x/vuln/cmd/govulncheck@v1.7.0
 
-      - name: Fail on an agent dependency with a known vulnerability
-        working-directory: agent
-        run: govulncheck ./...
+      - name: Fail on a host or agent dependency with a known vulnerability
+        run: govulncheck ./cmd/... ./internal/...
+
+      - name: Fail on a vulnerability in the version our YAML library copy is based on
+        run: python3 -I scripts/audit-patched-yaml.py

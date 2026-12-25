@@ -1,0 +1,195 @@
+env:
+  CROWDSEC_LAPI_URL: "{{STUB}}/_/crowdsec"
+  CROWDSEC_API_KEY: contract-cs-bouncer-key
+cases:
+  - name: decisions anon
+    method: GET
+    path: /api/crowdsec/decisions
+    as: anon
+  - name: decisions badkey
+    method: GET
+    path: /api/crowdsec/decisions
+    as: badkey
+  - name: decisions
+    method: GET
+    path: /api/crowdsec/decisions
+  - name: decisions apikey
+    method: GET
+    path: /api/crowdsec/decisions
+    as: apikey
+  - name: decisions full
+    method: GET
+    path: /api/crowdsec/decisions?full=1
+
+  - name: search anon
+    method: GET
+    path: /api/crowdsec/decisions/search
+    as: anon
+  - name: search badkey
+    method: GET
+    path: /api/crowdsec/decisions/search
+    as: badkey
+  - name: search all
+    method: GET
+    path: /api/crowdsec/decisions/search
+  - name: search apikey
+    method: GET
+    path: /api/crowdsec/decisions/search?origin=own
+    as: apikey
+  - name: search subscribed
+    method: GET
+    path: /api/crowdsec/decisions/search?origin=subscribed
+  - name: search byhand
+    method: GET
+    path: /api/crowdsec/decisions/search?origin=byhand
+  - name: search origin exact
+    method: GET
+    path: /api/crowdsec/decisions/search?origin=CAPI
+  - name: search type
+    method: GET
+    path: /api/crowdsec/decisions/search?type=captcha
+  - name: search ip
+    method: GET
+    path: /api/crowdsec/decisions/search?ip=203.0.113.5
+  - name: search scenario
+    method: GET
+    path: /api/crowdsec/decisions/search?scenario=crowdsecurity/http-probing
+  - name: search q
+    method: GET
+    path: /api/crowdsec/decisions/search?q=SSH
+  - name: search paged
+    method: GET
+    path: /api/crowdsec/decisions/search?per=1&page=2
+  - name: search page past end
+    method: GET
+    path: /api/crowdsec/decisions/search?per=3&page=99
+  - name: search bad numbers
+    method: GET
+    path: /api/crowdsec/decisions/search?per=abc&page=-4
+  - name: search per too big
+    method: GET
+    path: /api/crowdsec/decisions/search?per=5000
+  - name: search no match
+    method: GET
+    path: /api/crowdsec/decisions/search?q=nothing-matches
+
+  - name: alerts anon
+    method: GET
+    path: /api/crowdsec/alerts
+    as: anon
+  - name: alerts badkey
+    method: GET
+    path: /api/crowdsec/alerts
+    as: badkey
+  - name: alerts
+    method: GET
+    path: /api/crowdsec/alerts
+  - name: alerts apikey
+    method: GET
+    path: /api/crowdsec/alerts?full=1
+    as: apikey
+
+  - name: summary anon
+    method: GET
+    path: /api/crowdsec/summary
+    as: anon
+  - name: summary badkey
+    method: GET
+    path: /api/crowdsec/summary
+    as: badkey
+  - name: summary
+    method: GET
+    path: /api/crowdsec/summary
+    capture: {CSVERSION: $.version}
+  - name: summary unchanged
+    method: GET
+    path: /api/crowdsec/summary?version={{CSVERSION}}
+  - name: summary other version
+    method: GET
+    path: /api/crowdsec/summary?version=0000000000000000
+  - name: summary apikey
+    method: GET
+    path: /api/crowdsec/summary?full=true
+    as: apikey
+
+  - name: add anon
+    method: POST
+    path: /api/crowdsec/decisions
+    as: anon
+    json: {value: 203.0.113.50}
+  - name: add badkey
+    method: POST
+    path: /api/crowdsec/decisions
+    as: badkey
+    json: {value: 203.0.113.50}
+  - name: add no csrf
+    method: POST
+    path: /api/crowdsec/decisions
+    csrf: false
+    json: {value: 203.0.113.50}
+  - name: add missing value
+    method: POST
+    path: /api/crowdsec/decisions
+    json: {type: ban}
+  - name: add blank value
+    method: POST
+    path: /api/crowdsec/decisions
+    json: {value: "   "}
+  - name: add bad type
+    method: POST
+    path: /api/crowdsec/decisions
+    json: {value: 203.0.113.50, type: allow}
+  - name: add value not string
+    method: POST
+    path: /api/crowdsec/decisions
+    json: {value: 123}
+    differs: {status: 400, why: "v1 answers 500"}
+  - name: add body list
+    method: POST
+    path: /api/crowdsec/decisions
+    json: [1]
+    differs: {status: 400, why: "v1 answers 500"}
+  - name: add text body
+    method: POST
+    path: /api/crowdsec/decisions
+    raw: value=1
+  - name: add session
+    method: POST
+    path: /api/crowdsec/decisions
+    json: {value: 203.0.113.50, type: captcha, duration: 4h, reason: contract test}
+  - name: add apikey
+    method: POST
+    path: /api/crowdsec/decisions
+    as: apikey
+    json: {value: 203.0.113.51}
+
+  - name: delete anon
+    method: DELETE
+    path: /api/crowdsec/decisions/101
+    as: anon
+  - name: delete badkey
+    method: DELETE
+    path: /api/crowdsec/decisions/101
+    as: badkey
+  - name: delete no csrf
+    method: DELETE
+    path: /api/crowdsec/decisions/101
+    csrf: false
+  - name: delete not int
+    method: DELETE
+    path: /api/crowdsec/decisions/abc
+    route: DELETE /api/crowdsec/decisions/<int:decision_id>
+  - name: delete negative
+    method: DELETE
+    path: /api/crowdsec/decisions/-1
+    route: DELETE /api/crowdsec/decisions/<int:decision_id>
+  - name: delete unknown
+    method: DELETE
+    path: /api/crowdsec/decisions/999
+  - name: delete session
+    method: DELETE
+    path: /api/crowdsec/decisions/101
+  - name: delete apikey
+    method: DELETE
+    path: /api/crowdsec/decisions/101
+    as: apikey

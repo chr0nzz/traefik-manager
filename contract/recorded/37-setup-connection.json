@@ -1,0 +1,99 @@
+[
+  {
+    "name": "login page",
+    "method": "GET",
+    "path": "/login",
+    "as": "guest",
+    "status": 200,
+    "type": "text/html"
+  },
+  {
+    "name": "sign in before setup",
+    "method": "POST",
+    "path": "/login",
+    "as": "guest",
+    "status": 302,
+    "type": "text/html",
+    "location": "/"
+  },
+  {
+    "name": "setup page",
+    "method": "GET",
+    "path": "/setup",
+    "as": "guest",
+    "status": 200,
+    "type": "text/html"
+  },
+  {
+    "name": "test connection anon",
+    "method": "POST",
+    "path": "/api/setup/test-connection",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "test connection guest no csrf",
+    "method": "POST",
+    "path": "/api/setup/test-connection",
+    "as": "guest",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "test connection stub",
+    "method": "POST",
+    "path": "/api/setup/test-connection",
+    "as": "guest",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "version": "3.8.0"
+    }
+  },
+  {
+    "name": "test connection closed port",
+    "method": "POST",
+    "path": "/api/setup/test-connection",
+    "as": "guest",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "error": "Connection error - check the URL and network. (connection refused)",
+      "ok": false
+    }
+  },
+  {
+    "name": "test connection bad url",
+    "method": "POST",
+    "path": "/api/setup/test-connection",
+    "as": "guest",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid URL",
+      "ok": false
+    }
+  },
+  {
+    "name": "test connection link local",
+    "method": "POST",
+    "path": "/api/setup/test-connection",
+    "as": "guest",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Target address not allowed",
+      "ok": false
+    }
+  }
+]

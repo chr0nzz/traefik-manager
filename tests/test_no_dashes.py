@@ -3,12 +3,12 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-SCAN = ['app.py', 'core', 'tests', 'templates', 'docs', 'scripts',
+SCAN = ['tests', 'docs', 'scripts', 'cmd', 'internal', 'contract',
         os.path.join('static', 'js'), os.path.join('static', 'css')]
 
-SKIP_DIRS = {'vendor', 'node_modules', '__pycache__', 'dist', 'cache', 'public'}
+SKIP_DIRS = {'vendor', 'node_modules', '__pycache__', 'dist', 'cache', 'public', 'testdata', 'recorded', 'fixtures', 'fixture', 'host-v1', 'agent-v1'}
 
-SUFFIXES = ('.py', '.js', '.mjs', '.ts', '.mts', '.vue', '.css', '.html', '.md', '.yml', '.yaml')
+SUFFIXES = ('.go', '.sh', '.py', '.js', '.mjs', '.ts', '.mts', '.vue', '.css', '.html', '.md', '.yml', '.yaml')
 
 DASH = re.compile('[%s%s]|' % (chr(0x2013), chr(0x2014))
                   + r'\\u201[34]|&[mn]dash;|&#821[12];')

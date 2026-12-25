@@ -1,0 +1,1 @@
+{"http": [{"name": "whoami@file", "provider": "file", "status": "enabled", "type": "loadbalancer", "loadBalancer": {"servers": [{"url": "http://10.0.0.2:80"}]}}, {"name": "dash@docker", "provider": "docker", "status": "enabled", "type": "loadbalancer", "loadBalancer": {"servers": [{"url": "http://10.0.0.3:80"}]}}], "tcp": [], "udp": []}

@@ -1,0 +1,224 @@
+{
+ "link_owner": {
+  "id": "%(file)s was not used: the link %(link)s belongs to another user (id %(uid)s) and leads out of the config folder. Give the link to root or to the user the agent runs as, for example with chown -h.",
+  "params": {
+   "file": "file",
+   "link": "link",
+   "uid": "uid"
+  }
+ },
+ "raw_anchor_differs": {
+  "id": "The anchor &%(anchor)s does not mean the same in this text and in %(file)s, so nothing was saved. Write its values out, or edit the file itself.",
+  "params": {
+   "anchor": "anchor",
+   "file": "file"
+  }
+ },
+ "raw_anchor_used": {
+  "id": "The anchor &%(anchor)s in %(name)s is also used on line %(line)s of %(file)s. Saving would change or break that place too. Edit the file itself.",
+  "params": {
+   "anchor": "anchor",
+   "file": "file",
+   "line": "line",
+   "name": "name"
+  }
+ },
+ "raw_backup_folder": {
+  "id": "No backup can be written to the backup folder, so nothing was saved."
+ },
+ "raw_characters": {
+  "id": "%(file)s cannot be edited here: line %(line)s holds a character that YAML does not allow, or an unusual line break.",
+  "params": {
+   "file": "file",
+   "line": "line"
+  }
+ },
+ "raw_copy_confirm": {
+  "id": "This makes a copy named %(to)s and leaves %(from)s in %(file)s. Confirm it to save.",
+  "params": {
+   "file": "file",
+   "from": "from",
+   "to": "to"
+  }
+ },
+ "raw_documents": {
+  "id": "%(file)s cannot be edited here: a second YAML document starts on line %(line)s.",
+  "params": {
+   "file": "file",
+   "line": "line"
+  }
+ },
+ "raw_duplicate_key": {
+  "id": "%(file)s cannot be edited here: %(name)s is there twice, on line %(first)s and on line %(line)s. Remove one of them.",
+  "params": {
+   "file": "file",
+   "first": "first",
+   "line": "line",
+   "name": "name"
+  }
+ },
+ "raw_extra_section": {
+  "id": "%(name)s on line %(line)s is not part of a route and would be lost, so nothing was saved. Remove it here, or add it to the file itself.",
+  "params": {
+   "line": "line",
+   "name": "name"
+  }
+ },
+ "raw_file_broken": {
+  "id": "%(file)s cannot be edited here: it is not valid YAML. Line %(line)s: %(detail)s",
+  "params": {
+   "detail": "detail",
+   "file": "file",
+   "line": "line"
+  }
+ },
+ "raw_file_changed": {
+  "id": "%(file)s changed on disk during the save, so nothing was written. Try again.",
+  "params": {
+   "file": "file"
+  }
+ },
+ "raw_file_store": {
+  "id": "%(file)s is a certificate store and cannot be edited as a config file.",
+  "params": {
+   "file": "file"
+  }
+ },
+ "raw_file_type": {
+  "id": "%(file)s cannot be edited here. Only .yml and .yaml config files can.",
+  "params": {
+   "file": "file"
+  }
+ },
+ "raw_file_unlisted": {
+  "id": "%(file)s is not one of the config files, so nothing was saved.",
+  "params": {
+   "file": "file"
+  }
+ },
+ "raw_file_unreadable": {
+  "id": "%(file)s cannot be read. It is not a normal file, or its permissions do not allow it.",
+  "params": {
+   "file": "file"
+  }
+ },
+ "raw_from_anchor": {
+  "id": "%(name)s in %(file)s comes from an alias or a merge key on line %(line)s, so it cannot be edited here. Edit the file itself.",
+  "params": {
+   "file": "file",
+   "line": "line",
+   "name": "name"
+  }
+ },
+ "raw_inline_comment": {
+  "id": "%(name)s on line %(line)s of %(file)s is written in one line with braces, next to a comment that would be lost. Write it as an indented list of entries, or edit the file itself.",
+  "params": {
+   "file": "file",
+   "line": "line",
+   "name": "name"
+  }
+ },
+ "raw_name_unchecked": {
+  "id": "%(file)s cannot be read, so it is not known whether the name %(name)s is free. Fix that file first.",
+  "params": {
+   "file": "file",
+   "name": "name"
+  }
+ },
+ "raw_not_a_map": {
+  "id": "%(file)s could not be parsed, so nothing was saved. Fix the file first: it is not a map of sections",
+  "params": {
+   "file": "file"
+  }
+ },
+ "raw_partly_saved": {
+  "id": "%(saved)s was saved, but %(file)s was not: %(detail)s",
+  "params": {
+   "detail": "detail",
+   "file": "file",
+   "saved": "saved"
+  }
+ },
+ "raw_read_only": {
+  "id": "%(file)s cannot be written here: the file or its folder is read-only.",
+  "params": {
+   "file": "file"
+  }
+ },
+ "raw_reference_unknown": {
+  "id": "%(name)s was not found, and %(file)s could not be read to look for it. Fix that file first.",
+  "params": {
+   "file": "file",
+   "name": "name"
+  }
+ },
+ "raw_route_taken": {
+  "id": "A route named %(name)s already exists in %(file)s, so nothing was saved. Choose another name.",
+  "params": {
+   "file": "file",
+   "name": "name"
+  }
+ },
+ "raw_section_form": {
+  "id": "%(name)s on line %(line)s of %(file)s is not a plain map of entries, so it cannot be edited here. Edit the file itself.",
+  "params": {
+   "file": "file",
+   "line": "line",
+   "name": "name"
+  }
+ },
+ "raw_shared_confirm": {
+  "id": "%(name)s is defined in %(file)s. Confirm the change to save it for every route that uses it.",
+  "params": {
+   "file": "file",
+   "name": "name"
+  }
+ },
+ "raw_stopped": {
+  "id": "The request ended before it was done, so nothing was saved."
+ },
+ "raw_template_lines": {
+  "id": "%(file)s cannot be edited here: the template that starts on line %(line)s goes over more than one line.",
+  "params": {
+   "file": "file",
+   "line": "line"
+  }
+ },
+ "raw_text_comment": {
+  "id": "The comment on line %(line)s would be lost: this text has no route, service or middleware it belongs to. Remove it, or add it to the file itself.",
+  "params": {
+   "line": "line"
+  }
+ },
+ "raw_text_large": {
+  "id": "This text is too large or too deeply nested, so nothing was saved."
+ },
+ "raw_text_section": {
+  "id": "%(name)s on line %(line)s must be a map of entries, so nothing was saved.",
+  "params": {
+   "line": "line",
+   "name": "name"
+  }
+ },
+ "raw_too_large": {
+  "id": "%(file)s is too large or too deeply nested to be edited here.",
+  "params": {
+   "file": "file"
+  }
+ },
+ "raw_unsafe": {
+  "id": "%(name)s on line %(line)s of %(file)s cannot be edited here without a loss somewhere else in the file, so nothing was saved. Edit the file itself.",
+  "params": {
+   "file": "file",
+   "line": "line",
+   "name": "name"
+  }
+ },
+ "raw_write_failed": {
+  "id": "%(file)s could not be written, so nothing was saved: %(detail)s",
+  "params": {
+   "detail": "detail",
+   "file": "file"
+  }
+ }
+}

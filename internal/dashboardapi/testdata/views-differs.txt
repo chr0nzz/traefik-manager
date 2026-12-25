@@ -1,0 +1,37 @@
+s11	session	cfg-get-int-groups	/api/dashboard/config	v1 answers 500
+s11	session	cfg-get-list-overrides	/api/dashboard/config	v1 answers 500
+s11	session	cfg-get-list-servers-a1	/api/dashboard/config?server=a1	v1 answers 500
+s11	session	cfg-get-text-overrides	/api/dashboard/config	v1 answers 500
+s11	session	cfg-get-text-scope-a1	/api/dashboard/config?server=a1	v1 answers 500
+s11	session	cfg-post-list-servers-a1	/api/dashboard/config?server=a1	v1 answers 500, Go says why
+s11	session	cfg-post-odd-int-groups	/api/dashboard/config	v1 answers 500, Go says why
+s11	session	cfg-post-odd-list-overrides	/api/dashboard/config	v1 answers 500, Go says why
+s11	session	cfg-post-odd-server-case	/api/dashboard/config	refused: Agent not found
+s11	session	cfg-post-odd-server-int	/api/dashboard/config	refused: bad_request
+s11	session	cfg-post-odd-server-list	/api/dashboard/config	refused: bad_request
+s11	session	cfg-post-odd-server-unknown	/api/dashboard/config	refused: Agent not found
+s11	session	cfg-post-odd-text-overrides	/api/dashboard/config	v1 answers 500, Go says why
+s11	session	cfg-post-raw-list	/api/dashboard/config	v1 answers 500, Go says why
+s11	session	cfg-post-raw-nan	/api/dashboard/config	refused: bad_request
+s11	session	cfg-post-raw-string	/api/dashboard/config	v1 answers 500, Go says why
+s11	session	cfg-post-raw-surrogate	/api/dashboard/config	refused: bad_request
+s11	session	cfg-post-raw-true	/api/dashboard/config	v1 answers 500, Go says why
+s11	session	cfg-post-unknown-query	/api/dashboard/config?server=gone	refused: Agent not found
+s11	session	entrypoints-bom	/api/traefik/entrypoints	v1 answers 500, Go saves
+s11	session	entrypoints-inf	/api/traefik/entrypoints	refused: Traefik API unreachable
+s11	session	entrypoints-latin	/api/traefik/entrypoints	UTF-8 without a charset is read as UTF-8, v1 as Latin-1
+s11	session	entrypoints-nan	/api/traefik/entrypoints	refused: Traefik API unreachable
+s11	session	entrypoints-surrogate	/api/traefik/entrypoints	refused: Traefik API unreachable
+s11	session	mv-mgr-broken	/api/manager/version	own text for a failure outside, v1 shows a Python error
+s11	session	mv-mgr-list	/api/manager/version	own text for a failure outside, v1 shows a Python error
+s11	session	mv-mgr-nobody	/api/manager/version	own text for a failure outside, v1 shows a Python error
+s11	session	mv-mgr-reset	/api/manager/version	own text for a failure outside, v1 shows a Python error
+s11	session	mv-mgr-string	/api/manager/version	own text for a failure outside, v1 shows a Python error
+s11	session	overview-inf	/api/traefik/overview	an answer with NaN, half a character or 200 levels counts as not reachable
+s11	session	overview-latin	/api/traefik/overview	UTF-8 without a charset is read as UTF-8, v1 as Latin-1
+s11	session	overview-nan	/api/traefik/overview	an answer with NaN, half a character or 200 levels counts as not reachable
+s11	session	overview-surrogate	/api/traefik/overview	an answer with NaN, half a character or 200 levels counts as not reachable
+s11	session	version-inf	/api/traefik/version	an answer with NaN, half a character or 200 levels counts as not reachable
+s11	session	version-latin	/api/traefik/version	UTF-8 without a charset is read as UTF-8, v1 as Latin-1
+s11	session	version-nan	/api/traefik/version	an answer with NaN, half a character or 200 levels counts as not reachable
+s11	session	version-surrogate	/api/traefik/version	an answer with NaN, half a character or 200 levels counts as not reachable

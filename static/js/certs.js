@@ -1,4 +1,5 @@
 let _allCerts   = [];
+let _certFileErrors = [];
 let _certUsage  = { certs: [], unused_known: false, why: '', resolvers_known: false };
 
 function _certKey(c) { return (c.source || '') + '|' + (c.resolver || '') + '|' + (c.main || ''); }
@@ -109,6 +110,11 @@ function _certFlags(c) {
     return out;
 }
 
+function _certFileNotice() {
+    if (!_certFileErrors.length) return '';
+    return `<div class="rounded-xl p-3 mb-3" style="border:1px solid var(--border)">${_configErrorRows(_certFileErrors)}</div>`;
+}
+
 function _certFlagClass(c) { return _certFlags(c).length ? ' tm-warn' : ''; }
 
 function _certLeft(days) {
@@ -208,6 +214,7 @@ async function bulkRemoveCerts() {
 function _certServerChanged() {
     _certLoadSeq++;
     _allCerts = [];
+    _certFileErrors = [];
     _certsFor = null;
     _certUsage = { certs: [], unused_known: false, why: '', resolvers_known: false };
     _certManage = { available: false, reason: '' };
@@ -354,7 +361,7 @@ async function _sendCertRemoval(list, server) {
                 });
                 return;
             }
-            stop(body.error || t('Could not remove the certificate'));
+            stop(body.error || body.message || t('Could not remove the certificate'));
             return;
         }
         if (!body.restarted) {
@@ -407,7 +414,7 @@ function renderCertCards() {
     if (items.length === 0) {
         const narrowed = _certFilter !== 'all' || domain || q;
         document.getElementById('certsContent').innerHTML =
-            `<div class="text-center py-12 rounded-xl" style="color:var(--muted);border:1px solid var(--border)">${narrowed ? th('No certificates match these filters') : th('No certificates')}</div>`;
+            `${_certFileNotice()}<div class="text-center py-12 rounded-xl" style="color:var(--muted);border:1px solid var(--border)">${narrowed ? th('No certificates match these filters') : th('No certificates')}</div>`;
         return;
     }
     const cards = items.map(cert => {
@@ -440,11 +447,11 @@ function renderCertCards() {
                 ${_certDeleteRail(cert, main, resolver, sans)}
             </div>
             ${vals ? `<div class="tm-vals">${vals}</div>` : ''}
-            <div class="tm-foot"><span class="tm-meta${_certFlagClass(cert)}">${daysLeft !== null && daysLeft < 0 ? th('expired {date}', { date: expiryStr }) : th('expires {date}', { date: expiryStr })}${extra.length ? ' · ' + thn('{count} domain', '{count} domains', extra.length + 1, { count: extra.length + 1 }) : ''}${_certFlagText(cert)}</span>${daysLeft !== null ? `<span class="tm-cf" style="color:${expiryColor}">${_certLeft(daysLeft)}</span>` : ''}</div>
+            <div class="tm-foot"><span class="tm-meta${_certFlagClass(cert)}">${daysLeft !== null && daysLeft < 0 ? th('expired {date}', { date: expiryStr }) : th('expires {date}', { date: expiryStr })}${extra.length ? ' · ' + thn('{count} domain', '{count} domains', extra.length + 1, { count: extra.length + 1 }) : ''}${_certFlagText(cert)}</span>${daysLeft !== null ? `<span class="tm-cf" style="color:${expiryColor}">${_esc(_certLeft(daysLeft))}</span>` : ''}</div>
         </div>`;
     }).join('');
     document.getElementById('certsContent').innerHTML =
-        `<div class="tm-card-grid">${cards}</div>`;
+        `${_certFileNotice()}<div class="tm-card-grid">${cards}</div>`;
 }
 
 async function refreshCertsTab() {
@@ -476,19 +483,20 @@ async function refreshCertsTab() {
         if (stale()) return;
         const certs = Array.isArray(res.certs) ? res.certs : [];
         settle();
+        _certFileErrors = Array.isArray(res.configErrors) ? res.configErrors : [];
 
         if (res.error && certs.length === 0) {
             _allCerts = [];
             renderCertsVerdict();
-            container.innerHTML = _emptyMountState({
+            container.innerHTML = _certFileNotice() + _emptyMountState({
                 icon: 'ph-shield',
-                title: t('acme.json not mounted'),
+                title: th('acme.json not mounted'),
                 description: `${th('Mount your Traefik {acme_json} into this container read-only to view and track your TLS certificates.', { acme_json: tmHtml(`<code class="font-mono" style="color:var(--blue)">acme.json</code>`) })}`,
                 steps: [
-                    { label: `${th('Add this volume to the {traefik_manager} service in your {docker_compose_yml}:', { traefik_manager: tmHtml(`<code class="font-mono">traefik-manager</code>`), docker_compose_yml: tmHtml(`<code class="font-mono">docker-compose.yml</code>`) })}`,
+                    { html: `${th('Add this volume to the {traefik_manager} service in your {docker_compose_yml}:', { traefik_manager: tmHtml(`<code class="font-mono">traefik-manager</code>`), docker_compose_yml: tmHtml(`<code class="font-mono">docker-compose.yml</code>`) })}`,
                       code: '- /path/to/traefik/acme.json:/app/acme.json:ro' },
                 ],
-                note: t('No Traefik restart needed - only traefik-manager needs to be updated.')
+                note: th('No Traefik restart needed - only traefik-manager needs to be updated.')
             });
             setTabCount('certs', '0');
             return;
@@ -497,7 +505,7 @@ async function refreshCertsTab() {
         if (certs.length === 0) {
             _allCerts = [];
             renderCertsVerdict();
-            container.innerHTML = `<div class="text-center py-16 rounded-xl" style="color:var(--muted);border:1px solid var(--border)">
+            container.innerHTML = `${_certFileNotice()}<div class="text-center py-16 rounded-xl" style="color:var(--muted);border:1px solid var(--border)">
                 <i class="ph-light ph-shield text-5xl block mb-3 opacity-30"></i>
                 <p class="font-medium">${th('No certificates found')}</p>
                 <p class="text-xs mt-1">${th('acme.json may be empty - certs are issued on first request.')}</p>
@@ -591,7 +599,7 @@ function _tmTlsOptCard(o, i) {
         </div>
         ${vals ? `<div class="tm-vals">${vals}</div>` : ''}
         <div class="tm-pq-row">${pqBadge(pqClass(o.minVersion, o.curvePreferences))}</div>
-        <div class="tm-foot"><span class="tm-meta">${_tmTlsOptUsage(o)}</span>${_tlsCfChip(o.configFile || o.configFilePath)}</div>
+        <div class="tm-foot"><span class="tm-meta">${_esc(_tmTlsOptUsage(o))}</span>${_tlsCfChip(o.configFile || o.configFilePath)}</div>
     </div>`;
 }
 
@@ -734,7 +742,13 @@ function closeTlsOptionModal() {
     document.body.style.overflow = '';
 }
 
-async function saveTlsOption() {
+async function _tlsDefaultQuestion(res) {
+    if (res.status !== 409) return null;
+    const json = await res.clone().json().catch(() => null);
+    return json && json.needsConfirm ? json.message : null;
+}
+
+async function saveTlsOption(force) {
     const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
     const name = document.getElementById('tlsOptName').value.trim();
     if (!name) { showToast(t('Profile name is required'), 'error'); return; }
@@ -760,12 +774,18 @@ async function saveTlsOption() {
         clientAuthCAs:     toList(document.getElementById('tlsOptClientAuthCAs').value),
     };
     try {
+        const original = (document.getElementById('tlsOptEditName')?.value || '').trim();
         const res = await fetch('/api/tls-options', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'fetch', 'X-CSRF-Token': token },
             body: JSON.stringify({ ...body, server: _tlsSrv(),
-                               originalName: (document.getElementById('tlsOptEditName')?.value || '').trim() }),
+                               originalName: original, ...(force === true ? { force: true } : {}) }),
         });
+        const question = force === true ? null : await _tlsDefaultQuestion(res);
+        if (question) {
+            if (await _confirm(question, original, tc('button', 'Save'), original)) await saveTlsOption(true);
+            return;
+        }
         if (!res.ok) { showToast(await _errText(res, t('Save failed')), 'error'); return; }
         const json = await res.json();
         if (json.ok) {
@@ -780,16 +800,21 @@ async function saveTlsOption() {
     } catch(e) { showToast(_netErrText(e, t('Save failed')), 'error'); }
 }
 
-async function deleteTlsOption(name, configFile) {
-    if (!confirm(t('Delete TLS profile "{name}"?', { name }))) return;
+async function deleteTlsOption(name, configFile, force) {
+    if (!force && !confirm(t('Delete TLS profile "{name}"?', { name }))) return;
     const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
     const _sv = _tlsSrv();
-    const params = '?' + new URLSearchParams({ ...(configFile ? { configFile } : {}), ...(_sv ? { server: _sv } : {}) }).toString();
+    const params = '?' + new URLSearchParams({ ...(configFile ? { configFile } : {}), ...(_sv ? { server: _sv } : {}), ...(force ? { force: 'true' } : {}) }).toString();
     try {
         const res = await fetch(`/api/tls-options/${encodeURIComponent(name)}${params}`, {
             method: 'DELETE',
             headers: { 'X-Requested-With': 'fetch', 'X-CSRF-Token': token },
         });
+        const question = force ? null : await _tlsDefaultQuestion(res);
+        if (question) {
+            if (await _confirm(`${question}. ${t('Delete it anyway?')}`, name, t('Delete anyway'), name)) await deleteTlsOption(name, configFile, true);
+            return;
+        }
         if (!res.ok) { showToast(await _errText(res, t('Delete failed')), 'error'); return; }
         const json = await res.json();
         if (json.ok) {

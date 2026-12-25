@@ -1,0 +1,164 @@
+{{define "sections/navbar.html"}}<nav class="sticky top-0 z-40" style="position:relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div class="flex items-center justify-between h-14">
+
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" class="nav-btn" id="sideNavDrawerBtn" onclick="toggleSideNavDrawer()" title="{{tp "tooltip" "Navigation"}}">
+                    <i class="ph-bold ph-list"></i>
+                </button>
+                <div class="flex items-center gap-2 nav-brand-wrap">
+                    <img src="{{$.BasePath}}/static/icons/icon.png" alt="{{tp "label" "logo"}}" style="width:24px;height:24px">
+                    <span class="font-bold text-base tracking-tight nav-brand" style="color:var(--text)">Traefik <span style="color:var(--blue)">Manager</span></span>
+                    <span id="agentServerLabel" class="agent-srv-label" style="display:none"></span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2" id="navActions">
+                <button id="versionBadge" class="hidden nav-btn font-mono" data-navprio="30" title="{{t "Traefik version"}}">
+                    <span id="apiStatusDot" style="width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;flex-shrink:0"></span>
+                    <i class="ph-bold ph-git-branch"></i>
+                    <span id="versionText">-</span>
+                </button>
+                <div id="updateBadge" class="hidden"></div>
+                <button id="tmVersionBadge" class="hidden nav-btn font-mono" data-navprio="25" title="{{t "Traefik Manager version"}}">
+                    <i class="ph-bold ph-package"></i>
+                    <span id="tmVersionText">-</span>
+                </button>
+                <div id="langPickerWrap" class="nav-lang-picker" data-navprio="12" style="position:relative;">
+                    <button type="button" id="langPickerBtn" onclick="toggleLangMenu()" class="nav-btn" title="{{t "Language"}}" aria-haspopup="true">
+                        {{if $.HTMLLangRegion}}<span class="tm-flag tm-lang-flag" translate="no" aria-hidden="true">{{flag $.HTMLLangRegion}}</span>
+                        {{else}}<i class="ph-bold ph-globe"></i>{{end}}
+                        <span class="sr-only" translate="no">{{$.HTMLLangCode}}</span>
+                    </button>
+                    <div id="langPickerMenu" class="notif-panel">
+                        <div class="notif-item lang-opt{{if not $.LanguageSetting}} active{{end}}" onclick="setLanguage('')">
+                            <div class="flex items-center gap-2 py-1">
+                                <i class="ph-bold ph-desktop" style="width:18px;text-align:center;color:var(--muted)"></i>
+                                <div class="text-xs font-medium truncate" style="color:var(--text);flex:1;min-width:0">{{t "Follow system"}}</div>
+                                {{if not $.LanguageSetting}}<i class="ph-bold ph-check text-xs ms-auto flex-shrink-0" style="color:var(--blue)"></i>{{end}}
+                            </div>
+                        </div>
+                        {{range $lang := $.LanguageOptions}}
+                        <div class="notif-item lang-opt{{if eq $.LanguageSetting $lang.Tag}} active{{end}}" data-lang="{{$lang.Tag}}" onclick="setLanguage(this.dataset.lang)" lang="{{$lang.Tag}}">
+                            <div class="flex items-center gap-2 py-1">
+                                {{if $lang.Region}}<span class="tm-flag tm-lang-flag" translate="no" aria-hidden="true" style="width:18px;text-align:center">{{flag $lang.Region}}</span>
+                                {{else}}<i class="ph-bold ph-globe" style="width:18px;text-align:center;color:var(--muted)"></i>{{end}}
+                                <div class="text-xs font-medium truncate" style="color:var(--text);flex:1;min-width:0">{{$lang.Name}}</div>
+                                {{if eq $.LanguageSetting $lang.Tag}}<i class="ph-bold ph-check text-xs ms-auto flex-shrink-0" style="color:var(--blue)"></i>{{end}}
+                            </div>
+                        </div>
+                        {{end}}
+                    </div>
+                </div>
+                <a href="https://traefik-manager.xyzlab.dev" target="_blank" rel="noopener" class="nav-btn nav-docs-link" data-navprio="10" title="{{tp "tooltip" "Documentation"}}">
+                    <i class="ph-bold ph-book-open"></i>
+                </a>
+                <a href="/api" class="nav-btn nav-api-link" data-navprio="15" title="{{t "API Reference"}}">
+                    <span style="font-size:11px;font-weight:700;font-family:monospace">API</span>
+                </a>
+                <div id="serverSwitcherWrap" data-navprio="95" style="display:none;position:relative;">
+                    <button id="serverSwitcherBtn" onclick="toggleServerMenu()" class="nav-btn" title="{{t "Switch server"}}">
+                        <i class="ph-bold ph-stack"></i>
+                        <span id="serverSwitcherLabel" style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{tp "button" "Host"}}</span>
+                        <i class="ph-bold ph-caret-down" style="font-size:10px;opacity:0.6;"></i>
+                    </button>
+                    <div id="serverSwitcherMenu" class="notif-panel" style="position:absolute;top:44px;inset-inline-end:0;width:220px;max-height:320px;overflow-y:auto;z-index:1000;">
+                        <div id="serverSwitcherList"></div>
+                    </div>
+                </div>
+                <div class="shortcuts-btn-wrap" data-navprio="35">
+                    <button onclick="toggleShortcutsPanel()" class="nav-btn" id="shortcutsBellBtn" title="{{t "Keyboard shortcuts"}}">
+                        <i class="ph-bold ph-keyboard"></i>
+                    </button>
+                </div>
+                <div class="notif-bell-wrap" id="notifBellWrap">
+                    <button onclick="toggleNotifPanel()" class="nav-btn" id="notifBellBtn" title="{{tp "tooltip" "Notifications"}}">
+                        <i class="ph-bold ph-bell"></i>
+                        <span id="notifBadge" class="notif-badge hidden"></span>
+                    </button>
+                </div>
+                <button onclick="cycleTheme()" id="themeToggleBtn" class="nav-btn" data-navprio="45" title="{{t "Toggle theme"}}">
+                    <i class="ph-bold ph-moon tm-theme-icon" data-pref="dark"></i>
+                    <i class="ph-bold ph-sun tm-theme-icon" data-pref="light"></i>
+                    <i class="ph-bold ph-desktop tm-theme-icon" data-pref="system"></i>
+                </button>
+                <button onclick="openIpDiagModal()" class="nav-btn nav-ipdiag-btn" data-navprio="20" title="{{t "Client IP diagnostic"}}">
+                    <i class="ph-bold ph-network"></i>
+                </button>
+                <button onclick="openSettingsModal()" class="nav-btn nav-dup-sidenav" data-navprio="80" title="{{tp "tooltip" "Settings"}}">
+                    <i class="ph-bold ph-gear"></i>
+                </button>
+                {{if $.AuthEnabled}}
+                <form method="POST" action="{{$.URLFor "logout"}}" class="nav-dup-sidenav" style="display:inline" data-navprio="40">
+                    <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                    <button type="submit" class="nav-btn" title="{{t "Sign out"}}" style="color:var(--muted)">
+                        <i class="ph-bold ph-sign-out"></i>
+                    </button>
+                </form>
+                {{end}}
+                <button id="pwaInstallBtn" onclick="installPWA()" class="hidden nav-btn" data-navprio="5" title="{{t "Install as App"}}">
+                    <i class="ph-bold ph-device-mobile"></i>
+                </button>
+                <button id="navAddMwBtn" onclick="openMwModal()" class="nav-btn nav-labelled" data-navprio="50" title="{{t "Add Middleware"}}">
+                    <i class="ph-bold ph-stack"></i>
+                    <span>{{tp "button" "Middleware"}}</span>
+                </button>
+                <button id="navAddRouteBtn" onclick="openModal()" class="nav-btn nav-btn-primary nav-labelled" data-navprio="90" title="{{t "Add Route"}}">
+                    <i class="ph-bold ph-plus"></i>
+                    <span>{{t "Add Route"}}</span>
+                </button>
+                <div class="nav-more-wrap" id="navMoreWrap" style="display:none">
+                    <button type="button" class="nav-btn" id="navMoreBtn" onclick="toggleNavMore()" title="{{tp "tooltip" "More"}}">
+                        <i class="ph-bold ph-dots-three"></i>
+                    </button>
+                    <div class="nav-more-menu" id="navMoreMenu"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="notif-panel" id="shortcutsPanel">
+        <div class="notif-panel-header">
+            <span class="notif-panel-title"><i class="ph-bold ph-keyboard" style="margin-inline-end:6px"></i>{{t "Keyboard Shortcuts"}}</span>
+        </div>
+        <div class="notif-list" style="max-height:480px;padding:10px 12px;">
+            <div class="text-xs font-semibold uppercase tracking-wide mb-2" style="color:var(--muted)">{{tp "label" "Actions"}}</div>
+            <div class="shortcuts-grid">
+                <div class="shortcut-row"><kbd>Shift</kbd><kbd>N</kbd><span>{{t "New Route"}}</span></div>
+                <div class="shortcut-row"><kbd>Shift</kbd><kbd>M</kbd><span>{{t "New Middleware"}}</span></div>
+                <div class="shortcut-row"><kbd>Shift</kbd><kbd>F</kbd><span>{{t "Focus search"}}</span></div>
+                <div class="shortcut-row"><kbd>Shift</kbd><kbd>X</kbd><span>{{t "Raw YAML editor"}}</span></div>
+                <div class="shortcut-row"><kbd>Shift</kbd><kbd>P</kbd><span>{{tp "label" "Settings"}}</span></div>
+                <div class="shortcut-row"><kbd>Esc</kbd><span>{{t "Close panel"}}</span></div>
+            </div>
+            <div class="text-xs font-semibold uppercase tracking-wide mb-2 mt-4" style="color:var(--muted)">{{tp "label" "Navigation"}}</div>
+            <div class="shortcuts-grid">
+                <div class="shortcut-row"><kbd>Shift</kbd><kbd>R</kbd><span>{{tp "label" "Routes"}}</span></div>
+                <div class="shortcut-row"><kbd>Shift</kbd><kbd>W</kbd><span>{{tp "label" "Middleware"}}</span></div>
+                <div class="shortcut-row"><kbd>Shift</kbd><kbd>S</kbd><span>{{tp "label" "Services"}}</span></div>
+                <div class="shortcut-row"><kbd>Shift</kbd><kbd>L</kbd><span>{{tp "label" "Logs"}}</span></div>
+                <div class="shortcut-row"><kbd>Shift</kbd><kbd>D</kbd><span>{{tp "label" "Dashboard"}}</span></div>
+                <div class="shortcut-row"><kbd>Shift</kbd><kbd>A</kbd><span>{{t "Next server"}}</span></div>
+            </div>
+            <div class="text-xs font-semibold uppercase tracking-wide mb-2 mt-4" style="color:var(--muted)">{{t "This panel"}}</div>
+            <div class="shortcuts-grid">
+                <div class="shortcut-row"><kbd>Shift</kbd><kbd>?</kbd><span>{{t "Toggle shortcuts"}}</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notif-panel" id="notifPanel">
+        <div class="notif-panel-header">
+            <span class="notif-panel-title">{{tp "heading" "Notifications"}}</span>
+            <div class="flex items-center gap-2">
+                <button onclick="markNotifsRead()" class="notif-mark-read" id="notifMarkRead">{{t "Mark all read"}}</button>
+                <button onclick="clearAllNotifications()" class="notif-mark-read notif-clear-all" id="notifClearAll" style="color:var(--muted);display:none">{{t "Clear all"}}</button>
+            </div>
+        </div>
+        <div id="notifFilters" class="notif-filters" style="display:none"></div>
+        <div id="notifList" class="notif-list">
+            <div class="notif-empty"><i class="ph-light ph-bell-slash" style="font-size:32px;opacity:0.3;display:block;margin-bottom:8px"></i>{{t "No notifications yet"}}</div>
+        </div>
+    </div>
+</nav>{{end}}

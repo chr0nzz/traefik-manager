@@ -1,0 +1,88 @@
+defaults	anon	broken-settings	/api/crowdsec/alerts	refused: Traefik Manager cannot read manager.yml, so nothing is shown or changed until the file is fixed or restored from a backup: route_check_interval: cannot convert float infinity to integer
+defaults	anon	broken-settings	/api/crowdsec/decisions	refused: Traefik Manager cannot read manager.yml, so nothing is shown or changed until the file is fixed or restored from a backup: route_check_interval: cannot convert float infinity to integer
+defaults	anon	broken-settings	/api/crowdsec/decisions/search	refused: Traefik Manager cannot read manager.yml, so nothing is shown or changed until the file is fixed or restored from a backup: route_check_interval: cannot convert float infinity to integer
+defaults	anon	broken-settings	/api/crowdsec/summary	refused: Traefik Manager cannot read manager.yml, so nothing is shown or changed until the file is fixed or restored from a backup: route_check_interval: cannot convert float infinity to integer
+defaults	session	broken-settings	/api/crowdsec/alerts	refused: Traefik Manager cannot read manager.yml, so nothing is shown or changed until the file is fixed or restored from a backup: route_check_interval: cannot convert float infinity to integer
+defaults	session	broken-settings	/api/crowdsec/decisions	refused: Traefik Manager cannot read manager.yml, so nothing is shown or changed until the file is fixed or restored from a backup: route_check_interval: cannot convert float infinity to integer
+defaults	session	broken-settings	/api/crowdsec/decisions/search	refused: Traefik Manager cannot read manager.yml, so nothing is shown or changed until the file is fixed or restored from a backup: route_check_interval: cannot convert float infinity to integer
+defaults	session	broken-settings	/api/crowdsec/summary	refused: Traefik Manager cannot read manager.yml, so nothing is shown or changed until the file is fixed or restored from a backup: route_check_interval: cannot convert float infinity to integer
+key	german	cache-10-100-html	/api/crowdsec/decisions	v1 answers 500, Go saves
+key	german	cache-10-100-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+key	german	cache-1000-3600-html	/api/crowdsec/decisions	v1 answers 500, Go saves
+key	german	cache-1000-3600-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+key	german	cache-1000-3601-html	/api/crowdsec/decisions	v1 answers 500, Go saves
+key	german	cache-1000-3601-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+key	german	cache-1000-None-html	/api/crowdsec/decisions	v1 answers 500, Go saves
+key	german	cache-1000-None-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+key	session	acache-10-100-html	/api/crowdsec/alerts	v1 answers 500, Go saves
+key	session	acache-10-100-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+key	session	acache-10-None-html	/api/crowdsec/alerts	v1 answers 500, Go saves
+key	session	acache-10-None-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+key	session	acache-1000-3000-html	/api/crowdsec/alerts	v1 answers 500, Go saves
+key	session	acache-1000-3000-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+key	session	acache-1000-3601-html	/api/crowdsec/alerts	v1 answers 500, Go saves
+key	session	acache-1000-3601-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+key	session	acache-300-400-html	/api/crowdsec/alerts	v1 answers 500, Go saves
+key	session	acache-300-400-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+key	session	add-body-list	/api/crowdsec/decisions	v1 answers 500, Go says why
+key	session	add-body-nan	/api/crowdsec/decisions	v1 answers 500, Go says why
+key	session	add-body-string	/api/crowdsec/decisions	v1 answers 500, Go says why
+key	session	add-html	/api/crowdsec/decisions	v1 answers 500, Go says why
+key	session	add-odd-duration-int	/api/crowdsec/decisions	v1 answers 500, Go says why
+key	session	add-odd-int	/api/crowdsec/decisions	v1 answers 500, Go says why
+key	session	add-odd-null	/api/crowdsec/decisions	v1 answers 500, Go says why
+key	session	add-odd-reason-int	/api/crowdsec/decisions	v1 answers 500, Go says why
+key	session	add-odd-reason-list	/api/crowdsec/decisions	v1 answers 500, Go says why
+key	session	add-odd-type-null	/api/crowdsec/decisions	v1 answers 500, Go says why
+key	session	bad-html	/api/crowdsec/alerts	v1 answers 500, Go says why
+key	session	bad-html	/api/crowdsec/decisions	v1 answers 500, Go says why
+key	session	bad-html	/api/crowdsec/decisions/search	v1 answers 500, Go says why
+key	session	bad-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+key	session	cache-10-100-html	/api/crowdsec/decisions	v1 answers 500, Go saves
+key	session	cache-10-100-html	/api/crowdsec/decisions/search	v1 answers 500, Go saves
+key	session	cache-10-100-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+key	session	cache-1000-3600-html	/api/crowdsec/decisions	v1 answers 500, Go saves
+key	session	cache-1000-3600-html	/api/crowdsec/decisions/search	v1 answers 500, Go saves
+key	session	cache-1000-3600-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+key	session	cache-1000-3601-html	/api/crowdsec/decisions	v1 answers 500, Go saves
+key	session	cache-1000-3601-html	/api/crowdsec/decisions/search	v1 answers 500, Go saves
+key	session	cache-1000-3601-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+key	session	cache-1000-None-html	/api/crowdsec/decisions	v1 answers 500, Go saves
+key	session	cache-1000-None-html	/api/crowdsec/decisions/search	v1 answers 500, Go saves
+key	session	cache-1000-None-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+key	session	odd-alerts-cut	/api/crowdsec/alerts	v1 answers 500, Go says why
+key	session	odd-alerts-lone	/api/crowdsec/alerts	refused: CrowdSec LAPI unreachable: the answer is not valid JSON
+key	session	odd-alerts-nan	/api/crowdsec/alerts	refused: CrowdSec LAPI unreachable: the answer is not valid JSON
+key	session	odd-cut	/api/crowdsec/decisions	v1 answers 500, Go says why
+key	session	odd-cut	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+key	session	odd-lone	/api/crowdsec/decisions	refused: CrowdSec LAPI unreachable: the answer is not valid JSON
+key	session	odd-lone	/api/crowdsec/summary	an answer with NaN, half a character or 200 levels counts as not reachable
+key	session	odd-nan	/api/crowdsec/decisions	refused: CrowdSec LAPI unreachable: the answer is not valid JSON
+key	session	odd-nan	/api/crowdsec/summary	an answer with NaN, half a character or 200 levels counts as not reachable
+key	session	unban-html	/api/crowdsec/decisions/101	v1's answer for a LAPI that is not reachable, instead of its 500 page
+key	session	unban-id-huge	/api/crowdsec/decisions/1000000000000000000000000000000	refused: The decision id must be a positive whole number
+key	session	walk-first-html	/api/crowdsec/decisions	v1 answers 500, Go says why
+key	session	walk-first-html	/api/crowdsec/decisions/search?per=3	v1 answers 500, Go says why
+key	session	walk-first-html	/api/crowdsec/summary	CrowdSec rows kept from before are shown
+limit-2	session	acache-10-100-html	/api/crowdsec/alerts	v1 answers 500, Go saves
+limit-2	session	acache-10-100-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+limit-2	session	acache-10-None-html	/api/crowdsec/alerts	v1 answers 500, Go saves
+limit-2	session	acache-10-None-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+limit-2	session	acache-1000-3000-html	/api/crowdsec/alerts	v1 answers 500, Go saves
+limit-2	session	acache-1000-3000-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+limit-2	session	acache-1000-3601-html	/api/crowdsec/alerts	v1 answers 500, Go saves
+limit-2	session	acache-1000-3601-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+limit-2	session	acache-300-400-html	/api/crowdsec/alerts	v1 answers 500, Go saves
+limit-2	session	acache-300-400-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+machine	session	acache-10-100-html	/api/crowdsec/alerts	v1 answers 500, Go saves
+machine	session	acache-10-100-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+machine	session	acache-10-None-html	/api/crowdsec/alerts	v1 answers 500, Go saves
+machine	session	acache-10-None-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+machine	session	acache-1000-3000-html	/api/crowdsec/alerts	v1 answers 500, Go saves
+machine	session	acache-1000-3000-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+machine	session	acache-1000-3601-html	/api/crowdsec/alerts	v1 answers 500, Go saves
+machine	session	acache-1000-3601-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+machine	session	acache-300-400-html	/api/crowdsec/alerts	v1 answers 500, Go saves
+machine	session	acache-300-400-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown
+machine	session	bad-html	/api/crowdsec/alerts	v1 answers 500, Go says why
+machine	session	bad-html	/api/crowdsec/summary	a LAPI answer that is not JSON counts as not reachable, kept rows are shown

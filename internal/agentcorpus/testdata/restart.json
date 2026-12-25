@@ -1,0 +1,2030 @@
+{
+ "DOCKER_HOST that is down": {
+  "steps": [
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "docker_restart_failed",
+     "error": "docker restart failed: cannot reach the Docker API: Get \"http://127.0.0.1:1/containers/tm-corpus-no-such-container/json\": dial tcp 127.0.0.1:1: connect: connection refused",
+     "ok": false,
+     "params": {
+      "detail": "cannot reach the Docker API: Get \"http://127.0.0.1:1/containers/tm-corpus-no-such-container/json\": dial tcp 127.0.0.1:1: connect: connection refused"
+     }
+    }
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "DOCKER_HOST that is no address": {
+  "steps": [
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "docker_restart_failed",
+     "error": "docker restart failed: parse \"http://[bad/containers/tm-corpus-no-such-container/json\": missing ']' in host",
+     "ok": false,
+     "params": {
+      "detail": "parse \"http://[bad/containers/tm-corpus-no-such-container/json\": missing ']' in host"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "DOCKER_HOST with a slash and spaces": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "DOCKER_HOST with http": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "DOCKER_HOST with https": {
+  "steps": [
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "docker_restart_failed",
+     "error": "docker restart failed: cannot reach the Docker API: Get \"https://<docker>/containers/tm-corpus-no-such-container/json\": tls: failed to verify certificate: x509: certificate signed by unknown authority",
+     "ok": false,
+     "params": {
+      "detail": "cannot reach the Docker API: Get \"https://<docker>/containers/tm-corpus-no-such-container/json\": tls: failed to verify certificate: x509: certificate signed by unknown authority"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "DOCKER_HOST with only unix": {
+  "steps": [
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "DOCKER_HOST with unix": {
+  "steps": [
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "DOCKER_HOST without a scheme": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "Docker behind an HTTP proxy": {
+  "start": [
+   "docker GET http://docker.test:2375/containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    },
+    "sent": [
+     "docker GET http://docker.test:2375/containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST http://docker.test:2375/containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "Docker drops the connection": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "docker_restart_failed",
+     "error": "docker restart failed: cannot reach the Docker API: Get \"http://<docker>/containers/tm-corpus-no-such-container/json\": <connection lost>",
+     "ok": false,
+     "params": {
+      "detail": "cannot reach the Docker API: Get \"http://<docker>/containers/tm-corpus-no-such-container/json\": <connection lost>"
+     }
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "Docker has an error": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "docker_restart_failed",
+     "error": "docker restart failed: the Docker API returned 500 Internal Server Error, check DOCKER_HOST and TRAEFIK_CONTAINER",
+     "ok": false,
+     "params": {
+      "detail": "the Docker API returned 500 Internal Server Error, check DOCKER_HOST and TRAEFIK_CONTAINER"
+     }
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "Docker is slow": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "Docker redirects": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "docker_restart_failed",
+     "error": "docker restart failed: container \"tm-corpus-no-such-container\" not found",
+     "ok": false,
+     "params": {
+      "detail": "container \"tm-corpus-no-such-container\" not found"
+     }
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker GET /elsewhere | Referer: http://<docker>/containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "Docker wants a sign-in": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "docker_restart_failed",
+     "error": "docker restart failed: the Docker API refused the request (401 Unauthorized), check DOCKER_HOST",
+     "ok": false,
+     "params": {
+      "detail": "the Docker API refused the request (401 Unauthorized), check DOCKER_HOST"
+     }
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "a lower limit": {
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 429,
+    "header": {
+     "Content-Type": "application/json",
+     "Retry-After": "<seconds>"
+    },
+    "json": {
+     "code": "restart_rate_limited",
+     "error": "Traefik was restarted several times in a row. Try again in <seconds> s.",
+     "ok": false,
+     "params": {
+      "seconds": "<seconds>"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "signal/restart.sig": "0644 restart"
+  }
+ },
+ "an error goes away with the next restart": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "docker API returned 500 Internal Server Error",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "events": [
+   "restart: Traefik restart failed: docker API returned 500 Internal Server Error"
+  ]
+ },
+ "failed restarts do not count": {
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "signal_file_write_failed",
+     "error": "failed to write signal file: open <D>/signal/restart.sig: no such file or directory",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/signal/restart.sig: no such file or directory"
+     }
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "signal_file_write_failed",
+     "error": "failed to write signal file: open <D>/signal/restart.sig: no such file or directory",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/signal/restart.sig: no such file or directory"
+     }
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "signal_file_write_failed",
+     "error": "failed to write signal file: open <D>/signal/restart.sig: no such file or directory",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/signal/restart.sig: no such file or directory"
+     }
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "signal_file_write_failed",
+     "error": "failed to write signal file: open <D>/signal/restart.sig: no such file or directory",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/signal/restart.sig: no such file or directory"
+     }
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "signal_file_write_failed",
+     "error": "failed to write signal file: open <D>/signal/restart.sig: no such file or directory",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/signal/restart.sig: no such file or directory"
+     }
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "signal_file_write_failed",
+     "error": "failed to write signal file: open <D>/signal/restart.sig: no such file or directory",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/signal/restart.sig: no such file or directory"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "inspect is not allowed": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "method in capitals": {
+  "steps": [
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "poison-pill",
+     "traefik_container": "traefik",
+     "up": false
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "signal/restart.sig": "0644 restart"
+  }
+ },
+ "no limit": {
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "signal/restart.sig": "0644 restart"
+  }
+ },
+ "no such container": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "docker_restart_failed",
+     "error": "docker restart failed: container \"tm-corpus-no-such-container\" not found",
+     "ok": false,
+     "params": {
+      "detail": "container \"tm-corpus-no-such-container\" not found"
+     }
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "nothing set": {
+  "steps": [
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "",
+     "traefik_container": "traefik",
+     "up": false
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "restart_method_missing",
+     "error": "RESTART_METHOD not configured or unsupported",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "proxy": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": true
+    },
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": true
+    },
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "proxy that allows too much": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": true,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": true,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "proxy without DOCKER_HOST": {
+  "steps": [
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "signal file": {
+  "steps": [
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "poison-pill",
+     "traefik_container": "traefik",
+     "up": false
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    }
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "poison-pill",
+     "traefik_container": "traefik",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "signal/restart.sig": "0644 restart"
+  }
+ },
+ "signal file not set": {
+  "steps": [
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "poison-pill",
+     "traefik_container": "traefik",
+     "up": false
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "signal_file_missing",
+     "error": "SIGNAL_FILE_PATH not configured",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "signal file that cannot be written": {
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "signal_file_write_failed",
+     "error": "failed to write signal file: open <D>/signal/restart.sig: no such file or directory",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/signal/restart.sig: no such file or directory"
+     }
+    }
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "poison-pill",
+     "traefik_container": "traefik",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "signal file that is there": {
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "signal/restart.sig": "0600 restart"
+  }
+ },
+ "socket": {
+  "steps": [
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "socket",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "socket",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "socket ignores DOCKER_HOST": {
+  "steps": [
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "socket",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "socket that is missing": {
+  "steps": [
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "socket",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "docker_restart_failed",
+     "error": "docker restart failed: cannot reach the Docker API: Get \"http://localhost/containers/tm-corpus-no-such-container/json\": dial unix /var/run/docker.sock: connect: no such file or directory",
+     "ok": false,
+     "params": {
+      "detail": "cannot reach the Docker API: Get \"http://localhost/containers/tm-corpus-no-such-container/json\": dial unix /var/run/docker.sock: connect: no such file or directory"
+     }
+    }
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "socket",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "socket that nobody serves": {
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "docker_restart_failed",
+     "error": "docker restart failed: cannot reach the Docker API: Get \"http://localhost/containers/tm-corpus-no-such-container/json\": dial unix /var/run/docker.sock: connect: connection refused",
+     "ok": false,
+     "params": {
+      "detail": "cannot reach the Docker API: Get \"http://localhost/containers/tm-corpus-no-such-container/json\": dial unix /var/run/docker.sock: connect: connection refused"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "status when Traefik does not answer": {
+  "steps": [
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "",
+     "traefik_container": "traefik",
+     "up": false
+    },
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "status when Traefik redirects": {
+  "steps": [
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "",
+     "traefik_container": "traefik",
+     "up": false
+    },
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "status when Traefik wants a sign-in": {
+  "steps": [
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "",
+     "traefik_container": "traefik",
+     "up": false
+    },
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "status with a static config": {
+  "steps": [
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": true,
+     "path": "<D>/static/traefik.yml",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "",
+     "traefik_container": "edge",
+     "up": true
+    },
+    "sent": [
+     "traefik GET /api/overview | Authorization: Basic YWRtaW46bWFkZS11cA== | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "the container went away": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "container \"tm-corpus-no-such-container\" not found",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "events": [
+   "restart: Traefik restart failed: container \"tm-corpus-no-such-container\" not found"
+  ]
+ },
+ "the limit": {
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 429,
+    "header": {
+     "Content-Type": "application/json",
+     "Retry-After": "<seconds>"
+    },
+    "json": {
+     "code": "restart_rate_limited",
+     "error": "Traefik was restarted several times in a row. Try again in <seconds> s.",
+     "ok": false,
+     "params": {
+      "seconds": "<seconds>"
+     }
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 429,
+    "header": {
+     "Content-Type": "application/json",
+     "Retry-After": "<seconds>"
+    },
+    "json": {
+     "code": "restart_rate_limited",
+     "error": "Traefik was restarted several times in a row. Try again in <seconds> s.",
+     "ok": false,
+     "params": {
+      "seconds": "<seconds>"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "signal/restart.sig": "0644 restart"
+  }
+ },
+ "the restart answers 200": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "docker API returned 200 OK",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "events": [
+   "restart: Traefik restart failed: docker API returned 200 OK"
+  ]
+ },
+ "the restart fails": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "docker API returned 500 Internal Server Error",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "events": [
+   "restart: Traefik restart failed: docker API returned 500 Internal Server Error"
+  ]
+ },
+ "the restart is not allowed": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "the Docker socket proxy refused the restart, set ALLOW_RESTARTS=1 and POST=1 on it",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "events": [
+   "restart: Traefik restart failed: the Docker socket proxy refused the restart, set ALLOW_RESTARTS=1 and POST=1 on it"
+  ]
+ },
+ "the total limit": {
+  "steps": [
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarting": true
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 429,
+    "header": {
+     "Content-Type": "application/json",
+     "Retry-After": "<seconds>"
+    },
+    "json": {
+     "code": "restart_rate_limited",
+     "error": "Traefik was restarted several times in a row. Try again in <seconds> s.",
+     "ok": false,
+     "params": {
+      "seconds": "<seconds>"
+     }
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 429,
+    "header": {
+     "Content-Type": "application/json",
+     "Retry-After": "<seconds>"
+    },
+    "json": {
+     "code": "restart_rate_limited",
+     "error": "Traefik was restarted several times in a row. Try again in <seconds> s.",
+     "ok": false,
+     "params": {
+      "seconds": "<seconds>"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "signal/restart.sig": "0644 restart"
+  }
+ },
+ "unknown method": {
+  "steps": [
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "",
+     "restart_method": "magic",
+     "traefik_container": "traefik",
+     "up": true
+    },
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "restart_method_missing",
+     "error": "RESTART_METHOD not configured or unsupported",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ }
+}

@@ -24,8 +24,8 @@ def _rules(css):
 
 
 def _inline_style():
-    blocks = re.findall(r'<style>(.*?)</style>', _read('templates', 'index.html'), re.S)
-    assert blocks, 'templates/index.html lost its anti-FOUC <style> block'
+    blocks = re.findall(r'<style>(.*?)</style>', _read('internal/pages/templates', 'index.html'), re.S)
+    assert blocks, 'the index page lost its anti-FOUC <style> block'
     return '\n'.join(blocks)
 
 
@@ -69,17 +69,17 @@ def test_every_compact_rule_carries_both_switches():
 
 
 def test_the_stylesheet_declares_the_class_the_page_sets_before_paint():
-    index = _read('templates', 'index.html')
+    index = _read('internal/pages/templates', 'index.html')
     assert "d.add('tm-compact-stats')" in index, (
         'the inline script no longer marks the document for compact mode, so the '
         'first paint always uses the full layout')
     assert 'tm-compact-stats' in _read('static', 'css', 'app.css'), (
-        'templates/index.html sets html.tm-compact-stats before paint but '
+        'the index page sets html.tm-compact-stats before paint but '
         'static/css/app.css defines nothing for it, so the class does nothing')
 
 
 def test_every_preference_class_the_page_sets_is_styled_somewhere():
-    index = _read('templates', 'index.html')
+    index = _read('internal/pages/templates', 'index.html')
     styled = _inline_style() + _read('static', 'css', 'app.css')
     added = sorted(set(re.findall(r"d\.add\('(tm-[\w-]+)'\)", index)))
     assert added, 'the anti-FOUC script no longer sets any preference class'
@@ -102,14 +102,14 @@ def test_the_anti_fouc_block_never_redeclares_compact_layout_on_its_own():
 
     drifted = sorted(inline_targets - css_targets)
     assert not drifted, (
-        'templates/index.html styles %s for compact mode inline, but '
+        'the index page styles %s for compact mode inline, but '
         'static/css/app.css has no compact rule for them. Two copies of the same '
         'layout in two files is exactly how the last compact mode drifted out of '
         'sync; keep the compact rules in app.css only.' % drifted)
 
 
 def test_the_anti_fouc_gates_target_elements_that_exist():
-    stats = _read('templates', 'sections', 'stats.html')
+    stats = _read('internal/pages/templates', 'sections', 'stats.html')
     declared = set(re.findall(r'id="([A-Za-z][\w-]*)"', stats))
 
     gated = set()
@@ -138,7 +138,7 @@ def test_the_settings_code_toggles_both_compact_switches():
 def test_no_rule_hides_an_answer_the_dashboard_writes():
     offenders = []
     for source, css in (('static/css/app.css', _read('static', 'css', 'app.css')),
-                        ('templates/index.html', _inline_style())):
+                        ('internal/pages/templates/index.html', _inline_style())):
         for selector, body in _rules(css):
             if not re.search(r'(?<![\w-])display\s*:\s*none', body):
                 continue

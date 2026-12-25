@@ -1,0 +1,58 @@
+settings:
+  setup_complete: false
+  otp_enabled: false
+login: false
+cases:
+  - name: login page
+    method: GET
+    path: /login
+    as: guest
+    capture: {TOKEN: csrf}
+  - name: sign in before setup
+    method: POST
+    path: /login
+    as: guest
+    form: {csrf_token: "{{TOKEN}}", password: contract-pass-1}
+    status: 302
+  - name: setup page
+    method: GET
+    path: /setup
+    as: guest
+    capture: {SETUP: csrf}
+  - name: test connection anon
+    method: POST
+    path: /api/setup/test-connection
+    as: anon
+    json: {url: "{{STUB}}"}
+    status: 403
+  - name: test connection guest no csrf
+    method: POST
+    path: /api/setup/test-connection
+    as: guest
+    json: {url: "{{STUB}}"}
+    status: 403
+  - name: test connection stub
+    method: POST
+    path: /api/setup/test-connection
+    as: guest
+    headers: {X-CSRF-Token: "{{SETUP}}"}
+    json: {url: "{{STUB}}"}
+    status: 200
+  - name: test connection closed port
+    method: POST
+    path: /api/setup/test-connection
+    as: guest
+    headers: {X-CSRF-Token: "{{SETUP}}"}
+    json: {url: "http://127.0.0.1:1"}
+  - name: test connection bad url
+    method: POST
+    path: /api/setup/test-connection
+    as: guest
+    headers: {X-CSRF-Token: "{{SETUP}}"}
+    json: {url: "ftp://example.com"}
+  - name: test connection link local
+    method: POST
+    path: /api/setup/test-connection
+    as: guest
+    headers: {X-CSRF-Token: "{{SETUP}}"}
+    json: {url: "http://169.254.169.254"}

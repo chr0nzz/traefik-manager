@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-22 23:39-0500\n"
+"POT-Creation-Date: 2026-12-24 18:31-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -17,6 +17,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "Generated-By: Babel 2.18.0\n"
+
+msgid "\":\" and line breaks are not allowed in usernames and realms"
+msgstr "用户名和 realm 中不允许使用“:”和换行符"
 
 #. Used in the browser
 #, python-brace-format
@@ -73,7 +76,80 @@ msgstr "%(claimed)s 已属于 %(claimed2)s。选择其他名称"
 
 #, python-format
 msgid "%(field)s must be a list of names"
+msgstr "%(field)s 必须是名称列表"
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here without a loss, so nothing was saved. Edit "
+"the file itself."
+msgstr "无法在此处无损编辑 %(file)s，因此未保存任何内容。请直接编辑该文件。"
+
+#, python-format
+msgid "%(file)s cannot be edited here. Only .yml and .yaml config files can."
+msgstr "无法在此处编辑 %(file)s。只能编辑 .yml 和 .yaml 配置文件。"
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here: %(name)s is there twice, on line %(first)s "
+"and on line %(line)s. Remove one of them."
 msgstr ""
+"无法在此处编辑 %(file)s：%(name)s 出现了两次，分别在第 %(first)s 行和第 "
+"%(line)s 行。请移除其中一个。"
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here: a second YAML document starts on line "
+"%(line)s."
+msgstr "无法在此处编辑 %(file)s：第二个 YAML 文档从第 %(line)s 行开始。"
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here: it is not valid YAML. Line %(line)s: "
+"%(detail)s"
+msgstr "无法在此处编辑 %(file)s：它不是有效的 YAML。第 %(line)s 行：%(detail)s"
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here: line %(line)s holds a character that YAML "
+"does not allow, or an unusual line break."
+msgstr ""
+"无法在此处编辑 %(file)s：第 %(line)s 行包含 YAML 不允许的字符，或不常见的换行"
+"符。"
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here: the template that starts on line %(line)s "
+"goes over more than one line."
+msgstr "无法在此处编辑 %(file)s：从第 %(line)s 行开始的模板跨越了多行。"
+
+#, python-format
+msgid ""
+"%(file)s cannot be read, so it is not known whether the name %(name)s is "
+"free. Fix that file first."
+msgstr "无法读取 %(file)s，因此不知道名称 %(name)s 是否可用。请先修复该文件。"
+
+#, python-format
+msgid ""
+"%(file)s cannot be read. It is not a normal file, or its permissions do not "
+"allow it."
+msgstr "无法读取 %(file)s。它不是普通文件，或其权限不允许读取。"
+
+#, python-format
+msgid "%(file)s cannot be read: %(error)s"
+msgstr "无法读取 %(file)s：%(error)s"
+
+#, python-format
+msgid "%(file)s cannot be written here: the file or its folder is read-only."
+msgstr "无法在此处写入 %(file)s：该文件或其所在文件夹为只读。"
+
+#, python-format
+msgid "%(file)s cannot be written, nothing was restored"
+msgstr "无法写入 %(file)s，未恢复任何内容"
+
+#, python-format
+msgid ""
+"%(file)s changed on disk during the save, so nothing was written. Try again."
+msgstr "%(file)s 在保存期间于磁盘上发生了更改，因此未写入任何内容。请重试。"
 
 #, python-format
 msgid ""
@@ -93,7 +169,24 @@ msgstr ""
 msgid ""
 "%(file)s could not be parsed, so nothing was saved. Fix the file first: "
 "%(error)s"
+msgstr "无法解析 %(file)s，因此未保存任何内容。请先修复该文件：%(error)s"
+
+#, python-format
+msgid ""
+"%(file)s could not be parsed, so nothing was saved. Fix the file first: it "
+"is not a map of sections"
 msgstr ""
+"无法解析 %(file)s，因此未保存任何内容。请先修复该文件：它不是由各部分组成的映"
+"射"
+
+#, python-format
+msgid ""
+"%(file)s could not be read by the agent, the backup keeps its last version"
+msgstr "Agent 无法读取 %(file)s，备份中保留其最后的版本"
+
+#, python-format
+msgid "%(file)s could not be written, so nothing was saved: %(detail)s"
+msgstr "无法写入 %(file)s，因此未保存任何内容：%(detail)s"
 
 #, python-format
 msgid ""
@@ -104,6 +197,26 @@ msgstr "%(file)s 写入后回读的内容不是有效的 JSON，已放回之前�
 #, python-format
 msgid "%(file)s does not hold a resolver map, nothing was changed"
 msgstr "%(file)s 不包含证书解析器映射，未做任何更改"
+
+#, python-format
+msgid "%(file)s has a name that git cannot use"
+msgstr "%(file)s 的名称无法被 git 使用"
+
+#, python-format
+msgid "%(file)s holds Traefik Manager's own settings, not Traefik config"
+msgstr "%(file)s 保存的是 Traefik Manager 自身的设置，而不是 Traefik 配置"
+
+#, python-format
+msgid "%(file)s is a certificate store"
+msgstr "%(file)s 是证书存储"
+
+#, python-format
+msgid "%(file)s is a certificate store and cannot be edited as a config file."
+msgstr "%(file)s 是证书存储，不能作为配置文件编辑。"
+
+#, python-format
+msgid "%(file)s is excluded by the .gitignore of the backup repository"
+msgstr "%(file)s 已被备份仓库的 .gitignore 排除"
 
 #, python-format
 msgid "%(file)s is mounted read only on this agent, nothing was changed"
@@ -118,12 +231,37 @@ msgid "%(file)s is mounted read only, nothing was changed"
 msgstr "%(file)s 以只读方式挂载，未做任何更改"
 
 #, python-format
+msgid "%(file)s is not a .yml, .yaml or .toml file"
+msgstr "%(file)s 不是 .yml、.yaml 或 .toml 文件"
+
+#, python-format
+msgid "%(file)s is not one of the config files, so nothing was saved."
+msgstr "%(file)s 不是配置文件之一，因此未保存任何内容。"
+
+#, python-format
 msgid "%(file)s is not valid JSON, nothing was changed: %(detail)s"
 msgstr "%(file)s 不是有效的 JSON，未做任何更改：%(detail)s"
 
 #, python-format
 msgid "%(file)s is not valid UTF-8, nothing was changed"
 msgstr "%(file)s 不是有效的 UTF-8，未做任何更改"
+
+#, python-format
+msgid "%(file)s is too large or too deeply nested to be edited here."
+msgstr "%(file)s 过大或嵌套过深，无法在此处编辑。"
+
+#, python-format
+msgid "%(file)s was not changed: %(error)s"
+msgstr "%(file)s 未更改：%(error)s"
+
+#, python-format
+msgid ""
+"%(file)s was not used: the link %(link)s belongs to another user (id "
+"%(uid)s) and leads out of the config folder. Give the link to root or to the "
+"user the agent runs as, for example with chown -h."
+msgstr ""
+"未使用 %(file)s：链接 %(link)s 属于另一个用户（id %(uid)s），并且指向配置文件"
+"夹之外。请将该链接的所有者改为 root 或运行 Agent 的用户，例如使用 chown -h。"
 
 #, python-format
 msgid ""
@@ -199,12 +337,115 @@ msgid "%(name)s cannot use itself as a backend"
 msgstr "%(name)s 不能将自身用作后端"
 
 #, python-format
+msgid ""
+"%(name)s exists as an HTTP and as a TCP middleware. Send mwProtocol to pick "
+"one"
+msgstr ""
+"%(name)s 同时作为 HTTP 中间件和 TCP 中间件存在。请发送 mwProtocol 以选择其中"
+"一个"
+
+#, python-format
+msgid ""
+"%(name)s in %(file)s comes from an alias or a merge key on line %(line)s, so "
+"it cannot be edited here. Edit the file itself."
+msgstr ""
+"%(file)s 中的 %(name)s 来自第 %(line)s 行的别名或合并键，因此无法在此处编辑。"
+"请直接编辑该文件。"
+
+#, python-format
+msgid ""
+"%(name)s in manager.yml is not a map of entries, so nothing was saved. "
+"Correct it in manager.yml"
+msgstr ""
+"manager.yml 中的 %(name)s 不是由条目组成的映射，因此未保存任何内容。请在 "
+"manager.yml 中更正"
+
+#, python-format
+msgid ""
+"%(name)s in manager.yml is not a map of entries. Correct it in manager.yml"
+msgstr ""
+"manager.yml 中的 %(name)s 不是由条目组成的映射。请在 manager.yml 中更正"
+
+#, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
 msgstr "%(name)s 定义在 %(file)s 中，该文件在此处为只读。"
 
 #, python-format
+msgid ""
+"%(name)s is defined in %(file)s. Confirm the change to save it for every "
+"route that uses it."
+msgstr ""
+"%(name)s 定义在 %(file)s 中。确认更改后，将对使用它的所有路由保存此更改。"
+
+#, python-format
+msgid "%(name)s is defined in several files: %(files)s. Pick one of them"
+msgstr "%(name)s 定义在多个文件中：%(files)s。请选择其中一个"
+
+#, python-format
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr "%(name)s 仍被 %(users)s 使用。先删除这些中间件"
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s is not part of a route and would be lost, so "
+"nothing was saved. Remove it here, or add it to the file itself."
+msgstr ""
+"第 %(line)s 行的 %(name)s 不属于任何路由，保存后会丢失，因此未保存任何内容。"
+"请在此处移除它，或将它直接添加到文件中。"
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s must be a map of entries, so nothing was saved."
+msgstr "第 %(line)s 行的 %(name)s 必须是由条目组成的映射，因此未保存任何内容。"
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s of %(file)s cannot be edited here without a loss "
+"somewhere else in the file, so nothing was saved. Edit the file itself."
+msgstr ""
+"无法在此处编辑 %(file)s 第 %(line)s 行的 %(name)s 而不使文件其他位置丢失内"
+"容，因此未保存任何内容。请直接编辑该文件。"
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s of %(file)s is not a plain map of entries, so it "
+"cannot be edited here. Edit the file itself."
+msgstr ""
+"%(file)s 第 %(line)s 行的 %(name)s 不是由条目组成的普通映射，因此无法在此处编"
+"辑。请直接编辑该文件。"
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s of %(file)s is written in one line with braces, "
+"next to a comment that would be lost. Write it as an indented list of "
+"entries, or edit the file itself."
+msgstr ""
+"%(file)s 第 %(line)s 行的 %(name)s 用花括号写在一行内，旁边的注释会因此丢失。"
+"请改写为缩进的条目列表，或直接编辑该文件。"
+
+#, python-format
+msgid ""
+"%(name)s was not found, and %(file)s could not be read to look for it. Fix "
+"that file first."
+msgstr "未找到 %(name)s，并且无法读取 %(file)s 以在其中查找。请先修复该文件。"
+
+#, python-format
+msgid ""
+"%(name)s was not switched off: a disabled %(kept)s route with the same id is "
+"saved, and this %(live)s route would replace it. Delete or rename the "
+"disabled one first"
+msgstr ""
+"未关闭 %(name)s：已保存一个 id 相同且已禁用的 %(kept)s 路由，这个 %(live)s 路"
+"由会替换它。请先删除或重命名已禁用的路由"
+
+#, python-format
+msgid ""
+"%(name)s was not switched on: %(file)s already has a live %(proto)s route "
+"with that name, and switching this one on would replace it. Delete or rename "
+"the live one first"
+msgstr ""
+"未开启 %(name)s：%(file)s 中已有一个同名且生效的 %(proto)s 路由，开启此路由会"
+"替换它。请先删除或重命名生效的路由"
 
 #, python-format
 msgid "%(names)s and %(num)d more"
@@ -297,7 +538,7 @@ msgstr "%(original)s 匹配多个配置文件，因此无法安全恢复此备�
 
 #, python-format
 msgid "%(path)s holds certificates or keys"
-msgstr ""
+msgstr "%(path)s 包含证书或密钥"
 
 #, python-format
 msgid "%(path)s is a directory, not a file"
@@ -317,7 +558,7 @@ msgstr "%(path)s 不是 .yml、.yaml 或 .toml 文件"
 
 #, python-format
 msgid "%(path)s is not a GeoIP database"
-msgstr ""
+msgstr "%(path)s 不是 GeoIP 数据库"
 
 #, python-format
 msgid "%(path)s is not an existing file"
@@ -340,8 +581,18 @@ msgid "%(provider)s routers found, the %(provider)s tab is now shown"
 msgstr "发现 %(provider)s 路由器，现已显示 %(provider)s 标签页"
 
 #, python-format
+msgid ""
+"%(saved)s was saved, but %(file)s could not be changed. Check that file by "
+"hand."
+msgstr "%(saved)s 已保存，但无法更改 %(file)s。请手动检查该文件。"
+
+#, python-format
+msgid "%(saved)s was saved, but %(file)s was not: %(detail)s"
+msgstr "%(saved)s 已保存，但 %(file)s 未保存：%(detail)s"
+
+#, python-format
 msgid "%(section)s is not a map, so it is not shown"
-msgstr ""
+msgstr "%(section)s 不是映射，因此不显示"
 
 #, python-format
 msgid "%(server)s: %(message)s"
@@ -633,6 +884,10 @@ msgid "7 days"
 msgstr "7 天"
 
 #, python-format
+msgid "A TLS profile named %(name)s already exists"
+msgstr "名为 %(name)s 的 TLS 配置档已存在"
+
+#, python-format
 msgid ""
 "A backend host is required for %(protocol)s routes. Send targetIp (repeated "
 "per protocol, index %(index)s) or %(field)s."
@@ -674,6 +929,10 @@ msgid ""
 msgstr ""
 "Bouncer API 密钥只能读取 {v1_decisions}，无法读取其他内容。{ATK_MACHINE_NOTE}"
 
+#, python-format
+msgid "A certificate resolver named %(name)s already exists"
+msgstr "名为 %(name)s 的证书解析器已存在"
+
 msgid ""
 "A convenience list for the route form's host dropdown. It does not change "
 "your Traefik config, your TLS, or your routing - domains found in existing "
@@ -704,6 +963,10 @@ msgid "A label for the device this key belongs to."
 msgstr "此密钥所属设备的标签。"
 
 #, python-format
+msgid "A middleware named %(name)s already exists"
+msgstr "名为 %(name)s 的中间件已存在"
+
+#, python-format
 msgid ""
 "A middleware named '%(name)s' already exists and wasn't created by the route "
 "presets. Rename or remove it first, then re-save."
@@ -715,10 +978,21 @@ msgstr ""
 msgid "A name cannot contain any of these characters: %(chars)s"
 msgstr "名称不能包含以下任何字符：%(chars)s"
 
+msgid "A number in this request is too large, so nothing was saved"
+msgstr "此请求中的某个数字过大，因此未保存任何内容"
+
 msgid ""
 "A personal access token with write access to that one repository. Stored "
 "encrypted, and never shown again after setup."
 msgstr "对该仓库具有写入权限的个人访问令牌。加密存储，设置后不再显示。"
+
+#, python-format
+msgid "A plugin named %(name)s already exists"
+msgstr "名为 %(name)s 的插件已存在"
+
+#, python-format
+msgid "A provider named %(name)s already exists"
+msgstr "名为 %(name)s 的提供者已存在"
 
 #. Used in the browser
 msgid ""
@@ -728,7 +1002,14 @@ msgstr "对请求或响应关闭缓冲时，不能使用重试表达式"
 
 #, python-format
 msgid "A route named %(name)s already exists"
+msgstr "名为 %(name)s 的路由已存在"
+
+#, python-format
+msgid ""
+"A route named %(name)s already exists in %(file)s, so nothing was saved. "
+"Choose another name."
 msgstr ""
+"%(file)s 中已存在名为 %(name)s 的路由，因此未保存任何内容。请选择其他名称。"
 
 #, python-format
 msgid ""
@@ -743,6 +1024,9 @@ msgstr "名为“%(name)s”的服务已存在"
 msgid ""
 "A temporary password was generated at startup - check your container logs."
 msgstr "启动时已生成临时密码：查看容器日志。"
+
+msgid "A value in this request has the wrong type, so nothing was saved"
+msgstr "此请求中的某个值类型错误，因此未保存任何内容"
 
 msgid ""
 "A web interface for the routes, middlewares and services Traefik already "
@@ -839,10 +1123,10 @@ msgid "API key rotated - update your agent"
 msgstr "API 密钥已轮换：请更新 Agent"
 
 msgid "API keys cannot change sign-in settings. Use the web interface."
-msgstr ""
+msgstr "API 密钥无法更改登录设置。请使用 Web 界面。"
 
 msgid "API keys cannot manage agent keys. Use the web interface."
-msgstr ""
+msgstr "API 密钥无法管理 Agent 密钥。请使用 Web 界面。"
 
 #. Used in the browser
 #, python-brace-format
@@ -853,6 +1137,7 @@ msgstr "AS 名称来自 {alert_source}"
 msgid "AWS ECS"
 msgstr "AWS ECS"
 
+#. Used in the browser
 msgctxt "button"
 msgid "About"
 msgstr "关于"
@@ -1147,7 +1432,7 @@ msgstr "添加中…"
 
 #. Used in the browser
 msgid "Address"
-msgstr ""
+msgstr "地址"
 
 #. Used in the browser
 msgctxt "label"
@@ -1291,10 +1576,6 @@ msgstr "Agent 拒绝了静态配置写入"
 msgid "Agent removed"
 msgstr "Agent 已移除"
 
-#, python-format
-msgid "Agent static config is not valid YAML: %(error)s"
-msgstr "Agent 静态配置不是有效的 YAML：%(error)s"
-
 msgid "Agent timed out"
 msgstr "Agent 超时"
 
@@ -1432,7 +1713,7 @@ msgid "Allow any authenticated account"
 msgstr "允许任何已认证账户"
 
 msgid "Allow certificate removal"
-msgstr ""
+msgstr "允许移除证书"
 
 msgid "Allow encoded backslash"
 msgstr "允许编码的反斜杠"
@@ -1451,6 +1732,9 @@ msgstr "允许编码的分号"
 
 msgid "Allow encoded slash"
 msgstr "允许编码的斜杠"
+
+msgid "Allow unencrypted provider addresses"
+msgstr "允许未加密的提供者地址"
 
 #, python-format
 msgid "Allowed CIDRs %(one_per_line)s"
@@ -1524,10 +1808,17 @@ msgid ""
 msgstr ""
 "Agent 运行在远程主机上的 Traefik 旁边，使此实例可以管理它。选择安装方式。"
 
+#, python-format
+msgid "An entry point named %(name)s already exists"
+msgstr "名为 %(name)s 的入口点已存在"
+
 msgid ""
 "An overview of every router grouped by entry point, and a graph of how "
 "requests reach each service."
 msgstr "按入口点分组的所有路由器概览，以及请求如何到达各服务的关系图。"
+
+msgid "Another change is being saved, so nothing was changed. Try again"
+msgstr "正在保存另一项更改，因此未更改任何内容。请重试"
 
 msgid ""
 "Any HTTPS git remote: GitHub, GitLab, Gitea, Forgejo, or self-hosted. Use a "
@@ -1576,7 +1867,7 @@ msgstr "通过入口点应用"
 
 #. Used in the browser
 msgid "Apply"
-msgstr ""
+msgstr "应用"
 
 msgid "Apply & Save"
 msgstr "应用并保存"
@@ -1601,7 +1892,7 @@ msgstr ""
 "标签页中的 TLS 选项标签页启用并管理配置档。"
 
 msgid "At 50,000 lines, up to 15 MB of data loads at each refresh."
-msgstr ""
+msgstr "设为 50,000 行时，每次刷新最多加载 15 MB 数据。"
 
 msgid "At least 8 characters"
 msgstr "至少 8 个字符"
@@ -1644,6 +1935,7 @@ msgstr "认证服务 URL"
 msgid "Auth is %(auth_state)s"
 msgstr "认证状态：%(auth_state)s"
 
+#. Used in the browser
 msgctxt "button"
 msgid "Authentication"
 msgstr "认证"
@@ -1739,21 +2031,21 @@ msgstr "返回告警流（主视图）"
 
 #. Used in the browser
 msgid "Backend"
-msgstr ""
+msgstr "后端"
 
 msgid "Backend TLS"
-msgstr ""
+msgstr "后端 TLS"
 
 msgid "Backend TLS cannot be used with TLS passthrough"
-msgstr ""
+msgstr "后端 TLS 不能与 TLS 透传同时使用"
 
 #. Used in the browser
 msgid "Backend TLS versions"
-msgstr ""
+msgstr "后端 TLS 版本"
 
 #, python-format
 msgid "Backend TLS versions %(optional)s"
-msgstr ""
+msgstr "后端 TLS 版本 %(optional)s"
 
 #. Used in the browser
 msgid "Backend URL"
@@ -1773,19 +2065,19 @@ msgstr "后端证书名称必须是主机名或 URI，当前为 %(value)s"
 
 #. Used in the browser
 msgid "Backend cipher suites"
-msgstr ""
+msgstr "后端密码套件"
 
 #, python-format
 msgid "Backend cipher suites %(one_per_line)s"
-msgstr ""
+msgstr "后端密码套件 %(one_per_line)s"
 
 #. Used in the browser
 msgid "Backend curve preferences"
-msgstr ""
+msgstr "后端曲线偏好"
 
 #, python-format
 msgid "Backend curve preferences %(one_per_line)s"
-msgstr ""
+msgstr "后端曲线偏好 %(one_per_line)s"
 
 #. Used in the browser
 #, python-brace-format
@@ -1876,13 +2168,14 @@ msgstr "后端"
 
 #. Used in the browser
 msgid ""
-"Backends without TLS 1.3 and a post-quantum key exchange are refused, so "
+"Backends without TLS 1.3 or a post-quantum key exchange are refused, so "
 "their routes stop working."
 msgstr ""
+"不支持 TLS 1.3 或不支持后量子密钥交换的后端会被拒绝，其路由将停止工作。"
 
 #. Used in the browser
 msgid "Backends without TLS 1.3 or a post-quantum key exchange are refused."
-msgstr ""
+msgstr "不支持 TLS 1.3 或不支持后量子密钥交换的后端会被拒绝。"
 
 #, python-format
 msgid "Backup created (%(num)d file)"
@@ -1957,6 +2250,7 @@ msgstr "此 Agent 上的备份保留通过 %(backup_keep_count)s 环境变量设
 msgid "Backups"
 msgstr "备份"
 
+#. Used in the browser
 msgctxt "button"
 msgid "Backups"
 msgstr "备份"
@@ -2125,7 +2419,7 @@ msgstr "突发量"
 
 #, python-format
 msgid "Button %(n)s"
-msgstr ""
+msgstr "按钮 %(n)s"
 
 msgid "Button that switches the interface language."
 msgstr "用于切换界面语言的按钮。"
@@ -2262,7 +2556,7 @@ msgstr ""
 "过其 Traefik API 自动检测，因此仅在某个解析器尚未被任何路由使用时才需要填写。"
 
 msgid "Certificate"
-msgstr ""
+msgstr "证书"
 
 #. Used in the browser
 msgid "Certificate Resolver"
@@ -2334,9 +2628,6 @@ msgstr "证书"
 
 msgid "Certificates and access logs"
 msgstr "证书和访问日志"
-
-msgid "Certificates cannot be edited here"
-msgstr "无法在此处编辑证书"
 
 msgid "Certificates no router serves"
 msgstr "未被任何路由器使用的证书"
@@ -2432,6 +2723,9 @@ msgctxt "tooltip"
 msgid "Checking…"
 msgstr "检查中…"
 
+msgid "Choose a domain, or write a rule"
+msgstr "选择一个域名，或编写规则"
+
 #. Used in the browser
 msgid "Choose a notification destination."
 msgstr "选择通知目标。"
@@ -2457,11 +2751,11 @@ msgstr "包含组的声明名称。Keycloak：%(groups)s，部分提供者：%(r
 
 #. Used in the browser
 msgid "Classic"
-msgstr ""
+msgstr "传统"
 
 #. Used in the browser
 msgid "Classic only"
-msgstr ""
+msgstr "仅传统"
 
 #. Used in the browser
 msgctxt "button"
@@ -2519,7 +2813,7 @@ msgid ""
 msgstr "点击域名以切换到该域名。按住 Ctrl 或 Shift 点击可选择多个。"
 
 msgid "Click any node for details"
-msgstr ""
+msgstr "点击任意节点查看详情"
 
 msgid "Click to copy"
 msgstr "点击复制"
@@ -2569,7 +2863,7 @@ msgstr "点击 {add_tls_profile} 创建一个。"
 
 #. Used in the browser
 msgid "Client"
-msgstr ""
+msgstr "客户端"
 
 #. Used in the browser
 msgid "Client Auth Type"
@@ -2614,10 +2908,11 @@ msgstr "客户端"
 
 #. Used in the browser
 msgid ""
-"Clients without TLS 1.3 and a post-quantum key exchange can no longer "
-"connect to routes using this profile. Older browsers and devices may be "
-"locked out."
+"Clients without TLS 1.3 or a post-quantum key exchange can no longer connect "
+"to routes using this profile. Older browsers and devices may be locked out."
 msgstr ""
+"不支持 TLS 1.3 或不支持后量子密钥交换的客户端将无法再连接到使用此配置档的路"
+"由。较旧的浏览器和设备可能会被拒之门外。"
 
 #. Used in the browser
 msgctxt "button"
@@ -2780,7 +3075,7 @@ msgid "Confirm"
 msgstr "确认"
 
 msgid "Confirm it is you"
-msgstr ""
+msgstr "确认是您本人"
 
 msgid "Confirm new password"
 msgstr "确认新密码"
@@ -2800,12 +3095,13 @@ msgid "Connect to Traefik"
 msgstr "连接到 Traefik"
 
 msgid "Connect to the backend with TLS"
-msgstr ""
+msgstr "使用 TLS 连接后端"
 
 #. Used in the browser
 msgid "Connected. The agent is answering and can see Traefik."
 msgstr "已连接。Agent 正在响应，并且可以访问 Traefik。"
 
+#. Used in the browser
 msgctxt "button"
 msgid "Connection"
 msgstr "连接"
@@ -3028,10 +3324,10 @@ msgstr ""
 
 #. Used in the browser
 msgid "Could not read the access log"
-msgstr ""
+msgstr "无法读取访问日志"
 
 msgid "Could not read this file"
-msgstr ""
+msgstr "无法读取此文件"
 
 #. Used in the browser
 msgid "Could not remove the certificate"
@@ -3048,6 +3344,10 @@ msgstr "无法保存自身路由。"
 #. Used in the browser
 msgid "Could not save the service"
 msgstr "无法保存服务"
+
+#. Used in the browser
+msgid "Could not save the setting"
+msgstr "无法保存该设置"
 
 #. Used in the browser
 msgid "Could not sign out other sessions"
@@ -3175,7 +3475,7 @@ msgstr "CrowdSec 本地 API URL。留空则使用 %(crowdsec_lapi_url)s 环境�
 
 #. Used in the browser
 msgid "CrowdSec bouncer. Requests from banned addresses stop here."
-msgstr ""
+msgstr "CrowdSec Bouncer。来自被封禁地址的请求会在此处被拦截。"
 
 msgid "CrowdSec credentials saved"
 msgstr "CrowdSec 凭据已保存"
@@ -3226,6 +3526,16 @@ msgstr ""
 
 msgid "CrowdSec not configured"
 msgstr "未配置 CrowdSec"
+
+#, python-format
+msgid ""
+"CrowdSec refused the credentials of this agent (HTTP %(status)s). To add and "
+"remove bans, set CROWDSEC_MACHINE_ID and CROWDSEC_MACHINE_PASSWORD on the "
+"agent, or a client certificate CrowdSec accepts for machines"
+msgstr ""
+"CrowdSec 拒绝了此 Agent 的凭据（HTTP %(status)s）。要添加和移除封禁，请在 "
+"Agent 上设置 CROWDSEC_MACHINE_ID 和 CROWDSEC_MACHINE_PASSWORD，或设置 "
+"CrowdSec 接受的机器客户端证书"
 
 #. Used in the browser
 #, python-brace-format
@@ -3460,7 +3770,7 @@ msgid "Default theme"
 msgstr "默认主题"
 
 msgid "Defaults: 100, 200, 500, 1000."
-msgstr ""
+msgstr "默认值：100, 200, 500, 1000。"
 
 msgid "Defaults: port 8090, 300 requests per minute per IP."
 msgstr "默认值：端口 8090，每个 IP 每分钟 300 个请求。"
@@ -3695,7 +4005,7 @@ msgid "Device name"
 msgstr "设备名称"
 
 msgid "Dial timeout"
-msgstr ""
+msgstr "连接超时"
 
 msgid ""
 "Dial timeout: how long Traefik waits to connect, default 30s, 0 means none. "
@@ -3703,6 +4013,9 @@ msgid ""
 "delay: how long a half-closed connection is kept, default 100ms, a negative "
 "value means no deadline. Adds them via a named serversTransport."
 msgstr ""
+"连接超时：Traefik 等待建立连接的时间，默认 30s，0 表示不限。Keep-alive：keep-"
+"alive 探测的间隔，默认 15s。终止延迟：半关闭连接的保留时间，默认 100ms，负值"
+"表示无期限。通过命名的 serversTransport 添加这些设置。"
 
 msgctxt "label"
 msgid "Diff"
@@ -3816,6 +4129,7 @@ msgid ""
 "Disables certificate validation for the backend. Adds insecureSkipVerify via "
 "a named serversTransport."
 msgstr ""
+"禁用后端的证书验证。通过命名的 serversTransport 添加 insecureSkipVerify。"
 
 msgid ""
 "Disables certificate validation for the backend. Use for self-signed certs "
@@ -3902,7 +4216,7 @@ msgstr "文档"
 
 #. Used in the browser
 msgid "Domain"
-msgstr ""
+msgstr "域名"
 
 #. Used in the browser
 msgctxt "label"
@@ -4026,10 +4340,10 @@ msgstr "EAB 需要同时提供密钥 ID 和 HMAC"
 
 #, python-format
 msgid "Each line count must be a whole number from 1 to %(max)s"
-msgstr ""
+msgstr "每个行数必须是 1 到 %(max)s 之间的整数"
 
 msgid "Each line count must be different"
-msgstr ""
+msgstr "各个行数必须互不相同"
 
 msgid ""
 "Each of these adds a tab to the navigation. Turn on what you use - an unused "
@@ -4245,7 +4559,7 @@ msgid "Enter the Traefik API URL."
 msgstr "请输入 Traefik API URL。"
 
 msgid "Enter the current agent API key to change the URL."
-msgstr ""
+msgstr "输入 Agent 当前的 API 密钥以更改 URL。"
 
 msgid "Enter the current code from your authenticator app."
 msgstr "输入身份验证器应用中的当前验证码。"
@@ -4258,19 +4572,19 @@ msgstr ""
 "址。"
 
 msgid "Enter the temporary password printed by the reset command."
-msgstr ""
+msgstr "输入重置命令输出的临时密码。"
 
 msgid "Enter your password and two-factor code to confirm this action."
-msgstr ""
+msgstr "输入您的密码和双重验证码以确认此操作。"
 
 msgid "Enter your password to access Traefik Manager."
 msgstr "输入密码以访问 Traefik Manager。"
 
 msgid "Enter your password to confirm this action."
-msgstr ""
+msgstr "输入您的密码以确认此操作。"
 
 msgid "Enter your two-factor code to confirm this action."
-msgstr ""
+msgstr "输入您的双重验证码以确认此操作。"
 
 #. Used in the browser
 msgid "Entry Point"
@@ -4289,6 +4603,8 @@ msgid ""
 "Entry point TLS options are shared between routers, so an option with the "
 "same name from another provider can replace an mTLS option"
 msgstr ""
+"入口点 TLS 选项在路由器之间共享，因此来自其他提供者的同名选项可能会替换 mTLS "
+"选项"
 
 #. Used in the browser
 #, python-brace-format
@@ -4440,7 +4756,7 @@ msgstr "所有卡片已限定为提供者 {sdScope}。点击清除。"
 
 #. Used in the browser
 msgid "Every client that reaches Traefik"
-msgstr ""
+msgstr "所有访问 Traefik 的客户端"
 
 #. Used in the browser
 #, python-brace-format
@@ -4489,7 +4805,11 @@ msgstr "已从 %(ip)s 将所有其他会话退出登录"
 
 #. Used in the browser
 msgid "Every request that reached Traefik, read from the access log."
-msgstr ""
+msgstr "到达 Traefik 的所有请求，读取自访问日志。"
+
+#, python-format
+msgid "Every route without a TLS profile of its own uses %(name)s"
+msgstr "所有没有自己 TLS 配置档的路由都使用 %(name)s"
 
 msgid ""
 "Every save writes a timestamped copy of the config first, kept locally. Git "
@@ -4601,6 +4921,10 @@ msgstr "删除决策 {id} 失败"
 msgid "Failed to delete decision {id} (HTTP {status})"
 msgstr "删除决策 {id} 失败（HTTP {status}）"
 
+#, python-format
+msgid "Failed to delete decision: %(detail)s"
+msgstr "删除决策失败：%(detail)s"
+
 #. Used in the browser
 msgid "Failed to generate key."
 msgstr "生成密钥失败。"
@@ -4683,7 +5007,7 @@ msgstr "保存渠道失败"
 
 #. Used in the browser
 msgid "Failed to save log line counts"
-msgstr ""
+msgstr "保存日志行数失败"
 
 #. Used in the browser
 msgid "Failed to save retention"
@@ -4858,11 +5182,11 @@ msgstr "按此请求方法筛选证据"
 
 #. Used in the browser
 msgid "Filter the log list to post-quantum requests"
-msgstr ""
+msgstr "将日志列表筛选为后量子请求"
 
 #. Used in the browser
 msgid "Filter the log list to requests with a classic key exchange"
-msgstr ""
+msgstr "将日志列表筛选为使用传统密钥交换的请求"
 
 #. Used in the browser
 msgid "Filter the log list to the held-open connections"
@@ -5116,7 +5440,7 @@ msgstr "GeoIP 数据库已过期且无法更新：%(error)s"
 
 #, python-format
 msgid "GeoIP database path: %(problem)s"
-msgstr ""
+msgstr "GeoIP 数据库路径：%(problem)s"
 
 #, python-format
 msgid "GeoIP database updated (DB-IP %(db_month)s)"
@@ -5166,6 +5490,7 @@ msgstr "Git 备份"
 msgid "Git Restore"
 msgstr "Git 恢复"
 
+#. Used in the browser
 msgid "Git backup"
 msgstr "Git 备份"
 
@@ -5216,7 +5541,7 @@ msgstr "GitHub 返回 HTTP %(status_code)d"
 
 #, python-format
 msgid "Give %(count)s line counts"
-msgstr ""
+msgstr "请提供 %(count)s 个行数"
 
 msgid "Give it a name"
 msgstr "请为其命名"
@@ -5254,7 +5579,7 @@ msgstr "Google Play"
 
 #. Used in the browser
 msgid "Group"
-msgstr ""
+msgstr "分组"
 
 msgctxt "setting"
 msgid "Group"
@@ -5271,6 +5596,10 @@ msgstr "HSTS（Strict Transport Security）"
 
 msgid "HSTS (force HTTPS)"
 msgstr "HSTS（强制 HTTPS）"
+
+#, python-format
+msgid "HTTP %(status)s"
+msgstr "HTTP %(status)s"
 
 #, python-format
 msgid "HTTP %(status_code)s - check the API username and password"
@@ -5607,7 +5936,7 @@ msgstr "包含子域名"
 
 #. Used in the browser
 msgid "Incoming traffic"
-msgstr ""
+msgstr "传入流量"
 
 #. Used in the browser
 msgid "Incoming webhook created in your Slack workspace."
@@ -5666,6 +5995,7 @@ msgstr "安装插件"
 msgid "Insufficient Storage"
 msgstr "存储空间不足"
 
+#. Used in the browser
 msgctxt "button"
 msgid "Interface"
 msgstr "界面"
@@ -5705,7 +6035,7 @@ msgstr "内部服务 URL"
 
 #. Used in the browser
 msgid "Internet"
-msgstr ""
+msgstr "互联网"
 
 msgctxt "setting"
 msgid "Interval"
@@ -5728,11 +6058,14 @@ msgstr "入侵检测"
 msgid "Invalid IP/CIDR: %(bad)s"
 msgstr "无效的 IP/CIDR：%(bad)s"
 
+msgid "Invalid JSON from the Traefik API"
+msgstr "来自 Traefik API 的 JSON 无效"
+
 msgid "Invalid OIDC state. Please try again."
 msgstr "OIDC 状态无效。请重试。"
 
 msgid "Invalid TCP transport setting"
-msgstr ""
+msgstr "TCP 传输设置无效"
 
 msgid "Invalid URL"
 msgstr "无效的 URL"
@@ -5742,7 +6075,7 @@ msgid "Invalid YAML: %(error)s"
 msgstr "无效的 YAML：%(error)s"
 
 msgid "Invalid agent path"
-msgstr ""
+msgstr "Agent 路径无效"
 
 msgid "Invalid code - please try again."
 msgstr "验证码无效，请重试。"
@@ -5805,7 +6138,7 @@ msgid "Invalid request body"
 msgstr "无效的请求正文"
 
 msgid "Invalid router name"
-msgstr ""
+msgstr "路由器名称无效"
 
 #, python-format
 msgid "Invalid static config YAML: %(error)s"
@@ -5880,7 +6213,7 @@ msgid "Keep the name to %(max)d characters or fewer"
 msgstr "名称不能超过 %(max)d 个字符"
 
 msgid "Keep-alive interval"
-msgstr ""
+msgstr "Keep-alive 间隔"
 
 #. Used in the browser
 msgid "Key copied"
@@ -5892,7 +6225,7 @@ msgstr "密钥已复制。"
 
 #. Used in the browser
 msgid "Key exchange"
-msgstr ""
+msgstr "密钥交换"
 
 msgid "Key not found"
 msgstr "未找到密钥"
@@ -5937,12 +6270,16 @@ msgid ""
 "Kubernetes Ingress NGINX provider: a forged X-Original-URL header bypasses "
 "auth-url external authentication"
 msgstr ""
+"Kubernetes Ingress NGINX 提供者：伪造的 X-Original-URL 标头可绕过 auth-url 外"
+"部认证"
 
 #. Used in the browser
 msgid ""
 "Kubernetes providers: an empty crossProviderNamespaces list allows every "
 "cross-provider reference instead of none"
 msgstr ""
+"Kubernetes 提供者：空的 crossProviderNamespaces 列表会允许所有跨提供者引用，"
+"而不是全部禁止"
 
 #, python-format
 msgid "LAPI %(status)s: %(error)s"
@@ -5991,7 +6328,7 @@ msgstr "上次使用于 {date}"
 #, python-brace-format
 msgid "Last {n} minute"
 msgid_plural "Last {n} minutes"
-msgstr[0] ""
+msgstr[0] "最近 {n} 分钟"
 
 msgctxt "setting"
 msgid "Layout"
@@ -6061,10 +6398,10 @@ msgid "Light"
 msgstr "浅色"
 
 msgid "Line counts"
-msgstr ""
+msgstr "行数"
 
 msgid "Lines per button"
-msgstr ""
+msgstr "每个按钮的行数"
 
 #. Used in the browser
 msgid ""
@@ -6083,7 +6420,7 @@ msgstr "链路本地"
 
 #. Used in the browser
 msgid "Live"
-msgstr ""
+msgstr "实时"
 
 #. Used in the browser
 msgid "Live data from Traefik API"
@@ -6098,11 +6435,11 @@ msgstr "无法获取实时状态，Traefik API 未响应"
 
 #. Used in the browser
 msgid "Live traffic is paused."
-msgstr ""
+msgstr "实时流量已暂停。"
 
 #. Used in the browser
 msgid "Live traffic needs the access log. Set it up on the Logs tab."
-msgstr ""
+msgstr "实时流量需要访问日志。请在日志标签页中进行设置。"
 
 #. Used in the browser
 msgid "Load Balancer"
@@ -6245,11 +6582,11 @@ msgstr "日志级别"
 
 #. Used in the browser
 msgid "Log line counts saved"
-msgstr ""
+msgstr "日志行数已保存"
 
 #. Used in the browser
 msgid "Log lines"
-msgstr ""
+msgstr "日志行数"
 
 #. Used in the browser
 msgid "Log request failed"
@@ -6399,7 +6736,7 @@ msgid "Max recorded body %(bytes)s"
 msgstr "最大记录正文 %(bytes)s"
 
 msgid "Max: default"
-msgstr ""
+msgstr "最高：默认"
 
 msgid "Maximum of 10 API keys reached"
 msgstr "已达到 API 密钥上限（10 个）"
@@ -6440,6 +6777,10 @@ msgstr "中间件 %(name)s 已创建"
 #, python-format
 msgid "Middleware %(name)s deleted"
 msgstr "中间件 %(name)s 已删除"
+
+#, python-format
+msgid "Middleware %(name)s not found"
+msgstr "未找到中间件 %(name)s"
 
 #, python-format
 msgid "Middleware %(name)s updated"
@@ -6525,7 +6866,7 @@ msgid "Min duration filter {optional}"
 msgstr "最短时长筛选 {optional}"
 
 msgid "Min: default"
-msgstr ""
+msgstr "最低：默认"
 
 msgid "Minimum severity"
 msgstr "最低严重级别"
@@ -6581,17 +6922,17 @@ msgid "More"
 msgstr "更多"
 
 msgid "More TCP route options"
-msgstr ""
+msgstr "更多 TCP 路由选项"
 
 #. Used in the browser
 msgid "More filters"
 msgstr "更多筛选条件"
 
 msgid "More route options"
-msgstr ""
+msgstr "更多路由选项"
 
 msgid "More than one key has this preview, revoke it by id"
-msgstr ""
+msgstr "多个密钥具有相同的预览，请按 id 吊销"
 
 #. Used in the browser
 msgid ""
@@ -6632,6 +6973,7 @@ msgid ""
 "Mounts %(acme_json)s read-write so certificates can be removed from this "
 "agent. Also needs a restart method."
 msgstr ""
+"以读写方式挂载 %(acme_json)s，以便从此 Agent 移除证书。还需要配置重启方式。"
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -6916,7 +7258,7 @@ msgstr "未定义 TLS 配置档。"
 
 #. Used in the browser
 msgid "No TLS request in this window."
-msgstr ""
+msgstr "此时间窗口内没有 TLS 请求。"
 
 #. Used in the browser
 msgid ""
@@ -6963,6 +7305,9 @@ msgid ""
 "a password or OIDC in Settings - Authentication."
 msgstr "未启用任何认证：此界面可被公开访问。请在设置 - 认证中启用密码或 OIDC。"
 
+msgid "No backup can be written to the backup folder, so nothing was saved."
+msgstr "无法将备份写入备份文件夹，因此未保存任何内容。"
+
 #. Used in the browser
 msgid "No backups yet"
 msgstr "暂无备份"
@@ -6991,9 +7336,6 @@ msgstr "未找到证书"
 msgid "No certificates match these filters"
 msgstr "没有符合这些筛选条件的证书"
 
-msgid "No changes"
-msgstr "无更改"
-
 #. Used in the browser
 msgid "No changes in this commit"
 msgstr "此提交中没有更改"
@@ -7008,6 +7350,14 @@ msgstr "暂无提交"
 
 msgid "No commits yet - push your first backup to see history"
 msgstr "暂无提交：推送第一个备份即可查看历史记录"
+
+msgid ""
+"No config directory is configured, so there is no file to write the "
+"middleware to. Nothing was saved. Leave the middleware out to install only "
+"the plugin"
+msgstr ""
+"未配置配置目录，因此没有可写入中间件的文件。未保存任何内容。如果只想安装插"
+"件，请不要填写中间件"
 
 #, python-format
 msgid "No config file matches %(filename)s"
@@ -7148,7 +7498,7 @@ msgstr "没有与搜索匹配的插件"
 
 #. Used in the browser
 msgid "No post-quantum key exchange. Traefik 3.8.1+ logs a warning for it."
-msgstr ""
+msgstr "没有后量子密钥交换。Traefik 3.8.1+ 会为此记录一条警告。"
 
 msgid "No provider URL"
 msgstr "无提供者 URL"
@@ -7179,7 +7529,7 @@ msgstr "没有快于 100 ms 的请求"
 
 #. Used in the browser
 msgid "No requests in this window yet."
-msgstr ""
+msgstr "此时间窗口内尚无请求。"
 
 msgid "No resolver"
 msgstr "无证书解析器"
@@ -7308,6 +7658,12 @@ msgstr "未修改"
 msgid "Not allowed. Your session may have expired."
 msgstr "不允许此操作。会话可能已过期。"
 
+msgid ""
+"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to "
+"CrowdSec"
+msgstr ""
+"不是 IP 地址，也不是 203.0.113.0/24 这样的范围。未向 CrowdSec 发送任何内容"
+
 msgid "Not authenticated"
 msgstr "未认证"
 
@@ -7326,6 +7682,10 @@ msgstr "不是用 %(tm)s 安装的？%(it_adopts_an)s。"
 msgid "Not permitted to read alerts"
 msgstr "无权读取告警"
 
+#, python-format
+msgid "Not pushed: %(reasons)s"
+msgstr "未推送：%(reasons)s"
+
 #. Used in the browser
 msgid "Not reachable yet - check the URL, the port and any firewall."
 msgstr "暂时无法访问：检查 URL、端口及防火墙。"
@@ -7333,6 +7693,10 @@ msgstr "暂时无法访问：检查 URL、端口及防火墙。"
 #. Used in the browser
 msgid "Not referenced by any route"
 msgstr "未被任何路由引用"
+
+#. Used in the browser
+msgid "Not saved yet"
+msgstr "尚未保存"
 
 #. Used in the browser
 msgid "Not served by Traefik while disabled - showing your saved configuration"
@@ -7419,6 +7783,7 @@ msgstr "未选择任何内容"
 msgid "Notification not found"
 msgstr "未找到通知"
 
+#. Used in the browser
 msgctxt "button"
 msgid "Notifications"
 msgstr "通知"
@@ -7481,9 +7846,6 @@ msgstr "OIDC 登录失败：提供者拒绝了令牌请求。"
 msgid "OIDC login failed - the provider rejected the token request: %(detail)s"
 msgstr "OIDC 登录失败：提供者拒绝了令牌请求：%(detail)s"
 
-msgid "OIDC login failed - the provider returned no account details."
-msgstr "OIDC 登录失败：提供者未返回账户信息。"
-
 msgid "OIDC login failed - the provider returned no id_token."
 msgstr "OIDC 登录失败：提供者未返回 id_token。"
 
@@ -7537,11 +7899,19 @@ msgid "Observability"
 msgstr "可观测性"
 
 msgid "Off"
-msgstr ""
+msgstr "关闭"
 
 msgctxt "button"
 msgid "Off"
 msgstr "关闭"
+
+msgid ""
+"Off by default. Only needed when the provider URL uses https, but the "
+"provider itself names http addresses. The client secret is then sent "
+"unencrypted."
+msgstr ""
+"默认关闭。仅当提供者 URL 使用 https，而提供者自身给出 http 地址时才需要。此时"
+"客户端密钥会以未加密方式发送。"
 
 #, python-format
 msgid ""
@@ -7644,7 +8014,7 @@ msgstr "在线 · {latency_ms} ms（{status_code}）"
 msgid ""
 "Only TLS 1.3 with a post-quantum key exchange. Clients or backends without "
 "it are refused."
-msgstr ""
+msgstr "仅限使用后量子密钥交换的 TLS 1.3。不支持的客户端或后端会被拒绝。"
 
 #. Used in the browser
 msgid "Only change this while migrating rules written for Traefik v2."
@@ -7719,6 +8089,15 @@ msgid ""
 "Only the JSON access log records the key exchange. Set "
 "{accesslog_format_json} in the static config."
 msgstr ""
+"只有 JSON 格式的访问日志会记录密钥交换。请在静态配置中设置 "
+"{accesslog_format_json}。"
+
+msgid ""
+"Only the main key of this agent (TMA_API_KEY) can create or delete API keys. "
+"This request used an extra key."
+msgstr ""
+"只有此 Agent 的主密钥（TMA_API_KEY）可以创建或删除 API 密钥。此请求使用的是附"
+"加密钥。"
 
 msgid ""
 "Only turn it on if every account at your provider should have full admin "
@@ -7737,7 +8116,7 @@ msgstr "打开"
 
 #. Used in the browser
 msgid "Open CrowdSec"
-msgstr ""
+msgstr "打开 CrowdSec"
 
 #. Used in the browser
 msgid "Open Routes"
@@ -7866,8 +8245,16 @@ msgid ""
 "them."
 msgstr "其他路由可能在使用这些，因此此编辑器会显示它们，但不会写入。"
 
-msgid "PROXY protocol"
+#. Used in the browser
+msgid ""
+"Other routes use these too, so saving changes them for every route that uses "
+"them. Cancel to go back to the editor, nothing is saved."
 msgstr ""
+"其他路由也在使用这些内容，因此保存会对使用它们的所有路由生效。选择取消可返回"
+"编辑器，不会保存任何内容。"
+
+msgid "PROXY protocol"
+msgstr "PROXY 协议"
 
 #. Used in the browser
 #, python-brace-format
@@ -7876,7 +8263,7 @@ msgstr "信任来自 {pp} 的 PROXY protocol"
 
 #, python-format
 msgid "PROXY protocol version must be 1 or 2, got %(value)s"
-msgstr ""
+msgstr "PROXY 协议版本必须为 1 或 2，收到的是 %(value)s"
 
 #. Used in the browser
 msgid "PUT or DELETE present"
@@ -8041,7 +8428,7 @@ msgstr "容器内 CA 证书文件的路径，每行一个。"
 
 #. Used in the browser
 msgid "Paused"
-msgstr ""
+msgstr "已暂停"
 
 #. Used in the browser
 msgctxt "status"
@@ -8200,15 +8587,6 @@ msgstr "插件已移除：重启 Traefik 以生效"
 msgid "Plugin saved - restart Traefik to apply"
 msgstr "插件已保存：重启 Traefik 以生效"
 
-#, python-format
-msgid "Plugin saved but middleware could not be written: %(error)s"
-msgstr "插件已保存，但无法写入中间件：%(error)s"
-
-msgid ""
-"Plugin saved, but the middleware was not written - no config directory is "
-"configured, so there is no file to write it to"
-msgstr "插件已保存，但未写入中间件：未配置配置目录，因此没有可写入的文件"
-
 msgid ""
 "Plugin versions come from your static config. The latest version is checked "
 "against the Traefik plugin catalog once a day; updating means changing the "
@@ -8270,23 +8648,23 @@ msgstr "端口和速率限制"
 
 #. Used in the browser
 msgid "Post-quantum"
-msgstr ""
+msgstr "后量子"
 
 #. Used in the browser
 msgid "Post-quantum (compatible)"
-msgstr ""
+msgstr "后量子（兼容）"
 
 #. Used in the browser
 msgid "Post-quantum key exchange first, classic curves still accepted."
-msgstr ""
+msgstr "优先使用后量子密钥交换，仍接受传统曲线。"
 
 #. Used in the browser
 msgid "Post-quantum only"
-msgstr ""
+msgstr "仅后量子"
 
 #. Used in the browser
 msgid "Post-quantum preferred"
-msgstr ""
+msgstr "后量子优先"
 
 #. Used in the browser
 msgid ""
@@ -8332,7 +8710,7 @@ msgid "Primary"
 msgstr "主"
 
 msgid "Printed by the reset command"
-msgstr ""
+msgstr "由重置命令输出"
 
 #. Used in the browser
 msgctxt "label"
@@ -8389,7 +8767,7 @@ msgstr "协议"
 
 #. Used in the browser
 msgid "Provider"
-msgstr ""
+msgstr "提供者"
 
 msgctxt "heading"
 msgid "Provider"
@@ -8422,6 +8800,11 @@ msgid ""
 "Provider reachable. Using https://login.microsoftonline.com/%(tenant)s/v2.0 "
 "as the Provider URL is recommended."
 msgstr ""
+"提供者可访问。建议使用 https://login.microsoftonline.com/%(tenant)s/v2.0 作为"
+"提供者 URL。"
+
+msgid "Provider settings must be a YAML mapping"
+msgstr "提供者设置必须是 YAML 映射"
 
 msgid "Provider tabs"
 msgstr "提供者标签页"
@@ -8526,6 +8909,10 @@ msgid "Pushed successfully"
 msgstr "推送成功"
 
 #. Used in the browser
+msgid "Pushed, but some files were left out."
+msgstr "已推送，但部分文件未包含在内。"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Pushing…"
 msgstr "正在推送…"
@@ -8594,16 +8981,16 @@ msgid "Raw YAML editor"
 msgstr "原始 YAML 编辑器"
 
 msgid "Re-enter the CrowdSec credentials when changing the LAPI URL"
-msgstr ""
+msgstr "更改 LAPI URL 时，请重新输入 CrowdSec 凭据"
 
 msgid "Re-enter the Traefik API password when changing the API URL"
 msgstr "更改 API URL 时需重新输入 Traefik API 密码"
 
 msgid "Re-enter the channel secrets when changing its URL or type"
-msgstr ""
+msgstr "更改渠道的 URL 或类型时，请重新输入其密钥"
 
 msgid "Re-enter the client secret when changing the provider URL"
-msgstr ""
+msgstr "更改提供者 URL 时，请重新输入客户端密钥"
 
 #. Used in the browser
 msgid "Reachable"
@@ -8690,11 +9077,11 @@ msgstr "接收 JSON 正文，您可以在下游自行调整。"
 
 #. Used in the browser
 msgid "Recent requests"
-msgstr ""
+msgstr "最近的请求"
 
 #. Used in the browser
 msgid "Recently blocked"
-msgstr ""
+msgstr "最近拦截"
 
 msgid "Recommended"
 msgstr "推荐"
@@ -8897,6 +9284,8 @@ msgid ""
 "Remove curvePreferences so Traefik uses its defaults, which include post-"
 "quantum key exchanges. Every client still connects."
 msgstr ""
+"移除 curvePreferences，使 Traefik 使用其默认值，其中包含后量子密钥交换。所有"
+"客户端仍可连接。"
 
 #. Used in the browser
 msgid "Remove decision"
@@ -9200,7 +9589,7 @@ msgstr "重启失败（HTTP {status}）"
 #. Used in the browser
 #, python-brace-format
 msgid "Restart failed: {error}"
-msgstr ""
+msgstr "重启失败：{error}"
 
 msgid "Restart method"
 msgstr "重启方式"
@@ -9265,6 +9654,10 @@ msgstr "已从 Git 提交 %(sha)s 恢复"
 #. Used in the browser
 msgid "Restored successfully"
 msgstr "恢复成功"
+
+#. Used in the browser
+msgid "Restored, but check these files."
+msgstr "已恢复，但请检查这些文件。"
 
 msgid "Restoring overwrites your current config"
 msgstr "恢复会覆盖当前配置"
@@ -9511,7 +9904,7 @@ msgstr "指向 Traefik Manager 自身的路由"
 
 #. Used in the browser
 msgid "Router"
-msgstr ""
+msgstr "路由器"
 
 #. Used in the browser
 msgctxt "label"
@@ -9583,7 +9976,7 @@ msgstr "路由器优先级 %(optional)s"
 
 #. Used in the browser
 msgid "Router timeouts"
-msgstr ""
+msgstr "路由器超时"
 
 #, python-format
 msgid "Router timeouts %(optional)s"
@@ -10122,7 +10515,7 @@ msgid "Self-route entrypoint {b} does not exist in Traefik.{line_break}"
 msgstr "自身路由入口点 {b} 在 Traefik 中不存在。{line_break}"
 
 msgid "Send PROXY protocol to the backend"
-msgstr ""
+msgstr "向后端发送 PROXY 协议"
 
 msgid ""
 "Send a message when a route is saved or deleted, a backup runs, or a restore "
@@ -10374,6 +10767,7 @@ msgid ""
 "Set {containers}, {restarts} and {post} on the socket proxy, then recreate "
 "it."
 msgstr ""
+"在套接字代理上设置 {containers}、{restarts} 和 {post}，然后重新创建它。"
 
 #. Used in the browser
 #, python-brace-format
@@ -10449,11 +10843,11 @@ msgstr "占比"
 
 msgid ""
 "Share of TLS requests with a post-quantum key exchange, below the stat cards"
-msgstr ""
+msgstr "使用后量子密钥交换的 TLS 请求占比，显示在统计卡片下方"
 
 #. Used in the browser
 msgid "Show"
-msgstr ""
+msgstr "显示"
 
 msgctxt "setting"
 msgid "Show"
@@ -10518,7 +10912,7 @@ msgstr "在此设置窗口内显示"
 
 #. Used in the browser
 msgid "Show its routes"
-msgstr ""
+msgstr "显示其路由"
 
 msgid "Show keyboard shortcuts button"
 msgstr "显示键盘快捷键按钮"
@@ -10527,7 +10921,7 @@ msgid "Show language selector"
 msgstr "显示语言选择器"
 
 msgid "Show live traffic from the access log"
-msgstr ""
+msgstr "显示来自访问日志的实时流量"
 
 msgid "Show on"
 msgstr "显示位置"
@@ -10545,7 +10939,7 @@ msgid "Show only captcha decisions"
 msgstr "仅显示 captcha 决策"
 
 msgid "Show post-quantum card"
-msgstr ""
+msgstr "显示后量子卡片"
 
 msgid "Show stat cards"
 msgstr "显示统计卡片"
@@ -10621,7 +11015,7 @@ msgstr "仅显示 {k} {v}。点击以清除此筛选。"
 msgid ""
 "Showing the newest {shown} of {count} lines. Refine the filter to see older "
 "ones."
-msgstr ""
+msgstr "正在显示 {count} 行中最新的 {shown} 行。细化筛选条件可查看更早的行。"
 
 msgid "Shown on the login button: \"Sign in with …\""
 msgstr "显示在登录按钮上：“使用 … 登录”"
@@ -10640,10 +11034,10 @@ msgid "Sign in"
 msgstr "登录"
 
 msgid "Sign in again"
-msgstr ""
+msgstr "重新登录"
 
 msgid "Sign in again to confirm this action."
-msgstr ""
+msgstr "重新登录以确认此操作。"
 
 #, python-format
 msgid "Sign in with %(oidc_display_name)s"
@@ -10953,7 +11347,7 @@ msgstr "将请求正文流式传输到镜像"
 
 #. Used in the browser
 msgid "Strict HTTP servers transports"
-msgstr ""
+msgstr "严格的 HTTP 服务器传输"
 
 msgid "Strip Prefix"
 msgstr "去除前缀"
@@ -11061,14 +11455,15 @@ msgid ""
 "TCP routers that terminate TLS have no handshake timeout, so unauthenticated "
 "clients can hold connections open"
 msgstr ""
+"终止 TLS 的 TCP 路由器没有握手超时，因此未认证的客户端可以使连接一直保持打开"
 
 #. Used in the browser
 msgid "TCP servers transport defaults"
-msgstr ""
+msgstr "TCP 服务器传输默认值"
 
 #. Used in the browser
 msgid "TLS"
-msgstr ""
+msgstr "TLS"
 
 #. Used in the browser
 msgctxt "label"
@@ -11080,6 +11475,8 @@ msgid ""
 "TLS 1.3 and post-quantum key exchanges only. Clears the Traefik warning but "
 "refuses anything without them."
 msgstr ""
+"仅限 TLS 1.3 和后量子密钥交换。可消除 Traefik 警告，但会拒绝一切不支持它们的"
+"连接。"
 
 #. Used in the browser
 msgid "TLS Challenge"
@@ -11106,7 +11503,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "TLS curve"
-msgstr ""
+msgstr "TLS 曲线"
 
 msgctxt "check failure"
 msgid "TLS handshake failed"
@@ -11268,7 +11665,7 @@ msgid "Temporary Redirect"
 msgstr "临时重定向"
 
 msgid "Temporary password"
-msgstr ""
+msgstr "临时密码"
 
 #. Used in the browser
 #, python-brace-format
@@ -11281,7 +11678,7 @@ msgid "Temporary redirect to {to} over {scheme}"
 msgstr "通过 {scheme} 临时重定向到 {to}"
 
 msgid "Termination delay"
-msgstr ""
+msgstr "终止延迟"
 
 msgctxt "button"
 msgid "Test"
@@ -11362,6 +11759,7 @@ msgid ""
 "The Compress middleware reads Accept-Encoding without a limit, so "
 "unauthenticated clients can exhaust memory"
 msgstr ""
+"Compress 中间件读取 Accept-Encoding 时没有限制，因此未认证的客户端可耗尽内存"
 
 msgid "The CrowdSec alert cache is being refreshed"
 msgstr "正在刷新 CrowdSec 告警缓存"
@@ -11386,7 +11784,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "The Docker socket proxy allows more than a restart needs"
-msgstr ""
+msgstr "Docker 套接字代理允许的操作超出了重启所需"
 
 #, python-format
 msgid ""
@@ -11421,6 +11819,12 @@ msgid ""
 "correct the name."
 msgstr "TLS 选项 %(name)s 未在任何位置定义。先创建它，或更正名称。"
 
+msgid "The TLS profile could not be deleted. See the server log for details."
+msgstr "无法删除 TLS 配置档。详情请查看服务器日志。"
+
+msgid "The TLS profile could not be saved. See the server log for details."
+msgstr "无法保存 TLS 配置档。详情请查看服务器日志。"
+
 #, python-format
 msgid ""
 "The Traefik entry point to attach the router to, as named in your static "
@@ -11430,13 +11834,25 @@ msgstr ""
 "%(websecure)s 或 %(https)s。"
 
 msgid "The agent API key is incorrect."
-msgstr ""
+msgstr "Agent API 密钥不正确。"
 
 #, python-format
 msgid ""
 "The agent URL answers with a redirect (HTTP %(status)s). Set it to the final "
 "URL, for example https:// instead of http://"
 msgstr ""
+"Agent URL 返回了重定向（HTTP %(status)s）。请将其设置为最终 URL，例如使用 "
+"https:// 而不是 http://"
+
+#, python-format
+msgid "The agent cannot read its API key file, nothing was changed: %(detail)s"
+msgstr "Agent 无法读取其 API 密钥文件，未更改任何内容：%(detail)s"
+
+msgid ""
+"The agent has no config file now and may only keep one, but the commit holds "
+"several. Nothing was restored"
+msgstr ""
+"Agent 目前没有配置文件，且只能保留一个，但该提交包含多个。未恢复任何内容"
 
 #, python-format
 msgid ""
@@ -11484,6 +11900,22 @@ msgstr ""
 msgid "The alerts endpoint refused the read."
 msgstr "告警端点拒绝了读取请求。"
 
+#, python-format
+msgid ""
+"The anchor &%(anchor)s does not mean the same in this text and in %(file)s, "
+"so nothing was saved. Write its values out, or edit the file itself."
+msgstr ""
+"锚点 &%(anchor)s 在此文本中与在 %(file)s 中的含义不同，因此未保存任何内容。请"
+"将其值完整写出，或直接编辑该文件。"
+
+#, python-format
+msgid ""
+"The anchor &%(anchor)s in %(name)s is also used on line %(line)s of "
+"%(file)s. Saving would change or break that place too. Edit the file itself."
+msgstr ""
+"%(name)s 中的锚点 &%(anchor)s 也在 %(file)s 的第 %(line)s 行使用。保存也会更"
+"改或破坏该处。请直接编辑该文件。"
+
 msgid ""
 "The bouncer key reads active decisions, the machine login reads alerts. They "
 "are complementary, not tiered. A client certificate covers both."
@@ -11512,8 +11944,25 @@ msgstr ""
 "写它：检查可信跳数和上游 {trustedips} 是否设置正确，否则日志、CrowdSec 和 "
 "ipAllowList 将无法获得真实的客户端 IP。"
 
+#, python-format
+msgid ""
+"The comment on line %(line)s would be lost: this text has no route, service "
+"or middleware it belongs to. Remove it, or add it to the file itself."
+msgstr ""
+"第 %(line)s 行的注释会丢失：此文本中没有它所属的路由、服务或中间件。请移除"
+"它，或将它直接添加到文件中。"
+
 msgid "The commit holds no config files for this agent"
 msgstr "该提交中没有此 Agent 的配置文件"
+
+msgid ""
+"The commit holds none of the config files this agent has, nothing was "
+"restored"
+msgstr "该提交不包含此 Agent 拥有的任何配置文件，未恢复任何内容"
+
+msgid ""
+"The commit holds none of the config files used here, nothing was restored"
+msgstr "该提交不包含此处使用的任何配置文件，未恢复任何内容"
 
 #. Used in the browser
 msgid ""
@@ -11531,7 +11980,7 @@ msgstr ""
 "source.as_name 和坐标。LAPI 从不计算这些值，它只存储 Agent 发送的内容"
 
 msgid "The decision id must be a positive whole number"
-msgstr ""
+msgstr "决策 id 必须是正整数"
 
 #. Used in the browser
 msgid ""
@@ -11574,20 +12023,27 @@ msgid ""
 "The direct TCP connection - your reverse proxy, or the real client if none."
 msgstr "直接的 TCP 连接：即您的反向代理，若无代理则为真实客户端。"
 
+msgid "The discovery document is not a JSON object"
+msgstr "发现文档不是 JSON 对象"
+
 #. Used in the browser
 msgid ""
 "The feed below is listing active decisions rather than the alerts that "
 "caused them"
 msgstr "下方的信息流列出的是活动决策，而非引发它们的告警"
 
+#, python-format
+msgid "The file %(file)s cannot be used, so nothing was saved"
+msgstr "无法使用文件 %(file)s，因此未保存任何内容"
+
 msgid "The file is not a map of sections, so nothing in it is shown"
-msgstr ""
+msgstr "该文件不是由各部分组成的映射，因此不显示其中的任何内容"
 
 #. Used in the browser
 msgid ""
 "The file provider turns off client certificate authentication when a CA file "
 "cannot be read"
-msgstr ""
+msgstr "当 CA 文件无法读取时，文件提供者会关闭客户端证书认证"
 
 #. Used in the browser
 msgid ""
@@ -11604,9 +12060,13 @@ msgid "The first backend serves; the second takes over if it fails."
 msgstr "第一个后端提供服务；若其故障，第二个后端接管。"
 
 msgid ""
+"The form in this request is broken or cut off. Reload the page and try again."
+msgstr "此请求中的表单已损坏或不完整。请重新加载页面后重试。"
+
+msgid ""
 "The four buttons on the Logs tab. Agents before 1.16.1 return at most 1000 "
 "lines."
-msgstr ""
+msgstr "日志标签页上的四个按钮。1.16.1 之前的 Agent 最多返回 1000 行。"
 
 #. Used in the browser
 #, python-brace-format
@@ -11627,6 +12087,14 @@ msgstr "用于访问 Traefik Manager 的主机名。留空则完全跳过此步�
 msgid ""
 "The key is passed through the environment, so it stays out of %(ps)s output."
 msgstr "密钥通过环境变量传递，因此不会出现在 %(ps)s 输出中。"
+
+#, python-format
+msgid "The key still works, it could not be deleted: %(detail)s"
+msgstr "该密钥仍然有效，无法将其删除：%(detail)s"
+
+msgid ""
+"The list of backends in this request cannot be read, so nothing was saved"
+msgstr "无法读取此请求中的后端列表，因此未保存任何内容"
 
 msgid ""
 "The login page silently tries OIDC first (prompt=none) and signs you in with "
@@ -11661,6 +12129,9 @@ msgstr "中间件 %(name)s 未在任何位置定义。先创建它，或更正�
 msgid "The middleware body only, without the name above it."
 msgstr "仅中间件主体，不包含其上方的名称。"
 
+msgid "The middleware could not be saved, so the plugin was not installed"
+msgstr "无法保存中间件，因此未安装插件"
+
 msgid "The middleware in that block has no configuration"
 msgstr "该块中的中间件没有任何配置"
 
@@ -11673,13 +12144,18 @@ msgstr ""
 "中间件片段包含模板占位符（%(example)s），保存前必须替换为实际值。在编辑器中编"
 "辑该中间件，并替换所有 %(marker)s 占位符。"
 
+msgid "The middleware snippet must hold http middlewares, so nothing was saved"
+msgstr "中间件片段必须包含 http 中间件，因此未保存任何内容"
+
 msgid "The minimum TLS version must not be above the maximum TLS version"
-msgstr ""
+msgstr "最低 TLS 版本不得高于最高 TLS 版本"
 
 msgid ""
 "The name Traefik sends as SNI and checks the backend certificate against. "
 "Adds serverName via a named serversTransport."
 msgstr ""
+"Traefik 作为 SNI 发送并用于核对后端证书的名称。通过命名的 serversTransport 添"
+"加 serverName。"
 
 msgid ""
 "The name Traefik sends as SNI and checks the backend certificate against. "
@@ -11690,7 +12166,16 @@ msgstr ""
 "供证书时使用。通过命名的 serversTransport 添加 serverName。"
 
 msgid "The password or two-factor code is incorrect."
+msgstr "密码或双重验证码不正确。"
+
+msgid "The plugin could not be saved, so nothing was changed"
+msgstr "无法保存插件，因此未更改任何内容"
+
+msgid ""
+"The plugin was saved, but the middleware was not. Remove the plugin from the "
+"static config by hand, or add the middleware yourself"
 msgstr ""
+"插件已保存，但中间件未保存。请手动从静态配置中移除该插件，或自行添加中间件"
 
 #. Used in the browser
 msgid ""
@@ -11708,7 +12193,17 @@ msgstr "主视图"
 #, python-format
 msgid ""
 "The provider URL must match the issuer in the discovery document: %(issuer)s"
+msgstr "提供者 URL 必须与发现文档中的颁发者一致：%(issuer)s"
+
+#, python-format
+msgid ""
+"The provider uses https, but names http addresses: %(names)s. What is sent "
+"there, such as the client secret, is not encrypted. Correct the addresses in "
+"the provider's settings, or allow unencrypted addresses in the OIDC settings."
 msgstr ""
+"提供者使用 https，但给出了 http 地址：%(names)s。发送到这些地址的内容（例如客"
+"户端密钥）未加密。请在提供者的设置中更正这些地址，或在 OIDC 设置中允许未加密"
+"的地址。"
 
 #, python-format
 msgid "The proxy answered %(code)s, the backend is not reachable"
@@ -11776,16 +12271,40 @@ msgstr "TMA 在远程服务器上运行的公开地址。"
 msgid "The read timeout of a router must not be longer than its write timeout"
 msgstr "路由器的读取超时不得长于其写入超时"
 
+msgid "The request body holds NaN or Infinity, which JSON does not allow"
+msgstr "请求正文包含 JSON 不允许的 NaN 或 Infinity"
+
+msgid "The request body holds text that is not valid Unicode"
+msgstr "请求正文包含无效的 Unicode 文本"
+
+msgid "The request body is nested too deeply"
+msgstr "请求正文嵌套过深"
+
+msgid "The request body is not valid JSON"
+msgstr "请求正文不是有效的 JSON"
+
+msgid "The request body must be a JSON object"
+msgstr "请求正文必须是 JSON 对象"
+
+msgid "The request ended before it was done, so nothing was saved."
+msgstr "请求在完成之前就结束了，因此未保存任何内容。"
+
 #, python-format
 msgid ""
 "The request is larger than the agent accepts (%(limit)s MB, TMA_MAX_BODY_MB)"
-msgstr ""
+msgstr "请求超出 Agent 接受的大小（%(limit)s MB，TMA_MAX_BODY_MB）"
+
+msgid "The request is too large"
+msgstr "请求过大"
+
+msgid "The request was cut off before it was complete. Try again."
+msgstr "请求在传输完整之前被截断。请重试。"
 
 #. Used in the browser
 msgid ""
 "The requests selected right now carry no TLS curve. Clear the filters to "
 "measure the whole window."
-msgstr ""
+msgstr "当前选中的请求不含 TLS 曲线。清除筛选条件以统计整个时间窗口。"
 
 #. Used in the browser
 msgid ""
@@ -11833,6 +12352,22 @@ msgid ""
 msgstr ""
 "无法读取路由列表。名称、图标和启动链接都来自该调用，因此无法绘制任何内容。检"
 "查 traefik-manager 能否访问 Traefik API 及其配置文件。"
+
+#, python-format
+msgid ""
+"The route was saved in %(saved)s, but the old one could not be removed from "
+"%(file)s. Remove it there by hand."
+msgstr ""
+"路由已保存到 %(saved)s，但无法从 %(file)s 中移除旧路由。请手动从该文件中移"
+"除。"
+
+#, python-format
+msgid ""
+"The saved copy of the disabled route %(name)s in manager.yml cannot be used, "
+"so nothing was saved. Delete that route, or correct it in manager.yml"
+msgstr ""
+"manager.yml 中已禁用路由 %(name)s 的保存副本无法使用，因此未保存任何内容。请"
+"删除该路由，或在 manager.yml 中更正它"
 
 #. Used in the browser
 #, python-brace-format
@@ -11898,9 +12433,36 @@ msgid ""
 "the name."
 msgstr "服务 %(name)s 未在任何位置定义。先创建它，或更正名称。"
 
+msgid "The service could not be deleted. See the server log for details."
+msgstr "无法删除服务。详情请查看服务器日志。"
+
+msgid "The service could not be saved. See the server log for details."
+msgstr "无法保存服务。详情请查看服务器日志。"
+
 msgid ""
 "The service that serves the error page. It must already exist in this config."
 msgstr "提供错误页面的服务。它必须已存在于此配置中。"
+
+#. Used in the browser
+msgid "The settings cannot be read"
+msgstr "无法读取设置"
+
+#, python-format
+msgid ""
+"The static config cannot be read, so it is not known whether an entry point "
+"uses %(name)s. Routes of such an entry point stop working without it"
+msgstr ""
+"无法读取静态配置，因此不知道是否有入口点使用 %(name)s。如果有，没有该中间件"
+"时，这些入口点的路由将停止工作"
+
+msgid ""
+"The static config of the agent changed or could not be read again, so "
+"nothing was saved"
+msgstr "Agent 的静态配置已更改或无法再次读取，因此未保存任何内容"
+
+#, python-format
+msgid "The value of %(field)s is not valid"
+msgstr "%(field)s 的值无效"
 
 #. Used in the browser
 #, python-brace-format
@@ -11948,20 +12510,43 @@ msgid ""
 "These alerts ran in simulation mode. CrowdSec saw them and enforced nothing"
 msgstr "这些告警在模拟模式下运行。CrowdSec 检测到了它们，但未执行任何操作"
 
-#. Used in the browser
-msgid ""
-"These are defined in other files, so saving changes them for every route "
-"that uses them. Cancel to save this route only."
-msgstr ""
-"这些定义位于其他文件中，因此保存会更改所有使用它们的路由。取消则仅保存此路"
-"由。"
-
 msgid "These build the compose snippet, they are not sent to the agent."
 msgstr "这些值用于生成 compose 片段，不会发送到 Agent。"
 
 #. Used in the browser
 msgid "These counts only cover the object lists that could be read."
 msgstr "这些计数仅涵盖可读取的对象列表。"
+
+#, python-format
+msgid ""
+"These entry points use it in the static config: %(points)s. Remove it there "
+"first, or their routes stop working"
+msgstr ""
+"以下入口点在静态配置中使用此中间件：%(points)s。请先从那里移除它，否则它们的"
+"路由将停止工作"
+
+#, python-format
+msgid ""
+"These files were not restored from git commit %(sha)s, because Traefik "
+"Manager does not use them or they are empty: %(files)s"
+msgstr ""
+"以下文件未从 git 提交 %(sha)s 恢复，因为 Traefik Manager 不使用它们，或者它们"
+"为空：%(files)s"
+
+#, python-format
+msgid ""
+"These files were not restored from git commit %(sha)s, because the agent "
+"does not have them or they are empty: %(files)s"
+msgstr ""
+"以下文件未从 git 提交 %(sha)s 恢复，因为 Agent 没有这些文件，或者它们为空："
+"%(files)s"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"These files were not restored, because the agent does not have them or they "
+"are empty: {files}"
+msgstr "以下文件未恢复，因为 Agent 没有这些文件，或者它们为空：{files}"
 
 #. Used in the browser
 #, python-brace-format
@@ -11984,7 +12569,7 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "These lines carry no {tlscurve}. Traefik writes it from 3.8.3 on."
-msgstr ""
+msgstr "这些日志行不含 {tlscurve}。Traefik 从 3.8.3 起才写入该字段。"
 
 #. Used in the browser
 #, python-brace-format
@@ -12081,6 +12666,11 @@ msgstr ""
 "这些路由来自外部文件提供者配置，在此处为只读。由 traefik-manager 管理的路由显"
 "示在路由标签页中。"
 
+#, python-format
+msgid ""
+"These routes have no TLS profile of their own and use %(name)s: %(routes)s"
+msgstr "以下路由没有自己的 TLS 配置档，使用的是 %(name)s：%(routes)s"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -12117,21 +12707,31 @@ msgid ""
 "Traefik shares a Docker network with it, or set the label %(label)s on the "
 "container instead."
 msgstr ""
+"重新创建容器后，此 IP 会改变。如果 Traefik 与该容器共享 Docker 网络，请使用容"
+"器名称，或者改为在容器上设置标签 %(label)s。"
 
 #. Used in the browser
 msgid "This Traefik version needs a maximum TLS version too"
-msgstr ""
+msgstr "此 Traefik 版本还需要设置最高 TLS 版本"
 
 msgid ""
 "This action cannot be confirmed with an API key on this server. Use the web "
 "interface."
-msgstr ""
+msgstr "在此服务器上无法使用 API 密钥确认此操作。请使用 Web 界面。"
 
 #, python-format
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
 "environment variables."
 msgstr "此 Agent 也可以使用自己的 %(git_backup)s 环境变量独立推送。"
+
+#, python-format
+msgid ""
+"This agent has one config file, %(file)s, and does not say whether it can "
+"hold others, so nothing was saved. Choose %(file)s, or update the agent"
+msgstr ""
+"此 Agent 有一个配置文件 %(file)s，且未说明是否可以保存其他文件，因此未保存任"
+"何内容。请选择 %(file)s，或更新 Agent"
 
 #. Used in the browser
 msgid ""
@@ -12142,7 +12742,7 @@ msgstr ""
 
 #, python-format
 msgid "This agent manages only %(file)s, no other file can be used"
-msgstr ""
+msgstr "此 Agent 仅管理 %(file)s，无法使用其他文件"
 
 #, python-format
 msgid ""
@@ -12185,12 +12785,23 @@ msgstr ""
 "此操作编辑 %(static)s 配置：它是全局的，需要重启 Traefik 才能生效。保存前会自"
 "动创建备份。每个受信任的范围都可以伪造客户端 IP，因此只添加您控制的代理。"
 
+msgid "This file is too large to be shown"
+msgstr "此文件过大，无法显示"
+
 msgid ""
 "This interface is publicly accessible. Enable Built-in Authentication or "
 "configure OIDC / SSO. API keys still work but do not protect the web UI."
 msgstr ""
 "此界面可公开访问。启用内置身份验证或配置 OIDC / SSO。API 密钥仍然可用，但无法"
 "保护 Web 界面。"
+
+#, python-format
+msgid ""
+"This is a plugin, or a chain that uses one. If that plugin does the sign-in, "
+"these routes lose it: %(routes)s"
+msgstr ""
+"这是一个插件，或使用了插件的链。如果由该插件负责登录，以下路由将失去登录保"
+"护：%(routes)s"
 
 msgid ""
 "This is the last step. The password protects the whole interface and is "
@@ -12208,6 +12819,13 @@ msgid ""
 msgstr ""
 "这看起来像是重命名，但其原始定义位于另一个文件中，在此处保存不会在那里重命"
 "名。要在所有位置重命名，取消并使用中间件标签页。"
+
+#, python-format
+msgid ""
+"This makes a copy named %(to)s and leaves %(from)s in %(file)s. Confirm it "
+"to save."
+msgstr ""
+"这会创建名为 %(to)s 的副本，并将 %(from)s 保留在 %(file)s 中。请确认以保存。"
 
 msgid "This page will reconnect automatically."
 msgstr "此页面将自动重新连接。"
@@ -12277,10 +12895,15 @@ msgstr ""
 "此标签页列出文件提供者加载的其他文件中的路由，例如 conf.d 目录中的其余文件。"
 "它们以只读方式显示。"
 
+msgid "This text is too large or too deeply nested, so nothing was saved."
+msgstr "此文本过大或嵌套过深，因此未保存任何内容。"
+
 msgid ""
 "This transport also has client certificates, CA files or SPIFFE set outside "
 "Traefik Manager. They are kept."
 msgstr ""
+"此传输还包含在 Traefik Manager 之外设置的客户端证书、CA 文件或 SPIFFE。它们会"
+"被保留。"
 
 #. Used in the browser
 msgid ""
@@ -12302,7 +12925,7 @@ msgid "Timeout"
 msgstr "超时"
 
 msgid "Timeouts"
-msgstr ""
+msgstr "超时"
 
 #. Used in the browser
 #, python-brace-format
@@ -12337,7 +12960,7 @@ msgid "Too Many Requests"
 msgstr "请求过多"
 
 msgid "Too many failed confirmations. Try again later."
-msgstr ""
+msgstr "确认失败次数过多。请稍后重试。"
 
 msgid "Too many failed sign-in attempts. Try again later."
 msgstr "登录失败次数过多。请稍后重试。"
@@ -12349,7 +12972,7 @@ msgid "Too many requests to the agent, try again in a moment"
 msgstr "对 Agent 的请求过多，请稍后重试"
 
 msgid "Too many wrong agent API keys. Try again later."
-msgstr ""
+msgstr "Agent API 密钥错误次数过多。请稍后重试。"
 
 msgid "Too many wrong codes. Enter your password again."
 msgstr "错误验证码次数过多。重新输入您的密码。"
@@ -12370,7 +12993,7 @@ msgstr "最多"
 
 #. Used in the browser
 msgid "Top clients"
-msgstr ""
+msgstr "主要客户端"
 
 msgid ""
 "Topology connection map (Entry Points - Routes - Middlewares - Services)"
@@ -12389,17 +13012,24 @@ msgid ""
 "Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
 "defaults. Adds cipherSuites via a named serversTransport."
 msgstr ""
+"Traefik 3.7+。仅适用于 TLS 1.0-1.2。留空则使用 Traefik 默认值。通过命名的 "
+"serversTransport 添加 cipherSuites。"
 
 msgid ""
 "Traefik 3.7+. The TLS versions Traefik accepts from the backend. Adds "
 "minVersion and maxVersion via a named serversTransport."
 msgstr ""
+"Traefik 3.7+。Traefik 接受的后端 TLS 版本。通过命名的 serversTransport 添加 "
+"minVersion 和 maxVersion。"
 
 msgid ""
 "Traefik 3.7+. The TLS versions Traefik accepts from the backend. Before "
 "Traefik 3.7.22, and on 3.8.0 and 3.8.1, set a maximum too. Adds minVersion "
 "and maxVersion via a named serversTransport."
 msgstr ""
+"Traefik 3.7+。Traefik 接受的后端 TLS 版本。在 Traefik 3.7.22 之前，以及在 "
+"3.8.0 和 3.8.1 上，还需设置最高版本。通过命名的 serversTransport 添加 "
+"minVersion 和 maxVersion。"
 
 #. Used in the browser
 msgid ""
@@ -12407,29 +13037,40 @@ msgid ""
 "options are put in error instead of using the default TLS settings. "
 "Recommended."
 msgstr ""
+"Traefik 3.7.22+ 或 3.8.2+。如果路由器的服务器传输包含无效的 TLS 选项，该路由"
+"器会进入错误状态，而不是使用默认 TLS 设置。推荐。"
 
 #. Used in the browser
 msgid ""
 "Traefik 3.7.22+ or 3.8.2+. TLS settings for TCP backends with TLS on, when "
 "the service has no servers transport of its own."
 msgstr ""
+"Traefik 3.7.22+ 或 3.8.2+。当服务没有自己的服务器传输时，用于已启用 TLS 的 "
+"TCP 后端的 TLS 设置。"
 
 #. Used in the browser
 msgid ""
 "Traefik 3.7.22+ or 3.8.2+. TLS settings for backends of HTTP services "
 "without their own servers transport."
 msgstr ""
+"Traefik 3.7.22+ 或 3.8.2+。用于没有自己的服务器传输的 HTTP 服务后端的 TLS 设"
+"置。"
 
 msgid ""
 "Traefik 3.7.22+ or 3.8.2+. The key exchanges Traefik offers the backend, "
 "e.g. X25519MLKEM768. Adds curvePreferences via a named serversTransport."
 msgstr ""
+"Traefik 3.7.22+ 或 3.8.2+。Traefik 向后端提供的密钥交换，例如 "
+"X25519MLKEM768。通过命名的 serversTransport 添加 curvePreferences。"
 
 msgid ""
 "Traefik 3.7.22+ or 3.8.2+. The key exchanges Traefik offers the backend, "
 "e.g. X25519MLKEM768. Leave empty to use Traefik defaults. Adds "
 "curvePreferences via a named serversTransport."
 msgstr ""
+"Traefik 3.7.22+ 或 3.8.2+。Traefik 向后端提供的密钥交换，例如 "
+"X25519MLKEM768。留空则使用 Traefik 默认值。通过命名的 serversTransport 添加 "
+"curvePreferences。"
 
 msgid ""
 "Traefik 3.8+. Closes the connection to the backend when nothing is read or "
@@ -12531,6 +13172,24 @@ msgstr ""
 "Traefik Manager 无法读取其配置文件，因此无法判断这是否为新安装。在修复该文件"
 "或从备份恢复之前，初始设置已禁用。有关路径和原因，参见容器日志。"
 
+#, python-format
+msgid ""
+"Traefik Manager cannot read manager.yml, so nothing is shown or changed "
+"until the file is fixed or restored from a backup: %(reason)s"
+msgstr ""
+"Traefik Manager 无法读取 manager.yml，因此在修复该文件或从备份恢复之前，不会"
+"显示或更改任何内容：%(reason)s"
+
+msgid ""
+"Traefik Manager cannot write to its own config folder, so nothing was saved. "
+"Check the permissions of that folder"
+msgstr ""
+"Traefik Manager 无法写入自己的配置文件夹，因此未保存任何内容。请检查该文件夹"
+"的权限"
+
+msgid "Traefik Manager could not finish this request right now. Try again"
+msgstr "Traefik Manager 目前无法完成此请求。请重试"
+
 msgid "Traefik Manager documentation."
 msgstr "Traefik Manager 文档。"
 
@@ -12621,7 +13280,7 @@ msgstr "Traefik 仪表盘和 API"
 
 #. Used in the browser
 msgid "Traefik default"
-msgstr ""
+msgstr "Traefik 默认"
 
 msgid ""
 "Traefik discovers routes from providers other than your dynamic config file "
@@ -12688,13 +13347,13 @@ msgstr "%(agent)s 上的 Traefik v%(version)s 已可用：立即更新"
 msgid ""
 "Traefik opens a TLS connection to the backend. Adds tls via a named "
 "serversTransport."
-msgstr ""
+msgstr "Traefik 与后端建立 TLS 连接。通过命名的 serversTransport 添加 tls。"
 
 #. Used in the browser
 msgid ""
 "Traefik picks the key exchanges. Traefik 3.8.1+ offers post-quantum ones by "
 "default."
-msgstr ""
+msgstr "由 Traefik 选择密钥交换。Traefik 3.8.1+ 默认提供后量子密钥交换。"
 
 msgid "Traefik plugin page"
 msgstr "Traefik 插件页面"
@@ -12757,11 +13416,13 @@ msgid ""
 "The backend must expect it, or connections fail. Adds proxyProtocol via a "
 "named serversTransport."
 msgstr ""
+"Traefik 通过 PROXY 协议标头将客户端地址发送给后端。后端必须能够接收该标头，否"
+"则连接会失败。通过命名的 serversTransport 添加 proxyProtocol。"
 
 #. Used in the browser
 #, python-brace-format
 msgid "Traefik sends traffic to {address}"
-msgstr ""
+msgstr "Traefik 将流量发送到 {address}"
 
 #. Used in the browser
 msgid "Traefik serves these itself. The dashboard, API and ping live here"
@@ -12792,12 +13453,12 @@ msgstr "Traefik 版本徽章，有可用更新时高亮显示。"
 #, python-format
 msgid ""
 "Traefik was restarted several times in a row. Try again in %(seconds)s s."
-msgstr ""
+msgstr "Traefik 已连续多次重启。请在 %(seconds)s s 后重试。"
 
 #. Used in the browser
 #, python-brace-format
 msgid "Traefik {version}+"
-msgstr ""
+msgstr "Traefik {version}+"
 
 #. Used in the browser
 #, python-brace-format
@@ -12875,6 +13536,11 @@ msgstr "受信任跳数深度"
 msgid "Trusted hops"
 msgstr "受信任跳数"
 
+#. Used in the browser
+msgctxt "button"
+msgid "Try again"
+msgstr "重试"
+
 msgctxt "heading"
 msgid "Two-factor"
 msgstr "双重验证"
@@ -12883,10 +13549,20 @@ msgid "Two-factor authentication"
 msgstr "双重验证"
 
 msgid ""
+"Two-factor authentication is on, but its secret cannot be read, so the code "
+"cannot be checked. Run the reset command again with --disable-otp to turn it "
+"off, or restore the secret encryption key."
+msgstr ""
+"双重验证已开启，但无法读取其密钥，因此无法核对验证码。请使用 --disable-otp 再"
+"次运行重置命令以将其关闭，或恢复用于加密机密的密钥。"
+
+msgid ""
 "Two-factor authentication is on, but its secret cannot be read, so this "
 "action cannot be confirmed. Restore the secret encryption key, or set "
 "ADMIN_PASSWORD."
 msgstr ""
+"双重验证已开启，但无法读取其密钥，因此无法确认此操作。请恢复用于加密机密的密"
+"钥，或设置 ADMIN_PASSWORD。"
 
 msgid ""
 "Two-factor authentication is switched on for this account, but its secret "
@@ -12899,7 +13575,7 @@ msgstr ""
 "日志。"
 
 msgid "Two-factor code"
-msgstr ""
+msgstr "双重验证码"
 
 #. Used in the browser
 msgctxt "label"
@@ -12918,7 +13594,7 @@ msgid "Type it again so a typo does not lock you out."
 msgstr "再输入一次，以免输错导致无法登录。"
 
 msgid "Type the full URL, or leave the masked one unchanged"
-msgstr ""
+msgstr "输入完整的 URL，或保持掩码 URL 不变"
 
 msgid "UDP routers don't support rules. Traffic is routed by entry point only."
 msgstr "UDP 路由器不支持规则。流量仅按入口点路由。"
@@ -12947,7 +13623,7 @@ msgstr "因法律原因不可用"
 
 #. Used in the browser
 msgid "Unban"
-msgstr ""
+msgstr "解除封禁"
 
 #. Used in the browser
 msgid "Unban, delete this decision"
@@ -12971,7 +13647,7 @@ msgstr "未知的 RESTART_METHOD：%(method)s"
 
 #, python-format
 msgid "Unknown client auth type: %(value)s"
-msgstr ""
+msgstr "未知的客户端认证类型：%(value)s"
 
 msgid "Unknown language"
 msgstr "未知语言"
@@ -12985,7 +13661,7 @@ msgstr "未知服务器"
 
 #, python-format
 msgid "Unknown value for %(field)s: %(value)s"
-msgstr ""
+msgstr "%(field)s 的值未知：%(value)s"
 
 #. Used in the browser
 msgid ""
@@ -13107,7 +13783,7 @@ msgid "Use a service"
 msgstr "使用服务"
 
 msgid "Use another port"
-msgstr ""
+msgstr "使用其他端口"
 
 #. Used in the browser
 #, python-brace-format
@@ -13210,10 +13886,10 @@ msgid "Version"
 msgstr "版本"
 
 msgid "Version 1"
-msgstr ""
+msgstr "版本 1"
 
 msgid "Version 2"
-msgstr ""
+msgstr "版本 2"
 
 #. Used in the browser
 msgid "View Details"
@@ -13256,7 +13932,7 @@ msgstr "可视化"
 msgid ""
 "WASM plugin mounts follow symbolic links and give the plugin access to the "
 "host filesystem"
-msgstr ""
+msgstr "WASM 插件挂载会跟随符号链接，使插件可以访问主机文件系统"
 
 #. Used in the browser
 msgid "Warning"
@@ -13401,6 +14077,8 @@ msgid ""
 "Whole numbers from 1 to 50000, all different, sorted on save. The "
 "%(log_line_steps)s env var sets the starting values."
 msgstr ""
+"1 到 50000 之间的整数，互不相同，保存时排序。初始值由 %(log_line_steps)s 环境"
+"变量设置。"
 
 #. Used in the browser
 #, python-brace-format
@@ -13418,6 +14096,16 @@ msgid ""
 msgstr ""
 "使用 mTLS 时，证书路径在 %(inside_the_agent)s解析，因此也需要将证书挂载到那"
 "里。客户端证书将取代 API 密钥和机器登录。"
+
+#, python-format
+msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
+msgstr "没有它，以下路由将失去登录或允许列表保护：%(routes)s"
+
+msgid "Without it, these routes no longer ask for a client certificate"
+msgstr "没有它，这些路由将不再要求客户端证书"
+
+msgid "Without it, these routes use the TLS defaults of Traefik"
+msgstr "没有它，这些路由将使用 Traefik 的 TLS 默认值"
 
 msgctxt "button"
 msgid "Wizard"
@@ -13504,6 +14192,13 @@ msgid ""
 "Your password was reset. Choose a new one to get back in - nothing else "
 "about your configuration has changed."
 msgstr "您的密码已被重置。请选择新密码以重新进入 - 配置的其他部分均未更改。"
+
+msgid ""
+"Your provider did not ask you to sign in again, so this sign-in confirms "
+"nothing. Sign out at the provider, then sign in again."
+msgstr ""
+"您的提供者没有要求您重新登录，因此本次登录不能确认任何操作。请在提供者处退出"
+"登录，然后重新登录。"
 
 msgid "Your sign-in expired. Enter your password again."
 msgstr "登录已过期。请再次输入密码。"
@@ -13642,9 +14337,6 @@ msgctxt "label"
 msgid "agent"
 msgstr "用户代理"
 
-msgid "agent rejected the middleware file write"
-msgstr "Agent 拒绝了中间件文件写入"
-
 #. Used in the browser
 msgctxt "label"
 msgid "alert"
@@ -13706,12 +14398,12 @@ msgstr "全部在 {b} 和 {b2} 内"
 
 #. Used in the browser
 msgid "all post-quantum"
-msgstr ""
+msgstr "全部为后量子"
 
 #. Used in the browser
 msgctxt "label"
 msgid "all post-quantum"
-msgstr ""
+msgstr "全部为后量子"
 
 #. Used in the browser
 msgid "all served"
@@ -13884,10 +14576,10 @@ msgstr "block"
 
 #. Used in the browser
 msgid "blocked"
-msgstr ""
+msgstr "已拦截"
 
 msgid "blocked by CrowdSec"
-msgstr ""
+msgstr "被 CrowdSec 拦截"
 
 #. Used in the browser
 msgid "bouncer key"
@@ -13967,7 +14659,7 @@ msgstr "{floor} 分钟前检查"
 #. Used in the browser
 msgctxt "label"
 msgid "classic"
-msgstr ""
+msgstr "传统"
 
 #. Used in the browser
 msgid "clean"
@@ -14004,7 +14696,7 @@ msgstr "客户端密钥，例如 /certs/tma-client.key"
 
 #. Used in the browser
 msgid "clients"
-msgstr ""
+msgstr "客户端"
 
 #. Used in the browser
 msgctxt "label"
@@ -14125,7 +14817,7 @@ msgid "dial (30s)"
 msgstr "拨号（30s）"
 
 msgid "dial, e.g. 30s"
-msgstr ""
+msgstr "连接，例如 30s"
 
 #, python-format
 msgid "digest must be one of: %(channel_digests)s"
@@ -14252,7 +14944,7 @@ msgstr "仅错误"
 
 #. Used in the browser
 msgid "errors"
-msgstr ""
+msgstr "错误"
 
 #. Used in the browser
 msgid "etcd KV"
@@ -14394,7 +15086,7 @@ msgid ""
 msgstr "转发到后端的 h2c 升级标头可让客户端绕过整个中间件链"
 
 msgid "has values"
-msgstr ""
+msgstr "已填写值"
 
 #. Used in the browser
 msgid "health check"
@@ -14423,7 +15115,7 @@ msgid "http provider"
 msgstr "HTTP 提供者"
 
 msgid "id is required"
-msgstr ""
+msgstr "id 为必填项"
 
 #. Used in the browser
 msgctxt "label"
@@ -14486,11 +15178,23 @@ msgctxt "label"
 msgid "internal"
 msgstr "内部"
 
-msgid "invalid middleware file name"
-msgstr "中间件文件名无效"
+msgid "it cannot be read"
+msgstr "无法读取它"
+
+msgid "it cannot be removed"
+msgstr "无法移除它"
+
+msgid "it is a link that cannot be removed"
+msgstr "它是一个无法移除的链接"
 
 msgid "it is not a map of sections"
-msgstr ""
+msgstr "它不是由各部分组成的映射"
+
+msgid "it is not a normal file"
+msgstr "它不是普通文件"
+
+msgid "its folder cannot be made"
+msgstr "无法创建其所在文件夹"
 
 #. Used in the browser
 msgid "json access log"
@@ -14506,7 +15210,7 @@ msgid "k8s/{providerLabel}"
 msgstr "k8s/{providerLabel}"
 
 msgid "keep-alive, e.g. 15s"
-msgstr ""
+msgstr "keep-alive，例如 15s"
 
 #, python-format
 msgid "kind must be one of: %(channel_kinds)s"
@@ -14527,7 +15231,7 @@ msgstr[0] "最近 {n} 行"
 #. Used in the browser
 #, python-brace-format
 msgid "last {n} log lines"
-msgstr ""
+msgstr "最近 {n} 行日志"
 
 #. Used in the browser
 msgctxt "label"
@@ -14598,7 +15302,7 @@ msgstr "本地插件，从磁盘加载"
 #. Used in the browser
 msgctxt "label"
 msgid "log lines"
-msgstr ""
+msgstr "日志行数"
 
 #. Used in the browser
 #, python-brace-format
@@ -14671,11 +15375,7 @@ msgid "metrics {provider}"
 msgstr "指标 {provider}"
 
 msgid "middleware"
-msgstr ""
-
-#, python-format
-msgid "middleware file not allowed: %(file)s"
-msgstr "不允许的中间件文件：%(file)s"
+msgstr "中间件"
 
 #. Used in the browser
 msgctxt "label"
@@ -14689,7 +15389,7 @@ msgstr "无法从 Traefik API 读取中间件"
 #. Used in the browser
 #, python-brace-format
 msgid "min {min}, max {max}"
-msgstr ""
+msgstr "最低 {min}，最高 {max}"
 
 #, python-format
 msgid "min_severity must be one of: %(channel_severities)s"
@@ -15188,7 +15888,7 @@ msgstr "较旧"
 
 #. Used in the browser
 msgid "on"
-msgstr ""
+msgstr "开启"
 
 #. Used in the browser
 msgctxt "label"
@@ -15317,7 +16017,7 @@ msgstr "插件"
 
 #. Used in the browser
 msgid "post-quantum"
-msgstr ""
+msgstr "后量子"
 
 #. Used in the browser
 msgid "private"
@@ -15449,14 +16149,14 @@ msgid "reported by"
 msgstr "报告者"
 
 msgid "req/s"
-msgstr ""
+msgstr "请求/s"
 
 msgid "request"
-msgstr ""
+msgstr "请求"
 
 #. Used in the browser
 msgid "requests"
-msgstr ""
+msgstr "请求"
 
 #. Used in the browser
 msgid "reset all filters"
@@ -15600,7 +16300,7 @@ msgid "selfh.st slug"
 msgstr "selfh.st slug"
 
 msgid "server error"
-msgstr ""
+msgstr "服务器错误"
 
 #. Used in the browser
 msgid "service"
@@ -15622,7 +16322,7 @@ msgstr "设置"
 
 #. Used in the browser
 msgid "share of TLS requests with a post-quantum key exchange"
-msgstr ""
+msgstr "使用后量子密钥交换的 TLS 请求占比"
 
 #. Used in the browser
 msgctxt "button"
@@ -15688,10 +16388,10 @@ msgstr "粘性会话"
 
 #. Used in the browser
 msgid "stopped"
-msgstr ""
+msgstr "已阻止"
 
 msgid "stopped by a middleware"
-msgstr ""
+msgstr "被中间件阻止"
 
 msgctxt "agent event"
 msgid "storage"
@@ -15732,7 +16432,7 @@ msgid "target_user, the SSH counterpart of target_uri"
 msgstr "target_user，即 target_uri 在 SSH 中的对应项"
 
 msgid "termination, e.g. 100ms"
-msgstr ""
+msgstr "终止，例如 100ms"
 
 #. Used in the browser
 msgid ""
@@ -15747,7 +16447,7 @@ msgstr "CLF 访问日志没有 Host 字段"
 msgid ""
 "the Docker socket proxy refused the restart, set ALLOW_RESTARTS=1 and POST=1 "
 "on it"
-msgstr ""
+msgstr "Docker 套接字代理拒绝了重启，请在其上设置 ALLOW_RESTARTS=1 和 POST=1"
 
 #. Used in the browser
 msgid "the access log carries no user agent"
@@ -15761,7 +16461,13 @@ msgstr "访问日志为空，自上次轮转以来 Traefik 未处理过任何请
 
 #, python-format
 msgid "the agent answered HTTP %(status)s"
-msgstr ""
+msgstr "Agent 返回了 HTTP %(status)s"
+
+msgid "the answer is not the expected JSON"
+msgstr "响应不是预期的 JSON"
+
+msgid "the answer is not valid JSON"
+msgstr "响应不是有效的 JSON"
 
 #. Used in the browser
 msgid "the decision scenario is not the same question"
@@ -15773,10 +16479,16 @@ msgid ""
 "right now"
 msgstr "读取决策失败，因此目前无法得知此来源的封禁状态"
 
+msgid "the file or the backup folder cannot be written"
+msgstr "无法写入该文件或备份文件夹"
+
 #. Used in the browser
 #, python-brace-format
 msgid "the link override is not an http or https URL. {fix_it_in}"
 msgstr "链接覆盖不是 http 或 https URL。{fix_it_in}"
+
+msgid "the password is too long"
+msgstr "密码过长"
 
 #. Used in the browser
 msgid "the remote host"
@@ -15794,7 +16506,7 @@ msgstr "静态配置不可读，因此无法检查证书解析器"
 
 msgctxt "check failure"
 msgid "the username, password or key has characters that cannot be sent"
-msgstr ""
+msgstr "用户名、密码或密钥包含无法发送的字符"
 
 #. Used in the browser
 msgid "this access log format carries no duration"
@@ -15819,9 +16531,6 @@ msgstr "此 Agent 仅报告 {ip}"
 #. Used in the browser
 msgid "this alert carries no meta[]. cscli and blocklist alerts never do"
 msgstr "此告警不包含 meta[]。cscli 和黑名单告警从不包含"
-
-msgid "this certificate names no domain"
-msgstr "此证书未包含任何域名"
 
 #. Used in the browser
 msgid "this server"
@@ -17256,14 +17965,14 @@ msgstr[0] "{n} 个 TCP 路由"
 msgid "{n} TLS request used a classic key exchange. Click to filter to them."
 msgid_plural ""
 "{n} TLS requests used a classic key exchange. Click to filter to them."
-msgstr[0] ""
+msgstr[0] "{n} 个 TLS 请求使用了传统密钥交换。点击以筛选这些请求。"
 
 #. Used in the browser
 #, python-brace-format
 msgid "{n} TLS request used a classic key exchange. Click to see them in Logs."
 msgid_plural ""
 "{n} TLS requests used a classic key exchange. Click to see them in Logs."
-msgstr[0] ""
+msgstr[0] "{n} 个 TLS 请求使用了传统密钥交换。点击以在日志中查看。"
 
 #. Used in the browser
 #, python-brace-format
@@ -17359,7 +18068,7 @@ msgstr[0] "{n} 个密码套件"
 #, python-brace-format
 msgid "{n} classic"
 msgid_plural "{n} classic"
-msgstr[0] ""
+msgstr[0] "{n} 个传统请求"
 
 #. Used in the browser
 #, python-brace-format
@@ -17888,23 +18597,23 @@ msgstr[0] "{plain} 个请求未通过 TLS 到达"
 #, python-brace-format
 msgid "{pq} of {n} TLS request used a post-quantum key exchange"
 msgid_plural "{pq} of {n} TLS requests used a post-quantum key exchange"
-msgstr[0] ""
+msgstr[0] "{n} 个 TLS 请求中有 {pq} 个使用了后量子密钥交换"
 
 #. Used in the browser
 #, python-brace-format
 msgid "{pq} of {tls} TLS requests"
-msgstr ""
+msgstr "{tls} 个 TLS 请求中的 {pq} 个"
 
 #. Used in the browser
 #, python-brace-format
 msgid "{pq} of {tls} TLS requests used a post-quantum key exchange"
-msgstr ""
+msgstr "{tls} 个 TLS 请求中有 {pq} 个使用了后量子密钥交换"
 
 #. Used in the browser
 #, python-brace-format
 msgctxt "route map node"
 msgid "{proto} router"
-msgstr ""
+msgstr "{proto} 路由器"
 
 #. Used in the browser
 #, python-brace-format
@@ -18106,7 +18815,7 @@ msgstr "{start} 至 {end}"
 #. Used in the browser
 #, python-brace-format
 msgid "{status} banned"
-msgstr ""
+msgstr "{status} 已封禁"
 
 #. Used in the browser
 #, python-brace-format

@@ -1,0 +1,140 @@
+[2026-12-19 15:11:53 +0000] [1] [INFO] Starting gunicorn 26.0.0
+[2026-12-19 15:11:53 +0000] [1] [INFO] Listening at: http://0.0.0.0:5000 (1)
+[2026-12-19 15:11:53 +0000] [1] [INFO] Using worker: sync
+[2026-12-19 15:11:53 +0000] [7] [INFO] Booting worker with pid: 7
+[2026-12-19 15:11:53 +0000] [8] [INFO] Booting worker with pid: 8
+[2026-12-19 15:11:53 +0000] [1] [INFO] Control socket listening at /root/.gunicorn/gunicorn.ctl
+2026-12-19 15:11:53,340 [INFO] [traefik-manager] ===========================================
+2026-12-19 15:11:53,340 [INFO] [traefik-manager] Traefik Manager v1.7.3
+2026-12-19 15:11:53,341 [INFO] [traefik-manager] Config Path:    /app/config/dynamic.yml
+2026-12-19 15:11:53,341 [INFO] [traefik-manager] Settings Path:  /app/config/manager.yml
+2026-12-19 15:11:53,341 [INFO] [traefik-manager] Backup Dir:     /app/backups
+2026-12-19 15:11:53,341 [INFO] [traefik-manager] Traefik API:    http://traefik:8080
+2026-12-19 15:11:53,341 [INFO] [traefik-manager] Restart Method: proxy
+2026-12-19 15:11:53,341 [INFO] [traefik-manager] Static Config:  not configured
+2026-12-19 15:11:53,341 [INFO] [traefik-manager] Domains:        ['example.com']
+2026-12-19 15:11:53,341 [INFO] [traefik-manager] Cert Resolver:  cloudflare
+2026-12-19 15:11:53,341 [INFO] [traefik-manager] Auth Enabled:   True
+2026-12-19 15:11:53,341 [INFO] [traefik-manager] ===========================================
+2026-12-19 15:11:53,341 [WARNING] [traefik-manager] ============================================================
+2026-12-19 15:11:53,341 [WARNING] [traefik-manager]   TRAEFIK MANAGER - AUTO-GENERATED PASSWORD
+2026-12-19 15:11:53,341 [WARNING] [traefik-manager]   Password: <temporary password>
+2026-12-19 15:11:53,341 [WARNING] [traefik-manager]   Log in with this password, complete setup, then
+2026-12-19 15:11:53,341 [WARNING] [traefik-manager]   you will be prompted to set a permanent password.
+2026-12-19 15:11:53,341 [WARNING] [traefik-manager] ============================================================
+2026-12-19 15:11:53,375 [INFO] [traefik-manager] ===========================================
+2026-12-19 15:11:53,375 [INFO] [traefik-manager] Traefik Manager v1.7.3
+2026-12-19 15:11:53,375 [INFO] [traefik-manager] Config Path:    /app/config/dynamic.yml
+2026-12-19 15:11:53,375 [INFO] [traefik-manager] Settings Path:  /app/config/manager.yml
+2026-12-19 15:11:53,375 [INFO] [traefik-manager] Backup Dir:     /app/backups
+2026-12-19 15:11:53,375 [INFO] [traefik-manager] Traefik API:    http://traefik:8080
+2026-12-19 15:11:53,375 [INFO] [traefik-manager] Restart Method: proxy
+2026-12-19 15:11:53,375 [INFO] [traefik-manager] Static Config:  not configured
+2026-12-19 15:11:53,375 [INFO] [traefik-manager] Domains:        ['example.com']
+2026-12-19 15:11:53,375 [INFO] [traefik-manager] Cert Resolver:  cloudflare
+2026-12-19 15:11:53,375 [INFO] [traefik-manager] Auth Enabled:   True
+2026-12-19 15:11:53,375 [INFO] [traefik-manager] ===========================================
+2026-12-19 15:11:53,375 [WARNING] [traefik-manager] ============================================================
+2026-12-19 15:11:53,375 [WARNING] [traefik-manager]   TRAEFIK MANAGER - AUTO-GENERATED PASSWORD
+2026-12-19 15:11:53,375 [WARNING] [traefik-manager]   Password: <temporary password>
+2026-12-19 15:11:53,375 [WARNING] [traefik-manager]   Log in with this password, complete setup, then
+2026-12-19 15:11:53,375 [WARNING] [traefik-manager]   you will be prompted to set a permanent password.
+2026-12-19 15:11:53,375 [WARNING] [traefik-manager] ============================================================
+2026-12-19 15:11:53,524 [INFO] [traefik-manager] Manager settings saved
+2026-12-19 15:11:53,549 [INFO] [traefik-manager] 🟢 Traefik Manager: Server is UP and Ready
+2026-12-19 15:11:53,561 [INFO] [traefik-manager] 172.17.0.1 → GET /login
+2026-12-19 15:11:53,568 [INFO] [traefik-manager] Manager settings saved
+2026-12-19 15:11:53,595 [INFO] [traefik-manager] 🟢 Traefik Manager: Server is UP and Ready
+[2026-12-19 15:11:56 +0000] [1] [INFO] Handling signal: term
+[2026-12-19 15:11:56 +0000] [7] [INFO] Worker exiting (pid: 7)
+[2026-12-19 15:11:56 +0000] [8] [INFO] Worker exiting (pid: 8)
+[2026-12-19 15:11:56 +0000] [1] [INFO] Shutting down: Master
+[2026-12-19 15:11:57 +0000] [1] [INFO] Starting gunicorn 26.0.0
+[2026-12-19 15:11:57 +0000] [1] [INFO] Listening at: http://0.0.0.0:5000 (1)
+[2026-12-19 15:11:57 +0000] [1] [INFO] Using worker: sync
+[2026-12-19 15:11:57 +0000] [7] [INFO] Booting worker with pid: 7
+[2026-12-19 15:11:57 +0000] [8] [INFO] Booting worker with pid: 8
+[2026-12-19 15:11:57 +0000] [1] [INFO] Control socket listening at /root/.gunicorn/gunicorn.ctl
+2026-12-19 15:11:57,443 [INFO] [traefik-manager] ===========================================
+2026-12-19 15:11:57,443 [INFO] [traefik-manager] Traefik Manager v1.7.3
+2026-12-19 15:11:57,443 [INFO] [traefik-manager] Config Path:    /app/config/dynamic.yml
+2026-12-19 15:11:57,443 [INFO] [traefik-manager] Settings Path:  /app/config/manager.yml
+2026-12-19 15:11:57,443 [INFO] [traefik-manager] Backup Dir:     /app/backups
+2026-12-19 15:11:57,443 [INFO] [traefik-manager] Traefik API:    http://traefik:8080
+2026-12-19 15:11:57,443 [INFO] [traefik-manager] Restart Method: proxy
+2026-12-19 15:11:57,443 [INFO] [traefik-manager] Static Config:  not configured
+2026-12-19 15:11:57,443 [INFO] [traefik-manager] Domains:        ['example.com']
+2026-12-19 15:11:57,443 [INFO] [traefik-manager] Cert Resolver:  cloudflare
+2026-12-19 15:11:57,453 [INFO] [traefik-manager] Auth Enabled:   True
+2026-12-19 15:11:57,462 [INFO] [traefik-manager] ===========================================
+2026-12-19 15:11:57,491 [INFO] [traefik-manager] ===========================================
+2026-12-19 15:11:57,491 [INFO] [traefik-manager] Traefik Manager v1.7.3
+2026-12-19 15:11:57,491 [INFO] [traefik-manager] Config Path:    /app/config/dynamic.yml
+2026-12-19 15:11:57,491 [INFO] [traefik-manager] Settings Path:  /app/config/manager.yml
+2026-12-19 15:11:57,491 [INFO] [traefik-manager] Backup Dir:     /app/backups
+2026-12-19 15:11:57,491 [INFO] [traefik-manager] Traefik API:    http://traefik:8080
+2026-12-19 15:11:57,491 [INFO] [traefik-manager] Restart Method: proxy
+2026-12-19 15:11:57,491 [INFO] [traefik-manager] Static Config:  not configured
+2026-12-19 15:11:57,491 [INFO] [traefik-manager] Domains:        ['example.com']
+2026-12-19 15:11:57,491 [INFO] [traefik-manager] Cert Resolver:  cloudflare
+2026-12-19 15:11:57,498 [INFO] [traefik-manager] 🟢 Traefik Manager: Server is UP and Ready
+2026-12-19 15:11:57,500 [INFO] [traefik-manager] Auth Enabled:   True
+2026-12-19 15:11:57,510 [INFO] [traefik-manager] ===========================================
+2026-12-19 15:11:57,545 [INFO] [traefik-manager] 🟢 Traefik Manager: Server is UP and Ready
+2026-12-19 15:11:57,709 [INFO] [traefik-manager] 172.17.0.1 → GET /login
+2026-12-19 15:11:57,760 [INFO] [traefik-manager] 172.17.0.1 → GET /login
+2026-12-19 15:11:57,800 [INFO] [traefik-manager] 172.17.0.1 → POST /login
+2026-12-19 15:11:58,006 [WARNING] [traefik-manager] Failed login attempt from 172.17.0.1
+2026-12-19 15:11:58,017 [INFO] [traefik-manager] 172.17.0.1 → GET /login
+2026-12-19 15:11:58,056 [INFO] [traefik-manager] 172.17.0.1 → POST /login
+2026-12-19 15:11:58,261 [INFO] [traefik-manager] Successful login from 172.17.0.1
+2026-12-19 15:11:58,265 [INFO] [traefik-manager] 172.17.0.1 → GET /setup
+2026-12-19 15:11:58,367 [INFO] [traefik-manager] 172.17.0.1 → POST /setup
+2026-12-19 15:11:58,444 [INFO] [traefik-manager] Manager settings saved
+2026-12-19 15:11:58,444 [INFO] [traefik-manager] Setup wizard completed from 172.17.0.1
+2026-12-19 15:11:58,447 [INFO] [traefik-manager] 172.17.0.1 → GET /force-change-password
+2026-12-19 15:11:58,475 [INFO] [traefik-manager] 172.17.0.1 → GET /force-change-password
+2026-12-19 15:11:58,504 [INFO] [traefik-manager] 172.17.0.1 → POST /force-change-password
+2026-12-19 15:11:58,714 [INFO] [traefik-manager] Manager settings saved
+2026-12-19 15:11:58,714 [INFO] [traefik-manager] Forced password change completed from 172.17.0.1
+2026-12-19 15:11:58,716 [INFO] [traefik-manager] 172.17.0.1 → GET /login
+2026-12-19 15:11:58,755 [INFO] [traefik-manager] 172.17.0.1 → POST /login
+2026-12-19 15:11:58,961 [INFO] [traefik-manager] Successful login from 172.17.0.1
+2026-12-19 15:11:58,964 [INFO] [traefik-manager] 172.17.0.1 → GET /
+2026-12-19 15:11:59,145 [INFO] [traefik-manager] 172.17.0.1 → POST /save
+2026-12-19 15:11:59,164 [INFO] [traefik-manager] Backup created: /app/backups/dynamic.yml.20261219_151159.bak
+2026-12-19 15:11:59,175 [INFO] [traefik-manager] Configuration saved: /app/config/dynamic.yml
+2026-12-19 15:11:59,187 [INFO] [traefik-manager] 172.17.0.1 → POST /save
+2026-12-19 15:11:59,207 [INFO] [traefik-manager] Backup created: /app/backups/dynamic.yml.20261219_151159.bak
+2026-12-19 15:11:59,219 [INFO] [traefik-manager] Configuration saved: /app/config/dynamic.yml
+2026-12-19 15:11:59,232 [INFO] [traefik-manager] 172.17.0.1 → POST /save
+2026-12-19 15:11:59,251 [INFO] [traefik-manager] Backup created: /app/backups/dynamic.yml.20261219_151159.bak
+2026-12-19 15:11:59,265 [INFO] [traefik-manager] Configuration saved: /app/config/dynamic.yml
+2026-12-19 15:11:59,277 [INFO] [traefik-manager] 172.17.0.1 → POST /save-middleware
+2026-12-19 15:11:59,288 [INFO] [traefik-manager] Backup created: /app/backups/dynamic.yml.20261219_151159.bak
+2026-12-19 15:11:59,303 [INFO] [traefik-manager] Configuration saved: /app/config/dynamic.yml
+2026-12-19 15:11:59,316 [INFO] [traefik-manager] 172.17.0.1 → POST /save-middleware
+2026-12-19 15:11:59,326 [INFO] [traefik-manager] Backup created: /app/backups/dynamic.yml.20261219_151159.bak
+2026-12-19 15:11:59,343 [INFO] [traefik-manager] Configuration saved: /app/config/dynamic.yml
+2026-12-19 15:11:59,357 [INFO] [traefik-manager] 172.17.0.1 → POST /save
+2026-12-19 15:11:59,378 [INFO] [traefik-manager] Backup created: /app/backups/dynamic.yml.20261219_151159.bak
+2026-12-19 15:11:59,394 [INFO] [traefik-manager] Configuration saved: /app/config/dynamic.yml
+2026-12-19 15:11:59,407 [INFO] [traefik-manager] 172.17.0.1 → POST /api/routes/app/toggle
+2026-12-19 15:11:59,431 [INFO] [traefik-manager] Backup created: /app/backups/dynamic.yml.20261219_151159.bak
+2026-12-19 15:11:59,443 [INFO] [traefik-manager] Configuration saved: /app/config/dynamic.yml
+2026-12-19 15:11:59,457 [INFO] [traefik-manager] Manager settings saved
+2026-12-19 15:11:59,459 [INFO] [traefik-manager] 172.17.0.1 → POST /api/auth/apikey/generate
+2026-12-19 15:11:59,498 [INFO] [traefik-manager] Manager settings saved
+2026-12-19 15:11:59,498 [INFO] [traefik-manager] API key 'fixture' generated by 172.17.0.1
+2026-12-19 15:11:59,500 [INFO] [traefik-manager] 172.17.0.1 → POST /api/dashboard/config
+2026-12-19 15:11:59,514 [INFO] [traefik-manager] 172.17.0.1 → POST /api/mw/templates
+2026-12-19 15:11:59,529 [INFO] [traefik-manager] 172.17.0.1 → POST /api/agents
+2026-12-19 15:11:59,551 [INFO] [traefik-manager] 172.17.0.1 → POST /api/notifications/channels
+2026-12-19 15:11:59,552 [INFO] [traefik-manager] 172.17.0.1 → POST /api/settings
+2026-12-19 15:11:59,582 [INFO] [traefik-manager] Manager settings saved
+2026-12-19 15:11:59,591 [INFO] [traefik-manager] 172.17.0.1 → POST /api/auth/otp/setup
+2026-12-19 15:11:59,603 [INFO] [traefik-manager] 172.17.0.1 → POST /api/auth/otp/enable
+2026-12-19 15:11:59,632 [INFO] [traefik-manager] Manager settings saved
+2026-12-19 15:11:59,632 [INFO] [traefik-manager] OTP enabled by 172.17.0.1
+2026-12-19 15:11:59,634 [INFO] [traefik-manager] 172.17.0.1 → POST /api/backup/create
+2026-12-19 15:11:59,643 [INFO] [traefik-manager] Backup created: /app/backups/dynamic.yml.20261219_151159.bak

@@ -5,7 +5,7 @@ from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-STATS_SECTION = os.path.join('templates', 'sections', 'stats.html')
+STATS_SECTION = os.path.join('internal/pages/templates', 'sections', 'stats.html')
 
 WIRED_IDS = {'overviewSection', 'statsPanel', 'statsGrid', 'sigVerdict', 'sigKey',
              'sigRuntime', 'entrypointsBar'}
@@ -42,7 +42,7 @@ def _duplicates(ids):
 
 
 def _markup_files():
-    for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, 'templates')):
+    for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, 'internal/pages/templates')):
         dirnames[:] = [d for d in dirnames if d != '__pycache__']
         for name in filenames:
             if name.endswith('.html'):
@@ -63,21 +63,13 @@ def test_the_stats_section_has_no_duplicate_ids():
         'will only ever reach the first copy.' % (STATS_SECTION, dupes))
 
 
-def test_the_rendered_page_has_no_duplicate_ids(client):
-    dupes = _duplicates(_ids(client.get('/').data.decode()))
-    assert not dupes, (
-        'the dashboard renders these ids more than once: %s\n'
-        'Every lookup in the JS resolves to the first one, so the duplicates are '
-        'written to and never seen, or read from and never updated.' % dupes)
-
-
 def test_the_stats_section_declares_every_id_the_javascript_drives():
     declared = set(_ids(_read(STATS_SECTION)))
     missing = sorted(WIRED_IDS - declared)
     assert not missing, (
         '%s no longer declares %s.\n'
         'static/js/dashboard.js, static/js/settings-modal.js and the anti-FOUC '
-        'block in templates/index.html all address the stat panel by these ids.'
+        'block in the index page all address the stat panel by these ids.'
         % (STATS_SECTION, missing))
 
 

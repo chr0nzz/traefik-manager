@@ -1,0 +1,4200 @@
+{
+ "HTML": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "<html>hello</html>",
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "<html>hello</html>",
+    "sent": [
+     "traefik GET /api/version | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "<html>hello</html>",
+    "sent": [
+     "traefik GET /api/entrypoints?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "<html>hello</html>",
+    "sent": [
+     "traefik GET /api/http/routers/web@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "TLS that is not checked": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "features": {
+      "tracing": ""
+     },
+     "http": {
+      "routers": {
+       "errors": 1,
+       "total": 3,
+       "warnings": 0
+      }
+     },
+     "providers": [
+      "File"
+     ]
+    },
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "Codename": "made-up",
+     "Version": "3.8.3",
+     "startDate": "2025-02-03T04:05:06Z"
+    },
+    "sent": [
+     "traefik GET /api/version | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": [
+     {
+      "address": ":80",
+      "name": "web"
+     },
+     {
+      "address": ":443",
+      "http": {
+       "tls": {}
+      },
+      "name": "websecure"
+     }
+    ],
+    "sent": [
+     "traefik GET /api/entrypoints?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "complete": true,
+     "http": [
+      {
+       "name": "web@file",
+       "priority": 12345678901234567890,
+       "rule": "Host(`<a>&b`)",
+       "status": "enabled"
+      },
+      {
+       "name": "b@docker"
+      }
+     ],
+     "tcp": [
+      {
+       "name": "db@file"
+      }
+     ],
+     "udp": [
+      {
+       "name": "dns@file"
+      }
+     ]
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "web@file",
+       "serverStatus": {
+        "http://10.0.0.5:80": "UP"
+       }
+      }
+     ],
+     "tcp": [
+      {
+       "name": "db@file"
+      }
+     ],
+     "udp": []
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "auth@file",
+       "type": "basicauth"
+      }
+     ],
+     "tcp": [
+      {
+       "name": "allow@file"
+      }
+     ]
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "404 page not found\n",
+    "sent": [
+     "traefik GET /api/http/routers/web@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "TLS that is not trusted": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"https://<traefik>/api/overview\": tls: failed to verify certificate: x509: certificate signed by unknown authority",
+     "ok": false,
+     "params": {
+      "detail": "Get \"https://<traefik>/api/overview\": tls: failed to verify certificate: x509: certificate signed by unknown authority"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"https://<traefik>/api/version\": tls: failed to verify certificate: x509: certificate signed by unknown authority",
+     "ok": false,
+     "params": {
+      "detail": "Get \"https://<traefik>/api/version\": tls: failed to verify certificate: x509: certificate signed by unknown authority"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"https://<traefik>/api/entrypoints?per_page=1000\": tls: failed to verify certificate: x509: certificate signed by unknown authority",
+     "ok": false,
+     "params": {
+      "detail": "Get \"https://<traefik>/api/entrypoints?per_page=1000\": tls: failed to verify certificate: x509: certificate signed by unknown authority"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at https://<traefik>: Get \"https://<traefik>/api/http/routers?per_page=1000\": tls: failed to verify certificate: x509: certificate signed by unknown authority",
+     "ok": false,
+     "params": {
+      "detail": "Get \"https://<traefik>/api/http/routers?per_page=1000\": tls: failed to verify certificate: x509: certificate signed by unknown authority",
+      "url": "https://<traefik>"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "a bad address": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "proxy_error",
+     "error": "proxy error: parse \"http://[bad/api/overview\": missing ']' in host",
+     "ok": false,
+     "params": {
+      "detail": "parse \"http://[bad/api/overview\": missing ']' in host"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "proxy_error",
+     "error": "proxy error: parse \"http://[bad/api/version\": missing ']' in host",
+     "ok": false,
+     "params": {
+      "detail": "parse \"http://[bad/api/version\": missing ']' in host"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "proxy_error",
+     "error": "proxy error: parse \"http://[bad/api/entrypoints?per_page=1000\": missing ']' in host",
+     "ok": false,
+     "params": {
+      "detail": "parse \"http://[bad/api/entrypoints?per_page=1000\": missing ']' in host"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://[bad: parse \"http://[bad/api/http/routers?per_page=1000\": missing ']' in host",
+     "ok": false,
+     "params": {
+      "detail": "parse \"http://[bad/api/http/routers?per_page=1000\": missing ']' in host",
+      "url": "http://[bad"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://[bad: parse \"http://[bad/api/http/services?per_page=1000\": missing ']' in host",
+     "ok": false,
+     "params": {
+      "detail": "parse \"http://[bad/api/http/services?per_page=1000\": missing ']' in host",
+      "url": "http://[bad"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://[bad: parse \"http://[bad/api/http/middlewares?per_page=1000\": missing ']' in host",
+     "ok": false,
+     "params": {
+      "detail": "parse \"http://[bad/api/http/middlewares?per_page=1000\": missing ']' in host",
+      "url": "http://[bad"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "proxy_error",
+     "error": "proxy error: parse \"http://[bad/api/http/routers/web@file\": missing ']' in host",
+     "ok": false,
+     "params": {
+      "detail": "parse \"http://[bad/api/http/routers/web@file\": missing ']' in host"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "a lost connection": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"http://<traefik>/api/overview\": <connection lost>",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://<traefik>/api/overview\": <connection lost>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"http://<traefik>/api/version\": <connection lost>",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://<traefik>/api/version\": <connection lost>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/version | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"http://<traefik>/api/entrypoints?per_page=1000\": <connection lost>",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://<traefik>/api/entrypoints?per_page=1000\": <connection lost>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/entrypoints?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: Get \"http://<traefik>/api/http/routers?per_page=1000\": <connection lost>",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://<traefik>/api/http/routers?per_page=1000\": <connection lost>",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: Get \"http://<traefik>/api/http/services?per_page=1000\": <connection lost>",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://<traefik>/api/http/services?per_page=1000\": <connection lost>",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: Get \"http://<traefik>/api/http/middlewares?per_page=1000\": <connection lost>",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://<traefik>/api/http/middlewares?per_page=1000\": <connection lost>",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"http://<traefik>/api/http/routers/web@file\": <connection lost>",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://<traefik>/api/http/routers/web@file\": <connection lost>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/routers/web@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "a password without a user": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "features": {
+      "tracing": ""
+     },
+     "http": {
+      "routers": {
+       "errors": 1,
+       "total": 3,
+       "warnings": 0
+      }
+     },
+     "providers": [
+      "File"
+     ]
+    },
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "a proxy in the environment": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "features": {
+      "tracing": ""
+     },
+     "http": {
+      "routers": {
+       "errors": 1,
+       "total": 3,
+       "warnings": 0
+      }
+     },
+     "providers": [
+      "File"
+     ]
+    },
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "a query is not passed on": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview?x=1",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "features": {
+      "tracing": ""
+     },
+     "http": {
+      "routers": {
+       "errors": 1,
+       "total": 3,
+       "warnings": 0
+      }
+     },
+     "providers": [
+      "File"
+     ]
+    },
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/routers?page=2&per_page=1",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "complete": true,
+     "http": [
+      {
+       "name": "web@file",
+       "priority": 12345678901234567890,
+       "rule": "Host(`<a>&b`)",
+       "status": "enabled"
+      },
+      {
+       "name": "b@docker"
+      }
+     ],
+     "tcp": [
+      {
+       "name": "db@file"
+      }
+     ],
+     "udp": [
+      {
+       "name": "dns@file"
+      }
+     ]
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/entrypoints?per_page=1",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": [
+     {
+      "address": ":80",
+      "name": "web"
+     },
+     {
+      "address": ":443",
+      "http": {
+       "tls": {}
+      },
+      "name": "websecure"
+     }
+    ],
+    "sent": [
+     "traefik GET /api/entrypoints?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "a redirect": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"http://127.0.0.1:1/login\": redirect not followed",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://127.0.0.1:1/login\": redirect not followed"
+     }
+    },
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"http://127.0.0.1:1/login\": redirect not followed",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://127.0.0.1:1/login\": redirect not followed"
+     }
+    },
+    "sent": [
+     "traefik GET /api/version | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"http://127.0.0.1:1/login\": redirect not followed",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://127.0.0.1:1/login\": redirect not followed"
+     }
+    },
+    "sent": [
+     "traefik GET /api/entrypoints?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: Get \"http://127.0.0.1:1/login\": redirect not followed",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://127.0.0.1:1/login\": redirect not followed",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: Get \"http://127.0.0.1:1/login\": redirect not followed",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://127.0.0.1:1/login\": redirect not followed",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: Get \"http://127.0.0.1:1/login\": redirect not followed",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://127.0.0.1:1/login\": redirect not followed",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"http://127.0.0.1:1/login\": redirect not followed",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://127.0.0.1:1/login\": redirect not followed"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/routers/web@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "a server error": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 503,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "starting"
+    },
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 503,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "starting"
+    },
+    "sent": [
+     "traefik GET /api/version | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 503,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "starting"
+    },
+    "sent": [
+     "traefik GET /api/entrypoints?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: traefik returned status 503",
+     "ok": false,
+     "params": {
+      "detail": "traefik returned status 503",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: traefik returned status 503",
+     "ok": false,
+     "params": {
+      "detail": "traefik returned status 503",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: traefik returned status 503",
+     "ok": false,
+     "params": {
+      "detail": "traefik returned status 503",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 503,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "starting"
+    },
+    "sent": [
+     "traefik GET /api/http/routers/web@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "a slash at the end of the address": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "features": {
+      "tracing": ""
+     },
+     "http": {
+      "routers": {
+       "errors": 1,
+       "total": 3,
+       "warnings": 0
+      }
+     },
+     "providers": [
+      "File"
+     ]
+    },
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "Codename": "made-up",
+     "Version": "3.8.3",
+     "startDate": "2025-02-03T04:05:06Z"
+    },
+    "sent": [
+     "traefik GET /api/version | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": [
+     {
+      "address": ":80",
+      "name": "web"
+     },
+     {
+      "address": ":443",
+      "http": {
+       "tls": {}
+      },
+      "name": "websecure"
+     }
+    ],
+    "sent": [
+     "traefik GET /api/entrypoints?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "complete": true,
+     "http": [
+      {
+       "name": "web@file",
+       "priority": 12345678901234567890,
+       "rule": "Host(`<a>&b`)",
+       "status": "enabled"
+      },
+      {
+       "name": "b@docker"
+      }
+     ],
+     "tcp": [
+      {
+       "name": "db@file"
+      }
+     ],
+     "udp": [
+      {
+       "name": "dns@file"
+      }
+     ]
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "web@file",
+       "serverStatus": {
+        "http://10.0.0.5:80": "UP"
+       }
+      }
+     ],
+     "tcp": [
+      {
+       "name": "db@file"
+      }
+     ],
+     "udp": []
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "auth@file",
+       "type": "basicauth"
+      }
+     ],
+     "tcp": [
+      {
+       "name": "allow@file"
+      }
+     ]
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "404 page not found\n",
+    "sent": [
+     "traefik GET /api/http/routers/web@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "a user without a password": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "features": {
+      "tracing": ""
+     },
+     "http": {
+      "routers": {
+       "errors": 1,
+       "total": 3,
+       "warnings": 0
+      }
+     },
+     "providers": [
+      "File"
+     ]
+    },
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "all is well": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "features": {
+      "tracing": ""
+     },
+     "http": {
+      "routers": {
+       "errors": 1,
+       "total": 3,
+       "warnings": 0
+      }
+     },
+     "providers": [
+      "File"
+     ]
+    },
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "Codename": "made-up",
+     "Version": "3.8.3",
+     "startDate": "2025-02-03T04:05:06Z"
+    },
+    "sent": [
+     "traefik GET /api/version | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": [
+     {
+      "address": ":80",
+      "name": "web"
+     },
+     {
+      "address": ":443",
+      "http": {
+       "tls": {}
+      },
+      "name": "websecure"
+     }
+    ],
+    "sent": [
+     "traefik GET /api/entrypoints?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "complete": true,
+     "http": [
+      {
+       "name": "web@file",
+       "priority": 12345678901234567890,
+       "rule": "Host(`<a>&b`)",
+       "status": "enabled"
+      },
+      {
+       "name": "b@docker"
+      }
+     ],
+     "tcp": [
+      {
+       "name": "db@file"
+      }
+     ],
+     "udp": [
+      {
+       "name": "dns@file"
+      }
+     ]
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "web@file",
+       "serverStatus": {
+        "http://10.0.0.5:80": "UP"
+       }
+      }
+     ],
+     "tcp": [
+      {
+       "name": "db@file"
+      }
+     ],
+     "udp": []
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "auth@file",
+       "type": "basicauth"
+      }
+     ],
+     "tcp": [
+      {
+       "name": "allow@file"
+      }
+     ]
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "404 page not found\n",
+    "sent": [
+     "traefik GET /api/http/routers/web@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "an address with a path": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": 1
+    },
+    "sent": [
+     "traefik GET /base/api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "404 page not found\n",
+    "sent": [
+     "traefik GET /base/api/version | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "404 page not found\n",
+    "sent": [
+     "traefik GET /base/api/entrypoints?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "complete": false,
+     "http": [],
+     "tcp": [],
+     "tcp_error": "traefik returned status 404",
+     "udp": [],
+     "udp_error": "traefik returned status 404"
+    },
+    "sent": [
+     "traefik GET /base/api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /base/api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /base/api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>/base/: traefik returned status 404",
+     "ok": false,
+     "params": {
+      "detail": "traefik returned status 404",
+      "url": "http://<traefik>/base/"
+     }
+    },
+    "sent": [
+     "traefik GET /base/api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /base/api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /base/api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>/base/: traefik returned status 404",
+     "ok": false,
+     "params": {
+      "detail": "traefik returned status 404",
+      "url": "http://<traefik>/base/"
+     }
+    },
+    "sent": [
+     "traefik GET /base/api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "404 page not found\n",
+    "sent": [
+     "traefik GET /base/api/http/routers/web@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "an address without a scheme": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "proxy_error",
+     "error": "proxy error: parse \"127.0.0.1:1/api/overview\": first path segment in URL cannot contain colon",
+     "ok": false,
+     "params": {
+      "detail": "parse \"127.0.0.1:1/api/overview\": first path segment in URL cannot contain colon"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "proxy_error",
+     "error": "proxy error: parse \"127.0.0.1:1/api/version\": first path segment in URL cannot contain colon",
+     "ok": false,
+     "params": {
+      "detail": "parse \"127.0.0.1:1/api/version\": first path segment in URL cannot contain colon"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "proxy_error",
+     "error": "proxy error: parse \"127.0.0.1:1/api/entrypoints?per_page=1000\": first path segment in URL cannot contain colon",
+     "ok": false,
+     "params": {
+      "detail": "parse \"127.0.0.1:1/api/entrypoints?per_page=1000\": first path segment in URL cannot contain colon"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at 127.0.0.1:1: parse \"127.0.0.1:1/api/http/routers?per_page=1000\": first path segment in URL cannot contain colon",
+     "ok": false,
+     "params": {
+      "detail": "parse \"127.0.0.1:1/api/http/routers?per_page=1000\": first path segment in URL cannot contain colon",
+      "url": "127.0.0.1:1"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at 127.0.0.1:1: parse \"127.0.0.1:1/api/http/services?per_page=1000\": first path segment in URL cannot contain colon",
+     "ok": false,
+     "params": {
+      "detail": "parse \"127.0.0.1:1/api/http/services?per_page=1000\": first path segment in URL cannot contain colon",
+      "url": "127.0.0.1:1"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at 127.0.0.1:1: parse \"127.0.0.1:1/api/http/middlewares?per_page=1000\": first path segment in URL cannot contain colon",
+     "ok": false,
+     "params": {
+      "detail": "parse \"127.0.0.1:1/api/http/middlewares?per_page=1000\": first path segment in URL cannot contain colon",
+      "url": "127.0.0.1:1"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "proxy_error",
+     "error": "proxy error: parse \"127.0.0.1:1/api/http/routers/web@file\": first path segment in URL cannot contain colon",
+     "ok": false,
+     "params": {
+      "detail": "parse \"127.0.0.1:1/api/http/routers/web@file\": first path segment in URL cannot contain colon"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "an empty answer": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "sent": [
+     "traefik GET /api/version | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "sent": [
+     "traefik GET /api/entrypoints?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "sent": [
+     "traefik GET /api/http/routers/web@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "an object": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "name": "a"
+    },
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "name": "a"
+    },
+    "sent": [
+     "traefik GET /api/version | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "name": "a"
+    },
+    "sent": [
+     "traefik GET /api/entrypoints?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "complete": true,
+     "http": {
+      "name": "a"
+     },
+     "tcp": {
+      "name": "a"
+     },
+     "udp": {
+      "name": "a"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": {
+      "name": "a"
+     },
+     "tcp": {
+      "name": "a"
+     },
+     "udp": {
+      "name": "a"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": {
+      "name": "a"
+     },
+     "tcp": {
+      "name": "a"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "name": "a"
+    },
+    "sent": [
+     "traefik GET /api/http/routers/web@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "debug log": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"http://127.0.0.1:1/api/overview\": dial tcp 127.0.0.1:1: connect: connection refused",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://127.0.0.1:1/api/overview\": dial tcp 127.0.0.1:1: connect: connection refused"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"http://127.0.0.1:1/api/version\": dial tcp 127.0.0.1:1: connect: connection refused",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://127.0.0.1:1/api/version\": dial tcp 127.0.0.1:1: connect: connection refused"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"http://127.0.0.1:1/api/entrypoints?per_page=1000\": dial tcp 127.0.0.1:1: connect: connection refused",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://127.0.0.1:1/api/entrypoints?per_page=1000\": dial tcp 127.0.0.1:1: connect: connection refused"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://127.0.0.1:1: Get \"http://127.0.0.1:1/api/http/routers?per_page=1000\": dial tcp 127.0.0.1:1: connect: connection refused",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://127.0.0.1:1/api/http/routers?per_page=1000\": dial tcp 127.0.0.1:1: connect: connection refused",
+      "url": "http://127.0.0.1:1"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://127.0.0.1:1: Get \"http://127.0.0.1:1/api/http/services?per_page=1000\": dial tcp 127.0.0.1:1: connect: connection refused",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://127.0.0.1:1/api/http/services?per_page=1000\": dial tcp 127.0.0.1:1: connect: connection refused",
+      "url": "http://127.0.0.1:1"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://127.0.0.1:1: Get \"http://127.0.0.1:1/api/http/middlewares?per_page=1000\": dial tcp 127.0.0.1:1: connect: connection refused",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://127.0.0.1:1/api/http/middlewares?per_page=1000\": dial tcp 127.0.0.1:1: connect: connection refused",
+      "url": "http://127.0.0.1:1"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"http://127.0.0.1:1/api/http/routers/web@file\": dial tcp 127.0.0.1:1: connect: connection refused",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://127.0.0.1:1/api/http/routers/web@file\": dial tcp 127.0.0.1:1: connect: connection refused"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "down": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"http://127.0.0.1:1/api/overview\": dial tcp 127.0.0.1:1: connect: connection refused",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://127.0.0.1:1/api/overview\": dial tcp 127.0.0.1:1: connect: connection refused"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"http://127.0.0.1:1/api/version\": dial tcp 127.0.0.1:1: connect: connection refused",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://127.0.0.1:1/api/version\": dial tcp 127.0.0.1:1: connect: connection refused"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"http://127.0.0.1:1/api/entrypoints?per_page=1000\": dial tcp 127.0.0.1:1: connect: connection refused",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://127.0.0.1:1/api/entrypoints?per_page=1000\": dial tcp 127.0.0.1:1: connect: connection refused"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://127.0.0.1:1: Get \"http://127.0.0.1:1/api/http/routers?per_page=1000\": dial tcp 127.0.0.1:1: connect: connection refused",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://127.0.0.1:1/api/http/routers?per_page=1000\": dial tcp 127.0.0.1:1: connect: connection refused",
+      "url": "http://127.0.0.1:1"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://127.0.0.1:1: Get \"http://127.0.0.1:1/api/http/services?per_page=1000\": dial tcp 127.0.0.1:1: connect: connection refused",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://127.0.0.1:1/api/http/services?per_page=1000\": dial tcp 127.0.0.1:1: connect: connection refused",
+      "url": "http://127.0.0.1:1"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://127.0.0.1:1: Get \"http://127.0.0.1:1/api/http/middlewares?per_page=1000\": dial tcp 127.0.0.1:1: connect: connection refused",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://127.0.0.1:1/api/http/middlewares?per_page=1000\": dial tcp 127.0.0.1:1: connect: connection refused",
+      "url": "http://127.0.0.1:1"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"http://127.0.0.1:1/api/http/routers/web@file\": dial tcp 127.0.0.1:1: connect: connection refused",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://127.0.0.1:1/api/http/routers/web@file\": dial tcp 127.0.0.1:1: connect: connection refused"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "half an answer": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"http://<traefik>/api/overview\": <connection lost>",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://<traefik>/api/overview\": <connection lost>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"http://<traefik>/api/version\": <connection lost>",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://<traefik>/api/version\": <connection lost>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/version | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"http://<traefik>/api/entrypoints?per_page=1000\": <connection lost>",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://<traefik>/api/entrypoints?per_page=1000\": <connection lost>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/entrypoints?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: Get \"http://<traefik>/api/http/routers?per_page=1000\": <connection lost>",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://<traefik>/api/http/routers?per_page=1000\": <connection lost>",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: Get \"http://<traefik>/api/http/services?per_page=1000\": <connection lost>",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://<traefik>/api/http/services?per_page=1000\": <connection lost>",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: Get \"http://<traefik>/api/http/middlewares?per_page=1000\": <connection lost>",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://<traefik>/api/http/middlewares?per_page=1000\": <connection lost>",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"http://<traefik>/api/http/routers/web@file\": <connection lost>",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://<traefik>/api/http/routers/web@file\": <connection lost>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/routers/web@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "http lists fail": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: traefik returned status 500",
+     "ok": false,
+     "params": {
+      "detail": "traefik returned status 500",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: traefik returned status 500",
+     "ok": false,
+     "params": {
+      "detail": "traefik returned status 500",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: traefik returned status 500",
+     "ok": false,
+     "params": {
+      "detail": "traefik returned status 500",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "no answer": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable",
+     "error": "traefik unavailable: Get \"http://<traefik>/api/overview\": <timeout>",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://<traefik>/api/overview\": <timeout>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: Get \"http://<traefik>/api/http/routers?per_page=1000\": <timeout>",
+     "ok": false,
+     "params": {
+      "detail": "Get \"http://<traefik>/api/http/routers?per_page=1000\": <timeout>",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "no content": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 204,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 204,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "sent": [
+     "traefik GET /api/version | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 204,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "sent": [
+     "traefik GET /api/entrypoints?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: traefik returned status 204",
+     "ok": false,
+     "params": {
+      "detail": "traefik returned status 204",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: traefik returned status 204",
+     "ok": false,
+     "params": {
+      "detail": "traefik returned status 204",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: traefik returned status 204",
+     "ok": false,
+     "params": {
+      "detail": "traefik returned status 204",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 204,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "sent": [
+     "traefik GET /api/http/routers/web@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "not found": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "404 page not found\n",
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "404 page not found\n",
+    "sent": [
+     "traefik GET /api/version | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "404 page not found\n",
+    "sent": [
+     "traefik GET /api/entrypoints?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: traefik returned status 404",
+     "ok": false,
+     "params": {
+      "detail": "traefik returned status 404",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: traefik returned status 404",
+     "ok": false,
+     "params": {
+      "detail": "traefik returned status 404",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: traefik returned status 404",
+     "ok": false,
+     "params": {
+      "detail": "traefik returned status 404",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "404 page not found\n",
+    "sent": [
+     "traefik GET /api/http/routers/web@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "null": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "null",
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "null",
+    "sent": [
+     "traefik GET /api/version | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "null",
+    "sent": [
+     "traefik GET /api/entrypoints?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "complete": true,
+     "http": [],
+     "tcp": [],
+     "udp": []
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [],
+     "tcp": [],
+     "udp": []
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [],
+     "tcp": []
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "null",
+    "sent": [
+     "traefik GET /api/http/routers/web@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "router names": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "name": "found"
+    },
+    "sent": [
+     "traefik GET /api/http/routers/web@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/tcp/db@file",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "name": "found"
+    },
+    "sent": [
+     "traefik GET /api/tcp/routers/db@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/udp/dns@file",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "name": "found"
+    },
+    "sent": [
+     "traefik GET /api/udp/routers/dns@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/HTTP/web@file",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "name": "found"
+    },
+    "sent": [
+     "traefik GET /api/http/routers/web@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/other/web@file",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "name": "found"
+    },
+    "sent": [
+     "traefik GET /api/http/routers/web@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/a%20b@file",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "name": "found"
+    },
+    "sent": [
+     "traefik GET /api/http/routers/a%20b@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/a%2Fb@file",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "name": "found"
+    },
+    "sent": [
+     "traefik GET /api/http/routers/a%2Fb@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/a/b@file",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "name": "found"
+    },
+    "sent": [
+     "traefik GET /api/http/routers/a%2Fb@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/a%3Fb@file",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "name": "found"
+    },
+    "sent": [
+     "traefik GET /api/http/routers/a%3Fb@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/a%23b",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "name": "found"
+    },
+    "sent": [
+     "traefik GET /api/http/routers/a%23b | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/a%25b",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "name": "found"
+    },
+    "sent": [
+     "traefik GET /api/http/routers/a%25b | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/caf%C3%A9@file",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "name": "found"
+    },
+    "sent": [
+     "traefik GET /api/http/routers/caf%C3%A9@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/a:b@c&d=e+f$g",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "name": "found"
+    },
+    "sent": [
+     "traefik GET /api/http/routers/a:b@c&d=e+f$g | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/a;b,c",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "name": "found"
+    },
+    "sent": [
+     "traefik GET /api/http/routers/a%3Bb%2Cc | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/%22x%22",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "name": "found"
+    },
+    "sent": [
+     "traefik GET /api/http/routers/%22x%22 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "router_name_required",
+     "error": "router name is required",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/router/http",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "router_name_required",
+     "error": "router name is required",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/router/",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "router_name_required",
+     "error": "router name is required",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/router/http/%2E",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "router_name_invalid",
+     "error": "invalid router name",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/router/http/%2E%2E",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "router_name_invalid",
+     "error": "invalid router name",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/router/http/..%2Fversion",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "name": "found"
+    },
+    "sent": [
+     "traefik GET /api/http/routers/..%2Fversion | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/x?y=1",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "name": "found"
+    },
+    "sent": [
+     "traefik GET /api/http/routers/x | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "several pages": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "complete": true,
+     "http": [
+      {
+       "name": "r0@file"
+      },
+      {
+       "name": "r1@file"
+      },
+      {
+       "name": "r2@file"
+      },
+      {
+       "name": "r3@file"
+      },
+      {
+       "name": "r4@file"
+      },
+      {
+       "name": "r5@file"
+      },
+      {
+       "name": "r6@file"
+      }
+     ],
+     "tcp": [
+      {
+       "name": "db@file"
+      }
+     ],
+     "udp": [
+      {
+       "name": "dns@file"
+      }
+     ]
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/http/routers?per_page=1000&page=2 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/http/routers?per_page=1000&page=3 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "web@file",
+       "serverStatus": {
+        "http://10.0.0.5:80": "UP"
+       }
+      }
+     ],
+     "tcp": [
+      {
+       "name": "r0@file"
+      },
+      {
+       "name": "r1@file"
+      },
+      {
+       "name": "r3@file"
+      },
+      {
+       "name": "r4@file"
+      },
+      {
+       "name": "r5@file"
+      },
+      {
+       "name": "r6@file"
+      }
+     ],
+     "udp": []
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000&page=2 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000&page=3 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "auth@file",
+       "type": "basicauth"
+      }
+     ],
+     "tcp": [
+      {
+       "name": "r0@file"
+      },
+      {
+       "name": "r1@file"
+      },
+      {
+       "name": "r3@file"
+      },
+      {
+       "name": "r4@file"
+      },
+      {
+       "name": "r5@file"
+      },
+      {
+       "name": "r6@file"
+      }
+     ]
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000&page=2 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000&page=3 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": [
+     {
+      "name": "r0@file"
+     },
+     {
+      "name": "r1@file"
+     }
+    ],
+    "sent": [
+     "traefik GET /api/entrypoints?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "sign-in needed": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "401 Unauthorized\n",
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "401 Unauthorized\n",
+    "sent": [
+     "traefik GET /api/version | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "401 Unauthorized\n",
+    "sent": [
+     "traefik GET /api/entrypoints?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: traefik returned status 401",
+     "ok": false,
+     "params": {
+      "detail": "traefik returned status 401",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: traefik returned status 401",
+     "ok": false,
+     "params": {
+      "detail": "traefik returned status 401",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: traefik returned status 401",
+     "ok": false,
+     "params": {
+      "detail": "traefik returned status 401",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "401 Unauthorized\n",
+    "sent": [
+     "traefik GET /api/http/routers/web@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "slow": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": [],
+    "sent": [
+     "traefik GET /api/overview | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": [],
+    "sent": [
+     "traefik GET /api/version | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": [],
+    "sent": [
+     "traefik GET /api/entrypoints?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "complete": true,
+     "http": [],
+     "tcp": [],
+     "udp": []
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [],
+     "tcp": [],
+     "udp": []
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [],
+     "tcp": []
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": [],
+    "sent": [
+     "traefik GET /api/http/routers/web@file | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "tcp lists are broken": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "tcp lists are cut": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "complete": false,
+     "http": [
+      {
+       "name": "web@file",
+       "priority": 12345678901234567890,
+       "rule": "Host(`<a>&b`)",
+       "status": "enabled"
+      },
+      {
+       "name": "b@docker"
+      }
+     ],
+     "tcp": [],
+     "tcp_error": "Get \"http://<traefik>/api/tcp/routers?per_page=1000\": <connection lost>",
+     "udp": [
+      {
+       "name": "dns@file"
+      }
+     ]
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "web@file",
+       "serverStatus": {
+        "http://10.0.0.5:80": "UP"
+       }
+      }
+     ],
+     "tcp": [],
+     "udp": []
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "auth@file",
+       "type": "basicauth"
+      }
+     ],
+     "tcp": []
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "tcp lists fail": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "complete": false,
+     "http": [
+      {
+       "name": "web@file",
+       "priority": 12345678901234567890,
+       "rule": "Host(`<a>&b`)",
+       "status": "enabled"
+      },
+      {
+       "name": "b@docker"
+      }
+     ],
+     "tcp": [],
+     "tcp_error": "traefik returned status 500",
+     "udp": [
+      {
+       "name": "dns@file"
+      }
+     ]
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "web@file",
+       "serverStatus": {
+        "http://10.0.0.5:80": "UP"
+       }
+      }
+     ],
+     "tcp": [],
+     "udp": []
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "auth@file",
+       "type": "basicauth"
+      }
+     ],
+     "tcp": []
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "the next page is the same": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "complete": true,
+     "http": [
+      {
+       "name": "r0@file"
+      },
+      {
+       "name": "r1@file"
+      },
+      {
+       "name": "r2@file"
+      },
+      {
+       "name": "r3@file"
+      }
+     ],
+     "tcp": [
+      {
+       "name": "db@file"
+      }
+     ],
+     "udp": [
+      {
+       "name": "dns@file"
+      }
+     ]
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/http/routers?per_page=1000&page=2 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "web@file",
+       "serverStatus": {
+        "http://10.0.0.5:80": "UP"
+       }
+      }
+     ],
+     "tcp": [
+      {
+       "name": "r0@file"
+      },
+      {
+       "name": "r1@file"
+      },
+      {
+       "name": "r3@file"
+      }
+     ],
+     "udp": []
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000&page=2 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "auth@file",
+       "type": "basicauth"
+      }
+     ],
+     "tcp": [
+      {
+       "name": "r0@file"
+      },
+      {
+       "name": "r1@file"
+      },
+      {
+       "name": "r3@file"
+      }
+     ]
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000&page=2 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "the second page fails": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: page 2 of /api/http/routers: traefik returned status 500",
+     "ok": false,
+     "params": {
+      "detail": "page 2 of /api/http/routers: traefik returned status 500",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/http/routers?per_page=1000&page=2 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "web@file",
+       "serverStatus": {
+        "http://10.0.0.5:80": "UP"
+       }
+      }
+     ],
+     "tcp": [],
+     "udp": []
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000&page=2 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "auth@file",
+       "type": "basicauth"
+      }
+     ],
+     "tcp": []
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000&page=2 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "the second page is broken": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 502,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "traefik_unavailable_at",
+     "error": "traefik unavailable at http://<traefik>: page 2 of /api/http/routers: unexpected end of JSON input",
+     "ok": false,
+     "params": {
+      "detail": "page 2 of /api/http/routers: unexpected end of JSON input",
+      "url": "http://<traefik>"
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/http/routers?per_page=1000&page=2 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "web@file",
+       "serverStatus": {
+        "http://10.0.0.5:80": "UP"
+       }
+      }
+     ],
+     "tcp": [],
+     "udp": []
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000&page=2 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "auth@file",
+       "type": "basicauth"
+      }
+     ],
+     "tcp": []
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000&page=2 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "the second page is empty": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "complete": true,
+     "http": [
+      {
+       "name": "r0@file"
+      },
+      {
+       "name": "r1@file"
+      },
+      {
+       "name": "r2@file"
+      }
+     ],
+     "tcp": [
+      {
+       "name": "db@file"
+      }
+     ],
+     "udp": [
+      {
+       "name": "dns@file"
+      }
+     ]
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/http/routers?per_page=1000&page=2 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "web@file",
+       "serverStatus": {
+        "http://10.0.0.5:80": "UP"
+       }
+      }
+     ],
+     "tcp": [
+      {
+       "name": "r0@file"
+      },
+      {
+       "name": "r1@file"
+      }
+     ],
+     "udp": []
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000&page=2 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "auth@file",
+       "type": "basicauth"
+      }
+     ],
+     "tcp": [
+      {
+       "name": "r0@file"
+      },
+      {
+       "name": "r1@file"
+      }
+     ]
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000&page=2 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "udp lists are no list": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "complete": true,
+     "http": [
+      {
+       "name": "web@file",
+       "priority": 12345678901234567890,
+       "rule": "Host(`<a>&b`)",
+       "status": "enabled"
+      },
+      {
+       "name": "b@docker"
+      }
+     ],
+     "tcp": [
+      {
+       "name": "db@file"
+      }
+     ],
+     "udp": {
+      "a": 1
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "web@file",
+       "serverStatus": {
+        "http://10.0.0.5:80": "UP"
+       }
+      }
+     ],
+     "tcp": [
+      {
+       "name": "db@file"
+      }
+     ],
+     "udp": {
+      "a": 1
+     }
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "auth@file",
+       "type": "basicauth"
+      }
+     ],
+     "tcp": [
+      {
+       "name": "allow@file"
+      }
+     ]
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "udp lists fail": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "complete": false,
+     "http": [
+      {
+       "name": "web@file",
+       "priority": 12345678901234567890,
+       "rule": "Host(`<a>&b`)",
+       "status": "enabled"
+      },
+      {
+       "name": "b@docker"
+      }
+     ],
+     "tcp": [
+      {
+       "name": "db@file"
+      }
+     ],
+     "udp": [],
+     "udp_error": "traefik returned status 404"
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "web@file",
+       "serverStatus": {
+        "http://10.0.0.5:80": "UP"
+       }
+      }
+     ],
+     "tcp": [
+      {
+       "name": "db@file"
+      }
+     ],
+     "udp": []
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "auth@file",
+       "type": "basicauth"
+      }
+     ],
+     "tcp": [
+      {
+       "name": "allow@file"
+      }
+     ]
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "user and password": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "features": {
+      "tracing": ""
+     },
+     "http": {
+      "routers": {
+       "errors": 1,
+       "total": 3,
+       "warnings": 0
+      }
+     },
+     "providers": [
+      "File"
+     ]
+    },
+    "sent": [
+     "traefik GET /api/overview | Authorization: Basic YWRtaW46bWFkZS11cDpwYXNz | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "Codename": "made-up",
+     "Version": "3.8.3",
+     "startDate": "2025-02-03T04:05:06Z"
+    },
+    "sent": [
+     "traefik GET /api/version | Authorization: Basic YWRtaW46bWFkZS11cDpwYXNz | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": [
+     {
+      "address": ":80",
+      "name": "web"
+     },
+     {
+      "address": ":443",
+      "http": {
+       "tls": {}
+      },
+      "name": "websecure"
+     }
+    ],
+    "sent": [
+     "traefik GET /api/entrypoints?per_page=1000 | Authorization: Basic YWRtaW46bWFkZS11cDpwYXNz | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "complete": true,
+     "http": [
+      {
+       "name": "web@file",
+       "priority": 12345678901234567890,
+       "rule": "Host(`<a>&b`)",
+       "status": "enabled"
+      },
+      {
+       "name": "b@docker"
+      }
+     ],
+     "tcp": [
+      {
+       "name": "db@file"
+      }
+     ],
+     "udp": [
+      {
+       "name": "dns@file"
+      }
+     ]
+    },
+    "sent": [
+     "traefik GET /api/http/routers?per_page=1000 | Authorization: Basic YWRtaW46bWFkZS11cDpwYXNz | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/routers?per_page=1000 | Authorization: Basic YWRtaW46bWFkZS11cDpwYXNz | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/routers?per_page=1000 | Authorization: Basic YWRtaW46bWFkZS11cDpwYXNz | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "web@file",
+       "serverStatus": {
+        "http://10.0.0.5:80": "UP"
+       }
+      }
+     ],
+     "tcp": [
+      {
+       "name": "db@file"
+      }
+     ],
+     "udp": []
+    },
+    "sent": [
+     "traefik GET /api/http/services?per_page=1000 | Authorization: Basic YWRtaW46bWFkZS11cDpwYXNz | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/services?per_page=1000 | Authorization: Basic YWRtaW46bWFkZS11cDpwYXNz | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/udp/services?per_page=1000 | Authorization: Basic YWRtaW46bWFkZS11cDpwYXNz | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "http": [
+      {
+       "name": "auth@file",
+       "type": "basicauth"
+      }
+     ],
+     "tcp": [
+      {
+       "name": "allow@file"
+      }
+     ]
+    },
+    "sent": [
+     "traefik GET /api/http/middlewares?per_page=1000 | Authorization: Basic YWRtaW46bWFkZS11cDpwYXNz | User-Agent: traefik-manager-agent/<version>",
+     "traefik GET /api/tcp/middlewares?per_page=1000 | Authorization: Basic YWRtaW46bWFkZS11cDpwYXNz | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/router/http/web@file",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "404 page not found\n",
+    "sent": [
+     "traefik GET /api/http/routers/web@file | Authorization: Basic YWRtaW46bWFkZS11cDpwYXNz | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ }
+}

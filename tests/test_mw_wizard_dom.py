@@ -2,7 +2,7 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODAL = os.path.join(ROOT, 'templates', 'modals', 'mw_modal.html')
+MODAL = os.path.join(ROOT, 'internal/pages/templates', 'modals', 'mw_modal.html')
 JS = os.path.join(ROOT, 'static', 'js', 'middlewares.js')
 
 

@@ -1,0 +1,332 @@
+s0	c0	0045 test_agent_health_errors.py	/api/agents/a1/health	an address without http:// or https:// is asked and not reachable
+s0	c1	0006 test_agent_config_templates.py	/api/plugins/install	refused: No config directory is configured, so there is no file to write the middleware to. Nothing was saved. Leave the middleware out to install only the plugin
+s0	c1	0007 test_agent_config_templates.py	/api/plugins/install	400 instead of 404
+s0	c1	0008 test_agent_config_templates.py	/api/plugins/install	refused: The middleware snippet contains template placeholders ({{ ... }}) that must be replaced with real values before saving. Edit the middleware in the editor and replace all {{ }} placeholders.
+s0	c1	0009 test_agent_config_templates.py	/api/plugins/install	refused: The middleware snippet contains template placeholders ({{ ... }}) that must be replaced with real values before saving. Edit the middleware in the editor and replace all {{ }} placeholders.
+s0	c1	0010 test_agent_config_templates.py	/api/routes/dynamic.yml::app/toggle	v1 answers 500, Go says why
+s0	c1	0011 test_agent_config_templates.py	/api/routes/dynamic.yml::last/toggle	v1 answers 500, Go says why
+s0	c1	0015 test_agent_config_templates.py test_agent_unparseable_files.py	/api/routes/plain.yml::plain/toggle	v1 answers 500, Go says why
+s0	c1	0019 test_agent_config_templates.py	/delete/dynamic.yml::last	v1 answers 500, Go says why
+s0	c1	0020 test_agent_config_templates.py	/save	v1 answers 500, Go says why
+s0	c1	0021 test_agent_config_templates.py	/save	v1 answers 500, Go says why
+s0	c1	0023 test_agent_config_templates.py	/save	v1 answers 500, Go says why
+s0	c1	1300 test_agent_service_authoring.py	/delete-middleware/auth	v1 answers 500, Go says why
+s0	c1	1301 test_agent_service_authoring.py	/delete-middleware/auth	v1 answers 500, Go says why
+s0	c1	1304 test_agent_service_authoring.py	/save-middleware	v1 answers 500, Go says why
+s0	c1	1347 test_agent_unparseable_files.py	/api/tls-options	own text for the refusal
+s0	c1	1351 test_agent_unparseable_files.py	/delete/bad.yml::keep	v1 answers 500, Go says why
+s0	c1	1353 test_agent_unparseable_files.py	/save	v1 answers 500, Go says why
+s0	c1	1354 test_agent_unparseable_files.py	/save	v1 answers 500, Go says why
+s0	c1	1355 test_agent_unparseable_files.py	/save	v1 answers 500, Go says why
+s0	c1	1356 test_agent_unparseable_files.py	/save	v1 answers 500, Go says why
+s0	c1	1357 test_agent_unparseable_files.py	/save	own text for the refusal
+s0	c1	1358 test_agent_unparseable_files.py	/save	own text for the refusal
+s0	c1	1361 test_agent_unparseable_files.py	/save-middleware	v1 answers 500, Go says why
+s0	c1	1654 test_composite_service_safety.py	/delete/solo	layout of the file, same values
+s0	c1	1966 test_dashboard_file_unreadable.py	/api/dashboard/config	refused: Agent not found
+s0	c1	1985 test_delete_twin_routes.py	/delete/dynamic.yml::twin	v1 answers 500, Go says why
+s0	c1	2314 test_http_tls_domains_edit.py	/save	v1 answers 500, Go says why
+s0	c1	2316 test_http_tls_domains_edit.py	/save	v1 answers 500, Go says why
+s0	c1	2318 test_http_tls_domains_edit.py	/save	v1 answers 500, Go says why
+s0	c1	2320 test_http_tls_domains_edit.py	/save	v1 answers 500, Go says why
+s0	c1	2322 test_http_tls_domains_edit.py	/save	v1 answers 500, Go says why
+s0	c1	2324 test_http_tls_domains_edit.py	/save	v1 answers 500, Go says why
+s0	c1	2326 test_http_tls_domains_edit.py	/save	v1 answers 500, Go says why
+s0	c1	2328 test_http_tls_domains_edit.py	/save	v1 answers 500, Go says why
+s0	c1	2331 test_http_tls_domains_edit.py	/save	v1 answers 500, Go says why
+s0	c1	2333 test_http_tls_domains_edit.py	/save	v1 answers 500, Go says why
+s0	c1	2335 test_http_tls_domains_edit.py	/save	v1 answers 500, Go says why
+s0	c1	2337 test_http_tls_domains_edit.py	/save	v1 answers 500, Go says why
+s0	c1	2339 test_http_tls_domains_edit.py	/save	v1 answers 500, Go says why
+s0	c1	2340 test_http_tls_domains_edit.py	/save	v1 answers 500, Go says why
+s0	c1	2341 test_http_tls_domains_edit.py	/save	v1 answers 500, Go says why
+s0	c1	2342 test_http_tls_domains_edit.py	/save	v1 answers 500, Go says why
+s0	c1	2343 test_http_tls_domains_edit.py	/save	v1 answers 500, Go says why
+s0	c1	2344 test_http_tls_domains_edit.py	/save	v1 answers 500, Go says why
+s0	c1	2345 test_http_tls_domains_edit.py	/save	v1 answers 500, Go says why
+s0	c1	2346 test_http_tls_domains_edit.py	/save	v1 answers 500, Go says why
+s0	c1	2347 test_http_tls_domains_edit.py	/save	v1 answers 500, Go says why
+s0	c1	2619 test_middlewares.py	/save-middleware	own text for the refusal
+s0	c119	1967 test_dashboard_file_unreadable.py	/api/dashboard/config	refused: Agent not found
+s0	c120	1969 test_dashboard_file_unreadable.py	/api/dashboard/config	refused: Agent not found
+s0	c50	1303 test_agent_service_authoring.py	/save	v1 answers 500, Go says why
+s0	c50	1306 test_agent_service_authoring.py	/save-middleware	v1 answers 500, Go says why
+s0	c528	3917 test_trusted_proxies.py	/api/diagnostics/client-ip	the log names a proxy that is not trusted, once for each address
+s0	c528	3918 test_trusted_proxies.py	/api/diagnostics/client-ip	the log names a proxy that is not trusted, once for each address
+s0	c528	3919 test_trusted_proxies.py	/api/diagnostics/client-ip	the log names a proxy that is not trusted, once for each address
+s0	c528	3920 test_trusted_proxies.py	/api/diagnostics/client-ip	the log names a proxy that is not trusted, once for each address
+s0	c55	1352 test_agent_unparseable_files.py	/delete/plain.yml::plain	v1 answers 500, Go says why
+s0	c55	1362 test_agent_unparseable_files.py	/save-middleware	v1 answers 500, Go says why
+s0	c73	2131 test_endpoints.py	/api/tls-options?server=agent-abc	refused: Agent not found
+s0	c79	2137 test_endpoints.py	/api/dashboard/config?server=agent-abc	refused: Agent not found
+s105	c178	2108 test_disabled_route_config.py	/save	a transport that this route does not own, or that is still used, stays
+s110	c197	2350 test_http_transport_route_cleanup.py	/delete/web	v1 answers 500, Go says why
+s110	c198	2357 test_http_transport_route_cleanup.py	/save	v1 answers 500, Go says why
+s110	c199	2352 test_http_transport_route_cleanup.py	/delete/web	v1 answers 500, Go says why
+s112	c0	2600 test_middleware_templates.py	/api/mw/templates	the log names the file that cannot be read
+s112	c0	2601 test_middleware_templates.py	/api/mw/templates	the log names the file that cannot be read
+s112	c0	2602 test_middleware_templates.py	/api/mw/templates	the log names the file that cannot be read
+s112	c285	2596 test_middleware_templates.py	/api/mw/templates/a	refused: templates.yml could not be parsed, so nothing was saved. Fix the file first: line 3: a comma or } was expected
+s112	c285	2597 test_middleware_templates.py	/api/mw/templates/a	refused: templates.yml could not be parsed, so nothing was saved. Fix the file first: templates is not a list
+s112	c285	2598 test_middleware_templates.py	/api/mw/templates/a	refused: templates.yml could not be parsed, so nothing was saved. Fix the file first: templates is not a list
+s112	c285	2606 test_middleware_templates.py	/api/mw/templates	refused: templates.yml could not be parsed, so nothing was saved. Fix the file first: line 3: a comma or } was expected
+s112	c285	2607 test_middleware_templates.py	/api/mw/templates	refused: templates.yml could not be parsed, so nothing was saved. Fix the file first: templates is not a list
+s112	c285	2608 test_middleware_templates.py	/api/mw/templates	refused: templates.yml could not be parsed, so nothing was saved. Fix the file first: templates is not a list
+s112	c285	2610 test_middleware_templates.py	/api/mw/templates/a	409 instead of 404
+s112	c285	2611 test_middleware_templates.py	/api/mw/templates/a	409 instead of 404
+s112	c285	2612 test_middleware_templates.py	/api/mw/templates/a	409 instead of 404
+s17	c1	1317 test_agent_single_file.py	/api/routes/routes.yml::keep/toggle	v1 answers 500, Go says why
+s17	c1	1324 test_agent_single_file.py	/delete/old.yml::keep	v1 answers 500, Go says why
+s17	c1	1326 test_agent_single_file.py	/save	v1 answers 500, Go says why
+s17	c1	1327 test_agent_single_file.py	/save	v1 answers 500, Go says why
+s17	c1	1328 test_agent_single_file.py	/save	v1 answers 500, Go says why
+s17	c1	1329 test_agent_single_file.py	/save	v1 answers 500, Go says why
+s17	c1	1330 test_agent_single_file.py	/save-middleware	v1 answers 500, Go says why
+s17	c1	1331 test_agent_single_file.py	/save-middleware	v1 answers 500, Go says why
+s17	c147	2046 test_disabled_route_config.py	/api/routes/db/toggle	v1 answers 500, Go says why
+s17	c147	2051 test_disabled_route_config.py	/api/routes/dns/toggle	v1 answers 500, Go says why
+s17	c147	2062 test_disabled_route_config.py	/api/routes/mail/toggle	v1 answers 500, Go says why
+s17	c147	2067 test_disabled_route_config.py	/api/routes/web/toggle	v1 answers 500, Go says why
+s17	c150	2049 test_disabled_route_config.py	/api/routes/db/toggle	v1 answers 500, Go says why
+s17	c150	2054 test_disabled_route_config.py	/api/routes/dns/toggle	v1 answers 500, Go says why
+s17	c150	2065 test_disabled_route_config.py	/api/routes/mail/toggle	v1 answers 500, Go says why
+s17	c150	2074 test_disabled_route_config.py	/api/routes/web/toggle	v1 answers 500, Go says why
+s17	c154	2077 test_disabled_route_config.py	/api/routes/web/toggle	v1 answers 500, Go says why
+s17	c155	2088 test_disabled_route_config.py	/api/routes/web/toggle	v1 answers 500, Go says why
+s17	c158	2069 test_disabled_route_config.py	/api/routes/web/toggle	v1 answers 500, Go says why
+s17	c159	2071 test_disabled_route_config.py	/api/routes/web/toggle	v1 answers 500, Go says why
+s17	c162	2079 test_disabled_route_config.py	/api/routes/web/toggle	v1 answers 500, Go says why
+s17	c163	2081 test_disabled_route_config.py	/api/routes/web/toggle	v1 answers 500, Go says why
+s17	c164	2083 test_disabled_route_config.py	/api/routes/web/toggle	v1 answers 500, Go says why
+s17	c53	1323 test_agent_single_file.py	/delete-middleware/auth	v1 answers 500, Go says why
+s17	c53	1332 test_agent_single_file.py	/save-middleware	v1 answers 500, Go says why
+s17	c53	1333 test_agent_single_file.py	/save-middleware	v1 answers 500, Go says why
+s177	c1	2969 test_reference_cascade.py	/delete-middleware/auth	own text for the refusal
+s177	c1	3411 test_service_authoring.py	/api/services/theirs	layout of the file, same values
+s177	c1	3745 test_tcp_tls_edit.py	/save	v1 answers 500, Go says why
+s177	c1	3747 test_tcp_tls_edit.py	/save	v1 answers 500, Go says why
+s177	c1	3749 test_tcp_tls_edit.py	/save	v1 answers 500, Go says why
+s177	c1	3751 test_tcp_tls_edit.py	/save	v1 answers 500, Go says why
+s177	c1	3753 test_tcp_tls_edit.py	/save	v1 answers 500, Go says why
+s177	c1	3755 test_tcp_tls_edit.py	/save	v1 answers 500, Go says why
+s177	c1	3757 test_tcp_tls_edit.py	/save	v1 answers 500, Go says why
+s177	c1	3759 test_tcp_tls_edit.py	/save	v1 answers 500, Go says why
+s18	c54	1318 test_agent_single_file.py	/api/routes/routes.yml::keep/toggle	v1 answers 500, Go says why
+s186	c324	2799 test_orphan_child_safety.py	/api/services	own text for the refusal
+s19	c1	1325 test_agent_single_file.py	/delete/old.yml::keep	v1 answers 500, Go says why
+s190	c0	3734 test_static_save_host_only.py	/api/static/config?server=edge	refused: This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static
+s190	c0	3735 test_static_save_host_only.py	/api/static/config?agent_id=edge	refused: This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static
+s190	c0	3736 test_static_save_host_only.py	/api/static/config	refused: This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static
+s190	c0	3737 test_static_save_host_only.py	/api/static/config	refused: This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static
+s190	c1	3191 test_route_rename_collision.py	/save	v1 answers 500, Go says why
+s190	c1	3192 test_route_rename_collision.py	/save	v1 answers 500, Go says why
+s190	c1	3193 test_route_rename_collision.py	/save	v1 answers 500, Go says why
+s190	c1	3194 test_route_rename_collision.py	/save	v1 answers 500, Go says why
+s190	c1	3195 test_route_rename_collision.py	/save	v1 answers 500, Go says why
+s190	c1	3196 test_route_rename_collision.py	/save	v1 answers 500, Go says why
+s190	c1	3200 test_route_rename_collision.py	/save	v1 answers 500, Go says why
+s190	c1	3201 test_route_rename_collision.py	/save	v1 answers 500, Go says why
+s190	c1	3202 test_route_rename_collision.py	/save	v1 answers 500, Go says why
+s190	c1	3206 test_route_rename_collision.py	/save	v1 answers 500, Go says why
+s190	c1	3207 test_route_rename_collision.py	/save	v1 answers 500, Go says why
+s190	c1	3208 test_route_rename_collision.py	/save	v1 answers 500, Go says why
+s190	c1	3212 test_route_rename_collision.py	/save	v1 answers 500, Go says why
+s190	c1	3213 test_route_rename_collision.py	/save	v1 answers 500, Go says why
+s190	c1	3214 test_route_rename_collision.py	/save	v1 answers 500, Go says why
+s190	c1	3218 test_route_rename_collision.py	/save	v1 answers 500, Go says why
+s190	c1	3219 test_route_rename_collision.py	/save	v1 answers 500, Go says why
+s190	c1	3220 test_route_rename_collision.py	/save	v1 answers 500, Go says why
+s190	c1	3222 test_route_rename_collision.py	/save	v1 answers 500, Go says why
+s190	c1	3224 test_route_rename_collision.py	/save	v1 answers 500, Go says why
+s190	c1	3522 test_service_used_by_middleware.py	/delete/audit	v1 answers 500, Go says why
+s190	c1	3526 test_service_used_by_middleware.py	/delete/audit	v1 answers 500, Go says why
+s190	c1	3880 test_traefik_38_options.py	/save	v1 answers 500, Go says why
+s190	c1	3889 test_traefik_38_options.py	/save	v1 answers 500, Go says why
+s190	c1	3892 test_traefik_38_options.py	/save	v1 answers 500, Go says why
+s190	c1	3894 test_traefik_38_options.py	/save	v1 answers 500, Go says why
+s190	c1	3900 test_traefik_38_options.py	/save	v1 answers 500, Go says why
+s190	c1	3901 test_traefik_38_options.py	/save	v1 answers 500, Go says why
+s190	c1	3902 test_traefik_38_options.py	/save	v1 answers 500, Go says why
+s190	c1	3903 test_traefik_38_options.py	/save	v1 answers 500, Go says why
+s190	c1	3904 test_traefik_38_options.py	/save	v1 answers 500, Go says why
+s190	c1	3907 test_traefik_38_options.py	/save	v1 answers 500, Go says why
+s190	c1	3908 test_traefik_38_options.py	/save	v1 answers 500, Go says why
+s2	c2	0012 test_agent_config_templates.py	/api/routes/dynamic.yml::last/toggle	v1 answers 500, Go says why
+s20	c1	1335 test_agent_unparseable_files.py	/api/routes/dynamic.yml::extra/raw	own text for the refusal
+s20	c1	1336 test_agent_unparseable_files.py	/api/routes/dynamic.yml::extra/raw	own text for the refusal
+s20	c1	1342 test_agent_unparseable_files.py	/api/settings/self-route	own text for the refusal
+s20	c1	1343 test_agent_unparseable_files.py	/api/settings/self-route	own text for the refusal
+s20	c1	2354 test_http_transport_route_cleanup.py	/save	v1 answers 500, Go says why
+s20	c1	2592 test_middleware_live_usage.py	/delete-middleware/auth	own text for the refusal
+s20	c1	2594 test_middleware_live_usage.py	/delete-middleware/auth	refused: Agent not found
+s20	c1	2663 test_monitoring_paths.py	/api/settings	refused: Access log path: /nowhere/pytest/pytest-40/test_a_certificate_or_key_name6/certs/a.bin holds certificates or keys
+s21	c2	1339 test_agent_unparseable_files.py	/api/routes/plain.yml::plain/toggle	v1 answers 500, Go says why
+s21	c3	1340 test_agent_unparseable_files.py	/api/routes/plain.yml::plain/toggle	v1 answers 500, Go says why
+s225	c0	3797 test_tls_options_keep_fields.py	/api/tls-options?server=agent-abc	refused: Agent not found
+s225	c0	3800 test_tls_options_keep_fields.py	/api/tls-options	layout of the text, same values
+s225	c1	3159 test_route_move_validation.py	/save	v1 answers 500, Go says why
+s225	c1	3228 test_route_save_unknown_agent.py	/save	refused: Agent not found
+s225	c1	3230 test_route_save_unknown_agent.py	/save	refused: Agent not found
+s225	c1	3232 test_route_save_unknown_agent.py	/save	404 instead of 400
+s225	c1	3234 test_route_save_unknown_agent.py	/save	404 instead of 400
+s225	c1	3354 test_servers_transport_tls.py	/save	layout of the file, same values
+s225	c1	3355 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s225	c1	3358 test_servers_transport_tls.py	/save	layout of the file, same values
+s225	c1	3360 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s225	c1	3364 test_servers_transport_tls.py	/save	layout of the file, same values
+s225	c1	3366 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s225	c1	3369 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s225	c1	3378 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s225	c1	3379 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s225	c1	3380 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s225	c1	3381 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s225	c1	3382 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s225	c1	3383 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s225	c1	3384 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s225	c1	3385 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s225	c1	3388 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s225	c1	3392 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s225	c1	3397 test_servers_transport_tls.py	/save	layout of the file, same values
+s225	c1	3400 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s225	c1	3831 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
+s225	c1	3834 test_tls_options_keep_fields.py	/api/tls-options	own text for the refusal
+s225	c1	3842 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
+s225	c394	3028 test_restart_rate_limit.py	/api/agents/proxy/a1/static/restart	the log names a proxy that is not trusted, once for each address
+s225	c394	3101 test_restart_rate_limit.py	/api/static/restart	the log names a proxy that is not trusted, once for each address
+s225	c395	3029 test_restart_rate_limit.py	/api/agents/proxy/a1/static/restart	the log names a proxy that is not trusted, once for each address
+s225	c395	3102 test_restart_rate_limit.py	/api/static/restart	the log names a proxy that is not trusted, once for each address
+s225	c396	3030 test_restart_rate_limit.py	/api/agents/proxy/a1/static/restart	the log names a proxy that is not trusted, once for each address
+s225	c396	3103 test_restart_rate_limit.py	/api/static/restart	the log names a proxy that is not trusted, once for each address
+s225	c397	3031 test_restart_rate_limit.py	/api/agents/proxy/a1/static/restart	the log names a proxy that is not trusted, once for each address
+s225	c397	3104 test_restart_rate_limit.py	/api/static/restart	the log names a proxy that is not trusted, once for each address
+s225	c398	3032 test_restart_rate_limit.py	/api/agents/proxy/a1/static/restart	the log names a proxy that is not trusted, once for each address
+s225	c398	3105 test_restart_rate_limit.py	/api/static/restart	the log names a proxy that is not trusted, once for each address
+s225	c399	3033 test_restart_rate_limit.py	/api/agents/proxy/a1/static/restart	the log names a proxy that is not trusted, once for each address
+s225	c399	3106 test_restart_rate_limit.py	/api/static/restart	the log names a proxy that is not trusted, once for each address
+s225	c400	3034 test_restart_rate_limit.py	/api/agents/proxy/a1/static/restart	the log names a proxy that is not trusted, once for each address
+s225	c400	3107 test_restart_rate_limit.py	/api/static/restart	the log names a proxy that is not trusted, once for each address
+s225	c401	3035 test_restart_rate_limit.py	/api/agents/proxy/a1/static/restart	the log names a proxy that is not trusted, once for each address
+s225	c401	3108 test_restart_rate_limit.py	/api/static/restart	the log names a proxy that is not trusted, once for each address
+s225	c405	3814 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
+s225	c405	3815 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
+s225	c405	3816 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
+s225	c405	3817 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
+s225	c422	3827 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
+s225	c456	3403 test_servers_transport_tls.py	/save	layout of the file, same values
+s225	c507	3801 test_tls_options_keep_fields.py	/api/tls-options	layout of the text, same values
+s225	c508	3802 test_tls_options_keep_fields.py	/api/tls-options?server=agent-abc	refused: Agent not found
+s225	c509	3805 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
+s225	c509	3807 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
+s225	c510	3809 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
+s225	c516	3822 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
+s225	c516	3823 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
+s225	c516	3824 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
+s225	c516	3825 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
+s225	c518	3832 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
+s225	c518	3833 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
+s225	c519	3835 test_tls_options_keep_fields.py	/api/tls-options	layout of the file, same values
+s225	c520	3836 test_tls_options_keep_fields.py	/api/tls-options	layout of the file, same values
+s225	c521	3837 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
+s225	c521	3838 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
+s225	c522	3840 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
+s237	c391	2966 test_reference_cascade.py	/api/services	layout of the file, same values
+s238	c1	3133 test_route_edit_unknown_agent.py	/api/routes/app/toggle	refused: Agent not found
+s238	c1	3134 test_route_edit_unknown_agent.py	/api/routes/app/toggle	refused: Agent not found
+s238	c1	3137 test_route_edit_unknown_agent.py	/delete/app	refused: Agent not found
+s238	c1	3140 test_route_edit_unknown_agent.py	/delete/dynamic.yml::app	refused: Agent not found
+s238	c1	3142 test_route_edit_unknown_agent.py	/delete/missing	own text for the refusal
+s24	c28	1465 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s24	c28	1466 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s24	c29	1467 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s24	c29	1468 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s24	c29	1469 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s24	c29	1470 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s24	c29	1471 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s24	c29	1472 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s24	c29	1473 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s24	c5	1415 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s24	c5	1464 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s24	c56	1423 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s24	c56	1475 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s24	c56	1476 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s24	c56	1477 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s24	c56	1478 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s24	c56	1479 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s24	c56	1480 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s24	c56	1481 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s24	c56	1482 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s24	c56	1483 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s24	c56	1484 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s243	c1	3154 test_route_move_validation.py	/save	v1 answers 500, Go says why
+s243	c1	3155 test_route_move_validation.py	/save	v1 answers 500, Go says why
+s243	c1	3156 test_route_move_validation.py	/save	v1 answers 500, Go says why
+s243	c1	3157 test_route_move_validation.py	/save	v1 answers 500, Go says why
+s243	c1	3158 test_route_move_validation.py	/save	v1 answers 500, Go says why
+s263	c448	3357 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s263	c449	3361 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s263	c450	3363 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s263	c451	3367 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s263	c453	3389 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s263	c454	3393 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s263	c456	3401 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s263	c456	3402 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s271	c1	3473 test_service_force_delete.py	/api/services/pool?force=1	layout of the file, same values
+s3	c3	0013 test_agent_config_templates.py	/api/routes/dynamic.yml::last/toggle	v1 answers 500, Go says why
+s3	c3	0024 test_agent_config_templates.py	/save	v1 answers 500, Go says why
+s300	c494	3611 test_settings_secret_destinations.py	/api/auth/oidc/test	a login in an address is hidden
+s306	c0	3604 test_settings_secret_destinations.py	/api/settings	a login in an address is hidden
+s306	c494	3661 test_settings_secret_destinations.py	/api/settings	works, v1 refuses with 400
+s323	c1	3765 test_tcp_transports.py	/save	v1 answers 500, Go says why
+s323	c1	3785 test_tcp_transports.py	/save	v1 answers 500, Go says why
+s323	c1	3786 test_tcp_transports.py	/save	v1 answers 500, Go says why
+s323	c1	3787 test_tcp_transports.py	/save	v1 answers 500, Go says why
+s323	c1	3788 test_tcp_transports.py	/save	v1 answers 500, Go says why
+s323	c1	3789 test_tcp_transports.py	/save	v1 answers 500, Go says why
+s323	c1	3790 test_tcp_transports.py	/save	v1 answers 500, Go says why
+s323	c1	3791 test_tcp_transports.py	/save	v1 answers 500, Go says why
+s323	c1	3792 test_tcp_transports.py	/save	v1 answers 500, Go says why
+s323	c1	3793 test_tcp_transports.py	/save	v1 answers 500, Go says why
+s325	c1	3774 test_tcp_transports.py	/save	v1 answers 500, Go says why
+s325	c499	3761 test_tcp_transports.py	/delete/db	v1 answers 500, Go says why
+s325	c500	3763 test_tcp_transports.py	/delete/db	v1 answers 500, Go says why
+s325	c502	3768 test_tcp_transports.py	/save	v1 answers 500, Go says why
+s325	c503	3770 test_tcp_transports.py	/save	v1 answers 500, Go says why
+s325	c505	3775 test_tcp_transports.py	/save	v1 answers 500, Go says why
+s325	c506	3795 test_tcp_transports.py	/save	v1 answers 500, Go says why
+s326	c1	3853 test_tls_options_validation.py	/api/tls-options	404 instead of 400
+s326	c523	3854 test_tls_options_validation.py	/api/tls-options	refused: Agent not found
+s330	c405	3884 test_traefik_38_options.py	/save	v1 answers 500, Go says why
+s330	c512	3882 test_traefik_38_options.py	/save	v1 answers 500, Go says why
+s330	c514	3886 test_traefik_38_options.py	/save	v1 answers 500, Go says why
+s330	c516	3890 test_traefik_38_options.py	/save	v1 answers 500, Go says why
+s4	c3	0014 test_agent_config_templates.py	/api/routes/dynamic.yml::last/toggle	v1 answers 500, Go says why
+s5	c2	0016 test_agent_config_templates.py	/api/routes/plain.yml::plain/toggle	v1 answers 500, Go says why
+s6	c2	0022 test_agent_config_templates.py	/save	v1 answers 500, Go says why
+s77	c1	1971 test_delete_transport_cleanup.py	/delete/app1	layout of the file, same values
+s79	c1	1975 test_delete_twin_routes.py	/api/routes/dynamic.yml::twin/toggle	v1 answers 500, Go says why
+s79	c1	1978 test_delete_twin_routes.py	/delete/dynamic.yml::twin	v1 answers 500, Go says why
+s79	c1	1980 test_delete_twin_routes.py	/delete/dynamic.yml::twin	v1 answers 500, Go says why
+s79	c1	1981 test_delete_twin_routes.py	/delete/dynamic.yml::twin	v1 answers 500, Go says why
+s79	c1	1982 test_delete_twin_routes.py	/delete/dynamic.yml::twin	v1 answers 500, Go says why
+s79	c1	1983 test_delete_twin_routes.py	/delete/dynamic.yml::twin	v1 answers 500, Go says why
+s80	c1	1976 test_delete_twin_routes.py	/api/routes/dynamic.yml::twin/toggle	v1 answers 500, Go says why
+s80	c1	1979 test_delete_twin_routes.py	/delete/dynamic.yml::twin	v1 answers 500, Go says why
+s81	c1	1977 test_delete_twin_routes.py	/api/routes/dynamic.yml::twin/toggle	v1 answers 500, Go says why
+s81	c1	1984 test_delete_twin_routes.py	/delete/dynamic.yml::twin	v1 answers 500, Go says why
+s82	c150	2095 test_disabled_route_config.py	/save	v1 answers 500, Go says why
+s82	c154	2100 test_disabled_route_config.py	/save	v1 answers 500, Go says why
+s82	c162	2102 test_disabled_route_config.py	/save	v1 answers 500, Go says why
+s82	c163	2104 test_disabled_route_config.py	/save	v1 answers 500, Go says why
+s82	c164	2106 test_disabled_route_config.py	/save	v1 answers 500, Go says why
+s83	c150	2096 test_disabled_route_config.py	/save	v1 answers 500, Go says why
+s84	c150	2097 test_disabled_route_config.py	/save	v1 answers 500, Go says why
+s85	c150	2098 test_disabled_route_config.py	/save	v1 answers 500, Go says why
+s87	c150	2058 test_disabled_route_config.py	/api/routes/dynamic.yml::web/toggle	v1 answers 500, Go says why
+s88	c150	2055 test_disabled_route_config.py	/api/routes/dynamic.yml::db/toggle	v1 answers 500, Go says why
+s89	c150	2057 test_disabled_route_config.py	/api/routes/dynamic.yml::mail/toggle	v1 answers 500, Go says why
+s90	c150	2056 test_disabled_route_config.py	/api/routes/dynamic.yml::dns/toggle	v1 answers 500, Go says why
+s91	c154	2059 test_disabled_route_config.py	/api/routes/dynamic.yml::web/toggle	v1 answers 500, Go says why
+s93	c155	2109 test_disabled_route_config.py	/save	v1 answers 500, Go says why
+s94	c155	2060 test_disabled_route_config.py	/api/routes/dynamic.yml::web/toggle	v1 answers 500, Go says why
+s95	c155	2110 test_disabled_route_config.py	/save	v1 answers 500, Go says why
+s96	c168	2090 test_disabled_route_config.py	/api/routes/web/toggle	v1 answers 500, Go says why

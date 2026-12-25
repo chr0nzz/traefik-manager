@@ -1,63 +1,41 @@
-const CACHE_NAME = 'traefik-manager-v1.17.1';
+const CACHE_NAME = 'traefik-manager-v2.0.0-beta.1';
 
-const STATIC_ASSETS = [];
+const HOME = new URL(self.registration.scope).pathname;
 
-self.addEventListener('install', event => {
-    self.skipWaiting();
-    event.waitUntil(
-        caches.open(CACHE_NAME).then(cache => {
-            return Promise.allSettled(
-                STATIC_ASSETS.map(url => cache.add(url).catch(() => {}))
-            );
-        })
-    );
-});
+function isStaticFile(request) {
+    const url = new URL(request.url);
+    return request.method === 'GET' && url.origin === self.location.origin && url.pathname.startsWith(HOME);
+}
+
+async function keepOnlyStaticFiles() {
+    const names = await caches.keys();
+    await Promise.all(names.filter(name => name !== CACHE_NAME).map(name => caches.delete(name)));
+    const cache = await caches.open(CACHE_NAME);
+    const stored = await cache.keys();
+    await Promise.all(stored.filter(request => !isStaticFile(request)).map(request => cache.delete(request)));
+}
+
+async function networkFirst(request) {
+    try {
+        const response = await fetch(request);
+        if (response.status === 200 && !response.redirected) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
+        }
+        return response;
+    } catch (e) {
+        const stored = await caches.match(request);
+        if (stored) return stored;
+        throw e;
+    }
+}
+
+self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('activate', event => {
-    event.waitUntil(
-        caches.keys().then(keys =>
-            Promise.all(
-                keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
-            )
-        ).then(() => self.clients.claim())
-    );
+    event.waitUntil(keepOnlyStaticFiles().then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', event => {
-    const url = new URL(event.request.url);
-
-    if (url.pathname.startsWith('/api/') ||
-        url.pathname.startsWith('/save') ||
-        url.pathname.startsWith('/delete') ||
-        event.request.method !== 'GET') {
-        return event.respondWith(fetch(event.request));
-    }
-
-    if (url.hostname !== self.location.hostname) {
-        event.respondWith(
-            caches.match(event.request).then(cached => {
-                if (cached) return cached;
-                return fetch(event.request).then(response => {
-                    if (response.ok) {
-                        const clone = response.clone();
-                        caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-                    }
-                    return response;
-                }).catch(() => cached);
-            })
-        );
-        return;
-    }
-
-    event.respondWith(
-        fetch(event.request)
-            .then(response => {
-                if (response.ok) {
-                    const clone = response.clone();
-                    caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-                }
-                return response;
-            })
-            .catch(() => caches.match(event.request))
-    );
+    if (isStaticFile(event.request)) event.respondWith(networkFirst(event.request));
 });

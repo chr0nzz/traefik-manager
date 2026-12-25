@@ -1,0 +1,1403 @@
+{
+ "a folder of stores": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "certs": [
+      {
+       "main": "a.example.test",
+       "not_after": "2035-01-01T00:00:00Z",
+       "resolver": "letsencrypt",
+       "sans": [
+        "www.a.example.test"
+       ],
+       "source": "a.json"
+      },
+      {
+       "main": "b.example.test",
+       "not_after": "2035-01-01T00:00:00Z",
+       "resolver": "letsencrypt",
+       "sans": [
+        "www.b.example.test"
+       ],
+       "source": "b.json"
+      }
+     ]
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "available": false,
+     "paths": [
+      "<D>/acme/a.json",
+      "<D>/acme/b.json"
+     ],
+     "reason": "no RESTART_METHOD is configured on this agent, and Traefik only reads acme.json at startup",
+     "reason_code": "acme_needs_restart",
+     "restart_method": "",
+     "writable": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "a list": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "certs": [],
+     "error": "failed to parse acme.json"
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "available": true,
+     "paths": [
+      "<D>/acme/acme.json"
+     ],
+     "reason": "",
+     "reason_code": "",
+     "restart_method": "poison-pill",
+     "writable": true
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "acme.json is not valid JSON, nothing was changed: json: cannot unmarshal array into Go value of type map[string]jsontext.Value",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "a store named twice": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "certs": [
+      {
+       "main": "app.example.test",
+       "not_after": "2035-01-01T00:00:00Z",
+       "resolver": "letsencrypt",
+       "sans": [
+        "www.app.example.test"
+       ],
+       "source": "acme.json"
+      },
+      {
+       "main": "other.example.test",
+       "not_after": "2035-01-01T00:00:00Z",
+       "resolver": "letsencrypt",
+       "sans": [
+        "www.other.example.test"
+       ],
+       "source": "acme.json"
+      }
+     ]
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "an empty folder": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "certs": [],
+     "code": "acme_path_missing",
+     "error": "ACME_JSON_PATH not configured"
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "available": false,
+     "paths": [],
+     "reason": "ACME_JSON_PATH is not set on this agent",
+     "reason_code": "acme_path_missing",
+     "restart_method": "",
+     "writable": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "broken JSON": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "certs": [],
+     "error": "failed to parse acme.json"
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "available": true,
+     "paths": [
+      "<D>/acme/acme.json"
+     ],
+     "reason": "",
+     "reason_code": "",
+     "restart_method": "poison-pill",
+     "writable": true
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "acme.json is not valid JSON, nothing was changed: unexpected end of JSON input",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "delete": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "available": true,
+     "paths": [
+      "<D>/acme/acme.json"
+     ],
+     "reason": "",
+     "reason_code": "",
+     "restart_method": "proxy",
+     "writable": true
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "backup": "acme.json.<time 1>.bak",
+     "ok": true,
+     "removed": 1,
+     "restarted": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "certs": [
+      {
+       "main": "other.example.test",
+       "not_after": "2035-01-01T00:00:00Z",
+       "resolver": "letsencrypt",
+       "sans": [
+        "www.other.example.test"
+       ],
+       "source": "acme.json"
+      }
+     ]
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "no_matching_cert",
+     "error": "no matching certificate was found",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "acme/acme.json": "0600 {\n  \"letsencrypt\": {\n    \"Account\": {\n      \"Email\": \"someone@example.test\",\n      \"PrivateKey\": \"bWFkZSB1cA==\"\n    },\n    \"Certificates\": [\n      {\n        \"domain\": {\n          \"main\": \"other.example.test\",\n          \"sans\": [\n            \"www.other.example.test\"\n          ]\n        },\n        \"certificate\": \"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\n        \"key\": \"bWFkZSB1cA==\",\n        \"Store\": \"default\"\n      }\n    ]\n  }\n}",
+   "backups": "folder 0755",
+   "backups/backups": "folder 0750",
+   "backups/backups/acme.json.<time 1>.bak": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"app.example.test\",\"sans\":[\"www.app.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"},{\"domain\":{\"main\":\"other.example.test\",\"sans\":[\"www.other.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}"
+  }
+ },
+ "delete from two stores": {
+  "steps": [
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "backup": "two-acme.json.<time 1>.bak",
+     "ok": true,
+     "removed": 3,
+     "restarted": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0750",
+   "backups/backups/one-acme.json.<time 1>.bak": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"app.example.test\",\"sans\":[\"www.app.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}",
+   "backups/backups/two-acme.json.<time 1>.bak": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"app.example.test\",\"sans\":[\"www.app.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"},{\"domain\":{\"main\":\"b.example.test\",\"sans\":[\"www.b.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}",
+   "one/acme.json": "0600 {\n  \"letsencrypt\": {\n    \"Account\": {\n      \"Email\": \"someone@example.test\",\n      \"PrivateKey\": \"bWFkZSB1cA==\"\n    },\n    \"Certificates\": []\n  }\n}",
+   "tmp/signal": "0644 restart",
+   "two/acme.json": "0600 {\n  \"letsencrypt\": {\n    \"Account\": {\n      \"Email\": \"someone@example.test\",\n      \"PrivateKey\": \"bWFkZSB1cA==\"\n    },\n    \"Certificates\": []\n  }\n}"
+  }
+ },
+ "delete over the restart limit": {
+  "steps": [
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "no_matching_cert",
+     "error": "no matching certificate was found",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "backup": "acme.json.<time 1>.bak",
+     "ok": true,
+     "removed": 1,
+     "restarted": true
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 429,
+    "header": {
+     "Content-Type": "application/json",
+     "Retry-After": "<seconds>"
+    },
+    "json": {
+     "code": "restart_rate_limited",
+     "error": "Traefik was restarted several times in a row. Try again in <seconds> s.",
+     "ok": false,
+     "params": {
+      "seconds": "<seconds>"
+     }
+    }
+   }
+  ],
+  "files": {
+   "acme/acme.json": "0600 {\n  \"letsencrypt\": {\n    \"Account\": {\n      \"Email\": \"someone@example.test\",\n      \"PrivateKey\": \"bWFkZSB1cA==\"\n    },\n    \"Certificates\": [\n      {\n        \"domain\": {\n          \"main\": \"other.example.test\",\n          \"sans\": [\n            \"www.other.example.test\"\n          ]\n        },\n        \"certificate\": \"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\n        \"key\": \"bWFkZSB1cA==\",\n        \"Store\": \"default\"\n      }\n    ]\n  }\n}",
+   "backups": "folder 0755",
+   "backups/backups": "folder 0750",
+   "backups/backups/acme.json.<time 1>.bak": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"app.example.test\",\"sans\":[\"www.app.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"},{\"domain\":{\"main\":\"other.example.test\",\"sans\":[\"www.other.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}",
+   "tmp/signal": "0644 restart"
+  }
+ },
+ "delete through a link": {
+  "steps": [
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "backup": "acme.json.<time 1>.bak",
+     "ok": true,
+     "removed": 1,
+     "restarted": true
+    }
+   }
+  ],
+  "files": {
+   "acme/real.json": "0600 {\n  \"letsencrypt\": {\n    \"Account\": {\n      \"Email\": \"someone@example.test\",\n      \"PrivateKey\": \"bWFkZSB1cA==\"\n    },\n    \"Certificates\": []\n  }\n}",
+   "backups": "folder 0755",
+   "backups/backups": "folder 0750",
+   "backups/backups/acme.json.<time 1>.bak": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"app.example.test\",\"sans\":[\"www.app.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}",
+   "tmp/signal": "0644 restart"
+  }
+ },
+ "delete what is not there": {
+  "steps": [
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "no_matching_cert",
+     "error": "no matching certificate was found",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "no_matching_cert",
+     "error": "no matching certificate was found",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "no_matching_cert",
+     "error": "no matching certificate was found",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "delete when Docker is down": {
+  "steps": [
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "backup": "acme.json.<time 1>.bak",
+     "ok": true,
+     "removed": 1,
+     "restarted": false
+    }
+   }
+  ],
+  "files": {
+   "acme/acme.json": "0600 {\n  \"letsencrypt\": {\n    \"Account\": {\n      \"Email\": \"someone@example.test\",\n      \"PrivateKey\": \"bWFkZSB1cA==\"\n    },\n    \"Certificates\": [\n      {\n        \"domain\": {\n          \"main\": \"other.example.test\",\n          \"sans\": [\n            \"www.other.example.test\"\n          ]\n        },\n        \"certificate\": \"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\n        \"key\": \"bWFkZSB1cA==\",\n        \"Store\": \"default\"\n      }\n    ]\n  }\n}",
+   "backups": "folder 0755",
+   "backups/backups": "folder 0750",
+   "backups/backups/acme.json.<time 1>.bak": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"app.example.test\",\"sans\":[\"www.app.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"},{\"domain\":{\"main\":\"other.example.test\",\"sans\":[\"www.other.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}"
+  },
+  "events": [
+   "restart: Traefik restart after a certificate change failed: cannot reach the Docker API: Get \"http://127.0.0.1:1/containers/tm-corpus-no-such-container/json\": dial tcp 127.0.0.1:1: connect: connection refused"
+  ]
+ },
+ "delete when the restart fails": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "backup": "acme.json.<time 1>.bak",
+     "ok": true,
+     "removed": 1,
+     "restarted": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "configured": false,
+     "path": "",
+     "proxy_too_open": false,
+     "restart_error": "docker API returned 500 Internal Server Error",
+     "restart_method": "proxy",
+     "traefik_container": "tm-corpus-no-such-container",
+     "up": false
+    }
+   }
+  ],
+  "files": {
+   "acme/acme.json": "0600 {\n  \"letsencrypt\": {\n    \"Account\": {\n      \"Email\": \"someone@example.test\",\n      \"PrivateKey\": \"bWFkZSB1cA==\"\n    },\n    \"Certificates\": [\n      {\n        \"domain\": {\n          \"main\": \"other.example.test\",\n          \"sans\": [\n            \"www.other.example.test\"\n          ]\n        },\n        \"certificate\": \"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\n        \"key\": \"bWFkZSB1cA==\",\n        \"Store\": \"default\"\n      }\n    ]\n  }\n}",
+   "backups": "folder 0755",
+   "backups/backups": "folder 0750",
+   "backups/backups/acme.json.<time 1>.bak": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"app.example.test\",\"sans\":[\"www.app.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"},{\"domain\":{\"main\":\"other.example.test\",\"sans\":[\"www.other.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}"
+  },
+  "events": [
+   "restart: Traefik restart after a certificate change failed: docker API returned 500 Internal Server Error"
+  ]
+ },
+ "delete with a signal file": {
+  "steps": [
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "backup": "acme.json.<time 1>.bak",
+     "ok": true,
+     "removed": 1,
+     "restarted": true
+    }
+   }
+  ],
+  "files": {
+   "acme/acme.json": "0600 {\n  \"letsencrypt\": {\n    \"Account\": {\n      \"Email\": \"someone@example.test\",\n      \"PrivateKey\": \"bWFkZSB1cA==\"\n    },\n    \"Certificates\": [\n      {\n        \"domain\": {\n          \"main\": \"other.example.test\",\n          \"sans\": [\n            \"www.other.example.test\"\n          ]\n        },\n        \"certificate\": \"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\n        \"key\": \"bWFkZSB1cA==\",\n        \"Store\": \"default\"\n      }\n    ]\n  }\n}",
+   "backups": "folder 0755",
+   "backups/backups": "folder 0750",
+   "backups/backups/acme.json.<time 1>.bak": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"app.example.test\",\"sans\":[\"www.app.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"},{\"domain\":{\"main\":\"other.example.test\",\"sans\":[\"www.other.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}",
+   "tmp/signal": "0644 restart"
+  }
+ },
+ "delete with a signal file that is not set": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "available": true,
+     "paths": [
+      "<D>/acme/acme.json"
+     ],
+     "reason": "",
+     "reason_code": "",
+     "restart_method": "poison-pill",
+     "writable": true
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "backup": "acme.json.<time 1>.bak",
+     "ok": true,
+     "removed": 1,
+     "restarted": false
+    }
+   }
+  ],
+  "files": {
+   "acme/acme.json": "0600 {\n  \"letsencrypt\": {\n    \"Account\": {\n      \"Email\": \"someone@example.test\",\n      \"PrivateKey\": \"bWFkZSB1cA==\"\n    },\n    \"Certificates\": [\n      {\n        \"domain\": {\n          \"main\": \"other.example.test\",\n          \"sans\": [\n            \"www.other.example.test\"\n          ]\n        },\n        \"certificate\": \"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\n        \"key\": \"bWFkZSB1cA==\",\n        \"Store\": \"default\"\n      }\n    ]\n  }\n}",
+   "backups": "folder 0755",
+   "backups/backups": "folder 0750",
+   "backups/backups/acme.json.<time 1>.bak": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"app.example.test\",\"sans\":[\"www.app.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"},{\"domain\":{\"main\":\"other.example.test\",\"sans\":[\"www.other.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}"
+  }
+ },
+ "delete with nothing chosen": {
+  "steps": [
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "nothing_selected",
+     "error": "nothing was selected",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "nothing_selected",
+     "error": "nothing was selected",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "nothing_selected",
+     "error": "nothing was selected",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "nothing_selected",
+     "error": "nothing was selected",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "delete with one broken store": {
+  "steps": [
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "b.json is not valid JSON, nothing was changed: unexpected end of JSON input",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "delete without a backup": {
+  "steps": [
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "mkdir <D>/backups/backups: not a directory",
+     "ok": false
+    }
+   }
+  ]
+ },
+ "delete without a restart method": {
+  "steps": [
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 403,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "acme_needs_restart",
+     "error": "no RESTART_METHOD is configured on this agent, and Traefik only reads acme.json at startup",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "empty": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "certs": []
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "available": true,
+     "paths": [
+      "<D>/acme/acme.json"
+     ],
+     "reason": "",
+     "reason_code": "",
+     "restart_method": "poison-pill",
+     "writable": true
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "no_matching_cert",
+     "error": "no matching certificate was found",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "missing": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "certs": [],
+     "error": "acme.json not found at <D>/acme/acme.json"
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "available": false,
+     "paths": [],
+     "reason": "acme.json is mounted read only on this agent",
+     "reason_code": "acme_read_only",
+     "restart_method": "poison-pill",
+     "writable": false
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 403,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "read_only_not_changed",
+     "error": "acme.json is mounted read only on this agent, nothing was changed",
+     "ok": false,
+     "params": {
+      "file": "acme.json"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "not set": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "certs": [],
+     "code": "acme_path_missing",
+     "error": "ACME_JSON_PATH not configured"
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "available": false,
+     "paths": [],
+     "reason": "ACME_JSON_PATH is not set on this agent",
+     "reason_code": "acme_path_missing",
+     "restart_method": "",
+     "writable": false
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 403,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "acme_path_missing",
+     "error": "ACME_JSON_PATH is not set on this agent",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "null": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "certs": []
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "available": true,
+     "paths": [
+      "<D>/acme/acme.json"
+     ],
+     "reason": "",
+     "reason_code": "",
+     "restart_method": "poison-pill",
+     "writable": true
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "no_matching_cert",
+     "error": "no matching certificate was found",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "odd entries": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "certs": [
+      {
+       "main": "",
+       "not_after": null,
+       "resolver": "letsencrypt",
+       "sans": [],
+       "source": "acme.json"
+      },
+      {
+       "main": "",
+       "not_after": null,
+       "resolver": "letsencrypt",
+       "sans": [],
+       "source": "acme.json"
+      },
+      {
+       "main": "",
+       "not_after": null,
+       "resolver": "letsencrypt",
+       "sans": [],
+       "source": "acme.json"
+      },
+      {
+       "main": "app.example.test",
+       "not_after": null,
+       "resolver": "letsencrypt",
+       "sans": [
+        "z"
+       ],
+       "source": "acme.json"
+      }
+     ]
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "available": true,
+     "paths": [
+      "<D>/acme/acme.json"
+     ],
+     "reason": "",
+     "reason_code": "",
+     "restart_method": "poison-pill",
+     "writable": true
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "backup": "acme.json.<time 1>.bak",
+     "ok": true,
+     "removed": 1,
+     "restarted": true
+    }
+   }
+  ],
+  "files": {
+   "acme/acme.json": "0600 {\n  \"empty\": {\n    \"Certificates\": []\n  },\n  \"letsencrypt\": {\n    \"Certificates\": [\n      5,\n      null,\n      {},\n      {\n        \"domain\": \"x\"\n      },\n      {\n        \"domain\": {\n          \"main\": 7,\n          \"sans\": \"y\"\n        }\n      }\n    ]\n  },\n  \"list\": [],\n  \"none\": null,\n  \"text\": \"x\"\n}",
+   "backups": "folder 0755",
+   "backups/backups": "folder 0750",
+   "backups/backups/acme.json.<time 1>.bak": "0600 {\"letsencrypt\":{\"Certificates\":[5,null,{},{\"domain\":\"x\"},{\"domain\":{\"main\":7,\"sans\":\"y\"}},{\"domain\":{\"main\":\"app.example.test\",\"sans\":[1,\"z\",null]},\"certificate\":\"%%%\"}]},\"none\":null,\"text\":\"x\",\"empty\":{\"Certificates\":null},\"list\":[]}",
+   "tmp/signal": "0644 restart"
+  }
+ },
+ "one good and one missing": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "certs": [
+      {
+       "main": "app.example.test",
+       "not_after": "2035-01-01T00:00:00Z",
+       "resolver": "letsencrypt",
+       "sans": [
+        "www.app.example.test"
+       ],
+       "source": "acme.json"
+      },
+      {
+       "main": "other.example.test",
+       "not_after": "2035-01-01T00:00:00Z",
+       "resolver": "letsencrypt",
+       "sans": [
+        "www.other.example.test"
+       ],
+       "source": "acme.json"
+      }
+     ]
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "available": false,
+     "paths": [
+      "<D>/acme/acme.json"
+     ],
+     "reason": "acme.json is mounted read only on this agent",
+     "reason_code": "acme_read_only",
+     "restart_method": "",
+     "writable": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "only commas": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "certs": [],
+     "code": "acme_path_missing",
+     "error": "ACME_JSON_PATH not configured"
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "available": false,
+     "paths": [],
+     "reason": "ACME_JSON_PATH is not set on this agent",
+     "reason_code": "acme_path_missing",
+     "restart_method": "",
+     "writable": false
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 403,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "acme_path_missing",
+     "error": "ACME_JSON_PATH is not set on this agent",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "only spaces": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "certs": []
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "available": true,
+     "paths": [
+      "<D>/acme/acme.json"
+     ],
+     "reason": "",
+     "reason_code": "",
+     "restart_method": "poison-pill",
+     "writable": true
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "no_matching_cert",
+     "error": "no matching certificate was found",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "read": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "certs": [
+      {
+       "main": "app.example.test",
+       "not_after": "2035-01-01T00:00:00Z",
+       "resolver": "letsencrypt",
+       "sans": [
+        "www.app.example.test"
+       ],
+       "source": "acme.json"
+      },
+      {
+       "main": "other.example.test",
+       "not_after": "2035-01-01T00:00:00Z",
+       "resolver": "letsencrypt",
+       "sans": [
+        "www.other.example.test"
+       ],
+       "source": "acme.json"
+      }
+     ]
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "available": false,
+     "paths": [
+      "<D>/acme/acme.json"
+     ],
+     "reason": "no RESTART_METHOD is configured on this agent, and Traefik only reads acme.json at startup",
+     "reason_code": "acme_needs_restart",
+     "restart_method": "",
+     "writable": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "read-only": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "certs": [
+      {
+       "main": "app.example.test",
+       "not_after": "2035-01-01T00:00:00Z",
+       "resolver": "letsencrypt",
+       "sans": [
+        "www.app.example.test"
+       ],
+       "source": "acme.json"
+      }
+     ]
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "available": false,
+     "paths": [],
+     "reason": "acme.json is mounted read only on this agent",
+     "reason_code": "acme_read_only",
+     "restart_method": "poison-pill",
+     "writable": false
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 403,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "read_only_not_changed",
+     "error": "acme.json is mounted read only on this agent, nothing was changed",
+     "ok": false,
+     "params": {
+      "file": "acme.json"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "several resolvers": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "certs": [
+      {
+       "main": "a.example.test",
+       "not_after": null,
+       "resolver": "a",
+       "sans": [],
+       "source": "acme.json"
+      },
+      {
+       "main": "app.example.test",
+       "not_after": null,
+       "resolver": "letsencrypt",
+       "sans": [],
+       "source": "acme.json"
+      },
+      {
+       "main": "app.example.test",
+       "not_after": null,
+       "resolver": "letsencrypt",
+       "sans": [],
+       "source": "acme.json"
+      },
+      {
+       "main": "b.example.test",
+       "not_after": null,
+       "resolver": "b",
+       "sans": [],
+       "source": "acme.json"
+      }
+     ]
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "available": true,
+     "paths": [
+      "<D>/acme/acme.json"
+     ],
+     "reason": "",
+     "reason_code": "",
+     "restart_method": "poison-pill",
+     "writable": true
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "backup": "acme.json.<time 1>.bak",
+     "ok": true,
+     "removed": 2,
+     "restarted": true
+    }
+   }
+  ],
+  "files": {
+   "acme/acme.json": "0600 {\n  \"a\": {\n    \"Certificates\": [\n      {\n        \"domain\": {\n          \"main\": \"a.example.test\"\n        }\n      }\n    ]\n  },\n  \"b\": {\n    \"Certificates\": [\n      {\n        \"domain\": {\n          \"main\": \"b.example.test\"\n        }\n      }\n    ]\n  },\n  \"letsencrypt\": {\n    \"Account\": {\n      \"Registration\": {\n        \"body\": {\n          \"n\": 12345678901234567890\n        }\n      }\n    },\n    \"Certificates\": []\n  }\n}",
+   "backups": "folder 0755",
+   "backups/backups": "folder 0750",
+   "backups/backups/acme.json.<time 1>.bak": "0600 {\"b\":{\"Certificates\":[{\"domain\":{\"main\":\"b.example.test\"}}]},\"a\":{\"Certificates\":[{\"domain\":{\"main\":\"a.example.test\"}}]},\"letsencrypt\":{\"Account\":{\"Registration\":{\"body\":{\"n\":12345678901234567890}}},\"Certificates\":[{\"domain\":{\"main\":\"app.example.test\"}},{\"domain\":{\"main\":\"app.example.test\"}}]}}",
+   "tmp/signal": "0644 restart"
+  }
+ },
+ "small letters": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "certs": [
+      {
+       "main": "app.example.test",
+       "not_after": null,
+       "resolver": "le",
+       "sans": [],
+       "source": "acme.json"
+      },
+      {
+       "main": "app.example.test",
+       "not_after": null,
+       "resolver": "letsencrypt",
+       "sans": [],
+       "source": "acme.json"
+      }
+     ]
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "available": true,
+     "paths": [
+      "<D>/acme/acme.json"
+     ],
+     "reason": "",
+     "reason_code": "",
+     "restart_method": "poison-pill",
+     "writable": true
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "backup": "acme.json.<time 1>.bak",
+     "ok": true,
+     "removed": 1,
+     "restarted": true
+    }
+   }
+  ],
+  "files": {
+   "acme/acme.json": "0600 {\n  \"le\": {\n    \"certificates\": [\n      {\n        \"domain\": {\n          \"main\": \"app.example.test\"\n        }\n      }\n    ]\n  },\n  \"letsencrypt\": {\n    \"certificates\": []\n  }\n}",
+   "backups": "folder 0755",
+   "backups/backups": "folder 0750",
+   "backups/backups/acme.json.<time 1>.bak": "0600 {\"le\":{\"certificates\":[{\"domain\":{\"main\":\"app.example.test\"}}]},\"letsencrypt\":{\"certificates\":[{\"domain\":{\"main\":\"app.example.test\"},\"certificate\":\"bm90IGEgY2VydA==\"}]}}",
+   "tmp/signal": "0644 restart"
+  }
+ },
+ "unreadable": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "certs": [],
+     "error": "Permission denied reading <D>/acme/acme.json. Run the agent as the user that owns it, do not chmod it."
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "available": true,
+     "paths": [
+      "<D>/acme/acme.json"
+     ],
+     "reason": "",
+     "reason_code": "",
+     "restart_method": "poison-pill",
+     "writable": true
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "error": "could not read acme.json: open <D>/acme/acme.json: permission denied",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ }
+}

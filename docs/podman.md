@@ -150,10 +150,20 @@ For system-level (root) units, drop `--user` from the systemctl commands.
 
 ---
 
+## Updating
+
+```bash
+podman compose pull && podman compose up -d
+```
+
+With Quadlet: `podman pull ghcr.io/chr0nzz/traefik-manager:latest`, then restart the unit. The tags are the ones of [Docker](docker.md#updating). From version 1 there are no steps, see [From v1 to v2](upgrade-v2.md).
+
+---
+
 ## Password reset
 
 ```bash
-podman exec -it traefik-manager flask reset-password --prompt
+podman exec -it traefik-manager traefik-manager reset-password --prompt
 ```
 
 Asks for the new password twice, hidden, and sets it. Drop `--prompt` to get a random temporary password and a forced change at next login instead. Two-factor authentication is preserved - add `--disable-otp` if you have also lost your TOTP app. Other recovery methods: [Reset Password](reset-password.md).

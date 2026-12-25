@@ -1,0 +1,1 @@
+{"content": "entryPoints:\n  websecure:\n    address: :443\ncertificatesResolvers:\n  agentle:\n    acme:\n      email: admin@example.com\n  staticonly:\n    acme:\n      email: admin@example.com\n", "path": "/etc/traefik/traefik.yml"}

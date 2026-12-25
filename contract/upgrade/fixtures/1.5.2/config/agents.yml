@@ -1,0 +1,27 @@
+agents:
+  - id: cfc06abc-9bdc-4daa-8f3a-37259502b0e1
+    name: remote
+    url: http://10.0.0.50:8090
+    api_key: gAAAAABrJp6tJNaj_APL0Y2wrmHNwDzMmNJZr8EAc_s96uOBG6pnIHrvxZBfLby4IlHK3DzzSHo6AWXI6MT8RsOJNPWiwyAHQy83G7BW-65tKfxbWc1vHAQZExfTH6eSmFRZ29_U58OC
+    created_at: '2026-12-19T15:11:41.333887+00:00'
+    traefik_api_url: http://traefik:8080
+    config_path: /app/config
+    static_config_path: ''
+    acme_json_path: ''
+    access_log_path: ''
+    plugins_dir: ''
+    restart_method: ''
+    traefik_container: traefik
+    docker_host: ''
+    signal_file_path: ''
+    crowdsec_lapi_url: ''
+    crowdsec_api_key: ''
+    crowdsec_machine_id: ''
+    crowdsec_machine_password: ''
+    git_backup_enabled: false
+    git_backup_repo: ''
+    git_backup_branch: main
+    git_backup_username: ''
+    git_backup_token: ''
+    git_backup_auto_push: true
+    git_backup_commit_message: 'traefik-manager: {action} at {timestamp}'

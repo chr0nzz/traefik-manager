@@ -1,0 +1,108 @@
+{
+  "version": "1.15.9",
+  "image": "ghcr.io/chr0nzz/traefik-manager:1.15.9",
+  "password": "Fixture-pass-123",
+  "otp_secret": "LR2BYY6BGSHR5GEASVHHLTK6Z5HCZEAZ",
+  "steps": [
+    {
+      "step": "login temp password",
+      "status": 302,
+      "body": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/setup\">/setup</a>. If not, click the link.\n"
+    },
+    {
+      "step": "setup",
+      "status": 302,
+      "body": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/force-change-password\">/force-change-password</a>. If not, click the link.\n"
+    },
+    {
+      "step": "forced change",
+      "status": 302,
+      "body": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/\">/</a>. If not, click the link.\n"
+    },
+    {
+      "step": "login",
+      "status": 302,
+      "body": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/\">/</a>. If not, click the link.\n"
+    },
+    {
+      "step": "route http",
+      "status": 200,
+      "body": "{\"message\":\"Route web created\",\"ok\":true}\n"
+    },
+    {
+      "step": "route http second",
+      "status": 200,
+      "body": "{\"message\":\"Route app created\",\"ok\":true}\n"
+    },
+    {
+      "step": "route tcp",
+      "status": 200,
+      "body": "{\"message\":\"Route db created\",\"ok\":true}\n"
+    },
+    {
+      "step": "middleware headers",
+      "status": 200,
+      "body": "{\"message\":\"Middleware secure-headers created\",\"ok\":true}\n"
+    },
+    {
+      "step": "middleware basic auth",
+      "status": 200,
+      "body": "{\"message\":\"Middleware admin-auth created\",\"ok\":true}\n"
+    },
+    {
+      "step": "route edit with middleware",
+      "status": 200,
+      "body": "{\"message\":\"Route web updated\",\"ok\":true}\n"
+    },
+    {
+      "step": "toggle app off",
+      "status": 200,
+      "body": "{\"ok\":true}\n"
+    },
+    {
+      "step": "api key",
+      "status": 200,
+      "body": "{\"key\":\"73Uu7RLc-njViOOMGye_gmX6x3L_wDQFRehZmJrNkT4\",\"ok\":true}\n"
+    },
+    {
+      "step": "dashboard config",
+      "status": 200,
+      "body": "{\"ok\":true}\n"
+    },
+    {
+      "step": "middleware template",
+      "status": 200,
+      "body": "{\"ok\":true,\"template\":{\"id\":\"a1b678ae-e89b-47f2-aaf9-5d76f40ed265\",\"name\":\"Fixture headers\",\"yaml\":\"headers:\\n  frameDeny: true\"}}\n"
+    },
+    {
+      "step": "agent",
+      "status": 200,
+      "body": "{\"agent\":{\"access_log_path\":\"\",\"acme_json_path\":\"\",\"api_key\":\"***\",\"api_key_raw\":\"TZT62_C5NVE_n6_wAABAFt0zKTPn1HNVQEFO620y4-4\",\"backup_keep_count\":\"\",\"cert_resolver\":\"\",\"config_path\":\"/app/config\",\"created_at\":\"2026-12-19T15:13:33.079071+00:00\",\"crowdsec_api_key\":\"\",\"crowdsec_ca_cert\":\"\",\"crowdsec_c"
+    },
+    {
+      "step": "notification channel",
+      "status": 200,
+      "body": "{\"channel\":{\"break_through\":false,\"categories\":[\"config\",\"backup\",\"security\",\"traefik\",\"certs\",\"crowdsec\",\"agent\",\"update\"],\"digest\":\"immediate\",\"enabled\":true,\"id\":\"ch_b4cd6e0e\",\"kind\":\"generic\",\"min_severity\":\"info\",\"name\":\"Hook\",\"password\":\"***\",\"quiet_hours\":\"\",\"token\":\"\",\"token2\":\"\",\"url\":\"http"
+    },
+    {
+      "step": "webhook settings",
+      "status": 200,
+      "body": "{\"settings\":{\"access_log_path\":\"\",\"acme_json_path\":\"\",\"admin_password_fp\":\"\",\"agent_api_rate_limit\":30,\"api_key_enabled\":true,\"api_keys\":[{\"created_at\":\"2026-12-19 15:13\",\"hash\":\"sha256:e8989747129dd4288be4405f9ce0178d992551ad2fb46bb3ab263a29ddb0965c\",\"name\":\"fixture\",\"preview\":\"73Uu7RLc...NkT4\"}],\""
+    },
+    {
+      "step": "otp setup",
+      "status": 200,
+      "body": "{\"secret\":\"LR2BYY6BGSHR5GEASVHHLTK6Z5HCZEAZ\",\"uri\":\"otpauth://totp/traefik-manager:Traefik%20Manager?secret=LR2BYY6BGSHR5GEASVHHLTK6Z5HCZEAZ&issuer=traefik-manager\"}\n"
+    },
+    {
+      "step": "otp enable",
+      "status": 200,
+      "body": "{\"success\":true}\n"
+    },
+    {
+      "step": "backup",
+      "status": 200,
+      "body": "{\"count\":1,\"names\":[\"dynamic.yml.20261219_151334.bak\"],\"success\":true}\n"
+    }
+  ]
+}

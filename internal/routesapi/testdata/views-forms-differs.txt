@@ -1,0 +1,103 @@
+s0@single	browser	ag-broken-delete	/delete/lone	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	ag-broken-delete-gone	/delete/nothere	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	ag-broken-edit	/save	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	ag-broken-mw-delete	/delete-middleware/unused	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	ag-broken-mw-delete-used	/delete-middleware/gzip	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	ag-broken-mw-edit	/save-middleware	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	ag-broken-mw-new	/save-middleware	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	ag-broken-new	/save	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	file-broken-delete	/delete/lone	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	file-broken-delete-file	/delete/lone	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	file-broken-delete-gone	/delete/nothere	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	file-broken-edit	/save	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	file-broken-mw-delete	/delete-middleware/unused	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	file-broken-mw-delete-force	/delete-middleware/unused	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	file-broken-mw-edit	/save-middleware	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	file-broken-mw-new	/save-middleware	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	file-broken-mw-rename	/save-middleware	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	file-broken-new	/save	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	file-empty-mw-delete	/delete-middleware/unused	a middleware that is not there is named
+s0@single	browser	file-empty-mw-delete-force	/delete-middleware/unused	a middleware that is not there is named
+s0@single	browser	file-list-mw-delete	/delete-middleware/unused	a middleware that is not there is named
+s0@single	browser	file-list-mw-delete-force	/delete-middleware/unused	a middleware that is not there is named
+s0@single	browser	file-twice-delete	/delete/lone	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	file-twice-delete-file	/delete/lone	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	file-twice-delete-gone	/delete/nothere	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	file-twice-edit	/save	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	file-twice-mw-delete	/delete-middleware/unused	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	file-twice-mw-delete-force	/delete-middleware/unused	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	file-twice-new	/save	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	mw-taken	/save-middleware	refused: a taken middleware name
+s0@single	browser	mw-taken-de	/de/save-middleware	refused: a taken middleware name
+s0@single	browser	mw-taken-lang	/save-middleware?lang=fr	refused: a taken middleware name
+s0@single	browser	mw-taken-query	/save-middleware?agent_id=a1	refused: a taken middleware name
+s0@single	empty-header	mw-taken	/save-middleware	refused: a taken middleware name
+s0@single	fetch	mw-taken	/save-middleware	refused: a taken middleware name
+s0@single	flashes	mw-taken	/save-middleware	refused: a taken middleware name
+s0@single	german	mw-taken	/save-middleware	refused: a taken middleware name
+s0@single	key	mw-taken	/save-middleware	refused: a taken middleware name
+s0@single	oidc	mw-taken	/save-middleware	refused: a taken middleware name
+s0@single	other-header	mw-taken	/save-middleware	refused: a taken middleware name
+s0@single	permanent	mw-taken	/save-middleware	refused: a taken middleware name
+s0@single	session	mw-taken	/save-middleware	refused: a taken middleware name
+s0@single	session-nocsrf	body-semicolon-mw-new	/save-middleware	refused: a file name that does not exist
+s0@single	upper-header	mw-taken	/save-middleware	refused: a taken middleware name
+s1@multi	browser	file-broken-delete	/delete/lone	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-broken-delete-file	/delete/lone	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-broken-delete-gone	/delete/nothere	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-broken-edit	/save	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-broken-mw-delete	/delete-middleware/unused	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-broken-mw-delete-force	/delete-middleware/unused	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-broken-mw-edit	/save-middleware	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-broken-mw-new	/save-middleware	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-broken-mw-rename	/save-middleware	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-broken-new	/save	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-empty-mw-delete	/delete-middleware/unused	a middleware that is not there is named
+s1@multi	browser	file-empty-mw-delete-force	/delete-middleware/unused	a middleware that is not there is named
+s1@multi	browser	file-list-mw-delete	/delete-middleware/unused	a middleware that is not there is named
+s1@multi	browser	file-list-mw-delete-force	/delete-middleware/unused	a middleware that is not there is named
+s1@multi	browser	file-other-broken-delete	/delete/lone	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-other-broken-delete-file	/delete/lone	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-other-broken-delete-gone	/delete/nothere	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-other-broken-edit	/save	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-other-broken-mw-delete	/delete-middleware/unused	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-other-broken-mw-delete-force	/delete-middleware/unused	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-other-broken-mw-rename	/save-middleware	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-other-broken-new	/save	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-twice-delete	/delete/lone	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-twice-delete-file	/delete/lone	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-twice-delete-gone	/delete/nothere	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-twice-edit	/save	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-twice-mw-delete	/delete-middleware/unused	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-twice-mw-delete-force	/delete-middleware/unused	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-twice-new	/save	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-broken-delete	/delete/lone	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-broken-delete-file	/delete/lone	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-broken-delete-gone	/delete/nothere	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-broken-edit	/save	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-broken-mw-delete	/delete-middleware/unused	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-broken-mw-delete-force	/delete-middleware/unused	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-broken-mw-rename	/save-middleware	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-broken-new	/save	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-empty-mw-delete	/delete-middleware/unused	a middleware that is not there is named
+s2@dir	browser	file-empty-mw-delete-force	/delete-middleware/unused	a middleware that is not there is named
+s2@dir	browser	file-list-mw-delete	/delete-middleware/unused	a middleware that is not there is named
+s2@dir	browser	file-list-mw-delete-force	/delete-middleware/unused	a middleware that is not there is named
+s2@dir	browser	file-other-broken-delete	/delete/lone	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-other-broken-delete-file	/delete/lone	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-other-broken-delete-gone	/delete/nothere	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-other-broken-edit	/save	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-other-broken-mw-delete	/delete-middleware/unused	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-other-broken-mw-delete-force	/delete-middleware/unused	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-other-broken-mw-edit	/save-middleware	the edit stays in the file that has the middleware
+s2@dir	browser	file-other-broken-mw-new	/save-middleware	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-other-broken-mw-rename	/save-middleware	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-other-broken-new	/save	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-twice-delete	/delete/lone	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-twice-delete-file	/delete/lone	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-twice-delete-gone	/delete/nothere	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-twice-edit	/save	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-twice-mw-delete	/delete-middleware/unused	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-twice-mw-delete-force	/delete-middleware/unused	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-twice-mw-rename	/save-middleware	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-twice-new	/save	the message names the file, the line and the reason, and no file is changed

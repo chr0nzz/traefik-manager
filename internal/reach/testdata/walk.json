@@ -1,0 +1,716 @@
+{
+"dns": {
+"idp.example.test": [
+"203.0.113.10"
+],
+"both.example.test": [
+"203.0.113.11",
+"2001:db8::11"
+],
+"meta.example.test": [
+"169.254.169.254"
+],
+"mixed.example.test": [
+"203.0.113.12",
+"169.254.1.1"
+],
+"six.example.test": [
+"2001:db8::12"
+],
+"loop6.example.test": [
+"::1"
+],
+"localhost": [
+"127.0.0.1",
+"::1"
+],
+"lan.example.test": [
+"10.0.0.5"
+],
+"multi.example.test": [
+"224.0.0.1"
+]
+},
+"ssrf": [
+[
+"https://idp.example.test/realm",
+true,
+false
+],
+[
+"http://idp.example.test:8080/x",
+true,
+false
+],
+[
+"https://both.example.test",
+true,
+false
+],
+[
+"https://meta.example.test/",
+false,
+false
+],
+[
+"https://mixed.example.test",
+false,
+false
+],
+[
+"https://six.example.test",
+true,
+false
+],
+[
+"https://loop6.example.test",
+false,
+false
+],
+[
+"http://localhost:5000",
+false,
+false
+],
+[
+"http://lan.example.test",
+true,
+false
+],
+[
+"http://multi.example.test",
+false,
+false
+],
+[
+"http://unknown.example.test",
+false,
+false
+],
+[
+"http://169.254.169.254/latest",
+false,
+false
+],
+[
+"http://127.0.0.1:8080",
+true,
+false
+],
+[
+"http://[::1]:8080",
+false,
+false
+],
+[
+"http://[2001:db8::1]/",
+true,
+false
+],
+[
+"http://0.0.0.0",
+false,
+false
+],
+[
+"http://240.0.0.1",
+false,
+false
+],
+[
+"http://10.0.0.1/a/b",
+true,
+false
+],
+[
+"https://IDP.example.test",
+true,
+true
+],
+[
+"http://0177.0.0.1",
+false,
+true
+],
+[
+"http://127.1",
+false,
+true
+],
+[
+"http://0x7f000001",
+false,
+true
+],
+[
+"http://idp.example.test%2f@169.254.169.254",
+false,
+true
+],
+[
+"http://user@idp.example.test",
+true,
+true
+],
+[
+"http://idp.example.test./",
+false,
+true
+],
+[
+"http://[::ffff:169.254.1.1]",
+false,
+true
+],
+[
+"http://[fe80::1%25eth0]",
+false,
+true
+],
+[
+"http://idp.example.test:0",
+true,
+true
+],
+[
+"http://idp.example.test:99999",
+true,
+true
+],
+[
+"http://idp.example.test/a b",
+true,
+true
+],
+[
+"http:///nohost",
+false,
+true
+],
+[
+"http://",
+false,
+true
+],
+[
+"ftp://idp.example.test",
+true,
+true
+],
+[
+"http://idp.example.test\\@169.254.169.254",
+false,
+true
+]
+],
+"joins": [
+[
+"https://idp.example.test/realm/.well-known/openid-configuration",
+"https://other.example.test/x",
+"https://other.example.test/x",
+false
+],
+[
+"https://idp.example.test/realm/.well-known/openid-configuration",
+"/abs/path",
+"https://idp.example.test/abs/path",
+false
+],
+[
+"https://idp.example.test/realm/.well-known/openid-configuration",
+"rel/path",
+"https://idp.example.test/realm/.well-known/rel/path",
+false
+],
+[
+"https://idp.example.test/realm/.well-known/openid-configuration",
+"../up",
+"https://idp.example.test/realm/up",
+false
+],
+[
+"https://idp.example.test/realm/.well-known/openid-configuration",
+"../../../../top",
+"https://idp.example.test/top",
+false
+],
+[
+"https://idp.example.test/realm/.well-known/openid-configuration",
+"./same",
+"https://idp.example.test/realm/.well-known/same",
+false
+],
+[
+"https://idp.example.test/realm/.well-known/openid-configuration",
+"?q=1",
+"https://idp.example.test/realm/.well-known/openid-configuration?q=1",
+false
+],
+[
+"https://idp.example.test/realm/.well-known/openid-configuration",
+"/p?q=1&r=2",
+"https://idp.example.test/p?q=1&r=2",
+false
+],
+[
+"https://idp.example.test/realm/.well-known/openid-configuration",
+"//lan.example.test/p",
+"https://lan.example.test/p",
+false
+],
+[
+"https://idp.example.test/realm/.well-known/openid-configuration",
+"https://idp.example.test",
+"https://idp.example.test",
+false
+],
+[
+"https://idp.example.test/realm/.well-known/openid-configuration",
+"http://idp.example.test:8080",
+"http://idp.example.test:8080",
+false
+],
+[
+"https://idp.example.test/realm/.well-known/openid-configuration",
+"/a%20b",
+"https://idp.example.test/a%20b",
+false
+],
+[
+"https://idp.example.test/realm/.well-known/openid-configuration",
+"#frag",
+"https://idp.example.test/realm/.well-known/openid-configuration#frag",
+true
+],
+[
+"https://idp.example.test/realm/.well-known/openid-configuration",
+"/a b",
+"https://idp.example.test/a b",
+true
+],
+[
+"https://idp.example.test/realm/.well-known/openid-configuration",
+"\\\\evil",
+"https://idp.example.test/realm/.well-known/\\\\evil",
+true
+],
+[
+"https://idp.example.test/realm/.well-known/openid-configuration",
+"javascript:alert(1)",
+"javascript:alert(1)",
+true
+],
+[
+"https://idp.example.test/realm/.well-known/openid-configuration",
+"HTTPS://IDP.EXAMPLE.TEST/",
+"https://IDP.EXAMPLE.TEST/",
+true
+],
+[
+"https://idp.example.test/realm/.well-known/openid-configuration",
+"https:other",
+"https://idp.example.test/realm/.well-known/other",
+true
+],
+[
+"https://idp.example.test/realm/.well-known/openid-configuration",
+"",
+"https://idp.example.test/realm/.well-known/openid-configuration",
+true
+],
+[
+"https://idp.example.test/realm/.well-known/openid-configuration",
+" /lead",
+"https://idp.example.test/lead",
+true
+],
+[
+"https://idp.example.test/realm/.well-known/openid-configuration",
+"/x#y",
+"https://idp.example.test/x#y",
+true
+],
+[
+"http://idp.example.test:8080/a/b",
+"https://other.example.test/x",
+"https://other.example.test/x",
+false
+],
+[
+"http://idp.example.test:8080/a/b",
+"/abs/path",
+"http://idp.example.test:8080/abs/path",
+false
+],
+[
+"http://idp.example.test:8080/a/b",
+"rel/path",
+"http://idp.example.test:8080/a/rel/path",
+false
+],
+[
+"http://idp.example.test:8080/a/b",
+"../up",
+"http://idp.example.test:8080/up",
+false
+],
+[
+"http://idp.example.test:8080/a/b",
+"../../../../top",
+"http://idp.example.test:8080/top",
+false
+],
+[
+"http://idp.example.test:8080/a/b",
+"./same",
+"http://idp.example.test:8080/a/same",
+false
+],
+[
+"http://idp.example.test:8080/a/b",
+"?q=1",
+"http://idp.example.test:8080/a/b?q=1",
+false
+],
+[
+"http://idp.example.test:8080/a/b",
+"/p?q=1&r=2",
+"http://idp.example.test:8080/p?q=1&r=2",
+false
+],
+[
+"http://idp.example.test:8080/a/b",
+"//lan.example.test/p",
+"http://lan.example.test/p",
+false
+],
+[
+"http://idp.example.test:8080/a/b",
+"https://idp.example.test",
+"https://idp.example.test",
+false
+],
+[
+"http://idp.example.test:8080/a/b",
+"http://idp.example.test:8080",
+"http://idp.example.test:8080",
+false
+],
+[
+"http://idp.example.test:8080/a/b",
+"/a%20b",
+"http://idp.example.test:8080/a%20b",
+false
+],
+[
+"http://idp.example.test:8080/a/b",
+"#frag",
+"http://idp.example.test:8080/a/b#frag",
+true
+],
+[
+"http://idp.example.test:8080/a/b",
+"/a b",
+"http://idp.example.test:8080/a b",
+true
+],
+[
+"http://idp.example.test:8080/a/b",
+"\\\\evil",
+"http://idp.example.test:8080/a/\\\\evil",
+true
+],
+[
+"http://idp.example.test:8080/a/b",
+"javascript:alert(1)",
+"javascript:alert(1)",
+true
+],
+[
+"http://idp.example.test:8080/a/b",
+"HTTPS://IDP.EXAMPLE.TEST/",
+"HTTPS://IDP.EXAMPLE.TEST/",
+true
+],
+[
+"http://idp.example.test:8080/a/b",
+"https:other",
+"https:other",
+true
+],
+[
+"http://idp.example.test:8080/a/b",
+"",
+"http://idp.example.test:8080/a/b",
+true
+],
+[
+"http://idp.example.test:8080/a/b",
+" /lead",
+"http://idp.example.test:8080/lead",
+true
+],
+[
+"http://idp.example.test:8080/a/b",
+"/x#y",
+"http://idp.example.test:8080/x#y",
+true
+]
+],
+"walks": [
+{
+"start": "https://idp.example.test/r",
+"script": {},
+"targets": [
+"https://idp.example.test/r"
+],
+"status": 200
+},
+{
+"start": "https://idp.example.test/r",
+"script": {
+"https://idp.example.test/r": [
+302,
+"/r2"
+]
+},
+"targets": [
+"https://idp.example.test/r",
+"https://idp.example.test/r2"
+],
+"status": 200
+},
+{
+"start": "https://idp.example.test/r",
+"script": {
+"https://idp.example.test/r": [
+301,
+"https://meta.example.test/x"
+]
+},
+"targets": [
+"https://idp.example.test/r"
+],
+"blocked": "https://meta.example.test/x is not an allowed address"
+},
+{
+"start": "https://idp.example.test/r",
+"script": {
+"https://idp.example.test/r": [
+307,
+"ftp://idp.example.test/x"
+]
+},
+"targets": [
+"https://idp.example.test/r"
+],
+"blocked": "ftp://idp.example.test/x is not an http(s) address"
+},
+{
+"start": "https://idp.example.test/r",
+"script": {
+"https://idp.example.test/r": [
+308,
+""
+]
+},
+"targets": [
+"https://idp.example.test/r"
+],
+"status": 308
+},
+{
+"start": "https://idp.example.test/r",
+"script": {
+"https://idp.example.test/r": [
+304,
+"/x"
+]
+},
+"targets": [
+"https://idp.example.test/r"
+],
+"status": 304
+},
+{
+"start": "https://idp.example.test/r",
+"script": {
+"https://idp.example.test/r": [
+303,
+"../a?b=1"
+]
+},
+"targets": [
+"https://idp.example.test/r",
+"https://idp.example.test/a?b=1"
+],
+"status": 200
+},
+{
+"start": "https://idp.example.test/r",
+"script": {
+"https://idp.example.test/r": [
+302,
+"//lan.example.test/p"
+]
+},
+"targets": [
+"https://idp.example.test/r",
+"https://lan.example.test/p"
+],
+"status": 200
+},
+{
+"start": "https://idp.example.test/0",
+"script": {
+"https://idp.example.test/0": [
+302,
+"/1"
+],
+"https://idp.example.test/1": [
+302,
+"/2"
+],
+"https://idp.example.test/2": [
+302,
+"/3"
+],
+"https://idp.example.test/3": [
+302,
+"/4"
+],
+"https://idp.example.test/4": [
+302,
+"/5"
+],
+"https://idp.example.test/5": [
+302,
+"/6"
+],
+"https://idp.example.test/6": [
+302,
+"/7"
+],
+"https://idp.example.test/7": [
+302,
+"/8"
+],
+"https://idp.example.test/8": [
+302,
+"/9"
+],
+"https://idp.example.test/9": [
+302,
+"/10"
+]
+},
+"targets": [
+"https://idp.example.test/0",
+"https://idp.example.test/1",
+"https://idp.example.test/2",
+"https://idp.example.test/3",
+"https://idp.example.test/4",
+"https://idp.example.test/5"
+],
+"blocked": "https://idp.example.test/0 redirected more than 5 times"
+},
+{
+"start": "https://idp.example.test/0",
+"script": {
+"https://idp.example.test/0": [
+302,
+"/1"
+],
+"https://idp.example.test/1": [
+302,
+"/2"
+],
+"https://idp.example.test/2": [
+302,
+"/3"
+],
+"https://idp.example.test/3": [
+302,
+"/4"
+],
+"https://idp.example.test/4": [
+302,
+"/5"
+]
+},
+"targets": [
+"https://idp.example.test/0",
+"https://idp.example.test/1",
+"https://idp.example.test/2",
+"https://idp.example.test/3",
+"https://idp.example.test/4",
+"https://idp.example.test/5"
+],
+"status": 200
+},
+{
+"start": "https://idp.example.test/0",
+"script": {
+"https://idp.example.test/0": [
+302,
+"/1"
+],
+"https://idp.example.test/1": [
+302,
+"/2"
+],
+"https://idp.example.test/2": [
+302,
+"/3"
+],
+"https://idp.example.test/3": [
+302,
+"/4"
+],
+"https://idp.example.test/4": [
+302,
+"/5"
+],
+"https://idp.example.test/5": [
+302,
+"/6"
+]
+},
+"targets": [
+"https://idp.example.test/0",
+"https://idp.example.test/1",
+"https://idp.example.test/2",
+"https://idp.example.test/3",
+"https://idp.example.test/4",
+"https://idp.example.test/5"
+],
+"blocked": "https://idp.example.test/0 redirected more than 5 times"
+},
+{
+"start": "https://meta.example.test/",
+"script": {},
+"targets": [],
+"blocked": "https://meta.example.test/ is not an allowed address"
+},
+{
+"start": "ftp://x",
+"script": {},
+"targets": [],
+"blocked": "ftp://x is not an http(s) address"
+},
+{
+"start": "https://idp.example.test/r",
+"script": {
+"https://idp.example.test/r": [
+302,
+"https://both.example.test"
+]
+},
+"targets": [
+"https://idp.example.test/r",
+"https://both.example.test"
+],
+"status": 200
+}
+]
+}

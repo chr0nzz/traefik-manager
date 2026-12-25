@@ -59,7 +59,7 @@ function harness({ live = {}, pool = [], mws = [] } = {}) {
             return { ok: true, json: async () => (v && v.data) || v };
         };
         const fetch = async (url, opts) => {
-            state.posts.push({ url, force: opts.body.data.force });
+            state.posts.push({ url, force: opts.body.data.force, proto: opts.body.data.mwProtocol });
             const r = state.deleteReplies.shift();
             return { ok: r.status < 300, status: r.status, json: async () => r.body };
         };
@@ -168,6 +168,19 @@ for (const reply of ['fail', 502]) {
     check(c.msg === '"auth" is still used by web, api. Remove it from 2 routes and delete it?', 'file only prompts are unchanged', c.msg);
     check(c.label === 'Remove and delete', 'file only button is unchanged', c.label);
 }
+
+for (const [type, sent] of [['tcp', 'tcp'], ['HTTP', 'http'], [undefined, undefined]]) {
+    const { api, state } = harness({ mws: [AUTH] });
+    state.answer = true;
+    state.deleteReplies = [{ status: 409, body: { ok: false, inUseBy: ['web'] } }, { status: 200, body: { ok: true, message: 'deleted' } }];
+    await api.del('auth', '', false, type);
+    check(state.posts.length === 2 && state.posts.every(p => p.proto === sent), `${type}: both requests carry the protocol`, state.posts);
+}
+
+for (const call of src.matchAll(/onclick="[^"]*deleteMw\([^"]*"/g)) {
+    check(call[0].includes("_jsArg(mw.type || 'http')"), 'every delete button passes the protocol', call[0]);
+}
+check([...src.matchAll(/onclick="[^"]*deleteMw\(/g)].length === 2, 'the grid and the cards have a delete button');
 
 if (failed) {
     console.error(`${failed} check(s) failed`);

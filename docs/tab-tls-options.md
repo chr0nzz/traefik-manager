@@ -52,7 +52,9 @@ tls:
 
 ## Renaming and deleting
 
-Renaming a profile moves every router using it to the new name. Deleting one a router still uses is refused, and the message names the routers.
+Renaming a profile moves every router using it to the new name. Deleting one a router still uses is refused, and the message names the routers. Disabled routes count too. A name another profile has is refused. So is a profile an entry point of the static config uses.
+
+The profile `default` covers every route with TLS and no profile of its own. Before it is deleted or renamed, TM names those routes and asks. If `default` asks for client certificates, they stop asking for one.
 
 ## Assigning a profile to a router
 

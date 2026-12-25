@@ -106,7 +106,7 @@ networks:
     internal: true
 ```
 
-These settings need Traefik Manager 1.16.0 or newer. The proxy allows restarting, stopping and killing any container, but not creating containers. `traefik-manager.*` container labels cannot be read through it, so set `STATIC_CONFIG_PATH`, `TRAEFIK_CONTAINER` and `RESTART_METHOD` explicitly.
+The proxy allows restarting, stopping and killing any container, but not creating containers. `traefik-manager.*` container labels cannot be read through it, so set `STATIC_CONFIG_PATH`, `TRAEFIK_CONTAINER` and `RESTART_METHOD` explicitly.
 
 Docker Compose merges this with your existing `docker-compose.yml` on every `up`.
 

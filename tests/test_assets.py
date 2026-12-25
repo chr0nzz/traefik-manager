@@ -5,7 +5,7 @@ from fnmatch import fnmatch
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(ROOT, 'tailwind.config.js')
 
-SKIP_DIRS = {'.git', 'node_modules', 'vendor', 'docs', 'tests', 'agent',
+SKIP_DIRS = {'.git', 'node_modules', 'vendor', 'docs', 'tests',
              '.github', 'unraid', 'images', '__pycache__', '.pytest_cache'}
 
 TAILWIND_MARKERS = re.compile(
@@ -92,7 +92,7 @@ ICON_BUTTON = re.compile(
 
 def test_info_buttons_use_the_icon_not_a_bare_letter():
     bad = []
-    for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, 'templates')):
+    for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, 'internal', 'pages', 'templates')):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
         for fn in filenames:
             if not fn.endswith('.html'):

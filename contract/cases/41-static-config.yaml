@@ -1,0 +1,102 @@
+cases:
+  - name: save-for-agent
+    v2_only: this address saves the Host only
+    method: POST
+    path: /api/static/config?server=agent-1
+    json: {content: "log: {level: DEBUG}"}
+    status: 400
+    files: [config/traefik.yml]
+  - name: save-for-agent-body
+    v2_only: this address saves the Host only
+    method: POST
+    path: /api/static/config
+    json: {content: "log: {level: DEBUG}", agent_id: agent-1}
+    status: 400
+    files: [config/traefik.yml]
+  - name: save-warns-http3
+    method: POST
+    path: /api/static/config
+    json:
+      content: |
+        entryPoints:
+          web:
+            address: ':80'   # plain
+          websecure:
+            address: ':443'
+            http3: {}
+          dns:
+            address: ':443/udp'
+        experimental:
+          plugins:
+            bouncer:
+              moduleName: github.com/example/bouncer
+              version: v1.0.0
+    status: 200
+    files: [config/traefik.yml]
+  - name: save-plugin-removed
+    method: POST
+    path: /api/static/config
+    json: {content: "log:\n  level: INFO"}
+    status: 200
+    files: [config/traefik.yml]
+  - name: section-plugin-add
+    method: POST
+    path: /api/static/section
+    json: {action: add, section: plugins, name: geo, data: {moduleName: github.com/example/geo, version: v0.1.0}}
+    status: 200
+  - name: section-plugin-local
+    method: POST
+    path: /api/static/section
+    json:
+      action: edit
+      section: plugins
+      name: geo
+      current_raw: "experimental:\n  plugins:\n    geo:\n      moduleName: github.com/example/geo\n      version: v0.1.0\n      hash: x\n"
+      data: {moduleName: github.com/example/geo, local: true}
+    status: 200
+  - name: section-log
+    method: POST
+    path: /api/static/section
+    json: {action: set, section: log, data: {level: debug, log_file: /var/log/t.log, log_max_size: "10", accessLog: true, al_status_codes: "200, 500-599", al_headers_mode: redact}}
+    status: 200
+  - name: section-log-bad-codes
+    method: POST
+    path: /api/static/section
+    json: {action: set, section: log, data: {accessLog: true, al_status_codes: "20x"}}
+    status: 400
+  - name: section-providers
+    method: POST
+    path: /api/static/section
+    json: {action: set, section: providers, data: {docker: true, dockerEndpoint: "tcp://proxy:2375", dockerExposedByDefault: false, file: true, fileDirectory: /dyn, providers_throttle: 5s}}
+    status: 200
+  - name: section-provider-yaml
+    method: POST
+    path: /api/static/section
+    json: {action: add, section: providers, name: consul, data: {yaml_config: "rootKey: traefik\nendpoints:\n  - 127.0.0.1:8500\n"}}
+    status: 200
+  - name: section-observability
+    method: POST
+    path: /api/static/section
+    json: {action: set, section: observability, data: {ping: true, prometheus: true, prom_router_labels: true, tracing: true, trace_sample: "0.25", trace_endpoint: "http://otel:4318"}}
+    status: 200
+  - name: section-system
+    method: POST
+    path: /api/static/section
+    json: {action: set, section: system, data: {send_usage: true, plugin_runtime: v2, st_min_version: VersionTLS12, st_cipher_suites: "TLS_AES_128_GCM_SHA256", tcp_st_min_version: VersionTLS13, st_dial: 5s}}
+    status: 200
+  - name: section-system-bad-tls
+    method: POST
+    path: /api/static/section
+    json: {action: set, section: system, data: {st_min_version: VersionTLS13, st_max_version: VersionTLS12}}
+    status: 400
+  - name: section-unknown
+    method: POST
+    path: /api/static/section
+    json: {action: set, section: nope, data: {}}
+    status: 400
+  - name: section-badkey
+    method: POST
+    path: /api/static/section
+    as: badkey
+    json: {action: set, section: api, data: {}}
+    status: 403

@@ -36,7 +36,7 @@ def _ancestors_of(html, target_id):
 
 
 def test_the_entry_points_bar_is_not_inside_the_stats_panel():
-    html = _read('templates', 'sections', 'stats.html')
+    html = _read('internal/pages/templates', 'sections', 'stats.html')
     parents = _ancestors_of(html, 'entrypointsBar')
     assert 'statsPanel' not in parents, (
         'the entry points bar sits inside the stats panel, so hiding stat cards hides it too: %r'
@@ -45,7 +45,7 @@ def test_the_entry_points_bar_is_not_inside_the_stats_panel():
 
 
 def test_hiding_stat_cards_does_not_hide_the_entry_points_bar():
-    css = _read('templates', 'index.html')
+    css = _read('internal/pages/templates', 'index.html')
     assert 'html.tm-hide-stats #overviewSection' not in css, (
         'hiding the whole overview section takes the entry points bar with it')
     assert re.search(r'html\.tm-hide-stats #statsPanel\s*\{[^}]*display:\s*none', css), \
@@ -53,13 +53,13 @@ def test_hiding_stat_cards_does_not_hide_the_entry_points_bar():
 
 
 def test_the_section_still_collapses_when_both_are_off():
-    css = _read('templates', 'index.html')
+    css = _read('internal/pages/templates', 'index.html')
     assert re.search(r'html\.tm-hide-stats\.tm-hide-entrypoints #overviewSection\s*\{[^}]*display:\s*none', css), \
         'with both off the empty section would still take up margin'
 
 
 def test_the_early_class_script_still_covers_both():
-    html = _read('templates', 'index.html')
+    html = _read('internal/pages/templates', 'index.html')
     assert "'tm-hide-stats'" in html and "'tm-hide-entrypoints'" in html, \
         'both classes must be applied before paint to avoid a flash'
 

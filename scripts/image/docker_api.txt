@@ -1,0 +1,3 @@
+This is not a program. Released versions of the tm installer read this file to
+find out if Traefik Manager can restart Traefik through a socket proxy. It can:
+def restart(container

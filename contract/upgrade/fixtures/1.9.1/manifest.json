@@ -1,0 +1,113 @@
+{
+  "version": "1.9.1",
+  "image": "ghcr.io/chr0nzz/traefik-manager:1.9.1",
+  "password": "Fixture-pass-123",
+  "otp_secret": "QL2O2ZESETF5DIJXPXBPS6EQXSEOZFSO",
+  "steps": [
+    {
+      "step": "login temp password",
+      "status": 200,
+      "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Sign In - Traefik Manager</title>\n    <link rel=\"icon\" type=\"image/png\" sizes=\"192x192\" href=\"/static/icons/icon.png\">\n    <link rel=\"stylesheet\" h"
+    },
+    {
+      "step": "login temp password",
+      "status": 302,
+      "body": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/setup\">/setup</a>. If not, click the link.\n"
+    },
+    {
+      "step": "setup",
+      "status": 302,
+      "body": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/force-change-password\">/force-change-password</a>. If not, click the link.\n"
+    },
+    {
+      "step": "forced change",
+      "status": 302,
+      "body": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/\">/</a>. If not, click the link.\n"
+    },
+    {
+      "step": "login",
+      "status": 302,
+      "body": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/\">/</a>. If not, click the link.\n"
+    },
+    {
+      "step": "route http",
+      "status": 200,
+      "body": "{\"message\":\"Route web created\",\"ok\":true}\n"
+    },
+    {
+      "step": "route http second",
+      "status": 200,
+      "body": "{\"message\":\"Route app created\",\"ok\":true}\n"
+    },
+    {
+      "step": "route tcp",
+      "status": 200,
+      "body": "{\"message\":\"Route db created\",\"ok\":true}\n"
+    },
+    {
+      "step": "middleware headers",
+      "status": 200,
+      "body": "{\"message\":\"Middleware secure-headers created\",\"ok\":true}\n"
+    },
+    {
+      "step": "middleware basic auth",
+      "status": 200,
+      "body": "{\"message\":\"Middleware admin-auth created\",\"ok\":true}\n"
+    },
+    {
+      "step": "route edit with middleware",
+      "status": 200,
+      "body": "{\"message\":\"Route web updated\",\"ok\":true}\n"
+    },
+    {
+      "step": "toggle app off",
+      "status": 200,
+      "body": "{\"ok\":true}\n"
+    },
+    {
+      "step": "api key",
+      "status": 200,
+      "body": "{\"key\":\"oEhTnSwIEKuDLKsr6-jOviqjivnvk7-Aob-w30ofOgQ\",\"ok\":true}\n"
+    },
+    {
+      "step": "dashboard config",
+      "status": 200,
+      "body": "{\"ok\":true}\n"
+    },
+    {
+      "step": "middleware template",
+      "status": 200,
+      "body": "{\"ok\":true,\"template\":{\"id\":\"fb398ee4-12bf-474d-87ce-164736d667d1\",\"name\":\"Fixture headers\",\"yaml\":\"headers:\\n  frameDeny: true\"}}\n"
+    },
+    {
+      "step": "agent",
+      "status": 200,
+      "body": "{\"agent\":{\"access_log_path\":\"\",\"acme_json_path\":\"\",\"api_key\":\"***\",\"api_key_raw\":\"rn__VjZbpxlTAjF83a16-Iwovtk_Me_hreT9A07nNRM\",\"backup_keep_count\":\"\",\"cert_resolver\":\"\",\"config_path\":\"/app/config\",\"created_at\":\"2026-12-19T15:12:17.673873+00:00\",\"crowdsec_api_key\":\"\",\"crowdsec_lapi_url\":\"\",\"crowdsec_"
+    },
+    {
+      "step": "notification channel",
+      "status": 404,
+      "body": "<!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1>\n<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>\n"
+    },
+    {
+      "step": "webhook settings",
+      "status": 200,
+      "body": "{\"settings\":{\"access_log_path\":\"\",\"acme_json_path\":\"\",\"agent_api_rate_limit\":30,\"api_key_enabled\":true,\"api_keys\":[{\"created_at\":\"2026-12-19 15:12\",\"hash\":\"sha256:9f3635d630068877b332de363cfbf438a8a77e15b2cc9af87aedc72cb7fb1bc7\",\"name\":\"fixture\",\"preview\":\"oEhTnSwI...fOgQ\"}],\"auth_enabled\":true,\"bac"
+    },
+    {
+      "step": "otp setup",
+      "status": 200,
+      "body": "{\"secret\":\"QL2O2ZESETF5DIJXPXBPS6EQXSEOZFSO\",\"uri\":\"otpauth://totp/traefik-manager:Traefik%20Manager?secret=QL2O2ZESETF5DIJXPXBPS6EQXSEOZFSO&issuer=traefik-manager\"}\n"
+    },
+    {
+      "step": "otp enable",
+      "status": 200,
+      "body": "{\"success\":true}\n"
+    },
+    {
+      "step": "backup",
+      "status": 200,
+      "body": "{\"count\":1,\"names\":[\"dynamic.yml.20261219_151217.bak\"],\"success\":true}\n"
+    }
+  ]
+}

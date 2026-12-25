@@ -29,6 +29,8 @@ https://your-traefik-manager.example.com/auth/oidc/callback
 If you set [`BASE_PATH`](env-vars.md#base-path), include it:
 `https://example.com/traefik-manager/auth/oidc/callback`.
 
+The address never contains a language, also when you sign in from `/de/login`.
+
 ### 2. Configure OIDC in Traefik Manager
 
 Go to **Settings → Authentication → OIDC / SSO** and fill in:
@@ -36,6 +38,7 @@ Go to **Settings → Authentication → OIDC / SSO** and fill in:
 | Field | Description |
 |-------|-------------|
 | Provider URL | Issuer URL of your OIDC provider (without `/.well-known/...`). Must match the `issuer` in its discovery document, apart from a trailing `/` (see Microsoft Entra ID below). Redirects are not followed |
+| Allow unencrypted provider addresses | Off by default. Only needed when the Provider URL uses `https` but the provider names `http` addresses. The client secret is then sent unencrypted. Not needed when the Provider URL itself starts with `http://` |
 | Client ID | The client ID from your provider |
 | Client Secret | The client secret (stored encrypted at rest) |
 | Display Name | Label shown on the login button, e.g. `Keycloak` |
@@ -49,7 +52,7 @@ Click **Test** next to the Provider URL to verify the discovery document is reac
 
 ### Configure with environment variables
 
-Every field above has a matching variable, so OIDC can be set up without opening Settings:
+Every field above except **Allow unencrypted provider addresses** has a matching variable, so OIDC can be set up without opening Settings:
 
 ```yaml
 environment:
@@ -123,7 +126,7 @@ In Authentik: create an OAuth2/OpenID Provider and a corresponding Application. 
 
 Both filters are optional and independent:
 
-- **Allowed Emails** - if set, the user's `email` claim must be in this list, and the provider must not report it as unverified. A provider that omits `email_verified` is accepted. Useful for allowing specific people from a shared provider (e.g. a Google Workspace domain).
+- **Allowed Emails** - if set, the user's `email` claim must be in this list, and the provider must confirm it with `email_verified` in the same answer (id_token or userinfo) that holds the address. A provider that leaves the claim out is refused: map the claim, or use Allowed Groups. Useful for allowing specific people from a shared provider (e.g. a Google Workspace domain).
 - **Allowed Groups** - if set, at least one of the user's groups must match. Useful for restricting by Keycloak or Authentik role.
 
 If both are set, **both** conditions must pass.
@@ -142,7 +145,7 @@ If you use OIDC to log in to the web UI, generate an API key via **Settings → 
 
 ## Rate limiting
 
-`/auth/oidc/login` is rate-limited to **10 requests per minute per IP**.
+`/auth/oidc/login` is rate-limited to **10 requests per minute per IP**, `/auth/oidc/callback` to **30**.
 
 ---
 
@@ -151,5 +154,9 @@ If you use OIDC to log in to the web UI, generate an API key via **Settings → 
 - The OIDC client secret is **encrypted at rest** using Fernet symmetric encryption (the same key used for TOTP secrets).
 - The authorization request uses **PKCE** (`S256`).
 - The `state` parameter is validated on callback to prevent CSRF attacks.
+- Creating keys and changing sign-in settings needs a new sign-in at the provider (**Sign in again**). It opens in a small window and the action goes on by itself afterwards. When the browser blocks the window, or in the iOS home screen app, the page itself goes to the provider: start the action again after it, within 5 minutes. Finish the sign-in within 10 minutes. When the provider sends `auth_time`, it must not be older than that request or than 5 minutes. Providers that do not send it are trusted to have asked, and the log says so.
 - A `nonce` is sent in the authorization request and checked against the id_token on return.
+- The id_token must be signed with an algorithm the provider lists (RS, PS, ES or HS, 256 to 512). RSA keys need at least 1024 bits.
+- A provider on `https` that names `http` addresses in its discovery document is refused, because the client secret would travel unencrypted. **Test** and the log name the addresses. Correct the public address in the provider's settings, or its reverse proxy headers. If you cannot, turn on **Allow unencrypted provider addresses**. A provider URL that starts with `http://` still works.
+- Provider addresses in link-local, multicast and reserved ranges are refused. Private addresses are allowed.
 - Token exchange and userinfo fetch happen server-side - no tokens are exposed to the browser.

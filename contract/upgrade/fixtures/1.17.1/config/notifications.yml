@@ -1,0 +1,88 @@
+- "at": 1798051753
+  "category": "traefik"
+  "i18n":
+    "id": "Traefik API is unreachable"
+  "id": 1
+  "msg": "Traefik API is unreachable"
+  "ts": "2026-12-23 18:49:13"
+  "type": "error"
+- "at": 1798051757
+  "category": "security"
+  "i18n":
+    "id": "Login from %(ip)s"
+    "params":
+      "ip": "172.17.0.1"
+  "id": 2
+  "msg": "Login from 172.17.0.1"
+  "ts": "2026-12-23 18:49:17"
+  "type": "info"
+- "at": 1798051758
+  "category": "config"
+  "i18n":
+    "id": "Route %(name)s created"
+    "params":
+      "name": "web"
+  "id": 3
+  "msg": "Route web created"
+  "ts": "2026-12-23 18:49:18"
+  "type": "success"
+- "at": 1798051759
+  "category": "config"
+  "i18n":
+    "id": "Route %(name)s created"
+    "params":
+      "name": "app"
+  "id": 4
+  "msg": "Route app created"
+  "ts": "2026-12-23 18:49:19"
+  "type": "success"
+- "at": 1798051760
+  "category": "config"
+  "i18n":
+    "id": "Route %(name)s created"
+    "params":
+      "name": "db"
+  "id": 5
+  "msg": "Route db created"
+  "ts": "2026-12-23 18:49:20"
+  "type": "success"
+- "at": 1798051761
+  "category": "config"
+  "i18n":
+    "id": "Middleware %(name)s created"
+    "params":
+      "name": "secure-headers"
+  "id": 6
+  "msg": "Middleware secure-headers created"
+  "ts": "2026-12-23 18:49:21"
+  "type": "success"
+- "at": 1798051762
+  "category": "config"
+  "i18n":
+    "id": "Middleware %(name)s created"
+    "params":
+      "name": "admin-auth"
+  "id": 7
+  "msg": "Middleware admin-auth created"
+  "ts": "2026-12-23 18:49:22"
+  "type": "success"
+- "at": 1798051763
+  "category": "config"
+  "i18n":
+    "id": "Route %(name)s updated"
+    "params":
+      "name": "web"
+  "id": 8
+  "msg": "Route web updated"
+  "ts": "2026-12-23 18:49:23"
+  "type": "success"
+- "at": 1798051765
+  "category": "backup"
+  "i18n":
+    "id": "Backup created (%(num)d file)"
+    "n": 1
+    "plural": "Backup created (%(num)d files)"
+  "id": 9
+  "msg": "Backup created (1 file)"
+  "ts": "2026-12-23 18:49:25"
+  "type": "success"

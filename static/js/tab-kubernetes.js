@@ -79,7 +79,7 @@ function renderKubernetesRoutes() {
         const p = r.provider || (r.name || '').split('@')[1] || '';
         return { kubernetescrd: 'CRD', kubernetes: 'Ingress', kubernetesgateway: 'Gateway' }[p] || p;
     };
-    const providerBadge = r => `<span class="badge badge-muted" style="font-size:9px">${providerKind(r)}</span>`;
+    const providerBadge = r => `<span class="badge badge-muted" style="font-size:9px">${_esc(providerKind(r))}</span>`;
 
     const shortName = r => (r.name || '').split('@')[0];
 
@@ -88,11 +88,11 @@ function renderKubernetesRoutes() {
         : '';
 
     const epBadges = r => (r.entryPoints || [])
-        .map(ep => `<span class="badge badge-muted" style="font-size:9px">${ep}</span>`)
+        .map(ep => `<span class="badge badge-muted" style="font-size:9px">${_esc(ep)}</span>`)
         .join(' ');
 
     const namespaceBadge = r => r.namespace
-        ? `<span class="badge badge-muted" style="font-size:9px"><i class="ph-bold ph-folder-simple"></i> ${r.namespace}</span>`
+        ? `<span class="badge badge-muted" style="font-size:9px"><i class="ph-bold ph-folder-simple"></i> ${_esc(r.namespace)}</span>`
         : '';
 
     if (items.length === 0) {
@@ -124,7 +124,7 @@ async function openKubernetesRouteDetail(idx) {
     const provider = r.provider || (r.name || '').split('@')[1] || 'kubernetes';
     const labels = { kubernetescrd: 'CRD', kubernetes: 'Ingress', kubernetesgateway: 'Gateway' };
     const providerLabel = labels[provider] || provider;
-    const k8sBadge = `<span class="d-flat d-off ms-2"><i class="ph-bold ph-circles-three"></i> ${th('k8s/{providerLabel}', { providerLabel: tmHtml(providerLabel) })}</span>`;
+    const k8sBadge = `<span class="d-flat d-off ms-2"><i class="ph-bold ph-circles-three"></i> ${th('k8s/{providerLabel}', { providerLabel })}</span>`;
 
     const svcRaw  = r.service || '';
     const appData = {

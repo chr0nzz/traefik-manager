@@ -1,0 +1,137 @@
+[
+ {
+  "a": "http://traefik:8080",
+  "b": "http://traefik:8080",
+  "same": true
+ },
+ {
+  "a": "http://traefik:8080",
+  "b": "http://TRAEFIK:8080/",
+  "same": true
+ },
+ {
+  "a": "http://traefik",
+  "b": "http://traefik:80",
+  "same": true
+ },
+ {
+  "a": "http://traefik:0",
+  "b": "http://traefik",
+  "same": true
+ },
+ {
+  "a": "http://traefik:0",
+  "b": "http://traefik:80",
+  "same": true
+ },
+ {
+  "a": "https://t",
+  "b": "https://t:443",
+  "same": true
+ },
+ {
+  "a": "https://t:0",
+  "b": "https://t:443",
+  "same": true
+ },
+ {
+  "a": "http://t",
+  "b": "https://t",
+  "same": false
+ },
+ {
+  "a": "HTTP://t",
+  "b": "http://t",
+  "same": true
+ },
+ {
+  "a": "http://t/api",
+  "b": "http://t/api/",
+  "same": true
+ },
+ {
+  "a": "http://t/api",
+  "b": "http://t/",
+  "same": false
+ },
+ {
+  "a": "http://t:99999",
+  "b": "http://t:99999",
+  "same": false
+ },
+ {
+  "a": "http://[::1",
+  "b": "http://[::1",
+  "same": false
+ },
+ {
+  "a": "http://[::1]:8080",
+  "b": "http://[::1]:8080",
+  "same": true
+ },
+ {
+  "a": "ftp://t",
+  "b": "ftp://t",
+  "same": true
+ },
+ {
+  "a": "ftp://t:0",
+  "b": "ftp://t",
+  "same": true
+ },
+ {
+  "a": "ftp://t:21",
+  "b": "ftp://t",
+  "same": false
+ },
+ {
+  "a": "",
+  "b": "http://t",
+  "same": false
+ },
+ {
+  "a": "http://",
+  "b": "http://",
+  "same": false
+ },
+ {
+  "a": " http://t ",
+  "b": "http://t",
+  "same": true
+ },
+ {
+  "a": "http://u:p@t:8080",
+  "b": "http://t:8080",
+  "same": true
+ },
+ {
+  "a": "http://t:8080?x",
+  "b": "http://t:8080#y",
+  "same": true
+ },
+ {
+  "a": "http://t:00080",
+  "b": "http://t:80",
+  "same": true
+ },
+ {
+  "a": "http://t:+80",
+  "b": "http://t:80",
+  "same": false
+ },
+ {
+  "a": "http://İ.test",
+  "b": "http://i̇.test",
+  "same": true
+ },
+ {
+  "a": "//t:80",
+  "b": "//t:80",
+  "same": false
+ },
+ {
+  "a": "t:80",
+  "b": "t:80",
+  "same": false
+ }
+]

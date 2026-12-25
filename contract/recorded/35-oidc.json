@@ -1,0 +1,204 @@
+[
+  {
+    "name": "login page shows oidc",
+    "method": "GET",
+    "path": "/login",
+    "as": "anon",
+    "status": 200,
+    "type": "text/html"
+  },
+  {
+    "name": "callback wrong state with pending sign in",
+    "method": "GET",
+    "path": "/auth/oidc/callback?code=abc\u0026state=wrong",
+    "as": "session",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login"
+  },
+  {
+    "name": "callback state replay after it was used",
+    "method": "GET",
+    "path": "/auth/oidc/callback?code=abc\u0026state=wrong",
+    "as": "session",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login"
+  },
+  {
+    "name": "session still signed in after failed callback",
+    "method": "GET",
+    "path": "/api/auth/otp/status",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "otp_enabled": false,
+      "otp_secret_unreadable": false
+    }
+  },
+  {
+    "name": "callback anon without state",
+    "method": "GET",
+    "path": "/auth/oidc/callback?code=abc",
+    "as": "anon",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login"
+  },
+  {
+    "name": "callback anon with state but no session",
+    "method": "GET",
+    "path": "/auth/oidc/callback?code=abc\u0026state=xyz",
+    "as": "anon",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login"
+  },
+  {
+    "name": "callback anon provider error",
+    "method": "GET",
+    "path": "/auth/oidc/callback?error=login_required\u0026state=xyz",
+    "as": "anon",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login"
+  },
+  {
+    "name": "callback api key is not a sign in",
+    "method": "GET",
+    "path": "/auth/oidc/callback?code=abc\u0026state=xyz",
+    "as": "apikey",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login"
+  },
+  {
+    "name": "callback bad key",
+    "method": "GET",
+    "path": "/auth/oidc/callback?code=abc\u0026state=xyz",
+    "as": "badkey",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login"
+  },
+  {
+    "name": "turn on auto login",
+    "method": "POST",
+    "path": "/api/auth/oidc",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "reauth_required": false
+    }
+  },
+  {
+    "name": "login page anon auto login redirects",
+    "method": "GET",
+    "path": "/login",
+    "as": "anon",
+    "status": 302,
+    "type": "text/html",
+    "location": "/auth/oidc/login?silent=1"
+  },
+  {
+    "name": "login page anon auto login skipped",
+    "method": "GET",
+    "path": "/login?auto=0",
+    "as": "anon",
+    "status": 200,
+    "type": "text/html"
+  },
+  {
+    "name": "point provider at a host without discovery",
+    "method": "POST",
+    "path": "/api/auth/oidc",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "reauth_required": false
+    }
+  },
+  {
+    "name": "oidc login provider unavailable",
+    "method": "GET",
+    "path": "/auth/oidc/login",
+    "as": "anon",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login"
+  },
+  {
+    "name": "oidc silent login provider unavailable",
+    "method": "GET",
+    "path": "/auth/oidc/login?silent=1",
+    "as": "anon",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login"
+  },
+  {
+    "name": "callback provider unavailable without state",
+    "method": "GET",
+    "path": "/auth/oidc/callback?code=abc",
+    "as": "anon",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login"
+  },
+  {
+    "name": "point provider at a host with another issuer",
+    "method": "POST",
+    "path": "/api/auth/oidc",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "reauth_required": false
+    }
+  },
+  {
+    "name": "oidc login issuer mismatch",
+    "method": "GET",
+    "path": "/auth/oidc/login",
+    "as": "anon",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login"
+  },
+  {
+    "name": "oidc login issuer mismatch signed in",
+    "method": "GET",
+    "path": "/auth/oidc/login",
+    "as": "session",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login"
+  },
+  {
+    "name": "clear provider url",
+    "method": "POST",
+    "path": "/api/auth/oidc",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "reauth_required": false
+    }
+  },
+  {
+    "name": "oidc login without provider url",
+    "method": "GET",
+    "path": "/auth/oidc/login",
+    "as": "anon",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login"
+  }
+]

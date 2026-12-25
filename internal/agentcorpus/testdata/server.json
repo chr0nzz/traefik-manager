@@ -1,0 +1,3448 @@
+{
+ "a body over the limit": {
+  "steps": [
+   {
+    "do": "GET /api/events",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/keys",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "POST /api/keys",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "DELETE /api/keys/x.yml",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/configs",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/static",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "POST /api/static",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/plugins",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/backups",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "POST /api/backup/create",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "POST /api/restore/x.yml",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "POST /api/backup/delete/x.yml",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/routes/x.yml/raw",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "POST /api/routes/x.yml/raw",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/router/x.yml",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/logs",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/crowdsec/decisions",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "POST /api/crowdsec/decisions",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "DELETE /api/crowdsec/decisions/x.yml",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/crowdsec/decisions/search",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/crowdsec/alerts",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/crowdsec/summary",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/backup/git/status",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commits",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commit/x.yml/diff",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "POST /api/backup/git/restore/x.yml",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   },
+   {
+    "do": "DELETE /api/backup/git/repo",
+    "status": 413,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "body_too_large",
+     "error": "request body too large",
+     "ok": false,
+     "params": {
+      "limit": 1
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "a body over the limit without a key": {
+  "steps": [
+   {
+    "do": "POST /api/configs",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "a broken key file": {
+  "steps": [
+   {
+    "do": "GET /api/keys",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "keys": []
+    }
+   },
+   {
+    "do": "GET /api/events",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups/api_keys.json": "gone",
+   "backups/api_keys.json.corrupt-<now>": "0600 {broken"
+  }
+ },
+ "a key file from before": {
+  "steps": [
+   {
+    "do": "GET /api/keys",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "keys": [
+      {
+       "created_at": "2025-02-03T04:05:06Z",
+       "id": "phone",
+       "name": "phone"
+      },
+      {
+       "created_at": "2025-02-03T04:05:06Z",
+       "id": "other",
+       "last_used_at": "2025-02-04T04:05:06Z",
+       "name": "other"
+      }
+     ]
+    }
+   },
+   {
+    "do": "DELETE /api/keys/other",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "GET /api/keys",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "keys": [
+      {
+       "created_at": "2025-02-03T04:05:06Z",
+       "id": "phone",
+       "name": "phone"
+      }
+     ]
+    }
+   },
+   {
+    "do": "DELETE /api/keys/other",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "key_not_found",
+     "error": "key not found",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups/api_keys.json": "0600 [\n  {\n    \"id\": \"phone\",\n    \"name\": \"phone\",\n    \"key_hash\":\"<hash>\",\n    \"created_at\": \"2025-02-03T04:05:06Z\"\n  }\n]"
+  }
+ },
+ "a key file that cannot be written": {
+  "steps": [
+   {
+    "do": "DELETE /api/keys/other",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "GET /api/keys",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "keys": [
+      {
+       "created_at": "2025-02-03T04:05:06Z",
+       "id": "phone",
+       "name": "phone"
+      }
+     ]
+    }
+   },
+   {
+    "do": "POST /api/keys",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "key_create_failed",
+     "error": "failed to create key: open <D>/backups/api_keys.json: permission denied",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/backups/api_keys.json: permission denied"
+     }
+    }
+   }
+  ],
+  "events": [
+   "storage: Backups at <D>/backups is not writable (open <D>/backups/.tma-write-probe.<pid>: permission denied)"
+  ]
+ },
+ "a method no route has": {
+  "steps": [
+   {
+    "do": "PATCH /api/events",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/keys",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/keys",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/keys/x.yml",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/configs",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/configs",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/static",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/static",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/traefik/plugins",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/backups",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/backup/create",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/restore/x.yml",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/backup/delete/x.yml",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/routes/x.yml/raw",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/routes/x.yml/raw",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/traefik/overview",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/traefik/version",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/traefik/entrypoints",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/traefik/router/x.yml",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/traefik/routers",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/traefik/services",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/traefik/middlewares",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/traefik/logs",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/static/status",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/static/restart",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/traefik/certs",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/traefik/certs/status",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/traefik/certs/delete",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/crowdsec/decisions",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/crowdsec/decisions",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/crowdsec/decisions/x.yml",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/crowdsec/decisions/search",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/crowdsec/alerts",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/crowdsec/summary",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/backup/git/status",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/backup/git/push",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/backup/git/test",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/backup/git/commits",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/backup/git/commit/x.yml/diff",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/backup/git/restore/x.yml",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "PATCH /api/backup/git/repo",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "an extra key": {
+  "steps": [
+   {
+    "do": "GET /api/events",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "boot": "<boot>",
+     "events": [],
+     "latest": 0
+    }
+   },
+   {
+    "do": "GET /api/keys",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "keys": [
+      {
+       "created_at": "2025-02-03T04:05:06Z",
+       "id": "phone",
+       "last_used_at": "<now>",
+       "name": "phone"
+      },
+      {
+       "created_at": "2025-02-03T04:05:06Z",
+       "id": "other",
+       "last_used_at": "2025-02-04T04:05:06Z",
+       "name": "other"
+      }
+     ]
+    }
+   },
+   {
+    "do": "DELETE /api/keys/phone",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "GET /api/events",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups/api_keys.json": "0600 [\n  {\n    \"id\": \"other\",\n    \"name\": \"other\",\n    \"key_hash\": \"00\",\n    \"created_at\": \"2025-02-03T04:05:06Z\",\n    \"last_used_at\": \"2025-02-04T04:05:06Z\"\n  }\n]"
+  }
+ },
+ "an extra key deletes a key": {
+  "steps": [
+   {
+    "do": "DELETE /api/keys/other",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "GET /api/keys",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "keys": [
+      {
+       "created_at": "2025-02-03T04:05:06Z",
+       "id": "phone",
+       "last_used_at": "<now>",
+       "name": "phone"
+      }
+     ]
+    }
+   }
+  ],
+  "files": {
+   "backups/api_keys.json": "0600 [\n  {\n    \"id\": \"phone\",\n    \"name\": \"phone\",\n    \"key_hash\":\"<hash>\",\n    \"created_at\": \"2025-02-03T04:05:06Z\",\n    \"last_used_at\": \"<now>\"\n  }\n]"
+  }
+ },
+ "an extra key makes a key": {
+  "steps": [
+   {
+    "do": "POST /api/keys",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "id": "<key id>",
+     "key": "<new key>",
+     "name": "new",
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups/api_keys.json": "0600 [\n  {\n    \"id\": \"phone\",\n    \"name\": \"phone\",\n    \"key_hash\":\"<hash>\",\n    \"created_at\": \"2025-02-03T04:05:06Z\",\n    \"last_used_at\": \"<now>\"\n  },\n  {\n    \"id\": \"other\",\n    \"name\": \"other\",\n    \"key_hash\": \"00\",\n    \"created_at\": \"2025-02-03T04:05:06Z\",\n    \"last_used_at\": \"2025-02-04T04:05:06Z\"\n  },\n  {\n    \"id\":\"<key id>\",\n    \"name\": \"new\",\n    \"key_hash\":\"<hash>\",\n    \"created_at\": \"<now>\"\n  }\n]"
+  }
+ },
+ "an unreadable key file": {
+  "steps": [
+   {
+    "do": "GET /api/keys",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "keys": []
+    }
+   },
+   {
+    "do": "POST /api/keys",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "id": "<key id>",
+     "key": "<new key>",
+     "name": "new",
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups/api_keys.json": "0600 [\n  {\n    \"id\":\"<key id>\",\n    \"name\": \"new\",\n    \"key_hash\":\"<hash>\",\n    \"created_at\": \"<now>\"\n  }\n]"
+  }
+ },
+ "bearer": {
+  "steps": [
+   {
+    "do": "GET /api/keys",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "keys": []
+    }
+   },
+   {
+    "do": "GET /api/keys",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "keys": []
+    }
+   },
+   {
+    "do": "GET /api/keys",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "event cursors": {
+  "steps": [
+   {
+    "do": "GET /api/events",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "boot": "<boot>",
+     "events": [
+      {
+       "at": 0,
+       "id": 1,
+       "kind": "storage",
+       "message": "Static config at <D>/notes/there is not writable (cannot be created: mkdir <D>/notes: not a directory)"
+      }
+     ],
+     "latest": 1
+    }
+   },
+   {
+    "do": "GET /api/events?since=0",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "boot": "<boot>",
+     "events": [
+      {
+       "at": 0,
+       "id": 1,
+       "kind": "storage",
+       "message": "Static config at <D>/notes/there is not writable (cannot be created: mkdir <D>/notes: not a directory)"
+      }
+     ],
+     "latest": 1
+    }
+   },
+   {
+    "do": "GET /api/events?since=1",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "boot": "<boot>",
+     "events": [],
+     "latest": 1
+    }
+   },
+   {
+    "do": "GET /api/events?since=9",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "boot": "<boot>",
+     "events": [],
+     "latest": 1
+    }
+   },
+   {
+    "do": "GET /api/events?since=-1",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_since",
+     "error": "since must be a non-negative integer",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/events?since=x",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_since",
+     "error": "since must be a non-negative integer",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/events?since=9&boot=other",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "boot": "<boot>",
+     "events": [
+      {
+       "at": 0,
+       "id": 1,
+       "kind": "storage",
+       "message": "Static config at <D>/notes/there is not writable (cannot be created: mkdir <D>/notes: not a directory)"
+      }
+     ],
+     "latest": 1
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "events": [
+   "storage: Static config at <D>/notes/there is not writable (cannot be created: mkdir <D>/notes: not a directory)"
+  ]
+ },
+ "every route with a wrong bearer": {
+  "steps": [
+   {
+    "do": "GET /api/events",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/keys",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/keys",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "DELETE /api/keys/x.yml",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/configs",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/static",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/static",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/plugins",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backups",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/create",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/restore/x.yml",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/delete/x.yml",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/routes/x.yml/raw",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/routes/x.yml/raw",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/router/x.yml",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/logs",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/crowdsec/decisions",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/crowdsec/decisions",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "DELETE /api/crowdsec/decisions/x.yml",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/crowdsec/decisions/search",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/crowdsec/alerts",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/crowdsec/summary",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backup/git/status",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commits",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commit/x.yml/diff",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/restore/x.yml",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "DELETE /api/backup/git/repo",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "every route with a wrong key": {
+  "steps": [
+   {
+    "do": "GET /api/events",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/keys",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/keys",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "DELETE /api/keys/x.yml",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/configs",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/static",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/static",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/plugins",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backups",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/create",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/restore/x.yml",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/delete/x.yml",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/routes/x.yml/raw",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/routes/x.yml/raw",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/router/x.yml",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/logs",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/crowdsec/decisions",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/crowdsec/decisions",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "DELETE /api/crowdsec/decisions/x.yml",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/crowdsec/decisions/search",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/crowdsec/alerts",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/crowdsec/summary",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backup/git/status",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commits",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commit/x.yml/diff",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/restore/x.yml",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "DELETE /api/backup/git/repo",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "every route without a key": {
+  "steps": [
+   {
+    "do": "GET /api/events",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/keys",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/keys",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "DELETE /api/keys/x.yml",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/configs",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/configs",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/static",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/static",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/plugins",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backups",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/create",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/restore/x.yml",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/delete/x.yml",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/routes/x.yml/raw",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/routes/x.yml/raw",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/overview",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/version",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/entrypoints",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/router/x.yml",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/routers",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/services",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/middlewares",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/logs",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/static/status",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/static/restart",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/certs/status",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/traefik/certs/delete",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/crowdsec/decisions",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/crowdsec/decisions",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "DELETE /api/crowdsec/decisions/x.yml",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/crowdsec/decisions/search",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/crowdsec/alerts",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/crowdsec/summary",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backup/git/status",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/push",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/test",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commits",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/backup/git/commit/x.yml/diff",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/git/restore/x.yml",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "DELETE /api/backup/git/repo",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "health": {
+  "steps": [
+   {
+    "do": "GET /health",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "version": "<version>"
+    }
+   },
+   {
+    "do": "GET /health",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "version": "<version>"
+    }
+   },
+   {
+    "do": "GET /health",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "version": "<version>"
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "keys": {
+  "steps": [
+   {
+    "do": "GET /api/keys",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "keys": []
+    }
+   },
+   {
+    "do": "POST /api/keys",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "id": "<key id>",
+     "key": "<new key>",
+     "name": "phone",
+     "ok": true
+    }
+   },
+   {
+    "do": "GET /api/keys",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "keys": [
+      {
+       "created_at": "<now>",
+       "id": "<key id>",
+       "name": "phone"
+      }
+     ]
+    }
+   },
+   {
+    "do": "POST /api/keys",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "name_required",
+     "error": "name is required",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/keys",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "name_required",
+     "error": "name is required",
+     "ok": false
+    }
+   },
+   {
+    "do": "DELETE /api/keys/none",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "key_not_found",
+     "error": "key not found",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/api_keys.json": "0600 [\n  {\n    \"id\":\"<key id>\",\n    \"name\": \"phone\",\n    \"key_hash\":\"<hash>\",\n    \"created_at\": \"<now>\"\n  }\n]"
+  }
+ },
+ "missing folders at the start": {
+  "steps": [
+   {
+    "do": "GET /api/events",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "boot": "<boot>",
+     "events": [],
+     "latest": 0
+    }
+   }
+  ],
+  "files": {
+   "far": "folder 0755",
+   "far/away": "folder 0755",
+   "none": "folder 0755",
+   "static": "folder 0755"
+  }
+ },
+ "read-only folders at the start": {
+  "steps": [
+   {
+    "do": "GET /api/events",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "boot": "<boot>",
+     "events": [
+      {
+       "at": 0,
+       "id": 1,
+       "kind": "storage",
+       "message": "Dynamic config at <D>/config is not writable (open <D>/config/.tma-write-probe.<pid>: permission denied)"
+      },
+      {
+       "at": 0,
+       "id": 2,
+       "kind": "storage",
+       "message": "Backups at <D>/backups is not writable (open <D>/backups/.tma-write-probe.<pid>: permission denied)"
+      },
+      {
+       "at": 0,
+       "id": 3,
+       "kind": "storage",
+       "message": "Static config at <D>/static is not writable (open <D>/static/.tma-write-probe.<pid>: permission denied)"
+      }
+     ],
+     "latest": 3
+    }
+   }
+  ],
+  "events": [
+   "storage: Dynamic config at <D>/config is not writable (open <D>/config/.tma-write-probe.<pid>: permission denied)",
+   "storage: Backups at <D>/backups is not writable (open <D>/backups/.tma-write-probe.<pid>: permission denied)",
+   "storage: Static config at <D>/static is not writable (open <D>/static/.tma-write-probe.<pid>: permission denied)"
+  ]
+ },
+ "the rate limit": {
+  "steps": [
+   {
+    "do": "GET /api/keys",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "keys": []
+    }
+   },
+   {
+    "do": "GET /api/keys",
+    "status": 401,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "unauthorized",
+     "error": "unauthorized",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/keys",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "keys": []
+    }
+   },
+   {
+    "do": "GET /api/keys",
+    "status": 429,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "rate_limited",
+     "error": "rate limit exceeded",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/keys",
+    "status": 429,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "rate_limited",
+     "error": "rate limit exceeded",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /health",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "version": "<version>"
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "unknown paths": {
+  "steps": [
+   {
+    "do": "GET /api/",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/nothing",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/configs/",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/keys/x",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/events",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "DELETE /api/keys",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/restore/x.bak",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "not_found",
+     "error": "not found",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ }
+}

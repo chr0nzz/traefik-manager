@@ -1,0 +1,9603 @@
+{
+"versions": [
+"VersionTLS10",
+"VersionTLS11",
+"VersionTLS12",
+"VersionTLS13"
+],
+"suites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+"TLS_RSA_WITH_AES_128_CBC_SHA",
+"TLS_RSA_WITH_AES_256_CBC_SHA",
+"TLS_RSA_WITH_AES_128_CBC_SHA256",
+"TLS_RSA_WITH_AES_128_GCM_SHA256",
+"TLS_RSA_WITH_AES_256_GCM_SHA384",
+"TLS_ECDHE_ECDSA_WITH_RC4_128_SHA",
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+"TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+"TLS_ECDHE_RSA_WITH_RC4_128_SHA",
+"TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA",
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+"TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+"TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+"TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+"TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305",
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305",
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256",
+"TLS_AES_128_GCM_SHA256",
+"TLS_AES_256_GCM_SHA384",
+"TLS_CHACHA20_POLY1305_SHA256",
+"TLS_FALLBACK_SCSV"
+],
+"curves": [
+"X25519",
+"x25519",
+"CurveP256",
+"secp256r1",
+"CurveP384",
+"secp384r1",
+"CurveP521",
+"secp521r1",
+"X25519MLKEM768",
+"x25519mlkem768",
+"SecP256r1MLKEM768",
+"secp256r1mlkem768",
+"SecP384r1MLKEM1024",
+"secp384r1mlkem1024",
+"MLKEM1024",
+"mlkem1024"
+],
+"cases": [
+{
+"source": {
+"minVersion": "VersionTLS10"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS10"
+}
+},
+"current": {
+"maxVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"maxVersion": "VersionTLS12",
+"minVersion": "VersionTLS10"
+}
+},
+{
+"source": {
+"maxVersion": "VersionTLS10"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"maxVersion": "VersionTLS10"
+}
+},
+"current": {
+"minVersion": "VersionTLS12"
+},
+"against": {
+"code": "min_above_max",
+"field": "minVersion",
+"value": "VersionTLS12"
+},
+"applied": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS10"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS11"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS11"
+}
+},
+"current": {
+"maxVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"maxVersion": "VersionTLS12",
+"minVersion": "VersionTLS11"
+}
+},
+{
+"source": {
+"maxVersion": "VersionTLS11"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"maxVersion": "VersionTLS11"
+}
+},
+"current": {
+"minVersion": "VersionTLS12"
+},
+"against": {
+"code": "min_above_max",
+"field": "minVersion",
+"value": "VersionTLS12"
+},
+"applied": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS11"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS12"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS12"
+}
+},
+"current": {
+"maxVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"maxVersion": "VersionTLS12",
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"maxVersion": "VersionTLS12"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"maxVersion": "VersionTLS12"
+}
+},
+"current": {
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS13"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS13"
+}
+},
+"current": {
+"maxVersion": "VersionTLS12"
+},
+"against": {
+"code": "min_above_max",
+"field": "minVersion",
+"value": "VersionTLS13"
+},
+"applied": {
+"maxVersion": "VersionTLS12",
+"minVersion": "VersionTLS13"
+}
+},
+{
+"source": {
+"maxVersion": "VersionTLS13"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"maxVersion": "VersionTLS13"
+}
+},
+"current": {
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS13"
+}
+},
+{
+"source": {
+"minVersion": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": ""
+}
+},
+"current": {
+"maxVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"maxVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"maxVersion": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"maxVersion": ""
+}
+},
+"current": {
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"minVersion": " VersionTLS12 "
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS12"
+}
+},
+"current": {
+"maxVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"maxVersion": "VersionTLS12",
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"maxVersion": " VersionTLS12 "
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"maxVersion": "VersionTLS12"
+}
+},
+"current": {
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"minVersion": "versiontls12"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "minVersion",
+"value": "versiontls12"
+}
+},
+{
+"source": {
+"maxVersion": "versiontls12"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "maxVersion",
+"value": "versiontls12"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS14"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "minVersion",
+"value": "VersionTLS14"
+}
+},
+{
+"source": {
+"maxVersion": "VersionTLS14"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "maxVersion",
+"value": "VersionTLS14"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS12\n"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS12"
+}
+},
+"current": {
+"maxVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"maxVersion": "VersionTLS12",
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"maxVersion": "VersionTLS12\n"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"maxVersion": "VersionTLS12"
+}
+},
+"current": {
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"minVersion": "\u00a0VersionTLS13"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS13"
+}
+},
+"current": {
+"maxVersion": "VersionTLS12"
+},
+"against": {
+"code": "min_above_max",
+"field": "minVersion",
+"value": "VersionTLS13"
+},
+"applied": {
+"maxVersion": "VersionTLS12",
+"minVersion": "VersionTLS13"
+}
+},
+{
+"source": {
+"maxVersion": "\u00a0VersionTLS13"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"maxVersion": "VersionTLS13"
+}
+},
+"current": {
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS13"
+}
+},
+{
+"source": {
+"minVersion": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "minVersion",
+"value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+}
+},
+{
+"source": {
+"maxVersion": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "maxVersion",
+"value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+}
+},
+{
+"source": {
+"minVersion": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "minVersion",
+"value": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+}
+},
+{
+"source": {
+"maxVersion": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "maxVersion",
+"value": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+}
+},
+{
+"source": {
+"minVersion": null
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": ""
+}
+},
+"current": {
+"maxVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"maxVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"maxVersion": null
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"maxVersion": ""
+}
+},
+"current": {
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"minVersion": 12
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "minVersion",
+"value": "12"
+}
+},
+{
+"source": {
+"maxVersion": 12
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "maxVersion",
+"value": "12"
+}
+},
+{
+"source": {
+"minVersion": 1.3
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "minVersion",
+"value": "1.3"
+}
+},
+{
+"source": {
+"maxVersion": 1.3
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "maxVersion",
+"value": "1.3"
+}
+},
+{
+"source": {
+"minVersion": true
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "minVersion",
+"value": "True"
+}
+},
+{
+"source": {
+"maxVersion": true
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "maxVersion",
+"value": "True"
+}
+},
+{
+"source": {
+"minVersion": false
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "minVersion",
+"value": "False"
+}
+},
+{
+"source": {
+"maxVersion": false
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "maxVersion",
+"value": "False"
+}
+},
+{
+"source": {
+"minVersion": []
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "minVersion",
+"value": "[]"
+}
+},
+{
+"source": {
+"maxVersion": []
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "maxVersion",
+"value": "[]"
+}
+},
+{
+"source": {
+"minVersion": [
+"VersionTLS12"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "minVersion",
+"value": "['VersionTLS12']"
+}
+},
+{
+"source": {
+"maxVersion": [
+"VersionTLS12"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "maxVersion",
+"value": "['VersionTLS12']"
+}
+},
+{
+"source": {
+"minVersion": {}
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "minVersion",
+"value": "{}"
+}
+},
+{
+"source": {
+"maxVersion": {}
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "maxVersion",
+"value": "{}"
+}
+},
+{
+"source": {
+"minVersion": {
+"a": 1
+}
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "minVersion",
+"value": "{'a': 1}"
+}
+},
+{
+"source": {
+"maxVersion": {
+"a": 1
+}
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "maxVersion",
+"value": "{'a': 1}"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS10",
+"maxVersion": "VersionTLS10"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS10",
+"maxVersion": "VersionTLS10"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS10",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS10",
+"maxVersion": "VersionTLS11"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS10",
+"maxVersion": "VersionTLS11"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS10",
+"maxVersion": "VersionTLS11",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS10",
+"maxVersion": "VersionTLS12"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS10",
+"maxVersion": "VersionTLS12"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS10",
+"maxVersion": "VersionTLS12",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS10",
+"maxVersion": "VersionTLS13"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS10",
+"maxVersion": "VersionTLS13"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS10",
+"maxVersion": "VersionTLS13",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS10",
+"maxVersion": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS10",
+"maxVersion": ""
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS10",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS10",
+"maxVersion": null
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS10",
+"maxVersion": ""
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS10",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS11",
+"maxVersion": "VersionTLS10"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "min_above_max",
+"field": "minVersion",
+"value": "VersionTLS11"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS11",
+"maxVersion": "VersionTLS11"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS11",
+"maxVersion": "VersionTLS11"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS11",
+"maxVersion": "VersionTLS11",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS11",
+"maxVersion": "VersionTLS12"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS11",
+"maxVersion": "VersionTLS12"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS11",
+"maxVersion": "VersionTLS12",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS11",
+"maxVersion": "VersionTLS13"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS11",
+"maxVersion": "VersionTLS13"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS11",
+"maxVersion": "VersionTLS13",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS11",
+"maxVersion": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS11",
+"maxVersion": ""
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS11",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS11",
+"maxVersion": null
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS11",
+"maxVersion": ""
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS11",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS10"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "min_above_max",
+"field": "minVersion",
+"value": "VersionTLS12"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS11"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "min_above_max",
+"field": "minVersion",
+"value": "VersionTLS12"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS12"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS12"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS12",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS13"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS13"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS13",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS12",
+"maxVersion": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS12",
+"maxVersion": ""
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS12",
+"maxVersion": null
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS12",
+"maxVersion": ""
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "min_above_max",
+"field": "minVersion",
+"value": "VersionTLS13"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS11"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "min_above_max",
+"field": "minVersion",
+"value": "VersionTLS13"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS12"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "min_above_max",
+"field": "minVersion",
+"value": "VersionTLS13"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS13"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS13"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS13",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS13",
+"maxVersion": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS13",
+"maxVersion": ""
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS13",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS13",
+"maxVersion": null
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS13",
+"maxVersion": ""
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS13",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "",
+"maxVersion": "VersionTLS10"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "",
+"maxVersion": "VersionTLS10"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "",
+"maxVersion": "VersionTLS11"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "",
+"maxVersion": "VersionTLS11"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"maxVersion": "VersionTLS11",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "",
+"maxVersion": "VersionTLS12"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "",
+"maxVersion": "VersionTLS12"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"maxVersion": "VersionTLS12",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "",
+"maxVersion": "VersionTLS13"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "",
+"maxVersion": "VersionTLS13"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"maxVersion": "VersionTLS13",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "",
+"maxVersion": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "",
+"maxVersion": ""
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "",
+"maxVersion": null
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "",
+"maxVersion": ""
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": null,
+"maxVersion": "VersionTLS10"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "",
+"maxVersion": "VersionTLS10"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": null,
+"maxVersion": "VersionTLS11"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "",
+"maxVersion": "VersionTLS11"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"maxVersion": "VersionTLS11",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": null,
+"maxVersion": "VersionTLS12"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "",
+"maxVersion": "VersionTLS12"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"maxVersion": "VersionTLS12",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": null,
+"maxVersion": "VersionTLS13"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "",
+"maxVersion": "VersionTLS13"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"maxVersion": "VersionTLS13",
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": null,
+"maxVersion": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "",
+"maxVersion": ""
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": null,
+"maxVersion": null
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "",
+"maxVersion": ""
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10",
+"sniStrict": true
+},
+"against": {
+"ok": null
+},
+"applied": {
+"sniStrict": true
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS10"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS10"
+}
+},
+"current": {
+"minVersion": "VersionTLS10",
+"maxVersion": "VersionTLS10"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS10",
+"maxVersion": "VersionTLS10"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS10"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS10"
+}
+},
+"current": {
+"minVersion": "VersionTLS10",
+"maxVersion": "VersionTLS11"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS10",
+"maxVersion": "VersionTLS11"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS10"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS10"
+}
+},
+"current": {
+"minVersion": "VersionTLS10",
+"maxVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS10",
+"maxVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS10"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS10"
+}
+},
+"current": {
+"minVersion": "VersionTLS10",
+"maxVersion": "VersionTLS13"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS10",
+"maxVersion": "VersionTLS13"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS10"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS10"
+}
+},
+"current": {
+"minVersion": "VersionTLS10",
+"maxVersion": "odd"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS10",
+"maxVersion": "odd"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS10"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS10"
+}
+},
+"current": {
+"minVersion": "VersionTLS10",
+"maxVersion": 12
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS10",
+"maxVersion": 12
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS10"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS10"
+}
+},
+"current": {
+"minVersion": "VersionTLS10",
+"maxVersion": null
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS10",
+"maxVersion": null
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS10"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS10"
+}
+},
+"current": {
+"minVersion": "VersionTLS10",
+"maxVersion": [
+"VersionTLS13"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS10",
+"maxVersion": [
+"VersionTLS13"
+]
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS11"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS11"
+}
+},
+"current": {
+"minVersion": "VersionTLS11",
+"maxVersion": "VersionTLS10"
+},
+"against": {
+"code": "min_above_max",
+"field": "minVersion",
+"value": "VersionTLS11"
+},
+"applied": {
+"minVersion": "VersionTLS11",
+"maxVersion": "VersionTLS10"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS11"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS11"
+}
+},
+"current": {
+"minVersion": "VersionTLS11",
+"maxVersion": "VersionTLS11"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS11",
+"maxVersion": "VersionTLS11"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS11"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS11"
+}
+},
+"current": {
+"minVersion": "VersionTLS11",
+"maxVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS11",
+"maxVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS11"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS11"
+}
+},
+"current": {
+"minVersion": "VersionTLS11",
+"maxVersion": "VersionTLS13"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS11",
+"maxVersion": "VersionTLS13"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS11"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS11"
+}
+},
+"current": {
+"minVersion": "VersionTLS11",
+"maxVersion": "odd"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS11",
+"maxVersion": "odd"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS11"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS11"
+}
+},
+"current": {
+"minVersion": "VersionTLS11",
+"maxVersion": 12
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS11",
+"maxVersion": 12
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS11"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS11"
+}
+},
+"current": {
+"minVersion": "VersionTLS11",
+"maxVersion": null
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS11",
+"maxVersion": null
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS11"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS11"
+}
+},
+"current": {
+"minVersion": "VersionTLS11",
+"maxVersion": [
+"VersionTLS13"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS11",
+"maxVersion": [
+"VersionTLS13"
+]
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS12"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS12"
+}
+},
+"current": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS10"
+},
+"against": {
+"code": "min_above_max",
+"field": "minVersion",
+"value": "VersionTLS12"
+},
+"applied": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS10"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS12"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS12"
+}
+},
+"current": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS11"
+},
+"against": {
+"code": "min_above_max",
+"field": "minVersion",
+"value": "VersionTLS12"
+},
+"applied": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS11"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS12"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS12"
+}
+},
+"current": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS12"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS12"
+}
+},
+"current": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS13"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12",
+"maxVersion": "VersionTLS13"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS12"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS12"
+}
+},
+"current": {
+"minVersion": "VersionTLS12",
+"maxVersion": "odd"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12",
+"maxVersion": "odd"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS12"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS12"
+}
+},
+"current": {
+"minVersion": "VersionTLS12",
+"maxVersion": 12
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12",
+"maxVersion": 12
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS12"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS12"
+}
+},
+"current": {
+"minVersion": "VersionTLS12",
+"maxVersion": null
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12",
+"maxVersion": null
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS12"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS12"
+}
+},
+"current": {
+"minVersion": "VersionTLS12",
+"maxVersion": [
+"VersionTLS13"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12",
+"maxVersion": [
+"VersionTLS13"
+]
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS13"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS13"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10"
+},
+"against": {
+"code": "min_above_max",
+"field": "minVersion",
+"value": "VersionTLS13"
+},
+"applied": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS13"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS13"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS11"
+},
+"against": {
+"code": "min_above_max",
+"field": "minVersion",
+"value": "VersionTLS13"
+},
+"applied": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS11"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS13"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS13"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS12"
+},
+"against": {
+"code": "min_above_max",
+"field": "minVersion",
+"value": "VersionTLS13"
+},
+"applied": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS13"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS13"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS13"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS13"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS13"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS13"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "odd"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS13",
+"maxVersion": "odd"
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS13"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS13"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": 12
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS13",
+"maxVersion": 12
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS13"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS13"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": null
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS13",
+"maxVersion": null
+}
+},
+{
+"source": {
+"minVersion": "VersionTLS13"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"minVersion": "VersionTLS13"
+}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": [
+"VersionTLS13"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS13",
+"maxVersion": [
+"VersionTLS13"
+]
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": "odd",
+"maxVersion": "VersionTLS10"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "odd",
+"maxVersion": "VersionTLS10"
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": "odd",
+"maxVersion": "VersionTLS11"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "odd",
+"maxVersion": "VersionTLS11"
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": "odd",
+"maxVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "odd",
+"maxVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": "odd",
+"maxVersion": "VersionTLS13"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "odd",
+"maxVersion": "VersionTLS13"
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": "odd",
+"maxVersion": "odd"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "odd",
+"maxVersion": "odd"
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": "odd",
+"maxVersion": 12
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "odd",
+"maxVersion": 12
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": "odd",
+"maxVersion": null
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "odd",
+"maxVersion": null
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": "odd",
+"maxVersion": [
+"VersionTLS13"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "odd",
+"maxVersion": [
+"VersionTLS13"
+]
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": 12,
+"maxVersion": "VersionTLS10"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": 12,
+"maxVersion": "VersionTLS10"
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": 12,
+"maxVersion": "VersionTLS11"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": 12,
+"maxVersion": "VersionTLS11"
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": 12,
+"maxVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": 12,
+"maxVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": 12,
+"maxVersion": "VersionTLS13"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": 12,
+"maxVersion": "VersionTLS13"
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": 12,
+"maxVersion": "odd"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": 12,
+"maxVersion": "odd"
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": 12,
+"maxVersion": 12
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": 12,
+"maxVersion": 12
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": 12,
+"maxVersion": null
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": 12,
+"maxVersion": null
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": 12,
+"maxVersion": [
+"VersionTLS13"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": 12,
+"maxVersion": [
+"VersionTLS13"
+]
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": null,
+"maxVersion": "VersionTLS10"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": null,
+"maxVersion": "VersionTLS10"
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": null,
+"maxVersion": "VersionTLS11"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": null,
+"maxVersion": "VersionTLS11"
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": null,
+"maxVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": null,
+"maxVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": null,
+"maxVersion": "VersionTLS13"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": null,
+"maxVersion": "VersionTLS13"
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": null,
+"maxVersion": "odd"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": null,
+"maxVersion": "odd"
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": null,
+"maxVersion": 12
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": null,
+"maxVersion": 12
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": null,
+"maxVersion": null
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": null,
+"maxVersion": null
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": null,
+"maxVersion": [
+"VersionTLS13"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": null,
+"maxVersion": [
+"VersionTLS13"
+]
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": [
+"VersionTLS13"
+],
+"maxVersion": "VersionTLS10"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": [
+"VersionTLS13"
+],
+"maxVersion": "VersionTLS10"
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": [
+"VersionTLS13"
+],
+"maxVersion": "VersionTLS11"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": [
+"VersionTLS13"
+],
+"maxVersion": "VersionTLS11"
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": [
+"VersionTLS13"
+],
+"maxVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": [
+"VersionTLS13"
+],
+"maxVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": [
+"VersionTLS13"
+],
+"maxVersion": "VersionTLS13"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": [
+"VersionTLS13"
+],
+"maxVersion": "VersionTLS13"
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": [
+"VersionTLS13"
+],
+"maxVersion": "odd"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": [
+"VersionTLS13"
+],
+"maxVersion": "odd"
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": [
+"VersionTLS13"
+],
+"maxVersion": 12
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": [
+"VersionTLS13"
+],
+"maxVersion": 12
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": [
+"VersionTLS13"
+],
+"maxVersion": null
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": [
+"VersionTLS13"
+],
+"maxVersion": null
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"minVersion": [
+"VersionTLS13"
+],
+"maxVersion": [
+"VersionTLS13"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": [
+"VersionTLS13"
+],
+"maxVersion": [
+"VersionTLS13"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_RSA_WITH_RC4_128_SHA"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_rsa_with_rc4_128_shax"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_rsa_with_rc4_128_shax"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_rsa_with_rc4_128_sha"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_rsa_with_rc4_128_sha"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_rsa_with_3des_ede_cbc_shax"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_rsa_with_3des_ede_cbc_shax"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_rsa_with_3des_ede_cbc_sha"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_rsa_with_3des_ede_cbc_sha"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_RSA_WITH_AES_128_CBC_SHA"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_128_CBC_SHA"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_128_CBC_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_128_CBC_SHA"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_128_CBC_SHA"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_128_CBC_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_rsa_with_aes_128_cbc_shax"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_rsa_with_aes_128_cbc_shax"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_rsa_with_aes_128_cbc_sha"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_rsa_with_aes_128_cbc_sha"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_RSA_WITH_AES_256_CBC_SHA"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_256_CBC_SHA"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_256_CBC_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_256_CBC_SHA"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_256_CBC_SHA"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_256_CBC_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_rsa_with_aes_256_cbc_shax"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_rsa_with_aes_256_cbc_shax"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_rsa_with_aes_256_cbc_sha"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_rsa_with_aes_256_cbc_sha"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_RSA_WITH_AES_128_CBC_SHA256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_128_CBC_SHA256"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_128_CBC_SHA256"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_128_CBC_SHA256"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_128_CBC_SHA256"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_128_CBC_SHA256"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_rsa_with_aes_128_cbc_sha256x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_rsa_with_aes_128_cbc_sha256x"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_rsa_with_aes_128_cbc_sha256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_rsa_with_aes_128_cbc_sha256"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_RSA_WITH_AES_128_GCM_SHA256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_128_GCM_SHA256"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_128_GCM_SHA256"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_128_GCM_SHA256"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_128_GCM_SHA256"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_128_GCM_SHA256"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_rsa_with_aes_128_gcm_sha256x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_rsa_with_aes_128_gcm_sha256x"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_rsa_with_aes_128_gcm_sha256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_rsa_with_aes_128_gcm_sha256"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_RSA_WITH_AES_256_GCM_SHA384"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_256_GCM_SHA384"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_256_GCM_SHA384"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_256_GCM_SHA384"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_256_GCM_SHA384"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_AES_256_GCM_SHA384"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_rsa_with_aes_256_gcm_sha384x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_rsa_with_aes_256_gcm_sha384x"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_rsa_with_aes_256_gcm_sha384"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_rsa_with_aes_256_gcm_sha384"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_ECDHE_ECDSA_WITH_RC4_128_SHA"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_RC4_128_SHA"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_RC4_128_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_RC4_128_SHA"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_RC4_128_SHA"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_RC4_128_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_ecdsa_with_rc4_128_shax"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_ecdsa_with_rc4_128_shax"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_ecdsa_with_rc4_128_sha"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_ecdsa_with_rc4_128_sha"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_ecdsa_with_aes_128_cbc_shax"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_ecdsa_with_aes_128_cbc_shax"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_ecdsa_with_aes_128_cbc_sha"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_ecdsa_with_aes_128_cbc_sha"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_ecdsa_with_aes_256_cbc_shax"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_ecdsa_with_aes_256_cbc_shax"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_ecdsa_with_aes_256_cbc_sha"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_ecdsa_with_aes_256_cbc_sha"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_ECDHE_RSA_WITH_RC4_128_SHA"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_RC4_128_SHA"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_RC4_128_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_RC4_128_SHA"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_RC4_128_SHA"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_RC4_128_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_rsa_with_rc4_128_shax"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_rsa_with_rc4_128_shax"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_rsa_with_rc4_128_sha"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_rsa_with_rc4_128_sha"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_rsa_with_3des_ede_cbc_shax"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_rsa_with_3des_ede_cbc_shax"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_rsa_with_3des_ede_cbc_sha"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_rsa_with_3des_ede_cbc_sha"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_rsa_with_aes_128_cbc_shax"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_rsa_with_aes_128_cbc_shax"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_rsa_with_aes_128_cbc_sha"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_rsa_with_aes_128_cbc_sha"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_rsa_with_aes_256_cbc_shax"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_rsa_with_aes_256_cbc_shax"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_rsa_with_aes_256_cbc_sha"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_rsa_with_aes_256_cbc_sha"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_ecdsa_with_aes_128_cbc_sha256x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_ecdsa_with_aes_128_cbc_sha256x"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_ecdsa_with_aes_128_cbc_sha256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_ecdsa_with_aes_128_cbc_sha256"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_rsa_with_aes_128_cbc_sha256x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_rsa_with_aes_128_cbc_sha256x"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_rsa_with_aes_128_cbc_sha256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_rsa_with_aes_128_cbc_sha256"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_rsa_with_aes_128_gcm_sha256x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_rsa_with_aes_128_gcm_sha256x"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_rsa_with_aes_128_gcm_sha256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_rsa_with_aes_128_gcm_sha256"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_ecdsa_with_aes_128_gcm_sha256x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_ecdsa_with_aes_128_gcm_sha256x"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_ecdsa_with_aes_128_gcm_sha256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_ecdsa_with_aes_128_gcm_sha256"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_rsa_with_aes_256_gcm_sha384x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_rsa_with_aes_256_gcm_sha384x"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_rsa_with_aes_256_gcm_sha384"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_rsa_with_aes_256_gcm_sha384"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_ecdsa_with_aes_256_gcm_sha384x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_ecdsa_with_aes_256_gcm_sha384x"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_ecdsa_with_aes_256_gcm_sha384"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_ecdsa_with_aes_256_gcm_sha384"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_rsa_with_chacha20_poly1305x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_rsa_with_chacha20_poly1305x"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_rsa_with_chacha20_poly1305"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_rsa_with_chacha20_poly1305"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_rsa_with_chacha20_poly1305_sha256x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_rsa_with_chacha20_poly1305_sha256x"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_rsa_with_chacha20_poly1305_sha256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_rsa_with_chacha20_poly1305_sha256"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_ecdsa_with_chacha20_poly1305x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_ecdsa_with_chacha20_poly1305x"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_ecdsa_with_chacha20_poly1305"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_ecdsa_with_chacha20_poly1305"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_ecdsa_with_chacha20_poly1305_sha256x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_ecdsa_with_chacha20_poly1305_sha256x"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_ecdhe_ecdsa_with_chacha20_poly1305_sha256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_ecdhe_ecdsa_with_chacha20_poly1305_sha256"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_AES_128_GCM_SHA256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_AES_128_GCM_SHA256"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_AES_128_GCM_SHA256"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_AES_128_GCM_SHA256"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_AES_128_GCM_SHA256"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_AES_128_GCM_SHA256"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_aes_128_gcm_sha256x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_aes_128_gcm_sha256x"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_aes_128_gcm_sha256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_aes_128_gcm_sha256"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_AES_256_GCM_SHA384"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_AES_256_GCM_SHA384"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_AES_256_GCM_SHA384"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_AES_256_GCM_SHA384"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_AES_256_GCM_SHA384"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_AES_256_GCM_SHA384"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_aes_256_gcm_sha384x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_aes_256_gcm_sha384x"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_aes_256_gcm_sha384"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_aes_256_gcm_sha384"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_CHACHA20_POLY1305_SHA256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_CHACHA20_POLY1305_SHA256"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_CHACHA20_POLY1305_SHA256"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_CHACHA20_POLY1305_SHA256"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_CHACHA20_POLY1305_SHA256"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_CHACHA20_POLY1305_SHA256"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_chacha20_poly1305_sha256x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_chacha20_poly1305_sha256x"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_chacha20_poly1305_sha256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_chacha20_poly1305_sha256"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_FALLBACK_SCSV"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_FALLBACK_SCSV"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_FALLBACK_SCSV"
+]
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_FALLBACK_SCSV"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_FALLBACK_SCSV"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_FALLBACK_SCSV"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "tls_fallback_scsvx"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_fallback_scsvx"
+}
+},
+{
+"source": {
+"cipherSuites": "tls_fallback_scsv"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "tls_fallback_scsv"
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+"TLS_RSA_WITH_AES_128_CBC_SHA",
+"TLS_RSA_WITH_AES_256_CBC_SHA",
+"TLS_RSA_WITH_AES_128_CBC_SHA256",
+"TLS_RSA_WITH_AES_128_GCM_SHA256",
+"TLS_RSA_WITH_AES_256_GCM_SHA384",
+"TLS_ECDHE_ECDSA_WITH_RC4_128_SHA",
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+"TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+"TLS_ECDHE_RSA_WITH_RC4_128_SHA",
+"TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA",
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+"TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+"TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+"TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+"TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305",
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305",
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256",
+"TLS_AES_128_GCM_SHA256",
+"TLS_AES_256_GCM_SHA384",
+"TLS_CHACHA20_POLY1305_SHA256",
+"TLS_FALLBACK_SCSV"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+"TLS_RSA_WITH_AES_128_CBC_SHA",
+"TLS_RSA_WITH_AES_256_CBC_SHA",
+"TLS_RSA_WITH_AES_128_CBC_SHA256",
+"TLS_RSA_WITH_AES_128_GCM_SHA256",
+"TLS_RSA_WITH_AES_256_GCM_SHA384",
+"TLS_ECDHE_ECDSA_WITH_RC4_128_SHA",
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+"TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+"TLS_ECDHE_RSA_WITH_RC4_128_SHA",
+"TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA",
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+"TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+"TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+"TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+"TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305",
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305",
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256",
+"TLS_AES_128_GCM_SHA256",
+"TLS_AES_256_GCM_SHA384",
+"TLS_CHACHA20_POLY1305_SHA256",
+"TLS_FALLBACK_SCSV"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+"TLS_RSA_WITH_AES_128_CBC_SHA",
+"TLS_RSA_WITH_AES_256_CBC_SHA",
+"TLS_RSA_WITH_AES_128_CBC_SHA256",
+"TLS_RSA_WITH_AES_128_GCM_SHA256",
+"TLS_RSA_WITH_AES_256_GCM_SHA384",
+"TLS_ECDHE_ECDSA_WITH_RC4_128_SHA",
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+"TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+"TLS_ECDHE_RSA_WITH_RC4_128_SHA",
+"TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA",
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+"TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+"TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+"TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+"TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305",
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305",
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256",
+"TLS_AES_128_GCM_SHA256",
+"TLS_AES_256_GCM_SHA384",
+"TLS_CHACHA20_POLY1305_SHA256",
+"TLS_FALLBACK_SCSV"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_RSA_WITH_RC4_128_SHA ,TLS_RSA_WITH_3DES_EDE_CBC_SHA ,TLS_RSA_WITH_AES_128_CBC_SHA ,TLS_RSA_WITH_AES_256_CBC_SHA ,TLS_RSA_WITH_AES_128_CBC_SHA256 ,TLS_RSA_WITH_AES_128_GCM_SHA256 ,TLS_RSA_WITH_AES_256_GCM_SHA384 ,TLS_ECDHE_ECDSA_WITH_RC4_128_SHA ,TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA ,TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA ,TLS_ECDHE_RSA_WITH_RC4_128_SHA ,TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA ,TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA ,TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA ,TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256 ,TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 ,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 ,TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 ,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 ,TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 ,TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305 ,TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256 ,TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305 ,TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256 ,TLS_AES_128_GCM_SHA256 ,TLS_AES_256_GCM_SHA384 ,TLS_CHACHA20_POLY1305_SHA256 ,TLS_FALLBACK_SCSV"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+"TLS_RSA_WITH_AES_128_CBC_SHA",
+"TLS_RSA_WITH_AES_256_CBC_SHA",
+"TLS_RSA_WITH_AES_128_CBC_SHA256",
+"TLS_RSA_WITH_AES_128_GCM_SHA256",
+"TLS_RSA_WITH_AES_256_GCM_SHA384",
+"TLS_ECDHE_ECDSA_WITH_RC4_128_SHA",
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+"TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+"TLS_ECDHE_RSA_WITH_RC4_128_SHA",
+"TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA",
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+"TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+"TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+"TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+"TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305",
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305",
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256",
+"TLS_AES_128_GCM_SHA256",
+"TLS_AES_256_GCM_SHA384",
+"TLS_CHACHA20_POLY1305_SHA256",
+"TLS_FALLBACK_SCSV"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+"TLS_RSA_WITH_AES_128_CBC_SHA",
+"TLS_RSA_WITH_AES_256_CBC_SHA",
+"TLS_RSA_WITH_AES_128_CBC_SHA256",
+"TLS_RSA_WITH_AES_128_GCM_SHA256",
+"TLS_RSA_WITH_AES_256_GCM_SHA384",
+"TLS_ECDHE_ECDSA_WITH_RC4_128_SHA",
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+"TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+"TLS_ECDHE_RSA_WITH_RC4_128_SHA",
+"TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA",
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+"TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+"TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+"TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+"TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305",
+"TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305",
+"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256",
+"TLS_AES_128_GCM_SHA256",
+"TLS_AES_256_GCM_SHA384",
+"TLS_CHACHA20_POLY1305_SHA256",
+"TLS_FALLBACK_SCSV"
+]
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_RSA_WITH_RC4_128_SHA,TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+],
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_RSA_WITH_RC4_128_SHA TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+],
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_RSA_WITH_RC4_128_SHA\nTLS_RSA_WITH_3DES_EDE_CBC_SHA\tTLS_RSA_WITH_RC4_128_SHA"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+],
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"cipherSuites": ",,TLS_RSA_WITH_RC4_128_SHA,,"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA"
+],
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_RSA_WITH_RC4_128_SHA\u00a0TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+],
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_RSA_WITH_RC4_128_SHA\u2003TLS_RSA_WITH_3DES_EDE_CBC_SHA\u001cTLS_RSA_WITH_RC4_128_SHA"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+],
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_RSA_WITH_RC4_128_SHA\u200b"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "TLS_RSA_WITH_RC4_128_SHA\u200b"
+}
+},
+{
+"source": {
+"cipherSuites": "TLS_RSA_WITH_RC4_128_SHA;TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "TLS_RSA_WITH_RC4_128_SHA;TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+}
+},
+{
+"source": {
+"cipherSuites": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"cipherSuites": " "
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"cipherSuites": ","
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"cipherSuites": null
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"cipherSuites": 0
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "not_list",
+"field": "cipherSuites",
+"value": ""
+}
+},
+{
+"source": {
+"cipherSuites": 5
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "not_list",
+"field": "cipherSuites",
+"value": ""
+}
+},
+{
+"source": {
+"cipherSuites": true
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "not_list",
+"field": "cipherSuites",
+"value": ""
+}
+},
+{
+"source": {
+"cipherSuites": {}
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "not_list",
+"field": "cipherSuites",
+"value": ""
+}
+},
+{
+"source": {
+"cipherSuites": {
+"TLS_RSA_WITH_RC4_128_SHA": 1
+}
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "not_list",
+"field": "cipherSuites",
+"value": ""
+}
+},
+{
+"source": {
+"cipherSuites": []
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": []
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+"TLS_RSA_WITH_RC4_128_SHA"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+"TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+],
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"cipherSuites": [
+" TLS_RSA_WITH_RC4_128_SHA ",
+""
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA"
+]
+}
+},
+"current": {
+"cipherSuites": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA"
+],
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA,TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "TLS_RSA_WITH_RC4_128_SHA,TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+null
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "not_list",
+"field": "cipherSuites",
+"value": ""
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+1
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "not_list",
+"field": "cipherSuites",
+"value": ""
+}
+},
+{
+"source": {
+"cipherSuites": [
+[
+"TLS_RSA_WITH_RC4_128_SHA"
+]
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "not_list",
+"field": "cipherSuites",
+"value": ""
+}
+},
+{
+"source": {
+"cipherSuites": [
+"X25519"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "X25519"
+}
+},
+{
+"source": {
+"cipherSuites": "X25519"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "X25519"
+}
+},
+{
+"source": {
+"cipherSuites": [
+"TLS_RSA_WITH_RC4_128_SHA",
+"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+5
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "not_list",
+"field": "cipherSuites",
+"value": ""
+}
+},
+{
+"source": {
+"cipherSuites": [
+5,
+"x"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "not_list",
+"field": "cipherSuites",
+"value": ""
+}
+},
+{
+"source": {
+"cipherSuites": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+}
+},
+{
+"source": {
+"curvePreferences": "X25519"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"X25519"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"X25519"
+]
+}
+},
+{
+"source": {
+"curvePreferences": [
+"X25519"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"X25519"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"X25519"
+]
+}
+},
+{
+"source": {
+"curvePreferences": "x25519x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "x25519x"
+}
+},
+{
+"source": {
+"curvePreferences": "x25519"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"x25519"
+]
+}
+}
+},
+{
+"source": {
+"curvePreferences": "x25519"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"x25519"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"x25519"
+]
+}
+},
+{
+"source": {
+"curvePreferences": [
+"x25519"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"x25519"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"x25519"
+]
+}
+},
+{
+"source": {
+"curvePreferences": "x25519x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "x25519x"
+}
+},
+{
+"source": {
+"curvePreferences": "X25519"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"X25519"
+]
+}
+}
+},
+{
+"source": {
+"curvePreferences": "CurveP256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"CurveP256"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"CurveP256"
+]
+}
+},
+{
+"source": {
+"curvePreferences": [
+"CurveP256"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"CurveP256"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"CurveP256"
+]
+}
+},
+{
+"source": {
+"curvePreferences": "curvep256x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "curvep256x"
+}
+},
+{
+"source": {
+"curvePreferences": "cURVEp256"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "cURVEp256"
+}
+},
+{
+"source": {
+"curvePreferences": "secp256r1"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"secp256r1"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"secp256r1"
+]
+}
+},
+{
+"source": {
+"curvePreferences": [
+"secp256r1"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"secp256r1"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"secp256r1"
+]
+}
+},
+{
+"source": {
+"curvePreferences": "secp256r1x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "secp256r1x"
+}
+},
+{
+"source": {
+"curvePreferences": "SECP256R1"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "SECP256R1"
+}
+},
+{
+"source": {
+"curvePreferences": "CurveP384"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"CurveP384"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"CurveP384"
+]
+}
+},
+{
+"source": {
+"curvePreferences": [
+"CurveP384"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"CurveP384"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"CurveP384"
+]
+}
+},
+{
+"source": {
+"curvePreferences": "curvep384x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "curvep384x"
+}
+},
+{
+"source": {
+"curvePreferences": "cURVEp384"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "cURVEp384"
+}
+},
+{
+"source": {
+"curvePreferences": "secp384r1"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"secp384r1"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"secp384r1"
+]
+}
+},
+{
+"source": {
+"curvePreferences": [
+"secp384r1"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"secp384r1"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"secp384r1"
+]
+}
+},
+{
+"source": {
+"curvePreferences": "secp384r1x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "secp384r1x"
+}
+},
+{
+"source": {
+"curvePreferences": "SECP384R1"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "SECP384R1"
+}
+},
+{
+"source": {
+"curvePreferences": "CurveP521"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"CurveP521"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"CurveP521"
+]
+}
+},
+{
+"source": {
+"curvePreferences": [
+"CurveP521"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"CurveP521"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"CurveP521"
+]
+}
+},
+{
+"source": {
+"curvePreferences": "curvep521x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "curvep521x"
+}
+},
+{
+"source": {
+"curvePreferences": "cURVEp521"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "cURVEp521"
+}
+},
+{
+"source": {
+"curvePreferences": "secp521r1"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"secp521r1"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"secp521r1"
+]
+}
+},
+{
+"source": {
+"curvePreferences": [
+"secp521r1"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"secp521r1"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"secp521r1"
+]
+}
+},
+{
+"source": {
+"curvePreferences": "secp521r1x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "secp521r1x"
+}
+},
+{
+"source": {
+"curvePreferences": "SECP521R1"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "SECP521R1"
+}
+},
+{
+"source": {
+"curvePreferences": "X25519MLKEM768"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"X25519MLKEM768"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"X25519MLKEM768"
+]
+}
+},
+{
+"source": {
+"curvePreferences": [
+"X25519MLKEM768"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"X25519MLKEM768"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"X25519MLKEM768"
+]
+}
+},
+{
+"source": {
+"curvePreferences": "x25519mlkem768x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "x25519mlkem768x"
+}
+},
+{
+"source": {
+"curvePreferences": "x25519mlkem768"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"x25519mlkem768"
+]
+}
+}
+},
+{
+"source": {
+"curvePreferences": "x25519mlkem768"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"x25519mlkem768"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"x25519mlkem768"
+]
+}
+},
+{
+"source": {
+"curvePreferences": [
+"x25519mlkem768"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"x25519mlkem768"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"x25519mlkem768"
+]
+}
+},
+{
+"source": {
+"curvePreferences": "x25519mlkem768x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "x25519mlkem768x"
+}
+},
+{
+"source": {
+"curvePreferences": "X25519MLKEM768"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"X25519MLKEM768"
+]
+}
+}
+},
+{
+"source": {
+"curvePreferences": "SecP256r1MLKEM768"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"SecP256r1MLKEM768"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"SecP256r1MLKEM768"
+]
+}
+},
+{
+"source": {
+"curvePreferences": [
+"SecP256r1MLKEM768"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"SecP256r1MLKEM768"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"SecP256r1MLKEM768"
+]
+}
+},
+{
+"source": {
+"curvePreferences": "secp256r1mlkem768x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "secp256r1mlkem768x"
+}
+},
+{
+"source": {
+"curvePreferences": "sECp256R1mlkem768"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "sECp256R1mlkem768"
+}
+},
+{
+"source": {
+"curvePreferences": "secp256r1mlkem768"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"secp256r1mlkem768"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"secp256r1mlkem768"
+]
+}
+},
+{
+"source": {
+"curvePreferences": [
+"secp256r1mlkem768"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"secp256r1mlkem768"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"secp256r1mlkem768"
+]
+}
+},
+{
+"source": {
+"curvePreferences": "secp256r1mlkem768x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "secp256r1mlkem768x"
+}
+},
+{
+"source": {
+"curvePreferences": "SECP256R1MLKEM768"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "SECP256R1MLKEM768"
+}
+},
+{
+"source": {
+"curvePreferences": "SecP384r1MLKEM1024"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"SecP384r1MLKEM1024"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"SecP384r1MLKEM1024"
+]
+}
+},
+{
+"source": {
+"curvePreferences": [
+"SecP384r1MLKEM1024"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"SecP384r1MLKEM1024"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"SecP384r1MLKEM1024"
+]
+}
+},
+{
+"source": {
+"curvePreferences": "secp384r1mlkem1024x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "secp384r1mlkem1024x"
+}
+},
+{
+"source": {
+"curvePreferences": "sECp384R1mlkem1024"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "sECp384R1mlkem1024"
+}
+},
+{
+"source": {
+"curvePreferences": "secp384r1mlkem1024"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"secp384r1mlkem1024"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"secp384r1mlkem1024"
+]
+}
+},
+{
+"source": {
+"curvePreferences": [
+"secp384r1mlkem1024"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"secp384r1mlkem1024"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"secp384r1mlkem1024"
+]
+}
+},
+{
+"source": {
+"curvePreferences": "secp384r1mlkem1024x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "secp384r1mlkem1024x"
+}
+},
+{
+"source": {
+"curvePreferences": "SECP384R1MLKEM1024"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "SECP384R1MLKEM1024"
+}
+},
+{
+"source": {
+"curvePreferences": "MLKEM1024"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"MLKEM1024"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"MLKEM1024"
+]
+}
+},
+{
+"source": {
+"curvePreferences": [
+"MLKEM1024"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"MLKEM1024"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"MLKEM1024"
+]
+}
+},
+{
+"source": {
+"curvePreferences": "mlkem1024x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "mlkem1024x"
+}
+},
+{
+"source": {
+"curvePreferences": "mlkem1024"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"mlkem1024"
+]
+}
+}
+},
+{
+"source": {
+"curvePreferences": "mlkem1024"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"mlkem1024"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+]
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"mlkem1024"
+]
+}
+},
+{
+"source": {
+"curvePreferences": [
+"mlkem1024"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"mlkem1024"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"mlkem1024"
+]
+}
+},
+{
+"source": {
+"curvePreferences": "mlkem1024x"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "mlkem1024x"
+}
+},
+{
+"source": {
+"curvePreferences": "MLKEM1024"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"MLKEM1024"
+]
+}
+}
+},
+{
+"source": {
+"curvePreferences": [
+"X25519",
+"x25519",
+"CurveP256",
+"secp256r1",
+"CurveP384",
+"secp384r1",
+"CurveP521",
+"secp521r1",
+"X25519MLKEM768",
+"x25519mlkem768",
+"SecP256r1MLKEM768",
+"secp256r1mlkem768",
+"SecP384r1MLKEM1024",
+"secp384r1mlkem1024",
+"MLKEM1024",
+"mlkem1024"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"X25519",
+"x25519",
+"CurveP256",
+"secp256r1",
+"CurveP384",
+"secp384r1",
+"CurveP521",
+"secp521r1",
+"X25519MLKEM768",
+"x25519mlkem768",
+"SecP256r1MLKEM768",
+"secp256r1mlkem768",
+"SecP384r1MLKEM1024",
+"secp384r1mlkem1024",
+"MLKEM1024",
+"mlkem1024"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"X25519",
+"x25519",
+"CurveP256",
+"secp256r1",
+"CurveP384",
+"secp384r1",
+"CurveP521",
+"secp521r1",
+"X25519MLKEM768",
+"x25519mlkem768",
+"SecP256r1MLKEM768",
+"secp256r1mlkem768",
+"SecP384r1MLKEM1024",
+"secp384r1mlkem1024",
+"MLKEM1024",
+"mlkem1024"
+]
+}
+},
+{
+"source": {
+"curvePreferences": "X25519 ,x25519 ,CurveP256 ,secp256r1 ,CurveP384 ,secp384r1 ,CurveP521 ,secp521r1 ,X25519MLKEM768 ,x25519mlkem768 ,SecP256r1MLKEM768 ,secp256r1mlkem768 ,SecP384r1MLKEM1024 ,secp384r1mlkem1024 ,MLKEM1024 ,mlkem1024"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"X25519",
+"x25519",
+"CurveP256",
+"secp256r1",
+"CurveP384",
+"secp384r1",
+"CurveP521",
+"secp521r1",
+"X25519MLKEM768",
+"x25519mlkem768",
+"SecP256r1MLKEM768",
+"secp256r1mlkem768",
+"SecP384r1MLKEM1024",
+"secp384r1mlkem1024",
+"MLKEM1024",
+"mlkem1024"
+]
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"X25519",
+"x25519",
+"CurveP256",
+"secp256r1",
+"CurveP384",
+"secp384r1",
+"CurveP521",
+"secp521r1",
+"X25519MLKEM768",
+"x25519mlkem768",
+"SecP256r1MLKEM768",
+"secp256r1mlkem768",
+"SecP384r1MLKEM1024",
+"secp384r1mlkem1024",
+"MLKEM1024",
+"mlkem1024"
+]
+}
+},
+{
+"source": {
+"curvePreferences": "X25519,x25519"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"X25519",
+"x25519"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"X25519",
+"x25519"
+],
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"curvePreferences": "X25519 x25519"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"X25519",
+"x25519"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"X25519",
+"x25519"
+],
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"curvePreferences": "X25519\nx25519\tX25519"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"X25519",
+"x25519"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"X25519",
+"x25519"
+],
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"curvePreferences": ",,X25519,,"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"X25519"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"X25519"
+],
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"curvePreferences": "X25519\u00a0x25519"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"X25519",
+"x25519"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"X25519",
+"x25519"
+],
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"curvePreferences": "X25519\u2003x25519\u001cX25519"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"X25519",
+"x25519"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"X25519",
+"x25519"
+],
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"curvePreferences": "X25519\u200b"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "X25519\u200b"
+}
+},
+{
+"source": {
+"curvePreferences": "X25519;x25519"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "X25519;x25519"
+}
+},
+{
+"source": {
+"curvePreferences": ""
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": []
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"curvePreferences": " "
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": []
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"curvePreferences": ","
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": []
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"curvePreferences": null
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": []
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"curvePreferences": 0
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "not_list",
+"field": "curvePreferences",
+"value": ""
+}
+},
+{
+"source": {
+"curvePreferences": 5
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "not_list",
+"field": "curvePreferences",
+"value": ""
+}
+},
+{
+"source": {
+"curvePreferences": true
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "not_list",
+"field": "curvePreferences",
+"value": ""
+}
+},
+{
+"source": {
+"curvePreferences": {}
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "not_list",
+"field": "curvePreferences",
+"value": ""
+}
+},
+{
+"source": {
+"curvePreferences": {
+"X25519": 1
+}
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "not_list",
+"field": "curvePreferences",
+"value": ""
+}
+},
+{
+"source": {
+"curvePreferences": []
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": []
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"curvePreferences": [
+"X25519",
+"x25519",
+"X25519"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"X25519",
+"x25519"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"X25519",
+"x25519"
+],
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"curvePreferences": [
+" X25519 ",
+""
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {
+"curvePreferences": [
+"X25519"
+]
+}
+},
+"current": {
+"curvePreferences": [
+"old"
+],
+"minVersion": "VersionTLS12"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"curvePreferences": [
+"X25519"
+],
+"minVersion": "VersionTLS12"
+}
+},
+{
+"source": {
+"curvePreferences": [
+"X25519,x25519"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "X25519,x25519"
+}
+},
+{
+"source": {
+"curvePreferences": [
+"X25519",
+null
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "not_list",
+"field": "curvePreferences",
+"value": ""
+}
+},
+{
+"source": {
+"curvePreferences": [
+"X25519",
+1
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "not_list",
+"field": "curvePreferences",
+"value": ""
+}
+},
+{
+"source": {
+"curvePreferences": [
+[
+"X25519"
+]
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "not_list",
+"field": "curvePreferences",
+"value": ""
+}
+},
+{
+"source": {
+"curvePreferences": [
+"TLS_RSA_WITH_RC4_128_SHA"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "TLS_RSA_WITH_RC4_128_SHA"
+}
+},
+{
+"source": {
+"curvePreferences": "TLS_RSA_WITH_RC4_128_SHA"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "TLS_RSA_WITH_RC4_128_SHA"
+}
+},
+{
+"source": {
+"curvePreferences": [
+"X25519",
+"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+5
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "not_list",
+"field": "curvePreferences",
+"value": ""
+}
+},
+{
+"source": {
+"curvePreferences": [
+5,
+"x"
+]
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "not_list",
+"field": "curvePreferences",
+"value": ""
+}
+},
+{
+"source": {
+"curvePreferences": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "curvePreferences",
+"value": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+}
+},
+{
+"source": {},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"ok": {}
+},
+"current": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10"
+},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS13",
+"maxVersion": "VersionTLS10"
+}
+},
+{
+"source": {
+"cipherSuites": "bad",
+"minVersion": "bad"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "cipherSuites",
+"value": "bad"
+}
+},
+{
+"source": {
+"minVersion": "bad",
+"curvePreferences": "bad"
+},
+"keys": {
+"cipherSuites": "cipherSuites",
+"minVersion": "minVersion",
+"maxVersion": "maxVersion",
+"curvePreferences": "curvePreferences"
+},
+"parse": {
+"code": "unknown",
+"field": "minVersion",
+"value": "bad"
+}
+},
+{
+"source": {
+"b": "VersionTLS13",
+"minVersion": "bad",
+"a": ""
+},
+"keys": {
+"cipherSuites": "a",
+"minVersion": "b",
+"maxVersion": "c",
+"curvePreferences": "d"
+},
+"parse": {
+"ok": {
+"cipherSuites": [],
+"minVersion": "VersionTLS13"
+}
+},
+"current": {},
+"against": {
+"ok": null
+},
+"applied": {
+"minVersion": "VersionTLS13"
+}
+}
+]
+}

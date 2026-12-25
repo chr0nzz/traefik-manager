@@ -1,0 +1,221 @@
+env:
+  RESTART_METHOD: poison-pill
+  SIGNAL_FILE_PATH: "{{LOGS}}/signals/restart.sig"
+cases:
+  - name: tls list anon refused
+    method: GET
+    path: /api/tls-options
+    as: anon
+    status: 401
+  - name: tls list badkey refused
+    method: GET
+    path: /api/tls-options
+    as: badkey
+    status: 401
+  - name: tls list
+    method: GET
+    path: /api/tls-options
+  - name: tls list via apikey
+    method: GET
+    path: /api/tls-options
+    as: apikey
+  - name: tls save anon refused
+    method: POST
+    path: /api/tls-options
+    as: anon
+    json: {name: strict, minVersion: VersionTLS12}
+  - name: tls save badkey refused
+    method: POST
+    path: /api/tls-options
+    as: badkey
+    json: {name: strict, minVersion: VersionTLS12}
+  - name: tls save no csrf refused
+    method: POST
+    path: /api/tls-options
+    csrf: false
+    json: {name: strict, minVersion: VersionTLS12}
+    files: [config/dynamic.yml]
+  - name: tls save missing name
+    method: POST
+    path: /api/tls-options
+    json: {name: "", minVersion: VersionTLS12}
+    status: 400
+  - name: tls save unknown version
+    method: POST
+    path: /api/tls-options
+    json: {name: strict, minVersion: VersionTLS99}
+    status: 400
+  - name: tls save min above max
+    method: POST
+    path: /api/tls-options
+    json: {name: strict, minVersion: VersionTLS13, maxVersion: VersionTLS12}
+    status: 400
+  - name: tls save unknown cipher
+    method: POST
+    path: /api/tls-options
+    json: {name: strict, cipherSuites: [TLS_FAKE_CIPHER]}
+    status: 400
+  - name: tls save unknown curve
+    method: POST
+    path: /api/tls-options
+    json: {name: strict, curvePreferences: [CurveP999]}
+    status: 400
+  - name: tls save unknown client auth
+    method: POST
+    path: /api/tls-options
+    json: {name: strict, clientAuthType: TrustEveryone}
+    status: 400
+  - name: tls save hostile name
+    method: POST
+    path: /api/tls-options
+    json: {name: "<b>x</b>", minVersion: VersionTLS12}
+    files: [config/dynamic.yml]
+  - name: tls save full profile
+    method: POST
+    path: /api/tls-options
+    json:
+      name: strict
+      configFile: ""
+      minVersion: VersionTLS12
+      maxVersion: VersionTLS13
+      sniStrict: true
+      cipherSuites: [TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384]
+      curvePreferences: [X25519, CurveP256]
+      alpnProtocols: [h2, "http/1.1", "  "]
+      clientAuthType: RequireAndVerifyClientCert
+      clientAuthCAs: [/certs/ca.pem]
+    files: [config/dynamic.yml]
+  - name: tls save no client cert via apikey
+    method: POST
+    path: /api/tls-options
+    as: apikey
+    json: {name: plain, minVersion: VersionTLS12, clientAuthType: NoClientCert, clientAuthCAs: [/certs/ca.pem]}
+    files: [config/dynamic.yml]
+  - name: tls rename
+    method: POST
+    path: /api/tls-options
+    json: {name: strict2, originalName: strict, minVersion: VersionTLS13}
+    files: [config/dynamic.yml]
+  - name: tls list after save
+    method: GET
+    path: /api/tls-options
+  - name: tls delete anon refused
+    method: DELETE
+    path: /api/tls-options/plain
+    as: anon
+  - name: tls delete badkey refused
+    method: DELETE
+    path: /api/tls-options/plain
+    as: badkey
+  - name: tls delete no csrf refused
+    method: DELETE
+    path: /api/tls-options/plain
+    csrf: false
+    files: [config/dynamic.yml]
+  - name: tls delete unknown
+    method: DELETE
+    path: /api/tls-options/nope
+    status: 404
+  - name: tls delete traversal name
+    method: DELETE
+    path: /api/tls-options/..%2F..%2Fmodern
+  - name: tls delete via apikey
+    method: DELETE
+    path: /api/tls-options/plain
+    as: apikey
+    files: [config/dynamic.yml]
+  - name: tls delete
+    method: DELETE
+    path: /api/tls-options/strict2
+    files: [config/dynamic.yml]
+  - name: tls list after delete
+    method: GET
+    path: /api/tls-options
+  - name: certs usage anon refused
+    method: GET
+    path: /api/certs/usage
+    as: anon
+    status: 401
+  - name: certs usage badkey refused
+    method: GET
+    path: /api/certs/usage
+    as: badkey
+    status: 401
+  - name: certs usage
+    method: GET
+    path: /api/certs/usage
+  - name: certs usage exclude via apikey
+    method: GET
+    path: /api/certs/usage?exclude=app&exclude=api
+    as: apikey
+  - name: certs usage unknown server
+    method: GET
+    path: /api/certs/usage?server=nope
+    status: 404
+  - name: certs manage anon refused
+    method: GET
+    path: /api/certs/manage
+    as: anon
+    status: 401
+  - name: certs manage badkey refused
+    method: GET
+    path: /api/certs/manage
+    as: badkey
+    status: 401
+  - name: certs manage
+    method: GET
+    path: /api/certs/manage
+  - name: certs manage via apikey
+    method: GET
+    path: /api/certs/manage
+    as: apikey
+  - name: certs manage unknown server
+    method: GET
+    path: /api/certs/manage?server=nope
+    status: 404
+  - name: certs delete anon refused
+    method: POST
+    path: /api/certs/delete
+    as: anon
+    json: {certs: [{resolver: letsencrypt, main: app.example.com}]}
+    files: [config/acme.json]
+  - name: certs delete badkey refused
+    method: POST
+    path: /api/certs/delete
+    as: badkey
+    json: {certs: [{resolver: letsencrypt, main: app.example.com}]}
+  - name: certs delete no csrf refused
+    method: POST
+    path: /api/certs/delete
+    csrf: false
+    json: {certs: [{resolver: letsencrypt, main: app.example.com}]}
+    files: [config/acme.json]
+  - name: certs delete nothing selected
+    method: POST
+    path: /api/certs/delete
+    json: {certs: [{resolver: letsencrypt}, "x"]}
+    status: 400
+  - name: certs delete unknown server
+    method: POST
+    path: /api/certs/delete
+    json: {server: nope, certs: [{resolver: letsencrypt, main: app.example.com}]}
+    status: 404
+  - name: certs delete no match
+    method: POST
+    path: /api/certs/delete
+    json: {certs: [{resolver: letsencrypt, main: other.example.com}]}
+    files: [config/acme.json]
+  - name: certs delete wrong resolver
+    method: POST
+    path: /api/certs/delete
+    json: {certs: [{resolver: nope, main: app.example.com}]}
+    files: [config/acme.json]
+  - name: certs delete
+    method: POST
+    path: /api/certs/delete
+    json: {certs: [{resolver: letsencrypt, main: app.example.com}]}
+    ignore: [$.backup]
+    files: [config/acme.json, logs/signals/restart.sig]
+  - name: certs usage after delete
+    method: GET
+    path: /api/certs/usage

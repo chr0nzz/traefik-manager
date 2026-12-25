@@ -84,12 +84,12 @@ Behind a proxy such as Cloudflare, Traefik only believes `X-Forwarded-For` from 
    - **Private ranges** - `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7`.
    - **Your own proxies / LAN** - free-form CIDRs or single IPs, one per line. Invalid entries are flagged and skipped.
 3. Click **Preview change** to see which ranges will be added. Existing entries are kept and duplicates are dropped - the helper only ever adds.
-4. Click **Apply & Save** to stage the change, back up the file, and save. A **Restart required** banner then appears.
+4. Click **Apply & Save** to stage the change, back up the file, and save. The banner with **Restart Traefik** then appears.
 
 Because `trustedIPs` lives in the static config, this is global and needs a Traefik restart. Every trusted range can forge client IPs downstream, so only add proxies you control. Use the [Client IP Diagnostic](tab-logs.md) to confirm what actually reaches the app before and after. The helper works for the Host and for remote agents.
 
 ::: tip Refreshing the Cloudflare ranges
-The hardcoded ranges live in `_CLOUDFLARE_IPS_V4` / `_CLOUDFLARE_IPS_V6` in `app.py`, sourced from [cloudflare.com/ips](https://www.cloudflare.com/ips/) (`/ips-v4` + `/ips-v6`). They are refreshed on release; replace both lists from that source and bump `_CLOUDFLARE_IPS_CAPTURED`.
+The ranges are part of the program and refreshed with releases, from [cloudflare.com/ips](https://www.cloudflare.com/ips/). The helper shows their date. When Cloudflare adds one before the next release, enter it under **Your own proxies / LAN**.
 :::
 
 ---
@@ -263,7 +263,7 @@ networks:
     internal: true
 ```
 
-These settings need Traefik Manager 1.16.0 or newer. The proxy allows restarting, stopping and killing any container, but not creating containers. `traefik-manager.*` container labels cannot be read through it, so set `STATIC_CONFIG_PATH`, `TRAEFIK_CONTAINER` and `RESTART_METHOD` explicitly. To keep Docker out of reach entirely, use the poison pill.
+The proxy allows restarting, stopping and killing any container, but not creating containers. `traefik-manager.*` container labels cannot be read through it, so set `STATIC_CONFIG_PATH`, `TRAEFIK_CONTAINER` and `RESTART_METHOD` explicitly. To keep Docker out of reach entirely, use the poison pill.
 
 **Pros:** No direct socket access, no changes to Traefik's compose.
 **Cons:** One extra container.

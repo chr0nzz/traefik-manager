@@ -1,5 +1,4 @@
 const RM_GROUP_COLORS = ['#f0883e','#a371f7','#24a1de','#3fb950','#e2c041','#58a6ff','#ff7b72'];
-const RM_ICON_CDN = 'https://cdn.jsdelivr.net/gh/selfhst/icons@main/png';
 
 let _rmConfig    = { custom_groups: [], route_overrides: {} };
 let _rmAllRoutes = [];
@@ -22,7 +21,7 @@ window.rmIconFallback = function(img) {
     const shorter = parts.length > 2 ? parts.slice(0, -1).join('-') : parts[0];
     if (shorter && shorter !== slug) {
         img.dataset.slug = shorter;
-        img.src = `${RM_ICON_CDN}/${shorter}.png`;
+        img.src = tmIconUrl(shorter);
     } else {
         img.style.display = 'none';
     }
@@ -35,11 +34,13 @@ function _rmServerId() {
 async function rmSaveConfig() {
     const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
     const srv = _rmServerId();
-    await fetch('/api/dashboard/config' + (srv ? '?server=' + encodeURIComponent(srv) : ''), {
+    const res = await fetch('/api/dashboard/config' + (srv ? '?server=' + encodeURIComponent(srv) : ''), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
         body: JSON.stringify({ ..._rmConfig, server: srv })
     });
+    await _sayRefused(res);
+    return res.ok;
 }
 
 function _rmProtoRows(data) {
@@ -638,7 +639,7 @@ function rmNode(typeClass, id, inner, routeId, title, health) {
     const rid     = routeId ? ` data-routeid="${_esc(routeId)}"` : '';
     const tip     = title ? ` title="${_esc(title)}"` : ` title="${_esc(String(id))}"`;
     const hl      = health ? ` data-health="${_esc(health)}"` : '';
-    return `<div class="${classes}" data-rmid="${_esc(base+':'+id)}"${rid}${tip}${hl}>${inner}</div>`;
+    return `<div class="${_esc(classes)}" data-rmid="${_esc(base+':'+id)}"${rid}${tip}${hl}>${inner}</div>`;
 }
 
 function _rmQualify(name, prov) {
@@ -702,7 +703,7 @@ function _rmNodeHtml(kind, id, ctx) {
             h ? `<span class="rm-node-dot rm-dot-${h}"></span>` : ''), null, ctx.target, h);
     }
     if (kind === 'group') {
-        return rmNode('group', id, _rmNodeBody(t('Group'), ctx.label || id, `<span class="rm-mw-count">${ctx.count || 0}</span>`), null, ctx.title || '');
+        return rmNode('group', id, _rmNodeBody(t('Group'), ctx.label || id, `<span class="rm-mw-count">${_esc(ctx.count || 0)}</span>`), null, ctx.title || '');
     }
     const r = ctx.route || {};
     const proto = (r.protocol || 'http').toLowerCase();
@@ -718,7 +719,7 @@ function _rmMeasure(html, cls) {
     if (!box) {
         box = document.createElement('div');
         box.id = 'rmMeasure';
-        box.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;left:-9999px;top:0;';
+        box.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;left:0;top:0;width:max-content;';
         document.body.appendChild(box);
     }
     box.className = cls || '';
@@ -1186,7 +1187,7 @@ function rmShowNodeTooltip(anchorEl, type, nodeId, routes) {
         : `<span style="color:var(--muted);font-size:10px">${thc('label', 'none')}</span>`;
     _rmTipEl.innerHTML = `
         <div class="rm-tooltip-name">${_esc(nodeId.split('@')[0])}</div>
-        <div class="rm-tooltip-row"><span class="rm-tooltip-label">${label}</span></div>
+        <div class="rm-tooltip-row"><span class="rm-tooltip-label">${_esc(label)}</span></div>
         <div class="rm-tooltip-row"><span class="rm-tooltip-label">${th('Used by')}</span><div class="rm-mw-pills">${routeList}</div></div>
         <div style="margin-top:6px;font-size:10px;color:var(--muted);opacity:0.7">${th('Click to inspect')}</div>
     `;

@@ -4,14 +4,14 @@
 Installing the **agent** (TMA) on a remote server is a different setup with a different variable set - it uses `CONFIG_PATH` only, and has no `CONFIG_DIR` or `CONFIG_PATHS`. See [Agent](agent.md) for that.
 :::
 
-Traefik Manager is a standard Python/Flask application and runs natively on any Linux system with Python 3.11+. No container runtime required.
+Traefik Manager is one program and a folder with its page files. It runs on any Linux system with systemd, no container runtime and no Python needed.
 
 ---
 
 ## Requirements
 
-- Python 3.11 or newer, with the `venv` module (`sudo apt install python3-venv` on Debian and Ubuntu)
-- `pip`
+- amd64, arm64 or armv7
+- `git`, `curl`
 - A running Traefik instance reachable from the same host
 - Write access to your Traefik `dynamic.yml` and the directory holding it
 
@@ -26,40 +26,38 @@ git clone https://github.com/chr0nzz/traefik-manager.git /opt/traefik-manager
 cd /opt/traefik-manager
 ```
 
-**2. Create a virtual environment and install dependencies**
+::: warning Until 2.0.0 is out
+This gives you version 1, which is installed [in another way](https://github.com/chr0nzz/traefik-manager/blob/v1.17.1/docs/linux.md). For the [beta](beta.md) of version 2 run `git checkout dev` before you go on.
+:::
 
-```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt gunicorn
-```
-
-**3. Download vendor assets and build CSS**
+**2. Download the program and the page files**
 
 ```bash
 bash scripts/setup-assets.sh
 ```
 
-This downloads Monaco, fonts, icons and the other vendored JS libraries, then compiles Tailwind CSS - none of them are in the Git repository. It runs from any directory and needs no `sudo`: when `/usr/local/bin` is not writable the `tailwindcss` binary goes to a temporary location instead.
+| It downloads | Checked against |
+|---|---|
+| The program `traefik-manager`, exactly the version of the folder, from its GitHub release | `SHA256SUMS` of that release |
+| Monaco, fonts, icons and the other libraries, then it compiles Tailwind CSS | `scripts/vendor-assets.sha256` |
 
-**4. Create the data directories**
+It runs from any directory and needs no `sudo`. When a download fails or does not match, it stops and leaves the program as it was.
+
+**3. Create the data directories**
 
 ```bash
 mkdir -p /var/lib/traefik-manager/backups
 ```
 
-**5. Test run**
+**4. Test run**
 
 ```bash
 CONFIG_PATH=/etc/traefik/dynamic.yml \
 BACKUP_DIR=/var/lib/traefik-manager/backups \
 SETTINGS_PATH=/var/lib/traefik-manager/manager.yml \
 COOKIE_SECURE=false \
-/opt/traefik-manager/venv/bin/gunicorn \
-  --config /opt/traefik-manager/gunicorn.conf.py \
-  --bind 0.0.0.0:5000 \
-  --chdir /opt/traefik-manager \
-  app:app
+TM_APP_DIR=/opt/traefik-manager \
+/opt/traefik-manager/traefik-manager
 ```
 
 Open **http://your-server:5000** and log in with the temporary password printed in the startup output, then the setup wizard takes over.
@@ -83,7 +81,7 @@ chown traefik-manager: /etc/traefik /etc/traefik/dynamic.yml
 chown traefik-manager: /var/lib/traefik-manager /var/lib/traefik-manager/backups
 ```
 
-Read access is enough for the optional Logs file. The Certs tab needs more, see [acme.json](#acme-json).
+Leave `/opt/traefik-manager` with `root`, so the service cannot change its own program. Read access is enough for the optional Logs file. The Certs tab needs more, see [acme.json](#acme-json).
 
 **2. Create the service unit**
 
@@ -99,10 +97,9 @@ Type=simple
 User=traefik-manager
 WorkingDirectory=/opt/traefik-manager
 Environment=HOME=/opt/traefik-manager
-ExecStart=/opt/traefik-manager/venv/bin/gunicorn \
-    --config /opt/traefik-manager/gunicorn.conf.py \
-    --bind 0.0.0.0:5000 \
-    app:app
+Environment=TM_APP_DIR=/opt/traefik-manager
+Environment=TM_BIND=0.0.0.0:5000
+ExecStart=/opt/traefik-manager/traefik-manager
 
 # Paths
 Environment=CONFIG_PATH=/etc/traefik/dynamic.yml
@@ -126,8 +123,13 @@ With one proxy in front (Traefik), the default is correct. If something else sit
 Environment=PROXY_FIX_HOPS=2
 ```
 
-Only count hops you actually control: each trusted hop is one more `X-Forwarded-For` entry a client could forge. The [Client IP Diagnostic](tab-logs.md) in the nav bar shows what the app currently sees. Forwarding headers are only read from `TRUSTED_PROXIES`, which by default covers loopback, private and Tailscale addresses.
+Only count hops you actually control: each trusted hop is one more `X-Forwarded-For` entry a client could forge. The [Client IP Diagnostic](tab-logs.md) in the nav bar shows what the app currently sees. Forwarding headers are only read from `TRUSTED_PROXIES`. On a new install the default covers loopback and Docker networks (`172.16.0.0/12`), so a proxy on another host or on Tailscale needs its address in `TRUSTED_PROXIES`. An install upgraded from v1 keeps the v1 default. See [`TRUSTED_PROXIES`](env-vars.md#trusted-proxies).
 :::
+
+| Variable | |
+|---|---|
+| `TM_APP_DIR` | Folder with the page files. Needed without Docker |
+| `TM_BIND` | Address and port to listen on. `GUNICORN_BIND` from v1 works too |
 
 **3. Enable and start**
 
@@ -380,12 +382,9 @@ http:
 
 ## Password reset
 
-Without Docker, run the `flask` CLI from the install directory:
-
 ```bash
-cd /opt/traefik-manager
 SETTINGS_PATH=/var/lib/traefik-manager/manager.yml \
-  venv/bin/flask reset-password --prompt
+  /opt/traefik-manager/traefik-manager reset-password --prompt
 ```
 
 Asks for the new password twice, hidden, and sets it. Drop `--prompt` to get a random temporary password and a forced change at next login instead. Two-factor authentication is preserved - add `--disable-otp` if you have also lost your TOTP app. Other recovery methods: [Reset Password](reset-password.md).
@@ -396,14 +395,51 @@ Asks for the new password twice, hidden, and sets it. Drop `--prompt` to get a r
 
 ```bash
 cd /opt/traefik-manager
-git pull
-source venv/bin/activate
-pip install -r requirements.txt gunicorn
+git pull && bash scripts/setup-assets.sh && systemctl restart traefik-manager
+```
+
+If `setup-assets.sh` stops with an error, do not restart: the running version goes on. Run the line again later.
+
+### From version 1
+
+The update steps of version 1 still work, and so does your unit. The first restart after them runs version 2.
+
+| Step of version 1 | In version 2 |
+|---|---|
+| `git pull` | Same |
+| `pip install -r requirements.txt gunicorn` | Does nothing, can go once the unit is moved |
+| `bash scripts/setup-assets.sh` | Also downloads the program |
+| Start line with `venv/bin/gunicorn` or `python app.py` | Starts the program with the same address and environment. Needs the `venv` folder. `--certfile` and `--keyfile` keep working |
+| `venv/bin/flask reset-password` | Runs the reset of version 2 |
+
+Settings, routes and passwords stay. You sign in once more. All changes: [From v1 to v2](upgrade-v2.md). If your unit names its own gunicorn config file, change the start line first, as below: with it version 2 does not start and says so.
+
+### Move an old unit to the new start line
+
+Optional, and not for an install made with [tm](tm-cli.md): `tm` 1.x writes the old line again. In `/etc/systemd/system/traefik-manager.service` replace the whole `ExecStart` line, up to and with `app:app`, by these lines, with the address from your old `--bind`:
+
+```ini
+Environment=TM_APP_DIR=/opt/traefik-manager
+Environment=TM_BIND=0.0.0.0:5000
+ExecStart=/opt/traefik-manager/traefik-manager
+```
+
+```bash
+systemctl daemon-reload && systemctl restart traefik-manager
+rm -rf /opt/traefik-manager/venv
+```
+
+### Back to version 1
+
+```bash
+cd /opt/traefik-manager
+git checkout v1.17.2
+python3 -m venv venv && venv/bin/pip install -r requirements.txt gunicorn
 bash scripts/setup-assets.sh
 systemctl restart traefik-manager
 ```
 
-Run `setup-assets.sh` on every update - new versions may add vendor libraries or use Tailwind classes that are not in the compiled stylesheet.
+Needs Python 3.11 or newer and the old unit with the `gunicorn` line. Version 1.17.2 reads the files version 2 wrote, and you sign in once more. Forward again: `git checkout main` (`dev` for the beta), then the update above.
 
 ---
 

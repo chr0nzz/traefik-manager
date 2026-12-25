@@ -1,0 +1,174 @@
+cases:
+  - name: digestauth anon refused
+    method: POST
+    path: /api/tools/digestauth
+    as: anon
+    json: {username: alice, realm: traefik, password: hunter2}
+  - name: digestauth badkey refused
+    method: POST
+    path: /api/tools/digestauth
+    as: badkey
+    json: {username: alice, realm: traefik, password: hunter2}
+  - name: digestauth
+    method: POST
+    path: /api/tools/digestauth
+    json: {username: alice, realm: traefik, password: hunter2}
+  - name: digestauth no csrf
+    method: POST
+    path: /api/tools/digestauth
+    csrf: false
+    json: {username: " bob ", realm: " Restricted ", password: "p@ss word"}
+  - name: digestauth via apikey
+    method: POST
+    path: /api/tools/digestauth
+    as: apikey
+    json: {username: alice, realm: traefik, password: hunter2}
+  - name: digestauth missing realm
+    method: POST
+    path: /api/tools/digestauth
+    json: {username: alice, password: hunter2}
+    status: 400
+  - name: digestauth missing password
+    method: POST
+    path: /api/tools/digestauth
+    json: {username: alice, realm: traefik, password: ""}
+    status: 400
+  - name: digestauth no body
+    method: POST
+    path: /api/tools/digestauth
+    raw: "not json"
+    status: 400
+  - name: digestauth unicode
+    method: POST
+    path: /api/tools/digestauth
+    json: {username: "caf\u00e9", realm: "r\u00e9alm", password: "p\u00e4ss"}
+  - name: digestauth empty password types
+    method: POST
+    path: /api/tools/digestauth
+    json: {username: alice, realm: traefik, password: null}
+    status: 400
+  - name: htpasswd anon refused
+    method: POST
+    path: /api/tools/htpasswd
+    as: anon
+    json: {username: alice, password: hunter2}
+  - name: htpasswd badkey refused
+    method: POST
+    path: /api/tools/htpasswd
+    as: badkey
+    json: {username: alice, password: hunter2}
+  - name: htpasswd
+    method: POST
+    path: /api/tools/htpasswd
+    json: {username: alice, password: hunter2}
+    ignore: [$.hash]
+  - name: htpasswd no csrf
+    method: POST
+    path: /api/tools/htpasswd
+    csrf: false
+    json: {username: alice, password: hunter2}
+    ignore: [$.hash]
+  - name: htpasswd via apikey
+    method: POST
+    path: /api/tools/htpasswd
+    as: apikey
+    json: {username: alice, password: hunter2}
+    ignore: [$.hash]
+  - name: htpasswd missing username
+    method: POST
+    path: /api/tools/htpasswd
+    json: {username: "  ", password: hunter2}
+    status: 400
+  - name: htpasswd missing password
+    method: POST
+    path: /api/tools/htpasswd
+    json: {username: alice}
+    status: 400
+  - name: catalog anon refused
+    method: GET
+    path: /api/plugins/catalog
+    as: anon
+    status: 401
+  - name: catalog badkey refused
+    method: GET
+    path: /api/plugins/catalog
+    as: badkey
+    status: 401
+  - name: catalog
+    method: GET
+    path: /api/plugins/catalog
+  - name: catalog via apikey cached
+    method: GET
+    path: /api/plugins/catalog
+    as: apikey
+  - name: install anon refused
+    method: POST
+    path: /api/plugins/install
+    as: anon
+    json: {static_yaml: "experimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin\n      version: v1.4.2"}
+    files: [config/traefik.yml]
+  - name: install badkey refused
+    method: POST
+    path: /api/plugins/install
+    as: badkey
+    json: {static_yaml: "experimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin\n      version: v1.4.2"}
+  - name: install no csrf refused
+    method: POST
+    path: /api/plugins/install
+    csrf: false
+    json: {static_yaml: "experimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin\n      version: v1.4.2"}
+    files: [config/traefik.yml]
+  - name: install empty
+    method: POST
+    path: /api/plugins/install
+    json: {static_yaml: "  "}
+    status: 400
+  - name: install invalid yaml
+    method: POST
+    path: /api/plugins/install
+    json: {static_yaml: "experimental: [unclosed"}
+    status: 400
+    differs: {status: 400, why: "same refusal, the text of the parser is Go's own"}
+  - name: install no plugins block
+    method: POST
+    path: /api/plugins/install
+    json: {static_yaml: "entryPoints:\n  web:\n    address: ':81'"}
+    status: 400
+  - name: install unknown agent
+    method: POST
+    path: /api/plugins/install
+    json: {server: nope, static_yaml: "experimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/x/y\n      version: v1.0.0"}
+    status: 404
+  - name: install static only
+    method: POST
+    path: /api/plugins/install
+    json: {static_yaml: "experimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin\n      version: v1.4.2"}
+    files: [config/traefik.yml, config/dynamic.yml]
+  - name: install bare plugins block via apikey
+    method: POST
+    path: /api/plugins/install
+    as: apikey
+    json: {static_yaml: "plugins:\n  realip:\n    moduleName: github.com/soulbalanced/traefik-real-ip\n    version: v1.0.3\n    settings:\n      envs: [PLUGIN_X=1]"}
+    files: [config/traefik.yml]
+  - name: install upgrade version
+    method: POST
+    path: /api/plugins/install
+    json: {static_yaml: "experimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin\n      version: v1.4.3"}
+    files: [config/traefik.yml]
+  - name: install with middleware no config dir
+    method: POST
+    path: /api/plugins/install
+    json:
+      static_yaml: "experimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin\n      version: v1.4.3"
+      middleware_yaml: "http:\n  middlewares:\n    crowdsec:\n      plugin:\n        bouncer:\n          enabled: true"
+      middleware_file: "../../evil.yml"
+    files: [config/traefik.yml, config/dynamic.yml]
+    differs: {status: 400, why: "the whole install is refused before the first write"}
+  - name: install with middleware placeholders
+    method: POST
+    path: /api/plugins/install
+    json:
+      static_yaml: "experimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin\n      version: v1.4.3"
+      middleware_yaml: "http:\n  middlewares:\n    crowdsec:\n      plugin:\n        bouncer:\n          crowdsecLapiKey: '{{ KEY }}'"
+    files: [config/traefik.yml]
+    differs: {status: 400, why: "the whole install is refused before the first write"}

@@ -1,0 +1,500 @@
+cases:
+  - name: settings-get
+    method: GET
+    path: /api/settings
+    status: 200
+  - name: settings-get-apikey
+    method: GET
+    path: /api/settings
+    as: apikey
+    status: 200
+  - name: settings-get-anon
+    method: GET
+    path: /api/settings
+    as: anon
+    status: 401
+  - name: settings-get-badkey
+    method: GET
+    path: /api/settings
+    as: badkey
+    status: 401
+
+  - name: settings-save
+    method: POST
+    path: /api/settings
+    json:
+      domains: "example.com, example.org"
+      cert_resolver: letsencrypt
+      traefik_api_url: "{{STUB}}"
+      acme_json_path: "{{CONFIG}}/acme.json"
+      access_log_path: "{{LOGS}}/access.log"
+      static_config_path: "{{CONFIG}}/traefik.yml"
+      webhook_url: ""
+      webhook_type: discord
+      crowdsec_alert_limit: "50"
+      backup_keep_count: 20
+      default_theme: dark
+    status: 200
+    files: [config/manager.yml]
+  - name: settings-save-apikey
+    method: POST
+    path: /api/settings
+    as: apikey
+    json:
+      domains: "example.com"
+      cert_resolver: letsencrypt
+      traefik_api_url: "{{STUB}}"
+      acme_json_path: "{{CONFIG}}/acme.json"
+      access_log_path: "{{LOGS}}/access.log"
+      static_config_path: "{{CONFIG}}/traefik.yml"
+    status: 200
+  - name: settings-save-no-domain
+    method: POST
+    path: /api/settings
+    json: {domains: "", traefik_api_url: "{{STUB}}"}
+    status: 400
+  - name: settings-save-bad-api-url
+    method: POST
+    path: /api/settings
+    json: {domains: "example.com", traefik_api_url: "ftp://traefik:8080"}
+    status: 400
+  - name: settings-save-bad-alert-limit
+    method: POST
+    path: /api/settings
+    json: {domains: "example.com", traefik_api_url: "{{STUB}}", crowdsec_alert_limit: "lots"}
+    status: 400
+  - name: settings-save-alert-limit-range
+    method: POST
+    path: /api/settings
+    json: {domains: "example.com", traefik_api_url: "{{STUB}}", crowdsec_alert_limit: "100001"}
+    status: 400
+  - name: settings-save-bad-git-url
+    method: POST
+    path: /api/settings
+    json: {domains: "example.com", traefik_api_url: "{{STUB}}", git_backup_repo: "file:///etc"}
+    status: 400
+  - name: settings-save-relative-static-path
+    method: POST
+    path: /api/settings
+    json: {domains: "example.com", traefik_api_url: "{{STUB}}", static_config_path: "../../etc/traefik.yml"}
+  - name: settings-save-no-csrf
+    method: POST
+    path: /api/settings
+    csrf: false
+    json: {domains: "example.com", traefik_api_url: "{{STUB}}"}
+    status: 403
+  - name: settings-save-anon
+    method: POST
+    path: /api/settings
+    as: anon
+    json: {domains: "example.com", traefik_api_url: "{{STUB}}"}
+    status: 403
+  - name: settings-save-badkey
+    method: POST
+    path: /api/settings
+    as: badkey
+    json: {domains: "example.com", traefik_api_url: "{{STUB}}"}
+    status: 403
+
+  - name: backup-retention-save
+    method: POST
+    path: /api/settings/backup-retention
+    json: {backup_keep_count: 15}
+    status: 200
+    files: [config/manager.yml]
+  - name: backup-retention-negative
+    method: POST
+    path: /api/settings/backup-retention
+    json: {backup_keep_count: -3}
+    status: 200
+  - name: backup-retention-bad
+    method: POST
+    path: /api/settings/backup-retention
+    json: {backup_keep_count: "many"}
+    status: 400
+  - name: backup-retention-apikey
+    method: POST
+    path: /api/settings/backup-retention
+    as: apikey
+    json: {backup_keep_count: 10}
+    status: 200
+  - name: backup-retention-no-csrf
+    method: POST
+    path: /api/settings/backup-retention
+    csrf: false
+    json: {backup_keep_count: 10}
+    status: 403
+  - name: backup-retention-anon
+    method: POST
+    path: /api/settings/backup-retention
+    as: anon
+    json: {backup_keep_count: 10}
+    status: 403
+
+  - name: geoip-save
+    method: POST
+    path: /api/settings/geoip
+    json: {geoip_enabled: true, geoip_db_path: "{{CONFIG}}/GeoLite2-Country.mmdb"}
+    status: 200
+    files: [config/manager.yml]
+  - name: geoip-disable
+    method: POST
+    path: /api/settings/geoip
+    json: {geoip_enabled: false}
+    status: 200
+  - name: geoip-no-csrf
+    method: POST
+    path: /api/settings/geoip
+    csrf: false
+    json: {geoip_enabled: true}
+    status: 403
+  - name: geoip-badkey
+    method: POST
+    path: /api/settings/geoip
+    as: badkey
+    json: {geoip_enabled: true}
+    status: 403
+
+  - name: language-save
+    method: POST
+    path: /api/settings/language
+    json: {default_language: EN}
+    status: 200
+    files: [config/manager.yml]
+  - name: language-unknown
+    method: POST
+    path: /api/settings/language
+    json: {default_language: xx-nope}
+    status: 400
+  - name: language-clear
+    method: POST
+    path: /api/settings/language
+    json: {default_language: ""}
+    status: 200
+  - name: language-no-csrf
+    method: POST
+    path: /api/settings/language
+    csrf: false
+    json: {default_language: fr}
+    status: 403
+  - name: language-anon
+    method: POST
+    path: /api/settings/language
+    as: anon
+    json: {default_language: fr}
+    status: 403
+
+  - name: log-lines-save
+    method: POST
+    path: /api/settings/log-lines
+    json: {steps: [50, 100, 250, 500]}
+    files: [config/manager.yml]
+  - name: log-lines-duplicate
+    method: POST
+    path: /api/settings/log-lines
+    json: {steps: [50, 50, 250, 500]}
+  - name: log-lines-range
+    method: POST
+    path: /api/settings/log-lines
+    json: {steps: [0, 100, 250, 999999999]}
+  - name: log-lines-missing
+    method: POST
+    path: /api/settings/log-lines
+    json: {}
+  - name: log-lines-not-object
+    method: POST
+    path: /api/settings/log-lines
+    json: [1, 2, 3]
+  - name: log-lines-no-csrf
+    method: POST
+    path: /api/settings/log-lines
+    csrf: false
+    json: {steps: [50, 100, 250, 500]}
+    status: 403
+  - name: log-lines-anon
+    method: POST
+    path: /api/settings/log-lines
+    as: anon
+    json: {steps: [50, 100, 250, 500]}
+    status: 403
+
+  - name: route-health-save
+    method: POST
+    path: /api/settings/route-health
+    json: {enabled: false, interval: 300}
+    files: [config/manager.yml]
+  - name: route-health-bad-interval
+    method: POST
+    path: /api/settings/route-health
+    json: {enabled: true, interval: 7}
+    status: 400
+  - name: route-health-nan-interval
+    method: POST
+    path: /api/settings/route-health
+    json: {interval: "soon"}
+    status: 400
+  - name: route-health-not-object
+    method: POST
+    path: /api/settings/route-health
+    json: [true]
+  - name: route-health-no-csrf
+    method: POST
+    path: /api/settings/route-health
+    csrf: false
+    json: {enabled: true}
+    status: 403
+  - name: route-health-anon
+    method: POST
+    path: /api/settings/route-health
+    as: anon
+    json: {enabled: true}
+    status: 403
+
+  - name: self-route-get-empty
+    method: GET
+    path: /api/settings/self-route
+    status: 200
+  - name: self-route-get-hostname
+    method: GET
+    path: /api/settings/self-route?hostname=app.example.com
+    status: 200
+  - name: self-route-get-anon
+    method: GET
+    path: /api/settings/self-route
+    as: anon
+    status: 401
+  - name: self-route-save
+    method: POST
+    path: /api/settings/self-route
+    json:
+      domain: manager.example.com
+      service_url: http://traefik-manager:5000
+      router_name: traefik-manager
+      entry_point: websecure
+    status: 200
+    files: [config/manager.yml, config/dynamic.yml]
+  - name: self-route-get-saved
+    method: GET
+    path: /api/settings/self-route
+    as: apikey
+    status: 200
+  - name: self-route-delete
+    method: POST
+    path: /api/settings/self-route
+    json: {domain: ""}
+    status: 200
+    files: [config/manager.yml, config/dynamic.yml]
+  - name: self-route-no-csrf
+    method: POST
+    path: /api/settings/self-route
+    csrf: false
+    json: {domain: manager.example.com}
+    status: 403
+  - name: self-route-badkey
+    method: POST
+    path: /api/settings/self-route
+    as: badkey
+    json: {domain: manager.example.com}
+    status: 403
+
+  - name: tabs-save
+    method: POST
+    path: /api/settings/tabs
+    json: {docker: true, certs: false, plugins: true, logs: false, not_a_tab: true}
+    status: 200
+    files: [config/manager.yml]
+  - name: tabs-no-csrf
+    method: POST
+    path: /api/settings/tabs
+    csrf: false
+    json: {docker: true}
+    status: 403
+  - name: tabs-anon
+    method: POST
+    path: /api/settings/tabs
+    as: anon
+    json: {docker: true}
+    status: 403
+
+  - name: test-connection-ok
+    method: POST
+    path: /api/settings/test-connection
+    json: {url: "{{STUB}}"}
+    status: 200
+  - name: test-connection-ok-apikey
+    method: POST
+    path: /api/settings/test-connection
+    as: apikey
+    json: {url: "{{STUB}}", user: admin, password: contract-api-pass}
+    status: 200
+  - name: test-connection-closed-port
+    method: POST
+    path: /api/settings/test-connection
+    json: {url: "http://127.0.0.1:1"}
+    status: 200
+  - name: test-connection-not-found
+    method: POST
+    path: /api/settings/test-connection
+    json: {url: "{{STUB}}/_/nothing"}
+    status: 200
+  - name: test-connection-bad-scheme
+    method: POST
+    path: /api/settings/test-connection
+    json: {url: "file:///etc/passwd"}
+    status: 400
+  - name: test-connection-empty
+    method: POST
+    path: /api/settings/test-connection
+    json: {}
+    status: 400
+  - name: test-connection-link-local
+    method: POST
+    path: /api/settings/test-connection
+    json: {url: "http://169.254.169.254"}
+    status: 400
+  - name: test-connection-no-csrf
+    method: POST
+    path: /api/settings/test-connection
+    csrf: false
+    json: {url: "{{STUB}}"}
+    status: 403
+  - name: test-connection-anon
+    method: POST
+    path: /api/settings/test-connection
+    as: anon
+    json: {url: "{{STUB}}"}
+    status: 403
+
+  - name: theme-save
+    method: POST
+    path: /api/settings/theme
+    json: {default_theme: Light}
+    status: 200
+    files: [config/manager.yml]
+  - name: theme-bad
+    method: POST
+    path: /api/settings/theme
+    json: {default_theme: neon}
+    status: 400
+  - name: theme-no-csrf
+    method: POST
+    path: /api/settings/theme
+    csrf: false
+    json: {default_theme: dark}
+    status: 403
+  - name: theme-badkey
+    method: POST
+    path: /api/settings/theme
+    as: badkey
+    json: {default_theme: dark}
+    status: 403
+
+  - name: ui-get
+    method: GET
+    path: /api/settings/ui
+    status: 200
+  - name: ui-save
+    method: POST
+    path: /api/settings/ui
+    json: {ui_prefs: {routeViewMode: list, showStatCards: false, statBarScope: dashboard, layoutMode: classic, logLines: 250}}
+    status: 200
+    files: [config/manager.yml]
+  - name: ui-save-flat
+    method: POST
+    path: /api/settings/ui
+    json: {mwViewMode: GRID, svcViewMode: table, unknown_pref: "<script>"}
+    status: 200
+  - name: ui-save-not-object
+    method: POST
+    path: /api/settings/ui
+    json: {ui_prefs: [1, 2]}
+    status: 400
+  - name: ui-get-apikey
+    method: GET
+    path: /api/settings/ui
+    as: apikey
+    status: 200
+  - name: ui-get-anon
+    method: GET
+    path: /api/settings/ui
+    as: anon
+    status: 401
+  - name: ui-save-no-csrf
+    method: POST
+    path: /api/settings/ui
+    csrf: false
+    json: {ui_prefs: {compact: false}}
+    status: 403
+
+  - name: webhook-test-ok
+    method: POST
+    path: /api/settings/webhook-test
+    json: {url: "{{STUB}}/_/webhook/hook", webhook_type: discord}
+    status: 200
+  - name: webhook-test-generic-ok
+    method: POST
+    path: /api/settings/webhook-test
+    json: {url: "{{STUB}}/_/webhook/hook", webhook_type: generic, username: hook, password: hook-pass}
+    status: 200
+  - name: webhook-test-unreachable
+    method: POST
+    path: /api/settings/webhook-test
+    json: {url: "http://127.0.0.1:1/hook", webhook_type: discord}
+    status: 200
+  - name: webhook-test-bad-url
+    method: POST
+    path: /api/settings/webhook-test
+    json: {url: "javascript:alert(1)"}
+    status: 400
+  - name: webhook-test-link-local
+    method: POST
+    path: /api/settings/webhook-test
+    json: {url: "http://169.254.169.254/latest"}
+    status: 400
+  - name: webhook-test-no-csrf
+    method: POST
+    path: /api/settings/webhook-test
+    csrf: false
+    json: {url: "{{STUB}}/_/webhook/hook"}
+    status: 403
+  - name: webhook-test-anon
+    method: POST
+    path: /api/settings/webhook-test
+    as: anon
+    json: {url: "{{STUB}}/_/webhook/hook"}
+    status: 403
+
+  - name: setup-test-connection-setup-done
+    method: POST
+    path: /api/setup/test-connection
+    json: {url: "{{STUB}}"}
+    status: 403
+  - name: setup-test-connection-anon
+    method: POST
+    path: /api/setup/test-connection
+    as: anon
+    json: {url: "{{STUB}}"}
+    status: 403
+  - name: setup-test-connection-no-csrf
+    method: POST
+    path: /api/setup/test-connection
+    csrf: false
+    json: {url: "{{STUB}}"}
+    status: 403
+  - name: setup-test-connection-apikey
+    method: POST
+    path: /api/setup/test-connection
+    as: apikey
+    json: {url: "{{STUB}}"}
+    status: 403
+  - name: setup-test-connection-badkey
+    method: POST
+    path: /api/setup/test-connection
+    as: badkey
+    json: {url: "{{STUB}}"}
+    status: 403
+
+  - name: settings-get-after
+    method: GET
+    path: /api/settings
+    status: 200

@@ -13,7 +13,6 @@ from gettext import GNUTranslations, c2py
 
 from babel import Locale, UnknownLocaleError
 from babel.messages.catalog import Catalog
-from babel.messages.extract import extract_from_dir
 from babel.messages.mofile import write_mo
 from babel.messages.plurals import PLURALS
 from babel.messages.pofile import read_po, write_po
@@ -22,6 +21,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 LOCALE_DIR = os.path.join(ROOT, 'locale')
 POT_PATH = os.path.join(LOCALE_DIR, 'messages.pot')
 JS_EXTRACTOR = os.path.join(ROOT, 'scripts', 'i18n', 'extract_js.mjs')
+GO_EXTRACTOR = './scripts/i18n/extract_go'
+PAGES = 'internal/pages/templates'
 
 PROJECT = 'Traefik Manager'
 BROWSER_MARK = 'Used in the browser'
@@ -31,22 +32,6 @@ WRAP_WIDTH = 79
 PLURAL_FORMS_RE = re.compile(r'nplurals\s*=\s*(\d+)\s*;\s*plural\s*=\s*(.+?)\s*;?\s*$')
 PLURAL_TOKEN_RE = re.compile(r'\d+|[A-Za-z_]+|[<>!=]=|&&|\|\||[-+*/%<>?:]')
 CLDR_CATEGORIES = ('zero', 'one', 'two', 'few', 'many', 'other')
-
-PY_KEYWORDS = {
-    '_': None,
-    'gettext': None,
-    'ngettext': (1, 2),
-    'pgettext': ((1, 'c'), 2),
-    'npgettext': ((1, 'c'), 2, 3),
-    'lazy_gettext': None,
-    'lazy_ngettext': (1, 2),
-    'lazy_pgettext': ((1, 'c'), 2),
-}
-METHOD_MAP = [
-    ('app.py', 'python'),
-    ('core/**.py', 'python'),
-    ('templates/**.html', 'jinja2'),
-]
 
 POFILTER_TESTS = ('escapes', 'newlines', 'nplurals', 'printf', 'pythonbraceformat', 'variables', 'xmltags')
 
@@ -74,8 +59,8 @@ class Problem:
 
 
 def app_series(root=ROOT):
-    with open(os.path.join(root, 'core', 'env.py'), encoding='utf-8') as fh:
-        match = re.search(r'APP_VERSION\s*=\s*["\'](\d+)\.(\d+)', fh.read())
+    with open(os.path.join(root, 'internal', 'version', 'version.go'), encoding='utf-8') as fh:
+        match = re.search(r'^const App = "(\d+)\.(\d+)', fh.read(), re.M)
     return f'{match.group(1)}.{match.group(2)}' if match else ''
 
 
@@ -107,31 +92,32 @@ def run_js_extractor(root=ROOT):
     return json.loads(proc.stdout)
 
 
+def run_go_extractor(root=ROOT):
+    go = shutil.which('go')
+    if not go:
+        raise RuntimeError('go is not installed; it runs scripts/i18n/extract_go')
+    proc = subprocess.run([go, 'run', GO_EXTRACTOR, os.path.abspath(root)],
+                          cwd=ROOT, capture_output=True, text=True, timeout=900)
+    if proc.returncode != 0:
+        raise RuntimeError('Go extraction failed:\n' + proc.stderr.strip())
+    return json.loads(proc.stdout)
+
+
+def _add_extracted(catalog, found, problems, browser):
+    problems.extend(Problem(e.split(': ', 1)[0], e.split(': ', 1)[-1]) for e in found['errors'])
+    for entry in found['messages']:
+        msgid = (entry['msgid'], entry['plural']) if entry['plural'] is not None else entry['msgid']
+        _add(catalog, msgid, entry['context'], problems, entry['location'], browser=browser)
+
+
 def build_template(root=ROOT):
     catalog = Catalog(project=PROJECT, version=app_series(root), msgid_bugs_address=BUGS_ADDRESS,
                       copyright_holder=f'{PROJECT} contributors', charset='utf-8', fuzzy=False)
     catalog.header_comment = header_comment()
     problems = []
 
-    for filename, lineno, message, _comments, context in extract_from_dir(
-            root, METHOD_MAP, {}, PY_KEYWORDS, (), strip_comment_tags=True):
-        if isinstance(message, tuple):
-            if not message[0]:
-                problems.append(Problem(f'{filename}:{lineno}', 'empty message'))
-                continue
-            msgid = message[:2]
-        else:
-            if not message:
-                problems.append(Problem(f'{filename}:{lineno}', 'empty message'))
-                continue
-            msgid = message
-        _add(catalog, msgid, context, problems, f'{filename}:{lineno}')
-
-    js = run_js_extractor(root)
-    problems.extend(Problem(e.split(': ', 1)[0], e.split(': ', 1)[-1]) for e in js['errors'])
-    for entry in js['messages']:
-        msgid = (entry['msgid'], entry['plural']) if entry['plural'] is not None else entry['msgid']
-        _add(catalog, msgid, entry['context'], problems, entry['location'], browser=True)
+    _add_extracted(catalog, run_go_extractor(root), problems, browser=False)
+    _add_extracted(catalog, run_js_extractor(root), problems, browser=True)
     return catalog, problems
 
 
@@ -610,45 +596,13 @@ def _files(root, rel_dirs, suffixes):
                     yield os.path.join(dirpath, name)
 
 
-GETTEXT_CALL = r'\b(?:_|gettext|ngettext|pgettext|npgettext|lazy_gettext|lazy_ngettext|lazy_pgettext)\('
-CODE_RULES = (
-    (('app.py', 'core'), ('.py',), re.compile(GETTEXT_CALL + r'\s*[fF][rRbB]?["\']'),
-     'f-string inside a gettext call cannot be extracted or translated'),
-    (('app.py', 'core'), ('.py',), re.compile(GETTEXT_CALL + r'[^\n]*\)\s*\.format\('),
-     'str.format on a translated string lets a translation read object attributes; use named %(x)s placeholders'),
-    (('app.py', 'core'), ('.py',), re.compile(r'\bMarkup\(\s*' + GETTEXT_CALL[2:]),
-     'Markup() on a translated string trusts the translation as HTML'),
-    (('templates',), ('.html',), re.compile(r'\{\{[^}]*' + GETTEXT_CALL + r'[^}]*\|\s*safe\b'),
-     'a translated string piped through |safe is rendered as HTML'),
-    (('templates',), ('.html',), re.compile(r'\{%-?\s*trans\b[^%]*\|\s*safe\b'),
-     'a trans block variable piped through |safe is rendered as HTML'),
-    (('templates',), ('.html',), re.compile(r'\{%-?\s*autoescape\s+false'),
-     'autoescape false would render translations as HTML'),
-)
-
-
-def check_code(root=ROOT):
+def check_builds(root=ROOT):
     problems = []
-    for dirs, suffixes, pattern, message in CODE_RULES:
-        for path in _files(root, dirs, suffixes):
-            with open(path, encoding='utf-8') as fh:
-                for lineno, line in enumerate(fh, 1):
-                    if pattern.search(line):
-                        problems.append(Problem(f'{os.path.relpath(path, root)}:{lineno}', message))
-    return problems
-
-
-def check_dockerfile(root=ROOT):
-    problems = []
-    for rel in ('Dockerfile', os.path.join('scripts', 'setup-assets.sh')):
-        with open(os.path.join(root, rel), encoding='utf-8') as fh:
-            lines = [ln.strip() for ln in fh]
-        compile_lines = [ln for ln in lines if re.search(r'(?i)pybabel\S*\s+compile\b', ln)]
-        if not compile_lines:
-            problems.append(Problem(rel, 'must compile the catalogues with pybabel compile'))
-        for line in compile_lines:
-            if '--use-fuzzy' in line or re.search(r'\s-f\b', line):
-                problems.append(Problem(rel, 'must not compile fuzzy translations, they are unreviewed'))
+    rel = 'Dockerfile'
+    with open(os.path.join(root, rel), encoding='utf-8') as fh:
+        lines = [ln.strip() for ln in fh]
+    if not any(re.match(r'COPY\b.*\blocale\b', ln) for ln in lines):
+        problems.append(Problem(rel, 'must ship the catalogues of locale/'))
     return problems
 
 
@@ -686,9 +640,8 @@ def run_external(paths, require=False):
 def check_all(root=ROOT, require_tools=False, extract=True):
     problems = []
     problems.extend(check_layout(root))
-    problems.extend(check_code(root))
     problems.extend(check_untranslated(root))
-    problems.extend(check_dockerfile(root))
+    problems.extend(check_builds(root))
 
     locale_dir = os.path.join(root, 'locale')
     pot_path = os.path.join(locale_dir, 'messages.pot')
@@ -733,7 +686,8 @@ CODE_LIKE_RE = re.compile(
     r'(^[\w.-]+\.(ya?ml|json|toml|conf|mmdb|pem|crt|key|log|sh|py|go)$)|://|^/[\w/.-]*$|^[A-Z][A-Z0-9_]{2,}$'
     r'|^[a-z]+[A-Z]\w*$|^[\w-]+\.[\w-]+\.[\w.-]+$|^\$|^--?[a-z]|^[a-z_]+=|@[a-z]+$|^[a-z0-9_]+\([^)]*\)$|^v?\d+(\.\d+)+$')
 HINT_WORDS = ('optional', 'required', 'none', 'auto', 'search')
-TEMPLATE_TOKEN_RE = re.compile(r'\{\{|\{%|\{#|<!--|<[A-Za-z/!]')
+ACTION_RE = re.compile(r'\{\{(?:"(?:[^"\\]|\\.)*"|`[^`]*`|(?!\}\}).)*\}\}', re.S)
+TEMPLATE_TOKEN_RE = re.compile(r'\{\{|<!--|<[A-Za-z/!]')
 ATTR_VALUE_RE = re.compile(r'([A-Za-z_:][\w:.-]*)\s*=\s*("([^"]*)"|\'([^\']*)\')')
 
 
@@ -768,11 +722,9 @@ def is_literal(text):
 def _scan_tag(src, i):
     j, n, quote = i + 1, len(src), None
     while j < n:
-        for opener, closer in (('{{', '}}'), ('{%', '%}')):
-            if src.startswith(opener, j):
-                k = src.find(closer, j)
-                j = k + 2 if k != -1 else n
-                break
+        if src.startswith('{{', j):
+            action = ACTION_RE.match(src, j)
+            j = action.end() if action else n
         else:
             c = src[j]
             if quote:
@@ -796,11 +748,12 @@ def template_tokens(src):
         if m.start() > i:
             tokens.append(('text', src[i:m.start()]))
         s, opener = m.start(), m.group(0)
-        closers = {'{{': ('expr', '}}'), '{%': ('stmt', '%}'), '{#': ('comment', '#}'), '<!--': ('comment', '-->')}
+        closers = {'{{': ('expr', '}}'), '<!--': ('comment', '-->')}
         if opener in closers:
             kind, closer = closers[opener]
-            e = src.find(closer, s)
-            e = n if e == -1 else e + len(closer)
+            action = ACTION_RE.match(src, s) if kind == 'expr' else None
+            e = action.end() if action else src.find(closer, s) + len(closer)
+            e = n if e < len(closer) + s else e
             tokens.append((kind, src[s:e]))
         else:
             e = _scan_tag(src, s)
@@ -847,13 +800,14 @@ def untranslated_in(src, where):
     problems = []
     stack = []
     line = 1
-    for kind, val in template_tokens(src):
+    for kind, whole in template_tokens(src):
+        val = ACTION_RE.sub('{{}}', whole) if kind == 'tag' else whole
         if kind == 'tag':
             name, closing, selfclose = _tag_parts(val)
             if name and not closing and not _exempt(stack + [(name, val)], attrs=True):
                 for m in ATTR_VALUE_RE.finditer(val):
                     attr, value = m.group(1).lower(), m.group(3) if m.group(3) is not None else m.group(4)
-                    if attr not in TRANSLATABLE_ATTRS or '{{' in value or '{%' in value:
+                    if attr not in TRANSLATABLE_ATTRS or '{{' in value:
                         continue
                     if attr == 'placeholder' and _exempt(stack + [(name, val)]):
                         continue
@@ -874,13 +828,13 @@ def untranslated_in(src, where):
             text = ' '.join(val.split())
             if LETTER_RE.search(text) and not is_literal(html.unescape(text)):
                 problems.append(Problem(f'{where}:{line}', f'"{text[:60]}" is not marked for translation'))
-        line += val.count('\n')
+        line += whole.count('\n')
     return problems
 
 
 def check_untranslated(root=ROOT):
     problems = []
-    for path in _files(root, ('templates',), ('.html',)):
+    for path in _files(root, (PAGES,), ('.html',)):
         with open(path, encoding='utf-8') as fh:
             problems.extend(untranslated_in(fh.read(), os.path.relpath(path, root)))
     return problems

@@ -80,7 +80,7 @@ Installs the `tm` CLI and walks you through Traefik + Traefik Manager, Traefik M
 </td>
 <td align="center" width="25%" valign="top">
 <a href="https://traefik-manager.xyzlab.dev/linux.html"><img src="docs/public/images/i-linux.png" width="44" height="44" alt=""><br><b>Linux</b></a><br>
-<sub>Native Python with systemd</sub>
+<sub>One program with systemd</sub>
 </td>
 </tr>
 <tr>
@@ -194,13 +194,13 @@ Full list in the [documentation](https://traefik-manager.xyzlab.dev/overview.htm
 
 | Layer | Technology |
 | --- | --- |
-| Backend | Python 3.11 · Flask 3.1 · Gunicorn |
-| Agent | Go 1.25 · Alpine |
-| Config | ruamel.yaml, preserving comments and Go templates |
-| Auth | bcrypt · pyotp · CSRF · Flask-Limiter · Fernet |
-| Frontend | Vanilla JS · Tailwind 3.4 · Phosphor Icons · Monaco · Twemoji country flags (CC-BY 4.0) |
-| Geolocation | maxminddb · DB-IP Lite, local lookups only |
-| Tests | pytest · ruff · `go test`, on every pull request |
+| Backend | Go 1.27, one program |
+| Agent | Go 1.27 · Alpine |
+| Config | YAML that keeps comments and Go templates |
+| Auth | bcrypt · TOTP · OIDC · CSRF · rate limits · Fernet |
+| Frontend | Vanilla JS · Tailwind 3.4 · Phosphor Icons · Monaco · Scalar (MIT) · Twemoji country flags (CC-BY 4.0) |
+| Geolocation | DB-IP Lite, local lookups only |
+| Tests | `go test` · pytest · Chrome, on every pull request |
 
 All JS and CSS is bundled at build time. Nothing is fetched from a CDN at runtime.
 

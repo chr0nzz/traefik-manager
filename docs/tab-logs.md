@@ -189,7 +189,7 @@ When [IP geolocation](geoip.md) is enabled (**Settings → Interface → General
 
 The **network** icon in the top bar opens a read-only **Client IP Diagnostic** for your own request. It shows:
 
-- **App sees (client)** - the IP traefik-manager treats as the client after `ProxyFix`. This is the address that feeds the login/audit log, and the one your `ipAllowList` and CrowdSec rules match against.
+- **App sees (client)** - the client IP traefik-manager uses, read from `X-Forwarded-For` when the request comes from a [trusted proxy](env-vars.md#trusted-proxies). This is the address that feeds the login/audit log, and the one your `ipAllowList` and CrowdSec rules match against.
 - **Socket peer** - the IP on the other end of the raw TCP connection (your reverse proxy, or the real client if there is none).
 - **Trusted hops** - how many proxy hops the app trusts when reading `X-Forwarded-For`.
 - **Forwarding headers** - the raw `X-Forwarded-For`, `X-Real-IP`, `CF-Connecting-IP`, `X-Forwarded-Proto` and `X-Forwarded-Host` values as received.

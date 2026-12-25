@@ -1,0 +1,371 @@
+[
+ {
+  "url": "",
+  "error": false,
+  "scheme": "",
+  "netloc": "",
+  "hostname": null,
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "x",
+  "error": false,
+  "scheme": "",
+  "netloc": "",
+  "hostname": null,
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "http://a",
+  "error": false,
+  "scheme": "http",
+  "netloc": "a",
+  "hostname": "a",
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "HTTPS://Example.COM:8443/p?q=1#f",
+  "error": false,
+  "scheme": "https",
+  "netloc": "Example.COM:8443",
+  "hostname": "example.com",
+  "port": 8443,
+  "port_error": false
+ },
+ {
+  "url": "https://discord.com/api/webhooks/1/abc",
+  "error": false,
+  "scheme": "https",
+  "netloc": "discord.com",
+  "hostname": "discord.com",
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": " \u0001https://h/p",
+  "error": false,
+  "scheme": "https",
+  "netloc": "h",
+  "hostname": "h",
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "https://h\t/p",
+  "error": false,
+  "scheme": "https",
+  "netloc": "h",
+  "hostname": "h",
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "ht\ntp://h",
+  "error": false,
+  "scheme": "http",
+  "netloc": "h",
+  "hostname": "h",
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "mailto:me@x",
+  "error": false,
+  "scheme": "mailto",
+  "netloc": "",
+  "hostname": null,
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "a:b",
+  "error": false,
+  "scheme": "a",
+  "netloc": "",
+  "hostname": null,
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "1http://h",
+  "error": false,
+  "scheme": "",
+  "netloc": "",
+  "hostname": null,
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "h+t-t.p://H",
+  "error": false,
+  "scheme": "h+t-t.p",
+  "netloc": "H",
+  "hostname": "h",
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "http//h",
+  "error": false,
+  "scheme": "",
+  "netloc": "",
+  "hostname": null,
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "//h/p",
+  "error": false,
+  "scheme": "",
+  "netloc": "h",
+  "hostname": "h",
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "/p?x#y",
+  "error": false,
+  "scheme": "",
+  "netloc": "",
+  "hostname": null,
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "http:///p",
+  "error": false,
+  "scheme": "http",
+  "netloc": "",
+  "hostname": null,
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "http://u:p@h:1/x",
+  "error": false,
+  "scheme": "http",
+  "netloc": "u:p@h:1",
+  "hostname": "h",
+  "port": 1,
+  "port_error": false
+ },
+ {
+  "url": "http://u@[::1]:80/x",
+  "error": false,
+  "scheme": "http",
+  "netloc": "u@[::1]:80",
+  "hostname": "::1",
+  "port": 80,
+  "port_error": false
+ },
+ {
+  "url": "http://[::1",
+  "error": true
+ },
+ {
+  "url": "http://::1]",
+  "error": true
+ },
+ {
+  "url": "http://[1.2.3.4]/",
+  "error": true
+ },
+ {
+  "url": "http://[fe80::1%25eth0]/",
+  "error": false,
+  "scheme": "http",
+  "netloc": "[fe80::1%25eth0]",
+  "hostname": "fe80::1%25eth0",
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "http://[fe80::1%eth0]:5/",
+  "error": false,
+  "scheme": "http",
+  "netloc": "[fe80::1%eth0]:5",
+  "hostname": "fe80::1%eth0",
+  "port": 5,
+  "port_error": false
+ },
+ {
+  "url": "http://[v1.x]/",
+  "error": false,
+  "scheme": "http",
+  "netloc": "[v1.x]",
+  "hostname": "v1.x",
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "http://[vz.x]/",
+  "error": true
+ },
+ {
+  "url": "http://a[::1]/",
+  "error": true
+ },
+ {
+  "url": "http://[::1]x/",
+  "error": true
+ },
+ {
+  "url": "http://[::1]:x/",
+  "error": false,
+  "scheme": "http",
+  "netloc": "[::1]:x",
+  "hostname": "::1",
+  "port": null,
+  "port_error": true
+ },
+ {
+  "url": "http://h:",
+  "error": false,
+  "scheme": "http",
+  "netloc": "h:",
+  "hostname": "h",
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "http://h:65535",
+  "error": false,
+  "scheme": "http",
+  "netloc": "h:65535",
+  "hostname": "h",
+  "port": 65535,
+  "port_error": false
+ },
+ {
+  "url": "http://h:65536",
+  "error": false,
+  "scheme": "http",
+  "netloc": "h:65536",
+  "hostname": "h",
+  "port": null,
+  "port_error": true
+ },
+ {
+  "url": "http://h:-1",
+  "error": false,
+  "scheme": "http",
+  "netloc": "h:-1",
+  "hostname": "h",
+  "port": null,
+  "port_error": true
+ },
+ {
+  "url": "http://h:٣",
+  "error": false,
+  "scheme": "http",
+  "netloc": "h:٣",
+  "hostname": "h",
+  "port": null,
+  "port_error": true
+ },
+ {
+  "url": "http://h:08",
+  "error": false,
+  "scheme": "http",
+  "netloc": "h:08",
+  "hostname": "h",
+  "port": 8,
+  "port_error": false
+ },
+ {
+  "url": "http://ＥＸＡＭＰＬＥ.com/",
+  "error": false,
+  "scheme": "http",
+  "netloc": "ＥＸＡＭＰＬＥ.com",
+  "hostname": "ｅｘａｍｐｌｅ.com",
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "http://a℀b/",
+  "error": true
+ },
+ {
+  "url": "http://exa℀mple/",
+  "error": true
+ },
+ {
+  "url": "http://İSTANBUL/",
+  "error": false,
+  "scheme": "http",
+  "netloc": "İSTANBUL",
+  "hostname": "i̇stanbul",
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "http://h?x",
+  "error": false,
+  "scheme": "http",
+  "netloc": "h",
+  "hostname": "h",
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "http://h#x",
+  "error": false,
+  "scheme": "http",
+  "netloc": "h",
+  "hostname": "h",
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "http://h;p/a;b",
+  "error": false,
+  "scheme": "http",
+  "netloc": "h;p",
+  "hostname": "h;p",
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "ntfy://topic",
+  "error": false,
+  "scheme": "ntfy",
+  "netloc": "topic",
+  "hostname": "topic",
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "https://user:pa%40ss@host/x",
+  "error": false,
+  "scheme": "https",
+  "netloc": "user:pa%40ss@host",
+  "hostname": "host",
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "http://[::ffff:1.2.3.4]/",
+  "error": false,
+  "scheme": "http",
+  "netloc": "[::ffff:1.2.3.4]",
+  "hostname": "::ffff:1.2.3.4",
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "http://[01::]/",
+  "error": false,
+  "scheme": "http",
+  "netloc": "[01::]",
+  "hostname": "01::",
+  "port": null,
+  "port_error": false
+ },
+ {
+  "url": "http://[::1%]/",
+  "error": true
+ }
+]

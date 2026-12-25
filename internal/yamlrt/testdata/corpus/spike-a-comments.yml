@@ -1,0 +1,31 @@
+# Dynamic config for the homelab
+# Managed partly by hand
+
+http:
+  routers:
+    # media
+    jellyfin:
+      rule: Host(`jellyfin.example.com`)   # main domain
+      entryPoints: [websecure]
+      service: jellyfin-service
+      middlewares:
+        - crowdsec@file
+        - compress
+      tls:
+        certResolver: letsencrypt
+    grafana:
+      rule: "Host(`grafana.example.com`) && PathPrefix(`/`)"
+      entryPoints:
+      - websecure
+      service: grafana-service
+  services:
+    jellyfin-service:
+      loadBalancer:
+        servers:
+          - url: 'http://10.0.10.11:8096'
+        passHostHeader: true
+    grafana-service:
+      loadBalancer:
+        servers:
+          - url: "http://10.0.10.12:3000"
+# end of file

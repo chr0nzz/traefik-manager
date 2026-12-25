@@ -1,0 +1,10 @@
+*
+!go.mod
+!go.sum
+!third_party
+!cmd/tma
+!internal
+!scripts/docker-entrypoint.sh
+internal/**/*_test.go
+internal/**/testdata
+internal/**/*.md

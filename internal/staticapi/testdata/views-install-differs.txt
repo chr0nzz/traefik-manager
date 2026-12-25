@@ -1,0 +1,120 @@
+s0@single	session	ag-broken-b-taken	/api/plugins/install
+s0@single	session	ag-broken-b-taken-file	/api/plugins/install
+s0@single	session	ag-dots	/api/plugins/install
+s0@single	session	ag-down-mw	/api/plugins/install	v1 answers 500, Go says why
+s0@single	session	ag-down-mw-file	/api/plugins/install	v1 answers 500, Go says why
+s0@single	session	ag-down-static	/api/plugins/install	v1 answers 500, Go says why
+s0@single	session	ag-down-static-file	/api/plugins/install	v1 answers 500, Go says why
+s0@single	session	ag-down-taken	/api/plugins/install
+s0@single	session	ag-down-taken-file	/api/plugins/install
+s0@single	session	ag-ok-taken	/api/plugins/install
+s0@single	session	ag-ok-taken-file	/api/plugins/install
+s0@single	session	ag-one-folder-taken	/api/plugins/install
+s0@single	session	ag-one-folder-taken-new	/api/plugins/install
+s0@single	session	ag-one-folder-taken-real	/api/plugins/install
+s0@single	session	ag-one-old-mw	/api/plugins/install	refused: agent_one_file
+s0@single	session	ag-one-old-mw-new	/api/plugins/install	refused: agent_one_file
+s0@single	session	ag-one-old-taken	/api/plugins/install
+s0@single	session	ag-one-old-taken-new	/api/plugins/install
+s0@single	session	ag-one-old-taken-real	/api/plugins/install
+s0@single	session	ag-one-taken	/api/plugins/install
+s0@single	session	ag-one-taken-new	/api/plugins/install
+s0@single	session	ag-one-taken-real	/api/plugins/install
+s0@single	session	ag-path	/api/plugins/install
+s0@single	session	ag-post-down-mw	/api/plugins/install
+s0@single	session	ag-post-down-mw-file	/api/plugins/install
+s0@single	session	ag-post-down-taken	/api/plugins/install
+s0@single	session	ag-post-down-taken-file	/api/plugins/install
+s0@single	session	ag-refused-taken	/api/plugins/install
+s0@single	session	ag-refused-taken-file	/api/plugins/install
+s0@single	session	ag-templates-taken	/api/plugins/install
+s0@single	session	ag-templates-taken-file	/api/plugins/install
+s0@single	session	body-mw-list	/api/plugins/install
+s0@single	session	body-number	/api/plugins/install
+s0@single	session	body-text	/api/plugins/install
+s0@single	session	in-broken	/api/plugins/install	own text for the refusal
+s0@single	session	in-list	/api/plugins/install
+s0@single	session	in-name	/api/plugins/install
+s0@single	session	in-no-map	/api/plugins/install
+s0@single	session	sn-single-auth-same	/api/plugins/install
+s0@single	session	sn-single-auth-taken	/api/plugins/install
+s0@single	session	sn-single-bare	/api/plugins/install
+s0@single	session	sn-single-broken	/api/plugins/install
+s0@single	session	sn-single-escaped	/api/plugins/install
+s0@single	session	sn-single-list	/api/plugins/install
+s0@single	session	sn-single-many	/api/plugins/install
+s0@single	session	sn-single-name	/api/plugins/install
+s0@single	session	sn-single-none	/api/plugins/install
+s0@single	session	sn-single-tcp	/api/plugins/install
+s0@single	session	sn-single-template	/api/plugins/install
+s0@single	session	st-broken	/api/plugins/install	v1 answers 500, Go says why
+s0@single	session	st-broken-two	/api/plugins/install	v1 answers 500, Go says why
+s0@single	session	st-duplicate	/api/plugins/install	v1 answers 500, Go says why
+s0@single	session	st-duplicate-two	/api/plugins/install	v1 answers 500, Go says why
+s0@single	session	st-flow-comments	/api/plugins/install	layout of the file, same values
+s0@single	session	st-flow-comments-two	/api/plugins/install	layout of the file, same values
+s0@single	session	st-list-doc	/api/plugins/install
+s0@single	session	st-list-doc-two	/api/plugins/install
+s0@single	session	st-null-blocks	/api/plugins/install
+s0@single	session	st-null-blocks-two	/api/plugins/install
+s0@single	session	st-null-experimental	/api/plugins/install
+s0@single	session	st-null-experimental-two	/api/plugins/install
+s0@single	session	st-null-plugins	/api/plugins/install
+s0@single	session	st-null-plugins-two	/api/plugins/install
+s0@single	session	st-scalar-doc	/api/plugins/install
+s0@single	session	st-scalar-doc-two	/api/plugins/install
+s0@single	session	st-scalars	/api/plugins/install	v1 answers 500, Go says why
+s0@single	session	st-scalars-two	/api/plugins/install	v1 answers 500, Go says why
+s0@single	session	st-templated	/api/plugins/install	refused: static config cannot be read: line 2: a list or a map as a key
+s0@single	session	st-templated-two	/api/plugins/install	refused: static config cannot be read: line 2: a list or a map as a key
+s0@single	session	st-text	/api/plugins/install
+s0@single	session	st-text-two	/api/plugins/install
+s0@single	session	st-two-docs	/api/plugins/install	v1 answers 500, Go says why
+s0@single	session	st-two-docs-two	/api/plugins/install	v1 answers 500, Go says why
+s1@dir	session	mw-broken-../x.yml	/api/plugins/install
+s1@dir	session	mw-broken-/etc/x.yml	/api/plugins/install
+s1@dir	session	mw-broken-dynamic.yml	/api/plugins/install
+s1@dir	session	mw-broken-nope/x.yml	/api/plugins/install
+s1@dir	session	mw-empty-../x.yml	/api/plugins/install
+s1@dir	session	mw-empty-/etc/x.yml	/api/plugins/install
+s1@dir	session	mw-empty-nope/x.yml	/api/plugins/install
+s1@dir	session	mw-flow-../x.yml	/api/plugins/install
+s1@dir	session	mw-flow-/etc/x.yml	/api/plugins/install
+s1@dir	session	mw-flow-nope/x.yml	/api/plugins/install
+s1@dir	session	mw-note-../x.yml	/api/plugins/install
+s1@dir	session	mw-note-/etc/x.yml	/api/plugins/install
+s1@dir	session	mw-note-nope/x.yml	/api/plugins/install
+s1@dir	session	mw-null-../x.yml	/api/plugins/install
+s1@dir	session	mw-null-/etc/x.yml	/api/plugins/install
+s1@dir	session	mw-null-nope/x.yml	/api/plugins/install
+s1@dir	session	mw-tcp-../x.yml	/api/plugins/install
+s1@dir	session	mw-tcp-/etc/x.yml	/api/plugins/install
+s1@dir	session	mw-tcp-nope/x.yml	/api/plugins/install
+s1@dir	session	mw-templates-../x.yml	/api/plugins/install
+s1@dir	session	mw-templates-/etc/x.yml	/api/plugins/install
+s1@dir	session	mw-templates-nope/x.yml	/api/plugins/install
+s1@dir	session	mw-text-../x.yml	/api/plugins/install
+s1@dir	session	mw-text-/etc/x.yml	/api/plugins/install
+s1@dir	session	mw-text-dynamic.yml	/api/plugins/install
+s1@dir	session	mw-text-nope/x.yml	/api/plugins/install
+s1@dir	session	sn-auth-same	/api/plugins/install
+s1@dir	session	sn-auth-taken	/api/plugins/install
+s1@dir	session	sn-broken	/api/plugins/install
+s1@dir	session	sn-escaped	/api/plugins/install
+s1@dir	session	sn-list	/api/plugins/install
+s1@dir	session	sn-name	/api/plugins/install
+s1@dir	session	sn-none	/api/plugins/install
+s1@dir	session	sn-tcp	/api/plugins/install
+s1@dir	session	sn-template	/api/plugins/install
+s1@dir	session	st-broken-mw	/api/plugins/install	v1 answers 500, Go says why
+s1@dir	session	st-duplicate-mw	/api/plugins/install	v1 answers 500, Go says why
+s1@dir	session	st-flow-comments-mw	/api/plugins/install	layout of the file, same values
+s1@dir	session	st-list-doc-mw	/api/plugins/install
+s1@dir	session	st-null-blocks-mw	/api/plugins/install
+s1@dir	session	st-null-experimental-mw	/api/plugins/install
+s1@dir	session	st-null-plugins-mw	/api/plugins/install
+s1@dir	session	st-scalar-doc-mw	/api/plugins/install
+s1@dir	session	st-scalars-mw	/api/plugins/install	v1 answers 500, Go says why
+s1@dir	session	st-templated-mw	/api/plugins/install	refused: static config cannot be read: line 2: a list or a map as a key
+s1@dir	session	st-text-mw	/api/plugins/install
+s1@dir	session	st-two-docs-mw	/api/plugins/install	v1 answers 500, Go says why

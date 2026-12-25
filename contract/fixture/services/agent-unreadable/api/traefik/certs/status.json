@@ -1,0 +1,1 @@
+{"available": true, "writable": true, "restart_method": "proxy", "reason": "", "paths": ["/letsencrypt/acme.json"]}

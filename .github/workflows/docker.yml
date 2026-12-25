@@ -4,10 +4,6 @@ on:
   push:
     tags:
       - "v*.*.*"
-    branches:
-      - dev
-      - "refactor/**"
-
   workflow_dispatch:
 
 env:
@@ -17,49 +13,43 @@ env:
 permissions:
   contents: read
 
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  changes:
+  tag:
     runs-on: ubuntu-latest
-    outputs:
-      run: ${{ steps.detect.outputs.run }}
+    timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
-      - name: Detect non-docs changes
-        id: detect
+      - name: Only a release or beta tag that names the version in the code is published
+        env:
+          KIND: ${{ github.ref_type }}
+          TAG: ${{ github.ref_name }}
         run: |
-          if [[ "${{ github.ref_type }}" == "tag" || "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-            exit 0
+          version="$(sed -n 's/^const App = "\([^"]*\)"$/\1/p' internal/version/version.go)"
+          if [[ "$KIND" != "tag" || ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$ ]]; then
+            echo "::error::Images are only published from a tag such as v2.0.0 or v2.0.0-beta.1, not from $KIND $TAG"
+            exit 1
           fi
-          base="${{ github.event.before }}"
-          if [[ -z "$base" || "$base" == "0000000000000000000000000000000000000000" ]]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if git diff --name-only "$base" "${{ github.sha }}" | grep -qvE '^(docs/|scripts/|tests/|.*\.md$|wrangler\.toml$|Makefile$|ruff\.toml$)'; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
+          if [[ "$TAG" != "v$version" ]]; then
+            echo "::error::The tag is $TAG, internal/version/version.go says $version"
+            exit 1
           fi
 
-  # Tags only. Branch builds (:beta, :dev) skip the audit and publish as before; the daily
-  # and per-push runs of audit.yml still cover them.
   audit:
-    if: github.ref_type == 'tag'
+    needs: tag
     uses: ./.github/workflows/audit.yml
 
-  # A skipped audit only lets a branch build through. On a tag the audit has to succeed.
   build:
-    needs: [changes, audit]
-    if: >-
-      !cancelled()
-      && needs.changes.outputs.run == 'true'
-      && (needs.audit.result == 'success' || (needs.audit.result == 'skipped' && github.ref_type != 'tag'))
+    needs: audit
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     permissions:
       contents: read
       packages: write
@@ -92,13 +82,34 @@ jobs:
         uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          flavor: latest=false
           tags: |
-            type=raw,value=beta,enable=${{ github.ref == 'refs/heads/dev' || contains(github.ref, '-beta') }}
-            type=raw,value=dev,enable=${{ startsWith(github.ref, 'refs/heads/refactor/') }}
-            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/') && !contains(github.ref, '-beta') }}
-            type=semver,pattern={{version}},enable=${{ startsWith(github.ref, 'refs/tags/') && !contains(github.ref, '-beta') }}
-            type=semver,pattern={{major}}.{{minor}},enable=${{ startsWith(github.ref, 'refs/tags/') && !contains(github.ref, '-beta') }}
-            type=semver,pattern={{major}},enable=${{ startsWith(github.ref, 'refs/tags/') && !contains(github.ref, '-beta') }}
+            type=semver,pattern={{version}}
+            type=raw,value=beta,enable=${{ contains(github.ref_name, '-beta.') }}
+            type=raw,value=latest,enable=${{ !contains(github.ref_name, '-') }}
+            type=semver,pattern={{major}}.{{minor}},enable=${{ !contains(github.ref_name, '-') }}
+            type=semver,pattern={{major}},enable=${{ !contains(github.ref_name, '-') }}
+
+      - name: Build for the check (linux/amd64)
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: tm-check:amd64
+
+      - name: Build for the check (linux/arm64)
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          platforms: linux/arm64
+          load: true
+          tags: tm-check:arm64
+
+      - name: Check the images
+        run: |
+          python3 -I scripts/check-image.py tm-check:amd64 --platform linux/amd64 --start
+          python3 -I scripts/check-image.py tm-check:arm64 --platform linux/arm64
 
       - name: Build and push (linux/amd64 + linux/arm64)
         id: push
@@ -110,8 +121,6 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           annotations: ${{ steps.meta.outputs.annotations }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
 
       - name: Attest image
         uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
@@ -121,12 +130,9 @@ jobs:
           push-to-registry: true
 
   build-agent:
-    needs: [changes, audit]
-    if: >-
-      !cancelled()
-      && needs.changes.outputs.run == 'true'
-      && (needs.audit.result == 'success' || (needs.audit.result == 'skipped' && github.ref_type != 'tag'))
+    needs: audit
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     permissions:
       contents: read
       packages: write
@@ -159,27 +165,48 @@ jobs:
         uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
         with:
           images: ${{ env.REGISTRY }}/chr0nzz/traefik-manager-agent
+          flavor: latest=false
           tags: |
-            type=raw,value=beta,enable=${{ github.ref == 'refs/heads/dev' || contains(github.ref, '-beta') }}
-            type=raw,value=dev,enable=${{ startsWith(github.ref, 'refs/heads/refactor/') }}
-            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/') && !contains(github.ref, '-beta') }}
-            type=semver,pattern={{version}},enable=${{ startsWith(github.ref, 'refs/tags/') && !contains(github.ref, '-beta') }}
-            type=semver,pattern={{major}}.{{minor}},enable=${{ startsWith(github.ref, 'refs/tags/') && !contains(github.ref, '-beta') }}
-            type=semver,pattern={{major}},enable=${{ startsWith(github.ref, 'refs/tags/') && !contains(github.ref, '-beta') }}
+            type=semver,pattern={{version}}
+            type=raw,value=beta,enable=${{ contains(github.ref_name, '-beta.') }}
+            type=raw,value=latest,enable=${{ !contains(github.ref_name, '-') }}
+            type=semver,pattern={{major}}.{{minor}},enable=${{ !contains(github.ref_name, '-') }}
+            type=semver,pattern={{major}},enable=${{ !contains(github.ref_name, '-') }}
+
+      - name: Build the agent for the check (linux/amd64)
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: Dockerfile.agent
+          platforms: linux/amd64
+          load: true
+          tags: tma-check:amd64
+
+      - name: Build the agent for the check (linux/arm64)
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: Dockerfile.agent
+          platforms: linux/arm64
+          load: true
+          tags: tma-check:arm64
+
+      - name: List what is in the agent images
+        run: |
+          python3 -I scripts/check-agent-image.py tma-check:amd64 --platform linux/amd64 --start
+          python3 -I scripts/check-agent-image.py tma-check:arm64 --platform linux/arm64
 
       - name: Build and push agent (linux/amd64 + linux/arm64)
         id: push-agent
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
-          context: agent
-          file: agent/Dockerfile
+          context: .
+          file: Dockerfile.agent
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta-agent.outputs.tags }}
           labels: ${{ steps.meta-agent.outputs.labels }}
           annotations: ${{ steps.meta-agent.outputs.annotations }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
 
       - name: Attest agent image
         uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
@@ -189,11 +216,10 @@ jobs:
           push-to-registry: true
 
   # Last on a release tag: the GitHub release goes public only after both images are pushed
-  # and the agent binaries are attached, so /releases/latest/download never points at a
-  # release without assets.
+  # and the binaries are attached, so /releases/latest/download never points at a release
+  # without assets. A beta tag becomes a pre-release and never the latest one.
   release:
     needs: [build, build-agent]
-    if: github.ref_type == 'tag' && !contains(github.ref, '-beta')
     permissions:
       contents: write
       id-token: write

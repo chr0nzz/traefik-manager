@@ -6,24 +6,57 @@
 You don't normally need to edit this file by hand - all settings are managed through the **Settings** panel in the UI. This page is a reference for advanced use, scripted deployments, or bypassing the setup wizard.
 :::
 
+## Format
+
+Since version 2 the content is JSON. The name stays `manager.yml`.
+
+| File | Format |
+|---|---|
+| `manager.yml`, `agents.yml`, `dashboard.yml`, `templates.yml`, `notifications.yml` | JSON |
+| The same files as YAML, from version 1 or put there by hand | Still read. Stored as JSON at the next start or save, the old file is [kept](#copy-of-the-old-file) |
+| Traefik's own files: `dynamic.yml`, `traefik.yml` and the others in your config folder | YAML, never converted |
+
 ## Companion files
 
 TM stores some data in separate files alongside `manager.yml` in the same config directory:
 
 | File                        | Contents                                                                                                                        |
 | -----------------------------| ---------------------------------------------------------------------------------------------------------------------------------|
-| `manager.yml`               | All TM settings - auth, domains, tabs, webhooks, OIDC, git backup, CrowdSec, disabled routes                                    |
-| `agents.yml`                | Remote agent registrations (encrypted API keys). Auto-created and migrated from `manager.yml` on first start after v1.5.0       |
-| `templates.yml`             | Custom middleware templates created from the Middlewares tab toolbar                                                            |
-| `notifications.yml`         | Recent notification history, capped at the 200 newest entries                                                                   |
-| `notifications.yml.lock`    | Empty lock file that keeps the workers from overwriting each other's notifications. Safe to delete while TM is stopped          |
+| `manager.yml`               | All TM settings - auth, domains, tabs, notification channels, OIDC, git backup, CrowdSec, disabled routes                                    |
+| `manager.yml.before-json` | The settings as they were before the upgrade to v2, which stores them as JSON. See [Copy of the old file](#copy-of-the-old-file) |
+| `agents.yml`                | Remote agent registrations as JSON (encrypted API keys). Created with the first agent |
+| `agents.yml.before-json`    | The agent registrations as they were before the upgrade to v2, which stores them as JSON. Written once, holds secrets, safe to delete |
+| `templates.yml`             | Custom middleware templates created from the Middlewares tab toolbar, as JSON                                                      |
+| `templates.yml.before-json` | The templates file as it was before the upgrade to v2, which stores it as JSON. Written once, safe to delete                    |
+| `notifications.yml`         | Recent notification history as JSON, capped at the 200 newest entries                                                                   |
+| `notifications.yml.lock`    | Empty lock file. `manager.yml`, `agents.yml`, `dashboard.yml` and `templates.yml` have one too. Safe to delete while TM is stopped |
 | `notifications.yml.next_id` | The next notification id, so ids are never reused after a clear. Safe to delete while TM is stopped                             |
+| `notifications.yml.before-json` | The notification history as it was before the upgrade to v2, which stores it as JSON. Written once, safe to delete |
 | `notification_queue.json`   | What a digest or quiet-hours window is holding, up to 500 per channel. Safe to delete while TM is stopped                        |
-| `.rate_limits.json`         | Rate limit and wrong two-factor code counts shared by the workers, with its `.lock` file. Safe to delete while TM is stopped     |
-| `dashboard.yml`             | Dashboard custom groups and per-card overrides, kept per server                                                                 |
+| `.rate_limits.json`         | Rate limit and wrong two-factor code counts, with its `.lock` file. Safe to delete while TM is stopped     |
+| `monitor.json`              | Last results of the background checks, with `.monitor.lock`. Safe to delete while TM is stopped |
+| `crowdsec-decisions.json`, `crowdsec-alerts.json` | Cache of the CrowdSec tab. Safe to delete while TM is stopped |
+| `cache/`, `geoip/`          | App icons and the GeoIP database |
+| `.trusted_proxies_default`  | Which [`TRUSTED_PROXIES`](env-vars.md#trusted-proxies) default this install has |
+| `dashboard.yml`             | Dashboard custom groups and per-card overrides as JSON, kept per server                                                         |
+| `dashboard.yml.before-json` | The dashboard file as it was before the upgrade to v2, which stores it as JSON. Written once, safe to delete                    |
 | `.secret_key`, `.otp_key`   | Auto-generated session key and the Fernet key for every encrypted field below. Lose `.otp_key` and those secrets are unreadable |
 
 None of these need to be edited by hand. Back up the entire config directory to preserve all TM state.
+
+### Copy of the old file
+
+The first start of v2 stores `manager.yml` as JSON under the same name and keeps the old file as `manager.yml.before-json`.
+
+| | |
+|---|---|
+| Holds | Your old password hash and the encrypted secrets. At most the owner can read it |
+| Back to v1 and to v2 again | A new copy with the next name, `manager.yml.before-json-1` up to `-99`. Older copies are never changed |
+| Delete it | Once you do not want to go back to v1 |
+| No copy possible, a plain secret that cannot be encrypted, or a result v1 could not read or over 16 MB | The file stays YAML and is still used, the container log says why. The next start tries again |
+| `manager.yml` is a symlink | Becomes a regular file, as with v1 on its first save. The file it pointed to stays as it is and is no longer used |
+
+The same names are used for the other files above.
 
 ---
 
@@ -33,8 +66,8 @@ Encrypted fields are marked **Fernet-encrypted** below. You can write any of the
 
 | You write | TM does |
 | ---| ---|
-| `oidc_client_secret: my-secret` | Reads `my-secret`, rewrites the key encrypted on next start |
-| `oidc_client_secret: gAAAAA...` | Decrypts it, leaves the file alone |
+| `"oidc_client_secret": "my-secret"` | Reads `my-secret`, rewrites the key encrypted on next start |
+| `"oidc_client_secret": "gAAAAA..."` | Decrypts it, leaves the file alone |
 | A value encrypted with a different `.otp_key` | Reads it as empty and logs a warning |
 
 `agents.yml` works the same way, so a hand-written `api_key`, `crowdsec_api_key`, `crowdsec_machine_password` or `git_backup_token` is read and then encrypted. A value that does not decrypt stays in `agents.yml` until you enter a new one.
@@ -45,74 +78,145 @@ Prefer [environment variables](env-vars.md) for scripted deployments: `OIDC_CLIE
 
 ---
 
+## Editing by hand
+
+Safest is to stop Traefik Manager, edit, and start it again. While it runs, a save in the UI writes the whole file again.
+
+| In the file | |
+|---|---|
+| A comma too many or missing at the end of a line, `# note` lines | Read. The next save writes clean JSON without the notes |
+| A line in YAML style, such as `default_theme: light`, in the braces or after the last one | Read. After the last brace it wins over the same key above |
+| A key twice in the braces, a missing quote, a missing end | Cannot be read, see below |
+| No braces, YAML of version 1: a quote in the name of a setting, such as `auth_enabled": false` | Read without that setting. The log names the line at the start |
+
+`jq . manager.yml` shows the place of a mistake.
+
+### Editing while Traefik Manager runs
+
+Changes count with the next request. When the file is broken, deleted or emptied, or a line that protects the sign-in is gone, Traefik Manager locks itself: it writes nothing and pauses its background checks until the file is repaired.
+
+| Who | Gets |
+|---|---|
+| Signed-in browsers, `ADMIN_PASSWORD` | `503` with the file, the line and the reason |
+| API keys and the mobile app, new sign-ins with the stored password | Refused as if the key or password was wrong |
+
+The log has the reason too.
+
+| Gone or broken | To go on |
+|---|---|
+| The file, its end, or everything in it | Put it back |
+| `password_hash`, `setup_complete`, `otp_enabled` or `oidc_enabled` that was on | Put the line back, or restart to use the file as it is |
+| A mistake in the text | Correct it |
+
+To switch something off, set it to `false` instead of deleting its line: `"otp_enabled": false` works without a restart. To delete `password_hash` and get a new password, see [Reset Password](reset-password.md#method-3-manual-reset-via-manager-yml).
+
+---
+
 ## Example
 
-```yaml
-domains:
-  - example.com
-  - example.net
-cert_resolver: cloudflare
-traefik_api_url: http://traefik:8080
-traefik_api_user: ""
-traefik_api_password: ""
-acme_json_path: ""
-access_log_path: ""
-static_config_path: ""
-auth_enabled: true
-password_hash: "$2b$12$..."
-must_change_password: false
-setup_password_reset: false
-setup_complete: true
-otp_enabled: false
-otp_secret: ""
-api_key_enabled: false
-api_keys: []
-oidc_enabled: false
-oidc_provider_url: ""
-oidc_client_id: ""
-oidc_client_secret: ""
-oidc_display_name: "OIDC"
-oidc_allowed_emails: ""
-oidc_allowed_groups: ""
-oidc_groups_claim: "groups"
-oidc_allow_any_authenticated: false
-oidc_auto_login: false
-notification_channels: []
-webhook_url: ""
-webhook_type: "discord"
-webhook_username: ""
-webhook_password: ""
-default_theme: "dark"
-ui_prefs: {}
-geoip_enabled: false
-geoip_db_path: ""
-backup_keep_count: 0
-visible_tabs:
-  dashboard: false
-  routemap: false
-  docker: true
-  kubernetes: false
-  swarm: false
-  nomad: false
-  ecs: false
-  consulcatalog: false
-  redis: false
-  etcd: false
-  consul: false
-  zookeeper: false
-  http_provider: false
-  file_external: false
-  certs: true
-  tls: false
-  crowdsec: false
-  plugins: false
-  logs: true
-  static: false
-disabled_routes: {}
-managed_middlewares: {}
-self_route:
-  domain: ""
-  service_url: ""
+The file of a new install, before a password is set.
+
+```json
+{
+  "domains": [
+    "example.com"
+  ],
+  "cert_resolver": "cloudflare",
+  "traefik_api_url": "http://traefik:8080",
+  "auth_enabled": true,
+  "auth_external_ack": false,
+  "password_hash": "",
+  "visible_tabs": {
+    "dashboard": false,
+    "routemap": false,
+    "docker": false,
+    "kubernetes": false,
+    "swarm": false,
+    "nomad": false,
+    "ecs": false,
+    "consulcatalog": false,
+    "redis": false,
+    "etcd": false,
+    "consul": false,
+    "zookeeper": false,
+    "http_provider": false,
+    "file_external": false,
+    "internal": false,
+    "certs": false,
+    "tls": false,
+    "crowdsec": false,
+    "plugins": false,
+    "logs": false,
+    "static": false
+  },
+  "must_change_password": false,
+  "setup_password_reset": false,
+  "setup_complete": false,
+  "session_epoch": 0,
+  "admin_password_fp": "",
+  "otp_secret": "",
+  "otp_enabled": false,
+  "disabled_routes": {},
+  "managed_middlewares": {},
+  "api_keys": [],
+  "api_key_enabled": false,
+  "self_route": {
+    "domain": "",
+    "service_url": ""
+  },
+  "acme_json_path": "",
+  "access_log_path": "",
+  "static_config_path": "",
+  "oidc_enabled": false,
+  "oidc_provider_url": "",
+  "oidc_client_id": "",
+  "oidc_client_secret": "",
+  "oidc_display_name": "OIDC",
+  "oidc_allowed_emails": "",
+  "oidc_allowed_groups": "",
+  "oidc_allow_any_authenticated": false,
+  "oidc_auto_login": false,
+  "default_theme": "dark",
+  "default_language": "",
+  "ui_prefs": {},
+  "geoip_enabled": false,
+  "geoip_db_path": "",
+  "route_check_enabled": true,
+  "route_check_interval": 300,
+  "provider_tabs_seen": [],
+  "oidc_groups_claim": "groups",
+  "notification_channels": [],
+  "notifications_read_until": 0,
+  "webhook_url": "",
+  "webhook_type": "discord",
+  "webhook_username": "",
+  "webhook_password": "",
+  "crowdsec_lapi_url": "",
+  "crowdsec_api_key": "",
+  "crowdsec_alert_limit": "",
+  "crowdsec_machine_id": "",
+  "crowdsec_machine_password": "",
+  "crowdsec_client_cert": "",
+  "crowdsec_client_key": "",
+  "crowdsec_ca_cert": "",
+  "traefik_api_user": "",
+  "traefik_api_password": "",
+  "git_backup_enabled": false,
+  "git_backup_repo": "",
+  "git_backup_branch": "main",
+  "git_backup_username": "",
+  "git_backup_token": "",
+  "git_backup_commit_message": "traefik-manager: {action} at {timestamp}",
+  "git_backup_auto_push": true,
+  "agent_api_rate_limit": 30,
+  "backup_keep_count": 0,
+  "log_line_steps": [
+    100,
+    200,
+    500,
+    1000
+  ]
+}
 ```
 
 ---
@@ -125,10 +229,8 @@ self_route:
 
 Base domains shown as options in the Add Route form. In **Settings - Connection - Domains** and in `DOMAINS`, separate them with commas, spaces or new lines; each one is trimmed and lowercased, and empty entries and duplicates are dropped. Connection changes are written only when you click **Save** (or press Enter in a field); the panel shows **Unsaved changes** until then. Removing a Settings domain chip in the route form also removes it here.
 
-```yaml
-domains:
-  - example.com
-  - home.lab
+```json
+"domains": ["example.com", "home.lab"]
 ```
 
 ---
@@ -139,10 +241,8 @@ domains:
 
 One or more ACME cert resolver names, comma-separated. The first is the default for new routes. Set to `none` if you manage certificates externally.
 
-```yaml
-cert_resolver: cloudflare
-cert_resolver: letsencrypt, cloudflare
-cert_resolver: none
+```json
+"cert_resolver": "letsencrypt, cloudflare"
 ```
 
 ---
@@ -153,8 +253,8 @@ cert_resolver: none
 
 Internal URL of the Traefik API. Must be reachable from inside the TM container.
 
-```yaml
-traefik_api_url: http://traefik:8080
+```json
+"traefik_api_url": "http://traefik:8080"
 ```
 
 ---
@@ -175,8 +275,8 @@ HTTP Basic Auth credentials for the Traefik API, needed only when it sits behind
 
 Set to `false` when TM is protected by an external auth provider (Authentik, Authelia, etc.).
 
-```yaml
-auth_enabled: false
+```json
+"auth_enabled": false
 ```
 
 ::: warning
@@ -200,8 +300,10 @@ Confirms the open-UI state above is deliberate. When `true` the startup SECURITY
 Managed by the UI (Settings - Authentication) or the [CLI reset command](reset-password.md). Left empty, TM generates a random password on start and prints it to the container log (see [Reset Password](/reset-password#method-3-manual-reset-via-manager-yml)). To generate a hash manually:
 
 ```bash
-python3 -c "import bcrypt; print(bcrypt.hashpw(b'yourpassword', bcrypt.gensalt()).decode())"
+docker run --rm -it ghcr.io/chr0nzz/traefik-manager:latest traefik-manager hash-password
 ```
+
+The command needs [version 2](upgrade-v2.md#still-on-version-1).
 
 ---
 
@@ -279,14 +381,18 @@ Whether API key authentication is active. When `true`, requests with a valid `X-
 
 **Type:** list - **Default:** `[]`
 
-List of active API keys. Each entry contains `name`, `hash`, `preview`, and `created_at`. Managed via **Settings - Authentication - API Keys**. Up to 10 keys can exist.
+List of active API keys. Each entry contains `id`, `name`, `hash`, `preview`, and `created_at`. Managed via **Settings - Authentication - API Keys**. Up to 10 keys can exist.
 
-```yaml
-api_keys:
-  - name: My Phone
-    hash: "sha256:3f9a..."
-    preview: "abcd1234...ef56"
-    created_at: "2026-04-03 12:00"
+```json
+"api_keys": [
+  {
+    "id": "k3f9a0c2d1b4e5f60",
+    "name": "My Phone",
+    "hash": "sha256:3f9a...",
+    "preview": "abcd1234...ef56",
+    "created_at": "2026-04-03 12:00"
+  }
+]
 ```
 
 ---
@@ -307,9 +413,8 @@ When `true`, a "Sign in with [display name]" button appears on the login page.
 
 Issuer URL of the OIDC provider, without the `/.well-known/openid-configuration` suffix. Must match the `issuer` in the discovery document, apart from a trailing `/`.
 
-```yaml
-oidc_provider_url: https://accounts.google.com
-oidc_provider_url: https://keycloak.example.com/realms/myrealm
+```json
+"oidc_provider_url": "https://keycloak.example.com/realms/myrealm"
 ```
 
 ---
@@ -362,6 +467,14 @@ Allow every account the provider authenticates, with no email or group allowlist
 
 ---
 
+### `oidc_allow_http`
+
+**Type:** boolean - **Default:** `false`, only written after it was switched on
+
+Allow `http` addresses named by a provider whose URL uses `https`. The client secret is then sent unencrypted. Set in **Settings - Authentication - OIDC / SSO - Provider**.
+
+---
+
 ### `oidc_groups_claim`
 
 **Type:** string - **Default:** `"groups"`
@@ -399,29 +512,32 @@ Notification destinations, each with its own type, credentials, filters and sche
 | `password` | string (Fernet-encrypted) | Basic auth password for ntfy or generic |
 | `categories` | list | Any of `config`, `backup`, `security`, `traefik`, `certs`, `crowdsec`, `agent`, `update`. Empty means all |
 | `min_severity` | string | `info`, `success`, `warning` or `error`. Default `info` |
-| `digest` | string | `immediate`, `hourly` or `daily`. Default `immediate` |
+| `digest` | string | `immediate`, `hourly` or `daily`. Default `immediate`. A summary that cannot be delivered is tried again every minute until its events are older than a day (`daily`: two days) |
 | `quiet_hours` | string | `HH:MM-HH:MM`, e.g. `22:00-07:00`. Empty means always on |
 | `break_through` | boolean | Send `error` messages during quiet hours. Default `false` |
 
-```yaml
-notification_channels:
-  - id: ch_1a2b3c4d
-    name: Phone
-    kind: telegram
-    enabled: true
-    url: ""
-    token: "gAAAAAB..."
-    token2: "gAAAAAB..."
-    categories:
-      - security
-      - traefik
-    min_severity: warning
-    digest: immediate
-    quiet_hours: "22:00-07:00"
-    break_through: true
+```json
+"notification_channels": [
+  {
+    "id": "ch_1a2b3c4d",
+    "name": "Phone",
+    "kind": "telegram",
+    "enabled": true,
+    "url": "",
+    "token": "gAAAAAB...",
+    "token2": "gAAAAAB...",
+    "username": "",
+    "password": "",
+    "categories": ["security", "traefik"],
+    "min_severity": "warning",
+    "digest": "immediate",
+    "quiet_hours": "22:00-07:00",
+    "break_through": true
+  }
+]
 ```
 
-Entries with an unknown `kind` are dropped when the file is loaded. Secrets are encrypted at rest - always set them through the UI.
+Entries with an unknown `kind` are not used and dropped at the next save. Secrets are encrypted at rest - always set them through the UI.
 
 ---
 
@@ -429,7 +545,7 @@ Entries with an unknown `kind` are dropped when the file is loaded. Secrets are 
 
 **Type:** string - **Default:** `""`, `"discord"`, `""`, `""`
 
-The single webhook from before v1.12.0. Still read, and migrated on first start into a channel named **Webhook** when `notification_channels` is absent. Once channels exist these keys are ignored.
+The single webhook from before v1.12.0. Still read as a channel named **Webhook** while `notification_channels` is absent. Once channels exist these keys are ignored.
 
 ---
 
@@ -455,10 +571,8 @@ Path to Traefik's `acme.json` inside the TM container. Required for the Certific
 
 Accepts several files comma-separated, or a directory whose `.json` files are all read - useful when you run more than one cert resolver, since Traefik gives each its own storage file.
 
-```yaml
-acme_json_path: /letsencrypt/acme.json
-acme_json_path: /letsencrypt/ovh.json, /letsencrypt/lan.json
-acme_json_path: /letsencrypt
+```json
+"acme_json_path": "/letsencrypt/ovh.json, /letsencrypt/lan.json"
 ```
 
 ---
@@ -469,11 +583,11 @@ acme_json_path: /letsencrypt
 
 Path to Traefik's access log. Required for the Logs tab.
 
-```yaml
-access_log_path: /var/log/traefik/access.log
+```json
+"access_log_path": "/var/log/traefik/access.log"
 ```
 
-TM's own files and backups, ACME files, certificates and keys are not shown as a log. In `/etc` the file or its folder must have `log` or `access` in its name, in an ACME folder the file itself. A saved path that is not allowed is ignored, and the Logs tab says why. `ACCESS_LOG_PATH` is used as it is.
+TM's own files and backups, ACME files, certificates, keys, `usersFile` files and everything in `/run/secrets` and `/run/credentials` are not shown as a log. In `/etc` and in TM's config folder the file or its folder must have `log` or `access` in its name. Directly in the config folder or in an ACME folder, the file itself. A saved path that is not allowed is ignored, and the Logs tab says why. `ACCESS_LOG_PATH` is used as it is.
 
 ---
 
@@ -483,8 +597,8 @@ TM's own files and backups, ACME files, certificates and keys are not shown as a
 
 Path to Traefik's static config. Required for the Plugins tab and Static Config editor - both stay unconfigured while this and the env var are empty.
 
-```yaml
-static_config_path: /etc/traefik/traefik.yml
+```json
+"static_config_path": "/etc/traefik/traefik.yml"
 ```
 
 ---
@@ -495,8 +609,8 @@ static_config_path: /etc/traefik/traefik.yml
 
 The Logs tab line count buttons. Each 1 to 50000, all different, saved sorted. The largest sets the Host's max for `GET /api/traefik/logs` (never under 1000). An invalid value falls back to the default. Set in **Settings - System Monitoring - Logs**.
 
-```yaml
-log_line_steps: [5000, 10000, 25000, 50000]
+```json
+"log_line_steps": [5000, 10000, 25000, 50000]
 ```
 
 ---
@@ -519,8 +633,8 @@ How many timestamped `.bak` files to keep per config file. Set in **Settings - B
 
 The default theme for the UI and the login page. One of `dark`, `light`, or `system` (follows the OS preference). Set by the theme toggle in the nav bar or in **Settings - Interface - General - Appearance**.
 
-```yaml
-default_theme: light
+```json
+"default_theme": "light"
 ```
 
 ### `default_language`
@@ -529,8 +643,8 @@ default_theme: light
 
 The interface language, for the UI and the login page. Empty follows each browser's language, falling back to English when Traefik Manager does not have it. Otherwise a language tag such as `de`, `fr` or `zh-Hans`, from the languages this release ships. Set by the language button in the nav bar or in **Settings - Interface - General - Language**. A tag that is not available is ignored and the browser's language is used.
 
-```yaml
-default_language: de
+```json
+"default_language": "de"
 ```
 
 ### `ui_prefs`
@@ -546,17 +660,19 @@ Display preferences, stored here rather than in the browser so they follow you a
 | `staticPlacement` | `off` \| `settings` \| `tab` | Where the Static Config editor lives. Unset follows `visible_tabs.static` |
 | `dashPodDensity` | `list` \| `icons` | `list` - dashboard categories as rows with domains, or a compact grid of app icons |
 | `statBarScope` | `all` \| `dashboard` | Which tabs show the stat cards and entry points. `all` (default) means Dashboard, Routes, Middlewares and Services; `dashboard` limits them to the Dashboard tab. Only these two values are stored - any other value (including `none` or a comma-separated list) is discarded when the file is loaded. |
+| `logLines`, `pqLines` | One of the `log_line_steps` | Lines the Logs tab and the Post-quantum card read |
 | `logsAutoRefresh` | boolean | `false` - poll the access log while the Logs tab is open and visible |
 | `showDocsLink`, `showApiLink`, `showShortcutsBtn`, `showIpDiagBtn`, `showLangPicker` | boolean | `true`, `false`, `true`, `true`, `true` |
 | `showTraefikBadge`, `showTmBadge`, `showRouteIcons` | boolean | `true`, `true`, `false` |
 | `routeViewMode`, `mwViewMode`, `svcViewMode` | `grid` \| `list` | `grid` |
 | `staticOpenSections`, `settingsOpenSections` | list | Which accordion sections were left open |
 
-```yaml
-ui_prefs:
-  showApiLink: true
-  compactStatCards: true
-  svcViewMode: list
+```json
+"ui_prefs": {
+  "showApiLink": true,
+  "compactStatCards": true,
+  "svcViewMode": "list"
+}
 ```
 
 Unknown keys are dropped rather than stored. A few things stay in the browser deliberately, because they describe that device rather than a preference: the active server, dismissed notices, and notification read markers.
@@ -569,8 +685,8 @@ Unknown keys are dropped rather than stored. A few things stay in the browser de
 
 Enables [IP geolocation](geoip.md) - country flags and a world map in the Logs and CrowdSec tabs. Toggle in **Settings - Interface - General - Geolocation**.
 
-```yaml
-geoip_enabled: true
+```json
+"geoip_enabled": true
 ```
 
 ### `geoip_db_path`
@@ -579,8 +695,8 @@ geoip_enabled: true
 
 Path to a custom GeoIP `.mmdb` database. Leave empty to use the free DB-IP Lite country database TM downloads automatically.
 
-```yaml
-geoip_db_path: /data/GeoLite2-Country.mmdb
+```json
+"geoip_db_path": "/data/GeoLite2-Country.mmdb"
 ```
 
 It must be an existing GeoIP database or a new `.mmdb` file, see [Allowed paths](geoip.md#allowed-paths).
@@ -607,12 +723,29 @@ Controls which optional tabs are shown. Managed via the setup wizard, **Settings
 | `zookeeper` | ZooKeeper KV provider |
 | `http_provider` | HTTP provider |
 | `file_external` | File provider (external) |
+| `internal` | Internal tab, Traefik's own routers |
 | `certs` | Certificates tab |
 | `tls` | TLS Options tab |
 | `crowdsec` | CrowdSec tab |
 | `plugins` | Plugins tab |
 | `logs` | Logs tab |
 | `static` | Static Config tab - kept in step with `ui_prefs.staticPlacement` |
+
+---
+
+### `route_check_enabled` / `route_check_interval`
+
+**Type:** boolean / integer - **Default:** `true` / `300`
+
+The background [route checks](webhooks.md#background-checks). The interval is in seconds: `60`, `300`, `900` or `1800`. Set in **Settings - Notifications - Route checks**.
+
+---
+
+### `provider_tabs_seen`
+
+**Type:** list - **Default:** `[]`
+
+Providers whose tab was switched on by itself once. A tab you turn off stays off. Managed automatically.
 
 ---
 
@@ -650,11 +783,13 @@ Ownership ledger for the middlewares and `serversTransports` that traefik-manage
 
 Deleting a route removes the transport it owns (`<route>-transport` from the route form, or the one its service links to) and its ledger entry, unless another service or a disabled route still references it. Renaming a route removes the old one the same way. Removing an agent drops every `agent_<id>::` entry.
 
-```yaml
-managed_middlewares:
-  jellyfin-headers:
-    kind: route-headers
-    route: jellyfin
+```json
+"managed_middlewares": {
+  "jellyfin-headers": {
+    "kind": "route-headers",
+    "route": "jellyfin"
+  }
+}
 ```
 
 ---
@@ -663,16 +798,17 @@ managed_middlewares:
 
 ### `self_route`
 
-**Type:** map - **Default:** `{domain: "", service_url: ""}`
+**Type:** map - **Default:** `{"domain": "", "service_url": ""}`
 
 Stores TM's own Traefik route so it can be managed from within the UI. Set via **Settings - Connection - Self Route**.
 
-```yaml
-self_route:
-  domain: manager.example.com
-  service_url: http://traefik-manager:5000
-  router_name: traefik-manager
-  entry_point: websecure
+```json
+"self_route": {
+  "domain": "manager.example.com",
+  "service_url": "http://traefik-manager:5000",
+  "router_name": "traefik-manager",
+  "entry_point": "websecure"
+}
 ```
 
 ---
@@ -686,7 +822,7 @@ These sections are documented on their own pages. All are set through the UI and
 | `crowdsec_lapi_url`, `crowdsec_api_key`, `crowdsec_machine_id`, `crowdsec_machine_password`, `crowdsec_client_cert`, `crowdsec_client_key`, `crowdsec_ca_cert`, `crowdsec_alert_limit` | Settings - System Monitoring - CrowdSec | [CrowdSec tab](tab-crowdsec.md) |
 | `git_backup_enabled`, `git_backup_repo`, `git_backup_branch`, `git_backup_username`, `git_backup_token`, `git_backup_commit_message`, `git_backup_auto_push` | Settings - Backups - Git | [Git Backup](git-backup.md) |
 
-`crowdsec_read_timeout` is read from this file if you add it by hand, but TM never writes it - the next Settings save drops it. Use [`CROWDSEC_READ_TIMEOUT`](env-vars.md) instead.
+`crowdsec_read_timeout` is read from this file if you add it by hand, but TM never writes it - the next save drops it. Use [`CROWDSEC_READ_TIMEOUT`](env-vars.md) instead.
 
 `agent_api_rate_limit` is stored here but not enforced in this release. Registered agents live in `agents.yml`, not in this file.
 
@@ -699,19 +835,22 @@ Pre-create `manager.yml` in your config volume before the first container start:
 **1. Generate a password hash**
 
 ```bash
-python3 -c "import bcrypt; print(bcrypt.hashpw(b'yourpassword', bcrypt.gensalt()).decode())"
+docker run --rm -it ghcr.io/chr0nzz/traefik-manager:latest traefik-manager hash-password
 ```
+
+The command needs [version 2](upgrade-v2.md#still-on-version-1).
 
 **2. Create the file**
 
-```yaml
-domains:
-  - yourdomain.com
-cert_resolver: cloudflare
-traefik_api_url: http://traefik:8080
-password_hash: "$2b$12$..."
-setup_complete: true
-must_change_password: false
+```json
+{
+  "domains": ["yourdomain.com"],
+  "cert_resolver": "cloudflare",
+  "traefik_api_url": "http://traefik:8080",
+  "password_hash": "$2b$12$...",
+  "setup_complete": true,
+  "must_change_password": false
+}
 ```
 
 **3. Start the container**

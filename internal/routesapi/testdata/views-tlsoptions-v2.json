@@ -1,0 +1,52 @@
+[
+ {
+  "at": 2266,
+  "is": {
+   "caller": "session",
+   "path": "/api/tls-options",
+   "request": "b-unknown-server",
+   "setting": "s0@single"
+  },
+  "list": "cases",
+  "v2": {
+   "after_tree": {
+    "dynamic.yml": "644:http:\n  routers:\n    web: {rule: a, service: s, tls: {options: strict}}\n    api:\n      rule: b\n      service: s\n      tls:\n        certResolver: le\n        options: \"strict@file\"\n    plain: {rule: c, service: s, tls: {}}\n    old: {rule: d, service: s, tls: {options: basic}}\ntcp:\n  routers:\n    db: {rule: e, service: s, tls: {options: 'strict'}}\ntls:\n  options:\n    strict:\n      minVersion: \"VersionTLS12\"\n      sniStrict: true\n      cipherSuites:\n        - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384\n        - 'TLS_AES_128_GCM_SHA256'\n      curvePreferences: [X25519, \"CurveP256\"]\n      disableSessionTickets: true\n      clientAuth:\n        caFiles:\n          - /certs/ca.pem\n      future: {a: [1, 1.50], b: 'x'}\n    basic: {minVersion: VersionTLS10, maxVersion: VersionTLS12, alpnProtocols: [h2], clientAuth: {clientAuthType: RequestClientCert, caFiles: ['/a.pem'], more: 1}}\n    empty: {}\n    nothing:\n    unused: {minVersion: VersionTLS13}\n  certificates:\n    - {certFile: /a, keyFile: /b}\n"
+   },
+   "files": {},
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/tls-options"
+    ]
+   ],
+   "resp_body": "{\"message\":\"Agent not found\",\"ok\":false}\n",
+   "status": 404
+  },
+  "why": "refused: Agent not found"
+ },
+ {
+  "at": 2278,
+  "is": {
+   "caller": "session",
+   "path": "/api/tls-options/unused?server=zz",
+   "request": "del-unknown-server",
+   "setting": "s0@single"
+  },
+  "list": "cases",
+  "v2": {
+   "after_tree": {
+    "dynamic.yml": "644:http:\n  routers:\n    web: {rule: a, service: s, tls: {options: strict}}\n    api:\n      rule: b\n      service: s\n      tls:\n        certResolver: le\n        options: \"strict@file\"\n    plain: {rule: c, service: s, tls: {}}\n    old: {rule: d, service: s, tls: {options: basic}}\ntcp:\n  routers:\n    db: {rule: e, service: s, tls: {options: 'strict'}}\ntls:\n  options:\n    strict:\n      minVersion: \"VersionTLS12\"\n      sniStrict: true\n      cipherSuites:\n        - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384\n        - 'TLS_AES_128_GCM_SHA256'\n      curvePreferences: [X25519, \"CurveP256\"]\n      disableSessionTickets: true\n      clientAuth:\n        caFiles:\n          - /certs/ca.pem\n      future: {a: [1, 1.50], b: 'x'}\n    basic: {minVersion: VersionTLS10, maxVersion: VersionTLS12, alpnProtocols: [h2], clientAuth: {clientAuthType: RequestClientCert, caFiles: ['/a.pem'], more: 1}}\n    empty: {}\n    nothing:\n    unused: {minVersion: VersionTLS13}\n  certificates:\n    - {certFile: /a, keyFile: /b}\n"
+   },
+   "files": {},
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → DELETE /api/tls-options/unused"
+    ]
+   ],
+   "resp_body": "{\"message\":\"Agent not found\",\"ok\":false}\n",
+   "status": 404
+  },
+  "why": "refused: Agent not found"
+ }
+]

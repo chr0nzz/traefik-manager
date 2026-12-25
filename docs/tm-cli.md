@@ -59,7 +59,7 @@ A Linux service update that fails during the build is finished by the next `tm u
 | Saved | As soon as the image tag or branch is switched, also when the update fails afterwards |
 | Beta installs from tm 1.16.0 or older | Run `tm update --channel beta` once, so the channel is saved |
 
-See [Beta](beta.md).
+See [Beta](beta.md). The beta channel gives you version 2 of Traefik Manager, the stable channel stays on version 1 until 2.0.0 is out. The channel does not count for a binary agent: it gets releases only.
 
 ### Linux service user
 
@@ -313,8 +313,9 @@ CrowdSec on its own detects. The bouncer is what blocks. After the CrowdSec ques
     - crowdsec@file
 ```
 
-Two things worth knowing:
+Worth knowing:
 
+- Keep `CrowdsecMode: live`. In `stream` mode the plugin skips banned ranges and blocks single addresses only.
 - If the plugin is already declared in `traefik.yml` under another alias, `tm` reuses it and changes nothing.
 - On an install where `tm` did not write `traefik.yml`, the plugin trusts the forwarded headers your entrypoints already trust. When none are set, the bouncer sees the address Traefik connects from and bans that instead of the real client. Set `forwardedHeaders.trustedIPs` on the entrypoint, then run `tm reconfigure`.
 
@@ -378,7 +379,7 @@ Installs Traefik and Traefik Manager as systemd services on the host. No Docker 
 
 ### Prerequisites
 
-- Python 3.11 or newer, with the `venv` module (`sudo apt install python3-venv` on Debian and Ubuntu). `tm` checks for it before installing anything
+- `tm` 1.x only: Python 3.11 or newer with the `venv` module (`sudo apt install python3-venv` on Debian and Ubuntu). `tm` checks for it, Traefik Manager 2 does not use it
 - `git`, `curl`
 - `systemd`
 - amd64, arm64 or armv7. `tm` downloads the Traefik release for that architecture
@@ -444,7 +445,7 @@ Unlike mode 1, Traefik Manager itself gets no hostname and no Traefik route. Rea
 - plugins-storage/
 /var/log/traefik/
 - access.log
-/opt/traefik-manager/          (the app, a git clone and its venv)
+/opt/traefik-manager/          (the app: a git clone and the program)
 /var/lib/traefik-manager/
 - manager.yml
 - backups/
@@ -474,7 +475,7 @@ tm restart
 
 ### Updating
 
-`tm update` pulls the app as the `traefik-manager` user, reinstalls dependencies, rebuilds the assets and restarts the service. It then updates Traefik and CrowdSec, see [Updating Traefik and CrowdSec](#updating-traefik-and-crowdsec).
+`tm update` pulls the app as the `traefik-manager` user, downloads the program and the page files and restarts the service. It then updates Traefik and CrowdSec, see [Updating Traefik and CrowdSec](#updating-traefik-and-crowdsec).
 
 ### Uninstalling
 
@@ -654,7 +655,7 @@ Installs Traefik Manager as a native systemd service. No Docker required. Use th
 
 ### Prerequisites
 
-- Python 3.11 or newer, with the `venv` module (`sudo apt install python3-venv` on Debian and Ubuntu). `tm` checks for it before installing anything
+- `tm` 1.x only: Python 3.11 or newer with the `venv` module (`sudo apt install python3-venv` on Debian and Ubuntu). `tm` checks for it, Traefik Manager 2 does not use it
 - `git`, `curl`
 - `systemd`
 
@@ -710,7 +711,7 @@ The bouncer plugin is offered only when the static config mount is on. In a sing
 
 `tm uninstall` removes the acquis file and leaves the CrowdSec package installed.
 
-`tm` clones the repository, creates a Python venv, installs dependencies, builds the vendor assets and CSS, writes the systemd unit, and enables the service. Its record of the install is `/etc/traefik-manager/tm-state.yml`.
+`tm` clones the repository, downloads the program and the page files, writes the systemd unit, and enables the service. Its record of the install is `/etc/traefik-manager/tm-state.yml`.
 
 ### Useful commands
 
@@ -729,7 +730,7 @@ Or with systemd directly: `sudo systemctl status traefik-manager`, `sudo journal
 | Option | Command |
 |---|---|
 | `tm` | `tm update` |
-| Manual | run as the owner of the install directory (`traefik-manager` when a service user was created): `git pull`, `venv/bin/pip install -q -r requirements.txt gunicorn`, `scripts/setup-assets.sh`, then `sudo systemctl restart traefik-manager` |
+| Manual | run as the owner of the install directory (`traefik-manager` when a service user was created): `git pull`, `bash scripts/setup-assets.sh`, then `sudo systemctl restart traefik-manager` |
 
 ---
 

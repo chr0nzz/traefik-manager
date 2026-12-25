@@ -11,13 +11,17 @@
   "prHourlyLimit": 2,
   "packageRules": [
     {
+      "matchFileNames": ["contract/agent-v1/**", "contract/recorder/**"],
+      "enabled": false
+    },
+    {
       "matchManagers": ["github-actions"],
       "groupName": "GitHub Actions"
     },
     {
       "matchManagers": ["pip_requirements"],
       "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "Python dependencies"
+      "groupName": "Python test tools"
     },
     {
       "matchManagers": ["gomod"],

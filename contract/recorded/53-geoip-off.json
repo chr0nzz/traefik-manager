@@ -1,0 +1,42 @@
+[
+  {
+    "name": "status disabled",
+    "method": "GET",
+    "path": "/api/geoip/status",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "available": false,
+      "db_date": null,
+      "db_path": "{{TMP}}/config/geoip/dbip-country-lite.mmdb",
+      "enabled": false
+    }
+  },
+  {
+    "name": "lookup disabled",
+    "method": "POST",
+    "path": "/api/geoip/lookup",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "available": false,
+      "enabled": false,
+      "results": {}
+    }
+  },
+  {
+    "name": "lookup disabled aggregate",
+    "method": "POST",
+    "path": "/api/geoip/lookup",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "available": false,
+      "enabled": false,
+      "results": {}
+    }
+  }
+]

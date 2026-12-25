@@ -98,7 +98,7 @@ Three modes:
 - **selfh.st slug** - enter a slug directly (e.g. `plex`, `grafana`) - see [selfh.st/icons](https://selfh.st/icons/) for available icons
 - **Custom URL** - enter any direct image URL to use as the icon
 
-Icons are requested by the browser from jsDelivr (`cdn.jsdelivr.net/gh/selfhst/icons@main`), so the browser needs to reach it. If a slug does not resolve, the plate falls back to a two-letter monogram of the display name. (A server-side caching endpoint exists at `/api/dashboard/icon/<slug>` but the frontend does not use it yet.)
+Traefik Manager fetches each icon once from the [selfh.st](https://selfh.st/icons/) set and serves it itself. Your browser never asks another server, except for a **Custom URL**. Only the Traefik Manager container needs to reach `cdn.jsdelivr.net`. If a slug does not resolve, the plate falls back to a two-letter monogram of the display name; a missing icon is looked up again after 7 days.
 
 If a self route is configured for Traefik Manager (**Settings - Connection - Self route**), its dashboard card automatically shows the Traefik Manager icon instead of a CDN lookup.
 

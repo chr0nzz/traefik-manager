@@ -1,0 +1,54 @@
+cases:
+  - name: certs agent create
+    method: POST
+    path: /api/agents
+    json: {name: edge, url: "{{STUB}}/_/agent", confirm_password: contract-pass-1}
+    capture: {EDGE: $.agent.id, EDGEKEY: $.agent.api_key_raw}
+    ignore: [$.agent.created_at]
+  - name: certs agent manage
+    method: GET
+    path: /api/certs/manage?server={{EDGE}}
+    status: 200
+  - name: certs agent manage anon
+    method: GET
+    path: /api/certs/manage?server={{EDGE}}
+    as: anon
+    status: 401
+  - name: certs agent usage
+    method: GET
+    path: /api/certs/usage?server={{EDGE}}
+    status: 200
+  - name: certs agent delete no csrf
+    method: POST
+    path: /api/certs/delete
+    csrf: false
+    json: {server: "{{EDGE}}", certs: [{resolver: le, main: a.example.com}]}
+    status: 403
+  - name: certs agent delete badkey
+    method: POST
+    path: /api/certs/delete
+    as: badkey
+    json: {server: "{{EDGE}}", certs: [{resolver: le, main: a.example.com}]}
+    status: 403
+  - name: certs agent delete
+    method: POST
+    path: /api/certs/delete
+    json: {server: "{{EDGE}}", certs: [{resolver: le, main: a.example.com}]}
+    status: 200
+  - name: certs agent delete apikey
+    method: POST
+    path: /api/certs/delete
+    as: apikey
+    json: {server: " {{EDGE}} ", certs: [{resolver: le, main: a.example.com}]}
+    status: 200
+  - name: certs agent delete third
+    method: POST
+    path: /api/certs/delete
+    json: {server: "{{EDGE}}", certs: [{resolver: le, main: a.example.com}]}
+    status: 200
+  - name: certs agent delete limited
+    method: POST
+    path: /api/certs/delete
+    json: {server: "{{EDGE}}", certs: [{resolver: le, main: a.example.com}]}
+    status: 429
+    ignore: [$.retry_after, $.error]

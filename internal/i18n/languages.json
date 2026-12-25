@@ -1,0 +1,167 @@
+{
+ "cs": {
+  "fold": "cestina",
+  "name": "Čeština",
+  "non_ascii": false,
+  "plural": {
+   "few": 2,
+   "one": 1,
+   "other": 0
+  },
+  "rtl": false
+ },
+ "da": {
+  "fold": "dansk",
+  "name": "Dansk",
+  "non_ascii": false,
+  "plural": {
+   "one": 1,
+   "other": 0
+  },
+  "rtl": false
+ },
+ "de": {
+  "fold": "deutsch",
+  "name": "Deutsch",
+  "non_ascii": false,
+  "plural": {
+   "one": 1,
+   "other": 0
+  },
+  "rtl": false
+ },
+ "en": {
+  "fold": "english (canada)",
+  "name": "English (Canada)",
+  "non_ascii": false,
+  "plural": {
+   "one": 1,
+   "other": 0
+  },
+  "rtl": false
+ },
+ "en-GB": {
+  "fold": "english (united kingdom)",
+  "name": "English (United Kingdom)",
+  "non_ascii": false,
+  "plural": {
+   "one": 1,
+   "other": 0
+  },
+  "rtl": false
+ },
+ "en-US": {
+  "fold": "english (united states)",
+  "name": "English (United States)",
+  "non_ascii": false,
+  "plural": {
+   "one": 1,
+   "other": 0
+  },
+  "rtl": false
+ },
+ "es": {
+  "fold": "espanol",
+  "name": "Español",
+  "non_ascii": false,
+  "plural": {
+   "many": 1000000,
+   "one": 1,
+   "other": 0
+  },
+  "rtl": false
+ },
+ "fa": {
+  "fold": "فارسی",
+  "name": "فارسی",
+  "non_ascii": true,
+  "plural": {
+   "one": 0,
+   "other": 2
+  },
+  "rtl": true
+ },
+ "fr": {
+  "fold": "francais",
+  "name": "Français",
+  "non_ascii": false,
+  "plural": {
+   "many": 1000000,
+   "one": 0,
+   "other": 2
+  },
+  "rtl": false
+ },
+ "fr-CA": {
+  "fold": "francais (canada)",
+  "name": "Français (Canada)",
+  "non_ascii": false,
+  "plural": {
+   "many": 1000000,
+   "one": 0,
+   "other": 2
+  },
+  "rtl": false
+ },
+ "ko": {
+  "fold": "한국어",
+  "name": "한국어",
+  "non_ascii": true,
+  "plural": {
+   "other": 0
+  },
+  "rtl": false
+ },
+ "nl": {
+  "fold": "nederlands",
+  "name": "Nederlands",
+  "non_ascii": false,
+  "plural": {
+   "one": 1,
+   "other": 0
+  },
+  "rtl": false
+ },
+ "pt": {
+  "fold": "portugues",
+  "name": "Português",
+  "non_ascii": false,
+  "plural": {
+   "many": 1000000,
+   "one": 0,
+   "other": 2
+  },
+  "rtl": false
+ },
+ "pt-BR": {
+  "fold": "portugues (brasil)",
+  "name": "Português (Brasil)",
+  "non_ascii": false,
+  "plural": {
+   "many": 1000000,
+   "one": 0,
+   "other": 2
+  },
+  "rtl": false
+ },
+ "ru": {
+  "fold": "русскии",
+  "name": "Русский",
+  "non_ascii": true,
+  "plural": {
+   "few": 2,
+   "many": 0,
+   "one": 1
+  },
+  "rtl": false
+ },
+ "zh-Hans": {
+  "fold": "中文 (简体)",
+  "name": "中文 (简体)",
+  "non_ascii": true,
+  "plural": {
+   "other": 0
+  },
+  "rtl": false
+ }
+}

@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
-const templatePath = process.argv[2] || join(root, 'templates', 'modals', 'route_modal.html');
+const templatePath = process.argv[2] || join(root, 'internal', 'pages', 'templates', 'modals', 'route_modal.html');
 
 let failures = 0;
 function check(label, got, want) {
@@ -392,9 +392,9 @@ check('the payload is the same with every tab open or all closed', payloads.ever
 check('hidden tab fields are still sent', ['backendServerName', 'routerReadTimeout', 'peerCertSans', 'stMinVersion', 'tlsWildcardMain', 'certResolver']
     .map(n => JSON.parse(payloads[0]).some(([k]) => k === n)), [true, true, true, true, true, true]);
 
-const ESC = read('templates', 'modals', 'route_modal.html');
+const ESC = read('internal', 'pages', 'templates', 'modals', 'route_modal.html');
 const stripHtml = ESC.slice(ESC.indexOf('id="routeTabs"'), ESC.indexOf('id="routePanelTls"'));
-check('tab labels go through the translator', (stripHtml.match(/\{\{ (?:_|pgettext)\(/g) || []).length >= 5, true);
+check('tab labels go through the translator', (stripHtml.match(/\{\{tp? "/g) || []).length >= 5, true);
 check('the tab strip uses no new inline script', /<script|javascript:/i.test(stripHtml), false);
 check('tab handlers are the two named functions', [...new Set([...stripHtml.matchAll(/\son([a-z]+)="([^"(]+)/g)].map(m => m[1] + ':' + m[2]))].sort(),
     ['click:_routeTabClick', 'keydown:_routeTabKey']);

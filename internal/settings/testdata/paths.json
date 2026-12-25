@@ -1,0 +1,429 @@
+{
+ "tree": [
+  [
+   "dir",
+   "config"
+  ],
+  [
+   "file",
+   "config/manager.yml"
+  ],
+  [
+   "file",
+   "config/dynamic.yml"
+  ],
+  [
+   "file",
+   "config/traefik.toml"
+  ],
+  [
+   "file",
+   "config/.secret_key"
+  ],
+  [
+   "file",
+   "config/.otp_key"
+  ],
+  [
+   "file",
+   "config/.hidden.yml"
+  ],
+  [
+   "dir",
+   "config/cache"
+  ],
+  [
+   "file",
+   "config/cache/x.yml"
+  ],
+  [
+   "dir",
+   "config/geoip"
+  ],
+  [
+   "dir",
+   "config/sub"
+  ],
+  [
+   "file",
+   "config/sub/s.YML"
+  ],
+  [
+   "dir",
+   "backups"
+  ],
+  [
+   "file",
+   "backups/b.yml"
+  ],
+  [
+   "dir",
+   "app"
+  ],
+  [
+   "file",
+   "app/app.py"
+  ],
+  [
+   "dir",
+   "app/core"
+  ],
+  [
+   "file",
+   "app/core/x.yml"
+  ],
+  [
+   "dir",
+   "app/docs"
+  ],
+  [
+   "file",
+   "app/docs/d.yml"
+  ],
+  [
+   "dir",
+   "logs"
+  ],
+  [
+   "file",
+   "logs/access.log"
+  ],
+  [
+   "dir",
+   "acme"
+  ],
+  [
+   "file",
+   "acme/acme.json"
+  ],
+  [
+   "dir",
+   "links"
+  ],
+  [
+   "link",
+   "links/to-manager",
+   "../config/manager.yml"
+  ],
+  [
+   "link",
+   "links/to-dyn",
+   "../config/dynamic.yml"
+  ],
+  [
+   "link",
+   "links/to-proc",
+   "/proc/self/environ"
+  ],
+  [
+   "link",
+   "links/to-code",
+   "../app/core"
+  ],
+  [
+   "link",
+   "links/dangling.yml",
+   "../nowhere.yml"
+  ],
+  [
+   "link",
+   "links/to-backups",
+   "../backups"
+  ]
+ ],
+ "cases": [
+  {
+   "kind": "static",
+   "value": "",
+   "id": "",
+   "params": {}
+  },
+  {
+   "kind": "static",
+   "value": "   ",
+   "id": "",
+   "params": {}
+  },
+  {
+   "kind": "static",
+   "value": "<R>/config/dynamic.yml",
+   "id": "",
+   "params": {}
+  },
+  {
+   "kind": "static",
+   "value": " <R>/config/traefik.toml ",
+   "id": "",
+   "params": {}
+  },
+  {
+   "kind": "static",
+   "value": "<R>/config/sub/s.YML",
+   "id": "",
+   "params": {}
+  },
+  {
+   "kind": "static",
+   "value": "<R>/config/missing.yml",
+   "id": "",
+   "params": {},
+   "text": "<R>/config/missing.yml is not an existing file"
+  },
+  {
+   "kind": "static",
+   "value": "<R>/config/manager.yml",
+   "id": "",
+   "params": {},
+   "text": "<R>/config/manager.yml is one of Traefik Manager's own files"
+  },
+  {
+   "kind": "static",
+   "value": "<R>/config/notifications.yml",
+   "id": "",
+   "params": {},
+   "text": "<R>/config/notifications.yml is one of Traefik Manager's own files"
+  },
+  {
+   "kind": "static",
+   "value": "<R>/config/agents.yml",
+   "id": "",
+   "params": {},
+   "text": "<R>/config/agents.yml is one of Traefik Manager's own files"
+  },
+  {
+   "kind": "static",
+   "value": "<R>/config/.secret_key",
+   "id": "",
+   "params": {},
+   "text": "<R>/config/.secret_key is one of Traefik Manager's own files"
+  },
+  {
+   "kind": "static",
+   "value": "<R>/config/.hidden.yml",
+   "id": "",
+   "params": {},
+   "text": "<R>/config/.hidden.yml is one of Traefik Manager's own files"
+  },
+  {
+   "kind": "static",
+   "value": "<R>/config/cache/x.yml",
+   "id": "",
+   "params": {},
+   "text": "<R>/config/cache/x.yml is one of Traefik Manager's own files"
+  },
+  {
+   "kind": "static",
+   "value": "<R>/backups/b.yml",
+   "id": "",
+   "params": {},
+   "text": "<R>/backups/b.yml is one of Traefik Manager's own files"
+  },
+  {
+   "kind": "static",
+   "value": "<R>/app/app.py",
+   "id": "",
+   "params": {},
+   "text": "<R>/app/app.py is part of Traefik Manager's code"
+  },
+  {
+   "kind": "static",
+   "value": "<R>/app/core/x.yml",
+   "id": "",
+   "params": {},
+   "text": "<R>/app/core/x.yml is part of Traefik Manager's code"
+  },
+  {
+   "kind": "static",
+   "value": "<R>/app/docs/d.yml",
+   "id": "",
+   "params": {}
+  },
+  {
+   "kind": "static",
+   "value": "<R>/app",
+   "id": "",
+   "params": {},
+   "text": "<R>/app is part of Traefik Manager's code"
+  },
+  {
+   "kind": "static",
+   "value": "/proc/self/environ",
+   "id": "",
+   "params": {},
+   "text": "/proc/self/environ is inside /proc"
+  },
+  {
+   "kind": "static",
+   "value": "/sys/x.yml",
+   "id": "",
+   "params": {},
+   "text": "/sys/x.yml is inside /sys"
+  },
+  {
+   "kind": "static",
+   "value": "/dev/null",
+   "id": "",
+   "params": {},
+   "text": "/dev/null is inside /dev"
+  },
+  {
+   "kind": "static",
+   "value": "/devices/x.yml",
+   "id": "",
+   "params": {},
+   "text": "/devices/x.yml is not an existing file"
+  },
+  {
+   "kind": "static",
+   "value": "<R>/links/to-manager",
+   "id": "",
+   "params": {},
+   "text": "<R>/links/to-manager is one of Traefik Manager's own files"
+  },
+  {
+   "kind": "static",
+   "value": "<R>/links/to-dyn",
+   "id": "",
+   "params": {}
+  },
+  {
+   "kind": "static",
+   "value": "<R>/links/to-proc",
+   "id": "",
+   "params": {},
+   "text": "<R>/links/to-proc is inside /proc"
+  },
+  {
+   "kind": "static",
+   "value": "<R>/links/to-code/x.yml",
+   "id": "",
+   "params": {},
+   "text": "<R>/links/to-code/x.yml is part of Traefik Manager's code"
+  },
+  {
+   "kind": "static",
+   "value": "<R>/links/dangling.yml",
+   "id": "",
+   "params": {},
+   "text": "<R>/links/dangling.yml is not an existing file"
+  },
+  {
+   "kind": "static",
+   "value": "<R>/config/.yml",
+   "id": "",
+   "params": {},
+   "text": "<R>/config/.yml is one of Traefik Manager's own files"
+  },
+  {
+   "kind": "static",
+   "value": "<R>/config/dynamic.txt",
+   "id": "",
+   "params": {},
+   "text": "<R>/config/dynamic.txt is not a .yml, .yaml or .toml file"
+  },
+  {
+   "kind": "static",
+   "value": "<R>/config/../config/dynamic.yml",
+   "id": "",
+   "params": {}
+  },
+  {
+   "kind": "static",
+   "value": "core/x.yml",
+   "id": "",
+   "params": {},
+   "text": "core/x.yml is part of Traefik Manager's code"
+  },
+  {
+   "kind": "log",
+   "value": "<R>/logs/access.log",
+   "id": "",
+   "params": {}
+  },
+  {
+   "kind": "log",
+   "value": "<R>/logs",
+   "id": "",
+   "params": {},
+   "text": "<R>/logs is a directory, not a file"
+  },
+  {
+   "kind": "log",
+   "value": "<R>/logs/new.log",
+   "id": "",
+   "params": {}
+  },
+  {
+   "kind": "log",
+   "value": "<R>/config/manager.yml",
+   "id": "",
+   "params": {},
+   "text": "<R>/config/manager.yml is one of Traefik Manager's own files"
+  },
+  {
+   "kind": "log",
+   "value": "/proc/0/fd/1",
+   "id": "",
+   "params": {},
+   "text": "/proc/0/fd/1 is inside /proc"
+  },
+  {
+   "kind": "log",
+   "value": "<R>/links/to-backups/x.log",
+   "id": "",
+   "params": {},
+   "text": "<R>/links/to-backups/x.log is one of Traefik Manager's own files"
+  },
+  {
+   "kind": "acme",
+   "value": "<R>/acme/acme.json",
+   "id": "",
+   "params": {}
+  },
+  {
+   "kind": "acme",
+   "value": "<R>/acme",
+   "id": "",
+   "params": {}
+  },
+  {
+   "kind": "acme",
+   "value": "<R>/acme/missing.JSON",
+   "id": "",
+   "params": {}
+  },
+  {
+   "kind": "acme",
+   "value": "<R>/acme/a.txt",
+   "id": "",
+   "params": {},
+   "text": "<R>/acme/a.txt is not a .json file or a directory"
+  },
+  {
+   "kind": "acme",
+   "value": "<R>/acme/acme.json, <R>/acme ,,",
+   "id": "",
+   "params": {}
+  },
+  {
+   "kind": "acme",
+   "value": "<R>/acme/acme.json,/proc/x.json",
+   "id": "",
+   "params": {},
+   "text": "/proc/x.json is inside /proc"
+  },
+  {
+   "kind": "acme",
+   "value": "<R>/acme,<R>/config/.secret_key",
+   "id": "",
+   "params": {},
+   "text": "<R>/config/.secret_key is one of Traefik Manager's own files"
+  },
+  {
+   "kind": "acme",
+   "value": " , ",
+   "id": "",
+   "params": {}
+  }
+ ]
+}

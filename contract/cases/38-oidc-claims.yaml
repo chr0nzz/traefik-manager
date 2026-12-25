@@ -1,0 +1,125 @@
+env:
+  OIDC_ENABLED: "true"
+  OIDC_PROVIDER_URL: https://10.200.0.50
+  OIDC_CLIENT_ID: tm-contract
+  OIDC_CLIENT_SECRET: contract-oidc-client-secret-0123456789
+  OIDC_ALLOWED_EMAILS: admin@example.com
+login: false
+cases:
+  - name: start, a token of another issuer
+    method: GET
+    path: /auth/oidc/login
+    as: guest
+    status: 302
+    capture: {STATE1: "location:state", NONCE1: "location:nonce", CHALLENGE1: "location:code_challenge"}
+  - name: a token of another issuer
+    method: GET
+    path: /auth/oidc/callback?code=other-issuer.{{NONCE1}}&state={{STATE1}}
+    as: guest
+    status: 302
+  - name: routes after a token of another issuer
+    method: GET
+    path: /api/routes
+    as: guest
+    status: 401
+  - name: start, a token for another client
+    method: GET
+    path: /auth/oidc/login
+    as: guest
+    status: 302
+    capture: {STATE2: "location:state", NONCE2: "location:nonce", CHALLENGE2: "location:code_challenge"}
+  - name: a token for another client
+    method: GET
+    path: /auth/oidc/callback?code=other-audience.{{NONCE2}}&state={{STATE2}}
+    as: guest
+    status: 302
+  - name: routes after a token for another client
+    method: GET
+    path: /api/routes
+    as: guest
+    status: 401
+  - name: start, an old token
+    method: GET
+    path: /auth/oidc/login
+    as: guest
+    status: 302
+    capture: {STATE3: "location:state", NONCE3: "location:nonce", CHALLENGE3: "location:code_challenge"}
+  - name: an old token
+    method: GET
+    path: /auth/oidc/callback?code=old.{{NONCE3}}&state={{STATE3}}
+    as: guest
+    status: 302
+  - name: routes after an old token
+    method: GET
+    path: /api/routes
+    as: guest
+    status: 401
+  - name: start, a token from the future
+    method: GET
+    path: /auth/oidc/login
+    as: guest
+    status: 302
+    capture: {STATE4: "location:state", NONCE4: "location:nonce", CHALLENGE4: "location:code_challenge"}
+  - name: a token from the future
+    method: GET
+    path: /auth/oidc/callback?code=early.{{NONCE4}}&state={{STATE4}}
+    as: guest
+    status: 302
+  - name: routes after a token from the future
+    method: GET
+    path: /api/routes
+    as: guest
+    status: 401
+  - name: start, an account that is not on the list
+    method: GET
+    path: /auth/oidc/login
+    as: guest
+    status: 302
+    capture: {STATE5: "location:state", NONCE5: "location:nonce", CHALLENGE5: "location:code_challenge"}
+  - name: an account that is not on the list
+    method: GET
+    path: /auth/oidc/callback?code=other-email.{{NONCE5}}&state={{STATE5}}
+    as: guest
+    status: 302
+  - name: routes after an account that is not on the list
+    method: GET
+    path: /api/routes
+    as: guest
+    status: 401
+  - name: start, an address that is not verified
+    method: GET
+    path: /auth/oidc/login
+    as: guest
+    status: 302
+    capture: {STATE6: "location:state", NONCE6: "location:nonce", CHALLENGE6: "location:code_challenge"}
+  - name: an address that is not verified
+    method: GET
+    path: /auth/oidc/callback?code=unverified.{{NONCE6}}&state={{STATE6}}
+    as: guest
+    status: 302
+  - name: routes after an address that is not verified
+    method: GET
+    path: /api/routes
+    as: guest
+    status: 401
+  - name: start, an address from the userinfo
+    method: GET
+    path: /auth/oidc/login
+    as: guest
+    status: 302
+    capture: {STATE7: "location:state", NONCE7: "location:nonce", CHALLENGE7: "location:code_challenge"}
+  - name: an address from the userinfo
+    method: GET
+    path: /auth/oidc/callback?code=from-userinfo.{{NONCE7}}&state={{STATE7}}
+    as: guest
+    status: 302
+  - name: routes after an address from the userinfo
+    method: GET
+    path: /api/routes
+    as: guest
+    status: 200
+  - name: notifications
+    method: GET
+    path: /api/notifications
+    as: guest
+    ignore: ["..ts", "..at"]

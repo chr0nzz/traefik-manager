@@ -1,0 +1,1 @@
+[{"loadBalancer":{"servers":[{"address":"10.0.0.20:5432"}]},"status":"enabled","usedBy":["db@file"],"name":"db-service@file","provider":"file","type":"loadbalancer"}]

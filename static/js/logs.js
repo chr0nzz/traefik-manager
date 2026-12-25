@@ -145,12 +145,12 @@ async function refreshLogs(silent) {
             if (stats) stats.style.display = 'none';
             container.innerHTML = _emptyMountState({
                 icon: 'ph-terminal',
-                title: t('Access log not mounted'),
-                description: t('Stream live Traefik access logs by enabling access logging in Traefik and mounting the log file into this container.'),
+                title: th('Access log not mounted'),
+                description: th('Stream live Traefik access logs by enabling access logging in Traefik and mounting the log file into this container.'),
                 steps: [
-                    { label: `${th('Enable access logging in your {traefik_yml}:', { traefik_yml: tmHtml(`<code class="font-mono">traefik.yml</code>`) })}`,
+                    { html: `${th('Enable access logging in your {traefik_yml}:', { traefik_yml: tmHtml(`<code class="font-mono">traefik.yml</code>`) })}`,
                       code: 'accessLog:\n  filePath: "/logs/access.log"' },
-                    { label: `${th('Add this volume to the {traefik_manager} service in your {docker_compose_yml}:', { traefik_manager: tmHtml(`<code class="font-mono">traefik-manager</code>`), docker_compose_yml: tmHtml(`<code class="font-mono">docker-compose.yml</code>`) })}`,
+                    { html: `${th('Add this volume to the {traefik_manager} service in your {docker_compose_yml}:', { traefik_manager: tmHtml(`<code class="font-mono">traefik-manager</code>`), docker_compose_yml: tmHtml(`<code class="font-mono">docker-compose.yml</code>`) })}`,
                       code: '- /path/to/traefik/logs/access.log:/app/logs/access.log:ro' },
                 ],
                 note: `${th('Traefik must be restarted after adding {accesslog} to traefik.yml.', { accesslog: tmHtml(`<code class="font-mono">accessLog</code>`) })}`
@@ -611,7 +611,7 @@ function _lgSub(main, tail) {
 }
 
 function _lgCard(c) {
-    return '<article class="sig-card' + (c.cls ? ' ' + c.cls : '') + '" data-card="' + c.key + '"'
+    return '<article class="sig-card' + (c.cls ? ' ' + c.cls : '') + '" data-card="' + _esc(c.key) + '"'
         + (c.health ? ' data-health="' + c.health + '"' : '')
         + ' style="--tm-accent:' + c.accent + '">'
         + '<div class="sig-head"><span class="sig-ic"><i class="' + c.ic + '"></i></span>'
@@ -753,7 +753,7 @@ function _lgTail(more, rest) {
 }
 
 function _lgSubOffender(list, label) {
-    if (!list.length) return t('nothing recorded');
+    if (!list.length) return th('nothing recorded');
     const o = list[0];
     let s = `<b>${_esc(label ? label(o) : o.key)}</b> ${thn('{n} request', '{n} requests', o.n, { n: tmHtml(_sdNum(o.n)) })}`;
     if (o.err) s += ', ' + _esc(_sdNum(o.worstN) + ' x ' + o.worst);
@@ -798,7 +798,7 @@ function renderLogStats(visible, meta) {
     const facts = [];
     facts.push(`<span class="sig-key-item lg-static" title="${_esc(scopeTip)}"><i class="ph-bold ph-rows"></i>${thn('last {n} line', 'last {n} lines', meta.fetched, { n: tmHtml(`<b>${_sdNum(meta.fetched)}</b>`) })}</span>`);
     if (spanMs != null && spanMs > 0) {
-        facts.push(`<span class="sig-key-item lg-static" title="${th('Oldest line to newest line in the fetched window. Filters do not change it, and earlier requests are not in the fetched tail.')}"><i class="ph-bold ph-clock-countdown"></i>${th('span{b}', { b: tmHtml(`<b>${_lgSpanTxt(spanMs)}</b>`) })}</span>`);
+        facts.push(`<span class="sig-key-item lg-static" title="${th('Oldest line to newest line in the fetched window. Filters do not change it, and earlier requests are not in the fetched tail.')}"><i class="ph-bold ph-clock-countdown"></i>${th('span{b}', { b: tmHtml(`<b>${_esc(_lgSpanTxt(spanMs))}</b>`) })}</span>`);
     }
     if (rpm != null) {
         facts.push(`<span class="sig-key-item lg-static" title="${th('Average request rate across the whole fetched window, not across the current selection.')}"><i class="ph-bold ph-broadcast"></i>${th('{rate} req/min', { rate: tmHtml(`<b>${_sdNum(rpm)}</b>`) })}</span>`);
@@ -817,7 +817,7 @@ function renderLogStats(visible, meta) {
             + '<i class="ph-bold ph-funnel"></i>' + _esc(k) + '<b>' + _esc(_sdShort(v)) + '</b></button>');
     });
     if (selSpan != null && selSpan > 0) {
-        chips.push(`<span class="sig-key-item lg-static" title="${th('Oldest to newest line among the requests you have selected. The window span above is unaffected.')}"><i class="ph-bold ph-clock-countdown"></i>${th('selection spans{b}', { b: tmHtml(`<b>${_lgSpanTxt(selSpan)}</b>`) })}</span>`);
+        chips.push(`<span class="sig-key-item lg-static" title="${th('Oldest to newest line among the requests you have selected. The window span above is unaffected.')}"><i class="ph-bold ph-clock-countdown"></i>${th('selection spans{b}', { b: tmHtml(`<b>${_esc(_lgSpanTxt(selSpan))}</b>`) })}</span>`);
     }
     if (_lgActiveFacets().length) {
         chips.push(`<button type="button" class="sig-key-item" data-lg="clear=" title="${th('Clear every card filter')}"><i class="ph-bold ph-x"></i>${thc('button', 'clear')}</button>`);
@@ -912,7 +912,7 @@ function _lgEmptyVerdict(meta) {
     } else {
         prose = t('the access log is empty, Traefik has not served a request since it was last rotated');
     }
-    return `<div class="sig-verdict" id="logVerdict" data-health="up"><i class="${ic} sig-verdict-ic"></i><span class="sig-verdict-txt">${_esc(txt)}</span><span class="sig-verdict-items"><span class="sig-mono">${_esc(prose)}</span>${actions}</span><span class="sig-verdict-meta">${thn('last {b} line{SD_SEP}{logAge}', 'last {b} lines{SD_SEP}{logAge}', meta.fetched, { b: tmHtml(`<b>${_sdNum(meta.fetched)}</b>`), SD_SEP: tmHtml(SD_SEP), logAge: tmHtml(`<b id="logAge">${_sdAgo(_lgStamp)}</b>`) })}</span></div>`;
+    return `<div class="sig-verdict" id="logVerdict" data-health="up"><i class="${ic} sig-verdict-ic"></i><span class="sig-verdict-txt">${_esc(txt)}</span><span class="sig-verdict-items"><span class="sig-mono">${_esc(prose)}</span>${actions}</span><span class="sig-verdict-meta">${thn('last {b} line{SD_SEP}{logAge}', 'last {b} lines{SD_SEP}{logAge}', meta.fetched, { b: tmHtml(`<b>${_sdNum(meta.fetched)}</b>`), SD_SEP: tmHtml(SD_SEP), logAge: tmHtml(`<b id="logAge">${_esc(_sdAgo(_lgStamp))}</b>`) })}</span></div>`;
 }
 
 function _lgVerdict(v) {
@@ -955,8 +955,8 @@ function _lgVerdict(v) {
     if (!v.slow) calm.push(v.maxDur != null ? t('nothing slower than {lgMs}', { lgMs: _lgMs(v.maxDur) }) : t('no timing recorded'));
     if (calm.length) shown.push('<span class="sig-mono">' + _esc(calm.join(', ')) + '</span>');
 
-    const meta = (v.spanMs != null && v.spanMs > 0 ? th('{span} window', { span: tmHtml(`<b>${_lgSpanTxt(v.spanMs)}</b>`) }) + SD_SEP : '')
-        + '<b id="logAge">' + _sdAgo(_lgStamp) + '</b>';
+    const meta = (v.spanMs != null && v.spanMs > 0 ? th('{span} window', { span: tmHtml(`<b>${_esc(_lgSpanTxt(v.spanMs))}</b>`) }) + SD_SEP : '')
+        + '<b id="logAge">' + _esc(_sdAgo(_lgStamp)) + '</b>';
     return '<div class="sig-verdict" id="logVerdict" data-health="' + v.health + '">'
         + '<i class="' + ic + ' sig-verdict-ic"></i>'
         + '<span class="sig-verdict-txt">' + _esc(txt) + '</span>'
@@ -992,7 +992,7 @@ function _lgStatusCard(rows, bucket, codeRank, total) {
 
     let sub;
     if (codeRank.length) {
-        sub = _lgSub(`<b>${codeRank[0][0]}</b> ${th('{toLowerCase} x{v1}', { toLowerCase: tmHtml(_lgStatusName(codeRank[0][0]).toLowerCase()), v1: tmHtml(_sdNum(codeRank[0][1])) })}`,
+        sub = _lgSub(`<b>${_esc(codeRank[0][0])}</b> ${th('{toLowerCase} x{v1}', { toLowerCase: _lgStatusName(codeRank[0][0]).toLowerCase(), v1: tmHtml(_sdNum(codeRank[0][1])) })}`,
             codeRank.length > 1 ? thn('+{n} code', '+{n} codes', codeRank.length - 1) : '');
     } else {
         sub = _lgSub(th('{b} ok', { b: tmHtml(`<b>${_sdNum(bucket['2xx'])}</b>`) }) + SD_SEP
@@ -1374,7 +1374,7 @@ function _lgFailPanel(rows, total) {
         if (p95 != null) subBits.push('p95 ' + _lgMs(p95));
         if (dom) subBits.push(dom);
         if (svc) subBits.push(_sdShort(svc));
-        return `<div class="sig-ep-row" role="button" tabindex="0"${bad ? ' data-health="down"' : ''} data-lg="${_esc(_lgSpec({ status: String(o.status), path: o.path }))}" title="${_esc(tn('{count} of the {n} request to {path} returned {status} {lgStatusName} ({pct}%). Click to filter the log list to just those.', '{count} of the {n} requests to {path} returned {status} {lgStatusName} ({pct}%). Click to filter the log list to just those.', denom, { count: _sdNum(o.n), n: _sdNum(denom), path: o.path, status: o.status, lgStatusName: _lgStatusName(o.status), pct }))}"><span class="sig-ep-id"><span class="d-proto sig-proto ${bad ? 'd-bad' : 'd-warn'}">${o.status}</span><span class="sig-ep-name">${_esc(o.path)}</span></span><span class="sig-ep-addr">${_esc(svc ? _sdShort(svc) : _lgStatusName(o.status))}</span><span class="sig-ep-strip">${_lgStrip(cells, tn('{count} of {n} request to {path} failed', '{count} of {n} requests to {path} failed', denom, { count: _sdNum(o.n), n: _sdNum(denom), path: o.path }), 'sig-strip-xs')}</span><span class="sig-ep-n">${_sdNum(o.n)}</span><span class="sig-ep-flags"><span class="lg-share ${pct >= 50 ? bad ? 'd-bad' : 'd-warn' : 'd-off'}">${tmDigits(pct)}%</span></span><span class="sig-ep-sub">${_esc(subBits.join(' · '))}</span><span class="sig-ep-kind">${_esc(t('{status} on {sdShort}, {share} of that path', { status: o.status, sdShort: svc ? _sdShort(svc) : o.path, share: tmNumber(pct / 100, { style: 'percent' }) }))}</span></div>`;
+        return `<div class="sig-ep-row" role="button" tabindex="0"${bad ? ' data-health="down"' : ''} data-lg="${_esc(_lgSpec({ status: String(o.status), path: o.path }))}" title="${_esc(tn('{count} of the {n} request to {path} returned {status} {lgStatusName} ({pct}%). Click to filter the log list to just those.', '{count} of the {n} requests to {path} returned {status} {lgStatusName} ({pct}%). Click to filter the log list to just those.', denom, { count: _sdNum(o.n), n: _sdNum(denom), path: o.path, status: o.status, lgStatusName: _lgStatusName(o.status), pct }))}"><span class="sig-ep-id"><span class="d-proto sig-proto ${bad ? 'd-bad' : 'd-warn'}">${_esc(o.status)}</span><span class="sig-ep-name">${_esc(o.path)}</span></span><span class="sig-ep-addr">${_esc(svc ? _sdShort(svc) : _lgStatusName(o.status))}</span><span class="sig-ep-strip">${_lgStrip(cells, tn('{count} of {n} request to {path} failed', '{count} of {n} requests to {path} failed', denom, { count: _sdNum(o.n), n: _sdNum(denom), path: o.path }), 'sig-strip-xs')}</span><span class="sig-ep-n">${_sdNum(o.n)}</span><span class="sig-ep-flags"><span class="lg-share ${pct >= 50 ? bad ? 'd-bad' : 'd-warn' : 'd-off'}">${tmDigits(pct)}%</span></span><span class="sig-ep-sub">${_esc(subBits.join(' · '))}</span><span class="sig-ep-kind">${_esc(t('{status} on {sdShort}, {share} of that path', { status: o.status, sdShort: svc ? _sdShort(svc) : o.path, share: tmNumber(pct / 100, { style: 'percent' }) }))}</span></div>`;
     }).join('');
 
     return `<section class="sig-ep"><div class="sig-ep-head"><i class="ph-fill ph-warning-octagon sig-ep-headic ${fails.some(e => e.status >= 500) ? 'd-bad' : 'd-warn'}"></i><span class="sc-sec-label">${th('Where it fails')}</span><span class="d-n">${tmDigits(_sdNum(list.length))}</span><span class="sc-sec-rule"></span><span class="sig-ep-tot">${thn('{fails_count} of {total} request', '{fails_count} of {total} requests', total, { fails_count: _sdNum(fails.length), total: _sdNum(total) })}</span></div><div class="sig-ep-rows">${rowsHtml}</div></section>`;
@@ -1457,7 +1457,7 @@ function renderLogs() {
             + '<span class="sig-idle-txt">' + _esc(e.method || '') + '</span></span>'
             + '<span class="sig-ep-addr">'
             + (cc ? _flagEmoji(cc) + ' ' : '') + _esc(e.ip || '') + '</span>'
-            + '<span class="sig-ep-n ' + statCls + '">' + (e.status || '-') + '</span>'
+            + '<span class="sig-ep-n ' + statCls + '">' + _esc(e.status || '-') + '</span>'
             + '<span class="sig-ep-flags"><span class="sig-idle-txt">' + _esc(_lgStatusName(e.status)) + '</span></span>'
             + (kind ? '<span class="sig-ep-kind">' + _esc(kind) + '</span>' : '')
             + '</div>';
@@ -1485,7 +1485,7 @@ function openLogDetail(e) {
     const sc = !e.status ? 'var(--muted)' : e.status >= 500 ? 'var(--red)' : e.status >= 400 ? 'var(--yellow)' : 'var(--green)';
     const mc = { GET:'var(--blue)', POST:'var(--green)', PUT:'var(--yellow)', DELETE:'var(--red)', PATCH:'var(--purple)' }[e.method] || 'var(--muted)';
     document.getElementById('ldBadges').innerHTML =
-        `<span class="inline-flex items-center gap-1 text-xs font-bold px-2 py-1 rounded" style="background:color-mix(in srgb, ${sc} 12%, transparent);color:${sc};border:1px solid color-mix(in srgb, ${sc} 30%, transparent)">${e.status || '-'} ${_esc(_lgStatusName(e.status))}</span><span class="text-xs font-mono font-bold px-2 py-1 rounded" style="background:color-mix(in srgb, ${mc} 12%, transparent);color:${mc};border:1px solid color-mix(in srgb, ${mc} 30%, transparent)">${_esc(e.method)}</span>`;
+        `<span class="inline-flex items-center gap-1 text-xs font-bold px-2 py-1 rounded" style="background:color-mix(in srgb, ${sc} 12%, transparent);color:${sc};border:1px solid color-mix(in srgb, ${sc} 30%, transparent)">${_esc(e.status || '-')} ${_esc(_lgStatusName(e.status))}</span><span class="text-xs font-mono font-bold px-2 py-1 rounded" style="background:color-mix(in srgb, ${mc} 12%, transparent);color:${mc};border:1px solid color-mix(in srgb, ${mc} 30%, transparent)">${_esc(e.method)}</span>`;
     const _g = _geoCache[e.ip];
     const _ms = _lgTime(e);
     const _local = _ms != null ? tmDate(_ms, { dateStyle: 'medium', timeStyle: 'long' }) : '';

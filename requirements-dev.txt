@@ -1,4 +1,9 @@
 pytest==9.1.1
 ruff==0.16.1
-pytest-cov==7.1.0
 translate-toolkit==3.20.0
+Babel==2.18.0
+bcrypt==5.0.0
+ruamel.yaml==0.19.1
+requests==2.34.2
+cryptography==50.0.0
+gunicorn==27.0.1

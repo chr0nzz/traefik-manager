@@ -1,0 +1,232 @@
+[
+  {
+    "name": "status anon",
+    "method": "GET",
+    "path": "/api/geoip/status",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "status badkey",
+    "method": "GET",
+    "path": "/api/geoip/status",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "status",
+    "method": "GET",
+    "path": "/api/geoip/status",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "available": false,
+      "db_date": null,
+      "db_path": "{{TMP}}/config/geoip/dbip-country-lite.mmdb",
+      "enabled": true
+    }
+  },
+  {
+    "name": "status apikey",
+    "method": "GET",
+    "path": "/api/geoip/status",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "available": false,
+      "db_date": null,
+      "db_path": "{{TMP}}/config/geoip/dbip-country-lite.mmdb",
+      "enabled": true
+    }
+  },
+  {
+    "name": "lookup anon",
+    "method": "POST",
+    "path": "/api/geoip/lookup",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "lookup badkey",
+    "method": "POST",
+    "path": "/api/geoip/lookup",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "lookup no csrf",
+    "method": "POST",
+    "path": "/api/geoip/lookup",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "lookup no database",
+    "method": "POST",
+    "path": "/api/geoip/lookup",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "available": false,
+      "enabled": true,
+      "results": {}
+    }
+  },
+  {
+    "name": "lookup aggregate no database",
+    "method": "POST",
+    "path": "/api/geoip/lookup",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "available": false,
+      "codes": {},
+      "counts": {},
+      "enabled": true
+    }
+  },
+  {
+    "name": "lookup ips not list",
+    "method": "POST",
+    "path": "/api/geoip/lookup",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "available": false,
+      "enabled": true,
+      "results": {}
+    }
+  },
+  {
+    "name": "lookup empty body",
+    "method": "POST",
+    "path": "/api/geoip/lookup",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "available": false,
+      "enabled": true,
+      "results": {}
+    }
+  },
+  {
+    "name": "lookup apikey",
+    "method": "POST",
+    "path": "/api/geoip/lookup",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "available": false,
+      "enabled": true,
+      "results": {}
+    }
+  },
+  {
+    "name": "update anon",
+    "method": "POST",
+    "path": "/api/geoip/update",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "update badkey",
+    "method": "POST",
+    "path": "/api/geoip/update",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "update no csrf",
+    "method": "POST",
+    "path": "/api/geoip/update",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "update download fails",
+    "method": "POST",
+    "path": "/api/geoip/update",
+    "as": "session",
+    "status": 502,
+    "type": "application/json",
+    "json": {
+      "error": "Download failed: HTTP 502",
+      "success": false
+    }
+  },
+  {
+    "name": "update apikey download fails",
+    "method": "POST",
+    "path": "/api/geoip/update",
+    "as": "apikey",
+    "status": 502,
+    "type": "application/json",
+    "json": {
+      "error": "Download failed: HTTP 502",
+      "success": false
+    }
+  },
+  {
+    "name": "status after failed update",
+    "method": "GET",
+    "path": "/api/geoip/status",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "available": false,
+      "db_date": null,
+      "db_path": "{{TMP}}/config/geoip/dbip-country-lite.mmdb",
+      "enabled": true
+    }
+  }
+]

@@ -1,0 +1,306 @@
+env:
+  CONFIG_PATHS: "{{CONFIG}}/dynamic.yml,{{CONFIG}}/b.yml"
+setup:
+  - name: shared-file
+    method: POST
+    path: /api/routes/b.yml::other/raw
+    json:
+      content: |
+        http:
+          routers:
+            other:
+              rule: Host(`other.example.com`)
+              service: other-svc
+              middlewares:
+                - shared-mw
+          services:
+            other-svc:
+              loadBalancer:
+                servers:
+                  - url: http://10.0.0.41
+          middlewares:
+            shared-mw:
+              headers:
+                frameDeny: true
+            keep-mw:
+              headers:
+                contentTypeNosniff: true
+    status: 200
+  - name: route-using-shared
+    method: POST
+    path: /api/routes/dynamic.yml::web2/raw
+    json:
+      content: |
+        http:
+          routers:
+            web2:
+              rule: Host(`web2.example.com`)
+              service: web2-svc
+              middlewares:
+                - shared-mw
+                - secure-headers
+          services:
+            web2-svc:
+              loadBalancer:
+                servers:
+                  - url: http://10.0.0.40
+    status: 200
+cases:
+  - name: raw-shared-get
+    method: GET
+    path: /api/routes/web2/raw
+    status: 200
+  - name: raw-shared-get-other-file
+    method: GET
+    path: /api/routes/b.yml::other/raw
+    status: 200
+  - name: raw-shared-unchanged
+    method: POST
+    path: /api/routes/web2/raw
+    json:
+      content: |
+        http:
+          routers:
+            web2:
+              rule: Host(`web2.example.com`)
+              service: web2-svc
+              middlewares:
+                - shared-mw
+                - secure-headers
+          services:
+            web2-svc:
+              loadBalancer:
+                servers:
+                  - url: http://10.0.0.40
+          middlewares:
+            shared-mw:
+              headers:
+                frameDeny: true
+    status: 200
+    files: [config/dynamic.yml, config/b.yml]
+  - name: raw-shared-change-asks
+    method: POST
+    path: /api/routes/web2/raw
+    json:
+      content: |
+        http:
+          routers:
+            web2:
+              rule: Host(`web2.example.com`)
+              service: web2-svc
+              middlewares: [shared-mw]
+          services:
+            web2-svc:
+              loadBalancer:
+                servers:
+                  - url: http://10.0.0.40
+          middlewares:
+            shared-mw:
+              headers:
+                frameDeny: false
+    status: 409
+  - name: raw-shared-change-asks-german
+    method: POST
+    path: /api/routes/web2/raw
+    headers:
+      Accept-Language: de
+    json:
+      content: |
+        http:
+          routers:
+            web2: {rule: Host(`web2.example.com`), service: web2-svc, middlewares: [shared-mw]}
+          services:
+            web2-svc:
+              loadBalancer:
+                servers:
+                  - url: http://10.0.0.40
+          middlewares:
+            shared-mw: {headers: {frameDeny: false}}
+    status: 409
+  - name: raw-shared-stale
+    method: POST
+    path: /api/routes/web2/raw
+    json:
+      applyShared: true
+      fingerprints:
+        b.yml: "0000000000000000"
+      content: |
+        http:
+          routers:
+            web2: {rule: Host(`web2.example.com`), service: web2-svc, middlewares: [shared-mw]}
+          services:
+            web2-svc:
+              loadBalancer:
+                servers:
+                  - url: http://10.0.0.40
+          middlewares:
+            shared-mw: {headers: {frameDeny: false}}
+    status: 409
+    files: [config/b.yml]
+  - name: raw-shared-apply
+    method: POST
+    path: /api/routes/web2/raw
+    as: apikey
+    json:
+      applyShared: true
+      content: |
+        http:
+          routers:
+            web2: {rule: Host(`web2.example.com`), service: web2-svc, middlewares: [shared-mw]}
+          services:
+            web2-svc:
+              loadBalancer:
+                servers:
+                  - url: http://10.0.0.40
+          middlewares:
+            shared-mw: {headers: {frameDeny: false}}
+    status: 200
+    files: [config/dynamic.yml, config/b.yml]
+  - name: raw-shared-renamed
+    method: POST
+    path: /api/routes/web2/raw
+    json:
+      content: |
+        http:
+          routers:
+            web2: {rule: Host(`web2.example.com`), service: web2-svc, middlewares: [shared-mw]}
+          services:
+            web2-svc:
+              loadBalancer:
+                servers:
+                  - url: http://10.0.0.40
+          middlewares:
+            shared-mw-new: {headers: {frameDeny: false}}
+    status: 409
+  - name: raw-copy-asks
+    method: POST
+    path: /api/routes/web2/raw
+    json:
+      content: |
+        http:
+          routers:
+            web2: {rule: Host(`web2.example.com`), service: web2-svc, middlewares: [shared-mw-copy]}
+          services:
+            web2-svc:
+              loadBalancer:
+                servers:
+                  - url: http://10.0.0.40
+          middlewares:
+            shared-mw-copy: {headers: {frameDeny: false}}
+    status: 409
+  - name: raw-copy-apply
+    method: POST
+    path: /api/routes/web2/raw
+    json:
+      applyRename: true
+      content: |
+        http:
+          routers:
+            web2: {rule: Host(`web2.example.com`), service: web2-svc, middlewares: [shared-mw-copy]}
+          services:
+            web2-svc:
+              loadBalancer:
+                servers:
+                  - url: http://10.0.0.40
+          middlewares:
+            shared-mw-copy: {headers: {frameDeny: false}}
+    status: 200
+    files: [config/dynamic.yml, config/b.yml]
+  - name: raw-missing-reference
+    method: POST
+    path: /api/routes/web2/raw
+    json:
+      content: |
+        http:
+          routers:
+            web2: {rule: Host(`web2.example.com`), service: nowhere, middlewares: [gone, gone@file, x@docker], tls: {options: missing-opt}}
+    status: 409
+  - name: raw-templates
+    method: POST
+    path: /api/routes/web2/raw
+    json:
+      content: |
+        http:
+          routers:
+            web2:
+              rule: Host(`{{ env "DOMAIN" }}`)
+              service: web2-svc
+            "{{ .Name }}-extra":
+              rule: "{{ .Rule }}"
+              service: web2-svc
+          services:
+            web2-svc:
+              loadBalancer:
+                servers:
+                  - url: http://10.0.0.40
+    status: 200
+    files: [config/dynamic.yml]
+  - name: raw-templates-read-back
+    method: GET
+    path: /api/routes/web2/raw
+    status: 200
+  - name: raw-traversal-save
+    method: POST
+    path: /api/routes/..%2Fb.yml::web2/raw
+    json:
+      content: |
+        http:
+          routers:
+            web2: {rule: Host(`web2.example.com`), service: web2-svc}
+          services:
+            web2-svc:
+              loadBalancer:
+                servers:
+                  - url: http://10.0.0.40
+    status: 200
+    files: [config/dynamic.yml, config/b.yml]
+  - name: raw-traversal-get
+    method: GET
+    path: /api/routes/..%2F..%2F..%2Fetc%2Fhosts::other/raw
+    status: 200
+  - name: raw-agent-scope-left-to-v1
+    method: POST
+    path: /api/routes/web2/raw
+    json:
+      agent_id: ""
+      content: |
+        http:
+          routers:
+            web2: {rule: Host(`web2.example.com`), service: web2-svc}
+          services:
+            web2-svc:
+              loadBalancer:
+                servers:
+                  - url: http://10.0.0.40
+    status: 200
+    files: [config/dynamic.yml]
+  - name: raw-not-json
+    method: POST
+    path: /api/routes/web2/raw
+    raw: "content=x"
+    headers:
+      Content-Type: application/json
+    status: 400
+  - name: raw-delete-by-empty-map
+    method: POST
+    path: /api/routes/b.yml::other/raw
+    json:
+      content: "{}\n"
+    status: 200
+    files: [config/b.yml]
+  - name: raw-gone-after-delete
+    method: GET
+    path: /api/routes/other/raw
+    status: 404
+  - name: raw-extra-section
+    method: POST
+    path: /api/routes/web2/raw
+    json:
+      content: |
+        http:
+          routers:
+            web2: {rule: Host(`web2.example.com`), service: api@internal}
+        tls:
+          certificates:
+            - certFile: /c.pem
+    differs: {status: 409, why: "text that is not part of a route is refused"}

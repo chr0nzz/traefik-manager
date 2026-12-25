@@ -1,0 +1,65 @@
+settings:
+  must_change_password: true
+login: false
+cases:
+  - name: login page
+    method: GET
+    path: /login
+    as: guest
+    capture: {TOKEN: csrf}
+  - name: forced page before sign in
+    method: GET
+    path: /force-change-password
+    as: guest
+  - name: sign in with the old password
+    method: POST
+    path: /login
+    as: guest
+    form: {csrf_token: "{{TOKEN}}", password: contract-pass-1}
+    status: 302
+  - name: index sends to the forced change
+    method: GET
+    path: /
+    as: guest
+  - name: api while change is pending
+    method: GET
+    path: /api/routes
+    as: guest
+  - name: forced page
+    method: GET
+    path: /force-change-password
+    as: guest
+    capture: {FTOKEN: csrf}
+  - name: forced change without csrf
+    method: POST
+    path: /force-change-password
+    as: guest
+    form: {new_password: New-pass-12345, confirm_password: New-pass-12345}
+  - name: forced change mismatch
+    method: POST
+    path: /force-change-password
+    as: guest
+    form: {csrf_token: "{{FTOKEN}}", new_password: New-pass-12345, confirm_password: Other-pass-12345}
+  - name: forced change too short
+    method: POST
+    path: /force-change-password
+    as: guest
+    form: {csrf_token: "{{FTOKEN}}", new_password: short, confirm_password: short}
+  - name: forced change same as old
+    method: POST
+    path: /force-change-password
+    as: guest
+    form: {csrf_token: "{{FTOKEN}}", new_password: contract-pass-1, confirm_password: contract-pass-1}
+  - name: forced change
+    method: POST
+    path: /force-change-password
+    as: guest
+    form: {csrf_token: "{{FTOKEN}}", new_password: New-pass-12345, confirm_password: New-pass-12345}
+  - name: api after the change
+    method: GET
+    path: /api/routes
+    as: guest
+  - name: forced page after the change
+    method: GET
+    path: /force-change-password
+    as: guest

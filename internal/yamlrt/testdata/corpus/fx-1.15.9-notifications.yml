@@ -1,0 +1,87 @@
+- at: 1797693202
+  category: traefik
+  i18n: {id: Traefik API is unreachable}
+  id: 1
+  msg: Traefik API is unreachable
+  ts: '2026-12-19 15:13:22'
+  type: error
+- at: 1797693202
+  category: update
+  i18n:
+    id: '%(product)s v%(version)s is available - update now'
+    params: {product: Traefik Manager, version: 1.16.3}
+  id: 2
+  msg: Traefik Manager v1.16.3 is available - update now
+  ts: '2026-12-19 15:13:22'
+  type: info
+- at: 1797693206
+  category: security
+  i18n:
+    id: Login from %(ip)s
+    params: {ip: 172.17.0.1}
+  id: 3
+  msg: Login from 172.17.0.1
+  ts: '2026-12-19 15:13:26'
+  type: info
+- at: 1797693207
+  category: config
+  i18n:
+    id: Route %(name)s created
+    params: {name: web}
+  id: 4
+  msg: Route web created
+  ts: '2026-12-19 15:13:27'
+  type: success
+- at: 1797693208
+  category: config
+  i18n:
+    id: Route %(name)s created
+    params: {name: app}
+  id: 5
+  msg: Route app created
+  ts: '2026-12-19 15:13:28'
+  type: success
+- at: 1797693209
+  category: config
+  i18n:
+    id: Route %(name)s created
+    params: {name: db}
+  id: 6
+  msg: Route db created
+  ts: '2026-12-19 15:13:29'
+  type: success
+- at: 1797693210
+  category: config
+  i18n:
+    id: Middleware %(name)s created
+    params: {name: secure-headers}
+  id: 7
+  msg: Middleware secure-headers created
+  ts: '2026-12-19 15:13:30'
+  type: success
+- at: 1797693211
+  category: config
+  i18n:
+    id: Middleware %(name)s created
+    params: {name: admin-auth}
+  id: 8
+  msg: Middleware admin-auth created
+  ts: '2026-12-19 15:13:31'
+  type: success
+- at: 1797693212
+  category: config
+  i18n:
+    id: Route %(name)s updated
+    params: {name: web}
+  id: 9
+  msg: Route web updated
+  ts: '2026-12-19 15:13:32'
+  type: success
+- at: 1797693214
+  category: backup
+  i18n: {id: Backup created (%(num)d file), n: 1, plural: Backup created 
+      (%(num)d files)}
+  id: 10
+  msg: Backup created (1 file)
+  ts: '2026-12-19 15:13:34'
+  type: success

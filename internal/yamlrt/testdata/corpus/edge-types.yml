@@ -1,0 +1,47 @@
+a: True
+b: ~
+c: null
+d:
+e: 0x1F
+f: 1.50
+g: 1_000
+h: 2026-01-01
+i: 2026-01-01 10:00:00
+j: 0o17
+k: 017
+l: +5
+m: .5
+n: 1e3
+o: .NaN
+p: [~, null, ]
+r: "dq ✓ é \t"
+s: 'sq ''x'''
+t: plain
+  folded line
+u: |
+  lit
+v: >-
+  folded
+  text here
+
+  para
+w: &anc {x: 1}
+x: *anc
+y: &unused 5
+z: !!str 123
+bb:
+- x
+- - y
+  - z
+- k: v
+  k2: v2
+cc: {a: [1, 2], b: {c: d}}
+dd: "multi
+  line dq"
+? [complex, key]
+: v
+"quoted key": 1
+'sq key': 2
+? |
+  block key
+: 3

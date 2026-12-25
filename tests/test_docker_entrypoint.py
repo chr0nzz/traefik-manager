@@ -5,7 +5,6 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, 'scripts', 'docker-entrypoint.sh')
-AGENT_SCRIPT = os.path.join(ROOT, 'agent', 'docker-entrypoint.sh')
 
 
 def _read(*parts):
@@ -20,15 +19,17 @@ def _run(env_extra, *cmd):
 
 
 def test_the_agent_ships_the_same_entrypoint_as_the_app():
-    assert _read('scripts', 'docker-entrypoint.sh') == _read('agent', 'docker-entrypoint.sh'), \
-        'the two entrypoints drifted apart, so the app and the agent now drop privileges differently'
+    assert 'COPY --chmod=755 scripts/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh' in _read('Dockerfile.agent')
+    copies = [name for folder, _, names in os.walk(ROOT) if not {'node_modules', '.git'} & set(folder.split(os.sep))
+              for name in names if name == 'docker-entrypoint.sh']
+    assert len(copies) == 1, 'a second entrypoint can drift, and the two images would drop privileges differently'
 
 
 def test_both_images_run_through_the_entrypoint_and_keep_their_command():
     app = _read('Dockerfile')
-    agent = _read('agent', 'Dockerfile')
+    agent = _read('Dockerfile.agent')
     assert 'ENTRYPOINT ["/app/scripts/docker-entrypoint.sh"]' in app
-    assert 'CMD ["gunicorn", "--config", "/app/gunicorn.conf.py", "app:app"]' in app
+    assert 'CMD ["traefik-manager"]' in app
     assert 'ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]' in agent
     assert 'CMD ["tma"]' in agent
     for src in (app, agent):
@@ -38,9 +39,9 @@ def test_both_images_run_through_the_entrypoint_and_keep_their_command():
 
 def test_the_build_context_includes_the_entrypoint():
     lines = [ln.strip() for ln in _read('.dockerignore').splitlines()]
-    assert 'scripts/' in lines, 'scripts/ is excluded from the build context'
+    assert lines[0] == '*', 'only named files are in the build context'
     assert '!scripts/docker-entrypoint.sh' in lines, \
-        'scripts/ is excluded from the build context, so the image would have no entrypoint and fail to start'
+        'everything else is excluded from the build context, so the image would have no entrypoint and fail to start'
 
 
 @pytest.mark.parametrize('env_extra', [{}, {'PUID': '0'}, {'PUID': '0', 'PGID': '0'}],

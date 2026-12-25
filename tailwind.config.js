@@ -1,5 +1,5 @@
 module.exports = {
-  content: ['./templates/**/*.html', './static/js/**/*.js'],
+  content: ['./internal/pages/templates/**/*.html', './static/js/**/*.js'],
   darkMode: 'class',
   theme: {
     extend: {

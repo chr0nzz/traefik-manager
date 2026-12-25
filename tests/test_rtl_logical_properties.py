@@ -36,7 +36,7 @@ def _read(rel):
 
 
 def _sources():
-    files = sorted(glob.glob(os.path.join(ROOT, 'templates', '**', '*.html'), recursive=True))
+    files = sorted(glob.glob(os.path.join(ROOT, 'internal/pages/templates', '**', '*.html'), recursive=True))
     files += sorted(f for f in glob.glob(os.path.join(ROOT, 'static', 'js', '*.js')) if not f.endswith('.min.js'))
     return [os.path.relpath(f, ROOT) for f in files if os.path.relpath(f, ROOT) not in PHYSICAL_FILES]
 

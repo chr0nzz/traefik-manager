@@ -1,0 +1,28 @@
+normal	de	routes-configs-items	/api/agents/a1/routes	refused: agent_unreachable
+normal	de	routes-configs-list	/api/agents/a1/routes	refused: agent_unreachable
+normal	de	routes-configs-not-json	/api/agents/a1/routes	v1 answers 500, Go says why
+normal	de	routes-configs-null	/api/agents/a1/routes	refused: agent_unreachable
+normal	de	routes-file-broken-only	/api/agents/a1/routes	in the list: own text with the line for a file nobody can read
+normal	de	routes-file-template-key-only	/api/agents/a1/routes	in the list: real names instead of template markers
+normal	de	routes-routers-http-null	/api/agents/a1/routes	v1 answers 500
+normal	de	routes-routers-http-text	/api/agents/a1/routes	v1 answers 500, Go saves
+normal	de	routes-routers-list	/api/agents/a1/routes	an odd live answer is named in configErrors, v1 takes it as it is or fails
+normal	de	routes-routers-null	/api/agents/a1/routes	an odd live answer is named in configErrors, v1 takes it as it is or fails
+normal	de	routes-services-http-null	/api/agents/a1/routes	v1 answers 500
+normal	de	routes-services-http-text	/api/agents/a1/routes	v1 answers 500, Go saves
+normal	de	routes-services-list	/api/agents/a1/routes	v1 answers 500, Go saves
+normal	de	routes-services-null	/api/agents/a1/routes	an odd live answer is named in configErrors, v1 takes it as it is or fails
+normal	session	routes-configs-items	/api/agents/a1/routes	refused: agent_unreachable
+normal	session	routes-configs-list	/api/agents/a1/routes	refused: agent_unreachable
+normal	session	routes-configs-not-json	/api/agents/a1/routes	v1 answers 500, Go says why
+normal	session	routes-configs-null	/api/agents/a1/routes	refused: agent_unreachable
+normal	session	routes-file-broken	/api/agents/a1/routes	in the list: own text with the line for a file nobody can read
+normal	session	routes-file-template-key	/api/agents/a1/routes	in the list: real names instead of template markers
+normal	session	routes-routers-http-null	/api/agents/a1/routes	v1 answers 500
+normal	session	routes-routers-http-text	/api/agents/a1/routes	v1 answers 500, Go saves
+normal	session	routes-routers-list	/api/agents/a1/routes	an odd live answer is named in configErrors, v1 takes it as it is or fails
+normal	session	routes-routers-null	/api/agents/a1/routes	an odd live answer is named in configErrors, v1 takes it as it is or fails
+normal	session	routes-services-http-null	/api/agents/a1/routes	v1 answers 500
+normal	session	routes-services-http-text	/api/agents/a1/routes	v1 answers 500, Go saves
+normal	session	routes-services-list	/api/agents/a1/routes	v1 answers 500, Go saves
+normal	session	routes-services-null	/api/agents/a1/routes	an odd live answer is named in configErrors, v1 takes it as it is or fails

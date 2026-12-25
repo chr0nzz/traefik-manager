@@ -1,0 +1,57 @@
+[
+ {
+  "at": 169,
+  "is": {
+   "caller": "session",
+   "path": "/api/mw/templates",
+   "request": "tpl-list-broken",
+   "setting": "s0"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Could not read templates.yml, so no middleware templates are shown"
+    ]
+   ]
+  },
+  "why": "the log names the file that cannot be read"
+ },
+ {
+  "at": 170,
+  "is": {
+   "caller": "session",
+   "path": "/api/mw/templates",
+   "request": "tpl-list-text",
+   "setting": "s0"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Could not read templates.yml, so no middleware templates are shown"
+    ]
+   ]
+  },
+  "why": "the log names the file that cannot be read"
+ },
+ {
+  "at": 270,
+  "is": {
+   "caller": "session",
+   "path": "/api/mw/templates",
+   "request": "tpl-new-raw-surrogate",
+   "setting": "s0"
+  },
+  "list": "cases",
+  "v2": {
+   "after_tree": {
+    "templates.yml": "600:{\n  \"templates\": [\n    {\n      \"id\": \"a\",\n      \"name\": \"one\",\n      \"yaml\": \"rateLimit:\\n  average: 1\\n\"\n    },\n    {\n      \"id\": \"b\",\n      \"name\": \"tw\\u00f6 🎉\",\n      \"yaml\": \"headers: {}\"\n    },\n    {\n      \"id\": \"11111111-2222-4333-8444-555555555555\",\n      \"name\": \"\\ufffd\",\n      \"yaml\": \"\"\n    }\n  ]\n}\n",
+    "templates.yml.before-json": "600:templates:\n- id: a\n  name: one\n  yaml: |\n    rateLimit:\n      average: 1\n- {id: b, name: 'twö 🎉', yaml: 'headers: {}'}\n"
+   }
+  },
+  "why": "the log names the file that cannot be read"
+ }
+]

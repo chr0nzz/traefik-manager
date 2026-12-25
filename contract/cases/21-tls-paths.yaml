@@ -1,0 +1,23 @@
+cases:
+  - name: tls save traversal config file
+    method: POST
+    path: /api/tls-options
+    json: {name: escaped, minVersion: VersionTLS12, configFile: "../../../tmp/evil.yml"}
+    files: [config/dynamic.yml]
+    differs: {status: 400, why: "a file name that cannot be used is refused"}
+  - name: tls delete traversal config file
+    method: DELETE
+    path: /api/tls-options/modern?configFile=..%2F..%2Fetc%2Fpasswd
+    files: [config/dynamic.yml]
+    differs: {status: 400, why: "a file name that cannot be used is refused"}
+  - name: tls save over another profile
+    method: POST
+    path: /api/tls-options
+    json: {name: modern, originalName: "", minVersion: VersionTLS10}
+    files: [config/dynamic.yml]
+    differs: {status: 409, why: "a taken name is refused"}
+  - name: tls save unknown server
+    method: POST
+    path: /api/tls-options
+    json: {name: stray, server: nope}
+    differs: {status: 404, why: "an unknown server is refused"}

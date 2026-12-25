@@ -142,11 +142,11 @@ This Traefik runs next to the reverse proxy built into umbrelOS and does not rep
 Open a terminal on the Umbrel, either over SSH or from **Settings**, **Advanced settings**, **Terminal** in umbrelOS, then run:
 
 ```bash
-sudo docker exec -it tm-traefik-manager_web_1 flask reset-password --prompt
+sudo docker exec -it tm-traefik-manager_web_1 traefik-manager reset-password --prompt
 ```
 
 Other recovery methods: [Reset Password](reset-password.md).
 
 ## Updating
 
-New versions arrive through the umbrelOS App Store like any other app update. Your routes, settings and certificates are kept.
+New versions arrive through the umbrelOS App Store like any other app update. Your routes, settings and certificates are kept, also from [version 1 to 2](upgrade-v2.md).

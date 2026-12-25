@@ -1,0 +1,25 @@
+settings:
+  setup_complete: false
+  otp_enabled: false
+cases:
+  - name: setup post api key goes to login
+    method: POST
+    path: /setup
+    as: apikey
+    form:
+      domains: evil.example
+      traefik_api_url: http://evil.example
+      password: attacker-pass-1
+      confirm: attacker-pass-1
+    status: 302
+    files: [config/manager.yml]
+  - name: setup post bad api url
+    method: POST
+    path: /setup
+    form:
+      domains: example.com
+      traefik_api_url: ftp://traefik
+      password: contract-pass-2
+      confirm: contract-pass-2
+    status: 200
+    files: [config/manager.yml]

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-22 23:39-0500\n"
+"POT-Creation-Date: 2026-12-24 18:31-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -17,6 +17,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "Generated-By: Babel 2.18.0\n"
+
+msgid "\":\" and line breaks are not allowed in usernames and realms"
+msgstr "사용자 이름과 realm에는 \":\"과 줄바꿈을 사용할 수 없습니다"
 
 #. Used in the browser
 #, python-brace-format
@@ -83,7 +86,97 @@ msgstr ""
 
 #, python-format
 msgid "%(field)s must be a list of names"
+msgstr "%(field)s 항목은 이름 목록이어야 합니다"
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here without a loss, so nothing was saved. Edit "
+"the file itself."
 msgstr ""
+"%(file)s 파일은 여기서 손실 없이 편집할 수 없으므로 아무것도 저장하지 않았습"
+"니다. 파일을 직접 편집하세요."
+
+#, python-format
+msgid "%(file)s cannot be edited here. Only .yml and .yaml config files can."
+msgstr ""
+"%(file)s 파일은 여기서 편집할 수 없습니다. .yml 및 .yaml 구성 파일만 편집할 "
+"수 있습니다."
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here: %(name)s is there twice, on line %(first)s "
+"and on line %(line)s. Remove one of them."
+msgstr ""
+"%(file)s 파일은 여기서 편집할 수 없습니다: %(name)s 항목이 %(first)s번째 줄"
+"과 %(line)s번째 줄에 두 번 있습니다. 둘 중 하나를 제거하세요."
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here: a second YAML document starts on line "
+"%(line)s."
+msgstr ""
+"%(file)s 파일은 여기서 편집할 수 없습니다: %(line)s번째 줄에서 두 번째 YAML "
+"문서가 시작됩니다."
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here: it is not valid YAML. Line %(line)s: "
+"%(detail)s"
+msgstr ""
+"%(file)s 파일은 여기서 편집할 수 없습니다: 유효한 YAML이 아닙니다. %(line)s번"
+"째 줄: %(detail)s"
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here: line %(line)s holds a character that YAML "
+"does not allow, or an unusual line break."
+msgstr ""
+"%(file)s 파일은 여기서 편집할 수 없습니다: %(line)s번째 줄에 YAML에서 허용하"
+"지 않는 문자나 특이한 줄바꿈이 있습니다."
+
+#, python-format
+msgid ""
+"%(file)s cannot be edited here: the template that starts on line %(line)s "
+"goes over more than one line."
+msgstr ""
+"%(file)s 파일은 여기서 편집할 수 없습니다: %(line)s번째 줄에서 시작하는 템플"
+"릿이 여러 줄에 걸쳐 있습니다."
+
+#, python-format
+msgid ""
+"%(file)s cannot be read, so it is not known whether the name %(name)s is "
+"free. Fix that file first."
+msgstr ""
+"%(file)s 파일을 읽을 수 없어 %(name)s 이름을 사용할 수 있는지 알 수 없습니"
+"다. 먼저 해당 파일을 수정하세요."
+
+#, python-format
+msgid ""
+"%(file)s cannot be read. It is not a normal file, or its permissions do not "
+"allow it."
+msgstr ""
+"%(file)s 파일을 읽을 수 없습니다. 일반 파일이 아니거나 파일 권한이 허용하지 "
+"않습니다."
+
+#, python-format
+msgid "%(file)s cannot be read: %(error)s"
+msgstr "%(file)s 파일을 읽을 수 없습니다: %(error)s"
+
+#, python-format
+msgid "%(file)s cannot be written here: the file or its folder is read-only."
+msgstr ""
+"여기서 %(file)s 파일에 쓸 수 없습니다: 파일 또는 해당 폴더가 읽기 전용입니다."
+
+#, python-format
+msgid "%(file)s cannot be written, nothing was restored"
+msgstr "%(file)s 파일에 쓸 수 없어 아무것도 복원하지 않았습니다"
+
+#, python-format
+msgid ""
+"%(file)s changed on disk during the save, so nothing was written. Try again."
+msgstr ""
+"저장하는 동안 디스크의 %(file)s 파일이 변경되어 아무것도 쓰지 않았습니다. 다"
+"시 시도하세요."
 
 #, python-format
 msgid ""
@@ -106,6 +199,26 @@ msgid ""
 "%(file)s could not be parsed, so nothing was saved. Fix the file first: "
 "%(error)s"
 msgstr ""
+"%(file)s 파일을 구문 분석할 수 없어 아무것도 저장하지 않았습니다. 먼저 파일"
+"을 수정하세요: %(error)s"
+
+#, python-format
+msgid ""
+"%(file)s could not be parsed, so nothing was saved. Fix the file first: it "
+"is not a map of sections"
+msgstr ""
+"%(file)s 파일을 구문 분석할 수 없어 아무것도 저장하지 않았습니다. 먼저 파일"
+"을 수정하세요: 섹션 매핑이 아닙니다"
+
+#, python-format
+msgid ""
+"%(file)s could not be read by the agent, the backup keeps its last version"
+msgstr ""
+"에이전트가 %(file)s 파일을 읽을 수 없어 백업에 마지막 버전을 유지합니다"
+
+#, python-format
+msgid "%(file)s could not be written, so nothing was saved: %(detail)s"
+msgstr "%(file)s 파일에 쓸 수 없어 아무것도 저장하지 않았습니다: %(detail)s"
 
 #, python-format
 msgid ""
@@ -118,6 +231,28 @@ msgstr ""
 #, python-format
 msgid "%(file)s does not hold a resolver map, nothing was changed"
 msgstr "%(file)s 파일에 리졸버 맵이 없어 아무것도 변경하지 않았습니다"
+
+#, python-format
+msgid "%(file)s has a name that git cannot use"
+msgstr "%(file)s 파일의 이름은 git에서 사용할 수 없습니다"
+
+#, python-format
+msgid "%(file)s holds Traefik Manager's own settings, not Traefik config"
+msgstr ""
+"%(file)s 파일에는 Traefik 구성이 아니라 Traefik Manager 자체 설정이 들어 있습"
+"니다"
+
+#, python-format
+msgid "%(file)s is a certificate store"
+msgstr "%(file)s 파일은 인증서 저장소입니다"
+
+#, python-format
+msgid "%(file)s is a certificate store and cannot be edited as a config file."
+msgstr "%(file)s 파일은 인증서 저장소이므로 구성 파일로 편집할 수 없습니다."
+
+#, python-format
+msgid "%(file)s is excluded by the .gitignore of the backup repository"
+msgstr "%(file)s 파일은 백업 저장소의 .gitignore에 의해 제외됩니다"
 
 #, python-format
 msgid "%(file)s is mounted read only on this agent, nothing was changed"
@@ -136,6 +271,14 @@ msgid "%(file)s is mounted read only, nothing was changed"
 msgstr "%(file)s 파일이 읽기 전용으로 마운트되어 아무것도 변경하지 않았습니다"
 
 #, python-format
+msgid "%(file)s is not a .yml, .yaml or .toml file"
+msgstr "%(file)s 파일은 .yml, .yaml 또는 .toml 파일이 아닙니다"
+
+#, python-format
+msgid "%(file)s is not one of the config files, so nothing was saved."
+msgstr "%(file)s 파일은 구성 파일이 아니므로 아무것도 저장하지 않았습니다."
+
+#, python-format
 msgid "%(file)s is not valid JSON, nothing was changed: %(detail)s"
 msgstr ""
 "%(file)s 파일이 유효한 JSON이 아니어서 아무것도 변경하지 않았습니다: "
@@ -144,6 +287,25 @@ msgstr ""
 #, python-format
 msgid "%(file)s is not valid UTF-8, nothing was changed"
 msgstr "%(file)s 파일이 유효한 UTF-8이 아니어서 아무것도 변경하지 않았습니다"
+
+#, python-format
+msgid "%(file)s is too large or too deeply nested to be edited here."
+msgstr ""
+"%(file)s 파일은 너무 크거나 중첩이 너무 깊어 여기서 편집할 수 없습니다."
+
+#, python-format
+msgid "%(file)s was not changed: %(error)s"
+msgstr "%(file)s 파일을 변경하지 않았습니다: %(error)s"
+
+#, python-format
+msgid ""
+"%(file)s was not used: the link %(link)s belongs to another user (id "
+"%(uid)s) and leads out of the config folder. Give the link to root or to the "
+"user the agent runs as, for example with chown -h."
+msgstr ""
+"%(file)s 파일을 사용하지 않았습니다: %(link)s 링크가 다른 사용자(id %(uid)s) "
+"소유이며 구성 폴더 밖을 가리킵니다. 링크의 소유자를 root 또는 에이전트를 실행"
+"하는 사용자로 변경하세요. 예: chown -h."
 
 #, python-format
 msgid ""
@@ -223,16 +385,130 @@ msgid "%(name)s cannot use itself as a backend"
 msgstr "%(name)s 항목은 자기 자신을 백엔드로 사용할 수 없습니다"
 
 #, python-format
+msgid ""
+"%(name)s exists as an HTTP and as a TCP middleware. Send mwProtocol to pick "
+"one"
+msgstr ""
+"%(name)s 항목이 HTTP 미들웨어와 TCP 미들웨어로 모두 존재합니다. mwProtocol을 "
+"보내 하나를 선택하세요"
+
+#, python-format
+msgid ""
+"%(name)s in %(file)s comes from an alias or a merge key on line %(line)s, so "
+"it cannot be edited here. Edit the file itself."
+msgstr ""
+"%(file)s 파일의 %(name)s 항목은 %(line)s번째 줄의 별칭 또는 병합 키에서 온 것"
+"이므로 여기서 편집할 수 없습니다. 파일을 직접 편집하세요."
+
+#, python-format
+msgid ""
+"%(name)s in manager.yml is not a map of entries, so nothing was saved. "
+"Correct it in manager.yml"
+msgstr ""
+"manager.yml의 %(name)s 항목이 매핑이 아니므로 아무것도 저장하지 않았습니다. "
+"manager.yml에서 수정하세요"
+
+#, python-format
+msgid ""
+"%(name)s in manager.yml is not a map of entries. Correct it in manager.yml"
+msgstr ""
+"manager.yml의 %(name)s 항목이 매핑이 아닙니다. manager.yml에서 수정하세요"
+
+#, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
 msgstr ""
 "%(name)s 항목은 %(file)s 파일에 정의되어 있으며, 이 파일은 여기서 읽기 전용입"
 "니다."
 
 #, python-format
+msgid ""
+"%(name)s is defined in %(file)s. Confirm the change to save it for every "
+"route that uses it."
+msgstr ""
+"%(name)s 항목은 %(file)s 파일에 정의되어 있습니다. 이 항목을 사용하는 모든 라"
+"우트에 변경 사항을 저장하려면 확인하세요."
+
+#, python-format
+msgid "%(name)s is defined in several files: %(files)s. Pick one of them"
+msgstr ""
+"%(name)s 항목이 여러 파일에 정의되어 있습니다: %(files)s. 그중 하나를 선택하"
+"세요"
+
+#, python-format
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr ""
 "%(name)s 항목을 아직 %(users)s에서 사용 중입니다. 해당 미들웨어를 먼저 삭제하"
 "세요"
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s is not part of a route and would be lost, so "
+"nothing was saved. Remove it here, or add it to the file itself."
+msgstr ""
+"%(line)s번째 줄의 %(name)s 항목은 라우트에 속하지 않아 사라지게 되므로 아무것"
+"도 저장하지 않았습니다. 여기서 제거하거나 파일에 직접 추가하세요."
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s must be a map of entries, so nothing was saved."
+msgstr ""
+"%(line)s번째 줄의 %(name)s 항목은 매핑이어야 하므로 아무것도 저장하지 않았습"
+"니다."
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s of %(file)s cannot be edited here without a loss "
+"somewhere else in the file, so nothing was saved. Edit the file itself."
+msgstr ""
+"%(file)s 파일 %(line)s번째 줄의 %(name)s 항목은 파일의 다른 부분을 손실하지 "
+"않고는 여기서 편집할 수 없으므로 아무것도 저장하지 않았습니다. 파일을 직접 편"
+"집하세요."
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s of %(file)s is not a plain map of entries, so it "
+"cannot be edited here. Edit the file itself."
+msgstr ""
+"%(file)s 파일 %(line)s번째 줄의 %(name)s 항목은 단순한 매핑이 아니므로 여기"
+"서 편집할 수 없습니다. 파일을 직접 편집하세요."
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s of %(file)s is written in one line with braces, "
+"next to a comment that would be lost. Write it as an indented list of "
+"entries, or edit the file itself."
+msgstr ""
+"%(file)s 파일 %(line)s번째 줄의 %(name)s 항목은 중괄호를 사용해 한 줄로 작성"
+"되어 있어 옆에 있는 주석이 사라지게 됩니다. 들여쓴 항목 목록으로 작성하거나 "
+"파일을 직접 편집하세요."
+
+#, python-format
+msgid ""
+"%(name)s was not found, and %(file)s could not be read to look for it. Fix "
+"that file first."
+msgstr ""
+"%(name)s 항목을 찾지 못했으며, 이를 찾기 위해 %(file)s 파일을 읽을 수도 없었"
+"습니다. 먼저 해당 파일을 수정하세요."
+
+#, python-format
+msgid ""
+"%(name)s was not switched off: a disabled %(kept)s route with the same id is "
+"saved, and this %(live)s route would replace it. Delete or rename the "
+"disabled one first"
+msgstr ""
+"%(name)s 라우트를 끄지 않았습니다: 같은 id의 비활성화된 %(kept)s 라우트가 저"
+"장되어 있어 이 %(live)s 라우트가 이를 대체하게 됩니다. 먼저 비활성화된 라우트"
+"를 삭제하거나 이름을 바꾸세요"
+
+#, python-format
+msgid ""
+"%(name)s was not switched on: %(file)s already has a live %(proto)s route "
+"with that name, and switching this one on would replace it. Delete or rename "
+"the live one first"
+msgstr ""
+"%(name)s 라우트를 켜지 않았습니다: %(file)s 파일에 같은 이름의 활성 "
+"%(proto)s 라우트가 이미 있어 이 라우트를 켜면 대체하게 됩니다. 먼저 활성 라우"
+"트를 삭제하거나 이름을 바꾸세요"
 
 #, python-format
 msgid "%(names)s and %(num)d more"
@@ -331,7 +607,7 @@ msgstr ""
 
 #, python-format
 msgid "%(path)s holds certificates or keys"
-msgstr ""
+msgstr "%(path)s 경로에 인증서 또는 키가 들어 있습니다"
 
 #, python-format
 msgid "%(path)s is a directory, not a file"
@@ -351,7 +627,7 @@ msgstr "%(path)s 경로는 .yml, .yaml 또는 .toml 파일이 아닙니다"
 
 #, python-format
 msgid "%(path)s is not a GeoIP database"
-msgstr ""
+msgstr "%(path)s 파일은 GeoIP 데이터베이스가 아닙니다"
 
 #, python-format
 msgid "%(path)s is not an existing file"
@@ -374,8 +650,21 @@ msgid "%(provider)s routers found, the %(provider)s tab is now shown"
 msgstr "%(provider)s 라우터를 찾아 %(provider)s 탭을 표시합니다"
 
 #, python-format
-msgid "%(section)s is not a map, so it is not shown"
+msgid ""
+"%(saved)s was saved, but %(file)s could not be changed. Check that file by "
+"hand."
 msgstr ""
+"%(saved)s 항목은 저장했지만 %(file)s 파일은 변경할 수 없었습니다. 해당 파일"
+"을 직접 확인하세요."
+
+#, python-format
+msgid "%(saved)s was saved, but %(file)s was not: %(detail)s"
+msgstr ""
+"%(saved)s 항목은 저장했지만 %(file)s 파일은 저장하지 못했습니다: %(detail)s"
+
+#, python-format
+msgid "%(section)s is not a map, so it is not shown"
+msgstr "%(section)s 항목은 매핑이 아니므로 표시되지 않습니다"
 
 #, python-format
 msgid "%(server)s: %(message)s"
@@ -667,6 +956,10 @@ msgid "7 days"
 msgstr "7일"
 
 #, python-format
+msgid "A TLS profile named %(name)s already exists"
+msgstr "%(name)s TLS 프로필이 이미 있습니다"
+
+#, python-format
 msgid ""
 "A backend host is required for %(protocol)s routes. Send targetIp (repeated "
 "per protocol, index %(index)s) or %(field)s."
@@ -710,6 +1003,10 @@ msgid ""
 "A bouncer API key reads {v1_decisions} and nothing else. {ATK_MACHINE_NOTE}"
 msgstr "바운서 API 키는 {v1_decisions}만 읽을 수 있습니다. {ATK_MACHINE_NOTE}"
 
+#, python-format
+msgid "A certificate resolver named %(name)s already exists"
+msgstr "%(name)s 인증서 리졸버가 이미 있습니다"
+
 msgid ""
 "A convenience list for the route form's host dropdown. It does not change "
 "your Traefik config, your TLS, or your routing - domains found in existing "
@@ -743,6 +1040,10 @@ msgid "A label for the device this key belongs to."
 msgstr "이 키를 사용하는 기기의 레이블입니다."
 
 #, python-format
+msgid "A middleware named %(name)s already exists"
+msgstr "%(name)s 미들웨어가 이미 있습니다"
+
+#, python-format
 msgid ""
 "A middleware named '%(name)s' already exists and wasn't created by the route "
 "presets. Rename or remove it first, then re-save."
@@ -754,12 +1055,23 @@ msgstr ""
 msgid "A name cannot contain any of these characters: %(chars)s"
 msgstr "이름에는 다음 문자를 사용할 수 없습니다: %(chars)s"
 
+msgid "A number in this request is too large, so nothing was saved"
+msgstr "이 요청에 너무 큰 숫자가 있어 아무것도 저장하지 않았습니다"
+
 msgid ""
 "A personal access token with write access to that one repository. Stored "
 "encrypted, and never shown again after setup."
 msgstr ""
 "해당 저장소 하나에만 쓰기 권한이 있는 개인 액세스 토큰입니다. 암호화되어 저장"
 "되며 설정 후에는 다시 표시되지 않습니다."
+
+#, python-format
+msgid "A plugin named %(name)s already exists"
+msgstr "%(name)s 플러그인이 이미 있습니다"
+
+#, python-format
+msgid "A provider named %(name)s already exists"
+msgstr "%(name)s 프로바이더가 이미 있습니다"
 
 #. Used in the browser
 msgid ""
@@ -770,7 +1082,15 @@ msgstr ""
 
 #, python-format
 msgid "A route named %(name)s already exists"
+msgstr "%(name)s 라우트가 이미 있습니다"
+
+#, python-format
+msgid ""
+"A route named %(name)s already exists in %(file)s, so nothing was saved. "
+"Choose another name."
 msgstr ""
+"%(name)s 라우트가 %(file)s 파일에 이미 있어 아무것도 저장하지 않았습니다. 다"
+"른 이름을 선택하세요."
 
 #, python-format
 msgid ""
@@ -787,6 +1107,9 @@ msgstr "'%(name)s' 서비스가 이미 있습니다"
 msgid ""
 "A temporary password was generated at startup - check your container logs."
 msgstr "시작할 때 임시 비밀번호가 생성되었습니다. 컨테이너 로그를 확인하세요."
+
+msgid "A value in this request has the wrong type, so nothing was saved"
+msgstr "이 요청에 형식이 잘못된 값이 있어 아무것도 저장하지 않았습니다"
 
 msgid ""
 "A web interface for the routes, middlewares and services Traefik already "
@@ -885,9 +1208,11 @@ msgstr "API 키 교체됨 - 에이전트를 업데이트하세요"
 
 msgid "API keys cannot change sign-in settings. Use the web interface."
 msgstr ""
+"API 키로는 로그인 설정을 변경할 수 없습니다. 웹 인터페이스를 사용하세요."
 
 msgid "API keys cannot manage agent keys. Use the web interface."
 msgstr ""
+"API 키로는 에이전트 키를 관리할 수 없습니다. 웹 인터페이스를 사용하세요."
 
 #. Used in the browser
 #, python-brace-format
@@ -898,6 +1223,7 @@ msgstr "AS 이름은 {alert_source}에 포함됩니다"
 msgid "AWS ECS"
 msgstr "AWS ECS"
 
+#. Used in the browser
 msgctxt "button"
 msgid "About"
 msgstr "정보"
@@ -1201,7 +1527,7 @@ msgstr "추가 중…"
 
 #. Used in the browser
 msgid "Address"
-msgstr ""
+msgstr "주소"
 
 #. Used in the browser
 msgctxt "label"
@@ -1352,10 +1678,6 @@ msgstr "에이전트가 정적 구성 쓰기를 거부했습니다"
 msgid "Agent removed"
 msgstr "에이전트 제거됨"
 
-#, python-format
-msgid "Agent static config is not valid YAML: %(error)s"
-msgstr "에이전트 정적 구성이 유효한 YAML이 아닙니다: %(error)s"
-
 msgid "Agent timed out"
 msgstr "에이전트 시간 초과"
 
@@ -1496,7 +1818,7 @@ msgid "Allow any authenticated account"
 msgstr "인증된 모든 계정 허용"
 
 msgid "Allow certificate removal"
-msgstr ""
+msgstr "인증서 제거 허용"
 
 msgid "Allow encoded backslash"
 msgstr "인코딩된 백슬래시 허용"
@@ -1515,6 +1837,9 @@ msgstr "인코딩된 세미콜론 허용"
 
 msgid "Allow encoded slash"
 msgstr "인코딩된 슬래시 허용"
+
+msgid "Allow unencrypted provider addresses"
+msgstr "암호화되지 않은 프로바이더 주소 허용"
 
 #, python-format
 msgid "Allowed CIDRs %(one_per_line)s"
@@ -1593,12 +1918,21 @@ msgstr ""
 "에이전트는 원격 호스트에서 Traefik과 함께 실행되어 이 인스턴스가 해당 Traefik"
 "을 관리할 수 있게 합니다. 설치 방법을 선택하세요."
 
+#, python-format
+msgid "An entry point named %(name)s already exists"
+msgstr "%(name)s 엔트리포인트가 이미 있습니다"
+
 msgid ""
 "An overview of every router grouped by entry point, and a graph of how "
 "requests reach each service."
 msgstr ""
 "엔트리포인트별로 묶은 모든 라우터의 개요와, 요청이 각 서비스에 도달하는 방식"
 "을 보여 주는 그래프입니다."
+
+msgid "Another change is being saved, so nothing was changed. Try again"
+msgstr ""
+"다른 변경 사항을 저장하는 중이므로 아무것도 변경하지 않았습니다. 다시 시도하"
+"세요"
 
 msgid ""
 "Any HTTPS git remote: GitHub, GitLab, Gitea, Forgejo, or self-hosted. Use a "
@@ -1647,7 +1981,7 @@ msgstr "엔트리포인트를 통해 적용됨"
 
 #. Used in the browser
 msgid "Apply"
-msgstr ""
+msgstr "적용"
 
 msgid "Apply & Save"
 msgstr "적용 및 저장"
@@ -1673,7 +2007,7 @@ msgstr ""
 "정 - 인터페이스 - 탭의 TLS 옵션 탭에서 프로필을 활성화하고 관리하세요."
 
 msgid "At 50,000 lines, up to 15 MB of data loads at each refresh."
-msgstr ""
+msgstr "50,000줄에서는 새로 고칠 때마다 최대 15 MB의 데이터를 불러옵니다."
 
 msgid "At least 8 characters"
 msgstr "8자 이상"
@@ -1716,6 +2050,7 @@ msgstr "인증 서비스 URL"
 msgid "Auth is %(auth_state)s"
 msgstr "인증: %(auth_state)s"
 
+#. Used in the browser
 msgctxt "button"
 msgid "Authentication"
 msgstr "인증"
@@ -1811,21 +2146,21 @@ msgstr "기본 보기인 경고 스트림으로 돌아가기"
 
 #. Used in the browser
 msgid "Backend"
-msgstr ""
+msgstr "백엔드"
 
 msgid "Backend TLS"
-msgstr ""
+msgstr "백엔드 TLS"
 
 msgid "Backend TLS cannot be used with TLS passthrough"
-msgstr ""
+msgstr "백엔드 TLS는 TLS 패스스루와 함께 사용할 수 없습니다"
 
 #. Used in the browser
 msgid "Backend TLS versions"
-msgstr ""
+msgstr "백엔드 TLS 버전"
 
 #, python-format
 msgid "Backend TLS versions %(optional)s"
-msgstr ""
+msgstr "백엔드 TLS 버전 %(optional)s"
 
 #. Used in the browser
 msgid "Backend URL"
@@ -1846,19 +2181,19 @@ msgstr ""
 
 #. Used in the browser
 msgid "Backend cipher suites"
-msgstr ""
+msgstr "백엔드 암호 스위트"
 
 #, python-format
 msgid "Backend cipher suites %(one_per_line)s"
-msgstr ""
+msgstr "백엔드 암호 스위트 %(one_per_line)s"
 
 #. Used in the browser
 msgid "Backend curve preferences"
-msgstr ""
+msgstr "백엔드 곡선 우선순위"
 
 #, python-format
 msgid "Backend curve preferences %(one_per_line)s"
-msgstr ""
+msgstr "백엔드 곡선 우선순위 %(one_per_line)s"
 
 #. Used in the browser
 #, python-brace-format
@@ -1949,13 +2284,16 @@ msgstr "백엔드"
 
 #. Used in the browser
 msgid ""
-"Backends without TLS 1.3 and a post-quantum key exchange are refused, so "
+"Backends without TLS 1.3 or a post-quantum key exchange are refused, so "
 "their routes stop working."
 msgstr ""
+"TLS 1.3과 양자 내성 키 교환 중 하나라도 지원하지 않는 백엔드는 거부되므로 해"
+"당 라우트가 작동을 멈춥니다."
 
 #. Used in the browser
 msgid "Backends without TLS 1.3 or a post-quantum key exchange are refused."
 msgstr ""
+"TLS 1.3과 양자 내성 키 교환 중 하나라도 지원하지 않는 백엔드는 거부됩니다."
 
 #, python-format
 msgid "Backup created (%(num)d file)"
@@ -2031,6 +2369,7 @@ msgstr ""
 msgid "Backups"
 msgstr "백업"
 
+#. Used in the browser
 msgctxt "button"
 msgid "Backups"
 msgstr "백업"
@@ -2204,7 +2543,7 @@ msgstr "버스트"
 
 #, python-format
 msgid "Button %(n)s"
-msgstr ""
+msgstr "버튼 %(n)s"
 
 msgid "Button that switches the interface language."
 msgstr "인터페이스 언어를 전환하는 버튼입니다."
@@ -2348,7 +2687,7 @@ msgstr ""
 "트도 사용하지 않는 리졸버에만 필요합니다."
 
 msgid "Certificate"
-msgstr ""
+msgstr "인증서"
 
 #. Used in the browser
 msgid "Certificate Resolver"
@@ -2420,9 +2759,6 @@ msgstr "인증서"
 
 msgid "Certificates and access logs"
 msgstr "인증서 및 액세스 로그"
-
-msgid "Certificates cannot be edited here"
-msgstr "여기서는 인증서를 편집할 수 없습니다"
 
 msgid "Certificates no router serves"
 msgstr "라우터가 사용하지 않는 인증서"
@@ -2520,6 +2856,9 @@ msgctxt "tooltip"
 msgid "Checking…"
 msgstr "확인 중…"
 
+msgid "Choose a domain, or write a rule"
+msgstr "도메인을 선택하거나 규칙을 작성하세요"
+
 #. Used in the browser
 msgid "Choose a notification destination."
 msgstr "알림 대상을 선택하세요."
@@ -2547,11 +2886,11 @@ msgstr ""
 
 #. Used in the browser
 msgid "Classic"
-msgstr ""
+msgstr "클래식"
 
 #. Used in the browser
 msgid "Classic only"
-msgstr ""
+msgstr "클래식만"
 
 #. Used in the browser
 msgctxt "button"
@@ -2611,7 +2950,7 @@ msgstr ""
 "Shift를 누른 채 클릭하세요."
 
 msgid "Click any node for details"
-msgstr ""
+msgstr "노드를 클릭하면 세부 정보가 표시됩니다"
 
 msgid "Click to copy"
 msgstr "클릭하여 복사"
@@ -2661,7 +3000,7 @@ msgstr "만들려면 {add_tls_profile}을(를) 클릭하세요."
 
 #. Used in the browser
 msgid "Client"
-msgstr ""
+msgstr "클라이언트"
 
 #. Used in the browser
 msgid "Client Auth Type"
@@ -2706,10 +3045,12 @@ msgstr "클라이언트"
 
 #. Used in the browser
 msgid ""
-"Clients without TLS 1.3 and a post-quantum key exchange can no longer "
-"connect to routes using this profile. Older browsers and devices may be "
-"locked out."
+"Clients without TLS 1.3 or a post-quantum key exchange can no longer connect "
+"to routes using this profile. Older browsers and devices may be locked out."
 msgstr ""
+"TLS 1.3과 양자 내성 키 교환 중 하나라도 지원하지 않는 클라이언트는 이 프로필"
+"을 사용하는 라우트에 더 이상 연결할 수 없습니다. 오래된 브라우저와 기기는 접"
+"속하지 못할 수 있습니다."
 
 #. Used in the browser
 msgctxt "button"
@@ -2874,7 +3215,7 @@ msgid "Confirm"
 msgstr "확인"
 
 msgid "Confirm it is you"
-msgstr ""
+msgstr "본인 확인"
 
 msgid "Confirm new password"
 msgstr "새 비밀번호 확인"
@@ -2894,12 +3235,13 @@ msgid "Connect to Traefik"
 msgstr "Traefik에 연결"
 
 msgid "Connect to the backend with TLS"
-msgstr ""
+msgstr "TLS로 백엔드에 연결"
 
 #. Used in the browser
 msgid "Connected. The agent is answering and can see Traefik."
 msgstr "연결되었습니다. 에이전트가 응답하고 있으며 Traefik을 볼 수 있습니다."
 
+#. Used in the browser
 msgctxt "button"
 msgid "Connection"
 msgstr "연결"
@@ -3129,10 +3471,10 @@ msgstr ""
 
 #. Used in the browser
 msgid "Could not read the access log"
-msgstr ""
+msgstr "액세스 로그를 읽지 못했습니다"
 
 msgid "Could not read this file"
-msgstr ""
+msgstr "이 파일을 읽지 못했습니다"
 
 #. Used in the browser
 msgid "Could not remove the certificate"
@@ -3149,6 +3491,10 @@ msgstr "자체 라우트를 저장하지 못했습니다."
 #. Used in the browser
 msgid "Could not save the service"
 msgstr "서비스를 저장하지 못했습니다"
+
+#. Used in the browser
+msgid "Could not save the setting"
+msgstr "설정을 저장하지 못했습니다"
 
 #. Used in the browser
 msgid "Could not sign out other sessions"
@@ -3281,7 +3627,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "CrowdSec bouncer. Requests from banned addresses stop here."
-msgstr ""
+msgstr "CrowdSec 바운서. 차단된 주소의 요청은 여기서 중지됩니다."
 
 msgid "CrowdSec credentials saved"
 msgstr "CrowdSec 자격 증명을 저장했습니다"
@@ -3332,6 +3678,16 @@ msgstr ""
 
 msgid "CrowdSec not configured"
 msgstr "CrowdSec이 구성되지 않았습니다"
+
+#, python-format
+msgid ""
+"CrowdSec refused the credentials of this agent (HTTP %(status)s). To add and "
+"remove bans, set CROWDSEC_MACHINE_ID and CROWDSEC_MACHINE_PASSWORD on the "
+"agent, or a client certificate CrowdSec accepts for machines"
+msgstr ""
+"CrowdSec이 이 에이전트의 자격 증명을 거부했습니다(HTTP %(status)s). 차단을 추"
+"가하고 제거하려면 에이전트에 CROWDSEC_MACHINE_ID와 CROWDSEC_MACHINE_PASSWORD"
+"를 설정하거나, CrowdSec이 머신용으로 허용하는 클라이언트 인증서를 설정하세요"
 
 #. Used in the browser
 #, python-brace-format
@@ -3571,7 +3927,7 @@ msgid "Default theme"
 msgstr "기본 테마"
 
 msgid "Defaults: 100, 200, 500, 1000."
-msgstr ""
+msgstr "기본값: 100, 200, 500, 1000."
 
 msgid "Defaults: port 8090, 300 requests per minute per IP."
 msgstr "기본값: 포트 8090, IP당 분당 요청 300개."
@@ -3819,7 +4175,7 @@ msgid "Device name"
 msgstr "기기 이름"
 
 msgid "Dial timeout"
-msgstr ""
+msgstr "연결 시간 제한"
 
 msgid ""
 "Dial timeout: how long Traefik waits to connect, default 30s, 0 means none. "
@@ -3827,6 +4183,10 @@ msgid ""
 "delay: how long a half-closed connection is kept, default 100ms, a negative "
 "value means no deadline. Adds them via a named serversTransport."
 msgstr ""
+"연결 시간 제한: Traefik이 연결을 기다리는 시간으로 기본값은 30s이며 0은 제한 "
+"없음을 의미합니다. Keep-alive: keep-alive 검사 간격으로 기본값은 15s입니다. "
+"종료 지연: 반쯤 닫힌 연결을 유지하는 시간으로 기본값은 100ms이며 음수는 기한 "
+"없음을 의미합니다. 이름이 지정된 serversTransport를 통해 추가합니다."
 
 msgctxt "label"
 msgid "Diff"
@@ -3944,6 +4304,8 @@ msgid ""
 "Disables certificate validation for the backend. Adds insecureSkipVerify via "
 "a named serversTransport."
 msgstr ""
+"백엔드의 인증서 검증을 비활성화합니다. 이름이 지정된 serversTransport를 통해 "
+"insecureSkipVerify를 추가합니다."
 
 msgid ""
 "Disables certificate validation for the backend. Use for self-signed certs "
@@ -4034,7 +4396,7 @@ msgstr "문서"
 
 #. Used in the browser
 msgid "Domain"
-msgstr ""
+msgstr "도메인"
 
 #. Used in the browser
 msgctxt "label"
@@ -4160,10 +4522,10 @@ msgstr "EAB에는 키 ID와 HMAC이 모두 필요합니다"
 
 #, python-format
 msgid "Each line count must be a whole number from 1 to %(max)s"
-msgstr ""
+msgstr "각 줄 수는 1에서 %(max)s 사이의 정수여야 합니다"
 
 msgid "Each line count must be different"
-msgstr ""
+msgstr "각 줄 수는 서로 달라야 합니다"
 
 msgid ""
 "Each of these adds a tab to the navigation. Turn on what you use - an unused "
@@ -4383,7 +4745,7 @@ msgid "Enter the Traefik API URL."
 msgstr "Traefik API URL을 입력하세요."
 
 msgid "Enter the current agent API key to change the URL."
-msgstr ""
+msgstr "URL을 변경하려면 현재 에이전트 API 키를 입력하세요."
 
 msgid "Enter the current code from your authenticator app."
 msgstr "인증 앱의 현재 코드를 입력하세요."
@@ -4396,19 +4758,19 @@ msgstr ""
 "에서 TMA에 접근할 수 있는 주소입니다."
 
 msgid "Enter the temporary password printed by the reset command."
-msgstr ""
+msgstr "초기화 명령이 출력한 임시 비밀번호를 입력하세요."
 
 msgid "Enter your password and two-factor code to confirm this action."
-msgstr ""
+msgstr "이 작업을 확인하려면 비밀번호와 2단계 인증 코드를 입력하세요."
 
 msgid "Enter your password to access Traefik Manager."
 msgstr "Traefik Manager에 접근하려면 비밀번호를 입력하세요."
 
 msgid "Enter your password to confirm this action."
-msgstr ""
+msgstr "이 작업을 확인하려면 비밀번호를 입력하세요."
 
 msgid "Enter your two-factor code to confirm this action."
-msgstr ""
+msgstr "이 작업을 확인하려면 2단계 인증 코드를 입력하세요."
 
 #. Used in the browser
 msgid "Entry Point"
@@ -4427,6 +4789,8 @@ msgid ""
 "Entry point TLS options are shared between routers, so an option with the "
 "same name from another provider can replace an mTLS option"
 msgstr ""
+"엔트리포인트 TLS 옵션은 라우터 간에 공유되므로 다른 프로바이더의 같은 이름 옵"
+"션이 mTLS 옵션을 대체할 수 있습니다"
 
 #. Used in the browser
 #, python-brace-format
@@ -4582,7 +4946,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "Every client that reaches Traefik"
-msgstr ""
+msgstr "Traefik에 도달하는 모든 클라이언트"
 
 #. Used in the browser
 #, python-brace-format
@@ -4633,7 +4997,11 @@ msgstr "%(ip)s에서 다른 모든 세션을 로그아웃했습니다"
 
 #. Used in the browser
 msgid "Every request that reached Traefik, read from the access log."
-msgstr ""
+msgstr "Traefik에 도달한 모든 요청으로, 액세스 로그에서 읽습니다."
+
+#, python-format
+msgid "Every route without a TLS profile of its own uses %(name)s"
+msgstr "자체 TLS 프로필이 없는 모든 라우트가 %(name)s 프로필을 사용합니다"
 
 msgid ""
 "Every save writes a timestamped copy of the config first, kept locally. Git "
@@ -4749,6 +5117,10 @@ msgstr "{id} 조치를 삭제하지 못했습니다"
 msgid "Failed to delete decision {id} (HTTP {status})"
 msgstr "{id} 조치를 삭제하지 못했습니다(HTTP {status})"
 
+#, python-format
+msgid "Failed to delete decision: %(detail)s"
+msgstr "조치를 삭제하지 못했습니다: %(detail)s"
+
 #. Used in the browser
 msgid "Failed to generate key."
 msgstr "키를 생성하지 못했습니다."
@@ -4831,7 +5203,7 @@ msgstr "채널을 저장하지 못했습니다"
 
 #. Used in the browser
 msgid "Failed to save log line counts"
-msgstr ""
+msgstr "로그 줄 수를 저장하지 못했습니다"
 
 #. Used in the browser
 msgid "Failed to save retention"
@@ -5013,11 +5385,11 @@ msgstr "이 메서드로 증거 필터링"
 
 #. Used in the browser
 msgid "Filter the log list to post-quantum requests"
-msgstr ""
+msgstr "로그 목록을 양자 내성 요청으로 필터링"
 
 #. Used in the browser
 msgid "Filter the log list to requests with a classic key exchange"
-msgstr ""
+msgstr "로그 목록을 클래식 키 교환을 사용한 요청으로 필터링"
 
 #. Used in the browser
 msgid "Filter the log list to the held-open connections"
@@ -5276,7 +5648,7 @@ msgstr "GeoIP 데이터베이스가 오래되었으며 업데이트하지 못했
 
 #, python-format
 msgid "GeoIP database path: %(problem)s"
-msgstr ""
+msgstr "GeoIP 데이터베이스 경로: %(problem)s"
 
 #, python-format
 msgid "GeoIP database updated (DB-IP %(db_month)s)"
@@ -5326,6 +5698,7 @@ msgstr "Git 백업"
 msgid "Git Restore"
 msgstr "Git 복원"
 
+#. Used in the browser
 msgid "Git backup"
 msgstr "Git 백업"
 
@@ -5376,7 +5749,7 @@ msgstr "GitHub 응답: HTTP %(status_code)d"
 
 #, python-format
 msgid "Give %(count)s line counts"
-msgstr ""
+msgstr "줄 수 %(count)s개를 입력하세요"
 
 msgid "Give it a name"
 msgstr "이름 지정"
@@ -5414,7 +5787,7 @@ msgstr "Google Play"
 
 #. Used in the browser
 msgid "Group"
-msgstr ""
+msgstr "그룹"
 
 msgctxt "setting"
 msgid "Group"
@@ -5431,6 +5804,10 @@ msgstr "HSTS(Strict Transport Security)"
 
 msgid "HSTS (force HTTPS)"
 msgstr "HSTS(HTTPS 강제)"
+
+#, python-format
+msgid "HTTP %(status)s"
+msgstr "HTTP %(status)s"
 
 #, python-format
 msgid "HTTP %(status_code)s - check the API username and password"
@@ -5779,7 +6156,7 @@ msgstr "하위 도메인 포함"
 
 #. Used in the browser
 msgid "Incoming traffic"
-msgstr ""
+msgstr "수신 트래픽"
 
 #. Used in the browser
 msgid "Incoming webhook created in your Slack workspace."
@@ -5838,6 +6215,7 @@ msgstr "플러그인 설치"
 msgid "Insufficient Storage"
 msgstr "저장 공간 부족"
 
+#. Used in the browser
 msgctxt "button"
 msgid "Interface"
 msgstr "인터페이스"
@@ -5878,7 +6256,7 @@ msgstr "내부 서비스 URL"
 
 #. Used in the browser
 msgid "Internet"
-msgstr ""
+msgstr "인터넷"
 
 msgctxt "setting"
 msgid "Interval"
@@ -5901,11 +6279,14 @@ msgstr "침입 탐지"
 msgid "Invalid IP/CIDR: %(bad)s"
 msgstr "잘못된 IP/CIDR: %(bad)s"
 
+msgid "Invalid JSON from the Traefik API"
+msgstr "Traefik API에서 받은 JSON이 잘못되었습니다"
+
 msgid "Invalid OIDC state. Please try again."
 msgstr "OIDC 상태가 잘못되었습니다. 다시 시도하세요."
 
 msgid "Invalid TCP transport setting"
-msgstr ""
+msgstr "잘못된 TCP 트랜스포트 설정"
 
 msgid "Invalid URL"
 msgstr "잘못된 URL"
@@ -5915,7 +6296,7 @@ msgid "Invalid YAML: %(error)s"
 msgstr "잘못된 YAML: %(error)s"
 
 msgid "Invalid agent path"
-msgstr ""
+msgstr "잘못된 에이전트 경로"
 
 msgid "Invalid code - please try again."
 msgstr "코드가 잘못되었습니다 - 다시 시도하세요."
@@ -5983,7 +6364,7 @@ msgid "Invalid request body"
 msgstr "잘못된 요청 본문"
 
 msgid "Invalid router name"
-msgstr ""
+msgstr "잘못된 라우터 이름"
 
 #, python-format
 msgid "Invalid static config YAML: %(error)s"
@@ -6059,7 +6440,7 @@ msgid "Keep the name to %(max)d characters or fewer"
 msgstr "이름은 %(max)d자 이하로 입력하세요"
 
 msgid "Keep-alive interval"
-msgstr ""
+msgstr "Keep-alive 간격"
 
 #. Used in the browser
 msgid "Key copied"
@@ -6071,7 +6452,7 @@ msgstr "키를 복사했습니다."
 
 #. Used in the browser
 msgid "Key exchange"
-msgstr ""
+msgstr "키 교환"
 
 msgid "Key not found"
 msgstr "키를 찾을 수 없습니다"
@@ -6117,12 +6498,16 @@ msgid ""
 "Kubernetes Ingress NGINX provider: a forged X-Original-URL header bypasses "
 "auth-url external authentication"
 msgstr ""
+"Kubernetes Ingress NGINX 프로바이더: 위조된 X-Original-URL 헤더가 auth-url 외"
+"부 인증을 우회합니다"
 
 #. Used in the browser
 msgid ""
 "Kubernetes providers: an empty crossProviderNamespaces list allows every "
 "cross-provider reference instead of none"
 msgstr ""
+"Kubernetes 프로바이더: crossProviderNamespaces 목록이 비어 있으면 프로바이더 "
+"간 참조를 모두 금지하는 대신 모두 허용합니다"
 
 #, python-format
 msgid "LAPI %(status)s: %(error)s"
@@ -6171,7 +6556,7 @@ msgstr "마지막 사용: {date}"
 #, python-brace-format
 msgid "Last {n} minute"
 msgid_plural "Last {n} minutes"
-msgstr[0] ""
+msgstr[0] "최근 {n}분"
 
 msgctxt "setting"
 msgid "Layout"
@@ -6243,10 +6628,10 @@ msgid "Light"
 msgstr "라이트"
 
 msgid "Line counts"
-msgstr ""
+msgstr "줄 수"
 
 msgid "Lines per button"
-msgstr ""
+msgstr "버튼별 줄 수"
 
 #. Used in the browser
 msgid ""
@@ -6266,7 +6651,7 @@ msgstr "링크 로컬"
 
 #. Used in the browser
 msgid "Live"
-msgstr ""
+msgstr "실시간"
 
 #. Used in the browser
 msgid "Live data from Traefik API"
@@ -6281,11 +6666,11 @@ msgstr "실시간 상태를 사용할 수 없습니다. Traefik API가 응답하
 
 #. Used in the browser
 msgid "Live traffic is paused."
-msgstr ""
+msgstr "실시간 트래픽이 일시 중지되었습니다."
 
 #. Used in the browser
 msgid "Live traffic needs the access log. Set it up on the Logs tab."
-msgstr ""
+msgstr "실시간 트래픽에는 액세스 로그가 필요합니다. 로그 탭에서 설정하세요."
 
 #. Used in the browser
 msgid "Load Balancer"
@@ -6429,11 +6814,11 @@ msgstr "로그 레벨"
 
 #. Used in the browser
 msgid "Log line counts saved"
-msgstr ""
+msgstr "로그 줄 수를 저장했습니다"
 
 #. Used in the browser
 msgid "Log lines"
-msgstr ""
+msgstr "로그 줄 수"
 
 #. Used in the browser
 msgid "Log request failed"
@@ -6585,7 +6970,7 @@ msgid "Max recorded body %(bytes)s"
 msgstr "기록할 최대 본문 %(bytes)s"
 
 msgid "Max: default"
-msgstr ""
+msgstr "최대: 기본값"
 
 msgid "Maximum of 10 API keys reached"
 msgstr "API 키 최대 개수(10개)에 도달했습니다"
@@ -6626,6 +7011,10 @@ msgstr "미들웨어 %(name)s 생성됨"
 #, python-format
 msgid "Middleware %(name)s deleted"
 msgstr "미들웨어 %(name)s 삭제됨"
+
+#, python-format
+msgid "Middleware %(name)s not found"
+msgstr "%(name)s 미들웨어를 찾을 수 없습니다"
 
 #, python-format
 msgid "Middleware %(name)s updated"
@@ -6711,7 +7100,7 @@ msgid "Min duration filter {optional}"
 msgstr "최소 기간 필터 {optional}"
 
 msgid "Min: default"
-msgstr ""
+msgstr "최소: 기본값"
 
 msgid "Minimum severity"
 msgstr "최소 심각도"
@@ -6767,17 +7156,17 @@ msgid "More"
 msgstr "더 보기"
 
 msgid "More TCP route options"
-msgstr ""
+msgstr "추가 TCP 라우트 옵션"
 
 #. Used in the browser
 msgid "More filters"
 msgstr "추가 필터"
 
 msgid "More route options"
-msgstr ""
+msgstr "추가 라우트 옵션"
 
 msgid "More than one key has this preview, revoke it by id"
-msgstr ""
+msgstr "미리 보기가 같은 키가 둘 이상 있습니다. id로 폐기하세요"
 
 #. Used in the browser
 msgid ""
@@ -6819,6 +7208,8 @@ msgid ""
 "Mounts %(acme_json)s read-write so certificates can be removed from this "
 "agent. Also needs a restart method."
 msgstr ""
+"이 에이전트에서 인증서를 제거할 수 있도록 %(acme_json)s 파일을 읽기-쓰기로 마"
+"운트합니다. 다시 시작 방법도 필요합니다."
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -7108,7 +7499,7 @@ msgstr "정의된 TLS 프로필이 없습니다."
 
 #. Used in the browser
 msgid "No TLS request in this window."
-msgstr ""
+msgstr "이 구간에 TLS 요청이 없습니다."
 
 #. Used in the browser
 msgid ""
@@ -7159,6 +7550,9 @@ msgstr ""
 "활성화된 인증이 없습니다 - 이 인터페이스는 누구나 접근할 수 있습니다. 설정 - "
 "인증에서 비밀번호 또는 OIDC를 활성화하세요."
 
+msgid "No backup can be written to the backup folder, so nothing was saved."
+msgstr "백업 폴더에 백업을 쓸 수 없어 아무것도 저장하지 않았습니다."
+
 #. Used in the browser
 msgid "No backups yet"
 msgstr "아직 백업이 없습니다"
@@ -7187,9 +7581,6 @@ msgstr "인증서를 찾을 수 없습니다"
 msgid "No certificates match these filters"
 msgstr "이 필터와 일치하는 인증서가 없습니다"
 
-msgid "No changes"
-msgstr "변경 사항 없음"
-
 #. Used in the browser
 msgid "No changes in this commit"
 msgstr "이 커밋에 변경 사항이 없습니다"
@@ -7204,6 +7595,14 @@ msgstr "아직 커밋이 없습니다"
 
 msgid "No commits yet - push your first backup to see history"
 msgstr "아직 커밋이 없습니다 - 첫 백업을 푸시하면 기록을 볼 수 있습니다"
+
+msgid ""
+"No config directory is configured, so there is no file to write the "
+"middleware to. Nothing was saved. Leave the middleware out to install only "
+"the plugin"
+msgstr ""
+"구성 디렉터리가 설정되어 있지 않아 미들웨어를 쓸 파일이 없습니다. 아무것도 저"
+"장하지 않았습니다. 플러그인만 설치하려면 미들웨어를 비워 두세요"
 
 #, python-format
 msgid "No config file matches %(filename)s"
@@ -7350,6 +7749,8 @@ msgstr "검색과 일치하는 플러그인이 없습니다"
 #. Used in the browser
 msgid "No post-quantum key exchange. Traefik 3.8.1+ logs a warning for it."
 msgstr ""
+"양자 내성 키 교환이 없습니다. Traefik 3.8.1+에서는 이에 대한 주의 메시지를 로"
+"그에 기록합니다."
 
 msgid "No provider URL"
 msgstr "프로바이더 URL 없음"
@@ -7380,7 +7781,7 @@ msgstr "100ms보다 빠른 요청이 없습니다"
 
 #. Used in the browser
 msgid "No requests in this window yet."
-msgstr ""
+msgstr "이 구간에 아직 요청이 없습니다."
 
 msgid "No resolver"
 msgstr "리졸버 없음"
@@ -7512,6 +7913,13 @@ msgstr "수정되지 않음"
 msgid "Not allowed. Your session may have expired."
 msgstr "허용되지 않습니다. 세션이 만료되었을 수 있습니다."
 
+msgid ""
+"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to "
+"CrowdSec"
+msgstr ""
+"IP 주소 또는 203.0.113.0/24 같은 범위가 아닙니다. CrowdSec에 아무것도 보내지 "
+"않았습니다"
+
 msgid "Not authenticated"
 msgstr "인증되지 않음"
 
@@ -7530,6 +7938,10 @@ msgstr "%(tm)s 명령으로 설치하지 않았습니까? %(it_adopts_an)s."
 msgid "Not permitted to read alerts"
 msgstr "경고를 읽을 권한이 없음"
 
+#, python-format
+msgid "Not pushed: %(reasons)s"
+msgstr "푸시하지 않음: %(reasons)s"
+
 #. Used in the browser
 msgid "Not reachable yet - check the URL, the port and any firewall."
 msgstr "아직 연결할 수 없습니다: URL, 포트, 방화벽을 확인하세요."
@@ -7537,6 +7949,10 @@ msgstr "아직 연결할 수 없습니다: URL, 포트, 방화벽을 확인하�
 #. Used in the browser
 msgid "Not referenced by any route"
 msgstr "어떤 라우트에서도 참조하지 않음"
+
+#. Used in the browser
+msgid "Not saved yet"
+msgstr "아직 저장되지 않음"
 
 #. Used in the browser
 msgid "Not served by Traefik while disabled - showing your saved configuration"
@@ -7628,6 +8044,7 @@ msgstr "선택된 항목 없음"
 msgid "Notification not found"
 msgstr "알림을 찾을 수 없음"
 
+#. Used in the browser
 msgctxt "button"
 msgid "Notifications"
 msgstr "알림"
@@ -7695,10 +8112,6 @@ msgid "OIDC login failed - the provider rejected the token request: %(detail)s"
 msgstr ""
 "OIDC 로그인에 실패했습니다: 프로바이더가 토큰 요청을 거부했습니다: %(detail)s"
 
-msgid "OIDC login failed - the provider returned no account details."
-msgstr ""
-"OIDC 로그인에 실패했습니다: 프로바이더가 계정 정보를 반환하지 않았습니다."
-
 msgid "OIDC login failed - the provider returned no id_token."
 msgstr ""
 "OIDC 로그인에 실패했습니다: 프로바이더가 id_token을 반환하지 않았습니다."
@@ -7754,11 +8167,20 @@ msgid "Observability"
 msgstr "관측성"
 
 msgid "Off"
-msgstr ""
+msgstr "끔"
 
 msgctxt "button"
 msgid "Off"
 msgstr "끔"
+
+msgid ""
+"Off by default. Only needed when the provider URL uses https, but the "
+"provider itself names http addresses. The client secret is then sent "
+"unencrypted."
+msgstr ""
+"기본적으로 꺼져 있습니다. 프로바이더 URL은 https를 사용하지만 프로바이더 자체"
+"가 http 주소를 제시하는 경우에만 필요합니다. 이때 클라이언트 시크릿은 암호화"
+"되지 않은 채 전송됩니다."
 
 #, python-format
 msgid ""
@@ -7870,6 +8292,8 @@ msgid ""
 "Only TLS 1.3 with a post-quantum key exchange. Clients or backends without "
 "it are refused."
 msgstr ""
+"양자 내성 키 교환을 사용하는 TLS 1.3만 허용합니다. 이를 지원하지 않는 클라이"
+"언트 또는 백엔드는 거부됩니다."
 
 #. Used in the browser
 msgid "Only change this while migrating rules written for Traefik v2."
@@ -7948,6 +8372,15 @@ msgid ""
 "Only the JSON access log records the key exchange. Set "
 "{accesslog_format_json} in the static config."
 msgstr ""
+"JSON 액세스 로그만 키 교환을 기록합니다. 정적 구성에서 "
+"{accesslog_format_json} 값을 설정하세요."
+
+msgid ""
+"Only the main key of this agent (TMA_API_KEY) can create or delete API keys. "
+"This request used an extra key."
+msgstr ""
+"이 에이전트의 메인 키(TMA_API_KEY)로만 API 키를 생성하거나 삭제할 수 있습니"
+"다. 이 요청은 추가 키를 사용했습니다."
 
 msgid ""
 "Only turn it on if every account at your provider should have full admin "
@@ -7969,7 +8402,7 @@ msgstr "열기"
 
 #. Used in the browser
 msgid "Open CrowdSec"
-msgstr ""
+msgstr "CrowdSec 열기"
 
 #. Used in the browser
 msgid "Open Routes"
@@ -8102,8 +8535,17 @@ msgstr ""
 "다른 라우트가 이를 사용할 수 있으므로 이 편집기는 표시만 하고 기록하지 않습니"
 "다."
 
-msgid "PROXY protocol"
+#. Used in the browser
+msgid ""
+"Other routes use these too, so saving changes them for every route that uses "
+"them. Cancel to go back to the editor, nothing is saved."
 msgstr ""
+"다른 라우트에서도 이 항목을 사용하므로 저장하면 이 항목을 사용하는 모든 라우"
+"트에 변경 사항이 적용됩니다. 편집기로 돌아가려면 취소하세요. 아무것도 저장되"
+"지 않습니다."
+
+msgid "PROXY protocol"
+msgstr "PROXY 프로토콜"
 
 #. Used in the browser
 #, python-brace-format
@@ -8112,7 +8554,7 @@ msgstr "PROXY protocol 신뢰 대상: {pp}"
 
 #, python-format
 msgid "PROXY protocol version must be 1 or 2, got %(value)s"
-msgstr ""
+msgstr "PROXY 프로토콜 버전은 1 또는 2여야 합니다. 받은 값: %(value)s"
 
 #. Used in the browser
 msgid "PUT or DELETE present"
@@ -8279,7 +8721,7 @@ msgstr "컨테이너 내부의 CA 인증서 파일 경로입니다. 한 줄에 �
 
 #. Used in the browser
 msgid "Paused"
-msgstr ""
+msgstr "일시 중지됨"
 
 #. Used in the browser
 msgctxt "status"
@@ -8447,17 +8889,6 @@ msgstr "플러그인 제거됨: 적용하려면 Traefik을 다시 시작하세�
 msgid "Plugin saved - restart Traefik to apply"
 msgstr "플러그인 저장됨: 적용하려면 Traefik을 다시 시작하세요"
 
-#, python-format
-msgid "Plugin saved but middleware could not be written: %(error)s"
-msgstr "플러그인을 저장했지만 미들웨어를 기록하지 못했습니다: %(error)s"
-
-msgid ""
-"Plugin saved, but the middleware was not written - no config directory is "
-"configured, so there is no file to write it to"
-msgstr ""
-"플러그인을 저장했지만 미들웨어는 기록하지 않았습니다: 구성 디렉터리가 설정되"
-"지 않아 기록할 파일이 없습니다"
-
 msgid ""
 "Plugin versions come from your static config. The latest version is checked "
 "against the Traefik plugin catalog once a day; updating means changing the "
@@ -8521,23 +8952,23 @@ msgstr "포트 및 속도 제한"
 
 #. Used in the browser
 msgid "Post-quantum"
-msgstr ""
+msgstr "양자 내성"
 
 #. Used in the browser
 msgid "Post-quantum (compatible)"
-msgstr ""
+msgstr "양자 내성(호환)"
 
 #. Used in the browser
 msgid "Post-quantum key exchange first, classic curves still accepted."
-msgstr ""
+msgstr "양자 내성 키 교환을 우선하며 클래식 곡선도 계속 허용합니다."
 
 #. Used in the browser
 msgid "Post-quantum only"
-msgstr ""
+msgstr "양자 내성만"
 
 #. Used in the browser
 msgid "Post-quantum preferred"
-msgstr ""
+msgstr "양자 내성 우선"
 
 #. Used in the browser
 msgid ""
@@ -8585,7 +9016,7 @@ msgid "Primary"
 msgstr "기본"
 
 msgid "Printed by the reset command"
-msgstr ""
+msgstr "초기화 명령이 출력한 값"
 
 #. Used in the browser
 msgctxt "label"
@@ -8644,7 +9075,7 @@ msgstr "프로토콜"
 
 #. Used in the browser
 msgid "Provider"
-msgstr ""
+msgstr "프로바이더"
 
 msgctxt "heading"
 msgid "Provider"
@@ -8681,6 +9112,11 @@ msgid ""
 "Provider reachable. Using https://login.microsoftonline.com/%(tenant)s/v2.0 "
 "as the Provider URL is recommended."
 msgstr ""
+"프로바이더에 연결할 수 있습니다. 프로바이더 URL로 https://"
+"login.microsoftonline.com/%(tenant)s/v2.0 사용을 권장합니다."
+
+msgid "Provider settings must be a YAML mapping"
+msgstr "프로바이더 설정은 YAML 매핑이어야 합니다"
 
 msgid "Provider tabs"
 msgstr "프로바이더 탭"
@@ -8789,6 +9225,10 @@ msgid "Pushed successfully"
 msgstr "푸시 성공"
 
 #. Used in the browser
+msgid "Pushed, but some files were left out."
+msgstr "푸시했지만 일부 파일이 제외되었습니다."
+
+#. Used in the browser
 msgctxt "label"
 msgid "Pushing…"
 msgstr "푸시 중…"
@@ -8860,16 +9300,16 @@ msgid "Raw YAML editor"
 msgstr "원시 YAML 편집기"
 
 msgid "Re-enter the CrowdSec credentials when changing the LAPI URL"
-msgstr ""
+msgstr "LAPI URL을 변경할 때는 CrowdSec 자격 증명을 다시 입력하세요"
 
 msgid "Re-enter the Traefik API password when changing the API URL"
 msgstr "API URL을 변경할 때는 Traefik API 비밀번호를 다시 입력하세요"
 
 msgid "Re-enter the channel secrets when changing its URL or type"
-msgstr ""
+msgstr "채널의 URL 또는 유형을 변경할 때는 채널의 비밀 값을 다시 입력하세요"
 
 msgid "Re-enter the client secret when changing the provider URL"
-msgstr ""
+msgstr "프로바이더 URL을 변경할 때는 클라이언트 시크릿을 다시 입력하세요"
 
 #. Used in the browser
 msgid "Reachable"
@@ -8963,11 +9403,11 @@ msgstr "다운스트림에서 가공할 수 있는 JSON 본문을 받습니다."
 
 #. Used in the browser
 msgid "Recent requests"
-msgstr ""
+msgstr "최근 요청"
 
 #. Used in the browser
 msgid "Recently blocked"
-msgstr ""
+msgstr "최근 차단됨"
 
 msgid "Recommended"
 msgstr "권장"
@@ -9178,6 +9618,8 @@ msgid ""
 "Remove curvePreferences so Traefik uses its defaults, which include post-"
 "quantum key exchanges. Every client still connects."
 msgstr ""
+"curvePreferences를 제거하여 Traefik이 양자 내성 키 교환이 포함된 기본값을 사"
+"용하게 합니다. 모든 클라이언트가 계속 연결할 수 있습니다."
 
 #. Used in the browser
 msgid "Remove decision"
@@ -9493,7 +9935,7 @@ msgstr "다시 시작 실패(HTTP {status})"
 #. Used in the browser
 #, python-brace-format
 msgid "Restart failed: {error}"
-msgstr ""
+msgstr "다시 시작하지 못했습니다: {error}"
 
 msgid "Restart method"
 msgstr "다시 시작 방법"
@@ -9562,6 +10004,10 @@ msgstr "git 커밋 %(sha)s에서 복원됨"
 #. Used in the browser
 msgid "Restored successfully"
 msgstr "복원했습니다"
+
+#. Used in the browser
+msgid "Restored, but check these files."
+msgstr "복원했지만 다음 파일을 확인하세요."
 
 msgid "Restoring overwrites your current config"
 msgstr "복원하면 현재 구성을 덮어씁니다"
@@ -9813,7 +10259,7 @@ msgstr "Traefik Manager 자체로 가는 라우트"
 
 #. Used in the browser
 msgid "Router"
-msgstr ""
+msgstr "라우터"
 
 #. Used in the browser
 msgctxt "label"
@@ -9892,7 +10338,7 @@ msgstr "라우터 우선순위 %(optional)s"
 
 #. Used in the browser
 msgid "Router timeouts"
-msgstr ""
+msgstr "라우터 시간 제한"
 
 #, python-format
 msgid "Router timeouts %(optional)s"
@@ -10443,7 +10889,7 @@ msgid "Self-route entrypoint {b} does not exist in Traefik.{line_break}"
 msgstr "자체 라우트의 {b} 엔트리포인트가 Traefik에 없습니다.{line_break}"
 
 msgid "Send PROXY protocol to the backend"
-msgstr ""
+msgstr "백엔드로 PROXY 프로토콜 전송"
 
 msgid ""
 "Send a message when a route is saved or deleted, a backup runs, or a restore "
@@ -10698,6 +11144,8 @@ msgid ""
 "Set {containers}, {restarts} and {post} on the socket proxy, then recreate "
 "it."
 msgstr ""
+"소켓 프록시에 {containers}, {restarts}, {post} 값을 설정한 다음 다시 생성하세"
+"요."
 
 #. Used in the browser
 #, python-brace-format
@@ -10779,10 +11227,11 @@ msgstr "비율"
 msgid ""
 "Share of TLS requests with a post-quantum key exchange, below the stat cards"
 msgstr ""
+"양자 내성 키 교환을 사용한 TLS 요청의 비율로, 통계 카드 아래에 표시됩니다"
 
 #. Used in the browser
 msgid "Show"
-msgstr ""
+msgstr "표시"
 
 msgctxt "setting"
 msgid "Show"
@@ -10847,7 +11296,7 @@ msgstr "이 설정 창 안에 표시"
 
 #. Used in the browser
 msgid "Show its routes"
-msgstr ""
+msgstr "해당 라우트 표시"
 
 msgid "Show keyboard shortcuts button"
 msgstr "키보드 단축키 버튼 표시"
@@ -10856,7 +11305,7 @@ msgid "Show language selector"
 msgstr "언어 선택기 표시"
 
 msgid "Show live traffic from the access log"
-msgstr ""
+msgstr "액세스 로그의 실시간 트래픽 표시"
 
 msgid "Show on"
 msgstr "표시 위치"
@@ -10874,7 +11323,7 @@ msgid "Show only captcha decisions"
 msgstr "캡차 조치만 표시"
 
 msgid "Show post-quantum card"
-msgstr ""
+msgstr "양자 내성 카드 표시"
 
 msgid "Show stat cards"
 msgstr "통계 카드 표시"
@@ -10953,6 +11402,8 @@ msgid ""
 "Showing the newest {shown} of {count} lines. Refine the filter to see older "
 "ones."
 msgstr ""
+"{count}개 줄 중 최신 {shown}개를 표시하고 있습니다. 이전 줄을 보려면 필터를 "
+"좁히세요."
 
 msgid "Shown on the login button: \"Sign in with …\""
 msgstr "로그인 버튼에 표시됨: \"… 계정으로 로그인\""
@@ -10971,10 +11422,10 @@ msgid "Sign in"
 msgstr "로그인"
 
 msgid "Sign in again"
-msgstr ""
+msgstr "다시 로그인"
 
 msgid "Sign in again to confirm this action."
-msgstr ""
+msgstr "이 작업을 확인하려면 다시 로그인하세요."
 
 #, python-format
 msgid "Sign in with %(oidc_display_name)s"
@@ -11293,7 +11744,7 @@ msgstr "요청 본문을 미러로 스트리밍"
 
 #. Used in the browser
 msgid "Strict HTTP servers transports"
-msgstr ""
+msgstr "엄격한 HTTP 서버 트랜스포트"
 
 msgid "Strip Prefix"
 msgstr "접두사 제거"
@@ -11404,14 +11855,16 @@ msgid ""
 "TCP routers that terminate TLS have no handshake timeout, so unauthenticated "
 "clients can hold connections open"
 msgstr ""
+"TLS를 종료하는 TCP 라우터에는 핸드셰이크 시간 제한이 없으므로 인증되지 않은 "
+"클라이언트가 연결을 계속 열어 둘 수 있습니다"
 
 #. Used in the browser
 msgid "TCP servers transport defaults"
-msgstr ""
+msgstr "TCP 서버 트랜스포트 기본값"
 
 #. Used in the browser
 msgid "TLS"
-msgstr ""
+msgstr "TLS"
 
 #. Used in the browser
 msgctxt "label"
@@ -11423,6 +11876,8 @@ msgid ""
 "TLS 1.3 and post-quantum key exchanges only. Clears the Traefik warning but "
 "refuses anything without them."
 msgstr ""
+"TLS 1.3 및 양자 내성 키 교환만 허용합니다. Traefik 주의 메시지는 사라지지만 "
+"이를 지원하지 않는 모든 연결을 거부합니다."
 
 #. Used in the browser
 msgid "TLS Challenge"
@@ -11450,7 +11905,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "TLS curve"
-msgstr ""
+msgstr "TLS 곡선"
 
 msgctxt "check failure"
 msgid "TLS handshake failed"
@@ -11616,7 +12071,7 @@ msgid "Temporary Redirect"
 msgstr "임시 리디렉션"
 
 msgid "Temporary password"
-msgstr ""
+msgstr "임시 비밀번호"
 
 #. Used in the browser
 #, python-brace-format
@@ -11629,7 +12084,7 @@ msgid "Temporary redirect to {to} over {scheme}"
 msgstr "임시 리디렉션: {to}, {scheme} 사용"
 
 msgid "Termination delay"
-msgstr ""
+msgstr "종료 지연"
 
 msgctxt "button"
 msgid "Test"
@@ -11713,6 +12168,8 @@ msgid ""
 "The Compress middleware reads Accept-Encoding without a limit, so "
 "unauthenticated clients can exhaust memory"
 msgstr ""
+"Compress 미들웨어가 Accept-Encoding을 제한 없이 읽으므로 인증되지 않은 클라이"
+"언트가 메모리를 고갈시킬 수 있습니다"
 
 msgid "The CrowdSec alert cache is being refreshed"
 msgstr "CrowdSec 경고 캐시를 새로 고치는 중입니다"
@@ -11737,7 +12194,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "The Docker socket proxy allows more than a restart needs"
-msgstr ""
+msgstr "Docker 소켓 프록시가 다시 시작에 필요한 것보다 많은 작업을 허용합니다"
 
 #, python-format
 msgid ""
@@ -11776,6 +12233,14 @@ msgstr ""
 "%(name)s TLS 옵션이 어디에도 정의되어 있지 않습니다. 먼저 생성하거나 이름을 "
 "수정하세요."
 
+msgid "The TLS profile could not be deleted. See the server log for details."
+msgstr ""
+"TLS 프로필을 삭제하지 못했습니다. 자세한 내용은 서버 로그를 확인하세요."
+
+msgid "The TLS profile could not be saved. See the server log for details."
+msgstr ""
+"TLS 프로필을 저장하지 못했습니다. 자세한 내용은 서버 로그를 확인하세요."
+
 #, python-format
 msgid ""
 "The Traefik entry point to attach the router to, as named in your static "
@@ -11785,13 +12250,28 @@ msgstr ""
 "으로 %(websecure)s 또는 %(https)s입니다."
 
 msgid "The agent API key is incorrect."
-msgstr ""
+msgstr "에이전트 API 키가 올바르지 않습니다."
 
 #, python-format
 msgid ""
 "The agent URL answers with a redirect (HTTP %(status)s). Set it to the final "
 "URL, for example https:// instead of http://"
 msgstr ""
+"에이전트 URL이 리디렉션으로 응답합니다(HTTP %(status)s). 최종 URL로 설정하세"
+"요. 예: http:// 대신 https://"
+
+#, python-format
+msgid "The agent cannot read its API key file, nothing was changed: %(detail)s"
+msgstr ""
+"에이전트가 API 키 파일을 읽을 수 없어 아무것도 변경하지 않았습니다: "
+"%(detail)s"
+
+msgid ""
+"The agent has no config file now and may only keep one, but the commit holds "
+"several. Nothing was restored"
+msgstr ""
+"에이전트에 현재 구성 파일이 없고 하나만 유지할 수 있지만 커밋에는 여러 개가 "
+"있습니다. 아무것도 복원하지 않았습니다"
 
 #, python-format
 msgid ""
@@ -11844,6 +12324,22 @@ msgstr ""
 msgid "The alerts endpoint refused the read."
 msgstr "경고 엔드포인트가 읽기를 거부했습니다."
 
+#, python-format
+msgid ""
+"The anchor &%(anchor)s does not mean the same in this text and in %(file)s, "
+"so nothing was saved. Write its values out, or edit the file itself."
+msgstr ""
+"앵커 &%(anchor)s의 의미가 이 텍스트와 %(file)s 파일에서 서로 달라 아무것도 저"
+"장하지 않았습니다. 앵커의 값을 풀어서 쓰거나 파일을 직접 편집하세요."
+
+#, python-format
+msgid ""
+"The anchor &%(anchor)s in %(name)s is also used on line %(line)s of "
+"%(file)s. Saving would change or break that place too. Edit the file itself."
+msgstr ""
+"%(name)s 항목의 앵커 &%(anchor)s 값이 %(file)s 파일의 %(line)s번째 줄에서도 "
+"사용됩니다. 저장하면 그 부분도 변경되거나 깨집니다. 파일을 직접 편집하세요."
+
 msgid ""
 "The bouncer key reads active decisions, the machine login reads alerts. They "
 "are complementary, not tiered. A client certificate covers both."
@@ -11874,8 +12370,28 @@ msgstr ""
 "과 업스트림 {trustedips} 설정이 올바른지 확인하세요. 그렇지 않으면 실제 클라"
 "이언트 IP가 로그, CrowdSec, ipAllowList에 남지 않습니다."
 
+#, python-format
+msgid ""
+"The comment on line %(line)s would be lost: this text has no route, service "
+"or middleware it belongs to. Remove it, or add it to the file itself."
+msgstr ""
+"%(line)s번째 줄의 주석이 사라지게 됩니다: 이 텍스트에는 주석이 속하는 라우"
+"트, 서비스 또는 미들웨어가 없습니다. 주석을 제거하거나 파일에 직접 추가하세"
+"요."
+
 msgid "The commit holds no config files for this agent"
 msgstr "이 커밋에는 이 에이전트의 구성 파일이 없습니다"
+
+msgid ""
+"The commit holds none of the config files this agent has, nothing was "
+"restored"
+msgstr ""
+"커밋에 이 에이전트의 구성 파일이 하나도 없어 아무것도 복원하지 않았습니다"
+
+msgid ""
+"The commit holds none of the config files used here, nothing was restored"
+msgstr ""
+"커밋에 여기서 사용하는 구성 파일이 하나도 없어 아무것도 복원하지 않았습니다"
 
 #. Used in the browser
 msgid ""
@@ -11896,7 +12412,7 @@ msgstr ""
 "뿐입니다"
 
 msgid "The decision id must be a positive whole number"
-msgstr ""
+msgstr "조치 id는 양의 정수여야 합니다"
 
 #. Used in the browser
 msgid ""
@@ -11945,20 +12461,28 @@ msgid ""
 "The direct TCP connection - your reverse proxy, or the real client if none."
 msgstr "직접 TCP 연결: 리버스 프록시이거나, 없으면 실제 클라이언트입니다."
 
+msgid "The discovery document is not a JSON object"
+msgstr "디스커버리 문서가 JSON 객체가 아닙니다"
+
 #. Used in the browser
 msgid ""
 "The feed below is listing active decisions rather than the alerts that "
 "caused them"
 msgstr "아래 피드에는 조치를 일으킨 경고 대신 활성 조치가 표시됩니다"
 
+#, python-format
+msgid "The file %(file)s cannot be used, so nothing was saved"
+msgstr "%(file)s 파일을 사용할 수 없어 아무것도 저장하지 않았습니다"
+
 msgid "The file is not a map of sections, so nothing in it is shown"
-msgstr ""
+msgstr "파일이 섹션 매핑이 아니므로 그 안의 내용이 표시되지 않습니다"
 
 #. Used in the browser
 msgid ""
 "The file provider turns off client certificate authentication when a CA file "
 "cannot be read"
 msgstr ""
+"CA 파일을 읽을 수 없으면 파일 프로바이더가 클라이언트 인증서 인증을 끕니다"
 
 #. Used in the browser
 msgid ""
@@ -11979,9 +12503,16 @@ msgstr ""
 "첫 번째 백엔드가 요청을 처리하고, 실패하면 두 번째 백엔드가 대신합니다."
 
 msgid ""
+"The form in this request is broken or cut off. Reload the page and try again."
+msgstr ""
+"이 요청의 양식이 손상되었거나 잘렸습니다. 페이지를 새로 고친 후 다시 시도하세"
+"요."
+
+msgid ""
 "The four buttons on the Logs tab. Agents before 1.16.1 return at most 1000 "
 "lines."
 msgstr ""
+"로그 탭의 버튼 네 개입니다. 1.16.1 이전 에이전트는 최대 1000줄을 반환합니다."
 
 #. Used in the browser
 #, python-brace-format
@@ -12005,6 +12536,14 @@ msgstr ""
 msgid ""
 "The key is passed through the environment, so it stays out of %(ps)s output."
 msgstr "키는 환경 변수로 전달되므로 %(ps)s 출력에 나타나지 않습니다."
+
+#, python-format
+msgid "The key still works, it could not be deleted: %(detail)s"
+msgstr "키를 삭제하지 못해 키가 여전히 작동합니다: %(detail)s"
+
+msgid ""
+"The list of backends in this request cannot be read, so nothing was saved"
+msgstr "이 요청의 백엔드 목록을 읽을 수 없어 아무것도 저장하지 않았습니다"
 
 msgid ""
 "The login page silently tries OIDC first (prompt=none) and signs you in with "
@@ -12045,6 +12584,9 @@ msgstr ""
 msgid "The middleware body only, without the name above it."
 msgstr "위의 이름을 제외한 미들웨어 본문만 입력합니다."
 
+msgid "The middleware could not be saved, so the plugin was not installed"
+msgstr "미들웨어를 저장하지 못해 플러그인을 설치하지 않았습니다"
+
 msgid "The middleware in that block has no configuration"
 msgstr "해당 블록의 미들웨어에 구성이 없습니다"
 
@@ -12058,13 +12600,20 @@ msgstr ""
 "제 값으로 바꿔야 합니다. 편집기에서 미들웨어를 편집하여 모든 %(marker)s 자리 "
 "표시자를 바꾸세요."
 
-msgid "The minimum TLS version must not be above the maximum TLS version"
+msgid "The middleware snippet must hold http middlewares, so nothing was saved"
 msgstr ""
+"미들웨어 스니펫에는 http 미들웨어가 있어야 하므로 아무것도 저장하지 않았습니"
+"다"
+
+msgid "The minimum TLS version must not be above the maximum TLS version"
+msgstr "최소 TLS 버전은 최대 TLS 버전보다 높을 수 없습니다"
 
 msgid ""
 "The name Traefik sends as SNI and checks the backend certificate against. "
 "Adds serverName via a named serversTransport."
 msgstr ""
+"Traefik이 SNI로 보내고 백엔드 인증서를 검사할 때 사용하는 이름입니다. 이름이 "
+"지정된 serversTransport를 통해 serverName을 추가합니다."
 
 msgid ""
 "The name Traefik sends as SNI and checks the backend certificate against. "
@@ -12076,7 +12625,17 @@ msgstr ""
 "serversTransport를 통해 serverName을 추가합니다."
 
 msgid "The password or two-factor code is incorrect."
+msgstr "비밀번호 또는 2단계 인증 코드가 올바르지 않습니다."
+
+msgid "The plugin could not be saved, so nothing was changed"
+msgstr "플러그인을 저장하지 못해 아무것도 변경하지 않았습니다"
+
+msgid ""
+"The plugin was saved, but the middleware was not. Remove the plugin from the "
+"static config by hand, or add the middleware yourself"
 msgstr ""
+"플러그인은 저장했지만 미들웨어는 저장하지 못했습니다. 정적 구성에서 플러그인"
+"을 직접 제거하거나 미들웨어를 직접 추가하세요"
 
 #. Used in the browser
 msgid ""
@@ -12096,6 +12655,17 @@ msgstr "기본 보기"
 msgid ""
 "The provider URL must match the issuer in the discovery document: %(issuer)s"
 msgstr ""
+"프로바이더 URL은 디스커버리 문서의 발급자와 일치해야 합니다: %(issuer)s"
+
+#, python-format
+msgid ""
+"The provider uses https, but names http addresses: %(names)s. What is sent "
+"there, such as the client secret, is not encrypted. Correct the addresses in "
+"the provider's settings, or allow unencrypted addresses in the OIDC settings."
+msgstr ""
+"프로바이더가 https를 사용하지만 http 주소를 제시합니다: %(names)s. 클라이언"
+"트 시크릿처럼 그곳으로 전송되는 내용은 암호화되지 않습니다. 프로바이더 설정에"
+"서 주소를 수정하거나 OIDC 설정에서 암호화되지 않은 주소를 허용하세요."
 
 #, python-format
 msgid "The proxy answered %(code)s, the backend is not reachable"
@@ -12179,16 +12749,43 @@ msgstr "원격 서버에서 TMA가 실행 중인 공개 주소입니다."
 msgid "The read timeout of a router must not be longer than its write timeout"
 msgstr "라우터의 읽기 시간 제한은 쓰기 시간 제한보다 길 수 없습니다"
 
+msgid "The request body holds NaN or Infinity, which JSON does not allow"
+msgstr "요청 본문에 JSON에서 허용하지 않는 NaN 또는 Infinity가 있습니다"
+
+msgid "The request body holds text that is not valid Unicode"
+msgstr "요청 본문에 유효한 Unicode가 아닌 텍스트가 있습니다"
+
+msgid "The request body is nested too deeply"
+msgstr "요청 본문의 중첩이 너무 깊습니다"
+
+msgid "The request body is not valid JSON"
+msgstr "요청 본문이 유효한 JSON이 아닙니다"
+
+msgid "The request body must be a JSON object"
+msgstr "요청 본문은 JSON 객체여야 합니다"
+
+msgid "The request ended before it was done, so nothing was saved."
+msgstr "요청이 완료되기 전에 끝나 아무것도 저장하지 않았습니다."
+
 #, python-format
 msgid ""
 "The request is larger than the agent accepts (%(limit)s MB, TMA_MAX_BODY_MB)"
 msgstr ""
+"요청이 에이전트가 허용하는 크기보다 큽니다(%(limit)s MB, TMA_MAX_BODY_MB)"
+
+msgid "The request is too large"
+msgstr "요청이 너무 큽니다"
+
+msgid "The request was cut off before it was complete. Try again."
+msgstr "요청이 완료되기 전에 끊겼습니다. 다시 시도하세요."
 
 #. Used in the browser
 msgid ""
 "The requests selected right now carry no TLS curve. Clear the filters to "
 "measure the whole window."
 msgstr ""
+"현재 선택된 요청에는 TLS 곡선이 없습니다. 전체 구간를 측정하려면 필터를 지우"
+"세요."
 
 #. Used in the browser
 msgid ""
@@ -12246,6 +12843,22 @@ msgstr ""
 "라우트 목록을 읽지 못했습니다. 이름, 아이콘, 실행 링크는 모두 이 호출에서 가"
 "져오므로 아무것도 표시할 수 없습니다. traefik-manager가 Traefik API와 구성 파"
 "일에 접근할 수 있는지 확인하세요."
+
+#, python-format
+msgid ""
+"The route was saved in %(saved)s, but the old one could not be removed from "
+"%(file)s. Remove it there by hand."
+msgstr ""
+"라우트를 %(saved)s 파일에 저장했지만 %(file)s 파일에서 이전 라우트를 제거하"
+"지 못했습니다. 해당 파일에서 직접 제거하세요."
+
+#, python-format
+msgid ""
+"The saved copy of the disabled route %(name)s in manager.yml cannot be used, "
+"so nothing was saved. Delete that route, or correct it in manager.yml"
+msgstr ""
+"manager.yml에 저장된 비활성화된 라우트 %(name)s의 사본을 사용할 수 없어 아무"
+"것도 저장하지 않았습니다. 해당 라우트를 삭제하거나 manager.yml에서 수정하세요"
 
 #. Used in the browser
 #, python-brace-format
@@ -12320,9 +12933,39 @@ msgstr ""
 "%(name)s 서비스가 어디에도 정의되어 있지 않습니다. 먼저 만들거나 이름을 수정"
 "하세요."
 
+msgid "The service could not be deleted. See the server log for details."
+msgstr "서비스를 삭제하지 못했습니다. 자세한 내용은 서버 로그를 확인하세요."
+
+msgid "The service could not be saved. See the server log for details."
+msgstr "서비스를 저장하지 못했습니다. 자세한 내용은 서버 로그를 확인하세요."
+
 msgid ""
 "The service that serves the error page. It must already exist in this config."
 msgstr "오류 페이지를 제공하는 서비스입니다. 이 구성에 이미 있어야 합니다."
+
+#. Used in the browser
+msgid "The settings cannot be read"
+msgstr "설정을 읽을 수 없습니다"
+
+#, python-format
+msgid ""
+"The static config cannot be read, so it is not known whether an entry point "
+"uses %(name)s. Routes of such an entry point stop working without it"
+msgstr ""
+"정적 구성을 읽을 수 없어 %(name)s 미들웨어를 사용하는 엔트리포인트가 있는지 "
+"알 수 없습니다. 그런 엔트리포인트의 라우트는 이 미들웨어가 없으면 작동을 멈춥"
+"니다"
+
+msgid ""
+"The static config of the agent changed or could not be read again, so "
+"nothing was saved"
+msgstr ""
+"에이전트의 정적 구성이 변경되었거나 다시 읽을 수 없어 아무것도 저장하지 않았"
+"습니다"
+
+#, python-format
+msgid "The value of %(field)s is not valid"
+msgstr "%(field)s 값이 유효하지 않습니다"
 
 #. Used in the browser
 #, python-brace-format
@@ -12375,14 +13018,6 @@ msgstr ""
 "이 경고는 시뮬레이션 모드에서 실행되었습니다. CrowdSec이 감지했지만 아무것도 "
 "적용하지 않았습니다"
 
-#. Used in the browser
-msgid ""
-"These are defined in other files, so saving changes them for every route "
-"that uses them. Cancel to save this route only."
-msgstr ""
-"이 항목은 다른 파일에 정의되어 있으므로 저장하면 이를 사용하는 모든 라우트에"
-"서 변경됩니다. 이 라우트만 저장하려면 취소하세요."
-
 msgid "These build the compose snippet, they are not sent to the agent."
 msgstr ""
 "이 값은 compose 스니펫을 만드는 데 사용되며 에이전트로 전송되지 않습니다."
@@ -12390,6 +13025,37 @@ msgstr ""
 #. Used in the browser
 msgid "These counts only cover the object lists that could be read."
 msgstr "이 수치는 읽을 수 있었던 객체 목록만 포함합니다."
+
+#, python-format
+msgid ""
+"These entry points use it in the static config: %(points)s. Remove it there "
+"first, or their routes stop working"
+msgstr ""
+"다음 엔트리포인트가 정적 구성에서 이 미들웨어를 사용합니다: %(points)s. 먼저 "
+"그곳에서 제거하지 않으면 해당 라우트가 작동을 멈춥니다"
+
+#, python-format
+msgid ""
+"These files were not restored from git commit %(sha)s, because Traefik "
+"Manager does not use them or they are empty: %(files)s"
+msgstr ""
+"다음 파일은 Traefik Manager에서 사용하지 않거나 비어 있어 git 커밋 %(sha)s에"
+"서 복원하지 않았습니다: %(files)s"
+
+#, python-format
+msgid ""
+"These files were not restored from git commit %(sha)s, because the agent "
+"does not have them or they are empty: %(files)s"
+msgstr ""
+"다음 파일은 에이전트에 없거나 비어 있어 git 커밋 %(sha)s에서 복원하지 않았습"
+"니다: %(files)s"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"These files were not restored, because the agent does not have them or they "
+"are empty: {files}"
+msgstr "다음 파일은 에이전트에 없거나 비어 있어 복원하지 않았습니다: {files}"
 
 #. Used in the browser
 #, python-brace-format
@@ -12414,6 +13080,7 @@ msgstr ""
 #, python-brace-format
 msgid "These lines carry no {tlscurve}. Traefik writes it from 3.8.3 on."
 msgstr ""
+"이 줄에는 {tlscurve} 값이 없습니다. Traefik은 3.8.3부터 이 값을 기록합니다."
 
 #. Used in the browser
 #, python-brace-format
@@ -12527,6 +13194,12 @@ msgstr ""
 "이 라우트는 외부 파일 프로바이더 구성에서 가져오며 여기서는 읽기 전용입니다. "
 "traefik-manager가 관리하는 라우트는 대신 라우트 탭에 표시됩니다."
 
+#, python-format
+msgid ""
+"These routes have no TLS profile of their own and use %(name)s: %(routes)s"
+msgstr ""
+"다음 라우트는 자체 TLS 프로필이 없어 %(name)s 프로필을 사용합니다: %(routes)s"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -12567,15 +13240,20 @@ msgid ""
 "Traefik shares a Docker network with it, or set the label %(label)s on the "
 "container instead."
 msgstr ""
+"이 IP는 컨테이너를 다시 생성하면 바뀝니다. Traefik과 이 컨테이너가 Docker 네"
+"트워크를 공유하면 컨테이너 이름을 사용하거나, 대신 컨테이너에 %(label)s 레이"
+"블을 설정하세요."
 
 #. Used in the browser
 msgid "This Traefik version needs a maximum TLS version too"
-msgstr ""
+msgstr "이 Traefik 버전에는 최대 TLS 버전도 필요합니다"
 
 msgid ""
 "This action cannot be confirmed with an API key on this server. Use the web "
 "interface."
 msgstr ""
+"이 서버에서는 API 키로 이 작업을 확인할 수 없습니다. 웹 인터페이스를 사용하세"
+"요."
 
 #, python-format
 msgid ""
@@ -12584,6 +13262,15 @@ msgid ""
 msgstr ""
 "이 에이전트는 자체 %(git_backup)s 환경 변수를 사용해 독립적으로 푸시할 수도 "
 "있습니다."
+
+#, python-format
+msgid ""
+"This agent has one config file, %(file)s, and does not say whether it can "
+"hold others, so nothing was saved. Choose %(file)s, or update the agent"
+msgstr ""
+"이 에이전트에는 구성 파일이 %(file)s 하나뿐이고 다른 파일을 둘 수 있는지 알"
+"려 주지 않으므로 아무것도 저장하지 않았습니다. %(file)s 파일을 선택하거나 에"
+"이전트를 업데이트하세요"
 
 #. Used in the browser
 msgid ""
@@ -12595,7 +13282,7 @@ msgstr ""
 
 #, python-format
 msgid "This agent manages only %(file)s, no other file can be used"
-msgstr ""
+msgstr "이 에이전트는 %(file)s 파일만 관리하며 다른 파일은 사용할 수 없습니다"
 
 #, python-format
 msgid ""
@@ -12641,6 +13328,9 @@ msgstr ""
 "야 합니다. 저장하기 전에 백업이 자동으로 생성됩니다. 신뢰하는 모든 범위는 클"
 "라이언트 IP를 위조할 수 있으므로 직접 관리하는 프록시만 추가하세요."
 
+msgid "This file is too large to be shown"
+msgstr "이 파일은 너무 커서 표시할 수 없습니다"
+
 msgid ""
 "This interface is publicly accessible. Enable Built-in Authentication or "
 "configure OIDC / SSO. API keys still work but do not protect the web UI."
@@ -12648,6 +13338,14 @@ msgstr ""
 "이 인터페이스는 공개적으로 접근할 수 있습니다. 기본 제공 인증을 활성화하거나 "
 "OIDC / SSO를 구성하세요. API 키는 계속 작동하지만 웹 UI를 보호하지는 않습니"
 "다."
+
+#, python-format
+msgid ""
+"This is a plugin, or a chain that uses one. If that plugin does the sign-in, "
+"these routes lose it: %(routes)s"
+msgstr ""
+"이 항목은 플러그인이거나 플러그인을 사용하는 체인입니다. 해당 플러그인이 로그"
+"인을 처리한다면 다음 라우트에서 로그인이 사라집니다: %(routes)s"
 
 msgid ""
 "This is the last step. The password protects the whole interface and is "
@@ -12667,6 +13365,14 @@ msgstr ""
 "이름 변경처럼 보이지만 원래 정의는 다른 파일에 있으므로 여기서 저장해도 해당 "
 "파일의 이름은 바뀌지 않습니다. 모든 곳에서 이름을 바꾸려면 취소하고 미들웨어 "
 "탭을 사용하세요."
+
+#, python-format
+msgid ""
+"This makes a copy named %(to)s and leaves %(from)s in %(file)s. Confirm it "
+"to save."
+msgstr ""
+"%(to)s 이름으로 사본을 만들고 %(from)s 항목은 %(file)s 파일에 그대로 둡니다. "
+"저장하려면 확인하세요."
 
 msgid "This page will reconnect automatically."
 msgstr "이 페이지는 자동으로 다시 연결됩니다."
@@ -12744,10 +13450,15 @@ msgstr ""
 "이 탭에는 conf.d 디렉터리의 나머지 파일처럼 파일 프로바이더가 불러오는 다른 "
 "파일의 라우트가 표시됩니다. 읽기 전용으로 표시됩니다."
 
+msgid "This text is too large or too deeply nested, so nothing was saved."
+msgstr "이 텍스트는 너무 크거나 중첩이 너무 깊어 아무것도 저장하지 않았습니다."
+
 msgid ""
 "This transport also has client certificates, CA files or SPIFFE set outside "
 "Traefik Manager. They are kept."
 msgstr ""
+"이 트랜스포트에는 Traefik Manager 외부에서 설정한 클라이언트 인증서, CA 파일 "
+"또는 SPIFFE도 있습니다. 이 항목은 그대로 유지됩니다."
 
 #. Used in the browser
 msgid ""
@@ -12770,7 +13481,7 @@ msgid "Timeout"
 msgstr "시간 제한"
 
 msgid "Timeouts"
-msgstr ""
+msgstr "시간 제한"
 
 #. Used in the browser
 #, python-brace-format
@@ -12805,7 +13516,7 @@ msgid "Too Many Requests"
 msgstr "요청이 너무 많음"
 
 msgid "Too many failed confirmations. Try again later."
-msgstr ""
+msgstr "확인에 너무 많이 실패했습니다. 나중에 다시 시도하세요."
 
 msgid "Too many failed sign-in attempts. Try again later."
 msgstr "로그인 시도에 너무 많이 실패했습니다. 나중에 다시 시도하세요."
@@ -12818,6 +13529,7 @@ msgstr "에이전트에 대한 요청이 너무 많습니다. 잠시 후 다시 
 
 msgid "Too many wrong agent API keys. Try again later."
 msgstr ""
+"잘못된 에이전트 API 키를 너무 많이 입력했습니다. 나중에 다시 시도하세요."
 
 msgid "Too many wrong codes. Enter your password again."
 msgstr "잘못된 코드를 너무 많이 입력했습니다. 비밀번호를 다시 입력하세요."
@@ -12838,7 +13550,7 @@ msgstr "상위"
 
 #. Used in the browser
 msgid "Top clients"
-msgstr ""
+msgstr "상위 클라이언트"
 
 msgid ""
 "Topology connection map (Entry Points - Routes - Middlewares - Services)"
@@ -12857,17 +13569,24 @@ msgid ""
 "Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
 "defaults. Adds cipherSuites via a named serversTransport."
 msgstr ""
+"Traefik 3.7+. TLS 1.0-1.2에만 적용됩니다. Traefik 기본값을 사용하려면 비워 두"
+"세요. 이름이 지정된 serversTransport를 통해 cipherSuites를 추가합니다."
 
 msgid ""
 "Traefik 3.7+. The TLS versions Traefik accepts from the backend. Adds "
 "minVersion and maxVersion via a named serversTransport."
 msgstr ""
+"Traefik 3.7+. Traefik이 백엔드에서 허용하는 TLS 버전입니다. 이름이 지정된 "
+"serversTransport를 통해 minVersion과 maxVersion을 추가합니다."
 
 msgid ""
 "Traefik 3.7+. The TLS versions Traefik accepts from the backend. Before "
 "Traefik 3.7.22, and on 3.8.0 and 3.8.1, set a maximum too. Adds minVersion "
 "and maxVersion via a named serversTransport."
 msgstr ""
+"Traefik 3.7+. Traefik이 백엔드에서 허용하는 TLS 버전입니다. Traefik 3.7.22 이"
+"전과 3.8.0 및 3.8.1에서는 최대 버전도 설정하세요. 이름이 지정된 "
+"serversTransport를 통해 minVersion과 maxVersion을 추가합니다."
 
 #. Used in the browser
 msgid ""
@@ -12875,29 +13594,41 @@ msgid ""
 "options are put in error instead of using the default TLS settings. "
 "Recommended."
 msgstr ""
+"Traefik 3.7.22+ 또는 3.8.2+. 서버 트랜스포트의 TLS 옵션이 잘못된 라우터는 기"
+"본 TLS 설정을 사용하는 대신 오류 상태가 됩니다. 권장합니다."
 
 #. Used in the browser
 msgid ""
 "Traefik 3.7.22+ or 3.8.2+. TLS settings for TCP backends with TLS on, when "
 "the service has no servers transport of its own."
 msgstr ""
+"Traefik 3.7.22+ 또는 3.8.2+. 서비스에 자체 서버 트랜스포트가 없을 때 TLS가 켜"
+"진 TCP 백엔드에 적용되는 TLS 설정입니다."
 
 #. Used in the browser
 msgid ""
 "Traefik 3.7.22+ or 3.8.2+. TLS settings for backends of HTTP services "
 "without their own servers transport."
 msgstr ""
+"Traefik 3.7.22+ 또는 3.8.2+. 자체 서버 트랜스포트가 없는 HTTP 서비스의 백엔드"
+"에 적용되는 TLS 설정입니다."
 
 msgid ""
 "Traefik 3.7.22+ or 3.8.2+. The key exchanges Traefik offers the backend, "
 "e.g. X25519MLKEM768. Adds curvePreferences via a named serversTransport."
 msgstr ""
+"Traefik 3.7.22+ 또는 3.8.2+. Traefik이 백엔드에 제안하는 키 교환입니다. 예: "
+"X25519MLKEM768. 이름이 지정된 serversTransport를 통해 curvePreferences를 추가"
+"합니다."
 
 msgid ""
 "Traefik 3.7.22+ or 3.8.2+. The key exchanges Traefik offers the backend, "
 "e.g. X25519MLKEM768. Leave empty to use Traefik defaults. Adds "
 "curvePreferences via a named serversTransport."
 msgstr ""
+"Traefik 3.7.22+ 또는 3.8.2+. Traefik이 백엔드에 제안하는 키 교환입니다. 예: "
+"X25519MLKEM768. Traefik 기본값을 사용하려면 비워 두세요. 이름이 지정된 "
+"serversTransport를 통해 curvePreferences를 추가합니다."
 
 msgid ""
 "Traefik 3.8+. Closes the connection to the backend when nothing is read or "
@@ -13007,6 +13738,25 @@ msgstr ""
 "일을 수정하거나 백업에서 복원할 때까지 초기 설정이 비활성화됩니다. 경로와 원"
 "인은 컨테이너 로그를 확인하세요."
 
+#, python-format
+msgid ""
+"Traefik Manager cannot read manager.yml, so nothing is shown or changed "
+"until the file is fixed or restored from a backup: %(reason)s"
+msgstr ""
+"Traefik Manager가 manager.yml을 읽을 수 없어 파일을 수정하거나 백업에서 복원"
+"할 때까지 아무것도 표시되거나 변경되지 않습니다: %(reason)s"
+
+msgid ""
+"Traefik Manager cannot write to its own config folder, so nothing was saved. "
+"Check the permissions of that folder"
+msgstr ""
+"Traefik Manager가 자체 구성 폴더에 쓸 수 없어 아무것도 저장하지 않았습니다. "
+"해당 폴더의 권한을 확인하세요"
+
+msgid "Traefik Manager could not finish this request right now. Try again"
+msgstr ""
+"Traefik Manager가 지금은 이 요청을 완료할 수 없었습니다. 다시 시도하세요"
+
 msgid "Traefik Manager documentation."
 msgstr "Traefik Manager 문서입니다."
 
@@ -13105,7 +13855,7 @@ msgstr "Traefik 대시보드 및 API"
 
 #. Used in the browser
 msgid "Traefik default"
-msgstr ""
+msgstr "Traefik 기본값"
 
 msgid ""
 "Traefik discovers routes from providers other than your dynamic config file "
@@ -13179,12 +13929,16 @@ msgid ""
 "Traefik opens a TLS connection to the backend. Adds tls via a named "
 "serversTransport."
 msgstr ""
+"Traefik이 백엔드에 TLS 연결을 엽니다. 이름이 지정된 serversTransport를 통해 "
+"tls를 추가합니다."
 
 #. Used in the browser
 msgid ""
 "Traefik picks the key exchanges. Traefik 3.8.1+ offers post-quantum ones by "
 "default."
 msgstr ""
+"Traefik이 키 교환을 선택합니다. Traefik 3.8.1+에서는 기본적으로 양자 내성 키 "
+"교환을 제안합니다."
 
 msgid "Traefik plugin page"
 msgstr "Traefik 플러그인 페이지"
@@ -13248,11 +14002,14 @@ msgid ""
 "The backend must expect it, or connections fail. Adds proxyProtocol via a "
 "named serversTransport."
 msgstr ""
+"Traefik이 PROXY 프로토콜 헤더로 클라이언트 주소를 백엔드에 보냅니다. 백엔드"
+"가 이 헤더를 받도록 설정되어 있지 않으면 연결이 실패합니다. 이름이 지정된 "
+"serversTransport를 통해 proxyProtocol을 추가합니다."
 
 #. Used in the browser
 #, python-brace-format
 msgid "Traefik sends traffic to {address}"
-msgstr ""
+msgstr "Traefik이 {address} 주소로 트래픽을 보냅니다"
 
 #. Used in the browser
 msgid "Traefik serves these itself. The dashboard, API and ping live here"
@@ -13286,11 +14043,13 @@ msgstr "Traefik 버전 배지입니다. 업데이트가 있으면 강조 표시�
 msgid ""
 "Traefik was restarted several times in a row. Try again in %(seconds)s s."
 msgstr ""
+"Traefik이 연달아 여러 번 다시 시작되었습니다. %(seconds)s s 후에 다시 시도하"
+"세요."
 
 #. Used in the browser
 #, python-brace-format
 msgid "Traefik {version}+"
-msgstr ""
+msgstr "Traefik {version}+"
 
 #. Used in the browser
 #, python-brace-format
@@ -13369,6 +14128,11 @@ msgstr "신뢰할 홉 깊이"
 msgid "Trusted hops"
 msgstr "신뢰할 홉"
 
+#. Used in the browser
+msgctxt "button"
+msgid "Try again"
+msgstr "다시 시도"
+
 msgctxt "heading"
 msgid "Two-factor"
 msgstr "2단계 인증"
@@ -13377,10 +14141,21 @@ msgid "Two-factor authentication"
 msgstr "2단계 인증"
 
 msgid ""
+"Two-factor authentication is on, but its secret cannot be read, so the code "
+"cannot be checked. Run the reset command again with --disable-otp to turn it "
+"off, or restore the secret encryption key."
+msgstr ""
+"2단계 인증이 켜져 있지만 비밀 값을 읽을 수 없어 코드를 확인할 수 없습니다. --"
+"disable-otp를 붙여 초기화 명령을 다시 실행하여 2단계 인증을 끄거나 비밀 값 암"
+"호화 키를 복원하세요."
+
+msgid ""
 "Two-factor authentication is on, but its secret cannot be read, so this "
 "action cannot be confirmed. Restore the secret encryption key, or set "
 "ADMIN_PASSWORD."
 msgstr ""
+"2단계 인증이 켜져 있지만 비밀 값을 읽을 수 없어 이 작업을 확인할 수 없습니"
+"다. 비밀 값 암호화 키를 복원하거나 ADMIN_PASSWORD를 설정하세요."
 
 msgid ""
 "Two-factor authentication is switched on for this account, but its secret "
@@ -13394,7 +14169,7 @@ msgstr ""
 "인하세요."
 
 msgid "Two-factor code"
-msgstr ""
+msgstr "2단계 인증 코드"
 
 #. Used in the browser
 msgctxt "label"
@@ -13413,7 +14188,7 @@ msgid "Type it again so a typo does not lock you out."
 msgstr "오타로 잠기지 않도록 다시 입력하세요."
 
 msgid "Type the full URL, or leave the masked one unchanged"
-msgstr ""
+msgstr "전체 URL을 입력하거나 가려진 URL을 그대로 두세요"
 
 msgid "UDP routers don't support rules. Traffic is routed by entry point only."
 msgstr ""
@@ -13444,7 +14219,7 @@ msgstr "법적인 이유로 사용할 수 없음"
 
 #. Used in the browser
 msgid "Unban"
-msgstr ""
+msgstr "차단 해제"
 
 #. Used in the browser
 msgid "Unban, delete this decision"
@@ -13468,7 +14243,7 @@ msgstr "알 수 없는 RESTART_METHOD: %(method)s"
 
 #, python-format
 msgid "Unknown client auth type: %(value)s"
-msgstr ""
+msgstr "알 수 없는 클라이언트 인증 유형: %(value)s"
 
 msgid "Unknown language"
 msgstr "알 수 없는 언어"
@@ -13482,7 +14257,7 @@ msgstr "알 수 없는 서버"
 
 #, python-format
 msgid "Unknown value for %(field)s: %(value)s"
-msgstr ""
+msgstr "%(field)s의 알 수 없는 값: %(value)s"
 
 #. Used in the browser
 msgid ""
@@ -13613,7 +14388,7 @@ msgid "Use a service"
 msgstr "서비스 사용"
 
 msgid "Use another port"
-msgstr ""
+msgstr "다른 포트 사용"
 
 #. Used in the browser
 #, python-brace-format
@@ -13721,10 +14496,10 @@ msgid "Version"
 msgstr "버전"
 
 msgid "Version 1"
-msgstr ""
+msgstr "버전 1"
 
 msgid "Version 2"
-msgstr ""
+msgstr "버전 2"
 
 #. Used in the browser
 msgid "View Details"
@@ -13769,6 +14544,8 @@ msgid ""
 "WASM plugin mounts follow symbolic links and give the plugin access to the "
 "host filesystem"
 msgstr ""
+"WASM 플러그인 마운트가 심볼릭 링크를 따라가 플러그인이 호스트 파일 시스템에 "
+"접근할 수 있습니다"
 
 #. Used in the browser
 msgid "Warning"
@@ -13919,6 +14696,8 @@ msgid ""
 "Whole numbers from 1 to 50000, all different, sorted on save. The "
 "%(log_line_steps)s env var sets the starting values."
 msgstr ""
+"1에서 50000 사이의 서로 다른 정수이며 저장할 때 정렬됩니다. 초기값은 "
+"%(log_line_steps)s 환경 변수로 설정합니다."
 
 #. Used in the browser
 #, python-brace-format
@@ -13937,6 +14716,20 @@ msgid ""
 msgstr ""
 "mTLS를 사용하면 인증서 경로는 %(inside_the_agent)s 기준으로 해석되므로 그곳에"
 "도 마운트하세요. 클라이언트 인증서가 API 키와 머신 로그인을 대신합니다."
+
+#, python-format
+msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
+msgstr ""
+"이 미들웨어가 없으면 다음 라우트에서 로그인 또는 허용 목록이 사라집니다: "
+"%(routes)s"
+
+msgid "Without it, these routes no longer ask for a client certificate"
+msgstr ""
+"이 프로필이 없으면 해당 라우트가 더 이상 클라이언트 인증서를 요구하지 않습니"
+"다"
+
+msgid "Without it, these routes use the TLS defaults of Traefik"
+msgstr "이 프로필이 없으면 해당 라우트가 Traefik의 TLS 기본값을 사용합니다"
 
 msgctxt "button"
 msgid "Wizard"
@@ -14027,6 +14820,13 @@ msgid ""
 msgstr ""
 "비밀번호가 초기화되었습니다. 다시 접속하려면 새 비밀번호를 설정하세요. 구성"
 "의 다른 부분은 변경되지 않았습니다."
+
+msgid ""
+"Your provider did not ask you to sign in again, so this sign-in confirms "
+"nothing. Sign out at the provider, then sign in again."
+msgstr ""
+"프로바이더가 다시 로그인하도록 요청하지 않았으므로 이번 로그인으로는 아무것"
+"도 확인되지 않습니다. 프로바이더에서 로그아웃한 후 다시 로그인하세요."
 
 msgid "Your sign-in expired. Enter your password again."
 msgstr "로그인이 만료되었습니다. 비밀번호를 다시 입력하세요."
@@ -14170,9 +14970,6 @@ msgctxt "label"
 msgid "agent"
 msgstr "에이전트"
 
-msgid "agent rejected the middleware file write"
-msgstr "에이전트가 미들웨어 파일 쓰기를 거부했습니다"
-
 #. Used in the browser
 msgctxt "label"
 msgid "alert"
@@ -14234,12 +15031,12 @@ msgstr "모두 {b} 및 {b2} 이내"
 
 #. Used in the browser
 msgid "all post-quantum"
-msgstr ""
+msgstr "모두 양자 내성"
 
 #. Used in the browser
 msgctxt "label"
 msgid "all post-quantum"
-msgstr ""
+msgstr "모두 양자 내성"
 
 #. Used in the browser
 msgid "all served"
@@ -14412,10 +15209,10 @@ msgstr "block"
 
 #. Used in the browser
 msgid "blocked"
-msgstr ""
+msgstr "차단됨"
 
 msgid "blocked by CrowdSec"
-msgstr ""
+msgstr "CrowdSec이 차단함"
 
 #. Used in the browser
 msgid "bouncer key"
@@ -14497,7 +15294,7 @@ msgstr "{floor}m 전 확인함"
 #. Used in the browser
 msgctxt "label"
 msgid "classic"
-msgstr ""
+msgstr "클래식"
 
 #. Used in the browser
 msgid "clean"
@@ -14534,7 +15331,7 @@ msgstr "클라이언트 키, 예: /certs/tma-client.key"
 
 #. Used in the browser
 msgid "clients"
-msgstr ""
+msgstr "클라이언트"
 
 #. Used in the browser
 msgctxt "label"
@@ -14655,7 +15452,7 @@ msgid "dial (30s)"
 msgstr "연결 (30s)"
 
 msgid "dial, e.g. 30s"
-msgstr ""
+msgstr "연결, 예: 30s"
 
 #, python-format
 msgid "digest must be one of: %(channel_digests)s"
@@ -14782,7 +15579,7 @@ msgstr "오류만"
 
 #. Used in the browser
 msgid "errors"
-msgstr ""
+msgstr "오류"
 
 #. Used in the browser
 msgid "etcd KV"
@@ -14933,7 +15730,7 @@ msgstr ""
 "하는 터널을 만들 수 있습니다"
 
 msgid "has values"
-msgstr ""
+msgstr "값 있음"
 
 #. Used in the browser
 msgid "health check"
@@ -14962,7 +15759,7 @@ msgid "http provider"
 msgstr "http 프로바이더"
 
 msgid "id is required"
-msgstr ""
+msgstr "id는 필수입니다"
 
 #. Used in the browser
 msgctxt "label"
@@ -15025,11 +15822,23 @@ msgctxt "label"
 msgid "internal"
 msgstr "내부"
 
-msgid "invalid middleware file name"
-msgstr "잘못된 미들웨어 파일 이름"
+msgid "it cannot be read"
+msgstr "읽을 수 없습니다"
+
+msgid "it cannot be removed"
+msgstr "제거할 수 없습니다"
+
+msgid "it is a link that cannot be removed"
+msgstr "제거할 수 없는 링크입니다"
 
 msgid "it is not a map of sections"
-msgstr ""
+msgstr "섹션 매핑이 아닙니다"
+
+msgid "it is not a normal file"
+msgstr "일반 파일이 아닙니다"
+
+msgid "its folder cannot be made"
+msgstr "해당 폴더를 만들 수 없습니다"
 
 #. Used in the browser
 msgid "json access log"
@@ -15045,7 +15854,7 @@ msgid "k8s/{providerLabel}"
 msgstr "k8s/{providerLabel}"
 
 msgid "keep-alive, e.g. 15s"
-msgstr ""
+msgstr "keep-alive, 예: 15s"
 
 #, python-format
 msgid "kind must be one of: %(channel_kinds)s"
@@ -15066,7 +15875,7 @@ msgstr[0] "최근 {n}줄"
 #. Used in the browser
 #, python-brace-format
 msgid "last {n} log lines"
-msgstr ""
+msgstr "최근 로그 {n}줄"
 
 #. Used in the browser
 msgctxt "label"
@@ -15137,7 +15946,7 @@ msgstr "로컬 플러그인, 디스크에서 불러옴"
 #. Used in the browser
 msgctxt "label"
 msgid "log lines"
-msgstr ""
+msgstr "로그 줄 수"
 
 #. Used in the browser
 #, python-brace-format
@@ -15210,11 +16019,7 @@ msgid "metrics {provider}"
 msgstr "metrics {provider}"
 
 msgid "middleware"
-msgstr ""
-
-#, python-format
-msgid "middleware file not allowed: %(file)s"
-msgstr "허용되지 않는 미들웨어 파일: %(file)s"
+msgstr "미들웨어"
 
 #. Used in the browser
 msgctxt "label"
@@ -15228,7 +16033,7 @@ msgstr "Traefik API에서 미들웨어를 읽지 못했습니다"
 #. Used in the browser
 #, python-brace-format
 msgid "min {min}, max {max}"
-msgstr ""
+msgstr "최소 {min}, 최대 {max}"
 
 #, python-format
 msgid "min_severity must be one of: %(channel_severities)s"
@@ -15734,7 +16539,7 @@ msgstr "이전"
 
 #. Used in the browser
 msgid "on"
-msgstr ""
+msgstr "켜짐"
 
 #. Used in the browser
 msgctxt "label"
@@ -15863,7 +16668,7 @@ msgstr "플러그인"
 
 #. Used in the browser
 msgid "post-quantum"
-msgstr ""
+msgstr "양자 내성"
 
 #. Used in the browser
 msgid "private"
@@ -15996,14 +16801,14 @@ msgid "reported by"
 msgstr "보고자"
 
 msgid "req/s"
-msgstr ""
+msgstr "요청/s"
 
 msgid "request"
-msgstr ""
+msgstr "요청"
 
 #. Used in the browser
 msgid "requests"
-msgstr ""
+msgstr "요청"
 
 #. Used in the browser
 msgid "reset all filters"
@@ -16147,7 +16952,7 @@ msgid "selfh.st slug"
 msgstr "selfh.st 슬러그"
 
 msgid "server error"
-msgstr ""
+msgstr "서버 오류"
 
 #. Used in the browser
 msgid "service"
@@ -16169,7 +16974,7 @@ msgstr "설정"
 
 #. Used in the browser
 msgid "share of TLS requests with a post-quantum key exchange"
-msgstr ""
+msgstr "양자 내성 키 교환을 사용한 TLS 요청의 비율"
 
 #. Used in the browser
 msgctxt "button"
@@ -16235,10 +17040,10 @@ msgstr "sticky"
 
 #. Used in the browser
 msgid "stopped"
-msgstr ""
+msgstr "중지됨"
 
 msgid "stopped by a middleware"
-msgstr ""
+msgstr "미들웨어가 중지함"
 
 msgctxt "agent event"
 msgid "storage"
@@ -16279,7 +17084,7 @@ msgid "target_user, the SSH counterpart of target_uri"
 msgstr "target_user, target_uri에 해당하는 SSH 항목"
 
 msgid "termination, e.g. 100ms"
-msgstr ""
+msgstr "종료, 예: 100ms"
 
 #. Used in the browser
 msgid ""
@@ -16296,6 +17101,8 @@ msgid ""
 "the Docker socket proxy refused the restart, set ALLOW_RESTARTS=1 and POST=1 "
 "on it"
 msgstr ""
+"Docker 소켓 프록시가 다시 시작을 거부했습니다. 프록시에 ALLOW_RESTARTS=1 및 "
+"POST=1을 설정하세요"
 
 #. Used in the browser
 msgid "the access log carries no user agent"
@@ -16311,7 +17118,13 @@ msgstr ""
 
 #, python-format
 msgid "the agent answered HTTP %(status)s"
-msgstr ""
+msgstr "에이전트가 HTTP %(status)s 응답을 보냈습니다"
+
+msgid "the answer is not the expected JSON"
+msgstr "응답이 예상한 JSON이 아닙니다"
+
+msgid "the answer is not valid JSON"
+msgstr "응답이 유효한 JSON이 아닙니다"
 
 #. Used in the browser
 msgid "the decision scenario is not the same question"
@@ -16323,10 +17136,16 @@ msgid ""
 "right now"
 msgstr "조치를 읽지 못해 지금은 이 소스의 차단 상태를 알 수 없습니다"
 
+msgid "the file or the backup folder cannot be written"
+msgstr "파일 또는 백업 폴더에 쓸 수 없습니다"
+
 #. Used in the browser
 #, python-brace-format
 msgid "the link override is not an http or https URL. {fix_it_in}"
 msgstr "링크 재정의가 http 또는 https URL이 아닙니다. {fix_it_in}"
+
+msgid "the password is too long"
+msgstr "비밀번호가 너무 깁니다"
 
 #. Used in the browser
 msgid "the remote host"
@@ -16344,7 +17163,7 @@ msgstr "정적 구성을 읽을 수 없어 리졸버를 확인할 수 없습니�
 
 msgctxt "check failure"
 msgid "the username, password or key has characters that cannot be sent"
-msgstr ""
+msgstr "사용자 이름, 비밀번호 또는 키에 전송할 수 없는 문자가 있습니다"
 
 #. Used in the browser
 msgid "this access log format carries no duration"
@@ -16370,9 +17189,6 @@ msgstr "이 에이전트는 {ip}만 보고합니다"
 msgid "this alert carries no meta[]. cscli and blocklist alerts never do"
 msgstr ""
 "이 경고에는 meta[]가 없습니다. cscli 및 차단 목록 경고에는 항상 없습니다"
-
-msgid "this certificate names no domain"
-msgstr "이 인증서에는 도메인이 없습니다"
 
 #. Used in the browser
 msgid "this server"
@@ -17837,6 +18653,8 @@ msgid "{n} TLS request used a classic key exchange. Click to filter to them."
 msgid_plural ""
 "{n} TLS requests used a classic key exchange. Click to filter to them."
 msgstr[0] ""
+"TLS 요청 {n}개가 클래식 키 교환을 사용했습니다. 클릭하면 해당 요청으로 필터링"
+"합니다."
 
 #. Used in the browser
 #, python-brace-format
@@ -17844,6 +18662,8 @@ msgid "{n} TLS request used a classic key exchange. Click to see them in Logs."
 msgid_plural ""
 "{n} TLS requests used a classic key exchange. Click to see them in Logs."
 msgstr[0] ""
+"TLS 요청 {n}개가 클래식 키 교환을 사용했습니다. 클릭하면 로그에서 볼 수 있습"
+"니다."
 
 #. Used in the browser
 #, python-brace-format
@@ -17939,7 +18759,7 @@ msgstr[0] "암호 스위트 {n}개"
 #, python-brace-format
 msgid "{n} classic"
 msgid_plural "{n} classic"
-msgstr[0] ""
+msgstr[0] "클래식 {n}개"
 
 #. Used in the browser
 #, python-brace-format
@@ -18483,23 +19303,23 @@ msgstr[0] "TLS 없이 도착한 요청 {plain}개"
 #, python-brace-format
 msgid "{pq} of {n} TLS request used a post-quantum key exchange"
 msgid_plural "{pq} of {n} TLS requests used a post-quantum key exchange"
-msgstr[0] ""
+msgstr[0] "TLS 요청 {n}개 중 {pq}개가 양자 내성 키 교환을 사용했습니다"
 
 #. Used in the browser
 #, python-brace-format
 msgid "{pq} of {tls} TLS requests"
-msgstr ""
+msgstr "TLS 요청 {tls}개 중 {pq}개"
 
 #. Used in the browser
 #, python-brace-format
 msgid "{pq} of {tls} TLS requests used a post-quantum key exchange"
-msgstr ""
+msgstr "TLS 요청 {tls}개 중 {pq}개가 양자 내성 키 교환을 사용했습니다"
 
 #. Used in the browser
 #, python-brace-format
 msgctxt "route map node"
 msgid "{proto} router"
-msgstr ""
+msgstr "{proto} 라우터"
 
 #. Used in the browser
 #, python-brace-format
@@ -18709,7 +19529,7 @@ msgstr "{start}부터 {end}까지"
 #. Used in the browser
 #, python-brace-format
 msgid "{status} banned"
-msgstr ""
+msgstr "{status} 차단됨"
 
 #. Used in the browser
 #, python-brace-format

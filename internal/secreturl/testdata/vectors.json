@@ -1,0 +1,5495 @@
+{
+ "mask_credentials": [
+  {
+   "in": "",
+   "out": ""
+  },
+  {
+   "in": null,
+   "out": ""
+  },
+  {
+   "in": 5,
+   "out": "5"
+  },
+  {
+   "in": true,
+   "out": "True"
+  },
+  {
+   "in": "http://traefik:8080",
+   "out": "http://traefik:8080"
+  },
+  {
+   "in": "http://u:p@traefik:8080",
+   "out": "http://***@traefik:8080"
+  },
+  {
+   "in": "https://TOKEN@github.com/o/r.git",
+   "out": "https://***@github.com/o/r.git"
+  },
+  {
+   "in": "ssh://git@git.test/r.git",
+   "out": "ssh://git@git.test/r.git"
+  },
+  {
+   "in": "SSH://git@git.test/r.git",
+   "out": "SSH://git@git.test/r.git"
+  },
+  {
+   "in": "git://git@git.test/r.git",
+   "out": "git://git@git.test/r.git"
+  },
+  {
+   "in": "ssh://git:pw@git.test/r.git",
+   "out": "ssh://***@git.test/r.git"
+  },
+  {
+   "in": "git@git.test:o/r.git",
+   "out": "git@git.test:o/r.git"
+  },
+  {
+   "in": "https://[::1/x",
+   "out": "***"
+  },
+  {
+   "in": "http://u:p@h?q=1#f",
+   "out": "http://***@h?q=1#f"
+  },
+  {
+   "in": "HTTPS://U:P@Hook.Example:8443/p?q#f",
+   "out": "https://***@Hook.Example:8443/p?q#f"
+  },
+  {
+   "in": "http://a@b@c/x",
+   "out": "http://***@c/x"
+  },
+  {
+   "in": "nohost",
+   "out": "nohost"
+  },
+  {
+   "in": "http:x?q",
+   "out": "http:x?q"
+  },
+  {
+   "in": "x://u:p@h",
+   "out": "x://***@h"
+  },
+  {
+   "in": "http://u:p@",
+   "out": "http://***@"
+  },
+  {
+   "in": " http://u:p@h ",
+   "out": "http://***@h "
+  },
+  {
+   "in": "http://u:p@h/İ",
+   "out": "http://***@h/İ"
+  },
+  {
+   "in": "https://u:p@[::1]:8443/x",
+   "out": "https://***@[::1]:8443/x"
+  },
+  {
+   "in": "http://u:p@h;params/x",
+   "out": "http://***@h;params/x"
+  },
+  {
+   "in": "//u:p@h/x",
+   "out": "//***@h/x"
+  },
+  {
+   "in": "svn://u:p@h",
+   "out": "svn://***@h"
+  },
+  {
+   "in": "mailto:u@h",
+   "out": "mailto:u@h"
+  },
+  {
+   "in": "u:p@traefik:8080",
+   "out": "u:p@traefik:8080"
+  },
+  {
+   "in": "u:p@traefik:8080/api?x=1#y",
+   "out": "u:p@traefik:8080/api?x=1#y"
+  },
+  {
+   "in": " u:p@h ",
+   "out": " u:p@h "
+  },
+  {
+   "in": "u:p@h",
+   "out": "u:p@h"
+  },
+  {
+   "in": "TOKEN@github.com/o/r.git",
+   "out": "TOKEN@github.com/o/r.git"
+  },
+  {
+   "in": "TOKEN@h:8080",
+   "out": "TOKEN@h:8080"
+  },
+  {
+   "in": "git@git.test:22/r",
+   "out": "git@git.test:22/r"
+  },
+  {
+   "in": "git:pw@git.test:o/r.git",
+   "out": "git:pw@git.test:o/r.git"
+  },
+  {
+   "in": "u:p/a@b@h",
+   "out": "u:p/a@b@h"
+  },
+  {
+   "in": "http:/u:p@h",
+   "out": "http:/u:p@h"
+  },
+  {
+   "in": "http:u:p@h",
+   "out": "http:u:p@h"
+  },
+  {
+   "in": "http:///u:p@h",
+   "out": "http:///u:p@h"
+  },
+  {
+   "in": "u:p@[::1]:8080",
+   "out": "u:p@[::1]:8080"
+  },
+  {
+   "in": "u:p@http://h",
+   "out": "u:p@http://h"
+  },
+  {
+   "in": "@h",
+   "out": "@h"
+  },
+  {
+   "in": "u@",
+   "out": "u@"
+  },
+  {
+   "in": "h:8080/a@b",
+   "out": "h:8080/a@b"
+  },
+  {
+   "in": "ü:p@h",
+   "out": "ü:p@h"
+  },
+  {
+   "in": "ü@h:x",
+   "out": "ü@h:x"
+  },
+  {
+   "in": "git@h:",
+   "out": "git@h:"
+  },
+  {
+   "in": "a b@h:x",
+   "out": "a b@h:x"
+  },
+  {
+   "in": "u:p@h\n",
+   "out": "u:p@h\n"
+  },
+  {
+   "in": "traefik:8080",
+   "out": "traefik:8080"
+  },
+  {
+   "in": "h/path",
+   "out": "h/path"
+  },
+  {
+   "in": "[::1/u:p@x",
+   "out": "[::1/u:p@x"
+  },
+  {
+   "in": "http://u:p/w@h:80/x",
+   "out": "http://u:p/w@h:80/x"
+  },
+  {
+   "in": "http://u:p/w@x@h",
+   "out": "http://u:p/w@x@h"
+  },
+  {
+   "in": "http://u:/w@h",
+   "out": "http://u:/w@h"
+  },
+  {
+   "in": "http://u:p?w@h",
+   "out": "http://u:p?w@h"
+  },
+  {
+   "in": "http://u:p#w@h",
+   "out": "http://u:p#w@h"
+  },
+  {
+   "in": "http://a@u:p/w@h",
+   "out": "http://***@u:p/w@h"
+  },
+  {
+   "in": "http://a:b@u:p/w@h/c@d",
+   "out": "http://***@u:p/w@h/c@d"
+  },
+  {
+   "in": "ssh://git:p/w@h/r.git",
+   "out": "ssh://git:p/w@h/r.git"
+  },
+  {
+   "in": "ssh://git@h:p/r@v",
+   "out": "ssh://git@h:p/r@v"
+  },
+  {
+   "in": "//u:p/w@h",
+   "out": "//u:p/w@h"
+  },
+  {
+   "in": "HTTPS://u:p/w@H/X",
+   "out": "HTTPS://u:p/w@H/X"
+  },
+  {
+   "in": "http://u:99999/w@h",
+   "out": "http://u:99999/w@h"
+  },
+  {
+   "in": "http://u:65535/w@h",
+   "out": "http://u:65535/w@h"
+  },
+  {
+   "in": "http://u:080/w@h",
+   "out": "http://u:080/w@h"
+  },
+  {
+   "in": "http://u:000080/w@h",
+   "out": "http://u:000080/w@h"
+  },
+  {
+   "in": "http://u:+1/w@h",
+   "out": "http://u:+1/w@h"
+  },
+  {
+   "in": "http://u:١/w@h",
+   "out": "http://u:١/w@h"
+  },
+  {
+   "in": "http://h:8080/a@b",
+   "out": "http://h:8080/a@b"
+  },
+  {
+   "in": "http://[::1]:80/a@b",
+   "out": "http://[::1]:80/a@b"
+  },
+  {
+   "in": "http://[::1]:p/a@b",
+   "out": "http://[::1]:p/a@b"
+  },
+  {
+   "in": "http://[::1]/a@b",
+   "out": "http://[::1]/a@b"
+  },
+  {
+   "in": "http://h/@o/r",
+   "out": "http://h/@o/r"
+  },
+  {
+   "in": "http://u:p/w",
+   "out": "http://u:p/w"
+  },
+  {
+   "in": "ht\ntp:/\n/u:p/w@h",
+   "out": "ht\ntp:/\n/u:p/w@h"
+  },
+  {
+   "in": "http://u:p/w@h\n",
+   "out": "http://u:p/w@h\n"
+  },
+  {
+   "in": "http://:p/w@h",
+   "out": "http://:p/w@h"
+  },
+  {
+   "in": "http://u::/w@h",
+   "out": "http://u::/w@h"
+  },
+  {
+   "in": "http://u:p/w@",
+   "out": "http://u:p/w@"
+  }
+ ],
+ "mask_channel": [
+  {
+   "kind": "discord",
+   "url": "",
+   "out": ""
+  },
+  {
+   "kind": "discord",
+   "url": null,
+   "out": null
+  },
+  {
+   "kind": "discord",
+   "url": 5,
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": true,
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://traefik:8080",
+   "out": "http://traefik:8080/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://u:p@traefik:8080",
+   "out": "http://traefik:8080/***"
+  },
+  {
+   "kind": "discord",
+   "url": "https://TOKEN@github.com/o/r.git",
+   "out": "https://github.com/***"
+  },
+  {
+   "kind": "discord",
+   "url": "ssh://git@git.test/r.git",
+   "out": "ssh://git.test/***"
+  },
+  {
+   "kind": "discord",
+   "url": "SSH://git@git.test/r.git",
+   "out": "ssh://git.test/***"
+  },
+  {
+   "kind": "discord",
+   "url": "git://git@git.test/r.git",
+   "out": "git://git.test/***"
+  },
+  {
+   "kind": "discord",
+   "url": "ssh://git:pw@git.test/r.git",
+   "out": "ssh://git.test/***"
+  },
+  {
+   "kind": "discord",
+   "url": "git@git.test:o/r.git",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "https://[::1/x",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://u:p@h?q=1#f",
+   "out": "http://h/***"
+  },
+  {
+   "kind": "discord",
+   "url": "HTTPS://U:P@Hook.Example:8443/p?q#f",
+   "out": "https://Hook.Example:8443/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://a@b@c/x",
+   "out": "http://c/***"
+  },
+  {
+   "kind": "discord",
+   "url": "nohost",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "http:x?q",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "x://u:p@h",
+   "out": "x://h/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://u:p@",
+   "out": "http:///***"
+  },
+  {
+   "kind": "discord",
+   "url": " http://u:p@h ",
+   "out": "http://h /***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://u:p@h/İ",
+   "out": "http://h/***"
+  },
+  {
+   "kind": "discord",
+   "url": "https://u:p@[::1]:8443/x",
+   "out": "https://[::1]:8443/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://u:p@h;params/x",
+   "out": "http://h;params/***"
+  },
+  {
+   "kind": "discord",
+   "url": "//u:p@h/x",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "svn://u:p@h",
+   "out": "svn://h/***"
+  },
+  {
+   "kind": "discord",
+   "url": "mailto:u@h",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "u:p@traefik:8080",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "u:p@traefik:8080/api?x=1#y",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": " u:p@h ",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "u:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "TOKEN@github.com/o/r.git",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "TOKEN@h:8080",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "git@git.test:22/r",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "git:pw@git.test:o/r.git",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "u:p/a@b@h",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "http:/u:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "http:u:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "http:///u:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "u:p@[::1]:8080",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "u:p@http://h",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "@h",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "u@",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "h:8080/a@b",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "ü:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "ü@h:x",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "git@h:",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "a b@h:x",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "u:p@h\n",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "traefik:8080",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "h/path",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "[::1/u:p@x",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://u:p/w@h:80/x",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://u:p/w@x@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://u:/w@h",
+   "out": "http://u:/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://u:p?w@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://u:p#w@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://a@u:p/w@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://a:b@u:p/w@h/c@d",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "discord",
+   "url": "ssh://git:p/w@h/r.git",
+   "out": "ssh://git:p/***"
+  },
+  {
+   "kind": "discord",
+   "url": "ssh://git@h:p/r@v",
+   "out": "ssh://h:p/***"
+  },
+  {
+   "kind": "discord",
+   "url": "//u:p/w@h",
+   "out": "***"
+  },
+  {
+   "kind": "discord",
+   "url": "HTTPS://u:p/w@H/X",
+   "out": "https://u:p/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://u:99999/w@h",
+   "out": "http://u:99999/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://u:65535/w@h",
+   "out": "http://u:65535/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://u:080/w@h",
+   "out": "http://u:080/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://u:000080/w@h",
+   "out": "http://u:000080/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://u:+1/w@h",
+   "out": "http://u:+1/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://u:١/w@h",
+   "out": "http://u:١/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://h:8080/a@b",
+   "out": "http://h:8080/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://[::1]:80/a@b",
+   "out": "http://[::1]:80/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://[::1]:p/a@b",
+   "out": "http://[::1]:p/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://[::1]/a@b",
+   "out": "http://[::1]/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://h/@o/r",
+   "out": "http://h/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://u:p/w",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "discord",
+   "url": "ht\ntp:/\n/u:p/w@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://u:p/w@h\n",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://:p/w@h",
+   "out": "http://:p/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://u::/w@h",
+   "out": "http://u::/***"
+  },
+  {
+   "kind": "discord",
+   "url": "http://u:p/w@",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "slack",
+   "url": "",
+   "out": ""
+  },
+  {
+   "kind": "slack",
+   "url": null,
+   "out": null
+  },
+  {
+   "kind": "slack",
+   "url": 5,
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": true,
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://traefik:8080",
+   "out": "http://traefik:8080/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://u:p@traefik:8080",
+   "out": "http://traefik:8080/***"
+  },
+  {
+   "kind": "slack",
+   "url": "https://TOKEN@github.com/o/r.git",
+   "out": "https://github.com/***"
+  },
+  {
+   "kind": "slack",
+   "url": "ssh://git@git.test/r.git",
+   "out": "ssh://git.test/***"
+  },
+  {
+   "kind": "slack",
+   "url": "SSH://git@git.test/r.git",
+   "out": "ssh://git.test/***"
+  },
+  {
+   "kind": "slack",
+   "url": "git://git@git.test/r.git",
+   "out": "git://git.test/***"
+  },
+  {
+   "kind": "slack",
+   "url": "ssh://git:pw@git.test/r.git",
+   "out": "ssh://git.test/***"
+  },
+  {
+   "kind": "slack",
+   "url": "git@git.test:o/r.git",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "https://[::1/x",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://u:p@h?q=1#f",
+   "out": "http://h/***"
+  },
+  {
+   "kind": "slack",
+   "url": "HTTPS://U:P@Hook.Example:8443/p?q#f",
+   "out": "https://Hook.Example:8443/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://a@b@c/x",
+   "out": "http://c/***"
+  },
+  {
+   "kind": "slack",
+   "url": "nohost",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "http:x?q",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "x://u:p@h",
+   "out": "x://h/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://u:p@",
+   "out": "http:///***"
+  },
+  {
+   "kind": "slack",
+   "url": " http://u:p@h ",
+   "out": "http://h /***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://u:p@h/İ",
+   "out": "http://h/***"
+  },
+  {
+   "kind": "slack",
+   "url": "https://u:p@[::1]:8443/x",
+   "out": "https://[::1]:8443/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://u:p@h;params/x",
+   "out": "http://h;params/***"
+  },
+  {
+   "kind": "slack",
+   "url": "//u:p@h/x",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "svn://u:p@h",
+   "out": "svn://h/***"
+  },
+  {
+   "kind": "slack",
+   "url": "mailto:u@h",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "u:p@traefik:8080",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "u:p@traefik:8080/api?x=1#y",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": " u:p@h ",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "u:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "TOKEN@github.com/o/r.git",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "TOKEN@h:8080",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "git@git.test:22/r",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "git:pw@git.test:o/r.git",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "u:p/a@b@h",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "http:/u:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "http:u:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "http:///u:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "u:p@[::1]:8080",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "u:p@http://h",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "@h",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "u@",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "h:8080/a@b",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "ü:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "ü@h:x",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "git@h:",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "a b@h:x",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "u:p@h\n",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "traefik:8080",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "h/path",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "[::1/u:p@x",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://u:p/w@h:80/x",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://u:p/w@x@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://u:/w@h",
+   "out": "http://u:/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://u:p?w@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://u:p#w@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://a@u:p/w@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://a:b@u:p/w@h/c@d",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "slack",
+   "url": "ssh://git:p/w@h/r.git",
+   "out": "ssh://git:p/***"
+  },
+  {
+   "kind": "slack",
+   "url": "ssh://git@h:p/r@v",
+   "out": "ssh://h:p/***"
+  },
+  {
+   "kind": "slack",
+   "url": "//u:p/w@h",
+   "out": "***"
+  },
+  {
+   "kind": "slack",
+   "url": "HTTPS://u:p/w@H/X",
+   "out": "https://u:p/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://u:99999/w@h",
+   "out": "http://u:99999/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://u:65535/w@h",
+   "out": "http://u:65535/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://u:080/w@h",
+   "out": "http://u:080/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://u:000080/w@h",
+   "out": "http://u:000080/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://u:+1/w@h",
+   "out": "http://u:+1/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://u:١/w@h",
+   "out": "http://u:١/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://h:8080/a@b",
+   "out": "http://h:8080/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://[::1]:80/a@b",
+   "out": "http://[::1]:80/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://[::1]:p/a@b",
+   "out": "http://[::1]:p/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://[::1]/a@b",
+   "out": "http://[::1]/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://h/@o/r",
+   "out": "http://h/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://u:p/w",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "slack",
+   "url": "ht\ntp:/\n/u:p/w@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://u:p/w@h\n",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://:p/w@h",
+   "out": "http://:p/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://u::/w@h",
+   "out": "http://u::/***"
+  },
+  {
+   "kind": "slack",
+   "url": "http://u:p/w@",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "",
+   "out": ""
+  },
+  {
+   "kind": "ntfy",
+   "url": null,
+   "out": null
+  },
+  {
+   "kind": "ntfy",
+   "url": 5,
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": true,
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://traefik:8080",
+   "out": "http://traefik:8080/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://u:p@traefik:8080",
+   "out": "http://traefik:8080/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "https://TOKEN@github.com/o/r.git",
+   "out": "https://github.com/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "ssh://git@git.test/r.git",
+   "out": "ssh://git.test/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "SSH://git@git.test/r.git",
+   "out": "ssh://git.test/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "git://git@git.test/r.git",
+   "out": "git://git.test/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "ssh://git:pw@git.test/r.git",
+   "out": "ssh://git.test/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "git@git.test:o/r.git",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "https://[::1/x",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://u:p@h?q=1#f",
+   "out": "http://h/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "HTTPS://U:P@Hook.Example:8443/p?q#f",
+   "out": "https://Hook.Example:8443/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://a@b@c/x",
+   "out": "http://c/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "nohost",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http:x?q",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "x://u:p@h",
+   "out": "x://h/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://u:p@",
+   "out": "http:///***"
+  },
+  {
+   "kind": "ntfy",
+   "url": " http://u:p@h ",
+   "out": "http://h /***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://u:p@h/İ",
+   "out": "http://h/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "https://u:p@[::1]:8443/x",
+   "out": "https://[::1]:8443/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://u:p@h;params/x",
+   "out": "http://h;params/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "//u:p@h/x",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "svn://u:p@h",
+   "out": "svn://h/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "mailto:u@h",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "u:p@traefik:8080",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "u:p@traefik:8080/api?x=1#y",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": " u:p@h ",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "u:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "TOKEN@github.com/o/r.git",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "TOKEN@h:8080",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "git@git.test:22/r",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "git:pw@git.test:o/r.git",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "u:p/a@b@h",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http:/u:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http:u:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http:///u:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "u:p@[::1]:8080",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "u:p@http://h",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "@h",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "u@",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "h:8080/a@b",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "ü:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "ü@h:x",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "git@h:",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "a b@h:x",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "u:p@h\n",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "traefik:8080",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "h/path",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "[::1/u:p@x",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://u:p/w@h:80/x",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://u:p/w@x@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://u:/w@h",
+   "out": "http://u:/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://u:p?w@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://u:p#w@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://a@u:p/w@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://a:b@u:p/w@h/c@d",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "ssh://git:p/w@h/r.git",
+   "out": "ssh://git:p/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "ssh://git@h:p/r@v",
+   "out": "ssh://h:p/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "//u:p/w@h",
+   "out": "***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "HTTPS://u:p/w@H/X",
+   "out": "https://u:p/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://u:99999/w@h",
+   "out": "http://u:99999/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://u:65535/w@h",
+   "out": "http://u:65535/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://u:080/w@h",
+   "out": "http://u:080/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://u:000080/w@h",
+   "out": "http://u:000080/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://u:+1/w@h",
+   "out": "http://u:+1/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://u:١/w@h",
+   "out": "http://u:١/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://h:8080/a@b",
+   "out": "http://h:8080/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://[::1]:80/a@b",
+   "out": "http://[::1]:80/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://[::1]:p/a@b",
+   "out": "http://[::1]:p/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://[::1]/a@b",
+   "out": "http://[::1]/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://h/@o/r",
+   "out": "http://h/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://u:p/w",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "ht\ntp:/\n/u:p/w@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://u:p/w@h\n",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://:p/w@h",
+   "out": "http://:p/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://u::/w@h",
+   "out": "http://u::/***"
+  },
+  {
+   "kind": "ntfy",
+   "url": "http://u:p/w@",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "generic",
+   "url": "",
+   "out": ""
+  },
+  {
+   "kind": "generic",
+   "url": null,
+   "out": null
+  },
+  {
+   "kind": "generic",
+   "url": 5,
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": true,
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://traefik:8080",
+   "out": "http://traefik:8080/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://u:p@traefik:8080",
+   "out": "http://traefik:8080/***"
+  },
+  {
+   "kind": "generic",
+   "url": "https://TOKEN@github.com/o/r.git",
+   "out": "https://github.com/***"
+  },
+  {
+   "kind": "generic",
+   "url": "ssh://git@git.test/r.git",
+   "out": "ssh://git.test/***"
+  },
+  {
+   "kind": "generic",
+   "url": "SSH://git@git.test/r.git",
+   "out": "ssh://git.test/***"
+  },
+  {
+   "kind": "generic",
+   "url": "git://git@git.test/r.git",
+   "out": "git://git.test/***"
+  },
+  {
+   "kind": "generic",
+   "url": "ssh://git:pw@git.test/r.git",
+   "out": "ssh://git.test/***"
+  },
+  {
+   "kind": "generic",
+   "url": "git@git.test:o/r.git",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "https://[::1/x",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://u:p@h?q=1#f",
+   "out": "http://h/***"
+  },
+  {
+   "kind": "generic",
+   "url": "HTTPS://U:P@Hook.Example:8443/p?q#f",
+   "out": "https://Hook.Example:8443/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://a@b@c/x",
+   "out": "http://c/***"
+  },
+  {
+   "kind": "generic",
+   "url": "nohost",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "http:x?q",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "x://u:p@h",
+   "out": "x://h/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://u:p@",
+   "out": "http:///***"
+  },
+  {
+   "kind": "generic",
+   "url": " http://u:p@h ",
+   "out": "http://h /***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://u:p@h/İ",
+   "out": "http://h/***"
+  },
+  {
+   "kind": "generic",
+   "url": "https://u:p@[::1]:8443/x",
+   "out": "https://[::1]:8443/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://u:p@h;params/x",
+   "out": "http://h;params/***"
+  },
+  {
+   "kind": "generic",
+   "url": "//u:p@h/x",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "svn://u:p@h",
+   "out": "svn://h/***"
+  },
+  {
+   "kind": "generic",
+   "url": "mailto:u@h",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "u:p@traefik:8080",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "u:p@traefik:8080/api?x=1#y",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": " u:p@h ",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "u:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "TOKEN@github.com/o/r.git",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "TOKEN@h:8080",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "git@git.test:22/r",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "git:pw@git.test:o/r.git",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "u:p/a@b@h",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "http:/u:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "http:u:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "http:///u:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "u:p@[::1]:8080",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "u:p@http://h",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "@h",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "u@",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "h:8080/a@b",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "ü:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "ü@h:x",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "git@h:",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "a b@h:x",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "u:p@h\n",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "traefik:8080",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "h/path",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "[::1/u:p@x",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://u:p/w@h:80/x",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://u:p/w@x@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://u:/w@h",
+   "out": "http://u:/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://u:p?w@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://u:p#w@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://a@u:p/w@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://a:b@u:p/w@h/c@d",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "generic",
+   "url": "ssh://git:p/w@h/r.git",
+   "out": "ssh://git:p/***"
+  },
+  {
+   "kind": "generic",
+   "url": "ssh://git@h:p/r@v",
+   "out": "ssh://h:p/***"
+  },
+  {
+   "kind": "generic",
+   "url": "//u:p/w@h",
+   "out": "***"
+  },
+  {
+   "kind": "generic",
+   "url": "HTTPS://u:p/w@H/X",
+   "out": "https://u:p/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://u:99999/w@h",
+   "out": "http://u:99999/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://u:65535/w@h",
+   "out": "http://u:65535/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://u:080/w@h",
+   "out": "http://u:080/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://u:000080/w@h",
+   "out": "http://u:000080/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://u:+1/w@h",
+   "out": "http://u:+1/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://u:١/w@h",
+   "out": "http://u:١/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://h:8080/a@b",
+   "out": "http://h:8080/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://[::1]:80/a@b",
+   "out": "http://[::1]:80/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://[::1]:p/a@b",
+   "out": "http://[::1]:p/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://[::1]/a@b",
+   "out": "http://[::1]/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://h/@o/r",
+   "out": "http://h/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://u:p/w",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "generic",
+   "url": "ht\ntp:/\n/u:p/w@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://u:p/w@h\n",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://:p/w@h",
+   "out": "http://:p/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://u::/w@h",
+   "out": "http://u::/***"
+  },
+  {
+   "kind": "generic",
+   "url": "http://u:p/w@",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "",
+   "out": ""
+  },
+  {
+   "kind": "unifiedpush",
+   "url": null,
+   "out": null
+  },
+  {
+   "kind": "unifiedpush",
+   "url": 5,
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": true,
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://traefik:8080",
+   "out": "http://traefik:8080/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://u:p@traefik:8080",
+   "out": "http://traefik:8080/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "https://TOKEN@github.com/o/r.git",
+   "out": "https://github.com/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "ssh://git@git.test/r.git",
+   "out": "ssh://git.test/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "SSH://git@git.test/r.git",
+   "out": "ssh://git.test/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "git://git@git.test/r.git",
+   "out": "git://git.test/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "ssh://git:pw@git.test/r.git",
+   "out": "ssh://git.test/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "git@git.test:o/r.git",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "https://[::1/x",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://u:p@h?q=1#f",
+   "out": "http://h/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "HTTPS://U:P@Hook.Example:8443/p?q#f",
+   "out": "https://Hook.Example:8443/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://a@b@c/x",
+   "out": "http://c/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "nohost",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http:x?q",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "x://u:p@h",
+   "out": "x://h/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://u:p@",
+   "out": "http:///***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": " http://u:p@h ",
+   "out": "http://h /***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://u:p@h/İ",
+   "out": "http://h/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "https://u:p@[::1]:8443/x",
+   "out": "https://[::1]:8443/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://u:p@h;params/x",
+   "out": "http://h;params/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "//u:p@h/x",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "svn://u:p@h",
+   "out": "svn://h/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "mailto:u@h",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "u:p@traefik:8080",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "u:p@traefik:8080/api?x=1#y",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": " u:p@h ",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "u:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "TOKEN@github.com/o/r.git",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "TOKEN@h:8080",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "git@git.test:22/r",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "git:pw@git.test:o/r.git",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "u:p/a@b@h",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http:/u:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http:u:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http:///u:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "u:p@[::1]:8080",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "u:p@http://h",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "@h",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "u@",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "h:8080/a@b",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "ü:p@h",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "ü@h:x",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "git@h:",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "a b@h:x",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "u:p@h\n",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "traefik:8080",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "h/path",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "[::1/u:p@x",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://u:p/w@h:80/x",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://u:p/w@x@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://u:/w@h",
+   "out": "http://u:/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://u:p?w@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://u:p#w@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://a@u:p/w@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://a:b@u:p/w@h/c@d",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "ssh://git:p/w@h/r.git",
+   "out": "ssh://git:p/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "ssh://git@h:p/r@v",
+   "out": "ssh://h:p/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "//u:p/w@h",
+   "out": "***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "HTTPS://u:p/w@H/X",
+   "out": "https://u:p/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://u:99999/w@h",
+   "out": "http://u:99999/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://u:65535/w@h",
+   "out": "http://u:65535/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://u:080/w@h",
+   "out": "http://u:080/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://u:000080/w@h",
+   "out": "http://u:000080/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://u:+1/w@h",
+   "out": "http://u:+1/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://u:١/w@h",
+   "out": "http://u:١/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://h:8080/a@b",
+   "out": "http://h:8080/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://[::1]:80/a@b",
+   "out": "http://[::1]:80/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://[::1]:p/a@b",
+   "out": "http://[::1]:p/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://[::1]/a@b",
+   "out": "http://[::1]/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://h/@o/r",
+   "out": "http://h/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://u:p/w",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "ht\ntp:/\n/u:p/w@h",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://u:p/w@h\n",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://:p/w@h",
+   "out": "http://:p/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://u::/w@h",
+   "out": "http://u::/***"
+  },
+  {
+   "kind": "unifiedpush",
+   "url": "http://u:p/w@",
+   "out": "http://u:p/***"
+  },
+  {
+   "kind": "gotify",
+   "url": "",
+   "out": ""
+  },
+  {
+   "kind": "gotify",
+   "url": null,
+   "out": null
+  },
+  {
+   "kind": "gotify",
+   "url": 5,
+   "out": "***"
+  },
+  {
+   "kind": "gotify",
+   "url": true,
+   "out": "***"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://traefik:8080",
+   "out": "http://traefik:8080"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://u:p@traefik:8080",
+   "out": "http://***@traefik:8080"
+  },
+  {
+   "kind": "gotify",
+   "url": "https://TOKEN@github.com/o/r.git",
+   "out": "https://***@github.com/o/r.git"
+  },
+  {
+   "kind": "gotify",
+   "url": "ssh://git@git.test/r.git",
+   "out": "ssh://***@git.test/r.git"
+  },
+  {
+   "kind": "gotify",
+   "url": "SSH://git@git.test/r.git",
+   "out": "ssh://***@git.test/r.git"
+  },
+  {
+   "kind": "gotify",
+   "url": "git://git@git.test/r.git",
+   "out": "git://***@git.test/r.git"
+  },
+  {
+   "kind": "gotify",
+   "url": "ssh://git:pw@git.test/r.git",
+   "out": "ssh://***@git.test/r.git"
+  },
+  {
+   "kind": "gotify",
+   "url": "git@git.test:o/r.git",
+   "out": "git@git.test:o/r.git"
+  },
+  {
+   "kind": "gotify",
+   "url": "https://[::1/x",
+   "out": "***"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://u:p@h?q=1#f",
+   "out": "http://***@h?***#***"
+  },
+  {
+   "kind": "gotify",
+   "url": "HTTPS://U:P@Hook.Example:8443/p?q#f",
+   "out": "https://***@Hook.Example:8443/p?***#***"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://a@b@c/x",
+   "out": "http://***@c/x"
+  },
+  {
+   "kind": "gotify",
+   "url": "nohost",
+   "out": "nohost"
+  },
+  {
+   "kind": "gotify",
+   "url": "http:x?q",
+   "out": "http:///x?***"
+  },
+  {
+   "kind": "gotify",
+   "url": "x://u:p@h",
+   "out": "x://***@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://u:p@",
+   "out": "http://***@"
+  },
+  {
+   "kind": "gotify",
+   "url": " http://u:p@h ",
+   "out": "http://***@h "
+  },
+  {
+   "kind": "gotify",
+   "url": "http://u:p@h/İ",
+   "out": "http://***@h/İ"
+  },
+  {
+   "kind": "gotify",
+   "url": "https://u:p@[::1]:8443/x",
+   "out": "https://***@[::1]:8443/x"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://u:p@h;params/x",
+   "out": "http://***@h;params/x"
+  },
+  {
+   "kind": "gotify",
+   "url": "//u:p@h/x",
+   "out": "//***@h/x"
+  },
+  {
+   "kind": "gotify",
+   "url": "svn://u:p@h",
+   "out": "svn://***@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "mailto:u@h",
+   "out": "mailto:u@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "u:p@traefik:8080",
+   "out": "u:p@traefik:8080"
+  },
+  {
+   "kind": "gotify",
+   "url": "u:p@traefik:8080/api?x=1#y",
+   "out": "u:p@traefik:8080/api?***#***"
+  },
+  {
+   "kind": "gotify",
+   "url": " u:p@h ",
+   "out": " u:p@h "
+  },
+  {
+   "kind": "gotify",
+   "url": "u:p@h",
+   "out": "u:p@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "TOKEN@github.com/o/r.git",
+   "out": "TOKEN@github.com/o/r.git"
+  },
+  {
+   "kind": "gotify",
+   "url": "TOKEN@h:8080",
+   "out": "TOKEN@h:8080"
+  },
+  {
+   "kind": "gotify",
+   "url": "git@git.test:22/r",
+   "out": "git@git.test:22/r"
+  },
+  {
+   "kind": "gotify",
+   "url": "git:pw@git.test:o/r.git",
+   "out": "git:pw@git.test:o/r.git"
+  },
+  {
+   "kind": "gotify",
+   "url": "u:p/a@b@h",
+   "out": "u:p/a@b@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "http:/u:p@h",
+   "out": "http:/u:p@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "http:u:p@h",
+   "out": "http:u:p@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "http:///u:p@h",
+   "out": "http:///u:p@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "u:p@[::1]:8080",
+   "out": "u:p@[::1]:8080"
+  },
+  {
+   "kind": "gotify",
+   "url": "u:p@http://h",
+   "out": "u:p@http://h"
+  },
+  {
+   "kind": "gotify",
+   "url": "@h",
+   "out": "@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "u@",
+   "out": "u@"
+  },
+  {
+   "kind": "gotify",
+   "url": "h:8080/a@b",
+   "out": "h:8080/a@b"
+  },
+  {
+   "kind": "gotify",
+   "url": "ü:p@h",
+   "out": "ü:p@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "ü@h:x",
+   "out": "ü@h:x"
+  },
+  {
+   "kind": "gotify",
+   "url": "git@h:",
+   "out": "git@h:"
+  },
+  {
+   "kind": "gotify",
+   "url": "a b@h:x",
+   "out": "a b@h:x"
+  },
+  {
+   "kind": "gotify",
+   "url": "u:p@h\n",
+   "out": "u:p@h\n"
+  },
+  {
+   "kind": "gotify",
+   "url": "traefik:8080",
+   "out": "traefik:8080"
+  },
+  {
+   "kind": "gotify",
+   "url": "h/path",
+   "out": "h/path"
+  },
+  {
+   "kind": "gotify",
+   "url": "[::1/u:p@x",
+   "out": "[::1/u:p@x"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://u:p/w@h:80/x",
+   "out": "http://u:p/w@h:80/x"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://u:p/w@x@h",
+   "out": "http://u:p/w@x@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://u:/w@h",
+   "out": "http://u:/w@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://u:p?w@h",
+   "out": "http://u:p?***"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://u:p#w@h",
+   "out": "http://u:p#***"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://a@u:p/w@h",
+   "out": "http://***@u:p/w@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://a:b@u:p/w@h/c@d",
+   "out": "http://***@u:p/w@h/c@d"
+  },
+  {
+   "kind": "gotify",
+   "url": "ssh://git:p/w@h/r.git",
+   "out": "ssh://git:p/w@h/r.git"
+  },
+  {
+   "kind": "gotify",
+   "url": "ssh://git@h:p/r@v",
+   "out": "ssh://***@h:p/r@v"
+  },
+  {
+   "kind": "gotify",
+   "url": "//u:p/w@h",
+   "out": "//u:p/w@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "HTTPS://u:p/w@H/X",
+   "out": "HTTPS://u:p/w@H/X"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://u:99999/w@h",
+   "out": "http://u:99999/w@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://u:65535/w@h",
+   "out": "http://u:65535/w@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://u:080/w@h",
+   "out": "http://u:080/w@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://u:000080/w@h",
+   "out": "http://u:000080/w@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://u:+1/w@h",
+   "out": "http://u:+1/w@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://u:١/w@h",
+   "out": "http://u:١/w@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://h:8080/a@b",
+   "out": "http://h:8080/a@b"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://[::1]:80/a@b",
+   "out": "http://[::1]:80/a@b"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://[::1]:p/a@b",
+   "out": "http://[::1]:p/a@b"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://[::1]/a@b",
+   "out": "http://[::1]/a@b"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://h/@o/r",
+   "out": "http://h/@o/r"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://u:p/w",
+   "out": "http://u:p/w"
+  },
+  {
+   "kind": "gotify",
+   "url": "ht\ntp:/\n/u:p/w@h",
+   "out": "ht\ntp:/\n/u:p/w@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://u:p/w@h\n",
+   "out": "http://u:p/w@h\n"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://:p/w@h",
+   "out": "http://:p/w@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://u::/w@h",
+   "out": "http://u::/w@h"
+  },
+  {
+   "kind": "gotify",
+   "url": "http://u:p/w@",
+   "out": "http://u:p/w@"
+  },
+  {
+   "kind": "Discord",
+   "url": "",
+   "out": ""
+  },
+  {
+   "kind": "Discord",
+   "url": null,
+   "out": null
+  },
+  {
+   "kind": "Discord",
+   "url": 5,
+   "out": "***"
+  },
+  {
+   "kind": "Discord",
+   "url": true,
+   "out": "***"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://traefik:8080",
+   "out": "http://traefik:8080"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://u:p@traefik:8080",
+   "out": "http://***@traefik:8080"
+  },
+  {
+   "kind": "Discord",
+   "url": "https://TOKEN@github.com/o/r.git",
+   "out": "https://***@github.com/o/r.git"
+  },
+  {
+   "kind": "Discord",
+   "url": "ssh://git@git.test/r.git",
+   "out": "ssh://***@git.test/r.git"
+  },
+  {
+   "kind": "Discord",
+   "url": "SSH://git@git.test/r.git",
+   "out": "ssh://***@git.test/r.git"
+  },
+  {
+   "kind": "Discord",
+   "url": "git://git@git.test/r.git",
+   "out": "git://***@git.test/r.git"
+  },
+  {
+   "kind": "Discord",
+   "url": "ssh://git:pw@git.test/r.git",
+   "out": "ssh://***@git.test/r.git"
+  },
+  {
+   "kind": "Discord",
+   "url": "git@git.test:o/r.git",
+   "out": "git@git.test:o/r.git"
+  },
+  {
+   "kind": "Discord",
+   "url": "https://[::1/x",
+   "out": "***"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://u:p@h?q=1#f",
+   "out": "http://***@h?***#***"
+  },
+  {
+   "kind": "Discord",
+   "url": "HTTPS://U:P@Hook.Example:8443/p?q#f",
+   "out": "https://***@Hook.Example:8443/p?***#***"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://a@b@c/x",
+   "out": "http://***@c/x"
+  },
+  {
+   "kind": "Discord",
+   "url": "nohost",
+   "out": "nohost"
+  },
+  {
+   "kind": "Discord",
+   "url": "http:x?q",
+   "out": "http:///x?***"
+  },
+  {
+   "kind": "Discord",
+   "url": "x://u:p@h",
+   "out": "x://***@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://u:p@",
+   "out": "http://***@"
+  },
+  {
+   "kind": "Discord",
+   "url": " http://u:p@h ",
+   "out": "http://***@h "
+  },
+  {
+   "kind": "Discord",
+   "url": "http://u:p@h/İ",
+   "out": "http://***@h/İ"
+  },
+  {
+   "kind": "Discord",
+   "url": "https://u:p@[::1]:8443/x",
+   "out": "https://***@[::1]:8443/x"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://u:p@h;params/x",
+   "out": "http://***@h;params/x"
+  },
+  {
+   "kind": "Discord",
+   "url": "//u:p@h/x",
+   "out": "//***@h/x"
+  },
+  {
+   "kind": "Discord",
+   "url": "svn://u:p@h",
+   "out": "svn://***@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "mailto:u@h",
+   "out": "mailto:u@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "u:p@traefik:8080",
+   "out": "u:p@traefik:8080"
+  },
+  {
+   "kind": "Discord",
+   "url": "u:p@traefik:8080/api?x=1#y",
+   "out": "u:p@traefik:8080/api?***#***"
+  },
+  {
+   "kind": "Discord",
+   "url": " u:p@h ",
+   "out": " u:p@h "
+  },
+  {
+   "kind": "Discord",
+   "url": "u:p@h",
+   "out": "u:p@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "TOKEN@github.com/o/r.git",
+   "out": "TOKEN@github.com/o/r.git"
+  },
+  {
+   "kind": "Discord",
+   "url": "TOKEN@h:8080",
+   "out": "TOKEN@h:8080"
+  },
+  {
+   "kind": "Discord",
+   "url": "git@git.test:22/r",
+   "out": "git@git.test:22/r"
+  },
+  {
+   "kind": "Discord",
+   "url": "git:pw@git.test:o/r.git",
+   "out": "git:pw@git.test:o/r.git"
+  },
+  {
+   "kind": "Discord",
+   "url": "u:p/a@b@h",
+   "out": "u:p/a@b@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "http:/u:p@h",
+   "out": "http:/u:p@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "http:u:p@h",
+   "out": "http:u:p@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "http:///u:p@h",
+   "out": "http:///u:p@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "u:p@[::1]:8080",
+   "out": "u:p@[::1]:8080"
+  },
+  {
+   "kind": "Discord",
+   "url": "u:p@http://h",
+   "out": "u:p@http://h"
+  },
+  {
+   "kind": "Discord",
+   "url": "@h",
+   "out": "@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "u@",
+   "out": "u@"
+  },
+  {
+   "kind": "Discord",
+   "url": "h:8080/a@b",
+   "out": "h:8080/a@b"
+  },
+  {
+   "kind": "Discord",
+   "url": "ü:p@h",
+   "out": "ü:p@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "ü@h:x",
+   "out": "ü@h:x"
+  },
+  {
+   "kind": "Discord",
+   "url": "git@h:",
+   "out": "git@h:"
+  },
+  {
+   "kind": "Discord",
+   "url": "a b@h:x",
+   "out": "a b@h:x"
+  },
+  {
+   "kind": "Discord",
+   "url": "u:p@h\n",
+   "out": "u:p@h\n"
+  },
+  {
+   "kind": "Discord",
+   "url": "traefik:8080",
+   "out": "traefik:8080"
+  },
+  {
+   "kind": "Discord",
+   "url": "h/path",
+   "out": "h/path"
+  },
+  {
+   "kind": "Discord",
+   "url": "[::1/u:p@x",
+   "out": "[::1/u:p@x"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://u:p/w@h:80/x",
+   "out": "http://u:p/w@h:80/x"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://u:p/w@x@h",
+   "out": "http://u:p/w@x@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://u:/w@h",
+   "out": "http://u:/w@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://u:p?w@h",
+   "out": "http://u:p?***"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://u:p#w@h",
+   "out": "http://u:p#***"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://a@u:p/w@h",
+   "out": "http://***@u:p/w@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://a:b@u:p/w@h/c@d",
+   "out": "http://***@u:p/w@h/c@d"
+  },
+  {
+   "kind": "Discord",
+   "url": "ssh://git:p/w@h/r.git",
+   "out": "ssh://git:p/w@h/r.git"
+  },
+  {
+   "kind": "Discord",
+   "url": "ssh://git@h:p/r@v",
+   "out": "ssh://***@h:p/r@v"
+  },
+  {
+   "kind": "Discord",
+   "url": "//u:p/w@h",
+   "out": "//u:p/w@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "HTTPS://u:p/w@H/X",
+   "out": "HTTPS://u:p/w@H/X"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://u:99999/w@h",
+   "out": "http://u:99999/w@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://u:65535/w@h",
+   "out": "http://u:65535/w@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://u:080/w@h",
+   "out": "http://u:080/w@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://u:000080/w@h",
+   "out": "http://u:000080/w@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://u:+1/w@h",
+   "out": "http://u:+1/w@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://u:١/w@h",
+   "out": "http://u:١/w@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://h:8080/a@b",
+   "out": "http://h:8080/a@b"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://[::1]:80/a@b",
+   "out": "http://[::1]:80/a@b"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://[::1]:p/a@b",
+   "out": "http://[::1]:p/a@b"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://[::1]/a@b",
+   "out": "http://[::1]/a@b"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://h/@o/r",
+   "out": "http://h/@o/r"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://u:p/w",
+   "out": "http://u:p/w"
+  },
+  {
+   "kind": "Discord",
+   "url": "ht\ntp:/\n/u:p/w@h",
+   "out": "ht\ntp:/\n/u:p/w@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://u:p/w@h\n",
+   "out": "http://u:p/w@h\n"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://:p/w@h",
+   "out": "http://:p/w@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://u::/w@h",
+   "out": "http://u::/w@h"
+  },
+  {
+   "kind": "Discord",
+   "url": "http://u:p/w@",
+   "out": "http://u:p/w@"
+  },
+  {
+   "kind": "telegram",
+   "url": "",
+   "out": ""
+  },
+  {
+   "kind": "telegram",
+   "url": null,
+   "out": null
+  },
+  {
+   "kind": "telegram",
+   "url": 5,
+   "out": "***"
+  },
+  {
+   "kind": "telegram",
+   "url": true,
+   "out": "***"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://traefik:8080",
+   "out": "http://traefik:8080"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://u:p@traefik:8080",
+   "out": "http://***@traefik:8080"
+  },
+  {
+   "kind": "telegram",
+   "url": "https://TOKEN@github.com/o/r.git",
+   "out": "https://***@github.com/o/r.git"
+  },
+  {
+   "kind": "telegram",
+   "url": "ssh://git@git.test/r.git",
+   "out": "ssh://***@git.test/r.git"
+  },
+  {
+   "kind": "telegram",
+   "url": "SSH://git@git.test/r.git",
+   "out": "ssh://***@git.test/r.git"
+  },
+  {
+   "kind": "telegram",
+   "url": "git://git@git.test/r.git",
+   "out": "git://***@git.test/r.git"
+  },
+  {
+   "kind": "telegram",
+   "url": "ssh://git:pw@git.test/r.git",
+   "out": "ssh://***@git.test/r.git"
+  },
+  {
+   "kind": "telegram",
+   "url": "git@git.test:o/r.git",
+   "out": "git@git.test:o/r.git"
+  },
+  {
+   "kind": "telegram",
+   "url": "https://[::1/x",
+   "out": "***"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://u:p@h?q=1#f",
+   "out": "http://***@h?***#***"
+  },
+  {
+   "kind": "telegram",
+   "url": "HTTPS://U:P@Hook.Example:8443/p?q#f",
+   "out": "https://***@Hook.Example:8443/p?***#***"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://a@b@c/x",
+   "out": "http://***@c/x"
+  },
+  {
+   "kind": "telegram",
+   "url": "nohost",
+   "out": "nohost"
+  },
+  {
+   "kind": "telegram",
+   "url": "http:x?q",
+   "out": "http:///x?***"
+  },
+  {
+   "kind": "telegram",
+   "url": "x://u:p@h",
+   "out": "x://***@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://u:p@",
+   "out": "http://***@"
+  },
+  {
+   "kind": "telegram",
+   "url": " http://u:p@h ",
+   "out": "http://***@h "
+  },
+  {
+   "kind": "telegram",
+   "url": "http://u:p@h/İ",
+   "out": "http://***@h/İ"
+  },
+  {
+   "kind": "telegram",
+   "url": "https://u:p@[::1]:8443/x",
+   "out": "https://***@[::1]:8443/x"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://u:p@h;params/x",
+   "out": "http://***@h;params/x"
+  },
+  {
+   "kind": "telegram",
+   "url": "//u:p@h/x",
+   "out": "//***@h/x"
+  },
+  {
+   "kind": "telegram",
+   "url": "svn://u:p@h",
+   "out": "svn://***@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "mailto:u@h",
+   "out": "mailto:u@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "u:p@traefik:8080",
+   "out": "u:p@traefik:8080"
+  },
+  {
+   "kind": "telegram",
+   "url": "u:p@traefik:8080/api?x=1#y",
+   "out": "u:p@traefik:8080/api?***#***"
+  },
+  {
+   "kind": "telegram",
+   "url": " u:p@h ",
+   "out": " u:p@h "
+  },
+  {
+   "kind": "telegram",
+   "url": "u:p@h",
+   "out": "u:p@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "TOKEN@github.com/o/r.git",
+   "out": "TOKEN@github.com/o/r.git"
+  },
+  {
+   "kind": "telegram",
+   "url": "TOKEN@h:8080",
+   "out": "TOKEN@h:8080"
+  },
+  {
+   "kind": "telegram",
+   "url": "git@git.test:22/r",
+   "out": "git@git.test:22/r"
+  },
+  {
+   "kind": "telegram",
+   "url": "git:pw@git.test:o/r.git",
+   "out": "git:pw@git.test:o/r.git"
+  },
+  {
+   "kind": "telegram",
+   "url": "u:p/a@b@h",
+   "out": "u:p/a@b@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "http:/u:p@h",
+   "out": "http:/u:p@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "http:u:p@h",
+   "out": "http:u:p@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "http:///u:p@h",
+   "out": "http:///u:p@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "u:p@[::1]:8080",
+   "out": "u:p@[::1]:8080"
+  },
+  {
+   "kind": "telegram",
+   "url": "u:p@http://h",
+   "out": "u:p@http://h"
+  },
+  {
+   "kind": "telegram",
+   "url": "@h",
+   "out": "@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "u@",
+   "out": "u@"
+  },
+  {
+   "kind": "telegram",
+   "url": "h:8080/a@b",
+   "out": "h:8080/a@b"
+  },
+  {
+   "kind": "telegram",
+   "url": "ü:p@h",
+   "out": "ü:p@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "ü@h:x",
+   "out": "ü@h:x"
+  },
+  {
+   "kind": "telegram",
+   "url": "git@h:",
+   "out": "git@h:"
+  },
+  {
+   "kind": "telegram",
+   "url": "a b@h:x",
+   "out": "a b@h:x"
+  },
+  {
+   "kind": "telegram",
+   "url": "u:p@h\n",
+   "out": "u:p@h\n"
+  },
+  {
+   "kind": "telegram",
+   "url": "traefik:8080",
+   "out": "traefik:8080"
+  },
+  {
+   "kind": "telegram",
+   "url": "h/path",
+   "out": "h/path"
+  },
+  {
+   "kind": "telegram",
+   "url": "[::1/u:p@x",
+   "out": "[::1/u:p@x"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://u:p/w@h:80/x",
+   "out": "http://u:p/w@h:80/x"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://u:p/w@x@h",
+   "out": "http://u:p/w@x@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://u:/w@h",
+   "out": "http://u:/w@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://u:p?w@h",
+   "out": "http://u:p?***"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://u:p#w@h",
+   "out": "http://u:p#***"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://a@u:p/w@h",
+   "out": "http://***@u:p/w@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://a:b@u:p/w@h/c@d",
+   "out": "http://***@u:p/w@h/c@d"
+  },
+  {
+   "kind": "telegram",
+   "url": "ssh://git:p/w@h/r.git",
+   "out": "ssh://git:p/w@h/r.git"
+  },
+  {
+   "kind": "telegram",
+   "url": "ssh://git@h:p/r@v",
+   "out": "ssh://***@h:p/r@v"
+  },
+  {
+   "kind": "telegram",
+   "url": "//u:p/w@h",
+   "out": "//u:p/w@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "HTTPS://u:p/w@H/X",
+   "out": "HTTPS://u:p/w@H/X"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://u:99999/w@h",
+   "out": "http://u:99999/w@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://u:65535/w@h",
+   "out": "http://u:65535/w@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://u:080/w@h",
+   "out": "http://u:080/w@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://u:000080/w@h",
+   "out": "http://u:000080/w@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://u:+1/w@h",
+   "out": "http://u:+1/w@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://u:١/w@h",
+   "out": "http://u:١/w@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://h:8080/a@b",
+   "out": "http://h:8080/a@b"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://[::1]:80/a@b",
+   "out": "http://[::1]:80/a@b"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://[::1]:p/a@b",
+   "out": "http://[::1]:p/a@b"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://[::1]/a@b",
+   "out": "http://[::1]/a@b"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://h/@o/r",
+   "out": "http://h/@o/r"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://u:p/w",
+   "out": "http://u:p/w"
+  },
+  {
+   "kind": "telegram",
+   "url": "ht\ntp:/\n/u:p/w@h",
+   "out": "ht\ntp:/\n/u:p/w@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://u:p/w@h\n",
+   "out": "http://u:p/w@h\n"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://:p/w@h",
+   "out": "http://:p/w@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://u::/w@h",
+   "out": "http://u::/w@h"
+  },
+  {
+   "kind": "telegram",
+   "url": "http://u:p/w@",
+   "out": "http://u:p/w@"
+  },
+  {
+   "kind": "",
+   "url": "",
+   "out": ""
+  },
+  {
+   "kind": "",
+   "url": null,
+   "out": null
+  },
+  {
+   "kind": "",
+   "url": 5,
+   "out": "***"
+  },
+  {
+   "kind": "",
+   "url": true,
+   "out": "***"
+  },
+  {
+   "kind": "",
+   "url": "http://traefik:8080",
+   "out": "http://traefik:8080"
+  },
+  {
+   "kind": "",
+   "url": "http://u:p@traefik:8080",
+   "out": "http://***@traefik:8080"
+  },
+  {
+   "kind": "",
+   "url": "https://TOKEN@github.com/o/r.git",
+   "out": "https://***@github.com/o/r.git"
+  },
+  {
+   "kind": "",
+   "url": "ssh://git@git.test/r.git",
+   "out": "ssh://***@git.test/r.git"
+  },
+  {
+   "kind": "",
+   "url": "SSH://git@git.test/r.git",
+   "out": "ssh://***@git.test/r.git"
+  },
+  {
+   "kind": "",
+   "url": "git://git@git.test/r.git",
+   "out": "git://***@git.test/r.git"
+  },
+  {
+   "kind": "",
+   "url": "ssh://git:pw@git.test/r.git",
+   "out": "ssh://***@git.test/r.git"
+  },
+  {
+   "kind": "",
+   "url": "git@git.test:o/r.git",
+   "out": "git@git.test:o/r.git"
+  },
+  {
+   "kind": "",
+   "url": "https://[::1/x",
+   "out": "***"
+  },
+  {
+   "kind": "",
+   "url": "http://u:p@h?q=1#f",
+   "out": "http://***@h?***#***"
+  },
+  {
+   "kind": "",
+   "url": "HTTPS://U:P@Hook.Example:8443/p?q#f",
+   "out": "https://***@Hook.Example:8443/p?***#***"
+  },
+  {
+   "kind": "",
+   "url": "http://a@b@c/x",
+   "out": "http://***@c/x"
+  },
+  {
+   "kind": "",
+   "url": "nohost",
+   "out": "nohost"
+  },
+  {
+   "kind": "",
+   "url": "http:x?q",
+   "out": "http:///x?***"
+  },
+  {
+   "kind": "",
+   "url": "x://u:p@h",
+   "out": "x://***@h"
+  },
+  {
+   "kind": "",
+   "url": "http://u:p@",
+   "out": "http://***@"
+  },
+  {
+   "kind": "",
+   "url": " http://u:p@h ",
+   "out": "http://***@h "
+  },
+  {
+   "kind": "",
+   "url": "http://u:p@h/İ",
+   "out": "http://***@h/İ"
+  },
+  {
+   "kind": "",
+   "url": "https://u:p@[::1]:8443/x",
+   "out": "https://***@[::1]:8443/x"
+  },
+  {
+   "kind": "",
+   "url": "http://u:p@h;params/x",
+   "out": "http://***@h;params/x"
+  },
+  {
+   "kind": "",
+   "url": "//u:p@h/x",
+   "out": "//***@h/x"
+  },
+  {
+   "kind": "",
+   "url": "svn://u:p@h",
+   "out": "svn://***@h"
+  },
+  {
+   "kind": "",
+   "url": "mailto:u@h",
+   "out": "mailto:u@h"
+  },
+  {
+   "kind": "",
+   "url": "u:p@traefik:8080",
+   "out": "u:p@traefik:8080"
+  },
+  {
+   "kind": "",
+   "url": "u:p@traefik:8080/api?x=1#y",
+   "out": "u:p@traefik:8080/api?***#***"
+  },
+  {
+   "kind": "",
+   "url": " u:p@h ",
+   "out": " u:p@h "
+  },
+  {
+   "kind": "",
+   "url": "u:p@h",
+   "out": "u:p@h"
+  },
+  {
+   "kind": "",
+   "url": "TOKEN@github.com/o/r.git",
+   "out": "TOKEN@github.com/o/r.git"
+  },
+  {
+   "kind": "",
+   "url": "TOKEN@h:8080",
+   "out": "TOKEN@h:8080"
+  },
+  {
+   "kind": "",
+   "url": "git@git.test:22/r",
+   "out": "git@git.test:22/r"
+  },
+  {
+   "kind": "",
+   "url": "git:pw@git.test:o/r.git",
+   "out": "git:pw@git.test:o/r.git"
+  },
+  {
+   "kind": "",
+   "url": "u:p/a@b@h",
+   "out": "u:p/a@b@h"
+  },
+  {
+   "kind": "",
+   "url": "http:/u:p@h",
+   "out": "http:/u:p@h"
+  },
+  {
+   "kind": "",
+   "url": "http:u:p@h",
+   "out": "http:u:p@h"
+  },
+  {
+   "kind": "",
+   "url": "http:///u:p@h",
+   "out": "http:///u:p@h"
+  },
+  {
+   "kind": "",
+   "url": "u:p@[::1]:8080",
+   "out": "u:p@[::1]:8080"
+  },
+  {
+   "kind": "",
+   "url": "u:p@http://h",
+   "out": "u:p@http://h"
+  },
+  {
+   "kind": "",
+   "url": "@h",
+   "out": "@h"
+  },
+  {
+   "kind": "",
+   "url": "u@",
+   "out": "u@"
+  },
+  {
+   "kind": "",
+   "url": "h:8080/a@b",
+   "out": "h:8080/a@b"
+  },
+  {
+   "kind": "",
+   "url": "ü:p@h",
+   "out": "ü:p@h"
+  },
+  {
+   "kind": "",
+   "url": "ü@h:x",
+   "out": "ü@h:x"
+  },
+  {
+   "kind": "",
+   "url": "git@h:",
+   "out": "git@h:"
+  },
+  {
+   "kind": "",
+   "url": "a b@h:x",
+   "out": "a b@h:x"
+  },
+  {
+   "kind": "",
+   "url": "u:p@h\n",
+   "out": "u:p@h\n"
+  },
+  {
+   "kind": "",
+   "url": "traefik:8080",
+   "out": "traefik:8080"
+  },
+  {
+   "kind": "",
+   "url": "h/path",
+   "out": "h/path"
+  },
+  {
+   "kind": "",
+   "url": "[::1/u:p@x",
+   "out": "[::1/u:p@x"
+  },
+  {
+   "kind": "",
+   "url": "http://u:p/w@h:80/x",
+   "out": "http://u:p/w@h:80/x"
+  },
+  {
+   "kind": "",
+   "url": "http://u:p/w@x@h",
+   "out": "http://u:p/w@x@h"
+  },
+  {
+   "kind": "",
+   "url": "http://u:/w@h",
+   "out": "http://u:/w@h"
+  },
+  {
+   "kind": "",
+   "url": "http://u:p?w@h",
+   "out": "http://u:p?***"
+  },
+  {
+   "kind": "",
+   "url": "http://u:p#w@h",
+   "out": "http://u:p#***"
+  },
+  {
+   "kind": "",
+   "url": "http://a@u:p/w@h",
+   "out": "http://***@u:p/w@h"
+  },
+  {
+   "kind": "",
+   "url": "http://a:b@u:p/w@h/c@d",
+   "out": "http://***@u:p/w@h/c@d"
+  },
+  {
+   "kind": "",
+   "url": "ssh://git:p/w@h/r.git",
+   "out": "ssh://git:p/w@h/r.git"
+  },
+  {
+   "kind": "",
+   "url": "ssh://git@h:p/r@v",
+   "out": "ssh://***@h:p/r@v"
+  },
+  {
+   "kind": "",
+   "url": "//u:p/w@h",
+   "out": "//u:p/w@h"
+  },
+  {
+   "kind": "",
+   "url": "HTTPS://u:p/w@H/X",
+   "out": "HTTPS://u:p/w@H/X"
+  },
+  {
+   "kind": "",
+   "url": "http://u:99999/w@h",
+   "out": "http://u:99999/w@h"
+  },
+  {
+   "kind": "",
+   "url": "http://u:65535/w@h",
+   "out": "http://u:65535/w@h"
+  },
+  {
+   "kind": "",
+   "url": "http://u:080/w@h",
+   "out": "http://u:080/w@h"
+  },
+  {
+   "kind": "",
+   "url": "http://u:000080/w@h",
+   "out": "http://u:000080/w@h"
+  },
+  {
+   "kind": "",
+   "url": "http://u:+1/w@h",
+   "out": "http://u:+1/w@h"
+  },
+  {
+   "kind": "",
+   "url": "http://u:١/w@h",
+   "out": "http://u:١/w@h"
+  },
+  {
+   "kind": "",
+   "url": "http://h:8080/a@b",
+   "out": "http://h:8080/a@b"
+  },
+  {
+   "kind": "",
+   "url": "http://[::1]:80/a@b",
+   "out": "http://[::1]:80/a@b"
+  },
+  {
+   "kind": "",
+   "url": "http://[::1]:p/a@b",
+   "out": "http://[::1]:p/a@b"
+  },
+  {
+   "kind": "",
+   "url": "http://[::1]/a@b",
+   "out": "http://[::1]/a@b"
+  },
+  {
+   "kind": "",
+   "url": "http://h/@o/r",
+   "out": "http://h/@o/r"
+  },
+  {
+   "kind": "",
+   "url": "http://u:p/w",
+   "out": "http://u:p/w"
+  },
+  {
+   "kind": "",
+   "url": "ht\ntp:/\n/u:p/w@h",
+   "out": "ht\ntp:/\n/u:p/w@h"
+  },
+  {
+   "kind": "",
+   "url": "http://u:p/w@h\n",
+   "out": "http://u:p/w@h\n"
+  },
+  {
+   "kind": "",
+   "url": "http://:p/w@h",
+   "out": "http://:p/w@h"
+  },
+  {
+   "kind": "",
+   "url": "http://u::/w@h",
+   "out": "http://u::/w@h"
+  },
+  {
+   "kind": "",
+   "url": "http://u:p/w@",
+   "out": "http://u:p/w@"
+  },
+  {
+   "kind": null,
+   "url": "",
+   "out": ""
+  },
+  {
+   "kind": null,
+   "url": null,
+   "out": null
+  },
+  {
+   "kind": null,
+   "url": 5,
+   "out": "***"
+  },
+  {
+   "kind": null,
+   "url": true,
+   "out": "***"
+  },
+  {
+   "kind": null,
+   "url": "http://traefik:8080",
+   "out": "http://traefik:8080"
+  },
+  {
+   "kind": null,
+   "url": "http://u:p@traefik:8080",
+   "out": "http://***@traefik:8080"
+  },
+  {
+   "kind": null,
+   "url": "https://TOKEN@github.com/o/r.git",
+   "out": "https://***@github.com/o/r.git"
+  },
+  {
+   "kind": null,
+   "url": "ssh://git@git.test/r.git",
+   "out": "ssh://***@git.test/r.git"
+  },
+  {
+   "kind": null,
+   "url": "SSH://git@git.test/r.git",
+   "out": "ssh://***@git.test/r.git"
+  },
+  {
+   "kind": null,
+   "url": "git://git@git.test/r.git",
+   "out": "git://***@git.test/r.git"
+  },
+  {
+   "kind": null,
+   "url": "ssh://git:pw@git.test/r.git",
+   "out": "ssh://***@git.test/r.git"
+  },
+  {
+   "kind": null,
+   "url": "git@git.test:o/r.git",
+   "out": "git@git.test:o/r.git"
+  },
+  {
+   "kind": null,
+   "url": "https://[::1/x",
+   "out": "***"
+  },
+  {
+   "kind": null,
+   "url": "http://u:p@h?q=1#f",
+   "out": "http://***@h?***#***"
+  },
+  {
+   "kind": null,
+   "url": "HTTPS://U:P@Hook.Example:8443/p?q#f",
+   "out": "https://***@Hook.Example:8443/p?***#***"
+  },
+  {
+   "kind": null,
+   "url": "http://a@b@c/x",
+   "out": "http://***@c/x"
+  },
+  {
+   "kind": null,
+   "url": "nohost",
+   "out": "nohost"
+  },
+  {
+   "kind": null,
+   "url": "http:x?q",
+   "out": "http:///x?***"
+  },
+  {
+   "kind": null,
+   "url": "x://u:p@h",
+   "out": "x://***@h"
+  },
+  {
+   "kind": null,
+   "url": "http://u:p@",
+   "out": "http://***@"
+  },
+  {
+   "kind": null,
+   "url": " http://u:p@h ",
+   "out": "http://***@h "
+  },
+  {
+   "kind": null,
+   "url": "http://u:p@h/İ",
+   "out": "http://***@h/İ"
+  },
+  {
+   "kind": null,
+   "url": "https://u:p@[::1]:8443/x",
+   "out": "https://***@[::1]:8443/x"
+  },
+  {
+   "kind": null,
+   "url": "http://u:p@h;params/x",
+   "out": "http://***@h;params/x"
+  },
+  {
+   "kind": null,
+   "url": "//u:p@h/x",
+   "out": "//***@h/x"
+  },
+  {
+   "kind": null,
+   "url": "svn://u:p@h",
+   "out": "svn://***@h"
+  },
+  {
+   "kind": null,
+   "url": "mailto:u@h",
+   "out": "mailto:u@h"
+  },
+  {
+   "kind": null,
+   "url": "u:p@traefik:8080",
+   "out": "u:p@traefik:8080"
+  },
+  {
+   "kind": null,
+   "url": "u:p@traefik:8080/api?x=1#y",
+   "out": "u:p@traefik:8080/api?***#***"
+  },
+  {
+   "kind": null,
+   "url": " u:p@h ",
+   "out": " u:p@h "
+  },
+  {
+   "kind": null,
+   "url": "u:p@h",
+   "out": "u:p@h"
+  },
+  {
+   "kind": null,
+   "url": "TOKEN@github.com/o/r.git",
+   "out": "TOKEN@github.com/o/r.git"
+  },
+  {
+   "kind": null,
+   "url": "TOKEN@h:8080",
+   "out": "TOKEN@h:8080"
+  },
+  {
+   "kind": null,
+   "url": "git@git.test:22/r",
+   "out": "git@git.test:22/r"
+  },
+  {
+   "kind": null,
+   "url": "git:pw@git.test:o/r.git",
+   "out": "git:pw@git.test:o/r.git"
+  },
+  {
+   "kind": null,
+   "url": "u:p/a@b@h",
+   "out": "u:p/a@b@h"
+  },
+  {
+   "kind": null,
+   "url": "http:/u:p@h",
+   "out": "http:/u:p@h"
+  },
+  {
+   "kind": null,
+   "url": "http:u:p@h",
+   "out": "http:u:p@h"
+  },
+  {
+   "kind": null,
+   "url": "http:///u:p@h",
+   "out": "http:///u:p@h"
+  },
+  {
+   "kind": null,
+   "url": "u:p@[::1]:8080",
+   "out": "u:p@[::1]:8080"
+  },
+  {
+   "kind": null,
+   "url": "u:p@http://h",
+   "out": "u:p@http://h"
+  },
+  {
+   "kind": null,
+   "url": "@h",
+   "out": "@h"
+  },
+  {
+   "kind": null,
+   "url": "u@",
+   "out": "u@"
+  },
+  {
+   "kind": null,
+   "url": "h:8080/a@b",
+   "out": "h:8080/a@b"
+  },
+  {
+   "kind": null,
+   "url": "ü:p@h",
+   "out": "ü:p@h"
+  },
+  {
+   "kind": null,
+   "url": "ü@h:x",
+   "out": "ü@h:x"
+  },
+  {
+   "kind": null,
+   "url": "git@h:",
+   "out": "git@h:"
+  },
+  {
+   "kind": null,
+   "url": "a b@h:x",
+   "out": "a b@h:x"
+  },
+  {
+   "kind": null,
+   "url": "u:p@h\n",
+   "out": "u:p@h\n"
+  },
+  {
+   "kind": null,
+   "url": "traefik:8080",
+   "out": "traefik:8080"
+  },
+  {
+   "kind": null,
+   "url": "h/path",
+   "out": "h/path"
+  },
+  {
+   "kind": null,
+   "url": "[::1/u:p@x",
+   "out": "[::1/u:p@x"
+  },
+  {
+   "kind": null,
+   "url": "http://u:p/w@h:80/x",
+   "out": "http://u:p/w@h:80/x"
+  },
+  {
+   "kind": null,
+   "url": "http://u:p/w@x@h",
+   "out": "http://u:p/w@x@h"
+  },
+  {
+   "kind": null,
+   "url": "http://u:/w@h",
+   "out": "http://u:/w@h"
+  },
+  {
+   "kind": null,
+   "url": "http://u:p?w@h",
+   "out": "http://u:p?***"
+  },
+  {
+   "kind": null,
+   "url": "http://u:p#w@h",
+   "out": "http://u:p#***"
+  },
+  {
+   "kind": null,
+   "url": "http://a@u:p/w@h",
+   "out": "http://***@u:p/w@h"
+  },
+  {
+   "kind": null,
+   "url": "http://a:b@u:p/w@h/c@d",
+   "out": "http://***@u:p/w@h/c@d"
+  },
+  {
+   "kind": null,
+   "url": "ssh://git:p/w@h/r.git",
+   "out": "ssh://git:p/w@h/r.git"
+  },
+  {
+   "kind": null,
+   "url": "ssh://git@h:p/r@v",
+   "out": "ssh://***@h:p/r@v"
+  },
+  {
+   "kind": null,
+   "url": "//u:p/w@h",
+   "out": "//u:p/w@h"
+  },
+  {
+   "kind": null,
+   "url": "HTTPS://u:p/w@H/X",
+   "out": "HTTPS://u:p/w@H/X"
+  },
+  {
+   "kind": null,
+   "url": "http://u:99999/w@h",
+   "out": "http://u:99999/w@h"
+  },
+  {
+   "kind": null,
+   "url": "http://u:65535/w@h",
+   "out": "http://u:65535/w@h"
+  },
+  {
+   "kind": null,
+   "url": "http://u:080/w@h",
+   "out": "http://u:080/w@h"
+  },
+  {
+   "kind": null,
+   "url": "http://u:000080/w@h",
+   "out": "http://u:000080/w@h"
+  },
+  {
+   "kind": null,
+   "url": "http://u:+1/w@h",
+   "out": "http://u:+1/w@h"
+  },
+  {
+   "kind": null,
+   "url": "http://u:١/w@h",
+   "out": "http://u:١/w@h"
+  },
+  {
+   "kind": null,
+   "url": "http://h:8080/a@b",
+   "out": "http://h:8080/a@b"
+  },
+  {
+   "kind": null,
+   "url": "http://[::1]:80/a@b",
+   "out": "http://[::1]:80/a@b"
+  },
+  {
+   "kind": null,
+   "url": "http://[::1]:p/a@b",
+   "out": "http://[::1]:p/a@b"
+  },
+  {
+   "kind": null,
+   "url": "http://[::1]/a@b",
+   "out": "http://[::1]/a@b"
+  },
+  {
+   "kind": null,
+   "url": "http://h/@o/r",
+   "out": "http://h/@o/r"
+  },
+  {
+   "kind": null,
+   "url": "http://u:p/w",
+   "out": "http://u:p/w"
+  },
+  {
+   "kind": null,
+   "url": "ht\ntp:/\n/u:p/w@h",
+   "out": "ht\ntp:/\n/u:p/w@h"
+  },
+  {
+   "kind": null,
+   "url": "http://u:p/w@h\n",
+   "out": "http://u:p/w@h\n"
+  },
+  {
+   "kind": null,
+   "url": "http://:p/w@h",
+   "out": "http://:p/w@h"
+  },
+  {
+   "kind": null,
+   "url": "http://u::/w@h",
+   "out": "http://u::/w@h"
+  },
+  {
+   "kind": null,
+   "url": "http://u:p/w@",
+   "out": "http://u:p/w@"
+  },
+  {
+   "kind": 5,
+   "url": "",
+   "out": ""
+  },
+  {
+   "kind": 5,
+   "url": null,
+   "out": null
+  },
+  {
+   "kind": 5,
+   "url": 5,
+   "out": "***"
+  },
+  {
+   "kind": 5,
+   "url": true,
+   "out": "***"
+  },
+  {
+   "kind": 5,
+   "url": "http://traefik:8080",
+   "out": "http://traefik:8080"
+  },
+  {
+   "kind": 5,
+   "url": "http://u:p@traefik:8080",
+   "out": "http://***@traefik:8080"
+  },
+  {
+   "kind": 5,
+   "url": "https://TOKEN@github.com/o/r.git",
+   "out": "https://***@github.com/o/r.git"
+  },
+  {
+   "kind": 5,
+   "url": "ssh://git@git.test/r.git",
+   "out": "ssh://***@git.test/r.git"
+  },
+  {
+   "kind": 5,
+   "url": "SSH://git@git.test/r.git",
+   "out": "ssh://***@git.test/r.git"
+  },
+  {
+   "kind": 5,
+   "url": "git://git@git.test/r.git",
+   "out": "git://***@git.test/r.git"
+  },
+  {
+   "kind": 5,
+   "url": "ssh://git:pw@git.test/r.git",
+   "out": "ssh://***@git.test/r.git"
+  },
+  {
+   "kind": 5,
+   "url": "git@git.test:o/r.git",
+   "out": "git@git.test:o/r.git"
+  },
+  {
+   "kind": 5,
+   "url": "https://[::1/x",
+   "out": "***"
+  },
+  {
+   "kind": 5,
+   "url": "http://u:p@h?q=1#f",
+   "out": "http://***@h?***#***"
+  },
+  {
+   "kind": 5,
+   "url": "HTTPS://U:P@Hook.Example:8443/p?q#f",
+   "out": "https://***@Hook.Example:8443/p?***#***"
+  },
+  {
+   "kind": 5,
+   "url": "http://a@b@c/x",
+   "out": "http://***@c/x"
+  },
+  {
+   "kind": 5,
+   "url": "nohost",
+   "out": "nohost"
+  },
+  {
+   "kind": 5,
+   "url": "http:x?q",
+   "out": "http:///x?***"
+  },
+  {
+   "kind": 5,
+   "url": "x://u:p@h",
+   "out": "x://***@h"
+  },
+  {
+   "kind": 5,
+   "url": "http://u:p@",
+   "out": "http://***@"
+  },
+  {
+   "kind": 5,
+   "url": " http://u:p@h ",
+   "out": "http://***@h "
+  },
+  {
+   "kind": 5,
+   "url": "http://u:p@h/İ",
+   "out": "http://***@h/İ"
+  },
+  {
+   "kind": 5,
+   "url": "https://u:p@[::1]:8443/x",
+   "out": "https://***@[::1]:8443/x"
+  },
+  {
+   "kind": 5,
+   "url": "http://u:p@h;params/x",
+   "out": "http://***@h;params/x"
+  },
+  {
+   "kind": 5,
+   "url": "//u:p@h/x",
+   "out": "//***@h/x"
+  },
+  {
+   "kind": 5,
+   "url": "svn://u:p@h",
+   "out": "svn://***@h"
+  },
+  {
+   "kind": 5,
+   "url": "mailto:u@h",
+   "out": "mailto:u@h"
+  },
+  {
+   "kind": 5,
+   "url": "u:p@traefik:8080",
+   "out": "u:p@traefik:8080"
+  },
+  {
+   "kind": 5,
+   "url": "u:p@traefik:8080/api?x=1#y",
+   "out": "u:p@traefik:8080/api?***#***"
+  },
+  {
+   "kind": 5,
+   "url": " u:p@h ",
+   "out": " u:p@h "
+  },
+  {
+   "kind": 5,
+   "url": "u:p@h",
+   "out": "u:p@h"
+  },
+  {
+   "kind": 5,
+   "url": "TOKEN@github.com/o/r.git",
+   "out": "TOKEN@github.com/o/r.git"
+  },
+  {
+   "kind": 5,
+   "url": "TOKEN@h:8080",
+   "out": "TOKEN@h:8080"
+  },
+  {
+   "kind": 5,
+   "url": "git@git.test:22/r",
+   "out": "git@git.test:22/r"
+  },
+  {
+   "kind": 5,
+   "url": "git:pw@git.test:o/r.git",
+   "out": "git:pw@git.test:o/r.git"
+  },
+  {
+   "kind": 5,
+   "url": "u:p/a@b@h",
+   "out": "u:p/a@b@h"
+  },
+  {
+   "kind": 5,
+   "url": "http:/u:p@h",
+   "out": "http:/u:p@h"
+  },
+  {
+   "kind": 5,
+   "url": "http:u:p@h",
+   "out": "http:u:p@h"
+  },
+  {
+   "kind": 5,
+   "url": "http:///u:p@h",
+   "out": "http:///u:p@h"
+  },
+  {
+   "kind": 5,
+   "url": "u:p@[::1]:8080",
+   "out": "u:p@[::1]:8080"
+  },
+  {
+   "kind": 5,
+   "url": "u:p@http://h",
+   "out": "u:p@http://h"
+  },
+  {
+   "kind": 5,
+   "url": "@h",
+   "out": "@h"
+  },
+  {
+   "kind": 5,
+   "url": "u@",
+   "out": "u@"
+  },
+  {
+   "kind": 5,
+   "url": "h:8080/a@b",
+   "out": "h:8080/a@b"
+  },
+  {
+   "kind": 5,
+   "url": "ü:p@h",
+   "out": "ü:p@h"
+  },
+  {
+   "kind": 5,
+   "url": "ü@h:x",
+   "out": "ü@h:x"
+  },
+  {
+   "kind": 5,
+   "url": "git@h:",
+   "out": "git@h:"
+  },
+  {
+   "kind": 5,
+   "url": "a b@h:x",
+   "out": "a b@h:x"
+  },
+  {
+   "kind": 5,
+   "url": "u:p@h\n",
+   "out": "u:p@h\n"
+  },
+  {
+   "kind": 5,
+   "url": "traefik:8080",
+   "out": "traefik:8080"
+  },
+  {
+   "kind": 5,
+   "url": "h/path",
+   "out": "h/path"
+  },
+  {
+   "kind": 5,
+   "url": "[::1/u:p@x",
+   "out": "[::1/u:p@x"
+  },
+  {
+   "kind": 5,
+   "url": "http://u:p/w@h:80/x",
+   "out": "http://u:p/w@h:80/x"
+  },
+  {
+   "kind": 5,
+   "url": "http://u:p/w@x@h",
+   "out": "http://u:p/w@x@h"
+  },
+  {
+   "kind": 5,
+   "url": "http://u:/w@h",
+   "out": "http://u:/w@h"
+  },
+  {
+   "kind": 5,
+   "url": "http://u:p?w@h",
+   "out": "http://u:p?***"
+  },
+  {
+   "kind": 5,
+   "url": "http://u:p#w@h",
+   "out": "http://u:p#***"
+  },
+  {
+   "kind": 5,
+   "url": "http://a@u:p/w@h",
+   "out": "http://***@u:p/w@h"
+  },
+  {
+   "kind": 5,
+   "url": "http://a:b@u:p/w@h/c@d",
+   "out": "http://***@u:p/w@h/c@d"
+  },
+  {
+   "kind": 5,
+   "url": "ssh://git:p/w@h/r.git",
+   "out": "ssh://git:p/w@h/r.git"
+  },
+  {
+   "kind": 5,
+   "url": "ssh://git@h:p/r@v",
+   "out": "ssh://***@h:p/r@v"
+  },
+  {
+   "kind": 5,
+   "url": "//u:p/w@h",
+   "out": "//u:p/w@h"
+  },
+  {
+   "kind": 5,
+   "url": "HTTPS://u:p/w@H/X",
+   "out": "HTTPS://u:p/w@H/X"
+  },
+  {
+   "kind": 5,
+   "url": "http://u:99999/w@h",
+   "out": "http://u:99999/w@h"
+  },
+  {
+   "kind": 5,
+   "url": "http://u:65535/w@h",
+   "out": "http://u:65535/w@h"
+  },
+  {
+   "kind": 5,
+   "url": "http://u:080/w@h",
+   "out": "http://u:080/w@h"
+  },
+  {
+   "kind": 5,
+   "url": "http://u:000080/w@h",
+   "out": "http://u:000080/w@h"
+  },
+  {
+   "kind": 5,
+   "url": "http://u:+1/w@h",
+   "out": "http://u:+1/w@h"
+  },
+  {
+   "kind": 5,
+   "url": "http://u:١/w@h",
+   "out": "http://u:١/w@h"
+  },
+  {
+   "kind": 5,
+   "url": "http://h:8080/a@b",
+   "out": "http://h:8080/a@b"
+  },
+  {
+   "kind": 5,
+   "url": "http://[::1]:80/a@b",
+   "out": "http://[::1]:80/a@b"
+  },
+  {
+   "kind": 5,
+   "url": "http://[::1]:p/a@b",
+   "out": "http://[::1]:p/a@b"
+  },
+  {
+   "kind": 5,
+   "url": "http://[::1]/a@b",
+   "out": "http://[::1]/a@b"
+  },
+  {
+   "kind": 5,
+   "url": "http://h/@o/r",
+   "out": "http://h/@o/r"
+  },
+  {
+   "kind": 5,
+   "url": "http://u:p/w",
+   "out": "http://u:p/w"
+  },
+  {
+   "kind": 5,
+   "url": "ht\ntp:/\n/u:p/w@h",
+   "out": "ht\ntp:/\n/u:p/w@h"
+  },
+  {
+   "kind": 5,
+   "url": "http://u:p/w@h\n",
+   "out": "http://u:p/w@h\n"
+  },
+  {
+   "kind": 5,
+   "url": "http://:p/w@h",
+   "out": "http://:p/w@h"
+  },
+  {
+   "kind": 5,
+   "url": "http://u::/w@h",
+   "out": "http://u::/w@h"
+  },
+  {
+   "kind": 5,
+   "url": "http://u:p/w@",
+   "out": "http://u:p/w@"
+  }
+ ],
+ "same": [
+  {
+   "a": "http://a/x",
+   "b": "http://A/x/",
+   "same": true
+  },
+  {
+   "a": "http://a/x",
+   "b": "http://a/\tx",
+   "same": false
+  },
+  {
+   "a": "\u0000http://a",
+   "b": "http://a",
+   "same": false
+  },
+  {
+   "a": "http://evil@a/x",
+   "b": "http://a/x",
+   "same": false
+  },
+  {
+   "a": "http://a/x?q",
+   "b": "http://a/x?Q",
+   "same": false
+  },
+  {
+   "a": "http://a/x#f",
+   "b": "http://a/x",
+   "same": false
+  },
+  {
+   "a": "HTTP://a",
+   "b": "http://a",
+   "same": true
+  },
+  {
+   "a": "http://[::1",
+   "b": "http://[::1",
+   "same": true
+  },
+  {
+   "a": "http://[::1",
+   "b": "http://[::1/",
+   "same": false
+  },
+  {
+   "a": "",
+   "b": "",
+   "same": true
+  },
+  {
+   "a": "",
+   "b": null,
+   "same": true
+  },
+  {
+   "a": 5,
+   "b": "5",
+   "same": true
+  },
+  {
+   "a": "http://İ.test",
+   "b": "http://i̇.test",
+   "same": true
+  },
+  {
+   "a": " http://a ",
+   "b": "http://a",
+   "same": true
+  },
+  {
+   "a": "http://a//",
+   "b": "http://a",
+   "same": true
+  },
+  {
+   "a": "http://a/x",
+   "b": "http://a/x",
+   "same": false
+  },
+  {
+   "a": "a",
+   "b": "A",
+   "same": false
+  },
+  {
+   "a": "http://a:80",
+   "b": "http://a",
+   "same": false
+  }
+ ],
+ "git": [
+  {
+   "a": "https://GIT.test/r.git/",
+   "b": "https://git.test/r.git",
+   "same": true
+  },
+  {
+   "a": "",
+   "b": "",
+   "same": false
+  },
+  {
+   "a": "https://a/",
+   "b": "https://a//",
+   "same": true
+  },
+  {
+   "a": " https://a ",
+   "b": "https://a",
+   "same": true
+  },
+  {
+   "a": "https://a/R",
+   "b": "https://a/r",
+   "same": true
+  },
+  {
+   "a": "ssh://git@a/r",
+   "b": "ssh://git@a/r",
+   "same": true
+  }
+ ],
+ "kept": [
+  {
+   "in": "http://x",
+   "stored": "http://u:p@x",
+   "masked": "http://***@x",
+   "out": [
+    "http://x",
+    false
+   ]
+  },
+  {
+   "in": "http://***@x",
+   "stored": "http://u:p@x",
+   "masked": "http://***@x",
+   "out": [
+    "http://u:p@x",
+    false
+   ]
+  },
+  {
+   "in": "http://***@y",
+   "stored": "http://u:p@x",
+   "masked": "http://***@x",
+   "out": [
+    "http://***@y",
+    true
+   ]
+  },
+  {
+   "in": " http://***@x ",
+   "stored": " http://u:p@x ",
+   "masked": "http://***@x",
+   "out": [
+    "http://u:p@x",
+    false
+   ]
+  },
+  {
+   "in": "***@h:80/x",
+   "stored": "u:p@h:80/x",
+   "masked": "***@h:80/x",
+   "out": [
+    "u:p@h:80/x",
+    false
+   ]
+  },
+  {
+   "in": "***@h:81/x",
+   "stored": "u:p@h:80/x",
+   "masked": "***@h:80/x",
+   "out": [
+    "***@h:81/x",
+    true
+   ]
+  },
+  {
+   "in": "***",
+   "stored": null,
+   "masked": null,
+   "out": [
+    "***",
+    true
+   ]
+  },
+  {
+   "in": "***",
+   "stored": 5,
+   "masked": "***",
+   "out": [
+    "5",
+    false
+   ]
+  },
+  {
+   "in": "",
+   "stored": "s",
+   "masked": "m",
+   "out": [
+    "",
+    false
+   ]
+  },
+  {
+   "in": "a***b",
+   "stored": "s",
+   "masked": "a***b",
+   "out": [
+    "s",
+    false
+   ]
+  }
+ ],
+ "origin": [
+  {
+   "a": "",
+   "b": "",
+   "same": false
+  },
+  {
+   "a": "",
+   "b": " ",
+   "same": false
+  },
+  {
+   "a": "",
+   "b": "u:p@h:80",
+   "same": false
+  },
+  {
+   "a": "",
+   "b": " u:p@h:80 ",
+   "same": false
+  },
+  {
+   "a": "",
+   "b": "u:q@h:80",
+   "same": false
+  },
+  {
+   "a": "",
+   "b": "h",
+   "same": false
+  },
+  {
+   "a": "",
+   "b": "http://h",
+   "same": false
+  },
+  {
+   "a": "",
+   "b": "http://u:p@h:80/",
+   "same": false
+  },
+  {
+   "a": "",
+   "b": "http://[::1",
+   "same": false
+  },
+  {
+   "a": "",
+   "b": "https://h",
+   "same": false
+  },
+  {
+   "a": " ",
+   "b": "",
+   "same": false
+  },
+  {
+   "a": " ",
+   "b": " ",
+   "same": false
+  },
+  {
+   "a": " ",
+   "b": "u:p@h:80",
+   "same": false
+  },
+  {
+   "a": " ",
+   "b": " u:p@h:80 ",
+   "same": false
+  },
+  {
+   "a": " ",
+   "b": "u:q@h:80",
+   "same": false
+  },
+  {
+   "a": " ",
+   "b": "h",
+   "same": false
+  },
+  {
+   "a": " ",
+   "b": "http://h",
+   "same": false
+  },
+  {
+   "a": " ",
+   "b": "http://u:p@h:80/",
+   "same": false
+  },
+  {
+   "a": " ",
+   "b": "http://[::1",
+   "same": false
+  },
+  {
+   "a": " ",
+   "b": "https://h",
+   "same": false
+  },
+  {
+   "a": "u:p@h:80",
+   "b": "",
+   "same": false
+  },
+  {
+   "a": "u:p@h:80",
+   "b": " ",
+   "same": false
+  },
+  {
+   "a": "u:p@h:80",
+   "b": "u:p@h:80",
+   "same": false
+  },
+  {
+   "a": "u:p@h:80",
+   "b": " u:p@h:80 ",
+   "same": false
+  },
+  {
+   "a": "u:p@h:80",
+   "b": "u:q@h:80",
+   "same": false
+  },
+  {
+   "a": "u:p@h:80",
+   "b": "h",
+   "same": false
+  },
+  {
+   "a": "u:p@h:80",
+   "b": "http://h",
+   "same": false
+  },
+  {
+   "a": "u:p@h:80",
+   "b": "http://u:p@h:80/",
+   "same": false
+  },
+  {
+   "a": "u:p@h:80",
+   "b": "http://[::1",
+   "same": false
+  },
+  {
+   "a": "u:p@h:80",
+   "b": "https://h",
+   "same": false
+  },
+  {
+   "a": " u:p@h:80 ",
+   "b": "",
+   "same": false
+  },
+  {
+   "a": " u:p@h:80 ",
+   "b": " ",
+   "same": false
+  },
+  {
+   "a": " u:p@h:80 ",
+   "b": "u:p@h:80",
+   "same": false
+  },
+  {
+   "a": " u:p@h:80 ",
+   "b": " u:p@h:80 ",
+   "same": false
+  },
+  {
+   "a": " u:p@h:80 ",
+   "b": "u:q@h:80",
+   "same": false
+  },
+  {
+   "a": " u:p@h:80 ",
+   "b": "h",
+   "same": false
+  },
+  {
+   "a": " u:p@h:80 ",
+   "b": "http://h",
+   "same": false
+  },
+  {
+   "a": " u:p@h:80 ",
+   "b": "http://u:p@h:80/",
+   "same": false
+  },
+  {
+   "a": " u:p@h:80 ",
+   "b": "http://[::1",
+   "same": false
+  },
+  {
+   "a": " u:p@h:80 ",
+   "b": "https://h",
+   "same": false
+  },
+  {
+   "a": "u:q@h:80",
+   "b": "",
+   "same": false
+  },
+  {
+   "a": "u:q@h:80",
+   "b": " ",
+   "same": false
+  },
+  {
+   "a": "u:q@h:80",
+   "b": "u:p@h:80",
+   "same": false
+  },
+  {
+   "a": "u:q@h:80",
+   "b": " u:p@h:80 ",
+   "same": false
+  },
+  {
+   "a": "u:q@h:80",
+   "b": "u:q@h:80",
+   "same": false
+  },
+  {
+   "a": "u:q@h:80",
+   "b": "h",
+   "same": false
+  },
+  {
+   "a": "u:q@h:80",
+   "b": "http://h",
+   "same": false
+  },
+  {
+   "a": "u:q@h:80",
+   "b": "http://u:p@h:80/",
+   "same": false
+  },
+  {
+   "a": "u:q@h:80",
+   "b": "http://[::1",
+   "same": false
+  },
+  {
+   "a": "u:q@h:80",
+   "b": "https://h",
+   "same": false
+  },
+  {
+   "a": "h",
+   "b": "",
+   "same": false
+  },
+  {
+   "a": "h",
+   "b": " ",
+   "same": false
+  },
+  {
+   "a": "h",
+   "b": "u:p@h:80",
+   "same": false
+  },
+  {
+   "a": "h",
+   "b": " u:p@h:80 ",
+   "same": false
+  },
+  {
+   "a": "h",
+   "b": "u:q@h:80",
+   "same": false
+  },
+  {
+   "a": "h",
+   "b": "h",
+   "same": false
+  },
+  {
+   "a": "h",
+   "b": "http://h",
+   "same": false
+  },
+  {
+   "a": "h",
+   "b": "http://u:p@h:80/",
+   "same": false
+  },
+  {
+   "a": "h",
+   "b": "http://[::1",
+   "same": false
+  },
+  {
+   "a": "h",
+   "b": "https://h",
+   "same": false
+  },
+  {
+   "a": "http://h",
+   "b": "",
+   "same": false
+  },
+  {
+   "a": "http://h",
+   "b": " ",
+   "same": false
+  },
+  {
+   "a": "http://h",
+   "b": "u:p@h:80",
+   "same": false
+  },
+  {
+   "a": "http://h",
+   "b": " u:p@h:80 ",
+   "same": false
+  },
+  {
+   "a": "http://h",
+   "b": "u:q@h:80",
+   "same": false
+  },
+  {
+   "a": "http://h",
+   "b": "h",
+   "same": false
+  },
+  {
+   "a": "http://h",
+   "b": "http://h",
+   "same": true
+  },
+  {
+   "a": "http://h",
+   "b": "http://u:p@h:80/",
+   "same": true
+  },
+  {
+   "a": "http://h",
+   "b": "http://[::1",
+   "same": false
+  },
+  {
+   "a": "http://h",
+   "b": "https://h",
+   "same": false
+  },
+  {
+   "a": "http://u:p@h:80/",
+   "b": "",
+   "same": false
+  },
+  {
+   "a": "http://u:p@h:80/",
+   "b": " ",
+   "same": false
+  },
+  {
+   "a": "http://u:p@h:80/",
+   "b": "u:p@h:80",
+   "same": false
+  },
+  {
+   "a": "http://u:p@h:80/",
+   "b": " u:p@h:80 ",
+   "same": false
+  },
+  {
+   "a": "http://u:p@h:80/",
+   "b": "u:q@h:80",
+   "same": false
+  },
+  {
+   "a": "http://u:p@h:80/",
+   "b": "h",
+   "same": false
+  },
+  {
+   "a": "http://u:p@h:80/",
+   "b": "http://h",
+   "same": true
+  },
+  {
+   "a": "http://u:p@h:80/",
+   "b": "http://u:p@h:80/",
+   "same": true
+  },
+  {
+   "a": "http://u:p@h:80/",
+   "b": "http://[::1",
+   "same": false
+  },
+  {
+   "a": "http://u:p@h:80/",
+   "b": "https://h",
+   "same": false
+  },
+  {
+   "a": "http://[::1",
+   "b": "",
+   "same": false
+  },
+  {
+   "a": "http://[::1",
+   "b": " ",
+   "same": false
+  },
+  {
+   "a": "http://[::1",
+   "b": "u:p@h:80",
+   "same": false
+  },
+  {
+   "a": "http://[::1",
+   "b": " u:p@h:80 ",
+   "same": false
+  },
+  {
+   "a": "http://[::1",
+   "b": "u:q@h:80",
+   "same": false
+  },
+  {
+   "a": "http://[::1",
+   "b": "h",
+   "same": false
+  },
+  {
+   "a": "http://[::1",
+   "b": "http://h",
+   "same": false
+  },
+  {
+   "a": "http://[::1",
+   "b": "http://u:p@h:80/",
+   "same": false
+  },
+  {
+   "a": "http://[::1",
+   "b": "http://[::1",
+   "same": false
+  },
+  {
+   "a": "http://[::1",
+   "b": "https://h",
+   "same": false
+  },
+  {
+   "a": "https://h",
+   "b": "",
+   "same": false
+  },
+  {
+   "a": "https://h",
+   "b": " ",
+   "same": false
+  },
+  {
+   "a": "https://h",
+   "b": "u:p@h:80",
+   "same": false
+  },
+  {
+   "a": "https://h",
+   "b": " u:p@h:80 ",
+   "same": false
+  },
+  {
+   "a": "https://h",
+   "b": "u:q@h:80",
+   "same": false
+  },
+  {
+   "a": "https://h",
+   "b": "h",
+   "same": false
+  },
+  {
+   "a": "https://h",
+   "b": "http://h",
+   "same": false
+  },
+  {
+   "a": "https://h",
+   "b": "http://u:p@h:80/",
+   "same": false
+  },
+  {
+   "a": "https://h",
+   "b": "http://[::1",
+   "same": false
+  },
+  {
+   "a": "https://h",
+   "b": "https://h",
+   "same": true
+  }
+ ],
+ "scrub": [
+  {
+   "channel": {
+    "kind": "gotify",
+    "url": "https://user:LONGPASSWORD@push.test/g?token=QUERYSECRET"
+   },
+   "text": "failed https://user:LONGPASSWORD@push.test/g?token=QUERYSECRET",
+   "out": "failed https://***@push.test/g?***"
+  },
+  {
+   "channel": {
+    "kind": "unifiedpush",
+    "url": "https://ntfy.test/upLONGSECRET"
+   },
+   "text": "post https://ntfy.test/upLONGSECRET failed",
+   "out": "post *** failed"
+  },
+  {
+   "channel": {
+    "kind": "gotify",
+    "url": "https://u:p@h/g?q=1"
+   },
+   "text": "u:p q=1",
+   "out": "u:p q=1"
+  },
+  {
+   "channel": {
+    "kind": "gotify",
+    "url": "https://[::1/x?token=QUERYSECRET"
+   },
+   "text": "token=QUERYSECRET",
+   "out": "token=QUERYSECRET"
+  },
+  {
+   "channel": {
+    "kind": "pushover",
+    "url": "https://u:LONGPASSWORD@h",
+    "token": "TOKENTOKEN"
+   },
+   "text": "LONGPASSWORD TOKENTOKEN",
+   "out": "*** ***"
+  },
+  {
+   "channel": {
+    "kind": "Gotify",
+    "url": "https://LONGUSERNAME@h"
+   },
+   "text": "LONGUSERNAME",
+   "out": "***"
+  }
+ ]
+}

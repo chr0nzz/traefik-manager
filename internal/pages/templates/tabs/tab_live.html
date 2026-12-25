@@ -1,0 +1,63 @@
+{{define "tabs/tab_live.html"}}<div id="tab-live" class="tab-content">
+    <div class="flex flex-wrap gap-2 mb-4 items-center filter-bar">
+        <div class="relative flex-1 min-w-48">
+            <i class="ph-bold ph-magnifying-glass absolute start-3 top-1/2 -translate-y-1/2 text-sm" style="color:var(--muted)"></i>
+            <input type="text" id="svcSearch" oninput="filterServices()" placeholder="{{t "Search services…"}}" class="input-field ps-9">
+        </div>
+        <div class="flex gap-1 p-1 rounded-lg" style="background:var(--input-bg); border:1px solid var(--border)">
+            <div class="live-dd" id="dd-status">
+                <button class="live-dd-btn-inner" id="dd-status-btn" onclick="toggleLiveDd('dd-status')">
+                    <span id="dd-status-label">{{t "All Status"}}</span>
+                    <i class="ph-bold ph-caret-down live-dd-caret"></i>
+                </button>
+                <div class="live-dd-menu" id="dd-status-menu">
+                    <button class="live-dd-item active" onclick="pickLiveStatus('all','All Status')">{{t "All Status"}}</button>
+                    <button class="live-dd-item" onclick="pickLiveStatus('success','Success')">{{tp "button" "Success"}}</button>
+                    <button class="live-dd-item" onclick="pickLiveStatus('warning','Warnings')">{{tp "button" "Warnings"}}</button>
+                    <button class="live-dd-item" onclick="pickLiveStatus('error','Errors')">{{tp "button" "Errors"}}</button>
+                </div>
+            </div>
+        </div>
+        <div class="flex gap-1 p-1 rounded-lg fb-secondary" style="background:var(--input-bg); border:1px solid var(--border)">
+            <div class="live-dd" id="dd-proto">
+                <button class="live-dd-btn-inner" id="dd-proto-btn" onclick="toggleLiveDd('dd-proto')">
+                    <span id="dd-proto-label">{{t "All Protocols"}}</span>
+                    <i class="ph-bold ph-caret-down live-dd-caret"></i>
+                </button>
+                <div class="live-dd-menu" id="dd-proto-menu">
+                    <button class="live-dd-item active" onclick="pickLiveProto('all','All Protocols')">{{t "All Protocols"}}</button>
+                </div>
+            </div>
+        </div>
+        <div class="flex gap-1 p-1 rounded-lg fb-secondary" style="background:var(--input-bg); border:1px solid var(--border)">
+            <div class="live-dd" id="dd-provider">
+                <button class="live-dd-btn-inner" id="dd-provider-btn" onclick="toggleLiveDd('dd-provider')">
+                    <span id="dd-provider-label">{{t "All Providers"}}</span>
+                    <i class="ph-bold ph-caret-down live-dd-caret"></i>
+                </button>
+                <div class="live-dd-menu" id="dd-provider-menu">
+                    <button class="live-dd-item active" onclick="pickLiveProvider('all','All Providers')">{{t "All Providers"}}</button>
+                </div>
+            </div>
+        </div>
+        <div class="flex gap-1 p-1 rounded-lg" style="background:var(--input-bg); border:1px solid var(--border)">
+            <button onclick="clearLiveFilters()" class="proto-btn text-xs px-3 py-1.5" title="{{t "Clear filters"}}"><i class="ph-bold ph-x-circle"></i></button>
+        </div>
+        <div class="flex gap-1 p-1 rounded-lg" style="background:var(--input-bg); border:1px solid var(--border)">
+            <button onclick="toggleSvcView()" id="svcViewToggle" class="proto-btn text-xs px-3 py-1.5" title="{{t "Toggle view"}}"><i class="ph-bold ph-list" id="svcViewIcon"></i></button>
+        </div>
+        <div class="flex gap-1 p-1 rounded-lg" style="background:var(--input-bg); border:1px solid var(--border)">
+            <button onclick="refreshLiveView()" class="proto-btn text-xs px-3 py-1.5" title="{{tp "tooltip" "Refresh"}}"><i class="ph-bold ph-arrows-clockwise"></i></button>
+        </div>
+        <div class="flex gap-1 p-1 rounded-lg" style="background:var(--input-bg); border:1px solid var(--border)">
+            <button onclick="openServiceModal()" class="proto-btn text-xs px-3 py-1.5" title="{{t "Add service"}}"><i class="ph-bold ph-plus"></i></button>
+        </div>
+    </div>
+
+    <div id="liveContent">
+        <div class="text-center py-16" style="color:var(--muted)">
+            <i class="ph-light ph-spinner-gap text-4xl block mb-3 animate-spin opacity-40"></i>
+            <p>{{t "Loading services…"}}</p>
+        </div>
+    </div>
+</div>{{end}}

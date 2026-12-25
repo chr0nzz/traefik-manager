@@ -1,0 +1,866 @@
+[
+  {
+    "name": "index-session",
+    "method": "GET",
+    "path": "/",
+    "as": "session",
+    "status": 200,
+    "type": "text/html"
+  },
+  {
+    "name": "index-anon-redirects",
+    "method": "GET",
+    "path": "/",
+    "as": "anon",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login?next=/"
+  },
+  {
+    "name": "index-badkey-redirects",
+    "method": "GET",
+    "path": "/",
+    "as": "badkey",
+    "status": 302,
+    "type": "text/html",
+    "location": "/login?next=/"
+  },
+  {
+    "name": "api-docs",
+    "method": "GET",
+    "path": "/api",
+    "as": "anon",
+    "status": 200,
+    "type": "text/html"
+  },
+  {
+    "name": "openapi-yaml",
+    "method": "GET",
+    "path": "/openapi.yaml",
+    "as": "anon",
+    "status": 200,
+    "type": "application/yaml"
+  },
+  {
+    "name": "manifest",
+    "method": "GET",
+    "path": "/static/manifest.json",
+    "as": "anon",
+    "status": 200,
+    "type": "application/manifest+json",
+    "json": {
+      "background_color": "#0d1117",
+      "description": "Manage your Traefik reverse proxy routes, services and middlewares",
+      "display": "standalone",
+      "icons": [
+        {
+          "sizes": "48x48",
+          "src": "/static/icons/icon-48x48.png",
+          "type": "image/png"
+        },
+        {
+          "sizes": "72x72",
+          "src": "/static/icons/icon-72x72.png",
+          "type": "image/png"
+        },
+        {
+          "sizes": "96x96",
+          "src": "/static/icons/icon-96x96.png",
+          "type": "image/png"
+        },
+        {
+          "sizes": "128x128",
+          "src": "/static/icons/icon-128x128.png",
+          "type": "image/png"
+        },
+        {
+          "sizes": "144x144",
+          "src": "/static/icons/icon-144x144.png",
+          "type": "image/png"
+        },
+        {
+          "sizes": "152x152",
+          "src": "/static/icons/icon-152x152.png",
+          "type": "image/png"
+        },
+        {
+          "purpose": "any maskable",
+          "sizes": "192x192",
+          "src": "/static/icons/icon-192x192.png",
+          "type": "image/png"
+        },
+        {
+          "sizes": "256x256",
+          "src": "/static/icons/icon-256x256.png",
+          "type": "image/png"
+        },
+        {
+          "sizes": "384x384",
+          "src": "/static/icons/icon-384x384.png",
+          "type": "image/png"
+        },
+        {
+          "purpose": "any maskable",
+          "sizes": "512x512",
+          "src": "/static/icons/icon-512x512.png",
+          "type": "image/png"
+        }
+      ],
+      "name": "Traefik Manager",
+      "orientation": "portrait-primary",
+      "scope": "/",
+      "short_name": "Traefik",
+      "start_url": "/",
+      "theme_color": "#0d1117"
+    }
+  },
+  {
+    "name": "health-anon",
+    "method": "GET",
+    "path": "/api/health",
+    "as": "anon",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "health-badkey",
+    "method": "GET",
+    "path": "/api/health",
+    "as": "badkey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "ping-self-host",
+    "method": "GET",
+    "path": "/api/ping?url=http://127.0.0.1/",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "latency_ms": 0,
+      "ok": true,
+      "self": true,
+      "status_code": 200
+    }
+  },
+  {
+    "name": "ping-reachable",
+    "method": "GET",
+    "path": "/api/ping?url=http://1.1.1.1/",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "latency_ms": "{{IGNORED}}",
+      "ok": true,
+      "status_code": 200
+    }
+  },
+  {
+    "name": "ping-missing-url",
+    "method": "GET",
+    "path": "/api/ping",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid URL",
+      "ok": false
+    }
+  },
+  {
+    "name": "ping-bad-scheme",
+    "method": "GET",
+    "path": "/api/ping?url=ftp://example.com/",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid URL",
+      "ok": false
+    }
+  },
+  {
+    "name": "ping-metadata-ssrf",
+    "method": "GET",
+    "path": "/api/ping?url=http://169.254.169.254/latest/meta-data/",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Target address not allowed",
+      "ok": false
+    }
+  },
+  {
+    "name": "ping-unresolvable-host",
+    "method": "GET",
+    "path": "/api/ping?url=https://unreachable.example.com/",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Target address not allowed",
+      "ok": false
+    }
+  },
+  {
+    "name": "ping-external-unreachable",
+    "method": "GET",
+    "path": "/api/ping?url=http://9.9.9.9/",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "error": "The proxy answered 502, the backend is not reachable",
+      "latency_ms": "{{IGNORED}}",
+      "ok": false,
+      "status_code": 502
+    }
+  },
+  {
+    "name": "ping-anon",
+    "method": "GET",
+    "path": "/api/ping?url=https://unreachable.example.com/",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "ping-badkey",
+    "method": "GET",
+    "path": "/api/ping?url=https://unreachable.example.com/",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "router-names",
+    "method": "GET",
+    "path": "/api/manager/router-names",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": [
+      "api",
+      "app",
+      "db"
+    ]
+  },
+  {
+    "name": "router-names-apikey",
+    "method": "GET",
+    "path": "/api/manager/router-names",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": [
+      "api",
+      "app",
+      "db"
+    ]
+  },
+  {
+    "name": "router-names-unknown-server",
+    "method": "GET",
+    "path": "/api/manager/router-names?server=nope",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Unknown server"
+    }
+  },
+  {
+    "name": "router-names-anon",
+    "method": "GET",
+    "path": "/api/manager/router-names",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "manager-version",
+    "method": "GET",
+    "path": "/api/manager/version",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "latest": "9.9.0",
+      "release_error": "",
+      "release_notes": "- Contract fixture release",
+      "release_url": "https://github.com/chr0nzz/traefik-manager/releases/tag/v9.9.0",
+      "repo": "chr0nzz/traefik-manager",
+      "static_config_configured": true,
+      "traefik_latest": "3.9.0",
+      "traefik_release_url": "https://github.com/traefik/traefik/releases/tag/v3.9.0",
+      "traefik_running": "3.8.0",
+      "version": "{{IGNORED}}"
+    }
+  },
+  {
+    "name": "manager-version-badkey",
+    "method": "GET",
+    "path": "/api/manager/version",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "client-ip",
+    "method": "GET",
+    "path": "/api/diagnostics/client-ip",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "classes": {
+        "127.0.0.1": "loopback"
+      },
+      "effective_class": "loopback",
+      "effective_ip": "127.0.0.1",
+      "forwarded_for_chain": [],
+      "headers": {
+        "CF-Connecting-IP": "",
+        "X-Forwarded-For": "",
+        "X-Forwarded-Host": "",
+        "X-Forwarded-Proto": "",
+        "X-Real-IP": ""
+      },
+      "proxy_hops": 1,
+      "proxy_trusted": true,
+      "socket_peer": "127.0.0.1",
+      "socket_peer_class": "loopback",
+      "trusted_proxies": [
+        "127.0.0.1/32"
+      ]
+    }
+  },
+  {
+    "name": "client-ip-forwarded",
+    "method": "GET",
+    "path": "/api/diagnostics/client-ip",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "classes": {
+        "10.1.2.3": "private",
+        "127.0.0.1": "loopback",
+        "203.0.113.7": "private"
+      },
+      "effective_class": "private",
+      "effective_ip": "10.1.2.3",
+      "forwarded_for_chain": [
+        "203.0.113.7",
+        "10.1.2.3"
+      ],
+      "headers": {
+        "CF-Connecting-IP": "",
+        "X-Forwarded-For": "203.0.113.7, 10.1.2.3",
+        "X-Forwarded-Host": "tm.example.com",
+        "X-Forwarded-Proto": "https",
+        "X-Real-IP": "203.0.113.7"
+      },
+      "proxy_hops": 1,
+      "proxy_trusted": true,
+      "socket_peer": "127.0.0.1",
+      "socket_peer_class": "loopback",
+      "trusted_proxies": [
+        "127.0.0.1/32"
+      ]
+    }
+  },
+  {
+    "name": "client-ip-badkey",
+    "method": "GET",
+    "path": "/api/diagnostics/client-ip",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "client-ip-odd-forwarded",
+    "method": "GET",
+    "path": "/api/diagnostics/client-ip",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "classes": {
+        "1.2.3.4:80": "unknown",
+        "100.64.0.1": "cgnat",
+        "127.0.0.1": "loopback",
+        "169.254.1.1": "link-local",
+        "8.8.8.8": "public",
+        "[::1]": "unknown",
+        "fe80::1%eth0": "link-local",
+        "unknown": "unknown"
+      },
+      "effective_class": "public",
+      "effective_ip": "8.8.8.8",
+      "forwarded_for_chain": [
+        "unknown",
+        "1.2.3.4:80",
+        "[::1]",
+        "fe80::1%eth0",
+        "100.64.0.1",
+        "169.254.1.1",
+        "8.8.8.8"
+      ],
+      "headers": {
+        "CF-Connecting-IP": "",
+        "X-Forwarded-For": "unknown, 1.2.3.4:80, [::1], fe80::1%eth0, 100.64.0.1, 169.254.1.1, 8.8.8.8",
+        "X-Forwarded-Host": "",
+        "X-Forwarded-Proto": "",
+        "X-Real-IP": ""
+      },
+      "proxy_hops": 1,
+      "proxy_trusted": true,
+      "socket_peer": "127.0.0.1",
+      "socket_peer_class": "loopback",
+      "trusted_proxies": [
+        "127.0.0.1/32"
+      ]
+    }
+  },
+  {
+    "name": "client-ip-anon",
+    "method": "GET",
+    "path": "/api/diagnostics/client-ip",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "storage-status",
+    "method": "GET",
+    "path": "/api/storage/status",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "problems": []
+    }
+  },
+  {
+    "name": "storage-status-anon",
+    "method": "GET",
+    "path": "/api/storage/status",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "configs",
+    "method": "GET",
+    "path": "/api/configs",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "configDirSet": false,
+      "files": [
+        {
+          "label": "dynamic.yml",
+          "path": "{{TMP}}/config/dynamic.yml"
+        }
+      ]
+    }
+  },
+  {
+    "name": "configs-apikey",
+    "method": "GET",
+    "path": "/api/configs",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "configDirSet": false,
+      "files": [
+        {
+          "label": "dynamic.yml",
+          "path": "{{TMP}}/config/dynamic.yml"
+        }
+      ]
+    }
+  },
+  {
+    "name": "configs-badkey",
+    "method": "GET",
+    "path": "/api/configs",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "dashboard-config-empty",
+    "method": "GET",
+    "path": "/api/dashboard/config",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "custom_groups": [],
+      "route_overrides": {},
+      "tm_route_name": "traefik-manager"
+    }
+  },
+  {
+    "name": "dashboard-config-save",
+    "method": "POST",
+    "path": "/api/dashboard/config",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dashboard.yml": "{\n  \"custom_groups\": [\n    {\n      \"icon\": \"film\",\n      \"name\": \"Media\",\n      \"routes\": [\n        \"app\"\n      ]\n    }\n  ],\n  \"route_overrides\": {\n    \"api\": {\n      \"name\": \"API\"\n    },\n    \"app\": {\n      \"group\": \"Media\",\n      \"url\": \"https://app.example.com/home\"\n    }\n  }\n}\n"
+    }
+  },
+  {
+    "name": "dashboard-config-read-back",
+    "method": "GET",
+    "path": "/api/dashboard/config",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "custom_groups": [
+        {
+          "icon": "film",
+          "name": "Media",
+          "routes": [
+            "app"
+          ]
+        }
+      ],
+      "route_overrides": {
+        "api": {
+          "name": "API"
+        },
+        "app": {
+          "group": "Media",
+          "url": "https://app.example.com/home"
+        }
+      },
+      "tm_route_name": "traefik-manager"
+    }
+  },
+  {
+    "name": "dashboard-config-save-server-scope",
+    "method": "POST",
+    "path": "/api/dashboard/config",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dashboard.yml": "{\n  \"custom_groups\": [\n    {\n      \"icon\": \"film\",\n      \"name\": \"Media\",\n      \"routes\": [\n        \"app\"\n      ]\n    }\n  ],\n  \"route_overrides\": {\n    \"api\": {\n      \"name\": \"API\"\n    },\n    \"app\": {\n      \"group\": \"Media\",\n      \"url\": \"https://app.example.com/home\"\n    }\n  },\n  \"servers\": {\n    \"agent-one\": {\n      \"custom_groups\": [],\n      \"route_overrides\": {\n        \"db\": {\n          \"group\": \"Data\"\n        }\n      }\n    }\n  }\n}\n"
+    }
+  },
+  {
+    "name": "dashboard-config-read-server-scope",
+    "method": "GET",
+    "path": "/api/dashboard/config?server=agent-one",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "custom_groups": [],
+      "route_overrides": {
+        "db": {
+          "group": "Data"
+        }
+      },
+      "tm_route_name": "traefik-manager"
+    }
+  },
+  {
+    "name": "dashboard-config-host-scope-unchanged",
+    "method": "GET",
+    "path": "/api/dashboard/config?server=host",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "custom_groups": [
+        {
+          "icon": "film",
+          "name": "Media",
+          "routes": [
+            "app"
+          ]
+        }
+      ],
+      "route_overrides": {
+        "api": {
+          "name": "API"
+        },
+        "app": {
+          "group": "Media",
+          "url": "https://app.example.com/home"
+        }
+      },
+      "tm_route_name": "traefik-manager"
+    }
+  },
+  {
+    "name": "dashboard-config-no-csrf",
+    "method": "POST",
+    "path": "/api/dashboard/config",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    },
+    "files": {
+      "config/dashboard.yml": "{\n  \"custom_groups\": [\n    {\n      \"icon\": \"film\",\n      \"name\": \"Media\",\n      \"routes\": [\n        \"app\"\n      ]\n    }\n  ],\n  \"route_overrides\": {\n    \"api\": {\n      \"name\": \"API\"\n    },\n    \"app\": {\n      \"group\": \"Media\",\n      \"url\": \"https://app.example.com/home\"\n    }\n  },\n  \"servers\": {\n    \"agent-one\": {\n      \"custom_groups\": [],\n      \"route_overrides\": {\n        \"db\": {\n          \"group\": \"Data\"\n        }\n      }\n    }\n  }\n}\n"
+    }
+  },
+  {
+    "name": "dashboard-config-post-anon",
+    "method": "POST",
+    "path": "/api/dashboard/config",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    },
+    "files": {
+      "config/dashboard.yml": "{\n  \"custom_groups\": [\n    {\n      \"icon\": \"film\",\n      \"name\": \"Media\",\n      \"routes\": [\n        \"app\"\n      ]\n    }\n  ],\n  \"route_overrides\": {\n    \"api\": {\n      \"name\": \"API\"\n    },\n    \"app\": {\n      \"group\": \"Media\",\n      \"url\": \"https://app.example.com/home\"\n    }\n  },\n  \"servers\": {\n    \"agent-one\": {\n      \"custom_groups\": [],\n      \"route_overrides\": {\n        \"db\": {\n          \"group\": \"Data\"\n        }\n      }\n    }\n  }\n}\n"
+    }
+  },
+  {
+    "name": "dashboard-config-post-badkey",
+    "method": "POST",
+    "path": "/api/dashboard/config",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    },
+    "files": {
+      "config/dashboard.yml": "{\n  \"custom_groups\": [\n    {\n      \"icon\": \"film\",\n      \"name\": \"Media\",\n      \"routes\": [\n        \"app\"\n      ]\n    }\n  ],\n  \"route_overrides\": {\n    \"api\": {\n      \"name\": \"API\"\n    },\n    \"app\": {\n      \"group\": \"Media\",\n      \"url\": \"https://app.example.com/home\"\n    }\n  },\n  \"servers\": {\n    \"agent-one\": {\n      \"custom_groups\": [],\n      \"route_overrides\": {\n        \"db\": {\n          \"group\": \"Data\"\n        }\n      }\n    }\n  }\n}\n"
+    }
+  },
+  {
+    "name": "dashboard-config-get-anon",
+    "method": "GET",
+    "path": "/api/dashboard/config",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "dashboard-icon-hit",
+    "method": "GET",
+    "path": "/api/dashboard/icon/contract-icon",
+    "as": "session",
+    "status": 200,
+    "type": "image/png"
+  },
+  {
+    "name": "dashboard-icon-hit-cached",
+    "method": "GET",
+    "path": "/api/dashboard/icon/Contract-Icon",
+    "as": "session",
+    "status": 200,
+    "type": "image/png"
+  },
+  {
+    "name": "dashboard-icon-miss",
+    "method": "GET",
+    "path": "/api/dashboard/icon/notarealicon",
+    "as": "session",
+    "status": 404,
+    "type": "text/html"
+  },
+  {
+    "name": "dashboard-icon-miss-cached",
+    "method": "GET",
+    "path": "/api/dashboard/icon/notarealicon",
+    "as": "session",
+    "status": 404,
+    "type": "text/html"
+  },
+  {
+    "name": "dashboard-icon-traversal-stripped",
+    "method": "GET",
+    "path": "/api/dashboard/icon/..%2F..%2Fmanager",
+    "as": "session",
+    "status": 404,
+    "type": "text/html"
+  },
+  {
+    "name": "dashboard-icon-only-symbols",
+    "method": "GET",
+    "path": "/api/dashboard/icon/%2E%2E",
+    "as": "session",
+    "status": 404,
+    "type": "text/html"
+  },
+  {
+    "name": "dashboard-icon-badkey",
+    "method": "GET",
+    "path": "/api/dashboard/icon/plex",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "dashboard-icon-not-modified",
+    "method": "GET",
+    "path": "/api/dashboard/icon/contract-icon",
+    "as": "session",
+    "status": 304
+  },
+  {
+    "name": "dashboard-icon-range",
+    "method": "GET",
+    "path": "/api/dashboard/icon/contract-icon",
+    "as": "session",
+    "status": 206,
+    "type": "image/png"
+  },
+  {
+    "name": "dashboard-icon-bad-range",
+    "method": "GET",
+    "path": "/api/dashboard/icon/contract-icon",
+    "as": "session",
+    "status": 416,
+    "type": "text/html"
+  },
+  {
+    "name": "api-docs-not-modified",
+    "method": "GET",
+    "path": "/api",
+    "as": "anon",
+    "status": 304
+  },
+  {
+    "name": "api-docs-range",
+    "method": "GET",
+    "path": "/api",
+    "as": "anon",
+    "status": 206,
+    "type": "text/html",
+    "text": "\u003c!DOCTYPE html\u003e"
+  },
+  {
+    "name": "manager-version-anon",
+    "method": "GET",
+    "path": "/api/manager/version",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "manager-version-apikey",
+    "method": "GET",
+    "path": "/api/manager/version",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "latest": "9.9.0",
+      "release_error": "",
+      "release_notes": "- Contract fixture release",
+      "release_url": "https://github.com/chr0nzz/traefik-manager/releases/tag/v9.9.0",
+      "repo": "chr0nzz/traefik-manager",
+      "static_config_configured": true,
+      "traefik_latest": "3.9.0",
+      "traefik_release_url": "https://github.com/traefik/traefik/releases/tag/v3.9.0",
+      "traefik_running": "3.8.0",
+      "version": "{{IGNORED}}"
+    }
+  },
+  {
+    "name": "dashboard-icon-anon",
+    "method": "GET",
+    "path": "/api/dashboard/icon/plex",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  }
+]

@@ -1,0 +1,439 @@
+[
+  {
+    "name": "digestauth anon refused",
+    "method": "POST",
+    "path": "/api/tools/digestauth",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "digestauth badkey refused",
+    "method": "POST",
+    "path": "/api/tools/digestauth",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "digestauth",
+    "method": "POST",
+    "path": "/api/tools/digestauth",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "hash": "alice:traefik:d30a41e892e4fe9b7ff0822fabf06143",
+      "ok": true
+    }
+  },
+  {
+    "name": "digestauth no csrf",
+    "method": "POST",
+    "path": "/api/tools/digestauth",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "digestauth via apikey",
+    "method": "POST",
+    "path": "/api/tools/digestauth",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "hash": "alice:traefik:d30a41e892e4fe9b7ff0822fabf06143",
+      "ok": true
+    }
+  },
+  {
+    "name": "digestauth missing realm",
+    "method": "POST",
+    "path": "/api/tools/digestauth",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "username, realm and password required",
+      "ok": false
+    }
+  },
+  {
+    "name": "digestauth missing password",
+    "method": "POST",
+    "path": "/api/tools/digestauth",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "username, realm and password required",
+      "ok": false
+    }
+  },
+  {
+    "name": "digestauth no body",
+    "method": "POST",
+    "path": "/api/tools/digestauth",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "username, realm and password required",
+      "ok": false
+    }
+  },
+  {
+    "name": "digestauth unicode",
+    "method": "POST",
+    "path": "/api/tools/digestauth",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "hash": "café:réalm:0c2b9d1984c1f673e0b56a1c91c7dc32",
+      "ok": true
+    }
+  },
+  {
+    "name": "digestauth empty password types",
+    "method": "POST",
+    "path": "/api/tools/digestauth",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "username, realm and password required",
+      "ok": false
+    }
+  },
+  {
+    "name": "htpasswd anon refused",
+    "method": "POST",
+    "path": "/api/tools/htpasswd",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "htpasswd badkey refused",
+    "method": "POST",
+    "path": "/api/tools/htpasswd",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "htpasswd",
+    "method": "POST",
+    "path": "/api/tools/htpasswd",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "hash": "{{IGNORED}}",
+      "ok": true
+    }
+  },
+  {
+    "name": "htpasswd no csrf",
+    "method": "POST",
+    "path": "/api/tools/htpasswd",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "htpasswd via apikey",
+    "method": "POST",
+    "path": "/api/tools/htpasswd",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "hash": "{{IGNORED}}",
+      "ok": true
+    }
+  },
+  {
+    "name": "htpasswd missing username",
+    "method": "POST",
+    "path": "/api/tools/htpasswd",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "username and password required",
+      "ok": false
+    }
+  },
+  {
+    "name": "htpasswd missing password",
+    "method": "POST",
+    "path": "/api/tools/htpasswd",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "username and password required",
+      "ok": false
+    }
+  },
+  {
+    "name": "catalog anon refused",
+    "method": "GET",
+    "path": "/api/plugins/catalog",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "catalog badkey refused",
+    "method": "GET",
+    "path": "/api/plugins/catalog",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "catalog",
+    "method": "GET",
+    "path": "/api/plugins/catalog",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "plugins": {
+        "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin": "v1.4.2",
+        "github.com/soulbalanced/traefik-real-ip": "v1.0.3"
+      }
+    }
+  },
+  {
+    "name": "catalog via apikey cached",
+    "method": "GET",
+    "path": "/api/plugins/catalog",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "plugins": {
+        "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin": "v1.4.2",
+        "github.com/soulbalanced/traefik-real-ip": "v1.0.3"
+      }
+    }
+  },
+  {
+    "name": "install anon refused",
+    "method": "POST",
+    "path": "/api/plugins/install",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    },
+    "files": {
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n    http:\n      redirections:\n        entryPoint:\n          to: websecure\n          scheme: https\n  websecure:\n    address: ':443'\n  postgres:\n    address: ':5432'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n    watch: true\ncertificatesResolvers:\n  letsencrypt:\n    acme:\n      email: contract@example.com\n      storage: /letsencrypt/acme.json\n      dnsChallenge:\n        provider: cloudflare\naccessLog:\n  filePath: /var/log/traefik/access.log\n  format: json\n"
+    }
+  },
+  {
+    "name": "install badkey refused",
+    "method": "POST",
+    "path": "/api/plugins/install",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "install no csrf refused",
+    "method": "POST",
+    "path": "/api/plugins/install",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    },
+    "files": {
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n    http:\n      redirections:\n        entryPoint:\n          to: websecure\n          scheme: https\n  websecure:\n    address: ':443'\n  postgres:\n    address: ':5432'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n    watch: true\ncertificatesResolvers:\n  letsencrypt:\n    acme:\n      email: contract@example.com\n      storage: /letsencrypt/acme.json\n      dnsChallenge:\n        provider: cloudflare\naccessLog:\n  filePath: /var/log/traefik/access.log\n  format: json\n"
+    }
+  },
+  {
+    "name": "install empty",
+    "method": "POST",
+    "path": "/api/plugins/install",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Paste the static config snippet",
+      "ok": false
+    }
+  },
+  {
+    "name": "install invalid yaml",
+    "method": "POST",
+    "path": "/api/plugins/install",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid static config YAML: while parsing a flow sequence\n  in \"\u003cunicode string\u003e\", line 1, column 15:\n    experimental: [unclosed\n                  ^ (line: 1)\nexpected ',' or ']', but got '\u003cstream end\u003e'\n  in \"\u003cunicode string\u003e\", line 1, column 24:\n    experimental: [unclosed\n                           ^ (line: 1)",
+      "ok": false
+    }
+  },
+  {
+    "name": "install no plugins block",
+    "method": "POST",
+    "path": "/api/plugins/install",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Could not find plugins block - paste the experimental.plugins YAML from the Traefik plugin page",
+      "ok": false
+    }
+  },
+  {
+    "name": "install unknown agent",
+    "method": "POST",
+    "path": "/api/plugins/install",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Agent not found",
+      "ok": false
+    }
+  },
+  {
+    "name": "install static only",
+    "method": "POST",
+    "path": "/api/plugins/install",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "plugins": [
+        "bouncer"
+      ]
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n    http:\n      redirections:\n        entryPoint:\n          to: websecure\n          scheme: https\n  websecure:\n    address: ':443'\n  postgres:\n    address: ':5432'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n    watch: true\ncertificatesResolvers:\n  letsencrypt:\n    acme:\n      email: contract@example.com\n      storage: /letsencrypt/acme.json\n      dnsChallenge:\n        provider: cloudflare\naccessLog:\n  filePath: /var/log/traefik/access.log\n  format: json\nexperimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin\n      version: v1.4.2\n"
+    }
+  },
+  {
+    "name": "install bare plugins block via apikey",
+    "method": "POST",
+    "path": "/api/plugins/install",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "plugins": [
+        "realip"
+      ]
+    },
+    "files": {
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n    http:\n      redirections:\n        entryPoint:\n          to: websecure\n          scheme: https\n  websecure:\n    address: ':443'\n  postgres:\n    address: ':5432'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n    watch: true\ncertificatesResolvers:\n  letsencrypt:\n    acme:\n      email: contract@example.com\n      storage: /letsencrypt/acme.json\n      dnsChallenge:\n        provider: cloudflare\naccessLog:\n  filePath: /var/log/traefik/access.log\n  format: json\nexperimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin\n      version: v1.4.2\n    realip:\n      moduleName: github.com/soulbalanced/traefik-real-ip\n      version: v1.0.3\n      settings:\n        envs:\n        - PLUGIN_X=1\n"
+    }
+  },
+  {
+    "name": "install upgrade version",
+    "method": "POST",
+    "path": "/api/plugins/install",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "plugins": [
+        "bouncer"
+      ]
+    },
+    "files": {
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n    http:\n      redirections:\n        entryPoint:\n          to: websecure\n          scheme: https\n  websecure:\n    address: ':443'\n  postgres:\n    address: ':5432'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n    watch: true\ncertificatesResolvers:\n  letsencrypt:\n    acme:\n      email: contract@example.com\n      storage: /letsencrypt/acme.json\n      dnsChallenge:\n        provider: cloudflare\naccessLog:\n  filePath: /var/log/traefik/access.log\n  format: json\nexperimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin\n      version: v1.4.3\n    realip:\n      moduleName: github.com/soulbalanced/traefik-real-ip\n      version: v1.0.3\n      settings:\n        envs:\n        - PLUGIN_X=1\n"
+    }
+  },
+  {
+    "name": "install with middleware no config dir",
+    "method": "POST",
+    "path": "/api/plugins/install",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "plugins": [
+        "bouncer"
+      ],
+      "warning": "Plugin saved, but the middleware was not written - no config directory is configured, so there is no file to write it to"
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n    http:\n      redirections:\n        entryPoint:\n          to: websecure\n          scheme: https\n  websecure:\n    address: ':443'\n  postgres:\n    address: ':5432'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n    watch: true\ncertificatesResolvers:\n  letsencrypt:\n    acme:\n      email: contract@example.com\n      storage: /letsencrypt/acme.json\n      dnsChallenge:\n        provider: cloudflare\naccessLog:\n  filePath: /var/log/traefik/access.log\n  format: json\nexperimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin\n      version: v1.4.3\n    realip:\n      moduleName: github.com/soulbalanced/traefik-real-ip\n      version: v1.0.3\n      settings:\n        envs:\n        - PLUGIN_X=1\n"
+    }
+  },
+  {
+    "name": "install with middleware placeholders",
+    "method": "POST",
+    "path": "/api/plugins/install",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "plugins": [
+        "bouncer"
+      ],
+      "warning": "Plugin saved, but the middleware was not written - no config directory is configured, so there is no file to write it to"
+    },
+    "files": {
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n    http:\n      redirections:\n        entryPoint:\n          to: websecure\n          scheme: https\n  websecure:\n    address: ':443'\n  postgres:\n    address: ':5432'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n    watch: true\ncertificatesResolvers:\n  letsencrypt:\n    acme:\n      email: contract@example.com\n      storage: /letsencrypt/acme.json\n      dnsChallenge:\n        provider: cloudflare\naccessLog:\n  filePath: /var/log/traefik/access.log\n  format: json\nexperimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin\n      version: v1.4.3\n    realip:\n      moduleName: github.com/soulbalanced/traefik-real-ip\n      version: v1.0.3\n      settings:\n        envs:\n        - PLUGIN_X=1\n"
+    }
+  }
+]

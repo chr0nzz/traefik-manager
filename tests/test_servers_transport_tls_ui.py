@@ -27,14 +27,14 @@ def test_the_transport_tls_fields_follow_the_traefik_version():
 
 
 def test_every_route_field_starts_disabled_so_it_is_not_sent():
-    html = _read('templates', 'modals', 'route_modal.html')
+    html = _read('internal/pages/templates', 'modals', 'route_modal.html')
     for name in ('stMinVersion', 'stMaxVersion', 'stCipherSuites', 'stCurvePreferences'):
         tag = re.search(r'<(?:select|textarea)[^>]*name="%s"[^>]*>' % name, html).group(0)
         assert re.search(r'\sdisabled>$', tag), tag
 
 
 def test_the_route_fields_add_no_inline_handlers():
-    html = _read('templates', 'modals', 'route_modal.html')
+    html = _read('internal/pages/templates', 'modals', 'route_modal.html')
     block = html[html.index('id="httpBackendTls"'):html.index('id="stTlsWarn"')]
     assert not re.search(r'\son[a-z]+=', block)
 

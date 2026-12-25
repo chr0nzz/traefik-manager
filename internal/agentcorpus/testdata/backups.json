@@ -1,0 +1,1400 @@
+{
+ "an empty folder": {
+  "steps": [
+   {
+    "do": "GET /api/backups",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "backups": null,
+     "static_configured": false
+    }
+   }
+  ]
+ },
+ "an unreadable folder": {
+  "steps": [
+   {
+    "do": "GET /api/backups",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "backups": []
+    }
+   }
+  ]
+ },
+ "create from a folder": {
+  "steps": [
+   {
+    "do": "POST /api/backup/create",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "count": 2,
+     "name": "dynamic.yml.<time 1>.bak",
+     "ok": true
+    }
+   },
+   {
+    "do": "GET /api/backups",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "backups": [
+      {
+       "date": "<now>",
+       "kind": "routes",
+       "name": "b.yaml.<time 1>.bak",
+       "size": 184
+      },
+      {
+       "date": "2025-02-03T04:05:06Z",
+       "kind": "routes",
+       "name": "dynamic.yml.20250101_000000.bak",
+       "size": 10
+      },
+      {
+       "date": "<now>",
+       "kind": "routes",
+       "name": "dynamic.yml.<time 1>.bak",
+       "size": 231
+      }
+     ],
+     "static_configured": false
+    }
+   }
+  ],
+  "files": {
+   "backups/backups/b.yaml.<time 1>.bak": "0644 http:\n  routers:\n    other:\n      rule: Host(`other.example.test`)\n      service: other\n  services:\n    other:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.6:80\n",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n"
+  }
+ },
+ "create from one file": {
+  "steps": [
+   {
+    "do": "POST /api/backup/create",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "count": 1,
+     "name": "routes.yml.<time 1>.bak",
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/routes.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n"
+  }
+ },
+ "create in a read-only folder": {
+  "steps": [
+   {
+    "do": "POST /api/backup/create",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "count": 0,
+     "name": "",
+     "ok": true
+    }
+   }
+  ]
+ },
+ "create keeps some": {
+  "steps": [
+   {
+    "do": "POST /api/backup/create",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "count": 1,
+     "name": "dynamic.yml.<time 1>.bak",
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups/backups/dynamic.yml.20250101_000000.bak": "gone",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n"
+  }
+ },
+ "create twice in one second": {
+  "steps": [
+   {
+    "do": "POST /api/backup/create",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "count": 1,
+     "name": "dynamic.yml.<time 1>.bak",
+     "ok": true
+    }
+   },
+   {
+    "do": "POST /api/backup/create",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "count": 1,
+     "name": "dynamic.yml.<time 1>.bak",
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 a: 2\n",
+   "config/dynamic.yml": "0644 a: 2\n"
+  }
+ },
+ "create where no folder can be made": {
+  "steps": [
+   {
+    "do": "POST /api/backup/create",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "backup_failed",
+     "error": "backup failed: mkdir <D>/backups/backups: not a directory",
+     "ok": false,
+     "params": {
+      "detail": "mkdir <D>/backups/backups: not a directory"
+     }
+    }
+   }
+  ]
+ },
+ "create with a static config": {
+  "steps": [
+   {
+    "do": "POST /api/backup/create",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "count": 2,
+     "name": "traefik.yml.<time 1>.bak",
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "backups/backups/traefik.yml.<time 1>.bak": "0644 entryPoints:\n  web:\n    address: \":80\"\nexperimental:\n  plugins:\n    demo:\n      moduleName: github.com/example/demo\n      version: v1.2.3\n    second:\n      moduleName: github.com/example/second\n      version: v0.1.0\n      settings:\n        useUnsafe: true\n"
+  }
+ },
+ "create with an unreadable file": {
+  "steps": [
+   {
+    "do": "POST /api/backup/create",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "count": 1,
+     "name": "dynamic.yml.<time 1>.bak",
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n"
+  }
+ },
+ "create with nothing to back up": {
+  "steps": [
+   {
+    "do": "POST /api/backup/create",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "count": 0,
+     "name": "",
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755"
+  }
+ },
+ "create without the config folder": {
+  "steps": [
+   {
+    "do": "POST /api/backup/create",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "count": 0,
+     "name": "",
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755"
+  }
+ },
+ "delete": {
+  "steps": [
+   {
+    "do": "POST /api/backup/delete/dynamic.yml.20250101_000000.bak",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "GET /api/backups",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "backups": null,
+     "static_configured": false
+    }
+   },
+   {
+    "do": "POST /api/backup/delete/dynamic.yml.20250101_000000.bak",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "delete_failed",
+     "error": "delete failed: remove <D>/backups/backups/dynamic.yml.20250101_000000.bak: no such file or directory",
+     "ok": false,
+     "params": {
+      "detail": "remove <D>/backups/backups/dynamic.yml.20250101_000000.bak: no such file or directory"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups/backups/dynamic.yml.20250101_000000.bak": "gone"
+  }
+ },
+ "delete bad names": {
+  "steps": [
+   {
+    "do": "POST /api/backup/delete/x",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid filename",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/delete/x.yml",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid filename",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/delete/%2E%2E",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid filename",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/delete/.bak",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "delete_failed",
+     "error": "delete failed: remove <D>/backups/backups/.bak: no such file or directory",
+     "ok": false,
+     "params": {
+      "detail": "remove <D>/backups/backups/.bak: no such file or directory"
+     }
+    }
+   },
+   {
+    "do": "POST /api/backup/delete/a..b.bak",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid filename",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/delete/..%2F..%2Fx.bak",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid filename",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/delete/a%2Fb.bak",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid filename",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/delete/a%5Cb.bak",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid filename",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/delete/",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid filename",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/backup/delete/x%00.bak",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid filename",
+     "ok": false
+    }
+   }
+  ]
+ },
+ "delete in a read-only folder": {
+  "steps": [
+   {
+    "do": "POST /api/backup/delete/dynamic.yml.20250101_000000.bak",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "delete_failed",
+     "error": "delete failed: remove <D>/backups/backups/dynamic.yml.20250101_000000.bak: permission denied",
+     "ok": false,
+     "params": {
+      "detail": "remove <D>/backups/backups/dynamic.yml.20250101_000000.bak: permission denied"
+     }
+    }
+   }
+  ]
+ },
+ "every kind": {
+  "steps": [
+   {
+    "do": "GET /api/backups",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "backups": [
+      {
+       "date": "2025-02-03T04:05:06Z",
+       "kind": "certs",
+       "name": "acme.json.20250101_000000.bak",
+       "size": 2
+      },
+      {
+       "date": "2025-02-03T04:05:06Z",
+       "kind": "routes",
+       "name": "dynamic.yml.20250101_000000.bak",
+       "size": 5
+      },
+      {
+       "date": "<now>",
+       "kind": "routes",
+       "name": "folder.bak",
+       "size": 9
+      },
+      {
+       "date": "2025-02-03T04:05:06Z",
+       "kind": "certs",
+       "name": "le.json.20250101_000000.bak",
+       "size": 2
+      },
+      {
+       "date": "2025-02-03T04:05:06Z",
+       "kind": "certs",
+       "name": "one-acme.json.20250101_000000.bak",
+       "size": 2
+      },
+      {
+       "date": "2025-02-03T04:05:06Z",
+       "kind": "routes",
+       "name": "short.bak",
+       "size": 1
+      },
+      {
+       "date": "2025-02-03T04:05:06Z",
+       "kind": "static",
+       "name": "traefik.yml.20250101_000000.bak",
+       "size": 5
+      },
+      {
+       "date": "2025-02-03T04:05:06Z",
+       "kind": "certs",
+       "name": "two-acme.json.20250101_000000.bak",
+       "size": 3
+      },
+      {
+       "date": "2025-02-03T04:05:06Z",
+       "kind": "routes",
+       "name": "x.yml.2025.bak",
+       "size": 1
+      }
+     ],
+     "static_configured": true
+    }
+   }
+  ],
+  "files": {
+   "static": "folder 0755"
+  }
+ },
+ "none yet": {
+  "steps": [
+   {
+    "do": "GET /api/backups",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "backups": []
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "restore": {
+  "steps": [
+   {
+    "do": "POST /api/restore/dynamic.yml.20250101_000000.bak",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "GET /api/configs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "files": [
+      {
+       "content": "old: true\n",
+       "name": "dynamic.yml"
+      }
+     ],
+     "single": false
+    }
+   },
+   {
+    "do": "GET /api/backups",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "backups": [
+      {
+       "date": "2025-02-03T04:05:06Z",
+       "kind": "routes",
+       "name": "dynamic.yml.20250101_000000.bak",
+       "size": 10
+      },
+      {
+       "date": "<now>",
+       "kind": "routes",
+       "name": "dynamic.yml.<time 1>.bak",
+       "size": 231
+      }
+     ],
+     "static_configured": false
+    }
+   }
+  ],
+  "files": {
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 old: true\n"
+  }
+ },
+ "restore a deleted file": {
+  "steps": [
+   {
+    "do": "POST /api/restore/gone.yml.20250101_000000.bak",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "config/gone.yml": "0644 old: true\n"
+  }
+ },
+ "restore a missing store": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/restore/acme.json.20250101_000000.bak",
+    "status": 403,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "read_only_not_restored",
+     "error": "acme.json is mounted read only on this agent, nothing was restored",
+     "ok": false,
+     "params": {
+      "file": "acme.json"
+     }
+    }
+   }
+  ]
+ },
+ "restore a private file": {
+  "steps": [
+   {
+    "do": "POST /api/restore/dynamic.yml.20250101_000000.bak",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 old: true\n"
+  }
+ },
+ "restore a read-only store": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/restore/acme.json.20250101_000000.bak",
+    "status": 403,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "read_only_not_restored",
+     "error": "acme.json is mounted read only on this agent, nothing was restored",
+     "ok": false,
+     "params": {
+      "file": "acme.json"
+     }
+    }
+   }
+  ]
+ },
+ "restore a store": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/restore/acme.json.20250101_000000.bak",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarted": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "GET /api/backups",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "backups": [
+      {
+       "date": "2025-02-03T04:05:06Z",
+       "kind": "certs",
+       "name": "acme.json.20250101_000000.bak",
+       "size": 968
+      },
+      {
+       "date": "<now>",
+       "kind": "certs",
+       "name": "acme.json.<time 1>.bak",
+       "size": 968
+      }
+     ],
+     "static_configured": false
+    }
+   }
+  ],
+  "files": {
+   "acme/acme.json": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"old.example.test\",\"sans\":[\"www.old.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}",
+   "backups/backups/acme.json.<time 1>.bak": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"app.example.test\",\"sans\":[\"www.app.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}"
+  }
+ },
+ "restore a store from an empty backup": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/restore/acme.json.20250101_000000.bak",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarted": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "acme/acme.json": "0600 ",
+   "backups/backups/acme.json.<time 1>.bak": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"app.example.test\",\"sans\":[\"www.app.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}"
+  }
+ },
+ "restore a store from broken JSON": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/restore/acme.json.20250101_000000.bak",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "backup_not_json",
+     "error": "this backup is not valid JSON, nothing was restored",
+     "ok": false
+    }
+   }
+  ]
+ },
+ "restore a store over the restart limit": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/restore/acme.json.20250101_000000.bak",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarted": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   },
+   {
+    "do": "POST /api/restore/acme.json.20250101_000000.bak",
+    "status": 429,
+    "header": {
+     "Content-Type": "application/json",
+     "Retry-After": "<seconds>"
+    },
+    "json": {
+     "code": "restart_rate_limited",
+     "error": "Traefik was restarted several times in a row. Try again in <seconds> s.",
+     "ok": false,
+     "params": {
+      "seconds": "<seconds>"
+     }
+    }
+   }
+  ],
+  "files": {
+   "acme/acme.json": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"old.example.test\",\"sans\":[\"www.old.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}",
+   "backups/backups/acme.json.<time 1>.bak": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"app.example.test\",\"sans\":[\"www.app.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}"
+  }
+ },
+ "restore a store when Docker is down": {
+  "steps": [
+   {
+    "do": "POST /api/restore/acme.json.20250101_000000.bak",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarted": false
+    }
+   }
+  ],
+  "files": {
+   "acme/acme.json": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"old.example.test\",\"sans\":[\"www.old.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}",
+   "backups/backups/acme.json.<time 1>.bak": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"app.example.test\",\"sans\":[\"www.app.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}"
+  },
+  "events": [
+   "restart: Traefik restart after a certificate change failed: cannot reach the Docker API: Get \"http://127.0.0.1:1/containers/tm-corpus-no-such-container/json\": dial tcp 127.0.0.1:1: connect: connection refused"
+  ]
+ },
+ "restore a store when Docker refuses": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/restore/acme.json.20250101_000000.bak",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarted": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "acme/acme.json": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"old.example.test\",\"sans\":[\"www.old.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}",
+   "backups/backups/acme.json.<time 1>.bak": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"app.example.test\",\"sans\":[\"www.app.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}"
+  },
+  "events": [
+   "restart: Traefik restart after a certificate change failed: docker API returned 500 Internal Server Error"
+  ]
+ },
+ "restore a store with a signal file": {
+  "steps": [
+   {
+    "do": "POST /api/restore/acme.json.20250101_000000.bak",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarted": true
+    }
+   }
+  ],
+  "files": {
+   "acme/acme.json": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"old.example.test\",\"sans\":[\"www.old.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}",
+   "backups/backups/acme.json.<time 1>.bak": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"app.example.test\",\"sans\":[\"www.app.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}",
+   "tmp/signal": "0644 restart"
+  }
+ },
+ "restore a store without a restart method": {
+  "steps": [
+   {
+    "do": "POST /api/restore/acme.json.20250101_000000.bak",
+    "status": 403,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "acme_needs_restart",
+     "error": "no RESTART_METHOD is configured on this agent, and Traefik only reads acme.json at startup",
+     "ok": false
+    }
+   }
+  ]
+ },
+ "restore an empty backup": {
+  "steps": [
+   {
+    "do": "POST /api/restore/dynamic.yml.20250101_000000.bak",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 "
+  }
+ },
+ "restore an unreadable backup": {
+  "steps": [
+   {
+    "do": "POST /api/restore/dynamic.yml.20250101_000000.bak",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "backup_unreadable",
+     "error": "cannot read backup: open <D>/backups/backups/dynamic.yml.20250101_000000.bak: permission denied",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/backups/backups/dynamic.yml.20250101_000000.bak: permission denied"
+     }
+    }
+   }
+  ]
+ },
+ "restore and delete a backup made here": {
+  "steps": [
+   {
+    "do": "POST /api/backup/create",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "count": 1,
+     "name": "dynamic.yml.<time 1>.bak",
+     "ok": true
+    }
+   },
+   {
+    "do": "POST /api/restore/{dynamic.yml.time 1.bak}",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "POST /api/backup/delete/{dynamic.yml.time 1.bak}",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "GET /api/backups",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "backups": [
+      {
+       "date": "<now>",
+       "kind": "routes",
+       "name": "dynamic.yml.<time 2>.bak",
+       "size": 5
+      }
+     ],
+     "static_configured": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/dynamic.yml.<time 2>.bak": "0644 a: 2\n"
+  }
+ },
+ "restore bad names": {
+  "steps": [
+   {
+    "do": "POST /api/restore/x",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid filename",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/restore/x.yml",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid filename",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/restore/%2E%2E",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid filename",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/restore/.bak",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "backup_unreadable",
+     "error": "cannot read backup: open <D>/backups/backups/.bak: no such file or directory",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/backups/backups/.bak: no such file or directory"
+     }
+    }
+   },
+   {
+    "do": "POST /api/restore/a..b.bak",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid filename",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/restore/..%2F..%2Fx.bak",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid filename",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/restore/a%2Fb.bak",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid filename",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/restore/a%5Cb.bak",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid filename",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/restore/",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid filename",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/restore/x%00.bak",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_file_name",
+     "error": "invalid filename",
+     "ok": false
+    }
+   }
+  ]
+ },
+ "restore into a read-only folder": {
+  "steps": [
+   {
+    "do": "POST /api/restore/dynamic.yml.20250101_000000.bak",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "restore_failed",
+     "error": "restore failed: open <D>/config/dynamic.yml.tmp-<n>: permission denied",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/config/dynamic.yml.tmp-<n>: permission denied"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n"
+  },
+  "events": [
+   "storage: Dynamic config at <D>/config is not writable (open <D>/config/.tma-write-probe.<pid>: permission denied)"
+  ]
+ },
+ "restore one file": {
+  "steps": [
+   {
+    "do": "POST /api/restore/dynamic.yml.20250101_000000.bak",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "no_config_match",
+     "error": "no config file matches dynamic.yml",
+     "ok": false,
+     "params": {
+      "file": "dynamic.yml"
+     }
+    }
+   },
+   {
+    "do": "POST /api/restore/routes.yml.20250101_000000.bak",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups/backups/routes.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/routes.yml": "0644 old: true\n"
+  }
+ },
+ "restore over a link": {
+  "steps": [
+   {
+    "do": "POST /api/restore/dynamic.yml.20250101_000000.bak",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 old: true\n"
+  }
+ },
+ "restore stores with one name": {
+  "start": [
+   "docker GET /containers/json?limit=1 | User-Agent: traefik-manager-agent/<version>"
+  ],
+  "steps": [
+   {
+    "do": "POST /api/restore/acme.json.20250101_000000.bak",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "acme_store_ambiguous",
+     "error": "acme.json matches more than one certificate store, so this backup cannot be restored safely",
+     "ok": false,
+     "params": {
+      "file": "acme.json"
+     }
+    }
+   },
+   {
+    "do": "POST /api/restore/two-acme.json.20250101_000000.bak",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true,
+     "restarted": true
+    },
+    "sent": [
+     "docker GET /containers/tm-corpus-no-such-container/json | User-Agent: traefik-manager-agent/<version>",
+     "docker POST /containers/tm-corpus-no-such-container/restart?t=10 | User-Agent: traefik-manager-agent/<version>"
+    ]
+   }
+  ],
+  "files": {
+   "backups/backups/two-acme.json.<time 1>.bak": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"two.example.test\",\"sans\":[\"www.two.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}",
+   "two/acme.json": "0600 {\"letsencrypt\":{\"Account\":{\"Email\":\"someone@example.test\",\"PrivateKey\":\"bWFkZSB1cA==\"},\"Certificates\":[{\"domain\":{\"main\":\"old.example.test\",\"sans\":[\"www.old.example.test\"]},\"certificate\":\"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJhakNDQVJDZ0F3SUJBZ0lVSHVkcWxaZE9vR0k5Z2dlUCtMYkg2OEQzZlg0d0NnWUlLb1pJemowRUF3SXcKR3pFWk1CY0dBMVVFQXd3UVlYQndMbVY0WVcxd2JHVXVkR1Z6ZERBZUZ3MHlOVEF4TURFd01EQXdNREJhRncwegpOVEF4TURFd01EQXdNREJhTUJzeEdUQVhCZ05WQkFNTUVHRndjQzVsZUdGdGNHeGxMblJsYzNRd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVFY3Q0Q2UGt6YnhYN01scXI2NnhFUktDK2NIN1ptOS9kY3VQcFMKLzVIWDRTNlI0RTJialBFL2FEc1hpcFQ4UzVZbUExU2xxQ2VkRkZCbFVRWHJjdS9Pb3pJd01EQWRCZ05WSFE0RQpGZ1FVRjh6dDg5NzdJcTBsTXRjV2JPeTVRSkticTFRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBS0JnZ3Foa2pPClBRUURBZ05JQURCRkFpRUExYzNXeTROYmhHM2xOUjhQSDB6dlM2b1JhbzFtZEhTb2o2UWJ6aGI2VmxvQ0lEN2cKMVFhdDlNV3pjMVBXOXlBbFpSem8wU3lyb2J2TUQ5TUpVU2c2UExTUQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\",\"key\":\"bWFkZSB1cA==\",\"Store\":\"default\"}]}}"
+  }
+ },
+ "restore the static config": {
+  "steps": [
+   {
+    "do": "POST /api/restore/traefik.yml.20250101_000000.bak",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups/backups/traefik.yml.<time 1>.bak": "0644 entryPoints:\n  web:\n    address: \":80\"\nexperimental:\n  plugins:\n    demo:\n      moduleName: github.com/example/demo\n      version: v1.2.3\n    second:\n      moduleName: github.com/example/second\n      version: v0.1.0\n      settings:\n        useUnsafe: true\n",
+   "static/traefik.yml": "0644 old: true\n"
+  }
+ },
+ "restore toml and odd names": {
+  "steps": [
+   {
+    "do": "POST /api/restore/a.toml.20250101_000000.bak",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "POST /api/restore/b.YML.20250101_000000.bak",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "POST /api/restore/c.txt.20250101_000000.bak",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "no_config_match",
+     "error": "no config file matches c.txt",
+     "ok": false,
+     "params": {
+      "file": "c.txt"
+     }
+    }
+   },
+   {
+    "do": "POST /api/restore/d.sh.20250101_000000.bak",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "no_config_match",
+     "error": "no config file matches d.sh",
+     "ok": false,
+     "params": {
+      "file": "d.sh"
+     }
+    }
+   },
+   {
+    "do": "POST /api/restore/acme.json.20250101_000000.bak",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "no_config_match",
+     "error": "no config file matches acme.json",
+     "ok": false,
+     "params": {
+      "file": "acme.json"
+     }
+    }
+   }
+  ],
+  "files": {
+   "config/a.toml": "0644 a = 1\n",
+   "config/b.YML": "0644 b: 1\n"
+  }
+ },
+ "restore what is not there": {
+  "steps": [
+   {
+    "do": "POST /api/restore/other.yml.20250101_000000.bak",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "backup_unreadable",
+     "error": "cannot read backup: open <D>/backups/backups/other.yml.20250101_000000.bak: no such file or directory",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/backups/backups/other.yml.20250101_000000.bak: no such file or directory"
+     }
+    }
+   }
+  ]
+ },
+ "restore without a backup first": {
+  "steps": [
+   {
+    "do": "POST /api/restore/dynamic.yml.20250101_000000.bak",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "backup_failed_nothing_restored",
+     "error": "backup failed, nothing was restored: open <D>/backups/backups/dynamic.yml.<time>.bak: permission denied",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/backups/backups/dynamic.yml.<time>.bak: permission denied"
+     }
+    }
+   }
+  ],
+  "events": [
+   "backup: pre-restore backup of <D>/config/dynamic.yml failed: open <D>/backups/backups/dynamic.yml.<time>.bak: permission denied"
+  ]
+ },
+ "restore without a time in the name": {
+  "steps": [
+   {
+    "do": "POST /api/restore/dynamic.yml.bak",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups/backups/dynamic.yml.<time 1>.bak": "0644 # routes of the example\nhttp:\n  routers:\n    web:\n      rule: Host(`web.example.test`)\n      service: web\n      entryPoints: [websecure]\n  services:\n    web:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.5:80\n",
+   "config/dynamic.yml": "0644 old: true\n"
+  }
+ }
+}

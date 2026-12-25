@@ -1,0 +1,206 @@
+settings:
+  setup_complete: false
+  otp_enabled: false
+cases:
+  - name: setup page signed in
+    method: GET
+    path: /setup
+    status: 200
+  - name: setup page anon goes to login
+    method: GET
+    path: /setup
+    as: anon
+    status: 302
+  - name: setup page api key goes to login
+    method: GET
+    path: /setup
+    as: apikey
+    status: 302
+  - name: setup post anon goes to login
+    method: POST
+    path: /setup
+    as: anon
+    form:
+      domains: evil.example
+      traefik_api_url: http://evil.example
+      password: attacker-pass-1
+      confirm: attacker-pass-1
+    status: 302
+    files: [config/manager.yml]
+  - name: setup post without csrf refused
+    method: POST
+    path: /setup
+    csrf: false
+    form:
+      domains: evil.example
+      traefik_api_url: http://evil.example
+      password: attacker-pass-1
+      confirm: attacker-pass-1
+    status: 403
+    files: [config/manager.yml]
+  - name: setup post no domains
+    method: POST
+    path: /setup
+    form:
+      domains: ""
+      traefik_api_url: "{{STUB}}"
+      password: contract-pass-2
+      confirm: contract-pass-2
+    status: 200
+    files: [config/manager.yml]
+  - name: setup post passwords differ
+    method: POST
+    path: /setup
+    form:
+      domains: example.com
+      traefik_api_url: "{{STUB}}"
+      password: contract-pass-2
+      confirm: contract-pass-3
+    status: 200
+    files: [config/manager.yml]
+  - name: crowdsec test anon refused
+    method: POST
+    path: /setup/test-crowdsec
+    as: anon
+    json:
+      url: https://10.200.0.20
+      key: k
+    status: 404
+  - name: crowdsec test api key refused
+    method: POST
+    path: /setup/test-crowdsec
+    as: apikey
+    json:
+      url: https://10.200.0.20
+      key: k
+    status: 404
+  - name: crowdsec test bad key refused
+    method: POST
+    path: /setup/test-crowdsec
+    as: badkey
+    json:
+      url: https://10.200.0.20
+      key: k
+    status: 404
+  - name: crowdsec test without csrf refused
+    method: POST
+    path: /setup/test-crowdsec
+    csrf: false
+    json:
+      url: https://10.200.0.20
+      key: k
+    status: 403
+  - name: crowdsec test no url
+    method: POST
+    path: /setup/test-crowdsec
+    json:
+      url: ""
+    status: 400
+  - name: crowdsec test not http
+    method: POST
+    path: /setup/test-crowdsec
+    json:
+      url: ftp://10.200.0.20
+    status: 400
+  - name: crowdsec test link local refused
+    method: POST
+    path: /setup/test-crowdsec
+    json:
+      url: http://169.254.169.254
+      key: k
+    status: 400
+  - name: crowdsec test reachable
+    method: POST
+    path: /setup/test-crowdsec
+    json:
+      url: https://10.200.0.20/
+      key: contract-lapi-key
+    status: 200
+  - name: crowdsec test unreachable
+    method: POST
+    path: /setup/test-crowdsec
+    json:
+      url: https://10.200.0.21
+      key: k
+    status: 200
+  - name: git test anon refused
+    method: POST
+    path: /setup/test-git
+    as: anon
+    json:
+      repo_url: https://10.200.0.30/repo.git
+    status: 404
+  - name: git test api key refused
+    method: POST
+    path: /setup/test-git
+    as: apikey
+    json:
+      repo_url: https://10.200.0.30/repo.git
+    status: 404
+  - name: git test without csrf refused
+    method: POST
+    path: /setup/test-git
+    csrf: false
+    json:
+      repo_url: https://10.200.0.30/repo.git
+    status: 403
+  - name: git test no url
+    method: POST
+    path: /setup/test-git
+    json:
+      repo_url: ""
+    status: 400
+  - name: git test file url refused
+    method: POST
+    path: /setup/test-git
+    json:
+      repo_url: file:///etc
+    status: 400
+  - name: git test option injection refused
+    method: POST
+    path: /setup/test-git
+    json:
+      repo_url: --upload-pack=touch /tmp/x
+    status: 400
+  - name: git test link local refused
+    method: POST
+    path: /setup/test-git
+    json:
+      repo_url: http://169.254.169.254/repo.git
+    status: 400
+  - name: git test unreachable
+    method: POST
+    path: /setup/test-git
+    json:
+      repo_url: http://10.200.0.30/repo.git
+      username: u
+      token: contract-git-token
+    status: 200
+  - name: setup post completes
+    method: POST
+    path: /setup
+    form:
+      domains: example.com, example.org
+      cert_resolver: none
+      traefik_api_url: "{{STUB}}"
+      password: contract-pass-2
+      confirm: contract-pass-2
+      default_theme: dark
+    status: 302
+  - name: setup page after completion
+    method: GET
+    path: /setup
+    status: 302
+  - name: crowdsec test closed after setup
+    method: POST
+    path: /setup/test-crowdsec
+    json:
+      url: https://10.200.0.20
+      key: k
+    status: 404
+  - name: git test closed after setup
+    method: POST
+    path: /setup/test-git
+    json:
+      repo_url: https://10.200.0.30/repo.git
+    status: 404

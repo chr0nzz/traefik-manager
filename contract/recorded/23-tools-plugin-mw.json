@@ -1,0 +1,110 @@
+[
+  {
+    "name": "install mw no csrf refused",
+    "method": "POST",
+    "path": "/api/plugins/install",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    },
+    "files": {
+      "config/plugin-middlewares.yml": "\u003cmissing\u003e",
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n    http:\n      redirections:\n        entryPoint:\n          to: websecure\n          scheme: https\n  websecure:\n    address: ':443'\n  postgres:\n    address: ':5432'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n    watch: true\ncertificatesResolvers:\n  letsencrypt:\n    acme:\n      email: contract@example.com\n      storage: /letsencrypt/acme.json\n      dnsChallenge:\n        provider: cloudflare\naccessLog:\n  filePath: /var/log/traefik/access.log\n  format: json\n"
+    }
+  },
+  {
+    "name": "install mw placeholders refused",
+    "method": "POST",
+    "path": "/api/plugins/install",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "The middleware snippet contains template placeholders ({{ ... }}) that must be replaced with real values before saving. Edit the middleware in the editor and replace all {{ }} placeholders.",
+      "ok": false
+    },
+    "files": {
+      "config/plugin-middlewares.yml": "\u003cmissing\u003e",
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n    http:\n      redirections:\n        entryPoint:\n          to: websecure\n          scheme: https\n  websecure:\n    address: ':443'\n  postgres:\n    address: ':5432'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n    watch: true\ncertificatesResolvers:\n  letsencrypt:\n    acme:\n      email: contract@example.com\n      storage: /letsencrypt/acme.json\n      dnsChallenge:\n        provider: cloudflare\naccessLog:\n  filePath: /var/log/traefik/access.log\n  format: json\nexperimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin\n      version: v1.4.2\n"
+    }
+  },
+  {
+    "name": "install mw default file",
+    "method": "POST",
+    "path": "/api/plugins/install",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "middleware_file": "plugin-middlewares.yml",
+      "ok": true,
+      "plugins": [
+        "bouncer"
+      ]
+    },
+    "files": {
+      "config/plugin-middlewares.yml": "http:\n  middlewares:\n    crowdsec:\n      plugin:\n        bouncer:\n          enabled: true\n",
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n    http:\n      redirections:\n        entryPoint:\n          to: websecure\n          scheme: https\n  websecure:\n    address: ':443'\n  postgres:\n    address: ':5432'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n    watch: true\ncertificatesResolvers:\n  letsencrypt:\n    acme:\n      email: contract@example.com\n      storage: /letsencrypt/acme.json\n      dnsChallenge:\n        provider: cloudflare\naccessLog:\n  filePath: /var/log/traefik/access.log\n  format: json\nexperimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin\n      version: v1.4.2\n"
+    }
+  },
+  {
+    "name": "install mw bare block into chosen file via apikey",
+    "method": "POST",
+    "path": "/api/plugins/install",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "middleware_file": "dynamic.yml",
+      "ok": true,
+      "plugins": [
+        "realip"
+      ]
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    real-ip:\n      plugin:\n        realip:\n          excludednets:\n            - 10.0.0.0/8\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/traefik.yml": "entryPoints:\n  web:\n    address: ':80'\n    http:\n      redirections:\n        entryPoint:\n          to: websecure\n          scheme: https\n  websecure:\n    address: ':443'\n  postgres:\n    address: ':5432'\napi:\n  dashboard: true\n  insecure: true\nproviders:\n  file:\n    directory: /etc/traefik/dynamic\n    watch: true\ncertificatesResolvers:\n  letsencrypt:\n    acme:\n      email: contract@example.com\n      storage: /letsencrypt/acme.json\n      dnsChallenge:\n        provider: cloudflare\naccessLog:\n  filePath: /var/log/traefik/access.log\n  format: json\nexperimental:\n  plugins:\n    bouncer:\n      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin\n      version: v1.4.2\n    realip:\n      moduleName: github.com/soulbalanced/traefik-real-ip\n      version: v1.0.3\n"
+    }
+  },
+  {
+    "name": "install mw traversal file refused",
+    "method": "POST",
+    "path": "/api/plugins/install",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "plugins": [
+        "bouncer"
+      ],
+      "warning": "Plugin saved but middleware could not be written: middleware file not allowed: '../../evil.yml'"
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\n    real-ip:\n      plugin:\n        realip:\n          excludednets:\n            - 10.0.0.0/8\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/plugin-middlewares.yml": "http:\n  middlewares:\n    crowdsec:\n      plugin:\n        bouncer:\n          enabled: true\n",
+      "evil.yml": "\u003cmissing\u003e"
+    }
+  },
+  {
+    "name": "install mw absolute file refused",
+    "method": "POST",
+    "path": "/api/plugins/install",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "plugins": [
+        "bouncer"
+      ],
+      "warning": "Plugin saved but middleware could not be written: middleware file not allowed: '/tmp/contract-evil.yml'"
+    },
+    "files": {
+      "config/plugin-middlewares.yml": "http:\n  middlewares:\n    crowdsec:\n      plugin:\n        bouncer:\n          enabled: true\n"
+    }
+  }
+]

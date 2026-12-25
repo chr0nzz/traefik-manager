@@ -1,0 +1,1944 @@
+[
+  {
+    "name": "settings-get",
+    "method": "GET",
+    "path": "/api/settings",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "access_log_path": "{{TMP}}/logs/access.log",
+      "acme_json_path": "{{TMP}}/config/acme.json",
+      "agent_api_rate_limit": 30,
+      "api_key_enabled": true,
+      "auth_enabled": true,
+      "auth_env_forced": false,
+      "auth_external_ack": false,
+      "available_languages": [
+        {
+          "code": "CS",
+          "name": "Čeština",
+          "region": "CZ",
+          "tag": "cs"
+        },
+        {
+          "code": "DA",
+          "name": "Dansk",
+          "region": "DK",
+          "tag": "da"
+        },
+        {
+          "code": "DE",
+          "name": "Deutsch",
+          "region": "DE",
+          "tag": "de"
+        },
+        {
+          "code": "EN-CA",
+          "name": "English (Canada)",
+          "region": "CA",
+          "tag": "en"
+        },
+        {
+          "code": "EN-GB",
+          "name": "English (United Kingdom)",
+          "region": "GB",
+          "tag": "en-GB"
+        },
+        {
+          "code": "EN-US",
+          "name": "English (United States)",
+          "region": "US",
+          "tag": "en-US"
+        },
+        {
+          "code": "ES",
+          "name": "Español",
+          "region": "ES",
+          "tag": "es"
+        },
+        {
+          "code": "FR",
+          "name": "Français",
+          "region": "FR",
+          "tag": "fr"
+        },
+        {
+          "code": "FR-CA",
+          "name": "Français (Canada)",
+          "region": "CA",
+          "tag": "fr-CA"
+        },
+        {
+          "code": "NL",
+          "name": "Nederlands",
+          "region": "NL",
+          "tag": "nl"
+        },
+        {
+          "code": "PT",
+          "name": "Português",
+          "region": "PT",
+          "tag": "pt"
+        },
+        {
+          "code": "PT-BR",
+          "name": "Português (Brasil)",
+          "region": "BR",
+          "tag": "pt-BR"
+        },
+        {
+          "code": "RU",
+          "name": "Русский",
+          "region": "RU",
+          "tag": "ru"
+        },
+        {
+          "code": "FA",
+          "name": "فارسی",
+          "region": "IR",
+          "tag": "fa"
+        },
+        {
+          "code": "KO",
+          "name": "한국어",
+          "region": "KR",
+          "tag": "ko"
+        },
+        {
+          "code": "ZH",
+          "name": "中文 (简体)",
+          "region": "CN",
+          "tag": "zh-Hans"
+        }
+      ],
+      "backup_keep_count": 0,
+      "cert_resolver": "letsencrypt",
+      "crowdsec_alert_limit": "",
+      "crowdsec_api_key_set": false,
+      "crowdsec_ca_cert": "",
+      "crowdsec_client_cert": "",
+      "crowdsec_client_key": "",
+      "crowdsec_enabled": false,
+      "crowdsec_lapi_url": "",
+      "crowdsec_machine_id": "",
+      "crowdsec_machine_password_set": false,
+      "crowdsec_read_timeout": "",
+      "default_language": "",
+      "default_theme": "dark",
+      "disabled_routes": {},
+      "domains": [
+        "example.com"
+      ],
+      "geoip_db_path": "",
+      "geoip_enabled": false,
+      "git_backup_auto_push": true,
+      "git_backup_branch": "main",
+      "git_backup_commit_message": "traefik-manager: {action} at {timestamp}",
+      "git_backup_enabled": false,
+      "git_backup_repo": "",
+      "git_backup_token_set": false,
+      "git_backup_username": "",
+      "has_password": true,
+      "log_line_steps": [
+        100,
+        200,
+        500,
+        1000
+      ],
+      "managed_middlewares": {},
+      "must_change_password": false,
+      "no_auth": false,
+      "notification_channels": [],
+      "notifications_read_until": 0,
+      "oidc_active": false,
+      "oidc_allow_any_authenticated": false,
+      "oidc_allowed_emails": "",
+      "oidc_allowed_groups": "",
+      "oidc_auto_login": false,
+      "oidc_client_id": "",
+      "oidc_client_secret_set": false,
+      "oidc_display_name": "OIDC",
+      "oidc_enabled": false,
+      "oidc_groups_claim": "groups",
+      "oidc_provider_url": "",
+      "otp_enabled": false,
+      "provider_tabs_seen": [
+        "docker"
+      ],
+      "route_check_enabled": true,
+      "route_check_interval": 300,
+      "self_route": {
+        "domain": "",
+        "entry_point": "",
+        "router_name": "traefik-manager",
+        "service_url": ""
+      },
+      "session_epoch": 0,
+      "setup_complete": true,
+      "setup_password_reset": false,
+      "static_config_path": "{{TMP}}/config/traefik.yml",
+      "traefik_api_password_set": false,
+      "traefik_api_url": "http://{{STUB}}",
+      "traefik_api_user": "",
+      "ui_prefs": {},
+      "visible_tabs": {
+        "certs": false,
+        "consul": false,
+        "consulcatalog": false,
+        "crowdsec": false,
+        "dashboard": false,
+        "docker": true,
+        "ecs": false,
+        "etcd": false,
+        "file_external": false,
+        "http_provider": false,
+        "internal": false,
+        "kubernetes": false,
+        "logs": false,
+        "nomad": false,
+        "plugins": false,
+        "redis": false,
+        "routemap": false,
+        "static": false,
+        "swarm": false,
+        "tls": false,
+        "zookeeper": false
+      },
+      "webhook_type": "discord",
+      "webhook_url": "",
+      "webhook_username": ""
+    }
+  },
+  {
+    "name": "settings-get-apikey",
+    "method": "GET",
+    "path": "/api/settings",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "access_log_path": "{{TMP}}/logs/access.log",
+      "acme_json_path": "{{TMP}}/config/acme.json",
+      "agent_api_rate_limit": 30,
+      "api_key_enabled": true,
+      "auth_enabled": true,
+      "auth_env_forced": false,
+      "auth_external_ack": false,
+      "available_languages": [
+        {
+          "code": "CS",
+          "name": "Čeština",
+          "region": "CZ",
+          "tag": "cs"
+        },
+        {
+          "code": "DA",
+          "name": "Dansk",
+          "region": "DK",
+          "tag": "da"
+        },
+        {
+          "code": "DE",
+          "name": "Deutsch",
+          "region": "DE",
+          "tag": "de"
+        },
+        {
+          "code": "EN-CA",
+          "name": "English (Canada)",
+          "region": "CA",
+          "tag": "en"
+        },
+        {
+          "code": "EN-GB",
+          "name": "English (United Kingdom)",
+          "region": "GB",
+          "tag": "en-GB"
+        },
+        {
+          "code": "EN-US",
+          "name": "English (United States)",
+          "region": "US",
+          "tag": "en-US"
+        },
+        {
+          "code": "ES",
+          "name": "Español",
+          "region": "ES",
+          "tag": "es"
+        },
+        {
+          "code": "FR",
+          "name": "Français",
+          "region": "FR",
+          "tag": "fr"
+        },
+        {
+          "code": "FR-CA",
+          "name": "Français (Canada)",
+          "region": "CA",
+          "tag": "fr-CA"
+        },
+        {
+          "code": "NL",
+          "name": "Nederlands",
+          "region": "NL",
+          "tag": "nl"
+        },
+        {
+          "code": "PT",
+          "name": "Português",
+          "region": "PT",
+          "tag": "pt"
+        },
+        {
+          "code": "PT-BR",
+          "name": "Português (Brasil)",
+          "region": "BR",
+          "tag": "pt-BR"
+        },
+        {
+          "code": "RU",
+          "name": "Русский",
+          "region": "RU",
+          "tag": "ru"
+        },
+        {
+          "code": "FA",
+          "name": "فارسی",
+          "region": "IR",
+          "tag": "fa"
+        },
+        {
+          "code": "KO",
+          "name": "한국어",
+          "region": "KR",
+          "tag": "ko"
+        },
+        {
+          "code": "ZH",
+          "name": "中文 (简体)",
+          "region": "CN",
+          "tag": "zh-Hans"
+        }
+      ],
+      "backup_keep_count": 0,
+      "cert_resolver": "letsencrypt",
+      "crowdsec_alert_limit": "",
+      "crowdsec_api_key_set": false,
+      "crowdsec_ca_cert": "",
+      "crowdsec_client_cert": "",
+      "crowdsec_client_key": "",
+      "crowdsec_enabled": false,
+      "crowdsec_lapi_url": "",
+      "crowdsec_machine_id": "",
+      "crowdsec_machine_password_set": false,
+      "crowdsec_read_timeout": "",
+      "default_language": "",
+      "default_theme": "dark",
+      "disabled_routes": {},
+      "domains": [
+        "example.com"
+      ],
+      "geoip_db_path": "",
+      "geoip_enabled": false,
+      "git_backup_auto_push": true,
+      "git_backup_branch": "main",
+      "git_backup_commit_message": "traefik-manager: {action} at {timestamp}",
+      "git_backup_enabled": false,
+      "git_backup_repo": "",
+      "git_backup_token_set": false,
+      "git_backup_username": "",
+      "has_password": true,
+      "log_line_steps": [
+        100,
+        200,
+        500,
+        1000
+      ],
+      "managed_middlewares": {},
+      "must_change_password": false,
+      "no_auth": false,
+      "notification_channels": [],
+      "notifications_read_until": 0,
+      "oidc_active": false,
+      "oidc_allow_any_authenticated": false,
+      "oidc_allowed_emails": "",
+      "oidc_allowed_groups": "",
+      "oidc_auto_login": false,
+      "oidc_client_id": "",
+      "oidc_client_secret_set": false,
+      "oidc_display_name": "OIDC",
+      "oidc_enabled": false,
+      "oidc_groups_claim": "groups",
+      "oidc_provider_url": "",
+      "otp_enabled": false,
+      "provider_tabs_seen": [
+        "docker"
+      ],
+      "route_check_enabled": true,
+      "route_check_interval": 300,
+      "self_route": {
+        "domain": "",
+        "entry_point": "",
+        "router_name": "traefik-manager",
+        "service_url": ""
+      },
+      "session_epoch": 0,
+      "setup_complete": true,
+      "setup_password_reset": false,
+      "static_config_path": "{{TMP}}/config/traefik.yml",
+      "traefik_api_password_set": false,
+      "traefik_api_url": "http://{{STUB}}",
+      "traefik_api_user": "",
+      "ui_prefs": {},
+      "visible_tabs": {
+        "certs": false,
+        "consul": false,
+        "consulcatalog": false,
+        "crowdsec": false,
+        "dashboard": false,
+        "docker": true,
+        "ecs": false,
+        "etcd": false,
+        "file_external": false,
+        "http_provider": false,
+        "internal": false,
+        "kubernetes": false,
+        "logs": false,
+        "nomad": false,
+        "plugins": false,
+        "redis": false,
+        "routemap": false,
+        "static": false,
+        "swarm": false,
+        "tls": false,
+        "zookeeper": false
+      },
+      "webhook_type": "discord",
+      "webhook_url": "",
+      "webhook_username": ""
+    }
+  },
+  {
+    "name": "settings-get-anon",
+    "method": "GET",
+    "path": "/api/settings",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "settings-get-badkey",
+    "method": "GET",
+    "path": "/api/settings",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "settings-save",
+    "method": "POST",
+    "path": "/api/settings",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "settings": {
+        "access_log_path": "{{TMP}}/logs/access.log",
+        "acme_json_path": "{{TMP}}/config/acme.json",
+        "agent_api_rate_limit": 30,
+        "api_key_enabled": true,
+        "auth_enabled": true,
+        "auth_external_ack": false,
+        "backup_keep_count": 20,
+        "cert_resolver": "letsencrypt",
+        "crowdsec_alert_limit": "50",
+        "crowdsec_ca_cert": "",
+        "crowdsec_client_cert": "",
+        "crowdsec_client_key": "",
+        "crowdsec_lapi_url": "",
+        "crowdsec_machine_id": "",
+        "crowdsec_read_timeout": "",
+        "default_language": "",
+        "default_theme": "dark",
+        "disabled_routes": {},
+        "domains": [
+          "example.com",
+          "example.org"
+        ],
+        "geoip_db_path": "",
+        "geoip_enabled": false,
+        "git_backup_auto_push": true,
+        "git_backup_branch": "main",
+        "git_backup_commit_message": "traefik-manager: {action} at {timestamp}",
+        "git_backup_enabled": false,
+        "git_backup_repo": "",
+        "git_backup_username": "",
+        "log_line_steps": [
+          100,
+          200,
+          500,
+          1000
+        ],
+        "managed_middlewares": {},
+        "must_change_password": false,
+        "notification_channels": [],
+        "notifications_read_until": 0,
+        "oidc_allow_any_authenticated": false,
+        "oidc_allowed_emails": "",
+        "oidc_allowed_groups": "",
+        "oidc_auto_login": false,
+        "oidc_client_id": "",
+        "oidc_display_name": "OIDC",
+        "oidc_enabled": false,
+        "oidc_groups_claim": "groups",
+        "oidc_provider_url": "",
+        "otp_enabled": false,
+        "provider_tabs_seen": [
+          "docker"
+        ],
+        "route_check_enabled": true,
+        "route_check_interval": 300,
+        "self_route": {
+          "domain": "",
+          "entry_point": "",
+          "router_name": "traefik-manager",
+          "service_url": ""
+        },
+        "session_epoch": 0,
+        "setup_complete": true,
+        "setup_password_reset": false,
+        "static_config_path": "{{TMP}}/config/traefik.yml",
+        "traefik_api_url": "http://{{STUB}}",
+        "traefik_api_user": "",
+        "ui_prefs": {},
+        "visible_tabs": {
+          "certs": false,
+          "consul": false,
+          "consulcatalog": false,
+          "crowdsec": false,
+          "dashboard": false,
+          "docker": true,
+          "ecs": false,
+          "etcd": false,
+          "file_external": false,
+          "http_provider": false,
+          "internal": false,
+          "kubernetes": false,
+          "logs": false,
+          "nomad": false,
+          "plugins": false,
+          "redis": false,
+          "routemap": false,
+          "static": false,
+          "swarm": false,
+          "tls": false,
+          "zookeeper": false
+        },
+        "webhook_type": "discord",
+        "webhook_url": "",
+        "webhook_username": ""
+      },
+      "success": true
+    },
+    "files": {
+      "config/manager.yml": "domains:\n  - example.com\n  - example.org\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: '50'\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 20\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "settings-save-apikey",
+    "method": "POST",
+    "path": "/api/settings",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "settings": {
+        "access_log_path": "{{TMP}}/logs/access.log",
+        "acme_json_path": "{{TMP}}/config/acme.json",
+        "agent_api_rate_limit": 30,
+        "api_key_enabled": true,
+        "auth_enabled": true,
+        "auth_external_ack": false,
+        "backup_keep_count": 20,
+        "cert_resolver": "letsencrypt",
+        "crowdsec_alert_limit": "",
+        "crowdsec_ca_cert": "",
+        "crowdsec_client_cert": "",
+        "crowdsec_client_key": "",
+        "crowdsec_lapi_url": "",
+        "crowdsec_machine_id": "",
+        "crowdsec_read_timeout": "",
+        "default_language": "",
+        "default_theme": "dark",
+        "disabled_routes": {},
+        "domains": [
+          "example.com"
+        ],
+        "geoip_db_path": "",
+        "geoip_enabled": false,
+        "git_backup_auto_push": true,
+        "git_backup_branch": "main",
+        "git_backup_commit_message": "traefik-manager: {action} at {timestamp}",
+        "git_backup_enabled": false,
+        "git_backup_repo": "",
+        "git_backup_username": "",
+        "log_line_steps": [
+          100,
+          200,
+          500,
+          1000
+        ],
+        "managed_middlewares": {},
+        "must_change_password": false,
+        "notification_channels": [],
+        "notifications_read_until": 0,
+        "oidc_allow_any_authenticated": false,
+        "oidc_allowed_emails": "",
+        "oidc_allowed_groups": "",
+        "oidc_auto_login": false,
+        "oidc_client_id": "",
+        "oidc_display_name": "OIDC",
+        "oidc_enabled": false,
+        "oidc_groups_claim": "groups",
+        "oidc_provider_url": "",
+        "otp_enabled": false,
+        "provider_tabs_seen": [
+          "docker"
+        ],
+        "route_check_enabled": true,
+        "route_check_interval": 300,
+        "self_route": {
+          "domain": "",
+          "entry_point": "",
+          "router_name": "traefik-manager",
+          "service_url": ""
+        },
+        "session_epoch": 0,
+        "setup_complete": true,
+        "setup_password_reset": false,
+        "static_config_path": "{{TMP}}/config/traefik.yml",
+        "traefik_api_url": "http://{{STUB}}",
+        "traefik_api_user": "",
+        "ui_prefs": {},
+        "visible_tabs": {
+          "certs": false,
+          "consul": false,
+          "consulcatalog": false,
+          "crowdsec": false,
+          "dashboard": false,
+          "docker": true,
+          "ecs": false,
+          "etcd": false,
+          "file_external": false,
+          "http_provider": false,
+          "internal": false,
+          "kubernetes": false,
+          "logs": false,
+          "nomad": false,
+          "plugins": false,
+          "redis": false,
+          "routemap": false,
+          "static": false,
+          "swarm": false,
+          "tls": false,
+          "zookeeper": false
+        },
+        "webhook_type": "discord",
+        "webhook_url": "",
+        "webhook_username": ""
+      },
+      "success": true
+    }
+  },
+  {
+    "name": "settings-save-no-domain",
+    "method": "POST",
+    "path": "/api/settings",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "At least one domain is required"
+    }
+  },
+  {
+    "name": "settings-save-bad-api-url",
+    "method": "POST",
+    "path": "/api/settings",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid traefik_api_url - must start with http:// or https://"
+    }
+  },
+  {
+    "name": "settings-save-bad-alert-limit",
+    "method": "POST",
+    "path": "/api/settings",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Alert limit must be a whole number"
+    }
+  },
+  {
+    "name": "settings-save-alert-limit-range",
+    "method": "POST",
+    "path": "/api/settings",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Alert limit must be between 0 and 100000"
+    }
+  },
+  {
+    "name": "settings-save-bad-git-url",
+    "method": "POST",
+    "path": "/api/settings",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid git repository URL - must start with https://, http://, ssh:// or git://"
+    }
+  },
+  {
+    "name": "settings-save-relative-static-path",
+    "method": "POST",
+    "path": "/api/settings",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Static config path: ../../etc/traefik.yml is not an existing file"
+    }
+  },
+  {
+    "name": "settings-save-no-csrf",
+    "method": "POST",
+    "path": "/api/settings",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "settings-save-anon",
+    "method": "POST",
+    "path": "/api/settings",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "settings-save-badkey",
+    "method": "POST",
+    "path": "/api/settings",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "backup-retention-save",
+    "method": "POST",
+    "path": "/api/settings/backup-retention",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "backup_keep_count": 15,
+      "success": true
+    },
+    "files": {
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: ''\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 15\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "backup-retention-negative",
+    "method": "POST",
+    "path": "/api/settings/backup-retention",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "backup_keep_count": 0,
+      "success": true
+    }
+  },
+  {
+    "name": "backup-retention-bad",
+    "method": "POST",
+    "path": "/api/settings/backup-retention",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid keep count"
+    }
+  },
+  {
+    "name": "backup-retention-apikey",
+    "method": "POST",
+    "path": "/api/settings/backup-retention",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "backup_keep_count": 10,
+      "success": true
+    }
+  },
+  {
+    "name": "backup-retention-no-csrf",
+    "method": "POST",
+    "path": "/api/settings/backup-retention",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "backup-retention-anon",
+    "method": "POST",
+    "path": "/api/settings/backup-retention",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "geoip-save",
+    "method": "POST",
+    "path": "/api/settings/geoip",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "status": {
+        "available": false,
+        "db_date": null,
+        "db_path": "{{TMP}}/config/GeoLite2-Country.mmdb",
+        "enabled": true
+      },
+      "success": true
+    },
+    "files": {
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: true\ngeoip_db_path: {{TMP}}/config/GeoLite2-Country.mmdb\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 10\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "geoip-disable",
+    "method": "POST",
+    "path": "/api/settings/geoip",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "status": {
+        "available": false,
+        "db_date": null,
+        "db_path": "{{TMP}}/config/GeoLite2-Country.mmdb",
+        "enabled": false
+      },
+      "success": true
+    }
+  },
+  {
+    "name": "geoip-no-csrf",
+    "method": "POST",
+    "path": "/api/settings/geoip",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "geoip-badkey",
+    "method": "POST",
+    "path": "/api/settings/geoip",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "language-save",
+    "method": "POST",
+    "path": "/api/settings/language",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "default_language": "en",
+      "success": true
+    },
+    "files": {
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: en\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: {{TMP}}/config/GeoLite2-Country.mmdb\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 10\nlog_line_steps:\n  - 100\n  - 200\n  - 500\n  - 1000\n"
+    }
+  },
+  {
+    "name": "language-unknown",
+    "method": "POST",
+    "path": "/api/settings/language",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Unknown language",
+      "success": false
+    }
+  },
+  {
+    "name": "language-clear",
+    "method": "POST",
+    "path": "/api/settings/language",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "default_language": "",
+      "success": true
+    }
+  },
+  {
+    "name": "language-no-csrf",
+    "method": "POST",
+    "path": "/api/settings/language",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "language-anon",
+    "method": "POST",
+    "path": "/api/settings/language",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "log-lines-save",
+    "method": "POST",
+    "path": "/api/settings/log-lines",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "steps": [
+        50,
+        100,
+        250,
+        500
+      ]
+    },
+    "files": {
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: {{TMP}}/config/GeoLite2-Country.mmdb\nroute_check_enabled: true\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 10\nlog_line_steps:\n  - 50\n  - 100\n  - 250\n  - 500\n"
+    }
+  },
+  {
+    "name": "log-lines-duplicate",
+    "method": "POST",
+    "path": "/api/settings/log-lines",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Each line count must be different",
+      "ok": false
+    }
+  },
+  {
+    "name": "log-lines-range",
+    "method": "POST",
+    "path": "/api/settings/log-lines",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Each line count must be a whole number from 1 to 50000",
+      "ok": false
+    }
+  },
+  {
+    "name": "log-lines-missing",
+    "method": "POST",
+    "path": "/api/settings/log-lines",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Give 4 line counts",
+      "ok": false
+    }
+  },
+  {
+    "name": "log-lines-not-object",
+    "method": "POST",
+    "path": "/api/settings/log-lines",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Give 4 line counts",
+      "ok": false
+    }
+  },
+  {
+    "name": "log-lines-no-csrf",
+    "method": "POST",
+    "path": "/api/settings/log-lines",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "log-lines-anon",
+    "method": "POST",
+    "path": "/api/settings/log-lines",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "route-health-save",
+    "method": "POST",
+    "path": "/api/settings/route-health",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "enabled": false,
+      "interval": 300,
+      "ok": true
+    },
+    "files": {
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: {{TMP}}/config/GeoLite2-Country.mmdb\nroute_check_enabled: false\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 10\nlog_line_steps:\n  - 50\n  - 100\n  - 250\n  - 500\n"
+    }
+  },
+  {
+    "name": "route-health-bad-interval",
+    "method": "POST",
+    "path": "/api/settings/route-health",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Interval must be one of 60, 300, 900, 1800 seconds"
+    }
+  },
+  {
+    "name": "route-health-nan-interval",
+    "method": "POST",
+    "path": "/api/settings/route-health",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Interval must be a number of seconds"
+    }
+  },
+  {
+    "name": "route-health-not-object",
+    "method": "POST",
+    "path": "/api/settings/route-health",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid request body"
+    }
+  },
+  {
+    "name": "route-health-no-csrf",
+    "method": "POST",
+    "path": "/api/settings/route-health",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "route-health-anon",
+    "method": "POST",
+    "path": "/api/settings/route-health",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "self-route-get-empty",
+    "method": "GET",
+    "path": "/api/settings/self-route",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "default_entry_point": "websecure",
+      "domain": "",
+      "entry_point": "",
+      "router_name": "traefik-manager",
+      "service_url": ""
+    }
+  },
+  {
+    "name": "self-route-get-hostname",
+    "method": "GET",
+    "path": "/api/settings/self-route?hostname=app.example.com",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "default_entry_point": "websecure",
+      "domain": "app.example.com",
+      "entry_point": "websecure",
+      "found": true,
+      "router_name": "app",
+      "service_url": "http://10.0.0.10:8080"
+    }
+  },
+  {
+    "name": "self-route-get-anon",
+    "method": "GET",
+    "path": "/api/settings/self-route",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "self-route-save",
+    "method": "POST",
+    "path": "/api/settings/self-route",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n    traefik-manager:\n      rule: Host(`manager.example.com`)\n      entryPoints:\n        - websecure\n      service: traefik-manager\n      tls:\n        certResolver: letsencrypt\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n    traefik-manager:\n      loadBalancer:\n        servers:\n          - url: http://traefik-manager:5000\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: manager.example.com\n  service_url: http://traefik-manager:5000\n  router_name: traefik-manager\n  entry_point: websecure\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: {{TMP}}/config/GeoLite2-Country.mmdb\nroute_check_enabled: false\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 10\nlog_line_steps:\n  - 50\n  - 100\n  - 250\n  - 500\n"
+    }
+  },
+  {
+    "name": "self-route-get-saved",
+    "method": "GET",
+    "path": "/api/settings/self-route",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "default_entry_point": "websecure",
+      "domain": "manager.example.com",
+      "entry_point": "websecure",
+      "router_name": "traefik-manager",
+      "service_url": "http://traefik-manager:5000"
+    }
+  },
+  {
+    "name": "self-route-delete",
+    "method": "POST",
+    "path": "/api/settings/self-route",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n",
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: false\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: {{TMP}}/config/GeoLite2-Country.mmdb\nroute_check_enabled: false\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 10\nlog_line_steps:\n  - 50\n  - 100\n  - 250\n  - 500\n"
+    }
+  },
+  {
+    "name": "self-route-no-csrf",
+    "method": "POST",
+    "path": "/api/settings/self-route",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "self-route-badkey",
+    "method": "POST",
+    "path": "/api/settings/self-route",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "tabs-save",
+    "method": "POST",
+    "path": "/api/settings/tabs",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "success": true,
+      "visible_tabs": {
+        "certs": false,
+        "consul": false,
+        "consulcatalog": false,
+        "crowdsec": false,
+        "dashboard": false,
+        "docker": true,
+        "ecs": false,
+        "etcd": false,
+        "file_external": false,
+        "http_provider": false,
+        "internal": false,
+        "kubernetes": false,
+        "logs": false,
+        "nomad": false,
+        "plugins": true,
+        "redis": false,
+        "routemap": false,
+        "static": false,
+        "swarm": false,
+        "tls": false,
+        "zookeeper": false
+      }
+    },
+    "files": {
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: true\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: dark\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: {{TMP}}/config/GeoLite2-Country.mmdb\nroute_check_enabled: false\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 10\nlog_line_steps:\n  - 50\n  - 100\n  - 250\n  - 500\n"
+    }
+  },
+  {
+    "name": "tabs-no-csrf",
+    "method": "POST",
+    "path": "/api/settings/tabs",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "tabs-anon",
+    "method": "POST",
+    "path": "/api/settings/tabs",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "test-connection-ok",
+    "method": "POST",
+    "path": "/api/settings/test-connection",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "version": "3.8.0"
+    }
+  },
+  {
+    "name": "test-connection-ok-apikey",
+    "method": "POST",
+    "path": "/api/settings/test-connection",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "version": "3.8.0"
+    }
+  },
+  {
+    "name": "test-connection-closed-port",
+    "method": "POST",
+    "path": "/api/settings/test-connection",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "error": "Connection error - check the URL and network. (connection refused)",
+      "ok": false
+    }
+  },
+  {
+    "name": "test-connection-not-found",
+    "method": "POST",
+    "path": "/api/settings/test-connection",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "error": "HTTP 404 from http://{{STUB}}/_/nothing/api/version",
+      "ok": false
+    }
+  },
+  {
+    "name": "test-connection-bad-scheme",
+    "method": "POST",
+    "path": "/api/settings/test-connection",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid URL",
+      "ok": false
+    }
+  },
+  {
+    "name": "test-connection-empty",
+    "method": "POST",
+    "path": "/api/settings/test-connection",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid URL",
+      "ok": false
+    }
+  },
+  {
+    "name": "test-connection-link-local",
+    "method": "POST",
+    "path": "/api/settings/test-connection",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Target address not allowed",
+      "ok": false
+    }
+  },
+  {
+    "name": "test-connection-no-csrf",
+    "method": "POST",
+    "path": "/api/settings/test-connection",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "test-connection-anon",
+    "method": "POST",
+    "path": "/api/settings/test-connection",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "theme-save",
+    "method": "POST",
+    "path": "/api/settings/theme",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "default_theme": "light",
+      "success": true
+    },
+    "files": {
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: true\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: light\ndefault_language: ''\nui_prefs: {}\ngeoip_enabled: false\ngeoip_db_path: {{TMP}}/config/GeoLite2-Country.mmdb\nroute_check_enabled: false\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 10\nlog_line_steps:\n  - 50\n  - 100\n  - 250\n  - 500\n"
+    }
+  },
+  {
+    "name": "theme-bad",
+    "method": "POST",
+    "path": "/api/settings/theme",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid theme",
+      "success": false
+    }
+  },
+  {
+    "name": "theme-no-csrf",
+    "method": "POST",
+    "path": "/api/settings/theme",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "theme-badkey",
+    "method": "POST",
+    "path": "/api/settings/theme",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "ui-get",
+    "method": "GET",
+    "path": "/api/settings/ui",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "log_line_steps": [
+        50,
+        100,
+        250,
+        500
+      ],
+      "ok": true,
+      "ui_prefs": {}
+    }
+  },
+  {
+    "name": "ui-save",
+    "method": "POST",
+    "path": "/api/settings/ui",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "ui_prefs": {
+        "layoutMode": "fixed",
+        "logLines": 250,
+        "routeViewMode": "list",
+        "showStatCards": false,
+        "statBarScope": "dashboard"
+      }
+    },
+    "files": {
+      "config/manager.yml": "domains:\n  - example.com\ncert_resolver: letsencrypt\ntraefik_api_url: http://{{STUB}}\nauth_enabled: true\nauth_external_ack: false\npassword_hash: $2b$04$l3HZRpSC1ppOjxs1GSG.ses0RiCkv5LkKY5tzbD3PrJqHyKVUNZem\nvisible_tabs:\n  dashboard: false\n  routemap: false\n  docker: true\n  kubernetes: false\n  swarm: false\n  nomad: false\n  ecs: false\n  consulcatalog: false\n  redis: false\n  etcd: false\n  consul: false\n  zookeeper: false\n  http_provider: false\n  file_external: false\n  internal: false\n  certs: false\n  tls: false\n  crowdsec: false\n  plugins: true\n  logs: false\n  static: false\nmust_change_password: false\nsetup_password_reset: false\nsetup_complete: true\nsession_epoch: 0\nadmin_password_fp: ''\notp_secret: ''\notp_enabled: false\ndisabled_routes: {}\nmanaged_middlewares: {}\napi_keys:\n  - id: k7217e726e29d3188\n    name: contract\n    hash: sha256:ed356ff96d2ec5dd1dfbaa5feea191c9e7d0c130927fe2067f7398dfea1a3d73\n    preview: tm_contr...cdef\n    created_at: '2026-01-01T00:00:00'\napi_key_enabled: true\nself_route:\n  domain: ''\n  service_url: ''\n  router_name: traefik-manager\n  entry_point: ''\nacme_json_path: {{TMP}}/config/acme.json\naccess_log_path: {{TMP}}/logs/access.log\nstatic_config_path: {{TMP}}/config/traefik.yml\noidc_enabled: false\noidc_provider_url: ''\noidc_client_id: ''\noidc_client_secret: ''\noidc_display_name: OIDC\noidc_allowed_emails: ''\noidc_allowed_groups: ''\noidc_allow_any_authenticated: false\noidc_auto_login: false\ndefault_theme: light\ndefault_language: ''\nui_prefs:\n  showStatCards: false\n  routeViewMode: list\n  statBarScope: dashboard\n  layoutMode: fixed\n  logLines: 250\ngeoip_enabled: false\ngeoip_db_path: {{TMP}}/config/GeoLite2-Country.mmdb\nroute_check_enabled: false\nroute_check_interval: 300\nprovider_tabs_seen:\n  - docker\noidc_groups_claim: groups\nnotification_channels: []\nnotifications_read_until: 0\nwebhook_url: ''\nwebhook_type: discord\nwebhook_username: ''\nwebhook_password: ''\ncrowdsec_lapi_url: ''\ncrowdsec_api_key: ''\ncrowdsec_alert_limit: ''\ncrowdsec_machine_id: ''\ncrowdsec_machine_password: ''\ncrowdsec_client_cert: ''\ncrowdsec_client_key: ''\ncrowdsec_ca_cert: ''\ntraefik_api_user: ''\ntraefik_api_password: ''\ngit_backup_enabled: false\ngit_backup_repo: ''\ngit_backup_branch: main\ngit_backup_username: ''\ngit_backup_token: ''\ngit_backup_commit_message: 'traefik-manager: {action} at {timestamp}'\ngit_backup_auto_push: true\nagent_api_rate_limit: 30\nbackup_keep_count: 10\nlog_line_steps:\n  - 50\n  - 100\n  - 250\n  - 500\n"
+    }
+  },
+  {
+    "name": "ui-save-flat",
+    "method": "POST",
+    "path": "/api/settings/ui",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "ui_prefs": {
+        "layoutMode": "fixed",
+        "logLines": 250,
+        "mwViewMode": "grid",
+        "routeViewMode": "list",
+        "showStatCards": false,
+        "statBarScope": "dashboard"
+      }
+    }
+  },
+  {
+    "name": "ui-save-not-object",
+    "method": "POST",
+    "path": "/api/settings/ui",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "message": "ui_prefs must be an object",
+      "ok": false
+    }
+  },
+  {
+    "name": "ui-get-apikey",
+    "method": "GET",
+    "path": "/api/settings/ui",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "log_line_steps": [
+        50,
+        100,
+        250,
+        500
+      ],
+      "ok": true,
+      "ui_prefs": {
+        "layoutMode": "fixed",
+        "logLines": 250,
+        "mwViewMode": "grid",
+        "routeViewMode": "list",
+        "showStatCards": false,
+        "statBarScope": "dashboard"
+      }
+    }
+  },
+  {
+    "name": "ui-get-anon",
+    "method": "GET",
+    "path": "/api/settings/ui",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "ui-save-no-csrf",
+    "method": "POST",
+    "path": "/api/settings/ui",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "webhook-test-ok",
+    "method": "POST",
+    "path": "/api/settings/webhook-test",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "webhook-test-generic-ok",
+    "method": "POST",
+    "path": "/api/settings/webhook-test",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "webhook-test-unreachable",
+    "method": "POST",
+    "path": "/api/settings/webhook-test",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "error": "connection refused",
+      "ok": false
+    }
+  },
+  {
+    "name": "webhook-test-bad-url",
+    "method": "POST",
+    "path": "/api/settings/webhook-test",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid URL",
+      "ok": false
+    }
+  },
+  {
+    "name": "webhook-test-link-local",
+    "method": "POST",
+    "path": "/api/settings/webhook-test",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Target address not allowed",
+      "ok": false
+    }
+  },
+  {
+    "name": "webhook-test-no-csrf",
+    "method": "POST",
+    "path": "/api/settings/webhook-test",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "webhook-test-anon",
+    "method": "POST",
+    "path": "/api/settings/webhook-test",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "setup-test-connection-setup-done",
+    "method": "POST",
+    "path": "/api/setup/test-connection",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "error": "Setup already complete",
+      "ok": false
+    }
+  },
+  {
+    "name": "setup-test-connection-anon",
+    "method": "POST",
+    "path": "/api/setup/test-connection",
+    "as": "anon",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "setup-test-connection-no-csrf",
+    "method": "POST",
+    "path": "/api/setup/test-connection",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "setup-test-connection-apikey",
+    "method": "POST",
+    "path": "/api/setup/test-connection",
+    "as": "apikey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "error": "Setup already complete",
+      "ok": false
+    }
+  },
+  {
+    "name": "setup-test-connection-badkey",
+    "method": "POST",
+    "path": "/api/setup/test-connection",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "settings-get-after",
+    "method": "GET",
+    "path": "/api/settings",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "access_log_path": "{{TMP}}/logs/access.log",
+      "acme_json_path": "{{TMP}}/config/acme.json",
+      "agent_api_rate_limit": 30,
+      "api_key_enabled": true,
+      "auth_enabled": true,
+      "auth_env_forced": false,
+      "auth_external_ack": false,
+      "available_languages": [
+        {
+          "code": "CS",
+          "name": "Čeština",
+          "region": "CZ",
+          "tag": "cs"
+        },
+        {
+          "code": "DA",
+          "name": "Dansk",
+          "region": "DK",
+          "tag": "da"
+        },
+        {
+          "code": "DE",
+          "name": "Deutsch",
+          "region": "DE",
+          "tag": "de"
+        },
+        {
+          "code": "EN-CA",
+          "name": "English (Canada)",
+          "region": "CA",
+          "tag": "en"
+        },
+        {
+          "code": "EN-GB",
+          "name": "English (United Kingdom)",
+          "region": "GB",
+          "tag": "en-GB"
+        },
+        {
+          "code": "EN-US",
+          "name": "English (United States)",
+          "region": "US",
+          "tag": "en-US"
+        },
+        {
+          "code": "ES",
+          "name": "Español",
+          "region": "ES",
+          "tag": "es"
+        },
+        {
+          "code": "FR",
+          "name": "Français",
+          "region": "FR",
+          "tag": "fr"
+        },
+        {
+          "code": "FR-CA",
+          "name": "Français (Canada)",
+          "region": "CA",
+          "tag": "fr-CA"
+        },
+        {
+          "code": "NL",
+          "name": "Nederlands",
+          "region": "NL",
+          "tag": "nl"
+        },
+        {
+          "code": "PT",
+          "name": "Português",
+          "region": "PT",
+          "tag": "pt"
+        },
+        {
+          "code": "PT-BR",
+          "name": "Português (Brasil)",
+          "region": "BR",
+          "tag": "pt-BR"
+        },
+        {
+          "code": "RU",
+          "name": "Русский",
+          "region": "RU",
+          "tag": "ru"
+        },
+        {
+          "code": "FA",
+          "name": "فارسی",
+          "region": "IR",
+          "tag": "fa"
+        },
+        {
+          "code": "KO",
+          "name": "한국어",
+          "region": "KR",
+          "tag": "ko"
+        },
+        {
+          "code": "ZH",
+          "name": "中文 (简体)",
+          "region": "CN",
+          "tag": "zh-Hans"
+        }
+      ],
+      "backup_keep_count": 10,
+      "cert_resolver": "letsencrypt",
+      "crowdsec_alert_limit": "",
+      "crowdsec_api_key_set": false,
+      "crowdsec_ca_cert": "",
+      "crowdsec_client_cert": "",
+      "crowdsec_client_key": "",
+      "crowdsec_enabled": false,
+      "crowdsec_lapi_url": "",
+      "crowdsec_machine_id": "",
+      "crowdsec_machine_password_set": false,
+      "crowdsec_read_timeout": "",
+      "default_language": "",
+      "default_theme": "light",
+      "disabled_routes": {},
+      "domains": [
+        "example.com"
+      ],
+      "geoip_db_path": "{{TMP}}/config/GeoLite2-Country.mmdb",
+      "geoip_enabled": false,
+      "git_backup_auto_push": true,
+      "git_backup_branch": "main",
+      "git_backup_commit_message": "traefik-manager: {action} at {timestamp}",
+      "git_backup_enabled": false,
+      "git_backup_repo": "",
+      "git_backup_token_set": false,
+      "git_backup_username": "",
+      "has_password": true,
+      "log_line_steps": [
+        50,
+        100,
+        250,
+        500
+      ],
+      "managed_middlewares": {},
+      "must_change_password": false,
+      "no_auth": false,
+      "notification_channels": [],
+      "notifications_read_until": 0,
+      "oidc_active": false,
+      "oidc_allow_any_authenticated": false,
+      "oidc_allowed_emails": "",
+      "oidc_allowed_groups": "",
+      "oidc_auto_login": false,
+      "oidc_client_id": "",
+      "oidc_client_secret_set": false,
+      "oidc_display_name": "OIDC",
+      "oidc_enabled": false,
+      "oidc_groups_claim": "groups",
+      "oidc_provider_url": "",
+      "otp_enabled": false,
+      "provider_tabs_seen": [
+        "docker"
+      ],
+      "route_check_enabled": false,
+      "route_check_interval": 300,
+      "self_route": {
+        "domain": "",
+        "entry_point": "",
+        "router_name": "traefik-manager",
+        "service_url": ""
+      },
+      "session_epoch": 0,
+      "setup_complete": true,
+      "setup_password_reset": false,
+      "static_config_path": "{{TMP}}/config/traefik.yml",
+      "traefik_api_password_set": false,
+      "traefik_api_url": "http://{{STUB}}",
+      "traefik_api_user": "",
+      "ui_prefs": {
+        "layoutMode": "fixed",
+        "logLines": 250,
+        "mwViewMode": "grid",
+        "routeViewMode": "list",
+        "showStatCards": false,
+        "statBarScope": "dashboard"
+      },
+      "visible_tabs": {
+        "certs": false,
+        "consul": false,
+        "consulcatalog": false,
+        "crowdsec": false,
+        "dashboard": false,
+        "docker": true,
+        "ecs": false,
+        "etcd": false,
+        "file_external": false,
+        "http_provider": false,
+        "internal": false,
+        "kubernetes": false,
+        "logs": false,
+        "nomad": false,
+        "plugins": true,
+        "redis": false,
+        "routemap": false,
+        "static": false,
+        "swarm": false,
+        "tls": false,
+        "zookeeper": false
+      },
+      "webhook_type": "discord",
+      "webhook_url": "",
+      "webhook_username": ""
+    }
+  }
+]

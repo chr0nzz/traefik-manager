@@ -25,6 +25,7 @@ def test_the_prompt_driver_passes():
 @pytest.mark.parametrize('path, fragment', [
     (('static', 'js', 'settings-modal.js'), "tmConfirmedFetch('/api/auth/toggle'"),
     (('static', 'js', 'settings-modal.js'), "tmConfirmedFetch('/api/auth/otp/disable'"),
+    (('static', 'js', 'settings-modal.js'), "tmConfirmedFetch('/api/auth/otp/setup'"),
     (('static', 'js', 'settings.js'), "tmConfirmedFetch('/api/auth/apikey/generate'"),
     (('static', 'js', 'settings-modal.js'), "tmConfirmedFetch('/api/agents', { method: 'POST'"),
     (('static', 'js', 'settings-modal.js'), "tmConfirmedFetch('/api/agents/' + id, { method: 'DELETE'"),
@@ -43,7 +44,7 @@ def test_every_sensitive_call_can_prompt(path, fragment):
 
 def test_no_sensitive_call_skips_the_prompt():
     js = _read('static', 'js', 'settings-modal.js') + _read('static', 'js', 'settings.js')
-    for path in ("'/api/auth/otp/disable'", "'/api/auth/apikey/generate'", "'/rotate-key'", "'/api/auth/toggle'",
+    for path in ("'/api/auth/otp/disable'", "'/api/auth/otp/setup'", "'/api/auth/apikey/generate'", "'/rotate-key'", "'/api/auth/toggle'",
                  "'/api/auth/oidc', {"):
         for line in js.splitlines():
             if path in line and 'fetch(' in line:
@@ -51,10 +52,10 @@ def test_no_sensitive_call_skips_the_prompt():
 
 
 def test_the_prompt_markup_is_translated_and_safe():
-    html = _read('templates', 'index.html')
+    html = _read('internal/pages/templates', 'index.html')
     block = html.split('id="tmConfirmOverlay"', 1)[1].split('id="staticYamlPopout"', 1)[0]
-    for text in ("_('Confirm it is you')", "_('Password')", "_('Two-factor code')", "_('Sign in again')",
-                 "pgettext('button', 'Cancel')", "pgettext('button', 'Confirm')"):
+    for text in ('{{t "Confirm it is you"}}', '{{t "Password"}}', '{{t "Two-factor code"}}', '{{t "Sign in again"}}',
+                 '{{tp "button" "Cancel"}}', '{{tp "button" "Confirm"}}'):
         assert text in block
     assert 'type="password"' in block and 'autocomplete="current-password"' in block
     assert 'autocomplete="one-time-code"' in block

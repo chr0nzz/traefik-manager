@@ -12,7 +12,20 @@ body:
     id: version
     attributes:
       label: Traefik Manager version
-      placeholder: "e.g. v1.0.0"
+      description: "Settings - About shows it. For the beta, the full version."
+      placeholder: "e.g. 1.17.1 or 2.0.0-beta.1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: also_v1
+    attributes:
+      label: On the version 2 beta, does version 1 do the same?
+      options:
+        - I am not on the beta
+        - "Yes, version 1 too"
+        - "No, only the beta"
+        - I do not know
     validations:
       required: true
 
@@ -25,6 +38,7 @@ body:
         - Podman
         - Linux (native)
         - Unraid
+        - umbrelOS
         - Other
     validations:
       required: true

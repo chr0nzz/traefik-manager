@@ -16,6 +16,10 @@ function _confirm(message, title, okLabel, typeWord, opts) {
     return _confirmWith({ message, title, okLabel, typeWord, ...(opts || {}) }).then(r => r.ok);
 }
 
+function _notice(title, message, notes) {
+    return _confirmWith({ title, message, notes, okLabel: tc('button', 'OK'), danger: false, notice: true });
+}
+
 function _confirmWith(o) {
     const { message, title, okLabel, typeWord } = o || {};
     const notes   = (o && o.notes) || [];
@@ -36,6 +40,7 @@ function _confirmWith(o) {
         if (msg)    msg.textContent = message;
         if (ttl)    ttl.textContent = title || '';
         if (ok)     ok.textContent  = okLabel || tc('label', 'Confirm');
+        if (cancel) cancel.style.display = o && o.notice ? 'none' : '';
         if (wrap)   wrap.style.display = word ? '' : 'none';
         if (wordEl) wordEl.textContent = word;
         if (input) { input.value = ''; input.placeholder = word; }
@@ -242,7 +247,7 @@ function _renderGitDiffTabs() {
     tabs.innerHTML = _gitDiffFiles.map((f, i) => {
         const name   = f.filename.split('/').pop();
         const active = i === _gitDiffActive;
-        return `<button onclick="_showGitDiffFile(${i})" id="gitDiffTab${i}" title="${f.filename}" class="btn-secondary text-xs" style="${active ? 'background:var(--input-bg);border-color:var(--blue);' : ''}">${name}</button>`;
+        return `<button onclick="_showGitDiffFile(${i})" id="gitDiffTab${i}" title="${_esc(f.filename)}" class="btn-secondary text-xs" style="${active ? 'background:var(--input-bg);border-color:var(--blue);' : ''}">${_esc(name)}</button>`;
     }).join('');
 }
 
@@ -573,9 +578,10 @@ async function openRouteYamlEditor(id) {
     if (title) title.textContent = t('Raw YAML - {name}', { name });
     try {
         const res  = await agentFetch(`/api/routes/${encodeURIComponent(id)}/raw`);
-        if (!res.ok) { showToast(await _errText(res, t('Failed to load route YAML')), 'error'); return; }
+        if (!res.ok) { await _notice(t('Raw YAML - {name}', { name }), await _errText(res, t('Failed to load route YAML'))); return; }
         const data = await res.json();
-        if (data.error) { showToast(data.error, 'error'); return; }
+        if (data.error) { await _notice(t('Raw YAML - {name}', { name }), data.error); return; }
+        _showRouteYamlRefusal(null);
         const overlay = document.getElementById('routeYamlPopout');
         if (overlay) overlay.style.display = 'flex';
         _syncPopoutOpen();
@@ -587,7 +593,32 @@ async function openRouteYamlEditor(id) {
     }
 }
 
+function _showRouteYamlRefusal(data) {
+    const box = document.getElementById('routeYamlRefusal');
+    const text = (data && (data.error || data.message)) || '';
+    if (box) {
+        box.style.display = text ? 'block' : 'none';
+        box.innerHTML = text ? `<i class="ph-bold ph-warning-circle me-1" style="color:var(--red)"></i>${_esc(text)}` : '';
+    }
+    const model = _routeYamlMonaco && typeof monaco !== 'undefined' ? _routeYamlMonaco.getModel() : null;
+    if (!model) return;
+    const at = data && data.params && !data.params.file ? Number(data.params.line) : 0;
+    const line = Number.isInteger(at) && at > 0 && at <= model.getLineCount() ? at : 0;
+    monaco.editor.setModelMarkers(model, 'traefik-manager', line ? [{
+        startLineNumber: line, startColumn: 1, endLineNumber: line, endColumn: model.getLineMaxColumn(line),
+        message: text, severity: monaco.MarkerSeverity.Error }] : []);
+    if (line) _routeYamlMonaco.revealLineInCenter(line);
+}
+
+async function _routeYamlRefused(res) {
+    const data = await res.clone().json().catch(() => null);
+    const text = await _errText(res, t('Save failed'));
+    _showRouteYamlRefusal({ error: text, params: (data && data.params) || null });
+    showToast(text, 'error');
+}
+
 function closeRouteYamlEditor() {
+    _showRouteYamlRefusal(null);
     const overlay = document.getElementById('routeYamlPopout');
     if (overlay) overlay.style.display = 'none';
     _syncPopoutOpen();
@@ -612,7 +643,7 @@ function _sharedChangeNote(change) {
 async function _confirmSharedChanges(changes) {
     return _confirmWith({
         title: t('Save changes to shared definitions?'),
-        message: t('These are defined in other files, so saving changes them for every route that uses them. Cancel to save this route only.'),
+        message: t('Other routes use these too, so saving changes them for every route that uses them. Cancel to go back to the editor, nothing is saved.'),
         notes: changes.map(_sharedChangeNote),
         okLabel: t('Save everywhere'),
     }).then(r => r.ok);
@@ -647,11 +678,12 @@ async function _confirmRenamedCopy(copy) {
 async function saveRouteYaml() {
     const content = _routeYamlMonaco ? _routeYamlMonaco.getValue() : _routeYamlContent;
     const flags = { applyShared: false, applyRename: false };
+    _showRouteYamlRefusal(null);
     try {
         for (let attempt = 0; attempt < 3; attempt++) {
             const res = await _postRouteYaml(content, flags);
             if (res.status === 409) {
-                const data = await res.json();
+                const data = await res.clone().json();
                 if (data.renamedCopy) {
                     if (!await _confirmRenamedCopy(data.renamedCopy)) return;
                     flags.applyRename = true;
@@ -662,16 +694,17 @@ async function saveRouteYaml() {
                     flags.applyShared = true;
                     continue;
                 }
-                showToast(data.error || t('Save failed'), 'error');
+                await _routeYamlRefused(res);
                 return;
             }
-            if (!res.ok) { showToast(await _errText(res, t('Save failed')), 'error'); return; }
-            const body = await res.json();
+            if (!res.ok) { await _routeYamlRefused(res); return; }
+            const body = await res.clone().json();
             if (body.ok) {
                 closeRouteYamlEditor();
                 refreshRoutes();
                 fetchNotifications();
             } else {
+                _showRouteYamlRefusal(body);
                 showToast(body.error || body.message || t('Save failed'), 'error');
             }
             return;
@@ -1234,8 +1267,8 @@ function _scFile(path) {
 function _scRowRail(section, name, glyphs) {
     const g = (glyphs || []).map(([ic, cls, tip]) =>
         `<span class="sig-flag ${cls}" title="${_esc(tip)}"><i class="ph-bold ${ic}"></i></span>`).join('');
-    const nd = JSON.stringify(name);
-    return `<span class="sc-rail"><span class="sc-rail-glyphs">${g}</span><span class="sc-rail-btns"><button type="button" class="sc-btn" title="${thc('tooltip', 'Edit')}" onclick='event.stopPropagation();openStaticEditForm("${section}",${_esc(nd)})'><i class="ph-bold ph-pencil-simple"></i></button><button type="button" class="sc-btn sc-btn-del" title="${thc('tooltip', 'Delete')}" onclick='event.stopPropagation();removeStaticItem("${section}",${_esc(nd)})'><i class="ph-bold ph-trash"></i></button></span></span>`;
+    const nd = _jsArg(name);
+    return `<span class="sc-rail"><span class="sc-rail-glyphs">${g}</span><span class="sc-rail-btns"><button type="button" class="sc-btn" title="${thc('tooltip', 'Edit')}" onclick='event.stopPropagation();openStaticEditForm("${section}",${nd})'><i class="ph-bold ph-pencil-simple"></i></button><button type="button" class="sc-btn sc-btn-del" title="${thc('tooltip', 'Delete')}" onclick='event.stopPropagation();removeStaticItem("${section}",${nd})'><i class="ph-bold ph-trash"></i></button></span></span>`;
 }
 
 function _scRow(o) {
@@ -1246,7 +1279,7 @@ function _scRow(o) {
     const n = (o.n === undefined || o.n === null || o.n === '') ? ''
         : (o.n === 0 ? '<span style="color:var(--muted);font-weight:400">-</span>' : _sdNum(o.n));
     return `<div class="sig-ep-row"${health} role="button" tabindex="0"`
-        + ` onclick='openStaticEditForm("${o.section}",${_esc(JSON.stringify(o.name))})'>`
+        + ` onclick='openStaticEditForm("${o.section}",${_jsArg(o.name)})'>`
         + `<span class="sig-ep-id"><span class="sig-ep-name">${_esc(o.name)}</span>`
         + `<span class="sig-idle-txt" style="color:${o.tagColor || 'var(--muted)'}">${_esc(o.tag || '')}</span></span>`
         + `<span class="sig-ep-addr">${_esc(o.addr || '')}</span>`
@@ -1258,10 +1291,6 @@ function _scRow(o) {
 
 function _scRows(rows) {
     return '<div class="sc-panel">' + rows.join('') + '</div>';
-}
-
-function _scGrid(cards) {
-    return `<div class="tm-card-grid">${cards}</div>`;
 }
 
 function _scEmpty(text) {
@@ -1491,7 +1520,7 @@ function _scApplyNoteState() {
 function _renderStaticPluginNotice() {
     const el = document.getElementById('staticPluginNotice');
     if (!el) return;
-    el.innerHTML = _scNotice(t('plugins'), t('Installing plugins'),
+    el.innerHTML = _scNotice(t('plugins'), th('Installing plugins'),
         `${th('These rows are what {traefik_yml} declares. The Plugins tab installs and removes them for you, and writes the middleware that uses them.', { traefik_yml: tmHtml(`<code class="font-mono" style="background:var(--input-bg);padding:1px 4px;border-radius:3px">traefik.yml</code>`) })} <button type="button" onclick="closeSettingsModal();switchTab('plugins')" style="color:var(--blue);background:none;border:none;cursor:pointer;padding:0;font:inherit;text-decoration:underline">${th('Open the Plugins tab')}</button>`);
 }
 
@@ -2742,7 +2771,7 @@ function _buildStaticClassicHTML() {
 }
 
 function _scNotice(key, title, body) {
-    return `<div class="sc-notice rounded-lg" id="scNotice-${key}" style="background:rgba(59,130,246,0.07);border:1px solid rgba(59,130,246,0.2)">
+    return `<div class="sc-notice rounded-lg" id="scNotice-${_esc(key)}" style="background:rgba(59,130,246,0.07);border:1px solid rgba(59,130,246,0.2)">
         <button type="button" onclick="toggleStaticNote(${_jsArg(key)})" class="w-full px-4 py-2.5 flex items-center gap-2 text-start" style="background:none;border:none;cursor:pointer">
             <i class="ph-bold ph-info text-sm shrink-0" style="color:var(--blue)"></i>
             <span class="text-xs font-semibold flex-1" style="color:var(--text)">${title}</span>
@@ -2759,13 +2788,13 @@ function _renderEpRuntimeWarning() {
     if (!rt) return;
     let title = '', body = '';
     if (rt.runtime === 'docker') {
-        title = t('New entrypoints also need a port mapping in your compose file');
+        title = th('New entrypoints also need a port mapping in your compose file');
         body  = `${th('After adding an entrypoint here, open your {docker_compose_yml} and add the port under {ports}, then run: {docker_compose_up} Without this the port will not be reachable outside the container even after restarting Traefik.', { docker_compose_yml: tmHtml(`<code class="font-mono" style="background:var(--input-bg);padding:1px 4px;border-radius:3px">docker-compose.yml</code>`), ports: tmHtml(`<code class="font-mono" style="background:var(--input-bg);padding:1px 4px;border-radius:3px">ports:</code>`), docker_compose_up: tmHtml(`<code class="font-mono block mt-1.5 mb-1 px-2 py-1 rounded" style="background:var(--input-bg);border:1px solid var(--border)">docker compose up -d</code>`) })}`;
     } else if (rt.runtime === 'native') {
-        title = t('New entrypoints need the port open on your system');
+        title = th('New entrypoints need the port open on your system');
         body  = `${th('After adding an entrypoint and restarting Traefik, ensure the port is accessible: {sudo_ufw_allow} For ports below 1024, Traefik needs {net_bind_service} capability or must run as root.', { sudo_ufw_allow: tmHtml(`<code class="font-mono block mt-1.5 mb-1 px-2 py-1 rounded" style="background:var(--input-bg);border:1px solid var(--border)">sudo ufw allow PORT/tcp</code>`), net_bind_service: tmHtml(`<code class="font-mono" style="background:var(--input-bg);padding:1px 4px;border-radius:3px">NET_BIND_SERVICE</code>`) })}`;
     } else {
-        title = t('New entrypoints require additional steps after saving');
+        title = th('New entrypoints require additional steps after saving');
         body  = `<span class="font-medium" style="color:var(--text)">${th('Docker / Podman / Unraid:')}</span> ${th('add the port under {ports} in your compose file and run {docker_compose_up}', { ports: tmHtml(`<code class="font-mono" style="background:var(--input-bg);padding:1px 4px;border-radius:3px">ports:</code>`), docker_compose_up: tmHtml(`<code class="font-mono" style="background:var(--input-bg);padding:1px 4px;border-radius:3px">docker compose up -d</code>`) })}
                  <span class="block mt-1"><span class="font-medium" style="color:var(--text)">${th('Native Linux:')}</span> ${th('open the port in your firewall, e.g. {sudo_ufw_allow}', { sudo_ufw_allow: tmHtml(`<code class="font-mono" style="background:var(--input-bg);padding:1px 4px;border-radius:3px">sudo ufw allow PORT/tcp</code>`) })}</span>`;
     }
@@ -2817,10 +2846,10 @@ async function _loadStaticFromDisk() {
             wrapper.innerHTML = (!_activeAgent && notMounted && typeof _emptyMountState === 'function')
                 ? _emptyMountState({
                     icon: 'ph-sliders',
-                    title: t('traefik.yml not mounted'),
+                    title: th('traefik.yml not mounted'),
                     description: `${th('Mount your Traefik {traefik_yml} read-write to edit entrypoints, certificate resolvers, plugins and providers from here.', { traefik_yml: tmHtml(`<code class="font-mono" style="color:var(--blue)">traefik.yml</code>`) })}`,
                     steps: [
-                        { label: `${th('Add this volume to the {traefik_manager} service in your {docker_compose_yml}:', { traefik_manager: tmHtml(`<code class="font-mono">traefik-manager</code>`), docker_compose_yml: tmHtml(`<code class="font-mono">docker-compose.yml</code>`) })}`,
+                        { html: `${th('Add this volume to the {traefik_manager} service in your {docker_compose_yml}:', { traefik_manager: tmHtml(`<code class="font-mono">traefik-manager</code>`), docker_compose_yml: tmHtml(`<code class="font-mono">docker-compose.yml</code>`) })}`,
                           code: '- /path/to/traefik/traefik.yml:/app/traefik.yml' },
                     ],
                     note: `${th('Mount it read-write, without {ro} - this tab writes to the file. A backup is taken before every save.', { ro: tmHtml(`<code class="font-mono">:ro</code>`) })}`

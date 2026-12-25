@@ -1,0 +1,85 @@
+env:
+  LOGIN_FAILURE_LIMIT: 3 per minute
+login: false
+cases:
+  - name: login page
+    method: GET
+    path: /login
+    as: guest
+    capture: {TOKEN: csrf}
+  - name: login without csrf
+    method: POST
+    path: /login
+    as: guest
+    form: {password: contract-pass-1}
+  - name: login wrong password
+    method: POST
+    path: /login
+    as: guest
+    form: {csrf_token: "{{TOKEN}}", password: Wrong-pass-123}
+    status: 200
+  - name: login empty password
+    method: POST
+    path: /login
+    as: guest
+    form: {csrf_token: "{{TOKEN}}", password: ""}
+  - name: routes before sign in
+    method: GET
+    path: /api/routes
+    as: guest
+    status: 401
+  - name: login right password
+    method: POST
+    path: /login
+    as: guest
+    form: {csrf_token: "{{TOKEN}}", password: contract-pass-1}
+    status: 302
+  - name: routes after sign in
+    method: GET
+    path: /api/routes
+    as: guest
+    status: 200
+  - name: login page when signed in
+    method: GET
+    path: /login
+    as: guest
+  - name: index when signed in
+    method: GET
+    path: /
+    as: guest
+    capture: {PAGE: csrf}
+  - name: logout without csrf
+    method: POST
+    path: /logout
+    as: guest
+  - name: logout
+    method: POST
+    path: /logout
+    as: guest
+    form: {csrf_token: "{{PAGE}}"}
+    status: 302
+  - name: routes after logout
+    method: GET
+    path: /api/routes
+    as: guest
+    status: 401
+  - name: login page again
+    method: GET
+    path: /login
+    as: guest
+    capture: {TOKEN2: csrf}
+  - name: login wrong password once more
+    method: POST
+    path: /login
+    as: guest
+    form: {csrf_token: "{{TOKEN2}}", password: Wrong-pass-456}
+  - name: login failure limit reached
+    method: POST
+    path: /login
+    as: guest
+    form: {csrf_token: "{{TOKEN2}}", password: Wrong-pass-789}
+  - name: login right password while limited
+    method: POST
+    path: /login
+    as: guest
+    form: {csrf_token: "{{TOKEN2}}", password: contract-pass-1}

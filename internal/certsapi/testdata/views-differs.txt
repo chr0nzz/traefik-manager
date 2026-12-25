@@ -1,0 +1,41 @@
+s0	session	agent-down	/api/certs/manage?server=a1	own text for a failure outside, v1 shows a Python error
+s0	session	agent-nan	/api/certs/manage?server=a1	an answer with NaN, half a character or 200 levels counts as not reachable
+s0	session	del-odd-certs-num	/api/certs/delete	v1 answers 500, Go says why
+s0	session	del-odd-list	/api/certs/delete	v1 answers 500, Go says why
+s0	session	del-odd-resolver-list	/api/certs/delete	400 instead of 404
+s0	session	del-odd-server-list	/api/certs/delete	400 instead of 404
+s0	session	far-all-down	/api/certs/usage?server=a1	v1 answers 500, Go says why
+s0	session	far-certs-204	/api/certs/usage?server=a1	refused: the agent sent nothing usable
+s0	session	far-certs-401	/api/certs/usage?server=a1	refused: the agent sent nothing usable
+s0	session	far-certs-500	/api/certs/usage?server=a1	refused: the agent sent nothing usable
+s0	session	far-certs-blank	/api/certs/usage?server=a1	refused: the agent sent nothing usable
+s0	session	far-certs-down	/api/certs/usage?server=a1	refused: the agent sent nothing usable
+s0	session	far-certs-html	/api/certs/usage?server=a1	refused: the agent sent nothing usable
+s0	session	far-certs-list	/api/certs/usage?server=a1	refused: the agent sent nothing usable
+s0	session	far-certs-nan	/api/certs/usage?server=a1	v1 answers 500, Go says why
+s0	session	far-certs-null	/api/certs/usage?server=a1	refused: the agent sent nothing usable
+s0	session	far-configs-204	/api/certs/usage?server=a1	v1 answers 500, Go says why
+s0	session	far-configs-401	/api/certs/usage?server=a1	v1 answers 500, Go says why
+s0	session	far-configs-500	/api/certs/usage?server=a1	v1 answers 500, Go says why
+s0	session	far-configs-blank	/api/certs/usage?server=a1	v1 answers 500, Go says why
+s0	session	far-configs-down	/api/certs/usage?server=a1	v1 answers 500, Go says why
+s0	session	far-configs-html	/api/certs/usage?server=a1	v1 answers 500, Go says why
+s0	session	far-configs-list	/api/certs/usage?server=a1	v1 answers 500, Go says why
+s0	session	far-configs-nan	/api/certs/usage?server=a1	v1 answers 500, Go says why
+s0	session	far-configs-null	/api/certs/usage?server=a1	refused: the agent sent nothing usable
+s0	session	far-list-map	/api/certs/usage?server=a1	refused: the agent sent nothing usable
+s0	session	far-list-text	/api/certs/usage?server=a1	refused: the agent sent nothing usable
+s0	session	far-routers-nan	/api/certs/usage?server=a1	v1 answers 500, Go shows the rest
+s0	session	far-services-list	/api/certs/usage?server=a1	v1 answers 500, Go shows the rest
+s0	session	far-services-nan	/api/certs/usage?server=a1	v1 answers 500, Go shows the rest
+s0	session	far-services-null	/api/certs/usage?server=a1	the service list cannot be read, so nothing is called unused
+s0	session	manage-agents-broken	/api/certs/manage?server=a1	409 instead of 404
+s0	session	server-a1	/api/certs/usage?server=a1	v1 answers 500, Go says why
+s0	session	shape-nan	/api/traefik/certs	in the list: a number JSON cannot hold is text
+s0	session	shape-surrogate	/api/traefik/certs	text JSON cannot hold is shown with a replacement
+s0	session	static-root-list	/api/certs/usage	v1 answers 500
+s0	session	tls-broken	/api/certs/usage	own text with the file and the reason
+s0	session	tls-broken	/api/traefik/certs	own text with the file and the reason
+s0	session	tls-broken-only	/api/certs/usage	own text with the file and the reason
+s0	session	tls-broken-only	/api/traefik/certs	own text with the file and the reason
+s0	session	tls-relative	/api/traefik/certs	the relative path means another file here: the recording ran in another folder

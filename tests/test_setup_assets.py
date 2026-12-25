@@ -18,7 +18,8 @@ fi
 P="$3/package"
 [ -e "$P" ] && { echo "package already there" >&2; exit 1; }
 [ -n "$FAIL_FETCH" ] && case "$2" in *$FAIL_FETCH*) mkdir -p "$P"; exit 1 ;; esac
-mkdir -p "$P/files" "$P/min/vs" "$P/dist"
+mkdir -p "$P/files" "$P/min/vs" "$P/dist/browser"
+for f in dist/browser/standalone.js LICENSE THIRD_PARTY_NOTICES; do echo x > "$P/$f"; done
 for w in regular bold fill thin light duotone; do
   mkdir -p "$P/src/$w"
   echo 'url("./Phosphor.woff2")' > "$P/src/$w/style.css"
@@ -60,7 +61,7 @@ def _run(tmp_path, shell, **extra):
     _executable(bin_dir / 'tailwindcss', TAILWIND)
     log = tmp_path / 'log'
     env = {**os.environ, 'PATH': f"{bin_dir}:{os.environ['PATH']}", 'TMPDIR': str(tmp), 'REPO_LOG': str(log), **extra}
-    proc = subprocess.run(shell + [str(repo / 'scripts' / 'setup-assets.sh')], env=env, capture_output=True, text=True)
+    proc = subprocess.run(shell + [str(repo / 'scripts' / 'setup-assets.sh'), '--no-program'], env=env, capture_output=True, text=True)
     return proc, repo, tmp, log.read_text()
 
 
@@ -73,7 +74,8 @@ def test_assets_are_unpacked_in_a_private_folder_that_is_removed(tmp_path, shell
     assert list(tmp.iterdir()) == []
     vendor = repo / 'static' / 'vendor'
     for rel in ('phosphor.css', 'phosphor/Phosphor-bold.woff2', 'monaco/vs', 'fonts/inter.css', 'fonts/inter/a.woff2',
-                'fonts/jetbrains-mono/a.woff2', 'fonts/TwemojiCountryFlags.woff2'):
+                'fonts/jetbrains-mono/a.woff2', 'fonts/TwemojiCountryFlags.woff2', 'scalar/standalone.js', 'scalar/LICENSE',
+                'scalar/THIRD_PARTY_NOTICES'):
         assert (vendor / rel).exists(), rel
     assert 'url(./inter/' in (vendor / 'fonts' / 'inter.css').read_text()
 

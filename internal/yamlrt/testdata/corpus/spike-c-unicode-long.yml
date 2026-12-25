@@ -1,0 +1,18 @@
+http:
+  routers:
+    café:
+      rule: Host(`café.example.com`) || Host(`www.café.example.com`) || Host(`a-very-long-hostname-that-goes-on-and-on.example.com`) || Host(`another-really-long-host.example.com`)
+      service: café
+      entryPoints:
+        - web
+        - websecure
+  services:
+    café:
+      loadBalancer:
+        servers:
+          - url: http://10.0.0.9:80
+          - url: http://10.0.0.10:80
+        sticky:
+          cookie:
+            name: "tm_sticky"
+            secure: true

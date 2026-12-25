@@ -222,7 +222,7 @@ window.rmEditPreviewIcon = function() {
     let url = '', autoSlug = '';
     if (_rmEditIconType === 'slug') {
         const slug = document.getElementById('rmEditIconSlug').value.trim();
-        if (slug) url = `${RM_ICON_CDN}/${slug}.png`;
+        url = tmIconUrl(slug);
     } else if (_rmEditIconType === 'url') {
         url = document.getElementById('rmEditIconUrl').value.trim();
     } else if (_rmEditRouteId) {
@@ -233,7 +233,7 @@ window.rmEditPreviewIcon = function() {
             : _rmEditRouteId.split('@')[0].replace(/:\d+$/, '')
                 .replace(/[-_](?:service|svc|router|app|container|pod)s?$/i, '')
                 .toLowerCase().replace(/[^a-z0-9-]/g, '');
-        url = `${RM_ICON_CDN}/${autoSlug}.png`;
+        url = tmIconUrl(autoSlug);
     }
     if (url) {
         prev.dataset.slug = autoSlug;
@@ -271,7 +271,7 @@ window.rmSaveRouteEdit = async function() {
     if (document.getElementById('rmEditLinkDisabled').checked) ov.link_disabled = true;
     if (document.getElementById('rmEditHidden')?.checked) ov.hidden = true;
     _rmConfig.route_overrides[_rmEditRouteId] = ov;
-    await rmSaveConfig();
+    if (!await rmSaveConfig()) return;
     rmCloseEditModal();
     if (window.rmInvalidateGroups) window.rmInvalidateGroups();
 };
@@ -320,10 +320,10 @@ window.rmIconSlug = function(route) {
 function rmGetIconUrl(route) {
     const ov = (_rmConfig.route_overrides || {})[route.id] || {};
     if (ov.icon_type === 'url' && ov.icon_url)   return ov.icon_url;
-    if (ov.icon_type === 'slug' && ov.icon_slug) return `${RM_ICON_CDN}/${ov.icon_slug}.png`;
+    if (ov.icon_type === 'slug' && ov.icon_slug) return tmIconUrl(ov.icon_slug);
     const tmName = (_rmConfig.tm_route_name || 'traefik-manager').toLowerCase();
     if ((route.name || '').toLowerCase() === tmName) return tmUrl('/static/icons/icon.png');
-    return `${RM_ICON_CDN}/${window.rmIconSlug(route)}.png`;
+    return tmIconUrl(window.rmIconSlug(route));
 }
 
 function rmGetPod(route) {
@@ -445,14 +445,14 @@ function _dskWebUrl(u) {
 }
 
 function _dashLaunchInfo(r, ov) {
-    if (ov.link_disabled) return { url: null, why: t('link disabled for this route'), glyph: 'ph-bold ph-link-simple-break' };
+    if (ov.link_disabled) return { url: null, why: th('link disabled for this route'), glyph: 'ph-bold ph-link-simple-break' };
     if (ov.url) {
         const safe = _dskWebUrl(ov.url);
         return safe
             ? { url: safe, hosts: 1 }
             : { url: null, why: `${th('the link override is not an http or https URL. {fix_it_in}', { fix_it_in: tmHtml(`<b>${th('Fix it in edit')}</b>`) })}`, glyph: 'ph-bold ph-link-break' };
     }
-    if ((r.protocol || 'http') !== 'http') return { url: null, why: t('stream route, nothing to open'), glyph: 'ph-bold ph-terminal-window' };
+    if ((r.protocol || 'http') !== 'http') return { url: null, why: th('stream route, nothing to open'), glyph: 'ph-bold ph-terminal-window' };
     const rule = r.liveRule || r.rule || '';
     if (!rule) return { url: null, why: `${th('no rule, nothing to open. {set_a_link}', { set_a_link: tmHtml(`<b>${th('Set a link in edit')}</b>`) })}`, glyph: 'ph-bold ph-link-break' };
     let picked = null, hosts = 0, wild = false, tpl = false;
@@ -494,7 +494,7 @@ function _dskState(r) {
         s.health  = 'idle';
         s.dot     = 'sig-cell-idle';
         s.dotTip  = t('Not served, the route is disabled');
-        s.note    = t('disabled, not served by Traefik');
+        s.note    = th('disabled, not served by Traefik');
         s.noteIc  = 'ph-bold ph-power';
         s.noteCls = 'd-off';
     } else if (st && st.err) {
@@ -508,7 +508,7 @@ function _dskState(r) {
         s.health  = 'idle';
         s.dot     = 'sig-cell-idle';
         s.dotTip  = t('Traefik reports this router as not enabled');
-        s.note    = t('router loaded but not enabled');
+        s.note    = th('router loaded but not enabled');
         s.noteIc  = 'ph-bold ph-power';
         s.noteCls = 'd-off';
     } else if (svc && svc.total && svc.up === 0) {
@@ -532,7 +532,7 @@ function _dskState(r) {
         s.health  = 'unknown';
         s.dot     = 'sig-cell-idle dsk-dot-unk';
         s.dotTip  = t('Traefik has not reported this router');
-        s.note    = t('declared here, not reported by Traefik');
+        s.note    = th('declared here, not reported by Traefik');
         s.noteIc  = 'ph-bold ph-question';
         s.noteCls = 'd-off';
     } else if (svc && svc.total) {
@@ -545,7 +545,7 @@ function _dskState(r) {
         s.dotTip  = (chk.source === 'traefik' || chk.source === 'servers')
             ? tn('Backend unreachable - 0 of {n} server up', 'Backend unreachable - 0 of {n} servers up', (chk.servers || {}).total || 0)
             : (chk.error ? t('Unreachable: {error} · {ago}', { error: chk.error, ago: _dskAgo(chk.at) }) : t('Unreachable · {ago}', { ago: _dskAgo(chk.at) }));
-        s.note    = t('backend unreachable');
+        s.note    = th('backend unreachable');
         s.noteIc  = 'ph-fill ph-warning-octagon';
         s.noteCls = 'd-bad';
     } else if (chk && chk.state === 'degraded') {
@@ -636,7 +636,7 @@ function dashBuildRouteRow(r, s) {
     if (s.health === 'down' || s.health === 'warn') row.tabIndex = -1;
     row.title = _dskRowTitle(r, s, name);
 
-    row.innerHTML = `${_dskPlate(r, name, s)}<span class="dsk-id">${proto !== 'HTTP' ? '<span class="d-proto">' + _esc(proto) + '</span>' : ''}${s.url ? '<a class="dsk-name" href="' + _esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + _esc(name) + '</a>' : '<span class="dsk-name">' + _esc(name) + '</span>'}${host ? '<span class="dsk-host">' + _esc(host) + '</span>' : ''}</span>${s.note ? '<span class="dsk-note"><i class="' + s.noteIc + ' ' + s.noteCls + '"></i><span class="dsk-note-t">' + s.note + '</span></span>' : ''}<span class="dsk-rail"><button type="button" class="dsk-btn" data-dsk="${_esc(_dskSpec({ act: 'info', id: r.id }))}" title="${th('Route details')}" aria-label="${th('Details for {name}', { name })}"><i class="ph-bold ph-info"></i></button><button type="button" class="dsk-btn" data-dsk="${_esc(_dskSpec({ act: 'edit', id: r.id }))}" title="${th('Card settings')}" aria-label="${th('Card settings for {name}', { name })}"><i class="ph-bold ph-pencil-simple"></i></button></span>`;
+    row.innerHTML = `${_dskPlate(r, name, s)}<span class="dsk-id">${proto !== 'HTTP' ? '<span class="d-proto">' + _esc(proto) + '</span>' : ''}${s.url ? '<a class="dsk-name" href="' + _esc(tmWebUrl(s.url)) + '" target="_blank" rel="noopener noreferrer">' + _esc(name) + '</a>' : '<span class="dsk-name">' + _esc(name) + '</span>'}${host ? '<span class="dsk-host">' + _esc(host) + '</span>' : ''}</span>${s.note ? '<span class="dsk-note"><i class="' + s.noteIc + ' ' + s.noteCls + '"></i><span class="dsk-note-t">' + s.note + '</span></span>' : ''}<span class="dsk-rail"><button type="button" class="dsk-btn" data-dsk="${_esc(_dskSpec({ act: 'info', id: r.id }))}" title="${th('Route details')}" aria-label="${th('Details for {name}', { name })}"><i class="ph-bold ph-info"></i></button><button type="button" class="dsk-btn" data-dsk="${_esc(_dskSpec({ act: 'edit', id: r.id }))}" title="${th('Card settings')}" aria-label="${th('Card settings for {name}', { name })}"><i class="ph-bold ph-pencil-simple"></i></button></span>`;
     return row;
 }
 
@@ -657,7 +657,7 @@ function dashBuildIconTile(r, s) {
 
     tile.innerHTML = `${_dskPlate(r, name, s)
         + (s.url
-            ? '<a class="dsk-tile-lk dsk-tile-name" href="' + _esc(s.url) + '" target="_blank" rel="noopener noreferrer" title="' + tip + '">' + _esc(name) + '</a>'
+            ? '<a class="dsk-tile-lk dsk-tile-name" href="' + _esc(tmWebUrl(s.url)) + '" target="_blank" rel="noopener noreferrer" title="' + tip + '">' + _esc(name) + '</a>'
             : '<span class="dsk-tile-name" title="' + tip + '">' + _esc(name) + '</span>')}<button type="button" class="dsk-tile-btn dsk-tile-btn-l" data-dsk="${_esc(_dskSpec({ act: 'info', id: r.id }))}" title="${th('Route details')}" aria-label="${th('Details for {name}', { name })}"><i class="ph-bold ph-info"></i></button><button type="button" class="dsk-tile-btn" data-dsk="${_esc(_dskSpec({ act: 'edit', id: r.id }))}" title="${th('Card settings')}" aria-label="${th('Card settings for {name}', { name })}"><i class="ph-bold ph-pencil-simple"></i></button>`;
     return tile;
 }

@@ -3,7 +3,7 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCAN = ('static/js/*.js', 'static/css/*.css', 'templates/*.html', 'templates/**/*.html')
+SCAN = ('static/js/*.js', 'static/css/*.css', 'internal/pages/templates/*.html', 'internal/pages/templates/**/*.html')
 
 
 def _files():
@@ -40,9 +40,5 @@ def test_every_css_variable_we_use_is_defined_somewhere():
 
 def test_the_test_job_fails_the_build_when_tests_fail():
     wf = _text(os.path.join(ROOT, '.github', 'workflows', 'tests.yml'))
-    step = wf[wf.index('Run tests with coverage'):]
-    nxt = step.find('\n      - name:')
-    step = step[:nxt] if nxt > 0 else step
-    assert 'pytest' in step and '| tee' in step, 'the step changed shape, recheck the exit code path'
-    assert 'set -o pipefail' in step, (
-        'piping pytest into tee hands the step tee exit code, so a red suite reports green')
+    step = wf[wf.index('- name: Run tests'):].split('\n\n', 1)[0]
+    assert step.endswith('run: pytest'), 'a pipe behind pytest hands the step another exit code, so a red suite reports green'

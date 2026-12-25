@@ -1,0 +1,382 @@
+[
+ {
+  "at": 48,
+  "is": {
+   "caller": "session",
+   "path": "/api/traefik/logs?lines=4",
+   "request": "file-logs",
+   "setting": "log-store"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Ignoring access_log_path from manager.yml: <CFG>/data/store.json is inside <CFG>"
+    ]
+   ],
+   "resp_body": "{\"error\":\"Access log path refused: <CFG>/data/store.json is inside <CFG>\",\"lines\":[]}\n"
+  },
+  "why": "refused: a log inside Traefik Manager's own folder"
+ },
+ {
+  "at": 49,
+  "is": {
+   "caller": "german",
+   "path": "/api/traefik/logs?lines=4",
+   "request": "file-logs",
+   "setting": "log-store"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Ignoring access_log_path from manager.yml: <CFG>/data/store.json is inside <CFG>"
+    ]
+   ],
+   "resp_body": "{\"error\":\"Access-Log-Pfad abgelehnt: <CFG>/data/store.json liegt innerhalb von <CFG>\",\"lines\":[]}\n"
+  },
+  "why": "refused: a log inside Traefik Manager's own folder"
+ },
+ {
+  "at": 52,
+  "is": {
+   "caller": "session",
+   "path": "/api/traefik/logs?lines=4",
+   "request": "file-logs",
+   "setting": "log-named"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Ignoring access_log_path from manager.yml: <CFG>/certs/a.key is inside <CFG>"
+    ]
+   ],
+   "resp_body": "{\"error\":\"Access log path refused: <CFG>/certs/a.key is inside <CFG>\",\"lines\":[]}\n"
+  },
+  "why": "refused: a log inside Traefik Manager's own folder"
+ },
+ {
+  "at": 53,
+  "is": {
+   "caller": "german",
+   "path": "/api/traefik/logs?lines=4",
+   "request": "file-logs",
+   "setting": "log-named"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Ignoring access_log_path from manager.yml: <CFG>/certs/a.key is inside <CFG>"
+    ]
+   ],
+   "resp_body": "{\"error\":\"Access-Log-Pfad abgelehnt: <CFG>/certs/a.key liegt innerhalb von <CFG>\",\"lines\":[]}\n"
+  },
+  "why": "refused: a log inside Traefik Manager's own folder"
+ },
+ {
+  "at": 70,
+  "is": {
+   "caller": "session",
+   "path": "/api/traefik/logs?lines=4",
+   "request": "file-none",
+   "setting": "log-store"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Ignoring access_log_path from manager.yml: <CFG>/data/store.json is inside <CFG>"
+    ]
+   ],
+   "resp_body": "{\"error\":\"Access log path refused: <CFG>/data/store.json is inside <CFG>\",\"lines\":[]}\n"
+  },
+  "why": "refused: a log inside Traefik Manager's own folder"
+ },
+ {
+  "at": 71,
+  "is": {
+   "caller": "german",
+   "path": "/api/traefik/logs?lines=4",
+   "request": "file-none",
+   "setting": "log-store"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Ignoring access_log_path from manager.yml: <CFG>/data/store.json is inside <CFG>"
+    ]
+   ],
+   "resp_body": "{\"error\":\"Access-Log-Pfad abgelehnt: <CFG>/data/store.json liegt innerhalb von <CFG>\",\"lines\":[]}\n"
+  },
+  "why": "refused: a log inside Traefik Manager's own folder"
+ },
+ {
+  "at": 74,
+  "is": {
+   "caller": "session",
+   "path": "/api/traefik/logs?lines=4",
+   "request": "file-none",
+   "setting": "log-named"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Ignoring access_log_path from manager.yml: <CFG>/certs/a.key is inside <CFG>"
+    ]
+   ],
+   "resp_body": "{\"error\":\"Access log path refused: <CFG>/certs/a.key is inside <CFG>\",\"lines\":[]}\n"
+  },
+  "why": "refused: a log inside Traefik Manager's own folder"
+ },
+ {
+  "at": 75,
+  "is": {
+   "caller": "german",
+   "path": "/api/traefik/logs?lines=4",
+   "request": "file-none",
+   "setting": "log-named"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Ignoring access_log_path from manager.yml: <CFG>/certs/a.key is inside <CFG>"
+    ]
+   ],
+   "resp_body": "{\"error\":\"Access-Log-Pfad abgelehnt: <CFG>/certs/a.key liegt innerhalb von <CFG>\",\"lines\":[]}\n"
+  },
+  "why": "refused: a log inside Traefik Manager's own folder"
+ },
+ {
+  "at": 87,
+  "is": {
+   "caller": "session",
+   "path": "/api/traefik/logs?lines=4",
+   "request": "file-empty",
+   "setting": "log-store"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Ignoring access_log_path from manager.yml: <CFG>/data/store.json is inside <CFG>"
+    ]
+   ],
+   "resp_body": "{\"error\":\"Access log path refused: <CFG>/data/store.json is inside <CFG>\",\"lines\":[]}\n"
+  },
+  "why": "refused: a log inside Traefik Manager's own folder"
+ },
+ {
+  "at": 89,
+  "is": {
+   "caller": "session",
+   "path": "/api/traefik/logs?lines=4",
+   "request": "file-empty",
+   "setting": "log-named"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Ignoring access_log_path from manager.yml: <CFG>/certs/a.key is inside <CFG>"
+    ]
+   ],
+   "resp_body": "{\"error\":\"Access log path refused: <CFG>/certs/a.key is inside <CFG>\",\"lines\":[]}\n"
+  },
+  "why": "refused: a log inside Traefik Manager's own folder"
+ },
+ {
+  "at": 98,
+  "is": {
+   "caller": "session",
+   "path": "/api/traefik/logs?lines=4",
+   "request": "file-hostile",
+   "setting": "log-store"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Ignoring access_log_path from manager.yml: <CFG>/data/store.json is inside <CFG>"
+    ]
+   ],
+   "resp_body": "{\"error\":\"Access log path refused: <CFG>/data/store.json is inside <CFG>\",\"lines\":[]}\n"
+  },
+  "why": "refused: a log inside Traefik Manager's own folder"
+ },
+ {
+  "at": 100,
+  "is": {
+   "caller": "session",
+   "path": "/api/traefik/logs?lines=4",
+   "request": "file-hostile",
+   "setting": "log-named"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Ignoring access_log_path from manager.yml: <CFG>/certs/a.key is inside <CFG>"
+    ]
+   ],
+   "resp_body": "{\"error\":\"Access log path refused: <CFG>/certs/a.key is inside <CFG>\",\"lines\":[]}\n"
+  },
+  "why": "refused: a log inside Traefik Manager's own folder"
+ },
+ {
+  "at": 109,
+  "is": {
+   "caller": "session",
+   "path": "/api/traefik/logs?lines=4",
+   "request": "file-locked",
+   "setting": "log-store"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Ignoring access_log_path from manager.yml: <CFG>/data/store.json is inside <CFG>"
+    ]
+   ],
+   "resp_body": "{\"error\":\"Access log path refused: <CFG>/data/store.json is inside <CFG>\",\"lines\":[]}\n"
+  },
+  "why": "refused: a log inside Traefik Manager's own folder"
+ },
+ {
+  "at": 111,
+  "is": {
+   "caller": "session",
+   "path": "/api/traefik/logs?lines=4",
+   "request": "file-locked",
+   "setting": "log-named"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Ignoring access_log_path from manager.yml: <CFG>/certs/a.key is inside <CFG>"
+    ]
+   ],
+   "resp_body": "{\"error\":\"Access log path refused: <CFG>/certs/a.key is inside <CFG>\",\"lines\":[]}\n"
+  },
+  "why": "refused: a log inside Traefik Manager's own folder"
+ },
+ {
+  "at": 120,
+  "is": {
+   "caller": "session",
+   "path": "/api/traefik/logs?lines=4",
+   "request": "file-link",
+   "setting": "log-store"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Ignoring access_log_path from manager.yml: <CFG>/data/store.json is inside <CFG>"
+    ]
+   ],
+   "resp_body": "{\"error\":\"Access log path refused: <CFG>/data/store.json is inside <CFG>\",\"lines\":[]}\n"
+  },
+  "why": "refused: a log inside Traefik Manager's own folder"
+ },
+ {
+  "at": 122,
+  "is": {
+   "caller": "session",
+   "path": "/api/traefik/logs?lines=4",
+   "request": "file-link",
+   "setting": "log-named"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Ignoring access_log_path from manager.yml: <CFG>/certs/a.key is inside <CFG>"
+    ]
+   ],
+   "resp_body": "{\"error\":\"Access log path refused: <CFG>/certs/a.key is inside <CFG>\",\"lines\":[]}\n"
+  },
+  "why": "refused: a log inside Traefik Manager's own folder"
+ },
+ {
+  "at": 133,
+  "is": {
+   "caller": "session",
+   "path": "/api/traefik/logs?lines=4",
+   "request": "file-link-store",
+   "setting": "log-named"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Ignoring access_log_path from manager.yml: <CFG>/certs/a.key is inside <CFG>"
+    ]
+   ],
+   "resp_body": "{\"error\":\"Access log path refused: <CFG>/certs/a.key is inside <CFG>\",\"lines\":[]}\n"
+  },
+  "why": "refused: a log inside Traefik Manager's own folder"
+ },
+ {
+  "at": 142,
+  "is": {
+   "caller": "session",
+   "path": "/api/traefik/logs?lines=4",
+   "request": "file-as-dir",
+   "setting": "log-store"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Ignoring access_log_path from manager.yml: <CFG>/data/store.json is inside <CFG>"
+    ]
+   ],
+   "resp_body": "{\"error\":\"Access log path refused: <CFG>/data/store.json is inside <CFG>\",\"lines\":[]}\n"
+  },
+  "why": "refused: a log inside Traefik Manager's own folder"
+ },
+ {
+  "at": 144,
+  "is": {
+   "caller": "session",
+   "path": "/api/traefik/logs?lines=4",
+   "request": "file-as-dir",
+   "setting": "log-named"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "WARNING",
+     "Ignoring access_log_path from manager.yml: <CFG>/certs/a.key is inside <CFG>"
+    ]
+   ],
+   "resp_body": "{\"error\":\"Access log path refused: <CFG>/certs/a.key is inside <CFG>\",\"lines\":[]}\n"
+  },
+  "why": "refused: a log inside Traefik Manager's own folder"
+ }
+]

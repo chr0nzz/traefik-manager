@@ -1,0 +1,486 @@
+cases:
+  - name: list empty
+    method: GET
+    path: /api/agents
+  - name: list anon
+    method: GET
+    path: /api/agents
+    as: anon
+  - name: list badkey
+    method: GET
+    path: /api/agents
+    as: badkey
+  - name: list apikey
+    method: GET
+    path: /api/agents
+    as: apikey
+
+  - name: create anon
+    method: POST
+    path: /api/agents
+    as: anon
+    json: {name: edge, url: "{{STUB}}/_/agent"}
+  - name: create badkey
+    method: POST
+    path: /api/agents
+    as: badkey
+    json: {name: edge, url: "{{STUB}}/_/agent"}
+  - name: create no csrf
+    method: POST
+    path: /api/agents
+    csrf: false
+    json: {name: edge, url: "{{STUB}}/_/agent", confirm_password: contract-pass-1}
+  - name: create missing name
+    method: POST
+    path: /api/agents
+    json: {url: "{{STUB}}/_/agent", confirm_password: contract-pass-1}
+  - name: create missing url
+    method: POST
+    path: /api/agents
+    json: {name: edge, confirm_password: contract-pass-1}
+  - name: create no scheme
+    method: POST
+    path: /api/agents
+    json: {name: edge, url: "10.0.0.5:8090", confirm_password: contract-pass-1}
+  - name: create no host
+    method: POST
+    path: /api/agents
+    json: {name: edge, url: "http:///x", confirm_password: contract-pass-1}
+  - name: create body not object
+    method: POST
+    path: /api/agents
+    json: [1, 2]
+  - name: create no confirm
+    method: POST
+    path: /api/agents
+    json: {name: edge, url: "{{STUB}}/_/agent"}
+  - name: create wrong confirm
+    method: POST
+    path: /api/agents
+    json: {name: edge, url: "{{STUB}}/_/agent", confirm_password: wrong-pass}
+  - name: create session
+    method: POST
+    path: /api/agents
+    json: {name: edge, url: "{{STUB}}/_/agent/", cert_resolver: "letsencrypt, agentle", crowdsec_api_key: cs-secret-value, git_backup_token: gt-secret-value, confirm_password: contract-pass-1}
+    capture: {AGENT: $.agent.id, AGENTKEY: $.agent.api_key_raw}
+    ignore: [$.agent.created_at]
+  - name: create loopback agent apikey without confirmation
+    method: POST
+    path: /api/agents
+    as: apikey
+    json: {name: dead, url: "http://127.0.0.1:1"}
+    status: 403
+  - name: create loopback agent apikey
+    method: POST
+    path: /api/agents
+    as: apikey
+    json: {name: dead, url: "http://127.0.0.1:1", confirm_password: contract-pass-1}
+    capture: {DEAD: $.agent.id, DEADKEY: $.agent.api_key_raw}
+    ignore: [$.agent.created_at]
+  - name: list two
+    method: GET
+    path: /api/agents
+    ignore: ["$.agents[*].created_at"]
+
+  - name: update anon
+    method: PUT
+    path: /api/agents/{{AGENT}}
+    as: anon
+    json: {name: x}
+  - name: update badkey
+    method: PUT
+    path: /api/agents/{{AGENT}}
+    as: badkey
+    json: {name: x}
+  - name: update no csrf
+    method: PUT
+    path: /api/agents/{{AGENT}}
+    csrf: false
+    json: {name: x}
+  - name: update not found
+    method: PUT
+    path: /api/agents/nope
+    json: {name: x}
+  - name: update body not object
+    method: PUT
+    path: /api/agents/{{AGENT}}
+    json: [1]
+  - name: update empty name
+    method: PUT
+    path: /api/agents/{{AGENT}}
+    json: {name: "  "}
+  - name: update bad url
+    method: PUT
+    path: /api/agents/{{AGENT}}
+    json: {url: "ftp://x"}
+  - name: update url no key
+    method: PUT
+    path: /api/agents/{{AGENT}}
+    json: {url: "http://10.9.9.9:8090"}
+  - name: update url wrong key
+    method: PUT
+    path: /api/agents/{{AGENT}}
+    json: {url: "http://10.9.9.9:8090", current_api_key: not-the-key}
+  - name: update url same no key
+    method: PUT
+    path: /api/agents/{{AGENT}}
+    json: {url: "{{STUB}}/_/agent/", name: edge-1, domains: "a.example.com, b.example.com", crowdsec_api_key: "***"}
+  - name: update apikey
+    method: PUT
+    path: /api/agents/{{AGENT}}
+    as: apikey
+    json: {name: edge, visible_tabs: {crowdsec: false, certs: true}}
+  - name: update url with key
+    method: PUT
+    path: /api/agents/{{DEAD}}
+    json: {url: "http://127.0.0.1:2", current_api_key: "{{DEADKEY}}"}
+  - name: list after update
+    method: GET
+    path: /api/agents
+    ignore: ["$.agents[*].created_at"]
+
+  - name: health anon
+    method: GET
+    path: /api/agents/{{AGENT}}/health
+    as: anon
+  - name: health badkey
+    method: GET
+    path: /api/agents/{{AGENT}}/health
+    as: badkey
+  - name: health ok
+    method: GET
+    path: /api/agents/{{AGENT}}/health
+    ignore: [$.latency_ms]
+  - name: health apikey
+    method: GET
+    path: /api/agents/{{AGENT}}/health
+    as: apikey
+    ignore: [$.latency_ms]
+  - name: health unreachable
+    method: GET
+    path: /api/agents/{{DEAD}}/health
+  - name: health not found
+    method: GET
+    path: /api/agents/nope/health
+
+  - name: routes anon
+    method: GET
+    path: /api/agents/{{AGENT}}/routes
+    as: anon
+  - name: routes badkey
+    method: GET
+    path: /api/agents/{{AGENT}}/routes
+    as: badkey
+  - name: routes ok
+    method: GET
+    path: /api/agents/{{AGENT}}/routes
+  - name: routes apikey
+    method: GET
+    path: /api/agents/{{AGENT}}/routes
+    as: apikey
+  - name: routes unreachable
+    method: GET
+    path: /api/agents/{{DEAD}}/routes
+  - name: routes not found
+    method: GET
+    path: /api/agents/nope/routes
+
+  - name: cert resolvers anon
+    method: GET
+    path: /api/agents/{{AGENT}}/cert-resolvers
+    as: anon
+  - name: cert resolvers badkey
+    method: GET
+    path: /api/agents/{{AGENT}}/cert-resolvers
+    as: badkey
+  - name: cert resolvers ok
+    method: GET
+    path: /api/agents/{{AGENT}}/cert-resolvers
+  - name: cert resolvers apikey
+    method: GET
+    path: /api/agents/{{AGENT}}/cert-resolvers
+    as: apikey
+  - name: cert resolvers unreachable
+    method: GET
+    path: /api/agents/{{DEAD}}/cert-resolvers
+  - name: cert resolvers not found
+    method: GET
+    path: /api/agents/nope/cert-resolvers
+
+  - name: proxy get anon
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/probe
+    as: anon
+  - name: proxy get badkey
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/probe
+    as: badkey
+  - name: proxy get
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/probe
+  - name: proxy get apikey
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/probe
+    as: apikey
+  - name: proxy get query
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/probe?a=1&b=two
+  - name: proxy get missing on agent
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/missing
+  - name: proxy get not found agent
+    method: GET
+    path: /api/agents/proxy/nope/probe
+  - name: proxy get unreachable
+    method: GET
+    path: /api/agents/proxy/{{DEAD}}/probe
+  - name: proxy post
+    method: POST
+    path: /api/agents/proxy/{{AGENT}}/probe
+    json: {a: 1, confirm_password: should-be-stripped}
+  - name: proxy post no csrf
+    method: POST
+    path: /api/agents/proxy/{{AGENT}}/probe
+    csrf: false
+    json: {a: 1}
+  - name: proxy post anon
+    method: POST
+    path: /api/agents/proxy/{{AGENT}}/probe
+    as: anon
+    json: {a: 1}
+  - name: proxy post apikey
+    method: POST
+    path: /api/agents/proxy/{{AGENT}}/probe
+    as: apikey
+    json: {a: 1}
+  - name: proxy post raw
+    method: POST
+    path: /api/agents/proxy/{{AGENT}}/probe
+    raw: plain body
+  - name: proxy put
+    method: PUT
+    path: /api/agents/proxy/{{AGENT}}/probe
+    json: {a: 1}
+  - name: proxy put no csrf
+    method: PUT
+    path: /api/agents/proxy/{{AGENT}}/probe
+    csrf: false
+    json: {a: 1}
+  - name: proxy put badkey
+    method: PUT
+    path: /api/agents/proxy/{{AGENT}}/probe
+    as: badkey
+    json: {a: 1}
+  - name: proxy patch
+    method: PATCH
+    path: /api/agents/proxy/{{AGENT}}/probe
+    json: {a: 1}
+  - name: proxy patch no csrf
+    method: PATCH
+    path: /api/agents/proxy/{{AGENT}}/probe
+    csrf: false
+    json: {a: 1}
+  - name: proxy patch anon
+    method: PATCH
+    path: /api/agents/proxy/{{AGENT}}/probe
+    as: anon
+    json: {a: 1}
+  - name: proxy delete
+    method: DELETE
+    path: /api/agents/proxy/{{AGENT}}/probe
+  - name: proxy delete no csrf
+    method: DELETE
+    path: /api/agents/proxy/{{AGENT}}/probe
+    csrf: false
+  - name: proxy delete anon
+    method: DELETE
+    path: /api/agents/proxy/{{AGENT}}/probe
+    as: anon
+  - name: proxy delete apikey
+    method: DELETE
+    path: /api/agents/proxy/{{AGENT}}/probe
+    as: apikey
+  - name: proxy configs post
+    method: POST
+    path: /api/agents/proxy/{{AGENT}}/configs
+    json: {name: dynamic.yml, content: "http: {}\n"}
+  - name: proxy static restart
+    method: POST
+    path: /api/agents/proxy/{{AGENT}}/static/restart
+    json: {}
+
+  - name: proxy keys get session
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/keys
+  - name: proxy keys get apikey
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/keys
+    as: apikey
+  - name: proxy keys post apikey
+    method: POST
+    path: /api/agents/proxy/{{AGENT}}/keys
+    as: apikey
+    json: {name: x}
+  - name: proxy keys post no confirm
+    method: POST
+    path: /api/agents/proxy/{{AGENT}}/keys
+    json: {name: x}
+  - name: proxy keys post wrong confirm
+    method: POST
+    path: /api/agents/proxy/{{AGENT}}/keys
+    json: {name: x, confirm_password: wrong-pass}
+  - name: proxy keys post confirmed
+    method: POST
+    path: /api/agents/proxy/{{AGENT}}/keys
+    json: {name: x, confirm_password: contract-pass-1}
+  - name: proxy keys delete apikey
+    method: DELETE
+    path: /api/agents/proxy/{{AGENT}}/keys/k1
+    as: apikey
+  - name: proxy keys upper apikey
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/KEYS
+    as: apikey
+  - name: proxy keys encoded apikey
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/%6beys
+    as: apikey
+  - name: proxy keys double encoded apikey
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/%256beys
+    as: apikey
+  - name: proxy keys dotted apikey
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/x/../keys
+    as: apikey
+  - name: proxy keys dot segment apikey
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/./keys
+    as: apikey
+  - name: proxy keys encoded dots apikey
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/x/%2e%2e/keys
+    as: apikey
+  - name: proxy keys double slash apikey
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}//keys
+    as: apikey
+  - name: proxy keys encoded slash apikey
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/x%2f..%2fkeys
+    as: apikey
+  - name: proxy keys semicolon apikey
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/keys;x=1
+    as: apikey
+  - name: proxy keys backslash apikey
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/x%5c..%5ckeys
+    as: apikey
+  - name: proxy keys trailing slash apikey
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/keys/
+    as: apikey
+  - name: proxy keys tab apikey
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/ke%09ys
+    as: apikey
+
+  - name: proxy double encoded dotdot
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/%252e%252e/probe
+  - name: proxy double slash
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}//probe
+  - name: proxy absolute url path
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/http://10.0.0.1/x
+
+  - name: rotate anon
+    method: POST
+    path: /api/agents/{{AGENT}}/rotate-key
+    as: anon
+  - name: rotate badkey
+    method: POST
+    path: /api/agents/{{AGENT}}/rotate-key
+    as: badkey
+  - name: rotate no csrf
+    method: POST
+    path: /api/agents/{{AGENT}}/rotate-key
+    csrf: false
+    json: {confirm_password: contract-pass-1}
+  - name: rotate not found
+    method: POST
+    path: /api/agents/nope/rotate-key
+    json: {confirm_password: contract-pass-1}
+  - name: rotate no confirm
+    method: POST
+    path: /api/agents/{{AGENT}}/rotate-key
+  - name: rotate wrong confirm
+    method: POST
+    path: /api/agents/{{AGENT}}/rotate-key
+    json: {confirm_password: wrong-pass}
+  - name: rotate session
+    method: POST
+    path: /api/agents/{{AGENT}}/rotate-key
+    json: {confirm_password: contract-pass-1}
+    capture: {AGENTKEY2: $.agent.api_key_raw}
+    ignore: [$.agent.created_at]
+  - name: rotate apikey without confirmation
+    method: POST
+    path: /api/agents/{{DEAD}}/rotate-key
+    as: apikey
+    status: 403
+  - name: rotate apikey
+    method: POST
+    path: /api/agents/{{DEAD}}/rotate-key
+    as: apikey
+    json: {confirm_password: contract-pass-1}
+    capture: {DEADKEY2: $.agent.api_key_raw}
+    ignore: [$.agent.created_at]
+
+  - name: delete anon
+    method: DELETE
+    path: /api/agents/{{AGENT}}
+    as: anon
+  - name: delete badkey
+    method: DELETE
+    path: /api/agents/{{AGENT}}
+    as: badkey
+  - name: delete no csrf
+    method: DELETE
+    path: /api/agents/{{AGENT}}
+    csrf: false
+    json: {confirm_password: contract-pass-1}
+  - name: delete no confirm
+    method: DELETE
+    path: /api/agents/{{AGENT}}
+  - name: delete wrong confirm
+    method: DELETE
+    path: /api/agents/{{AGENT}}
+    json: {confirm_password: wrong-pass}
+  - name: delete session
+    method: DELETE
+    path: /api/agents/{{AGENT}}
+    json: {confirm_password: contract-pass-1}
+  - name: delete missing id
+    method: DELETE
+    path: /api/agents/nope
+    json: {confirm_password: contract-pass-1}
+  - name: delete apikey without confirmation
+    method: DELETE
+    path: /api/agents/{{DEAD}}
+    as: apikey
+    status: 403
+  - name: delete apikey
+    method: DELETE
+    path: /api/agents/{{DEAD}}
+    as: apikey
+    json: {confirm_password: contract-pass-1}
+    files: [config/agents.yml]
+  - name: list after delete
+    method: GET
+    path: /api/agents
+  - name: proxy after delete
+    method: GET
+    path: /api/agents/proxy/{{AGENT}}/probe

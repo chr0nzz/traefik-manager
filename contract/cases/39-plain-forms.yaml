@@ -1,0 +1,81 @@
+cases:
+  - name: save a route
+    method: POST
+    path: /save
+    form: {serviceName: formroute, subdomain: formroute, domain: example.com, targetIp: 10.0.0.9, targetPort: "80", protocol: http}
+    status: 302
+    files: [config/dynamic.yml]
+  - name: save without a name
+    method: POST
+    path: /save
+    form: {serviceName: ""}
+    status: 302
+    files: [config/dynamic.yml]
+  - name: save for an agent nobody knows
+    method: POST
+    path: /save
+    form: {serviceName: formroute2, agent_id: zz}
+    status: 302
+    files: [config/dynamic.yml]
+  - name: save without a token
+    method: POST
+    path: /save
+    form: {serviceName: formroute3}
+    csrf: false
+    status: 403
+    files: [config/dynamic.yml]
+  - name: save as nobody
+    method: POST
+    path: /save
+    form: {serviceName: formroute4}
+    as: anon
+    status: 403
+  - name: save a middleware
+    method: POST
+    path: /save-middleware
+    form: {middlewareName: formmw, middlewareContent: "compress: {}"}
+    status: 302
+    files: [config/dynamic.yml]
+  - name: save a middleware with an api key
+    method: POST
+    path: /save-middleware
+    form: {middlewareName: formmw2, middlewareContent: "compress: {}"}
+    as: apikey
+    status: 302
+    files: [config/dynamic.yml]
+  - name: delete a middleware for an agent nobody knows
+    v2_only: an agent nobody knows is refused
+    method: POST
+    path: /delete-middleware/formmw
+    form: {agent_id: zz}
+    status: 302
+    files: [config/dynamic.yml]
+  - name: delete a middleware
+    method: POST
+    path: /delete-middleware/formmw
+    form: {}
+    status: 302
+    files: [config/dynamic.yml]
+  - name: delete a route for an agent nobody knows
+    v2_only: an agent nobody knows is refused
+    method: POST
+    path: /delete/formroute
+    form: {agent_id: zz}
+    status: 302
+    files: [config/dynamic.yml]
+  - name: delete a route
+    method: POST
+    path: /delete/formroute
+    form: {}
+    status: 302
+    files: [config/dynamic.yml]
+  - name: delete a route that is gone
+    method: POST
+    path: /delete/formroute
+    form: {}
+    status: 302
+    files: [config/dynamic.yml]
+  - name: notifications of the forms
+    method: GET
+    path: /api/notifications
+    ignore: ["..ts", "..at"]

@@ -1,0 +1,208 @@
+settings:
+  git_backup_enabled: true
+  git_backup_repo: https://git.example.test/contract/backup.git
+  git_backup_branch: main
+  git_backup_username: contract
+  git_backup_commit_message: "contract: {action}"
+  git_backup_auto_push: false
+
+cases:
+  - name: status-no-repo
+    method: GET
+    path: /api/backup/git/status
+    status: 200
+  - name: status-unknown-agent
+    method: GET
+    path: /api/backup/git/status?agent_id=nope
+    status: 404
+  - name: status-anon
+    method: GET
+    path: /api/backup/git/status
+    as: anon
+    status: 401
+  - name: commits-no-repo
+    method: GET
+    path: /api/backup/git/commits
+    status: 200
+  - name: commits-badkey
+    method: GET
+    path: /api/backup/git/commits
+    as: badkey
+    status: 401
+  - name: diff-no-repo
+    method: GET
+    path: /api/backup/git/commit/0123abcd/diff
+    status: 200
+  - name: diff-anon
+    method: GET
+    path: /api/backup/git/commit/0123abcd/diff
+    as: anon
+    status: 401
+  - name: restore-no-repo
+    method: POST
+    path: /api/backup/git/restore/0123abcd
+    status: 400
+
+  - name: push-remote-unreachable
+    method: POST
+    path: /api/backup/git/push
+    json: {message: "contract manual push"}
+    differs: {status: 400, why: "a push that did not reach the remote is an error"}
+  - name: push-unknown-agent
+    method: POST
+    path: /api/backup/git/push?agent_id=nope
+    json: {}
+    status: 404
+  - name: push-no-csrf
+    method: POST
+    path: /api/backup/git/push
+    csrf: false
+    json: {}
+    status: 403
+  - name: push-anon
+    method: POST
+    path: /api/backup/git/push
+    as: anon
+    json: {}
+    status: 403
+
+  - name: commits
+    method: GET
+    path: /api/backup/git/commits
+    status: 200
+    capture: {SHA: "$[0].sha"}
+    ignore: ["$[*].sha_short", "$[*].timestamp"]
+  - name: status-after-push
+    method: GET
+    path: /api/backup/git/status
+    as: apikey
+    status: 200
+    ignore: ["$.last_sha", "$.last_push"]
+  - name: diff
+    method: GET
+    path: /api/backup/git/commit/{{SHA}}/diff
+    status: 200
+  - name: diff-apikey
+    method: GET
+    path: /api/backup/git/commit/{{SHA}}/diff
+    as: apikey
+    status: 200
+  - name: diff-bad-sha
+    method: GET
+    path: /api/backup/git/commit/HEAD/diff
+    status: 400
+  - name: diff-unknown-sha
+    method: GET
+    path: /api/backup/git/commit/0123abcd/diff
+    status: 200
+
+  - name: push-again-remote-unreachable
+    method: POST
+    path: /api/backup/git/push
+    as: apikey
+    json: {message: "contract second push"}
+    differs: {status: 400, why: "a push that did not reach the remote is an error"}
+
+  - name: restore
+    method: POST
+    path: /api/backup/git/restore/{{SHA}}
+    status: 200
+    files: [config/dynamic.yml, config/traefik.yml]
+    differs: {line_end: true, why: "a restored file keeps its last line break"}
+  - name: restore-unknown-sha
+    method: POST
+    path: /api/backup/git/restore/0123abcd
+    files: [config/dynamic.yml, config/traefik.yml]
+    differs: {status: 404, why: "an unknown commit is refused"}
+  - name: restore-bad-sha
+    method: POST
+    path: /api/backup/git/restore/..%2F..%2Fetc
+  - name: restore-upper-sha
+    method: POST
+    path: /api/backup/git/restore/ABCDEF12
+    status: 400
+  - name: restore-unknown-agent
+    method: POST
+    path: /api/backup/git/restore/{{SHA}}?agent_id=nope
+    status: 404
+  - name: restore-no-csrf
+    method: POST
+    path: /api/backup/git/restore/{{SHA}}
+    csrf: false
+    status: 403
+  - name: restore-badkey
+    method: POST
+    path: /api/backup/git/restore/{{SHA}}
+    as: badkey
+    status: 403
+
+  - name: test-stub-404
+    method: POST
+    path: /api/backup/git/test
+    json: {repo_url: "{{STUB}}/_/git/repo.git"}
+    status: 400
+  - name: test-saved-repo-unresolvable
+    method: POST
+    path: /api/backup/git/test
+    json: {}
+    status: 400
+  - name: test-file-url
+    method: POST
+    path: /api/backup/git/test
+    json: {repo_url: "file:///etc"}
+    status: 400
+  - name: test-ext-url
+    method: POST
+    path: /api/backup/git/test
+    json: {repo_url: "ext::sh -c touch% /tmp/pwned"}
+    status: 400
+  - name: test-link-local
+    method: POST
+    path: /api/backup/git/test
+    as: apikey
+    json: {repo_url: "http://169.254.169.254/repo.git"}
+    status: 400
+  - name: test-no-csrf
+    method: POST
+    path: /api/backup/git/test
+    csrf: false
+    json: {}
+    status: 403
+  - name: test-anon
+    method: POST
+    path: /api/backup/git/test
+    as: anon
+    json: {}
+    status: 403
+
+  - name: repo-delete-no-csrf
+    method: DELETE
+    path: /api/backup/git/repo
+    csrf: false
+    status: 403
+  - name: repo-delete-badkey
+    method: DELETE
+    path: /api/backup/git/repo
+    as: badkey
+    status: 403
+  - name: repo-delete-unknown-agent
+    method: DELETE
+    path: /api/backup/git/repo?agent_id=nope
+    status: 404
+  - name: repo-delete
+    method: DELETE
+    path: /api/backup/git/repo
+    status: 200
+  - name: commits-after-delete
+    method: GET
+    path: /api/backup/git/commits
+    status: 200
+  - name: status-after-delete
+    method: GET
+    path: /api/backup/git/status
+    status: 200
+  - name: repo-delete-again-apikey
+    method: DELETE
+    path: /api/backup/git/repo
+    as: apikey
+    status: 200

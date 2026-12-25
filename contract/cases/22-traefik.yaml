@@ -1,0 +1,211 @@
+cases:
+  - name: overview anon refused
+    method: GET
+    path: /api/traefik/overview
+    as: anon
+    status: 401
+  - name: overview badkey refused
+    method: GET
+    path: /api/traefik/overview
+    as: badkey
+    status: 401
+  - name: overview
+    method: GET
+    path: /api/traefik/overview
+  - name: overview via apikey
+    method: GET
+    path: /api/traefik/overview
+    as: apikey
+  - name: version anon refused
+    method: GET
+    path: /api/traefik/version
+    as: anon
+    status: 401
+  - name: version badkey refused
+    method: GET
+    path: /api/traefik/version
+    as: badkey
+    status: 401
+  - name: version
+    method: GET
+    path: /api/traefik/version
+  - name: entrypoints anon refused
+    method: GET
+    path: /api/traefik/entrypoints
+    as: anon
+    status: 401
+  - name: entrypoints badkey refused
+    method: GET
+    path: /api/traefik/entrypoints
+    as: badkey
+    status: 401
+  - name: entrypoints
+    method: GET
+    path: /api/traefik/entrypoints
+  - name: routers anon refused
+    method: GET
+    path: /api/traefik/routers
+    as: anon
+    status: 401
+  - name: routers badkey refused
+    method: GET
+    path: /api/traefik/routers
+    as: badkey
+    status: 401
+  - name: routers
+    method: GET
+    path: /api/traefik/routers
+  - name: routers via apikey
+    method: GET
+    path: /api/traefik/routers
+    as: apikey
+  - name: router detail anon refused
+    method: GET
+    path: /api/traefik/router/http/app@file
+    as: anon
+    status: 401
+  - name: router detail badkey refused
+    method: GET
+    path: /api/traefik/router/http/app@file
+    as: badkey
+    status: 401
+  - name: router detail http
+    method: GET
+    path: /api/traefik/router/http/app@file
+  - name: router detail upper protocol
+    method: GET
+    path: /api/traefik/router/HTTP/app@file
+  - name: router detail unknown protocol falls back to http
+    method: GET
+    path: /api/traefik/router/ftp/app@file
+  - name: router detail missing
+    method: GET
+    path: /api/traefik/router/tcp/nope@file
+  - name: router detail dot name refused
+    method: GET
+    path: /api/traefik/router/http/%2e%2e
+    status: 400
+  - name: router detail encoded dots refused
+    method: GET
+    path: /api/traefik/router/udp/%2E
+    as: apikey
+    status: 400
+  - name: router detail dot name anon refused
+    method: GET
+    path: /api/traefik/router/http/%2e%2e
+    as: anon
+    status: 401
+  - name: services anon refused
+    method: GET
+    path: /api/traefik/services
+    as: anon
+    status: 401
+  - name: services badkey refused
+    method: GET
+    path: /api/traefik/services
+    as: badkey
+    status: 401
+  - name: services
+    method: GET
+    path: /api/traefik/services
+  - name: services unknown agent
+    method: GET
+    path: /api/traefik/services?agent_id=nope
+    status: 404
+  - name: middlewares anon refused
+    method: GET
+    path: /api/traefik/middlewares
+    as: anon
+    status: 401
+  - name: middlewares badkey refused
+    method: GET
+    path: /api/traefik/middlewares
+    as: badkey
+    status: 401
+  - name: middlewares
+    method: GET
+    path: /api/traefik/middlewares
+  - name: ping anon refused
+    method: GET
+    path: /api/traefik/ping
+    as: anon
+    status: 401
+  - name: ping badkey refused
+    method: GET
+    path: /api/traefik/ping
+    as: badkey
+    status: 401
+  - name: ping
+    method: GET
+    path: /api/traefik/ping
+    ignore: [$.latency_ms]
+  - name: runtime anon refused
+    method: GET
+    path: /api/traefik/runtime
+    as: anon
+    status: 401
+  - name: runtime badkey refused
+    method: GET
+    path: /api/traefik/runtime
+    as: badkey
+    status: 401
+  - name: runtime
+    method: GET
+    path: /api/traefik/runtime
+  - name: plugins anon refused
+    method: GET
+    path: /api/traefik/plugins
+    as: anon
+    status: 401
+  - name: plugins badkey refused
+    method: GET
+    path: /api/traefik/plugins
+    as: badkey
+    status: 401
+  - name: plugins none configured
+    method: GET
+    path: /api/traefik/plugins
+  - name: certs anon refused
+    method: GET
+    path: /api/traefik/certs
+    as: anon
+    status: 401
+  - name: certs badkey refused
+    method: GET
+    path: /api/traefik/certs
+    as: badkey
+    status: 401
+  - name: certs
+    method: GET
+    path: /api/traefik/certs
+  - name: certs via apikey
+    method: GET
+    path: /api/traefik/certs
+    as: apikey
+  - name: logs anon refused
+    method: GET
+    path: /api/traefik/logs
+    as: anon
+    status: 401
+  - name: logs badkey refused
+    method: GET
+    path: /api/traefik/logs
+    as: badkey
+    status: 401
+  - name: logs default
+    method: GET
+    path: /api/traefik/logs
+  - name: logs two lines
+    method: GET
+    path: /api/traefik/logs?lines=2
+  - name: logs huge count capped
+    method: GET
+    path: /api/traefik/logs?lines=999999999
+  - name: logs zero
+    method: GET
+    path: /api/traefik/logs?lines=0
+    status: 400
+  - name: logs not a number
+    method: GET
+    path: /api/traefik/logs?lines=abc
+    status: 400

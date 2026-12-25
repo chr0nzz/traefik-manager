@@ -16,11 +16,11 @@ Login POSTs are rate-limited to **5 per minute per IP**, successful or not. Wron
 
 After the password step, 5 wrong 2FA codes or 10 minutes send you back to the password step.
 
-While [`ADMIN_PASSWORD`](env-vars.md#admin-password) is set, login compares that plaintext value instead of the stored hash, and 2FA and the in-UI password change have no effect. `flask reset-password` with `--prompt`, `--stdin` or `--password` exits with an error and writes nothing; with no password option it still writes a temporary password, which login then ignores.
+While [`ADMIN_PASSWORD`](env-vars.md#admin-password) is set, login compares that plaintext value instead of the stored hash, and 2FA and the in-UI password change have no effect. `traefik-manager reset-password` with `--prompt`, `--stdin` or `--password` exits with an error and writes nothing; with no password option it still writes a temporary password, which login then ignores.
 
 ### Session management
 
-Sessions use signed client-side cookies (Flask SecureCookieSession). The signing key is generated once and persisted to `/app/config/.secret_key` - it does not change on restart, so sessions survive container restarts.
+The session is an encrypted cookie. Its key is made from `/app/config/.secret_key`, which is generated once - it does not change on restart, so sessions survive container restarts.
 
 | Setting | Value |
 |---|---|
@@ -40,6 +40,7 @@ These actions ask for the password again, plus the 2FA code when 2FA is on:
 | Action |
 |---|
 | Turn 2FA off |
+| Set 2FA up again while it is on |
 | Turn sign-in off |
 | Create an API key |
 | Add or remove an agent |
@@ -51,8 +52,8 @@ These actions ask for the password again, plus the 2FA code when 2FA is on:
 |---|---|
 | Password | Password, plus the 2FA code when 2FA is on |
 | `ADMIN_PASSWORD` | That password, no code (as at sign-in) |
-| OIDC | Not needed within 5 minutes of signing in through the provider's login page (automatic sign-in does not count). Later: **Sign in again**, or the password when password sign-in is on |
-| API key | Optional for now and checked when sent. Planned to be required from v1.17.0 |
+| OIDC | **Sign in again**: the provider asks for your login, and for 5 minutes nothing more is needed. A normal or automatic sign-in does not count. Or the password, when password sign-in is on |
+| API key | Password, plus the 2FA code when 2FA is on, sent with the request. Not possible when password sign-in is off |
 | Sign-in off | Not needed |
 
 Wrong confirmations share the sign-in limits, see [Rate limiting](#rate-limiting). The API details are in [Confirmation](api.md#confirmation).
@@ -78,7 +79,7 @@ If something in front of Traefik Manager already requires a login - Authelia, Au
 
 This changes what you are told, never what is enforced. Traefik Manager still authenticates nobody, so anything that reaches it directly - another container on the same Docker network, a LAN client hitting the port, a route that bypasses your middleware - has full administrative access. The acknowledgement cannot be set while a password or OIDC is active, and Settings keeps showing a neutral note stating that authentication is delegated, with an **Undo** link.
 
-> **Recovery / lockout safety:** disabling built-in authentication preserves your password hash in `manager.yml`. If your OIDC provider becomes unreachable and you are locked out, set `auth_enabled: true` in `manager.yml` and restart the container - the password form returns and you can log in with your existing password. You can also generate a fresh password with `flask reset-password` (see the [Reset Password](reset-password.md) guide).
+> **Recovery / lockout safety:** disabling built-in authentication preserves your password hash in `manager.yml`. If your OIDC provider becomes unreachable and you are locked out, set `"auth_enabled": true` in `manager.yml` - the password form returns and you can log in with your existing password. You can also set a new password with `traefik-manager reset-password` (see the [Reset Password](reset-password.md) guide).
 
 ## OIDC / SSO login
 
@@ -93,6 +94,7 @@ See the [OIDC setup guide](oidc.md) for full configuration details.
 | Client secret storage | Fernet-encrypted at rest (same key as TOTP secret) |
 | CSRF protection | `state` parameter validated on callback |
 | Rate limit on `/auth/oidc/login` | 10 / min per IP |
+| Rate limit on `/auth/oidc/callback` | 30 / min per IP |
 | Token exchange | Server-side only - no tokens exposed to the browser |
 
 ---
@@ -101,7 +103,7 @@ See the [OIDC setup guide](oidc.md) for full configuration details.
 
 TM supports TOTP-based 2FA compatible with any standard authenticator app (Google Authenticator, Authy, etc.).
 
-The TOTP secret is encrypted at rest using Fernet symmetric encryption. The encryption key is independent of the session signing key: it is taken from the `OTP_ENCRYPTION_KEY` environment variable, or generated once and persisted to `/app/config/.otp_key`. The same key encrypts every other stored secret - OIDC client secret, Traefik API password, CrowdSec keys, webhook password, git backup token, and each notification channel's tokens and password. A secret you write to `manager.yml` in plain text is read as written and encrypted in place on the next start, with a Security notification when that happens.
+The TOTP secret is encrypted at rest using Fernet symmetric encryption. The encryption key is independent of the key for the session cookies: it is taken from the `OTP_ENCRYPTION_KEY` environment variable, or generated once and persisted to `/app/config/.otp_key`. The same key encrypts every other stored secret - OIDC client secret, Traefik API password, CrowdSec keys, webhook password, git backup token, and each notification channel's tokens and password. A secret you write to `manager.yml` in plain text is read as written and encrypted in place on the next start, with a Security notification when that happens.
 
 2FA can be reset via the [reset password page](reset-password.md) if you lose access to your authenticator.
 
@@ -120,6 +122,7 @@ These need a browser session, an API key gets `403`:
 | Action | Endpoint |
 |---|---|
 | Turn sign-in on or off | `POST /api/auth/toggle` |
+| Turn 2FA on | `POST /api/auth/otp/setup`, `/api/auth/otp/enable` |
 | Acknowledge external auth | `POST /api/auth/external-ack` |
 | Save OIDC settings | `POST /api/auth/oidc` |
 | Complete a forced password change | `/force-change-password` |
@@ -172,7 +175,7 @@ When an external provider such as Authentik, Authelia, or Keycloak already prote
 | GeoIP database update | 6 / hour per IP |
 | All other endpoints | Unlimited |
 
-Counters live in memory, per gunicorn worker, so they reset on restart.
+Counters are kept in `.rate_limits.json` in the config folder, so a restart does not reset them. Without a writable config folder they live in memory.
 
 ---
 
@@ -202,6 +205,27 @@ The git connection tests run `git ls-remote` under the same address rules and do
 A username, password or API key with characters that cannot be sent in an HTTP header is refused before any request, with the same message every time. A saved Traefik API password is only sent to the saved API URL. Testing a different URL, or saving one on a different host, port or path, needs the password typed again. The same applies to the webhook password, the CrowdSec credentials, the git backup token, the OIDC client secret and notification channel secrets, on the Host and in each agent's settings: changing where they are sent needs them typed again, or clears them. URLs shown in the UI and API hide their credentials.
 
 ---
+
+## What the browser may load
+
+Every page is sent with a `Content-Security-Policy`. The browser then loads scripts, styles, fonts and data only from Traefik Manager itself, refuses to show it inside another site, and never runs text as code. Editor, icons, fonts and the API viewer are part of the image.
+
+| Allowed from elsewhere | Why |
+|---|---|
+| Images over `http` and `https` | A **Custom URL** you typed as the icon of a route |
+
+| Part of the policy | Value |
+|---|---|
+| Scripts, styles | `'self' 'unsafe-inline'`: files of Traefik Manager and the code in its own pages. No `eval` |
+| Fonts | `'self' data:` |
+| Requests | `'self'` |
+| Images | `'self' data: http: https:` |
+| Workers | `'self' blob:`, for the editor |
+| Plugins, `<base>`, frames around the page | `'none'` |
+
+The code in the pages needs `'unsafe-inline'`, so the policy alone does not stop a script in a name or a log line. Every value is escaped where it is written into a page, and tests fill every field with text that tries to run.
+
+A reverse proxy that adds its own `Content-Security-Policy` must allow at least the same, or the pages stop working.
 
 ## IP geolocation
 
@@ -245,7 +269,7 @@ The Static Config editor lets you edit `traefik.yml` directly from the UI and re
 | `poison-pill` | TM writes a signal file to a shared volume - no Docker API access at all |
 | `socket` | TM has direct access to the Docker socket - broadest access |
 
-Poison pill grants the least access. The socket proxy needs TM 1.16.0 or newer for the documented settings; TM and agents show a notice when the proxy also lists containers, and check nothing else. Direct socket access allows TM to interact with any container on the host.
+Poison pill grants the least access. TM and agents show a notice when the proxy also lists containers, and check nothing else. Direct socket access allows TM to interact with any container on the host.
 
 If you do not use the Static Config editor, do not mount `traefik.yml` read-write and do not set `RESTART_METHOD`.
 
@@ -269,9 +293,11 @@ TM writes to these locations (default paths - they follow `SETTINGS_PATH`):
 | Path | Purpose |
 |---|---|
 | `/app/config/manager.yml` | Settings, hashed password, API key hashes, encrypted secrets |
-| `/app/config/.secret_key` | Session signing key (generated once, written `0600`) |
-| `/app/config/.otp_key` | Fernet key for the TOTP secret and every other stored secret |
+| `/app/config/manager.yml.before-json` | The settings from before the upgrade to v2, with the old password hash and encrypted secrets. Delete it once you do not want to go back to v1 |
+| `/app/config/.secret_key` | Key for the session cookies (generated once, mode `0600`) |
+| `/app/config/.otp_key` | Fernet key for the TOTP secret and every other stored secret (mode `0600`) |
 | `/app/config/agents.yml` | Agent registrations. The agent API key, CrowdSec API key, CrowdSec machine password and git token are encrypted; other fields, including the Traefik API password, are stored as written |
+| `/app/config/agents.yml.before-json` | The agent registrations from before the upgrade to v2, with the same secrets and readable by the owner only. Delete it once your agents work |
 | `/app/config/dashboard.yml` | Dashboard groups and card overrides, kept per server |
 | `/app/config/notifications.yml` | Notification history, its `.lock` and `.next_id` companions, and the digest queue |
 | `/app/config/templates.yml` | Custom middleware templates |
@@ -279,6 +305,6 @@ TM writes to these locations (default paths - they follow `SETTINGS_PATH`):
 | `/app/config/geoip/` | The GeoIP database and a `.geoip.lock` beside it, when IP geolocation is on |
 | `CONFIG_DIR` / `CONFIG_PATHS` | Dynamic Traefik config files |
 
-`/app/config/` is the most sensitive directory: it holds the password hash and both encryption keys. Own it as the container user and keep it out of world-readable host directories - `.secret_key` is created `0600`, but `.otp_key` is written with the process umask.
+`/app/config/` is the most sensitive directory: it holds the password hash and both encryption keys. Own it as the container user and keep it out of world-readable host directories.
 
 If you provide your own session key with the `SECRET_KEY` environment variable, it must be at least 32 characters - TM refuses to start with a shorter key.

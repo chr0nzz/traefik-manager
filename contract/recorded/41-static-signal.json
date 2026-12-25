@@ -1,0 +1,144 @@
+[
+  {
+    "name": "signal-status",
+    "method": "GET",
+    "path": "/api/static/status",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "configured": true,
+      "path": "{{TMP}}/config/traefik.yml",
+      "proxy_too_open": false,
+      "restart_error": "",
+      "restart_method": "poison-pill",
+      "traefik_container": "traefik",
+      "up": true
+    }
+  },
+  {
+    "name": "signal-runtime",
+    "method": "GET",
+    "path": "/api/traefik/runtime",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "container": null,
+      "method": "poison-pill",
+      "runtime": "native"
+    }
+  },
+  {
+    "name": "signal-restart-badkey",
+    "method": "POST",
+    "path": "/api/static/restart",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "signal-restart",
+    "method": "POST",
+    "path": "/api/static/restart",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "logs/signals/restart.sig": ""
+    }
+  },
+  {
+    "name": "signal-restart-apikey",
+    "method": "POST",
+    "path": "/api/static/restart",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "signal-restart-third",
+    "method": "POST",
+    "path": "/api/static/restart",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    }
+  },
+  {
+    "name": "signal-restart-limited",
+    "method": "POST",
+    "path": "/api/static/restart",
+    "as": "session",
+    "status": 429,
+    "type": "application/json",
+    "json": {
+      "code": "restart_rate_limited",
+      "error": "{{IGNORED}}",
+      "ok": false,
+      "retry_after": "{{IGNORED}}"
+    }
+  },
+  {
+    "name": "signal-notifications",
+    "method": "GET",
+    "path": "/api/notifications",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": [
+      {
+        "at": "{{IGNORED}}",
+        "category": "traefik",
+        "id": "{{IGNORED}}",
+        "msg": "Traefik restarted",
+        "ts": "{{IGNORED}}",
+        "type": "warning"
+      },
+      {
+        "at": "{{IGNORED}}",
+        "category": "security",
+        "id": "{{IGNORED}}",
+        "msg": "Login from 127.0.0.1",
+        "ts": "{{IGNORED}}",
+        "type": "info"
+      },
+      {
+        "at": "{{IGNORED}}",
+        "category": "update",
+        "id": "{{IGNORED}}",
+        "msg": "Traefik v3.9.0 is available - update now",
+        "ts": "{{IGNORED}}",
+        "type": "info"
+      },
+      {
+        "at": "{{IGNORED}}",
+        "category": "update",
+        "id": "{{IGNORED}}",
+        "msg": "Traefik Manager v9.9.0 is available - update now",
+        "ts": "{{IGNORED}}",
+        "type": "info"
+      },
+      {
+        "at": "{{IGNORED}}",
+        "category": "config",
+        "id": "{{IGNORED}}",
+        "msg": "Docker routers found, the Docker tab is now shown",
+        "ts": "{{IGNORED}}",
+        "type": "info"
+      }
+    ]
+  }
+]

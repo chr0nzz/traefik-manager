@@ -27,7 +27,7 @@ When a remote agent is active:
 - **Static Config** - Available if the agent has `STATIC_CONFIG_PATH` set and `traefik.yml` mounted read-write. With that agent selected, the Off / Settings / Tab choice appears under **Settings - Interface** and offers the same section editing as the Host. Changes are staged and written to the agent's file on save, with a `.bak` backup first. Traefik restart after save works if the agent has `RESTART_METHOD` configured. See [Static config editing](#static-config-editing).
 - **Plugins** - Lists and manages the plugins declared under `experimental.plugins` in the agent's static config (requires `STATIC_CONFIG_PATH`). Install from a pasted snippet, edit and remove all work against the agent's `traefik.yml`; the generated middleware snippet is written to the agent config file you pick in the install form (default `plugin-middlewares.yml`, or the agent's file when `CONFIG_PATH` is a single file).
 - **Backups** (Settings - Backups) - Shows the agent's local `.bak` files. The agent creates one automatically before every config write, and you can create a manual backup at any time. In the Git sub-tab, **Use Host Repository** has the Host push this agent's config to the Host's git repository on a dedicated branch (no agent-side git config needed); otherwise the agent stays autonomous via its `GIT_BACKUP_*` env vars. The Static Config sub-tab appears when the agent has `STATIC_CONFIG_PATH` set (or already has static backups) and lists the `traefik.yml` backups separately from the route config backups.
-- **Logs** - Shows the agent's access log when `ACCESS_LOG_PATH` is set on the agent. The installer sets it when it deploys Traefik alongside the agent. The agent returns up to 50000 lines and 20 MB of line data per request (1000 lines before 1.16.1). The line count buttons come from the Host's settings.
+- **Logs** - Shows the agent's access log when `ACCESS_LOG_PATH` is set on the agent. The installer sets it when it deploys Traefik alongside the agent. The agent returns up to 50000 lines and 20 MB of line data per request. The line count buttons come from the Host's settings.
 - **Certificates** - Shows certs from the agent's `acme.json` when `ACME_JSON_PATH` is set, and marks the ones nothing uses. The installer sets it when it deploys Traefik alongside the agent. To remove certificates on this server, mount its `acme.json` read-write and give the agent a `RESTART_METHOD`; the Certs tab reads both from the agent rather than assuming. In the agent wizard, turn on **Allow certificate removal** to get a read-write mount in the generated compose.
 - **CrowdSec** - If the agent has `CROWDSEC_LAPI_URL` plus a bouncer key, machine credentials, or both, the CrowdSec tab shows that server's attack surface: who is hitting it, from which networks, which scenarios fired, what they were going after, and the bans in force. The Host needs no access to that CrowdSec instance - every call is proxied through the agent. See [CrowdSec on an agent](#crowdsec-on-an-agent).
 - **Settings sidebar** - Authentication, Connection, Notifications and the CrowdSec credentials sub-tab are hidden while an agent is active; they only apply to the Host. An **API Keys** entry appears under Remote for the agent's own keys. CrowdSec on an agent is configured with env vars on the agent itself, not from the Host UI.
@@ -162,7 +162,7 @@ Only the host path has to match. Traefik may keep its copy read-only; the agent'
 
 - The agent's mount must be **writable** - no `:ro`. A `.bak` is written to the agent's backup directory before every save. Single-file bind mounts are supported.
 - The Off / Settings / Tab choice appears under **Settings - Interface** while that agent is the active server, and only when the agent reports the file as readable. Recreate the agent after adding the env var, then check again.
-- To restart Traefik after a save, set `RESTART_METHOD` on the agent. `proxy` needs `TRAEFIK_CONTAINER` plus `DOCKER_HOST` pointing at a docker socket proxy (e.g. `tcp://socket-proxy:2375`) with `ALLOW_RESTARTS=1`, `POST=1`, `CONTAINERS=0` and `EVENTS=0` (agent 1.16.0 or newer), reachable from the agent's network.
+- To restart Traefik after a save, set `RESTART_METHOD` on the agent. `proxy` needs `TRAEFIK_CONTAINER` plus `DOCKER_HOST` pointing at a docker socket proxy (e.g. `tcp://socket-proxy:2375`) with `ALLOW_RESTARTS=1`, `POST=1`, `CONTAINERS=0` and `EVENTS=0`, reachable from the agent's network.
 - Agents get the same section editing as the Host: entrypoints, providers, cert resolvers, API and dashboard, logging, observability and system sections, plugin cards, the trusted-IPs helper and the raw YAML editor.
 - Setting `STATIC_CONFIG_PATH` also enables plugin management in the agent's **Plugins** tab.
 
@@ -266,7 +266,7 @@ sudo systemctl enable --now tma
 
 | Variable | Description |
 |---|---|
-| `TMA_API_KEY` | API key generated in TM Settings - Agents. The agent refuses to start without it |
+| `TMA_API_KEY` | API key generated in TM Settings - Agents. The agent refuses to start without it, and logs a warning when it has fewer than 20 characters |
 
 ### Traefik connection
 
@@ -303,7 +303,6 @@ A directory is read **one level deep**, not recursively. Point it at the folder 
 |---|---|---|
 | `ACME_JSON_PATH` | - | Path to `acme.json` - enables cert info reads. Accepts several files comma-separated, or a directory whose `.json` files are all read (Traefik writes one storage file per cert resolver). Mount it read-write, and set `RESTART_METHOD`, to allow removing certificates from this agent |
 | `ACCESS_LOG_PATH` | - | Path to Traefik access log file |
-| `PLUGINS_DIR` | - | Path to Traefik plugins directory |
 | `BACKUP_DIR` | `/app/backups` | Agent data directory. `.bak` files are written to `<BACKUP_DIR>/backups`, the API key store to `<BACKUP_DIR>/api_keys.json`, and the git clone to `<BACKUP_DIR>/git-repo` |
 | `BACKUP_KEEP_COUNT` | `0` | Keep only the last N `.bak` files per config file (0 = keep all) |
 
@@ -313,8 +312,31 @@ A directory is read **one level deep**, not recursively. Point it at the folder 
 |---|---|---|
 | `RESTART_METHOD` | - | `proxy`, `poison-pill`, or `socket` (any case). `socket` talks to `/var/run/docker.sock`, so mount it into the agent |
 | `TRAEFIK_CONTAINER` | `traefik` | Container name (used by `proxy` and `socket`) |
-| `DOCKER_HOST` | - | e.g. `tcp://socket-proxy:2375` or `unix:///var/run/docker.sock` (used by `proxy`) |
-| `SIGNAL_FILE_PATH` | - | e.g. `/signals/restart.sig` (used by `poison-pill`) |
+| `DOCKER_HOST` | - | Docker API for `proxy`, see [Docker address](#docker-address) |
+| `DOCKER_TLS_VERIFY` | - | Any value turns on TLS and checks the server against `ca.pem` |
+| `DOCKER_CERT_PATH` | `~/.docker` | Folder with `ca.pem`, `cert.pem` and `key.pem`. Without `DOCKER_TLS_VERIFY` it turns on TLS without checking the server |
+| `SIGNAL_FILE_PATH` | - | e.g. `/signals/restart.sig` (used by `poison-pill`). A regular file, not a link or a pipe |
+
+#### Docker address
+
+| `DOCKER_HOST` | Connection |
+|---|---|
+| `tcp://host:2375` or `host:2375` | HTTP. HTTPS when a TLS variable is set |
+| `http://host:2375` | HTTP, the TLS variables are ignored |
+| `https://host:2376` | HTTPS. Without TLS variables the server is checked against the system certificates |
+| `unix:///path/docker.sock` | Socket, mount it into the agent |
+| `ssh://` | Not supported |
+
+The TLS variables count from 2.0.0 on. With `tcp://` or no scheme:
+
+| Docker API | What the agent does |
+|---|---|
+| Speaks TLS | Uses TLS, and never goes back to HTTP for this address |
+| Does not speak TLS, or the certificate files are missing | Uses HTTP and logs a warning, so agents that set these variables without using TLS keep working |
+
+Use `https://` when your Docker API speaks TLS: it requires TLS from the first request. With `tcp://`, the first contact can go over HTTP, and a login in `DOCKER_HOST` is then sent in plain text.
+
+The agent remembers TLS addresses in `<BACKUP_DIR>/.docker-tls`. If it cannot read that file, it does not use HTTP and logs the reason.
 
 ### Running as a non-root user
 
@@ -344,7 +366,7 @@ Setup, credential generation and what each credential unlocks are in [CrowdSec o
 | Variable | Default | Description |
 |---|---|---|
 | `GIT_BACKUP_ENABLED` | `false` | Enable autonomous git backup |
-| `GIT_BACKUP_REPO` | - | HTTPS git repository URL |
+| `GIT_BACKUP_REPO` | - | `https://` repository URL. The Docker image has no ssh client, so `ssh://` only works on a binary install |
 | `GIT_BACKUP_BRANCH` | `main` | Branch to push to |
 | `GIT_BACKUP_USERNAME` | - | Git username |
 | `GIT_BACKUP_TOKEN` | - | Git access token |
@@ -364,7 +386,7 @@ Instead of configuring `GIT_BACKUP_*` on every agent, enable **Use Host Reposito
 | Variable | Default | Description |
 |---|---|---|
 | `TMA_PORT` | `8090` | Listening port |
-| `TMA_RATE_LIMIT` | `300` | Requests per minute per IP on `/api/` (0 = disabled) |
+| `TMA_RATE_LIMIT` | `300` | Requests per minute per IP on `/api/` with a valid key (0 = disabled). Requests with a wrong or missing key have their own limit: the same number, 300 at most, also with `0`. When `TMA_API_KEY` has fewer than 20 characters, wrong keys also block the right one until the minute is over |
 | `TMA_MAX_BODY_MB` | `10` | Largest request body the agent accepts, in MB (1 to 1024) |
 | `TMA_RESTART_LIMIT` | `3` | Traefik restarts per minute per IP, including certificate removals and `acme.json` restores. Only restarts that worked count. Calls through Traefik Manager share its IP and one count (0, `off`, `false` or `none` = disabled) |
 | `TMA_RESTART_TOTAL_LIMIT` | `10` | Traefik restarts per minute across all IPs (0, `off`, `false` or `none` = disabled) |
@@ -378,13 +400,14 @@ The **Domains** field in Settings - Agents (Traefik tab) is TM-side configuratio
 
 ## Storage
 
-Agent registrations (name, URL, encrypted API key, and configuration) live in `agents.yml`, in the same config directory as `manager.yml` (default `/app/config/agents.yml`). The file is created when the first agent is added. Upgrading from a version before v1.5.0 migrates agents from `manager.yml` to `agents.yml` on first start, with no manual action.
+Agent registrations (name, URL, encrypted API key, and configuration) live in `agents.yml`, in the same config directory as `manager.yml` (default `/app/config/agents.yml`). The content is JSON; a file from version 1 or one edited as YAML is read and stored as JSON on the next start. The file is created when the first agent is added.
 
 Back up `agents.yml` alongside `manager.yml` to preserve agent registrations.
 
 | Problem | What TM does |
 |---|---|
 | `agents.yml` cannot be read or parsed | Shows no agents and refuses every agent change with a message. The file stays as it is: fix it, or move it away to start with an empty list |
+| An entry has no `id`, `name` or `url` | Not shown, kept in the file |
 | A stored secret does not decrypt (another `.otp_key` or `OTP_ENCRYPTION_KEY`) | Reads it as empty and keeps the stored value when agents are changed, so it works again once the right key is back. Entering the secret again replaces it |
 
 Removing an agent also deletes the state the Host kept for it, all of it on the Traefik Manager server:
@@ -396,6 +419,27 @@ Removing an agent also deletes the state the Host kept for it, all of it on the 
 | Its managed-middleware and transport entries | `manager.yml`, `managed_middlewares` keys starting `agent_<id>::` |
 
 The agent service on the remote machine keeps running, and a branch already pushed to the git remote is left alone.
+
+## Links in the config folder
+
+| Link in `CONFIG_PATH` | The agent |
+|---|---|
+| Leads to a file inside the folder | Follows it |
+| Leads to a `.yml` or `.yaml` file outside the folder | Follows it when `root` or the user the agent runs as owns the link |
+| The same, but another user owns the link | Does not read or write the file, and names the link. The git backup keeps the last version |
+| Leads to a certificate store or to the agent's own files | Refuses it |
+
+When one link leads to another, or through a linked folder, every link on the way counts. The rule is the same for `STATIC_CONFIG_PATH` when it is a link.
+
+A link that is not used is logged once and shown as a notification.
+
+Change the owner of the link, not of the file:
+
+```bash
+sudo chown -h root:root /path/to/config/routes.yml
+```
+
+With `PUID` set, that user can own the link too. With rootless Podman or Docker user namespaces, use the user the agent runs as: `root` of the machine is another user there.
 
 ## Failure reporting
 
@@ -417,13 +461,44 @@ before it costs you a config write.
 ## Security
 
 - The API key is the only credential - keep it secret and use HTTPS between TM and TMA
+- Only the main key (`TMA_API_KEY`) can create and delete agent API keys. A TM connected with an extra key can do everything else
+- See [API keys](#api-keys) for the main key and how to replace a lost one
 - TM verifies the agent's TLS certificate on every call and has no skip-verify for the TM to agent hop. A self-signed or private-CA certificate fails the health check, the routes fetch and proxied calls with `TLS verification failed - the agent certificate is not trusted by Traefik Manager`. The error adds the verification reason in parentheses, such as `self-signed certificate`. Use a publicly trusted certificate, or add your CA to the TM container's trust store
 - Put TMA behind a reverse proxy (Traefik itself) with TLS for production use
 - `TMA_RATE_LIMIT` defaults to 300 req/min because TM makes many API calls per tab switch; lower it only if you need to restrict access
 - The `/health` endpoint is public (no auth required) - use it for uptime monitoring
 - The agent's requests to Traefik, Docker and CrowdSec send `User-Agent: traefik-manager-agent/<version>`
 
+### API keys
+
+| Key | Can do |
+|---|---|
+| Main key (`TMA_API_KEY`) | Everything |
+| Extra keys | Everything except creating and deleting keys |
+
+To replace a lost main key:
+
+1. In TM open **Settings - Agents - gear icon** and use **Rotate key**. Copy the new key
+2. Set it as `TMA_API_KEY` on the agent
+3. Recreate the container (`docker compose up -d`) or run `sudo systemctl restart tma`
+
+Extra keys keep working.
+
 ## Updating
+
+Update Traefik Manager first, then its agents.
+
+| Traefik Manager | Agent 1.x | Agent 2.x |
+|---|---|---|
+| 2.x | Works | Works |
+| 1.17 or older | Works | Not supported |
+
+| Agent installed with | Until Traefik Manager is on 2.x |
+|---|---|
+| Docker, `:latest` | Use the image tag `:1`. It stays on 1.x |
+| Binary | Do not run `tm update` on the agent's machine |
+
+An agent updated too early can go back to 1.x: its keys, backups and git clone keep working. Until 2.0.0 is out, agents 2.x are part of the [beta](beta.md#agents). All changes: [From v1 to v2](upgrade-v2.md#agents-git-backup-restart).
 
 With `tm`, which also picks up agents installed by the old `setup.sh`:
 
@@ -454,7 +529,7 @@ sudo systemctl restart tma
 ```
 
 `SHA256SUMS` ships in the same release as the binaries, so by itself it only shows the file
-matches a checksum published next to it. Since v1.14.2 each binary also carries a build
+matches a checksum published next to it. Each binary also carries a build
 attestation, signed during the release workflow and recorded in a public transparency log.
 With the [GitHub CLI](https://cli.github.com) that is the stronger check, because it is rooted
 outside the release:
@@ -479,6 +554,10 @@ With an agent active, Settings - Backups shows that agent's backup data:
 See [API Reference - Agent](api-agent.md) for the full endpoint list.
 
 ## Troubleshooting
+
+**"The git backup folder ... cannot be used"**
+
+The clone in `<BACKUP_DIR>/git-repo` belongs to another user, for example after `PUID` was set or changed, or other users can write to it, and the agent cannot replace it. Remove the folder, or give it to the user the agent runs as (`chown -R`). The next push makes a new clone, the history in the remote repository stays.
 
 **"The agent URL answers with a redirect"**
 

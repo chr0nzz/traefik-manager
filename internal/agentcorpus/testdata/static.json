@@ -1,0 +1,952 @@
+{
+ "a folder": {
+  "steps": [
+   {
+    "do": "GET /api/static",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "static_config_unreadable",
+     "error": "cannot read static config: read <D>/static/traefik.yml: is a directory",
+     "ok": false,
+     "params": {
+      "detail": "read <D>/static/traefik.yml: is a directory"
+     }
+    }
+   },
+   {
+    "do": "POST /api/static",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "backup_failed_nothing_written",
+     "error": "backup failed, nothing was written: read <D>/static/traefik.yml: is a directory",
+     "ok": false,
+     "params": {
+      "detail": "read <D>/static/traefik.yml: is a directory"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "events": [
+   "backup: pre-write backup of <D>/static/traefik.yml failed: read <D>/static/traefik.yml: is a directory"
+  ]
+ },
+ "a read-only file in a read-only folder": {
+  "steps": [
+   {
+    "do": "POST /api/static",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "write_failed",
+     "error": "write failed: open <D>/static/traefik.yml.tmp-<n>: permission denied",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/static/traefik.yml.tmp-<n>: permission denied"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/traefik.yml.<time 1>.bak": "0644 entryPoints:\n  web:\n    address: \":80\"\nexperimental:\n  plugins:\n    demo:\n      moduleName: github.com/example/demo\n      version: v1.2.3\n    second:\n      moduleName: github.com/example/second\n      version: v0.1.0\n      settings:\n        useUnsafe: true\n"
+  },
+  "events": [
+   "storage: Static config at <D>/static is not writable (open <D>/static/.tma-write-probe.<pid>: permission denied)"
+  ]
+ },
+ "a read-only folder": {
+  "steps": [
+   {
+    "do": "POST /api/static",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "write_failed",
+     "error": "write failed: open <D>/static/traefik.yml.tmp-<n>: permission denied",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/static/traefik.yml.tmp-<n>: permission denied"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/traefik.yml.<time 1>.bak": "0644 entryPoints:\n  web:\n    address: \":80\"\nexperimental:\n  plugins:\n    demo:\n      moduleName: github.com/example/demo\n      version: v1.2.3\n    second:\n      moduleName: github.com/example/second\n      version: v0.1.0\n      settings:\n        useUnsafe: true\n"
+  },
+  "events": [
+   "storage: Static config at <D>/static is not writable (open <D>/static/.tma-write-probe.<pid>: permission denied)"
+  ]
+ },
+ "a static config that is a list": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/plugins",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_yaml",
+     "error": "invalid YAML: yaml: unmarshal errors:\n  line 1: cannot unmarshal !!seq into struct { Experimental struct { Plugins map[string]struct { ModuleName string \"yaml:\\\"moduleName\\\"\"; Version string \"yaml:\\\"version\\\"\"; Settings interface {} \"yaml:\\\"settings\\\"\" } \"yaml:\\\"plugins\\\"\" } \"yaml:\\\"experimental\\\"\" }",
+     "params": {
+      "detail": "yaml: unmarshal errors:\n  line 1: cannot unmarshal !!seq into struct { Experimental struct { Plugins map[string]struct { ModuleName string \"yaml:\\\"moduleName\\\"\"; Version string \"yaml:\\\"version\\\"\"; Settings interface {} \"yaml:\\\"settings\\\"\" } \"yaml:\\\"plugins\\\"\" } \"yaml:\\\"experimental\\\"\" }"
+     },
+     "plugins": []
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "an empty file": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/plugins",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "plugins": []
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "bad bodies": {
+  "steps": [
+   {
+    "do": "POST /api/static",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_body",
+     "error": "invalid request body",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/static",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_body",
+     "error": "invalid request body",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/static",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_body",
+     "error": "invalid request body",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/static",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "content_required",
+     "error": "no content provided",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/static",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "content_required",
+     "error": "no content provided",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/static",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "content_required",
+     "error": "no content provided",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "invalid YAML": {
+  "steps": [
+   {
+    "do": "POST /api/static",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_yaml",
+     "error": "invalid YAML: yaml: line 1: did not find expected node content",
+     "ok": false,
+     "params": {
+      "detail": "yaml: line 1: did not find expected node content"
+     }
+    }
+   },
+   {
+    "do": "POST /api/static",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_yaml",
+     "error": "invalid YAML: yaml: unmarshal errors:\n  line 2: mapping key \"a\" already defined at line 1",
+     "ok": false,
+     "params": {
+      "detail": "yaml: unmarshal errors:\n  line 2: mapping key \"a\" already defined at line 1"
+     }
+    }
+   },
+   {
+    "do": "POST /api/static",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_yaml",
+     "error": "invalid YAML: yaml: found character that cannot start any token",
+     "ok": false,
+     "params": {
+      "detail": "yaml: found character that cannot start any token"
+     }
+    }
+   },
+   {
+    "do": "POST /api/static",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_yaml",
+     "error": "invalid YAML: yaml: unknown anchor 'none' referenced",
+     "ok": false,
+     "params": {
+      "detail": "yaml: unknown anchor 'none' referenced"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "missing file": {
+  "steps": [
+   {
+    "do": "GET /api/static",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "static_config_unreadable",
+     "error": "cannot read static config: open <D>/static/traefik.yml: no such file or directory",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/static/traefik.yml: no such file or directory"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/plugins",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "static_config_unreadable",
+     "error": "cannot read static config: open <D>/static/traefik.yml: no such file or directory",
+     "params": {
+      "detail": "open <D>/static/traefik.yml: no such file or directory"
+     },
+     "plugins": []
+    }
+   },
+   {
+    "do": "POST /api/static",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "GET /api/static",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "content": "a: 1\n",
+     "path": "<D>/static/traefik.yml"
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "static/traefik.yml": "0644 a: 1\n"
+  }
+ },
+ "missing folder": {
+  "steps": [
+   {
+    "do": "GET /api/static",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "static_config_unreadable",
+     "error": "cannot read static config: open <D>/none/there/traefik.yml: no such file or directory",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/none/there/traefik.yml: no such file or directory"
+     }
+    }
+   },
+   {
+    "do": "POST /api/static",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "none": "folder 0755",
+   "none/there": "folder 0755",
+   "none/there/traefik.yml": "0644 a: 1\n"
+  }
+ },
+ "no backup possible": {
+  "steps": [
+   {
+    "do": "POST /api/static",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "backup_failed_nothing_written",
+     "error": "backup failed, nothing was written: mkdir <D>/backups/backups: not a directory",
+     "ok": false,
+     "params": {
+      "detail": "mkdir <D>/backups/backups: not a directory"
+     }
+    }
+   }
+  ],
+  "events": [
+   "backup: pre-write backup of <D>/static/traefik.yml failed: mkdir <D>/backups/backups: not a directory"
+  ]
+ },
+ "no plugins": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/plugins",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "plugins": []
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "not set": {
+  "steps": [
+   {
+    "do": "GET /api/static",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "static_config_missing",
+     "error": "STATIC_CONFIG_PATH not configured",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/static",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "static_config_missing",
+     "error": "STATIC_CONFIG_PATH not configured",
+     "ok": false
+    }
+   },
+   {
+    "do": "POST /api/static",
+    "status": 404,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "static_config_missing",
+     "error": "STATIC_CONFIG_PATH not configured",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/plugins",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "static_config_missing",
+     "error": "STATIC_CONFIG_PATH not configured on this agent",
+     "plugins": []
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "plugins as a list": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/plugins",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_yaml",
+     "error": "invalid YAML: yaml: unmarshal errors:\n  line 2: cannot unmarshal !!seq into map[string]struct { ModuleName string \"yaml:\\\"moduleName\\\"\"; Version string \"yaml:\\\"version\\\"\"; Settings interface {} \"yaml:\\\"settings\\\"\" }",
+     "params": {
+      "detail": "yaml: unmarshal errors:\n  line 2: cannot unmarshal !!seq into map[string]struct { ModuleName string \"yaml:\\\"moduleName\\\"\"; Version string \"yaml:\\\"version\\\"\"; Settings interface {} \"yaml:\\\"settings\\\"\" }"
+     },
+     "plugins": []
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "plugins in broken YAML": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/plugins",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_yaml",
+     "error": "invalid YAML: yaml: line 1: did not find expected node content",
+     "params": {
+      "detail": "yaml: line 1: did not find expected node content"
+     },
+     "plugins": []
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "plugins that are no map": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/plugins",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_yaml",
+     "error": "invalid YAML: yaml: unmarshal errors:\n  line 3: cannot unmarshal !!str `text` into struct { ModuleName string \"yaml:\\\"moduleName\\\"\"; Version string \"yaml:\\\"version\\\"\"; Settings interface {} \"yaml:\\\"settings\\\"\" }",
+     "params": {
+      "detail": "yaml: unmarshal errors:\n  line 3: cannot unmarshal !!str `text` into struct { ModuleName string \"yaml:\\\"moduleName\\\"\"; Version string \"yaml:\\\"version\\\"\"; Settings interface {} \"yaml:\\\"settings\\\"\" }"
+     },
+     "plugins": []
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "plugins with odd values": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/plugins",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "plugins": [
+      {
+       "moduleName": "",
+       "name": "a",
+       "settings": null,
+       "version": ""
+      },
+      {
+       "moduleName": "x",
+       "name": "b",
+       "settings": {
+        "envs": [
+         "A"
+        ]
+       },
+       "version": "1.5"
+      },
+      {
+       "moduleName": "",
+       "name": "c",
+       "settings": null,
+       "version": ""
+      }
+     ]
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "read": {
+  "steps": [
+   {
+    "do": "GET /api/static",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "content": "entryPoints:\n  web:\n    address: \":80\"\nexperimental:\n  plugins:\n    demo:\n      moduleName: github.com/example/demo\n      version: v1.2.3\n    second:\n      moduleName: github.com/example/second\n      version: v0.1.0\n      settings:\n        useUnsafe: true\n",
+     "path": "<D>/static/traefik.yml"
+    }
+   },
+   {
+    "do": "GET /api/traefik/plugins",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "plugins": [
+      {
+       "moduleName": "github.com/example/demo",
+       "name": "demo",
+       "settings": null,
+       "version": "v1.2.3"
+      },
+      {
+       "moduleName": "github.com/example/second",
+       "name": "second",
+       "settings": {
+        "useUnsafe": true
+       },
+       "version": "v0.1.0"
+      }
+     ]
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "remove a plugin seven middlewares use": {
+  "steps": [
+   {
+    "do": "POST /api/static",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "plugin_in_use",
+     "error": "demo is still used by mw0, mw1, mw2, mw3, mw4 (+2). Delete those middlewares first",
+     "inUseBy": [
+      "mw0",
+      "mw1",
+      "mw2",
+      "mw3",
+      "mw4",
+      "mw5",
+      "mw6"
+     ],
+     "ok": false,
+     "params": {
+      "name": "demo",
+      "users": "mw0, mw1, mw2, mw3, mw4 (+2)"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "remove a used plugin": {
+  "steps": [
+   {
+    "do": "POST /api/static",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "plugin_in_use",
+     "error": "demo is still used by extra, mw0, mw1. Delete those middlewares first",
+     "inUseBy": [
+      "extra",
+      "mw0",
+      "mw1"
+     ],
+     "ok": false,
+     "params": {
+      "name": "demo",
+      "users": "extra, mw0, mw1"
+     }
+    }
+   },
+   {
+    "do": "GET /api/static",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "content": "entryPoints:\n  web:\n    address: \":80\"\nexperimental:\n  plugins:\n    demo:\n      moduleName: github.com/example/demo\n      version: v1.2.3\n    second:\n      moduleName: github.com/example/second\n      version: v0.1.0\n      settings:\n        useUnsafe: true\n",
+     "path": "<D>/static/traefik.yml"
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "remove a used plugin with one config file": {
+  "steps": [
+   {
+    "do": "POST /api/static",
+    "status": 409,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "plugin_in_use",
+     "error": "demo is still used by mw0. Delete those middlewares first",
+     "inUseBy": [
+      "mw0"
+     ],
+     "ok": false,
+     "params": {
+      "name": "demo",
+      "users": "mw0"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "remove an unused plugin": {
+  "steps": [
+   {
+    "do": "POST /api/static",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/traefik.yml.<time 1>.bak": "0644 entryPoints:\n  web:\n    address: \":80\"\nexperimental:\n  plugins:\n    demo:\n      moduleName: github.com/example/demo\n      version: v1.2.3\n    second:\n      moduleName: github.com/example/second\n      version: v0.1.0\n      settings:\n        useUnsafe: true\n",
+   "static/traefik.yml": "0644 entryPoints:\n  web:\n    address: \":81\"\nexperimental:\n  plugins:\n    second:\n      moduleName: github.com/example/second\n      version: v0.1.0\n"
+  }
+ },
+ "the file on disk is broken": {
+  "steps": [
+   {
+    "do": "GET /api/static",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "content": "a: [\n",
+     "path": "<D>/static/traefik.yml"
+    }
+   },
+   {
+    "do": "POST /api/static",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/traefik.yml.<time 1>.bak": "0644 a: [\n",
+   "static/traefik.yml": "0644 entryPoints:\n  web:\n    address: \":81\"\nexperimental:\n  plugins:\n    second:\n      moduleName: github.com/example/second\n      version: v0.1.0\n"
+  }
+ },
+ "unreadable": {
+  "steps": [
+   {
+    "do": "GET /api/static",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "static_config_unreadable",
+     "error": "cannot read static config: open <D>/static/traefik.yml: permission denied",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/static/traefik.yml: permission denied"
+     }
+    }
+   },
+   {
+    "do": "GET /api/traefik/plugins",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "static_config_unreadable",
+     "error": "cannot read static config: open <D>/static/traefik.yml: permission denied",
+     "params": {
+      "detail": "open <D>/static/traefik.yml: permission denied"
+     },
+     "plugins": []
+    }
+   },
+   {
+    "do": "POST /api/static",
+    "status": 500,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "backup_failed_nothing_written",
+     "error": "backup failed, nothing was written: open <D>/static/traefik.yml: permission denied",
+     "ok": false,
+     "params": {
+      "detail": "open <D>/static/traefik.yml: permission denied"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  },
+  "events": [
+   "backup: pre-write backup of <D>/static/traefik.yml failed: open <D>/static/traefik.yml: permission denied"
+  ]
+ },
+ "write": {
+  "steps": [
+   {
+    "do": "POST /api/static",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   },
+   {
+    "do": "GET /api/static",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "content": "# kept as sent\nentryPoints: {}\nexperimental:\n  plugins:\n    demo: {moduleName: x}\n    second: {moduleName: y}\n",
+     "path": "<D>/static/traefik.yml"
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/traefik.yml.<time 1>.bak": "0644 entryPoints:\n  web:\n    address: \":80\"\nexperimental:\n  plugins:\n    demo:\n      moduleName: github.com/example/demo\n      version: v1.2.3\n    second:\n      moduleName: github.com/example/second\n      version: v0.1.0\n      settings:\n        useUnsafe: true\n",
+   "static/traefik.yml": "0644 # kept as sent\nentryPoints: {}\nexperimental:\n  plugins:\n    demo: {moduleName: x}\n    second: {moduleName: y}\n"
+  }
+ },
+ "write a link": {
+  "steps": [
+   {
+    "do": "POST /api/static",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/traefik.yml.<time 1>.bak": "0644 a: 1\n",
+   "static/traefik.yml": "0644 a: 2\n"
+  }
+ },
+ "write a list": {
+  "steps": [
+   {
+    "do": "POST /api/static",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/traefik.yml.<time 1>.bak": "0644 a: 1\n",
+   "static/traefik.yml": "0644 - a\n- b\n"
+  }
+ },
+ "write a private file": {
+  "steps": [
+   {
+    "do": "POST /api/static",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/traefik.yml.<time 1>.bak": "0644 a: 1\n",
+   "static/traefik.yml": "0644 a: 2\n"
+  }
+ },
+ "write only a comment": {
+  "steps": [
+   {
+    "do": "POST /api/static",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/traefik.yml.<time 1>.bak": "0644 a: 1\n",
+   "static/traefik.yml": "0644 # nothing\n"
+  }
+ },
+ "write plain text": {
+  "steps": [
+   {
+    "do": "POST /api/static",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "ok": true
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755",
+   "backups/backups": "folder 0755",
+   "backups/backups/traefik.yml.<time 1>.bak": "0644 a: 1\n",
+   "static/traefik.yml": "0644 just text\n"
+  }
+ }
+}

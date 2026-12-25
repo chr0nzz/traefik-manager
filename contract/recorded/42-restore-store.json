@@ -1,0 +1,111 @@
+[
+  {
+    "name": "list",
+    "method": "GET",
+    "path": "/api/backups",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": [
+      {
+        "kind": "certs",
+        "modified": "{{IGNORED}}",
+        "name": "{{IGNORED}}",
+        "size": "{{IGNORED}}"
+      },
+      {
+        "kind": "routes",
+        "modified": "{{IGNORED}}",
+        "name": "{{IGNORED}}",
+        "size": "{{IGNORED}}"
+      }
+    ]
+  },
+  {
+    "name": "restore-no-csrf",
+    "method": "POST",
+    "path": "/api/restore/acme.json.20260101_000000.bak",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    },
+    "files": {
+      "config/acme.json": "{\n  \"letsencrypt\": {\n    \"Account\": {\"Email\": \"contract@example.com\", \"Registration\": {\"body\": {\"status\": \"valid\"}, \"uri\": \"https://acme.invalid/acct/1\"}, \"PrivateKey\": \"\", \"KeyType\": \"4096\"},\n    \"Certificates\": [\n      {\"domain\": {\"main\": \"app.example.com\", \"sans\": [\"www.example.com\"]}, \"certificate\": \"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJtRENDQVQyZ0F3SUJBZ0lVUEswWU5KaEc0dGJUTkw3dTE4aHRmVDhLYUpNd0NnWUlLb1pJemowRUF3SXcKR2pFWU1CWUdBMVVFQXd3UFlYQndMbVY0WVcxd2JHVXVZMjl0TUNBWERUSTJNVEl4T0RFM05UWXpPRm9ZRHpJeApNall4TVRJME1UYzFOak00V2pBYU1SZ3dGZ1lEVlFRRERBOWhjSEF1WlhoaGJYQnNaUzVqYjIwd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBUzA0d2xpZitTVGNGN3lWb0MzKzBJTWtuNWtlQ1lBREJUZUs2N0IKSldhMEhUenZFemd4K0JFUjJOYWszNmFhaUgvdm5qaXZWd1l5VkR5aGVpcjRZUVgvbzE4d1hUQWRCZ05WSFE0RQpGZ1FVU0IrTWtOeFAvVitldVNLcVkwd0pOZkM2emVnd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBckJnTlZIUkVFCkpEQWlnZzloY0hBdVpYaGhiWEJzWlM1amIyMkNEM2QzZHk1bGVHRnRjR3hsTG1OdmJUQUtCZ2dxaGtqT1BRUUQKQWdOSkFEQkdBaUVBdm16NnhTUUhUb0tWQUwrVjJ6ZUNzdTI3TnFDN3FhVmJCd2hjMXFndTZFc0NJUUNCZmx6ZAorSVJpRVZ0TTJSb2ZhZzdtbTM2LzhYQ0VqZXZDYWMwaXc3aGg5dz09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\", \"key\": \"\", \"Store\": \"default\"}\n    ]\n  }\n}\n"
+    }
+  },
+  {
+    "name": "restore-badkey",
+    "method": "POST",
+    "path": "/api/restore/acme.json.20260101_000000.bak",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    },
+    "files": {
+      "config/acme.json": "{\n  \"letsencrypt\": {\n    \"Account\": {\"Email\": \"contract@example.com\", \"Registration\": {\"body\": {\"status\": \"valid\"}, \"uri\": \"https://acme.invalid/acct/1\"}, \"PrivateKey\": \"\", \"KeyType\": \"4096\"},\n    \"Certificates\": [\n      {\"domain\": {\"main\": \"app.example.com\", \"sans\": [\"www.example.com\"]}, \"certificate\": \"LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJtRENDQVQyZ0F3SUJBZ0lVUEswWU5KaEc0dGJUTkw3dTE4aHRmVDhLYUpNd0NnWUlLb1pJemowRUF3SXcKR2pFWU1CWUdBMVVFQXd3UFlYQndMbVY0WVcxd2JHVXVZMjl0TUNBWERUSTJNVEl4T0RFM05UWXpPRm9ZRHpJeApNall4TVRJME1UYzFOak00V2pBYU1SZ3dGZ1lEVlFRRERBOWhjSEF1WlhoaGJYQnNaUzVqYjIwd1dUQVRCZ2NxCmhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBUzA0d2xpZitTVGNGN3lWb0MzKzBJTWtuNWtlQ1lBREJUZUs2N0IKSldhMEhUenZFemd4K0JFUjJOYWszNmFhaUgvdm5qaXZWd1l5VkR5aGVpcjRZUVgvbzE4d1hUQWRCZ05WSFE0RQpGZ1FVU0IrTWtOeFAvVitldVNLcVkwd0pOZkM2emVnd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBckJnTlZIUkVFCkpEQWlnZzloY0hBdVpYaGhiWEJzWlM1amIyMkNEM2QzZHk1bGVHRnRjR3hsTG1OdmJUQUtCZ2dxaGtqT1BRUUQKQWdOSkFEQkdBaUVBdm16NnhTUUhUb0tWQUwrVjJ6ZUNzdTI3TnFDN3FhVmJCd2hjMXFndTZFc0NJUUNCZmx6ZAorSVJpRVZ0TTJSb2ZhZzdtbTM2LzhYQ0VqZXZDYWMwaXc3aGg5dz09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\", \"key\": \"\", \"Store\": \"default\"}\n    ]\n  }\n}\n"
+    }
+  },
+  {
+    "name": "restore",
+    "method": "POST",
+    "path": "/api/restore/acme.json.20260101_000000.bak",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "restart_error": "",
+      "restarted": true,
+      "success": true
+    },
+    "files": {
+      "config/acme.json": "{\"letsencrypt\": {\"Certificates\": []}}\n",
+      "logs/signals/restart.sig": ""
+    }
+  },
+  {
+    "name": "restore-apikey",
+    "method": "POST",
+    "path": "/api/restore/acme.json.20260101_000000.bak",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "restart_error": "",
+      "restarted": true,
+      "success": true
+    },
+    "files": {
+      "config/acme.json": "{\"letsencrypt\": {\"Certificates\": []}}\n"
+    }
+  },
+  {
+    "name": "restore-another-name",
+    "method": "POST",
+    "path": "/api/restore/other.json.20260101_000000.bak",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "No config file matches 'other.json.20260101_000000.bak'"
+    }
+  },
+  {
+    "name": "restore-not-json",
+    "method": "POST",
+    "path": "/api/restore/acme.json.20260102_000000.bak",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "restart_error": "",
+      "restarted": true,
+      "success": true
+    }
+  }
+]

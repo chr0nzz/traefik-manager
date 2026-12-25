@@ -47,7 +47,7 @@ def test_no_rule_adds_no_parameter():
 
 
 def test_the_form_has_the_field_and_names_the_version_it_needs():
-    html = _read('templates', 'modals', 'mw_modal.html')
+    html = _read('internal/pages/templates', 'modals', 'mw_modal.html')
     form = html[html.index('id="mwWiz-forwardAuthGatekeeper"'):]
     form = form[:form.index('id="mwWiz-', 1)]
     assert 'id="wizGkRule"' in form

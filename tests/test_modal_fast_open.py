@@ -78,7 +78,7 @@ def test_config_files_and_tls_profiles_are_cached_until_something_changes():
         'a route on an agent must see that agent\'s TLS profiles, not the Host\'s'
     certs = _read('static', 'js', 'certs.js')
     assert certs.count('_dropTlsOptionsCache();') == 2, 'saving or deleting a profile must refresh the cached list'
-    html = _read('templates', 'index.html')
+    html = _read('internal/pages/templates', 'index.html')
     body = html.split('function switchServer', 1)[1].split('\n}', 1)[0]
     assert '_inflightServicesList = null' in body and '_dropConfigFilesCache()' in body
     routes = _read('static', 'js', 'routes.js')

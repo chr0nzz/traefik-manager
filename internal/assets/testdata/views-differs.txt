@@ -1,0 +1,21 @@
+s0	c0	GET /api//settings?a="x"	/api//settings?a="x"	an address that is not plain redirects to the path only, or is quoted
+s0	c0	GET /api//settings?a=<b>	/api//settings?a=<b>	an address that is not plain redirects to the path only, or is quoted
+s0	c0	GET /api//settings?a=[1]	/api//settings?a=[1]	an address that is not plain redirects to the path only, or is quoted
+s0	c0	GET /api//settings?a=^	/api//settings?a=^	an address that is not plain redirects to the path only, or is quoted
+s0	c0	GET /api//settings?a=b|c	/api//settings?a=b|c	an address that is not plain redirects to the path only, or is quoted
+s0	c47	GET /api//settings	/api//settings	an address that is not plain redirects to the path only, or is quoted
+s0	c48	GET /api//settings	/api//settings	an address that is not plain redirects to the path only, or is quoted
+s0	c49	GET /api//settings	/api//settings	an address that is not plain redirects to the path only, or is quoted
+s0	c50	GET /api//settings	/api//settings	an address that is not plain redirects to the path only, or is quoted
+s0	c51	GET /api//settings	/api//settings	an address that is not plain redirects to the path only, or is quoted
+s0	c52	GET /api//settings	/api//settings	an address that is not plain redirects to the path only, or is quoted
+s0	c53	GET /api//settings	/api//settings	an address that is not plain redirects to the path only, or is quoted
+s0	c54	GET /api//settings	/api//settings	works, v1 refuses with 400
+s0	c55	GET /api//settings	/api//settings	works, v1 refuses with 400
+s0	c58	GET /api//settings	/api//settings	an address that is not plain redirects to the path only, or is quoted
+s0	c64	GET /api//settings	/api//settings	an address that is not plain redirects to the path only, or is quoted
+s0	c65	GET /api//settings	/api//settings	an address that is not plain redirects to the path only, or is quoted
+s0	c66	GET /api//settings	/api//settings	an address that is not plain redirects to the path only, or is quoted
+s0	c69	GET /api//settings	/api//settings	400 instead of 405
+s0	c70	GET /api//settings	/api//settings	400 instead of 405
+s9	c0	GET /t%20m/api//settings	/t%20m/api//settings	an address that is not plain redirects to the path only, or is quoted

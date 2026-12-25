@@ -29,7 +29,7 @@ By default TM uses the free **[DB-IP Lite](https://db-ip.com) IP-to-Country** da
 - **License:** CC-BY 4.0 - the only requirement is the visible "IP Geolocation by DB-IP" credit shown in the app.
 - **Size:** ~4 MB, country-level.
 - **Updates:** published monthly. TM checks at startup and once a day after that, and re-downloads if the database is missing or more than 35 days old. **Download / Update** in Settings does it on demand.
-- **Download:** keyless, no account needed.
+- **Download:** keyless, no account needed. A download that is damaged or not a GeoIP database is refused and the old file stays.
 
 The database lives in a `geoip/` folder next to `manager.yml` - `/app/config/geoip/dbip-country-lite.mmdb` by default. The location follows `SETTINGS_PATH`, not the `CONFIG_DIR` environment variable.
 

@@ -1,0 +1,193 @@
+[
+  {
+    "name": "certs agent create",
+    "method": "POST",
+    "path": "/api/agents",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "agent": {
+        "access_log_path": "",
+        "acme_json_path": "",
+        "acme_writable": false,
+        "api_key": "***",
+        "api_key_raw": "{{EDGEKEY}}",
+        "backup_keep_count": "",
+        "cert_resolver": "",
+        "config_path": "/app/config",
+        "created_at": "{{IGNORED}}",
+        "crowdsec_api_key": "",
+        "crowdsec_ca_cert": "",
+        "crowdsec_client_cert": "",
+        "crowdsec_client_key": "",
+        "crowdsec_lapi_url": "",
+        "crowdsec_machine_id": "",
+        "crowdsec_machine_password": "",
+        "docker_host": "",
+        "git_backup_auto_push": true,
+        "git_backup_branch": "main",
+        "git_backup_commit_message": "traefik-manager: {action} at {timestamp}",
+        "git_backup_enabled": false,
+        "git_backup_repo": "",
+        "git_backup_token": "",
+        "git_backup_username": "",
+        "id": "{{EDGE}}",
+        "install_method": "manual",
+        "name": "edge",
+        "plugins_dir": "",
+        "restart_method": "",
+        "signal_file_path": "",
+        "static_config_path": "",
+        "traefik_api_password": "",
+        "traefik_api_url": "http://traefik:8080",
+        "traefik_container": "traefik",
+        "url": "http://{{STUB}}/_/agent"
+      },
+      "ok": true
+    }
+  },
+  {
+    "name": "certs agent manage",
+    "method": "GET",
+    "path": "/api/certs/manage?server={{EDGE}}",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "available": true,
+      "paths": [
+        "/letsencrypt/acme.json"
+      ],
+      "reason": "",
+      "restart_method": "proxy",
+      "writable": true
+    }
+  },
+  {
+    "name": "certs agent manage anon",
+    "method": "GET",
+    "path": "/api/certs/manage?server={{EDGE}}",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "certs agent usage",
+    "method": "GET",
+    "path": "/api/certs/usage?server={{EDGE}}",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "certs": [
+        {
+          "expired": false,
+          "main": "a.example.com",
+          "orphaned": true,
+          "resolver": "le",
+          "source": "acme.json",
+          "unused": true,
+          "why": ""
+        },
+        {
+          "expired": false,
+          "main": "old.example.com",
+          "orphaned": true,
+          "resolver": "gone",
+          "source": "acme.json",
+          "unused": true,
+          "why": ""
+        }
+      ],
+      "resolvers_known": true,
+      "unused_known": true,
+      "why": ""
+    }
+  },
+  {
+    "name": "certs agent delete no csrf",
+    "method": "POST",
+    "path": "/api/certs/delete",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "certs agent delete badkey",
+    "method": "POST",
+    "path": "/api/certs/delete",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "certs agent delete",
+    "method": "POST",
+    "path": "/api/certs/delete",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "backup": "acme.json.20260101_000000.bak",
+      "ok": true,
+      "removed": 1,
+      "restarted": true
+    }
+  },
+  {
+    "name": "certs agent delete apikey",
+    "method": "POST",
+    "path": "/api/certs/delete",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "backup": "acme.json.20260101_000000.bak",
+      "ok": true,
+      "removed": 1,
+      "restarted": true
+    }
+  },
+  {
+    "name": "certs agent delete third",
+    "method": "POST",
+    "path": "/api/certs/delete",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "backup": "acme.json.20260101_000000.bak",
+      "ok": true,
+      "removed": 1,
+      "restarted": true
+    }
+  },
+  {
+    "name": "certs agent delete limited",
+    "method": "POST",
+    "path": "/api/certs/delete",
+    "as": "session",
+    "status": 429,
+    "type": "application/json",
+    "json": {
+      "code": "restart_rate_limited",
+      "error": "{{IGNORED}}",
+      "ok": false,
+      "retry_after": "{{IGNORED}}"
+    }
+  }
+]

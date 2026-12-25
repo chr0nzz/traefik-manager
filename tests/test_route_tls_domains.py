@@ -10,7 +10,7 @@ def _read(*parts):
 
 
 def test_the_certificate_domains_can_be_typed():
-    html = _read('templates', 'modals', 'route_modal.html')
+    html = _read('internal/pages/templates', 'modals', 'route_modal.html')
     assert 'type="hidden" name="tlsWildcardMain"' not in html, \
         'the domains were fixed to the wildcard preset with no way to change them'
     assert 'id="tlsWildcardMain" class="input-field' in html
@@ -20,7 +20,7 @@ def test_the_certificate_domains_can_be_typed():
 
 
 def test_the_fields_stay_out_of_the_way_until_asked_for():
-    html = _read('templates', 'modals', 'route_modal.html')
+    html = _read('internal/pages/templates', 'modals', 'route_modal.html')
     assert re.search(r'id="wildcardFields" style="display:none"', html)
     js = _read('static', 'js', 'routes.js')
     assert 'function _showWildcardFields(on)' in js
@@ -45,10 +45,3 @@ def test_turning_tls_off_hides_them_again():
     js = _read('static', 'js', 'routes.js')
     body = js[js.index('function toggleWildcardSection('):js.index('function _showWildcardFields(')]
     assert '_onWildcardToggle(false)' in body
-
-
-def test_the_backend_still_reads_both_fields():
-    src = _read('app.py')
-    assert "request.form.get('tlsWildcardMain', '').strip()" in src
-    assert "request.form.get('tlsWildcardSans', '').splitlines()" in src, \
-        'the textarea sends one domain per line'

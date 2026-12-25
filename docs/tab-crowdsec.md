@@ -90,12 +90,18 @@ Decisions are sorted with your own first, newest first, so a ban you just added 
 
 Click **+ Add Decision**:
 
-- **IP / Range** - single IP or CIDR (e.g. `1.2.3.4` or `10.0.0.0/8`)
+- **IP / Range** - single IP or CIDR (e.g. `1.2.3.4` or `10.0.0.0/8`). A range is sent to CrowdSec with scope `Range`, a single address with scope `Ip`. Anything else, such as a country or an AS number, is refused
 - **Type** - Ban, Captcha, or Bypass
 - **Duration** - 1 hour, 4 hours, 24 hours, 7 days, 30 days, or 1 year
 - **Reason** - optional label stored as the decision scenario
 
 Below the form, **Custom Decisions** lists every decision you added by hand, each with an unban button. CrowdSec labels these `cscli` or `manual` depending on its version, and both count as added by hand.
+
+Range bans made by Traefik Manager 1.x are stored in CrowdSec with scope `Ip`. They are shown, found, counted and removed like every other range.
+
+::: warning Ranges and the Traefik bouncer plugin
+In `stream` mode the [Traefik bouncer plugin](tm-cli.md#crowdsec-bouncer-plugin) skips every range, so a banned range is not blocked. Set `CrowdsecMode: live` to block ranges. `tm` writes `live`.
+:::
 
 ## What the numbers do and do not mean
 

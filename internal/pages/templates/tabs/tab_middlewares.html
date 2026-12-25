@@ -1,0 +1,102 @@
+{{define "tabs/tab_middlewares.html"}}<div id="tab-middlewares" class="tab-content">
+
+    <div class="flex flex-wrap gap-2 mb-4 items-center filter-bar">
+        <div class="relative flex-1 min-w-48">
+            <i class="ph-bold ph-magnifying-glass absolute start-3 top-1/2 -translate-y-1/2 text-sm" style="color:var(--muted)"></i>
+            <input type="text" id="searchMw" oninput="filterMw()" placeholder="{{t "Search middlewares…"}}" class="input-field ps-9">
+        </div>
+        <div class="flex gap-1 p-1 rounded-lg" style="background:var(--input-bg); border:1px solid var(--border)">
+            <button onclick="filterMw('all')" id="mwf-all" class="proto-btn active-http text-xs px-3 py-1.5">{{tp "button" "All"}}</button>
+            <button onclick="filterMw('http')" id="mwf-http" class="proto-btn text-xs px-3 py-1.5">HTTP</button>
+            <button onclick="filterMw('tcp')" id="mwf-tcp" class="proto-btn text-xs px-3 py-1.5">TCP</button>
+        </div>
+        <div class="flex gap-1 p-1 rounded-lg fb-secondary" style="background:var(--input-bg); border:1px solid var(--border)">
+            <button onclick="openTemplatesPanel()" class="proto-btn text-xs px-3 py-1.5" title="{{t "Middleware templates - reusable YAML you can start a middleware from"}}">
+                <i class="ph-bold ph-cards"></i>
+            </button>
+        </div>
+        <div class="flex gap-1 p-1 rounded-lg" style="background:var(--input-bg); border:1px solid var(--border)">
+            <button onclick="toggleMwView()" id="mwViewToggle" class="proto-btn text-xs px-3 py-1.5" title="{{t "Toggle view"}}">
+                <i class="ph-bold ph-list" id="mwViewIcon"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="mwGrid">
+        {{range $mw := $.Middlewares}}
+        <div class="card p-4 mw-card" data-mwname="{{lower $mw.Name}}" data-mwtype="{{lower $mw.Type}}">
+            <div class="flex justify-between items-start mb-3">
+                <div>
+                    <div class="flex items-center gap-1.5 mb-1.5">
+                        <span class="badge {{if eq $mw.Type "tcp"}}badge-tcp{{else}}badge-http{{end}} w-fit">{{upper $mw.Type}}</span>
+                        {{if $mw.ConfigFile}}<span class="badge badge-muted" style="font-size:9px;white-space:nowrap">{{$mw.ConfigFile}}</span>{{end}}
+                    </div>
+                    <h3 class="font-bold text-sm" style="color:var(--text)">{{$mw.Name}}</h3>
+                </div>
+                <div class="flex gap-1.5">
+                    <button type="button" data-mw='{{json $mw}}' onclick="openMwDetail(this)" class="pill-btn pill-btn-blue" title="{{t "View details"}}"><i class="ph-bold ph-info text-sm"></i></button>
+                    <button type="button" onclick='deleteMw({{json $mw.Name}},{{json (or $mw.ConfigFile "")}},{{json (or $mw.Type "http")}})' class="pill-btn pill-btn-red" title="{{tp "tooltip" "Delete"}}"><i class="ph-bold ph-trash text-sm"></i></button>
+                    <button type="button" data-mw='{{json $mw}}' onclick="handleMwEdit(this)" class="pill-btn pill-btn-blue" title="{{tp "tooltip" "Edit"}}">
+                        <i class="ph-bold ph-pencil-simple text-sm"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="rounded-md p-3 overflow-x-auto" style="background:var(--input-bg); border:1px solid var(--border)">
+                <pre class="text-xs font-mono leading-relaxed" style="color:var(--green)">{{$mw.YAML}}</pre>
+            </div>
+        </div>
+        {{end}}
+    </div>
+
+    <div id="mwEmpty" class="hidden text-center py-20" style="color:var(--muted)">
+        <i class="ph-light ph-stack text-6xl block mb-4 opacity-30"></i>
+        <p class="text-base font-medium" id="mwEmptyText">{{t "No middlewares found"}}</p>
+    </div>
+
+    {{if not $.Middlewares}}
+    <div id="mwStaticEmpty" class="text-center py-20" style="color:var(--muted)">
+        <i class="ph-light ph-stack text-6xl block mb-4 opacity-30"></i>
+        <p class="text-base font-medium">{{t "No middlewares configured"}}</p>
+        <p class="text-sm mt-1">{{t "Click %(middleware)s to add one" "middleware" (tag "strong" (t "Middleware"))}}</p>
+    </div>
+    {{end}}
+</div>
+
+<div class="detail-backdrop" id="mwTplBackdrop" onclick="closeTemplatesPanel()"></div>
+<div class="detail-panel detail-panel-form" id="mwTplPanel">
+    <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4" style="background:var(--card);border-bottom:1px solid var(--border)">
+        <div class="flex items-center gap-3">
+            <i class="ph-bold ph-cards" style="color:var(--blue)"></i>
+            <h2 class="font-bold text-sm" id="mwTplPanelTitle" style="color:var(--text)">{{t "Middleware Templates"}}</h2>
+        </div>
+        <button type="button" onclick="closeTemplatesPanel()" class="btn-icon"><i class="ph-bold ph-x text-base"></i></button>
+    </div>
+
+    <div class="px-6 py-5 space-y-4" id="templateListView">
+        <div class="rounded-lg px-3 py-2.5 text-xs" style="background:rgba(59,130,246,0.07);border:1px solid rgba(59,130,246,0.2);color:var(--muted)">
+            <i class="ph-bold ph-info" style="color:var(--blue)"></i>
+            {{t "Reusable YAML you can start a middleware from. Pick one under %(template)s in the middleware form. Templates are shared across every server, not just the one selected here." "template" (tag "strong" (t "Template"))}}
+        </div>
+        <div class="flex justify-end">
+            <button onclick="openTemplateEditor(null)" class="btn-secondary text-xs"><i class="ph-bold ph-plus text-xs"></i> {{t "Add Template"}}</button>
+        </div>
+        <div id="templateListItems" class="space-y-2"></div>
+    </div>
+
+    <div class="px-6 py-5 space-y-4" id="templateEditorView" style="display:none">
+        <div>
+            <label>{{tp "setting" "Name"}}</label>
+            <input id="tplName" type="text" class="input-field" placeholder="{{t "e.g. Secure Headers"}}">
+        </div>
+        <div>
+            <label>YAML</label>
+            <textarea id="tplYaml" class="input-field text-xs font-mono" rows="14" placeholder="headers:&#10;  sslRedirect: true&#10;  forceSTSHeader: true&#10;  stsSeconds: 315360000" style="resize:vertical"></textarea>
+            <p class="text-xs mt-1" style="color:var(--muted)">{{t "The middleware body only, without the name above it."}}</p>
+        </div>
+    </div>
+
+    <div class="detail-panel-foot flex justify-end gap-2 px-6 py-4" id="mwTplFoot" style="display:none">
+        <button type="button" onclick="closeTemplateEditor()" class="btn-secondary">{{tp "button" "Cancel"}}</button>
+        <button type="button" onclick="saveTemplate()" class="btn-primary">{{t "Save Template"}}</button>
+    </div>
+</div>{{end}}

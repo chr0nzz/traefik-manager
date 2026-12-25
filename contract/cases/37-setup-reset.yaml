@@ -1,0 +1,46 @@
+settings:
+  setup_password_reset: true
+  must_change_password: true
+  otp_enabled: false
+env:
+  LOGIN_FAILURE_LIMIT: 3 per minute
+login: false
+cases:
+  - name: reset page
+    method: GET
+    path: /setup
+    as: guest
+    capture: {TOKEN: csrf}
+    status: 200
+  - name: reset without the temporary password
+    method: POST
+    path: /setup
+    as: guest
+    form: {csrf_token: "{{TOKEN}}", password: Taken-over-123, confirm: Taken-over-123}
+    status: 200
+    files: [config/manager.yml]
+  - name: reset with a wrong temporary password
+    method: POST
+    path: /setup
+    as: guest
+    form: {csrf_token: "{{TOKEN}}", current: Wrong-temp-123, password: Taken-over-123, confirm: Taken-over-123}
+    status: 200
+  - name: routes after refused resets
+    method: GET
+    path: /api/routes
+    as: guest
+    status: 401
+  - name: reset with the temporary password but a mismatch
+    method: POST
+    path: /setup
+    as: guest
+    form: {csrf_token: "{{TOKEN}}", current: contract-pass-1, password: New-pass-12345, confirm: Other-pass-12345}
+  - name: reset while the limit is reached
+    method: POST
+    path: /setup
+    as: guest
+    form: {csrf_token: "{{TOKEN}}", current: contract-pass-1, password: New-pass-12345, confirm: New-pass-12345}
+  - name: routes after the limited reset
+    method: GET
+    path: /api/routes
+    as: guest

@@ -1,0 +1,55 @@
+[
+  {
+    "name": "base-static",
+    "method": "GET",
+    "path": "/tm/static/css/app.css",
+    "as": "anon",
+    "status": 200,
+    "type": "text/css"
+  },
+  {
+    "name": "base-static-stripped",
+    "method": "GET",
+    "path": "/static/css/app.css",
+    "as": "anon",
+    "status": 200,
+    "type": "text/css"
+  },
+  {
+    "name": "base-static-outside",
+    "method": "GET",
+    "path": "/tm/static/../app.py",
+    "as": "anon",
+    "status": 404,
+    "type": "text/html",
+    "text": "\u003c!doctype html\u003e\n\u003chtml lang=en\u003e\n\u003ctitle\u003e404 Not Found\u003c/title\u003e\n\u003ch1\u003eNot Found\u003c/h1\u003e\n\u003cp\u003eThe requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\u003c/p\u003e\n"
+  },
+  {
+    "name": "base-unknown",
+    "method": "GET",
+    "path": "/tm/nope",
+    "as": "anon",
+    "status": 404,
+    "type": "text/html",
+    "text": "\u003c!doctype html\u003e\n\u003chtml lang=en\u003e\n\u003ctitle\u003e404 Not Found\u003c/title\u003e\n\u003ch1\u003eNot Found\u003c/h1\u003e\n\u003cp\u003eThe requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\u003c/p\u003e\n"
+  },
+  {
+    "name": "base-double-slash",
+    "method": "GET",
+    "path": "/tm/api//settings?x=1",
+    "as": "anon",
+    "status": 308,
+    "type": "text/html",
+    "location": "http://{{TARGET}}/tm/api/settings?x=1",
+    "text": "\u003c!doctype html\u003e\n\u003chtml lang=en\u003e\n\u003ctitle\u003eRedirecting...\u003c/title\u003e\n\u003ch1\u003eRedirecting...\u003c/h1\u003e\n\u003cp\u003eYou should be redirected automatically to the target URL: \u003ca href=\"http://{{TARGET}}/tm/api/settings?x=1\"\u003ehttp://{{TARGET}}/tm/api/settings?x=1\u003c/a\u003e. If not, click the link.\n"
+  },
+  {
+    "name": "base-wrong-method",
+    "method": "DELETE",
+    "path": "/tm/api/settings",
+    "as": "anon",
+    "status": 405,
+    "type": "text/html",
+    "text": "\u003c!doctype html\u003e\n\u003chtml lang=en\u003e\n\u003ctitle\u003e405 Method Not Allowed\u003c/title\u003e\n\u003ch1\u003eMethod Not Allowed\u003c/h1\u003e\n\u003cp\u003eThe method is not allowed for the requested URL.\u003c/p\u003e\n"
+  }
+]

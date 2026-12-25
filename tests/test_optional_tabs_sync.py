@@ -12,24 +12,24 @@ def _read(*parts):
 def _list_from(pattern, text, label):
     m = re.search(pattern, text, re.M)
     assert m, 'no OPTIONAL_TABS found in %s' % label
-    return re.findall(r"'([a-z_]+)'", m.group(1))
+    return re.findall(r'[\'"]([a-z_]+)[\'"]', m.group(1))
 
 
-def test_optional_tabs_match_between_python_and_js():
-    py = _list_from(r'^OPTIONAL_TABS = \[(.*?)\]', _read('core', 'settings.py'), 'core/settings.py')
+def test_optional_tabs_match_between_server_and_js():
+    server = _list_from(r'^var OptionalTabs = \[\]string\{(.*?)\}', _read('internal', 'settings', 'settings.go'), 'internal/settings')
     js = _list_from(r'^const OPTIONAL_TABS = \[(.*?)\];', _read('static', 'js', 'core.js'), 'static/js/core.js')
-    assert py == js, (
-        'core/settings.py gates the server, static/js/core.js gates applyTabVisibility.\n'
+    assert server == js, (
+        'internal/settings gates the server, static/js/core.js gates applyTabVisibility.\n'
         'A tab missing from the JS list is saved as enabled but its button never leaves display:none.\n'
-        '  python: %s\n  js:     %s\n  only in python: %s\n  only in js:     %s'
-        % (py, js, sorted(set(py) - set(js)), sorted(set(js) - set(py))))
+        '  server: %s\n  js:     %s\n  only on the server: %s\n  only in js: %s'
+        % (server, js, sorted(set(server) - set(js)), sorted(set(js) - set(server))))
 
 
 def test_every_optional_tab_has_a_nav_entry_and_a_content_div():
-    tabs = _list_from(r'^OPTIONAL_TABS = \[(.*?)\]', _read('core', 'settings.py'), 'core/settings.py')
-    index = _read('templates', 'index.html')
-    includes = re.findall(r"\{%\s*include\s*'tabs/([a-z_]+\.html)'", index)
-    bodies = ''.join(_read('templates', 'tabs', f) for f in includes)
+    tabs = _list_from(r'^var OptionalTabs = \[\]string\{(.*?)\}', _read('internal', 'settings', 'settings.go'), 'internal/settings')
+    index = _read('internal/pages/templates', 'index.html')
+    includes = re.findall(r'\{\{template "tabs/([a-z_]+\.html)"', index)
+    bodies = ''.join(_read('internal/pages/templates', 'tabs', f) for f in includes)
 
     core_js = _read('static', 'js', 'core.js')
     defs = re.search(r'^const TAB_DEFS = \[(.*?)^\];', core_js, re.M | re.S)

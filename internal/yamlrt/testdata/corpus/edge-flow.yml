@@ -1,0 +1,15 @@
+tls:
+  options:
+    modern: {minVersion: VersionTLS13, cipherSuites: [TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384]}
+    empty: {}
+    nested: {a: {b: {c: [1, 2, {d: e}]}}}
+    spaced: { a: 1 , b: [ x , y ] }
+    multi: {
+      a: 1,
+      b: 2
+    }
+  stores:
+    default: []
+http:
+  routers:
+    r: {rule: "Host(`a`)", service: 's', entryPoints: [web]}

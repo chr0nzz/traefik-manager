@@ -80,6 +80,7 @@ from `manager.yml` and restart.
 | `RESTART_METHOD` | `proxy` | - | `proxy`, `socket`, or `poison-pill` |
 | `TRAEFIK_CONTAINER` | `traefik` | - | Container name for `proxy` and `socket` restart methods |
 | `DOCKER_HOST` | _(unset - uses `/var/run/docker.sock`)_ | - | Docker socket URL - set to `tcp://socket-proxy:2375` for proxy method |
+| `DOCKER_TLS_VERIFY` / `DOCKER_CERT_PATH` | _(unset)_ | - | TLS for a Docker API over TCP. [Details](#docker-tls) |
 | `SIGNAL_FILE_PATH` | `/signals/restart.sig` | - | Signal file path for `poison-pill` method |
 
 ### Monitoring
@@ -112,7 +113,7 @@ from `manager.yml` and restart.
 
 | Variable | Default | Precedence | Description |
 |---|---|---|---|
-| `SECRET_KEY` | _(auto-generated)_ | - | Flask session signing key |
+| `SECRET_KEY` | _(auto-generated)_ | - | Key for the session cookies |
 | `INACTIVITY_TIMEOUT_MINUTES` | `120` | - | Log out after this many minutes of inactivity |
 | `LOGIN_FAILURE_LIMIT` | `30 per minute;200 per hour` | - | Wrong passwords allowed across all addresses before login is paused. Empty or `off` disables |
 | `OTP_FAILURE_LIMIT` | `10 per minute;30 per hour` | - | Wrong 2FA codes allowed across all addresses before the code step is paused. Empty or `off` disables |
@@ -120,19 +121,17 @@ from `manager.yml` and restart.
 | `RESTART_TOTAL_LIMIT` | `10 per minute` | - | Traefik restarts allowed across all addresses, counted separately for the host and each agent. Same rules as `RESTART_LIMIT` |
 | `OTP_ENCRYPTION_KEY` | _(auto-generated)_ | - | Fernet key for every secret stored encrypted in `manager.yml` |
 | `PROXY_FIX_HOPS` | `1` | - | Number of trusted proxy hops in front of Traefik Manager for `X-Forwarded-For` |
-| `TRUSTED_PROXIES` | loopback, private and CGNAT ranges | - | Addresses allowed to set `X-Forwarded-For`, `-Proto` and `-Host`. `*` trusts every peer |
-| `WEB_CONCURRENCY` | `2` | - | Worker processes. Each costs about 50 MB. Raise for more fault isolation, not for speed |
-| `GUNICORN_THREADS` | `4` | - | Requests served at once per worker. Traefik Manager spends most of its time waiting on Traefik and on agents, so threads are what make pages load in parallel. `WEB_CONCURRENCY x GUNICORN_THREADS` is the total |
-| `GUNICORN_TIMEOUT` | `60` | - | Seconds before the supervisor restarts a worker that has stopped responding. A restart drops every request that worker is handling, so leave room above the 15 second agent timeout |
-| `GUNICORN_GRACEFUL_TIMEOUT` | `30` | - | Seconds a worker is given to finish in-flight requests when asked to stop |
-| `GUNICORN_KEEPALIVE` | `5` | - | Seconds an idle connection is held open |
-| `GUNICORN_WORKER_CONNECTIONS` | `200` | - | Connections a worker will accept before new ones wait in the kernel backlog |
-| `GUNICORN_LOG_LEVEL` | `info` | - | Gunicorn's own log level |
-| `GUNICORN_BIND` | `0.0.0.0:5000` | - | Address the server binds inside the container. Change the published port in your compose file instead |
+| `TRUSTED_PROXIES` | new installs: loopback and Docker networks (`172.16.0.0/12`). Upgraded installs: the v1 list | - | Addresses allowed to set `X-Forwarded-For`, `-Proto` and `-Host`. `*` trusts every peer |
+| `GUNICORN_GRACEFUL_TIMEOUT` | `30` | - | Seconds open requests get to finish when Traefik Manager stops, 5 to 300 |
+| `TM_BIND` | `0.0.0.0:5000` | - | Address Traefik Manager listens on inside the container (`host:port` or `unix:/path`). Only an old socket at that path is replaced, any other file stops the start. With `unix:/path`, connections count as coming from `127.0.0.1` for `TRUSTED_PROXIES`. Change the published port in your compose file instead. The name from version 1, `GUNICORN_BIND`, keeps working, `TM_BIND` wins when both are set |
 | `BASE_PATH` | _(none)_ | - | Serve Traefik Manager under a sub path, for example `/traefik-manager` |
-| `LOG_LEVEL` | `INFO` | - | Python log level: `DEBUG`, `INFO`, `WARNING`, `ERROR` |
+| `LOG_LEVEL` | `INFO` | - | Log level: `DEBUG`, `INFO`, `WARNING`, `ERROR` |
 | `PUID` | _(unset, runs as root)_ | - | Run the container as this user id instead of root. Everything you mount must be writable by it. [Details](#puid-pgid) |
 | `PGID` | same as `PUID` | - | Group id to run as when `PUID` is set |
+
+::: info Without effect in version 2
+`WEB_CONCURRENCY`, `GUNICORN_THREADS`, `GUNICORN_TIMEOUT`, `GUNICORN_KEEPALIVE`, `GUNICORN_WORKER_CONNECTIONS` and `GUNICORN_LOG_LEVEL` are ignored and can be removed. The log names the ones that are still set. `GUNICORN_BIND` (now `TM_BIND`) and `GUNICORN_GRACEFUL_TIMEOUT` still work. `GUNICORN_CMD_ARGS` from version 1 still counts for the [options that are used](docker.md#own-start-command), the log says that it can go.
+:::
 
 ---
 
@@ -241,7 +240,7 @@ Environment=ADMIN_PASSWORD=mysecretpassword
 :::
 
 ::: info
-When set, the in-UI password change and 2FA are bypassed. `flask reset-password` with `--prompt`, `--stdin` or `--password` exits with an error and writes nothing; with no password option it still writes a temporary password, which login then ignores. Remove the variable to switch back to `manager.yml`-managed passwords.
+When set, the in-UI password change and 2FA are bypassed. `traefik-manager reset-password` with `--prompt`, `--stdin` or `--password` exits with an error and writes nothing; with no password option it still writes a temporary password, which login then ignores. Remove the variable to switch back to `manager.yml`-managed passwords.
 :::
 
 ---
@@ -290,9 +289,9 @@ Leaving both `OIDC_ALLOWED_EMAILS` and `OIDC_ALLOWED_GROUPS` empty denies every 
 
 The callback URL sent to the provider, and sent again at the token exchange. Left unset, it is
 built from the request, which follows `X-Forwarded-Host` when the request came from a
-[trusted proxy](#trusted-proxies). The default trusted range is wide, so on a shared Docker
-network or a flat LAN another host can set that header and make the `redirect_uri` point at
-itself. Whether that is exploitable depends on how strictly your provider matches
+[trusted proxy](#trusted-proxies). On an upgraded install the default trusted range is wide, so on
+a shared Docker network or a flat LAN another host can set that header and make the `redirect_uri`
+point at itself. Whether that is exploitable depends on how strictly your provider matches
 `redirect_uri` against the one registered for the client, which is not something Traefik Manager
 can see.
 
@@ -484,7 +483,7 @@ Environment=BACKUP_KEEP_COUNT=30
 
 **Default:** `/app/config/manager.yml`
 
-Path to the Traefik Manager settings file. Its directory also holds the companion files - `agents.yml`, `templates.yml`, `notifications.yml`, `dashboard.yml`, `.secret_key` and `.otp_key`.
+Path to the Traefik Manager settings file. Its content is [JSON](manager-yml.md#format). Its directory also holds the [companion files](manager-yml.md#companion-files) and the keys `.secret_key` and `.otp_key`.
 
 :::tabs
 == Docker / Podman
@@ -587,13 +586,40 @@ environment:
 ```
 :::
 
+| Address | Connection |
+|---|---|
+| `tcp://host:2375` | HTTP. HTTPS when a TLS variable is set |
+| `http://host:2375` | HTTP, the TLS variables are ignored |
+| `https://host:2376` | HTTPS |
+| `unix:///path/docker.sock` | Socket |
+
+### `DOCKER_TLS_VERIFY` / `DOCKER_CERT_PATH` {#docker-tls}
+
+**Default:** _(unset)_
+
+TLS for a Docker API over TCP, as in the Docker tools. Agents read them from 2.0.0 on, see [Docker address](./agent.md#docker-address).
+
+| Variable | Effect |
+|---|---|
+| `DOCKER_TLS_VERIFY` | Any value turns on TLS and checks the server against `ca.pem` |
+| `DOCKER_CERT_PATH` | Folder with `ca.pem`, `cert.pem` and `key.pem`, default `~/.docker`. Set alone, TLS is used without checking the server |
+
+```yaml
+environment:
+  - DOCKER_HOST=tcp://docker.example.com:2376
+  - DOCKER_TLS_VERIFY=1
+  - DOCKER_CERT_PATH=/certs
+volumes:
+  - ./docker-certs:/certs:ro
+```
+
 ---
 
 ### `SIGNAL_FILE_PATH`
 
 **Default:** `/signals/restart.sig`
 
-Signal file path for the `poison-pill` restart method. Must be on a shared volume between TM and Traefik.
+Signal file path for the `poison-pill` restart method. Must be on a shared volume between TM and Traefik, and a regular file: a link or a pipe is refused.
 
 :::tabs
 == Docker / Podman
@@ -841,7 +867,7 @@ Environment=CROWDSEC_CA_CERT=/etc/traefik-manager/certs/ca.crt
 
 **Defaults:** `20` / `5` seconds
 
-How long to wait for the CrowdSec LAPI. Raise the read timeout if the CrowdSec tab reports the LAPI as unreachable on an instance that is simply busy. It is capped at 25 because the web worker is recycled at 30 - a higher value would be killed before it could return.
+How long to wait for the CrowdSec LAPI. Raise the read timeout if the CrowdSec tab reports the LAPI as unreachable on an instance that is simply busy. It is capped at 25.
 
 ```yaml
 environment:
@@ -873,7 +899,7 @@ Decisions are not limited. They are read through the LAPI's own streaming endpoi
 
 **Default:** _(auto-generated and persisted as `.secret_key` alongside `SETTINGS_PATH`)_
 
-Flask session signing key. Set this to keep sessions alive across container restarts without re-login.
+Key for the session cookies, at least 32 characters. Set this to keep sessions alive when the config folder is not kept.
 
 :::tabs
 == Docker / Podman
@@ -889,7 +915,7 @@ Environment=SECRET_KEY=your-random-32-byte-hex-string
 
 ::: tip Generating a key
 ```bash
-python3 -c "import secrets; print(secrets.token_hex(32))"
+openssl rand -hex 32
 ```
 :::
 
@@ -915,7 +941,7 @@ Environment=OTP_ENCRYPTION_KEY=your-32-byte-url-safe-base64-key
 
 ::: tip Generating a key
 ```bash
-python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+openssl rand -base64 32 | tr '+/' '-_'
 ```
 :::
 
@@ -957,22 +983,26 @@ Use a sub domain instead where you can. It needs no configuration on either side
 
 ### `TRUSTED_PROXIES`
 
-**Default:** `127.0.0.0/8,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7,fe80::/10,100.64.0.0/10`
+**Default:** depends on how the install started. Traefik Manager decides once, on its first start, and keeps the answer in `.trusted_proxies_default` next to `manager.yml`.
 
-Comma-separated addresses or networks allowed to set forwarding headers. A request from any other address has its `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host` ignored, so a client that reaches Traefik Manager directly cannot choose its own IP for the login rate limit or the audit log. The default covers Docker networks, a LAN, loopback and Tailscale. If your reverse proxy connects from a public address, add that address, or set `*` to trust every peer.
+| Install | Default | Covers |
+|---|---|---|
+| New (no `manager.yml` on first start) | `127.0.0.0/8,::1/128,172.16.0.0/12` | Loopback and the usual Docker networks |
+| Upgraded from v1 (`manager.yml` already there) | `127.0.0.0/8,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7,fe80::/10,100.64.0.0/10` | Same as v1: Docker networks, LAN, loopback and Tailscale |
+
+Comma-separated addresses or networks allowed to set forwarding headers. A request from any other address has its `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host` ignored, so a client that reaches Traefik Manager directly cannot choose its own IP for the login rate limit or the audit log. When set, `TRUSTED_PROXIES` replaces the default on every install. Set `*` to trust every peer. The first request with forwarding headers from an address that is not trusted is logged once: `Forwarding headers from <address> were ignored because it is not in TRUSTED_PROXIES`.
 
 The active list is shown in the startup log as `Trusted Proxies` and in the Client IP Diagnostic.
 
 Installs made with the [tm CLI](tm-cli.md#trusted-proxies) set this for you.
 
-The default is deliberately wide, because the usual install has Traefik in another container on
-the same Docker network and Traefik Manager has no way to know that address in advance. It does
-mean that on a shared Docker network or a flat LAN, any other host in those ranges can set its
-own client IP for the login rate limit and the audit log, and can set the host used to build the
-OIDC `redirect_uri`. Narrowing this to your proxy's actual address closes that, and is worth
-doing on a network you share with anything you do not control. Narrow it deliberately rather than
-by trial: if the value no longer covers your proxy, every request looks like it comes from the
-proxy, so all clients share one rate-limit bucket and one failed-login count.
+Set `TRUSTED_PROXIES` to your proxy's address, so only the proxy names the client address and the host used to build the OIDC `redirect_uri`. If the value does not cover your proxy, every request looks like it comes from the proxy, so all clients share one rate-limit bucket and one failed-login count.
+
+| To | Do |
+|---|---|
+| Narrow an upgraded install | Set `TRUSTED_PROXIES` to the proxy's address, for example `TRUSTED_PROXIES=192.168.1.10` |
+| Use a proxy outside the new-install default | Set `TRUSTED_PROXIES` to the proxy's address |
+| Switch an install to the other default | Stop Traefik Manager, put `narrow` or `v1` in `.trusted_proxies_default`, start it |
 
 See [`OIDC_REDIRECT_URI`](#oidc-redirect-uri) for pinning the OIDC callback URL independently.
 

@@ -1,0 +1,1 @@
+{"files": [{"name": "dynamic.yml", "content": "http:\n  routers:\n    whoami:\n      rule: Host(`whoami.example.com`)\n      entryPoints:\n      - websecure\n      service: whoami\n      tls:\n        certResolver: agentle\n  services:\n    whoami:\n      loadBalancer:\n        servers:\n        - url: http://10.0.0.2:80\n"}]}

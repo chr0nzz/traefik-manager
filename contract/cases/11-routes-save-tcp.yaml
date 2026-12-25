@@ -1,0 +1,134 @@
+env:
+  CONFIG_PATHS: "{{CONFIG}}/dynamic.yml,{{CONFIG}}/b.yml"
+cases:
+  - name: save-tcp-transport
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: pg
+      protocol: tcp
+      configFile: dynamic.yml
+      backendsJsonTcp: '{"servers": [{"host": "10.0.0.70", "port": "5432"}]}'
+      tcpRule: HostSNI(`pg.example.com`)
+      useTls: "true"
+      tcpBackendTls: "true"
+      tcpBackendServerName: pg.internal
+      tcpPeerCertSans: "pg.internal\nspiffe://cluster/pg"
+      tcpStMinVersion: VersionTLS12
+      tcpDialTimeout: 5s
+      tcpTerminationDelay: "-1"
+      tcpProxyProtocol: "2"
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: save-tcp-transport-edit-off
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: pg
+      protocol: tcp
+      configFile: dynamic.yml
+      isEdit: "true"
+      originalId: dynamic.yml::pg
+      originalName: pg
+      backendsJsonTcp: '{"servers": [{"host": "10.0.0.71", "port": "5432"}]}'
+      tlsPassthrough: "true"
+      tcpBackendTls: "false"
+      tcpProxyProtocol: ""
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: save-tcp-passthrough-with-backend-tls
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: pt
+      protocol: tcp
+      configFile: dynamic.yml
+      backendsJsonTcp: '{"servers": [{"host": "10.0.0.72", "port": "443"}]}'
+      tlsPassthrough: "true"
+      tcpBackendTls: "true"
+    status: 400
+  - name: save-tcp-bad-duration
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: bad
+      protocol: tcp
+      configFile: dynamic.yml
+      backendsJsonTcp: '{"servers": [{"host": "10.0.0.73", "port": "1"}]}'
+      tcpDialTimeout: "-1"
+    status: 400
+  - name: save-tcp-no-port
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: noport
+      protocol: tcp
+      configFile: dynamic.yml
+      targetIp: 10.0.0.74
+    status: 400
+  - name: save-tcp-move
+    method: POST
+    path: /save
+    as: apikey
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: pg
+      protocol: tcp
+      configFile: b.yml
+      isEdit: "true"
+      originalId: dynamic.yml::pg
+      originalName: pg
+      backendsJsonTcp: '{"servers": [{"host": "10.0.0.75", "port": "5432"}], "priority": "3"}'
+      tcpBackendTls: "true"
+    status: 200
+    files: [config/dynamic.yml, config/b.yml, config/manager.yml]
+  - name: save-udp
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: dns
+      protocol: udp
+      configFile: dynamic.yml
+      backendsJsonUdp: '{"servers": [{"host": "10.0.0.53", "port": 53}]}'
+      udpEntryPoint: dns
+    status: 200
+    files: [config/dynamic.yml]
+  - name: save-udp-edit
+    method: POST
+    path: /save
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: dns2
+      protocol: udp
+      configFile: dynamic.yml
+      isEdit: "true"
+      originalId: dynamic.yml::dns
+      originalName: dns
+      backendsJsonUdp: '{"servers": [{"host": "10.0.0.54", "port": 53}]}'
+    status: 200
+    files: [config/dynamic.yml]
+  - name: save-tcp-anon
+    method: POST
+    path: /save
+    as: anon
+    headers:
+      X-Requested-With: fetch
+    form:
+      serviceName: pg3
+      protocol: tcp
+      backendsJsonTcp: '{"servers": [{"host": "a", "port": "1"}]}'
+    status: 403

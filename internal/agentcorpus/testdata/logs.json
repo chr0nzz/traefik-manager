@@ -1,0 +1,417 @@
+{
+ "a folder": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/logs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "lines": []
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "a link": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/logs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "lines": [
+      "a",
+      "b"
+     ]
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "bad numbers": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/logs?lines=0",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_lines",
+     "error": "Invalid lines parameter",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/logs?lines=-1",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_lines",
+     "error": "Invalid lines parameter",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/logs?lines=x",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_lines",
+     "error": "Invalid lines parameter",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/logs?lines=",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_lines",
+     "error": "Invalid lines parameter",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/logs?lines=1.5",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_lines",
+     "error": "Invalid lines parameter",
+     "ok": false
+    }
+   },
+   {
+    "do": "GET /api/traefik/logs?lines=99999999999999999999",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_lines",
+     "error": "Invalid lines parameter",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "empty": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/logs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "lines": []
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "missing": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/logs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "access_log_not_found",
+     "error": "Access log not found at <D>/logs/access.log",
+     "lines": [],
+     "params": {
+      "path": "<D>/logs/access.log"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "more than one block": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/logs?lines=3000",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "<324011 bytes, sha256 28e24041ce62aaef22af967c>"
+   },
+   {
+    "do": "GET /api/traefik/logs?lines=5",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "lines": [
+      "10.0.0.1 - - [03/Feb/2025:04:05:06 +0000] \"GET /3995 HTTP/2.0\" 200 12 \"-\" \"-\" 3995 \"web@file\" 1ms",
+      "10.0.0.1 - - [03/Feb/2025:04:05:06 +0000] \"GET /3996 HTTP/2.0\" 200 12 \"-\" \"-\" 3996 \"web@file\" 1ms",
+      "10.0.0.1 - - [03/Feb/2025:04:05:06 +0000] \"GET /3997 HTTP/2.0\" 200 12 \"-\" \"-\" 3997 \"web@file\" 1ms",
+      "10.0.0.1 - - [03/Feb/2025:04:05:06 +0000] \"GET /3998 HTTP/2.0\" 200 12 \"-\" \"-\" 3998 \"web@file\" 1ms",
+      "10.0.0.1 - - [03/Feb/2025:04:05:06 +0000] \"GET /3999 HTTP/2.0\" 200 12 \"-\" \"-\" 3999 \"web@file\" 1ms"
+     ]
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "not set": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/logs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "access_log_missing",
+     "error": "ACCESS_LOG_PATH not configured",
+     "lines": []
+    }
+   },
+   {
+    "do": "GET /api/traefik/logs?lines=x",
+    "status": 400,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "invalid_lines",
+     "error": "Invalid lines parameter",
+     "ok": false
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "number of lines": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/logs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "<10611 bytes, sha256 047cdf6f62e0d10a420ec28e>"
+   },
+   {
+    "do": "GET /api/traefik/logs?lines=1",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "lines": [
+      "10.0.0.1 - - [03/Feb/2025:04:05:06 +0000] \"GET /249 HTTP/2.0\" 200 12 \"-\" \"-\" 249 \"web@file\" 1ms"
+     ]
+    }
+   },
+   {
+    "do": "GET /api/traefik/logs?lines=3",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "lines": [
+      "10.0.0.1 - - [03/Feb/2025:04:05:06 +0000] \"GET /247 HTTP/2.0\" 200 12 \"-\" \"-\" 247 \"web@file\" 1ms",
+      "10.0.0.1 - - [03/Feb/2025:04:05:06 +0000] \"GET /248 HTTP/2.0\" 200 12 \"-\" \"-\" 248 \"web@file\" 1ms",
+      "10.0.0.1 - - [03/Feb/2025:04:05:06 +0000] \"GET /249 HTTP/2.0\" 200 12 \"-\" \"-\" 249 \"web@file\" 1ms"
+     ]
+    }
+   },
+   {
+    "do": "GET /api/traefik/logs?lines=250",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "<26291 bytes, sha256 8f79dbd430b21655efd2a8dd>"
+   },
+   {
+    "do": "GET /api/traefik/logs?lines=999",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "<26291 bytes, sha256 8f79dbd430b21655efd2a8dd>"
+   },
+   {
+    "do": "GET /api/traefik/logs?lines=+5",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "lines": [
+      "10.0.0.1 - - [03/Feb/2025:04:05:06 +0000] \"GET /245 HTTP/2.0\" 200 12 \"-\" \"-\" 245 \"web@file\" 1ms",
+      "10.0.0.1 - - [03/Feb/2025:04:05:06 +0000] \"GET /246 HTTP/2.0\" 200 12 \"-\" \"-\" 246 \"web@file\" 1ms",
+      "10.0.0.1 - - [03/Feb/2025:04:05:06 +0000] \"GET /247 HTTP/2.0\" 200 12 \"-\" \"-\" 247 \"web@file\" 1ms",
+      "10.0.0.1 - - [03/Feb/2025:04:05:06 +0000] \"GET /248 HTTP/2.0\" 200 12 \"-\" \"-\" 248 \"web@file\" 1ms",
+      "10.0.0.1 - - [03/Feb/2025:04:05:06 +0000] \"GET /249 HTTP/2.0\" 200 12 \"-\" \"-\" 249 \"web@file\" 1ms"
+     ]
+    }
+   },
+   {
+    "do": "GET /api/traefik/logs?lines=%205%20",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "lines": [
+      "10.0.0.1 - - [03/Feb/2025:04:05:06 +0000] \"GET /245 HTTP/2.0\" 200 12 \"-\" \"-\" 245 \"web@file\" 1ms",
+      "10.0.0.1 - - [03/Feb/2025:04:05:06 +0000] \"GET /246 HTTP/2.0\" 200 12 \"-\" \"-\" 246 \"web@file\" 1ms",
+      "10.0.0.1 - - [03/Feb/2025:04:05:06 +0000] \"GET /247 HTTP/2.0\" 200 12 \"-\" \"-\" 247 \"web@file\" 1ms",
+      "10.0.0.1 - - [03/Feb/2025:04:05:06 +0000] \"GET /248 HTTP/2.0\" 200 12 \"-\" \"-\" 248 \"web@file\" 1ms",
+      "10.0.0.1 - - [03/Feb/2025:04:05:06 +0000] \"GET /249 HTTP/2.0\" 200 12 \"-\" \"-\" 249 \"web@file\" 1ms"
+     ]
+    }
+   },
+   {
+    "do": "GET /api/traefik/logs?lines=2&lines=4",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "lines": [
+      "10.0.0.1 - - [03/Feb/2025:04:05:06 +0000] \"GET /248 HTTP/2.0\" 200 12 \"-\" \"-\" 248 \"web@file\" 1ms",
+      "10.0.0.1 - - [03/Feb/2025:04:05:06 +0000] \"GET /249 HTTP/2.0\" 200 12 \"-\" \"-\" 249 \"web@file\" 1ms"
+     ]
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "odd lines": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/logs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "lines": [
+      "spaces around",
+      "last is not ended",
+      "�� broken �(",
+      "{\"json\":\"<b>&\u2028\"}",
+      "\u0000nul",
+      "end"
+     ]
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "one long line": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/logs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "<200022 bytes, sha256 950110b81bf295db50b63af7>"
+   },
+   {
+    "do": "GET /api/traefik/logs?lines=1",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "lines": [
+      "short"
+     ]
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "over the highest number": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/logs?lines=60000",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "<200011 bytes, sha256 6980ba0e1d0760afc495d4e8>"
+   },
+   {
+    "do": "GET /api/traefik/logs?lines=50000",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "text": "<200011 bytes, sha256 6980ba0e1d0760afc495d4e8>"
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ },
+ "unreadable": {
+  "steps": [
+   {
+    "do": "GET /api/traefik/logs",
+    "status": 200,
+    "header": {
+     "Content-Type": "application/json"
+    },
+    "json": {
+     "code": "access_log_not_found",
+     "error": "Access log not found at <D>/logs/access.log",
+     "lines": [],
+     "params": {
+      "path": "<D>/logs/access.log"
+     }
+    }
+   }
+  ],
+  "files": {
+   "backups": "folder 0755"
+  }
+ }
+}

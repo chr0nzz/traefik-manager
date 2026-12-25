@@ -1,0 +1,27 @@
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine3.25@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS build
+
+WORKDIR /src
+COPY go.mod go.sum ./
+COPY third_party ./third_party
+RUN go mod download && go mod verify
+
+COPY cmd/tma ./cmd/tma
+COPY internal ./internal
+ARG TARGETARCH
+RUN CGO_ENABLED=0 GOOS=linux GOARCH="$TARGETARCH" go build -mod=readonly -trimpath -ldflags="-s -w" -o /tma ./cmd/tma
+
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+
+RUN apk add --no-cache git ca-certificates curl tzdata su-exec \
+    && mkdir -p /app/config /app/backups
+
+COPY --from=build /tma /usr/local/bin/tma
+COPY --chmod=755 scripts/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+
+EXPOSE 8090
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD curl -fsS --noproxy '*' -o /dev/null "http://localhost:${TMA_PORT:-8090}/health" || exit 1
+
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
+CMD ["tma"]
