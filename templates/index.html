@@ -258,20 +258,6 @@
 
 
 
-<div id="staticSetupBanner" style="display:none">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2">
-        <div class="flex items-center gap-3 rounded-lg px-4 py-2.5" style="background:rgba(9,105,218,0.08);border:1px solid rgba(9,105,218,0.25)">
-            <i class="ph-bold ph-info text-sm shrink-0" style="color:var(--blue)"></i>
-            <p class="text-xs flex-1" style="color:var(--text)">
-                {{ _('%(new_in_v1)s Static Config Editor lets you manage your Traefik static config from the UI. %(set_it_up)s', new_in_v1=tag('strong', _('New in v1:')), set_it_up=tag('a', _('Set it up →'), href='https://traefik-manager.xyzlab.dev/static', target='_blank', style_='color:var(--blue);text-decoration:underline;margin-inline-start:4px')) }}
-            </p>
-            <button onclick="document.getElementById('staticSetupBanner').style.display='none';localStorage.setItem('tm-static-setup-v1','1')" class="shrink-0" style="color:var(--muted);line-height:1" aria-label="{{ pgettext('label', 'Dismiss') }}">
-                <i class="ph-bold ph-x text-sm"></i>
-            </button>
-        </div>
-    </div>
-</div>
-
 <div class="side-nav-backdrop" id="sideNavBackdrop" onclick="closeSideNavDrawer()"></div>
 <aside id="sideNav">
     <div class="side-nav-app" id="sideNavApp">
@@ -328,6 +314,18 @@
 <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
 
     <div id="storageBanner" style="display:none;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.35);border-radius:10px;padding:12px 16px;margin-bottom:16px"></div>
+
+    <div id="staticSetupBanner" style="display:none;margin-bottom:16px">
+        <div class="flex items-center gap-3 rounded-lg px-4 py-2.5" style="background:rgba(9,105,218,0.08);border:1px solid rgba(9,105,218,0.25)">
+            <i class="ph-bold ph-info text-sm shrink-0" style="color:var(--blue)"></i>
+            <p class="text-xs flex-1" style="color:var(--text)">
+                {{ _('%(new_in_v1)s Static Config Editor lets you manage your Traefik static config from the UI. %(set_it_up)s', new_in_v1=tag('strong', _('New in v1:')), set_it_up=tag('a', _('Set it up →'), href='https://traefik-manager.xyzlab.dev/static', target='_blank', style_='color:var(--blue);text-decoration:underline;margin-inline-start:4px')) }}
+            </p>
+            <button onclick="document.getElementById('staticSetupBanner').style.display='none';localStorage.setItem('tm-static-setup-v1','1')" class="shrink-0" style="color:var(--muted);line-height:1" aria-label="{{ pgettext('label', 'Dismiss') }}">
+                <i class="ph-bold ph-x text-sm"></i>
+            </button>
+        </div>
+    </div>
 
     {% include 'sections/stats.html' %}
 

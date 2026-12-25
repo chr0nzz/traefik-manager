@@ -52,7 +52,7 @@ save('pool', '10.0.0.1:80', 'b.yml')
 out['created_in_b'] = svcs(b)
 out['created_in_a'] = svcs(a)
 
-r2 = save('pool', '10.0.0.9:80', '')
+r2 = save('pool', '10.0.0.9:80', '', original='pool')
 out['edit_status'] = r2.status_code
 out['a_after_edit'] = svcs(a)
 out['b_after_edit'] = svcs(b)

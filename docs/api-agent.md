@@ -18,7 +18,7 @@ TM handles authentication automatically when proxying calls through `/api/agents
 
 ## Rate limiting
 
-`/api/` requests are rate-limited per IP using `TMA_RATE_LIMIT` (default: 300 requests/minute), and return `429 Too Many Requests` when exceeded. Set `TMA_RATE_LIMIT=0` to disable. The default is generous because TM makes many API calls per tab switch; lower it only if you need stricter access control.
+`/api/` requests with a valid key are rate-limited per IP using `TMA_RATE_LIMIT` (default: 300 requests/minute), and return `429 Too Many Requests` when exceeded. Requests with a wrong or missing key are counted on their own (300 per minute at most) and never use up the limit of a valid key, unless `TMA_API_KEY` has fewer than 20 characters. Set `TMA_RATE_LIMIT=0` to disable. The default is generous because TM makes many API calls per tab switch; lower it only if you need stricter access control.
 
 ## Endpoints
 
@@ -59,10 +59,10 @@ TM handles authentication automatically when proxying calls through `/api/agents
 | POST | `/api/backup/git/test` | Test git connectivity. Refuses link-local targets and does not follow redirects |
 | GET | `/api/backup/git/commits` | Last 50 commits |
 | GET | `/api/backup/git/commit/<sha>/diff` | Per-file diff for a commit |
-| POST | `/api/backup/git/restore/<sha>` | Restore configs from a git commit |
+| POST | `/api/backup/git/restore/<sha>` | Restore configs from a git commit. Certificate stores, the key file of the agent and links in the commit are left out and named in `skipped` |
 | DELETE | `/api/backup/git/repo` | Reset (delete) local git repo clone |
 | GET | `/api/routes/<id>/raw` | Raw YAML for a single route: router, service, and the `serversTransports`, middlewares and TLS options it references, plus `origins` naming the file each one lives in and `fingerprints` to send back on save - `id` is the route name or `configFile::routeName` |
-| POST | `/api/routes/<id>/raw` | Save raw YAML for a route - body: `{"content": "<yaml>", "applyShared": false, "fingerprints": {}}`. A changed definition that lives in another file answers `409` with `needsConfirm` and `sharedChanges`; repeat with `applyShared: true` to write it to the file that owns it |
+| POST | `/api/routes/<id>/raw` | Save raw YAML for a route in one of the files `/api/configs` lists, else `400` - body: `{"content": "<yaml>", "applyShared": false, "fingerprints": {}}`. A changed definition that lives in another file answers `409` with `needsConfirm` and `sharedChanges`; repeat with `applyShared: true` to write it to the file that owns it |
 | GET | `/api/keys` | List API keys |
 | POST | `/api/keys` | Create an API key - body: `{"name": "..."}` |
 | DELETE | `/api/keys/<id>` | Delete an API key |
@@ -106,11 +106,13 @@ Response (no auth required):
 |---|---|
 | 400 | Bad request (invalid body or filename, `RESTART_METHOD` not configured). Config files must end in `.yml` or `.yaml` |
 | 401 | Missing or invalid API key |
+| 403 | An extra API key tried to create or delete keys (`main_key_required`). Only the main key can |
 | 404 | Endpoint not available: the static config and CrowdSec endpoints when their path or LAPI is unset. Plugins, certs and logs instead answer `200` with an `error` field and an empty list |
 | 413 | Request body larger than `TMA_MAX_BODY_MB` |
 | 429 | Rate limit exceeded |
 | 500 | Internal error |
 | 502 | Cannot reach Traefik or the CrowdSec LAPI |
+| 503 | The agent cannot read its API key file (`keys_unreadable`). The main key still works |
 
 All errors return `{"error": "message", "ok": false}`. Most also carry a stable `code` and, when the message has variable parts, a `params` object:
 
@@ -146,7 +148,11 @@ If the agent cannot reach its Traefik API, or Traefik answers with a non-`200` s
 
 ## API keys
 
-The agent supports multiple named API keys, stored in `<BACKUP_DIR>/api_keys.json`. Only a SHA-256 hash of each key is stored - the raw key is shown once at creation and cannot be recovered. The primary `TMA_API_KEY` from the environment always works regardless of the key store. Create, list and delete additional keys via `/api/keys`, which is useful when several TM instances connect to the same agent. Through the TM proxy these endpoints need a browser session, not a TM API key.
+The agent supports multiple named API keys, stored in `<BACKUP_DIR>/api_keys.json`. Only a SHA-256 hash of each key is stored - the raw key is shown once at creation and cannot be recovered. The main key (`TMA_API_KEY`) always works regardless of the key store. Create, list and delete additional keys via `/api/keys`, which is useful when several TM instances connect to the same agent. Only the main key creates and deletes keys; extra keys can do everything else. To replace a lost main key see [API keys](agent.md#api-keys).
+
+If the key file cannot be read, only the main key works, `/api/keys` answers `503` and the file is left as it is. The reason is in the agent log. Extra keys work again a few seconds after the file can be read, without a restart.
+
+Through the TM proxy these endpoints need a browser session, not a TM API key.
 
 ## Proxying through TM
 

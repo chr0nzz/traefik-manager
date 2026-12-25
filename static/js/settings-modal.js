@@ -315,8 +315,9 @@ async function gitRestoreCommit(sha, shaShort) {
         const data = await res.json();
         if (data.ok) {
             showToast(t('Restored successfully'), 'success');
+            if (data.warning) showToast(data.warning, 'warning');
             closeSettingsModal();
-            setTimeout(() => location.reload(), 1500);
+            setTimeout(() => location.reload(), data.warning ? 5000 : 1500);
         } else {
             showToast(t('Restore failed: {error}', { error: data.error || data.message || t('the server did not say why') }), 'error');
         }
@@ -2173,7 +2174,8 @@ async function otpToggleFlow() {
         return;
     }
     try {
-        const res  = await fetch('/api/auth/otp/setup', { method: 'POST', headers: _csrfHeaders() });
+        const res  = await tmConfirmedFetch('/api/auth/otp/setup', { method: 'POST', headers: _csrfHeaders() });
+        if (!res) return;
         if (!res.ok) { showToast(await _errText(res, t('Failed to start 2FA setup')), 'error'); return; }
         const data = await res.json();
         if (data.error) { showToast(data.error, 'error'); return; }

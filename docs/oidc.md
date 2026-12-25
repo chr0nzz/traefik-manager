@@ -123,7 +123,7 @@ In Authentik: create an OAuth2/OpenID Provider and a corresponding Application. 
 
 Both filters are optional and independent:
 
-- **Allowed Emails** - if set, the user's `email` claim must be in this list, and the provider must not report it as unverified. A provider that omits `email_verified` is accepted. Useful for allowing specific people from a shared provider (e.g. a Google Workspace domain).
+- **Allowed Emails** - if set, the user's `email` claim must be in this list, and the provider must send `email_verified: true` in the same answer as that address. Useful for allowing specific people from a shared provider (e.g. a Google Workspace domain).
 - **Allowed Groups** - if set, at least one of the user's groups must match. Useful for restricting by Keycloak or Authentik role.
 
 If both are set, **both** conditions must pass.
@@ -142,7 +142,7 @@ If you use OIDC to log in to the web UI, generate an API key via **Settings → 
 
 ## Rate limiting
 
-`/auth/oidc/login` is rate-limited to **10 requests per minute per IP**.
+`/auth/oidc/login` is rate-limited to **10 requests per minute per IP**, `/auth/oidc/callback` to **30**.
 
 ---
 
@@ -150,6 +150,7 @@ If you use OIDC to log in to the web UI, generate an API key via **Settings → 
 
 - The OIDC client secret is **encrypted at rest** using Fernet symmetric encryption (the same key used for TOTP secrets).
 - The authorization request uses **PKCE** (`S256`).
+- Creating keys and changing sign-in settings needs a new sign-in at the provider (**Sign in again**), finished within 10 minutes. It counts for 5 minutes. When the provider sends `auth_time`, it must not be older than that request. Providers that do not send it are trusted to have asked, and the log says so.
 - The `state` parameter is validated on callback to prevent CSRF attacks.
 - A `nonce` is sent in the authorization request and checked against the id_token on return.
 - Token exchange and userinfo fetch happen server-side - no tokens are exposed to the browser.

@@ -115,6 +115,10 @@ def _parse(path, raw):
     return data
 
 
+def check(path, raw):
+    _parse(path, raw)
+
+
 def load(path):
     return _parse(path, snapshot(path))
 
