@@ -4679,7 +4679,7 @@ def list_backups():
     for f in os.listdir(BACKUP_DIR):
         if f.endswith('.bak'):
             path = os.path.join(BACKUP_DIR, f)
-            st   = os.stat(path)
+            st   = os.lstat(path)
             m    = _name_re.match(f)
             orig   = m.group(1) if m else ''
             ts_str = m.group(2) if m else ''
@@ -4707,11 +4707,7 @@ def _validated_backup_path(filename: str) -> str:
     if not _BACKUP_RE.match(filename):
         logger.warning(f"Invalid backup filename rejected: {filename!r}")
         abort(400)
-    path = os.path.realpath(os.path.join(BACKUP_DIR, filename))
-    if not path.startswith(os.path.realpath(BACKUP_DIR)):
-        logger.warning(f"Path traversal attempt blocked: {filename!r}")
-        abort(400)
-    return path
+    return os.path.join(BACKUP_DIR, filename)
 
 
 def _git_req_agent():
@@ -4869,6 +4865,18 @@ def _write_restored(path, content):
             os.unlink(tmp)
 
 
+def _left_out_text(names):
+    return _i18n.lazy_gettext("Cannot write to '%(config_file)s'", config_file=', '.join(names))
+
+
+def _git_restored(names):
+    if not names:
+        return jsonify({'ok': True})
+    text = _left_out_text(names)
+    add_notification('warning', text, category='backup')
+    return jsonify({'ok': True, 'skipped': names, 'warning': _i18n.shown(text)})
+
+
 @app.route('/api/backup/git/restore/<sha>', methods=['POST'])
 @csrf_protect
 @login_required
@@ -4884,7 +4892,7 @@ def api_git_backup_restore(sha):
         return jsonify({'error': gettext('Git repo not initialized')}), 400
     try:
         if agent:
-            out, _, rc = _git_run(['ls-tree', '-r', '--name-only', sha, 'dynamic/'], cwd=repo_dir)
+            out, _, rc = _git_run(['ls-tree', '-r', sha, 'dynamic/'], cwd=repo_dir)
             if rc != 0:
                 return jsonify({'error': gettext('Commit not found')}), 404
             restored, refused = 0, None
@@ -4894,15 +4902,19 @@ def api_git_backup_restore(sha):
                 if e.response is None or e.response.status_code != 404:
                     raise
                 only = ''
-            for fpath in out.splitlines():
-                fpath = fpath.strip()
+            plain    = _git._git_plain_files(out)
+            left_out = [os.path.basename(line.split('\t', 1)[1].strip()) for line in out.splitlines()
+                        if '\t' in line and line.split('\t', 1)[1].strip() not in plain]
+            for fpath in plain:
                 if not fpath or (only and os.path.basename(fpath) != only):
+                    left_out.append(os.path.basename(fpath))
                     continue
                 content, _, src = _git_run(['show', f'{sha}:{fpath}'], cwd=repo_dir)
                 if src == 0:
                     resp = _agent_request(agent, 'POST', '/api/configs', json={'name': os.path.basename(fpath), 'content': content})
-                    if _agen.refused_other_file(resp):
+                    if _agen.refused_other_file(resp) or _agen.refused_file_name(resp):
                         refused = resp
+                        left_out.append(os.path.basename(fpath))
                         continue
                     resp.raise_for_status()
                     restored += 1
@@ -4914,30 +4926,39 @@ def api_git_backup_restore(sha):
                                                             'Restored %(agent)s from git commit %(sha)s (%(num)d files)',
                                                             restored, agent=agent['name'], sha=sha[:8]),
                              category='backup')
-            return jsonify({'ok': True})
-        for p in env.CONFIG_PATHS:
-            create_backup(p)
-        sp = _get_static_config_path()
-        if sp:
-            create_backup(sp)
+            return _git_restored(sorted(left_out))
+        targets, left_out = [], []
+        sp      = _get_static_config_path()
+        for p in env.CONFIG_PATHS + ([sp] if sp else []):
+            if _cfg.restorable(p, _settings.get_acme_json_paths()):
+                targets.append(p)
+                create_backup(p)
+            else:
+                logger.warning(f"Git restore leaves out {os.path.basename(p)}: it is a certificate store or a file of Traefik Manager")
         keys  = _back.config_keys()
         bases = [os.path.basename(p) for p in env.CONFIG_PATHS]
+        wanted = []
         for p in env.CONFIG_PATHS:
             base       = os.path.basename(p)
             candidates = [f'dynamic/{keys[p]}']
             if keys[p] == base and bases.count(base) == 1:
                 candidates.append(base)
-            content = _git_show_first(repo_dir, sha, candidates)
+            wanted.append((p, candidates))
+        if sp:
+            base = os.path.basename(sp)
+            wanted.append((sp, [f'static/{base}', base]))
+        for p, candidates in wanted:
+            content = _git_show_first(repo_dir, sha, candidates) if p in targets else None
             if content:
                 _write_restored(p, content)
-        if sp:
-            base    = os.path.basename(sp)
-            content = _git_show_first(repo_dir, sha, [f'static/{base}', base])
-            if content:
-                _write_restored(sp, content)
+            elif _git._git_holds(repo_dir, sha, candidates):
+                left_out.append(os.path.basename(p))
+        if not targets:
+            return jsonify({'error': _i18n.shown(_left_out_text(left_out)) if left_out else gettext('Invalid config file'),
+                            'skipped': sorted(left_out)}), 400
         add_notification('warning', _i18n.lazy_gettext('Restored from git commit %(sha)s', sha=sha[:8]),
                          category='backup')
-        return jsonify({'ok': True})
+        return _git_restored(sorted(left_out))
     except Exception as e:
         logger.exception("Git restore error")
         add_notification('error', _i18n.lazy_gettext('Git restore failed: %(error)s', error=_error_param(e)),
@@ -5430,7 +5451,7 @@ def api_backups():
 def api_restore(filename):
     try:
         path = _validated_backup_path(filename)
-        if not os.path.exists(path):
+        if os.path.islink(path) or not os.path.isfile(path):
             return jsonify({'error': gettext('Backup not found')}), 404
         stamped = re.match(r'^(.+)\.\d{8}_\d{6}\.bak$', filename)
         orig = stamped.group(1) if stamped else ''
@@ -5458,12 +5479,16 @@ def api_restore(filename):
             state = _host_cert_manage_state()
             if not state['available']:
                 return jsonify({'error': state['reason'] or gettext('acme.json cannot be written here')}), 403
+            with open(path, 'rb') as fh:
+                body = fh.read()
+            try:
+                _acme.check(acme_target, body)
+            except _acme.AcmeStoreError as e:
+                return jsonify({'error': e.shown()}), 400
             taken, wait = _restart_take('host')
             if wait:
                 return _restart_refused(wait)
             try:
-                with open(path, 'rb') as fh:
-                    body = fh.read()
                 with _acme.store_lock():
                     current = _acme.snapshot(acme_target)
                     _acme.backup(acme_target, current, acme_key)
@@ -5480,10 +5505,14 @@ def api_restore(filename):
             return jsonify({'success': True, 'restarted': ok, 'restart_error': '' if ok else err})
         if target_path is None:
             return jsonify({'error': gettext('No config file matches %(filename)s', filename=repr(filename))}), 400
+        real = os.path.realpath(target_path)
+        if not _cfg.restorable(real, _settings.get_acme_json_paths()) or (os.path.islink(target_path) and not os.path.isfile(real)):
+            logger.warning(f"Not restoring {filename}: {target_path} is a certificate store, a file of Traefik Manager or a link without a file")
+            return jsonify({'error': gettext('Invalid config file')}), 400
         with open(path, 'rb') as fh:
             restored = fh.read()
         create_backup(target_path)
-        with open(target_path, 'wb') as fh:
+        with open(real, 'wb', opener=lambda p, flags: os.open(p, flags | os.O_NOFOLLOW, 0o666)) as fh:
             fh.write(restored)
         logger.info(f"Restored: {filename} → {target_path}")
         add_notification('warning', _i18n.lazy_gettext('Backup restored: %(file)s', file=filename), category='backup')
@@ -5544,7 +5573,7 @@ def api_backup_static_create_alias():
 def api_backup_delete(filename):
     try:
         path = _validated_backup_path(filename)
-        if os.path.exists(path):
+        if os.path.lexists(path):
             os.remove(path)
         add_notification('warning', _i18n.lazy_gettext('Backup deleted: %(file)s', file=filename), category='backup')
         return jsonify({'success': True})

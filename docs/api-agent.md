@@ -59,10 +59,10 @@ TM handles authentication automatically when proxying calls through `/api/agents
 | POST | `/api/backup/git/test` | Test git connectivity. Refuses link-local targets and does not follow redirects |
 | GET | `/api/backup/git/commits` | Last 50 commits |
 | GET | `/api/backup/git/commit/<sha>/diff` | Per-file diff for a commit |
-| POST | `/api/backup/git/restore/<sha>` | Restore configs from a git commit |
+| POST | `/api/backup/git/restore/<sha>` | Restore configs from a git commit. Certificate stores, the key file of the agent and links in the commit are left out and named in `skipped` |
 | DELETE | `/api/backup/git/repo` | Reset (delete) local git repo clone |
 | GET | `/api/routes/<id>/raw` | Raw YAML for a single route: router, service, and the `serversTransports`, middlewares and TLS options it references, plus `origins` naming the file each one lives in and `fingerprints` to send back on save - `id` is the route name or `configFile::routeName` |
-| POST | `/api/routes/<id>/raw` | Save raw YAML for a route - body: `{"content": "<yaml>", "applyShared": false, "fingerprints": {}}`. A changed definition that lives in another file answers `409` with `needsConfirm` and `sharedChanges`; repeat with `applyShared: true` to write it to the file that owns it |
+| POST | `/api/routes/<id>/raw` | Save raw YAML for a route in one of the files `/api/configs` lists, else `400` - body: `{"content": "<yaml>", "applyShared": false, "fingerprints": {}}`. A changed definition that lives in another file answers `409` with `needsConfirm` and `sharedChanges`; repeat with `applyShared: true` to write it to the file that owns it |
 | GET | `/api/keys` | List API keys |
 | POST | `/api/keys` | Create an API key - body: `{"name": "..."}` |
 | DELETE | `/api/keys/<id>` | Delete an API key |

@@ -225,6 +225,12 @@ def _inside(real: str, base: str) -> bool:
     return real == base or real.startswith(base.rstrip(os.sep) + os.sep)
 
 
+def _is_code(real: str) -> bool:
+    app_dir = os.path.realpath(_APP_DIR)
+    return (real == app_dir or any(_inside(real, os.path.join(app_dir, d)) for d in _CODE_DIRS)
+            or (os.path.dirname(real) == app_dir and real.endswith('.py')))
+
+
 def _settings_part_problem(kind: str, part: str) -> str:
     real = os.path.realpath(part)
     for base in _KERNEL_DIRS:
@@ -237,9 +243,7 @@ def _settings_part_problem(kind: str, part: str) -> str:
             or (os.path.dirname(real) == config_dir and os.path.basename(real).startswith('.'))):
         return i18n.Message(f"{part} is one of Traefik Manager's own files",
                             lambda: gettext("%(path)s is one of Traefik Manager's own files", path=part))
-    app_dir = os.path.realpath(_APP_DIR)
-    if (real == app_dir or any(_inside(real, os.path.join(app_dir, d)) for d in _CODE_DIRS)
-            or (os.path.dirname(real) == app_dir and real.endswith('.py'))):
+    if _is_code(real):
         return i18n.Message(f"{part} is part of Traefik Manager's code",
                             lambda: gettext("%(path)s is part of Traefik Manager's code", path=part))
     if kind == 'static':
@@ -276,6 +280,12 @@ def is_safe_path(path: str) -> bool:
         return os.path.realpath(path).startswith(os.path.realpath(env.ACTIVE_CONFIG_DIR) + os.sep)
     except Exception:
         return False
+
+
+def restorable(path: str, stores=()) -> bool:
+    real = os.path.realpath(path)
+    return bool(path) and not env.is_own_state(real) and not _is_code(real) \
+        and real not in {os.path.realpath(s) for s in stores if s}
 
 
 def resolve_config_path(s: str) -> str:
