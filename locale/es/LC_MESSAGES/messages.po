@@ -690,6 +690,10 @@ msgid "7 days"
 msgstr "7 días"
 
 #, python-format
+msgid "A TLS profile named %(name)s already exists"
+msgstr "Ya existe un perfil TLS llamado %(name)s"
+
+#, python-format
 msgid ""
 "A backend host is required for %(protocol)s routes. Send targetIp (repeated "
 "per protocol, index %(index)s) or %(field)s."
@@ -734,6 +738,10 @@ msgid ""
 msgstr ""
 "Una clave de API de bouncer lee {v1_decisions} y nada más. {ATK_MACHINE_NOTE}"
 
+#, python-format
+msgid "A certificate resolver named %(name)s already exists"
+msgstr "Ya existe un resolver de certificados llamado %(name)s"
+
 msgid ""
 "A convenience list for the route form's host dropdown. It does not change "
 "your Traefik config, your TLS, or your routing - domains found in existing "
@@ -770,6 +778,10 @@ msgid "A label for the device this key belongs to."
 msgstr "Una etiqueta para el dispositivo al que pertenece esta clave."
 
 #, python-format
+msgid "A middleware named %(name)s already exists"
+msgstr "Ya existe un middleware llamado %(name)s"
+
+#, python-format
 msgid ""
 "A middleware named '%(name)s' already exists and wasn't created by the route "
 "presets. Rename or remove it first, then re-save."
@@ -787,6 +799,14 @@ msgid ""
 msgstr ""
 "Un token de acceso personal con permiso de escritura en ese repositorio. Se "
 "guarda cifrado y no se vuelve a mostrar tras la configuración."
+
+#, python-format
+msgid "A plugin named %(name)s already exists"
+msgstr "Ya existe un plugin llamado %(name)s"
+
+#, python-format
+msgid "A provider named %(name)s already exists"
+msgstr "Ya existe un proveedor llamado %(name)s"
 
 #. Used in the browser
 msgid ""
@@ -1635,6 +1655,10 @@ msgid ""
 msgstr ""
 "Un agente se ejecuta junto a Traefik en un host remoto para que esta "
 "instancia pueda gestionarlo. Elige cómo quieres instalarlo."
+
+#, python-format
+msgid "An entry point named %(name)s already exists"
+msgstr "Ya existe un entrypoint llamado %(name)s"
 
 msgid ""
 "An overview of every router grouped by entry point, and a graph of how "

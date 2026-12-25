@@ -734,7 +734,13 @@ function closeTlsOptionModal() {
     document.body.style.overflow = '';
 }
 
-async function saveTlsOption() {
+async function _tlsDefaultQuestion(res) {
+    if (res.status !== 409) return null;
+    const json = await res.clone().json().catch(() => null);
+    return json && json.needsConfirm ? json.message : null;
+}
+
+async function saveTlsOption(force) {
     const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
     const name = document.getElementById('tlsOptName').value.trim();
     if (!name) { showToast(t('Profile name is required'), 'error'); return; }
@@ -759,13 +765,19 @@ async function saveTlsOption() {
         clientAuthType:    caType,
         clientAuthCAs:     toList(document.getElementById('tlsOptClientAuthCAs').value),
     };
+    const original = (document.getElementById('tlsOptEditName')?.value || '').trim();
     try {
         const res = await fetch('/api/tls-options', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'fetch', 'X-CSRF-Token': token },
             body: JSON.stringify({ ...body, server: _tlsSrv(),
-                               originalName: (document.getElementById('tlsOptEditName')?.value || '').trim() }),
+                               originalName: original, ...(force === true ? { force: true } : {}) }),
         });
+        const question = force === true ? null : await _tlsDefaultQuestion(res);
+        if (question) {
+            if (await _confirm(question, original, tc('button', 'Save'), original)) await saveTlsOption(true);
+            return;
+        }
         if (!res.ok) { showToast(await _errText(res, t('Save failed')), 'error'); return; }
         const json = await res.json();
         if (json.ok) {
@@ -780,16 +792,21 @@ async function saveTlsOption() {
     } catch(e) { showToast(_netErrText(e, t('Save failed')), 'error'); }
 }
 
-async function deleteTlsOption(name, configFile) {
-    if (!confirm(t('Delete TLS profile "{name}"?', { name }))) return;
+async function deleteTlsOption(name, configFile, force) {
+    if (!force && !confirm(t('Delete TLS profile "{name}"?', { name }))) return;
     const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
     const _sv = _tlsSrv();
-    const params = '?' + new URLSearchParams({ ...(configFile ? { configFile } : {}), ...(_sv ? { server: _sv } : {}) }).toString();
+    const params = '?' + new URLSearchParams({ ...(configFile ? { configFile } : {}), ...(_sv ? { server: _sv } : {}), ...(force ? { force: 'true' } : {}) }).toString();
     try {
         const res = await fetch(`/api/tls-options/${encodeURIComponent(name)}${params}`, {
             method: 'DELETE',
             headers: { 'X-Requested-With': 'fetch', 'X-CSRF-Token': token },
         });
+        const question = force ? null : await _tlsDefaultQuestion(res);
+        if (question) {
+            if (await _confirm(`${question}. ${t('Delete it anyway?')}`, name, t('Delete anyway'), name)) await deleteTlsOption(name, configFile, true);
+            return;
+        }
         if (!res.ok) { showToast(await _errText(res, t('Delete failed')), 'error'); return; }
         const json = await res.json();
         if (json.ok) {

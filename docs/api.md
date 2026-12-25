@@ -34,6 +34,10 @@ Page routes (everything outside `/api/`) still redirect to `/login` as a browser
 Before v1.10.1, `/api/` paths also redirected to `/login`, which returned the login page's HTML with status `200`. Clients could not distinguish "logged out" from "no data". If you parsed those responses, switch to checking for `401`.
 :::
 
+### Names in use
+
+A new or renamed middleware, service or TLS profile, a renamed entry point, resolver, plugin or provider, and a disabled route that is switched on answer `409` when another one has that name. Nothing is replaced.
+
 ### Language of error messages
 
 `error` and `message` texts are for people, so a browser session gets them in the interface language: the saved language setting, else the browser's `Accept-Language`, else English.
@@ -292,6 +296,7 @@ Delete a route by ID. Accepts `application/x-www-form-urlencoded`. Removes the r
 | `route_id` | Route ID (path) |
 | `configFile` | Config file basename (body, multi-config only) |
 | `agent_id` | Delete on this agent instead of the Host (body) |
+| `enabled` | `true` deletes only the live route, `false` only the saved copy of a disabled route (body). `404` when that one does not exist. Without it, the live route is deleted when there is one, else the disabled one |
 
 ---
 
@@ -936,7 +941,9 @@ List all `tls.options` profiles from every mounted config file.
 
 ### `POST /api/tls-options`
 
-Pass `originalName` to rename a profile, which moves every router using it to the new name.
+Pass `originalName` to rename a profile, which moves every router using it to the new name. `409` when the new name is taken in any config file.
+
+Renaming or deleting `default` answers `409` with `needsConfirm`, `covers` (the routes without a profile of their own) and `clientCertificates` while routes rely on it. Repeat with `force: true` (`force=true` in the query of a delete) to go on.
 
 Create or update a TLS options profile. JSON body. Only the fields that are sent and differ from the stored profile change: a field that is not sent keeps its value, an empty one is removed, and settings that are not in the table below (e.g. `disableSessionTickets`) are kept. `clientAuthType: NoClientCert` removes the `clientAuth` block, and `clientAuth` with only `caFiles` keeps that form. `400` without a `name`, for an unknown TLS version, cipher suite, curve or client auth type, and for a minimum above the maximum.
 
@@ -963,6 +970,7 @@ still uses it, with `inUseBy` naming the routers.
 | Query param | Description |
 |---|---|
 | `configFile` | Config file basename (multi-config only) |
+| `force` | `true` deletes `default` although routes rely on it |
 
 ---
 
@@ -1717,7 +1725,7 @@ follow automatically.
 
 `type` is `loadBalancer`, `weighted`, `mirroring` or `failover`. For `mirroring` use `percent`
 instead of `weight`; the first backend is the one that serves. `failover` takes exactly two
-backends and refuses a third with `400`. Pass `originalName` to rename a managed service, which
+backends and refuses a third with `400`. Pass `originalName` to edit or rename a service, empty for a new one: a taken name is then refused with `409`. Without the field, a service with that name and type is updated. A rename
 moves its children with it, along with every router and parent service that referenced the old
 name, across all config files. `configFile` picks the file for a new service; an existing service is
 always rewritten in the file it already lives in.

@@ -684,6 +684,10 @@ msgid "7 days"
 msgstr "7 dias"
 
 #, python-format
+msgid "A TLS profile named %(name)s already exists"
+msgstr "Já existe um perfil TLS chamado %(name)s"
+
+#, python-format
 msgid ""
 "A backend host is required for %(protocol)s routes. Send targetIp (repeated "
 "per protocol, index %(index)s) or %(field)s."
@@ -728,6 +732,10 @@ msgid ""
 msgstr ""
 "Uma chave de API de bouncer lê {v1_decisions} e nada mais. {ATK_MACHINE_NOTE}"
 
+#, python-format
+msgid "A certificate resolver named %(name)s already exists"
+msgstr "Já existe um resolver de certificados chamado %(name)s"
+
 msgid ""
 "A convenience list for the route form's host dropdown. It does not change "
 "your Traefik config, your TLS, or your routing - domains found in existing "
@@ -763,6 +771,10 @@ msgid "A label for the device this key belongs to."
 msgstr "Um rótulo para o dispositivo ao qual esta chave pertence."
 
 #, python-format
+msgid "A middleware named %(name)s already exists"
+msgstr "Já existe um middleware chamado %(name)s"
+
+#, python-format
 msgid ""
 "A middleware named '%(name)s' already exists and wasn't created by the route "
 "presets. Rename or remove it first, then re-save."
@@ -780,6 +792,14 @@ msgid ""
 msgstr ""
 "Um token de acesso pessoal com permissão de escrita nesse único repositório. "
 "Armazenado criptografado e nunca mais exibido após a configuração."
+
+#, python-format
+msgid "A plugin named %(name)s already exists"
+msgstr "Já existe um plugin chamado %(name)s"
+
+#, python-format
+msgid "A provider named %(name)s already exists"
+msgstr "Já existe um provedor chamado %(name)s"
 
 #. Used in the browser
 msgid ""
@@ -1627,6 +1647,10 @@ msgid ""
 msgstr ""
 "Um agente roda ao lado do Traefik em um host remoto para que esta instância "
 "possa gerenciá-lo. Escolha como deseja instalá-lo."
+
+#, python-format
+msgid "An entry point named %(name)s already exists"
+msgstr "Já existe um entrypoint chamado %(name)s"
 
 msgid ""
 "An overview of every router grouped by entry point, and a graph of how "
