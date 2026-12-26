@@ -664,6 +664,7 @@ Display preferences, stored here rather than in the browser so they follow you a
 | `themePreset` | `traefik-manager` \| `classic` \| `graphite` \| `clay` \| `black` \| `harbor` | `traefik-manager` |
 | `accentColor` | `#rrggbb` | Empty: the accent of the preset. A shade that is hard to read is corrected on the page, not in the file |
 | `contrast` | `normal` \| `high` | `normal` |
+| `density` | `comfortable` \| `compact` | `comfortable` |
 | `logsAutoRefresh` | boolean | `false` - poll the access log while the Logs tab is open and visible |
 | `showDocsLink`, `showApiLink`, `showShortcutsBtn`, `showIpDiagBtn`, `showLangPicker` | boolean | `true`, `false`, `true`, `true`, `true` |
 | `showTraefikBadge`, `showTmBadge`, `showRouteIcons` | boolean | `true`, `true`, `false` |

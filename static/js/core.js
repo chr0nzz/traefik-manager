@@ -1072,7 +1072,7 @@ const TM_PREF_DEFAULTS = {
     statBarScope: 'all',
     dashPodDensity: 'list',
     layoutMode: 'fluid',
-    themePreset: 'traefik-manager', accentColor: '', contrast: 'normal',
+    themePreset: 'traefik-manager', accentColor: '', contrast: 'normal', density: 'comfortable',
     logsAutoRefresh: false,
 };
 

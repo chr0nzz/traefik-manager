@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 14:34-0500\n"
+"POT-Creation-Date: 2026-12-26 15:32-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/traefik-manager/"
@@ -3187,6 +3187,10 @@ msgstr "Navigatie inklappen"
 msgid "Combine backends as"
 msgstr "Backends combineren als"
 
+msgctxt "spacing"
+msgid "Comfortable"
+msgstr ""
+
 msgid "Comma-separated group names. Leave empty to skip group check."
 msgstr ""
 "Groepsnamen, gescheiden door komma’s. Laat leeg om de groepscontrole over te "
@@ -3230,6 +3234,10 @@ msgstr "Sjabloon voor commitbericht"
 
 msgid "Commit not found"
 msgstr "Commit niet gevonden"
+
+msgctxt "spacing"
+msgid "Compact"
+msgstr ""
 
 msgid "Compact stat cards"
 msgstr "Compacte statistiekkaarten"
@@ -9264,7 +9272,7 @@ msgstr ""
 msgid "Preset"
 msgstr ""
 
-msgid "Presets, accent colour and contrast are under Customize"
+msgid "Presets, accent colour, contrast and spacing:"
 msgstr ""
 
 msgid "Preview change"
@@ -11870,6 +11878,9 @@ msgstr "Socketpeer"
 
 msgid "Sources to add"
 msgstr "Toe te voegen bronnen"
+
+msgid "Spacing"
+msgstr ""
 
 msgctxt "label"
 msgid "Start"

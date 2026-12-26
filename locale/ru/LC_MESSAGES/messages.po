@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 14:34-0500\n"
+"POT-Creation-Date: 2026-12-26 15:32-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -3236,6 +3236,10 @@ msgstr "Свернуть навигацию"
 msgid "Combine backends as"
 msgstr "Объединить бэкенды как"
 
+msgctxt "spacing"
+msgid "Comfortable"
+msgstr ""
+
 msgid "Comma-separated group names. Leave empty to skip group check."
 msgstr "Имена групп через запятую. Оставьте пустым, чтобы не проверять группы."
 
@@ -3277,6 +3281,10 @@ msgstr "Шаблон сообщения коммита"
 
 msgid "Commit not found"
 msgstr "Коммит не найден"
+
+msgctxt "spacing"
+msgid "Compact"
+msgstr ""
 
 msgid "Compact stat cards"
 msgstr "Компактные карточки статистики"
@@ -9338,7 +9346,7 @@ msgstr ""
 msgid "Preset"
 msgstr ""
 
-msgid "Presets, accent colour and contrast are under Customize"
+msgid "Presets, accent colour, contrast and spacing:"
 msgstr ""
 
 msgid "Preview change"
@@ -11966,6 +11974,9 @@ msgstr "Узел сокета"
 
 msgid "Sources to add"
 msgstr "Источники для добавления"
+
+msgid "Spacing"
+msgstr ""
 
 msgctxt "label"
 msgid "Start"

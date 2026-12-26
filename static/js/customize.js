@@ -1,7 +1,7 @@
 const LOOK_SWATCHES = [['Traefik', '#24a1de'], ['Indigo', '#6f7bf7'], ['Violet', '#a371f7'], ['Pink', '#e0699f'], ['Clay', '#d9805d'], ['Teal', '#1abc9c'], ['Olive', '#96a53c'], ['Slate', '#8496ad']];
 
 function _lookNow() {
-    return { mode: window.TM_DEFAULT_THEME || 'dark', themePreset: tmPref('themePreset'), accentColor: tmPref('accentColor'), contrast: tmPref('contrast') };
+    return { mode: window.TM_DEFAULT_THEME || 'dark', themePreset: tmPref('themePreset'), accentColor: tmPref('accentColor'), contrast: tmPref('contrast'), density: tmPref('density') };
 }
 
 function customizeOpen() { return document.documentElement.classList.contains('tm-customize'); }
@@ -27,6 +27,13 @@ function setLook(key, value) {
     tmSetPref(key, value);
     TMLook.apply(_lookNow());
     if (box) box.children[at]?.focus();
+}
+
+function setDensity(value) {
+    tmSetPref('density', value);
+    document.documentElement.classList.toggle('tm-compact', value === 'compact');
+    drawCustomize();
+    if (typeof reflowNav === 'function') reflowNav();
 }
 
 let _lookPreview = false;

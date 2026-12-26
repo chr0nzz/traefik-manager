@@ -2086,3 +2086,29 @@ html.tm-customize #customizeBtn { color: var(--accent); border-color: var(--acce
     .look-seg button { min-height: 40px; }
     .look-swatches button { width: 36px; height: 36px; }
 }
+
+html.tm-compact main { padding-top: 14px; padding-bottom: 14px; }
+html.tm-compact .side-nav-item { padding-block: 4px; font-size: 12px; }
+html.tm-compact .side-nav-section { padding-top: 7px; padding-bottom: 2px; }
+html.tm-compact .side-nav-foot button { padding-block: 4px; }
+html.tm-compact .tab-content > .filter-bar { margin-bottom: 6px; padding-bottom: 6px; }
+html.tm-compact .input-field { padding-block: 5px; font-size: 12px; }
+html.tm-compact .btn-primary, html.tm-compact .btn-secondary { padding: 5px 12px; font-size: 12px; }
+html.tm-compact .proto-btn { padding-block: 3px; }
+html.tm-compact .tab-content .grid { gap: 8px; }
+html.tm-compact .route-card-inner { padding: 8px 10px 5px; }
+html.tm-compact #overviewSection { margin-bottom: 14px; }
+html.tm-compact .sig-root .sig-grid, html.tm-compact .sig-root .dsk-grid { gap: 8px; }
+html.tm-compact .sig-root .sig-card { padding-block: 9px 7px; padding-inline: 11px 10px; }
+html.tm-compact .sig-root .sig-metric { margin-top: 4px; }
+html.tm-compact .sig-root .sig-ep { padding-block: 8px 5px; margin-top: 8px; }
+html.tm-compact .sig-root .sig-ep-row { padding-block: 3px; }
+html.tm-compact .sig-root .lg-row { padding-block: 2px; }
+html.tm-compact .sig-root .dsk-row { padding-block: 2px; row-gap: 0; grid-template-columns: 26px minmax(0, 1fr) 56px; }
+html.tm-compact .sig-root .dsk-row .dsk-ic { width: 24px; height: 24px; border-radius: 6px; }
+html.tm-compact .sc-root .sc-fld { padding-block: 7px; }
+html.tm-compact #settingsModal .sc-root .sc-set, html.tm-compact .auth-sub-panel.sc-root .sc-set { padding-block: 6px; }
+@media (pointer: coarse) {
+    html.tm-compact .side-nav-item, html.tm-compact .side-nav-foot button, html.tm-compact .proto-btn, html.tm-compact .input-field,
+    html.tm-compact .btn-primary, html.tm-compact .btn-secondary { min-height: 40px; }
+}

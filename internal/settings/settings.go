@@ -303,6 +303,7 @@ func SanitizeUIPrefs(v any) yamlrt.Map {
 	out = choice(prefs, out, "staticPlacement", []string{"off", "settings", "tab"}, nil)
 	out = choice(prefs, out, "themePreset", ThemePresets, nil)
 	out = choice(prefs, out, "contrast", []string{"normal", "high"}, nil)
+	out = choice(prefs, out, "density", []string{"comfortable", "compact"}, nil)
 	if v, ok := prefs.Get("accentColor"); ok {
 		if text, isText := v.(string); isText && (text == "" || accentRe.MatchString(text)) {
 			out = append(out, yamlrt.Item{Key: "accentColor", Value: strings.ToLower(text)})

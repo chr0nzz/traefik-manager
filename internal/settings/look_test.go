@@ -16,7 +16,7 @@ func TestLookPrefs(t *testing.T) {
 		want any
 	}{
 		{"themePreset", "Clay", "clay"}, {"themePreset", "plum", nil}, {"themePreset", "x\"><script>", nil}, {"themePreset", []any{"clay"}, nil},
-		{"contrast", "high", "high"}, {"contrast", "max", nil},
+		{"contrast", "high", "high"}, {"contrast", "max", nil}, {"density", "Compact", "compact"}, {"density", "tight", nil},
 		{"accentColor", "#A1B2C3", "#a1b2c3"}, {"accentColor", "", ""}, {"accentColor", "#fff", nil}, {"accentColor", "red", nil},
 		{"accentColor", "#a1b2c3;background:url(//x)", nil}, {"accentColor", "#a1b2c3\n", nil}, {"accentColor", int64(123456), nil}, {"accentColor", nil, nil},
 	} {

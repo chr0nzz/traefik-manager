@@ -905,6 +905,7 @@ Update one or more preferences. Keys not sent keep their current value. A bare o
 | `themePreset` | `traefik-manager` (default), `classic`, `graphite`, `clay`, `black` or `harbor` |
 | `accentColor` | `#rrggbb`, or empty for the accent of the preset |
 | `contrast` | `normal` or `high` |
+| `density` | `comfortable` or `compact`: the spacing of the page |
 | `staticOpenSections`, `settingsOpenSections` | string arrays of accordion section names |
 
 Anything else is dropped rather than stored. Returns `400` if `ui_prefs` is not an object.

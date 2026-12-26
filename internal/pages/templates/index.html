@@ -45,6 +45,7 @@
             var _lm = pref('layoutMode', 'fluid');
             if (_lm === 'classic') _lm = 'fixed';
             if (_lm === 'fixed') d.add('tm-fixed');
+            if (server.density === 'compact') d.add('tm-compact');
             if (localStorage.getItem('tm-nav-collapsed') === '1') d.add('tm-nav-collapsed');
             var sbs = pref('statBarScope', 'all');
             var sbSet = (sbs === 'all' || sbs === true || sbs === undefined || sbs === null || sbs === '')

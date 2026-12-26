@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 14:34-0500\n"
+"POT-Creation-Date: 2026-12-26 15:32-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2887,6 +2887,10 @@ msgstr ""
 msgid "Combine backends as"
 msgstr ""
 
+msgctxt "spacing"
+msgid "Comfortable"
+msgstr ""
+
 msgid "Comma-separated group names. Leave empty to skip group check."
 msgstr ""
 
@@ -2921,6 +2925,10 @@ msgid "Commit message template"
 msgstr ""
 
 msgid "Commit not found"
+msgstr ""
+
+msgctxt "spacing"
+msgid "Compact"
 msgstr ""
 
 msgid "Compact stat cards"
@@ -8451,7 +8459,7 @@ msgstr ""
 msgid "Preset"
 msgstr ""
 
-msgid "Presets, accent colour and contrast are under Customize"
+msgid "Presets, accent colour, contrast and spacing:"
 msgstr ""
 
 msgid "Preview change"
@@ -10836,6 +10844,9 @@ msgid "Socket peer"
 msgstr ""
 
 msgid "Sources to add"
+msgstr ""
+
+msgid "Spacing"
 msgstr ""
 
 msgctxt "label"
