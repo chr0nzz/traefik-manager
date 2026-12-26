@@ -234,6 +234,16 @@ Pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for reporting 
 
 Thanks as well to everyone who has opened an issue or a discussion - several features started as a question from someone running into something unexpected.
 
+## Supporters
+
+Thank you to everyone who supports Traefik Manager on [Ko-fi](https://ko-fi.com/chr0nzz).
+
+<h3 align="center">rebru - Reto Brühlmann</h3>
+
+<p align="center"><b>akaNealW · Simon</b></p>
+
+<p align="center"><sub>m · SmithTech · Misaka Milobo</sub></p>
+
 ## Stats
 
 <div align="center">
