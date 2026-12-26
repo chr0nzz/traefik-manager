@@ -16,14 +16,10 @@
     <link rel="stylesheet" href="{{$.BasePath}}/static/css/app.css?v={{$.AssetVersion}}">
     <script type="application/json" id="i18n-catalog">{{json $.I18NCatalog}}</script>
     <script src="{{$.BasePath}}/static/js/i18n.js?v={{$.AssetVersion}}"></script>
+    <script src="{{$.BasePath}}/static/js/look.js?v={{$.AssetVersion}}"></script>
     <script>
-        (function() {
-            var t = localStorage.getItem('tm-theme') || '{{$.DefaultTheme}}' || 'dark';
-            var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            var isDark = t === 'dark' || (t === 'system' && prefersDark);
-            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-            document.documentElement.setAttribute('data-tm-pref', t);
-        })();
+        window.TM_LOOK = {{json $.Look}};
+        TMLook.apply(window.TM_LOOK);
     </script>
     <style>
         body {
@@ -79,7 +75,7 @@
 
         .wz-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
         .wz-card { border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 13px 14px; }
-        .wz-card > i { color: var(--blue); font-size: 16px; display: block; margin-bottom: 8px; }
+        .wz-card > i { color: var(--accent); font-size: 16px; display: block; margin-bottom: 8px; }
         .wz-card-n { font: 600 12px/1.35 'JetBrains Mono', monospace; letter-spacing: -.01em; color: var(--text); margin-bottom: 3px; }
         .wz-card-d { font: 400 10.5px/1.55 'JetBrains Mono', monospace; color: var(--muted); }
 
@@ -99,9 +95,9 @@
         }
 
         .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
-        .logo-icon { font-size: 28px; color: var(--blue); }
+        .logo-icon { font-size: 28px; color: var(--accent); }
         .logo-text { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
-        .logo-text span { color: var(--blue); }
+        .logo-text span { color: var(--accent); }
 
 
         .step-title    { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
@@ -120,7 +116,7 @@
             transition: all 0.15s; white-space: nowrap;
             display: inline-flex; align-items: center; gap: 4px;
         }
-        .btn-inline:hover { border-color: var(--blue); color: var(--blue); }
+        .btn-inline:hover { border-color: var(--accent); color: var(--accent); }
 
         .banner {
             border-radius: 8px; padding: 10px 12px; font-size: 12px;
@@ -129,7 +125,7 @@
         }
         .banner-error   { background: rgba(248,81,73,0.1); border: 1px solid rgba(248,81,73,0.3); color: var(--red); }
         .banner-success { background: rgba(63,185,80,0.1); border: 1px solid rgba(63,185,80,0.3); color: var(--green); }
-        .banner-info    { background: rgba(36,161,222,0.08); border: 1px solid rgba(36,161,222,0.2); color: var(--blue); }
+        .banner-info    { background: color-mix(in srgb, var(--accent-tint) 8%, transparent); border: 1px solid color-mix(in srgb, var(--accent-tint) 20%, transparent); color: var(--accent); }
 
         .api-test-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
         #apiTestResult { font-size: 11px; color: var(--muted); }
@@ -147,21 +143,9 @@
             transition: border-color .15s, color .15s, background .15s;
         }
         .seg button:hover { border-color: var(--muted); }
-        .seg button.on { border-color: var(--blue); color: var(--blue); background: rgba(36,161,222,0.08); }
+        .seg button.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent-tint) 8%, transparent); }
 
         .topbar { display: flex; justify-content: flex-end; margin-bottom: 16px; }
-        .theme-toggle {
-            background: none; border: 1px solid var(--border);
-            border-radius: 8px; padding: 6px 10px;
-            color: var(--muted); cursor: pointer; font-size: 14px;
-            transition: border-color 0.15s, color 0.15s;
-        }
-        .theme-toggle:hover { border-color: var(--blue); color: var(--blue); }
-        .tm-theme-icon { display: none; }
-        html[data-tm-pref="dark"] .tm-theme-icon[data-pref="dark"],
-        html[data-tm-pref="light"] .tm-theme-icon[data-pref="light"],
-        html[data-tm-pref="system"] .tm-theme-icon[data-pref="system"],
-        html:not([data-tm-pref]) .tm-theme-icon[data-pref="dark"] { display: inline; }
 
         .footer { margin-top: 20px; font-size: 12px; color: var(--muted); text-align: center; }
         .footer a { color: var(--muted); text-decoration: none; }
@@ -180,14 +164,14 @@
         details.reset-hint[open] summary { color: var(--text); }
         .reset-hint-body {
             margin-top: 10px; padding: 12px;
-            background: rgba(36,161,222,0.05); border: 1px solid rgba(36,161,222,0.15);
+            background: color-mix(in srgb, var(--accent-tint) 5%, transparent); border: 1px solid color-mix(in srgb, var(--accent-tint) 15%, transparent);
             border-radius: 8px; font-size: 12px; color: var(--muted); line-height: 1.6;
         }
         .reset-hint-body code {
             display: block; margin-top: 8px; padding: 8px 10px;
             background: var(--bg); border: 1px solid var(--border);
             border-radius: 6px; font-family: 'JetBrains Mono', monospace;
-            font-size: 11px; color: var(--blue); word-break: break-all;
+            font-size: 11px; color: var(--accent); word-break: break-all;
         }
     
         label.flex {
@@ -330,7 +314,7 @@
                        placeholder="{{t "Your password"}}" autofocus autocomplete="current-password" class="input-field">
             </div>
             <label class="flex items-center gap-2 text-sm mb-3" style="color:var(--muted);cursor:pointer">
-                <input type="checkbox" name="remember" value="on" checked style="accent-color:var(--blue)">
+                <input type="checkbox" name="remember" value="on" checked style="accent-color:var(--accent)">
                 {{t "Remember me for 7 days"}}
             </label>
             <div class="btn-row">
@@ -434,11 +418,6 @@
             </div>
             <div class="flex items-center gap-3">
                 <span class="wz-progress" id="wzProgress"></span>
-                <button class="theme-toggle" onclick="cycleTheme()" title="{{t "Toggle theme"}}">
-                    <i class="ph-bold ph-moon tm-theme-icon" data-pref="dark"></i>
-                    <i class="ph-bold ph-sun tm-theme-icon" data-pref="light"></i>
-                    <i class="ph-bold ph-desktop tm-theme-icon" data-pref="system"></i>
-                </button>
             </div>
         </div>
 
@@ -494,7 +473,7 @@
                     </div>
 
                     <div class="wz-lang">
-                        <div class="sc-sec-head"><i class="ph-bold ph-translate sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{t "Language"}}</span><span class="sc-sec-rule"></span></div>
+                        <div class="sc-sec-head"><i class="ph-bold ph-translate sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{t "Language"}}</span><span class="sc-sec-rule"></span></div>
                         {{template "sections/lang_menu.html#field" (args $ "current" $.URLLanguage)}}
                     </div>
 
@@ -522,13 +501,13 @@
                     </div>
 
                     <div class="sc-sec-head">
-                        <i class="ph-bold ph-palette sc-sec-icon" style="color:var(--blue)"></i>
+                        <i class="ph-bold ph-palette sc-sec-icon" style="color:var(--accent)"></i>
                         <span class="sc-sec-label">{{tp "heading" "Appearance"}}</span>
                         <span class="sc-sec-rule"></span>
                     </div>
                     <div class="sc-fld">
-                        <div class="sc-set-n">{{t "Default theme"}}</div>
-                        <div class="sc-set-d">{{t "What Traefik Manager looks like for anyone who has not chosen for themselves. Each person can still override it from the toolbar."}}</div>
+                        <div class="sc-set-n">{{t "Mode"}}</div>
+                        <div class="sc-set-d">{{t "Counts in every browser. Change it later with the palette button in the top bar."}}</div>
                         <div class="seg">
                             <button type="button" id="th-dark"   onclick="setSetupTheme('dark')"><i class="ph-bold ph-moon"></i> {{tp "button" "Dark"}}</button>
                             <button type="button" id="th-light"  onclick="setSetupTheme('light')"><i class="ph-bold ph-sun"></i> {{tp "button" "Light"}}</button>
@@ -544,7 +523,7 @@
                     </div>
 
                     <div class="sc-sec-head">
-                        <i class="ph-bold ph-plugs-connected sc-sec-icon" style="color:var(--blue)"></i>
+                        <i class="ph-bold ph-plugs-connected sc-sec-icon" style="color:var(--accent)"></i>
                         <span class="sc-sec-label">Traefik API</span>
                         <span class="sc-sec-rule"></span>
                     </div>
@@ -570,7 +549,7 @@
                     </div>
 
                     <div class="sc-sec-head">
-                        <i class="ph-bold ph-globe sc-sec-icon" style="color:var(--blue)"></i>
+                        <i class="ph-bold ph-globe sc-sec-icon" style="color:var(--accent)"></i>
                         <span class="sc-sec-label">{{t "Routing defaults"}}</span>
                         <span class="sc-sec-rule"></span>
                     </div>
@@ -596,7 +575,7 @@
                     </div>
 
                     <div class="sc-sec-head">
-                        <i class="ph-bold ph-signpost sc-sec-icon" style="color:var(--blue)"></i>
+                        <i class="ph-bold ph-signpost sc-sec-icon" style="color:var(--accent)"></i>
                         <span class="sc-sec-label">{{t "Self route"}}</span>
                         <span class="sc-sec-rule"></span>
                     </div>
@@ -624,7 +603,7 @@
                     </div>
 
                     <div class="sc-sec-head">
-                        <i class="ph-bold ph-chart-donut sc-sec-icon" style="color:var(--blue)"></i>
+                        <i class="ph-bold ph-chart-donut sc-sec-icon" style="color:var(--accent)"></i>
                         <span class="sc-sec-label">{{tp "heading" "Visualizations"}}</span>
                         <span class="sc-sec-rule"></span>
                     </div>
@@ -641,7 +620,7 @@
                     <p class="wz-note">{{t "An overview of every router grouped by entry point, and a graph of how requests reach each service."}}</p>
 
                     <div class="sc-sec-head">
-                        <i class="ph-bold ph-path sc-sec-icon" style="color:var(--blue)"></i>
+                        <i class="ph-bold ph-path sc-sec-icon" style="color:var(--accent)"></i>
                         <span class="sc-sec-label">{{t "Provider tabs"}}</span>
                         <span class="sc-sec-rule"></span>
                     </div>
@@ -699,7 +678,7 @@
                     <p class="wz-note">{{t "Read-only views of routes Traefik discovers from other providers. Turn on the ones you actually run - these routes live in Docker labels or a KV store, so Traefik Manager shows them but cannot edit them."}}</p>
 
                     <div class="sc-sec-head">
-                        <i class="ph-bold ph-heartbeat sc-sec-icon" style="color:var(--blue)"></i>
+                        <i class="ph-bold ph-heartbeat sc-sec-icon" style="color:var(--accent)"></i>
                         <span class="sc-sec-label">{{tp "heading" "System"}}</span>
                         <span class="sc-sec-rule"></span>
                     </div>
@@ -731,7 +710,7 @@
                     </div>
 
                     <div class="sc-sec-head">
-                        <i class="ph-bold ph-shield-checkered sc-sec-icon" style="color:var(--blue)"></i>
+                        <i class="ph-bold ph-shield-checkered sc-sec-icon" style="color:var(--accent)"></i>
                         <span class="sc-sec-label">{{t "Local API"}}</span>
                         <span class="sc-sec-rule"></span>
                     </div>
@@ -768,7 +747,7 @@
                     </div>
 
                     <div class="sc-sec-head">
-                        <i class="ph-bold ph-git-branch sc-sec-icon" style="color:var(--blue)"></i>
+                        <i class="ph-bold ph-git-branch sc-sec-icon" style="color:var(--accent)"></i>
                         <span class="sc-sec-label">{{tp "heading" "Repository"}}</span>
                         <span class="sc-sec-rule"></span>
                     </div>
@@ -816,7 +795,7 @@
                     </div>
 
                     <div class="sc-sec-head">
-                        <i class="ph-bold ph-bell sc-sec-icon" style="color:var(--blue)"></i>
+                        <i class="ph-bold ph-bell sc-sec-icon" style="color:var(--accent)"></i>
                         <span class="sc-sec-label">{{tp "heading" "Destination"}}</span>
                         <span class="sc-sec-rule"></span>
                     </div>
@@ -868,7 +847,7 @@
                     </div>
 
                     <div class="sc-sec-head">
-                        <i class="ph-bold ph-lock-key sc-sec-icon" style="color:var(--blue)"></i>
+                        <i class="ph-bold ph-lock-key sc-sec-icon" style="color:var(--accent)"></i>
                         <span class="sc-sec-label">{{tp "heading" "Password"}}</span>
                         <span class="sc-sec-rule"></span>
                     </div>
@@ -947,20 +926,7 @@
 
 <script>
 
-const THEME_KEY = 'tm-theme';
-function applyTheme(t) {
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const isDark = t === 'dark' || (t === 'system' && prefersDark);
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-    document.documentElement.setAttribute('data-tm-pref', t);
-}
-function cycleTheme() {
-    const cur  = document.documentElement.getAttribute('data-tm-pref') || 'dark';
-    const next = cur === 'dark' ? 'light' : cur === 'light' ? 'system' : 'dark';
-    localStorage.setItem(THEME_KEY, next);
-    applyTheme(next);
-}
-applyTheme(localStorage.getItem(THEME_KEY) || '{{$.DefaultTheme}}' || 'dark');
+function applyTheme(mode) { TMLook.apply({ ...TMLook.choice, mode }); }
 
 {{if not (or $.SetupMode $.ResetMode $.ForceChangeMode $.OTPMode)}}
 if (typeof BroadcastChannel === 'function') {
@@ -1136,12 +1102,11 @@ function toggleGitAuto() {
     document.getElementById('sw-gitauto').classList.toggle('on', setupGitAuto);
 }
 
-let setupTheme = localStorage.getItem(THEME_KEY) || 'dark';
+let setupTheme = TMLook.choice.mode || 'dark';
 function setSetupTheme(pref) {
     setupTheme = pref;
     ['dark', 'light', 'system'].forEach(p =>
         document.getElementById('th-' + p).classList.toggle('on', p === pref));
-    localStorage.setItem(THEME_KEY, pref);
     applyTheme(pref);
 }
 setSetupTheme(setupTheme);

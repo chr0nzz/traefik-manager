@@ -129,7 +129,7 @@ function _certDeleteRail(c, main, resolver, sans) {
         return `<span class="tm-rail" onclick="event.stopPropagation()">`
             + `<input type="checkbox" class="bulk-check" ${_certPicked.has(_certKey(c)) ? 'checked' : ''} `
             + `onchange="toggleCertPick(${_jsArg(_certKey(c))})" `
-            + `style="width:15px;height:15px;accent-color:var(--blue);cursor:pointer"></span>`;
+            + `style="width:15px;height:15px;accent-color:var(--accent);cursor:pointer"></span>`;
     }
     return `<span class="tm-rail" onclick="event.stopPropagation()"><button type="button" class="tm-btn" title="${th('Remove from acme.json')}" onclick="event.stopPropagation();removeCerts([{main:${_jsArg(main)},resolver:${_jsArg(resolver)},source:${_jsArg(c.source || '')}}],{server:${_jsArg(_certsFor)}})"><i class="ph-bold ph-trash"></i></button></span>`;
 }
@@ -491,7 +491,7 @@ async function refreshCertsTab() {
             container.innerHTML = _certFileNotice() + _emptyMountState({
                 icon: 'ph-shield',
                 title: th('acme.json not mounted'),
-                description: `${th('Mount your Traefik {acme_json} into this container read-only to view and track your TLS certificates.', { acme_json: tmHtml(`<code class="font-mono" style="color:var(--blue)">acme.json</code>`) })}`,
+                description: `${th('Mount your Traefik {acme_json} into this container read-only to view and track your TLS certificates.', { acme_json: tmHtml(`<code class="font-mono" style="color:var(--accent)">acme.json</code>`) })}`,
                 steps: [
                     { html: `${th('Add this volume to the {traefik_manager} service in your {docker_compose_yml}:', { traefik_manager: tmHtml(`<code class="font-mono">traefik-manager</code>`), docker_compose_yml: tmHtml(`<code class="font-mono">docker-compose.yml</code>`) })}`,
                       code: '- /path/to/traefik/acme.json:/app/acme.json:ro' },

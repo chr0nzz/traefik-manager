@@ -66,7 +66,7 @@
 <div class="detail-panel detail-panel-form" id="mwTplPanel">
     <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4" style="background:var(--card);border-bottom:1px solid var(--border)">
         <div class="flex items-center gap-3">
-            <i class="ph-bold ph-cards" style="color:var(--blue)"></i>
+            <i class="ph-bold ph-cards" style="color:var(--accent)"></i>
             <h2 class="font-bold text-sm" id="mwTplPanelTitle" style="color:var(--text)">{{t "Middleware Templates"}}</h2>
         </div>
         <button type="button" onclick="closeTemplatesPanel()" class="btn-icon"><i class="ph-bold ph-x text-base"></i></button>
@@ -74,7 +74,7 @@
 
     <div class="px-6 py-5 space-y-4" id="templateListView">
         <div class="rounded-lg px-3 py-2.5 text-xs" style="background:rgba(59,130,246,0.07);border:1px solid rgba(59,130,246,0.2);color:var(--muted)">
-            <i class="ph-bold ph-info" style="color:var(--blue)"></i>
+            <i class="ph-bold ph-info" style="color:var(--accent)"></i>
             {{t "Reusable YAML you can start a middleware from. Pick one under %(template)s in the middleware form. Templates are shared across every server, not just the one selected here." "template" (tag "strong" (t "Template"))}}
         </div>
         <div class="flex justify-end">

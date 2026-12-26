@@ -52,7 +52,7 @@ func RunCase(t *testing.T, corpus *Corpus, js *Scripts, c Case, handlers func(De
 			}
 			return
 		}
-		for _, d := range js.Compare(c.Page, string(body), shownDifferences) {
+		for _, d := range js.Compare(c.Page, WithoutLook(string(body)), shownDifferences) {
 			t.Errorf("%s: %s", id, d)
 		}
 	}

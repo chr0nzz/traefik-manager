@@ -902,6 +902,9 @@ Update one or more preferences. Keys not sent keep their current value. A bare o
 | `layoutMode` | `fluid` or `fixed` (`modern`/`classic` still accepted as aliases) |
 | `dashPodDensity` | `list` or `icons` |
 | `staticPlacement` | `off`, `settings` or `tab` - where the Static Config editor appears |
+| `themePreset` | `traefik-manager` (default), `classic`, `graphite`, `clay`, `black` or `harbor` |
+| `accentColor` | `#rrggbb`, or empty for the accent of the preset |
+| `contrast` | `normal` or `high` |
 | `staticOpenSections`, `settingsOpenSections` | string arrays of accordion section names |
 
 Anything else is dropped rather than stored. Returns `400` if `ui_prefs` is not an object.

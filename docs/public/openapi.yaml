@@ -430,6 +430,9 @@ components:
         dashPodDensity: { type: string, enum: [list, icons], default: list }
         staticPlacement: { type: string, enum: ["off", settings, tab] }
         staticOpenSections: { type: array, items: { type: string } }
+        themePreset: { type: string, enum: [traefik-manager, classic, graphite, clay, black, harbor] }
+        accentColor: { type: string, pattern: '^(#[0-9a-f]{6})?$' }
+        contrast: { type: string, enum: [normal, high] }
         settingsOpenSections: { type: array, items: { type: string } }
 
     Middleware:

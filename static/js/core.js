@@ -437,7 +437,7 @@ function renderSection(title, icon, rows) {
     }).join('');
     return `<div class="detail-section">
         <div class="detail-section-header">
-            <i class="ph-bold ${icon} sc-sec-icon" style="color:var(--blue)"></i>
+            <i class="ph-bold ${icon} sc-sec-icon" style="color:var(--accent)"></i>
             <span class="sc-sec-label">${_esc(title)}</span>
             <span class="sc-sec-rule"></span>
         </div>
@@ -448,7 +448,7 @@ function renderSection(title, icon, rows) {
 function renderDetailBlock(title, icon, bodyHtml, badgeHtml) {
     return `<div class="detail-section">
         <div class="detail-section-header">
-            <i class="ph-bold ${icon} sc-sec-icon" style="color:var(--blue)"></i>
+            <i class="ph-bold ${icon} sc-sec-icon" style="color:var(--accent)"></i>
             <span class="sc-sec-label">${_esc(title)}</span>
             ${badgeHtml || ''}
             <span class="sc-sec-rule"></span>
@@ -1008,7 +1008,7 @@ function toggleShortcutsPanel() {
     if (!panel) return;
     _shortcutsPanelOpen = !_shortcutsPanelOpen;
     panel.classList.toggle('open', _shortcutsPanelOpen);
-    if (btn) btn.style.color = _shortcutsPanelOpen ? 'var(--blue)' : '';
+    if (btn) btn.style.color = _shortcutsPanelOpen ? 'var(--accent)' : '';
     if (_shortcutsPanelOpen) {
         const panelW = Math.min(320, window.innerWidth - 16);
         const r = btn && btn.offsetParent ? btn.getBoundingClientRect() : null;
@@ -1059,14 +1059,7 @@ function _closeTopModal() {
 const THEMES = ['dark', 'light', 'system'];
 
 function applyTheme(theme) {
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const isDark = theme === 'dark' || (theme === 'system' && prefersDark);
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-    document.documentElement.setAttribute('data-tm-pref', theme);
-    
-    ['dark','light','system'].forEach(t => {
-        document.getElementById('theme-'+t+'-m')?.classList.toggle('active', t === theme);
-    });
+    TMLook.apply({ mode: theme, themePreset: tmPref('themePreset'), accentColor: tmPref('accentColor'), contrast: tmPref('contrast') });
 }
 
 const TM_PREF_DEFAULTS = {
@@ -1079,6 +1072,7 @@ const TM_PREF_DEFAULTS = {
     statBarScope: 'all',
     dashPodDensity: 'list',
     layoutMode: 'fluid',
+    themePreset: 'traefik-manager', accentColor: '', contrast: 'normal',
     logsAutoRefresh: false,
 };
 
@@ -1156,21 +1150,14 @@ async function _sayRefused(res) {
 }
 
 function setTheme(theme) {
-    localStorage.setItem('tm-theme', theme);
-    applyTheme(theme);
     window.TM_DEFAULT_THEME = theme;
+    applyTheme(theme);
     syncThemeButtons(theme);
     fetch('/api/settings/theme', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ..._csrfHeaders() },
         body: JSON.stringify({ default_theme: theme })
     }).then(_sayRefused).catch(() => {});
-}
-
-function cycleTheme() {
-    const cur = localStorage.getItem('tm-theme') || window.TM_DEFAULT_THEME || 'dark';
-    const next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
-    setTheme(next);
 }
 
 function toggleLangMenu() {
@@ -1300,11 +1287,11 @@ function _emptyMountState({ icon, title, description, steps, note }) {
         <div class="text-start" style="max-width:480px;margin:0 auto">
             <p class="text-xs mb-2" style="color:var(--muted)">${steps.length > 1 ? `<span class="font-bold" style="color:var(--text)">${th('Step {n}.', { n: i + 1 })}</span> ` : ''}${step.html}</p>
             <div class="relative rounded-lg overflow-hidden" style="background:var(--input-bg);border:1px solid var(--border)">
-                <pre class="text-xs font-mono px-4 py-3 pe-16 leading-relaxed overflow-x-auto" style="color:var(--blue);white-space:pre">${_esc(step.code)}</pre>
+                <pre class="text-xs font-mono px-4 py-3 pe-16 leading-relaxed overflow-x-auto" style="color:var(--accent);white-space:pre">${_esc(step.code)}</pre>
                 <button onclick="_copyCode(this, ${_jsArg(step.code)})"
                     class="absolute top-2 end-2 flex items-center gap-1 text-xs px-2 py-1 rounded"
                     style="background:var(--btn-secondary-bg);border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all 0.15s"
-                    onmouseover="this.style.borderColor='var(--blue)';this.style.color='var(--blue)'"
+                    onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'"
                     onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">
                     <i class="ph-bold ph-copy text-sm"></i> ${thc('button', 'Copy')}
                 </button>
@@ -1504,7 +1491,7 @@ async function renderGeoMap(container, countryData, onCountryClick, activeCC) {
         const d  = countryData[cc];
         if (d && d.count > 0) {
             const t = Math.log(d.count + 1) / Math.log(max + 1);
-            p.style.fill = 'var(--blue)';
+            p.style.fill = 'var(--accent)';
             p.style.fillOpacity = (0.22 + 0.78 * t).toFixed(3);
             p.classList.add('tm-geo-active');
             if (activeCC && cc === activeCC) p.classList.add('tm-geo-selected');
@@ -1853,7 +1840,7 @@ function toggleNotifPanel() {
     if (!panel) return;
     _notifPanelOpen = !_notifPanelOpen;
     panel.classList.toggle('open', _notifPanelOpen);
-    const color = _notifPanelOpen ? 'var(--blue)' : '';
+    const color = _notifPanelOpen ? 'var(--accent)' : '';
     if (btn)  btn.style.color  = color;
     if (_notifPanelOpen) {
         if (btn) {
@@ -2052,7 +2039,7 @@ function _navVisible(el) {
 
 const NAV_CAP_BELOW = 1440;
 
-const NAV_PINNED = ['navAddRouteBtn', 'navAddMwBtn', 'themeToggleBtn'];
+const NAV_PINNED = ['navAddRouteBtn', 'navAddMwBtn', 'customizeBtn'];
 
 const NAV_NARROW_MAX = 5;
 
@@ -2071,7 +2058,7 @@ function reflowNav() {
     if (phone) {
         wrap.style.display = '';
         for (const { el } of items) {
-            if (_navMovable(el)) menu.appendChild(el);
+            if (_navMovable(el) && el.id !== 'customizeBtn') menu.appendChild(el);
         }
     } else if (narrow) {
         wrap.style.display = '';

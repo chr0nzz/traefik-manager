@@ -1014,7 +1014,7 @@ async function refreshPluginsTab() {
             <div class="text-center py-10 rounded-xl" style="border:1px solid var(--border);color:var(--muted)">
                 <i class="ph-light ph-puzzle-piece text-5xl block mb-3 opacity-30"></i>
                 <p class="font-semibold mb-1" style="color:var(--text)">${(_activeAgent ? th('Static config not configured on this agent') : th('Static config not configured'))}</p>
-                <p class="text-xs max-w-xs mx-auto mb-5">${th('To list plugins here, mount the Traefik static config into the {code} service and set {static_config_path}.', { code: tmHtml(`<code class="font-mono" style="color:var(--blue)">${svcName}</code>`), static_config_path: tmHtml(`<code class="font-mono" style="color:var(--blue)">STATIC_CONFIG_PATH</code>`) })}</p>
+                <p class="text-xs max-w-xs mx-auto mb-5">${th('To list plugins here, mount the Traefik static config into the {code} service and set {static_config_path}.', { code: tmHtml(`<code class="font-mono" style="color:var(--accent)">${svcName}</code>`), static_config_path: tmHtml(`<code class="font-mono" style="color:var(--accent)">STATIC_CONFIG_PATH</code>`) })}</p>
                 <div class="flex flex-col gap-2 items-center text-xs">
                     <a href="https://get-traefik.xyzlab.dev" target="_blank" class="btn-secondary" style="text-decoration:none"><i class="ph-bold ph-terminal"></i> ${th('Install script')}</a>
                     <a href="${docsUrl}" target="_blank" class="btn-secondary" style="text-decoration:none"><i class="ph-bold ph-book-open"></i> ${th('Setup docs')}</a>
@@ -1393,7 +1393,7 @@ function openPluginDetail(idx) {
         [tc('label', 'Name'),        _esc(name)],
         [tc('label', 'Version'),     versionVal],
         [tc('label', 'Module'),      _esc(moduleName || '-')],
-        ...(repoUrl ? [[tc('label', 'Repository'), `<a href="${_esc(repoUrl)}" target="_blank" style="color:var(--blue)">${_esc(repoUrl)} <i class="ph-bold ph-arrow-square-out text-sm"></i></a>`]] : []),
+        ...(repoUrl ? [[tc('label', 'Repository'), `<a href="${_esc(repoUrl)}" target="_blank" style="color:var(--accent)">${_esc(repoUrl)} <i class="ph-bold ph-arrow-square-out text-sm"></i></a>`]] : []),
     ];
 
     const infoRows = rows.map(([k, v]) =>

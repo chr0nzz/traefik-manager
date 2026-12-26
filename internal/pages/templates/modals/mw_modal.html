@@ -124,7 +124,7 @@
                             <input type="text" id="wizFaAddress" class="input-field font-mono text-sm" placeholder="http://auth-service:4181">
                         </div>
                         <div class="flex items-center gap-2">
-                            <input type="checkbox" id="wizFaTrust" checked class="rounded" style="accent-color:var(--blue)">
+                            <input type="checkbox" id="wizFaTrust" checked class="rounded" style="accent-color:var(--accent)">
                             <span class="text-sm" style="color:var(--text)">{{t "Trust the existing %(x_forwarded)s headers" "x_forwarded" (tag "code" "X-Forwarded-*" "class_" "font-mono")}}</span>
                         </div>
                         <div>
@@ -151,11 +151,11 @@
                             <p class="text-xs mt-1" style="color:var(--muted)">{{t "Needs Gatekeeper v1.0.2 or newer. Older versions ignore the rule and let in everyone who is signed in."}}</p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <input type="checkbox" id="wizGkTrust" class="rounded" style="accent-color:var(--blue)">
+                            <input type="checkbox" id="wizGkTrust" class="rounded" style="accent-color:var(--accent)">
                             <span class="text-sm" style="color:var(--text)">{{t "Trust the existing %(x_forwarded)s headers" "x_forwarded" (tag "code" "X-Forwarded-*" "class_" "font-mono")}}</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <input type="checkbox" id="wizGkAuthorization" class="rounded" style="accent-color:var(--blue)">
+                            <input type="checkbox" id="wizGkAuthorization" class="rounded" style="accent-color:var(--accent)">
                             <span class="text-sm" style="color:var(--text)">{{t "Forward Authorization header"}}</span>
                         </div>
                         <div>
@@ -265,11 +265,11 @@ X-Forwarded-Name: name</textarea>
                     <div id="mwWiz-secureHeaders" class="mw-wiz-form space-y-3" style="display:none">
                         <div class="rounded-lg p-3 space-y-2.5" style="background:var(--input-bg);border:1px solid var(--border)">
                             <div class="flex items-center gap-2">
-                                <input type="checkbox" id="wizShSsl" checked class="rounded" style="accent-color:var(--blue)">
+                                <input type="checkbox" id="wizShSsl" checked class="rounded" style="accent-color:var(--accent)">
                                 <span class="text-sm" style="color:var(--text)">{{t "SSL Redirect (force HTTPS)"}}</span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <input type="checkbox" id="wizShHsts" checked class="rounded" style="accent-color:var(--blue)" onchange="document.getElementById('wizShHstsOptions').style.display=this.checked?'':'none'">
+                                <input type="checkbox" id="wizShHsts" checked class="rounded" style="accent-color:var(--accent)" onchange="document.getElementById('wizShHstsOptions').style.display=this.checked?'':'none'">
                                 <span class="text-sm" style="color:var(--text)">{{t "HSTS (Strict Transport Security)"}}</span>
                             </div>
                             <div id="wizShHstsOptions" class="ps-6 space-y-1.5">
@@ -278,28 +278,28 @@ X-Forwarded-Name: name</textarea>
                                     <input type="number" id="wizShHstsAge" class="input-field text-xs" value="315360000" style="width:130px">
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <input type="checkbox" id="wizShSub" checked class="rounded" style="accent-color:var(--blue)">
+                                    <input type="checkbox" id="wizShSub" checked class="rounded" style="accent-color:var(--accent)">
                                     <span class="text-xs" style="color:var(--text)">{{t "Include Subdomains"}}</span>
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <input type="checkbox" id="wizShPreload" checked class="rounded" style="accent-color:var(--blue)">
+                                    <input type="checkbox" id="wizShPreload" checked class="rounded" style="accent-color:var(--accent)">
                                     <span class="text-xs" style="color:var(--text)">{{tp "label" "Preload"}}</span>
                                 </div>
                             </div>
                             <div class="flex items-center gap-2">
-                                <input type="checkbox" id="wizShNosniff" checked class="rounded" style="accent-color:var(--blue)">
+                                <input type="checkbox" id="wizShNosniff" checked class="rounded" style="accent-color:var(--accent)">
                                 <span class="text-sm" style="color:var(--text)">{{t "X-Content-Type-Options (nosniff)"}}</span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <input type="checkbox" id="wizShXss" checked class="rounded" style="accent-color:var(--blue)">
+                                <input type="checkbox" id="wizShXss" checked class="rounded" style="accent-color:var(--accent)">
                                 <span class="text-sm" style="color:var(--text)">{{tp "label" "X-XSS-Protection"}}</span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <input type="checkbox" id="wizShFrame" checked class="rounded" style="accent-color:var(--blue)">
+                                <input type="checkbox" id="wizShFrame" checked class="rounded" style="accent-color:var(--accent)">
                                 <span class="text-sm" style="color:var(--text)">{{t "X-Frame-Options (deny)"}}</span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <input type="checkbox" id="wizShReferrer" class="rounded" style="accent-color:var(--blue)">
+                                <input type="checkbox" id="wizShReferrer" class="rounded" style="accent-color:var(--accent)">
                                 <span class="text-sm" style="color:var(--text)">{{t "Same-origin Referrer Policy"}}</span>
                             </div>
                         </div>
@@ -328,13 +328,13 @@ X-Forwarded-Name: name</textarea>
                         <div>
                             <label>{{t "Allowed Methods"}}</label>
                             <div class="flex flex-wrap gap-2 rounded-lg p-2.5" style="background:var(--input-bg);border:1px solid var(--border)">
-                                <label class="flex items-center gap-1.5 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsGet" checked style="accent-color:var(--blue)"> GET</label>
-                                <label class="flex items-center gap-1.5 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsPost" checked style="accent-color:var(--blue)"> POST</label>
-                                <label class="flex items-center gap-1.5 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsPut" checked style="accent-color:var(--blue)"> PUT</label>
-                                <label class="flex items-center gap-1.5 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsDelete" checked style="accent-color:var(--blue)"> DELETE</label>
-                                <label class="flex items-center gap-1.5 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsPatch" checked style="accent-color:var(--blue)"> PATCH</label>
-                                <label class="flex items-center gap-1.5 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsOptions" checked style="accent-color:var(--blue)"> OPTIONS</label>
-                                <label class="flex items-center gap-1.5 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsHead" style="accent-color:var(--blue)"> HEAD</label>
+                                <label class="flex items-center gap-1.5 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsGet" checked style="accent-color:var(--accent)"> GET</label>
+                                <label class="flex items-center gap-1.5 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsPost" checked style="accent-color:var(--accent)"> POST</label>
+                                <label class="flex items-center gap-1.5 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsPut" checked style="accent-color:var(--accent)"> PUT</label>
+                                <label class="flex items-center gap-1.5 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsDelete" checked style="accent-color:var(--accent)"> DELETE</label>
+                                <label class="flex items-center gap-1.5 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsPatch" checked style="accent-color:var(--accent)"> PATCH</label>
+                                <label class="flex items-center gap-1.5 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsOptions" checked style="accent-color:var(--accent)"> OPTIONS</label>
+                                <label class="flex items-center gap-1.5 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsHead" style="accent-color:var(--accent)"> HEAD</label>
                             </div>
                         </div>
                         <div>
@@ -351,7 +351,7 @@ X-Forwarded-Name: name</textarea>
                                 <input type="number" id="wizCorsMaxAge" class="input-field" value="100" min="0">
                             </div>
                             <div class="flex items-end pb-2">
-                                <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsVary" checked style="accent-color:var(--blue)"> {{t "Add Vary Header"}}</label>
+                                <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizCorsVary" checked style="accent-color:var(--accent)"> {{t "Add Vary Header"}}</label>
                             </div>
                         </div>
                     </div>
@@ -359,12 +359,12 @@ X-Forwarded-Name: name</textarea>
                     <div id="mwWiz-encodedCharacters" class="mw-wiz-form space-y-3" style="display:none">
                         <p class="text-xs" style="color:var(--muted)">{{t "All are rejected by default (secure). Check a character only if a backend genuinely needs it in the request path. Requires Traefik 3.7+."}}</p>
                         <div class="flex flex-col gap-2 rounded-lg p-2.5" style="background:var(--input-bg);border:1px solid var(--border)">
-                            <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizEcSlash" style="accent-color:var(--blue)"> {{t "Allow encoded slash"}} <code class="font-mono text-xs" style="color:var(--muted)">%2F</code></label>
-                            <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizEcBackSlash" style="accent-color:var(--blue)"> {{t "Allow encoded backslash"}} <code class="font-mono text-xs" style="color:var(--muted)">%5C</code></label>
-                            <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizEcSemicolon" style="accent-color:var(--blue)"> {{t "Allow encoded semicolon"}} <code class="font-mono text-xs" style="color:var(--muted)">%3B</code></label>
-                            <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizEcPercent" style="accent-color:var(--blue)"> {{t "Allow encoded percent"}} <code class="font-mono text-xs" style="color:var(--muted)">%25</code></label>
-                            <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizEcQuestion" style="accent-color:var(--blue)"> {{t "Allow encoded question mark"}} <code class="font-mono text-xs" style="color:var(--muted)">%3F</code></label>
-                            <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizEcHash" style="accent-color:var(--blue)"> {{t "Allow encoded hash"}} <code class="font-mono text-xs" style="color:var(--muted)">%23</code></label>
+                            <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizEcSlash" style="accent-color:var(--accent)"> {{t "Allow encoded slash"}} <code class="font-mono text-xs" style="color:var(--muted)">%2F</code></label>
+                            <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizEcBackSlash" style="accent-color:var(--accent)"> {{t "Allow encoded backslash"}} <code class="font-mono text-xs" style="color:var(--muted)">%5C</code></label>
+                            <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizEcSemicolon" style="accent-color:var(--accent)"> {{t "Allow encoded semicolon"}} <code class="font-mono text-xs" style="color:var(--muted)">%3B</code></label>
+                            <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizEcPercent" style="accent-color:var(--accent)"> {{t "Allow encoded percent"}} <code class="font-mono text-xs" style="color:var(--muted)">%25</code></label>
+                            <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizEcQuestion" style="accent-color:var(--accent)"> {{t "Allow encoded question mark"}} <code class="font-mono text-xs" style="color:var(--muted)">%3F</code></label>
+                            <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--text)"><input type="checkbox" id="wizEcHash" style="accent-color:var(--accent)"> {{t "Allow encoded hash"}} <code class="font-mono text-xs" style="color:var(--muted)">%23</code></label>
                         </div>
                     </div>
 
@@ -377,7 +377,7 @@ X-Forwarded-Name: name</textarea>
                             </select>
                         </div>
                         <div class="flex items-center gap-2">
-                            <input type="checkbox" id="wizRsPermanent" checked class="rounded" style="accent-color:var(--blue)">
+                            <input type="checkbox" id="wizRsPermanent" checked class="rounded" style="accent-color:var(--accent)">
                             <span class="text-sm" style="color:var(--text)">{{t "Permanent redirect (301)"}}</span>
                         </div>
                     </div>
@@ -392,7 +392,7 @@ X-Forwarded-Name: name</textarea>
                             <input type="text" id="wizRrReplacement" class="input-field font-mono text-sm" placeholder="https://${1}">
                         </div>
                         <div class="flex items-center gap-2">
-                            <input type="checkbox" id="wizRrPermanent" checked class="rounded" style="accent-color:var(--blue)">
+                            <input type="checkbox" id="wizRrPermanent" checked class="rounded" style="accent-color:var(--accent)">
                             <span class="text-sm" style="color:var(--text)">{{t "Permanent redirect (301)"}}</span>
                         </div>
                     </div>
@@ -446,7 +446,7 @@ X-Forwarded-Name: name</textarea>
                         <p class="text-xs p-2 rounded-lg" style="background:rgba(240,180,0,0.1);border:1px solid rgba(240,180,0,0.3);color:var(--text)">{{t "Needs Traefik 3.8 or newer. Records carry every header, including Authorization and Cookie. Treat the tap services and their storage as holding secrets."}}</p>
                         <div class="rounded-lg p-3 space-y-2.5" style="background:var(--input-bg);border:1px solid var(--border)">
                             <div class="flex items-center gap-2">
-                                <input type="checkbox" id="wizTapReqOn" checked class="rounded" style="accent-color:var(--blue)" onchange="document.getElementById('wizTapReqBody').style.display=this.checked?'':'none'">
+                                <input type="checkbox" id="wizTapReqOn" checked class="rounded" style="accent-color:var(--accent)" onchange="document.getElementById('wizTapReqBody').style.display=this.checked?'':'none'">
                                 <span class="text-sm" style="color:var(--text)">{{t "Record requests"}}</span>
                             </div>
                             <div id="wizTapReqBody" class="space-y-2.5">
@@ -471,14 +471,14 @@ X-Forwarded-Name: name</textarea>
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <input type="checkbox" id="wizTapReqReject" class="rounded" style="accent-color:var(--blue)">
+                                    <input type="checkbox" id="wizTapReqReject" class="rounded" style="accent-color:var(--accent)">
                                     <span class="text-sm" style="color:var(--text)">{{t "Reject the request when the record cannot be sent"}}</span>
                                 </div>
                             </div>
                         </div>
                         <div class="rounded-lg p-3 space-y-2.5" style="background:var(--input-bg);border:1px solid var(--border)">
                             <div class="flex items-center gap-2">
-                                <input type="checkbox" id="wizTapResOn" class="rounded" style="accent-color:var(--blue)" onchange="document.getElementById('wizTapResBody').style.display=this.checked?'':'none'">
+                                <input type="checkbox" id="wizTapResOn" class="rounded" style="accent-color:var(--accent)" onchange="document.getElementById('wizTapResBody').style.display=this.checked?'':'none'">
                                 <span class="text-sm" style="color:var(--text)">{{t "Record responses"}}</span>
                             </div>
                             <div id="wizTapResBody" class="space-y-2.5" style="display:none">
@@ -507,7 +507,7 @@ X-Forwarded-Name: name</textarea>
                                     <textarea id="wizTapResHeaders" class="input-field font-mono text-xs" rows="2" placeholder="X-Request-Id"></textarea>
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <input type="checkbox" id="wizTapResReject" class="rounded" style="accent-color:var(--blue)">
+                                    <input type="checkbox" id="wizTapResReject" class="rounded" style="accent-color:var(--accent)">
                                     <span class="text-sm" style="color:var(--text)">{{t "Reject the request when the record cannot be sent"}}</span>
                                 </div>
                             </div>
@@ -516,7 +516,7 @@ X-Forwarded-Name: name</textarea>
 
                     <div id="mwWiz-contentType" class="mw-wiz-form space-y-3" style="display:none">
                         <div class="flex items-center gap-2">
-                            <input type="checkbox" id="wizCtAutoDetect" class="rounded" style="accent-color:var(--blue)">
+                            <input type="checkbox" id="wizCtAutoDetect" class="rounded" style="accent-color:var(--accent)">
                             <span class="text-sm" style="color:var(--text)">{{t "Auto-detect the content type"}}</span>
                         </div>
                         <p class="text-xs" style="color:var(--muted)">{{t "Off leaves the Content-Type header alone when the backend does not set one. On restores Go's automatic detection."}}</p>
@@ -532,29 +532,29 @@ X-Forwarded-Name: name</textarea>
 
                     <div id="mwWiz-passTLSClientCert" class="mw-wiz-form space-y-3" style="display:none">
                         <div class="flex items-center gap-2">
-                            <input type="checkbox" id="wizPtcPem" checked class="rounded" style="accent-color:var(--blue)">
+                            <input type="checkbox" id="wizPtcPem" checked class="rounded" style="accent-color:var(--accent)">
                             <span class="text-sm" style="color:var(--text)">{{t "Pass the whole certificate"}}</span>
                         </div>
                         <p class="text-xs" style="color:var(--muted)">{{t "Adds %(x_forwarded_tls)s carrying the PEM. Only forward this to a backend you trust." "x_forwarded_tls" (tag "code" "X-Forwarded-Tls-Client-Cert" "class_" "font-mono")}}</p>
                         <div class="flex items-center gap-2">
-                            <input type="checkbox" id="wizPtcInfo" class="rounded" style="accent-color:var(--blue)" onchange="document.getElementById('wizPtcInfoFields').style.display=this.checked?'':'none'">
+                            <input type="checkbox" id="wizPtcInfo" class="rounded" style="accent-color:var(--accent)" onchange="document.getElementById('wizPtcInfoFields').style.display=this.checked?'':'none'">
                             <span class="text-sm" style="color:var(--text)">{{t "Also pass selected certificate fields"}}</span>
                         </div>
                         <div id="wizPtcInfoFields" class="rounded-lg p-3 space-y-2.5" style="display:none;background:var(--input-bg);border:1px solid var(--border)">
                             <div class="flex items-center gap-2">
-                                <input type="checkbox" id="wizPtcSubjectCN" checked class="rounded" style="accent-color:var(--blue)">
+                                <input type="checkbox" id="wizPtcSubjectCN" checked class="rounded" style="accent-color:var(--accent)">
                                 <span class="text-sm" style="color:var(--text)">{{t "Subject Common Name"}}</span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <input type="checkbox" id="wizPtcIssuerCN" class="rounded" style="accent-color:var(--blue)">
+                                <input type="checkbox" id="wizPtcIssuerCN" class="rounded" style="accent-color:var(--accent)">
                                 <span class="text-sm" style="color:var(--text)">{{t "Issuer Common Name"}}</span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <input type="checkbox" id="wizPtcSerial" class="rounded" style="accent-color:var(--blue)">
+                                <input type="checkbox" id="wizPtcSerial" class="rounded" style="accent-color:var(--accent)">
                                 <span class="text-sm" style="color:var(--text)">{{t "Serial Number"}}</span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <input type="checkbox" id="wizPtcNotAfter" class="rounded" style="accent-color:var(--blue)">
+                                <input type="checkbox" id="wizPtcNotAfter" class="rounded" style="accent-color:var(--accent)">
                                 <span class="text-sm" style="color:var(--text)">{{t "Expiry Date"}}</span>
                             </div>
                             <p class="text-xs" style="color:var(--muted)">{{t "Adds %(x_forwarded_tls)s. Traefik supports more fields than these, use the YAML editor for the rest." "x_forwarded_tls" (tag "code" "X-Forwarded-Tls-Client-Cert-Info" "class_" "font-mono")}}</p>
@@ -620,11 +620,11 @@ X-Forwarded-Name: name</textarea>
                         </div>
                         <div id="wizBuf38" class="space-y-2" style="display:none">
                             <div class="flex items-center gap-2">
-                                <input type="checkbox" id="wizBufNoReq" class="rounded" style="accent-color:var(--blue)">
+                                <input type="checkbox" id="wizBufNoReq" class="rounded" style="accent-color:var(--accent)">
                                 <span class="text-sm" style="color:var(--text)">{{t "Stream requests without buffering"}}</span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <input type="checkbox" id="wizBufNoRes" class="rounded" style="accent-color:var(--blue)">
+                                <input type="checkbox" id="wizBufNoRes" class="rounded" style="accent-color:var(--accent)">
                                 <span class="text-sm" style="color:var(--text)">{{t "Stream responses without buffering"}}</span>
                             </div>
                             <p class="text-xs" style="color:var(--muted)">{{t "Traefik 3.8+. The size limit of that direction is not enforced, and a retry expression cannot be used."}}</p>

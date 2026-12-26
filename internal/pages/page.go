@@ -31,6 +31,7 @@ type Common struct {
 	URLLanguage     string
 	CSRFToken       string
 	DefaultTheme    string
+	Look            map[string]any
 	AssetVersion    string
 	BasePath        string
 

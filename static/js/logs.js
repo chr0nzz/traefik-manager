@@ -1000,7 +1000,7 @@ function _lgStatusCard(rows, bucket, codeRank, total) {
     }
 
     return _lgCard({
-        key: 'status', accent: 'var(--blue)', ic: 'ph-fill ph-pulse', title: t('Status Codes'),
+        key: 'status', accent: 'var(--accent)', ic: 'ph-fill ph-pulse', title: t('Status Codes'),
         health: s5 ? 'down' : (s4 ? 'warn' : ''),
         go: (s5 || s4) ? _lgSpec({ status: _lgErrStatus(s4, s5) }) : '', goLabel: tc('button', 'Errors'),
         goTip: tn('Filter the log list to the {count} failing request', 'Filter the log list to the {count} failing requests', s4 + s5, { count: _sdNum(s4 + s5) }),
@@ -1221,7 +1221,7 @@ function _lgClientsCard(rows, total) {
             tip: g[4](n) });
     }).join('');
     return _lgCard({
-        key: 'clients', accent: 'var(--blue)', ic: 'ph-fill ph-users-three', title: t('Clients'),
+        key: 'clients', accent: 'var(--accent)', ic: 'ph-fill ph-users-three', title: t('Clients'),
         go: list.length ? _lgSpec({ ip: list[0].key }) : '', goLabel: list.some(o => o.err) ? tc('button', 'Worst') : tc('button', 'Top'),
         goTip: list.length ? t('Filter the log list to {key}', { key: list[0].key }) : '',
         total: _sdNum(list.length), flags: flags.join(''),
@@ -1483,7 +1483,7 @@ function renderLogs() {
 function openLogDetail(e) {
     closeOtherPanels('logDetailPanel');
     const sc = !e.status ? 'var(--muted)' : e.status >= 500 ? 'var(--red)' : e.status >= 400 ? 'var(--yellow)' : 'var(--green)';
-    const mc = { GET:'var(--blue)', POST:'var(--green)', PUT:'var(--yellow)', DELETE:'var(--red)', PATCH:'var(--purple)' }[e.method] || 'var(--muted)';
+    const mc = { GET:'var(--accent)', POST:'var(--green)', PUT:'var(--yellow)', DELETE:'var(--red)', PATCH:'var(--purple)' }[e.method] || 'var(--muted)';
     document.getElementById('ldBadges').innerHTML =
         `<span class="inline-flex items-center gap-1 text-xs font-bold px-2 py-1 rounded" style="background:color-mix(in srgb, ${sc} 12%, transparent);color:${sc};border:1px solid color-mix(in srgb, ${sc} 30%, transparent)">${_esc(e.status || '-')} ${_esc(_lgStatusName(e.status))}</span><span class="text-xs font-mono font-bold px-2 py-1 rounded" style="background:color-mix(in srgb, ${mc} 12%, transparent);color:${mc};border:1px solid color-mix(in srgb, ${mc} 30%, transparent)">${_esc(e.method)}</span>`;
     const _g = _geoCache[e.ip];

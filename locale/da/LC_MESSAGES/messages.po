@@ -4,9 +4,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Traefik Manager 1.17\n"
+"Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-24 18:31-0500\n"
+"POT-Creation-Date: 2026-12-26 14:34-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 msgid "\":\" and line breaks are not allowed in usernames and realms"
 msgstr "\":\" og linjeskift er ikke tilladt i brugernavne og realms"
@@ -1244,6 +1244,9 @@ msgctxt "tooltip"
 msgid "About"
 msgstr "Om"
 
+msgid "Accent colour"
+msgstr ""
+
 #. Used in the browser
 msgid "Accept PROXY protocol from everyone"
 msgstr "Acceptér PROXY-protokol fra alle"
@@ -1919,9 +1922,6 @@ msgstr[0] ""
 "Fjern også deres {n} certifikat, og genstart Traefik, så ændringen holder"
 msgstr[1] ""
 "Fjern også deres {n} certifikater, og genstart Traefik, så ændringen holder"
-
-msgid "Also set by the theme toggle in the nav bar"
-msgstr "Angives også med temaknappen i navigationslinjen"
 
 #. Used in the browser
 msgid ""
@@ -3366,6 +3366,9 @@ msgctxt "label"
 msgid "Continue"
 msgstr "Fortsæt"
 
+msgid "Contrast"
+msgstr ""
+
 msgid ""
 "Convenience list used to build Host() rules in the route form - it does not "
 "affect your Traefik configuration, TLS, or routing. Domains found in "
@@ -3583,6 +3586,11 @@ msgstr "Landeopslag er slået fra."
 #. Used in the browser
 msgid "Country lookup is on, so the Geography panel below is live."
 msgstr "Landeopslag er slået til, så Geografi-panelet nedenfor er aktivt."
+
+msgid ""
+"Counts in every browser. Change it later with the palette button in the top "
+"bar."
+msgstr ""
 
 #. Used in the browser
 msgctxt "button"
@@ -3834,6 +3842,10 @@ msgstr ""
 msgid "Custom groups"
 msgstr "Brugerdefinerede grupper"
 
+msgctxt "tooltip"
+msgid "Customize"
+msgstr ""
+
 msgctxt "option"
 msgid "Custom…"
 msgstr "Brugerdefineret…"
@@ -3989,9 +4001,6 @@ msgstr "Standard-entrypoint"
 #. Used in the browser
 msgid "Default rule syntax"
 msgstr "Standardsyntaks for regler"
-
-msgid "Default theme"
-msgstr "Standardtema"
 
 msgid "Defaults: 100, 200, 500, 1000."
 msgstr "Standard: 100, 200, 500, 1000."
@@ -6084,6 +6093,10 @@ msgstr "Skjul"
 msgid "Hide from the dashboard"
 msgstr "Skjul fra dashboardet"
 
+msgctxt "contrast"
+msgid "High"
+msgstr ""
+
 msgctxt "heading"
 msgid "History"
 msgstr "Historik"
@@ -7245,6 +7258,9 @@ msgstr "Påkrævede felter mangler"
 msgid "Mobile app"
 msgstr "Mobilapp"
 
+msgid "Mode"
+msgstr ""
+
 msgctxt "setting"
 msgid "Mode"
 msgstr "Tilstand"
@@ -8020,6 +8036,10 @@ msgstr "Ingen (standard)"
 msgid "None (external / custom cert)"
 msgstr "Ingen (eksternt / eget certifikat)"
 
+msgctxt "contrast"
+msgid "Normal"
+msgstr ""
+
 #. Used in the browser
 msgid "Not Acceptable"
 msgstr "Ikke acceptabel"
@@ -8676,6 +8696,10 @@ msgstr ""
 "Andre ruter bruger også disse, så hvis du gemmer, ændres de for alle ruter, "
 "der bruger dem. Annuller for at gå tilbage til editoren, intet bliver gemt."
 
+#. Used in the browser
+msgid "Own colour"
+msgstr ""
+
 msgid "PROXY protocol"
 msgstr "PROXY-protokol"
 
@@ -9142,6 +9166,12 @@ msgid ""
 msgstr ""
 "Tilføjes foran hver router på dette entrypoint, kommasepareret, inklusive "
 "provider-suffiks."
+
+msgid "Preset"
+msgstr ""
+
+msgid "Presets, accent colour and contrast are under Customize"
+msgstr ""
 
 msgid "Preview change"
 msgstr "Forhåndsvis ændring"
@@ -12437,6 +12467,10 @@ msgstr ""
 "Det Traefik-entrypoint, routeren skal knyttes til, som navngivet i din "
 "statiske konfiguration - typisk %(websecure)s eller %(https)s."
 
+#. Used in the browser
+msgid "The accent comes with the preset."
+msgstr ""
+
 msgid "The agent API key is incorrect."
 msgstr "Agentens API-nøgle er forkert."
 
@@ -13723,9 +13757,6 @@ msgstr ""
 msgid "Toggle shortcuts"
 msgstr "Vis/skjul genveje"
 
-msgid "Toggle theme"
-msgstr "Skift tema"
-
 msgid "Toggle view"
 msgstr "Skift visning"
 
@@ -14626,6 +14657,9 @@ msgstr "Brug en service"
 msgid "Use another port"
 msgstr "Brug en anden port"
 
+msgid "Use the accent of the preset"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid "Use the global default ({value})"
@@ -14852,13 +14886,6 @@ msgstr "Weighted"
 
 msgid "Welcome to Traefik Manager"
 msgstr "Velkommen til Traefik Manager"
-
-msgid ""
-"What Traefik Manager looks like for anyone who has not chosen for "
-"themselves. Each person can still override it from the toolbar."
-msgstr ""
-"Sådan ser Traefik Manager ud for alle, der ikke selv har valgt. Hver person "
-"kan stadig tilsidesætte det fra værktøjslinjen."
 
 #, python-format
 msgid ""
@@ -17870,6 +17897,11 @@ msgstr "{altErr} Nul er ikke det samme som ingen"
 #, python-brace-format
 msgid "{asName} (AS{asNum})"
 msgstr "{asName} (AS{asNum})"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{asked} would be hard to read here. Shown as {shown}."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format

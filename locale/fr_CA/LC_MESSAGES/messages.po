@@ -4,9 +4,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Traefik Manager 1.17\n"
+"Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-24 18:31-0500\n"
+"POT-Creation-Date: 2026-12-26 14:34-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French (Canada) <https://hosted.weblate.org/projects/traefik-"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 msgid "\":\" and line breaks are not allowed in usernames and realms"
 msgstr ""
@@ -1284,6 +1284,9 @@ msgctxt "tooltip"
 msgid "About"
 msgstr "À propos"
 
+msgid "Accent colour"
+msgstr ""
+
 #. Used in the browser
 msgid "Accept PROXY protocol from everyone"
 msgstr "Accepter le protocole PROXY de toutes les sources"
@@ -1976,9 +1979,6 @@ msgstr[0] ""
 msgstr[1] ""
 "Supprimer aussi leurs {n} certificats et redémarrer Traefik pour que la "
 "modification persiste"
-
-msgid "Also set by the theme toggle in the nav bar"
-msgstr "Également défini par le bouton de thème dans la barre de navigation"
 
 #. Used in the browser
 msgid ""
@@ -3465,6 +3465,9 @@ msgctxt "label"
 msgid "Continue"
 msgstr "Continuer"
 
+msgid "Contrast"
+msgstr ""
+
 msgid ""
 "Convenience list used to build Host() rules in the route form - it does not "
 "affect your Traefik configuration, TLS, or routing. Domains found in "
@@ -3687,6 +3690,11 @@ msgid "Country lookup is on, so the Geography panel below is live."
 msgstr ""
 "Recherche du pays activée; le panneau Géographie ci-dessous affiche des "
 "données en temps réel."
+
+msgid ""
+"Counts in every browser. Change it later with the palette button in the top "
+"bar."
+msgstr ""
 
 #. Used in the browser
 msgctxt "button"
@@ -3941,6 +3949,10 @@ msgstr ""
 msgid "Custom groups"
 msgstr "Groupes personnalisés"
 
+msgctxt "tooltip"
+msgid "Customize"
+msgstr ""
+
 msgctxt "option"
 msgid "Custom…"
 msgstr "Personnalisé…"
@@ -4098,9 +4110,6 @@ msgstr "Point d’entrée par défaut"
 #. Used in the browser
 msgid "Default rule syntax"
 msgstr "Syntaxe des règles par défaut"
-
-msgid "Default theme"
-msgstr "Thème par défaut"
 
 msgid "Defaults: 100, 200, 500, 1000."
 msgstr "Valeurs par défaut : 100, 200, 500, 1000."
@@ -6244,6 +6253,10 @@ msgstr "Masquer"
 msgid "Hide from the dashboard"
 msgstr "Masquer du tableau de bord"
 
+msgctxt "contrast"
+msgid "High"
+msgstr ""
+
 msgctxt "heading"
 msgid "History"
 msgstr "Historique"
@@ -7426,6 +7439,9 @@ msgstr "Champs requis manquants"
 msgid "Mobile app"
 msgstr "Application mobile"
 
+msgid "Mode"
+msgstr ""
+
 msgctxt "setting"
 msgid "Mode"
 msgstr "Mode"
@@ -8223,6 +8239,10 @@ msgstr "Aucun (par défaut)"
 msgid "None (external / custom cert)"
 msgstr "Aucun (certificat externe ou personnalisé)"
 
+msgctxt "contrast"
+msgid "Normal"
+msgstr ""
+
 #. Used in the browser
 msgid "Not Acceptable"
 msgstr "Non acceptable"
@@ -8910,6 +8930,10 @@ msgstr ""
 "toutes les routes qui les utilisent. Annulez pour revenir à l’éditeur, rien "
 "n’est enregistré."
 
+#. Used in the browser
+msgid "Own colour"
+msgstr ""
+
 msgid "PROXY protocol"
 msgstr "Protocole PROXY"
 
@@ -9390,6 +9414,12 @@ msgid ""
 msgstr ""
 "Ajoutés au début de chaque routeur de ce point d’entrée, séparés par des "
 "virgules, suffixe du fournisseur inclus."
+
+msgid "Preset"
+msgstr ""
+
+msgid "Presets, accent colour and contrast are under Customize"
+msgstr ""
 
 msgid "Preview change"
 msgstr "Prévisualiser la modification"
@@ -12791,6 +12821,10 @@ msgstr ""
 "Point d’entrée Traefik auquel associer le routeur, tel qu’il est nommé dans "
 "votre configuration statique, généralement %(websecure)s ou %(https)s."
 
+#. Used in the browser
+msgid "The accent comes with the preset."
+msgstr ""
+
 msgid "The agent API key is incorrect."
 msgstr "La clé d’API de l’agent est incorrecte."
 
@@ -14145,9 +14179,6 @@ msgstr ""
 msgid "Toggle shortcuts"
 msgstr "Afficher ou masquer les raccourcis"
 
-msgid "Toggle theme"
-msgstr "Changer de thème"
-
 msgid "Toggle view"
 msgstr "Changer de vue"
 
@@ -15075,6 +15106,9 @@ msgstr "Utiliser un service"
 msgid "Use another port"
 msgstr "Utiliser un autre port"
 
+msgid "Use the accent of the preset"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid "Use the global default ({value})"
@@ -15307,13 +15341,6 @@ msgstr "Pondéré"
 
 msgid "Welcome to Traefik Manager"
 msgstr "Bienvenue dans Traefik Manager"
-
-msgid ""
-"What Traefik Manager looks like for anyone who has not chosen for "
-"themselves. Each person can still override it from the toolbar."
-msgstr ""
-"Apparence de Traefik Manager pour les personnes qui n’ont pas défini leur "
-"propre préférence. Chacun peut toujours la modifier depuis la barre d’outils."
 
 #, python-format
 msgid ""
@@ -18360,6 +18387,11 @@ msgstr "{altErr} Zéro n’est pas la même chose qu’aucun"
 #, python-brace-format
 msgid "{asName} (AS{asNum})"
 msgstr "{asName} (AS{asNum})"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{asked} would be hard to read here. Shown as {shown}."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format

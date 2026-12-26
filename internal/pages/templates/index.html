@@ -17,6 +17,7 @@
     <meta name="apple-mobile-web-app-title" content="Traefik Manager">
     <script type="application/json" id="i18n-catalog">{{json $.I18NCatalog}}</script>
     <script src="{{$.BasePath}}/static/js/i18n.js?v={{$.AssetVersion}}"></script>
+    <script src="{{$.BasePath}}/static/js/look.js?v={{$.AssetVersion}}"></script>
     <script>
         window.TM_DEFAULT_THEME = '{{$.DefaultTheme}}' || 'dark';
         window.TM_UI_PREFS = {{json $.UIPrefs}};
@@ -25,17 +26,12 @@
         window.TM_LANGUAGE_TAGS = {{json (tags $.LanguageOptions)}};
         (function() {
             var server = window.TM_UI_PREFS || {};
-            var t = localStorage.getItem('tm-theme') || window.TM_DEFAULT_THEME;
-            var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            var isDark = t === 'dark' || (t === 'system' && prefersDark);
-            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-            document.documentElement.setAttribute('data-tm-pref', t);
-
             function pref(key, dflt) {
                 if (Object.prototype.hasOwnProperty.call(server, key)) return server[key];
                 var v = localStorage.getItem(key);
                 return v === null ? dflt : v !== 'false';
             }
+            TMLook.apply({ mode: window.TM_DEFAULT_THEME, themePreset: server.themePreset, accentColor: server.accentColor, contrast: server.contrast });
             var d = document.documentElement.classList;
             if (!pref('showStatCards', true))    d.add('tm-hide-stats');
             if (pref('compactStatCards', false)) d.add('tm-compact-stats');
@@ -135,7 +131,7 @@
 <div id="tmConfirmOverlay" style="display:none;position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,0.5);backdrop-filter:blur(3px);align-items:center;justify-content:center;">
     <form id="tmConfirmForm" autocomplete="off" style="max-width:440px;width:90%;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,0.4);">
         <div style="display:flex;align-items:center;gap:10px;padding:18px 22px 0">
-            <i class="ph-bold ph-lock-key" style="font-size:18px;color:var(--blue);flex-shrink:0"></i>
+            <i class="ph-bold ph-lock-key" style="font-size:18px;color:var(--accent);flex-shrink:0"></i>
             <p class="font-semibold text-sm" style="color:var(--text);margin:0">{{t "Confirm it is you"}}</p>
         </div>
         <div style="padding:10px 22px 0">
@@ -177,7 +173,7 @@
 <div id="routeYamlPopout" style="display:none;position:fixed;inset:0;z-index:9998;background:var(--bg);flex-direction:column;">
     <div class="flex items-center justify-between px-6 py-3.5" style="border-bottom:1px solid var(--border);flex-shrink:0;">
         <div class="flex items-center gap-2">
-            <i class="ph-bold ph-code" style="color:var(--blue)"></i>
+            <i class="ph-bold ph-code" style="color:var(--accent)"></i>
             <span class="font-semibold text-sm" id="routeYamlPopoutTitle">{{t "Raw YAML"}}</span>
         </div>
         <div class="flex gap-2">
@@ -194,7 +190,7 @@
     <div class="flex items-center justify-between px-6 py-3.5" style="border-bottom:1px solid var(--border);flex-shrink:0;">
         <div class="flex items-center gap-3" style="min-width:0;flex:1;">
             <div class="flex items-center gap-2 flex-shrink-0">
-                <i class="ph-bold ph-git-diff" style="color:var(--blue)"></i>
+                <i class="ph-bold ph-git-diff" style="color:var(--accent)"></i>
                 <span class="font-semibold text-sm" id="gitDiffPopoutTitle">{{tp "label" "Diff"}}</span>
             </div>
             <div id="gitDiffFileTabs" class="flex gap-1 flex-wrap"></div>
@@ -205,7 +201,7 @@
 </div>
 
 <div id="traefikRestartOverlay" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);flex-direction:column;align-items:center;justify-content:center;gap:16px">
-    <i class="ph-bold ph-arrows-clockwise text-5xl animate-spin" style="color:var(--blue);opacity:0.9"></i>
+    <i class="ph-bold ph-arrows-clockwise text-5xl animate-spin" style="color:var(--accent);opacity:0.9"></i>
     <div class="text-center">
         <p class="text-lg font-semibold" style="color:var(--text)">{{t "Restarting Traefik…"}}</p>
         <p class="text-sm mt-1" style="color:var(--muted)">{{t "This page will reconnect automatically."}}</p>
@@ -219,7 +215,7 @@
         <div style="flex:1;min-width:0;">
             <div class="text-sm font-medium" style="color:var(--text)">{{t "Traefik Manager update available"}}</div>
             <div class="text-xs mt-0.5" style="color:var(--muted)"><span id="tmUpdatePopupVersion"></span></div>
-            <a id="tmUpdatePopupLink" href="#" target="_blank" rel="noopener" class="text-xs mt-2 inline-block" style="color:var(--blue)">{{t "View release notes"}}</a>
+            <a id="tmUpdatePopupLink" href="#" target="_blank" rel="noopener" class="text-xs mt-2 inline-block" style="color:var(--accent)">{{t "View release notes"}}</a>
         </div>
         <button onclick="dismissTmUpdatePopup()" style="color:var(--muted);background:none;border:none;cursor:pointer;padding:0;line-height:1;flex-shrink:0">
             <i class="ph-bold ph-x text-sm"></i>
@@ -233,7 +229,7 @@
         <div style="flex:1;min-width:0;">
             <div class="text-sm font-medium" style="color:var(--text)">{{t "Traefik security advisory"}}</div>
             <div class="text-xs mt-0.5" style="color:var(--muted)"><span id="securityAdvisoryText"></span></div>
-            <a id="securityAdvisoryLink" href="#" target="_blank" rel="noopener" class="text-xs mt-2 inline-block" style="color:var(--blue)">{{t "View advisory"}}</a>
+            <a id="securityAdvisoryLink" href="#" target="_blank" rel="noopener" class="text-xs mt-2 inline-block" style="color:var(--accent)">{{t "View advisory"}}</a>
         </div>
         <button onclick="dismissSecurityAdvisory()" style="color:var(--muted);background:none;border:none;cursor:pointer;padding:0;line-height:1;flex-shrink:0">
             <i class="ph-bold ph-x text-sm"></i>
@@ -257,6 +253,7 @@
 
 
 {{template "sections/navbar.html" $}}
+{{template "sections/customize.html" $}}
 
 
 
@@ -266,7 +263,7 @@
     <div class="side-nav-app" id="sideNavApp">
         <div class="side-nav-brand-row">
             <img src="{{$.BasePath}}/static/icons/icon.png" alt="{{tp "label" "logo"}}">
-            <span>Traefik <span style="color:var(--blue)">Manager</span></span>
+            <span>Traefik <span style="color:var(--accent)">Manager</span></span>
         </div>
         <div id="drawerServerWrap" style="display:none">
             <button class="drawer-srv-head" id="drawerServerBtn" onclick="toggleDrawerServerList()" title="{{t "Switch server"}}">
@@ -520,7 +517,7 @@ function _renderServerSwitcherList(runHealthChecks) {
             <div class="flex items-center gap-2 py-1">
                 <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${dotColor}"${dotId ? ` id="${_esc(dotId)}"` : ''}></span>
                 <div style="min-width:0;flex:1;"><div class="text-xs font-medium truncate" style="color:var(--text)">${label}</div></div>
-                ${active ? '<i class="ph-bold ph-check text-xs ms-auto flex-shrink-0" style="color:var(--blue)"></i>' : ''}
+                ${active ? '<i class="ph-bold ph-check text-xs ms-auto flex-shrink-0" style="color:var(--accent)"></i>' : ''}
             </div>
         </div>`;
     const hostDot = 'var(--green)';
@@ -718,6 +715,7 @@ document.addEventListener('click', e => {
 </script>
 
 <script src="{{$.BasePath}}/static/js/core.js?v={{$.AssetVersion}}"></script>
+<script src="{{$.BasePath}}/static/js/customize.js?v={{$.AssetVersion}}"></script>
 <script src="{{$.BasePath}}/static/js/routes.js?v={{$.AssetVersion}}"></script>
 <script src="{{$.BasePath}}/static/js/middlewares.js?v={{$.AssetVersion}}"></script>
 <script src="{{$.BasePath}}/static/js/services.js?v={{$.AssetVersion}}"></script>

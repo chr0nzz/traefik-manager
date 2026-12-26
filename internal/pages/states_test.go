@@ -88,14 +88,6 @@ func (p *v1Page) script(name string, into any) {
 	}
 }
 
-func (p *v1Page) theme() string {
-	m := regexp.MustCompile(`(?:TM_DEFAULT_THEME = |getItem\((?:'tm-theme'|THEME_KEY)\) \|\| )'([^']*)'`).FindStringSubmatch(p.text)
-	if m == nil {
-		p.t.Fatalf("%s: no theme in the page of v1", p.id)
-	}
-	return m[1]
-}
-
 func flashesOf(t *testing.T, c pagecorpus.Case) []gate.Flash {
 	var s struct {
 		Flashes []map[string][2]string `json:"_flashes"`
@@ -112,7 +104,8 @@ func flashesOf(t *testing.T, c pagecorpus.Case) []gate.Flash {
 
 func signedOutPage(sample *i18n.Catalogs, c pagecorpus.Case, p *v1Page, common Common) (Page, string) {
 	common.CSRFToken = p.input("csrf_token")
-	common.DefaultTheme = p.theme()
+	common.DefaultTheme = c.Theme
+	common.Look = map[string]any{"mode": c.Theme}
 	message := p.banner("banner banner-error")
 	switch {
 	case strings.Contains(p.text, "/login/otp"):
@@ -200,7 +193,7 @@ func TestSignInAndSetupPagesFromTheirData(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", id, err)
 		}
-		for _, d := range js.Compare(c.Page, string(body), 5) {
+		for _, d := range js.Compare(c.Page, pagecorpus.WithoutLook(string(body)), 5) {
 			t.Errorf("%s (%s): %s", id, kind, d)
 		}
 	}

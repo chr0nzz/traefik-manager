@@ -1019,7 +1019,7 @@ function _atkCardRoutes(d) {
 
 function _atkCardTargets(d) {
     const key = 'targets';
-    const accent = 'var(--blue)';
+    const accent = 'var(--accent)';
     const ic = 'ph-fill ph-target';
     if (!d.alertsOk) {
         return _atkBlindCard({

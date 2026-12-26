@@ -255,6 +255,10 @@ var (
 	settingsSections = []string{"connection", "routes", "system", "auth", "backups", "ui", "notifications", "agents", "agent-keys", "about"}
 )
 
+var ThemePresets = []string{"traefik-manager", "classic", "graphite", "clay", "black", "harbor"}
+
+var accentRe = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
+
 func choice(prefs yamlrt.Map, out yamlrt.Map, key string, allowed []string, alias map[string]string) yamlrt.Map {
 	if v, ok := prefs.Get(key); ok {
 		t := strings.ToLower(pyStrip(pyStr(v)))
@@ -297,6 +301,13 @@ func SanitizeUIPrefs(v any) yamlrt.Map {
 	out = choice(prefs, out, "layoutMode", []string{"fluid", "fixed"}, map[string]string{"classic": "fixed", "modern": "fluid"})
 	out = choice(prefs, out, "dashPodDensity", []string{"list", "icons"}, nil)
 	out = choice(prefs, out, "staticPlacement", []string{"off", "settings", "tab"}, nil)
+	out = choice(prefs, out, "themePreset", ThemePresets, nil)
+	out = choice(prefs, out, "contrast", []string{"normal", "high"}, nil)
+	if v, ok := prefs.Get("accentColor"); ok {
+		if text, isText := v.(string); isText && (text == "" || accentRe.MatchString(text)) {
+			out = append(out, yamlrt.Item{Key: "accentColor", Value: strings.ToLower(text)})
+		}
+	}
 	for _, k := range uiPrefLines {
 		if x, ok := prefs.Get(k); ok {
 			if str, isStr := x.(string); isStr && stepRe.MatchString(pyStrip(str)) {

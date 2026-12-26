@@ -4,9 +4,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Traefik Manager 1.17\n"
+"Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-24 18:31-0500\n"
+"POT-Creation-Date: 2026-12-26 14:34-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United States) <https://hosted.weblate.org/projects/"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 msgid "\":\" and line breaks are not allowed in usernames and realms"
 msgstr ""
@@ -1107,6 +1107,9 @@ msgctxt "tooltip"
 msgid "About"
 msgstr ""
 
+msgid "Accent colour"
+msgstr "Accent color"
+
 #. Used in the browser
 msgid "Accept PROXY protocol from everyone"
 msgstr ""
@@ -1723,9 +1726,6 @@ msgid_plural ""
 "Also remove their {n} certificates, and restart Traefik so the change sticks"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Also set by the theme toggle in the nav bar"
-msgstr ""
 
 #. Used in the browser
 msgid ""
@@ -3091,6 +3091,9 @@ msgctxt "label"
 msgid "Continue"
 msgstr ""
 
+msgid "Contrast"
+msgstr ""
+
 msgid ""
 "Convenience list used to build Host() rules in the route form - it does not "
 "affect your Traefik configuration, TLS, or routing. Domains found in "
@@ -3293,6 +3296,11 @@ msgstr ""
 
 #. Used in the browser
 msgid "Country lookup is on, so the Geography panel below is live."
+msgstr ""
+
+msgid ""
+"Counts in every browser. Change it later with the palette button in the top "
+"bar."
 msgstr ""
 
 #. Used in the browser
@@ -3505,6 +3513,10 @@ msgstr ""
 msgid "Custom groups"
 msgstr ""
 
+msgctxt "tooltip"
+msgid "Customize"
+msgstr ""
+
 msgctxt "option"
 msgid "Custom…"
 msgstr ""
@@ -3653,9 +3665,6 @@ msgstr ""
 
 #. Used in the browser
 msgid "Default rule syntax"
-msgstr ""
-
-msgid "Default theme"
 msgstr ""
 
 msgid "Defaults: 100, 200, 500, 1000."
@@ -5598,6 +5607,10 @@ msgstr ""
 msgid "Hide from the dashboard"
 msgstr ""
 
+msgctxt "contrast"
+msgid "High"
+msgstr ""
+
 msgctxt "heading"
 msgid "History"
 msgstr ""
@@ -6702,6 +6715,9 @@ msgstr ""
 msgid "Mobile app"
 msgstr ""
 
+msgid "Mode"
+msgstr ""
+
 msgctxt "setting"
 msgid "Mode"
 msgstr ""
@@ -7409,6 +7425,10 @@ msgstr ""
 msgid "None (external / custom cert)"
 msgstr ""
 
+msgctxt "contrast"
+msgid "Normal"
+msgstr ""
+
 #. Used in the browser
 msgid "Not Acceptable"
 msgstr ""
@@ -7977,6 +7997,10 @@ msgid ""
 "them. Cancel to go back to the editor, nothing is saved."
 msgstr ""
 
+#. Used in the browser
+msgid "Own colour"
+msgstr "Own color"
+
 msgid "PROXY protocol"
 msgstr ""
 
@@ -8403,6 +8427,12 @@ msgid ""
 "Prepended to every router on this entrypoint, comma separated, provider "
 "suffix included."
 msgstr ""
+
+msgid "Preset"
+msgstr ""
+
+msgid "Presets, accent colour and contrast are under Customize"
+msgstr "Presets, accent color and contrast are under Customize"
 
 msgid "Preview change"
 msgstr ""
@@ -11451,6 +11481,10 @@ msgid ""
 "config - commonly %(websecure)s or %(https)s."
 msgstr ""
 
+#. Used in the browser
+msgid "The accent comes with the preset."
+msgstr ""
+
 msgid "The agent API key is incorrect."
 msgstr ""
 
@@ -12448,9 +12482,6 @@ msgstr ""
 msgid "Toggle shortcuts"
 msgstr ""
 
-msgid "Toggle theme"
-msgstr ""
-
 msgid "Toggle view"
 msgstr ""
 
@@ -13227,6 +13258,9 @@ msgstr ""
 msgid "Use another port"
 msgstr ""
 
+msgid "Use the accent of the preset"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid "Use the global default ({value})"
@@ -13436,11 +13470,6 @@ msgid "Weighted"
 msgstr ""
 
 msgid "Welcome to Traefik Manager"
-msgstr ""
-
-msgid ""
-"What Traefik Manager looks like for anyone who has not chosen for "
-"themselves. Each person can still override it from the toolbar."
 msgstr ""
 
 #, python-format
@@ -16373,6 +16402,11 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "{asName} (AS{asNum})"
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "{asked} would be hard to read here. Shown as {shown}."
 msgstr ""
 
 #. Used in the browser

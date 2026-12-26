@@ -8,7 +8,7 @@
                 </button>
                 <div class="flex items-center gap-2 nav-brand-wrap">
                     <img src="{{$.BasePath}}/static/icons/icon.png" alt="{{tp "label" "logo"}}" style="width:24px;height:24px">
-                    <span class="font-bold text-base tracking-tight nav-brand" style="color:var(--text)">Traefik <span style="color:var(--blue)">Manager</span></span>
+                    <span class="font-bold text-base tracking-tight nav-brand" style="color:var(--text)">Traefik <span style="color:var(--accent)">Manager</span></span>
                     <span id="agentServerLabel" class="agent-srv-label" style="display:none"></span>
                 </div>
             </div>
@@ -35,7 +35,7 @@
                             <div class="flex items-center gap-2 py-1">
                                 <i class="ph-bold ph-desktop" style="width:18px;text-align:center;color:var(--muted)"></i>
                                 <div class="text-xs font-medium truncate" style="color:var(--text);flex:1;min-width:0">{{t "Follow system"}}</div>
-                                {{if not $.LanguageSetting}}<i class="ph-bold ph-check text-xs ms-auto flex-shrink-0" style="color:var(--blue)"></i>{{end}}
+                                {{if not $.LanguageSetting}}<i class="ph-bold ph-check text-xs ms-auto flex-shrink-0" style="color:var(--accent)"></i>{{end}}
                             </div>
                         </div>
                         {{range $lang := $.LanguageOptions}}
@@ -44,7 +44,7 @@
                                 {{if $lang.Region}}<span class="tm-flag tm-lang-flag" translate="no" aria-hidden="true" style="width:18px;text-align:center">{{flag $lang.Region}}</span>
                                 {{else}}<i class="ph-bold ph-globe" style="width:18px;text-align:center;color:var(--muted)"></i>{{end}}
                                 <div class="text-xs font-medium truncate" style="color:var(--text);flex:1;min-width:0">{{$lang.Name}}</div>
-                                {{if eq $.LanguageSetting $lang.Tag}}<i class="ph-bold ph-check text-xs ms-auto flex-shrink-0" style="color:var(--blue)"></i>{{end}}
+                                {{if eq $.LanguageSetting $lang.Tag}}<i class="ph-bold ph-check text-xs ms-auto flex-shrink-0" style="color:var(--accent)"></i>{{end}}
                             </div>
                         </div>
                         {{end}}
@@ -77,10 +77,8 @@
                         <span id="notifBadge" class="notif-badge hidden"></span>
                     </button>
                 </div>
-                <button onclick="cycleTheme()" id="themeToggleBtn" class="nav-btn" data-navprio="45" title="{{t "Toggle theme"}}">
-                    <i class="ph-bold ph-moon tm-theme-icon" data-pref="dark"></i>
-                    <i class="ph-bold ph-sun tm-theme-icon" data-pref="light"></i>
-                    <i class="ph-bold ph-desktop tm-theme-icon" data-pref="system"></i>
+                <button type="button" onclick="toggleCustomize()" id="customizeBtn" class="nav-btn" data-navprio="45" title="{{tp "tooltip" "Customize"}}" aria-controls="customizePanel" aria-expanded="false">
+                    <i class="ph-bold ph-palette"></i>
                 </button>
                 <button onclick="openIpDiagModal()" class="nav-btn nav-ipdiag-btn" data-navprio="20" title="{{t "Client IP diagnostic"}}">
                     <i class="ph-bold ph-network"></i>

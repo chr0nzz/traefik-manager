@@ -21,6 +21,7 @@ document.addEventListener('click', e => {
 
 document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+        if (customizeOpen() && !_isTyping()) { toggleCustomize(false); return; }
         if (_closeTopModal()) return;
         closeRouteDetail();
         closeMwDetail();
@@ -71,13 +72,7 @@ document.addEventListener('click', e => {
     }
 });
 
-(function() {
-    const saved = localStorage.getItem('tm-theme') || window.TM_DEFAULT_THEME || 'dark';
-    applyTheme(saved);
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-        if ((localStorage.getItem('tm-theme') || window.TM_DEFAULT_THEME) === 'system') applyTheme('system');
-    });
-})();
+applyTheme(window.TM_DEFAULT_THEME || 'dark');
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _initAutofillGuard);
 else _initAutofillGuard();
@@ -171,3 +166,5 @@ _initDetailPanelSizers();
     const h = nav.offsetHeight + (banner ? banner.offsetHeight : 0);
     document.documentElement.style.setProperty('--tm-nav-h', h + 'px');
 })();
+
+document.addEventListener('tm-look', () => { _syncMonacoTheme(); drawCustomize(); });

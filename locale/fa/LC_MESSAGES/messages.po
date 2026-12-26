@@ -4,9 +4,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Traefik Manager 1.17\n"
+"Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-24 18:31-0500\n"
+"POT-Creation-Date: 2026-12-26 14:34-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 msgid "\":\" and line breaks are not allowed in usernames and realms"
 msgstr "«:» و شکست خط در نام‌های کاربری و realmها مجاز نیست"
@@ -1252,6 +1252,9 @@ msgctxt "tooltip"
 msgid "About"
 msgstr "درباره"
 
+msgid "Accent colour"
+msgstr ""
+
 #. Used in the browser
 msgid "Accept PROXY protocol from everyone"
 msgstr "پذیرش پروتکل PROXY از همه"
@@ -1930,9 +1933,6 @@ msgstr[0] ""
 msgstr[1] ""
 "{n} گواهی آن‌ها هم برداشته شود و Traefik راه‌اندازی مجدد شود تا تغییر ماندگار "
 "شود"
-
-msgid "Also set by the theme toggle in the nav bar"
-msgstr "همچنین با کلید تغییر پوسته در نوار ناوبری تنظیم می‌شود"
 
 #. Used in the browser
 msgid ""
@@ -3370,6 +3370,9 @@ msgctxt "label"
 msgid "Continue"
 msgstr "ادامه"
 
+msgid "Contrast"
+msgstr ""
+
 msgid ""
 "Convenience list used to build Host() rules in the route form - it does not "
 "affect your Traefik configuration, TLS, or routing. Domains found in "
@@ -3587,6 +3590,11 @@ msgstr "جستجوی کشور خاموش است."
 #. Used in the browser
 msgid "Country lookup is on, so the Geography panel below is live."
 msgstr "جستجوی کشور روشن است، پس پنل جغرافیا در زیر فعال است."
+
+msgid ""
+"Counts in every browser. Change it later with the palette button in the top "
+"bar."
+msgstr ""
 
 #. Used in the browser
 msgctxt "button"
@@ -3837,6 +3845,10 @@ msgstr ""
 msgid "Custom groups"
 msgstr "گروه‌های سفارشی"
 
+msgctxt "tooltip"
+msgid "Customize"
+msgstr ""
+
 msgctxt "option"
 msgid "Custom…"
 msgstr "سفارشی…"
@@ -3992,9 +4004,6 @@ msgstr "نقطه ورود پیش‌فرض"
 #. Used in the browser
 msgid "Default rule syntax"
 msgstr "نحو پیش‌فرض قانون"
-
-msgid "Default theme"
-msgstr "پوسته پیش‌فرض"
 
 msgid "Defaults: 100, 200, 500, 1000."
 msgstr "پیش‌فرض‌ها: ۱۰۰، ۲۰۰، ۵۰۰، ۱۰۰۰."
@@ -6072,6 +6081,10 @@ msgstr "پنهان کردن"
 msgid "Hide from the dashboard"
 msgstr "پنهان کردن از داشبورد"
 
+msgctxt "contrast"
+msgid "High"
+msgstr ""
+
 msgctxt "heading"
 msgid "History"
 msgstr "تاریخچه"
@@ -7229,6 +7242,9 @@ msgstr "فیلدهای الزامی وجود ندارند"
 msgid "Mobile app"
 msgstr "برنامه موبایل"
 
+msgid "Mode"
+msgstr ""
+
 msgctxt "setting"
 msgid "Mode"
 msgstr "حالت"
@@ -7998,6 +8014,10 @@ msgstr "هیچ‌کدام (پیش‌فرض)"
 msgid "None (external / custom cert)"
 msgstr "هیچ‌کدام (گواهی خارجی / سفارشی)"
 
+msgctxt "contrast"
+msgid "Normal"
+msgstr ""
+
 #. Used in the browser
 msgid "Not Acceptable"
 msgstr "غیرقابل قبول"
@@ -8654,6 +8674,10 @@ msgstr ""
 "همه مسیرهایی که از آن‌ها استفاده می‌کنند تغییر می‌دهد. برای بازگشت به ویرایشگر "
 "لغو کنید، چیزی ذخیره نمی‌شود."
 
+#. Used in the browser
+msgid "Own colour"
+msgstr ""
+
 msgid "PROXY protocol"
 msgstr "پروتکل PROXY"
 
@@ -9119,6 +9143,12 @@ msgid ""
 msgstr ""
 "پیش از بقیه به هر روتر روی این نقطه ورود افزوده می‌شود، جداشده با کاما، همراه "
 "با پسوند ارائه‌دهنده."
+
+msgid "Preset"
+msgstr ""
+
+msgid "Presets, accent colour and contrast are under Customize"
+msgstr ""
 
 msgid "Preview change"
 msgstr "پیش‌نمایش تغییر"
@@ -12414,6 +12444,10 @@ msgstr ""
 "نقطه ورود Traefik برای اتصال روتر، با همان نامی که در پیکربندی ایستای شما "
 "آمده است - معمولاً %(websecure)s یا %(https)s."
 
+#. Used in the browser
+msgid "The accent comes with the preset."
+msgstr ""
+
 msgid "The agent API key is incorrect."
 msgstr "کلید API ایجنت نادرست است."
 
@@ -13693,9 +13727,6 @@ msgstr ""
 msgid "Toggle shortcuts"
 msgstr "نمایش یا پنهان کردن میان‌برها"
 
-msgid "Toggle theme"
-msgstr "تغییر پوسته"
-
 msgid "Toggle view"
 msgstr "تغییر نما"
 
@@ -14601,6 +14632,9 @@ msgstr "استفاده از یک سرویس"
 msgid "Use another port"
 msgstr "استفاده از پورت دیگر"
 
+msgid "Use the accent of the preset"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid "Use the global default ({value})"
@@ -14824,13 +14858,6 @@ msgstr "Weighted"
 
 msgid "Welcome to Traefik Manager"
 msgstr "به Traefik Manager خوش آمدید"
-
-msgid ""
-"What Traefik Manager looks like for anyone who has not chosen for "
-"themselves. Each person can still override it from the toolbar."
-msgstr ""
-"ظاهر Traefik Manager برای کسانی که خودشان انتخابی نکرده‌اند. هر کس همچنان "
-"می‌تواند آن را از نوار ابزار تغییر دهد."
 
 #, python-format
 msgid ""
@@ -17829,6 +17856,11 @@ msgstr "{altErr} صفر با هیچ یکی نیست"
 #, python-brace-format
 msgid "{asName} (AS{asNum})"
 msgstr "{asName} (AS{asNum})"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{asked} would be hard to read here. Shown as {shown}."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format

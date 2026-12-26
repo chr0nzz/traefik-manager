@@ -12,11 +12,11 @@
       icon.href = window._tmBase + '/static/icons/icon.png';
       document.head.appendChild(icon);
     })();
-    (function() {
-      const pref = localStorage.getItem('tm-theme') || 'dark';
-      const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      window._tmIsDark = pref === 'dark' || (pref === 'system' && systemDark);
-    })();
+  </script>
+  <script>document.write('<script src="' + window._tmBase + '/static/js/look.js"><\/script>');</script>
+  <script>
+    window._tmLook = TMLook.apply({ mode: 'dark', ...TMLook.cached() });
+    window._tmIsDark = window._tmLook.dark;
   </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -49,11 +49,7 @@
   </style>
   <script>
     (function() {
-      const isDark = window._tmIsDark;
-      const bg = isDark ? '#0d1117' : '#ffffff';
-      const border = isDark ? '#30363d' : '#d0d7de';
-      const text = isDark ? '#e6edf3' : '#1f2328';
-      const muted = isDark ? '#8b949e' : '#656d76';
+      const { bg, border, text, muted } = window._tmLook.look;
       const s = document.createElement('style');
       s.textContent = `#topbar{background:${bg};border-bottom:1px solid ${border}}#topbar a{color:${muted}}#topbar a:hover{color:${text}}#topbar span{color:${muted}}`;
       document.head.appendChild(s);
@@ -71,6 +67,7 @@
     const _base = window._tmBase;
     document.getElementById('home').href = _base + '/';
     const _isDark = window._tmIsDark;
+    const _look = window._tmLook.look;
     const _viewer = document.createElement('script');
     _viewer.src = _base + '/static/vendor/scalar/standalone.js';
     _viewer.onload = () => Scalar.createApiReference('#tm-app', {
@@ -84,29 +81,17 @@
       forceDarkModeState: _isDark ? 'dark' : 'light',
       hideDarkModeToggle: true,
       servers: [{ url: window.location.origin + _base, description: 'This Traefik Manager instance' }],
-      customCss: _isDark ? `
-        .dark-mode {
-          --scalar-background-1: #0d1117;
-          --scalar-background-2: #161b22;
-          --scalar-background-3: #1c2128;
-          --scalar-color-1: #e6edf3;
-          --scalar-color-2: #8b949e;
-          --scalar-color-3: #656d76;
-          --scalar-color-accent: #24a1de;
-          --scalar-border-color: #30363d;
-          --scalar-background-accent: rgba(36,161,222,0.1);
-        }
-      ` : `
-        .light-mode {
-          --scalar-background-1: #f6f8fa;
-          --scalar-background-2: #ffffff;
-          --scalar-background-3: #eaeef2;
-          --scalar-color-1: #1f2328;
-          --scalar-color-2: #656d76;
-          --scalar-color-3: #8b949e;
-          --scalar-color-accent: #0969da;
-          --scalar-border-color: #d0d7de;
-          --scalar-background-accent: rgba(9,105,218,0.1);
+      customCss: `
+        .${_isDark ? 'dark' : 'light'}-mode {
+          --scalar-background-1: ${_look.bg};
+          --scalar-background-2: ${_look.card};
+          --scalar-background-3: ${_look.hover};
+          --scalar-color-1: ${_look.text};
+          --scalar-color-2: ${_look.muted};
+          --scalar-color-3: ${_look.muted};
+          --scalar-color-accent: ${window._tmLook.accentShown};
+          --scalar-border-color: ${_look.border};
+          --scalar-background-accent: color-mix(in srgb, ${window._tmLook.accentShown} 10%, transparent);
         }
       `
     });

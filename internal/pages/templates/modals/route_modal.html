@@ -4,7 +4,7 @@
         <form id="routeForm" class="detail-panel-form" style="height:100%" action="{{$.URLFor "save_entry"}}" method="POST" onsubmit="saveRouteAjax(event)">
             <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4" style="background:var(--card);border-bottom:1px solid var(--border)">
                 <div class="flex items-center gap-3">
-                    <i class="ph-bold ph-layout" style="color:var(--blue)"></i>
+                    <i class="ph-bold ph-layout" style="color:var(--accent)"></i>
                     <h2 class="font-bold text-sm" style="color:var(--text)" id="modalTitle">{{t "Add Route"}}</h2>
                 </div>
                 <button type="button" onclick="closeModal()" class="btn-icon"><i class="ph-bold ph-x text-base"></i></button>
@@ -82,7 +82,7 @@
                     <div id="httpAdvancedFields" style="display:none">
                         <label>{{tp "setting" "Rule"}}</label>
                         <textarea name="httpRule" id="httpRule" rows="1" oninput="_onHttpRuleInput(this)" onkeydown="_onHttpRuleKey(event)" onfocus="_fitHttpRule(this)" class="input-field font-mono text-sm" style="resize:vertical;overflow-y:hidden;box-sizing:border-box" placeholder="Host(`app.example.com`) || PathPrefix(`/api`)"></textarea>
-                        <p class="text-xs mt-1" style="color:var(--muted)">{{t "Any valid %(traefik_router_rule)s expression." "traefik_router_rule" (tag "a" (t "Traefik router rule") "href" "https://doc.traefik.io/traefik/routing/routers/#rule" "target" "_blank" "style_" "color:var(--blue)")}}</p>
+                        <p class="text-xs mt-1" style="color:var(--muted)">{{t "Any valid %(traefik_router_rule)s expression." "traefik_router_rule" (tag "a" (t "Traefik router rule") "href" "https://doc.traefik.io/traefik/routing/routers/#rule" "target" "_blank" "style_" "color:var(--accent)")}}</p>
                     </div>
                     <div>
                         <div class="flex gap-2 mb-3">
@@ -141,7 +141,7 @@
                         <div id="httpLbAdvBody" class="mt-2 p-3 rounded-lg space-y-3" style="display:none;background:var(--input-bg);border:1px solid var(--border)">
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-2">
-                                    <input type="checkbox" id="lbStickyEnabled" onchange="_lbSyncToggles()" class="rounded" style="accent-color:var(--blue)">
+                                    <input type="checkbox" id="lbStickyEnabled" onchange="_lbSyncToggles()" class="rounded" style="accent-color:var(--accent)">
                                     <label for="lbStickyEnabled" class="text-sm" style="margin:0;color:var(--text)">{{t "Sticky sessions"}}</label>
                                 </div>
                                 <span class="tm-info-btn" data-tip="{{t "Pins a client to the same backend using a cookie (loadBalancer.sticky.cookie)."}}"><i class="ph-bold ph-info"></i></span>
@@ -152,13 +152,13 @@
                                     <input type="text" id="lbStickyCookie" class="input-field" placeholder="tm_sticky">
                                 </div>
                                 <div class="flex items-end gap-3 pb-1">
-                                    <label class="flex items-center gap-2 text-sm" style="color:var(--text)"><input type="checkbox" id="lbStickySecure" class="rounded" style="accent-color:var(--blue)"> {{tp "setting" "Secure"}}</label>
-                                    <label class="flex items-center gap-2 text-sm" style="color:var(--text)"><input type="checkbox" id="lbStickyHttpOnly" class="rounded" style="accent-color:var(--blue)"> {{tp "setting" "HttpOnly"}}</label>
+                                    <label class="flex items-center gap-2 text-sm" style="color:var(--text)"><input type="checkbox" id="lbStickySecure" class="rounded" style="accent-color:var(--accent)"> {{tp "setting" "Secure"}}</label>
+                                    <label class="flex items-center gap-2 text-sm" style="color:var(--text)"><input type="checkbox" id="lbStickyHttpOnly" class="rounded" style="accent-color:var(--accent)"> {{tp "setting" "HttpOnly"}}</label>
                                 </div>
                             </div>
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-2">
-                                    <input type="checkbox" id="lbHealthEnabled" onchange="_lbSyncToggles()" class="rounded" style="accent-color:var(--blue)">
+                                    <input type="checkbox" id="lbHealthEnabled" onchange="_lbSyncToggles()" class="rounded" style="accent-color:var(--accent)">
                                     <label for="lbHealthEnabled" class="text-sm" style="margin:0;color:var(--text)">{{t "Health check"}}</label>
                                 </div>
                                 <span class="tm-info-btn" data-tip="{{t "Traefik polls this path and stops sending traffic to backends that fail (loadBalancer.healthCheck)."}}"><i class="ph-bold ph-info"></i></span>
@@ -201,7 +201,7 @@
                     </div>
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
-                            <input type="checkbox" name="passHostHeader" id="passHostHeader" value="true" checked class="rounded" style="accent-color:var(--blue)">
+                            <input type="checkbox" name="passHostHeader" id="passHostHeader" value="true" checked class="rounded" style="accent-color:var(--accent)">
                             <span class="text-sm" style="color:var(--text)">{{t "Pass Host Header"}}</span>
                         </div>
                         <span class="tm-info-btn" data-tip="{{t "Forward the original Host header to the backend. Disable if the backend needs to see its own hostname."}}"><i class="ph-bold ph-info"></i></span>
@@ -215,7 +215,7 @@
                     <div id="routePanelTls" class="route-tab-panel route-tab-off" role="tabpanel" aria-labelledby="routeTabTls">
                     <div id="httpSkipVerifyRow" class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
-                            <input type="checkbox" name="insecureSkipVerify" id="insecureSkipVerify" value="true" class="rounded" style="accent-color:var(--blue)">
+                            <input type="checkbox" name="insecureSkipVerify" id="insecureSkipVerify" value="true" class="rounded" style="accent-color:var(--accent)">
                             <span class="text-sm" style="color:var(--text)">{{t "Skip TLS Verification"}}</span>
                         </div>
                         <span class="tm-info-btn" data-tip="{{t "Disables certificate validation for the backend. Use for self-signed certs (e.g. Proxmox, Kasm). Adds insecureSkipVerify via a named serversTransport."}}"><i class="ph-bold ph-info"></i></span>
@@ -307,7 +307,7 @@
                     <div id="streamingPresetSection">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
-                                <input type="checkbox" id="streamingEnabled" onchange="_onStreamingToggle(this.checked)" class="rounded" style="accent-color:var(--blue)">
+                                <input type="checkbox" id="streamingEnabled" onchange="_onStreamingToggle(this.checked)" class="rounded" style="accent-color:var(--accent)">
                                 <span class="text-sm" style="color:var(--text)">{{t "Optimize for streaming (Jellyfin / Emby / Plex)"}}</span>
                             </div>
                             <span class="tm-info-btn" data-tip="{{t "Sets forwardingTimeouts on the service's serversTransport (unlimited response-header timeout for long transcodes) and forces passHostHeader. Composes with Skip TLS Verification on the same transport."}}"><i class="ph-bold ph-info"></i></span>
@@ -324,7 +324,7 @@
                     <div id="headersPresetSection">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
-                                <input type="checkbox" id="hpEnabled" onchange="_onHeadersPresetToggle(this.checked)" class="rounded" style="accent-color:var(--blue)">
+                                <input type="checkbox" id="hpEnabled" onchange="_onHeadersPresetToggle(this.checked)" class="rounded" style="accent-color:var(--accent)">
                                 <span class="text-sm" style="color:var(--text)">{{t "Security headers preset"}}</span>
                             </div>
                             <span class="tm-info-btn" data-tip="{{t "Creates a tool-managed %(middleware_name)s middleware: a Permissions-Policy plus common security headers (HSTS, nosniff, frame-deny, referrer). It stays a normal, editable file middleware in the Middlewares tab." "middleware_name" "<route>-headers"}}"><i class="ph-bold ph-info"></i></span>
@@ -339,9 +339,9 @@
                             <p class="text-xs mb-2" style="color:var(--muted)">{{t "Permissions-Policy - who may use each browser feature. %(self)s = only your own site · %(all)s = any site, including embedded iframes · %(block)s = no one." "self" (tag "code" "self") "all" (tag "code" "all") "block" (tag "code" "block")}}</p>
                             <div id="hpPerms" class="grid grid-cols-2 gap-2"></div>
                             <div class="grid grid-cols-2 gap-2 mt-3">
-                                <label class="flex items-center gap-2 text-sm" style="color:var(--text)"><input type="checkbox" name="hp_hsts" id="hp_hsts" value="true" onchange="_hpUserEdited()" class="rounded" style="accent-color:var(--blue)"> {{t "HSTS (force HTTPS)"}}</label>
-                                <label class="flex items-center gap-2 text-sm" style="color:var(--text)"><input type="checkbox" name="hp_nosniff" id="hp_nosniff" value="true" onchange="_hpUserEdited()" class="rounded" style="accent-color:var(--blue)"> {{t "Content-Type nosniff"}}</label>
-                                <label class="flex items-center gap-2 text-sm" style="color:var(--text)"><input type="checkbox" name="hp_frameDeny" id="hp_frameDeny" value="true" onchange="_hpUserEdited()" class="rounded" style="accent-color:var(--blue)"> {{t "Frame deny (anti-clickjacking)"}}</label>
+                                <label class="flex items-center gap-2 text-sm" style="color:var(--text)"><input type="checkbox" name="hp_hsts" id="hp_hsts" value="true" onchange="_hpUserEdited()" class="rounded" style="accent-color:var(--accent)"> {{t "HSTS (force HTTPS)"}}</label>
+                                <label class="flex items-center gap-2 text-sm" style="color:var(--text)"><input type="checkbox" name="hp_nosniff" id="hp_nosniff" value="true" onchange="_hpUserEdited()" class="rounded" style="accent-color:var(--accent)"> {{t "Content-Type nosniff"}}</label>
+                                <label class="flex items-center gap-2 text-sm" style="color:var(--text)"><input type="checkbox" name="hp_frameDeny" id="hp_frameDeny" value="true" onchange="_hpUserEdited()" class="rounded" style="accent-color:var(--accent)"> {{t "Frame deny (anti-clickjacking)"}}</label>
                                 <div>
                                     <label class="text-sm" style="color:var(--text)">{{tp "setting" "Referrer-Policy"}}</label>
                                     <select name="hp_referrer" id="hp_referrer" onchange="_hpUserEdited()" class="input-field">
@@ -360,7 +360,7 @@
                     <div id="routePanelCert" class="route-tab-panel route-tab-off" role="tabpanel" aria-labelledby="routeTabCert">
                     <div id="wildcardCheckboxRow" style="display:none" class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
-                            <input type="checkbox" id="wildcardCheckbox" onchange="_onWildcardToggle(this.checked)" class="rounded" style="accent-color:var(--blue)">
+                            <input type="checkbox" id="wildcardCheckbox" onchange="_onWildcardToggle(this.checked)" class="rounded" style="accent-color:var(--accent)">
                             <span class="text-sm" style="color:var(--text)">{{t "Request wildcard certificate"}}</span>
                         </div>
                         <span class="tm-info-btn" data-tip="{{t "Adds a tls.domains block with main: domain.com and sans: *.domain.com. Use with DNS challenge resolvers (Cloudflare, Route 53, etc.) to issue wildcard certs."}}"><i class="ph-bold ph-info"></i></span>
@@ -490,7 +490,7 @@
                         <input type="hidden" name="tcpBackendTls" id="tcpBackendTls" value="false">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
-                                <input type="checkbox" id="tcpBackendTlsOn" class="rounded" style="accent-color:var(--blue)" onchange="_tcpBackendTlsToggle(this.checked, true)">
+                                <input type="checkbox" id="tcpBackendTlsOn" class="rounded" style="accent-color:var(--accent)" onchange="_tcpBackendTlsToggle(this.checked, true)">
                                 <span class="text-sm" style="color:var(--text)">{{t "Connect to the backend with TLS"}}</span>
                             </div>
                             <span class="tm-info-btn" data-tip="{{t "Traefik opens a TLS connection to the backend. Adds tls via a named serversTransport."}}"><i class="ph-bold ph-info"></i></span>
@@ -505,7 +505,7 @@
                             </div>
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-2">
-                                    <input type="checkbox" name="tcpInsecureSkipVerify" id="tcpInsecureSkipVerify" value="true" class="rounded" style="accent-color:var(--blue)">
+                                    <input type="checkbox" name="tcpInsecureSkipVerify" id="tcpInsecureSkipVerify" value="true" class="rounded" style="accent-color:var(--accent)">
                                     <span class="text-sm" style="color:var(--text)">{{t "Skip TLS Verification"}}</span>
                                 </div>
                                 <span class="tm-info-btn" data-tip="{{t "Disables certificate validation for the backend. Adds insecureSkipVerify via a named serversTransport."}}"><i class="ph-bold ph-info"></i></span>

@@ -4,14 +4,14 @@
     <a class="lang-link{{if not $.current}} active{{end}}" href="{{$.Page.LanguageHref ""}}" role="option" aria-selected="{{if not $.current}}true{{else}}false{{end}}">
         <i class="ph-bold ph-desktop lang-link-icon" style="color:var(--muted)"></i>
         <span class="lang-link-name">{{t "Follow system"}}</span>
-        {{if not $.current}}<i class="ph-bold ph-check" style="color:var(--blue)"></i>{{end}}
+        {{if not $.current}}<i class="ph-bold ph-check" style="color:var(--accent)"></i>{{end}}
     </a>
     {{end}}
     {{range $lang := $.Page.LanguageOptions}}
     <a class="lang-link{{if eq $.current $lang.Tag}} active{{end}}" href="{{$.Page.LanguageHref $lang.Tag}}" hreflang="{{$lang.Tag}}" lang="{{$lang.Tag}}" role="option" aria-selected="{{if eq $.current $lang.Tag}}true{{else}}false{{end}}">
         {{template "sections/lang_menu.html#flag_or_globe" (args $.Page "lang" $lang)}}
         <span class="lang-link-name">{{$lang.Name}}</span>
-        {{if eq $.current $lang.Tag}}<i class="ph-bold ph-check" style="color:var(--blue)"></i>{{end}}
+        {{if eq $.current $lang.Tag}}<i class="ph-bold ph-check" style="color:var(--accent)"></i>{{end}}
     </a>
     {{end}}
 {{end}}

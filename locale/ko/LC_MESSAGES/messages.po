@@ -4,9 +4,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Traefik Manager 1.17\n"
+"Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-24 18:31-0500\n"
+"POT-Creation-Date: 2026-12-26 14:34-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 msgid "\":\" and line breaks are not allowed in usernames and realms"
 msgstr "사용자 이름과 realm에는 \":\"과 줄바꿈을 사용할 수 없습니다"
@@ -1232,6 +1232,9 @@ msgctxt "tooltip"
 msgid "About"
 msgstr "정보"
 
+msgid "Accent colour"
+msgstr ""
+
 #. Used in the browser
 msgid "Accept PROXY protocol from everyone"
 msgstr "모든 곳에서 PROXY 프로토콜 허용"
@@ -1899,9 +1902,6 @@ msgid_plural ""
 "Also remove their {n} certificates, and restart Traefik so the change sticks"
 msgstr[0] ""
 "해당 인증서 {n}개도 제거하고, 변경 사항이 유지되도록 Traefik 다시 시작"
-
-msgid "Also set by the theme toggle in the nav bar"
-msgstr "탐색 모음의 테마 전환으로도 설정됩니다"
 
 #. Used in the browser
 msgid ""
@@ -3312,6 +3312,9 @@ msgctxt "label"
 msgid "Continue"
 msgstr "계속"
 
+msgid "Contrast"
+msgstr ""
+
 msgid ""
 "Convenience list used to build Host() rules in the route form - it does not "
 "affect your Traefik configuration, TLS, or routing. Domains found in "
@@ -3528,6 +3531,11 @@ msgstr "국가 조회가 꺼져 있습니다."
 #. Used in the browser
 msgid "Country lookup is on, so the Geography panel below is live."
 msgstr "국가 조회가 켜져 있으므로 아래 지리 정보 패널이 실시간으로 표시됩니다."
+
+msgid ""
+"Counts in every browser. Change it later with the palette button in the top "
+"bar."
+msgstr ""
 
 #. Used in the browser
 msgctxt "button"
@@ -3767,6 +3775,10 @@ msgstr ""
 msgid "Custom groups"
 msgstr "사용자 지정 그룹"
 
+msgctxt "tooltip"
+msgid "Customize"
+msgstr ""
+
 msgctxt "option"
 msgid "Custom…"
 msgstr "사용자 지정…"
@@ -3922,9 +3934,6 @@ msgstr "기본 엔트리포인트"
 #. Used in the browser
 msgid "Default rule syntax"
 msgstr "기본 규칙 구문"
-
-msgid "Default theme"
-msgstr "기본 테마"
 
 msgid "Defaults: 100, 200, 500, 1000."
 msgstr "기본값: 100, 200, 500, 1000."
@@ -5980,6 +5989,10 @@ msgstr "숨기기"
 msgid "Hide from the dashboard"
 msgstr "대시보드에서 숨기기"
 
+msgctxt "contrast"
+msgid "High"
+msgstr ""
+
 msgctxt "heading"
 msgid "History"
 msgstr "기록"
@@ -7131,6 +7144,9 @@ msgstr "필수 필드 누락"
 msgid "Mobile app"
 msgstr "모바일 앱"
 
+msgid "Mode"
+msgstr ""
+
 msgctxt "setting"
 msgid "Mode"
 msgstr "모드"
@@ -7893,6 +7909,10 @@ msgstr "없음(기본값)"
 msgid "None (external / custom cert)"
 msgstr "없음(외부 / 사용자 지정 인증서)"
 
+msgctxt "contrast"
+msgid "Normal"
+msgstr ""
+
 #. Used in the browser
 msgid "Not Acceptable"
 msgstr "허용되지 않음"
@@ -8544,6 +8564,10 @@ msgstr ""
 "트에 변경 사항이 적용됩니다. 편집기로 돌아가려면 취소하세요. 아무것도 저장되"
 "지 않습니다."
 
+#. Used in the browser
+msgid "Own colour"
+msgstr ""
+
 msgid "PROXY protocol"
 msgstr "PROXY 프로토콜"
 
@@ -9002,6 +9026,12 @@ msgid ""
 msgstr ""
 "이 엔트리포인트의 모든 라우터 앞에 추가됩니다. 쉼표로 구분하며 프로바이더 접"
 "미사를 포함합니다."
+
+msgid "Preset"
+msgstr ""
+
+msgid "Presets, accent colour and contrast are under Customize"
+msgstr ""
 
 msgid "Preview change"
 msgstr "변경 사항 미리 보기"
@@ -12249,6 +12279,10 @@ msgstr ""
 "라우터를 연결할 Traefik 엔트리포인트로, 정적 구성에 정의된 이름입니다. 일반적"
 "으로 %(websecure)s 또는 %(https)s입니다."
 
+#. Used in the browser
+msgid "The accent comes with the preset."
+msgstr ""
+
 msgid "The agent API key is incorrect."
 msgstr "에이전트 API 키가 올바르지 않습니다."
 
@@ -13495,9 +13529,6 @@ msgstr ""
 msgid "Toggle shortcuts"
 msgstr "단축키 표시 전환"
 
-msgid "Toggle theme"
-msgstr "테마 전환"
-
 msgid "Toggle view"
 msgstr "보기 전환"
 
@@ -14390,6 +14421,9 @@ msgstr "서비스 사용"
 msgid "Use another port"
 msgstr "다른 포트 사용"
 
+msgid "Use the accent of the preset"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid "Use the global default ({value})"
@@ -14612,13 +14646,6 @@ msgstr "Weighted"
 
 msgid "Welcome to Traefik Manager"
 msgstr "Traefik Manager에 오신 것을 환영합니다"
-
-msgid ""
-"What Traefik Manager looks like for anyone who has not chosen for "
-"themselves. Each person can still override it from the toolbar."
-msgstr ""
-"직접 선택하지 않은 사용자에게 표시되는 Traefik Manager의 모습입니다. 각 사용"
-"자는 도구 모음에서 이를 재정의할 수 있습니다."
 
 #, python-format
 msgid ""
@@ -17600,6 +17627,11 @@ msgstr "{altErr} 0은 없음과 같지 않습니다"
 #, python-brace-format
 msgid "{asName} (AS{asNum})"
 msgstr "{asName} (AS{asNum})"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{asked} would be hard to read here. Shown as {shown}."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format

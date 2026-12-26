@@ -1928,7 +1928,7 @@ function renderReleaseNotes(md) {
             .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, (m, text, url) => {
                 const href = safeUrl(url.replace(/&amp;/g, '&'));
                 return href
-                    ? `<a href="${_esc(href)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);text-decoration:none">${text}</a>`
+                    ? `<a href="${_esc(href)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">${text}</a>`
                     : text;
             });
     }
@@ -1969,7 +1969,7 @@ function renderReleaseNotes(md) {
                 i++;
             }
             const ALERTS = {
-                NOTE:      ['var(--blue)',   'ph-info'],
+                NOTE:      ['var(--accent)',   'ph-info'],
                 TIP:       ['var(--green)',  'ph-lightbulb'],
                 IMPORTANT: ['var(--purple)', 'ph-seal-warning'],
                 WARNING:   ['var(--orange)', 'ph-warning'],
@@ -1977,7 +1977,7 @@ function renderReleaseNotes(md) {
             };
             const tag  = quote.length ? quote[0].trim().match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]$/i) : null;
             const key  = tag ? tag[1].toUpperCase() : null;
-            const col  = key ? ALERTS[key][0] : 'var(--blue)';
+            const col  = key ? ALERTS[key][0] : 'var(--accent)';
             const body = (key ? quote.slice(1) : quote).filter(l => l.trim()).map(inline).join('<br>');
             const head = key
                 ? `<div style="font-weight:700;color:${col};display:flex;align-items:center;gap:5px;margin-bottom:3px">`
@@ -3293,7 +3293,7 @@ async function loadTemplatesList() {
         listEl.innerHTML = templates.map(t => `
             <div class="flex items-center justify-between px-3 py-2.5 rounded-lg" style="background:var(--input-bg);border:1px solid var(--border)">
                 <div class="flex items-center gap-2 min-w-0">
-                    <i class="ph-bold ph-cards text-sm flex-shrink-0" style="color:var(--blue)"></i>
+                    <i class="ph-bold ph-cards text-sm flex-shrink-0" style="color:var(--accent)"></i>
                     <span class="text-sm font-medium truncate" style="color:var(--text)">${_esc(t.name)}</span>
                 </div>
                 <div class="flex gap-1 flex-shrink-0">
