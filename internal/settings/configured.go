@@ -86,7 +86,7 @@ func (p *Paths) logRefused(kind, field, saved string, spec *i18n.Spec, warn *log
 		p.logged = map[[2]string]bool{}
 	}
 	p.logged[key] = true
-	warn.Printf("Ignoring %s from manager.yml: %s", field, i18n.Render(spec, i18n.Null))
+	warn.Printf("Ignoring %s from %s: %s", field, filepath.Base(p.Store.Path), i18n.Render(spec, i18n.Null))
 }
 
 type Reader struct {

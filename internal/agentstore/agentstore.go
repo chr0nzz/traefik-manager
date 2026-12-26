@@ -20,8 +20,6 @@ import (
 	"github.com/chr0nzz/traefik-manager/internal/yamlrt"
 )
 
-const FileName = "agents.yml"
-
 var SecretFields = []string{"api_key", "crowdsec_api_key", "crowdsec_machine_password", "git_backup_token"}
 
 func IsSecret(field string) bool {
@@ -127,7 +125,7 @@ type cache struct {
 }
 
 func Open(settingsPath string, secrets *auth.Secrets, info, warn *log.Logger) *Store {
-	return &Store{Path: filepath.Join(filepath.Dir(settingsPath), FileName), SettingsPath: settingsPath, Secrets: secrets, Info: info, Warn: warn}
+	return &Store{Path: settings.OwnFile(settingsPath, "agents"), SettingsPath: settingsPath, Secrets: secrets, Info: info, Warn: warn}
 }
 
 func (s *Store) file() ownfile.File {
@@ -364,6 +362,17 @@ func (s *Store) convert() error {
 	return err
 }
 
+func (s *Store) SealBeforeMove() (sealed bool, err error) {
+	doc, err := s.file().Read()
+	if err != nil {
+		return false, nil
+	}
+	if _, plain, err := s.seal(doc.Value); err != nil || !plain {
+		return false, err
+	}
+	return s.Prepare()
+}
+
 func (s *Store) convertLocked() (sealed bool, err error) {
 	f := s.file()
 	doc, err := f.Read()
@@ -462,7 +471,7 @@ func (s *Store) Prepare() (sealed bool, err error) {
 			return false, err
 		}
 		if s.Info != nil {
-			s.Info.Printf("Migrated %d agent(s) from manager.yml to %s", len(agents), filepath.Base(s.Path))
+			s.Info.Printf("Migrated %d agent(s) from %s to %s", len(agents), filepath.Base(s.SettingsPath), filepath.Base(s.Path))
 		}
 		return false, nil
 	}

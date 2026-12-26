@@ -12,7 +12,7 @@ import (
 const hashUsage = `Usage: traefik-manager hash-password [OPTIONS]
 
 Asks for a password twice and prints its bcrypt hash for password_hash in
-manager.yml. Nothing is saved.
+the settings file. Nothing is saved.
 
 Options:
   --stdin  Read the password from standard input.

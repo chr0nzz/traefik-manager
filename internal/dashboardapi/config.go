@@ -16,7 +16,7 @@ import (
 const ownRoute = "traefik-manager"
 
 func ConfigPath(settingsPath string) string {
-	return filepath.Join(filepath.Dir(settingsPath), "dashboard.yml")
+	return settings.OwnFile(settingsPath, "dashboard")
 }
 
 func (a *API) config(c *gate.Call) dashboard.Config {

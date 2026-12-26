@@ -309,7 +309,7 @@
                             </button>
                         </div>
                         <div id="settingsSavedNotice" class="hidden text-xs px-3 py-2 rounded-md mt-1.5" style="background:rgba(63,185,80,0.1);border:1px solid rgba(63,185,80,0.3);color:var(--green)">
-                            <i class="ph-bold ph-check-circle me-1"></i>{{t "Settings saved to %(manager_yml)s" "manager_yml" (tag "code" "manager.yml")}}
+                            <i class="ph-bold ph-check-circle me-1"></i>{{t "Settings saved to %(manager_yml)s" "manager_yml" (tag "code" settingsfile)}}
                         </div>
                     </div>
                     <div style="margin-bottom:12px;">
@@ -483,7 +483,7 @@
                                 </div>
                             </div>
                             <div id="pathsSavedNotice" class="hidden text-xs px-3 py-2 rounded-md" style="background:rgba(63,185,80,0.1);border:1px solid rgba(63,185,80,0.3);color:var(--green)">
-                                <i class="ph-bold ph-check-circle me-1"></i>{{t "Paths saved to %(manager_yml)s" "manager_yml" (tag "code" "manager.yml")}}
+                                <i class="ph-bold ph-check-circle me-1"></i>{{t "Paths saved to %(manager_yml)s" "manager_yml" (tag "code" settingsfile)}}
                             </div>
                         </div>
 
@@ -554,7 +554,7 @@
                                     <div class="sc-set">
                                         <div class="sc-set-l">
                                             <div class="sc-set-n">{{t "Remove configuration"}}</div>
-                                            <div class="sc-set-d">{{t "Clears every saved CrowdSec setting from %(manager_yml)s." "manager_yml" (tag "code" "manager.yml" "class_" "font-mono")}}</div>
+                                            <div class="sc-set-d">{{t "Clears every saved CrowdSec setting from %(manager_yml)s." "manager_yml" (tag "code" settingsfile "class_" "font-mono")}}</div>
                                         </div>
                                         <div class="sc-set-v"><button onclick="resetCrowdSecConfig()" class="btn-secondary text-xs py-1 px-2.5" style="color:var(--red);border-color:var(--red)">
                                             <i class="ph-bold ph-trash me-1"></i>{{t "Remove CrowdSec configuration"}}

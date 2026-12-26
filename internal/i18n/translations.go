@@ -96,10 +96,10 @@ func pluralFunc(header string) func(int64) (int64, error) {
 func (t *Translations) Gettext(msgid string) string {
 	if t.cat != nil {
 		if s, ok := t.cat.singular[msgid]; ok {
-			return s
+			return named(s)
 		}
 	}
-	return msgid
+	return named(msgid)
 }
 
 func (t *Translations) PGettext(ctx, msgid string) string {

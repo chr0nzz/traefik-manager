@@ -106,7 +106,7 @@ Common status codes:
 | `413` | The body is too large, `code` `too_large`: 1 MB for JSON, 500 kB for forms, 16 MB through the agent proxy |
 | `429` | Rate limit exceeded                                                           |
 | `502` | An upstream (Traefik, an agent, CrowdSec, a remote repo) could not be reached |
-| `503` | Busy or not ready. `code` `edit_busy`: another change is being saved, and `try_again`: send the request again. `settings_unreadable`: [`manager.yml` cannot be read](manager-yml.md#editing-while-traefik-manager-runs), the text says why. API keys get `401` then, because the keys are in that file |
+| `503` | Busy or not ready. `code` `edit_busy`: another change is being saved, and `try_again`: send the request again. `settings_unreadable`: [`manager.json` cannot be read](manager-yml.md#editing-while-traefik-manager-runs), the text says why. API keys get `401` then, because the keys are in that file |
 
 A request that cannot be read (JSON that is not an object, `NaN`, a field of the wrong type, a form that is cut off) answers `400` with `code` `bad_request` and what is wrong. An agent that is down or answers something else gives `502` with `code` `agent_unreachable`. Nothing is written in both cases.
 
@@ -321,7 +321,7 @@ Delete a route by ID. Accepts `application/x-www-form-urlencoded`. Removes the r
 
 ### `POST /api/routes/{route_id}/toggle`
 
-Enable or disable a route without deleting it. Config is preserved in `manager.yml`. Pass `agent_id` to toggle a route on an agent. An unknown id is a `404`, nothing is changed.
+Enable or disable a route without deleting it. Config is preserved in `manager.json`. Pass `agent_id` to toggle a route on an agent. An unknown id is a `404`, nothing is changed.
 
 ```json
 { "enable": true, "agent_id": "" }
@@ -725,7 +725,7 @@ Keys of `route_overrides` are route ids (`<config-file>::<router-name>`, or just
 
 ### `POST /api/dashboard/config`
 
-Save dashboard configuration. Replaces that server's section of `dashboard.yml`, leaving the other servers untouched. `409` when the stored file can neither be read nor kept aside.
+Save dashboard configuration. Replaces that server's section of `dashboard.json`, leaving the other servers untouched. `409` when the stored file can neither be read nor kept aside.
 
 Pass `?server=<agent-id>`, or a `server` key in the body, to write an agent's configuration. Without it the Host's is written.
 
@@ -2030,7 +2030,7 @@ Update a template. `name` and `yaml` are both optional; only what you send is ch
 
 Delete a template. Succeeds even if the id does not exist.
 
-Create, update and delete answer `409` when `templates.yml` cannot be read. The file is left as it is.
+Create, update and delete answer `409` when `templates.json` cannot be read. The file is left as it is.
 
 ---
 
@@ -2192,7 +2192,7 @@ List all registered agents. The agent API key, the Traefik API password, the Cro
 
 ---
 
-Every request that changes an agent answers `409` and saves nothing while `agents.yml` cannot be read or parsed, or while the encryption key cannot be used.
+Every request that changes an agent answers `409` and saves nothing while `agents.json` cannot be read or parsed, or while the encryption key cannot be used.
 
 ---
 
@@ -2242,14 +2242,14 @@ Changing `url` (after trimming and dropping trailing slashes) needs `current_api
 `403` with `code` `agent_key_required` (no key sent) or `agent_key_invalid` (wrong key), and nothing is saved. `429` after 10 wrong keys per hour from one address for one agent. `404` for an unknown id. `400` for an empty `name`, for a `url` with no scheme or no host, or if the git branch collides with the Host's or another agent's.
 
 ::: warning
-`traefik_api_password` is stored unencrypted in `agents.yml`. The agent API key, CrowdSec API key, CrowdSec machine password and git token are all encrypted; this one is not.
+`traefik_api_password` is stored unencrypted in `agents.json`. The agent API key, CrowdSec API key, CrowdSec machine password and git token are all encrypted; this one is not.
 :::
 
 ---
 
 ### `DELETE /api/agents/{id}`
 
-Remove an agent from TM, along with the Host's per-agent git clone at `{BACKUP_DIR}/git-agent-<id>` and that agent's `disabled_routes` and `managed_middlewares` entries in `manager.yml`. Does not stop the agent service on the remote server.
+Remove an agent from TM, along with the Host's per-agent git clone at `{BACKUP_DIR}/git-agent-<id>` and that agent's `disabled_routes` and `managed_middlewares` entries in `manager.json`. Does not stop the agent service on the remote server.
 
 Idempotent: an unknown id returns `200` with `{"ok": true}`, not `404`. Needs a [confirmation](#confirmation), sent as a JSON body.
 

@@ -196,7 +196,7 @@ Go to **Settings → System Monitoring → CrowdSec** and fill in:
 - **Machine Credentials** - machine ID + password, reads alerts and enables unban
 - **Client Certificate mTLS** - cert, key and CA paths for a LAPI behind mutual TLS, replaces both credentials above
 
-The API key and machine password are stored encrypted in `manager.yml`; the certificate fields are paths, not secrets.
+The API key and machine password are stored encrypted in `manager.json`; the certificate fields are paths, not secrets.
 
 ### Option 2 - Environment variables
 

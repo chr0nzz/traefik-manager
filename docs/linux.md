@@ -56,7 +56,7 @@ mkdir -p /var/lib/traefik-manager/backups
 ```bash
 CONFIG_PATH=/etc/traefik/dynamic.yml \
 BACKUP_DIR=/var/lib/traefik-manager/backups \
-SETTINGS_PATH=/var/lib/traefik-manager/manager.yml \
+SETTINGS_PATH=/var/lib/traefik-manager/manager.json \
 COOKIE_SECURE=false \
 TM_APP_DIR=/opt/traefik-manager \
 /opt/traefik-manager/traefik-manager
@@ -106,7 +106,8 @@ ExecStart=/opt/traefik-manager/traefik-manager
 # Paths
 Environment=CONFIG_PATH=/etc/traefik/dynamic.yml
 Environment=BACKUP_DIR=/var/lib/traefik-manager/backups
-Environment=SETTINGS_PATH=/var/lib/traefik-manager/manager.yml
+# An install from before version 2 keeps the path it has: manager.yml
+Environment=SETTINGS_PATH=/var/lib/traefik-manager/manager.json
 
 # Set to true if running behind a reverse proxy with HTTPS
 Environment=COOKIE_SECURE=false
@@ -384,8 +385,10 @@ http:
 
 ## Password reset
 
+Use the `SETTINGS_PATH` of your service: `systemctl cat traefik-manager` shows it. Older installs have `manager.yml`.
+
 ```bash
-SETTINGS_PATH=/var/lib/traefik-manager/manager.yml \
+SETTINGS_PATH=/var/lib/traefik-manager/manager.json \
   /opt/traefik-manager/traefik-manager reset-password --prompt
 ```
 

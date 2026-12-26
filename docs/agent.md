@@ -15,7 +15,7 @@ Each agent card in Settings - Agents carries three buttons on the right:
 |---|---|
 | Key icon | Manage API keys for this agent |
 | Gear icon | Agent Settings - edit the name and URL (a new URL needs the current agent API key), verify the connection, rotate the key, and configure Traefik, paths, restart method, git backup and CrowdSec |
-| Trash icon | Remove the agent from TM. Its git clone under the Host's `BACKUP_DIR` and its per-agent entries in `manager.yml` go with it (see [Storage](#storage)); the agent service on the remote machine keeps running |
+| Trash icon | Remove the agent from TM. Its git clone under the Host's `BACKUP_DIR` and its per-agent entries in `manager.json` go with it (see [Storage](#storage)); the agent service on the remote machine keeps running |
 
 When a remote agent is active:
 
@@ -23,7 +23,7 @@ When a remote agent is active:
 - **Middlewares** - Shows only middlewares managed by TM: those in config files under `CONFIG_PATH` with the `@file` provider suffix. Traefik built-in and other provider middlewares are excluded from the badge count and the chip selector. Add and edit work as they do locally.
 - **Services** - The agent's services from the remote Traefik API. Create, edit, rename, delete and take over management work as they do locally; changes are written to the agent's config files. Ownership is recorded per server, so a service managed on one agent is not managed on another or on the Host.
 - **Route Map** - Renders the agent's routes and services, with live traffic from the agent's access log (`ACCESS_LOG_PATH`) and CrowdSec bans from the agent's CrowdSec settings.
-- **Tab visibility** - Provider and monitoring tab toggles (Docker, Kubernetes, Certs, Plugins, etc.) are stored per server: an agent's toggles are saved with its registration in `agents.yml`, the Host's in `manager.yml`. Changes made while on an agent do not affect the Host or other agents.
+- **Tab visibility** - Provider and monitoring tab toggles (Docker, Kubernetes, Certs, Plugins, etc.) are stored per server: an agent's toggles are saved with its registration in `agents.json`, the Host's in `manager.json`. Changes made while on an agent do not affect the Host or other agents.
 - **Static Config** - Available if the agent has `STATIC_CONFIG_PATH` set and `traefik.yml` mounted read-write. With that agent selected, the Off / Settings / Tab choice appears under **Settings - Interface** and offers the same section editing as the Host. Changes are staged and written to the agent's file on save, with a `.bak` backup first. Traefik restart after save works if the agent has `RESTART_METHOD` configured. See [Static config editing](#static-config-editing).
 - **Plugins** - Lists and manages the plugins declared under `experimental.plugins` in the agent's static config (requires `STATIC_CONFIG_PATH`). Install from a pasted snippet, edit and remove all work against the agent's `traefik.yml`; the generated middleware snippet is written to the agent config file you pick in the install form (default `plugin-middlewares.yml`, or the agent's file when `CONFIG_PATH` is a single file).
 - **Backups** (Settings - Backups) - Shows the agent's local `.bak` files. The agent creates one automatically before every config write, and you can create a manual backup at any time. In the Git sub-tab, **Use Host Repository** has the Host push this agent's config to the Host's git repository on a dedicated branch (no agent-side git config needed); otherwise the agent stays autonomous via its `GIT_BACKUP_*` env vars. The Static Config sub-tab appears when the agent has `STATIC_CONFIG_PATH` set (or already has static backups) and lists the `traefik.yml` backups separately from the route config backups.
@@ -400,13 +400,13 @@ The **Domains** field in Settings - Agents (Traefik tab) is TM-side configuratio
 
 ## Storage
 
-Agent registrations (name, URL, encrypted API key, and configuration) live in `agents.yml`, in the same config directory as `manager.yml` (default `/app/config/agents.yml`). The content is JSON; a file from version 1 or one edited as YAML is read and stored as JSON on the next start. The file is created when the first agent is added.
+Agent registrations (name, URL, encrypted API key, and configuration) live in `agents.json`, in the same config directory as `manager.json` (default `/app/config/agents.json`). The content is JSON; a file from version 1 or one edited as YAML is read and stored as JSON on the next start. The file is created when the first agent is added.
 
-Back up `agents.yml` alongside `manager.yml` to preserve agent registrations.
+Back up `agents.json` alongside `manager.json` to preserve agent registrations.
 
 | Problem | What TM does |
 |---|---|
-| `agents.yml` cannot be read or parsed | Shows no agents and refuses every agent change with a message. The file stays as it is: fix it, or move it away to start with an empty list |
+| `agents.json` cannot be read or parsed | Shows no agents and refuses every agent change with a message. The file stays as it is: fix it, or move it away to start with an empty list |
 | An entry has no `id`, `name` or `url` | Not shown, kept in the file |
 | A stored secret does not decrypt (another `.otp_key` or `OTP_ENCRYPTION_KEY`) | Reads it as empty and keeps the stored value when agents are changed, so it works again once the right key is back. Entering the secret again replaces it |
 
@@ -415,8 +415,8 @@ Removing an agent also deletes the state the Host kept for it, all of it on the 
 | What | Where |
 |---|---|
 | The Host's clone of the agent's config | `{BACKUP_DIR}/git-agent-<id>` (the Host's `BACKUP_DIR`) |
-| Its disabled-route snapshots | `manager.yml`, `disabled_routes` keys starting `agent_<id>::` |
-| Its managed-middleware and transport entries | `manager.yml`, `managed_middlewares` keys starting `agent_<id>::` |
+| Its disabled-route snapshots | `manager.json`, `disabled_routes` keys starting `agent_<id>::` |
+| Its managed-middleware and transport entries | `manager.json`, `managed_middlewares` keys starting `agent_<id>::` |
 
 The agent service on the remote machine keeps running, and a branch already pushed to the git remote is left alone.
 

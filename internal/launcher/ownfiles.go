@@ -24,6 +24,7 @@ type ownFiles struct {
 	reason string
 	sealed bool
 	quoted []string
+	before []string
 }
 
 func (o *ownFiles) prepare() bool {
@@ -32,7 +33,7 @@ func (o *ownFiles) prepare() bool {
 	if o.done {
 		return true
 	}
-	var sealed []string
+	sealed := o.before
 	agentsSealed, err := o.agents.Prepare()
 	o.sealed = o.sealed || agentsSealed
 	if err != nil && err.Error() != o.reason {
@@ -48,7 +49,7 @@ func (o *ownFiles) prepare() bool {
 	}
 	done, unsealed := o.store.Seal()
 	if unsealed != nil {
-		o.errl.Printf("Could not re-encrypt the secrets in manager.yml: %v", unsealed)
+		o.errl.Printf("Could not re-encrypt the secrets in %s: %v", filepath.Base(o.store.Path), unsealed)
 	}
 	if done {
 		sealed = append(sealed, filepath.Base(o.store.Path))
@@ -60,7 +61,7 @@ func (o *ownFiles) prepare() bool {
 		}
 	}
 	if o.sealed {
-		sealed = append(sealed, agentstore.FileName)
+		sealed = append(sealed, filepath.Base(o.agents.Path))
 	}
 	for _, name := range sealed {
 		o.info.Printf("Secrets written in plain text were re-encrypted in %s", name)

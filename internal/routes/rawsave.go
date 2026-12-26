@@ -595,7 +595,7 @@ func (r *rawRun) disabledIn(proto, name string) (file string) {
 			file, _ = splitID(id)
 		}
 		if file = pyBasename(file); file == "" {
-			file = "manager.yml"
+			file = i18n.SettingsFile()
 		}
 		return file
 	}

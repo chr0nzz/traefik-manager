@@ -120,7 +120,7 @@ func (a *API) commitSave(c *gate.Call, st *editState) error {
 		for _, u := range undo {
 			key := u[0].(string)
 			if back := a.Settings.MergeDicts(yamlrt.Map{{Key: key, Value: u[1]}}, yamlrt.Map{{Key: key, Value: u[2]}}); back != nil {
-				c.Error().Printf("%s in manager.yml could not be put back after a failed save: %v", key, back)
+				c.Error().Printf("%s in %s could not be put back after a failed save: %v", key, i18n.SettingsFile(), back)
 			}
 		}
 	}

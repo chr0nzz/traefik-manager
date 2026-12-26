@@ -83,7 +83,7 @@ func (a *API) failed(c *gate.Call, err error) gate.Reply {
 		msg := i18n.Render(r.Spec(), c.T())
 		return answer(409, map[string]any{"ok": false, "error": msg, "message": msg})
 	}
-	c.Error().Printf("Could not save agents.yml: %v", err)
+	c.Error().Printf("Could not save the agents: %v", err)
 	return flaskjson.ServerError(c)
 }
 

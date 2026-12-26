@@ -35,7 +35,7 @@ The stable channel and `main` move to version 2 when 2.0.0 is released.
 
 ## Switch to the beta
 
-Copy the config folder first (`manager.yml`, its companion files and the keys). Update Traefik Manager first, then the agents.
+Copy the config folder first (`manager.json`, its companion files and the keys). Update Traefik Manager first, then the agents.
 
 ### With tm
 
@@ -89,12 +89,28 @@ Keep the old start line and the `venv` folder in the unit while you try the beta
 |---|---|
 | You sign in once more | Old sessions end with the update |
 | **Settings - About** | Shows version 2 |
-| `manager.yml.before-json` in the config folder | The old settings file |
+| `manager.json` in the config folder | The settings in use. `manager.yml` is the copy from before the update |
 | Routes, middlewares, agents, notifications | As before |
 
 ## Back to version 1
 
 Version 1.17.2 reads everything version 2 wrote. Take the agents back first, then Traefik Manager.
+
+Version 1 reads `manager.yml` only. To take the changes made in version 2 along, stop Traefik Manager and keep a copy of the config folder, then run this in it:
+
+```bash
+for f in manager agents dashboard templates notifications; do
+  if [ -f $f.json ]; then cp -p $f.json $f.yml; fi
+done
+```
+
+| Without the copy | |
+|---|---|
+| Settings, password, 2FA, API keys, agents | As on the day of the update |
+
+| Version 2 again later | |
+|---|---|
+| Changes made in version 1 | Not taken over, `manager.json` counts again. To use them, delete the `.json` files named above first |
 
 | Install | How |
 |---|---|
@@ -104,12 +120,10 @@ Version 1.17.2 reads everything version 2 wrote. Take the agents back first, the
 
 | | |
 |---|---|
-| Kept | Routes, settings, passwords, 2FA, API keys, agents and their keys, notifications, backups. Changes made in version 2 too |
+| Kept, with the copy above | Routes, settings, passwords, 2FA, API keys, agents and their keys, notifications, backups. Changes made in version 2 too |
 | Not kept | Sign in once more |
 | A version older than 1.17.1 | Not tested. Go back to `:1` |
-| The settings from before the update | Stop Traefik Manager and rename `manager.yml.before-json` to `manager.yml`. Changes made since then are gone |
-
-You can go to version 2 again later. It makes a new copy of the old file each time.
+| The settings from before the update | Leave out the copy. Without a `manager.json`: stop Traefik Manager and rename `manager.yml.before-json` to `manager.yml` |
 
 ## Not in the beta
 

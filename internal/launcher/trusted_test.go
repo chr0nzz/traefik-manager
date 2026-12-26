@@ -209,7 +209,8 @@ func TestMarkerDoesNotFollowAPlantedSymlink(t *testing.T) {
 func TestEarlierV1StateKeepsTheV1List(t *testing.T) {
 	names := append([]string{"manager.yml.lock", ".secret_key.12.tmp", "notifications.yml.lock", "monitor.json.tmp.7",
 		"crowdsec-decisions.json.lock", "agents.yml.tmp.1.2"}, "manager.yml", ".secret_key", ".otp_key", "agents.yml",
-		"dashboard.yml", "notifications.yml", "notification_queue.json", "templates.yml", "monitor.json", ".monitor.lock",
+		"dashboard.yml", "notifications.yml", "notification_queue.json", "templates.yml", "monitor.json", ".monitor.lock", "manager.json", "agents.json",
+		"dashboard.json", "notifications.json", "templates.json",
 		"crowdsec-decisions.json", "crowdsec-alerts.json", ".rate_limits.json", ".geoip.lock", "traefik-manager-self.yml",
 		"cache", "geoip", "backups")
 	for _, name := range names {
