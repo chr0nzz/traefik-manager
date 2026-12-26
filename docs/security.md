@@ -10,7 +10,7 @@ Traefik Manager is designed to run behind a reverse proxy on a trusted network. 
 
 ### Password
 
-The login password is hashed with **bcrypt at cost 12** before storage in `manager.yml`. The plaintext password is never written to disk. Passwords must be at least 8 characters and at most 72 bytes, which is the bcrypt limit - accented and non-Latin characters take more than one byte each.
+The login password is hashed with **bcrypt at cost 12** before storage in `manager.json`. The plaintext password is never written to disk. Passwords must be at least 8 characters and at most 72 bytes, which is the bcrypt limit - accented and non-Latin characters take more than one byte each.
 
 Login POSTs are rate-limited to **5 per minute per IP**, successful or not. Wrong passwords from all addresses together are capped by [`LOGIN_FAILURE_LIMIT`](env-vars.md#security), and wrong 2FA codes by [`OTP_FAILURE_LIMIT`](env-vars.md#security).
 
@@ -75,11 +75,11 @@ Disabling built-in authentication only turns off the password form - it does **n
 
 ### Authentication handled by a reverse proxy
 
-If something in front of Traefik Manager already requires a login - Authelia, Authentik, GateKeeper, or any forward-auth middleware - then running with both mechanisms off is a deliberate choice, and the red warning is noise. Under **Settings → Authentication**, the warning offers **Acknowledge and hide**. It is stored in `manager.yml` as `auth_external_ack`, so it applies to every browser and survives restarts, and the startup log drops from a `SECURITY:` warning to an informational line.
+If something in front of Traefik Manager already requires a login - Authelia, Authentik, GateKeeper, or any forward-auth middleware - then running with both mechanisms off is a deliberate choice, and the red warning is noise. Under **Settings → Authentication**, the warning offers **Acknowledge and hide**. It is stored in `manager.json` as `auth_external_ack`, so it applies to every browser and survives restarts, and the startup log drops from a `SECURITY:` warning to an informational line.
 
 This changes what you are told, never what is enforced. Traefik Manager still authenticates nobody, so anything that reaches it directly - another container on the same Docker network, a LAN client hitting the port, a route that bypasses your middleware - has full administrative access. The acknowledgement cannot be set while a password or OIDC is active, and Settings keeps showing a neutral note stating that authentication is delegated, with an **Undo** link.
 
-> **Recovery / lockout safety:** disabling built-in authentication preserves your password hash in `manager.yml`. If your OIDC provider becomes unreachable and you are locked out, set `"auth_enabled": true` in `manager.yml` - the password form returns and you can log in with your existing password. You can also set a new password with `traefik-manager reset-password` (see the [Reset Password](reset-password.md) guide).
+> **Recovery / lockout safety:** disabling built-in authentication preserves your password hash in `manager.json`. If your OIDC provider becomes unreachable and you are locked out, set `"auth_enabled": true` in `manager.json` - the password form returns and you can log in with your existing password. You can also set a new password with `traefik-manager reset-password` (see the [Reset Password](reset-password.md) guide).
 
 ## OIDC / SSO login
 
@@ -103,7 +103,7 @@ See the [OIDC setup guide](oidc.md) for full configuration details.
 
 TM supports TOTP-based 2FA compatible with any standard authenticator app (Google Authenticator, Authy, etc.).
 
-The TOTP secret is encrypted at rest using Fernet symmetric encryption. The encryption key is independent of the key for the session cookies: it is taken from the `OTP_ENCRYPTION_KEY` environment variable, or generated once and persisted to `/app/config/.otp_key`. The same key encrypts every other stored secret - OIDC client secret, Traefik API password, CrowdSec keys, webhook password, git backup token, and each notification channel's tokens and password. A secret you write to `manager.yml` in plain text is read as written and encrypted in place on the next start, with a Security notification when that happens.
+The TOTP secret is encrypted at rest using Fernet symmetric encryption. The encryption key is independent of the key for the session cookies: it is taken from the `OTP_ENCRYPTION_KEY` environment variable, or generated once and persisted to `/app/config/.otp_key`. The same key encrypts every other stored secret - OIDC client secret, Traefik API password, CrowdSec keys, webhook password, git backup token, and each notification channel's tokens and password. A secret you write to `manager.json` in plain text is read as written and encrypted in place on the next start, with a Security notification when that happens.
 
 2FA can be reset via the [reset password page](reset-password.md) if you lose access to your authenticator.
 
@@ -292,15 +292,15 @@ TM writes to these locations (default paths - they follow `SETTINGS_PATH`):
 
 | Path | Purpose |
 |---|---|
-| `/app/config/manager.yml` | Settings, hashed password, API key hashes, encrypted secrets |
-| `/app/config/manager.yml.before-json` | The settings from before the upgrade to v2, with the old password hash and encrypted secrets. Delete it once you do not want to go back to v1 |
+| `/app/config/manager.json` | Settings, hashed password, API key hashes, encrypted secrets |
+| `/app/config/manager.yml`, `/app/config/manager.yml.before-json` | The settings from before the update to version 2, with the old password hash and encrypted secrets. Delete them once you do not want to go back to version 1. With `SETTINGS_PATH` set to `manager.yml` that file is in use, keep it |
 | `/app/config/.secret_key` | Key for the session cookies (generated once, mode `0600`) |
 | `/app/config/.otp_key` | Fernet key for the TOTP secret and every other stored secret (mode `0600`) |
-| `/app/config/agents.yml` | Agent registrations. The agent API key, CrowdSec API key, CrowdSec machine password and git token are encrypted; other fields, including the Traefik API password, are stored as written |
+| `/app/config/agents.json` | Agent registrations. The agent API key, CrowdSec API key, CrowdSec machine password and git token are encrypted; other fields, including the Traefik API password, are stored as written |
 | `/app/config/agents.yml.before-json` | The agent registrations from before the upgrade to v2, with the same secrets and readable by the owner only. Delete it once your agents work |
-| `/app/config/dashboard.yml` | Dashboard groups and card overrides, kept per server |
-| `/app/config/notifications.yml` | Notification history, its `.lock` and `.next_id` companions, and the digest queue |
-| `/app/config/templates.yml` | Custom middleware templates |
+| `/app/config/dashboard.json` | Dashboard groups and card overrides, kept per server |
+| `/app/config/notifications.json` | Notification history, its `.lock` and `.next_id` companions, and the digest queue |
+| `/app/config/templates.json` | Custom middleware templates |
 | `/app/config/cache/` | Dashboard group cache |
 | `/app/config/geoip/` | The GeoIP database and a `.geoip.lock` beside it, when IP geolocation is on |
 | `CONFIG_DIR` / `CONFIG_PATHS` | Dynamic Traefik config files |

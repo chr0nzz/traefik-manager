@@ -9,12 +9,12 @@ Each variable below is labelled with one of these:
 | Label         | Behaviour                                                                                              |
 | ---------------| --------------------------------------------------------------------------------------------------------|
 | **Overrides** | Env always wins. `AUTH_ENABLED` and `ADMIN_PASSWORD` only.                                             |
-| **Seeds**     | Used on first start only. Once the setting is saved, `manager.yml` wins - even if you clear the field. |
+| **Seeds**     | Used on first start only. Once the setting is saved, `manager.json` wins - even if you clear the field. |
 | **Fallback**  | The Settings field wins while it has a value. Clear it and the variable takes over.                    |
-| **-**         | Env-only, never written to `manager.yml`.                                                              |
+| **-**         | Env-only, never written to `manager.json`.                                                              |
 
 Adding a **Seeds** variable to an existing install does nothing. Change the value in Settings, or delete the key
-from `manager.yml` and restart.
+from `manager.json` and restart.
 
 ---
 
@@ -70,7 +70,7 @@ from `manager.yml` and restart.
 | `CONFIG_PATH` | `/app/config/dynamic.yml` | - | Single config file (default) |
 | `BACKUP_DIR` | `/app/backups` | - | Directory for timestamped config backups |
 | `BACKUP_KEEP_COUNT` | `0` | Seeds `backup_keep_count` | Keep only the last N `.bak` files per config file (0 = keep all) |
-| `SETTINGS_PATH` | `/app/config/manager.yml` | - | Path to the TM settings file |
+| `SETTINGS_PATH` | `/app/config/manager.json` | - | Path to the TM settings file |
 
 ### Static Config & Restart
 
@@ -107,7 +107,7 @@ from `manager.yml` and restart.
 
 | Variable | Default | Precedence | Description |
 |---|---|---|---|
-| `AGENT_API_RATE_LIMIT` | `30` | Seeds `agent_api_rate_limit` | Stored in `manager.yml` but not enforced in this release. The agent's own limit is `TMA_RATE_LIMIT`, set on the agent - see [Agent](agent.md) |
+| `AGENT_API_RATE_LIMIT` | `30` | Seeds `agent_api_rate_limit` | Stored in `manager.json` but not enforced in this release. The agent's own limit is `TMA_RATE_LIMIT`, set on the agent - see [Agent](agent.md) |
 
 ### Security
 
@@ -119,7 +119,7 @@ from `manager.yml` and restart.
 | `OTP_FAILURE_LIMIT` | `10 per minute;30 per hour` | - | Wrong 2FA codes allowed across all addresses before the code step is paused. Empty or `off` disables |
 | `RESTART_LIMIT` | `3 per minute` | - | Traefik restarts allowed per address, also through an agent of any version. Certificate removals and `acme.json` restores count too, on the host and on agents. Only restarts that worked count. Answers `429` with the wait. Empty or `off` disables |
 | `RESTART_TOTAL_LIMIT` | `10 per minute` | - | Traefik restarts allowed across all addresses, counted separately for the host and each agent. Same rules as `RESTART_LIMIT` |
-| `OTP_ENCRYPTION_KEY` | _(auto-generated)_ | - | Fernet key for every secret stored encrypted in `manager.yml` |
+| `OTP_ENCRYPTION_KEY` | _(auto-generated)_ | - | Fernet key for every secret stored encrypted in `manager.json` |
 | `PROXY_FIX_HOPS` | `1` | - | Number of trusted proxy hops in front of Traefik Manager for `X-Forwarded-For` |
 | `TRUSTED_PROXIES` | new installs: loopback and Docker networks (`172.16.0.0/12`). Upgraded installs: the v1 list | - | Addresses allowed to set `X-Forwarded-For`, `-Proto` and `-Host`. `*` trusts every peer |
 | `GUNICORN_GRACEFUL_TIMEOUT` | `30` | - | Seconds open requests get to finish when Traefik Manager stops, 5 to 300 |
@@ -200,7 +200,7 @@ If you are behind a reverse proxy with HTTPS and do not set this, logins will fa
 **Default:** `true`  
 **Overrides:** `auth_enabled`
 
-Set to `false` to disable the built-in login entirely. Use when TM is protected by an external auth provider (Authentik, Authelia, Traefik `basicAuth`, etc.). Only `true`/`1`/`yes` and `false`/`0`/`no` are recognised; anything else falls through to `manager.yml`.
+Set to `false` to disable the built-in login entirely. Use when TM is protected by an external auth provider (Authentik, Authelia, Traefik `basicAuth`, etc.). Only `true`/`1`/`yes` and `false`/`0`/`no` are recognised; anything else falls through to `manager.json`.
 
 :::tabs
 == Docker / Podman
@@ -240,7 +240,7 @@ Environment=ADMIN_PASSWORD=mysecretpassword
 :::
 
 ::: info
-When set, the in-UI password change and 2FA are bypassed. `traefik-manager reset-password` with `--prompt`, `--stdin` or `--password` exits with an error and writes nothing; with no password option it still writes a temporary password, which login then ignores. Remove the variable to switch back to `manager.yml`-managed passwords.
+When set, the in-UI password change and 2FA are bypassed. `traefik-manager reset-password` with `--prompt`, `--stdin` or `--password` exits with an error and writes nothing; with no password option it still writes a temporary password, which login then ignores. Remove the variable to switch back to `manager.json`-managed passwords.
 :::
 
 ---
@@ -249,9 +249,9 @@ When set, the in-UI password change and 2FA are bypassed. `traefik-manager reset
 
 ### `OIDC_*`
 
-**Seeds:** the ten `oidc_*` keys in `manager.yml`
+**Seeds:** the ten `oidc_*` keys in `manager.json`
 
-Configure OIDC without opening Settings. Each variable seeds its matching key, so it applies while that key is absent from `manager.yml` and stops applying once the key is written there. Booleans accept `true`/`1`/`yes`/`on` and `false`/`0`/`no`/`off`.
+Configure OIDC without opening Settings. Each variable seeds its matching key, so it applies while that key is absent from `manager.json` and stops applying once the key is written there. Booleans accept `true`/`1`/`yes`/`on` and `false`/`0`/`no`/`off`.
 
 :::tabs
 == Docker / Podman
@@ -275,7 +275,7 @@ Environment=OIDC_ALLOWED_GROUPS=admins
 ```
 :::
 
-`OIDC_CLIENT_SECRET` is encrypted the first time it is written to `manager.yml`. See [OIDC](oidc.md) for the provider setup and [manager.yml](manager-yml.md) for each key.
+`OIDC_CLIENT_SECRET` is encrypted the first time it is written to `manager.json`. See [OIDC](oidc.md) for the provider setup and [manager.json](manager-yml.md) for each key.
 
 ::: warning
 Leaving both `OIDC_ALLOWED_EMAILS` and `OIDC_ALLOWED_GROUPS` empty denies every login unless `OIDC_ALLOW_ANY_AUTHENTICATED` is `true`.
@@ -481,7 +481,7 @@ Environment=BACKUP_KEEP_COUNT=30
 
 ### `SETTINGS_PATH`
 
-**Default:** `/app/config/manager.yml`
+**Default:** `/app/config/manager.json`
 
 Path to the Traefik Manager settings file. Its content is [JSON](manager-yml.md#format). Its directory also holds the [companion files](manager-yml.md#companion-files) and the keys `.secret_key` and `.otp_key`.
 
@@ -489,13 +489,13 @@ Path to the Traefik Manager settings file. Its content is [JSON](manager-yml.md#
 == Docker / Podman
 ```yaml
 environment:
-  - SETTINGS_PATH=/data/manager.yml
+  - SETTINGS_PATH=/data/manager.json
 volumes:
-  - /path/to/manager.yml:/data/manager.yml
+  - /path/to/manager.json:/data/manager.json
 ```
 == Linux (systemd)
 ```ini
-Environment=SETTINGS_PATH=/var/lib/traefik-manager/manager.yml
+Environment=SETTINGS_PATH=/var/lib/traefik-manager/manager.json
 ```
 :::
 
@@ -746,7 +746,7 @@ At 50000 lines, up to 15 MB of data loads at each refresh.
 
 ### `GEOIP_DB_PATH`
 
-**Default:** _(auto-downloaded to `/app/config/geoip/dbip-country-lite.mmdb`, next to `manager.yml`. The location follows `SETTINGS_PATH`, not `CONFIG_DIR`.)_  
+**Default:** _(auto-downloaded to `/app/config/geoip/dbip-country-lite.mmdb`, next to `manager.json`. The location follows `SETTINGS_PATH`, not `CONFIG_DIR`.)_  
 **Fallback:** `geoip_db_path`
 
 Path to a MaxMind DB format (`.mmdb`) GeoIP database for [IP geolocation](geoip.md) in the Logs and CrowdSec tabs. Leave unset to use the free DB-IP Lite country database TM downloads automatically; set it to use your own (e.g. MaxMind GeoLite2). Geolocation must be enabled in **Settings → Interface → General → Geolocation**.
@@ -882,7 +882,7 @@ environment:
 
 How many of the most recent alerts the CrowdSec tab reads, newest first. The default keeps the tab responsive on a LAPI holding a large community blocklist. Set it to `0` to read every alert the LAPI still retains - on a large instance that can take longer than the read timeout allows, which is what the limit exists to prevent.
 
-**Alert limit** under **Settings - System Monitoring - CrowdSec** wins when it is set. It is written to `manager.yml` as `crowdsec_alert_limit` and survives a Settings save; this env var applies when the field is blank.
+**Alert limit** under **Settings - System Monitoring - CrowdSec** wins when it is set. It is written to `manager.json` as `crowdsec_alert_limit` and survives a Settings save; this env var applies when the field is blank.
 
 ```yaml
 environment:
@@ -983,12 +983,12 @@ Use a sub domain instead where you can. It needs no configuration on either side
 
 ### `TRUSTED_PROXIES`
 
-**Default:** depends on how the install started. Traefik Manager decides once, on its first start, and keeps the answer in `.trusted_proxies_default` next to `manager.yml`.
+**Default:** depends on how the install started. Traefik Manager decides once, on its first start, and keeps the answer in `.trusted_proxies_default` next to `manager.json`.
 
 | Install | Default | Covers |
 |---|---|---|
-| New (no `manager.yml` on first start) | `127.0.0.0/8,::1/128,172.16.0.0/12` | Loopback and the usual Docker networks |
-| Upgraded from v1 (`manager.yml` already there) | `127.0.0.0/8,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7,fe80::/10,100.64.0.0/10` | Same as v1: Docker networks, LAN, loopback and Tailscale |
+| New (no `manager.json` on first start) | `127.0.0.0/8,::1/128,172.16.0.0/12` | Loopback and the usual Docker networks |
+| Upgraded from v1 (`manager.json` already there) | `127.0.0.0/8,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7,fe80::/10,100.64.0.0/10` | Same as v1: Docker networks, LAN, loopback and Tailscale |
 
 Comma-separated addresses or networks allowed to set forwarding headers. A request from any other address has its `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host` ignored, so a client that reaches Traefik Manager directly cannot choose its own IP for the login rate limit or the audit log. When set, `TRUSTED_PROXIES` replaces the default on every install. Set `*` to trust every peer. The first request with forwarding headers from an address that is not trusted is logged once: `Forwarding headers from <address> were ignored because it is not in TRUSTED_PROXIES`.
 

@@ -69,6 +69,7 @@ type goParts struct {
 
 func goHandlers(c *Config, logger *log.Logger) goParts {
 	path := SettingsPath(c.AppDir, os.Getenv)
+	i18n.UseSettingsFile(filepath.Base(path))
 	dir := filepath.Dir(path)
 	warn, errl := warnLogger(logger), levelLogger(logger, "ERROR")
 	fileio.LockWarn.Store(warn)
@@ -76,14 +77,14 @@ func goHandlers(c *Config, logger *log.Logger) goParts {
 	secrets := &auth.Secrets{ConfigDir: dir, Getenv: os.Getenv, Logger: errl}
 	store := &settings.Store{Path: path, Env: os.LookupEnv, Secrets: secrets, Catalogs: cats, Info: logger, Warn: warn, Error: errl,
 		Watch: &settings.Watch{}}
-	history := &notify.Store{Path: filepath.Join(dir, "notifications.yml"), Settings: store, Catalogs: cats,
+	history := &notify.Store{Path: settings.OwnFile(path, "notifications"), Settings: store, Catalogs: cats,
 		Sender: notify.NewSender(), Info: logger, Warn: warn}
 	if err := history.Convert(); err != nil {
 		warn.Printf("Could not store %s as JSON: %v", history.Path, err)
 	}
 	agents := agentstore.Open(path, secrets, logger, warn)
 	store.Unmoved = agents.Unmoved
-	own := &ownFiles{store: store, agents: agents, info: logger, warn: warn, errl: errl, told: func(names []string) {
+	own := &ownFiles{before: c.sealed, store: store, agents: agents, info: logger, warn: warn, errl: errl, told: func(names []string) {
 		history.Add("warning", notify.Translated(&i18n.Spec{
 			ID:     "A secret was written to %(files)s in plain text. It has been encrypted in place and is no longer stored in the clear",
 			Params: []i18n.Param{{Key: "files", Value: strings.Join(names, ", ")}}}), "security", true)
@@ -252,6 +253,7 @@ func Run(c *Config, logger *log.Logger) int {
 		errl.Printf("%v", err)
 		return 1
 	}
+	c.sealed = moveOwnFiles(c, logger)
 	applyLabels(context.Background(), &traefikctl.Control{Lookup: os.LookupEnv, AppDir: c.AppDir}, logger)
 	c.started = new(atomic.Bool)
 	parts := goHandlers(c, logger)

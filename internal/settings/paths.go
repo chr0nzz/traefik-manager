@@ -19,9 +19,10 @@ type PathEnv struct {
 var pathEnvNames = map[string]string{"acme": "ACME_JSON_PATH", "log": "ACCESS_LOG_PATH", "static": "STATIC_CONFIG_PATH", "geoip": "GEOIP_DB_PATH"}
 
 var (
-	kernelDirs     = []string{"/proc", "/sys", "/dev"}
-	codeDirs       = []string{"core", "templates", "static", "agent", "scripts", "tests", ".git"}
-	ownStateNames  = []string{"manager.yml", ".secret_key", ".otp_key", "notifications.yml", "agents.yml", "templates.yml", "dashboard.yml"}
+	kernelDirs    = []string{"/proc", "/sys", "/dev"}
+	codeDirs      = []string{"core", "templates", "static", "agent", "scripts", "tests", ".git"}
+	ownStateNames = []string{"manager.yml", ".secret_key", ".otp_key", "notifications.yml", "agents.yml", "templates.yml", "dashboard.yml",
+		"manager.json", "notifications.json", "agents.json", "templates.json", "dashboard.json"}
 	ownStateSubdir = []string{"cache", "geoip"}
 	ownStateCopies = []string{".before-json", ".corrupt-", ".tmp."}
 )

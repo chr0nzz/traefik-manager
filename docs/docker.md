@@ -494,7 +494,7 @@ Asks for the new password twice, hidden, and sets it. Drop `--prompt` to get a r
 | Host path | Container path | Required | Purpose |
 |---|---|---|---|
 | `/path/to/traefik/dynamic.yml` | `/app/config/dynamic.yml` | ✅ | Traefik dynamic config - read and written by Traefik Manager |
-| `/path/to/traefik-manager/config` | `/app/config` | ✅ | Persists `manager.yml`, its companion files and the generated keys |
+| `/path/to/traefik-manager/config` | `/app/config` | ✅ | Persists `manager.json`, its companion files and the generated keys |
 | `/path/to/traefik-manager/backups` | `/app/backups` | ✅ | Timestamped backups before every change |
 | `/path/to/traefik/acme.json` | `/app/acme.json` | Optional | Enables the **Certs** tab |
 | `/path/to/traefik/traefik.yml` | `/app/traefik.yml` | Optional | Enables the **Plugins** and **Static Config** tabs (also set `STATIC_CONFIG_PATH`); mount read-write to allow editing |

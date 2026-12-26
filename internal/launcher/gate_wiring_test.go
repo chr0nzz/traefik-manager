@@ -38,7 +38,7 @@ func TestTheSecretKeyIsTheOneOfV1(t *testing.T) {
 func TestSettingsPathRelativeToApp(t *testing.T) {
 	env := map[string]string{}
 	get := func(k string) string { return env[k] }
-	if SettingsPath("/app", get) != "/app/config/manager.yml" {
+	if SettingsPath("/app", get) != "/app/config/manager.json" {
 		t.Fatal("default")
 	}
 	env["SETTINGS_PATH"] = "cfg/m.yml"

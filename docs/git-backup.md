@@ -124,9 +124,9 @@ Custom examples:
 Traefik Manager backs up:
 
 - All dynamic config files (`CONFIG_PATH`, `CONFIG_PATHS`, or `CONFIG_DIR`) - copied into `dynamic/`. Files that share a name keep their subfolder, for example `dynamic/one/routes.yml` and `dynamic/two/routes.yml`
-- The static config, if configured (`static_config_path` in `manager.yml`, or `STATIC_CONFIG_PATH`) - copied into `static/`
+- The static config, if configured (`static_config_path` in `manager.json`, or `STATIC_CONFIG_PATH`) - copied into `static/`
 
-Traefik Manager's own files are never pushed and are never read as Traefik config, even when `CONFIG_DIR` points at the folder that holds them: `manager.yml`, `agents.yml`, `notifications.yml`, `dashboard.yml`, `templates.yml`, the backup directory and the git clone inside it.
+Traefik Manager's own files are never pushed and are never read as Traefik config, even when `CONFIG_DIR` points at the folder that holds them: `manager.json`, `agents.json`, `notifications.json`, `dashboard.json`, `templates.json`, the backup directory and the git clone inside it.
 
 | File in the repository | On the next push |
 |---|---|
@@ -148,7 +148,7 @@ traefik-backups/
 
 Dynamic config files contain everything you define through the Traefik file provider - routes, middlewares, services, and `tls` options blocks. If you split them into multiple files (e.g. `routes.yml`, `middlewares.yml`, `tls.yml`), all files are backed up. TLS options defined inside any dynamic config file are included automatically.
 
-`manager.yml` is **not** part of the backup, and it holds the record of which composite services
+`manager.json` is **not** part of the backup, and it holds the record of which composite services
 Traefik Manager manages. After a restore those services come back but read as not managed, so their
 routes go read only. Open the service's detail panel and choose **Manage this service** to take
 them back - it records ownership only and leaves the restored file byte for byte unchanged.
@@ -186,7 +186,7 @@ The clone paths are the same, relative to your `BACKUP_DIR` (default `/app/backu
 
 ## Security notes
 
-- The access token is stored encrypted in `manager.yml` using the same Fernet encryption used for other secrets (OIDC client secret, CrowdSec API key).
+- The access token is stored encrypted in `manager.json` using the same Fernet encryption used for other secrets (OIDC client secret, CrowdSec API key).
 - The token is never returned by the API - only a `git_backup_token_set: true/false` flag is exposed. It is also redacted from any git error message shown in the UI.
 - Use a token with the minimum required scope (repository write only). Do not use a full admin token.
 - Only dynamic config files (`.yml`, `.yaml`, `.toml`) and the static config are committed. Certificate stores never are.

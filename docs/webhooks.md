@@ -268,9 +268,9 @@ same outage separately.
 
 ## Storage
 
-Channels live in `manager.yml` under `notification_channels`, with every credential encrypted at rest. See [`notification_channels`](./manager-yml#notification-channels).
+Channels live in `manager.json` under `notification_channels`, with every credential encrypted at rest. See [`notification_channels`](./manager-yml#notification-channels).
 
-The notification log lives in `notifications.yml` in the config directory and keeps the 200 newest entries. An empty `notifications.yml.lock` sits beside it, along with `notifications.yml.next_id` and a `notification_queue.json` holding whatever a digest or quiet-hours window is still sitting on. All three can be ignored.
+The notification log lives in `notifications.json` in the config directory and keeps the 200 newest entries. An empty `notifications.json.lock` sits beside it, along with `notifications.json.next_id` and a `notification_queue.json` holding whatever a digest or quiet-hours window is still sitting on. All three can be ignored.
 
 ---
 

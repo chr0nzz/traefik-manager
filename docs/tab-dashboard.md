@@ -4,7 +4,7 @@ The **Dashboard** tab shows all your Traefik routes grouped by category, with ap
 
 ## Enabling the tab
 
-Enable this tab via **Settings - Interface - Tabs - Dashboard**, or in the setup wizard. The preference is saved to `manager.yml` and persists across restarts.
+Enable this tab via **Settings - Interface - Tabs - Dashboard**, or in the setup wizard. The preference is saved to `manager.json` and persists across restarts.
 
 ---
 
@@ -70,7 +70,7 @@ Clicking a row or tile opens the service in a new tab. The URL is derived from t
 
 Hovering a row reveals two buttons at its right: an info button that opens the route detail panel, and the pencil that opens the card editor. Both are real buttons, so Enter and Space work. On touch they are permanently visible at a larger size instead of hidden behind a hover.
 
-Rows and tiles for routes with nothing to open stay unlinked, and say why: TCP and UDP routes, `HostSNI` and regex rules, rules without a `Host`, wildcard hosts, and cards with the link disabled. A link override that is not an `http://` or `https://` URL is treated the same way, whether it was typed into the editor or written straight into `dashboard.yml` by hand.
+Rows and tiles for routes with nothing to open stay unlinked, and say why: TCP and UDP routes, `HostSNI` and regex rules, rules without a `Host`, wildcard hosts, and cards with the link disabled. A link override that is not an `http://` or `https://` URL is treated the same way, whether it was typed into the editor or written straight into `dashboard.json` by hand.
 
 ### Expand / collapse
 
@@ -124,7 +124,7 @@ To add a group: enter a name. Routes are assigned to it via the pencil on each r
 
 A custom group with no routes assigned yet still renders as an empty pod with a line telling you how to fill it, so a group you just created is never invisible. It is hidden while a search or filter is active.
 
-Custom groups are saved to `/app/config/dashboard.yml` (next to `manager.yml`) and persist across restarts. If the file cannot be parsed, the next save keeps it as `dashboard.yml.corrupt-<time>` and starts a new one. A file TM has no permission to read is left as it is and the save is refused.
+Custom groups are saved to `/app/config/dashboard.json` (next to `manager.json`) and persist across restarts. If the file cannot be parsed, the next save keeps it as `dashboard.json.corrupt-<time>` and starts a new one. A file TM has no permission to read is left as it is and the save is refused.
 
 Groups and every per-card override are stored **per server**. A group you create while an agent is selected belongs to that agent alone and does not appear on the Host or on your other agents, and two servers with a route of the same name keep separate icons, names and links.
 
@@ -189,7 +189,7 @@ Fetches from:
 
 - `/api/routes/all` - routes from all providers (file-managed + live from Traefik API); `/api/agents/<id>/routes` when a remote agent is selected
 - `/api/traefik/entrypoints` - entry point names from the Traefik API
-- `/api/dashboard/config` - custom groups and per-route overrides from `dashboard.yml`
+- `/api/dashboard/config` - custom groups and per-route overrides from `dashboard.json`
 - `/api/traefik/routers` - live router state for the status dot
 - `/api/traefik/services` - `serverStatus` per backend server, for the degraded and unreachable dot states
 - `/api/routes/health` - the last background reachability result per route

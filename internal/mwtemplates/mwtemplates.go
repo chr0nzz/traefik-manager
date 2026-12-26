@@ -59,7 +59,7 @@ type Store struct {
 }
 
 func Path(settingsPath string) string {
-	return filepath.Join(filepath.Dir(settingsPath), "templates.yml")
+	return settings.OwnFile(settingsPath, "templates")
 }
 
 func (s Store) file() ownfile.File {

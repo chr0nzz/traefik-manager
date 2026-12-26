@@ -150,7 +150,7 @@ func plain(why any) string {
 func (a *API) runHost(ctx context.Context, job gitbackup.Job) (gitbackup.Outcome, string) {
 	s, ok := a.readable()
 	if !ok {
-		return gitbackup.Outcome{Err: errors.New("manager.yml cannot be read")}, ""
+		return gitbackup.Outcome{Err: errors.New(i18n.SettingsFile() + " cannot be read")}, ""
 	}
 	rem := remoteOf(s)
 	if rem.URL == "" {
@@ -365,7 +365,7 @@ func (a *API) runAgent(ctx context.Context, info *routesapi.AgentInfo, job gitba
 	stop := func(err error) (gitbackup.Outcome, string) { return gitbackup.Outcome{Err: err}, "" }
 	s, ok := a.readable()
 	if !ok {
-		return stop(errors.New("manager.yml cannot be read"))
+		return stop(errors.New(i18n.SettingsFile() + " cannot be read"))
 	}
 	rem := remoteOf(s)
 	if rem.URL == "" {

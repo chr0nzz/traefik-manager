@@ -4,7 +4,7 @@ The **Route Map** tab shows how a request travels through Traefik: from the inte
 
 ## Enabling the tab
 
-Enable this tab via **Settings - Interface - Tabs - Route Map**. The preference is saved to `manager.yml` and persists across restarts.
+Enable this tab via **Settings - Interface - Tabs - Route Map**. The preference is saved to `manager.json` and persists across restarts.
 
 ---
 

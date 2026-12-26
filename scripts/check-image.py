@@ -257,7 +257,7 @@ def as_root(lab):
     box = lab.box().ready()
     need(box.user() == ('0', '0'), f'runs as {box.user()}')
     need(box.sign_in(first_password(box)), 'the first password does not sign in')
-    need(box.owner('/app/config/manager.yml') == '0:0 600', box.owner('/app/config/manager.yml'))
+    need(box.owner('/app/config/manager.json') == '0:0 600', box.owner('/app/config/manager.json'))
     box.stop()
 
 
@@ -267,10 +267,10 @@ def as_puid(lab):
         docker('run', '--rm', '--network', 'none', '--name', lab.name(), '-v', f'{path}:/v', '--entrypoint', 'chown', lab.image, '1234:2345', '/v')
     box = lab.box('-e', 'PUID=1234', '-e', 'PGID=2345', '-v', f'{config}:/app/config:nocopy', '-v', f'{backups}:/app/backups:nocopy').ready()
     need(box.user() == ('1234', '2345'), f'runs as {box.user()}')
-    need(box.owner('/app/config/manager.yml') == '1234:2345 600', box.owner('/app/config/manager.yml'))
+    need(box.owner('/app/config/manager.json') == '1234:2345 600', box.owner('/app/config/manager.json'))
     done = box.run('flask', 'reset-password', '--stdin', data=b'image-check-password\n')
     need(b'image-check-password' not in done.stdout + done.stderr, 'the password is shown')
-    need(box.owner('/app/config/manager.yml') == '1234:2345 600', f"after a reset: {box.owner('/app/config/manager.yml')}")
+    need(box.owner('/app/config/manager.json') == '1234:2345 600', f"after a reset: {box.owner('/app/config/manager.json')}")
     need(box.sign_in('image-check-password'), 'the new password does not sign in')
     box.stop()
 
@@ -408,10 +408,10 @@ def upgrade_live(lab):
         docker('rm', '-f', old.name)
         new = lab.box(*options, *volumes).ready()
         need(new.sign_in(password), 'the password of v1 does not sign in')
+        need(new.owner('/app/config/manager.json') == f'{owner} 600', new.owner('/app/config/manager.json'))
+        need(new.text('head', '-c', '1', '/app/config/manager.json') == '{', 'manager.json is not JSON')
+        need('password_hash:' in new.text('cat', '/app/config/manager.yml'), 'the old file is not kept')
         need(new.owner('/app/config/manager.yml') == f'{owner} 600', new.owner('/app/config/manager.yml'))
-        need(new.text('head', '-c', '1', '/app/config/manager.yml') == '{', 'manager.yml is not JSON')
-        need('password_hash:' in new.text('cat', '/app/config/manager.yml.before-json'), 'the old file is not kept')
-        need(new.owner('/app/config/manager.yml.before-json') == f'{owner} 600', new.owner('/app/config/manager.yml.before-json'))
         need('AUTO-GENERATED' not in new.log(), 'a new first password')
         new.stop()
 

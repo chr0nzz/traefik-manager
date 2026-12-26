@@ -2,6 +2,7 @@ package launcher
 
 import (
 	"fmt"
+	"github.com/chr0nzz/traefik-manager/internal/settings"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -27,6 +28,7 @@ type Config struct {
 	TLS           TLSFiles
 
 	started *atomic.Bool
+	sealed  []string
 }
 
 var testMonitor string
@@ -134,7 +136,7 @@ func WithoutEffect(environ []string) []string {
 func SettingsPath(appDir string, getenv func(string) string) string {
 	p := getenv("SETTINGS_PATH")
 	if p == "" {
-		p = "/app/config/manager.yml"
+		p = settings.DefaultPath()
 	}
 	if !filepath.IsAbs(p) {
 		p = filepath.Join(appDir, p)

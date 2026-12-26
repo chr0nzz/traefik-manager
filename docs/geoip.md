@@ -31,7 +31,7 @@ By default TM uses the free **[DB-IP Lite](https://db-ip.com) IP-to-Country** da
 - **Updates:** published monthly. TM checks at startup and once a day after that, and re-downloads if the database is missing or more than 35 days old. **Download / Update** in Settings does it on demand.
 - **Download:** keyless, no account needed. A download that is damaged or not a GeoIP database is refused and the old file stays.
 
-The database lives in a `geoip/` folder next to `manager.yml` - `/app/config/geoip/dbip-country-lite.mmdb` by default. The location follows `SETTINGS_PATH`, not the `CONFIG_DIR` environment variable.
+The database lives in a `geoip/` folder next to `manager.json` - `/app/config/geoip/dbip-country-lite.mmdb` by default. The location follows `SETTINGS_PATH`, not the `CONFIG_DIR` environment variable.
 
 ### Using your own database
 
@@ -54,8 +54,8 @@ volumes:
 
 | Setting | Where | Description |
 |---|---|---|
-| IP geolocation | Settings → Interface → General → Geolocation, or `geoip_enabled` in `manager.yml` | Master on/off toggle (off by default) |
-| `GEOIP_DB_PATH` | Environment variable, or `geoip_db_path` in `manager.yml` | Path to a custom `.mmdb`; overrides the built-in DB-IP download |
+| IP geolocation | Settings → Interface → General → Geolocation, or `geoip_enabled` in `manager.json` | Master on/off toggle (off by default) |
+| `GEOIP_DB_PATH` | Environment variable, or `geoip_db_path` in `manager.json` | Path to a custom `.mmdb`; overrides the built-in DB-IP download |
 
 ## Notes
 

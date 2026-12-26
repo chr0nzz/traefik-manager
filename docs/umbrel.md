@@ -112,7 +112,7 @@ Data lives in `~/umbrel/app-data/tm-traefik-manager/data/` by default. App updat
 | `traefik/static/traefik.yml` | Traefik's static config, editable in Traefik Manager |
 | `traefik/dynamic/` | Your routes, middlewares and services |
 | `traefik/acme/` | Certificates |
-| `tm/config/` | `manager.yml`, its companion files and the generated keys |
+| `tm/config/` | `manager.json`, its companion files and the generated keys |
 | `tm/backups/` | Backups taken before every change |
 
 ---

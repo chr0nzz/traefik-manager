@@ -178,6 +178,9 @@ func (f File) Convert() (bool, error) {
 }
 
 func (f File) backup(blob []byte) error {
+	if keptBeside(f.Path, blob) {
+		return nil
+	}
 	st, err := os.Stat(f.Path)
 	if err != nil {
 		return err

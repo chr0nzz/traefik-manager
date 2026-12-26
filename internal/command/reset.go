@@ -229,7 +229,7 @@ func (c *Command) told(password string, explicit, disabled, restart bool) {
 		lines = append(lines, "You will be required to change it on next login.")
 	}
 	if restart {
-		lines = append(lines, "manager.yml was missing, empty or cut off. What was missing has its default value now.", "Restart Traefik Manager if it is running, or this password does not work.")
+		lines = append(lines, filepath.Base(c.settingsPath())+" was missing, empty or cut off. What was missing has its default value now.", "Restart Traefik Manager if it is running, or this password does not work.")
 	}
 	io.WriteString(c.Stdout, strings.Join(append(lines, bar), "\n")+"\n")
 }
@@ -270,6 +270,9 @@ func (c *Command) save(password string, explicit, disableOTP bool) error {
 		changes = append(changes, settings.Changes{{Key: "otp_secret", Value: ""}, {Key: "otp_enabled", Value: false}}...)
 	}
 	_, err = store.BumpSessionEpoch(changes)
+	if now := c.settingsPath(); err == nil && now != path {
+		return fmt.Errorf("Traefik Manager moved its settings to %s in this moment. Run the command again", now)
+	}
 	var refused *settings.UnreadableError
 	if err != nil && !errors.As(err, &refused) {
 		return fmt.Errorf("%s could not be written, the password is unchanged: %w", path, err)
@@ -290,7 +293,7 @@ func giveBack(path string) func() {
 		return func() {}
 	}
 	var fresh []string
-	agents := filepath.Join(filepath.Dir(path), agentstore.FileName)
+	agents := settings.OwnFile(path, "agents")
 	for _, p := range []string{path, path + ".lock", agents, agents + ".lock", filepath.Join(filepath.Dir(path), auth.OTPKeyFile)} {
 		if _, err := os.Lstat(p); errors.Is(err, fs.ErrNotExist) {
 			fresh = append(fresh, p)

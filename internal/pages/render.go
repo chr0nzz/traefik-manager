@@ -86,14 +86,15 @@ func tags(options []i18n.LanguageOption) []string {
 }
 
 var funcs = template.FuncMap{
-	"args":     arguments,
-	"flag":     flag,
-	"join":     strings.Join,
-	"json":     toJSON,
-	"language": pick,
-	"lower":    pyurl.PyLower,
-	"tags":     tags,
-	"upper":    strings.ToUpper,
+	"args":         arguments,
+	"flag":         flag,
+	"join":         strings.Join,
+	"json":         toJSON,
+	"language":     pick,
+	"settingsfile": i18n.SettingsFile,
+	"lower":        pyurl.PyLower,
+	"tags":         tags,
+	"upper":        strings.ToUpper,
 }
 
 func parse(files fs.FS, t *i18n.Translations) (*template.Template, error) {

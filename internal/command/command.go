@@ -90,7 +90,7 @@ Without a command, Traefik Manager starts.
 
 Commands:
   reset-password  Set a new password, see 'traefik-manager reset-password --help'.
-  hash-password   Print the hash of a password for manager.yml, nothing is saved.
+  hash-password   Print the hash of a password for the settings file, nothing is saved.
   healthcheck     Ask the running Traefik Manager if it answers, exit 0 or 1.
   --version       Print the version.
 `

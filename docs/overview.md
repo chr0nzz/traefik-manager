@@ -207,7 +207,7 @@ A verdict line above the search flags anything that needs attention, such as no 
 
 | Page                                   | Description                                                                                   |
 | ----------------------------------------| -----------------------------------------------------------------------------------------------|
-| [manager.yml](manager-yml.md)          | Full settings file reference - format, all keys, types, and defaults                                  |
+| [manager.json](manager-yml.md)          | Full settings file reference - format, all keys, types, and defaults                                  |
 | [Environment Variables](env-vars.md)   | All supported environment variables with override behaviour                                   |
 | [OIDC / SSO Login](oidc.md)            | OpenID Connect as an additional login method alongside the built-in password                  |
 | [Notification Webhooks](webhooks.md)   | Forward events to Discord, Slack, ntfy or any JSON endpoint                                   |
@@ -219,7 +219,7 @@ A verdict line above the search flags anything that needs attention, such as no 
 
 | Page | Description |
 |------|-------------|
-| [Reset Password](reset-password.md) | Set a chosen password or a temporary one, TOTP recovery, and manual reset via manager.yml |
+| [Reset Password](reset-password.md) | Set a chosen password or a temporary one, TOTP recovery, and manual reset via manager.json |
 | [From v1 to v2](upgrade-v2.md) | What changes with version 2, and what a few have to look at |
 | [Beta](beta.md) | Try the next version, and the way back |
 | [Security](security.md) | Security controls, API keys, sessions, and hardening recommendations |

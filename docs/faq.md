@@ -63,7 +63,7 @@ The route form, and nothing else. Neither changes Traefik's configuration, your 
 | `DOMAINS` | Base domains offered when building a `Host()` rule | Routing or TLS. Domains found in existing routes are added automatically, and the **+** chip accepts any other domain, so the list is optional |
 | `CERT_RESOLVER` | Which resolver names the form offers. The first is the default for new routes | Whether the resolver exists. It must be defined under `certificatesResolvers` in `traefik.yml` |
 
-Both seed `manager.yml` on first start only. After that the Settings values win and changing the variable does nothing.
+Both seed `manager.json` on first start only. After that the Settings values win and changing the variable does nothing.
 
 ---
 
@@ -139,7 +139,7 @@ The provider's own error text is shown on the login page and written to the log.
 
 ### I turned off built-in auth and OIDC is still required
 
-That is intended. `AUTH_ENABLED=false` turns off the password form only; OIDC then becomes the sole login. Turn OIDC off as well to leave the UI open to a forward-auth proxy in front of it, and Traefik Manager will warn at startup that nothing authenticates. Your password hash is kept either way, so if the provider goes down you can set `"auth_enabled": true` in `manager.yml` and restart. See [Authentication modes](security.md#authentication-modes).
+That is intended. `AUTH_ENABLED=false` turns off the password form only; OIDC then becomes the sole login. Turn OIDC off as well to leave the UI open to a forward-auth proxy in front of it, and Traefik Manager will warn at startup that nothing authenticates. Your password hash is kept either way, so if the provider goes down you can set `"auth_enabled": true` in `manager.json` and restart. See [Authentication modes](security.md#authentication-modes).
 
 ---
 
@@ -179,11 +179,11 @@ The Docker agent logs to `docker logs <container>` instead. By default the agent
 
 ## Running Traefik Manager
 
-### Why is manager.yml not YAML any more?
+### Why is manager.json not YAML any more?
 
 Since version 2 Traefik Manager stores its own files as JSON under the old names. You do not have to do anything, and a YAML file is still read. Traefik's files stay YAML. See [Format](manager-yml.md#format) and [From v1 to v2](upgrade-v2.md).
 
-### Everything answers that manager.yml cannot be read
+### Everything answers that manager.json cannot be read
 
 The file is broken, or a line that protects the sign-in is gone. The message and the log name the line. Correct it, no restart needed. See [Editing by hand](manager-yml.md#editing-by-hand).
 
@@ -195,7 +195,7 @@ It writes to a fixed set of paths, and backs up every config file before it touc
 |---|---|
 | `CONFIG_PATH` / `CONFIG_PATHS` / `CONFIG_DIR` | Routers, services and middlewares you add or edit, merged into the existing YAML |
 | `BACKUP_DIR` (`/app/backups`) | A timestamped copy of each config file before every write. `BACKUP_KEEP_COUNT` prunes old ones |
-| The `SETTINGS_PATH` directory (`/app/config`) | `manager.yml` and its [companion files](manager-yml.md#companion-files), the keys `.secret_key` and `.otp_key`, a `cache/` directory, and a `geoip/` directory when IP geolocation is on |
+| The `SETTINGS_PATH` directory (`/app/config`) | `manager.json` and its [companion files](manager-yml.md#companion-files), the keys `.secret_key` and `.otp_key`, a `cache/` directory, and a `geoip/` directory when IP geolocation is on |
 | `STATIC_CONFIG_PATH` | Your `traefik.yml`, only when it is mounted read-write and only when you save in the Static Config editor |
 | `ACME_JSON_PATH` | Your `acme.json`, only when it is mounted read-write and a restart method is set, and only when you remove a certificate or restore one |
 
@@ -213,7 +213,7 @@ Match `(health check)` to filter route checks out of access logs, or the `traefi
 
 ### How do I set the theme without opening the UI?
 
-Set `default_theme` in `manager.yml` to `dark`, `light` or `system`. There is no environment variable for it.
+Set `default_theme` in `manager.json` to `dark`, `light` or `system`. There is no environment variable for it.
 
 ```json
 "default_theme": "system"

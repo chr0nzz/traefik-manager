@@ -7,6 +7,7 @@ import (
 	"math"
 	"math/big"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/chr0nzz/traefik-manager/internal/fileio"
@@ -333,7 +334,7 @@ func (s *Store) build(fields yamlrt.Map) (any, error) {
 		return nil, &UnreadableError{Reason: unreadable}
 	}
 	if s.Unmoved != nil && s.Unmoved() {
-		return nil, &UnreadableError{Reason: s.Path + " still holds agents that could not be moved to agents.yml"}
+		return nil, &UnreadableError{Reason: s.Path + " still holds agents that could not be moved to " + filepath.Base(OwnFile(s.Path, "agents"))}
 	}
 	pick := func(k string, def any) any {
 		if v, ok := fields.Get(k); ok && v != nil {

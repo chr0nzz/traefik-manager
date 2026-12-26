@@ -64,7 +64,7 @@ environment:
   - OIDC_ALLOWED_GROUPS=admins
 ```
 
-Each one applies while its key is absent from `manager.yml`, and stops applying once you save OIDC settings in the UI. See [Environment Variables](env-vars.md#oidc) for the full list.
+Each one applies while its key is absent from `manager.json`, and stops applying once you save OIDC settings in the UI. See [Environment Variables](env-vars.md#oidc) for the full list.
 
 ---
 

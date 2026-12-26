@@ -68,7 +68,7 @@ For YAML you reuse across servers, save it as a custom template: click the templ
 
 Saved templates appear in the form's **Template** dropdown under **My Templates**, below the built-ins. Selecting one loads its YAML into the editor, ready to edit - a template is a starting point, not a link, so changing it later does not alter middlewares already created from it.
 
-Templates are stored in `templates.yml` and are shared across every server. They are not per-agent, so one saved on the Host is available when an agent is selected too.
+Templates are stored in `templates.json` and are shared across every server. They are not per-agent, so one saved on the Host is available when an agent is selected too.
 
 ### Middleware ordering in routes
 

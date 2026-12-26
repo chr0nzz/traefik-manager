@@ -18,6 +18,19 @@ var (
 )
 
 func WriteNew(path string, data []byte, mode os.FileMode, ownerOf os.FileInfo) error {
+	return writeNewBy(path, data, mode, ownerOf, func(string) error { return createNew(path, data, mode, ownerOf) })
+}
+
+func WriteNewLocked(path string, data []byte, mode os.FileMode, ownerOf os.FileInfo) error {
+	return writeNewBy(path, data, mode, ownerOf, func(tmp string) error {
+		if _, err := os.Lstat(path); err == nil {
+			return os.ErrExist
+		}
+		return os.Rename(tmp, path)
+	})
+}
+
+func writeNewBy(path string, data []byte, mode os.FileMode, ownerOf os.FileInfo, last func(tmp string) error) error {
 	tmp := tmpName(path)
 	f, err := createExclusive(tmp, SecretMode, false)
 	if err != nil {
@@ -35,7 +48,7 @@ func WriteNew(path string, data []byte, mode os.FileMode, ownerOf os.FileInfo) e
 		err = renameNew(tmp, path)
 	}
 	if err != nil && !errors.Is(err, os.ErrExist) {
-		err = createNew(path, data, mode, ownerOf)
+		err = last(tmp)
 	}
 	if err != nil {
 		return err

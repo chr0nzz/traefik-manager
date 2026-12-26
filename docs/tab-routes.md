@@ -73,7 +73,7 @@ If the routes cannot be loaded for the selected server at all, the Routes and Mi
 
 ## App icons
 
-Enable **Settings - Interface - Routes - Show app icons** to put an app icon next to each route name, in grid and list view. It is **off by default** and stored server-side in `manager.yml` under `ui_prefs`, so it applies to every browser and session, on the Host and on agents.
+Enable **Settings - Interface - Routes - Show app icons** to put an app icon next to each route name, in grid and list view. It is **off by default** and stored server-side in `manager.json` under `ui_prefs`, so it applies to every browser and session, on the Host and on agents.
 
 Icons use the same source and per-route overrides as the [Dashboard](tab-dashboard.md#icon): the slug is auto-detected from the route or service name and Traefik Manager fetches it once from the selfh.st icon set and serves it itself, and any custom icon you set on a Dashboard card (a slug or a Custom URL) is used here too. An icon that cannot be resolved falls back to a two-letter monogram in grid view, and to nothing in list view.
 
@@ -192,7 +192,7 @@ The Traefik 3.8+ fields appear when the server runs Traefik 3.8 or newer, or whe
 The **Security headers preset** toggle in the HTTP route form generates a middleware that sets a `Permissions-Policy` and the common security headers, so you don't have to hand-write one. It works on the Host and on remote agents alike - on an agent the middleware is written to that agent's config. When enabled on save it:
 
 - creates a middleware named `<route>-headers` under `http.middlewares` and attaches it to the router, and
-- records ownership in `manager.yml` under [`managed_middlewares`](./manager-yml#managed-middlewares) so the tool knows it created it.
+- records ownership in `manager.json` under [`managed_middlewares`](./manager-yml#managed-middlewares) so the tool knows it created it.
 
 The generated middleware is a **normal, visible, editable file middleware** - it appears in the [Middlewares tab](./tab-middlewares) like any other and you can hand-tune it there.
 
@@ -297,7 +297,7 @@ Click the X in the action bar or the selection button again to exit bulk mode.
 
 Each route card has a toggle in its hover rail. Clicking it:
 
-- **Disable** - removes the router and service from the config file (Traefik immediately stops routing traffic) and saves the full config in `manager.yml`. The card is greyed out.
+- **Disable** - removes the router and service from the config file (Traefik immediately stops routing traffic) and saves the full config in `manager.json`. The card is greyed out.
 - **Enable** - restores the router and service to the config file. Traefik picks it up instantly.
 
 A shared service is left in place when a route that references it is disabled. A backup is created before each toggle. Disabled routes persist across restarts.
