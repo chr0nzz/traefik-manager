@@ -125,8 +125,8 @@ function _presetButton(id, preset, dark, on) {
     page.append(part('u', { background: c.accent }), part('u', { background: c.muted }));
     mini.append(part('i', { background: c.card, borderColor: c.border }), page);
     const name = document.createElement('span');
-    name.translate = false;
-    name.textContent = preset.name;
+    name.translate = id === TMLook.DEFAULT;
+    name.textContent = id === TMLook.DEFAULT ? tc('preset', 'Default') : preset.name;
     button.append(mini, name);
     return button;
 }

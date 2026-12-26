@@ -257,7 +257,7 @@ var (
 
 var navTabs = append([]string{"services", "middlewares", "live"}, OptionalTabs...)
 
-var ThemePresets = []string{"traefik-manager", "classic", "graphite", "clay", "black", "harbor"}
+var ThemePresets = []string{"default", "classic", "graphite", "clay", "black", "harbor"}
 
 var accentRe = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 

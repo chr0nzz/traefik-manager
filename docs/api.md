@@ -902,7 +902,7 @@ Update one or more preferences. Keys not sent keep their current value. A bare o
 | `layoutMode` | `fluid` or `fixed` (`modern`/`classic` still accepted as aliases) |
 | `dashPodDensity` | `list` or `icons` |
 | `staticPlacement` | `off`, `settings` or `tab` - where the Static Config editor appears |
-| `themePreset` | `traefik-manager` (default), `classic`, `graphite`, `clay`, `black` or `harbor` |
+| `themePreset` | `default`, `classic`, `graphite`, `clay`, `black` or `harbor` |
 | `accentColor` | `#rrggbb`, or empty for the accent of the preset |
 | `contrast` | `normal` or `high` |
 | `density` | `comfortable` or `compact`: the spacing of the page |
