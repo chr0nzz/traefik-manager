@@ -2112,3 +2112,23 @@ html.tm-compact #settingsModal .sc-root .sc-set, html.tm-compact .auth-sub-panel
     html.tm-compact .side-nav-item, html.tm-compact .side-nav-foot button, html.tm-compact .proto-btn, html.tm-compact .input-field,
     html.tm-compact .btn-primary, html.tm-compact .btn-secondary { min-height: 40px; }
 }
+
+#customizePanel .look-line { text-transform: none; letter-spacing: normal; font-weight: 400; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 34px; font-size: 12.5px; }
+.look-line .input-field { width: 160px; padding: 5px 8px; font-size: 12px; }
+.look-line input[type="checkbox"], .nav-opt input { accent-color: var(--accent); width: 15px; height: 15px; }
+.nav-opt-group { margin-top: 12px; color: var(--muted); font-size: 11.5px; font-weight: 600; }
+.nav-opt { display: flex; align-items: center; gap: 6px; min-height: 32px; border-bottom: 1px solid var(--border); }
+.nav-opt > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-opt > i { color: var(--muted); cursor: grab; }
+.nav-opt button { width: 24px; height: 24px; border: 0; border-radius: 5px; background: none; color: var(--muted); cursor: pointer; }
+.nav-opt button:hover { background: var(--btn-secondary-bg); color: var(--text); }
+.nav-opt button[aria-pressed="true"] { color: var(--accent); }
+.nav-opt button:disabled { opacity: .25; cursor: default; }
+.nav-opt-drag { opacity: .4; }
+.nav-opt-over { box-shadow: inset 0 2px 0 var(--accent); }
+.side-nav-in { padding-inline-start: 24px; }
+.side-nav-caret { font-size: 10px; margin-inline-start: auto; }
+@media (max-width: 820px) {
+    .nav-opt { min-height: 42px; }
+    .nav-opt button { width: 36px; height: 36px; }
+}

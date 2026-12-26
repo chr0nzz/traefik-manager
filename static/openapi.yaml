@@ -434,6 +434,11 @@ components:
         accentColor: { type: string, pattern: '^(#[0-9a-f]{6})?$' }
         contrast: { type: string, enum: [normal, high] }
         density: { type: string, enum: [comfortable, compact] }
+        navOrder: { type: array, items: { type: string } }
+        navPinned: { type: array, items: { type: string } }
+        navHidden: { type: array, items: { type: string, enum: [middlewares, live] } }
+        navFoldProviders: { type: boolean }
+        startTab: { type: string }
         settingsOpenSections: { type: array, items: { type: string } }
 
     Middleware:

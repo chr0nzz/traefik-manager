@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 15:32-0500\n"
+"POT-Creation-Date: 2026-12-26 15:59-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French (Canada) <https://hosted.weblate.org/projects/traefik-"
@@ -2208,6 +2208,10 @@ msgstr "Envoi automatique à chaque modification de la configuration"
 
 msgid "Auto-push on save"
 msgstr "Envoi automatique à l’enregistrement"
+
+#. Used in the browser
+msgid "Automatic"
+msgstr ""
 
 msgid "Automatic sign-in"
 msgstr "Connexion automatique"
@@ -4674,6 +4678,9 @@ msgctxt "label"
 msgid "Downloading…"
 msgstr "Téléchargement en cours…"
 
+msgid "Drag or use the arrows to sort. Pinned tabs are at the top."
+msgstr ""
+
 #. Used in the browser
 msgid "Drag to resize - double-click to reset"
 msgstr "Faites glisser pour redimensionner; double-cliquez pour réinitialiser"
@@ -5744,6 +5751,9 @@ msgstr ""
 msgid "Focus search"
 msgstr "Aller à la recherche"
 
+msgid "Fold provider tabs into one entry"
+msgstr ""
+
 msgid "Follow redirects"
 msgstr "Suivre les redirections"
 
@@ -6260,6 +6270,14 @@ msgstr "Masquer"
 
 msgid "Hide from the dashboard"
 msgstr "Masquer du tableau de bord"
+
+#. Used in the browser
+msgid "Hide tab"
+msgstr ""
+
+#. Used in the browser
+msgid "Hide this tab?"
+msgstr ""
 
 msgctxt "contrast"
 msgid "High"
@@ -7531,6 +7549,16 @@ msgid ""
 msgstr ""
 "Monte %(acme_json)s en lecture-écriture pour permettre la suppression de "
 "certificats sur cet agent. Nécessite aussi une méthode de redémarrage."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Move {tab} down"
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "Move {tab} up"
+msgstr ""
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -9206,6 +9234,11 @@ msgstr ""
 msgid "Pick an entrypoint"
 msgstr "Choisissez un point d’entrée"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Pin {tab} to the top"
+msgstr ""
+
 msgid "Ping all HTTP routes"
 msgstr "Tester toutes les routes HTTP"
 
@@ -9241,6 +9274,11 @@ msgstr[1] "Test de {n} routes HTTP…"
 msgctxt "tooltip"
 msgid "Pinging…"
 msgstr "Test en cours…"
+
+#. Used in the browser
+msgctxt "label"
+msgid "Pinned"
+msgstr ""
 
 msgid ""
 "Pins a client to the same backend using a cookie "
@@ -10870,6 +10908,10 @@ msgid "Routes"
 msgstr "Routes"
 
 #. Used in the browser
+msgid "Routes always stays"
+msgstr ""
+
+#. Used in the browser
 msgid "Routes discovered via Amazon ECS will appear here"
 msgstr "Les routes découvertes via Amazon ECS apparaîtront ici"
 
@@ -11937,6 +11979,11 @@ msgstr[1] ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "Show {tab}"
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "Showing nothing for {where}: {message}. Nothing below is from another server."
 msgstr ""
@@ -12090,6 +12137,9 @@ msgstr ""
 msgctxt "label"
 msgid "Start"
 msgstr "Début"
+
+msgid "Start page"
+msgstr ""
 
 #. Used in the browser
 msgid "Static Config"
@@ -12572,6 +12622,9 @@ msgstr "Onglet"
 
 msgid "Tab Visibility"
 msgstr "Visibilité des onglets"
+
+msgid "Tabs"
+msgstr ""
 
 msgctxt "button"
 msgid "Tabs"
@@ -19846,6 +19899,17 @@ msgstr[1] "{n} middlewares désactivés"
 #. Used in the browser
 #, python-brace-format
 msgid ""
+"{n} middleware is used by your routes. Hiding the tab does not change or "
+"stop it."
+msgid_plural ""
+"{n} middlewares are used by your routes. Hiding the tab does not change or "
+"stop them."
+msgstr[0] ""
+msgstr[1] ""
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
 "{n} middleware reported by /api/overview, the object list could not be read"
 msgid_plural ""
 "{n} middlewares reported by /api/overview, the object list could not be read"
@@ -20192,6 +20256,17 @@ msgid "{n} service down"
 msgid_plural "{n} services down"
 msgstr[0] "{n} service indisponible"
 msgstr[1] "{n} services indisponibles"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"{n} service is used by your routes. Hiding the tab does not change or stop "
+"it."
+msgid_plural ""
+"{n} services are used by your routes. Hiding the tab does not change or stop "
+"them."
+msgstr[0] ""
+msgstr[1] ""
 
 #. Used in the browser
 #, python-brace-format

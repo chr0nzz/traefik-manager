@@ -665,6 +665,10 @@ Display preferences, stored here rather than in the browser so they follow you a
 | `accentColor` | `#rrggbb` | Empty: the accent of the preset. A shade that is hard to read is corrected on the page, not in the file |
 | `contrast` | `normal` \| `high` | `normal` |
 | `density` | `comfortable` \| `compact` | `comfortable` |
+| `navOrder`, `navPinned` | lists of tab names | Empty: the order of Traefik Manager, nothing pinned |
+| `navHidden` | `middlewares`, `live` | Empty. The other tabs are in `visible_tabs` |
+| `navFoldProviders` | boolean | `false` |
+| `startTab` | a tab name | Empty: Dashboard when it is on, else Routes |
 | `logsAutoRefresh` | boolean | `false` - poll the access log while the Logs tab is open and visible |
 | `showDocsLink`, `showApiLink`, `showShortcutsBtn`, `showIpDiagBtn`, `showLangPicker` | boolean | `true`, `false`, `true`, `true`, `true` |
 | `showTraefikBadge`, `showTmBadge`, `showRouteIcons` | boolean | `true`, `true`, `false` |

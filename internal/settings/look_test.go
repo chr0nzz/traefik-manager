@@ -1,6 +1,7 @@
 package settings
 
 import (
+	"fmt"
 	"os"
 	"regexp"
 	"slices"
@@ -38,5 +39,28 @@ func TestThePageKnowsEveryPreset(t *testing.T) {
 	}
 	if !slices.Equal(names, ThemePresets) {
 		t.Errorf("look.js has %v, the server takes %v", names, ThemePresets)
+	}
+}
+
+func TestNavPrefs(t *testing.T) {
+	list := func(names ...any) []any { return names }
+	for _, c := range []struct {
+		key  string
+		in   any
+		want string
+	}{
+		{"navOrder", list("logs", "live", "logs", "nope", "<b>", int64(3)), "[logs live]"}, {"navOrder", "logs", ""},
+		{"navPinned", list("services", "dashboard"), "[services dashboard]"}, {"navPinned", list(), "[]"},
+		{"navHidden", list("middlewares", "services", "live", "dashboard"), "[middlewares live]"},
+		{"startTab", "logs", "logs"}, {"startTab", "", ""}, {"startTab", "nope", ""}, {"navFoldProviders", true, "true"},
+	} {
+		got, _ := SanitizeUIPrefs(yamlrt.Map{{Key: c.key, Value: c.in}}).Get(c.key)
+		text := ""
+		if got != nil {
+			text = fmt.Sprint(got)
+		}
+		if text != c.want {
+			t.Errorf("%s %v: %q, want %q", c.key, c.in, text, c.want)
+		}
 	}
 }

@@ -41,8 +41,8 @@ document.addEventListener('keydown', e => {
                 break;
             }
             case 'R': e.preventDefault(); switchTab('services'); break;
-            case 'W': e.preventDefault(); switchTab('middlewares'); break;
-            case 'S': e.preventDefault(); switchTab('live'); break;
+            case 'W': if (_tabVisible('middlewares')) { e.preventDefault(); switchTab('middlewares'); } break;
+            case 'S': if (_tabVisible('live')) { e.preventDefault(); switchTab('live'); } break;
             case 'L': e.preventDefault(); switchTab('logs'); break;
             case 'X': e.preventDefault(); openStaticYamlPopoutFromShortcut(); break;
             case 'P': e.preventDefault(); openSettingsModal(); break;
@@ -104,7 +104,8 @@ window.addEventListener('appinstalled', () => {
         const tabs = data.visible_tabs || {};
         _localTabsCache = tabs;
         applyTabVisibility(tabs);
-        if (tabs.dashboard) switchTab('dashboard');
+        const start = navStartTab();
+        if (start !== 'services') switchTab(start);
     } catch(e) {
         applyTabVisibility({});
     }

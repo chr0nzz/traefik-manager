@@ -102,4 +102,5 @@ function drawCustomize() {
     }), own);
     document.getElementById('lookAccentReset').style.display = look.accentColor ? '' : 'none';
     _drawAccentNote();
+    drawNavOptions();
 }

@@ -248,12 +248,14 @@ func (s *Store) envLogLineSteps() []any {
 }
 
 var (
-	uiPrefBools      = []string{"showStatCards", "compactStatCards", "showEntrypoints", "showPqCard", "showDocsLink", "showApiLink", "showShortcutsBtn", "showIpDiagBtn", "showTraefikBadge", "showTmBadge", "showRouteIcons", "logsAutoRefresh", "showLangPicker"}
+	uiPrefBools      = []string{"showStatCards", "compactStatCards", "showEntrypoints", "showPqCard", "showDocsLink", "showApiLink", "showShortcutsBtn", "showIpDiagBtn", "showTraefikBadge", "showTmBadge", "showRouteIcons", "logsAutoRefresh", "showLangPicker", "navFoldProviders"}
 	uiPrefViews      = []string{"routeViewMode", "mwViewMode", "svcViewMode"}
 	uiPrefLines      = []string{"logLines", "pqLines"}
 	staticSections   = []string{"entrypoints", "resolvers", "providers", "api", "log", "observability", "system", "plugins"}
 	settingsSections = []string{"connection", "routes", "system", "auth", "backups", "ui", "notifications", "agents", "agent-keys", "about"}
 )
+
+var navTabs = append([]string{"services", "middlewares", "live"}, OptionalTabs...)
 
 var ThemePresets = []string{"traefik-manager", "classic", "graphite", "clay", "black", "harbor"}
 
@@ -304,6 +306,7 @@ func SanitizeUIPrefs(v any) yamlrt.Map {
 	out = choice(prefs, out, "themePreset", ThemePresets, nil)
 	out = choice(prefs, out, "contrast", []string{"normal", "high"}, nil)
 	out = choice(prefs, out, "density", []string{"comfortable", "compact"}, nil)
+	out = choice(prefs, out, "startTab", append([]string{""}, navTabs...), nil)
 	if v, ok := prefs.Get("accentColor"); ok {
 		if text, isText := v.(string); isText && (text == "" || accentRe.MatchString(text)) {
 			out = append(out, yamlrt.Item{Key: "accentColor", Value: strings.ToLower(text)})
@@ -323,7 +326,8 @@ func SanitizeUIPrefs(v any) yamlrt.Map {
 	for _, sec := range []struct {
 		key     string
 		allowed []string
-	}{{"staticOpenSections", staticSections}, {"settingsOpenSections", settingsSections}} {
+	}{{"staticOpenSections", staticSections}, {"settingsOpenSections", settingsSections},
+		{"navOrder", navTabs}, {"navPinned", navTabs}, {"navHidden", []string{"middlewares", "live"}}} {
 		if x, ok := prefs.Get(sec.key); ok {
 			if list, isList := x.([]any); isList {
 				seen := []any{}

@@ -26,5 +26,10 @@
             <button type="button" data-look="density" data-value="comfortable" onclick="setDensity('comfortable')">{{tp "spacing" "Comfortable"}}</button>
             <button type="button" data-look="density" data-value="compact" onclick="setDensity('compact')">{{tp "spacing" "Compact"}}</button>
         </div>
+        <h3>{{t "Tabs"}}</h3>
+        <label class="look-line" for="navStart">{{t "Start page"}}<select id="navStart" class="input-field" onchange="navSave('startTab', this.value)"></select></label>
+        <label class="look-line">{{t "Fold provider tabs into one entry"}}<input type="checkbox" id="navFold" onchange="navSave('navFoldProviders', this.checked)"></label>
+        <p>{{t "Drag or use the arrows to sort. Pinned tabs are at the top."}}</p>
+        <div id="navOptions"></div>
     </div>
 </aside>{{end}}

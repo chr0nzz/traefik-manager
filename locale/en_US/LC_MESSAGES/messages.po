@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 15:32-0500\n"
+"POT-Creation-Date: 2026-12-26 15:59-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United States) <https://hosted.weblate.org/projects/"
@@ -1928,6 +1928,10 @@ msgid "Auto-push on config change"
 msgstr ""
 
 msgid "Auto-push on save"
+msgstr ""
+
+#. Used in the browser
+msgid "Automatic"
 msgstr ""
 
 msgid "Automatic sign-in"
@@ -4178,6 +4182,9 @@ msgctxt "label"
 msgid "Downloading…"
 msgstr ""
 
+msgid "Drag or use the arrows to sort. Pinned tabs are at the top."
+msgstr ""
+
 #. Used in the browser
 msgid "Drag to resize - double-click to reset"
 msgstr ""
@@ -5149,6 +5156,9 @@ msgstr ""
 msgid "Focus search"
 msgstr ""
 
+msgid "Fold provider tabs into one entry"
+msgstr ""
+
 msgid "Follow redirects"
 msgstr ""
 
@@ -5613,6 +5623,14 @@ msgid "Hide"
 msgstr ""
 
 msgid "Hide from the dashboard"
+msgstr ""
+
+#. Used in the browser
+msgid "Hide tab"
+msgstr ""
+
+#. Used in the browser
+msgid "Hide this tab?"
 msgstr ""
 
 msgctxt "contrast"
@@ -6794,6 +6812,16 @@ msgstr ""
 msgid ""
 "Mounts %(acme_json)s read-write so certificates can be removed from this "
 "agent. Also needs a restart method."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "Move {tab} down"
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "Move {tab} up"
 msgstr ""
 
 #. Used in the browser
@@ -8241,6 +8269,11 @@ msgstr ""
 msgid "Pick an entrypoint"
 msgstr ""
 
+#. Used in the browser
+#, python-brace-format
+msgid "Pin {tab} to the top"
+msgstr ""
+
 msgid "Ping all HTTP routes"
 msgstr ""
 
@@ -8275,6 +8308,11 @@ msgstr[1] ""
 #. Used in the browser
 msgctxt "tooltip"
 msgid "Pinging…"
+msgstr ""
+
+#. Used in the browser
+msgctxt "label"
+msgid "Pinned"
 msgstr ""
 
 msgid ""
@@ -9741,6 +9779,10 @@ msgid "Routes"
 msgstr ""
 
 #. Used in the browser
+msgid "Routes always stays"
+msgstr ""
+
+#. Used in the browser
 msgid "Routes discovered via Amazon ECS will appear here"
 msgstr ""
 
@@ -10695,6 +10737,11 @@ msgstr[1] ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "Show {tab}"
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "Showing nothing for {where}: {message}. Nothing below is from another server."
 msgstr ""
@@ -10832,6 +10879,9 @@ msgstr ""
 
 msgctxt "label"
 msgid "Start"
+msgstr ""
+
+msgid "Start page"
 msgstr ""
 
 #. Used in the browser
@@ -11269,6 +11319,9 @@ msgid "Tab"
 msgstr ""
 
 msgid "Tab Visibility"
+msgstr ""
+
+msgid "Tabs"
 msgstr ""
 
 msgctxt "button"
@@ -17720,6 +17773,17 @@ msgstr[1] ""
 #. Used in the browser
 #, python-brace-format
 msgid ""
+"{n} middleware is used by your routes. Hiding the tab does not change or "
+"stop it."
+msgid_plural ""
+"{n} middlewares are used by your routes. Hiding the tab does not change or "
+"stop them."
+msgstr[0] ""
+msgstr[1] ""
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
 "{n} middleware reported by /api/overview, the object list could not be read"
 msgid_plural ""
 "{n} middlewares reported by /api/overview, the object list could not be read"
@@ -18022,6 +18086,17 @@ msgstr[1] ""
 #, python-brace-format
 msgid "{n} service down"
 msgid_plural "{n} services down"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"{n} service is used by your routes. Hiding the tab does not change or stop "
+"it."
+msgid_plural ""
+"{n} services are used by your routes. Hiding the tab does not change or stop "
+"them."
 msgstr[0] ""
 msgstr[1] ""
 

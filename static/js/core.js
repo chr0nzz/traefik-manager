@@ -103,7 +103,7 @@ const SIDE_NAV_GROUPS = [
 
 function _tabVisible(tab) {
     if (OPTIONAL_TABS.includes(tab)) return !!_visibleTabsCache[tab];
-    return true;
+    return !(NAV_SWITCHED_HERE.includes(tab) && navList('navHidden').includes(tab));
 }
 
 let _activeTab = 'services';
@@ -129,19 +129,40 @@ function buildSideNav() {
         return item;
     };
 
-    const grouped = new Set(SIDE_NAV_GROUPS.flatMap(g => g.tabs));
-    TAB_DEFS.filter(d => !grouped.has(d.id) && _tabVisible(d.id))
-            .forEach(d => nav.appendChild(make(d)));
-
-    for (const group of SIDE_NAV_GROUPS) {
-        const present = group.tabs.filter(t => TAB_BY_ID[t] && _tabVisible(t));
-        if (!present.length) continue;
-        const head = document.createElement('div');
-        head.className = 'side-nav-section';
-        head.textContent = group.label;
-        nav.appendChild(head);
-        present.forEach(t => nav.appendChild(make(TAB_BY_ID[t])));
+    const head = (text) => {
+        const el = document.createElement('div');
+        el.className = 'side-nav-section';
+        el.textContent = text;
+        nav.appendChild(el);
+    };
+    const groups = navGroups();
+    const grouped = new Set(groups.flatMap(g => g.tabs));
+    const pinned = navList('navPinned').filter(_tabVisible);
+    const shown = id => _tabVisible(id) && !pinned.includes(id);
+    if (pinned.length) {
+        head(tc('label', 'Pinned'));
+        pinned.forEach(id => nav.appendChild(make(TAB_BY_ID[id])));
     }
+    TAB_DEFS.filter(d => !grouped.has(d.id) && shown(d.id)).forEach(d => nav.appendChild(make(d)));
+
+    groups.forEach((group, at) => {
+        const present = group.tabs.filter(shown);
+        if (!present.length) return;
+        if (at === NAV_PROVIDER_GROUP && tmPref('navFoldProviders') && !collapsed) {
+            const open = _navFoldOpen || present.includes(_activeTab);
+            const fold = make({ id: 'providers-fold', label: group.label, icon: 'ph-plugs-connected' });
+            fold.setAttribute('aria-expanded', String(open));
+            fold.onclick = () => { _navFoldOpen = !open; buildSideNav(); document.getElementById('sbtn-providers-fold')?.focus(); };
+            const caret = document.createElement('i');
+            caret.className = 'ph-bold ' + (open ? 'ph-caret-down' : 'ph-caret-right') + ' side-nav-caret';
+            fold.appendChild(caret);
+            nav.appendChild(fold);
+            if (open) present.forEach(id => { const item = make(TAB_BY_ID[id]); item.classList.add('side-nav-in'); nav.appendChild(item); });
+            return;
+        }
+        head(group.label);
+        present.forEach(id => nav.appendChild(make(TAB_BY_ID[id])));
+    });
 }
 
 function _tmMono(name) {
@@ -271,6 +292,7 @@ function applyTabVisibility(map) {
     if (map) _visibleTabsCache = map;
     if (!_tabVisible(_activeTab)) switchTab('services');
     buildSideNav();
+    drawNavOptions();
     applyGeoipRelevance();
 }
 
@@ -1073,6 +1095,7 @@ const TM_PREF_DEFAULTS = {
     dashPodDensity: 'list',
     layoutMode: 'fluid',
     themePreset: 'traefik-manager', accentColor: '', contrast: 'normal', density: 'comfortable',
+    navOrder: [], navPinned: [], navHidden: [], navFoldProviders: false, startTab: '',
     logsAutoRefresh: false,
 };
 
@@ -1100,7 +1123,7 @@ function syncThemeButtons(theme) {
 function tmSetPref(key, value) {
     window.TM_UI_PREFS = window.TM_UI_PREFS || {};
     window.TM_UI_PREFS[key] = value;
-    localStorage.setItem(key, String(value));
+    if (!Array.isArray(value)) localStorage.setItem(key, String(value));
     _prefPending[key] = value;
     clearTimeout(_prefSaveTimer);
     _prefSaveTimer = setTimeout(_tmFlushPrefs, 400);
