@@ -4,7 +4,8 @@ const LOOK_SWATCHES = [
 ];
 
 function _lookNow() {
-    return { mode: window.TM_DEFAULT_THEME || 'dark', themePreset: tmPref('themePreset'), accentColor: tmPref('accentColor'), contrast: tmPref('contrast'), density: tmPref('density') };
+    const preset = tmPref('themePreset');
+    return { mode: window.TM_DEFAULT_THEME || 'dark', themePreset: Object.hasOwn(TMLook.PRESETS, preset) ? preset : TMLook.DEFAULT, accentColor: tmPref('accentColor'), contrast: tmPref('contrast'), density: tmPref('density') };
 }
 
 function customizeOpen() { return document.documentElement.classList.contains('tm-customize'); }
