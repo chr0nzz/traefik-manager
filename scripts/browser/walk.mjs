@@ -45,7 +45,7 @@ async function look({ language, theme, phone }) {
         if (wide > 0) page.problem('too wide', `the page scrolls ${wide} px sideways`);
     };
     try {
-        await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('tm-theme', '${theme}'); localStorage.setItem('tm-static-setup-v1', '1');` });
+        await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `for (const [name, of] of [['TM_DEFAULT_THEME', () => '${theme}'], ['TM_LOOK', v => ({ ...v, mode: '${theme}' })]]) { let v = of({}); Object.defineProperty(window, name, { get: () => v, set: x => { v = of(x); } }); } localStorage.setItem('tm-static-setup-v1', '1');` });
         await signInTurn();
         await signIn(page, `/${language}/login`);
         const at = await page.js('return [document.documentElement.lang, document.documentElement.dir, document.documentElement.getAttribute("data-theme")]');
