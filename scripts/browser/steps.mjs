@@ -154,7 +154,16 @@ export async function* steps(page, agent) {
         document.querySelector('[data-look=contrast][data-value=high]').click();
         document.querySelector('[data-look=contrast][data-value=normal]').click();
         document.getElementById('lookAccentReset').click();
-        document.querySelector('.look-preset').click();`);
+        document.querySelector('.look-preset').click();
+        document.querySelector('[data-look=density][data-value=compact]').click();
+        document.querySelector('[data-look=density][data-value=comfortable]').click();
+        document.querySelector('#navOptions [data-tab=certs] [aria-pressed]').click();
+        if (document.querySelector('#sideNavItems .side-nav-item').id !== 'sbtn-certs') console.error('a pinned tab is not first');
+        document.querySelector('#navOptions [data-tab=certs] [aria-pressed]').click();
+        document.querySelector('#navOptions [data-tab=certs] [data-move="1"]').click();
+        document.querySelector('#navOptions [data-tab=certs] [data-move="-1"]').click();
+        document.getElementById('navFold').click();
+        document.getElementById('navFold').click();`);
     yield await step('toasts', "toggleCustomize(false); showToast('saved', 'success', false); showToast('refused', 'error', false)");
     yield await step('every refresh button', "for (const tab of TAB_DEFS) { switchTab(tab.id); for (const b of document.querySelectorAll('#tab-' + tab.id + ' button[onclick^=refresh]')) if (b.offsetParent) b.click(); await new Promise(r => setTimeout(r, 60)); }");
     yield await step('agent', `switchTab('services'); switchServer('${agent}')`);
