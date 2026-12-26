@@ -116,16 +116,28 @@ function _ensureMonacoThemes() {
         fetch('/static/vendor/monaco-themes/GitHub%20Light.json').then(r => r.json()),
         fetch('/static/vendor/monaco-themes/GitHub%20Dark.json').then(r => r.json()),
     ]).then(([light, dark]) => {
-        monaco.editor.defineTheme('github-light', light);
-        monaco.editor.defineTheme('github-dark', dark);
+        _monacoBase = { light, dark };
+        _defineMonacoThemes();
     }).catch(() => { _monacoThemesPromise = null; });
     return _monacoThemesPromise;
+}
+
+let _monacoBase = null;
+
+function _defineMonacoThemes() {
+    if (!_monacoBase) return;
+    const { dark, vars } = TMLook.compute(TMLook.choice, window.matchMedia('(prefers-color-scheme: dark)').matches);
+    for (const name of ['light', 'dark']) {
+        const base = _monacoBase[name];
+        const own = vars.bg && (name === 'dark') === dark ? { 'editor.background': vars['input-bg'], 'editorGutter.background': vars['input-bg'] } : {};
+        monaco.editor.defineTheme('github-' + name, { ...base, colors: { ...base.colors, ...own } });
+    }
 }
 
 function _syncMonacoTheme() {
     if (typeof monaco === 'undefined' || !monaco.editor) return;
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    _ensureMonacoThemes().then(() => monaco.editor.setTheme(_monacoThemeName(isDark)));
+    _ensureMonacoThemes().then(() => { _defineMonacoThemes(); monaco.editor.setTheme(_monacoThemeName(isDark)); });
 }
 
 function _initMwMonaco(value) {

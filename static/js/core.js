@@ -1059,14 +1059,7 @@ function _closeTopModal() {
 const THEMES = ['dark', 'light', 'system'];
 
 function applyTheme(theme) {
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const isDark = theme === 'dark' || (theme === 'system' && prefersDark);
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-    document.documentElement.setAttribute('data-tm-pref', theme);
-    
-    ['dark','light','system'].forEach(t => {
-        document.getElementById('theme-'+t+'-m')?.classList.toggle('active', t === theme);
-    });
+    TMLook.apply({ mode: theme, themePreset: tmPref('themePreset'), accentColor: tmPref('accentColor'), contrast: tmPref('contrast') });
 }
 
 const TM_PREF_DEFAULTS = {
@@ -1079,6 +1072,7 @@ const TM_PREF_DEFAULTS = {
     statBarScope: 'all',
     dashPodDensity: 'list',
     layoutMode: 'fluid',
+    themePreset: 'traefik-manager', accentColor: '', contrast: 'normal',
     logsAutoRefresh: false,
 };
 
@@ -1156,21 +1150,14 @@ async function _sayRefused(res) {
 }
 
 function setTheme(theme) {
-    localStorage.setItem('tm-theme', theme);
-    applyTheme(theme);
     window.TM_DEFAULT_THEME = theme;
+    applyTheme(theme);
     syncThemeButtons(theme);
     fetch('/api/settings/theme', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ..._csrfHeaders() },
         body: JSON.stringify({ default_theme: theme })
     }).then(_sayRefused).catch(() => {});
-}
-
-function cycleTheme() {
-    const cur = localStorage.getItem('tm-theme') || window.TM_DEFAULT_THEME || 'dark';
-    const next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
-    setTheme(next);
 }
 
 function toggleLangMenu() {
@@ -2052,7 +2039,7 @@ function _navVisible(el) {
 
 const NAV_CAP_BELOW = 1440;
 
-const NAV_PINNED = ['navAddRouteBtn', 'navAddMwBtn', 'themeToggleBtn'];
+const NAV_PINNED = ['navAddRouteBtn', 'navAddMwBtn', 'customizeBtn'];
 
 const NAV_NARROW_MAX = 5;
 
@@ -2071,7 +2058,7 @@ function reflowNav() {
     if (phone) {
         wrap.style.display = '';
         for (const { el } of items) {
-            if (_navMovable(el)) menu.appendChild(el);
+            if (_navMovable(el) && el.id !== 'customizeBtn') menu.appendChild(el);
         }
     } else if (narrow) {
         wrap.style.display = '';

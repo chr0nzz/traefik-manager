@@ -7,6 +7,7 @@ What the v1 page views answer, recorded, and a compare that says whether another
 | Record again | `python -I contract/tools/record.py pagecorpus`. For new translations in the pages, first `python -I internal/localetest/frozen.py` |
 | Check | The same with `--check` |
 | What v2 changed in the pages | `withDecided` in `corpus.go` puts it into the pages of v1: the place for a refusal in the YAML editor, the id of a route, the type of a middleware in its delete button, the box for `http` OIDC addresses, the place of the static config banner, the TCP timeouts below each other on a phone, the plural of Domain, the message of the sign-in page to the page that asked for a new sign-in |
+| The look | `look.go`: blue became the accent colour in the pages of v1, the old theme switch is taken out of them, the Customize panel and its scripts are taken out of ours. `internal/pages/customize_test.go` and `scripts/test_look.mjs` check those |
 | Translations | From the frozen copy in `internal/localetest`, on both sides. A change in `locale/` does not touch the corpus |
 | Needs | Node and acorn for the compare: `make i18n-tools`. Without them the tests are skipped, with `TM_NODE` set (CI) they fail |
 

@@ -17,6 +17,7 @@
     <meta name="apple-mobile-web-app-title" content="Traefik Manager">
     <script type="application/json" id="i18n-catalog">{{json $.I18NCatalog}}</script>
     <script src="{{$.BasePath}}/static/js/i18n.js?v={{$.AssetVersion}}"></script>
+    <script src="{{$.BasePath}}/static/js/look.js?v={{$.AssetVersion}}"></script>
     <script>
         window.TM_DEFAULT_THEME = '{{$.DefaultTheme}}' || 'dark';
         window.TM_UI_PREFS = {{json $.UIPrefs}};
@@ -25,17 +26,12 @@
         window.TM_LANGUAGE_TAGS = {{json (tags $.LanguageOptions)}};
         (function() {
             var server = window.TM_UI_PREFS || {};
-            var t = localStorage.getItem('tm-theme') || window.TM_DEFAULT_THEME;
-            var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            var isDark = t === 'dark' || (t === 'system' && prefersDark);
-            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-            document.documentElement.setAttribute('data-tm-pref', t);
-
             function pref(key, dflt) {
                 if (Object.prototype.hasOwnProperty.call(server, key)) return server[key];
                 var v = localStorage.getItem(key);
                 return v === null ? dflt : v !== 'false';
             }
+            TMLook.apply({ mode: window.TM_DEFAULT_THEME, themePreset: server.themePreset, accentColor: server.accentColor, contrast: server.contrast });
             var d = document.documentElement.classList;
             if (!pref('showStatCards', true))    d.add('tm-hide-stats');
             if (pref('compactStatCards', false)) d.add('tm-compact-stats');
@@ -257,6 +253,7 @@
 
 
 {{template "sections/navbar.html" $}}
+{{template "sections/customize.html" $}}
 
 
 
@@ -319,9 +316,9 @@
     <div id="storageBanner" style="display:none;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.35);border-radius:10px;padding:12px 16px;margin-bottom:16px"></div>
     <div id="staticSetupBanner" style="display:none;margin-bottom:16px">
         <div class="flex items-center gap-3 rounded-lg px-4 py-2.5" style="background:rgba(9,105,218,0.08);border:1px solid rgba(9,105,218,0.25)">
-            <i class="ph-bold ph-info text-sm shrink-0" style="color:var(--accent)"></i>
+            <i class="ph-bold ph-info text-sm shrink-0" style="color:var(--blue)"></i>
             <p class="text-xs flex-1" style="color:var(--text)">
-                {{t "%(new_in_v1)s Static Config Editor lets you manage your Traefik static config from the UI. %(set_it_up)s" "new_in_v1" (tag "strong" (t "New in v1:")) "set_it_up" (tag "a" (t "Set it up →") "href" "https://traefik-manager.xyzlab.dev/static" "target" "_blank" "style_" "color:var(--accent);text-decoration:underline;margin-inline-start:4px")}}
+                {{t "%(new_in_v1)s Static Config Editor lets you manage your Traefik static config from the UI. %(set_it_up)s" "new_in_v1" (tag "strong" (t "New in v1:")) "set_it_up" (tag "a" (t "Set it up →") "href" "https://traefik-manager.xyzlab.dev/static" "target" "_blank" "style_" "color:var(--blue);text-decoration:underline;margin-inline-start:4px")}}
             </p>
             <button onclick="document.getElementById('staticSetupBanner').style.display='none';localStorage.setItem('tm-static-setup-v1','1')" class="shrink-0" style="color:var(--muted);line-height:1" aria-label="{{tp "label" "Dismiss"}}">
                 <i class="ph-bold ph-x text-sm"></i>
@@ -718,6 +715,7 @@ document.addEventListener('click', e => {
 </script>
 
 <script src="{{$.BasePath}}/static/js/core.js?v={{$.AssetVersion}}"></script>
+<script src="{{$.BasePath}}/static/js/customize.js?v={{$.AssetVersion}}"></script>
 <script src="{{$.BasePath}}/static/js/routes.js?v={{$.AssetVersion}}"></script>
 <script src="{{$.BasePath}}/static/js/middlewares.js?v={{$.AssetVersion}}"></script>
 <script src="{{$.BasePath}}/static/js/services.js?v={{$.AssetVersion}}"></script>

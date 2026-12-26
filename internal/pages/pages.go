@@ -50,11 +50,24 @@ func (p *Pages) common(cats *i18n.Catalogs, at place) Common {
 	}
 }
 
+func lookOf(s yamlrt.Map) map[string]any {
+	prefs, _ := s.Get("ui_prefs")
+	chosen, _ := prefs.(yamlrt.Map)
+	out := map[string]any{"mode": text(s, "default_theme")}
+	for _, k := range []string{"themePreset", "accentColor", "contrast"} {
+		if v := text(chosen, k); v != "" {
+			out[k] = v
+		}
+	}
+	return out
+}
+
 func (p *Pages) Common(c *gate.Call, s yamlrt.Map) Common {
 	out := p.common(c.Catalogs(), place{tag: c.Language(), saved: c.SavedLanguage(), inURL: c.URLLanguage(),
 		basePath: c.BasePath(), scriptRoot: c.ScriptRoot(), path: c.Path(), query: c.Request().URL.RawQuery})
 	out.CSRFToken = c.CSRFToken(p.Random.TokenHex)
 	out.DefaultTheme = text(s, "default_theme")
+	out.Look = lookOf(s)
 	return out
 }
 

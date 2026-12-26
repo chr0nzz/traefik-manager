@@ -4,9 +4,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Traefik Manager 1.17\n"
+"Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-24 18:31-0500\n"
+"POT-Creation-Date: 2026-12-26 14:34-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=((n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2);\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 msgid "\":\" and line breaks are not allowed in usernames and realms"
 msgstr ""
@@ -1275,6 +1275,9 @@ msgctxt "tooltip"
 msgid "About"
 msgstr "O aplikaci"
 
+msgid "Accent colour"
+msgstr ""
+
 #. Used in the browser
 msgid "Accept PROXY protocol from everyone"
 msgstr "Přijímat PROXY protokol od všech"
@@ -1951,9 +1954,6 @@ msgstr[1] ""
 msgstr[2] ""
 "Odebrat také jejich {n} certifikátů a restartovat Traefik, aby se změna "
 "projevila"
-
-msgid "Also set by the theme toggle in the nav bar"
-msgstr "Nastavuje se také přepínačem motivu v navigační liště"
 
 #. Used in the browser
 msgid ""
@@ -3413,6 +3413,9 @@ msgctxt "label"
 msgid "Continue"
 msgstr "Pokračovat"
 
+msgid "Contrast"
+msgstr ""
+
 msgid ""
 "Convenience list used to build Host() rules in the route form - it does not "
 "affect your Traefik configuration, TLS, or routing. Domains found in "
@@ -3629,6 +3632,11 @@ msgstr "Vyhledávání zemí je vypnuto."
 #. Used in the browser
 msgid "Country lookup is on, so the Geography panel below is live."
 msgstr "Vyhledávání zemí je zapnuto, takže panel Geografie níže je aktivní."
+
+msgid ""
+"Counts in every browser. Change it later with the palette button in the top "
+"bar."
+msgstr ""
 
 #. Used in the browser
 msgctxt "button"
@@ -3885,6 +3893,10 @@ msgstr "Vlastní skupina zatím bez tras. Přiřaďte ji tužkou u libovolné tr
 msgid "Custom groups"
 msgstr "Vlastní skupiny"
 
+msgctxt "tooltip"
+msgid "Customize"
+msgstr ""
+
 msgctxt "option"
 msgid "Custom…"
 msgstr "Vlastní…"
@@ -4040,9 +4052,6 @@ msgstr "Výchozí vstupní bod"
 #. Used in the browser
 msgid "Default rule syntax"
 msgstr "Výchozí syntaxe pravidel"
-
-msgid "Default theme"
-msgstr "Výchozí motiv"
 
 msgid "Defaults: 100, 200, 500, 1000."
 msgstr "Výchozí: 100, 200, 500, 1000."
@@ -6146,6 +6155,10 @@ msgstr "Skrýt"
 msgid "Hide from the dashboard"
 msgstr "Skrýt z přehledu"
 
+msgctxt "contrast"
+msgid "High"
+msgstr ""
+
 msgctxt "heading"
 msgid "History"
 msgstr "Historie"
@@ -7307,6 +7320,9 @@ msgstr "Chybí povinná pole"
 msgid "Mobile app"
 msgstr "Mobilní aplikace"
 
+msgid "Mode"
+msgstr ""
+
 msgctxt "setting"
 msgid "Mode"
 msgstr "Režim"
@@ -8078,6 +8094,10 @@ msgstr "Žádné (výchozí)"
 msgid "None (external / custom cert)"
 msgstr "Žádný (externí / vlastní certifikát)"
 
+msgctxt "contrast"
+msgid "Normal"
+msgstr ""
+
 #. Used in the browser
 msgid "Not Acceptable"
 msgstr "Nepřijatelné"
@@ -8737,6 +8757,10 @@ msgstr ""
 "Používají je i jiné trasy, takže uložení je změní pro každou trasu, která je "
 "používá. Zrušením se vrátíte do editoru, nic se neuloží."
 
+#. Used in the browser
+msgid "Own colour"
+msgstr ""
+
 msgid "PROXY protocol"
 msgstr "Protokol PROXY"
 
@@ -9205,6 +9229,12 @@ msgid ""
 msgstr ""
 "Přidá se před každý router na tomto vstupním bodu, odděleno čárkou, včetně "
 "přípony poskytovatele."
+
+msgid "Preset"
+msgstr ""
+
+msgid "Presets, accent colour and contrast are under Customize"
+msgstr ""
 
 msgid "Preview change"
 msgstr "Náhled změny"
@@ -12540,6 +12570,10 @@ msgstr ""
 "Vstupní bod Traefiku, ke kterému se router připojí, pojmenovaný jako ve vaší "
 "statické konfiguraci, obvykle %(websecure)s nebo %(https)s."
 
+#. Used in the browser
+msgid "The accent comes with the preset."
+msgstr ""
+
 msgid "The agent API key is incorrect."
 msgstr "API klíč agenta je nesprávný."
 
@@ -13857,9 +13891,6 @@ msgstr ""
 msgid "Toggle shortcuts"
 msgstr "Přepnout zkratky"
 
-msgid "Toggle theme"
-msgstr "Přepnout motiv"
-
 msgid "Toggle view"
 msgstr "Přepnout zobrazení"
 
@@ -14768,6 +14799,9 @@ msgstr "Použít službu"
 msgid "Use another port"
 msgstr "Použít jiný port"
 
+msgid "Use the accent of the preset"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid "Use the global default ({value})"
@@ -14995,13 +15029,6 @@ msgstr "Weighted"
 
 msgid "Welcome to Traefik Manager"
 msgstr "Vítejte v Traefik Manager"
-
-msgid ""
-"What Traefik Manager looks like for anyone who has not chosen for "
-"themselves. Each person can still override it from the toolbar."
-msgstr ""
-"Jak Traefik Manager vypadá pro každého, kdo si nevybral sám. Každý si to "
-"stále může změnit na panelu nástrojů."
 
 #, python-format
 msgid ""
@@ -18021,6 +18048,11 @@ msgstr "{altErr} Nula není totéž jako nic"
 #, python-brace-format
 msgid "{asName} (AS{asNum})"
 msgstr "{asName} (AS{asNum})"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{asked} would be hard to read here. Shown as {shown}."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format

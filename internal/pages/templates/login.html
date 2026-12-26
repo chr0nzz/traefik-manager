@@ -16,14 +16,10 @@
     <link rel="stylesheet" href="{{$.BasePath}}/static/css/app.css?v={{$.AssetVersion}}">
     <script type="application/json" id="i18n-catalog">{{json $.I18NCatalog}}</script>
     <script src="{{$.BasePath}}/static/js/i18n.js?v={{$.AssetVersion}}"></script>
+    <script src="{{$.BasePath}}/static/js/look.js?v={{$.AssetVersion}}"></script>
     <script>
-        (function() {
-            var t = localStorage.getItem('tm-theme') || '{{$.DefaultTheme}}' || 'dark';
-            var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            var isDark = t === 'dark' || (t === 'system' && prefersDark);
-            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-            document.documentElement.setAttribute('data-tm-pref', t);
-        })();
+        window.TM_LOOK = {{json $.Look}};
+        TMLook.apply(window.TM_LOOK);
     </script>
     <style>
         body {
@@ -150,18 +146,6 @@
         .seg button.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent-tint) 8%, transparent); }
 
         .topbar { display: flex; justify-content: flex-end; margin-bottom: 16px; }
-        .theme-toggle {
-            background: none; border: 1px solid var(--border);
-            border-radius: 8px; padding: 6px 10px;
-            color: var(--muted); cursor: pointer; font-size: 14px;
-            transition: border-color 0.15s, color 0.15s;
-        }
-        .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
-        .tm-theme-icon { display: none; }
-        html[data-tm-pref="dark"] .tm-theme-icon[data-pref="dark"],
-        html[data-tm-pref="light"] .tm-theme-icon[data-pref="light"],
-        html[data-tm-pref="system"] .tm-theme-icon[data-pref="system"],
-        html:not([data-tm-pref]) .tm-theme-icon[data-pref="dark"] { display: inline; }
 
         .footer { margin-top: 20px; font-size: 12px; color: var(--muted); text-align: center; }
         .footer a { color: var(--muted); text-decoration: none; }
@@ -434,11 +418,6 @@
             </div>
             <div class="flex items-center gap-3">
                 <span class="wz-progress" id="wzProgress"></span>
-                <button class="theme-toggle" onclick="cycleTheme()" title="{{t "Toggle theme"}}">
-                    <i class="ph-bold ph-moon tm-theme-icon" data-pref="dark"></i>
-                    <i class="ph-bold ph-sun tm-theme-icon" data-pref="light"></i>
-                    <i class="ph-bold ph-desktop tm-theme-icon" data-pref="system"></i>
-                </button>
             </div>
         </div>
 
@@ -527,8 +506,8 @@
                         <span class="sc-sec-rule"></span>
                     </div>
                     <div class="sc-fld">
-                        <div class="sc-set-n">{{t "Default theme"}}</div>
-                        <div class="sc-set-d">{{t "What Traefik Manager looks like for anyone who has not chosen for themselves. Each person can still override it from the toolbar."}}</div>
+                        <div class="sc-set-n">{{t "Mode"}}</div>
+                        <div class="sc-set-d">{{t "Counts in every browser. Change it later with the palette button in the top bar."}}</div>
                         <div class="seg">
                             <button type="button" id="th-dark"   onclick="setSetupTheme('dark')"><i class="ph-bold ph-moon"></i> {{tp "button" "Dark"}}</button>
                             <button type="button" id="th-light"  onclick="setSetupTheme('light')"><i class="ph-bold ph-sun"></i> {{tp "button" "Light"}}</button>
@@ -947,20 +926,7 @@
 
 <script>
 
-const THEME_KEY = 'tm-theme';
-function applyTheme(t) {
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const isDark = t === 'dark' || (t === 'system' && prefersDark);
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-    document.documentElement.setAttribute('data-tm-pref', t);
-}
-function cycleTheme() {
-    const cur  = document.documentElement.getAttribute('data-tm-pref') || 'dark';
-    const next = cur === 'dark' ? 'light' : cur === 'light' ? 'system' : 'dark';
-    localStorage.setItem(THEME_KEY, next);
-    applyTheme(next);
-}
-applyTheme(localStorage.getItem(THEME_KEY) || '{{$.DefaultTheme}}' || 'dark');
+function applyTheme(mode) { TMLook.apply({ ...TMLook.choice, mode }); }
 
 {{if not (or $.SetupMode $.ResetMode $.ForceChangeMode $.OTPMode)}}
 if (typeof BroadcastChannel === 'function') {
@@ -1136,12 +1102,11 @@ function toggleGitAuto() {
     document.getElementById('sw-gitauto').classList.toggle('on', setupGitAuto);
 }
 
-let setupTheme = localStorage.getItem(THEME_KEY) || 'dark';
+let setupTheme = TMLook.choice.mode || 'dark';
 function setSetupTheme(pref) {
     setupTheme = pref;
     ['dark', 'light', 'system'].forEach(p =>
         document.getElementById('th-' + p).classList.toggle('on', p === pref));
-    localStorage.setItem(THEME_KEY, pref);
     applyTheme(pref);
 }
 setSetupTheme(setupTheme);

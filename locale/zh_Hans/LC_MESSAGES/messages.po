@@ -4,9 +4,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Traefik Manager 1.17\n"
+"Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-24 18:31-0500\n"
+"POT-Creation-Date: 2026-12-26 14:34-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 msgid "\":\" and line breaks are not allowed in usernames and realms"
 msgstr "用户名和 realm 中不允许使用“:”和换行符"
@@ -1146,6 +1146,9 @@ msgctxt "tooltip"
 msgid "About"
 msgstr "关于"
 
+msgid "Accent colour"
+msgstr ""
+
 #. Used in the browser
 msgid "Accept PROXY protocol from everyone"
 msgstr "接受所有来源的 PROXY 协议"
@@ -1790,9 +1793,6 @@ msgid ""
 msgid_plural ""
 "Also remove their {n} certificates, and restart Traefik so the change sticks"
 msgstr[0] "同时移除其 {n} 个证书，并重启 Traefik 使更改生效"
-
-msgid "Also set by the theme toggle in the nav bar"
-msgstr "也可通过导航栏中的主题切换按钮设置"
 
 #. Used in the browser
 msgid ""
@@ -3171,6 +3171,9 @@ msgctxt "label"
 msgid "Continue"
 msgstr "继续"
 
+msgid "Contrast"
+msgstr ""
+
 msgid ""
 "Convenience list used to build Host() rules in the route form - it does not "
 "affect your Traefik configuration, TLS, or routing. Domains found in "
@@ -3381,6 +3384,11 @@ msgstr "国家/地区查询已关闭。"
 #. Used in the browser
 msgid "Country lookup is on, so the Geography panel below is live."
 msgstr "国家/地区查询已开启，因此下方的地理分布面板为实时数据。"
+
+msgid ""
+"Counts in every browser. Change it later with the palette button in the top "
+"bar."
+msgstr ""
 
 #. Used in the browser
 msgctxt "button"
@@ -3611,6 +3619,10 @@ msgstr "尚无路由的自定义分组。可通过任意路由上的铅笔图标
 msgid "Custom groups"
 msgstr "自定义分组"
 
+msgctxt "tooltip"
+msgid "Customize"
+msgstr ""
+
 msgctxt "option"
 msgid "Custom…"
 msgstr "自定义…"
@@ -3765,9 +3777,6 @@ msgstr "默认入口点"
 #. Used in the browser
 msgid "Default rule syntax"
 msgstr "默认规则语法"
-
-msgid "Default theme"
-msgstr "默认主题"
 
 msgid "Defaults: 100, 200, 500, 1000."
 msgstr "默认值：100, 200, 500, 1000。"
@@ -5766,6 +5775,10 @@ msgstr "隐藏"
 msgid "Hide from the dashboard"
 msgstr "从仪表盘中隐藏"
 
+msgctxt "contrast"
+msgid "High"
+msgstr ""
+
 msgctxt "heading"
 msgid "History"
 msgstr "历史记录"
@@ -6897,6 +6910,9 @@ msgstr "缺少必填字段"
 msgid "Mobile app"
 msgstr "移动应用"
 
+msgid "Mode"
+msgstr ""
+
 msgctxt "setting"
 msgid "Mode"
 msgstr "模式"
@@ -7638,6 +7654,10 @@ msgstr "无（默认）"
 msgid "None (external / custom cert)"
 msgstr "无（外部 / 自定义证书）"
 
+msgctxt "contrast"
+msgid "Normal"
+msgstr ""
+
 #. Used in the browser
 msgid "Not Acceptable"
 msgstr "不可接受"
@@ -8253,6 +8273,10 @@ msgstr ""
 "其他路由也在使用这些内容，因此保存会对使用它们的所有路由生效。选择取消可返回"
 "编辑器，不会保存任何内容。"
 
+#. Used in the browser
+msgid "Own colour"
+msgstr ""
+
 msgid "PROXY protocol"
 msgstr "PROXY 协议"
 
@@ -8696,6 +8720,12 @@ msgid ""
 "Prepended to every router on this entrypoint, comma separated, provider "
 "suffix included."
 msgstr "预置到此入口点上的每个路由器，以逗号分隔，需包含提供者后缀。"
+
+msgid "Preset"
+msgstr ""
+
+msgid "Presets, accent colour and contrast are under Customize"
+msgstr ""
 
 msgid "Preview change"
 msgstr "预览更改"
@@ -11833,6 +11863,10 @@ msgstr ""
 "要将路由器挂载到的 Traefik 入口点，名称与静态配置中一致：通常为 "
 "%(websecure)s 或 %(https)s。"
 
+#. Used in the browser
+msgid "The accent comes with the preset."
+msgstr ""
+
 msgid "The agent API key is incorrect."
 msgstr "Agent API 密钥不正确。"
 
@@ -12939,9 +12973,6 @@ msgstr ""
 msgid "Toggle shortcuts"
 msgstr "显示/隐藏快捷键"
 
-msgid "Toggle theme"
-msgstr "切换主题"
-
 msgid "Toggle view"
 msgstr "切换视图"
 
@@ -13785,6 +13816,9 @@ msgstr "使用服务"
 msgid "Use another port"
 msgstr "使用其他端口"
 
+msgid "Use the accent of the preset"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid "Use the global default ({value})"
@@ -13998,13 +14032,6 @@ msgstr "Weighted"
 
 msgid "Welcome to Traefik Manager"
 msgstr "欢迎使用 Traefik Manager"
-
-msgid ""
-"What Traefik Manager looks like for anyone who has not chosen for "
-"themselves. Each person can still override it from the toolbar."
-msgstr ""
-"未自行选择的用户所看到的 Traefik Manager 外观。每个人仍可在工具栏中覆盖此设"
-"置。"
 
 #, python-format
 msgid ""
@@ -16942,6 +16969,11 @@ msgstr "{altErr} 零不等于没有"
 #, python-brace-format
 msgid "{asName} (AS{asNum})"
 msgstr "{asName} (AS{asNum})"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{asked} would be hard to read here. Shown as {shown}."
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format

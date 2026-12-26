@@ -11,8 +11,8 @@ import (
 
 var (
 	fixedBlue   = regexp.MustCompile(`rgba\(\s*36\s*,\s*161\s*,\s*222|var\(--blue\)|#24a1de`)
-	meansBlue   = regexp.MustCompile(`badge-http|rm-node-http|rm-proto-http|d-proto-http|notif-icon\.info|rm-lg-req|rm-pkt|58a6ff|--(blue|accent|accent-tint|side-active-bg|tm-accent):`)
-	ownColours  = map[string]bool{"api.html": true, "routemap.js": true}
+	meansBlue   = regexp.MustCompile(`badge-http|ph-arrows-split|set_it_up|ph-info text-sm|rm-node-http|rm-proto-http|d-proto-http|notif-icon\.info|rm-lg-req|rm-pkt|58a6ff|--(blue|accent|accent-tint|side-active-bg|tm-accent):`)
+	ownColours  = map[string]bool{"api.html": true, "routemap.js": true, "look.js": true, "customize.js": true}
 	colourFiles = map[string]bool{".css": true, ".js": true, ".html": true}
 )
 

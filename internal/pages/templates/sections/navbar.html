@@ -77,10 +77,8 @@
                         <span id="notifBadge" class="notif-badge hidden"></span>
                     </button>
                 </div>
-                <button onclick="cycleTheme()" id="themeToggleBtn" class="nav-btn" data-navprio="45" title="{{t "Toggle theme"}}">
-                    <i class="ph-bold ph-moon tm-theme-icon" data-pref="dark"></i>
-                    <i class="ph-bold ph-sun tm-theme-icon" data-pref="light"></i>
-                    <i class="ph-bold ph-desktop tm-theme-icon" data-pref="system"></i>
+                <button type="button" onclick="toggleCustomize()" id="customizeBtn" class="nav-btn" data-navprio="45" title="{{tp "tooltip" "Customize"}}" aria-controls="customizePanel" aria-expanded="false">
+                    <i class="ph-bold ph-palette"></i>
                 </button>
                 <button onclick="openIpDiagModal()" class="nav-btn nav-ipdiag-btn" data-navprio="20" title="{{t "Client IP diagnostic"}}">
                     <i class="ph-bold ph-network"></i>

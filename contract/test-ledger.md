@@ -621,6 +621,7 @@ Two tests read v1's code and have no place any more: every writer has the lock d
 | `test_login_gate_hardening.py` | Go | - |
 | `test_login_theme.py` | Go | - |
 | `test_logs_large.py` | Go, part stays | `the_large_logs_driver_ships_with_the_repo`, `the_logs_tab_handles_custom_steps_and_50000_lines` |
+| `test_look.py` | Stays | All |
 | `test_logs_lines_param.py` | Go | - |
 | `test_logs_tail_count.py` | Go | - |
 | `test_markup_escaped.py` | Stays | All |

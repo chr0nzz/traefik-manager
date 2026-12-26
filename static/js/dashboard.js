@@ -23,7 +23,7 @@ const SD_PROV = {
 
 const SD_CARD_META = {
     http: {
-        title: t('HTTP Routers'), icon: 'ph-arrows-split', accent: 'var(--accent)', label: t('HTTP routers'),
+        title: t('HTTP Routers'), icon: 'ph-arrows-split', accent: 'var(--blue)', label: t('HTTP routers'),
         none: () => t('no HTTP routers configured'),
         noneFrom: p => t('no HTTP routers from provider {sdScope}', { sdScope: p }),
         listGone: () => t('total from /api/overview, the HTTP router list is unavailable'),

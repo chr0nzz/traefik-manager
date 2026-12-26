@@ -1,0 +1,25 @@
+{{define "sections/customize.html"}}<aside id="customizePanel" aria-label="{{tp "tooltip" "Customize"}}">
+    <header>
+        <b>{{tp "tooltip" "Customize"}}</b>
+        <button type="button" class="btn-icon" onclick="toggleCustomize(false)" title="{{tp "button" "Close"}}" aria-label="{{tp "button" "Close"}}"><i class="ph-bold ph-x"></i></button>
+    </header>
+    <div class="look-body">
+        <h3>{{t "Mode"}}</h3>
+        <div class="look-seg">
+            <button type="button" data-look="mode" data-value="dark" onclick="setTheme('dark')">{{tp "button" "Dark"}}</button>
+            <button type="button" data-look="mode" data-value="light" onclick="setTheme('light')">{{tp "button" "Light"}}</button>
+            <button type="button" data-look="mode" data-value="system" onclick="setTheme('system')">{{tp "button" "System"}}</button>
+        </div>
+        <h3>{{t "Preset"}}</h3>
+        <div class="look-presets" id="lookPresets"></div>
+        <h3>{{t "Accent colour"}}</h3>
+        <div class="look-swatches" id="lookSwatches"></div>
+        <p id="lookAccentNote" aria-live="polite"></p>
+        <button type="button" class="look-link" id="lookAccentReset" onclick="setLook('accentColor','')">{{t "Use the accent of the preset"}}</button>
+        <h3>{{t "Contrast"}}</h3>
+        <div class="look-seg">
+            <button type="button" data-look="contrast" data-value="normal" onclick="setLook('contrast','normal')">{{tp "contrast" "Normal"}}</button>
+            <button type="button" data-look="contrast" data-value="high" onclick="setLook('contrast','high')">{{tp "contrast" "High"}}</button>
+        </div>
+    </div>
+</aside>{{end}}

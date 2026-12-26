@@ -25,6 +25,7 @@ type Case struct {
 	Docker   []Container `json:"docker"`
 	Runs     []int       `json:"page"`
 	Page     string      `json:"-"`
+	Theme    string      `json:"-"`
 }
 
 type Corpus struct {
@@ -85,7 +86,10 @@ func unpack(t *testing.T, pool []string, cases []Case) {
 			start := len(lines) - back
 			lines = append(lines, lines[start:start+n]...)
 		}
-		cases[i].Page = withDecided(t, strings.Join(lines[from:], "\n"))
+		if m := themeOfV1.FindStringSubmatch(strings.Join(lines[from:], "\n")); m != nil {
+			cases[i].Theme = m[1]
+		}
+		cases[i].Page = withoutLook(withAccent(t, withDecided(t, strings.Join(lines[from:], "\n"))), oldTheme)
 	}
 	if used != len(pool) {
 		t.Fatalf("%d of %d stored lines are used", used, len(pool))
