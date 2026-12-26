@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 15:59-0500\n"
+"POT-Creation-Date: 2026-12-26 16:56-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2552,6 +2552,11 @@ msgid "Behind proxies - trusted hop depth"
 msgstr "Za proxy: hloubka důvěryhodných skoků"
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Blue"
+msgstr ""
+
+#. Used in the browser
 msgid "Bot Token"
 msgstr "Token bota"
 
@@ -3887,6 +3892,11 @@ msgstr "Současné {trustedips} ({cur_count}):"
 #. Used in the browser
 msgid "Curve Preferences"
 msgstr "Preference křivek"
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Custom"
+msgstr ""
 
 msgid "Custom Decisions"
 msgstr "Vlastní decisions"
@@ -6373,6 +6383,11 @@ msgid "Incorrect password."
 msgstr "Nesprávné heslo."
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Indigo"
+msgstr ""
+
+#. Used in the browser
 msgid "Info"
 msgstr "Info"
 
@@ -8471,6 +8486,11 @@ msgstr ""
 "Od nejstaršího po nejnovější řádek mezi vybranými požadavky. Rozsah okna "
 "výše tím není ovlivněn."
 
+#. Used in the browser
+msgctxt "colour"
+msgid "Olive"
+msgstr ""
+
 msgid ""
 "One command on the remote host. It asks whether you want Docker, Docker with "
 "Traefik, or a systemd binary, then installs and starts the agent. Traefik "
@@ -8758,6 +8778,11 @@ msgstr "Možnosti"
 #, python-format
 msgid "Or enter manually: %(otp_manual_secret)s"
 msgstr "Nebo zadejte ručně: %(otp_manual_secret)s"
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Orange"
+msgstr ""
 
 #. Used in the browser
 msgid "Origin Status"
@@ -9096,6 +9121,11 @@ msgid "Pinging…"
 msgstr "Pingování…"
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Pink"
+msgstr ""
+
+#. Used in the browser
 msgctxt "label"
 msgid "Pinned"
 msgstr ""
@@ -9276,6 +9306,11 @@ msgstr ""
 "Přidá se před každý router na tomto vstupním bodu, odděleno čárkou, včetně "
 "přípony poskytovatele."
 
+msgid "Preset"
+msgstr ""
+
+#. Used in the browser
+msgctxt "colour"
 msgid "Preset"
 msgstr ""
 
@@ -11889,6 +11924,11 @@ msgstr[2] ""
 "Přeskočeno {n} tras, které nejsou definovány v konfiguračním souboru."
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Slate"
+msgstr ""
+
+#. Used in the browser
 msgctxt "button"
 msgid "Slowest"
 msgstr "Nejpomalejší"
@@ -12432,6 +12472,11 @@ msgstr "Cílené cesty"
 msgid "Targeted routes"
 msgstr "Cílené trasy"
 
+#. Used in the browser
+msgctxt "colour"
+msgid "Teal"
+msgstr ""
+
 msgid "Template"
 msgstr "Šablona"
 
@@ -12633,10 +12678,6 @@ msgid ""
 msgstr ""
 "Vstupní bod Traefiku, ke kterému se router připojí, pojmenovaný jako ve vaší "
 "statické konfiguraci, obvykle %(websecure)s nebo %(https)s."
-
-#. Used in the browser
-msgid "The accent comes with the preset."
-msgstr ""
 
 msgid "The agent API key is incorrect."
 msgstr "API klíč agenta je nesprávný."
@@ -14863,9 +14904,6 @@ msgstr "Použít službu"
 msgid "Use another port"
 msgstr "Použít jiný port"
 
-msgid "Use the accent of the preset"
-msgstr ""
-
 #. Used in the browser
 #, python-brace-format
 msgid "Use the global default ({value})"
@@ -15016,6 +15054,11 @@ msgstr ""
 "Každé potřebuje svůj soubor připojený do tohoto kontejneru a každé zobrazení "
 "vám řekne přesný řádek svazku, pokud chybí. Je zde i CrowdSec, protože čte "
 "své vlastní lokální API."
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Violet"
+msgstr ""
 
 msgctxt "heading"
 msgid "Visualizations"

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 15:59-0500\n"
+"POT-Creation-Date: 2026-12-26 16:56-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -2345,6 +2345,11 @@ msgid "Behind proxies - trusted hop depth"
 msgstr "位于代理后 - 受信任跳数深度"
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Blue"
+msgstr ""
+
+#. Used in the browser
 msgid "Bot Token"
 msgstr "Bot 令牌"
 
@@ -3613,6 +3618,11 @@ msgstr "当前 {trustedips}（{cur_count}）："
 #. Used in the browser
 msgid "Curve Preferences"
 msgstr "曲线偏好"
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Custom"
+msgstr ""
 
 msgid "Custom Decisions"
 msgstr "自定义决策"
@@ -5985,6 +5995,11 @@ msgid "Incorrect password."
 msgstr "密码错误。"
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Indigo"
+msgstr ""
+
+#. Used in the browser
 msgid "Info"
 msgstr "信息"
 
@@ -8009,6 +8024,11 @@ msgid ""
 "above is unaffected."
 msgstr "所选请求中从最早一行到最新一行。上方的窗口跨度不受影响。"
 
+#. Used in the browser
+msgctxt "colour"
+msgid "Olive"
+msgstr ""
+
 msgid ""
 "One command on the remote host. It asks whether you want Docker, Docker with "
 "Traefik, or a systemd binary, then installs and starts the agent. Traefik "
@@ -8276,6 +8296,11 @@ msgstr "选项"
 #, python-format
 msgid "Or enter manually: %(otp_manual_secret)s"
 msgstr "或手动输入：%(otp_manual_secret)s"
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Orange"
+msgstr ""
 
 #. Used in the browser
 msgid "Origin Status"
@@ -8600,6 +8625,11 @@ msgid "Pinging…"
 msgstr "正在 Ping…"
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Pink"
+msgstr ""
+
+#. Used in the browser
 msgctxt "label"
 msgid "Pinned"
 msgstr ""
@@ -8767,6 +8797,11 @@ msgid ""
 "suffix included."
 msgstr "预置到此入口点上的每个路由器，以逗号分隔，需包含提供者后缀。"
 
+msgid "Preset"
+msgstr ""
+
+#. Used in the browser
+msgctxt "colour"
 msgid "Preset"
 msgstr ""
 
@@ -11202,6 +11237,11 @@ msgid_plural "Skipped {n} routes that are not defined in a config file."
 msgstr[0] "已跳过 {n} 个未在配置文件中定义的路由。"
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Slate"
+msgstr ""
+
+#. Used in the browser
 msgctxt "button"
 msgid "Slowest"
 msgstr "最慢"
@@ -11732,6 +11772,11 @@ msgstr "受攻击的路径"
 msgid "Targeted routes"
 msgstr "受攻击的路由"
 
+#. Used in the browser
+msgctxt "colour"
+msgid "Teal"
+msgstr ""
+
 msgid "Template"
 msgstr "模板"
 
@@ -11926,10 +11971,6 @@ msgid ""
 msgstr ""
 "要将路由器挂载到的 Traefik 入口点，名称与静态配置中一致：通常为 "
 "%(websecure)s 或 %(https)s。"
-
-#. Used in the browser
-msgid "The accent comes with the preset."
-msgstr ""
 
 msgid "The agent API key is incorrect."
 msgstr "Agent API 密钥不正确。"
@@ -13880,9 +13921,6 @@ msgstr "使用服务"
 msgid "Use another port"
 msgstr "使用其他端口"
 
-msgid "Use the accent of the preset"
-msgstr ""
-
 #. Used in the browser
 #, python-brace-format
 msgid "Use the global default ({value})"
@@ -14021,6 +14059,11 @@ msgstr ""
 "读取文件而非 Traefik API 的视图：来自 ACME 存储的证书到期时间、来自静态配置的"
 "插件列表，以及访问日志。每个视图都需要将对应文件挂载到此容器中，缺少时视图会"
 "给出确切的卷配置行。CrowdSec 也在这里，因为它读取自己的本地 API。"
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Violet"
+msgstr ""
 
 msgctxt "heading"
 msgid "Visualizations"

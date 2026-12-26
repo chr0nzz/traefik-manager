@@ -150,12 +150,15 @@ export async function* steps(page, agent) {
         const count = document.querySelectorAll('.look-preset').length;
         for (let i = 0; i < count; i++) { document.querySelectorAll('.look-preset')[i].click(); seen.add(at()); }
         if (count < 6 || seen.size < 6) console.error('the presets do not change the page: ' + [...seen].join(' '));
-        document.querySelector('#lookSwatches button').click();
+        document.querySelectorAll('#lookSwatches button')[3].click();
         document.querySelector('[data-look=contrast][data-value=high]').click();
         document.querySelector('[data-look=contrast][data-value=normal]').click();
-        document.getElementById('lookAccentReset').click();
+        document.querySelector('#lookSwatches button').click();
         document.querySelector('.look-preset').click();
+        const sizes = () => ['.side-nav-item', '.side-nav-section', '.proto-btn', '.btn-primary', '.btn-secondary', '.input-field', '.filter-bar', '.sig-card', '.dsk-row', '.look-line'].map(q => [q, [...document.querySelectorAll(q)].find(e => e.offsetHeight)?.offsetHeight || 0]);
+        const roomy = sizes();
         document.querySelector('[data-look=density][data-value=compact]').click();
+        sizes().forEach(([q, h], i) => { if (h > roomy[i][1]) console.error('compact is larger than comfortable: ' + q + ' ' + h + ' instead of ' + roomy[i][1]); });
         document.querySelector('[data-look=density][data-value=comfortable]').click();
         document.querySelector('#navOptions [data-tab=certs] [aria-pressed]').click();
         if (document.querySelector('#sideNavItems .side-nav-item').id !== 'sbtn-certs') console.error('a pinned tab is not first');

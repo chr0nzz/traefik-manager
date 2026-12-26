@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 15:59-0500\n"
+"POT-Creation-Date: 2026-12-26 16:56-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2467,6 +2467,11 @@ msgid "Behind proxies - trusted hop depth"
 msgstr "프록시 뒤 - 신뢰할 홉 깊이"
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Blue"
+msgstr ""
+
+#. Used in the browser
 msgid "Bot Token"
 msgstr "봇 토큰"
 
@@ -3767,6 +3772,11 @@ msgstr "현재 {trustedips}({cur_count}개):"
 #. Used in the browser
 msgid "Curve Preferences"
 msgstr "곡선 우선순위"
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Custom"
+msgstr ""
 
 msgid "Custom Decisions"
 msgstr "사용자 지정 조치"
@@ -6205,6 +6215,11 @@ msgid "Incorrect password."
 msgstr "비밀번호가 올바르지 않습니다."
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Indigo"
+msgstr ""
+
+#. Used in the browser
 msgid "Info"
 msgstr "정보"
 
@@ -8282,6 +8297,11 @@ msgstr ""
 "선택한 요청 중 가장 오래된 줄부터 최신 줄까지입니다. 위의 기간 범위는 영향을 "
 "받지 않습니다."
 
+#. Used in the browser
+msgctxt "colour"
+msgid "Olive"
+msgstr ""
+
 msgid ""
 "One command on the remote host. It asks whether you want Docker, Docker with "
 "Traefik, or a systemd binary, then installs and starts the agent. Traefik "
@@ -8564,6 +8584,11 @@ msgstr "옵션"
 #, python-format
 msgid "Or enter manually: %(otp_manual_secret)s"
 msgstr "또는 직접 입력: %(otp_manual_secret)s"
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Orange"
+msgstr ""
 
 #. Used in the browser
 msgid "Origin Status"
@@ -8898,6 +8923,11 @@ msgid "Pinging…"
 msgstr "핑 중…"
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Pink"
+msgstr ""
+
+#. Used in the browser
 msgctxt "label"
 msgid "Pinned"
 msgstr ""
@@ -9073,6 +9103,11 @@ msgstr ""
 "이 엔트리포인트의 모든 라우터 앞에 추가됩니다. 쉼표로 구분하며 프로바이더 접"
 "미사를 포함합니다."
 
+msgid "Preset"
+msgstr ""
+
+#. Used in the browser
+msgctxt "colour"
 msgid "Preset"
 msgstr ""
 
@@ -11597,6 +11632,11 @@ msgid_plural "Skipped {n} routes that are not defined in a config file."
 msgstr[0] "구성 파일에 정의되지 않은 라우트 {n}개를 건너뛰었습니다."
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Slate"
+msgstr ""
+
+#. Used in the browser
 msgctxt "button"
 msgid "Slowest"
 msgstr "가장 느림"
@@ -12138,6 +12178,11 @@ msgstr "공격 대상 경로"
 msgid "Targeted routes"
 msgstr "공격 대상 라우트"
 
+#. Used in the browser
+msgctxt "colour"
+msgid "Teal"
+msgstr ""
+
 msgid "Template"
 msgstr "템플릿"
 
@@ -12342,10 +12387,6 @@ msgid ""
 msgstr ""
 "라우터를 연결할 Traefik 엔트리포인트로, 정적 구성에 정의된 이름입니다. 일반적"
 "으로 %(websecure)s 또는 %(https)s입니다."
-
-#. Used in the browser
-msgid "The accent comes with the preset."
-msgstr ""
 
 msgid "The agent API key is incorrect."
 msgstr "에이전트 API 키가 올바르지 않습니다."
@@ -14485,9 +14526,6 @@ msgstr "서비스 사용"
 msgid "Use another port"
 msgstr "다른 포트 사용"
 
-msgid "Use the accent of the preset"
-msgstr ""
-
 #. Used in the browser
 #, python-brace-format
 msgid "Use the global default ({value})"
@@ -14632,6 +14670,11 @@ msgstr ""
 "의 플러그인 목록, 액세스 로그. 각 보기에는 이 컨테이너에 파일을 마운트해야 하"
 "며, 마운트되지 않았으면 각 보기에 정확한 볼륨 줄이 표시됩니다. CrowdSec도 자"
 "체 로컬 API를 읽으므로 여기에 있습니다."
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Violet"
+msgstr ""
 
 msgctxt "heading"
 msgid "Visualizations"

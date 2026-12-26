@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 15:59-0500\n"
+"POT-Creation-Date: 2026-12-26 16:56-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2599,6 +2599,11 @@ msgid "Behind proxies - trusted hop depth"
 msgstr "За прокси - доверенная глубина хопов"
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Blue"
+msgstr ""
+
+#. Used in the browser
 msgid "Bot Token"
 msgstr "Токен бота"
 
@@ -3942,6 +3947,11 @@ msgstr "Текущие {trustedips} ({cur_count}):"
 #. Used in the browser
 msgid "Curve Preferences"
 msgstr "Предпочтительные кривые"
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Custom"
+msgstr ""
 
 msgid "Custom Decisions"
 msgstr "Пользовательские decisions"
@@ -6450,6 +6460,11 @@ msgid "Incorrect password."
 msgstr "Неверный пароль."
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Indigo"
+msgstr ""
+
+#. Used in the browser
 msgid "Info"
 msgstr "Информация"
 
@@ -8564,6 +8579,11 @@ msgstr ""
 "От самой старой до самой новой строки среди выбранных запросов. Охват окна "
 "выше не меняется."
 
+#. Used in the browser
+msgctxt "colour"
+msgid "Olive"
+msgstr ""
+
 msgid ""
 "One command on the remote host. It asks whether you want Docker, Docker with "
 "Traefik, or a systemd binary, then installs and starts the agent. Traefik "
@@ -8858,6 +8878,11 @@ msgstr "Параметры"
 #, python-format
 msgid "Or enter manually: %(otp_manual_secret)s"
 msgstr "Или введите вручную: %(otp_manual_secret)s"
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Orange"
+msgstr ""
 
 #. Used in the browser
 msgid "Origin Status"
@@ -9197,6 +9222,11 @@ msgid "Pinging…"
 msgstr "Пинг…"
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Pink"
+msgstr ""
+
+#. Used in the browser
 msgctxt "label"
 msgid "Pinned"
 msgstr ""
@@ -9381,6 +9411,11 @@ msgstr ""
 "Добавляется в начало каждого роутера на этой точке входа, через запятую, с "
 "суффиксом провайдера."
 
+msgid "Preset"
+msgstr ""
+
+#. Used in the browser
+msgctxt "colour"
 msgid "Preset"
 msgstr ""
 
@@ -12008,6 +12043,11 @@ msgstr[1] "Пропущено {n} маршрута, не определённы�
 msgstr[2] "Пропущено {n} маршрутов, не определённых в файле конфигурации."
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Slate"
+msgstr ""
+
+#. Used in the browser
 msgctxt "button"
 msgid "Slowest"
 msgstr "Самый медленный"
@@ -12554,6 +12594,11 @@ msgstr "Атакуемые пути"
 msgid "Targeted routes"
 msgstr "Атакуемые маршруты"
 
+#. Used in the browser
+msgctxt "colour"
+msgid "Teal"
+msgstr ""
+
 msgid "Template"
 msgstr "Шаблон"
 
@@ -12761,10 +12806,6 @@ msgid ""
 msgstr ""
 "Точка входа Traefik, к которой привязывается роутер, с именем из вашей "
 "статической конфигурации: обычно %(websecure)s или %(https)s."
-
-#. Used in the browser
-msgid "The accent comes with the preset."
-msgstr ""
 
 msgid "The agent API key is incorrect."
 msgstr "Неверный API-ключ агента."
@@ -15011,9 +15052,6 @@ msgstr "Использовать сервис"
 msgid "Use another port"
 msgstr "Использовать другой порт"
 
-msgid "Use the accent of the preset"
-msgstr ""
-
 #. Used in the browser
 #, python-brace-format
 msgid "Use the global default ({value})"
@@ -15165,6 +15203,11 @@ msgstr ""
 "журнал доступа. Каждому нужен свой файл, смонтированный в этот контейнер, и "
 "каждый раздел подскажет точную строку volume, если файла нет. CrowdSec тоже "
 "здесь, так как он читает собственный локальный API."
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Violet"
+msgstr ""
 
 msgctxt "heading"
 msgid "Visualizations"

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 15:59-0500\n"
+"POT-Creation-Date: 2026-12-26 16:56-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2517,6 +2517,11 @@ msgid "Behind proxies - trusted hop depth"
 msgstr "پشت پراکسی - عمق hop مورد اعتماد"
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Blue"
+msgstr ""
+
+#. Used in the browser
 msgid "Bot Token"
 msgstr "توکن ربات"
 
@@ -3837,6 +3842,11 @@ msgstr "{trustedips} فعلی ({cur_count}):"
 #. Used in the browser
 msgid "Curve Preferences"
 msgstr "Curve Preferences"
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Custom"
+msgstr ""
 
 msgid "Custom Decisions"
 msgstr "اقدام‌های سفارشی"
@@ -6299,6 +6309,11 @@ msgid "Incorrect password."
 msgstr "گذرواژه نادرست است."
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Indigo"
+msgstr ""
+
+#. Used in the browser
 msgid "Info"
 msgstr "اطلاعات"
 
@@ -8387,6 +8402,11 @@ msgstr ""
 "قدیمی‌ترین تا جدیدترین خط در میان درخواست‌هایی که انتخاب کرده‌اید. بازه بالا "
 "تغییری نمی‌کند."
 
+#. Used in the browser
+msgctxt "colour"
+msgid "Olive"
+msgstr ""
+
 msgid ""
 "One command on the remote host. It asks whether you want Docker, Docker with "
 "Traefik, or a systemd binary, then installs and starts the agent. Traefik "
@@ -8674,6 +8694,11 @@ msgstr "گزینه‌ها"
 #, python-format
 msgid "Or enter manually: %(otp_manual_secret)s"
 msgstr "یا به صورت دستی وارد کنید: %(otp_manual_secret)s"
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Orange"
+msgstr ""
 
 #. Used in the browser
 msgid "Origin Status"
@@ -9014,6 +9039,11 @@ msgid "Pinging…"
 msgstr "در حال پینگ…"
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Pink"
+msgstr ""
+
+#. Used in the browser
 msgctxt "label"
 msgid "Pinned"
 msgstr ""
@@ -9190,6 +9220,11 @@ msgstr ""
 "پیش از بقیه به هر روتر روی این نقطه ورود افزوده می‌شود، جداشده با کاما، همراه "
 "با پسوند ارائه‌دهنده."
 
+msgid "Preset"
+msgstr ""
+
+#. Used in the browser
+msgctxt "colour"
 msgid "Preset"
 msgstr ""
 
@@ -11758,6 +11793,11 @@ msgstr[0] "{n} مسیر که در فایل پیکربندی تعریف نشده 
 msgstr[1] "{n} مسیر که در فایل پیکربندی تعریف نشده نادیده گرفته شد."
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Slate"
+msgstr ""
+
+#. Used in the browser
 msgctxt "button"
 msgid "Slowest"
 msgstr "کندترین"
@@ -12304,6 +12344,11 @@ msgstr "آدرس‌های هدف"
 msgid "Targeted routes"
 msgstr "مسیرهای هدف"
 
+#. Used in the browser
+msgctxt "colour"
+msgid "Teal"
+msgstr ""
+
 msgid "Template"
 msgstr "قالب"
 
@@ -12507,10 +12552,6 @@ msgid ""
 msgstr ""
 "نقطه ورود Traefik برای اتصال روتر، با همان نامی که در پیکربندی ایستای شما "
 "آمده است - معمولاً %(websecure)s یا %(https)s."
-
-#. Used in the browser
-msgid "The accent comes with the preset."
-msgstr ""
 
 msgid "The agent API key is incorrect."
 msgstr "کلید API ایجنت نادرست است."
@@ -14696,9 +14737,6 @@ msgstr "استفاده از یک سرویس"
 msgid "Use another port"
 msgstr "استفاده از پورت دیگر"
 
-msgid "Use the accent of the preset"
-msgstr ""
-
 #. Used in the browser
 #, python-brace-format
 msgid "Use the global default ({value})"
@@ -14845,6 +14883,11 @@ msgstr ""
 "ACME شما، فهرست افزونه‌ها از پیکربندی ایستای شما و لاگ دسترسی. هر کدام نیاز "
 "دارد فایلش در این کانتینر mount شود و اگر نباشد، هر نما خط volume دقیق را به "
 "شما می‌گوید. CrowdSec هم اینجاست، چون API محلی خودش را می‌خواند."
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Violet"
+msgstr ""
 
 msgctxt "heading"
 msgid "Visualizations"
