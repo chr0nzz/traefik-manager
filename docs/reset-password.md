@@ -68,20 +68,22 @@ sudo docker exec -it tm-traefik-manager_web_1 traefik-manager reset-password --p
 ```
 
 == Linux (native)
+Use the `SETTINGS_PATH` of your service: `systemctl cat traefik-manager` shows it. Older installs have `manager.yml`.
+
 ```bash
-SETTINGS_PATH=/var/lib/traefik-manager/manager.yml \
+SETTINGS_PATH=/var/lib/traefik-manager/manager.json \
   /opt/traefik-manager/traefik-manager reset-password --prompt
 ```
 
 From a script:
 ```bash
 printf '%s' "$NEW_PASSWORD" | sudo -u traefik-manager \
-  env SETTINGS_PATH=/var/lib/traefik-manager/manager.yml \
+  env SETTINGS_PATH=/var/lib/traefik-manager/manager.json \
   /opt/traefik-manager/traefik-manager reset-password --stdin
 ```
 :::
 
-If `manager.yml` was missing, empty or cut off, the command says so and asks for a restart: a running Traefik Manager does not take over such a file.
+If `manager.json` was missing, empty or cut off, the command says so and asks for a restart: a running Traefik Manager does not take over such a file.
 
 The password is confirmed but not printed back. Log in with it straight away: no forced change screen, and `/setup` stays closed.
 
@@ -119,42 +121,44 @@ sudo docker exec tm-traefik-manager_web_1 traefik-manager reset-password
 ```
 
 == Linux (native)
+Use the `SETTINGS_PATH` of your service: `systemctl cat traefik-manager` shows it. Older installs have `manager.yml`.
+
 ```bash
-SETTINGS_PATH=/var/lib/traefik-manager/manager.yml \
+SETTINGS_PATH=/var/lib/traefik-manager/manager.json \
   /opt/traefik-manager/traefik-manager reset-password
 ```
 :::
 
 ::: info Temporary passwords only
-This form also sets `"setup_password_reset": true` in `manager.yml`, which opens a reset page at `/setup`. The page asks for the temporary password, plus a current code when two-factor is on. Wrong temporary passwords count towards `LOGIN_FAILURE_LIMIT`. The flag clears on any password change and on your next successful sign-in, by password, two-factor or OIDC. With `ADMIN_PASSWORD` set, or local login turned off, the page refuses and clears the flag. `--prompt`, `--stdin` and `--password` never set it.
+This form also sets `"setup_password_reset": true` in `manager.json`, which opens a reset page at `/setup`. The page asks for the temporary password, plus a current code when two-factor is on. Wrong temporary passwords count towards `LOGIN_FAILURE_LIMIT`. The flag clears on any password change and on your next successful sign-in, by password, two-factor or OIDC. With `ADMIN_PASSWORD` set, or local login turned off, the page refuses and clears the flag. `--prompt`, `--stdin` and `--password` never set it.
 
 Every reset signs out all browser sessions.
 :::
 
 ---
 
-## Method 3 - Manual reset via manager.yml
+## Method 3 - Manual reset via manager.json
 
 Use this if you cannot exec into the container (e.g. the container won't start).
 
-**1. Delete the `password_hash` line** from `manager.yml`.
+**1. Delete the `password_hash` line** from `manager.json`.
 
 If two-factor is on and you no longer have the authenticator, also set `"otp_enabled": false`, since sign-in asks for a current code.
 
-A comma too many is no problem. Until the restart nobody can sign in with the old password, and signed-in browsers get the message that `manager.yml` cannot be read.
+A comma too many is no problem. Until the restart nobody can sign in with the old password, and signed-in browsers get the message that `manager.json` cannot be read.
 
 **2. Restart:**
 
 :::tabs
 == Docker
 ```bash
-nano /path/to/traefik-manager/config/manager.yml
+nano /path/to/traefik-manager/config/manager.json
 docker compose restart traefik-manager
 ```
 
 == Podman
 ```bash
-nano /path/to/traefik-manager/config/manager.yml
+nano /path/to/traefik-manager/config/manager.json
 podman restart traefik-manager
 ```
 
@@ -166,26 +170,28 @@ Then Docker tab → click the Traefik Manager icon → **Restart**.
 
 == umbrelOS
 ```bash
-sudo nano ~/umbrel/app-data/tm-traefik-manager/data/tm/config/manager.yml
+sudo nano ~/umbrel/app-data/tm-traefik-manager/data/tm/config/manager.json
 sudo docker restart tm-traefik-manager_web_1
 ```
 
 == Linux (native)
+Use the `SETTINGS_PATH` of your service: `systemctl cat traefik-manager` shows it. Older installs have `manager.yml`.
+
 ```bash
-nano /var/lib/traefik-manager/manager.yml
+nano /var/lib/traefik-manager/manager.json
 systemctl restart traefik-manager
 ```
 :::
 
 **3. Read the temporary password** from the log: look for `AUTO-GENERATED PASSWORD` (`docker logs traefik-manager`, or `journalctl -u traefik-manager` on Linux). Sign in with it and choose a new password on the next screen. Your settings and routes stay as they were.
 
-::: tip After a repair of manager.yml
+::: tip After a repair of manager.json
 Check **Settings → Authentication → Password & 2FA** and your other settings, or put back a copy of the whole file.
 :::
 
 ---
 
-## Method 4 - Write a password hash into manager.yml
+## Method 4 - Write a password hash into manager.json
 
 Use this if you cannot run the CLI at all. The command asks for the password twice and prints only its bcrypt hash, nothing is saved. It refuses a password on the command line. The limits are the ones of [Method 2](#set-your-own-password). The image must be [version 2](upgrade-v2.md#still-on-version-1).
 
@@ -212,6 +218,8 @@ docker run --rm -it ghcr.io/chr0nzz/traefik-manager:latest traefik-manager hash-
 ```
 
 == Linux (native)
+Use the `SETTINGS_PATH` of your service: `systemctl cat traefik-manager` shows it. Older installs have `manager.yml`.
+
 ```bash
 /opt/traefik-manager/traefik-manager hash-password
 ```
@@ -221,7 +229,7 @@ docker run --rm -it ghcr.io/chr0nzz/traefik-manager:latest traefik-manager hash-
 The image of version 2 has no Python. The old `python3 -c "import bcrypt ..."` line stops with an error that names this command.
 :::
 
-Change these lines in `manager.yml`:
+Change these lines in `manager.json`:
 
 ```json
 "password_hash": "$2b$12$...",
@@ -233,7 +241,7 @@ Restart Traefik Manager - no wizard, no forced change, log in immediately with t
 
 Browsers signed in before the change stay signed in unless you also raise `session_epoch` by one.
 
-See [manager.yml reference](manager-yml.md) for all available fields.
+See [manager.json reference](manager-yml.md) for all available fields.
 
 ---
 

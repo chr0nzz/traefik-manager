@@ -58,7 +58,7 @@ Most packages have a `README.md` with their rules and the differences from v1.
 | `gate`, `policy` | Who may call an address: session, API key, CSRF, rate limits, security headers |
 | `auth`, `ratelimit`, `confirm` | Password hashes, secrets at rest, session cookie, counters, confirmations |
 | `signin`, `setup`, `oidc`, `authapi` | Sign-in, the setup wizard, OIDC, account settings |
-| `settings`, `ownfile`, `agentstore` | `manager.yml` and the other files of Traefik Manager |
+| `settings`, `ownfile`, `agentstore` | `manager.json` and the other files of Traefik Manager |
 | `yamlrt`, `dynconfig`, `staticedit` | Traefik's YAML and TOML files, comments and Go templates stay |
 | `configpaths`, `fileio` | Which files are config files, locks, safe writes |
 | `routes`, `routesapi` | Routes, services, middlewares, TLS options, on the host and on agents |
@@ -88,7 +88,7 @@ Classic scripts, loaded in order, no bundler and no ES modules. Over 200 functio
 ```bash
 ./scripts/setup-assets.sh --no-program
 mkdir -p config backups && touch config/dynamic.yml
-TM_APP_DIR=$PWD SETTINGS_PATH=$PWD/config/manager.yml CONFIG_PATH=$PWD/config/dynamic.yml BACKUP_DIR=$PWD/backups \
+TM_APP_DIR=$PWD SETTINGS_PATH=$PWD/config/manager.json CONFIG_PATH=$PWD/config/dynamic.yml BACKUP_DIR=$PWD/backups \
   COOKIE_SECURE=false TRAEFIK_API_URL=http://your-traefik:8080 go run ./cmd/traefik-manager
 ```
 

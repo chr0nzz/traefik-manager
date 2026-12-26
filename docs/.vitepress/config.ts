@@ -45,7 +45,7 @@ export default defineConfig({
         text: 'Reference',
         items: [
           { text: 'Environment Variables', link: '/env-vars' },
-          { text: 'manager.yml', link: '/manager-yml' },
+          { text: 'manager.json', link: '/manager-yml' },
           { text: 'REST API', link: '/api' },
           { text: 'Agent API', link: '/api-agent' },
         ],
@@ -142,7 +142,7 @@ export default defineConfig({
         text: 'Configuration',
         items: [
           { text: 'Environment Variables', link: '/env-vars' },
-          { text: 'manager.yml', link: '/manager-yml' },
+          { text: 'manager.json', link: '/manager-yml' },
           { text: 'OIDC / SSO Login', link: '/oidc' },
           { text: 'Languages', link: '/languages' },
           { text: 'Notification Webhooks', link: '/webhooks' },

@@ -7,19 +7,19 @@ import (
 	"unicode/utf8"
 
 	"github.com/chr0nzz/traefik-manager/internal/agenterrors"
+	"github.com/chr0nzz/traefik-manager/internal/i18n"
 	"github.com/chr0nzz/traefik-manager/internal/settings"
 	"github.com/chr0nzz/traefik-manager/internal/yamlrt"
 	"go.yaml.in/yaml/v3"
 )
 
 const (
-	entryDepth  = 2
-	sourceKey   = "source"
-	savedCopy   = "The saved copy of the disabled route %(name)s in manager.yml cannot be used, so nothing was saved. Delete that route, or correct it in manager.yml"
-	otherName   = "This agent has one config file, %(file)s, and does not say whether it can hold others, so nothing was saved. Choose %(file)s, or update the agent"
-	noDomain    = "Choose a domain, or write a rule"
-	whyShape    = "shape"
-	settingFile = "manager.yml"
+	entryDepth = 2
+	sourceKey  = "source"
+	savedCopy  = "The saved copy of the disabled route %(name)s in manager.yml cannot be used, so nothing was saved. Delete that route, or correct it in manager.yml"
+	otherName  = "This agent has one config file, %(file)s, and does not say whether it can hold others, so nothing was saved. Choose %(file)s, or update the agent"
+	noDomain   = "Choose a domain, or write a rule"
+	whyShape   = "shape"
 )
 
 type seenAgent struct{ cfgs *AgentConfigs }
@@ -563,7 +563,7 @@ func (er *editRun) unfit(why string) *EditResult {
 		}
 	}
 	_, plain := splitID(er.name)
-	where := named(plain, settingFile, 1)
+	where := named(plain, i18n.SettingsFile(), 1)
 	for _, f := range files {
 		where = named(plain, pyBasename(f.path), 1)
 		for _, proto := range protos {

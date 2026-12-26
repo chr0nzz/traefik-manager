@@ -75,7 +75,7 @@ func (a *API) rawEnv(c *gate.Call, held *heldLog) (*routes.RawEnv, bool) {
 		return nil, false
 	}
 	backup := a.lookup("BACKUP_DIR", "/app/backups")
-	sp := a.lookup("SETTINGS_PATH", "/app/config/manager.yml")
+	sp := a.lookup("SETTINGS_PATH", settings.DefaultPath())
 	sp, err1 := filepath.Abs(sp)
 	backup, err2 := filepath.Abs(backup)
 	if err1 != nil || err2 != nil {

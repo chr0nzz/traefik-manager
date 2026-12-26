@@ -9,7 +9,7 @@ Update Traefik Manager first, then the agents. Until 2.0.0 is out, version 2 is 
 | | |
 |---|---|
 | Sign in once more | The session cookie is new and encrypted. API keys, the mobile app and agents are not affected |
-| `manager.yml` is JSON | Also `agents.yml`, `dashboard.yml`, `templates.yml` and `notifications.yml`. The names stay, the old files are kept as `.before-json`. Traefik's files stay YAML. See [manager.yml](manager-yml.md#format) |
+| The settings are in `manager.json` | Also `agents.json`, `dashboard.json`, `templates.json` and `notifications.json`. The `.yml` files stay as a copy and are not read anymore. Installs that set `SETTINGS_PATH` keep their file, as JSON. Traefik's files stay YAML. See [manager.json](manager-yml.md#format) |
 | Comments stay | Comments, anchors and the layout of your Traefik files survive every edit |
 | An edit can be refused | When it cannot be made safely. The message names the file, the line and the reason, and nothing is changed |
 | Names in use are refused | Also when you switch on a route whose name another route has taken |
@@ -35,9 +35,9 @@ Update Traefik Manager first, then the agents. Until 2.0.0 is out, version 2 is 
 | Your own `gunicorn` config file, in Docker | Read, not run. Traefik Manager does not start when a setting it needs is computed in there, and the log names the line. See [Own start command](docker.md#own-start-command) |
 | Your own `gunicorn` config file, in a Linux unit | Does not start. [Change the start line](linux.md#move-an-old-unit-to-the-new-start-line) before you update |
 | `WEB_CONCURRENCY`, `GUNICORN_THREADS`, `GUNICORN_TIMEOUT` and the like | No effect, can be removed |
-| The `python3 -c "import bcrypt ..."` line for a password hash | Use `traefik-manager hash-password`, see [Reset Password](reset-password.md#method-4-write-a-password-hash-into-manager-yml) |
+| The `python3 -c "import bcrypt ..."` line for a password hash | Use `traefik-manager hash-password`, see [Reset Password](reset-password.md#method-4-write-a-password-hash-into-manager-json) |
 | Scripts that run Python in the container | There is no Python. Use your own image or the [API](api.md) |
-| Scripts that change lines of `manager.yml` | The lines look different: `"auth_enabled": false,` instead of `auth_enabled: false`. A YAML reader still reads the file |
+| Scripts that change lines of `manager.yml` | Use `manager.json`. The lines look different: `"auth_enabled": false,` instead of `auth_enabled: false` |
 | A Docker API that Traefik Manager reaches only through `HTTP_PROXY` | The host does not use the proxy for Docker any more. Agents do |
 | Your own `Content-Security-Policy` in the proxy in front | Must allow what [Traefik Manager needs](security.md#what-the-browser-may-load) |
 | No way from the container to `cdn.jsdelivr.net` | App icons are fetched by Traefik Manager, not by the browser. Without it, two letters are shown |
@@ -50,7 +50,7 @@ Update Traefik Manager first, then the agents. Until 2.0.0 is out, version 2 is 
 | An OIDC provider with an `https` URL that names `http` addresses | Refused. Correct the addresses at the provider, or turn on **Allow unencrypted provider addresses**. See [OIDC](oidc.md#security-notes) |
 | **Allowed Emails** and a provider that sends the address and `email_verified` in two different answers | Refused. Send both in the id_token or both in userinfo, or use **Allowed Groups** |
 | OIDC as your sign-in | Creating keys and changing sign-in settings asks for a new sign-in (**Sign in again**), good for 5 minutes |
-| A damaged `manager.yml` | Traefik Manager answers `503` with the reason until the file is repaired. See [Editing by hand](manager-yml.md#editing-by-hand) |
+| A damaged settings file | Traefik Manager answers `503` with the reason until the file is repaired. See [Editing by hand](manager-yml.md#editing-by-hand) |
 
 ### Agents, git backup, restart
 
@@ -68,7 +68,7 @@ Update Traefik Manager first, then the agents. Until 2.0.0 is out, version 2 is 
 | Change | |
 |---|---|
 | `409` | Unsafe edits and taken names, mostly with `code` and `params` (file, line). See [Edits of config files](api.md#edits-of-config-files) |
-| `503` | Another change is being saved, send the request again. Or `manager.yml` cannot be read |
+| `503` | Another change is being saved, send the request again. Or the settings file cannot be read |
 | `400` and `413` | A body that is not an object, a field of the wrong type, a body that is too large |
 | `server` | Means the same as `agent_id` in every edit. An unknown agent is a `404` |
 | `POST /api/crowdsec/decisions` | Only addresses and ranges. Ranges have the scope `Range` |
@@ -82,7 +82,7 @@ This documentation describes version 2. Most of it is also right for version 1.1
 |---|---|
 | `traefik-manager reset-password` | `flask reset-password`, same options |
 | `traefik-manager hash-password` | `python3 -c "import bcrypt; print(bcrypt.hashpw(b'yourpassword', bcrypt.gensalt()).decode())"` in the image |
-| `manager.yml` as JSON | The same settings as YAML: `default_theme: dark` |
+| The settings file as JSON | The same settings as YAML: `default_theme: dark` |
 | [Linux install](linux.md) | [The page of version 1](https://github.com/chr0nzz/traefik-manager/blob/v1.17.1/docs/linux.md) |
 | `TM_BIND` | `GUNICORN_BIND` |
 

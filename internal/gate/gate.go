@@ -92,7 +92,7 @@ func New(c Config) (*Gate, error) {
 	}
 	settingsPath := getenv("SETTINGS_PATH")
 	if settingsPath == "" {
-		settingsPath = "/app/config/manager.yml"
+		settingsPath = settings.DefaultPath()
 	}
 	if !filepath.IsAbs(settingsPath) {
 		settingsPath = filepath.Join(c.AppDir, settingsPath)

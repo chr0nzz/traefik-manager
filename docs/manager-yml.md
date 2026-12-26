@@ -1,6 +1,6 @@
-# manager.yml Reference
+# manager.json Reference
 
-`manager.yml` is Traefik Manager's settings file, stored at `/app/config/manager.yml` by default (override with [`SETTINGS_PATH`](env-vars.md)).
+`manager.json` is Traefik Manager's settings file, stored at `/app/config/manager.json` by default (override with [`SETTINGS_PATH`](env-vars.md)).
 
 ::: info
 You don't normally need to edit this file by hand - all settings are managed through the **Settings** panel in the UI. This page is a reference for advanced use, scripted deployments, or bypassing the setup wizard.
@@ -8,29 +8,38 @@ You don't normally need to edit this file by hand - all settings are managed thr
 
 ## Format
 
-Since version 2 the content is JSON. The name stays `manager.yml`.
+Since version 2 the settings are JSON, in `manager.json`.
+
+| Install | File |
+|---|---|
+| New | `manager.json` |
+| Updated from version 1 or from 2.0.0-beta.1 | The first start copies `manager.yml` to `manager.json` and uses that one. `manager.yml` stays as it was |
+| [`SETTINGS_PATH`](env-vars.md#settings-path) is set: Linux services, `tm`, Unraid | The file named there, often still `manager.yml`. It is never moved |
+| `manager.yml` is a link, mounted as a single file, empty or broken, or the folder is read-only | `manager.yml` stays in use |
+
+`agents`, `dashboard`, `templates` and `notifications` follow the settings file: `.json` beside `manager.json`, `.yml` beside `manager.yml`. When both `manager.json` and `manager.yml` are there, `manager.json` counts. The log says so when `manager.yml` is the newer one.
 
 | File | Format |
 |---|---|
-| `manager.yml`, `agents.yml`, `dashboard.yml`, `templates.yml`, `notifications.yml` | JSON |
+| `manager.json`, `agents.json`, `dashboard.json`, `templates.json`, `notifications.json` | JSON |
 | The same files as YAML, from version 1 or put there by hand | Still read. Stored as JSON at the next start or save, the old file is [kept](#copy-of-the-old-file) |
 | Traefik's own files: `dynamic.yml`, `traefik.yml` and the others in your config folder | YAML, never converted |
 
 ## Companion files
 
-TM stores some data in separate files alongside `manager.yml` in the same config directory:
+TM stores some data in separate files alongside `manager.json` in the same config directory:
 
 | File                        | Contents                                                                                                                        |
 | -----------------------------| ---------------------------------------------------------------------------------------------------------------------------------|
-| `manager.yml`               | All TM settings - auth, domains, tabs, notification channels, OIDC, git backup, CrowdSec, disabled routes                                    |
+| `manager.json`               | All TM settings - auth, domains, tabs, notification channels, OIDC, git backup, CrowdSec, disabled routes                                    |
 | `manager.yml.before-json` | The settings as they were before the upgrade to v2, which stores them as JSON. See [Copy of the old file](#copy-of-the-old-file) |
-| `agents.yml`                | Remote agent registrations as JSON (encrypted API keys). Created with the first agent |
+| `agents.json`                | Remote agent registrations as JSON (encrypted API keys). Created with the first agent |
 | `agents.yml.before-json`    | The agent registrations as they were before the upgrade to v2, which stores them as JSON. Written once, holds secrets, safe to delete |
-| `templates.yml`             | Custom middleware templates created from the Middlewares tab toolbar, as JSON                                                      |
+| `templates.json`             | Custom middleware templates created from the Middlewares tab toolbar, as JSON                                                      |
 | `templates.yml.before-json` | The templates file as it was before the upgrade to v2, which stores it as JSON. Written once, safe to delete                    |
-| `notifications.yml`         | Recent notification history as JSON, capped at the 200 newest entries                                                                   |
-| `notifications.yml.lock`    | Empty lock file. `manager.yml`, `agents.yml`, `dashboard.yml` and `templates.yml` have one too. Safe to delete while TM is stopped |
-| `notifications.yml.next_id` | The next notification id, so ids are never reused after a clear. Safe to delete while TM is stopped                             |
+| `notifications.json`         | Recent notification history as JSON, capped at the 200 newest entries                                                                   |
+| `notifications.json.lock`    | Empty lock file. `manager.json`, `agents.json`, `dashboard.json` and `templates.json` have one too. Safe to delete while TM is stopped |
+| `notifications.json.next_id` | The next notification id, so ids are never reused after a clear. Safe to delete while TM is stopped                             |
 | `notifications.yml.before-json` | The notification history as it was before the upgrade to v2, which stores it as JSON. Written once, safe to delete |
 | `notification_queue.json`   | What a digest or quiet-hours window is holding, up to 500 per channel. Safe to delete while TM is stopped                        |
 | `.rate_limits.json`         | Rate limit and wrong two-factor code counts, with its `.lock` file. Safe to delete while TM is stopped     |
@@ -38,7 +47,7 @@ TM stores some data in separate files alongside `manager.yml` in the same config
 | `crowdsec-decisions.json`, `crowdsec-alerts.json` | Cache of the CrowdSec tab. Safe to delete while TM is stopped |
 | `cache/`, `geoip/`          | App icons and the GeoIP database |
 | `.trusted_proxies_default`  | Which [`TRUSTED_PROXIES`](env-vars.md#trusted-proxies) default this install has |
-| `dashboard.yml`             | Dashboard custom groups and per-card overrides as JSON, kept per server                                                         |
+| `dashboard.json`             | Dashboard custom groups and per-card overrides as JSON, kept per server                                                         |
 | `dashboard.yml.before-json` | The dashboard file as it was before the upgrade to v2, which stores it as JSON. Written once, safe to delete                    |
 | `.secret_key`, `.otp_key`   | Auto-generated session key and the Fernet key for every encrypted field below. Lose `.otp_key` and those secrets are unreadable |
 
@@ -46,17 +55,18 @@ None of these need to be edited by hand. Back up the entire config directory to 
 
 ### Copy of the old file
 
-The first start of v2 stores `manager.yml` as JSON under the same name and keeps the old file as `manager.yml.before-json`.
+| Install | The settings from before version 2 |
+|---|---|
+| Moved to `manager.json` | `manager.yml`, unchanged. The same for the other files above |
+| Still on `manager.yml`, and every install that ran 2.0.0-beta.1 | `manager.yml.before-json` |
 
 | | |
 |---|---|
 | Holds | Your old password hash and the encrypted secrets. At most the owner can read it |
-| Back to v1 and to v2 again | A new copy with the next name, `manager.yml.before-json-1` up to `-99`. Older copies are never changed |
 | Delete it | Once you do not want to go back to v1 |
+| Back to v1 | See [Back to version 1](beta.md#back-to-version-1) |
+| `.before-json` when you go to v2 again | A new copy with the next name, `manager.yml.before-json-1` up to `-99`. Older copies are never changed |
 | No copy possible, a plain secret that cannot be encrypted, or a result v1 could not read or over 16 MB | The file stays YAML and is still used, the container log says why. The next start tries again |
-| `manager.yml` is a symlink | Becomes a regular file, as with v1 on its first save. The file it pointed to stays as it is and is no longer used |
-
-The same names are used for the other files above.
 
 ---
 
@@ -70,7 +80,7 @@ Encrypted fields are marked **Fernet-encrypted** below. You can write any of the
 | `"oidc_client_secret": "gAAAAA..."` | Decrypts it, leaves the file alone |
 | A value encrypted with a different `.otp_key` | Reads it as empty and logs a warning |
 
-`agents.yml` works the same way, so a hand-written `api_key`, `crowdsec_api_key`, `crowdsec_machine_password` or `git_backup_token` is read and then encrypted. A value that does not decrypt stays in `agents.yml` until you enter a new one.
+`agents.json` works the same way, so a hand-written `api_key`, `crowdsec_api_key`, `crowdsec_machine_password` or `git_backup_token` is read and then encrypted. A value that does not decrypt stays in `agents.json` until you enter a new one.
 
 The rewrite needs the config directory to be writable. If it is not, the plain text keeps working and TM keeps the file as it is.
 
@@ -89,7 +99,7 @@ Safest is to stop Traefik Manager, edit, and start it again. While it runs, a sa
 | A key twice in the braces, a missing quote, a missing end | Cannot be read, see below |
 | No braces, YAML of version 1: a quote in the name of a setting, such as `auth_enabled": false` | Read without that setting. The log names the line at the start |
 
-`jq . manager.yml` shows the place of a mistake.
+`jq . manager.json` shows the place of a mistake.
 
 ### Editing while Traefik Manager runs
 
@@ -108,7 +118,7 @@ The log has the reason too.
 | `password_hash`, `setup_complete`, `otp_enabled` or `oidc_enabled` that was on | Put the line back, or restart to use the file as it is |
 | A mistake in the text | Correct it |
 
-To switch something off, set it to `false` instead of deleting its line: `"otp_enabled": false` works without a restart. To delete `password_hash` and get a new password, see [Reset Password](reset-password.md#method-3-manual-reset-via-manager-yml).
+To switch something off, set it to `false` instead of deleting its line: `"otp_enabled": false` works without a restart. To delete `password_hash` and get a new password, see [Reset Password](reset-password.md#method-3-manual-reset-via-manager-json).
 
 ---
 
@@ -297,7 +307,7 @@ Confirms the open-UI state above is deliberate. When `true` the startup SECURITY
 
 **Type:** string (bcrypt hash) - **Default:** `""`
 
-Managed by the UI (Settings - Authentication) or the [CLI reset command](reset-password.md). Left empty, TM generates a random password on start and prints it to the container log (see [Reset Password](/reset-password#method-3-manual-reset-via-manager-yml)). To generate a hash manually:
+Managed by the UI (Settings - Authentication) or the [CLI reset command](reset-password.md). Left empty, TM generates a random password on start and prints it to the container log (see [Reset Password](/reset-password#method-3-manual-reset-via-manager-json)). To generate a hash manually:
 
 ```bash
 docker run --rm -it ghcr.io/chr0nzz/traefik-manager:latest traefik-manager hash-password
@@ -320,7 +330,7 @@ When `true`, a browser signed in with the local password stays on a forced passw
 **Type:** boolean - **Default:** `false`
 
 When `true`, opening Traefik Manager asks for the temporary password and a new password, and nothing else - the setup wizard is
-skipped and the rest of `manager.yml` is left alone. It clears on any password change and on the next
+skipped and the rest of `manager.json` is left alone. It clears on any password change and on the next
 successful sign-in, by password, two-factor or OIDC. Set by the CLI reset command when run with no password option.
 
 ---
@@ -561,7 +571,7 @@ A path set here is refused when it is under `/proc`, `/sys` or `/dev`, is one of
 | `access_log_path` | a file, not a directory |
 | `static_config_path` | an existing `.yml`, `.yaml` or `.toml` file |
 
-A refused path is not saved, and one already in `manager.yml` is ignored with a warning in the container log. Env var paths are not checked.
+A refused path is not saved, and one already in `manager.json` is ignored with a warning in the container log. Env var paths are not checked.
 
 ### `acme_json_path`
 
@@ -824,13 +834,13 @@ These sections are documented on their own pages. All are set through the UI and
 
 `crowdsec_read_timeout` is read from this file if you add it by hand, but TM never writes it - the next save drops it. Use [`CROWDSEC_READ_TIMEOUT`](env-vars.md) instead.
 
-`agent_api_rate_limit` is stored here but not enforced in this release. Registered agents live in `agents.yml`, not in this file.
+`agent_api_rate_limit` is stored here but not enforced in this release. Registered agents live in `agents.json`, not in this file.
 
 ---
 
 ## Bypassing the Setup Wizard
 
-Pre-create `manager.yml` in your config volume before the first container start:
+Pre-create `manager.json` in your config volume before the first container start:
 
 **1. Generate a password hash**
 

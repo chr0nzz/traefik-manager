@@ -78,7 +78,7 @@ func (e Env) pathEnv() settings.PathEnv {
 	}
 	sp, ok := e.Lookup("SETTINGS_PATH")
 	if !ok {
-		sp = "/app/config/manager.yml"
+		sp = settings.DefaultPath()
 	}
 	return settings.PathEnv{SettingsPath: sp, BackupDir: backup, AppDir: e.AppDir, Getenv: e.get}
 }

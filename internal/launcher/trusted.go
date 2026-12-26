@@ -76,7 +76,7 @@ var v1StateNames = []string{
 	"manager.yml", ".secret_key", ".otp_key", "agents.yml", "dashboard.yml", "notifications.yml",
 	"notification_queue.json", "templates.yml", "monitor.json", ".monitor.lock", "crowdsec-decisions.json",
 	"crowdsec-alerts.json", ".rate_limits.json", ".geoip.lock", "traefik-manager-self.yml", "cache", "geoip",
-	"backups",
+	"backups", "manager.json", "agents.json", "dashboard.json", "notifications.json", "templates.json",
 }
 
 func v1StateIn(dir, settingsName string) (string, error) {

@@ -38,7 +38,7 @@ Persian is shown right to left: the whole layout mirrors, while code, YAML, host
 - **Sign-in page**: the flag button in the top right corner switches the page for that visit, without changing the setting.
 - **Follow system** (the default) uses each browser's language, and English when Traefik Manager does not have it.
 
-The choice is saved in [`manager.yml`](/manager-yml#default-language) as `default_language`, so it follows you across browsers and devices.
+The choice is saved in [`manager.json`](/manager-yml#default-language) as `default_language`, so it follows you across browsers and devices.
 
 To open one page in another language without changing the setting, put the tag in front of the path, such as `/de/` or `/fr-CA/routes`, or add `?lang=de`.
 

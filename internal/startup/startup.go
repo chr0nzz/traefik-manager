@@ -60,7 +60,7 @@ func (s *Start) Run() error {
 	}
 	s.storage()
 	dir := filepath.Dir(s.Settings.Path)
-	for _, path := range []string{s.Settings.Path, filepath.Join(dir, "agents.yml"), filepath.Join(dir, auth.OTPKeyFile)} {
+	for _, path := range []string{s.Settings.Path, settings.OwnFile(s.Settings.Path, "agents"), filepath.Join(dir, auth.OTPKeyFile)} {
 		fileio.TightenSecretFile(path, s.Info, s.Warn)
 	}
 	s.proxies()
@@ -220,7 +220,7 @@ func (s *Start) summary() {
 	case len(configs.Paths) == 1:
 		s.Info.Printf("Config Path:    %s", configs.Paths[0])
 	}
-	s.Info.Printf("Settings Path:  %s", s.env("SETTINGS_PATH", "/app/config/manager.yml"))
+	s.Info.Printf("Settings Path:  %s", s.env("SETTINGS_PATH", s.Settings.Path))
 	s.Info.Printf("Backup Dir:     %s", s.env("BACKUP_DIR", "/app/backups"))
 	s.Info.Printf("Traefik API:    %s", pyurl.MaskLogin(text("traefik_api_url")))
 	s.Info.Printf("Restart Method: %s", strings.ToLower(s.env("RESTART_METHOD", "proxy")))
