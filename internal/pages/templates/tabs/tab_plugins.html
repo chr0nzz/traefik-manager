@@ -39,7 +39,7 @@
 <div class="detail-panel detail-panel-form" id="pluginForm">
     <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4" style="background:var(--card);border-bottom:1px solid var(--border)">
         <div class="flex items-center gap-3">
-            <i class="ph-bold ph-puzzle-piece" style="color:var(--blue)"></i>
+            <i class="ph-bold ph-puzzle-piece" style="color:var(--accent)"></i>
             <h2 class="font-bold text-sm" style="color:var(--text)" id="pluginFormTitle">{{t "Add Plugin"}}</h2>
         </div>
         <button type="button" onclick="closePluginForm()" class="btn-icon"><i class="ph-bold ph-x text-base"></i></button>
@@ -58,7 +58,7 @@
                     </div>
                 </div>
                 <div class="mb-3">
-                    <label class="text-xs font-semibold mb-1.5 block" style="color:var(--muted)">{{t "Step 1 - Paste the static config snippet from the %(traefik_plugin_page)s" "traefik_plugin_page" (tag "a" (t "Traefik plugin page") "href" "https://plugins.traefik.io/plugins" "target" "_blank" "style_" "color:var(--blue)")}}</label>
+                    <label class="text-xs font-semibold mb-1.5 block" style="color:var(--muted)">{{t "Step 1 - Paste the static config snippet from the %(traefik_plugin_page)s" "traefik_plugin_page" (tag "a" (t "Traefik plugin page") "href" "https://plugins.traefik.io/plugins" "target" "_blank" "style_" "color:var(--accent)")}}</label>
                     <div id="pluginStaticEditorContainer" style="height:130px;border:1px solid var(--border);border-radius:8px;overflow:hidden"></div>
                 </div>
                 <div class="mb-2">

@@ -437,7 +437,7 @@ function renderSection(title, icon, rows) {
     }).join('');
     return `<div class="detail-section">
         <div class="detail-section-header">
-            <i class="ph-bold ${icon} sc-sec-icon" style="color:var(--blue)"></i>
+            <i class="ph-bold ${icon} sc-sec-icon" style="color:var(--accent)"></i>
             <span class="sc-sec-label">${_esc(title)}</span>
             <span class="sc-sec-rule"></span>
         </div>
@@ -448,7 +448,7 @@ function renderSection(title, icon, rows) {
 function renderDetailBlock(title, icon, bodyHtml, badgeHtml) {
     return `<div class="detail-section">
         <div class="detail-section-header">
-            <i class="ph-bold ${icon} sc-sec-icon" style="color:var(--blue)"></i>
+            <i class="ph-bold ${icon} sc-sec-icon" style="color:var(--accent)"></i>
             <span class="sc-sec-label">${_esc(title)}</span>
             ${badgeHtml || ''}
             <span class="sc-sec-rule"></span>
@@ -1008,7 +1008,7 @@ function toggleShortcutsPanel() {
     if (!panel) return;
     _shortcutsPanelOpen = !_shortcutsPanelOpen;
     panel.classList.toggle('open', _shortcutsPanelOpen);
-    if (btn) btn.style.color = _shortcutsPanelOpen ? 'var(--blue)' : '';
+    if (btn) btn.style.color = _shortcutsPanelOpen ? 'var(--accent)' : '';
     if (_shortcutsPanelOpen) {
         const panelW = Math.min(320, window.innerWidth - 16);
         const r = btn && btn.offsetParent ? btn.getBoundingClientRect() : null;
@@ -1300,11 +1300,11 @@ function _emptyMountState({ icon, title, description, steps, note }) {
         <div class="text-start" style="max-width:480px;margin:0 auto">
             <p class="text-xs mb-2" style="color:var(--muted)">${steps.length > 1 ? `<span class="font-bold" style="color:var(--text)">${th('Step {n}.', { n: i + 1 })}</span> ` : ''}${step.html}</p>
             <div class="relative rounded-lg overflow-hidden" style="background:var(--input-bg);border:1px solid var(--border)">
-                <pre class="text-xs font-mono px-4 py-3 pe-16 leading-relaxed overflow-x-auto" style="color:var(--blue);white-space:pre">${_esc(step.code)}</pre>
+                <pre class="text-xs font-mono px-4 py-3 pe-16 leading-relaxed overflow-x-auto" style="color:var(--accent);white-space:pre">${_esc(step.code)}</pre>
                 <button onclick="_copyCode(this, ${_jsArg(step.code)})"
                     class="absolute top-2 end-2 flex items-center gap-1 text-xs px-2 py-1 rounded"
                     style="background:var(--btn-secondary-bg);border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all 0.15s"
-                    onmouseover="this.style.borderColor='var(--blue)';this.style.color='var(--blue)'"
+                    onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'"
                     onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">
                     <i class="ph-bold ph-copy text-sm"></i> ${thc('button', 'Copy')}
                 </button>
@@ -1504,7 +1504,7 @@ async function renderGeoMap(container, countryData, onCountryClick, activeCC) {
         const d  = countryData[cc];
         if (d && d.count > 0) {
             const t = Math.log(d.count + 1) / Math.log(max + 1);
-            p.style.fill = 'var(--blue)';
+            p.style.fill = 'var(--accent)';
             p.style.fillOpacity = (0.22 + 0.78 * t).toFixed(3);
             p.classList.add('tm-geo-active');
             if (activeCC && cc === activeCC) p.classList.add('tm-geo-selected');
@@ -1853,7 +1853,7 @@ function toggleNotifPanel() {
     if (!panel) return;
     _notifPanelOpen = !_notifPanelOpen;
     panel.classList.toggle('open', _notifPanelOpen);
-    const color = _notifPanelOpen ? 'var(--blue)' : '';
+    const color = _notifPanelOpen ? 'var(--accent)' : '';
     if (btn)  btn.style.color  = color;
     if (_notifPanelOpen) {
         if (btn) {

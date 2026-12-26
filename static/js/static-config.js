@@ -247,7 +247,7 @@ function _renderGitDiffTabs() {
     tabs.innerHTML = _gitDiffFiles.map((f, i) => {
         const name   = f.filename.split('/').pop();
         const active = i === _gitDiffActive;
-        return `<button onclick="_showGitDiffFile(${i})" id="gitDiffTab${i}" title="${_esc(f.filename)}" class="btn-secondary text-xs" style="${active ? 'background:var(--input-bg);border-color:var(--blue);' : ''}">${_esc(name)}</button>`;
+        return `<button onclick="_showGitDiffFile(${i})" id="gitDiffTab${i}" title="${_esc(f.filename)}" class="btn-secondary text-xs" style="${active ? 'background:var(--input-bg);border-color:var(--accent);' : ''}">${_esc(name)}</button>`;
     }).join('');
 }
 
@@ -257,7 +257,7 @@ function _showGitDiffFile(idx) {
     if (!f) return;
     _gitDiffFiles.forEach((_, i) => {
         const t = document.getElementById('gitDiffTab' + i);
-        if (t) t.style.borderColor = i === idx ? 'var(--blue)' : '';
+        if (t) t.style.borderColor = i === idx ? 'var(--accent)' : '';
     });
     const ext  = f.filename.split('.').pop().toLowerCase();
     const lang = (ext === 'yml' || ext === 'yaml') ? 'yaml' : 'plaintext';
@@ -1038,8 +1038,8 @@ function _updateEpUnderscoreVisibility() {
     const hint = document.getElementById('sfEpHdrHint');
     if (hint) {
         hint.innerHTML = alias
-            ? `${th('Stops aliased header names (e.g. {x_auth_user}, {x_auth_user2}) from bypassing forwardAuth. {delete} recommended. {learn_more}', { x_auth_user: tmHtml(`<code class="font-mono">X_Auth_User</code>`), x_auth_user2: tmHtml(`<code class="font-mono">X.Auth.User</code>`), delete: tmHtml(`<code class="font-mono">Delete</code>`), learn_more: tmHtml(`<a href="https://traefik-manager.xyzlab.dev/hardening.html" target="_blank" style="color:var(--blue)">${th('Learn more')}</a>`) })}`
-            : `${th('Stops underscore header aliases (e.g. {x_auth_user}) from bypassing forwardAuth. Traefik 3.7.12 widens this to every aliased name. {delete} recommended. {learn_more}', { x_auth_user: tmHtml(`<code class="font-mono">X_Auth_User</code>`), delete: tmHtml(`<code class="font-mono">Delete</code>`), learn_more: tmHtml(`<a href="https://traefik-manager.xyzlab.dev/hardening.html" target="_blank" style="color:var(--blue)">${th('Learn more')}</a>`) })}`;
+            ? `${th('Stops aliased header names (e.g. {x_auth_user}, {x_auth_user2}) from bypassing forwardAuth. {delete} recommended. {learn_more}', { x_auth_user: tmHtml(`<code class="font-mono">X_Auth_User</code>`), x_auth_user2: tmHtml(`<code class="font-mono">X.Auth.User</code>`), delete: tmHtml(`<code class="font-mono">Delete</code>`), learn_more: tmHtml(`<a href="https://traefik-manager.xyzlab.dev/hardening.html" target="_blank" style="color:var(--accent)">${th('Learn more')}</a>`) })}`
+            : `${th('Stops underscore header aliases (e.g. {x_auth_user}) from bypassing forwardAuth. Traefik 3.7.12 widens this to every aliased name. {delete} recommended. {learn_more}', { x_auth_user: tmHtml(`<code class="font-mono">X_Auth_User</code>`), delete: tmHtml(`<code class="font-mono">Delete</code>`), learn_more: tmHtml(`<a href="https://traefik-manager.xyzlab.dev/hardening.html" target="_blank" style="color:var(--accent)">${th('Learn more')}</a>`) })}`;
     }
 }
 
@@ -1308,7 +1308,7 @@ function _scEpRow(name, ep) {
     const isTcp = /\/tcp$/i.test(addr);
     const port  = addr.replace(/\/(tcp|udp)$/i, '').replace(/^.*:/, '');
     const proto = isUdp ? ['UDP', '#e2c041'] : isTcp ? ['TCP', 'var(--teal)']
-                : port === '443' ? ['HTTPS', 'var(--green)'] : ['HTTP', 'var(--blue)'];
+                : port === '443' ? ['HTTPS', 'var(--green)'] : ['HTTP', 'var(--accent)'];
     const glyphs = [];
     if (ep.http3) glyphs.push(['ph-lightning', 'd-mw', t('HTTP/3 enabled')]);
     if (redir) glyphs.push(['ph-arrow-u-up-right', 'd-off', t('redirects to {redir}', { redir })]);
@@ -1332,7 +1332,7 @@ function _scResolverRow(name, res) {
     const isDns  = !!acme.dnsChallenge;
     const isHttp = !!acme.httpChallenge;
     const tag    = isDns ? 'DNS' : isHttp ? 'HTTP' : 'TLS';
-    const color  = isDns ? 'var(--teal)' : isHttp ? 'var(--green)' : 'var(--blue)';
+    const color  = isDns ? 'var(--teal)' : isHttp ? 'var(--green)' : 'var(--accent)';
     const glyphs = [];
     if (acme.email) glyphs.push(['ph-envelope-simple', 'd-off', acme.email]);
     if (isDns && acme.dnsChallenge.provider) glyphs.push(['ph-cloud', 'd-blue', acme.dnsChallenge.provider]);
@@ -1521,7 +1521,7 @@ function _renderStaticPluginNotice() {
     const el = document.getElementById('staticPluginNotice');
     if (!el) return;
     el.innerHTML = _scNotice(t('plugins'), th('Installing plugins'),
-        `${th('These rows are what {traefik_yml} declares. The Plugins tab installs and removes them for you, and writes the middleware that uses them.', { traefik_yml: tmHtml(`<code class="font-mono" style="background:var(--input-bg);padding:1px 4px;border-radius:3px">traefik.yml</code>`) })} <button type="button" onclick="closeSettingsModal();switchTab('plugins')" style="color:var(--blue);background:none;border:none;cursor:pointer;padding:0;font:inherit;text-decoration:underline">${th('Open the Plugins tab')}</button>`);
+        `${th('These rows are what {traefik_yml} declares. The Plugins tab installs and removes them for you, and writes the middleware that uses them.', { traefik_yml: tmHtml(`<code class="font-mono" style="background:var(--input-bg);padding:1px 4px;border-radius:3px">traefik.yml</code>`) })} <button type="button" onclick="closeSettingsModal();switchTab('plugins')" style="color:var(--accent);background:none;border:none;cursor:pointer;padding:0;font:inherit;text-decoration:underline">${th('Open the Plugins tab')}</button>`);
 }
 
 function _scSetState(key, txt) {
@@ -2102,7 +2102,7 @@ function _scHeadActions() {
 }
 
 const SC_SECTIONS = [
-    ['entrypoints',   tc('title', 'Entrypoints'),           'ph-door-open',   'var(--blue)',   'staticEpCount',       tc('button', 'Add entrypoint')],
+    ['entrypoints',   tc('title', 'Entrypoints'),           'ph-door-open',   'var(--accent)',   'staticEpCount',       tc('button', 'Add entrypoint')],
     ['resolvers',     t('Certificate resolvers'),           'ph-certificate', 'var(--green)',  'staticResolverCount', tc('button', 'Add resolver')],
     ['providers',     tc('title', 'Providers'),             'ph-cloud',       'var(--teal)',   'staticProviderCount', tc('button', 'Add provider')],
     ['api',           t('API and dashboard'),               'ph-gauge',       'var(--orange)', null,                  null],
@@ -2188,8 +2188,8 @@ function _buildStaticClassicHTML() {
         <button id="staticTabArrowL" onclick="_scrollStaticTabs(-1)" style="display:none;flex-shrink:0;background:none;border:none;cursor:pointer;padding:4px 3px 6px;color:var(--muted)" title="${th('Scroll left')}"><i class="ph-bold ph-caret-left text-sm"></i></button>
         <div id="staticTabBar" style="display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex:1;" onscroll="_updateStaticTabArrows()">
             <button onclick="switchStaticSection('entrypoints')" id="ssnBtn-entrypoints" class="auth-sub-tab active">
-                <i class="ph-bold ph-plugs" style="color:var(--blue)"></i>
-                ${th('Entrypoints {staticEpCount}', { staticEpCount: tmHtml(`<span id="staticEpCount" style="display:inline-flex;align-items:center;min-width:14px;height:16px;padding:0 2px;font-size:10.5px;font-weight:700;color:var(--blue)">0</span>`) })}
+                <i class="ph-bold ph-plugs" style="color:var(--accent)"></i>
+                ${th('Entrypoints {staticEpCount}', { staticEpCount: tmHtml(`<span id="staticEpCount" style="display:inline-flex;align-items:center;min-width:14px;height:16px;padding:0 2px;font-size:10.5px;font-weight:700;color:var(--accent)">0</span>`) })}
             </button>
             <button onclick="switchStaticSection('resolvers')" id="ssnBtn-resolvers" class="auth-sub-tab">
                 <i class="ph-bold ph-seal-check" style="color:var(--green)"></i>
@@ -2244,7 +2244,7 @@ function _buildStaticClassicHTML() {
             </div>
             <div>
                 <div class="flex items-center gap-2">
-                    <input type="checkbox" id="sfEpHttp3" class="rounded" style="accent-color:var(--blue)" onchange="document.getElementById('sfEpHttp3PortRow').style.display = this.checked ? '' : 'none'">
+                    <input type="checkbox" id="sfEpHttp3" class="rounded" style="accent-color:var(--accent)" onchange="document.getElementById('sfEpHttp3PortRow').style.display = this.checked ? '' : 'none'">
                     <span class="text-xs" style="color:var(--text)">${th('Enable HTTP/3 (QUIC)')}</span>
                 </div>
                 <p class="text-xs mt-1" style="color:var(--muted)">${th('HTTP/3 also uses UDP on this port. Publish it too, for example {udp_port} in Docker, and allow it through any firewall. Only routers with TLS can use HTTP/3.', { udp_port: tmHtml(`<code class="font-mono">443:443/udp</code>`) })}</p>
@@ -2261,7 +2261,7 @@ function _buildStaticClassicHTML() {
                     <option id="sfEpHdrDelete" value="delete">${th('Delete - strip aliased headers')}</option>
                     <option id="sfEpHdrReject" value="reject">${th('Reject - 400 on aliased headers')}</option>
                 </select>
-                <p id="sfEpHdrHint" class="text-xs mt-1" style="color:var(--muted)">${th('Stops aliased header names (e.g. {x_auth_user}, {x_auth_user2}) from bypassing forwardAuth. {delete} recommended. {learn_more}', { x_auth_user: tmHtml(`<code class="font-mono">X_Auth_User</code>`), x_auth_user2: tmHtml(`<code class="font-mono">X.Auth.User</code>`), delete: tmHtml(`<code class="font-mono">Delete</code>`), learn_more: tmHtml(`<a href="https://traefik-manager.xyzlab.dev/hardening.html" target="_blank" style="color:var(--blue)">${th('Learn more')}</a>`) })}</p>
+                <p id="sfEpHdrHint" class="text-xs mt-1" style="color:var(--muted)">${th('Stops aliased header names (e.g. {x_auth_user}, {x_auth_user2}) from bypassing forwardAuth. {delete} recommended. {learn_more}', { x_auth_user: tmHtml(`<code class="font-mono">X_Auth_User</code>`), x_auth_user2: tmHtml(`<code class="font-mono">X.Auth.User</code>`), delete: tmHtml(`<code class="font-mono">Delete</code>`), learn_more: tmHtml(`<a href="https://traefik-manager.xyzlab.dev/hardening.html" target="_blank" style="color:var(--accent)">${th('Learn more')}</a>`) })}</p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -2291,7 +2291,7 @@ function _buildStaticClassicHTML() {
                 <p class="text-xs mt-1" style="color:var(--muted)">${th('Prepended to every router on this entrypoint, comma separated, provider suffix included.')}</p>
             </div>
             <div class="flex items-center gap-2">
-                <input type="checkbox" id="sfEpTlsEnabled" class="rounded" style="accent-color:var(--blue)" onchange="document.getElementById('sfEpTlsRow').style.display = this.checked ? '' : 'none'">
+                <input type="checkbox" id="sfEpTlsEnabled" class="rounded" style="accent-color:var(--accent)" onchange="document.getElementById('sfEpTlsRow').style.display = this.checked ? '' : 'none'">
                 <span class="text-xs" style="color:var(--text)">${th('TLS on every router')}</span>
                 <span class="text-xs" style="color:var(--muted)">- ${th('adds {http_tls} so routers here get TLS by default', { http_tls: tmHtml(`<code class="font-mono">http.tls</code>`) })}</span>
             </div>
@@ -2306,7 +2306,7 @@ function _buildStaticClassicHTML() {
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <input type="checkbox" id="sfEpAsDefault" class="rounded" style="accent-color:var(--blue)">
+                <input type="checkbox" id="sfEpAsDefault" class="rounded" style="accent-color:var(--accent)">
                 <span class="text-xs" style="color:var(--text)">${th('Default entrypoint')}</span>
                 <span class="text-xs" style="color:var(--muted)">- ${th('used by routers that list no entrypoints')}</span>
             </div>
@@ -2393,14 +2393,14 @@ function _buildStaticClassicHTML() {
                     <label class="text-xs block mb-1" style="color:var(--muted)">${th('Propagation delay {optional}', { optional: tmHtml(`<span style="font-weight:400">${th('(optional)')}</span>`) })}</label>
                     <input id="sfResDnsDelay" type="text" class="input-field text-sm" placeholder="${th('e.g. 30s')}">
                     <div class="flex items-center gap-2 mt-2">
-                        <input type="checkbox" id="sfResDnsNoCheck" class="rounded" style="accent-color:var(--blue)">
+                        <input type="checkbox" id="sfResDnsNoCheck" class="rounded" style="accent-color:var(--accent)">
                         <span class="text-xs" style="color:var(--text)">${th('Disable propagation checks')}</span>
                     </div>
                 </div>
             </div>
             <div id="sfResReuse38" style="display:none">
                 <div class="flex items-center gap-2">
-                    <input type="checkbox" id="sfResReuseKey" class="rounded" style="accent-color:var(--blue)" checked disabled>
+                    <input type="checkbox" id="sfResReuseKey" class="rounded" style="accent-color:var(--accent)" checked disabled>
                     <span class="text-xs" style="color:var(--text)">${th('Reuse the private key on renewal')}</span>
                 </div>
                 <p class="text-xs mt-1" style="color:var(--muted)">${th('Traefik 3.8+. On by default. Turn it off to get a new key with every renewal.')}</p>
@@ -2507,7 +2507,7 @@ function _buildStaticClassicHTML() {
                     <input id="sfLogMaxAge" type="text" class="input-field text-sm" placeholder="${th('max age (days)')}">
                 </div>
                 <div class="flex items-center gap-2 mt-2">
-                    <input type="checkbox" id="sfLogCompress" class="rounded" style="accent-color:var(--blue)">
+                    <input type="checkbox" id="sfLogCompress" class="rounded" style="accent-color:var(--accent)">
                     <span class="text-xs" style="color:var(--text)">${th('Compress rotated files')}</span>
                 </div>
             </div>
@@ -2552,7 +2552,7 @@ function _buildStaticClassicHTML() {
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
-                    <input type="checkbox" id="sfALRetry" class="rounded" style="accent-color:var(--blue)">
+                    <input type="checkbox" id="sfALRetry" class="rounded" style="accent-color:var(--accent)">
                     <span class="text-xs" style="color:var(--text)">${th('Only log retry attempts')}</span>
                 </div>
             </div>
@@ -2615,7 +2615,7 @@ function _buildStaticClassicHTML() {
     <div id="staticPanel-system" style="display:none">
         <div class="px-4 py-4 space-y-3">
             <div class="tab-toggle-row" onclick="staticToggle('checkNewVersion')">
-                <span class="flex items-center gap-2 text-sm"><i class="ph-bold ph-arrows-clockwise" style="color:var(--blue)"></i> ${th('Check for new Traefik versions')}</span>
+                <span class="flex items-center gap-2 text-sm"><i class="ph-bold ph-arrows-clockwise" style="color:var(--accent)"></i> ${th('Check for new Traefik versions')}</span>
                 <div class="toggle-switch" id="staticT-checkNewVersion"><div class="toggle-knob"></div></div>
             </div>
             <div class="tab-toggle-row" onclick="staticToggle('sendUsage')">
@@ -2696,7 +2696,7 @@ function _buildStaticClassicHTML() {
         <div class="px-4 pb-4 space-y-3" id="staticProviderCards">
             <div class="rounded-lg p-3" id="scProvCard-docker" style="border:1px solid var(--border)">
                 <div class="tab-toggle-row" onclick="onDockerProviderToggle()">
-                    <span class="flex items-center gap-2 text-sm font-medium"><i class="ph-bold ph-cube" style="color:var(--blue)"></i> Docker</span>
+                    <span class="flex items-center gap-2 text-sm font-medium"><i class="ph-bold ph-cube" style="color:var(--accent)"></i> Docker</span>
                     <div class="toggle-switch" id="staticT-dockerEnabled"><div class="toggle-knob"></div></div>
                 </div>
                 <div id="dockerProviderFields" class="mt-3 space-y-2" style="display:none">
@@ -2773,7 +2773,7 @@ function _buildStaticClassicHTML() {
 function _scNotice(key, title, body) {
     return `<div class="sc-notice rounded-lg" id="scNotice-${_esc(key)}" style="background:rgba(59,130,246,0.07);border:1px solid rgba(59,130,246,0.2)">
         <button type="button" onclick="toggleStaticNote(${_jsArg(key)})" class="w-full px-4 py-2.5 flex items-center gap-2 text-start" style="background:none;border:none;cursor:pointer">
-            <i class="ph-bold ph-info text-sm shrink-0" style="color:var(--blue)"></i>
+            <i class="ph-bold ph-info text-sm shrink-0" style="color:var(--accent)"></i>
             <span class="text-xs font-semibold flex-1" style="color:var(--text)">${title}</span>
             <i class="ph-bold ph-caret-right sc-notice-caret text-xs" style="color:var(--muted)"></i>
         </button>
@@ -2847,7 +2847,7 @@ async function _loadStaticFromDisk() {
                 ? _emptyMountState({
                     icon: 'ph-sliders',
                     title: th('traefik.yml not mounted'),
-                    description: `${th('Mount your Traefik {traefik_yml} read-write to edit entrypoints, certificate resolvers, plugins and providers from here.', { traefik_yml: tmHtml(`<code class="font-mono" style="color:var(--blue)">traefik.yml</code>`) })}`,
+                    description: `${th('Mount your Traefik {traefik_yml} read-write to edit entrypoints, certificate resolvers, plugins and providers from here.', { traefik_yml: tmHtml(`<code class="font-mono" style="color:var(--accent)">traefik.yml</code>`) })}`,
                     steps: [
                         { html: `${th('Add this volume to the {traefik_manager} service in your {docker_compose_yml}:', { traefik_manager: tmHtml(`<code class="font-mono">traefik-manager</code>`), docker_compose_yml: tmHtml(`<code class="font-mono">docker-compose.yml</code>`) })}`,
                           code: '- /path/to/traefik/traefik.yml:/app/traefik.yml' },

@@ -3,7 +3,7 @@
     <div class="detail-panel-form" style="height:100%">
         <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4" style="background:var(--card);border-bottom:1px solid var(--border)">
             <div class="flex items-center gap-3">
-                <i class="ph-bold ph-tree-structure" style="color:var(--blue)"></i>
+                <i class="ph-bold ph-tree-structure" style="color:var(--accent)"></i>
                 <h2 class="font-bold text-sm" style="color:var(--text)" id="svcModalTitle">{{t "Add Service"}}</h2>
             </div>
             <button type="button" onclick="closeServiceModal()" class="btn-icon"><i class="ph-bold ph-x text-base"></i></button>
@@ -38,7 +38,7 @@
             </div>
             <div id="svcStream38" style="display:none">
                 <div class="flex items-center gap-2">
-                    <input type="checkbox" id="svcStreamBody" class="rounded" style="accent-color:var(--blue)" disabled>
+                    <input type="checkbox" id="svcStreamBody" class="rounded" style="accent-color:var(--accent)" disabled>
                     <label for="svcStreamBody" class="text-sm" style="margin:0;color:var(--text)">{{t "Stream the request body to the mirrors"}}</label>
                 </div>
                 <p class="text-xs mt-1" style="color:var(--muted)">{{t "Traefik 3.8+. The body is not held in memory first."}}</p>
@@ -51,7 +51,7 @@
                 <div id="svcHealthAdvBody" class="mt-2 p-3 rounded-lg space-y-3" style="display:none;background:var(--input-bg);border:1px solid var(--border)">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
-                            <input type="checkbox" id="svcHcEnabled" onchange="_svcHcSync()" class="rounded" style="accent-color:var(--blue)">
+                            <input type="checkbox" id="svcHcEnabled" onchange="_svcHcSync()" class="rounded" style="accent-color:var(--accent)">
                             <label for="svcHcEnabled" class="text-sm" style="margin:0;color:var(--text)">{{t "Poll the servers"}}</label>
                         </div>
                         <span class="tm-info-btn" data-tip="{{t "Traefik polls this path on every server and stops sending traffic to the ones that fail. Without it Traefik reports every server as up, so a dead server keeps receiving requests."}}"><i class="ph-bold ph-info"></i></span>
@@ -74,7 +74,7 @@
                         </div>
                         <div class="grid grid-cols-2 gap-3">
                             <div><label>{{tp "setting" "Mode"}}</label><select id="svcHcMode" class="input-field"><option value="">http</option><option value="grpc">grpc</option></select></div>
-                            <div class="flex items-end pb-1"><label class="flex items-center gap-2 text-sm" style="color:var(--text)"><input type="checkbox" id="svcHcFollow" checked class="rounded" style="accent-color:var(--blue)"> {{t "Follow redirects"}}</label></div>
+                            <div class="flex items-end pb-1"><label class="flex items-center gap-2 text-sm" style="color:var(--text)"><input type="checkbox" id="svcHcFollow" checked class="rounded" style="accent-color:var(--accent)"> {{t "Follow redirects"}}</label></div>
                         </div>
                         <div>
                             <div class="flex items-center justify-between mb-1">

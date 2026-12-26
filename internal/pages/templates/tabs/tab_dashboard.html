@@ -55,7 +55,7 @@
 <div class="detail-panel detail-panel-form" id="rmGroupsModal">
     <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4" style="background:var(--card);border-bottom:1px solid var(--border)">
         <div class="flex items-center gap-3">
-            <i class="ph-bold ph-sliders-horizontal" style="color:var(--blue)"></i>
+            <i class="ph-bold ph-sliders-horizontal" style="color:var(--accent)"></i>
             <h2 class="font-bold text-sm" style="color:var(--text)">{{t "Dashboard settings"}}</h2>
         </div>
         <button type="button" onclick="rmCloseGroupsModal()" class="btn-icon"><i class="ph-bold ph-x text-base"></i></button>
@@ -98,7 +98,7 @@
 <div class="detail-panel detail-panel-form" id="rmEditModal">
     <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4" style="background:var(--card);border-bottom:1px solid var(--border)">
         <div class="flex items-center gap-3">
-            <i class="ph-bold ph-pencil-simple" style="color:var(--blue)"></i>
+            <i class="ph-bold ph-pencil-simple" style="color:var(--accent)"></i>
             <h2 class="font-bold text-sm" style="color:var(--text)" id="rmEditModalTitle">{{t "Card settings"}}</h2>
         </div>
         <div class="flex items-center gap-2">
@@ -141,11 +141,11 @@
                 <p class="text-xs mt-1" style="color:var(--muted)">{{t "Useful when the route has a wildcard host, or the app lives on a different port."}}</p>
             </div>
             <div class="flex items-center gap-2">
-                <input type="checkbox" id="rmEditLinkDisabled" class="rounded" style="accent-color:var(--blue)">
+                <input type="checkbox" id="rmEditLinkDisabled" class="rounded" style="accent-color:var(--accent)">
                 <span class="text-xs" style="color:var(--text)">{{t "Do not make this card clickable"}}</span>
             </div>
             <div class="flex items-center gap-2">
-                <input type="checkbox" id="rmEditHidden" class="rounded" style="accent-color:var(--blue)">
+                <input type="checkbox" id="rmEditHidden" class="rounded" style="accent-color:var(--accent)">
                 <span class="text-xs" style="color:var(--text)">{{t "Hide from the dashboard"}}</span>
                 <span class="text-xs" style="color:var(--muted)">- {{t "restore it under Dashboard settings"}}</span>
             </div>

@@ -997,7 +997,7 @@ function rmDrawPopupCurves(routes) {
         svg.appendChild(p);
     };
 
-    const popProtoColor = proto => proto === 'tcp' ? 'var(--green)' : proto === 'udp' ? 'rgba(226,192,65,1)' : 'var(--blue)';
+    const popProtoColor = proto => proto === 'tcp' ? 'var(--green)' : proto === 'udp' ? 'rgba(226,192,65,1)' : 'var(--accent)';
 
     allPopupRoutes.forEach(r => {
         const active = !hl || routes.some(ar => ar.id === r.id);

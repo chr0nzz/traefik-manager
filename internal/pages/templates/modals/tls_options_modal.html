@@ -2,7 +2,7 @@
 <div class="detail-panel detail-panel-form" id="tlsOptionsModal">
     <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4" style="background:var(--card);border-bottom:1px solid var(--border)">
         <div class="flex items-center gap-3">
-            <i class="ph-bold ph-lock-key" style="color:var(--blue)"></i>
+            <i class="ph-bold ph-lock-key" style="color:var(--accent)"></i>
             <h2 class="font-bold text-sm" style="color:var(--text)" id="tlsOptionsModalTitle">{{t "Add TLS Profile"}}</h2>
         </div>
         <button type="button" onclick="closeTlsOptionModal()" class="btn-icon"><i class="ph-bold ph-x text-base"></i></button>
@@ -60,7 +60,7 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <input type="checkbox" id="tlsOptSniStrict" class="rounded" style="accent-color:var(--blue)">
+                <input type="checkbox" id="tlsOptSniStrict" class="rounded" style="accent-color:var(--accent)">
                 <span class="text-sm" style="color:var(--text)">{{t "SNI Strict"}}</span>
             </div>
             <p class="text-xs -mt-2" style="color:var(--muted)">{{t "Reject connections with no or mismatched SNI. Requires non-wildcard certificates."}}</p>

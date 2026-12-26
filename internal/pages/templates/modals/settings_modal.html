@@ -6,7 +6,7 @@
                 <button id="settingsMobileBack" onclick="settingsMobileBack()" style="display:none;background:none;border:none;cursor:pointer;padding:4px;color:var(--muted);align-items:center;margin-inline-end:2px" class="flex items-center">
                     <i class="ph-bold ph-caret-left" style="font-size:16px"></i>
                 </button>
-                <i class="ph-fill ph-gear" style="color:var(--blue);font-size:18px;" id="settingsGearIcon"></i>
+                <i class="ph-fill ph-gear" style="color:var(--accent);font-size:18px;" id="settingsGearIcon"></i>
                 <h3 class="font-bold text-sm" style="color:var(--text)" id="settingsModalTitle">{{tp "heading" "Settings"}}</h3>
             </div>
             <div class="flex items-center gap-2">
@@ -257,7 +257,7 @@
                         <div class="sc-lede-t">{{tp "heading" "Connection"}}<span class="tm-info-btn" data-tip="{{t "How Traefik Manager reaches your Traefik instance, and the defaults it offers when you build a route. The API URL is the only value here it cannot work without. Domains and certificate resolvers only seed the route form; they do not change your Traefik configuration."}}"><i class="ph-bold ph-info"></i></span></div>
                     </div>
                     <div style="margin-bottom:12px;">
-                        <div class="sc-sec-head"><i class="ph-bold ph-signpost sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{t "Routing defaults"}}</span><span class="sc-sec-rule"></span></div>
+                        <div class="sc-sec-head"><i class="ph-bold ph-signpost sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{t "Routing defaults"}}</span><span class="sc-sec-rule"></span></div>
                         <div class="sc-panel">
                             <div class="sc-fld">
                                 <div class="sc-set-n">{{tp "setting" "Domains"}}<span class="tm-info-btn" data-tip="{{t "Convenience list used to build Host() rules in the route form - it does not affect your Traefik configuration, TLS, or routing. Domains found in existing routes are added to the route form automatically, so this list is optional seeding."}}"><i class="ph-bold ph-info"></i></span></div>
@@ -271,7 +271,7 @@
                         </div>
                     </div>
                     <div style="margin-bottom:12px;">
-                        <div class="sc-sec-head"><i class="ph-bold ph-plugs-connected sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">Traefik API</span><span class="sc-sec-rule"></span></div>
+                        <div class="sc-sec-head"><i class="ph-bold ph-plugs-connected sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">Traefik API</span><span class="sc-sec-rule"></span></div>
                         <div class="sc-panel">
                             <div class="sc-fld">
                                 <div class="sc-set-n">Traefik API URL</div>
@@ -313,7 +313,7 @@
                         </div>
                     </div>
                     <div style="margin-bottom:12px;">
-                        <div class="sc-sec-head"><i class="ph-bold ph-house-line sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{t "Self route"}}</span><span class="sc-sec-rule"></span></div>
+                        <div class="sc-sec-head"><i class="ph-bold ph-house-line sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{t "Self route"}}</span><span class="sc-sec-rule"></span></div>
                         <div class="sc-panel">
                             <div class="sc-fld">
                                 <div class="sc-set-n">Traefik Manager URL</div>
@@ -350,7 +350,7 @@
                         <div class="sc-lede-t">{{t "Route Monitoring"}}<span class="tm-info-btn" data-tip="{{t "Traefik discovers routes from providers other than your dynamic config file - Docker labels, a Kubernetes CRD, a KV store. Turn on a provider to get a read-only tab listing what it contributes. Traefik Manager can show those routes but cannot edit them, because they are defined where the provider lives."}}"><i class="ph-bold ph-info"></i></span></div>
                     </div>
                     <div>
-                        <div class="sc-sec-head"><i class="ph-bold ph-cloud sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{t "Provider tabs"}}</span><span class="tm-info-btn" data-tip="{{t "Provider tabs pulled live from the Traefik API - no file mounts needed."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span></div>
+                        <div class="sc-sec-head"><i class="ph-bold ph-cloud sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{t "Provider tabs"}}</span><span class="tm-info-btn" data-tip="{{t "Provider tabs pulled live from the Traefik API - no file mounts needed."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span></div>
                         <div class="grid grid-cols-2 gap-2">
                             <label class="tab-toggle-row" onclick="toggleTabVisibility('docker')">
                                 <span class="flex items-center gap-2 text-sm"><i class="ph-bold ph-cube" style="color:var(--muted)"></i> Docker</span>
@@ -431,7 +431,7 @@
 
                         <div id="system-sub-tabs" class="auth-sub-panel sig-root sc-root" style="display:flex;">
                             <div>
-                                <div class="sc-sec-head"><i class="ph-bold ph-monitor sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{t "System Monitoring"}}</span><span class="tm-info-btn" data-tip="{{t "These tabs require a file mount in your compose file - each tab shows the exact volume line to add if not yet mounted."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span></div>
+                                <div class="sc-sec-head"><i class="ph-bold ph-monitor sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{t "System Monitoring"}}</span><span class="tm-info-btn" data-tip="{{t "These tabs require a file mount in your compose file - each tab shows the exact volume line to add if not yet mounted."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span></div>
                                 <div class="grid grid-cols-2 gap-2">
                                     <label class="tab-toggle-row" onclick="toggleTabVisibility('certs')">
                                         <span class="flex items-center gap-2 text-sm"><i class="ph-bold ph-shield-check" style="color:var(--muted)"></i> {{tp "setting" "Certs"}}</span>
@@ -448,7 +448,7 @@
                                 </div>
                             </div>
                             <div>
-                                <div class="sc-sec-head"><i class="ph-bold ph-shield-slash sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{t "Intrusion Detection"}}</span><span class="tm-info-btn" data-tip="{{t "Requires API credentials, not a file mount. Configure the LAPI URL and key in the CrowdSec tab."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span></div>
+                                <div class="sc-sec-head"><i class="ph-bold ph-shield-slash sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{t "Intrusion Detection"}}</span><span class="tm-info-btn" data-tip="{{t "Requires API credentials, not a file mount. Configure the LAPI URL and key in the CrowdSec tab."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span></div>
                                 <div class="grid grid-cols-2 gap-2">
                                     <label class="tab-toggle-row" onclick="toggleTabVisibility('crowdsec')">
                                         <span class="flex items-center gap-2 text-sm"><i class="ph-bold ph-shield-slash" style="color:var(--muted)"></i> CrowdSec</span>
@@ -459,11 +459,11 @@
                         </div>
 
                         <div id="system-sub-paths" class="auth-sub-panel sig-root sc-root" style="display:none;">
-                            <div class="text-xs px-3 py-2 rounded-md" style="background:rgba(58,130,246,0.08);border:1px solid rgba(58,130,246,0.2);color:var(--blue)">
+                            <div class="text-xs px-3 py-2 rounded-md" style="background:rgba(58,130,246,0.08);border:1px solid rgba(58,130,246,0.2);color:var(--accent)">
                                 <i class="ph-bold ph-info me-1"></i>{{t "These paths refer to files %(inside_this_container)s. Mount the file into Traefik Manager in your %(docker_compose_yml)s first, then set the path here." "inside_this_container" (tag "strong" (t "inside this container")) "docker_compose_yml" (tag "code" "docker-compose.yml" "class_" "font-mono")}}
                             </div>
                             <div>
-                                <div class="sc-sec-head"><i class="ph-bold ph-folder-open sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{t "File Paths"}}</span><span class="sc-sec-rule"></span></div>
+                                <div class="sc-sec-head"><i class="ph-bold ph-folder-open sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{t "File Paths"}}</span><span class="sc-sec-rule"></span></div>
                                 <div class="sc-panel">
                                     <div class="sc-fld">
                                         <div class="sc-set-n">{{t "acme.json Path"}}</div>
@@ -489,7 +489,7 @@
 
                         <div id="system-sub-crowdsec" class="auth-sub-panel sig-root sc-root" style="display:none;">
                             <div>
-                                <div class="sc-sec-head"><i class="ph-bold ph-plugs-connected sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{t "LAPI Connection"}}</span><span class="sc-sec-rule"></span></div>
+                                <div class="sc-sec-head"><i class="ph-bold ph-plugs-connected sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{t "LAPI Connection"}}</span><span class="sc-sec-rule"></span></div>
                                 <div class="sc-panel">
                                     <div class="sc-fld">
                                         <div class="sc-set-n">LAPI URL</div>
@@ -510,7 +510,7 @@
                                 </div>
                             </div>
                             <div>
-                                <div class="sc-sec-head"><i class="ph-bold ph-identification-card sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{t "Machine Credentials"}}</span><span class="tm-info-btn" data-tip="{{t "Leave blank to use the CROWDSEC_MACHINE_ID / CROWDSEC_MACHINE_PASSWORD env vars."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span></div>
+                                <div class="sc-sec-head"><i class="ph-bold ph-identification-card sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{t "Machine Credentials"}}</span><span class="tm-info-btn" data-tip="{{t "Leave blank to use the CROWDSEC_MACHINE_ID / CROWDSEC_MACHINE_PASSWORD env vars."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span></div>
                                 <div class="sc-panel">
                                     <div class="sc-fld">
                                         <div class="sc-set-n">{{t "Machine ID"}}</div>
@@ -526,7 +526,7 @@
                                 </div>
                             </div>
                             <div>
-                                <div class="sc-sec-head"><i class="ph-bold ph-certificate sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{t "Client Certificate mTLS"}}</span><span class="tm-info-btn" data-tip="{{t "Leave blank to use the CROWDSEC_CLIENT_CERT / CROWDSEC_CLIENT_KEY / CROWDSEC_CA_CERT env vars."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span></div>
+                                <div class="sc-sec-head"><i class="ph-bold ph-certificate sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{t "Client Certificate mTLS"}}</span><span class="tm-info-btn" data-tip="{{t "Leave blank to use the CROWDSEC_CLIENT_CERT / CROWDSEC_CLIENT_KEY / CROWDSEC_CA_CERT env vars."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span></div>
                                 <div class="sc-panel">
                                     <div class="sc-fld">
                                         <div class="sc-set-n">{{t "Client Certificate"}}</div>
@@ -566,7 +566,7 @@
 
                         <div id="system-sub-logs" class="auth-sub-panel sig-root sc-root" style="display:none;">
                             <div>
-                                <div class="sc-sec-head"><i class="ph-bold ph-rows sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{t "Line counts"}}</span><span class="tm-info-btn" data-tip="{{t "The four buttons on the Logs tab. Agents before 1.16.1 return at most 1000 lines."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span></div>
+                                <div class="sc-sec-head"><i class="ph-bold ph-rows sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{t "Line counts"}}</span><span class="tm-info-btn" data-tip="{{t "The four buttons on the Logs tab. Agents before 1.16.1 return at most 1000 lines."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span></div>
                                 <div class="sc-panel">
                                     <div class="sc-fld">
                                         <div class="sc-set-n">{{t "Lines per button"}}</div>
@@ -648,7 +648,7 @@
                         <div id="auth-sub-password" class="auth-sub-panel sig-root sc-root" style="display:flex;">
                             <div id="authSection">
                                 <div style="margin-bottom:14px;">
-                                    <div class="sc-sec-head"><i class="ph-bold ph-lock-simple sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{tp "heading" "Password"}}</span><span class="sc-sec-rule"></span></div>
+                                    <div class="sc-sec-head"><i class="ph-bold ph-lock-simple sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{tp "heading" "Password"}}</span><span class="sc-sec-rule"></span></div>
                                     <div class="sc-panel">
                                         <div class="sc-set">
                                             <div class="sc-set-l">
@@ -695,7 +695,7 @@
                                 </div>
 
                                 <div id="otpSection">
-                                    <div class="sc-sec-head"><i class="ph-bold ph-shield-check sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{tp "heading" "Two-factor"}}</span><span class="sc-sec-rule"></span></div>
+                                    <div class="sc-sec-head"><i class="ph-bold ph-shield-check sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{tp "heading" "Two-factor"}}</span><span class="sc-sec-rule"></span></div>
                                     <div class="sc-panel">
                                         <div class="sc-set">
                                             <div class="sc-set-l">
@@ -710,7 +710,7 @@
                                         </div>
                                     </div>
                                     <div id="otpSetupFlow" class="hidden" style="display:none;flex-direction:column;gap:10px;margin-top:8px;">
-                                        <div class="text-xs px-3 py-2 rounded-md" style="background:rgba(58,130,246,0.08);border:1px solid rgba(58,130,246,0.2);color:var(--blue)">
+                                        <div class="text-xs px-3 py-2 rounded-md" style="background:rgba(58,130,246,0.08);border:1px solid rgba(58,130,246,0.2);color:var(--accent)">
                                             <i class="ph-bold ph-info me-1"></i>{{t "Scan the QR code with Google Authenticator or any TOTP app, then enter the 6-digit code to confirm."}}
                                         </div>
                                         <div id="otpQrCanvas" class="flex justify-center py-3"></div>
@@ -734,7 +734,7 @@
                         <div id="auth-sub-apikeys" class="auth-sub-panel sig-root sc-root" style="display:none;">
                             <div>
                                 <div class="sc-sec-head">
-                                    <i class="ph-bold ph-key sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{t "API Keys"}}</span><span class="tm-info-btn" data-tip="{{t "Per-device keys used by the mobile app via X-Api-Key header. Up to 10 keys."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span>
+                                    <i class="ph-bold ph-key sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{t "API Keys"}}</span><span class="tm-info-btn" data-tip="{{t "Per-device keys used by the mobile app via X-Api-Key header. Up to 10 keys."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span>
                                     <div class="flex gap-1 p-1 rounded-lg" style="background:var(--input-bg);border:1px solid var(--border)">
                                         <button onclick="showAddApiKeyForm()" id="btnAddApiKey" class="proto-btn text-xs px-3 py-1.5"><i class="ph-bold ph-plus"></i> {{t "Add Key"}}</button>
                                     </div>
@@ -774,7 +774,7 @@
 
                         <div id="auth-sub-oidc" class="auth-sub-panel sig-root sc-root" style="display:none;">
                             <div>
-                                <div class="sc-sec-head"><i class="ph-bold ph-fingerprint sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">OIDC / SSO</span><span class="sc-sec-rule"></span></div>
+                                <div class="sc-sec-head"><i class="ph-bold ph-fingerprint sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">OIDC / SSO</span><span class="sc-sec-rule"></span></div>
                                 <div class="sc-panel">
                                     <div class="sc-set">
                                         <div class="sc-set-l">
@@ -789,7 +789,7 @@
                             </div>
 
                             <div>
-                                <div class="sc-sec-head"><i class="ph-bold ph-globe sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{tp "heading" "Provider"}}</span><span class="sc-sec-rule"></span></div>
+                                <div class="sc-sec-head"><i class="ph-bold ph-globe sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{tp "heading" "Provider"}}</span><span class="sc-sec-rule"></span></div>
                                 <div class="sc-panel">
                                     <div class="sc-fld">
                                         <div class="sc-set-n">{{t "Provider URL"}}</div>
@@ -819,14 +819,14 @@
                                             <div class="sc-set-n"><label for="oidcAutoLogin" class="cursor-pointer" style="display:inline">{{t "Automatic sign-in"}}</label><span class="tm-info-btn" data-tip="{{t "The login page silently tries OIDC first (prompt=none) and signs you in with zero clicks when your provider already has a session. Falls back to the normal login page otherwise; /login?auto=0 always shows it."}}"><i class="ph-bold ph-info"></i></span></div>
                                         </div>
                                         <div class="sc-set-v">
-                                            <input type="checkbox" id="oidcAutoLogin" class="rounded" style="accent-color:var(--blue)">
+                                            <input type="checkbox" id="oidcAutoLogin" class="rounded" style="accent-color:var(--accent)">
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
                             <div>
-                                <div class="sc-sec-head"><i class="ph-bold ph-password sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{tp "heading" "Credentials"}}</span><span class="sc-sec-rule"></span></div>
+                                <div class="sc-sec-head"><i class="ph-bold ph-password sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{tp "heading" "Credentials"}}</span><span class="sc-sec-rule"></span></div>
                                 <div class="sc-panel">
                                     <div class="sc-fld">
                                         <div class="sc-set-n">{{t "Client ID"}}</div>
@@ -842,7 +842,7 @@
                             </div>
 
                             <div>
-                                <div class="sc-sec-head"><i class="ph-bold ph-users-three sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{t "Access Control"}}</span><span class="sc-sec-rule"></span></div>
+                                <div class="sc-sec-head"><i class="ph-bold ph-users-three sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{t "Access Control"}}</span><span class="sc-sec-rule"></span></div>
                                 <div class="sc-panel">
                                     <div class="sc-fld">
                                         <div class="sc-set-n">{{t "Allowed Emails"}}</div>
@@ -904,12 +904,12 @@
                             <button class="auth-sub-tab" id="backup-tab-git" onclick="switchBackupTab('git', this)">
                                 <i class="ph-bold ph-git-branch"></i> {{tp "button" "Git"}}
                             </button>
-                            <span id="backupRemoteChip" style="display:none;margin-inline-start:auto;margin-bottom:6px;font:600 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.04em;padding:3px 7px;border-radius:5px;background:color-mix(in srgb, var(--blue) 10%, transparent);border:1px solid color-mix(in srgb, var(--blue) 28%, transparent);color:var(--blue)"></span>
+                            <span id="backupRemoteChip" style="display:none;margin-inline-start:auto;margin-bottom:6px;font:600 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.04em;padding:3px 7px;border-radius:5px;background:color-mix(in srgb, var(--accent) 10%, transparent);border:1px solid color-mix(in srgb, var(--accent) 28%, transparent);color:var(--accent)"></span>
                         </div>
                         <div id="backup-sub-routes" class="auth-sub-panel sig-root sc-root" style="display:flex;flex-direction:column;gap:0;">
                             <div style="flex-shrink:0;">
                                 <div class="sc-sec-head">
-                                    <i class="ph-bold ph-path sc-sec-icon" style="color:var(--blue)"></i>
+                                    <i class="ph-bold ph-path sc-sec-icon" style="color:var(--accent)"></i>
                                     <span class="sc-sec-label">{{t "Dynamic config backups"}}</span>
                                     <span class="sc-sec-rule"></span>
                                     <div class="flex gap-1 p-1 rounded-lg" style="background:var(--input-bg);border:1px solid var(--border)">
@@ -934,7 +934,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div id="backupRetentionEnvNote" class="text-xs" style="display:none;color:var(--muted)"><i class="ph-bold ph-info" style="color:var(--blue)"></i> {{t "Backup retention on this agent is set via the %(backup_keep_count)s environment variable." "backup_keep_count" (tag "code" "BACKUP_KEEP_COUNT")}}</div>
+                                <div id="backupRetentionEnvNote" class="text-xs" style="display:none;color:var(--muted)"><i class="ph-bold ph-info" style="color:var(--accent)"></i> {{t "Backup retention on this agent is set via the %(backup_keep_count)s environment variable." "backup_keep_count" (tag "code" "BACKUP_KEEP_COUNT")}}</div>
                             </div>
                             <div id="sm-backups-list" style="flex:1;overflow-y:auto;min-height:0;margin-top:10px;">
                                 <div class="sc-empty">{{t "Loading backups…"}}</div>
@@ -989,7 +989,7 @@
                             <div style="flex-shrink:0;">
                                 <div style="margin-bottom:12px;">
                                     <div class="sc-sec-head">
-                                        <i class="ph-bold ph-cloud-arrow-up sc-sec-icon" style="color:var(--blue)"></i>
+                                        <i class="ph-bold ph-cloud-arrow-up sc-sec-icon" style="color:var(--accent)"></i>
                                         <span class="sc-sec-label">{{tp "heading" "Push"}}</span>
                                         <span class="sc-sec-rule"></span>
                                         <div class="flex gap-1 p-1 rounded-lg" style="background:var(--input-bg);border:1px solid var(--border)">
@@ -1004,7 +1004,7 @@
                                         </div>
                                     </div>
                                     <div id="gitStatusLine" class="text-xs" style="display:none;color:var(--muted)"></div>
-                                    <div id="gitEnvNote" class="text-xs mt-1.5" style="display:none;color:var(--muted)"><i class="ph-bold ph-info" style="color:var(--blue)"></i> {{t "This agent can also push independently using its own %(git_backup)s environment variables." "git_backup" (tag "code" "GIT_BACKUP_*")}}</div>
+                                    <div id="gitEnvNote" class="text-xs mt-1.5" style="display:none;color:var(--muted)"><i class="ph-bold ph-info" style="color:var(--accent)"></i> {{t "This agent can also push independently using its own %(git_backup)s environment variables." "git_backup" (tag "code" "GIT_BACKUP_*")}}</div>
                                 </div>
                                 <div id="gitHostAgentForm" style="display:none;flex-direction:column;gap:10px;margin-bottom:14px;">
                                     <div>
@@ -1145,7 +1145,7 @@
 
                         <div id="ui-sub-general" class="auth-sub-panel sig-root sc-root" style="display:flex;">
                         <div style="margin-bottom:12px;">
-                            <div class="sc-sec-head"><i class="ph-bold ph-paint-brush sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{tp "heading" "Appearance"}}</span><span class="sc-sec-rule"></span></div>
+                            <div class="sc-sec-head"><i class="ph-bold ph-paint-brush sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{tp "heading" "Appearance"}}</span><span class="sc-sec-rule"></span></div>
                             <div class="sc-panel">
                                                             <div class="sc-set">
                                     <div class="sc-set-l">
@@ -1170,7 +1170,7 @@
                             </div>
                         </div>
                         <div style="margin-bottom:12px;" id="languageSection">
-                            <div class="sc-sec-head"><i class="ph-bold ph-translate sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{t "Language"}}</span><span class="tm-info-btn" data-tip="{{t "Saved in manager.yml, so the choice follows you to every browser. Follow system uses the language your browser asks for, and English when Traefik Manager does not have it. Also set by the language button in the nav bar."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span></div>
+                            <div class="sc-sec-head"><i class="ph-bold ph-translate sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{t "Language"}}</span><span class="tm-info-btn" data-tip="{{t "Saved in manager.yml, so the choice follows you to every browser. Follow system uses the language your browser asks for, and English when Traefik Manager does not have it. Also set by the language button in the nav bar."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span></div>
                             {{$current_lang := language $.LanguageOptions $.LanguageSetting}}
                             <div class="lang-select" id="langSelectWrap">
                                 <button type="button" id="langSelectBtn" class="input-field lang-select-btn" onclick="toggleSettingsLangMenu()" aria-haspopup="listbox" aria-expanded="false">
@@ -1183,21 +1183,21 @@
                                         <div class="sc-set-l">
                                             <div class="sc-set-n"><i class="ph-bold ph-desktop" style="width:20px;display:inline-block;color:var(--muted)"></i>{{t "Follow system"}}</div>
                                         </div>
-                                        <div class="sc-set-v">{{if not $.LanguageSetting}}<i class="ph-bold ph-check" style="color:var(--blue)"></i>{{end}}</div>
+                                        <div class="sc-set-v">{{if not $.LanguageSetting}}<i class="ph-bold ph-check" style="color:var(--accent)"></i>{{end}}</div>
                                     </div>
                                     {{range $lang := $.LanguageOptions}}
                                     <div class="sc-set lang-row{{if eq $.LanguageSetting $lang.Tag}} active{{end}}" data-lang="{{$lang.Tag}}" onclick="setLanguage(this.dataset.lang)" style="cursor:pointer">
                                         <div class="sc-set-l">
                                             <div class="sc-set-n" lang="{{$lang.Tag}}">{{if $lang.Region}}<span class="tm-flag tm-lang-flag" translate="no" aria-hidden="true" style="width:28px;display:inline-block">{{flag $lang.Region}}</span>{{else}}<i class="ph-bold ph-globe" style="width:28px;display:inline-block;color:var(--muted)"></i>{{end}}{{$lang.Name}}</div>
                                         </div>
-                                        <div class="sc-set-v">{{if eq $.LanguageSetting $lang.Tag}}<i class="ph-bold ph-check" style="color:var(--blue)"></i>{{end}}</div>
+                                        <div class="sc-set-v">{{if eq $.LanguageSetting $lang.Tag}}<i class="ph-bold ph-check" style="color:var(--accent)"></i>{{end}}</div>
                                     </div>
                                     {{end}}
                                 </div>
                             </div>
                         </div>
                         <div style="margin-bottom:12px;" id="geoipSection">
-                            <div class="sc-sec-head"><i class="ph-bold ph-globe-hemisphere-west sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{tp "heading" "Geolocation"}}</span><span class="tm-info-btn" data-tip="{{t "Set GEOIP_DB_PATH to use your own MaxMind or DB-IP .mmdb file instead of the bundled database, which refreshes monthly."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span><a href="https://db-ip.com" target="_blank" rel="noopener" class="sc-sec-attrib">{{t "IP Geolocation by DB-IP (CC-BY 4.0)"}}</a></div>
+                            <div class="sc-sec-head"><i class="ph-bold ph-globe-hemisphere-west sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{tp "heading" "Geolocation"}}</span><span class="tm-info-btn" data-tip="{{t "Set GEOIP_DB_PATH to use your own MaxMind or DB-IP .mmdb file instead of the bundled database, which refreshes monthly."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span><a href="https://db-ip.com" target="_blank" rel="noopener" class="sc-sec-attrib">{{t "IP Geolocation by DB-IP (CC-BY 4.0)"}}</a></div>
                             <div class="sc-panel">
                                                             <div class="sc-set">
                                     <div class="sc-set-l">
@@ -1218,7 +1218,7 @@
 
                         <div id="ui-sub-dashboard" class="auth-sub-panel sig-root sc-root" style="display:none;">
                         <div style="margin-bottom:12px;">
-                            <div class="sc-sec-head"><i class="ph-bold ph-squares-four sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{tp "heading" "Dashboard"}}</span><span class="sc-sec-rule"></span></div>
+                            <div class="sc-sec-head"><i class="ph-bold ph-squares-four sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{tp "heading" "Dashboard"}}</span><span class="sc-sec-rule"></span></div>
                             <div class="sc-panel">
                                                             <div class="sc-set">
                                     <div class="sc-set-l">
@@ -1273,7 +1273,7 @@
                             </div>
                         </div>
                         <div style="margin-bottom:12px;">
-                            <div class="sc-sec-head"><i class="ph-bold ph-list-bullets sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{tp "heading" "Routes"}}</span><span class="sc-sec-rule"></span></div>
+                            <div class="sc-sec-head"><i class="ph-bold ph-list-bullets sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{tp "heading" "Routes"}}</span><span class="sc-sec-rule"></span></div>
                             <div class="sc-panel">
                                                             <div class="sc-set">
                                     <div class="sc-set-l">
@@ -1288,7 +1288,7 @@
 
                         <div id="ui-sub-navbar" class="auth-sub-panel sig-root sc-root" style="display:none;">
                         <div style="margin-bottom:12px;">
-                            <div class="sc-sec-head"><i class="ph-bold ph-navigation-arrow sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{tp "heading" "Navbar"}}</span><span class="sc-sec-rule"></span></div>
+                            <div class="sc-sec-head"><i class="ph-bold ph-navigation-arrow sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{tp "heading" "Navbar"}}</span><span class="sc-sec-rule"></span></div>
                             <div class="sc-panel">
                                                             <div class="sc-set">
                                     <div class="sc-set-l">
@@ -1345,7 +1345,7 @@
 
                         <div id="ui-sub-tabs" class="auth-sub-panel sig-root sc-root" style="display:none;">
                         <div style="margin-bottom:12px;">
-                            <div class="sc-sec-head"><i class="ph-bold ph-tabs sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{tp "heading" "Tabs"}}</span><span class="sc-sec-rule"></span></div>
+                            <div class="sc-sec-head"><i class="ph-bold ph-tabs sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{tp "heading" "Tabs"}}</span><span class="sc-sec-rule"></span></div>
                             <div class="sc-panel">
                                                             <div class="sc-set">
                                     <div class="sc-set-l">
@@ -1391,7 +1391,7 @@
                         <div class="sc-lede-t">{{tp "heading" "Notifications"}}<span class="tm-info-btn" data-tip="{{t "Send a message when a route is saved, a backup runs, a certificate nears expiry or an agent goes offline. Add one channel per destination: Discord, Slack, ntfy, Gotify, Pushover, Pushbullet, Telegram, or a generic JSON payload you shape downstream."}}"><i class="ph-bold ph-info"></i></span></div>
                     </div>
                     <div style="margin-bottom:12px;" id="routeCheckSection">
-                        <div class="sc-sec-head"><i class="ph-bold ph-heartbeat sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{t "Route checks"}}</span><span class="tm-info-btn" data-tip="{{t "Every enabled HTTP route on the Host and on each agent is requested from the server on this schedule. Where the service has a Traefik health check that result is used instead. A route counts as down after two failed checks in a row, and an alert goes to the channels below under the Traefik category, once when it goes down and once when it is back."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span></div>
+                        <div class="sc-sec-head"><i class="ph-bold ph-heartbeat sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{t "Route checks"}}</span><span class="tm-info-btn" data-tip="{{t "Every enabled HTTP route on the Host and on each agent is requested from the server on this schedule. Where the service has a Traefik health check that result is used instead. A route counts as down after two failed checks in a row, and an alert goes to the channels below under the Traefik category, once when it goes down and once when it is back."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span></div>
                         <div class="sc-panel">
                             <div class="sc-set">
                                 <div class="sc-set-l">
@@ -1409,7 +1409,7 @@
                         </div>
                     </div>
                     <div id="channelListView" style="display:flex;flex-direction:column;">
-                        <div class="sc-sec-head"><i class="ph-bold ph-bell sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{tp "heading" "Channels"}}</span><span class="tm-info-btn" data-tip="{{t "Every enabled channel gets its own copy of an event, filtered by the categories, severity, digest and quiet hours set on it."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span><div class="flex gap-1 p-1 rounded-lg" style="background:var(--input-bg);border:1px solid var(--border)"><button onclick="startAddChannel()" class="proto-btn text-xs px-3 py-1.5" title="{{t "Add channel"}}"><i class="ph-bold ph-plus"></i></button></div></div>
+                        <div class="sc-sec-head"><i class="ph-bold ph-bell sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{tp "heading" "Channels"}}</span><span class="tm-info-btn" data-tip="{{t "Every enabled channel gets its own copy of an event, filtered by the categories, severity, digest and quiet hours set on it."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span><div class="flex gap-1 p-1 rounded-lg" style="background:var(--input-bg);border:1px solid var(--border)"><button onclick="startAddChannel()" class="proto-btn text-xs px-3 py-1.5" title="{{t "Add channel"}}"><i class="ph-bold ph-plus"></i></button></div></div>
                         <div class="sc-panel" id="channelsListBody">
                             <div class="text-center py-8" style="color:var(--muted)">
                                 <i class="ph-light ph-bell text-4xl block mb-2 opacity-30"></i>
@@ -1417,7 +1417,7 @@
                             </div>
                         </div>
 
-                        <div class="sc-sec-head" style="margin-top:14px"><i class="ph-bold ph-desktop sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{t "This Browser"}}</span><span class="tm-info-btn" data-tip="{{t "Desktop notifications are raised by the open tab itself, with no push service in between. The setting is stored in this browser only, so every browser you sign in from is set up separately."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span></div>
+                        <div class="sc-sec-head" style="margin-top:14px"><i class="ph-bold ph-desktop sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{t "This Browser"}}</span><span class="tm-info-btn" data-tip="{{t "Desktop notifications are raised by the open tab itself, with no push service in between. The setting is stored in this browser only, so every browser you sign in from is set up separately."}}"><i class="ph-bold ph-info"></i></span><span class="sc-sec-rule"></span></div>
                         <div class="sc-panel">
                             <div class="sc-set">
                                 <div class="sc-set-l">
@@ -1483,7 +1483,7 @@
                             </div>
                         </div>
 
-                        <div class="sc-sec-head" style="margin-top:14px"><i class="ph-bold ph-funnel sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{tp "heading" "Delivery"}}</span><span class="sc-sec-rule"></span></div>
+                        <div class="sc-sec-head" style="margin-top:14px"><i class="ph-bold ph-funnel sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{tp "heading" "Delivery"}}</span><span class="sc-sec-rule"></span></div>
                         <div class="sc-panel">
                             <div class="sc-set">
                                 <div class="sc-set-l">
@@ -1540,7 +1540,7 @@
                         <div class="sc-lede-t">{{tp "heading" "Agents"}}<span class="tm-info-btn" data-tip="{{t "Traefik Manager manages one Traefik instance. To manage more, run a lightweight agent next to each and register it here, then switch between them from the server switcher. Adding an agent generates the compose snippet and mints its API key."}}"><i class="ph-bold ph-info"></i></span></div>
                     </div>
                     <div id="agentListView" style="display:flex;flex-direction:column;">
-                        <div class="sc-sec-head"><i class="ph-bold ph-robot sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{t "Remote Agents"}}</span><span class="sc-sec-rule"></span><div class="flex gap-1 p-1 rounded-lg" style="background:var(--input-bg);border:1px solid var(--border)"><button onclick="startAddAgent()" class="proto-btn text-xs px-3 py-1.5" title="{{t "Add agent"}}"><i class="ph-bold ph-plus"></i></button></div></div>
+                        <div class="sc-sec-head"><i class="ph-bold ph-robot sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{t "Remote Agents"}}</span><span class="sc-sec-rule"></span><div class="flex gap-1 p-1 rounded-lg" style="background:var(--input-bg);border:1px solid var(--border)"><button onclick="startAddAgent()" class="proto-btn text-xs px-3 py-1.5" title="{{t "Add agent"}}"><i class="ph-bold ph-plus"></i></button></div></div>
                         <div class="sc-panel" id="agentsListBody">
                             <div class="text-center py-8" style="color:var(--muted)">
                                 <i class="ph-light ph-robot text-4xl block mb-2 opacity-30"></i>
@@ -1606,7 +1606,7 @@ tm update        update the agent to the current release
 tm reconfigure   change any answer from the installer
 tm doctor        diagnose a broken install
 tm add crowdsec  add CrowdSec to this agent</pre>
-                                        <div class="sc-set-d" style="margin-top:6px">{{t "Full reference: %(tm_cli_docs)s" "tm_cli_docs" (tag "a" (t "tm CLI docs") "href" "https://traefik-manager.xyzlab.dev/tm-cli.html#managing-the-install" "target" "_blank" "style_" "color:var(--blue)")}}</div>
+                                        <div class="sc-set-d" style="margin-top:6px">{{t "Full reference: %(tm_cli_docs)s" "tm_cli_docs" (tag "a" (t "tm CLI docs") "href" "https://traefik-manager.xyzlab.dev/tm-cli.html#managing-the-install" "target" "_blank" "style_" "color:var(--accent)")}}</div>
                                     </div>
                                 </div>
                                 <div class="flex justify-between mt-4">
@@ -1641,7 +1641,7 @@ tm add crowdsec  add CrowdSec to this agent</pre>
                                     <code id="agentWizKeyDisplay" class="text-xs font-mono flex-1 break-all" style="color:var(--text)"></code>
                                     <button onclick="copyAgentKey()" class="btn-icon flex-shrink-0" title="{{tp "tooltip" "Copy"}}"><i class="ph-bold ph-copy text-sm"></i></button>
                                 </div>
-                                <p class="text-xs mb-5" style="color:var(--muted)">{{t "Set %(tma_api_key)s to this value in your agent's environment. The key is stored encrypted in TM settings." "tma_api_key" (tag "code" "TMA_API_KEY" "style_" "color:var(--blue)")}}</p>
+                                <p class="text-xs mb-5" style="color:var(--muted)">{{t "Set %(tma_api_key)s to this value in your agent's environment. The key is stored encrypted in TM settings." "tma_api_key" (tag "code" "TMA_API_KEY" "style_" "color:var(--accent)")}}</p>
                                 <div class="flex justify-end">
                                     <button onclick="agentWizStep2Next()" class="btn-primary text-xs py-1.5 px-4">{{t "I've saved the key"}} <i class="ph-bold ph-caret-right text-xs"></i></button>
                                 </div>
@@ -1680,8 +1680,8 @@ tm add crowdsec  add CrowdSec to this agent</pre>
                                             </div>
                                         </div>
                                     <div id="agentRotateKeyBanner" style="display:none;" class="mt-4">
-                                    <div class="px-3 py-2.5 rounded-lg text-xs flex items-center gap-3" style="background:rgba(36,161,222,0.08);border:1px solid rgba(36,161,222,0.25);color:var(--muted)">
-                                    <i class="ph-bold ph-key flex-shrink-0" style="color:var(--blue)"></i>
+                                    <div class="px-3 py-2.5 rounded-lg text-xs flex items-center gap-3" style="background:color-mix(in srgb, var(--accent-tint) 8%, transparent);border:1px solid color-mix(in srgb, var(--accent-tint) 25%, transparent);color:var(--muted)">
+                                    <i class="ph-bold ph-key flex-shrink-0" style="color:var(--accent)"></i>
                                     <span style="flex:1">{{t "API key is hidden after first creation. Use the key already in your running agent compose - do not rotate unless you want to invalidate the old key and reconfigure your agent."}}</span>
                                     <button id="agentRotateKeyBtn" onclick="rotateAgentKey()" class="btn-secondary text-xs py-1 px-2.5 flex-shrink-0" style="white-space:nowrap"><i class="ph-bold ph-arrows-clockwise text-xs"></i> {{t "Rotate Key"}}</button>
                                     </div>
@@ -1698,7 +1698,7 @@ tm add crowdsec  add CrowdSec to this agent</pre>
                                     <div class="sc-sec-head"><i class="ph-bold ph-wrench sc-sec-icon" style="color:var(--teal)"></i><span class="sc-sec-label">{{t "Manage on the agent"}}</span><span class="sc-sec-rule"></span></div>
                                     <div class="sc-panel">
                                         <div class="sc-fld">
-                                            <div id="agentCliManagedNote" class="sc-set-d" style="display:none;color:var(--blue)">{{t "This agent was installed with %(tm)s, which owns its compose file on the agent. Editing one here would conflict with it." "tm" (tag "code" "tm" "class_" "font-mono")}}</div>
+                                            <div id="agentCliManagedNote" class="sc-set-d" style="display:none;color:var(--accent)">{{t "This agent was installed with %(tm)s, which owns its compose file on the agent. Editing one here would conflict with it." "tm" (tag "code" "tm" "class_" "font-mono")}}</div>
                                             <div class="sc-set-d">{{t "Run these on the agent's own machine. %(tm)s adopts an agent it did not install, so this works however the agent was set up." "tm" (tag "code" "tm" "class_" "font-mono")}}</div>
                                             <pre class="text-xs font-mono" style="white-space:pre-wrap;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:10px;margin-top:6px">tm status        show what is installed and whether it is healthy
 tm logs          follow the agent log
@@ -1706,7 +1706,7 @@ tm update        update the agent to the current release
 tm reconfigure   change any answer from the installer
 tm doctor        diagnose a broken install
 tm add crowdsec  add CrowdSec to this agent</pre>
-                                            <div class="sc-set-d" style="margin-top:6px">{{t "Not installed with %(tm)s? %(it_adopts_an)s." "tm" (tag "code" "tm" "class_" "font-mono") "it_adopts_an" (tag "a" (t "It adopts an existing install") "href" "https://traefik-manager.xyzlab.dev/tm-cli.html" "target" "_blank" "style_" "color:var(--blue)")}}</div>
+                                            <div class="sc-set-d" style="margin-top:6px">{{t "Not installed with %(tm)s? %(it_adopts_an)s." "tm" (tag "code" "tm" "class_" "font-mono") "it_adopts_an" (tag "a" (t "It adopts an existing install") "href" "https://traefik-manager.xyzlab.dev/tm-cli.html" "target" "_blank" "style_" "color:var(--accent)")}}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -1719,12 +1719,12 @@ tm add crowdsec  add CrowdSec to this agent</pre>
                                     <button onclick="hideAgentComposeConfig()" class="notif-mark-read" style="margin-bottom:8px"><i class="ph-bold ph-caret-left text-xs"></i> {{tp "button" "Back"}}</button>
                                     <div class="sc-notice rounded-lg open" style="background:rgba(59,130,246,0.07);border:1px solid rgba(59,130,246,0.2);margin-bottom:12px">
                                         <div class="px-4 py-2.5 text-xs" style="color:var(--muted)">
-                                            <span class="font-semibold" style="color:var(--text)"><i class="ph-bold ph-terminal" style="color:var(--blue)"></i> {{t "The agent reads these from its own environment."}}</span>
+                                            <span class="font-semibold" style="color:var(--text)"><i class="ph-bold ph-terminal" style="color:var(--accent)"></i> {{t "The agent reads these from its own environment."}}</span>
                                             <span class="block mt-1">{{t "Saving here only changes the compose text below. The running agent keeps its current values until you redeploy it. %(tm)s edits them in place instead, and it adopts an agent it did not install." "tm" (tag "code" "tm" "class_" "font-mono")}}</span>
                                             <pre class="font-mono mt-2" style="white-space:pre-wrap;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:10px">curl -fsSL https://get-traefik.xyzlab.dev | bash    install tm on the agent
 tm reconfigure                                     change any of these values
 tm add crowdsec                                    add CrowdSec to this agent</pre>
-                                            <span class="block mt-2">{{t "Prefer to do it by hand? Everything below still generates a compose file you can deploy yourself. %(tm_cli_docs)s · %(agent_docs)s" "tm_cli_docs" (tag "a" (t "tm CLI docs") "href" "https://traefik-manager.xyzlab.dev/tm-cli.html#managing-the-install" "target" "_blank" "style_" "color:var(--blue)") "agent_docs" (tag "a" (t "Agent docs") "href" "https://traefik-manager.xyzlab.dev/agent.html" "target" "_blank" "style_" "color:var(--blue)")}}</span>
+                                            <span class="block mt-2">{{t "Prefer to do it by hand? Everything below still generates a compose file you can deploy yourself. %(tm_cli_docs)s · %(agent_docs)s" "tm_cli_docs" (tag "a" (t "tm CLI docs") "href" "https://traefik-manager.xyzlab.dev/tm-cli.html#managing-the-install" "target" "_blank" "style_" "color:var(--accent)") "agent_docs" (tag "a" (t "Agent docs") "href" "https://traefik-manager.xyzlab.dev/agent.html" "target" "_blank" "style_" "color:var(--accent)")}}</span>
                                         </div>
                                     </div>
                                 <div class="sc-panel mb-3">
@@ -1862,7 +1862,7 @@ tm add crowdsec                                    add CrowdSec to this agent</p
                                 <div id="agentCfgPane-git" class="auth-sub-panel" style="display:none;flex-direction:column;">
                                     <div class="sc-notice rounded-lg open" style="background:rgba(59,130,246,0.07);border:1px solid rgba(59,130,246,0.2);margin-bottom:10px">
                                         <div class="px-4 py-2.5 text-xs" style="color:var(--muted)">
-                                            <span class="font-semibold" style="color:var(--text)"><i class="ph-bold ph-info" style="color:var(--blue)"></i> {{t "You probably do not need this."}}</span>
+                                            <span class="font-semibold" style="color:var(--text)"><i class="ph-bold ph-info" style="color:var(--accent)"></i> {{t "You probably do not need this."}}</span>
                                             <span class="block mt-1">{{t "The Host can back this agent up to its own repository instead, on a separate branch, using the Host's credentials. Nothing is configured on the agent and no token is stored on it. Select this server in the switcher, then turn on %(use_host_repository)s under %(backups_git)s." "use_host_repository" (tag "strong" (t "Use Host Repository")) "backups_git" (tag "strong" (t "Backups → Git"))}}</span>
                                             <span class="block mt-1">{{t "Only fill in the fields below if this agent should push on its own, to a different repository. Give it a branch no other server uses, or they overwrite each other."}}</span>
                                         </div>
@@ -1908,7 +1908,7 @@ tm add crowdsec                                    add CrowdSec to this agent</p
                                 <div id="agentCfgPane-crowdsec" class="auth-sub-panel" style="display:none;flex-direction:column;">
                                     <div class="sc-notice rounded-lg open" style="background:rgba(59,130,246,0.07);border:1px solid rgba(59,130,246,0.2);margin-bottom:10px">
                                         <div class="px-4 py-2.5 text-xs" style="color:var(--muted)">
-                                            <span class="font-semibold" style="color:var(--text)"><i class="ph-bold ph-info" style="color:var(--blue)"></i> {{t "These build the compose snippet, they are not sent to the agent."}}</span>
+                                            <span class="font-semibold" style="color:var(--text)"><i class="ph-bold ph-info" style="color:var(--accent)"></i> {{t "These build the compose snippet, they are not sent to the agent."}}</span>
                                             <span class="block mt-1">{{t "The agent reads CrowdSec from its own container environment, so changing anything here has no effect until you copy the compose below and recreate the agent container. With mTLS, the cert paths must be mounted inside the agent container too."}}</span>
                                         </div>
                                     </div>
@@ -2001,7 +2001,7 @@ tm add crowdsec                                    add CrowdSec to this agent</p
                         <div class="sc-lede-t">{{t "API Keys"}}<span class="tm-info-btn" data-tip="{{t "Keys that let external clients talk to this agent - the mobile app, a script, another tool. Each key is shown once when created and stored as a hash, so a lost key is replaced rather than recovered."}}"><i class="ph-bold ph-info"></i></span></div>
                     </div>
                     <div>
-                        <div class="sc-sec-head"><i class="ph-bold ph-key sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">{{t "API Keys"}}</span><span class="d-n" id="agentKeysSubtitle"></span><span class="sc-sec-rule"></span><div class="flex gap-1 p-1 rounded-lg" style="background:var(--input-bg);border:1px solid var(--border)"><button onclick="showActiveAgentAddKeyForm()" class="proto-btn text-xs px-3 py-1.5" title="{{t "Add key"}}"><i class="ph-bold ph-plus"></i></button></div></div>
+                        <div class="sc-sec-head"><i class="ph-bold ph-key sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">{{t "API Keys"}}</span><span class="d-n" id="agentKeysSubtitle"></span><span class="sc-sec-rule"></span><div class="flex gap-1 p-1 rounded-lg" style="background:var(--input-bg);border:1px solid var(--border)"><button onclick="showActiveAgentAddKeyForm()" class="proto-btn text-xs px-3 py-1.5" title="{{t "Add key"}}"><i class="ph-bold ph-plus"></i></button></div></div>
                         <div id="activeAgentKeysAddForm" class="sc-panel" style="display:none;flex-direction:column;gap:8px;padding:12px;margin-bottom:10px;">
                             <div class="sc-set-n">{{t "New API key"}}</div>
                             <input id="activeAgentKeyNameInput" type="text" class="input-field text-xs" placeholder="{{t "e.g. Mobile App"}}" maxlength="80">
@@ -2035,13 +2035,13 @@ tm add crowdsec                                    add CrowdSec to this agent</p
                         <div>
                             <div class="font-bold text-sm" style="color:var(--text)">Traefik Manager</div>
                             <div class="text-xs mt-0.5" style="color:var(--muted)">
-                                {{t "GPL-3.0 licence · %(xyzlab_dev)s" "xyzlab_dev" (tag "a" "xyzlab.dev" "href" "https://xyzlab.dev" "target" "_blank" "style_" "color:var(--blue);text-decoration:none")}}
+                                {{t "GPL-3.0 licence · %(xyzlab_dev)s" "xyzlab_dev" (tag "a" "xyzlab.dev" "href" "https://xyzlab.dev" "target" "_blank" "style_" "color:var(--accent);text-decoration:none")}}
                             </div>
                         </div>
                     </div>
 
                     <div style="margin-bottom:12px;">
-                        <div class="sc-sec-head"><i class="ph-bold ph-app-window sc-sec-icon" style="color:var(--blue)"></i><span class="sc-sec-label">Traefik Manager</span><span class="sc-sec-rule"></span></div>
+                        <div class="sc-sec-head"><i class="ph-bold ph-app-window sc-sec-icon" style="color:var(--accent)"></i><span class="sc-sec-label">Traefik Manager</span><span class="sc-sec-rule"></span></div>
                         <div class="sc-panel">
                             <div class="sc-set">
                                 <div class="sc-set-l">
