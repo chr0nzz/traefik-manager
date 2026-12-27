@@ -4450,6 +4450,23 @@ def api_plugin_catalog():
     return jsonify({'plugins': _PLUGIN_CATALOG['map']})
 
 
+def _has_template(text: str) -> bool:
+    try:
+        parsed = SafeYAML(typ='safe').load(text)
+    except Exception:
+        parsed = None
+    todo, seen = [text, parsed], set()
+    while todo:
+        value = todo.pop()
+        if isinstance(value, str) and any(m in value for m in ('{{', '__TM_TEMPLATE_', '__TM_TPL_')):
+            return True
+        if isinstance(value, (dict, list, tuple, set)) and id(value) not in seen:
+            seen.add(id(value))
+            todo.extend(value)
+            todo.extend(value.values() if isinstance(value, dict) else ())
+    return False
+
+
 def _snippet_middlewares(text: str) -> list:
     try:
         parsed = SafeYAML(typ='safe').load(text)
@@ -4504,6 +4521,8 @@ def api_plugins_install():
         with open(static_path, 'r') as f:
             source_raw = f.read()
     if middleware_yaml and (agent or ACTIVE_CONFIG_DIR):
+        if _has_template(middleware_yaml):
+            return jsonify({'ok': False, 'error': gettext('The middleware snippet contains template placeholders (%(example)s) that must be replaced with real values before saving. Edit the middleware in the editor and replace all %(marker)s placeholders.', example='{{ ... }}', marker='{{ }}')}), 400
         for taken in _snippet_middlewares(middleware_yaml):
             if _entry_in_files(taken, 'http', 'middlewares', agent):
                 return jsonify({'ok': False, 'error': gettext('A middleware named %(name)s already exists', name=taken)}), 409
@@ -4542,8 +4561,6 @@ def api_plugins_install():
     if middleware_yaml and not agent and not ACTIVE_CONFIG_DIR:
         warning = gettext('Plugin saved, but the middleware was not written - no config directory is configured, so there is no file to write it to')
     if middleware_yaml and (agent or ACTIVE_CONFIG_DIR):
-        if '{{' in middleware_yaml or '__TM_TEMPLATE_' in middleware_yaml or '__TM_TPL_' in middleware_yaml:
-            return jsonify({'ok': False, 'error': gettext('The middleware snippet contains template placeholders (%(example)s) that must be replaced with real values before saving. Edit the middleware in the editor and replace all %(marker)s placeholders.', example='{{ ... }}', marker='{{ }}')}), 400
         try:
             _ym = SafeYAML(typ='safe')
             parsed_mw = _ym.load(middleware_yaml) or {}
