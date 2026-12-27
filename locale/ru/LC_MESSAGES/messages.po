@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-22 23:39-0500\n"
+"POT-Creation-Date: 2026-12-27 11:06-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -240,6 +240,21 @@ msgstr ""
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr ""
 "%(name)s всё ещё используется в %(users)s. Сначала удалите эти middleware"
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s is not part of a route and would be lost, so "
+"nothing was saved. Remove it here, or add it to the file itself."
+msgstr ""
+"%(name)s в строке %(line)s не относится к маршруту и было бы потеряно, "
+"поэтому ничего не сохранено. Уберите это здесь или добавьте в сам файл."
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s must be a map of entries, so nothing was saved."
+msgstr ""
+"%(name)s в строке %(line)s: нужен словарь записей, поэтому ничего не "
+"сохранено."
 
 #, python-format
 msgid "%(names)s and %(num)d more"
@@ -850,7 +865,15 @@ msgstr ""
 
 #, python-format
 msgid "A route named %(name)s already exists"
+msgstr "Маршрут с именем %(name)s уже существует"
+
+#, python-format
+msgid ""
+"A route named %(name)s already exists in %(file)s, so nothing was saved. "
+"Choose another name."
 msgstr ""
+"Маршрут с именем %(name)s уже существует в файле %(file)s, поэтому ничего"
+" не сохранено. Выберите другое имя."
 
 #, python-format
 msgid ""

@@ -336,7 +336,13 @@ Replace that route's YAML. A backup is taken first, and Go templates in your con
 { "content": "http:\n  routers:\n    my-app:\n      rule: Host(`app.example.com`)" }
 ```
 
-Returns `400` for empty content or invalid YAML, `404` if the route cannot be located.
+| Status | When |
+|---|---|
+| `400` | No content, invalid YAML, or no route in it |
+| `404` | The route cannot be located |
+| `409` | Nothing was saved. `code` is `raw_route_taken` (a route with that name exists, live or switched off), `raw_extra_section` (a part that is not of a route, such as `tls.stores`) or `raw_text_section` (a section that is not a map) |
+
+Only the route itself is replaced. Its old service goes too, unless something else still uses it.
 
 ---
 

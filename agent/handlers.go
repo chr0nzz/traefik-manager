@@ -2700,9 +2700,9 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 		rname = routeID
 	}
 
-	var newData map[string]any
-	if err := unmarshalConfig([]byte(body.Content), &newData); err != nil {
-		jsonErrorCode(w, "invalid_yaml", map[string]any{"detail": err.Error()}, "invalid YAML: "+err.Error(), http.StatusBadRequest)
+	newData, refused := rawContent(body.Content)
+	if refused != nil {
+		jsonErrorCode(w, refused.code, refused.params, refused.text, refused.status)
 		return
 	}
 
@@ -2756,6 +2756,11 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 	}
 	if config == nil {
 		config = map[string]any{}
+	}
+
+	if refused := a.nameTaken(newData, config, targetPath, rname); refused != nil {
+		jsonErrorCode(w, refused.code, refused.params, refused.text, refused.status)
+		return
 	}
 
 	if name, file := a.renamedSharedDefinition(newData, config, targetPath); name != "" {
@@ -2817,22 +2822,12 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 		delete(sectionMap(newData, change.Dep.Scope, change.Dep.Kind), change.Dep.Name)
 	}
 
-	for _, proto := range []string{"http", "tcp", "udp"} {
-		protoMap, _ := config[proto].(map[string]any)
-		if protoMap == nil {
-			continue
-		}
-		routers, _ := protoMap["routers"].(map[string]any)
-		if router, ok := routers[rname]; ok {
-			routerMap, _ := router.(map[string]any)
-			svcName := rname
-			if sn, ok := routerMap["service"].(string); ok && sn != "" {
-				svcName = sn
-			}
-			delete(routers, rname)
-			if services, ok := protoMap["services"].(map[string]any); ok {
-				delete(services, svcName)
-			}
+	if proto := routeProtocol(config, rname); proto != "" {
+		routers := sectionMap(config, proto, "routers")
+		svcName := fileReference(routeService(routers[rname], rname))
+		delete(routers, rname)
+		if !a.serviceStays(newData, config, targetPath, proto, svcName, rname) {
+			delete(sectionMap(config, proto, "services"), svcName)
 		}
 	}
 

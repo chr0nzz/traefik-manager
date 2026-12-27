@@ -7586,6 +7586,69 @@ def _renamed_shared_definition(new_data, config, target_path):
     return None, None
 
 
+def _raw_refused(status, code, **params):
+    body = {'ok': False, 'error': _agent_err.MESSAGES[code](params), 'code': code}
+    return jsonify({**body, 'params': params} if params else body), status
+
+
+_RAW_SECTIONS = {**{proto: ('routers', 'services', 'middlewares', 'serversTransports') for proto in ('http', 'tcp', 'udp')},
+                 'tls': ('options',)}
+
+
+def _raw_foreign_section(data, user_map):
+    def refuse(code, holder, key, *names):
+        line = holder.lc.key(key)[0] + 1 if hasattr(holder, 'lc') else 1
+        name = '.'.join(str(_restore_go_templates(n, user_map)) for n in names)
+        return _raw_refused(409, code, name=name, line=line)
+
+    for scope, block in data.items():
+        if not block:
+            continue
+        if scope not in _RAW_SECTIONS:
+            return refuse('raw_extra_section', data, scope, scope)
+        if not isinstance(block, dict):
+            return refuse('raw_text_section', data, scope, scope)
+        for kind, entries in block.items():
+            if not entries:
+                continue
+            if kind not in _RAW_SECTIONS[scope]:
+                return refuse('raw_extra_section', block, kind, scope, kind)
+            if not isinstance(entries, dict):
+                return refuse('raw_text_section', block, kind, scope, kind)
+    return None
+
+
+def _route_protocol(config, name):
+    return next((p for p in ('http', 'tcp', 'udp') if name in _definition_section(config, p, 'routers')), '')
+
+
+def _raw_name_taken(new_data, config, target_path, rname, user_map):
+    own = _route_protocol(config, rname)
+    for proto in ('http', 'tcp', 'udp'):
+        for key in _definition_section(new_data, proto, 'routers'):
+            name = _restore_go_templates(key, user_map)
+            if name == rname and proto == own:
+                continue
+            for off, snap in _switched_off_routes((proto,)):
+                if off == name:
+                    return name, os.path.basename(snap.get('configFile') or target_path)
+            for path in [target_path] + [p for p in env.CONFIG_PATHS if p != target_path]:
+                cfg = config if path == target_path else load_config(path)
+                if name in [_restore_go_templates(r, _file_template_map(path))
+                            for r in _definition_section(cfg, proto, 'routers')]:
+                    return name, os.path.basename(path)
+    return None
+
+
+def _raw_service_stays(new_data, config, target_path, name, rname):
+    if _service_used_in(new_data, name):
+        return True
+    try:
+        return _service_shared(config, name, rname, _other_configs(current=target_path))
+    except _cfg.ConfigUnreadable:
+        return True
+
+
 @app.route('/api/routes/<path:route_id>/raw', methods=['GET'])
 @login_required
 def api_route_raw_get(route_id):
@@ -7651,6 +7714,11 @@ def api_route_raw_save(route_id):
             raise ValueError("Expected a YAML mapping")
     except Exception as e:
         return jsonify({'ok': False, 'error': gettext('Invalid YAML: %(error)s', error=e)}), 400
+    refused = _raw_foreign_section(new_data, user_map)
+    if refused:
+        return refused
+    if not any(_definition_section(new_data, p, 'routers') for p in ('http', 'tcp', 'udp')):
+        return _raw_refused(400, 'router_name_required')
 
     target_path = _resolve_config_path(cf) if cf else None
     if not target_path:
@@ -7675,6 +7743,10 @@ def api_route_raw_save(route_id):
             _cfg._config_mapping(target_path, sanitized)
         except _cfg.ConfigUnreadable as e:
             return jsonify({'ok': False, 'error': e.message, 'message': e.message}), 409
+
+    taken = _raw_name_taken(new_data, config, target_path, rname, user_map)
+    if taken:
+        return _raw_refused(409, 'raw_route_taken', name=taken[0], file=taken[1])
 
     renamed, renamed_file = _renamed_shared_definition(new_data, config, target_path)
     if renamed:
@@ -7714,12 +7786,12 @@ def api_route_raw_save(route_id):
     for change in changed:
         _definition_section(new_data, change['scope'], change['kind']).pop(change['name'], None)
 
-    for proto in ('http', 'tcp', 'udp'):
-        proto_cfg  = config.get(proto, {})
-        old_router = proto_cfg.get('routers', {}).pop(rname, None)
-        if old_router:
-            old_svc = _svc_key(old_router.get('service', rname))
-            proto_cfg.get('services', {}).pop(old_svc, None)
+    own_proto = _route_protocol(config, rname)
+    if own_proto:
+        old_router = _cfg.as_dict(config[own_proto]['routers'].pop(rname))
+        old_svc = _naming.own_name(old_router.get('service', rname))
+        if not _raw_service_stays(new_data, config, target_path, old_svc, rname):
+            _definition_section(config, own_proto, 'services').pop(old_svc, None)
 
     for proto in ('http', 'tcp', 'udp'):
         new_proto = new_data.get(proto, {})
@@ -7753,8 +7825,8 @@ def api_route_raw_save(route_id):
         add_notification('success', _i18n.lazy_gettext("Route '%(name)s' updated", name=rname))
         threading.Thread(target=lambda: _git_push_if_enabled('route raw save'), daemon=True).start()
         return jsonify({'ok': True})
-    except _cfg.ConfigUnreadable:
-        raise
+    except _cfg.ConfigUnreadable as e:
+        return jsonify({'ok': False, 'error': e.message, 'message': e.message}), 409
     except Exception as e:
         logger.exception("Route raw save error")
         return jsonify({'ok': False, 'error': str(e)}), 500
