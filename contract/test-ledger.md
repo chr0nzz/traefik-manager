@@ -770,6 +770,7 @@ Two tests read v1's code and have no place any more: every writer has the lock d
 | `test_tls_default_confirm.py` | Stays | All |
 | `test_tls_options_keep_fields.py` | Go | - |
 | `test_tls_options_validation.py` | Go | - |
+| `test_tls_profile_list.py` | Stays | All |
 | `test_toast_category.py` | Go, part stays | `the_driver_ships_with_the_repo`, `toast_category_inference` |
 | `test_tooling_card.py` | Stays | All |
 | `test_traefik_38_forms.py` | Stays | All |
