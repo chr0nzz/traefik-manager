@@ -4552,7 +4552,7 @@ def api_plugins_install():
                 existing['http']['middlewares'].update(middlewares)
                 if agent:
                     mresp = _agent_request(agent, 'POST', '/api/configs',
-                                           json={'name': mw_name, 'content': _cfg.dump_config_text(existing)})
+                                           json={'name': mw_name, 'content': _cfg.dump_config_text(existing, mw_name)})
                     if mresp.status_code != 200:
                         raise RuntimeError(_i18n.Message('agent rejected the middleware file write',
                                                          lambda: gettext('agent rejected the middleware file write')))
@@ -6832,14 +6832,14 @@ def _take_disabled_route(config: dict, snapshot: dict, seeded: dict, proto: str,
             'serviceConfigFile': svc_cf if same_svc and svc_cf != old_cf else config_file}
 
 
-def _toggle_route(route_id: str, enable: bool):
+def _toggle_route(route_id: str, enable: bool) -> bool:
     settings = load_settings()
     disabled = settings.get('disabled_routes', {})
     rname = route_id.split('::', 1)[1] if '::' in route_id else route_id
 
     if enable:
         if route_id not in disabled:
-            return
+            return True
         saved       = disabled.pop(route_id)
         proto       = saved.get('protocol', 'http')
         router      = saved.get('router', {})
@@ -6894,7 +6894,10 @@ def _toggle_route(route_id: str, enable: bool):
             if proto:
                 break
         if proto is None:
-            return
+            return True
+        if route_id in disabled:
+            return False
+        writes = []
         _cache = {}
         others = _other_configs(current=target_path, cache=_cache)
         shared = _service_shared(svc_config, svc_name, rname, others)
@@ -6914,8 +6917,7 @@ def _toggle_route(route_id: str, enable: bool):
                         svc = dict(other[proto]['services'][svc_name])
                     else:
                         svc = dict(other[proto]['services'].pop(svc_name))
-                        create_backup(p)
-                        save_config(_strip_empty_sections(other), p)
+                        writes.append((p, _cfg.render_config(_strip_empty_sections(other), p)))
                     svc = _restore_go_templates(svc, svc_map)
                     break
         _target_map = _file_template_map(target_path)
@@ -6925,10 +6927,13 @@ def _toggle_route(route_id: str, enable: bool):
         cf = os.path.basename(target_path) if (env.MULTI_CONFIG or ACTIVE_CONFIG_DIR) else ''
         svc_cf = os.path.basename(svc_path) if svc_path and (env.MULTI_CONFIG or ACTIVE_CONFIG_DIR) else cf
         disabled[route_id] = {'protocol': proto, 'router': router, 'service': svc, 'configFile': cf, 'serviceConfigFile': svc_cf}
-        create_backup(target_path)
-        save_config(_strip_empty_sections(svc_config), target_path)
+        writes.append((target_path, _cfg.render_config(_strip_empty_sections(svc_config), target_path)))
+        for p, text in writes:
+            create_backup(p)
+            _cfg.write_config_text(text, p)
 
     _save_edit_dicts(disabled_routes=disabled)
+    return True
 
 
 def _self_route_service_name() -> str:
@@ -7124,14 +7129,14 @@ def dashboard_icon(slug):
     return ('', 404)
 
 
-def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool):
+def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool) -> bool:
     settings = load_settings()
     disabled = dict(settings.get('disabled_routes', {}))
     rname    = route_id.split('::', 1)[1] if '::' in route_id else route_id
     store_key = f"agent_{agent_id}::{route_id}"
     if enable:
         if store_key not in disabled:
-            return
+            return True
         saved    = disabled.pop(store_key)
         proto    = saved.get('protocol', 'http')
         router   = saved.get('router', {})
@@ -7152,6 +7157,8 @@ def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool)
             for prot in ('http', 'tcp', 'udp'):
                 routers = config.get(prot, {}).get('routers', {})
                 if rname in routers:
+                    if store_key in disabled:
+                        return False
                     router   = dict(routers.pop(rname))
                     svc_name = _svc_key(router.get('service', rname))
                     others = [c for f, c in all_cfgs.items() if f != fname]
@@ -7166,6 +7173,7 @@ def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool)
                 continue
             break
     _save_edit_dicts(disabled_routes=disabled)
+    return True
 
 
 @app.route('/api/routes/<path:route_id>/toggle', methods=['POST'])
@@ -7180,14 +7188,16 @@ def api_toggle_route(route_id):
     try:
         saved = (load_settings().get('disabled_routes') or {}).get(f"agent_{agent_id}::{route_id}" if agent else route_id)
         rname = route_id.split('::', 1)[1] if '::' in route_id else route_id
-        if enable and isinstance(saved, dict) and _entry_in_files(rname, saved.get('protocol', 'http'), 'routers', agent):
+        taken = enable and isinstance(saved, dict) and _entry_in_files(rname, saved.get('protocol', 'http'), 'routers', agent)
+        if not taken:
+            taken = not (_toggle_route_agent(agent, agent_id, route_id, bool(enable)) if agent
+                         else _toggle_route(route_id, bool(enable)))
+        if taken:
             msg = gettext('A route named %(name)s already exists', name=rname)
             return jsonify({'ok': False, 'error': msg, 'message': msg}), 409
         if agent:
-            _toggle_route_agent(agent, agent_id, route_id, bool(enable))
             threading.Thread(target=lambda: _git_push_agent_if_enabled(agent, 'route toggle'), daemon=True).start()
         else:
-            _toggle_route(route_id, bool(enable))
             threading.Thread(target=lambda: _git_push_if_enabled('route toggle'), daemon=True).start()
         return jsonify({'ok': True})
     except _cfg.ConfigUnreadable as e:
@@ -7534,6 +7544,7 @@ def _write_shared_definitions(changes, user_map):
                 sanitized, their_map = _sanitize_go_templates(f.read())
             _cfg._config_mapping(path, sanitized)
         loaded[path] = (cfg, their_map)
+    texts = []
     for path in paths:
         cfg, their_map = loaded[path]
         for change in changes:
@@ -7541,12 +7552,12 @@ def _write_shared_definitions(changes, user_map):
                 continue
             holder = cfg.setdefault(change['scope'], {})
             holder.setdefault(change['kind'], {})[change['name']] = change['value']
-        create_backup(path)
-        stream = StringIO()
-        yaml.dump(_strip_empty_sections(cfg), stream)
-        text = stream.getvalue()
+        text = _cfg.dump_readable(_strip_empty_sections(cfg), path)
         for placeholder, original in {**their_map, **user_map}.items():
             text = text.replace(placeholder, original)
+        texts.append((path, text))
+    for path, text in texts:
+        create_backup(path)
         _atomic_write(path, text)
         logger.info(f"Shared definitions written to {path} from a route raw save")
 
@@ -7731,31 +7742,19 @@ def api_route_raw_save(route_id):
         config.setdefault('tls', {}).setdefault('options', {}).update(new_tls_options)
 
     try:
+        yaml_content = _cfg.dump_readable(_strip_empty_sections(config), target_path)
+        for placeholder, original in {**file_map, **user_map}.items():
+            yaml_content = yaml_content.replace(placeholder, original)
         if changed:
             _write_shared_definitions(changed, user_map)
         create_backup(target_path)
-        combined_map = {**file_map, **user_map}
-        stream = StringIO()
-        yaml.dump(_strip_empty_sections(config), stream)
-        yaml_content = stream.getvalue()
-        for placeholder, original in combined_map.items():
-            yaml_content = yaml_content.replace(placeholder, original)
-        tmp = f"{target_path}.tmp.{os.getpid()}.{threading.get_ident()}"
-        try:
-            with open(tmp, 'w') as f:
-                f.write(yaml_content)
-                f.flush()
-                os.fsync(f.fileno())
-            _cfg._replace_or_copy(tmp, target_path)
-        finally:
-            try:
-                os.unlink(tmp)
-            except OSError:
-                pass
+        _atomic_write(target_path, yaml_content)
         logger.info(f"Route '{rname}' raw config saved: {target_path}")
         add_notification('success', _i18n.lazy_gettext("Route '%(name)s' updated", name=rname))
         threading.Thread(target=lambda: _git_push_if_enabled('route raw save'), daemon=True).start()
         return jsonify({'ok': True})
+    except _cfg.ConfigUnreadable:
+        raise
     except Exception as e:
         logger.exception("Route raw save error")
         return jsonify({'ok': False, 'error': str(e)}), 500
@@ -7933,10 +7932,17 @@ def save_entry():
         orig_cfg_file = orig_parts[0] if len(orig_parts) > 1 else cfg_filename
         if agent:
             orig_cfg_file = _agent_target_name(_agent_cfgs, orig_cfg_file)
+        elif orig_cfg_file != cfg_filename:
+            _orig_path = _resolve_config_path(orig_cfg_file)
+            if _orig_path and os.path.realpath(_orig_path) == os.path.realpath(target_path):
+                orig_cfg_file = cfg_filename
 
         _renaming = not (is_edit and plain_original_id) or plain_original_id != router_name
-        if _renaming and _route_name_taken(router_name, protocol, agent, agent_id,
-                                           target_path, _old_dkey if is_edit else ''):
+        _new_rid  = f"{cfg_filename}::{router_name}" if agent or '::' in original_id else router_name
+        _new_dkey = f"agent_{agent_id}::{_new_rid}" if agent else _new_rid
+        if (_renaming and _route_name_taken(router_name, protocol, agent, agent_id,
+                                            target_path, _old_dkey if is_edit else '')) \
+                or (_was_disabled and _new_dkey != _old_dkey and _new_dkey in settings.get('disabled_routes', {})):
             _msg = gettext('A route named %(name)s already exists', name=router_name)
             if fetch:
                 return jsonify({'ok': False, 'message': _msg}), 409
@@ -8439,8 +8445,7 @@ def save_entry():
                 _merge_service(config['udp']['services'], service_name, _udp_lb, 'address', '',
                                managed_backends=_udp_managed)
 
-        if _ledger_changed:
-            _save_edit_dicts(managed_middlewares=_ledger)
+        _disabled_after = None
         if _was_disabled:
             _stored_cf = cfg_filename if agent else (
                 os.path.basename(target_path) if (env.MULTI_CONFIG or ACTIVE_CONFIG_DIR) else '')
@@ -8451,22 +8456,24 @@ def save_entry():
                 _tpl_map = _file_template_map(target_path)
                 _updated['router']  = _restore_go_templates(_updated['router'], _tpl_map)
                 _updated['service'] = _restore_go_templates(_updated['service'], _tpl_map)
-            disabled = dict(load_settings().get('disabled_routes', {}))
-            disabled.pop(_old_dkey, None)
-            _new_rid = f"{cfg_filename}::{router_name}" if agent or '::' in original_id else router_name
-            _new_dkey = f"agent_{agent_id}::{_new_rid}" if agent else _new_rid
-            disabled[_new_dkey] = _updated
-            _save_disabled_routes(load_settings(), disabled)
+            _disabled_after = dict(load_settings().get('disabled_routes', {}))
+            _disabled_after.pop(_old_dkey, None)
+            _disabled_after[_new_dkey] = _updated
+        _render = _cfg.dump_config_text if agent else _cfg.render_config
+        _texts  = [(_name, _render(_strip_empty_sections(_doc), _name))
+                   for _name, _doc in [(cfg_filename if agent else target_path, config), *_moved_from.items()]]
+        if _ledger_changed:
+            _save_edit_dicts(managed_middlewares=_ledger)
+        if _disabled_after is not None:
+            _save_disabled_routes(load_settings(), _disabled_after)
         if agent:
             _agent_write_config(agent, cfg_filename, config)
-        else:
-            save_config(_strip_empty_sections(config), target_path)
-            _register_config_path(target_path)
-        for _moved_name, _moved_cfg in _moved_from.items():
-            if agent:
+            for _moved_name, _moved_cfg in _moved_from.items():
                 _agent_write_config(agent, _moved_name, _moved_cfg)
-            else:
-                save_config(_strip_empty_sections(_moved_cfg), _moved_name)
+        else:
+            for _path, _text in _texts:
+                _cfg.write_config_text(_text, _path)
+            _register_config_path(target_path)
         if agent:
             threading.Thread(target=lambda: _git_push_agent_if_enabled(agent, 'route save'), daemon=True).start()
         else:

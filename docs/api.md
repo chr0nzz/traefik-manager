@@ -312,6 +312,8 @@ Enable or disable a route without deleting it. Config is preserved in `manager.y
 { "enable": true, "agent_id": "" }
 ```
 
+`409` when the name is taken: by a live route when switching on, or by another switched-off route when switching off. Nothing is changed then.
+
 ---
 
 ### `GET /api/routes/{route_id}/raw`

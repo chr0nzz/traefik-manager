@@ -574,12 +574,18 @@ def load_config_text(raw, name='') -> dict:
     return show_go_templates_in(data, nonce) if data else data
 
 
-def dump_config_text(data) -> str:
+def dump_config_text(data, name='') -> str:
     nonce = secrets.token_hex(8)
     hidden = hide_go_templates_in(copy.deepcopy(data) if data else {}, nonce)
+    return show_go_templates(dump_readable(hidden, name), nonce)
+
+
+def dump_readable(data, name) -> str:
     stream = StringIO()
-    yaml.dump(hidden, stream)
-    return show_go_templates(stream.getvalue(), nonce)
+    yaml.dump(data, stream)
+    text = stream.getvalue()
+    _config_mapping(name, text)
+    return text
 
 
 _PROTO_SECTIONS = {
@@ -637,19 +643,24 @@ def strip_empty_sections(config: dict) -> dict:
     return config
 
 
-def save_config(data, path=None):
-    if path is None:
-        path = env.CONFIG_PATH
+def render_config(data, path) -> str:
     template_map = {}
     if os.path.exists(path):
         with open(path, 'r') as f:
             sanitized, template_map = sanitize_go_templates(f.read())
         _config_mapping(path, sanitized)
-    stream = StringIO()
-    yaml.dump(data, stream)
-    content = stream.getvalue()
+    content = dump_readable(data, path)
     for placeholder, original in template_map.items():
         content = content.replace(placeholder, original)
+    return content
+
+
+def save_config(data, path=None):
+    path = env.CONFIG_PATH if path is None else path
+    write_config_text(render_config(data, path), path)
+
+
+def write_config_text(content, path):
     tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
     try:
         with open(tmp, 'w') as f:
