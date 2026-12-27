@@ -174,9 +174,20 @@ def forget_parse(name=None):
 _INPLACE_PATHS = set()
 
 
+def _attribute_names(source: int) -> list:
+    if not hasattr(os, 'listxattr'):
+        return []
+    try:
+        return os.listxattr(source)
+    except OSError as e:
+        if e.errno not in (errno.ENOTSUP, errno.ENODATA, errno.EINVAL):
+            raise
+        return []
+
+
 def keep_stat(source: int, target: int):
     was = os.fstat(source)
-    for name in os.listxattr(source):
+    for name in _attribute_names(source):
         try:
             os.setxattr(target, name, os.getxattr(source, name))
         except OSError as e:
