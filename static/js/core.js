@@ -267,6 +267,7 @@ function _initDetailPanelSizers() {
 
 function setDetailDockOpen(on) {
     const active = _detailDockActive();
+    if (on && customizeOpen()) toggleCustomize(false);
     document.documentElement.classList.toggle('tm-detail-open', on && active);
     return active;
 }
@@ -1130,15 +1131,20 @@ function tmSetPref(key, value) {
     _prefSaveTimer = setTimeout(_tmFlushPrefs, 400);
 }
 
-function _tmFlushPrefs() {
+function _tmFlushPrefs(leaving) {
+    clearTimeout(_prefSaveTimer);
     const payload = _prefPending;
     _prefPending = {};
     if (!Object.keys(payload).length) return;
     fetch('/api/settings/ui', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ..._csrfHeaders() },
-        body: JSON.stringify({ ui_prefs: payload })
-    }).then(_sayRefused).catch(() => {});
+        body: JSON.stringify({ ui_prefs: payload }),
+        keepalive: leaving === true
+    }).then(_sayRefused).catch(() => {
+        _prefPending = { ...payload, ..._prefPending };
+        showToast(t('Could not save the setting'), 'error');
+    });
 }
 
 function _tmAdoptLocalPrefs() {
@@ -1180,8 +1186,9 @@ function setTheme(theme) {
     fetch('/api/settings/theme', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ..._csrfHeaders() },
-        body: JSON.stringify({ default_theme: theme })
-    }).then(_sayRefused).catch(() => {});
+        body: JSON.stringify({ default_theme: theme }),
+        keepalive: true
+    }).then(_sayRefused).catch(() => showToast(t('Could not save the setting'), 'error'));
 }
 
 function toggleLangMenu() {

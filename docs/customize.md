@@ -19,7 +19,7 @@ Change colours, spacing, tabs and the dashboard. Every option is saved on the se
 | Accent colour | The colour of the preset, 8 swatches, or your own |
 | Contrast | Normal or high. High works with every preset |
 
-An accent that would be hard to read is shown in a darker or lighter shade. The panel tells you which one.
+An accent that would be hard to read is shown in a darker or lighter shade. For your own colour the panel tells you which one.
 
 ::: tip The look before v2.0.0-beta.2
 Pick the preset **Classic**.
@@ -48,7 +48,7 @@ Open the Dashboard and click the sliders button in the filter bar.
 | Option | Values |
 |---|---|
 | Dashboard categories | Rows or icons |
-| Columns | Automatic, or 1 to 4. A phone always has one |
+| Columns | Automatic, or 1 to 4. Fewer when there is no room, a phone always has one |
 | Shown on a row | Domain, service, provider, entry points, middlewares, status text |
 | Order of the sections | By dragging or with the arrows, separate for each server |
 

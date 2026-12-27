@@ -31,16 +31,41 @@ function _rmServerId() {
     return (typeof _activeAgent !== 'undefined' && _activeAgent) ? _activeAgent.id : '';
 }
 
-async function rmSaveConfig() {
-    const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+let _rmSaveQueue = Promise.resolve();
+let _rmSavesOpen = 0;
+
+function rmSaveConfig(change) {
     const srv = _rmServerId();
-    const res = await fetch('/api/dashboard/config' + (srv ? '?server=' + encodeURIComponent(srv) : ''), {
+    _rmSavesOpen++;
+    const saved = _rmSaveQueue.then(() => _rmSaveChange(change, srv)).catch(() => {
+        showToast(t('Could not save the setting'), 'error');
+        return null;
+    }).then(config => {
+        _rmSavesOpen--;
+        if (config && !_rmSavesOpen && _rmServerId() === srv) _rmConfig = config;
+        return !!config;
+    });
+    _rmSaveQueue = saved;
+    return saved;
+}
+
+async function _rmSaveChange(change, srv) {
+    const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    const url = '/api/dashboard/config' + (srv ? '?server=' + encodeURIComponent(srv) : '');
+    const now = await fetch(url);
+    await _sayRefused(now);
+    if (!now.ok) return null;
+    const config = await now.json();
+    config.custom_groups = config.custom_groups || [];
+    config.route_overrides = config.route_overrides || {};
+    if (change(config) === false) return config;
+    const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
-        body: JSON.stringify({ ..._rmConfig, server: srv })
+        body: JSON.stringify({ ...config, server: srv })
     });
     await _sayRefused(res);
-    return res.ok;
+    return res.ok ? config : null;
 }
 
 function _rmProtoRows(data) {
