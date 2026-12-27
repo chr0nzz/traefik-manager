@@ -197,16 +197,26 @@ def keep_stat(source: int, target: int):
     os.fchmod(target, stat.S_IMODE(was.st_mode))
 
 
+def _keep_owner(was, target):
+    try:
+        os.fchown(target, was.st_uid, was.st_gid)
+    except OSError as e:
+        logger.debug("Could not keep the owner of a saved file: %s", e)
+
+
 def _keep_stat_of(path, target):
     try:
         source = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
     except OSError:
         try:
-            os.fchmod(target, stat.S_IMODE(os.stat(path).st_mode))
+            was = os.stat(path)
         except FileNotFoundError:
-            pass
+            return
+        _keep_owner(was, target)
+        os.fchmod(target, stat.S_IMODE(was.st_mode))
         return
     try:
+        _keep_owner(os.fstat(source), target)
         keep_stat(source, target)
     finally:
         os.close(source)
