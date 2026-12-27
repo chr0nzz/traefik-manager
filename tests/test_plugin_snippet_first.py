@@ -1,5 +1,6 @@
 import pytest
 
+import core.agents_http as agents_http
 import core.config as cfg_mod
 import core.env as env
 from conftest import STATIC_PATH, post_json
@@ -65,3 +66,34 @@ def test_a_plain_snippet_is_installed(client, place):
     r = post_json(client, '/api/plugins/install', {**body, 'static_yaml': STATIC, 'middleware_yaml': SNIPPET % '"{ x }"'})
     assert r.status_code == 200 and not r.get_json().get('warning'), r.get_json()
     assert changed()
+
+
+@pytest.mark.parametrize('snippet, file', [
+    ('http:\n  middlewares: [\n', {}), ('just text', {}), ('- a\n', {}), ('http:\n  middlewares: [a]\n', {}),
+    (SNIPPET % '"x"', {'host': '/etc/passwd', 'agent': 'bad..yml'}),
+])
+def test_a_snippet_that_cannot_be_written_changes_nothing(client, place, snippet, file):
+    body, changed = place
+    r = post_json(client, '/api/plugins/install', {**body, 'static_yaml': STATIC, 'middleware_yaml': snippet, 'middleware_file': file.get('agent' if body else 'host', '')})
+    assert r.status_code == 400 and r.get_json()['ok'] is False and r.get_json()['error'], r.get_json()
+    assert not changed()
+
+
+def test_a_middleware_file_that_cannot_be_read_changes_nothing(client, place, monkeypatch, app_module):
+    body, changed = place
+    if body:
+        configs = agents_http.AgentConfigs()
+        configs.update({'a.yml': {}})
+        configs.unreadable['a.yml'] = cfg_mod.ConfigUnreadable('a.yml', 'x')
+        monkeypatch.setattr(app_module, '_agent_load_configs', lambda a: configs)
+    else:
+        real = app_module.load_config
+
+        def load(path=None):
+            if str(path).endswith('a.yml'):
+                raise cfg_mod.ConfigUnreadable('a.yml', 'x')
+            return real(path)
+        monkeypatch.setattr(app_module, 'load_config', load)
+    r = post_json(client, '/api/plugins/install', {**body, 'static_yaml': STATIC, 'middleware_yaml': SNIPPET % '"x"', 'middleware_file': 'a.yml'})
+    assert r.status_code == 409 and 'a.yml' in r.get_json()['error'], r.get_json()
+    assert not changed()

@@ -4468,15 +4468,33 @@ def _has_template(text: str) -> bool:
     return False
 
 
-def _snippet_middlewares(text: str) -> list:
-    try:
-        parsed = SafeYAML(typ='safe').load(text)
-    except Exception:
-        return []
-    block = _cfg.as_dict(parsed)
-    if isinstance(block.get('http'), dict):
+def _snippet_middlewares(text: str) -> dict:
+    block = SafeYAML(typ='safe').load(text)
+    if isinstance(block, dict) and isinstance(block.get('http'), dict):
         block = block['http']
-    return list(_cfg.as_dict(block.get('middlewares')))
+    found = (block.get('middlewares') or {}) if isinstance(block, dict) else block
+    if found is not None and not isinstance(found, dict):
+        raise ValueError('Expected a YAML mapping')
+    return found or {}
+
+
+def _plugin_middleware_file(chosen: str, middlewares: dict, agent) -> tuple:
+    if agent:
+        name = os.path.basename(chosen)
+        if '..' in name:
+            raise ValueError(gettext('invalid middleware file name'))
+        if name and not name.endswith(('.yml', '.yaml')):
+            name += '.yml'
+        configs  = _agent_load_configs(agent)
+        target   = _agent_target_name(configs, name, 'plugin-middlewares.yml')
+        existing = _agent_config_for_write(configs, target)
+    else:
+        target = _resolve_config_path(chosen) if chosen else os.path.join(ACTIVE_CONFIG_DIR, 'plugin-middlewares.yml')
+        if not target:
+            raise ValueError(gettext('middleware file not allowed: %(file)s', file=repr(chosen)))
+        existing = load_config(target)
+    existing.setdefault('http', {}).setdefault('middlewares', {}).update(middlewares)
+    return target, (_cfg.dump_config_text if agent else _cfg.render_config)(existing, target)
 
 
 @app.route('/api/plugins/install', methods=['POST'])
@@ -4521,12 +4539,24 @@ def api_plugins_install():
             return jsonify({'ok': False, 'error': gettext('Static config not found')}), 404
         with open(static_path, 'r') as f:
             source_raw = f.read()
+    mw_file = mw_text = None
     if middleware_yaml and (agent or ACTIVE_CONFIG_DIR):
         if _has_template(middleware_yaml):
             return jsonify({'ok': False, 'error': gettext('The middleware snippet contains template placeholders (%(example)s) that must be replaced with real values before saving. Edit the middleware in the editor and replace all %(marker)s placeholders.', example='{{ ... }}', marker='{{ }}')}), 400
-        for taken in _snippet_middlewares(middleware_yaml):
+        try:
+            middlewares = _snippet_middlewares(middleware_yaml)
+        except Exception as e:
+            return jsonify({'ok': False, 'error': gettext('Invalid YAML: %(error)s', error=e)}), 400
+        for taken in middlewares:
             if _entry_in_files(taken, 'http', 'middlewares', agent):
                 return jsonify({'ok': False, 'error': gettext('A middleware named %(name)s already exists', name=taken)}), 409
+        try:
+            if middlewares:
+                mw_file, mw_text = _plugin_middleware_file(str(data.get('middleware_file') or '').strip(), middlewares, agent)
+        except _cfg.ConfigUnreadable as e:
+            return jsonify({'ok': False, 'error': e.message}), 409
+        except ValueError as e:
+            return jsonify({'ok': False, 'error': str(e)}), 400
     try:
         _ry = YAML()
         _ry.preserve_quotes = True
@@ -4561,57 +4591,18 @@ def api_plugins_install():
     mw_written = None
     if middleware_yaml and not agent and not ACTIVE_CONFIG_DIR:
         warning = gettext('Plugin saved, but the middleware was not written - no config directory is configured, so there is no file to write it to')
-    if middleware_yaml and (agent or ACTIVE_CONFIG_DIR):
+    if mw_text is not None:
         try:
-            _ym = SafeYAML(typ='safe')
-            parsed_mw = _ym.load(middleware_yaml) or {}
-            if isinstance(parsed_mw.get('http'), dict):
-                middlewares = parsed_mw['http'].get('middlewares') or {}
-            elif 'middlewares' in parsed_mw:
-                middlewares = parsed_mw['middlewares']
+            if agent:
+                mresp = _agent_request(agent, 'POST', '/api/configs', json={'name': mw_file, 'content': mw_text})
+                if mresp.status_code != 200:
+                    raise RuntimeError(_i18n.Message('agent rejected the middleware file write',
+                                                     lambda: gettext('agent rejected the middleware file write')))
             else:
-                middlewares = {}
-            if middlewares and isinstance(middlewares, dict):
-                mw_choice = str(data.get('middleware_file') or '').strip()
-                existing = {}
-                if agent:
-                    mw_name = os.path.basename(mw_choice)
-                    if '..' in mw_name:
-                        raise ValueError(_i18n.Message('invalid middleware file name',
-                                                       lambda: gettext('invalid middleware file name')))
-                    if mw_name and not mw_name.endswith(('.yml', '.yaml')):
-                        mw_name += '.yml'
-                    agent_configs = _agent_load_configs(agent)
-                    mw_name  = _agent_target_name(agent_configs, mw_name, 'plugin-middlewares.yml')
-                    mw_label = mw_name
-                    existing = _agent_config_for_write(agent_configs, mw_name)
-                else:
-                    if mw_choice:
-                        mw_file = _resolve_config_path(mw_choice)
-                        if not mw_file:
-                            raise ValueError(_i18n.Message(
-                                f'middleware file not allowed: {mw_choice!r}',
-                                lambda: gettext('middleware file not allowed: %(file)s', file=repr(mw_choice))))
-                    else:
-                        mw_file = os.path.join(ACTIVE_CONFIG_DIR, 'plugin-middlewares.yml')
-                    mw_label = os.path.basename(mw_file)
-                    existing = load_config(mw_file)
-                if 'http' not in existing:
-                    existing['http'] = {}
-                if 'middlewares' not in existing['http']:
-                    existing['http']['middlewares'] = {}
-                existing['http']['middlewares'].update(middlewares)
-                if agent:
-                    mresp = _agent_request(agent, 'POST', '/api/configs',
-                                           json={'name': mw_name, 'content': _cfg.dump_config_text(existing, mw_name)})
-                    if mresp.status_code != 200:
-                        raise RuntimeError(_i18n.Message('agent rejected the middleware file write',
-                                                         lambda: gettext('agent rejected the middleware file write')))
-                else:
-                    if os.path.exists(mw_file):
-                        create_backup(mw_file)
-                    save_config(existing, mw_file)
-                mw_written = mw_label
+                if os.path.exists(mw_file):
+                    create_backup(mw_file)
+                _cfg.write_config_text(mw_text, mw_file)
+            mw_written = os.path.basename(mw_file)
         except Exception as e:
             logger.exception("Failed to save middleware")
             warning = gettext('Plugin saved but middleware could not be written: %(error)s',

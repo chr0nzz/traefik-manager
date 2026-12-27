@@ -1924,7 +1924,7 @@ Install a Traefik plugin by pasting the YAML from its plugin page. `static_yaml`
 { "static_yaml": "experimental:\n  plugins:\n    ...", "middleware_yaml": "...", "middleware_file": "dynamic.yml", "server": "" }
 ```
 
-Returns `{ "ok": true, "plugins": ["name"] }`, plus `middleware_file` when one was written and `warning` when the plugin saved but the middleware did not. `400` for invalid YAML, no plugins block, or a middleware snippet that still contains `{{ }}` placeholders; `404` for an unknown agent or a missing static config.
+Returns `{ "ok": true, "plugins": ["name"] }`, plus `middleware_file` when one was written and `warning` when the plugin saved but the middleware did not. `400` for invalid YAML, no plugins block, or a middleware snippet that is no YAML map or still contains `{{ }}` placeholders, or a `middleware_file` that is not allowed; `409` for a middleware name in use or a middleware file that cannot be read. Nothing is saved then; `404` for an unknown agent or a missing static config.
 
 ---
 
