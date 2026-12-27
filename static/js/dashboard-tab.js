@@ -777,14 +777,15 @@ function _dskOrdered(names) {
     return navSorted(plain, _rmConfig.group_order);
 }
 
-function _dskSections() {
+function _dskSections(withHidden) {
     const all = window.rmGetCustomGroups().map(g => g.name);
-    (_rmAllRoutes || []).forEach(r => all.push(rmGetPod(r).name));
+    const overrides = _rmConfig.route_overrides || {};
+    (_rmAllRoutes || []).forEach(r => { if (withHidden || !(overrides[r.id] || {}).hidden) all.push(rmGetPod(r).name); });
     return _dskOrdered([...new Set(all)]);
 }
 
 async function dashMoveSection(name, target) {
-    const names = _dskSections();
+    const names = _dskSections(true);
     const to = names.indexOf(target);
     if (to < 0 || name === target || !names.includes(name)) return;
     names.splice(names.indexOf(name), 1);
