@@ -902,9 +902,14 @@ Update one or more preferences. Keys not sent keep their current value. A bare o
 | `layoutMode` | `fluid` or `fixed` (`modern`/`classic` still accepted as aliases) |
 | `dashPodDensity` | `list` or `icons` |
 | `staticPlacement` | `off`, `settings` or `tab` - where the Static Config editor appears |
-| `themePreset` | `traefik-manager` (default), `classic`, `graphite`, `clay`, `black` or `harbor` |
+| `themePreset` | `default`, `classic`, `graphite`, `clay`, `black` or `harbor` |
 | `accentColor` | `#rrggbb`, or empty for the accent of the preset |
 | `contrast` | `normal` or `high` |
+| `density` | `comfortable` or `compact`: the spacing of the page |
+| `navOrder`, `navPinned` | lists of tab names: `dashboard`, `services` (Routes), `middlewares`, `live` (Services), `routemap`, `logs` and the others of `visible_tabs` |
+| `navHidden` | list, `middlewares` and `live` only. The other tabs are switched with `visible_tabs` |
+| `navFoldProviders` | boolean |
+| `startTab` | a tab name, or empty: Dashboard when it is on, else Routes |
 | `staticOpenSections`, `settingsOpenSections` | string arrays of accordion section names |
 
 Anything else is dropped rather than stored. Returns `400` if `ui_prefs` is not an object.

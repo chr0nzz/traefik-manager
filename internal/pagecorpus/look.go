@@ -23,9 +23,10 @@ var (
 		regexp.MustCompile(` *localStorage\.setItem\(THEME_KEY, pref\);\n`),
 	}
 	newLook = []*regexp.Regexp{
-		regexp.MustCompile(` *<script src="[^"]*/static/js/(look|customize)\.js[^"]*"></script>\n?`),
+		regexp.MustCompile(` *<script src="[^"]*/static/js/(look|customize|nav)\.js[^"]*"></script>\n?`),
 		regexp.MustCompile(`(?s) *<button[^>]*id="customizeBtn".*?</button>\n?`),
 		regexp.MustCompile(`(?s)<aside id="customizePanel".*?</aside>\n?`),
+		regexp.MustCompile(` *if \(server\.density[^\n]*\n`),
 		regexp.MustCompile(` *(window\.TM_LOOK = |TMLook\.apply\()[^\n]*\n`),
 		regexp.MustCompile(`function applyTheme\(mode\)[^\n]*\n`),
 		regexp.MustCompile(`let setupTheme = [^\n]*\n`),

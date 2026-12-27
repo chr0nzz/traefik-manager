@@ -56,5 +56,14 @@ for (const bad of ['red', '#fff', '#12345g', 'url(x)', '#123456;}', '</style>', 
 ok(look.compute({ themePreset: 'constructor' }, false).preset === look.DEFAULT, 'no name of an object');
 ok(Object.keys(load('{broken').look.cached()).length === 0, 'a broken copy in the browser');
 ok(look.compute({ mode: 'system' }, true).dark && !look.compute({ mode: 'system' }, false).dark, 'system');
+const nav = readFileSync(join(root, 'static/js/nav.js'), 'utf8');
+const from = nav.indexOf('function navSorted(');
+const navSorted = vm.runInNewContext(nav.slice(from, nav.indexOf('\n}\n', from) + 3) + 'navSorted');
+const sorted = (defaults, order) => [...navSorted(defaults, order)].join(' ');
+ok(sorted(['a', 'b', 'c'], []) === 'a b c', 'no order of its own');
+ok(sorted(['a', 'b', 'c'], ['c', 'a', 'b']) === 'c a b', 'the saved order');
+ok(sorted(['a', 'new', 'b', 'c'], ['c', 'b', 'a']) === 'c b a new', 'a tab of a later version comes after its neighbour');
+ok(sorted(['new', 'a', 'b'], ['b', 'a']) === 'new b a', 'a new first tab is first');
+ok(sorted(['a', 'b'], ['x', 'b', 'b', 'a']) === 'b a', 'unknown and double names');
 console.log(fails ? `${fails} failed` : 'look: all fine');
 process.exit(fails ? 1 : 0);

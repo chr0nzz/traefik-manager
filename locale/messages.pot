@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 14:34-0500\n"
+"POT-Creation-Date: 2026-12-26 17:12-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1935,6 +1935,10 @@ msgstr ""
 msgid "Auto-push on save"
 msgstr ""
 
+#. Used in the browser
+msgid "Automatic"
+msgstr ""
+
 msgid "Automatic sign-in"
 msgstr ""
 
@@ -2274,6 +2278,11 @@ msgid "Behind proxies - exclude proxy IPs"
 msgstr ""
 
 msgid "Behind proxies - trusted hop depth"
+msgstr ""
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Blue"
 msgstr ""
 
 #. Used in the browser
@@ -2887,6 +2896,10 @@ msgstr ""
 msgid "Combine backends as"
 msgstr ""
 
+msgctxt "spacing"
+msgid "Comfortable"
+msgstr ""
+
 msgid "Comma-separated group names. Leave empty to skip group check."
 msgstr ""
 
@@ -2921,6 +2934,10 @@ msgid "Commit message template"
 msgstr ""
 
 msgid "Commit not found"
+msgstr ""
+
+msgctxt "spacing"
+msgid "Compact"
 msgstr ""
 
 msgid "Compact stat cards"
@@ -3506,6 +3523,11 @@ msgstr ""
 msgid "Curve Preferences"
 msgstr ""
 
+#. Used in the browser
+msgctxt "colour"
+msgid "Custom"
+msgstr ""
+
 msgid "Custom Decisions"
 msgstr ""
 
@@ -3651,6 +3673,11 @@ msgstr ""
 
 #. Used in the browser
 msgctxt "option"
+msgid "Default"
+msgstr ""
+
+#. Used in the browser
+msgctxt "preset"
 msgid "Default"
 msgstr ""
 
@@ -4180,6 +4207,9 @@ msgstr ""
 #. Used in the browser
 msgctxt "label"
 msgid "Downloading…"
+msgstr ""
+
+msgid "Drag or use the arrows to sort. Pinned tabs are at the top."
 msgstr ""
 
 #. Used in the browser
@@ -5153,6 +5183,9 @@ msgstr ""
 msgid "Focus search"
 msgstr ""
 
+msgid "Fold provider tabs into one entry"
+msgstr ""
+
 msgid "Follow redirects"
 msgstr ""
 
@@ -5621,6 +5654,14 @@ msgstr ""
 msgid "Hide from the dashboard"
 msgstr ""
 
+#. Used in the browser
+msgid "Hide tab"
+msgstr ""
+
+#. Used in the browser
+msgid "Hide this tab?"
+msgstr ""
+
 msgctxt "contrast"
 msgid "High"
 msgstr ""
@@ -5787,6 +5828,11 @@ msgid "Incoming webhook created in your Slack workspace."
 msgstr ""
 
 msgid "Incorrect password."
+msgstr ""
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Indigo"
 msgstr ""
 
 #. Used in the browser
@@ -6804,6 +6850,16 @@ msgid ""
 msgstr ""
 
 #. Used in the browser
+#, python-brace-format
+msgid "Move {tab} down"
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "Move {tab} up"
+msgstr ""
+
+#. Used in the browser
 msgid "Moved Permanently"
 msgstr ""
 
@@ -7748,6 +7804,11 @@ msgid ""
 "span above is unaffected."
 msgstr ""
 
+#. Used in the browser
+msgctxt "colour"
+msgid "Olive"
+msgstr ""
+
 msgid ""
 "One command on the remote host. It asks whether you want Docker, Docker "
 "with Traefik, or a systemd binary, then installs and starts the agent. "
@@ -7988,6 +8049,11 @@ msgstr ""
 
 #, python-format
 msgid "Or enter manually: %(otp_manual_secret)s"
+msgstr ""
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Orange"
 msgstr ""
 
 #. Used in the browser
@@ -8255,6 +8321,11 @@ msgstr ""
 msgid "Pick an entrypoint"
 msgstr ""
 
+#. Used in the browser
+#, python-brace-format
+msgid "Pin {tab} to the top"
+msgstr ""
+
 msgid "Ping all HTTP routes"
 msgstr ""
 
@@ -8289,6 +8360,16 @@ msgstr[1] ""
 #. Used in the browser
 msgctxt "tooltip"
 msgid "Pinging…"
+msgstr ""
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Pink"
+msgstr ""
+
+#. Used in the browser
+msgctxt "label"
+msgid "Pinned"
 msgstr ""
 
 msgid ""
@@ -8451,7 +8532,12 @@ msgstr ""
 msgid "Preset"
 msgstr ""
 
-msgid "Presets, accent colour and contrast are under Customize"
+#. Used in the browser
+msgctxt "colour"
+msgid "Preset"
+msgstr ""
+
+msgid "Presets, accent colour, contrast and spacing:"
 msgstr ""
 
 msgid "Preview change"
@@ -9752,6 +9838,10 @@ msgid "Routes"
 msgstr ""
 
 #. Used in the browser
+msgid "Routes always stays"
+msgstr ""
+
+#. Used in the browser
 msgid "Routes discovered via Amazon ECS will appear here"
 msgstr ""
 
@@ -10705,6 +10795,11 @@ msgstr[1] ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "Show {tab}"
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "Showing nothing for {where}: {message}. Nothing below is from another "
 "server."
@@ -10824,6 +10919,11 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Slate"
+msgstr ""
+
+#. Used in the browser
 msgctxt "button"
 msgid "Slowest"
 msgstr ""
@@ -10838,8 +10938,14 @@ msgstr ""
 msgid "Sources to add"
 msgstr ""
 
+msgid "Spacing"
+msgstr ""
+
 msgctxt "label"
 msgid "Start"
+msgstr ""
+
+msgid "Start page"
 msgstr ""
 
 #. Used in the browser
@@ -11277,6 +11383,9 @@ msgstr ""
 msgid "Tab Visibility"
 msgstr ""
 
+msgid "Tabs"
+msgstr ""
+
 msgctxt "button"
 msgid "Tabs"
 msgstr ""
@@ -11319,6 +11428,11 @@ msgstr ""
 
 #. Used in the browser
 msgid "Targeted routes"
+msgstr ""
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Teal"
 msgstr ""
 
 msgid "Template"
@@ -11498,10 +11612,6 @@ msgstr ""
 msgid ""
 "The Traefik entry point to attach the router to, as named in your static "
 "config - commonly %(websecure)s or %(https)s."
-msgstr ""
-
-#. Used in the browser
-msgid "The accent comes with the preset."
 msgstr ""
 
 msgid "The agent API key is incorrect."
@@ -13296,9 +13406,6 @@ msgstr ""
 msgid "Use another port"
 msgstr ""
 
-msgid "Use the accent of the preset"
-msgstr ""
-
 #. Used in the browser
 #, python-brace-format
 msgid "Use the global default ({value})"
@@ -13432,6 +13539,11 @@ msgid ""
 "access log. Each needs its file mounted into this container, and each "
 "view tells you the exact volume line if it is missing. CrowdSec is here "
 "too, since it reads its own local API."
+msgstr ""
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Violet"
 msgstr ""
 
 msgctxt "heading"
@@ -17749,6 +17861,17 @@ msgstr[1] ""
 #. Used in the browser
 #, python-brace-format
 msgid ""
+"{n} middleware is used by your routes. Hiding the tab does not change or "
+"stop it."
+msgid_plural ""
+"{n} middlewares are used by your routes. Hiding the tab does not change "
+"or stop them."
+msgstr[0] ""
+msgstr[1] ""
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
 "{n} middleware reported by /api/overview, the object list could not be "
 "read"
 msgid_plural ""
@@ -18045,6 +18168,17 @@ msgstr[1] ""
 #, python-brace-format
 msgid "{n} service down"
 msgid_plural "{n} services down"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"{n} service is used by your routes. Hiding the tab does not change or "
+"stop it."
+msgid_plural ""
+"{n} services are used by your routes. Hiding the tab does not change or "
+"stop them."
 msgstr[0] ""
 msgstr[1] ""
 

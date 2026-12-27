@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 14:34-0500\n"
+"POT-Creation-Date: 2026-12-26 17:12-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -2005,6 +2005,10 @@ msgstr "配置变更时自动推送"
 msgid "Auto-push on save"
 msgstr "保存时自动推送"
 
+#. Used in the browser
+msgid "Automatic"
+msgstr ""
+
 msgid "Automatic sign-in"
 msgstr "自动登录"
 
@@ -2339,6 +2343,11 @@ msgstr "位于代理后 - 排除代理 IP"
 
 msgid "Behind proxies - trusted hop depth"
 msgstr "位于代理后 - 受信任跳数深度"
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Blue"
+msgstr ""
 
 #. Used in the browser
 msgid "Bot Token"
@@ -2955,6 +2964,10 @@ msgstr "收起导航"
 msgid "Combine backends as"
 msgstr "后端组合方式"
 
+msgctxt "spacing"
+msgid "Comfortable"
+msgstr ""
+
 msgid "Comma-separated group names. Leave empty to skip group check."
 msgstr "以逗号分隔的组名。留空则跳过组检查。"
 
@@ -2992,6 +3005,10 @@ msgstr "提交信息模板"
 
 msgid "Commit not found"
 msgstr "未找到提交"
+
+msgctxt "spacing"
+msgid "Compact"
+msgstr ""
 
 msgid "Compact stat cards"
 msgstr "紧凑统计卡片"
@@ -3602,6 +3619,11 @@ msgstr "当前 {trustedips}（{cur_count}）："
 msgid "Curve Preferences"
 msgstr "曲线偏好"
 
+#. Used in the browser
+msgctxt "colour"
+msgid "Custom"
+msgstr ""
+
 msgid "Custom Decisions"
 msgstr "自定义决策"
 
@@ -3755,6 +3777,11 @@ msgstr "未读取决策"
 msgctxt "option"
 msgid "Default"
 msgstr "默认"
+
+#. Used in the browser
+msgctxt "preset"
+msgid "Default"
+msgstr ""
 
 #. Used in the browser
 msgid "Default (RSA4096)"
@@ -4292,6 +4319,9 @@ msgstr "下载失败：%(info)s"
 msgctxt "label"
 msgid "Downloading…"
 msgstr "下载中…"
+
+msgid "Drag or use the arrows to sort. Pinned tabs are at the top."
+msgstr ""
 
 #. Used in the browser
 msgid "Drag to resize - double-click to reset"
@@ -5287,6 +5317,9 @@ msgstr ""
 msgid "Focus search"
 msgstr "聚焦搜索"
 
+msgid "Fold provider tabs into one entry"
+msgstr ""
+
 msgid "Follow redirects"
 msgstr "跟随重定向"
 
@@ -5775,6 +5808,14 @@ msgstr "隐藏"
 msgid "Hide from the dashboard"
 msgstr "从仪表盘中隐藏"
 
+#. Used in the browser
+msgid "Hide tab"
+msgstr ""
+
+#. Used in the browser
+msgid "Hide this tab?"
+msgstr ""
+
 msgctxt "contrast"
 msgid "High"
 msgstr ""
@@ -5957,6 +5998,11 @@ msgstr "在您的 Slack 工作区中创建的传入 Webhook。"
 
 msgid "Incorrect password."
 msgstr "密码错误。"
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Indigo"
+msgstr ""
 
 #. Used in the browser
 msgid "Info"
@@ -6992,6 +7038,16 @@ msgstr ""
 "以读写方式挂载 %(acme_json)s，以便从此 Agent 移除证书。还需要配置重启方式。"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Move {tab} down"
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "Move {tab} up"
+msgstr ""
+
+#. Used in the browser
 msgid "Moved Permanently"
 msgstr "永久移动"
 
@@ -7973,6 +8029,11 @@ msgid ""
 "above is unaffected."
 msgstr "所选请求中从最早一行到最新一行。上方的窗口跨度不受影响。"
 
+#. Used in the browser
+msgctxt "colour"
+msgid "Olive"
+msgstr ""
+
 msgid ""
 "One command on the remote host. It asks whether you want Docker, Docker with "
 "Traefik, or a systemd binary, then installs and starts the agent. Traefik "
@@ -8240,6 +8301,11 @@ msgstr "选项"
 #, python-format
 msgid "Or enter manually: %(otp_manual_secret)s"
 msgstr "或手动输入：%(otp_manual_secret)s"
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Orange"
+msgstr ""
 
 #. Used in the browser
 msgid "Origin Status"
@@ -8524,6 +8590,11 @@ msgstr ""
 msgid "Pick an entrypoint"
 msgstr "选择入口点"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Pin {tab} to the top"
+msgstr ""
+
 msgid "Ping all HTTP routes"
 msgstr "Ping 所有 HTTP 路由"
 
@@ -8557,6 +8628,16 @@ msgstr[0] "正在 Ping {n} 个 HTTP 路由…"
 msgctxt "tooltip"
 msgid "Pinging…"
 msgstr "正在 Ping…"
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Pink"
+msgstr ""
+
+#. Used in the browser
+msgctxt "label"
+msgid "Pinned"
+msgstr ""
 
 msgid ""
 "Pins a client to the same backend using a cookie "
@@ -8724,7 +8805,12 @@ msgstr "预置到此入口点上的每个路由器，以逗号分隔，需包含
 msgid "Preset"
 msgstr ""
 
-msgid "Presets, accent colour and contrast are under Customize"
+#. Used in the browser
+msgctxt "colour"
+msgid "Preset"
+msgstr ""
+
+msgid "Presets, accent colour, contrast and spacing:"
 msgstr ""
 
 msgid "Preview change"
@@ -10046,6 +10132,10 @@ msgid "Routes"
 msgstr "路由"
 
 #. Used in the browser
+msgid "Routes always stays"
+msgstr ""
+
+#. Used in the browser
 msgid "Routes discovered via Amazon ECS will appear here"
 msgstr "通过 Amazon ECS 发现的路由将显示在此处"
 
@@ -11031,6 +11121,11 @@ msgstr[0] "显示 {name} 中另外 {n} 个路由，其中 {warn} 个降级"
 
 #. Used in the browser
 #, python-brace-format
+msgid "Show {tab}"
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "Showing nothing for {where}: {message}. Nothing below is from another server."
 msgstr "{where} 无内容可显示：{message}。下方没有来自其他服务器的内容。"
@@ -11147,6 +11242,11 @@ msgid_plural "Skipped {n} routes that are not defined in a config file."
 msgstr[0] "已跳过 {n} 个未在配置文件中定义的路由。"
 
 #. Used in the browser
+msgctxt "colour"
+msgid "Slate"
+msgstr ""
+
+#. Used in the browser
 msgctxt "button"
 msgid "Slowest"
 msgstr "最慢"
@@ -11161,9 +11261,15 @@ msgstr "Socket 对端"
 msgid "Sources to add"
 msgstr "要添加的来源"
 
+msgid "Spacing"
+msgstr ""
+
 msgctxt "label"
 msgid "Start"
 msgstr "开始"
+
+msgid "Start page"
+msgstr ""
 
 #. Used in the browser
 msgid "Static Config"
@@ -11622,6 +11728,9 @@ msgstr "标签页"
 msgid "Tab Visibility"
 msgstr "标签页可见性"
 
+msgid "Tabs"
+msgstr ""
+
 msgctxt "button"
 msgid "Tabs"
 msgstr "标签页"
@@ -11667,6 +11776,11 @@ msgstr "受攻击的路径"
 #. Used in the browser
 msgid "Targeted routes"
 msgstr "受攻击的路由"
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Teal"
+msgstr ""
 
 msgid "Template"
 msgstr "模板"
@@ -11862,10 +11976,6 @@ msgid ""
 msgstr ""
 "要将路由器挂载到的 Traefik 入口点，名称与静态配置中一致：通常为 "
 "%(websecure)s 或 %(https)s。"
-
-#. Used in the browser
-msgid "The accent comes with the preset."
-msgstr ""
 
 msgid "The agent API key is incorrect."
 msgstr "Agent API 密钥不正确。"
@@ -13816,9 +13926,6 @@ msgstr "使用服务"
 msgid "Use another port"
 msgstr "使用其他端口"
 
-msgid "Use the accent of the preset"
-msgstr ""
-
 #. Used in the browser
 #, python-brace-format
 msgid "Use the global default ({value})"
@@ -13957,6 +14064,11 @@ msgstr ""
 "读取文件而非 Traefik API 的视图：来自 ACME 存储的证书到期时间、来自静态配置的"
 "插件列表，以及访问日志。每个视图都需要将对应文件挂载到此容器中，缺少时视图会"
 "给出确切的卷配置行。CrowdSec 也在这里，因为它读取自己的本地 API。"
+
+#. Used in the browser
+msgctxt "colour"
+msgid "Violet"
+msgstr ""
 
 msgctxt "heading"
 msgid "Visualizations"
@@ -18165,6 +18277,16 @@ msgstr[0] "{n} 个中间件已禁用"
 #. Used in the browser
 #, python-brace-format
 msgid ""
+"{n} middleware is used by your routes. Hiding the tab does not change or "
+"stop it."
+msgid_plural ""
+"{n} middlewares are used by your routes. Hiding the tab does not change or "
+"stop them."
+msgstr[0] ""
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
 "{n} middleware reported by /api/overview, the object list could not be read"
 msgid_plural ""
 "{n} middlewares reported by /api/overview, the object list could not be read"
@@ -18429,6 +18551,16 @@ msgstr[0] "{n} 个服务已禁用"
 msgid "{n} service down"
 msgid_plural "{n} services down"
 msgstr[0] "{n} 个服务不可用"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"{n} service is used by your routes. Hiding the tab does not change or stop "
+"it."
+msgid_plural ""
+"{n} services are used by your routes. Hiding the tab does not change or stop "
+"them."
+msgstr[0] ""
 
 #. Used in the browser
 #, python-brace-format

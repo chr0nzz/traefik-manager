@@ -15,11 +15,20 @@
         <h3>{{t "Accent colour"}}</h3>
         <div class="look-swatches" id="lookSwatches"></div>
         <p id="lookAccentNote" aria-live="polite"></p>
-        <button type="button" class="look-link" id="lookAccentReset" onclick="setLook('accentColor','')">{{t "Use the accent of the preset"}}</button>
         <h3>{{t "Contrast"}}</h3>
         <div class="look-seg">
             <button type="button" data-look="contrast" data-value="normal" onclick="setLook('contrast','normal')">{{tp "contrast" "Normal"}}</button>
             <button type="button" data-look="contrast" data-value="high" onclick="setLook('contrast','high')">{{tp "contrast" "High"}}</button>
         </div>
+        <h3>{{t "Spacing"}}</h3>
+        <div class="look-seg">
+            <button type="button" data-look="density" data-value="comfortable" onclick="setDensity('comfortable')">{{tp "spacing" "Comfortable"}}</button>
+            <button type="button" data-look="density" data-value="compact" onclick="setDensity('compact')">{{tp "spacing" "Compact"}}</button>
+        </div>
+        <h3>{{t "Tabs"}}</h3>
+        <label class="look-line" for="navStart">{{t "Start page"}}<select id="navStart" class="input-field" onchange="navSave('startTab', this.value)"></select></label>
+        <label class="look-line">{{t "Fold provider tabs into one entry"}}<input type="checkbox" id="navFold" onchange="navSave('navFoldProviders', this.checked)"></label>
+        <p>{{t "Drag or use the arrows to sort. Pinned tabs are at the top."}}</p>
+        <div id="navOptions"></div>
     </div>
 </aside>{{end}}
