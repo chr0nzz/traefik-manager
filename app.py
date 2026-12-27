@@ -1208,7 +1208,7 @@ def login():
         admin_pw = os.environ.get('ADMIN_PASSWORD', '').strip()
 
         if admin_pw:
-            ok = secrets.compare_digest(password, admin_pw)
+            ok = _confirm.same_text(password, admin_pw)
         else:
             ok = bool(pw_hash) and _check_password(password, pw_hash)
 
@@ -1713,7 +1713,7 @@ def api_change_password():
     admin_pw   = os.environ.get('ADMIN_PASSWORD', '').strip()
 
     if admin_pw:
-        ok = secrets.compare_digest(current_pw, admin_pw)
+        ok = _confirm.same_text(current_pw, admin_pw)
     else:
         ok = bool(pw_hash) and _check_password(current_pw, pw_hash)
 
@@ -9165,7 +9165,14 @@ def delete_middleware(mw_name):
 
 
 def _oidc_redirect_uri() -> str:
-    return env.OIDC_REDIRECT_URI or url_for('oidc_callback', _external=True)
+    if env.OIDC_REDIRECT_URI:
+        return env.OIDC_REDIRECT_URI
+    address  = url_for('oidc_callback', _external=True)
+    language = request.environ.get(_i18n.URL_LOCALE_KEY)
+    if not language:
+        return address
+    before, _, path = address.rpartition(f'/{language}/')
+    return f'{before}/{path}'
 
 
 def _oidc_issuer_matches(issuer, provider_url) -> bool:
