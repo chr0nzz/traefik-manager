@@ -879,8 +879,11 @@ A failed test returns `"ok": false` with an `error` that names the cause, such a
 Display preferences stored server-side, so they follow the user across browsers and devices.
 
 ```json
-{ "ok": true, "ui_prefs": { "showApiLink": true, "pqLines": 1000 }, "log_line_steps": [100, 200, 500, 1000] }
+{ "ok": true, "ui_prefs": { "showApiLink": true, "pqLines": 1000 }, "log_line_steps": [100, 200, 500, 1000],
+  "accent": { "dark": "#858b94", "light": "#63686e" } }
 ```
+
+`accent` is the accent colour in use: your own, or the one of the preset. It is not corrected for contrast, so check it against your own background.
 
 `log_line_steps` is the four line count buttons from **Settings - System Monitoring - Logs**.
 

@@ -136,12 +136,13 @@ func (a *API) saveLanguage(c *gate.Call, b flaskjson.Body) gate.Reply {
 func (a *API) uiPrefs(c *gate.Call, b flaskjson.Body) gate.Reply {
 	existing := a.Settings.Load()
 	if c.Request().Method == "GET" || c.Request().Method == "HEAD" {
+		accent := settings.AccentOf(get(existing, "ui_prefs", nil))
 		steps, _ := settings.ParseLogLineSteps(get(existing, "log_line_steps", nil))
 		if len(steps) == 0 {
 			steps = settings.DefaultLogLineSteps()
 		}
 		return reply(200, map[string]any{"ok": true, "ui_prefs": jsonValue(get(existing, "ui_prefs", yamlrt.Map{})),
-			"log_line_steps": jsonValue(steps)})
+			"log_line_steps": jsonValue(steps), "accent": map[string]any{"dark": accent.Dark, "light": accent.Light}})
 	}
 	d, ok := silentDict(b)
 	if !ok {

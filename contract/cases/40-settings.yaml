@@ -393,6 +393,10 @@ cases:
     method: GET
     path: /api/settings/ui
     status: 200
+    v2:
+      why: "v1 has no accent colour"
+      json:
+        accent: {dark: "#858b94", light: "#63686e"}
   - name: ui-save
     method: POST
     path: /api/settings/ui
@@ -414,6 +418,10 @@ cases:
     path: /api/settings/ui
     as: apikey
     status: 200
+    v2:
+      why: "v1 has no accent colour"
+      json:
+        accent: {dark: "#858b94", light: "#63686e"}
   - name: ui-get-anon
     method: GET
     path: /api/settings/ui
