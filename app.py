@@ -2085,7 +2085,16 @@ def _stream_service_proto(name: str) -> str:
     return ''
 
 
-def _remove_router(config, sec, name, ledger, agent_id='', others=()):
+def _drop_owned_children(section, parents, keep, ledger, agent_id, used) -> list:
+    gone = [child for child in _svc_own.owned_children(ledger, parents, agent_id)
+            if child in section and child not in keep and not used(child)]
+    for child in gone:
+        del section[child]
+        ledger.pop(_svc_ledger_key(child, agent_id), None)
+    return gone
+
+
+def _remove_router(config, sec, name, ledger, agent_id='', others=(), child_others=()):
     s = config.get(sec) or {}
     routers = s.get('routers') or {}
     if name not in routers:
@@ -2104,8 +2113,8 @@ def _remove_router(config, sec, name, ledger, agent_id='', others=()):
         if _tcp_link:
             _drop_owned_tcp_transport(config, _tcp_link, ledger, agent_id)
         if sec == 'http':
-            for gone in _composite.drop_orphan_children(s['services'], name, set()):
-                ledger.pop(_svc_ledger_key(gone, agent_id), None)
+            _drop_owned_children(s['services'], {svc, name, f'{name}-service'}, (), ledger, agent_id,
+                                 lambda child: _service_shared(config, child, name, child_others or others))
             ledger.pop(_svc_ledger_key(svc, agent_id), None)
     return True
 
@@ -2161,7 +2170,7 @@ def _service_home_path(name: str) -> str:
     return ''
 
 
-def _children_claimed_by_another(ledger, parent: str, agent_id: str = ''):
+def _children_claimed_by_another(ledger, parent: str, original: str = ''):
     prefix = f'{parent}-backend-'
     for key, value in (ledger or {}).items():
         if not (isinstance(key, str) and isinstance(value, dict)):
@@ -2170,24 +2179,19 @@ def _children_claimed_by_another(ledger, parent: str, agent_id: str = ''):
         if not bare.startswith(prefix) or not value.get('child'):
             continue
         owner = value.get('parent')
-        if owner and owner != parent:
+        if owner and owner not in (parent, original):
             return (bare, owner)
     return None
 
 
-def _children_still_in_use(configs, parent: str, keep, agent_id: str = '') -> list:
-    prefix = f'{parent}-backend-'
-    keep   = set(keep or ())
+def _children_still_in_use(configs, parent: str, children, agent_id: str = '') -> list:
     blocked = []
-    for cfg in configs:
-        for child in ((cfg.get('http') or {}).get('services') or {}):
-            if not (isinstance(child, str) and child.startswith(prefix)) or child in keep:
-                continue
-            users = _service_routers_using(configs, child, agent_id)
-            owners = [o for o in _service_referenced_by(configs, child) if o != parent]
-            owners += _service_middlewares_using(configs, child)
-            if users or owners:
-                blocked.append((child, sorted(set(users + owners))))
+    for child in children:
+        users = _service_routers_using(configs, child, agent_id)
+        users += [o for o in _service_referenced_by(configs, child) if o != parent]
+        users += _service_middlewares_using(configs, child)
+        if users:
+            blocked.append((child, sorted(set(users))))
     return blocked
 
 
@@ -2300,20 +2304,27 @@ def api_service_save():
         if not _svc_own.is_owned(original, _orig_def, ledger, agent_id) \
                 and not (isinstance(_orig_def, dict) and 'loadBalancer' in _orig_def):
             return jsonify({'ok': False, 'error': gettext('That service is not managed here')}), 403
-        section.pop(original, None)
+        section[name] = section.pop(original)
         _retarget_service(config, original, name)
-        for gone in _composite.drop_orphan_children(section, original, set()):
-            ledger.pop(_svc_ledger_key(gone, agent_id), None)
         ledger.pop(_svc_ledger_key(original, agent_id), None)
 
-    blocked = _children_still_in_use([config], name, owned, agent_id)
+    listed   = _svc_own.child_names(section.get(name))
+    known    = _svc_own.owned_children(ledger, (name, original), agent_id)
+    stale    = [c for c in known if c not in _names]
+    configs  = list(agent_configs.values()) if agent \
+        else [config] + [load_config(p) for p in env.CONFIG_PATHS if p != target_path]
+    blocked  = _children_still_in_use(configs, name, stale, agent_id)
     if blocked:
         return _in_use_error(blocked)
 
-    claimed = _children_claimed_by_another(ledger, name, agent_id)
+    claimed = _children_claimed_by_another(ledger, name, original)
     if claimed:
         return jsonify({'ok': False,
                         'error': gettext('%(claimed)s already belongs to %(claimed2)s. Pick a different name', claimed=claimed[0], claimed2=claimed[1])}), 409
+
+    for child in owned:
+        if child not in known and child not in listed and _entry_in_files(child, 'http', 'services', agent, target_path):
+            return jsonify({'ok': False, 'error': gettext("A service named '%(name)s' already exists", name=child)}), 409
 
     _loop = _composite.find_cycle(section, name, children)
     if _loop:
@@ -2322,7 +2333,7 @@ def api_service_save():
                                   else gettext('%(loop)s already routes back to %(name)s, which would make a cycle Traefik cannot load', loop=_loop, name=name))}), 400
 
     if hc_sent:
-        _prev_def = section.get(original or name)
+        _prev_def = section.get(name)
         _prev_hc  = (_prev_def.get('loadBalancer') or {}).get('healthCheck') \
             if isinstance(_prev_def, dict) and isinstance(_prev_def.get('loadBalancer'), dict) else None
         _new_hc   = (block.get('loadBalancer') or {}).get('healthCheck')
@@ -2333,8 +2344,7 @@ def api_service_save():
     _composite.merge_into(section, name, block, owned,
                           extra_authored=(('healthCheck',) if hc_sent else ())
                           + (('streamBody',) if stream_sent else ()))
-    for gone in _composite.drop_orphan_children(section, name, set(owned)):
-        ledger.pop(_svc_ledger_key(gone, agent_id), None)
+    _drop_owned_children(section, (name, original), _names, ledger, agent_id, lambda child: False)
     if kind in _composite.TYPES:
         ledger.update(_composite.ledger_entries(name, block, owned, cfg_filename, agent_id))
     else:
@@ -2405,7 +2415,7 @@ def api_service_delete(name):
     if home is None:
         return jsonify({'ok': False, 'error': gettext('Service not found')}), 404
     if not force:
-        child_users = _children_still_in_use(configs, bare, set(), agent_id)
+        child_users = _children_still_in_use(configs, bare, _svc_own.owned_children(ledger, (bare,), agent_id), agent_id)
         if child_users:
             return _in_use_error(child_users)
 
@@ -2417,7 +2427,8 @@ def api_service_delete(name):
         for idx, (where, config) in enumerate(targets):
             for rname, rd in list(_definition_section(config, 'http', 'routers').items()):
                 if isinstance(rd, dict) and _naming.refers_to(rd.get('service'), victim) \
-                        and _remove_router(config, 'http', rname, ledger, agent_id):
+                        and _remove_router(config, 'http', rname, ledger, agent_id,
+                                           child_others=[c for _w, c in targets if c is not config]):
                     deleted_routers.append(rname)
                     touched.add(idx)
             for pname in list(((config.get('http') or {}).get('services') or {})):
@@ -2438,9 +2449,8 @@ def api_service_delete(name):
             if victim not in section:
                 continue
             section.pop(victim, None)
-            keep = {c for c, _u in _children_still_in_use([cfg for _w, cfg in targets], victim, set(), agent_id)}
-            for gone in _composite.drop_orphan_children(section, victim, keep):
-                ledger.pop(_svc_ledger_key(gone, agent_id), None)
+            _drop_owned_children(section, (victim,), (), ledger, agent_id,
+                                 lambda child: _children_still_in_use([cfg for _w, cfg in targets], '', [child], agent_id))
             ledger.pop(_svc_ledger_key(victim, agent_id), None)
             deleted_services.append(victim)
             touched.add(idx)
@@ -8193,12 +8203,8 @@ def save_entry():
             if service_ref:
                 _merge_router(config['http']['routers'], router_name, r,
                               ('rule', 'entryPoints', 'service', 'middlewares', 'tls') + _router_38)
-                _orphan_tp = f"{svc_name}-transport"
-                _transports = config.get('http', {}).get('serversTransports', {})
-                if _orphan_tp in _transports:
-                    del _transports[_orphan_tp]
-                    if not _transports:
-                        del config['http']['serversTransports']
+                if _drop_owned_transport(config, '', _ledger, agent_id if agent else '', name=f"{svc_name}-transport"):
+                    _ledger_changed = True
             else:
                 _be = _parse_backends_json(request.form.get('backendsJsonHttp'))
                 _managed_backends = False
@@ -8277,6 +8283,10 @@ def save_entry():
                     if _managed_backends else ('rule', 'entryPoints', 'service', 'middlewares', 'tls')
                 _merge_router(config['http']['routers'], router_name, r, _http_managed + _router_38)
                 _svc_section = config['http']['services']
+                _child_others = _other_configs(agent, cfg_filename if agent else target_path, overrides=_moved_from)
+
+                def _child_used(child):
+                    return _service_shared(config, child, router_name, _child_others)
                 if _composite_posted:
                     _loop = _composite.find_cycle(_svc_section, service_name, _be.get('children'))
                     if _loop:
@@ -8297,20 +8307,14 @@ def save_entry():
                     _stale_prefixes = [router_name]
                     if is_edit and plain_original_id and plain_original_id != router_name:
                         _stale_prefixes.append(plain_original_id)
-                    for _prefix in _stale_prefixes:
-                        for _gone in _composite.drop_orphan_children(_svc_section, _prefix,
-                                                                     set(_cmp_owned)):
-                            _ledger.pop(_svc_ledger_key(_gone, agent_id), None)
-                            _ledger_changed = True
+                    _drop_owned_children(_svc_section, {service_name, *(f'{p}-service' for p in _stale_prefixes)},
+                                         _cmp_owned, _ledger, agent_id, _child_used)
                     for _k, _v in _composite.ledger_entries(service_name, _cmp_block, _cmp_owned,
                                                             cfg_filename, agent_id).items():
                         _ledger[_k] = _v
                     _ledger_changed = True
                 else:
                     if _composite_posted:
-                        for _gone in _composite.drop_orphan_children(_svc_section, router_name, set()):
-                            _ledger.pop(_svc_ledger_key(_gone, agent_id), None)
-                            _ledger_changed = True
                         if _svc_ledger_key(service_name, agent_id) in _ledger:
                             del _ledger[_svc_ledger_key(service_name, agent_id)]
                             _ledger_changed = True
@@ -8318,6 +8322,8 @@ def save_entry():
                             if isinstance(_existing_svc, dict):
                                 for _stale in _composite.TYPES + ('highestRandomWeight',):
                                     _existing_svc.pop(_stale, None)
+                        if _drop_owned_children(_svc_section, (service_name,), (), _ledger, agent_id, _child_used):
+                            _ledger_changed = True
                     _merge_service(_svc_section, service_name, lb, 'url', transport_name,
                                    managed_backends=_managed_backends)
                     if _http_prev_link and _http_prev_link != transport_name \
