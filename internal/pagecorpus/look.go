@@ -28,7 +28,7 @@ var (
 		regexp.MustCompile(`(?s)<aside id="customizePanel".*?</aside>\n?`),
 		regexp.MustCompile(`(?s) *<div id="dashOptions".*?<div id="dashSections"></div>\s*</div>\n`),
 		regexp.MustCompile(` *if \(server\.density[^\n]*\n`),
-		regexp.MustCompile(` *(window\.TM_LOOK = |TMLook\.apply\()[^\n]*\n`),
+		regexp.MustCompile(` *(window\.TM_LOOK = |TMLook\.(apply|waiting)\()[^\n]*\n`),
 		regexp.MustCompile(`function applyTheme\(mode\)[^\n]*\n`),
 		regexp.MustCompile(`let setupTheme = [^\n]*\n`),
 	}
@@ -48,6 +48,7 @@ func withAccent(t *testing.T, page string) string {
 	page = staysBlue.ReplaceAllString(page, "--tm-accent: @blue@")
 	page = strings.ReplaceAll(page, "var(--blue)", "var(--accent)")
 	page = strings.ReplaceAll(page, "@blue@", "var(--blue)")
+	page = strings.Replace(page, `id="noAuthBanner" style="background:var(--red);color:#fff;`, `id="noAuthBanner" style="background:var(--red);color:var(--bg);`, 1)
 	if banner != "" {
 		page = infoBanner.ReplaceAllLiteralString(page, banner)
 	}

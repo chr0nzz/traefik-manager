@@ -1,9 +1,22 @@
 let _rmEditingGroupIdx = -1;
+let _rmShownGroups = [];
+
+window.rmSyncGroupsList = function() {
+    const names = (_rmConfig.custom_groups || []).map(g => g.name);
+    if (JSON.stringify(names) === JSON.stringify(_rmShownGroups)) return;
+    const typed = document.getElementById('rmGroupEditInput')?.value;
+    rmRenderGroupsList();
+    const input = document.getElementById('rmGroupEditInput');
+    if (input && typed !== undefined) input.value = typed;
+};
 
 function rmRenderGroupsList() {
     const list = document.getElementById('rmGroupsList');
     if (!list) return;
     const groups = _rmConfig.custom_groups || [];
+    const names = groups.map(g => g.name);
+    if (_rmEditingGroupIdx >= 0) _rmEditingGroupIdx = names.indexOf(_rmShownGroups[_rmEditingGroupIdx]);
+    _rmShownGroups = names;
     const gc = document.getElementById('rmGroupsCount');
     if (gc) gc.textContent = tmDigits(groups.length);
     if (!groups.length) {
@@ -78,12 +91,14 @@ window.rmRenderHiddenList = function() {
 };
 
 window.rmUnhideRoute = async function(routeId) {
-    const ov = (_rmConfig.route_overrides || {})[routeId];
-    if (!ov) return;
-    delete ov.hidden;
-    if (!Object.keys(ov).length) delete _rmConfig.route_overrides[routeId];
-    await rmSaveConfig();
+    await rmSaveConfig(config => {
+        const ov = config.route_overrides[routeId];
+        if (!ov) return false;
+        delete ov.hidden;
+        if (!Object.keys(ov).length) delete config.route_overrides[routeId];
+    });
     rmRenderHiddenList();
+    dashDrawOptions();
     if (window.rmInvalidateGroups) window.rmInvalidateGroups();
 };
 
@@ -102,17 +117,16 @@ window.rmSaveGroupRename = async function(i) {
     if (!input) return;
     const newName = input.value.trim();
     if (!newName) return;
-    const oldName = _rmConfig.custom_groups[i].name;
-    _rmConfig.custom_groups[i].name = newName;
-    if (oldName !== newName && _rmConfig.route_overrides) {
-        Object.values(_rmConfig.route_overrides).forEach(ov => {
-            if (ov.group === oldName) ov.group = newName;
-        });
-    }
-    if (_rmConfig.group_order) _rmConfig.group_order = _rmConfig.group_order.map(n => n === oldName ? newName : n);
+    const oldName = _rmShownGroups[i];
+    if (oldName === undefined) return;
     _rmEditingGroupIdx = -1;
-    await rmSaveConfig();
+    if (oldName !== newName) await rmSaveConfig(config => {
+        config.custom_groups.forEach(g => { if (g.name === oldName) g.name = newName; });
+        Object.values(config.route_overrides).forEach(ov => { if (ov.group === oldName) ov.group = newName; });
+        if (config.group_order) config.group_order = config.group_order.map(n => n === oldName ? newName : n);
+    });
     rmRenderGroupsList();
+    dashDrawOptions();
     if (window.rmInvalidateGroups) window.rmInvalidateGroups();
 };
 
@@ -120,22 +134,25 @@ window.rmAddCustomGroup = async function() {
     const nameEl = document.getElementById('rmNewGroupName');
     const name   = nameEl.value.trim();
     if (!name) return;
-    _rmConfig.custom_groups.push({ name });
-    await rmSaveConfig();
+    const ok = await rmSaveConfig(config => {
+        if (config.custom_groups.some(g => g.name === name)) return false;
+        config.custom_groups.push({ name });
+    });
     rmRenderGroupsList();
-    nameEl.value = '';
+    dashDrawOptions();
+    if (ok) nameEl.value = '';
     if (window.rmInvalidateGroups) window.rmInvalidateGroups();
 };
 
 window.rmDeleteCustomGroup = async function(i) {
-    const removed = _rmConfig.custom_groups.splice(i, 1)[0];
-    if (removed && _rmConfig.route_overrides) {
-        Object.values(_rmConfig.route_overrides).forEach(ov => {
-            if (ov.group === removed.name) delete ov.group;
-        });
-    }
-    await rmSaveConfig();
+    const removed = _rmShownGroups[i];
+    if (removed === undefined) return;
+    await rmSaveConfig(config => {
+        config.custom_groups = config.custom_groups.filter(g => g.name !== removed);
+        Object.values(config.route_overrides).forEach(ov => { if (ov.group === removed) delete ov.group; });
+    });
     rmRenderGroupsList();
+    dashDrawOptions();
     if (window.rmInvalidateGroups) window.rmInvalidateGroups();
 };
 
@@ -259,7 +276,7 @@ window.rmEditPreviewIcon = function() {
 
 window.rmSaveRouteEdit = async function() {
     if (!_rmEditRouteId) return;
-    if (!_rmConfig.route_overrides) _rmConfig.route_overrides = {};
+    const routeId = _rmEditRouteId;
     const ov = {};
     const dn = document.getElementById('rmEditDisplayName').value.trim();
     if (dn) ov.display_name = dn;
@@ -272,8 +289,7 @@ window.rmSaveRouteEdit = async function() {
     if (linkUrl) ov.url = linkUrl;
     if (document.getElementById('rmEditLinkDisabled').checked) ov.link_disabled = true;
     if (document.getElementById('rmEditHidden')?.checked) ov.hidden = true;
-    _rmConfig.route_overrides[_rmEditRouteId] = ov;
-    if (!await rmSaveConfig()) return;
+    if (!await rmSaveConfig(config => { config.route_overrides[routeId] = ov; })) return;
     rmCloseEditModal();
     if (window.rmInvalidateGroups) window.rmInvalidateGroups();
 };
@@ -790,15 +806,13 @@ async function dashMoveSection(name, target) {
     if (to < 0 || name === target || !names.includes(name)) return;
     names.splice(names.indexOf(name), 1);
     names.splice(to, 0, name);
-    const was = _rmConfig.group_order;
-    _rmConfig.group_order = names;
+    const saved = rmSaveConfig(config => { config.group_order = names; });
+    _rmConfig = { ..._rmConfig, group_order: names };
     dashDrawOptions();
     dashRender();
-    if (!await rmSaveConfig()) {
-        _rmConfig.group_order = was;
-        dashDrawOptions();
-        dashRender();
-    }
+    await saved;
+    dashDrawOptions();
+    dashRender();
 }
 
 function dashSetField(field, on) {
@@ -816,6 +830,7 @@ let _dashDragged = '';
 function _dashSectionRow(name, i, names) {
     const row = document.createElement('div');
     row.className = 'nav-opt';
+    row.dataset.tab = name;
     const grip = document.createElement('i');
     grip.className = 'ph-bold ph-dots-six-vertical';
     const text = document.createElement('span');
@@ -828,8 +843,8 @@ function _dashSectionRow(name, i, names) {
     row.draggable = true;
     row.ondragstart = e => { _dashDragged = name; row.classList.add('nav-opt-drag'); e.dataTransfer.effectAllowed = 'move'; };
     row.ondragend = () => { _dashDragged = ''; dashDrawOptions(); };
-    row.ondragover = e => { if (_dashDragged) { e.preventDefault(); row.classList.add('nav-opt-over'); } };
-    row.ondragleave = () => row.classList.remove('nav-opt-over');
+    row.ondragover = e => { if (_dashDragged) { e.preventDefault(); row.classList.add(names.indexOf(_dashDragged) < i ? 'nav-opt-after' : 'nav-opt-over'); } };
+    row.ondragleave = () => row.classList.remove('nav-opt-over', 'nav-opt-after');
     row.ondrop = e => { e.preventDefault(); if (_dashDragged) dashMoveSection(_dashDragged, name); };
     return row;
 }
@@ -837,7 +852,7 @@ function _dashSectionRow(name, i, names) {
 function dashDrawOptions() {
     const sections = document.getElementById('dashSections');
     if (!sections) return;
-    sections.replaceChildren(..._dskSections().map(_dashSectionRow));
+    keepNavFocus(sections, () => sections.replaceChildren(..._dskSections().map(_dashSectionRow)));
     document.getElementById('dashView').value = dashPodDensity();
     ['dashFieldsHead', 'dashFields'].forEach(id => { document.getElementById(id).style.display = dashPodDensity() === 'icons' ? 'none' : ''; });
     document.getElementById('dashColumns').value = tmPref('dashColumns');
@@ -867,12 +882,10 @@ function _dskMeta(r) {
 window.dashDrawOptions = dashDrawOptions;
 window.dashMoveSection = dashMoveSection;
 window.dashResetOrder = async function() {
-    const ok = await window.rmEnsureData();
-    const was = _rmConfig.group_order;
-    if (ok && was && was.length) {
-        _rmConfig.group_order = [];
-        if (!await rmSaveConfig()) _rmConfig.group_order = was;
-    }
+    await rmSaveConfig(config => {
+        if (!(config.group_order || []).length) return false;
+        config.group_order = [];
+    });
     dashDrawOptions();
     dashRender();
 };

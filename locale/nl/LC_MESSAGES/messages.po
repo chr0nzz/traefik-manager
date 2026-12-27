@@ -10303,7 +10303,7 @@ msgstr "Wachtwoord resetten"
 
 #. Used in the browser
 msgid "Reset to defaults"
-msgstr "Standaardwaarden herstellen"
+msgstr "Resetten naar standaard"
 
 #, python-format
 msgid "Resolved from inside the agent container. Sets %(crowdsec_lapi_url)s."

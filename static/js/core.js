@@ -267,6 +267,7 @@ function _initDetailPanelSizers() {
 
 function setDetailDockOpen(on) {
     const active = _detailDockActive();
+    if (on && customizeOpen()) toggleCustomize(false);
     document.documentElement.classList.toggle('tm-detail-open', on && active);
     return active;
 }
@@ -1102,6 +1103,9 @@ const TM_PREF_DEFAULTS = {
 
 let _prefSaveTimer = null;
 let _prefPending = {};
+let _prefQueue = Promise.resolve();
+let _prefLeaving = false;
+const _prefWaiting = {};
 
 function tmPref(key) {
     const server = window.TM_UI_PREFS || {};
@@ -1126,19 +1130,45 @@ function tmSetPref(key, value) {
     window.TM_UI_PREFS[key] = value;
     if (!Array.isArray(value)) localStorage.setItem(key, String(value));
     _prefPending[key] = value;
+    _prefWaiting[key] = value;
+    TMLook.wait(_prefWaiting);
     clearTimeout(_prefSaveTimer);
     _prefSaveTimer = setTimeout(_tmFlushPrefs, 400);
 }
 
-function _tmFlushPrefs() {
-    const payload = _prefPending;
+function _tmFlushPrefs(leaving) {
+    clearTimeout(_prefSaveTimer);
+    if (leaving === true) _prefLeaving = true;
+    const payload = _prefLeaving ? { ..._prefWaiting } : _prefPending;
     _prefPending = {};
-    if (!Object.keys(payload).length) return;
-    fetch('/api/settings/ui', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ..._csrfHeaders() },
-        body: JSON.stringify({ ui_prefs: payload })
-    }).then(_sayRefused).catch(() => {});
+    if (_prefLeaving) _tmSendPrefs(payload);
+    else _prefQueue = _prefQueue.then(() => _prefLeaving ? null : _tmSendPrefs(payload));
+}
+
+async function _tmSendPrefs(payload) {
+    const newest = Object.fromEntries(Object.entries(payload).filter(([key, value]) => _prefWaiting[key] === value));
+    if (!Object.keys(newest).length) return;
+    try {
+        const res = await _sayRefused(await fetch('/api/settings/ui', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ..._csrfHeaders() },
+            body: JSON.stringify({ ui_prefs: newest }),
+            keepalive: _prefLeaving
+        }));
+        if (res.status === 401) return;
+    } catch (_) {
+        if (_prefLeaving) return;
+        showToast(t('Could not save the setting'), 'error');
+    }
+    Object.keys(newest).forEach(key => { if (_prefWaiting[key] === newest[key]) delete _prefWaiting[key]; });
+    TMLook.wait(_prefWaiting);
+}
+
+function _tmPageBack() {
+    if (!_prefLeaving) return;
+    _prefLeaving = false;
+    _prefPending = { ..._prefWaiting };
+    _tmFlushPrefs();
 }
 
 function _tmAdoptLocalPrefs() {
@@ -1180,8 +1210,9 @@ function setTheme(theme) {
     fetch('/api/settings/theme', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ..._csrfHeaders() },
-        body: JSON.stringify({ default_theme: theme })
-    }).then(_sayRefused).catch(() => {});
+        body: JSON.stringify({ default_theme: theme }),
+        keepalive: true
+    }).then(_sayRefused).catch(() => showToast(t('Could not save the setting'), 'error'));
 }
 
 function toggleLangMenu() {

@@ -31,16 +31,64 @@ function _rmServerId() {
     return (typeof _activeAgent !== 'undefined' && _activeAgent) ? _activeAgent.id : '';
 }
 
-async function rmSaveConfig() {
+let _rmSaveQueue = Promise.resolve();
+const _rmSaves = new Map();
+
+function _rmSavesOf(srv) {
+    if (!_rmSaves.has(srv)) _rmSaves.set(srv, { open: 0, made: 0, before: null, saved: null });
+    return _rmSaves.get(srv);
+}
+
+function rmConfigReader() {
+    const srv = _rmServerId(), saves = _rmSavesOf(srv), made = saves.made;
+    return config => {
+        if (_rmServerId() !== srv) return;
+        if (saves.open) saves.before = config;
+        else if (made === saves.made) _rmConfig = config;
+    };
+}
+
+function rmSaveConfig(change) {
+    const srv = _rmServerId(), saves = _rmSavesOf(srv);
+    if (!saves.open) Object.assign(saves, { before: _rmConfig, saved: null });
+    saves.open++;
+    saves.made++;
+    const done = _rmSaveQueue.then(() => _rmSaveChange(change, srv)).catch(() => {
+        showToast(t('Could not save the setting'), 'error');
+        return null;
+    }).then(config => {
+        saves.open--;
+        if (config) {
+            saves.saved = config;
+            saves.made++;
+        }
+        if (!saves.open && _rmServerId() === srv) {
+            _rmConfig = saves.saved || saves.before;
+            if (typeof window.rmSyncGroupsList === 'function') window.rmSyncGroupsList();
+        }
+        return !!config;
+    });
+    _rmSaveQueue = done;
+    return done;
+}
+
+async function _rmSaveChange(change, srv) {
     const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
-    const srv = _rmServerId();
-    const res = await fetch('/api/dashboard/config' + (srv ? '?server=' + encodeURIComponent(srv) : ''), {
+    const url = '/api/dashboard/config' + (srv ? '?server=' + encodeURIComponent(srv) : '');
+    const now = await fetch(url);
+    await _sayRefused(now);
+    if (!now.ok) return null;
+    const config = await now.json();
+    config.custom_groups = config.custom_groups || [];
+    config.route_overrides = config.route_overrides || {};
+    if (change(config) === false) return config;
+    const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
-        body: JSON.stringify({ ..._rmConfig, server: srv })
+        body: JSON.stringify({ ...config, server: srv })
     });
     await _sayRefused(res);
-    return res.ok;
+    return res.ok ? config : null;
 }
 
 function _rmProtoRows(data) {
@@ -85,6 +133,7 @@ window.rmEnsureData = async function(force, opts) {
         const routeUrl = _activeAgent
             ? '/api/agents/' + _activeAgent.id + '/routes'
             : '/api/routes/all';
+        const keepConfig = rmConfigReader();
         const [routeRes, epRes, cfgRes, rtrRes, svcRes] = await Promise.all([
             fetch(routeUrl, { headers: { 'X-Requested-With': 'fetch' } }),
             agentFetch('/api/traefik/entrypoints'),
@@ -107,7 +156,7 @@ window.rmEnsureData = async function(force, opts) {
                 ? Object.fromEntries(epData.map(ep => [ep.name, ep]))
                 : (epData || {});
         } catch(_) { _rmAllEps = {}; }
-        try { _rmConfig = await cfgRes.json() || { custom_groups: [], route_overrides: {} }; } catch(_) {}
+        try { keepConfig(await cfgRes.json() || { custom_groups: [], route_overrides: {} }); } catch(_) {}
         _rmRouterStatus = {};
         _rmStatusBlind  = true;
         try {
@@ -162,6 +211,7 @@ window.rmServerChanged = function() {
     _rmAllRoutes    = [];
     _rmAllEps       = {};
     _rmConfig       = { custom_groups: [], route_overrides: {} };
+    ['rmGroupsModal', 'rmEditModal'].forEach(id => { if (document.getElementById(id)?.classList.contains('open')) window[MODAL_CLOSERS[id]](); });
     _rmRouterStatus = {};
     _rmSvcStatus    = {};
     _rmSvcLoaded    = false;

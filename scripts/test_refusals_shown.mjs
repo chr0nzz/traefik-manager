@@ -60,7 +60,7 @@ function page(replies) {
         + ['function _notice(', 'function _showRouteYamlRefusal(', 'async function _routeYamlRefused(', 'async function _postRouteYaml(', 'async function saveRouteYaml(',
            'async function openRouteYamlEditor(', 'function closeRouteYamlEditor('].map(h => fn(stat, h)).join('')
         + 'let _certFileErrors = [];' + fn(certs, 'function _certFileNotice(')
-        + fn(map, 'async function rmSaveConfig('), ctx);
+        + fn(map, 'let _rmSaveQueue') + fn(map, 'const _rmSaves ') + fn(map, 'function _rmSavesOf(') + fn(map, 'function rmSaveConfig(') + fn(map, 'async function _rmSaveChange('), ctx);
     return { ctx, seen, el, run: code => vm.runInContext(`(async () => ${code})()`, ctx) };
 }
 
@@ -217,8 +217,8 @@ for (const [body, color, parts] of [
 
 console.log('dashboard settings');
 {
-    const p = page([answer(409, { ok: false, error: 'dashboard.yml cannot be kept' })]);
-    ok('a refused save says why', await p.run('rmSaveConfig()') === false && p.seen.toasts[0][1] === 'dashboard.yml cannot be kept');
+    const p = page([answer(200, {}), answer(409, { ok: false, error: 'dashboard.yml cannot be kept' })]);
+    ok('a refused save says why', await p.run('rmSaveConfig(() => {})') === false && p.seen.toasts[0][1] === 'dashboard.yml cannot be kept');
 }
 
 console.log(fails ? `\n${fails} check(s) failed` : '\nall checks passed');

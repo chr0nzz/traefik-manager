@@ -3191,9 +3191,9 @@ msgid ""
 "every browser, the order of the sections only on this server. Optional tabs, "
 "groups and hidden apps stay as they are."
 msgstr ""
-"As cores, o espaçamento, as abas e as opções do painel voltam ao padrão em "
-"todos os navegadores; a ordem das seções, apenas neste servidor. As abas "
-"opcionais, os grupos e os aplicativos ocultos não mudam."
+"As cores, o espaçamento, as abas e as opções do painel voltam ao padrão em"
+" todos os navegadores; a ordem das seções, apenas neste servidor. As abas "
+"opcionais, os grupos e os apps ocultos não mudam."
 
 msgid "Columns"
 msgstr "Colunas"
@@ -10273,7 +10273,7 @@ msgstr "Redefinir senha"
 
 #. Used in the browser
 msgid "Reset to defaults"
-msgstr "Restaurar padrões"
+msgstr "Redefinir para o padrão"
 
 #, python-format
 msgid "Resolved from inside the agent container. Sets %(crowdsec_lapi_url)s."

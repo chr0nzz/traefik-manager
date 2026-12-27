@@ -67,6 +67,7 @@ export default defineConfig({
           { text: 'Home', link: '/' },
           { text: 'Overview', link: '/overview' },
           { text: 'FAQ', link: '/faq' },
+          { text: 'Customize', link: '/customize' },
           { text: 'UI Examples', link: '/ui-examples' },
         ],
       },

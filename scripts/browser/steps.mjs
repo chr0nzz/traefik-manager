@@ -159,6 +159,40 @@ export async function* steps(page, agent) {
         if (document.querySelectorAll('#dashSections .nav-opt').length !== document.querySelectorAll('#dashPodsGrid .dsk-pod').length) console.error('the panel does not list the sections of the dashboard');
         if (down && !down.disabled) { down.click(); await new Promise(r => setTimeout(r, 300)); if (was.includes('|') && names() === was) console.error('the sections did not move'); document.querySelector('#dashSections .nav-opt:first-child button:last-child').click(); await new Promise(r => setTimeout(r, 300)); }
         rmCloseGroupsModal();`);
+    yield await step('customize, keyboard and panels', `const real = window.fetch, on = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
+        window.fetch = (url, o) => o?.method === 'POST' && String(url).startsWith('/api/settings/ui') ? Promise.resolve(new Response('{}')) : real(url, o);
+        rmOpenGroupsModal(); toggleCustomize(true);
+        if (on('rmGroupsModal').classList.contains('open')) console.error('the dashboard settings stay open under the customize panel');
+        toggleCustomize(false);
+        for (const [open, id, close] of [[openModal, 'appModal', closeModal], [openMwModal, 'mwModal', closeMwModal]]) {
+            open(); toggleCustomize(true); await wait(50);
+            if (!on(id).classList.contains('open')) console.error('the customize panel closes the form ' + id);
+            const asked = _confirmWith({ title: 'x', message: 'x' }); await wait(50);
+            document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await asked;
+            if (!on(id).classList.contains('open') || !customizeOpen()) console.error('Escape for a question closes ' + id);
+            toggleCustomize(false); close(); await wait(50);
+            if (on('customConfirmOverlay').getClientRects().length) on('customConfirmOk').click();
+        }
+        toggleCustomize(true);
+        const row = document.querySelector('#navOptions [data-tab=certs]').dataset.tab, find = q => document.querySelector('#navOptions [data-tab=' + row + '] ' + q);
+        const order = () => navGroups().flatMap(g => g.tabs).indexOf(row), at = order();
+        find('[data-move="1"]').focus(); document.activeElement.click(); document.activeElement.click();
+        if (order() !== at + 2) console.error('the second press of the down arrow moves the tab back');
+        find('[aria-pressed]').focus(); document.activeElement.click();
+        if (document.activeElement !== find('[aria-pressed]')) console.error('pinning loses the focus');
+        document.activeElement.click(); navSave('navOrder', []);
+        on('navFold').focus(); on('navFold').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        if (customizeOpen()) console.error('Escape on a checkbox leaves the panel open');
+        toggleCustomize(true); rmOpenGroupsModal();
+        if (customizeOpen()) console.error('the customize panel stays open under the dashboard settings');
+        const grid = on('dashPodsGrid'), columns = grid.dataset.columns, box = grid.parentElement, width = box.style.width;
+        if (innerWidth >= 768) for (const n of ['2', '3', '4']) for (const w of [1600, 1000, 700, 400]) {
+            grid.dataset.columns = n; box.style.width = w + 'px';
+            const now = getComputedStyle(grid).gridTemplateColumns.split(' ').map(parseFloat);
+            if (now.length > +n || (now.length > 1 && Math.min(...now) < 259)) console.error('columns ' + n + ' at ' + w + ': ' + now.join(' '));
+            if (w === 1600 && now.length !== +n) console.error('columns ' + n + ' gives ' + now.length);
+        }
+        grid.dataset.columns = columns; box.style.width = width; rmCloseGroupsModal(); await wait(500); window.fetch = real;`);
     yield await step('customize', 'closeSideNavDrawer(); document.getElementById("customizeBtn").click()');
     yield await step('customize, every option', `const at = () => getComputedStyle(document.body).backgroundColor, seen = new Set();
         const count = document.querySelectorAll('.look-preset').length;
@@ -210,9 +244,17 @@ export async function* steps(page, agent) {
         if (document.querySelector('#dashPodsGrid .dsk-pod-icons')) console.error('the reset leaves the icons');
         const config = sent['/api/dashboard/config'] || {};
         if (config.group_order?.length !== 0 || !config.custom_groups?.length || !Object.keys(config.route_overrides || {}).length) console.error('the reset leaves the order or removes groups');`);
+    page.step = 'reload right after a choice';
+    await js("tmSetPref('dashColumns', '3')");
+    await page.goto((await page.js('return location.href')).slice(page.base.length));
+    const kept = await page.js("return tmPref('dashColumns')");
+    if (kept !== '3') page.problem('lost', 'the page shows ' + kept + ' after a quick reload');
+    await js("tmSetPref('dashColumns', 'auto'); await new Promise(r => setTimeout(r, 700))");
+    yield page.step;
     yield await step('toasts', "toggleCustomize(false); showToast('saved', 'success', false); showToast('refused', 'error', false)");
     yield await step('every refresh button', "for (const tab of TAB_DEFS) { switchTab(tab.id); for (const b of document.querySelectorAll('#tab-' + tab.id + ' button[onclick^=refresh]')) if (b.offsetParent) b.click(); await new Promise(r => setTimeout(r, 60)); }");
-    yield await step('agent', `switchTab('services'); switchServer('${agent}')`);
+    yield await step('agent', `switchTab('dashboard'); rmOpenGroupsModal(); switchServer('${agent}'); switchTab('services');
+        if (document.getElementById('rmGroupsModal').classList.contains('open')) console.error('the dashboard settings of the host stay open for the agent');`);
     await page.until("document.getElementById('configErrorBanner').style.display === 'block'");
     for (const tab of ['dashboard', 'routemap', 'middlewares', 'live', 'certs', 'tls']) yield await step(`agent, tab ${tab}`, `switchTab('${tab}')`);
     yield await step('host again', "switchServer(null); switchTab('services')");

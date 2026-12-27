@@ -21,6 +21,7 @@
     <script>
         window.TM_DEFAULT_THEME = '{{$.DefaultTheme}}' || 'dark';
         window.TM_UI_PREFS = {{json $.UIPrefs}};
+        TMLook.waiting(window.TM_UI_PREFS);
         window.TM_LOG_LINE_STEPS = {{json $.LogLineSteps}};
         window.TM_LANGUAGE = {{json $.LanguageSetting}};
         window.TM_LANGUAGE_TAGS = {{json (tags $.LanguageOptions)}};
@@ -96,7 +97,7 @@
 <body class="min-h-screen font-sans">
 
 {{if $.NoAuth}}
-<div id="noAuthBanner" style="background:var(--red);color:#fff;text-align:center;padding:8px 16px;font-size:13px;font-weight:600;position:sticky;top:0;z-index:99997;">
+<div id="noAuthBanner" style="background:var(--red);color:var(--bg);text-align:center;padding:8px 16px;font-size:13px;font-weight:600;position:sticky;top:0;z-index:99997;">
     <i class="ph-bold ph-warning" style="margin-inline-end:6px"></i>
     {{t "No authentication is active - this interface is publicly accessible. Enable a password or OIDC in Settings - Authentication."}}
 </div>

@@ -661,7 +661,7 @@ The interface language, for the UI and the login page. Empty follows each browse
 
 **Type:** map - **Default:** `{}`
 
-Display preferences, stored here rather than in the browser so they follow you across browsers, devices and private windows. Set by the toggles in **Settings - Interface** and by the card/list buttons on the Routes, Middlewares and Services tabs. Managed automatically; there is no need to edit it by hand.
+Display preferences, stored here rather than in the browser so they follow you across browsers, devices and private windows. Set in the [Customize](customize.md) panel, by the toggles in **Settings - Interface** and by the card/list buttons on the Routes, Middlewares and Services tabs. Managed automatically; there is no need to edit it by hand.
 
 | Key | Values | Default |
 |---|---|---|

@@ -41,7 +41,6 @@ function navMove(id, by) {
     const at = group.tabs.indexOf(id);
     if (at + by < 0 || at + by >= group.tabs.length) return;
     navPlace(id, group.tabs[at + by]);
-    document.querySelector(`#navOptions [data-tab="${id}"] [data-move="${by}"]:not(:disabled), #navOptions [data-tab="${id}"] [data-move]:not(:disabled)`)?.focus();
 }
 
 function navPlace(id, target) {
@@ -128,21 +127,34 @@ function _navRow(id, group) {
     row.draggable = true;
     row.ondragstart = e => { _navDragged = id; row.classList.add('nav-opt-drag'); e.dataTransfer.effectAllowed = 'move'; };
     row.ondragend = () => { _navDragged = ''; drawNavOptions(); };
-    row.ondragover = e => { if (group.includes(_navDragged)) { e.preventDefault(); row.classList.add('nav-opt-over'); } };
-    row.ondragleave = () => row.classList.remove('nav-opt-over');
+    row.ondragover = e => { if (group.includes(_navDragged)) { e.preventDefault(); row.classList.add(group.indexOf(_navDragged) < at ? 'nav-opt-after' : 'nav-opt-over'); } };
+    row.ondragleave = () => row.classList.remove('nav-opt-over', 'nav-opt-after');
     row.ondrop = e => { e.preventDefault(); if (group.includes(_navDragged)) navPlace(_navDragged, id); };
     return row;
+}
+
+function keepNavFocus(box, draw) {
+    const held = document.activeElement;
+    const row = box.contains(held) ? held.closest('.nav-opt') : null;
+    const parts = r => [...r.querySelectorAll('input, button')];
+    const at = row ? parts(row).indexOf(held) : -1;
+    draw();
+    if (at < 0) return;
+    const next = [...box.querySelectorAll('.nav-opt')].find(r => r.dataset.tab === row.dataset.tab);
+    if (!next) return;
+    const all = parts(next);
+    (all[at] && !all[at].disabled ? all[at] : all.slice(-2).find(b => !b.disabled))?.focus();
 }
 
 function drawNavOptions() {
     const box = document.getElementById('navOptions');
     if (!box || !customizeOpen()) return;
-    box.replaceChildren(...navGroups().flatMap(g => {
+    keepNavFocus(box, () => box.replaceChildren(...navGroups().flatMap(g => {
         const head = document.createElement('div');
         head.className = 'nav-opt-group';
         head.textContent = g.label;
         return [head, ...g.tabs.map(id => _navRow(id, g.tabs))];
-    }));
+    })));
     document.getElementById('navFold').checked = !!tmPref('navFoldProviders');
     const start = document.getElementById('navStart');
     const option = (value, label) => { const o = document.createElement('option'); o.value = value; o.textContent = label; return o; };
