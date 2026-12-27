@@ -43,11 +43,23 @@ def open_private(tmp_path: str, final_path: str):
     return os.fdopen(fd, 'w')
 
 
+def _name_wide_target(path) -> None:
+    try:
+        current = os.stat(path).st_mode & 0o777
+    except OSError:
+        return
+    if current & 0o077:
+        logger.warning("%s is a link, so its permissions were not narrowed. The file it leads to holds secrets and "
+                       "is readable by other users (%o); chmod 600 that file by hand.", path, current)
+
+
 def tighten_secret_files(*paths) -> None:
     for path in paths:
         try:
             fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-        except OSError:
+        except OSError as exc:
+            if exc.errno == errno.ELOOP:
+                _name_wide_target(path)
             continue
         try:
             current = os.fstat(fd).st_mode & 0o777
