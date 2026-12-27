@@ -24,6 +24,7 @@ from flask import (Flask, render_template, request, redirect,
                    url_for, flash, jsonify, abort, session, send_file, g, has_request_context)
 from functools import wraps
 from werkzeug.middleware.proxy_fix import ProxyFix
+from ruamel.yaml.comments import CommentedMap
 from ruamel.yaml import YAML
 from ruamel.yaml import YAML as SafeYAML
 from ruamel.yaml.scalarstring import DoubleQuotedScalarString
@@ -7645,9 +7646,32 @@ _RAW_SECTIONS = {**{proto: ('routers', 'services', 'middlewares', 'serversTransp
                  'tls': ('options',)}
 
 
+def _without_merge_keys(node, levels):
+    if not isinstance(node, dict):
+        return node
+    if getattr(node, 'merge', None):
+        plain = CommentedMap((key, node[key]) for key in node)
+        plain.ca.items.update({key: note for key, note in node.ca.items.items() if key in plain})
+        for key, place in (node.lc.data or {}).items():
+            plain.lc.add_kv_line_col(key, place)
+        node = plain
+    for key in list(node) if levels else ():
+        node[key] = _without_merge_keys(node[key], levels - 1)
+    return node
+
+
+def _key_text(key) -> str:
+    return str(key).lower() if isinstance(key, bool) else str(key)
+
+
+def _route_key(config, proto, name):
+    return next((key for key in _definition_section(config, proto, 'routers') if _key_text(key) == name), None)
+
+
 def _raw_foreign_section(data, user_map):
     def refuse(code, holder, key, *names):
-        line = holder.lc.key(key)[0] + 1 if hasattr(holder, 'lc') else 1
+        placed = getattr(getattr(holder, 'lc', None), 'data', None) or {}
+        line = placed[key][0] + 1 if key in placed else 1
         name = '.'.join(str(_restore_go_templates(n, user_map)) for n in names)
         return _raw_refused(409, code, name=name, line=line)
 
@@ -7669,14 +7693,14 @@ def _raw_foreign_section(data, user_map):
 
 
 def _route_protocol(config, name):
-    return next((p for p in ('http', 'tcp', 'udp') if name in _definition_section(config, p, 'routers')), '')
+    return next((p for p in ('http', 'tcp', 'udp') if _route_key(config, p, name) is not None), '')
 
 
 def _raw_name_taken(new_data, config, target_path, rname, user_map):
     own = _route_protocol(config, rname)
     for proto in ('http', 'tcp', 'udp'):
         for key in _definition_section(new_data, proto, 'routers'):
-            name = _restore_go_templates(key, user_map)
+            name = _restore_go_templates(_key_text(key), user_map)
             if name == rname and proto == own:
                 continue
             for off, snap in _switched_off_routes((proto,)):
@@ -7684,7 +7708,7 @@ def _raw_name_taken(new_data, config, target_path, rname, user_map):
                     return name, os.path.basename(snap.get('configFile') or target_path)
             for path in [target_path] + [p for p in env.CONFIG_PATHS if p != target_path]:
                 cfg = config if path == target_path else load_config(path)
-                if name in [_restore_go_templates(r, _file_template_map(path))
+                if name in [_restore_go_templates(_key_text(r), _file_template_map(path))
                             for r in _definition_section(cfg, proto, 'routers')]:
                     return name, os.path.basename(path)
     return None
@@ -7762,6 +7786,7 @@ def api_route_raw_save(route_id):
         new_data = yaml.load(sanitized_user)
         if not isinstance(new_data, dict):
             raise ValueError("Expected a YAML mapping")
+        new_data = _without_merge_keys(new_data, 2)
     except Exception as e:
         return jsonify({'ok': False, 'error': gettext('Invalid YAML: %(error)s', error=e)}), 400
     refused = _raw_foreign_section(new_data, user_map)
@@ -7838,7 +7863,7 @@ def api_route_raw_save(route_id):
 
     own_proto = _route_protocol(config, rname)
     if own_proto:
-        old_router = _cfg.as_dict(config[own_proto]['routers'].pop(rname))
+        old_router = _cfg.as_dict(config[own_proto]['routers'].pop(_route_key(config, own_proto, rname)))
         old_svc = _naming.own_name(old_router.get('service', rname))
         if not _raw_service_stays(new_data, config, target_path, old_svc, rname):
             _definition_section(config, own_proto, 'services').pop(old_svc, None)

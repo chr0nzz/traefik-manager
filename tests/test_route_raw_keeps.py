@@ -184,3 +184,63 @@ def test_the_text_of_a_raw_save_is_checked_before_the_write(client):
     r = _raw(client, ROUTE)
     assert r.status_code == 409 and 'dynamic.yml' in r.get_json()['error']
     assert DYNAMIC_PATH.read_text() == text and cfg_mod.load_config(str(DYNAMIC_PATH))
+
+
+MERGED = "http:\n  routers:\n    <<: {b: {rule: Host(`x.example.com`), service: s}}\n    c: {rule: Host(`c.example.com`), service: s}\n"
+
+
+@pytest.mark.parametrize('content', [
+    MERGED,
+    MERGED.replace('    c:', '    a:'),
+    'http:\n  routers:\n    <<: [{z: {rule: r, service: s}}, {b: {rule: r, service: s}}]\n    a: {rule: r, service: s}\n',
+    'http:\n  routers:\n    <<: {<<: {b: {rule: r, service: s}}}\n    a: {rule: r, service: s}\n',
+    'http:\n  <<: {routers: {b: {rule: r, service: s}}}\n',
+    '<<: {http: {routers: {b: {rule: r, service: s}}}}\n',
+])
+def test_a_merge_key_does_not_hide_a_name_in_use(client, content):
+    _refused(_raw(client, content), 409, 'raw_route_taken')
+    assert DYNAMIC_PATH.read_text() == TWO
+
+
+def test_a_merge_key_does_not_hide_a_part_that_is_not_of_a_route(client):
+    body = _refused(_raw(client, ROUTE + '<<: {log: {level: DEBUG}}\n'), 409, 'raw_extra_section')
+    assert body['params']['name'] == 'log'
+    assert DYNAMIC_PATH.read_text() == TWO
+
+
+def test_merged_names_are_written_once_and_are_free_to_use(client):
+    assert _raw(client, MERGED.replace('b:', 'z:').replace('    c:', '    a:')).status_code == 200
+    text = DYNAMIC_PATH.read_text()
+    assert '<<' not in text and sorted(read_config()['http']['routers']) == ['a', 'b', 'z']
+
+
+def test_anchors_and_merge_keys_inside_a_route_keep_working(client):
+    content = ("http:\n  routers:\n    a: &base {rule: Host(`c.example.com`), service: s, middlewares: [auth]}\n"
+               "    a2:\n      <<: *base\n      rule: Host(`d.example.com`)\n")
+    assert _raw(client, content).status_code == 200
+    second = read_config()['http']['routers']['a2']
+    assert (second['rule'], second['service'], list(second['middlewares'])) == ('Host(`d.example.com`)', 's', ['auth'])
+    assert '<<: *base' in DYNAMIC_PATH.read_text()
+
+
+@pytest.mark.parametrize('stored, sent', [('123', "'123'"), ("'123'", '123'), ('true', "'true'")])
+def test_a_number_and_its_text_are_one_name(client, stored, sent):
+    write_config(TWO.replace(' b:', f' {stored}:'))
+    before = DYNAMIC_PATH.read_text()
+    _refused(_raw(client, ROUTE.replace(' a:', f' {sent}:')), 409, 'raw_route_taken')
+    assert DYNAMIC_PATH.read_text() == before
+
+
+def test_a_route_with_a_number_as_its_name_can_be_saved(client):
+    write_config(TWO.replace(' a:', ' 123:'))
+    assert _raw(client, ROUTE.replace(' a:', ' 123:'), route='dynamic.yml::123').status_code == 200
+    routers = read_config()['http']['routers']
+    assert sorted(map(str, routers)) == ['123', 'b'] and 'c.example.com' in routers[123]['rule']
+
+
+def test_a_merged_definition_from_another_file_is_not_copied(client):
+    write_config(TWO.replace("  middlewares:\n    auth: {basicAuth: {users: ['a:b']}}\n", ''))
+    OTHER.write_text("http:\n  middlewares:\n    auth: {basicAuth: {users: ['a:b']}}\n")
+    content = ROUTE.replace('service: s}', 'service: s, middlewares: [auth]}') + "  middlewares:\n    <<: {auth: {basicAuth: {users: ['a:b']}}}\n"
+    assert _raw(client, content).status_code == 200
+    assert 'middlewares' not in read_config()['http']
