@@ -21,6 +21,7 @@
     <script>
         window.TM_DEFAULT_THEME = '{{$.DefaultTheme}}' || 'dark';
         window.TM_UI_PREFS = {{json $.UIPrefs}};
+        TMLook.waiting(window.TM_UI_PREFS);
         window.TM_LOG_LINE_STEPS = {{json $.LogLineSteps}};
         window.TM_LANGUAGE = {{json $.LanguageSetting}};
         window.TM_LANGUAGE_TAGS = {{json (tags $.LanguageOptions)}};

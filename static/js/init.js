@@ -21,7 +21,7 @@ document.addEventListener('click', e => {
 
 document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-        if (customizeOpen() && (!_isTyping() || document.activeElement.closest('#customizePanel'))) { toggleCustomize(false); return; }
+        if (customizeOpen() && !document.getElementById('customConfirmOverlay')?.getClientRects().length && (!_isTyping() || document.activeElement.closest('#customizePanel'))) { toggleCustomize(false); return; }
         if (_closeTopModal()) return;
         closeRouteDetail();
         closeMwDetail();
@@ -169,4 +169,6 @@ _initDetailPanelSizers();
 })();
 
 window.addEventListener('pagehide', () => _tmFlushPrefs(true));
+window.addEventListener('pageshow', _tmPageBack);
+Object.entries(TMLook.waiting()).forEach(([key, value]) => tmSetPref(key, value));
 document.addEventListener('tm-look', () => { _syncMonacoTheme(); drawCustomize(); });

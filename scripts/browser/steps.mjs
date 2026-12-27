@@ -163,6 +163,14 @@ export async function* steps(page, agent) {
         window.fetch = (url, o) => o?.method === 'POST' && String(url).startsWith('/api/settings/ui') ? Promise.resolve(new Response('{}')) : real(url, o);
         rmOpenGroupsModal(); toggleCustomize(true);
         if (on('rmGroupsModal').classList.contains('open')) console.error('the dashboard settings stay open under the customize panel');
+        toggleCustomize(false);
+        for (const [open, id, close] of [[openModal, 'appModal', closeModal], [openMwModal, 'mwModal', closeMwModal]]) {
+            open(); toggleCustomize(true); await wait(50);
+            if (!on(id).classList.contains('open')) console.error('the customize panel closes the form ' + id);
+            toggleCustomize(false); close(); await wait(50);
+            if (on('customConfirmOverlay').getClientRects().length) on('customConfirmOk').click();
+        }
+        toggleCustomize(true);
         const row = document.querySelector('#navOptions [data-tab=certs]').dataset.tab, find = q => document.querySelector('#navOptions [data-tab=' + row + '] ' + q);
         const order = () => navGroups().flatMap(g => g.tabs).indexOf(row), at = order();
         find('[data-move="1"]').focus(); document.activeElement.click(); document.activeElement.click();
@@ -233,6 +241,13 @@ export async function* steps(page, agent) {
         if (document.querySelector('#dashPodsGrid .dsk-pod-icons')) console.error('the reset leaves the icons');
         const config = sent['/api/dashboard/config'] || {};
         if (config.group_order?.length !== 0 || !config.custom_groups?.length || !Object.keys(config.route_overrides || {}).length) console.error('the reset leaves the order or removes groups');`);
+    page.step = 'reload right after a choice';
+    await js("tmSetPref('dashColumns', '3')");
+    await page.goto(await page.js('return location.pathname'));
+    const kept = await page.js("return tmPref('dashColumns')");
+    if (kept !== '3') page.problem('lost', 'the page shows ' + kept + ' after a quick reload');
+    await js("tmSetPref('dashColumns', 'auto'); await new Promise(r => setTimeout(r, 700))");
+    yield page.step;
     yield await step('toasts', "toggleCustomize(false); showToast('saved', 'success', false); showToast('refused', 'error', false)");
     yield await step('every refresh button', "for (const tab of TAB_DEFS) { switchTab(tab.id); for (const b of document.querySelectorAll('#tab-' + tab.id + ' button[onclick^=refresh]')) if (b.offsetParent) b.click(); await new Promise(r => setTimeout(r, 60)); }");
     yield await step('agent', `switchTab('services'); switchServer('${agent}')`);

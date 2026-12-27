@@ -33,16 +33,31 @@ function _rmServerId() {
 
 let _rmSaveQueue = Promise.resolve();
 let _rmSavesOpen = 0;
+let _rmSavesMade = 0;
+let _rmLastSaved = null;
+
+function rmSavesOpen() { return _rmSavesOpen > 0; }
+
+function rmConfigReader() {
+    const srv = _rmServerId(), made = _rmSavesMade;
+    return config => { if (made === _rmSavesMade && !_rmSavesOpen && _rmServerId() === srv) _rmConfig = config; };
+}
 
 function rmSaveConfig(change) {
     const srv = _rmServerId();
     _rmSavesOpen++;
+    _rmSavesMade++;
     const saved = _rmSaveQueue.then(() => _rmSaveChange(change, srv)).catch(() => {
         showToast(t('Could not save the setting'), 'error');
         return null;
     }).then(config => {
         _rmSavesOpen--;
-        if (config && !_rmSavesOpen && _rmServerId() === srv) _rmConfig = config;
+        if (config) _rmLastSaved = { srv, config };
+        if (!_rmSavesOpen) {
+            if (_rmLastSaved && _rmLastSaved.srv === _rmServerId()) _rmConfig = _rmLastSaved.config;
+            _rmLastSaved = null;
+            if (typeof window.rmSyncGroupsList === 'function') window.rmSyncGroupsList();
+        }
         return !!config;
     });
     _rmSaveQueue = saved;
@@ -110,6 +125,7 @@ window.rmEnsureData = async function(force, opts) {
         const routeUrl = _activeAgent
             ? '/api/agents/' + _activeAgent.id + '/routes'
             : '/api/routes/all';
+        const keepConfig = rmConfigReader();
         const [routeRes, epRes, cfgRes, rtrRes, svcRes] = await Promise.all([
             fetch(routeUrl, { headers: { 'X-Requested-With': 'fetch' } }),
             agentFetch('/api/traefik/entrypoints'),
@@ -132,7 +148,7 @@ window.rmEnsureData = async function(force, opts) {
                 ? Object.fromEntries(epData.map(ep => [ep.name, ep]))
                 : (epData || {});
         } catch(_) { _rmAllEps = {}; }
-        try { _rmConfig = await cfgRes.json() || { custom_groups: [], route_overrides: {} }; } catch(_) {}
+        try { keepConfig(await cfgRes.json() || { custom_groups: [], route_overrides: {} }); } catch(_) {}
         _rmRouterStatus = {};
         _rmStatusBlind  = true;
         try {

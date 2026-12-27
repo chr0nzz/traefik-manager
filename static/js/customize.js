@@ -16,7 +16,7 @@ function toggleCustomize(open) {
     const panel = document.getElementById('customizePanel');
     if (!panel || on === customizeOpen()) return;
     if (on) document.querySelectorAll('.detail-panel.open').forEach(p => {
-        if (p.id === 'rmGroupsModal' || !p.classList.contains('detail-panel-form')) window[MODAL_CLOSERS[p.id]]?.();
+        if (p.id === 'rmGroupsModal' || !(p.matches('.detail-panel-form') || p.querySelector('.detail-panel-form'))) window[MODAL_CLOSERS[p.id]]?.();
     });
     document.documentElement.classList.toggle('tm-customize', on);
     btn?.setAttribute('aria-expanded', on);

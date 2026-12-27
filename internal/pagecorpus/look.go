@@ -28,7 +28,7 @@ var (
 		regexp.MustCompile(`(?s)<aside id="customizePanel".*?</aside>\n?`),
 		regexp.MustCompile(`(?s) *<div id="dashOptions".*?<div id="dashSections"></div>\s*</div>\n`),
 		regexp.MustCompile(` *if \(server\.density[^\n]*\n`),
-		regexp.MustCompile(` *(window\.TM_LOOK = |TMLook\.apply\()[^\n]*\n`),
+		regexp.MustCompile(` *(window\.TM_LOOK = |TMLook\.(apply|waiting)\()[^\n]*\n`),
 		regexp.MustCompile(`function applyTheme\(mode\)[^\n]*\n`),
 		regexp.MustCompile(`let setupTheme = [^\n]*\n`),
 	}

@@ -1,9 +1,22 @@
 let _rmEditingGroupIdx = -1;
+let _rmShownGroups = [];
+
+window.rmSyncGroupsList = function() {
+    const names = (_rmConfig.custom_groups || []).map(g => g.name);
+    if (JSON.stringify(names) === JSON.stringify(_rmShownGroups)) return;
+    const typed = document.getElementById('rmGroupEditInput')?.value;
+    rmRenderGroupsList();
+    const input = document.getElementById('rmGroupEditInput');
+    if (input && typed !== undefined) input.value = typed;
+};
 
 function rmRenderGroupsList() {
     const list = document.getElementById('rmGroupsList');
     if (!list) return;
     const groups = _rmConfig.custom_groups || [];
+    const names = groups.map(g => g.name);
+    if (_rmEditingGroupIdx >= 0) _rmEditingGroupIdx = names.indexOf(_rmShownGroups[_rmEditingGroupIdx]);
+    _rmShownGroups = names;
     const gc = document.getElementById('rmGroupsCount');
     if (gc) gc.textContent = tmDigits(groups.length);
     if (!groups.length) {
@@ -104,7 +117,8 @@ window.rmSaveGroupRename = async function(i) {
     if (!input) return;
     const newName = input.value.trim();
     if (!newName) return;
-    const oldName = _rmConfig.custom_groups[i].name;
+    const oldName = _rmShownGroups[i];
+    if (oldName === undefined) return;
     _rmEditingGroupIdx = -1;
     if (oldName !== newName) await rmSaveConfig(config => {
         config.custom_groups.forEach(g => { if (g.name === oldName) g.name = newName; });
@@ -131,11 +145,11 @@ window.rmAddCustomGroup = async function() {
 };
 
 window.rmDeleteCustomGroup = async function(i) {
-    const removed = _rmConfig.custom_groups[i];
-    if (!removed) return;
+    const removed = _rmShownGroups[i];
+    if (removed === undefined) return;
     await rmSaveConfig(config => {
-        config.custom_groups = config.custom_groups.filter(g => g.name !== removed.name);
-        Object.values(config.route_overrides).forEach(ov => { if (ov.group === removed.name) delete ov.group; });
+        config.custom_groups = config.custom_groups.filter(g => g.name !== removed);
+        Object.values(config.route_overrides).forEach(ov => { if (ov.group === removed) delete ov.group; });
     });
     rmRenderGroupsList();
     dashDrawOptions();
@@ -786,21 +800,22 @@ function _dskSections(withHidden) {
     return _dskOrdered([...new Set(all)]);
 }
 
+let _dashOrderSaved;
+
 async function dashMoveSection(name, target) {
     const names = _dskSections(true);
     const to = names.indexOf(target);
     if (to < 0 || name === target || !names.includes(name)) return;
     names.splice(names.indexOf(name), 1);
     names.splice(to, 0, name);
-    const was = _rmConfig.group_order;
+    if (!rmSavesOpen()) _dashOrderSaved = _rmConfig.group_order;
     _rmConfig.group_order = names;
     dashDrawOptions();
     dashRender();
-    if (!await rmSaveConfig(config => { config.group_order = names; }) && _rmConfig.group_order === names) {
-        _rmConfig.group_order = was;
-        dashDrawOptions();
-        dashRender();
-    }
+    if (await rmSaveConfig(config => { config.group_order = names; }) || rmSavesOpen()) return;
+    if (_rmConfig.group_order === names) _rmConfig.group_order = _dashOrderSaved;
+    dashDrawOptions();
+    dashRender();
 }
 
 function dashSetField(field, on) {
