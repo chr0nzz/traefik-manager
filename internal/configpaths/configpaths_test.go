@@ -120,3 +120,17 @@ func TestScanCachedForTwoSecondsKeyedOnDirMtime(t *testing.T) {
 		}
 	}
 }
+
+func TestAnEmptySettingsPathMeansTheDefaultFolder(t *testing.T) {
+	for _, m := range []map[string]string{{}, {"SETTINGS_PATH": ""}} {
+		pe := env(m).pathEnv()
+		for _, own := range []string{"manager.json", "manager.yml", "manager.yml.corrupt-1", "agents.json"} {
+			if !pe.IsOwnState("/app/config/" + own) {
+				t.Errorf("%v: %s would be read as a config file of Traefik", m, own)
+			}
+		}
+		if pe.IsOwnState("/app/config/dynamic.yml") {
+			t.Errorf("%v: dynamic.yml is no own file", m)
+		}
+	}
+}
