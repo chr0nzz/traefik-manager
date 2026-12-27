@@ -20,6 +20,7 @@ from core import notifications
 from core import providers as providers_mod
 from core import settings as settings_mod
 from core import traefik as traefik_mod
+from core import locks
 from core.env import logger
 
 try:
@@ -99,7 +100,7 @@ def _write_state():
     tmp  = f"{path}.tmp.{os.getpid()}"
     _remember_state(_state)
     try:
-        with open(tmp, 'w') as f:
+        with locks.open_new(tmp, 'w') as f:
             json.dump(_state, f)
         cfg_mod._replace_or_copy(tmp, path)
         _persist_ok = True

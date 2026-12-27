@@ -12,6 +12,7 @@ from core import env
 from core import i18n as _i18n
 from core import settings as settings_mod
 from core import notify_providers as providers
+from core import locks
 from core.env import logger
 
 try:
@@ -92,7 +93,7 @@ def _write_counter(next_id):
     path = _counter_path()
     tmp  = f"{path}.tmp.{os.getpid()}"
     try:
-        with open(tmp, 'w') as f:
+        with locks.open_new(tmp, 'w') as f:
             f.write(str(int(next_id)))
         os.replace(tmp, path)
     except Exception:
@@ -179,7 +180,7 @@ def _write_file(entries, next_id=None):
     _write_counter(next_id)
     tmp  = f"{path}.tmp.{os.getpid()}"
     try:
-        with open(tmp, 'w') as f:
+        with locks.open_new(tmp, 'w') as f:
             state_yaml().dump(list(entries), f)
         _replace_or_copy(tmp, path)
     finally:
@@ -272,7 +273,7 @@ def _queue_write(data):
     path = _queue_path()
     tmp = f"{path}.tmp.{os.getpid()}"
     try:
-        with open(tmp, 'w') as f:
+        with locks.open_new(tmp, 'w') as f:
             json.dump(data, f)
         os.replace(tmp, path)
     except Exception:

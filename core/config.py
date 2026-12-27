@@ -5,6 +5,7 @@ import os
 import re
 import secrets
 import shutil
+import stat
 import threading
 from io import StringIO
 from urllib.parse import urlsplit
@@ -45,18 +46,21 @@ def open_private(tmp_path: str, final_path: str):
 def tighten_secret_files(*paths) -> None:
     for path in paths:
         try:
-            current = os.stat(path).st_mode & 0o777
+            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
         except OSError:
             continue
-        if not current & 0o077:
-            continue
         try:
-            os.chmod(path, current & SECRET_FILE_MODE)
+            current = os.fstat(fd).st_mode & 0o777
+            if not current & 0o077:
+                continue
+            os.fchmod(fd, current & SECRET_FILE_MODE)
             logger.info("Narrowed %s from %o to %o - it holds secrets and was readable by "
                         "other users on the host", path, current, current & SECRET_FILE_MODE)
         except OSError as exc:
             logger.warning("Could not narrow the permissions on %s (%s). It holds secrets and "
                            "is readable by other users; chmod 600 it by hand.", path, exc)
+        finally:
+            os.close(fd)
 
 
 _STR_TAG = 'tag:yaml.org,2002:str'
@@ -170,9 +174,40 @@ def forget_parse(name=None):
 _INPLACE_PATHS = set()
 
 
+def keep_stat(source: int, target: int):
+    was = os.fstat(source)
+    for name in os.listxattr(source):
+        try:
+            os.setxattr(target, name, os.getxattr(source, name))
+        except OSError as e:
+            if e.errno not in (errno.EPERM, errno.ENOTSUP, errno.ENODATA, errno.EINVAL, errno.EACCES):
+                raise
+    os.utime(target, ns=(was.st_atime_ns, was.st_mtime_ns))
+    os.fchmod(target, stat.S_IMODE(was.st_mode))
+
+
+def _keep_stat_of(path, target):
+    try:
+        source = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+    except OSError:
+        try:
+            os.fchmod(target, stat.S_IMODE(os.stat(path).st_mode))
+        except FileNotFoundError:
+            pass
+        return
+    try:
+        keep_stat(source, target)
+    finally:
+        os.close(source)
+
+
 def _replace_or_copy(tmp: str, path: str):
-    if os.path.exists(path):
-        shutil.copystat(path, tmp)
+    with open(tmp, 'rb', opener=lambda p, flags: os.open(p, flags | os.O_NOFOLLOW | os.O_NONBLOCK)) as written:
+        _keep_stat_of(path, written.fileno())
+        _put_in_place(tmp, path, written)
+
+
+def _put_in_place(tmp, path, written):
     try:
         os.replace(tmp, path)
     except OSError as e:
@@ -182,7 +217,8 @@ def _replace_or_copy(tmp: str, path: str):
             _INPLACE_PATHS.add(path)
             logger.info(f"{path} is a bind-mounted file, writing through it in place")
         with locks.file_lock(path):
-            shutil.copyfile(tmp, path)
+            with open(path, 'wb') as out:
+                shutil.copyfileobj(written, out)
 
 
 def safe_file_path(path: str) -> str:
@@ -663,7 +699,7 @@ def save_config(data, path=None):
 def write_config_text(content, path):
     tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
     try:
-        with open(tmp, 'w') as f:
+        with locks.open_new(tmp, 'w') as f:
             f.write(content)
             f.flush()
             os.fsync(f.fileno())

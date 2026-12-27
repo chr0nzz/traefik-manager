@@ -345,12 +345,12 @@ def _load_or_create_secret_key() -> bytes:
     key_dir = os.path.dirname(_SECRET_KEY_PATH)
     os.makedirs(key_dir, exist_ok=True)
     tmp = os.path.join(key_dir, '.secret_key.%d.tmp' % os.getpid())
-    with open(tmp, 'wb') as f:
+    with _locks.open_new(tmp, 'wb') as f:
+        try:
+            os.fchmod(f.fileno(), 0o600)
+        except OSError:
+            pass
         f.write(key)
-    try:
-        os.chmod(tmp, 0o600)
-    except OSError:
-        pass
     try:
         os.link(tmp, _SECRET_KEY_PATH)
     except FileExistsError:
@@ -409,7 +409,7 @@ def save_templates_file(templates: list):
     tmp = f"{TEMPLATES_PATH}.tmp.{os.getpid()}.{threading.get_ident()}"
     safe = [{'id': t['id'], 'name': t['name'], 'yaml': t['yaml']} for t in templates]
     try:
-        with open(tmp, 'w') as f:
+        with _locks.open_new(tmp, 'w') as f:
             yaml.dump({'templates': _json.loads(_json.dumps(safe))}, f)
         os.replace(tmp, TEMPLATES_PATH)
     finally:
@@ -5088,7 +5088,7 @@ def api_git_backup_diff(sha):
 def _write_restored(path, content):
     tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
     try:
-        with open(tmp, 'w') as f:
+        with _locks.open_new(tmp, 'w') as f:
             f.write(content)
         _cfg._replace_or_copy(tmp, path)
     finally:
@@ -7129,7 +7129,7 @@ def _write_groups_config(data, server=''):
         _y = _cfg.state_yaml()
         tmp = f"{GROUPS_CONFIG_FILE}.tmp.{os.getpid()}.{threading.get_ident()}"
         try:
-            with open(tmp, 'w') as f:
+            with _locks.open_new(tmp, 'w') as f:
                 _y.dump(doc, f)
             _cfg._replace_or_copy(tmp, GROUPS_CONFIG_FILE)
         finally:
@@ -7536,7 +7536,7 @@ def _shared_change_prompt(changes):
 def _atomic_write(path, text):
     tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
     try:
-        with open(tmp, 'w') as f:
+        with _locks.open_new(tmp, 'w') as f:
             f.write(text)
             f.flush()
             os.fsync(f.fileno())

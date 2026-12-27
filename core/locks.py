@@ -8,6 +8,14 @@ try:
 except ImportError:
     fcntl = None
 
+def open_new(path, mode='w', **options):
+    try:
+        os.unlink(path)
+    except FileNotFoundError:
+        pass
+    return open(path, mode.replace('w', 'x'), **options)
+
+
 _guard = threading.Lock()
 _locks = {}
 

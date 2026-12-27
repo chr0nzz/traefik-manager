@@ -60,8 +60,8 @@ def _git_askpass_path() -> str:
     fd, tmp = tempfile.mkstemp(prefix='.git-askpass-', suffix='.tmp', dir=env.BACKUP_DIR)
     try:
         with os.fdopen(fd, 'w') as f:
+            os.fchmod(f.fileno(), 0o700)
             f.write(ASKPASS_SCRIPT)
-        os.chmod(tmp, 0o700)
         os.replace(tmp, p)
     except BaseException:
         try:

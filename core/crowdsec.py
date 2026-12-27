@@ -14,6 +14,7 @@ from core import http_ua
 from core import env
 from core import i18n as _i18n
 from core import settings as settings_mod
+from core import locks
 from core.env import logger
 
 try:
@@ -349,7 +350,7 @@ def _cs_shared_write(fp: str, items: dict, synced: datetime, path: str = None, e
         doc['expires'] = expires
     doc.update(extra or {})
     try:
-        with open(tmp, 'w') as f:
+        with locks.open_new(tmp, 'w') as f:
             json.dump(doc, f, separators=(',', ':'))
         os.replace(tmp, path)
     except (OSError, ValueError) as e:
