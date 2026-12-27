@@ -48,6 +48,7 @@ func withAccent(t *testing.T, page string) string {
 	page = staysBlue.ReplaceAllString(page, "--tm-accent: @blue@")
 	page = strings.ReplaceAll(page, "var(--blue)", "var(--accent)")
 	page = strings.ReplaceAll(page, "@blue@", "var(--blue)")
+	page = strings.Replace(page, `id="noAuthBanner" style="background:var(--red);color:#fff;`, `id="noAuthBanner" style="background:var(--red);color:var(--bg);`, 1)
 	if banner != "" {
 		page = infoBanner.ReplaceAllLiteralString(page, banner)
 	}

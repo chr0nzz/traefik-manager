@@ -246,7 +246,7 @@ export async function* steps(page, agent) {
         if (config.group_order?.length !== 0 || !config.custom_groups?.length || !Object.keys(config.route_overrides || {}).length) console.error('the reset leaves the order or removes groups');`);
     page.step = 'reload right after a choice';
     await js("tmSetPref('dashColumns', '3')");
-    await page.goto(await page.js('return location.pathname'));
+    await page.goto((await page.js('return location.href')).slice(page.base.length));
     const kept = await page.js("return tmPref('dashColumns')");
     if (kept !== '3') page.problem('lost', 'the page shows ' + kept + ' after a quick reload');
     await js("tmSetPref('dashColumns', 'auto'); await new Promise(r => setTimeout(r, 700))");
