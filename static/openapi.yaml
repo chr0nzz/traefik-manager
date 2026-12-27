@@ -1532,6 +1532,8 @@ paths:
               type: object
               properties:
                 configFile: { type: string }
+                mwProtocol: { type: string, enum: [http, tcp], description: Which of two middlewares with the same name. Without it the HTTP one is taken first }
+                force: { type: string, description: Send `true` to delete it although routes or chains use it }
       responses:
         "200":
           description: Success

@@ -2018,7 +2018,7 @@ def api_routers():
 def api_service_ownership(name):
     data   = request.get_json(silent=True) or {}
     adopt  = bool(data.get('adopt'))
-    bare   = str(name).split('@')[0]
+    bare   = _naming.own_name(name)
     agent_id, agent, err = _svc_agent_ctx()
     if err:
         return err
@@ -2055,13 +2055,21 @@ def _disabled_router_name(key: str) -> str:
     return key.split('::', 1)[1] if '::' in key else key
 
 
-def _service_routers_using(configs, name: str) -> list:
-    out = []
-    for cfg in configs:
-        for section in ('http', 'tcp', 'udp'):
-            for rname, rdata in ((cfg.get(section) or {}).get('routers') or {}).items():
-                if isinstance(rdata, dict) and str(rdata.get('service') or '').split('@')[0] == name:
-                    out.append(rname)
+def _switched_off_routes(protocols, agent_id: str = ''):
+    prefix = f'agent_{agent_id}::' if agent_id else ''
+    for key, snap in (load_settings().get('disabled_routes') or {}).items():
+        mine = key.startswith(prefix) if prefix else not key.startswith('agent_')
+        if mine and isinstance(snap, dict) and isinstance(snap.get('router'), dict) \
+                and snap.get('protocol', 'http') in protocols:
+            yield _disabled_router_name(key[len(prefix):]), snap
+
+
+def _service_routers_using(configs, name: str, agent_id: str = '') -> list:
+    out = [rname for cfg in configs for rname, rdata in _definition_section(cfg, 'http', 'routers').items()
+           if isinstance(rdata, dict) and _naming.refers_to(rdata.get('service'), name)]
+    out += [rname for rname, snap in _switched_off_routes(('http',), agent_id)
+            if any(_naming.refers_to(ref, name)
+                   for ref in [snap['router'].get('service')] + _svc_own.child_names(snap.get('service')))]
     return out
 
 
@@ -2115,12 +2123,12 @@ def _strip_service_child(config, parent, child):
             lst = block.get(key)
             if isinstance(lst, list):
                 kept = [c for c in lst if not (isinstance(c, dict)
-                                               and str(c.get('name') or '').split('@')[0] == child)]
+                                               and _naming.refers_to(c.get('name'), child))]
                 if len(kept) != len(lst):
                     hit = True
                     block[key] = kept
         for key in ('service', 'fallback'):
-            if str(block.get(key) or '').split('@')[0] == child:
+            if _naming.refers_to(block.get(key), child):
                 hit = True
                 block.pop(key, None)
     if not hit:
@@ -2134,7 +2142,7 @@ def _service_referenced_by(configs, name: str) -> list:
         for sname, sdef in ((cfg.get('http') or {}).get('services') or {}).items():
             if sname == name:
                 continue
-            if name in _svc_own.child_names(sdef):
+            if any(_naming.refers_to(child, name) for child in _svc_own.child_names(sdef)):
                 out.append(sname)
     return out
 
@@ -2167,7 +2175,7 @@ def _children_claimed_by_another(ledger, parent: str, agent_id: str = ''):
     return None
 
 
-def _children_still_in_use(configs, parent: str, keep) -> list:
+def _children_still_in_use(configs, parent: str, keep, agent_id: str = '') -> list:
     prefix = f'{parent}-backend-'
     keep   = set(keep or ())
     blocked = []
@@ -2175,7 +2183,7 @@ def _children_still_in_use(configs, parent: str, keep) -> list:
         for child in ((cfg.get('http') or {}).get('services') or {}):
             if not (isinstance(child, str) and child.startswith(prefix)) or child in keep:
                 continue
-            users = _service_routers_using(configs, child)
+            users = _service_routers_using(configs, child, agent_id)
             owners = [o for o in _service_referenced_by(configs, child) if o != parent]
             owners += _service_middlewares_using(configs, child)
             if users or owners:
@@ -2298,7 +2306,7 @@ def api_service_save():
             ledger.pop(_svc_ledger_key(gone, agent_id), None)
         ledger.pop(_svc_ledger_key(original, agent_id), None)
 
-    blocked = _children_still_in_use([config], name, owned)
+    blocked = _children_still_in_use([config], name, owned, agent_id)
     if blocked:
         return _in_use_error(blocked)
 
@@ -2356,17 +2364,19 @@ def api_service_save():
 @login_required
 @_config_edit
 def api_service_delete(name):
-    bare     = str(name).split('@')[0]
+    bare     = _naming.own_name(name)
     agent_id, agent, err = _svc_agent_ctx()
     if err:
         return err
+    if not bare:
+        return jsonify({'ok': False, 'error': gettext('Service not found')}), 404
     agent_configs = _agent_load_configs(agent) if agent else {}
     configs  = list(agent_configs.values()) if agent else [load_config(p) for p in env.CONFIG_PATHS]
     force    = str(request.args.get('force') or '').strip().lower() in ('1', 'true', 'yes')
     mw_users = _service_middlewares_using(configs, bare)
     if mw_users:
         return _in_use_by_middleware_error(bare, mw_users)
-    used_by  = sorted(set(_service_routers_using(configs, bare)))
+    used_by  = sorted(set(_service_routers_using(configs, bare, agent_id)))
     parents  = sorted(set(_service_referenced_by(configs, bare)))
     if (used_by or parents) and not force:
         if used_by and parents:
@@ -2395,7 +2405,7 @@ def api_service_delete(name):
     if home is None:
         return jsonify({'ok': False, 'error': gettext('Service not found')}), 404
     if not force:
-        child_users = _children_still_in_use(configs, bare, set())
+        child_users = _children_still_in_use(configs, bare, set(), agent_id)
         if child_users:
             return _in_use_error(child_users)
 
@@ -2405,13 +2415,11 @@ def api_service_delete(name):
     while frontier:
         victim = frontier.pop()
         for idx, (where, config) in enumerate(targets):
-            for sec in ('http', 'tcp', 'udp'):
-                for rname in list(((config.get(sec) or {}).get('routers') or {})):
-                    rd = config[sec]['routers'].get(rname)
-                    if isinstance(rd, dict) and str(rd.get('service') or '').split('@')[0] == victim:
-                        if _remove_router(config, sec, rname, ledger, agent_id):
-                            deleted_routers.append(rname)
-                            touched.add(idx)
+            for rname, rd in list(_definition_section(config, 'http', 'routers').items()):
+                if isinstance(rd, dict) and _naming.refers_to(rd.get('service'), victim) \
+                        and _remove_router(config, 'http', rname, ledger, agent_id):
+                    deleted_routers.append(rname)
+                    touched.add(idx)
             for pname in list(((config.get('http') or {}).get('services') or {})):
                 if pname in victims:
                     continue
@@ -2430,7 +2438,7 @@ def api_service_delete(name):
             if victim not in section:
                 continue
             section.pop(victim, None)
-            keep = {c for c, _u in _children_still_in_use([cfg for _w, cfg in targets], victim, set())}
+            keep = {c for c, _u in _children_still_in_use([cfg for _w, cfg in targets], victim, set(), agent_id)}
             for gone in _composite.drop_orphan_children(section, victim, keep):
                 ledger.pop(_svc_ledger_key(gone, agent_id), None)
             ledger.pop(_svc_ledger_key(victim, agent_id), None)
@@ -5622,7 +5630,7 @@ def api_tls_options_delete(name):
     if name not in tls_opts:
         return jsonify({'ok': False, 'message': gettext('Profile not found')}), 404
     _tls_all = (list(cfgs.values()) if agent else [load_config(_p) for _p in env.CONFIG_PATHS])
-    _tls_users = _tls_option_routers_using(_tls_all, name) if name != 'default' else []
+    _tls_users = _tls_option_routers_using(_tls_all, name, server if agent else '') if name != 'default' else []
     if name == 'default' and request.args.get('force', '').strip().lower() not in ('1', 'true', 'yes'):
         asked = _default_profile_question(tls_opts[name], agent)
         if asked:
@@ -8752,21 +8760,21 @@ def save_middleware():
         if is_edit and original_id and (original_id != mw_name or original_proto != mw_protocol):
             config.get(original_proto, {}).get('middlewares', {}).pop(original_id, None)
             if original_id != mw_name:
-                _retarget_middleware(config, original_id, mw_name)
+                _retarget_middleware(config, original_proto, original_id, mw_name)
                 _mw_rename_cascade = (original_id, mw_name)
         config[mw_protocol]['middlewares'][mw_name] = parsed_mw
         if agent:
             _agent_write_config(agent, cfg_filename, config)
             if _mw_rename_cascade:
                 _o, _n = _mw_rename_cascade
-                _cascade_across_configs(agent, lambda c: _retarget_middleware(c, _o, _n),
+                _cascade_across_configs(agent, lambda c: _retarget_middleware(c, original_proto, _o, _n),
                                         already=cfg_filename)
             threading.Thread(target=lambda: _git_push_agent_if_enabled(agent, 'middleware save'), daemon=True).start()
         else:
             save_config(_strip_empty_sections(config), target_path)
             if _mw_rename_cascade:
                 _o, _n = _mw_rename_cascade
-                _cascade_across_configs(None, lambda c: _retarget_middleware(c, _o, _n),
+                _cascade_across_configs(None, lambda c: _retarget_middleware(c, original_proto, _o, _n),
                                         already=target_path)
             _register_config_path(target_path)
             threading.Thread(target=lambda: _git_push_if_enabled('middleware save'), daemon=True).start()
@@ -8790,13 +8798,12 @@ def save_middleware():
 
 
 def _retarget_service(config, old: str, new: str) -> bool:
-    bare = str(old or '').split('@')[0]
+    bare = _naming.own_name(old)
     changed = False
-    for section in ('http', 'tcp', 'udp'):
-        for rdata in ((config.get(section) or {}).get('routers') or {}).values():
-            if isinstance(rdata, dict) and str(rdata.get('service') or '').split('@')[0] == bare:
-                rdata['service'] = new
-                changed = True
+    for rdata in _definition_section(config, 'http', 'routers').values():
+        if isinstance(rdata, dict) and _naming.refers_to(rdata.get('service'), bare):
+            rdata['service'] = new
+            changed = True
     for sdata in ((config.get('http') or {}).get('services') or {}).values():
         if not isinstance(sdata, dict):
             continue
@@ -8805,17 +8812,16 @@ def _retarget_service(config, old: str, new: str) -> bool:
             if not isinstance(block, dict):
                 continue
             for key in ('service', 'fallback'):
-                if str(block.get(key) or '').split('@')[0] == bare:
+                if _naming.refers_to(block.get(key), bare):
                     block[key] = new
                     changed = True
             for child in (block.get('services') or []) + (block.get('mirrors') or []):
-                if isinstance(child, dict) and str(child.get('name') or '').split('@')[0] == bare:
+                if isinstance(child, dict) and _naming.refers_to(child.get('name'), bare):
                     child['name'] = new
                     changed = True
     for mw_def in ((config.get('http') or {}).get('middlewares') or {}).values():
         for block in _svc_own.middleware_service_refs(mw_def):
-            name, _, provider = block['service'].strip().partition('@')
-            if name == bare and provider in ('', 'file'):
+            if _naming.refers_to(block['service'], bare):
                 block['service'] = new
                 changed = True
     return changed
@@ -8889,96 +8895,83 @@ def _retarget_plugin(config, old: str, new: str) -> bool:
 
 
 def _retarget_tls_option(config, old: str, new: str) -> bool:
-    bare = str(old or '').split('@')[0]
+    bare = _naming.own_name(old)
     changed = False
     for section in ('http', 'tcp'):
         for rdata in ((config.get(section) or {}).get('routers') or {}).values():
             if not isinstance(rdata, dict):
                 continue
             tls = rdata.get('tls')
-            if isinstance(tls, dict) and str(tls.get('options') or '').split('@')[0] == bare:
+            if isinstance(tls, dict) and _naming.refers_to(tls.get('options'), bare):
                 tls['options'] = new
                 changed = True
     return changed
 
 
-def _tls_option_routers_using(configs, name: str) -> list:
-    bare = str(name or '').split('@')[0]
-    out = []
-    for cfg in configs:
-        for section in ('http', 'tcp'):
-            for rname, rdata in ((cfg.get(section) or {}).get('routers') or {}).items():
-                if not isinstance(rdata, dict):
-                    continue
-                tls = rdata.get('tls')
-                if isinstance(tls, dict) and str(tls.get('options') or '').split('@')[0] == bare:
-                    out.append(rname)
-    return sorted(set(out))
+def _tls_option_routers_using(configs, name: str, agent_id: str = '') -> list:
+    routers = [item for cfg in configs for section in ('http', 'tcp')
+               for item in _definition_section(cfg, section, 'routers').items()]
+    routers += [(rname, snap['router']) for rname, snap in _switched_off_routes(('http', 'tcp'), agent_id)]
+    return sorted({rname for rname, rdata in routers if isinstance(rdata, dict)
+                   and _naming.refers_to(_cfg.as_dict(rdata.get('tls')).get('options'), name)})
 
 
-def _middleware_routers_using(configs, name: str) -> list:
-    bare = str(name or '').split('@')[0]
-    out = []
-    for cfg in configs:
-        for section in ('http', 'tcp'):
-            for rname, rdata in ((cfg.get(section) or {}).get('routers') or {}).items():
-                if not isinstance(rdata, dict):
-                    continue
-                for ref in (rdata.get('middlewares') or []):
-                    if str(ref).split('@')[0] == bare:
-                        out.append(rname)
-                        break
-    return sorted(set(out))
+def _middleware_lists(config, proto: str):
+    for rname, rdata in _definition_section(config, proto, 'routers').items():
+        if isinstance(rdata, dict) and rdata.get('middlewares'):
+            yield rname, rdata, False
+    if proto == 'http':
+        for mname, mdata in _definition_section(config, proto, 'middlewares').items():
+            chain = mdata.get('chain') if isinstance(mdata, dict) else None
+            if isinstance(chain, dict) and chain.get('middlewares'):
+                yield mname, chain, True
 
 
-def _live_middleware_users(name: str, agent=None) -> list:
-    bare = str(name or '').split('@')[0]
+def _middleware_users(configs, name: str, proto: str, agent_id: str = '') -> list:
+    lists = [(owner, holder) for cfg in configs for owner, holder, _chain in _middleware_lists(cfg, proto)]
+    lists += [(rname, snap['router']) for rname, snap in _switched_off_routes((proto,), agent_id)]
+    return sorted({owner for owner, holder in lists
+                   if any(_naming.refers_to(ref, name) for ref in _to_list(holder.get('middlewares')))})
+
+
+def _live_middleware_users(name: str, proto: str, agent=None) -> list:
+    bare = _naming.own_name(name)
     if not bare:
         return []
     try:
         if agent:
             resp = _agent_request(agent, 'GET', '/api/traefik/middlewares')
             data = resp.json() if resp.ok else {}
-            lists = [data.get('http'), data.get('tcp')] if isinstance(data, dict) else []
+            items = data.get(proto) if isinstance(data, dict) else []
         else:
-            lists = [traefik_api_get_all('/api/http/middlewares'), traefik_api_get_all('/api/tcp/middlewares')]
+            items = traefik_api_get_all(f'/api/{proto}/middlewares')
     except Exception as e:
         logger.debug(f"Live middleware usage unavailable: {e}")
         return []
     out = set()
-    for items in lists:
-        for mw in (items if isinstance(items, list) else []):
-            if not isinstance(mw, dict) or mw.get('name') != f'{bare}@file':
-                continue
-            for router in (mw.get('usedBy') or []):
-                router = str(router)
-                if '@' in router and not router.endswith('@file'):
-                    out.add(router)
+    for mw in (items if isinstance(items, list) else []):
+        if not isinstance(mw, dict) or mw.get('name') != f'{bare}@file':
+            continue
+        for router in (mw.get('usedBy') or []):
+            router = str(router)
+            if '@' in router and not router.endswith('@file'):
+                out.add(router)
     return sorted(out)
 
 
-def _retarget_middleware(config, old: str, new: str) -> bool:
-    bare = str(old or '').split('@')[0]
+def _retarget_middleware(config, proto: str, old: str, new: str) -> bool:
     changed = False
-    for section in ('http', 'tcp'):
-        for rdata in ((config.get(section) or {}).get('routers') or {}).values():
-            if not isinstance(rdata, dict) or not rdata.get('middlewares'):
-                continue
-            rebuilt = []
-            hit = False
-            for ref in rdata['middlewares']:
-                if str(ref).split('@')[0] == bare:
-                    hit = True
-                    if new:
-                        rebuilt.append(new)
-                else:
-                    rebuilt.append(ref)
-            if hit:
-                changed = True
-                if rebuilt:
-                    rdata['middlewares'] = rebuilt
-                else:
-                    rdata.pop('middlewares', None)
+    for _owner, holder, chain in list(_middleware_lists(config, proto)):
+        refs = _to_list(holder['middlewares'])
+        if not any(_naming.refers_to(ref, old) for ref in refs):
+            continue
+        rebuilt = [new if _naming.refers_to(ref, old) else ref for ref in refs
+                   if new or not _naming.refers_to(ref, old)]
+        changed = True
+        if rebuilt or chain:
+            holder['middlewares'] = rebuilt
+        else:
+            holder.pop('middlewares', None)
     return changed
 
 
@@ -8995,8 +8988,12 @@ def delete_middleware(mw_name):
         force           = str(request.form.get('force', '')).strip().lower() in ('1', 'true', 'yes')
         _all = (list(_agent_load_configs(agent).values()) if agent
                 else [load_config(_p) for _p in env.CONFIG_PATHS])
-        _users = [] if force else _middleware_routers_using(_all, mw_name)
-        _external = [] if force else _live_middleware_users(mw_name, agent)
+        proto = request.form.get('mwProtocol', '').strip().lower()
+        if proto not in ('http', 'tcp'):
+            proto = next((p for p in ('http', 'tcp')
+                          if any(mw_name in _definition_section(c, p, 'middlewares') for c in _all)), 'http')
+        _users = [] if force else _middleware_users(_all, mw_name, proto, agent_id)
+        _external = [] if force else _live_middleware_users(mw_name, proto, agent)
         _users = _users + _external
         if _users and not force:
             msg = gettext('%(child)s is still used by %(users)s', child=mw_name, users=_name_list(_users))
@@ -9010,14 +9007,10 @@ def delete_middleware(mw_name):
             for fname, config in all_configs.items():
                 if config_file_raw and fname != config_file_raw:
                     continue
-                found = False
-                for section in ('http', 'tcp'):
-                    mws = config.get(section, {}).get('middlewares', {})
-                    if mw_name in mws:
-                        mws.pop(mw_name, None)
-                        found = True
-                        break
-                if _retarget_middleware(config, mw_name, ''):
+                found = mw_name in _definition_section(config, proto, 'middlewares')
+                if found:
+                    del config[proto]['middlewares'][mw_name]
+                if _retarget_middleware(config, proto, mw_name, ''):
                     found = True
                 if found:
                     _agent_write_config(agent, fname, config)
@@ -9028,14 +9021,10 @@ def delete_middleware(mw_name):
                 search_paths = env.CONFIG_PATHS
             for target_path in search_paths:
                 config = load_config(target_path)
-                found = False
-                for section in ('http', 'tcp'):
-                    mws = config.get(section, {}).get('middlewares', {})
-                    if mw_name in mws:
-                        mws.pop(mw_name, None)
-                        found = True
-                        break
-                if _retarget_middleware(config, mw_name, ''):
+                found = mw_name in _definition_section(config, proto, 'middlewares')
+                if found:
+                    del config[proto]['middlewares'][mw_name]
+                if _retarget_middleware(config, proto, mw_name, ''):
                     found = True
                 if found:
                     create_backup(target_path)

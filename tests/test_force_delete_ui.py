@@ -19,13 +19,13 @@ def test_a_refused_delete_offers_to_remove_the_references():
     body = _fn('_sendMwDelete', _src('static', 'js', 'middlewares.js'))
     assert 'res.status === 409' in body, 'the refusal is not handled'
     assert 'inUseBy' in body, 'the routes using it are not read from the refusal'
-    assert '_sendMwDelete(name, configFile, true)' in body, \
+    assert '_sendMwDelete(name, configFile, true, proto)' in body, \
         'confirming must retry with force, or the button does nothing'
 
 
 def test_the_first_delete_never_forces():
     body = _fn('deleteMw', _src('static', 'js', 'middlewares.js'))
-    assert '_sendMwDelete(name, configFile, false)' in body, \
+    assert '_sendMwDelete(name, configFile, false, proto)' in body, \
         'the first attempt must not force, or the guard is pointless'
 
 

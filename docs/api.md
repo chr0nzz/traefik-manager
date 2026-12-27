@@ -377,14 +377,15 @@ Delete a middleware by name. Accepts `application/x-www-form-urlencoded`.
 | `name` | Middleware name (path) |
 | `configFile` | Config file basename (body, multi-config only) |
 | `agent_id` | Delete on this agent instead of the Host (body) |
-| `force` | Remove the middleware from the routes using it, then delete it (body) |
+| `mwProtocol` | `http` or `tcp`, when both have a middleware with this name (body). Default: the HTTP one first |
+| `force` | Remove the middleware from the routes and chains using it, then delete it (body) |
 
-Refused with `409` while a router still references it. That includes routers from other providers
+Refused with `409` while a router, a chain or a switched-off route still references it. That includes routers from other providers
 (Docker labels, Kubernetes and so on) that Traefik lists in the middleware's `usedBy`. The response
 carries `inUseBy` with the router names (routers from other providers keep their `@provider` suffix)
 and `externalUsers` with only those from other providers. Send `force` to remove it from the routers
-in the config files and delete it; routers from other providers keep the reference and fail until it
-is removed there. When the Traefik API cannot be reached, only the config files are checked.
+and chains in the config files and delete it; switched-off routes and routers from other providers keep
+the reference and fail until it is removed there. When the Traefik API cannot be reached, only the config files are checked.
 
 ---
 
