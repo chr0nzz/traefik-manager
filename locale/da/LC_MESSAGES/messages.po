@@ -3148,6 +3148,13 @@ msgstr "Skjul"
 msgid "Collapse navigation"
 msgstr "Skjul navigation"
 
+#. Used in the browser
+msgid ""
+"Colours, spacing, tabs and dashboard options go back to the defaults in "
+"every browser, the order of the sections only on this server. Optional tabs, "
+"groups and hidden apps stay as they are."
+msgstr "Farver, afstand, faner og indstillinger for dashboardet går tilbage til standard i alle browsere, sektionernes rækkefølge kun på denne server. Valgfrie faner, grupper og skjulte apps ændres ikke."
+
 msgid "Columns"
 msgstr "Kolonner"
 
@@ -10186,6 +10193,10 @@ msgstr "Nulstil lokalt repository"
 
 msgid "Reset password"
 msgstr "Nulstil adgangskode"
+
+#. Used in the browser
+msgid "Reset to defaults"
+msgstr "Nulstil til standard"
 
 #, python-format
 msgid "Resolved from inside the agent container. Sets %(crowdsec_lapi_url)s."

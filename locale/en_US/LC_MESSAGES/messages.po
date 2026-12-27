@@ -2889,6 +2889,13 @@ msgstr ""
 msgid "Collapse navigation"
 msgstr ""
 
+#. Used in the browser
+msgid ""
+"Colours, spacing, tabs and dashboard options go back to the defaults in "
+"every browser, the order of the sections only on this server. Optional tabs, "
+"groups and hidden apps stay as they are."
+msgstr "Colors, spacing, tabs and dashboard options go back to the defaults in every browser, the order of the sections only on this server. Optional tabs, groups and hidden apps stay as they are."
+
 msgid "Columns"
 msgstr ""
 
@@ -9374,6 +9381,10 @@ msgid "Reset local repository"
 msgstr ""
 
 msgid "Reset password"
+msgstr ""
+
+#. Used in the browser
+msgid "Reset to defaults"
 msgstr ""
 
 #, python-format

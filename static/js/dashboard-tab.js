@@ -866,6 +866,16 @@ function _dskMeta(r) {
 
 window.dashDrawOptions = dashDrawOptions;
 window.dashMoveSection = dashMoveSection;
+window.dashResetOrder = async function() {
+    const ok = await window.rmEnsureData();
+    const was = _rmConfig.group_order;
+    if (ok && was && was.length) {
+        _rmConfig.group_order = [];
+        if (!await rmSaveConfig()) _rmConfig.group_order = was;
+    }
+    dashDrawOptions();
+    dashRender();
+};
 window.dashSetColumns = function(value) {
     tmSetPref('dashColumns', value);
     dashRender();

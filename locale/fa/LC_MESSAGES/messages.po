@@ -3156,6 +3156,13 @@ msgstr "جمع کردن"
 msgid "Collapse navigation"
 msgstr "جمع کردن ناوبری"
 
+#. Used in the browser
+msgid ""
+"Colours, spacing, tabs and dashboard options go back to the defaults in "
+"every browser, the order of the sections only on this server. Optional tabs, "
+"groups and hidden apps stay as they are."
+msgstr "رنگ‌ها، فاصله‌ها، زبانه‌ها و گزینه‌های داشبورد در همهٔ مرورگرها به پیش‌فرض برمی‌گردند و ترتیب بخش‌ها فقط در این سرور. زبانه‌های اختیاری، گروه‌ها و برنامه‌های پنهان تغییر نمی‌کنند."
+
 msgid "Columns"
 msgstr "ستون‌ها"
 
@@ -10155,6 +10162,10 @@ msgstr "بازنشانی مخزن محلی"
 
 msgid "Reset password"
 msgstr "بازنشانی گذرواژه"
+
+#. Used in the browser
+msgid "Reset to defaults"
+msgstr "بازنشانی به پیش‌فرض"
 
 #, python-format
 msgid "Resolved from inside the agent container. Sets %(crowdsec_lapi_url)s."

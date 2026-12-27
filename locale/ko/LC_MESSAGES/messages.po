@@ -3102,6 +3102,13 @@ msgstr "접기"
 msgid "Collapse navigation"
 msgstr "탐색 메뉴 접기"
 
+#. Used in the browser
+msgid ""
+"Colours, spacing, tabs and dashboard options go back to the defaults in "
+"every browser, the order of the sections only on this server. Optional tabs, "
+"groups and hidden apps stay as they are."
+msgstr "색상, 간격, 탭, 대시보드 옵션은 모든 브라우저에서 기본값으로 돌아가고, 섹션 순서는 이 서버에서만 초기화됩니다. 선택 탭, 그룹, 숨긴 앱은 그대로 유지됩니다."
+
 msgid "Columns"
 msgstr "열"
 
@@ -10031,6 +10038,10 @@ msgstr "로컬 저장소 초기화"
 
 msgid "Reset password"
 msgstr "비밀번호 초기화"
+
+#. Used in the browser
+msgid "Reset to defaults"
+msgstr "기본값으로 초기화"
 
 #, python-format
 msgid "Resolved from inside the agent container. Sets %(crowdsec_lapi_url)s."

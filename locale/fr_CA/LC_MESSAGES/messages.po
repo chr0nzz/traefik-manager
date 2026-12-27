@@ -3242,6 +3242,13 @@ msgstr "Réduire"
 msgid "Collapse navigation"
 msgstr "Réduire la navigation"
 
+#. Used in the browser
+msgid ""
+"Colours, spacing, tabs and dashboard options go back to the defaults in "
+"every browser, the order of the sections only on this server. Optional tabs, "
+"groups and hidden apps stay as they are."
+msgstr "Les couleurs, l’espacement, les onglets et les options du tableau de bord reprennent leurs valeurs par défaut dans tous les navigateurs, l’ordre des sections uniquement sur ce serveur. Les onglets facultatifs, les groupes et les applications masquées ne changent pas."
+
 msgid "Columns"
 msgstr "Colonnes"
 
@@ -10447,6 +10454,10 @@ msgstr "Réinitialiser le dépôt local"
 
 msgid "Reset password"
 msgstr "Réinitialiser le mot de passe"
+
+#. Used in the browser
+msgid "Reset to defaults"
+msgstr "Rétablir les valeurs par défaut"
 
 #, python-format
 msgid "Resolved from inside the agent container. Sets %(crowdsec_lapi_url)s."

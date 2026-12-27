@@ -3199,6 +3199,13 @@ msgstr "Sbalit"
 msgid "Collapse navigation"
 msgstr "Sbalit navigaci"
 
+#. Used in the browser
+msgid ""
+"Colours, spacing, tabs and dashboard options go back to the defaults in "
+"every browser, the order of the sections only on this server. Optional tabs, "
+"groups and hidden apps stay as they are."
+msgstr "Barvy, rozestupy, karty a možnosti přehledu se ve všech prohlížečích vrátí na výchozí nastavení, pořadí sekcí jen na tomto serveru. Volitelné karty, skupiny a skryté aplikace zůstanou beze změny."
+
 msgid "Columns"
 msgstr "Sloupce"
 
@@ -10257,6 +10264,10 @@ msgstr "Resetovat místní repozitář"
 
 msgid "Reset password"
 msgstr "Resetovat heslo"
+
+#. Used in the browser
+msgid "Reset to defaults"
+msgstr "Obnovit výchozí nastavení"
 
 #, python-format
 msgid "Resolved from inside the agent container. Sets %(crowdsec_lapi_url)s."

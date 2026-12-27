@@ -44,6 +44,30 @@ function setDensity(value) {
     if (typeof reflowNav === 'function') reflowNav();
 }
 
+const CUSTOMIZE_KEYS = [
+    'themePreset', 'accentColor', 'contrast', 'density', 'compactStatCards',
+    'navOrder', 'navPinned', 'navHidden', 'navFoldProviders', 'startTab',
+    'dashPodDensity', 'dashColumns', 'dashFields',
+];
+
+async function resetCustomize() {
+    const answer = await _confirmWith({
+        title: t('Reset to defaults'), okLabel: tc('button', 'Reset'),
+        message: t('Colours, spacing, tabs and dashboard options go back to the defaults in every browser, the order of the sections only on this server. Optional tabs, groups and hidden apps stay as they are.'),
+    });
+    if (!answer.ok) return;
+    CUSTOMIZE_KEYS.forEach(key => {
+        const value = TM_PREF_DEFAULTS[key];
+        tmSetPref(key, Array.isArray(value) ? [...value] : value);
+    });
+    setTheme('dark');
+    TMLook.apply(_lookNow());
+    setDensity(TM_PREF_DEFAULTS.density);
+    buildSideNav();
+    await window.dashResetOrder();
+    setDashPodDensity(TM_PREF_DEFAULTS.dashPodDensity);
+}
+
 let _lookPreview = false;
 
 function previewAccent(value) {
