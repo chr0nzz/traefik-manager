@@ -64,8 +64,8 @@ async function resetCustomize() {
     TMLook.apply(_lookNow());
     setDensity(TM_PREF_DEFAULTS.density);
     buildSideNav();
-    setDashPodDensity(TM_PREF_DEFAULTS.dashPodDensity);
     await window.dashResetOrder();
+    setDashPodDensity(TM_PREF_DEFAULTS.dashPodDensity);
 }
 
 let _lookPreview = false;
