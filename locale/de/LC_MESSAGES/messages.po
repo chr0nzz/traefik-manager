@@ -3225,6 +3225,13 @@ msgstr "Einklappen"
 msgid "Collapse navigation"
 msgstr "Navigation einklappen"
 
+#. Used in the browser
+msgid ""
+"Colours, spacing, tabs and dashboard options go back to the defaults in "
+"every browser, the order of the sections only on this server. Optional tabs, "
+"groups and hidden apps stay as they are."
+msgstr "Farben, Abstände, Tabs und Dashboard-Optionen werden in jedem Browser auf den Standard zurückgesetzt, die Reihenfolge der Bereiche nur auf diesem Server. Optionale Tabs, Gruppen und ausgeblendete Apps bleiben unverändert."
+
 msgid "Columns"
 msgstr "Spalten"
 
@@ -10342,6 +10349,10 @@ msgstr "Lokales Repository zurücksetzen"
 
 msgid "Reset password"
 msgstr "Passwort zurücksetzen"
+
+#. Used in the browser
+msgid "Reset to defaults"
+msgstr "Auf Standard zurücksetzen"
 
 #, python-format
 msgid "Resolved from inside the agent container. Sets %(crowdsec_lapi_url)s."

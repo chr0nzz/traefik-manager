@@ -3246,6 +3246,13 @@ msgstr "Свернуть"
 msgid "Collapse navigation"
 msgstr "Свернуть навигацию"
 
+#. Used in the browser
+msgid ""
+"Colours, spacing, tabs and dashboard options go back to the defaults in "
+"every browser, the order of the sections only on this server. Optional tabs, "
+"groups and hidden apps stay as they are."
+msgstr "Цвета, отступы, вкладки и параметры дашборда вернутся к значениям по умолчанию во всех браузерах, порядок разделов - только на этом сервере. Дополнительные вкладки, группы и скрытые приложения не изменятся."
+
 msgid "Columns"
 msgstr "Столбцы"
 
@@ -10362,6 +10369,10 @@ msgstr "Сбросить локальный репозиторий"
 
 msgid "Reset password"
 msgstr "Сбросить пароль"
+
+#. Used in the browser
+msgid "Reset to defaults"
+msgstr "Сбросить к значениям по умолчанию"
 
 #, python-format
 msgid "Resolved from inside the agent container. Sets %(crowdsec_lapi_url)s."

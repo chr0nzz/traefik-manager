@@ -2965,6 +2965,13 @@ msgstr "收起"
 msgid "Collapse navigation"
 msgstr "收起导航"
 
+#. Used in the browser
+msgid ""
+"Colours, spacing, tabs and dashboard options go back to the defaults in "
+"every browser, the order of the sections only on this server. Optional tabs, "
+"groups and hidden apps stay as they are."
+msgstr "颜色、间距、标签页和仪表盘选项会在所有浏览器中恢复默认设置，分区顺序仅在此服务器上恢复。可选标签页、分组和隐藏的应用保持不变。"
+
 msgid "Columns"
 msgstr "列数"
 
@@ -9686,6 +9693,10 @@ msgstr "重置本地仓库"
 
 msgid "Reset password"
 msgstr "重置密码"
+
+#. Used in the browser
+msgid "Reset to defaults"
+msgstr "恢复默认设置"
 
 #, python-format
 msgid "Resolved from inside the agent container. Sets %(crowdsec_lapi_url)s."

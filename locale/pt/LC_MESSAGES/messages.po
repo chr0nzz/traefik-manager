@@ -3194,6 +3194,13 @@ msgstr "Recolher"
 msgid "Collapse navigation"
 msgstr "Recolher navegação"
 
+#. Used in the browser
+msgid ""
+"Colours, spacing, tabs and dashboard options go back to the defaults in "
+"every browser, the order of the sections only on this server. Optional tabs, "
+"groups and hidden apps stay as they are."
+msgstr "As cores, o espaçamento, os separadores e as opções do painel voltam às predefinições em todos os navegadores; a ordem das secções, apenas neste servidor. Os separadores opcionais, os grupos e as aplicações ocultas não mudam."
+
 msgid "Columns"
 msgstr "Colunas"
 
@@ -10305,6 +10312,10 @@ msgstr "Repor repositório local"
 
 msgid "Reset password"
 msgstr "Repor palavra-passe"
+
+#. Used in the browser
+msgid "Reset to defaults"
+msgstr "Repor predefinições"
 
 #, python-format
 msgid "Resolved from inside the agent container. Sets %(crowdsec_lapi_url)s."

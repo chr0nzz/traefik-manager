@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 21:19-0500\n"
+"POT-Creation-Date: 2026-12-26 22:40-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2895,6 +2895,13 @@ msgid "Collapse"
 msgstr ""
 
 msgid "Collapse navigation"
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Colours, spacing, tabs and dashboard options go back to the defaults in "
+"every browser, the order of the sections only on this server. Optional "
+"tabs, groups and hidden apps stay as they are."
 msgstr ""
 
 msgid "Columns"
@@ -9393,6 +9400,10 @@ msgid "Reset local repository"
 msgstr ""
 
 msgid "Reset password"
+msgstr ""
+
+#. Used in the browser
+msgid "Reset to defaults"
 msgstr ""
 
 #, python-format

@@ -30,5 +30,6 @@
         <label class="look-line">{{t "Fold provider tabs into one entry"}}<input type="checkbox" id="navFold" onchange="navSave('navFoldProviders', this.checked)"></label>
         <p>{{t "Drag or use the arrows to sort. Pinned tabs are at the top."}}</p>
         <div id="navOptions"></div>
+        <button type="button" id="lookReset" class="btn-secondary text-xs" onclick="resetCustomize()"><i class="ph-bold ph-arrow-counter-clockwise"></i> {{t "Reset to defaults"}}</button>
     </div>
 </aside>{{end}}
