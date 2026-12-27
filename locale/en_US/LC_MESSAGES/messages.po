@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 17:12-0500\n"
+"POT-Creation-Date: 2026-12-26 21:19-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United States) <https://hosted.weblate.org/projects/"
@@ -1934,6 +1934,10 @@ msgstr ""
 msgid "Automatic"
 msgstr ""
 
+msgctxt "columns"
+msgid "Automatic"
+msgstr ""
+
 msgid "Automatic sign-in"
 msgstr ""
 
@@ -2883,6 +2887,9 @@ msgid "Collapse"
 msgstr ""
 
 msgid "Collapse navigation"
+msgstr ""
+
+msgid "Columns"
 msgstr ""
 
 msgid "Combine backends as"
@@ -4129,6 +4136,11 @@ msgid "Documentation"
 msgstr ""
 
 #. Used in the browser
+msgid "Domain"
+msgstr ""
+
+#. Used in the browser
+msgctxt "field"
 msgid "Domain"
 msgstr ""
 
@@ -6199,6 +6211,9 @@ msgid_plural "Last {n} minutes"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Layout"
+msgstr ""
+
 msgctxt "setting"
 msgid "Layout"
 msgstr ""
@@ -6687,6 +6702,11 @@ msgid "Middlewares"
 msgstr ""
 
 msgctxt "button"
+msgid "Middlewares"
+msgstr ""
+
+#. Used in the browser
+msgctxt "field"
 msgid "Middlewares"
 msgstr ""
 
@@ -8035,6 +8055,9 @@ msgctxt "colour"
 msgid "Orange"
 msgstr ""
 
+msgid "Order of the sections on this server"
+msgstr ""
+
 #. Used in the browser
 msgid "Origin Status"
 msgstr ""
@@ -8589,6 +8612,11 @@ msgid "Protocol"
 msgstr ""
 
 #. Used in the browser
+msgid "Provider"
+msgstr ""
+
+#. Used in the browser
+msgctxt "field"
 msgid "Provider"
 msgstr ""
 
@@ -10378,6 +10406,11 @@ msgid "Service"
 msgstr ""
 
 #. Used in the browser
+msgctxt "field"
+msgid "Service"
+msgstr ""
+
+#. Used in the browser
 msgctxt "label"
 msgid "Service"
 msgstr ""
@@ -10798,6 +10831,9 @@ msgid ""
 "ones."
 msgstr ""
 
+msgid "Shown on a row"
+msgstr ""
+
 msgid "Shown on the login button: \"Sign in with …\""
 msgstr ""
 
@@ -11023,6 +11059,10 @@ msgstr ""
 
 #, python-format
 msgid "Status codes %(one_per_line)s"
+msgstr ""
+
+#. Used in the browser
+msgid "Status text"
 msgstr ""
 
 #. Used in the browser

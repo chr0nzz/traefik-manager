@@ -306,6 +306,7 @@ func SanitizeUIPrefs(v any) yamlrt.Map {
 	out = choice(prefs, out, "themePreset", ThemePresets, nil)
 	out = choice(prefs, out, "contrast", []string{"normal", "high"}, nil)
 	out = choice(prefs, out, "density", []string{"comfortable", "compact"}, nil)
+	out = choice(prefs, out, "dashColumns", []string{"auto", "1", "2", "3", "4"}, nil)
 	out = choice(prefs, out, "startTab", append([]string{""}, navTabs...), nil)
 	if v, ok := prefs.Get("accentColor"); ok {
 		if text, isText := v.(string); isText && (text == "" || accentRe.MatchString(text)) {
@@ -327,7 +328,8 @@ func SanitizeUIPrefs(v any) yamlrt.Map {
 		key     string
 		allowed []string
 	}{{"staticOpenSections", staticSections}, {"settingsOpenSections", settingsSections},
-		{"navOrder", navTabs}, {"navPinned", navTabs}, {"navHidden", []string{"middlewares", "live"}}} {
+		{"navOrder", navTabs}, {"navPinned", navTabs}, {"navHidden", []string{"middlewares", "live"}},
+		{"dashFields", []string{"domain", "service", "provider", "entrypoints", "middlewares", "status"}}} {
 		if x, ok := prefs.Get(sec.key); ok {
 			if list, isList := x.([]any); isList {
 				seen := []any{}

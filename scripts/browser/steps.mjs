@@ -145,6 +145,20 @@ export async function* steps(page, agent) {
     yield await step('languages', "toggleShortcutsPanel(); if (!document.getElementById('langPickerBtn')?.offsetParent) toggleNavMore(); toggleLangMenu()");
     yield await step('more menu', "document.body.click(); if (!document.getElementById('navMoreMenu').offsetParent) toggleNavMore()");
     yield await step('menu of the phone', 'document.body.click(); toggleSideNavDrawer()');
+    yield await step('dashboard options', `closeSideNavDrawer(); switchTab('dashboard'); await window.rmEnsureData(); rmOpenGroupsModal();
+        for (const view of ['icons', 'list']) {
+            const select = document.getElementById('dashView');
+            select.value = view; select.dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 600));
+            if (!!document.querySelector('#dashPodsGrid .dsk-pod-icons') !== (view === 'icons') || select.value !== view) console.error('the dashboard does not show ' + view);
+            if (!!document.getElementById('dashFields').offsetParent !== (view === 'list')) console.error('wrong row options for ' + view);
+        }
+        for (const box of document.querySelectorAll('#dashFields input')) box.click();
+        for (const box of document.querySelectorAll('#dashFields input')) box.click();
+        const names = () => [...document.querySelectorAll('#dashPodsGrid .dsk-pod')].map(p => p.dataset.pod).join('|');
+        const was = names(), down = document.querySelector('#dashSections .nav-opt:first-child button:last-child');
+        if (document.querySelectorAll('#dashSections .nav-opt').length !== document.querySelectorAll('#dashPodsGrid .dsk-pod').length) console.error('the panel does not list the sections of the dashboard');
+        if (down && !down.disabled) { down.click(); await new Promise(r => setTimeout(r, 300)); if (was.includes('|') && names() === was) console.error('the sections did not move'); document.querySelector('#dashSections .nav-opt:first-child button:last-child').click(); await new Promise(r => setTimeout(r, 300)); }
+        rmCloseGroupsModal();`);
     yield await step('customize', 'closeSideNavDrawer(); document.getElementById("customizeBtn").click()');
     yield await step('customize, every option', `const at = () => getComputedStyle(document.body).backgroundColor, seen = new Set();
         const count = document.querySelectorAll('.look-preset').length;
@@ -155,7 +169,7 @@ export async function* steps(page, agent) {
         document.querySelector('[data-look=contrast][data-value=normal]').click();
         document.querySelector('#lookSwatches button').click();
         document.querySelector('.look-preset').click();
-        const sizes = () => ['.side-nav-item', '.side-nav-section', '.proto-btn', '.btn-primary', '.btn-secondary', '.input-field', '.filter-bar', '.sig-card', '.dsk-row', '.look-line'].map(q => [q, [...document.querySelectorAll(q)].find(e => e.offsetHeight)?.offsetHeight || 0]);
+        const sizes = () => ['.side-nav-item', '.side-nav-section', '.proto-btn', '.btn-primary', '.btn-secondary', '.input-field', '.filter-bar', '.sig-grid', '.dsk-row', '.look-line'].map(q => [q, [...document.querySelectorAll(q)].find(e => e.offsetHeight)?.offsetHeight || 0]);
         const roomy = sizes();
         document.querySelector('[data-look=density][data-value=compact]').click();
         sizes().forEach(([q, h], i) => { if (h > roomy[i][1]) console.error('compact is larger than comfortable: ' + q + ' ' + h + ' instead of ' + roomy[i][1]); });

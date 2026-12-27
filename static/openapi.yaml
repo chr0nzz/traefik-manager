@@ -259,6 +259,10 @@ components:
         route_overrides:
           type: object
           additionalProperties: { $ref: "#/components/schemas/RouteOverride" }
+        group_order:
+          type: array
+          items: { type: string }
+          description: Names of the sections in their order. Missing when nothing was sorted
         tm_route_name:
           type: string
           readOnly: true
@@ -439,6 +443,8 @@ components:
         navHidden: { type: array, items: { type: string, enum: [middlewares, live] } }
         navFoldProviders: { type: boolean }
         startTab: { type: string }
+        dashColumns: { type: string, enum: [auto, '1', '2', '3', '4'] }
+        dashFields: { type: array, items: { type: string, enum: [domain, service, provider, entrypoints, middlewares, status] } }
         settingsOpenSections: { type: array, items: { type: string } }
 
     Middleware:
@@ -1705,7 +1711,8 @@ paths:
       description: |
         Replaces that server's section of `dashboard.yml`, leaving every other server
         untouched. Send the full `custom_groups` and `route_overrides` for the server -
-        anything omitted is removed.
+        anything omitted is removed. Without `group_order` the saved order stays, an empty
+        list removes it.
 
         The target server can be given either as the `server` query parameter or as a
         `server` key in the body.

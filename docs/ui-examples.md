@@ -26,7 +26,7 @@ Every route as a launchable app, grouped into categories, with live health on ea
 <img class="screenshot dark-only" src="/images/dark-dashboard.png" alt="Dashboard">
 <img class="screenshot light-only" src="/images/light-dashboard.png" alt="Dashboard">
 
-Switch the categories to an icon grid under **Settings - Interface - Dashboard categories**, and the dashboard becomes an app launcher.
+Switch the categories to an icon grid with **Dashboard categories** in the **Dashboard settings** panel, and the dashboard becomes an app launcher.
 
 <img class="screenshot dark-only" src="/images/dark-dashboard-icons.png" alt="Dashboard icon grid">
 <img class="screenshot light-only" src="/images/light-dashboard-icons.png" alt="Dashboard icon grid">

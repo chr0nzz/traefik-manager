@@ -62,6 +62,23 @@
     </div>
 
         <div class="px-6 py-5 space-y-4 sig-root">
+            <div id="dashOptions" style="border-bottom:1px solid var(--border);padding-bottom:16px">
+                <div class="sig-ep-head">
+                    <i class="ph-fill ph-squares-four sig-ep-headic"></i>
+                    <span class="sc-sec-label">{{t "Layout"}}</span>
+                    <span class="sc-sec-rule"></span>
+                </div>
+                <label class="dash-line" for="dashView">{{t "Dashboard categories"}}<select id="dashView" class="input-field" onchange="setDashPodDensity(this.value)">
+                    <option value="list">{{tp "button" "Rows"}}</option><option value="icons">{{tp "button" "Icons"}}</option>
+                </select></label>
+                <label class="dash-line" for="dashColumns">{{t "Columns"}}<select id="dashColumns" class="input-field" onchange="dashSetColumns(this.value)">
+                    <option value="auto">{{tp "columns" "Automatic"}}</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+                </select></label>
+                <div class="nav-opt-group" id="dashFieldsHead">{{t "Shown on a row"}}</div>
+                <div id="dashFields"></div>
+                <div class="nav-opt-group">{{t "Order of the sections on this server"}}</div>
+                <div id="dashSections"></div>
+            </div>
             <div>
                 <div class="sig-ep-head">
                     <i class="ph-fill ph-tag sig-ep-headic"></i>

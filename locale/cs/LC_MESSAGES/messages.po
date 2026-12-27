@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 17:12-0500\n"
+"POT-Creation-Date: 2026-12-26 21:19-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1276,7 +1276,7 @@ msgid "About"
 msgstr "O aplikaci"
 
 msgid "Accent colour"
-msgstr ""
+msgstr "Barva zvýraznění"
 
 #. Used in the browser
 msgid "Accept PROXY protocol from everyone"
@@ -2176,7 +2176,11 @@ msgstr "Automaticky odeslat při uložení"
 
 #. Used in the browser
 msgid "Automatic"
-msgstr ""
+msgstr "Automaticky"
+
+msgctxt "columns"
+msgid "Automatic"
+msgstr "Automaticky"
 
 msgid "Automatic sign-in"
 msgstr "Automatické přihlášení"
@@ -2554,7 +2558,7 @@ msgstr "Za proxy: hloubka důvěryhodných skoků"
 #. Used in the browser
 msgctxt "colour"
 msgid "Blue"
-msgstr ""
+msgstr "Modrá"
 
 #. Used in the browser
 msgid "Bot Token"
@@ -3195,12 +3199,15 @@ msgstr "Sbalit"
 msgid "Collapse navigation"
 msgstr "Sbalit navigaci"
 
+msgid "Columns"
+msgstr "Sloupce"
+
 msgid "Combine backends as"
 msgstr "Spojit backendy jako"
 
 msgctxt "spacing"
 msgid "Comfortable"
-msgstr ""
+msgstr "Vzdušné"
 
 msgid "Comma-separated group names. Leave empty to skip group check."
 msgstr ""
@@ -3246,7 +3253,7 @@ msgstr "Commit nenalezen"
 
 msgctxt "spacing"
 msgid "Compact"
-msgstr ""
+msgstr "Kompaktní"
 
 msgid "Compact stat cards"
 msgstr "Kompaktní karty statistik"
@@ -3431,7 +3438,7 @@ msgid "Continue"
 msgstr "Pokračovat"
 
 msgid "Contrast"
-msgstr ""
+msgstr "Kontrast"
 
 msgid ""
 "Convenience list used to build Host() rules in the route form - it does not "
@@ -3653,7 +3660,7 @@ msgstr "Vyhledávání zemí je zapnuto, takže panel Geografie níže je aktivn
 msgid ""
 "Counts in every browser. Change it later with the palette button in the top "
 "bar."
-msgstr ""
+msgstr "Platí v každém prohlížeči. Později to změníte tlačítkem palety v horní liště."
 
 #. Used in the browser
 msgctxt "button"
@@ -3896,7 +3903,7 @@ msgstr "Preference křivek"
 #. Used in the browser
 msgctxt "colour"
 msgid "Custom"
-msgstr ""
+msgstr "Vlastní"
 
 msgid "Custom Decisions"
 msgstr "Vlastní decisions"
@@ -3917,7 +3924,7 @@ msgstr "Vlastní skupiny"
 
 msgctxt "tooltip"
 msgid "Customize"
-msgstr ""
+msgstr "Přizpůsobit"
 
 msgctxt "option"
 msgid "Custom…"
@@ -4056,7 +4063,7 @@ msgstr "Výchozí"
 #. Used in the browser
 msgctxt "preset"
 msgid "Default"
-msgstr ""
+msgstr "Výchozí"
 
 #. Used in the browser
 msgid "Default (RSA4096)"
@@ -4564,6 +4571,11 @@ msgid "Domain"
 msgstr "Doména"
 
 #. Used in the browser
+msgctxt "field"
+msgid "Domain"
+msgstr "Doména"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Domain"
 msgstr "Doména"
@@ -4631,7 +4643,7 @@ msgid "Downloading…"
 msgstr "Stahování…"
 
 msgid "Drag or use the arrows to sort. Pinned tabs are at the top."
-msgstr ""
+msgstr "Pořadí změníte přetažením nebo šipkami. Připnuté karty jsou nahoře."
 
 #. Used in the browser
 msgid "Drag to resize - double-click to reset"
@@ -5684,7 +5696,7 @@ msgid "Focus search"
 msgstr "Přejít na hledání"
 
 msgid "Fold provider tabs into one entry"
-msgstr ""
+msgstr "Sbalit karty poskytovatelů do jedné položky"
 
 msgid "Follow redirects"
 msgstr "Následovat přesměrování"
@@ -6190,15 +6202,15 @@ msgstr "Skrýt z přehledu"
 
 #. Used in the browser
 msgid "Hide tab"
-msgstr ""
+msgstr "Skrýt kartu"
 
 #. Used in the browser
 msgid "Hide this tab?"
-msgstr ""
+msgstr "Skrýt tuto kartu?"
 
 msgctxt "contrast"
 msgid "High"
-msgstr ""
+msgstr "Vysoký"
 
 msgctxt "heading"
 msgid "History"
@@ -6390,7 +6402,7 @@ msgstr "Nesprávné heslo."
 #. Used in the browser
 msgctxt "colour"
 msgid "Indigo"
-msgstr ""
+msgstr "Indigová"
 
 #. Used in the browser
 msgid "Info"
@@ -6787,6 +6799,9 @@ msgid_plural "Last {n} minutes"
 msgstr[0] "Poslední {n} minuta"
 msgstr[1] "Poslední {n} minuty"
 msgstr[2] "Posledních {n} minut"
+
+msgid "Layout"
+msgstr "Rozvržení"
 
 msgctxt "setting"
 msgid "Layout"
@@ -7295,6 +7310,11 @@ msgctxt "button"
 msgid "Middlewares"
 msgstr "Middleware"
 
+#. Used in the browser
+msgctxt "field"
+msgid "Middlewares"
+msgstr "Middleware"
+
 msgctxt "heading"
 msgid "Middlewares"
 msgstr "Middleware"
@@ -7367,7 +7387,7 @@ msgid "Mobile app"
 msgstr "Mobilní aplikace"
 
 msgid "Mode"
-msgstr ""
+msgstr "Režim"
 
 msgctxt "setting"
 msgid "Mode"
@@ -7452,12 +7472,12 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "Move {tab} down"
-msgstr ""
+msgstr "Posunout „{tab}“ dolů"
 
 #. Used in the browser
 #, python-brace-format
 msgid "Move {tab} up"
-msgstr ""
+msgstr "Posunout „{tab}“ nahoru"
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -8152,7 +8172,7 @@ msgstr "Žádný (externí / vlastní certifikát)"
 
 msgctxt "contrast"
 msgid "Normal"
-msgstr ""
+msgstr "Normální"
 
 #. Used in the browser
 msgid "Not Acceptable"
@@ -8494,7 +8514,7 @@ msgstr ""
 #. Used in the browser
 msgctxt "colour"
 msgid "Olive"
-msgstr ""
+msgstr "Olivová"
 
 msgid ""
 "One command on the remote host. It asks whether you want Docker, Docker with "
@@ -8787,7 +8807,10 @@ msgstr "Nebo zadejte ručně: %(otp_manual_secret)s"
 #. Used in the browser
 msgctxt "colour"
 msgid "Orange"
-msgstr ""
+msgstr "Oranžová"
+
+msgid "Order of the sections on this server"
+msgstr "Pořadí sekcí na tomto serveru"
 
 #. Used in the browser
 msgid "Origin Status"
@@ -8825,7 +8848,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "Own colour"
-msgstr ""
+msgstr "Vlastní barva"
 
 msgid "PROXY protocol"
 msgstr "Protokol PROXY"
@@ -9085,7 +9108,7 @@ msgstr "Vyberte vstupní bod"
 #. Used in the browser
 #, python-brace-format
 msgid "Pin {tab} to the top"
-msgstr ""
+msgstr "Připnout „{tab}“ nahoru"
 
 msgid "Ping all HTTP routes"
 msgstr "Pingnout všechny HTTP trasy"
@@ -9128,12 +9151,12 @@ msgstr "Pingování…"
 #. Used in the browser
 msgctxt "colour"
 msgid "Pink"
-msgstr ""
+msgstr "Růžová"
 
 #. Used in the browser
 msgctxt "label"
 msgid "Pinned"
-msgstr ""
+msgstr "Připnuté"
 
 msgid ""
 "Pins a client to the same backend using a cookie "
@@ -9312,15 +9335,15 @@ msgstr ""
 "přípony poskytovatele."
 
 msgid "Preset"
-msgstr ""
+msgstr "Předvolba"
 
 #. Used in the browser
 msgctxt "colour"
 msgid "Preset"
-msgstr ""
+msgstr "Předvolba"
 
 msgid "Presets, accent colour, contrast and spacing:"
-msgstr ""
+msgstr "Předvolby, barva zvýraznění, kontrast a rozestupy:"
 
 msgid "Preview change"
 msgstr "Náhled změny"
@@ -9393,6 +9416,11 @@ msgid "Protocol"
 msgstr "Protokol"
 
 #. Used in the browser
+msgid "Provider"
+msgstr "Poskytovatel"
+
+#. Used in the browser
+msgctxt "field"
 msgid "Provider"
 msgstr "Poskytovatel"
 
@@ -10753,7 +10781,7 @@ msgstr "Trasy"
 
 #. Used in the browser
 msgid "Routes always stays"
-msgstr ""
+msgstr "Karta Trasy zůstává vždy zobrazená"
 
 #. Used in the browser
 msgid "Routes discovered via Amazon ECS will appear here"
@@ -11352,6 +11380,11 @@ msgid "Service"
 msgstr "Služba"
 
 #. Used in the browser
+msgctxt "field"
+msgid "Service"
+msgstr "Služba"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Service"
 msgstr "Služba"
@@ -11794,7 +11827,7 @@ msgstr[2] "Zobrazit dalších {n} tras v {name}, z toho omezené: {warn}"
 #. Used in the browser
 #, python-brace-format
 msgid "Show {tab}"
-msgstr ""
+msgstr "Zobrazit „{tab}“"
 
 #. Used in the browser
 #, python-brace-format
@@ -11817,6 +11850,9 @@ msgid ""
 msgstr ""
 "Zobrazuje se {shown} nejnovějších řádků z {count}. Starší zobrazíte "
 "zpřesněním filtru."
+
+msgid "Shown on a row"
+msgstr "Zobrazeno v řádku"
 
 msgid "Shown on the login button: \"Sign in with …\""
 msgstr "Zobrazeno na přihlašovacím tlačítku: „Přihlásit se přes …“"
@@ -11931,7 +11967,7 @@ msgstr[2] ""
 #. Used in the browser
 msgctxt "colour"
 msgid "Slate"
-msgstr ""
+msgstr "Břidlicová"
 
 #. Used in the browser
 msgctxt "button"
@@ -11949,14 +11985,14 @@ msgid "Sources to add"
 msgstr "Zdroje k přidání"
 
 msgid "Spacing"
-msgstr ""
+msgstr "Rozestupy"
 
 msgctxt "label"
 msgid "Start"
 msgstr "Začátek"
 
 msgid "Start page"
-msgstr ""
+msgstr "Úvodní stránka"
 
 #. Used in the browser
 msgid "Static Config"
@@ -12057,6 +12093,10 @@ msgstr "Filtr stavových kódů {optional}"
 #, python-format
 msgid "Status codes %(one_per_line)s"
 msgstr "Stavové kódy %(one_per_line)s"
+
+#. Used in the browser
+msgid "Status text"
+msgstr "Text stavu"
 
 #. Used in the browser
 msgid "Status unknown (API unavailable)"
@@ -12428,7 +12468,7 @@ msgid "Tab Visibility"
 msgstr "Viditelnost karet"
 
 msgid "Tabs"
-msgstr ""
+msgstr "Karty"
 
 msgctxt "button"
 msgid "Tabs"
@@ -12480,7 +12520,7 @@ msgstr "Cílené trasy"
 #. Used in the browser
 msgctxt "colour"
 msgid "Teal"
-msgstr ""
+msgstr "Tyrkysová"
 
 msgid "Template"
 msgstr "Šablona"
@@ -15063,7 +15103,7 @@ msgstr ""
 #. Used in the browser
 msgctxt "colour"
 msgid "Violet"
-msgstr ""
+msgstr "Fialová"
 
 msgctxt "heading"
 msgid "Visualizations"
@@ -18164,7 +18204,7 @@ msgstr "{asName} (AS{asNum})"
 #. Used in the browser
 #, python-brace-format
 msgid "{asked} would be hard to read here. Shown as {shown}."
-msgstr ""
+msgstr "Barva {asked} by zde byla špatně čitelná. Zobrazuje se jako {shown}."
 
 #. Used in the browser
 #, python-brace-format
@@ -19746,9 +19786,9 @@ msgid ""
 msgid_plural ""
 "{n} middlewares are used by your routes. Hiding the tab does not change or "
 "stop them."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Vaše trasy používají {n} middleware. Skrytí karty ho nezmění ani nezastaví."
+msgstr[1] "Vaše trasy používají {n} middleware. Skrytí karty je nezmění ani nezastaví."
+msgstr[2] "Vaše trasy používají {n} middleware. Skrytí karty je nezmění ani nezastaví."
 
 #. Used in the browser
 #, python-brace-format
@@ -20138,9 +20178,9 @@ msgid ""
 msgid_plural ""
 "{n} services are used by your routes. Hiding the tab does not change or stop "
 "them."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Vaše trasy používají {n} službu. Skrytí karty ji nezmění ani nezastaví."
+msgstr[1] "Vaše trasy používají {n} služby. Skrytí karty je nezmění ani nezastaví."
+msgstr[2] "Vaše trasy používají {n} služeb. Skrytí karty je nezmění ani nezastaví."
 
 #. Used in the browser
 #, python-brace-format

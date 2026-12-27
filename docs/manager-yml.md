@@ -679,6 +679,8 @@ Display preferences, stored here rather than in the browser so they follow you a
 | `navHidden` | `middlewares`, `live` | Empty. The other tabs are in `visible_tabs` |
 | `navFoldProviders` | boolean | `false` |
 | `startTab` | a tab name | Empty: Dashboard when it is on, else Routes |
+| `dashColumns` | `auto` \| `1` \| `2` \| `3` \| `4` | `auto`. A phone always has one column |
+| `dashFields` | `domain`, `service`, `provider`, `entrypoints`, `middlewares`, `status` | `domain`, `status` |
 | `logsAutoRefresh` | boolean | `false` - poll the access log while the Logs tab is open and visible |
 | `showDocsLink`, `showApiLink`, `showShortcutsBtn`, `showIpDiagBtn`, `showLangPicker` | boolean | `true`, `false`, `true`, `true`, `true` |
 | `showTraefikBadge`, `showTmBadge`, `showRouteIcons` | boolean | `true`, `true`, `false` |

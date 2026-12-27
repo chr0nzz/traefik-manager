@@ -58,7 +58,7 @@ A pod with a failing route gets a red left spine, a red-tinted border, and a `2 
 
 ### Icons view
 
-Under **Settings - Interface - Dashboard** you can switch **Dashboard categories** from **Rows** to **Icons**. Tiles are not shrunken rows: a grid of 40px icon plates with the app name under each, and nothing else. The column count follows the pod's own width rather than the viewport, so a narrow pod gets four across and a wide one gets more.
+In the **Dashboard settings** panel, or under **Settings - Interface - Dashboard**, you can switch **Dashboard categories** from **Rows** to **Icons**. Tiles are not shrunken rows: a grid of 40px icon plates with the app name under each, and nothing else. The column count follows the pod's own width rather than the viewport, so a narrow pod gets four across and a wide one gets more.
 
 Icons view keeps the same plate, the same monogram fallback, and the same status dot with the same tooltip. A failing tile also takes a coloured ring, since a 7px dot is too weak at tile scale. Tiles with nothing to launch are dimmed and inert.
 
@@ -111,6 +111,18 @@ Override which group the route belongs to. Select **Auto-detect** to let the key
 ### Link URL
 
 Override the URL the card opens, for cards where the route's URL is not the right landing page - for example a route that serves an API while the UI lives elsewhere. Only `http://` and `https://` URLs are accepted, on save, on read and again at render time. The **Do not make this card clickable** checkbox turns the card back into a plain informational row.
+
+---
+
+## Layout
+
+In **Dashboard settings**, the sliders button in the filter bar.
+
+| Option | |
+|---|---|
+| Columns | Automatic, or 1 to 4. A phone always has one |
+| Shown on a row | Domain, service, provider, entry points, middlewares, status text. A problem is always shown |
+| Order of the sections | Drag, or use the arrows. Saved per server. A new section appears at its usual place |
 
 ---
 

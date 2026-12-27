@@ -1096,6 +1096,7 @@ const TM_PREF_DEFAULTS = {
     layoutMode: 'fluid',
     themePreset: 'default', accentColor: '', contrast: 'normal', density: 'comfortable',
     navOrder: [], navPinned: [], navHidden: [], navFoldProviders: false, startTab: '',
+    dashColumns: 'auto', dashFields: ['domain', 'status'],
     logsAutoRefresh: false,
 };
 
