@@ -51,7 +51,7 @@ function browser() {
         ${cut(map, 'let _rmSaveQueue', 'function _rmProtoRows')}
         ${cut(tab, 'let _rmEditingGroupIdx', 'window.rmOpenGroupsModal')}
         ${cut(tab, 'window.rmUnhideRoute', 'let _rmEditRouteId')}
-        ${cut(tab, 'let _dashOrderSaved', 'function dashSetField')}
+        ${cut(tab, 'async function dashMoveSection', 'function dashSetField')}
         ${cut(tab, 'window.dashResetOrder', 'window.dashSetColumns')}
         ${cut(core, 'let _prefSaveTimer', 'function tmPref(')}
         ${cut(core, 'function tmSetPref', 'function _tmAdoptLocalPrefs')}
@@ -137,6 +137,34 @@ ok('a refresh from before the save does not bring the old order back', a.page.co
 const later = a.page.reader();
 later({ ...old, custom_groups: [] });
 ok('a refresh from after the save counts', a.page.config.custom_groups, []);
+
+server.kept[''] = { custom_groups: [], route_overrides: {}, group_order: ['Media', 'Network', 'Other'] };
+server.kept.edge = { custom_groups: [{ name: 'Edge' }], route_overrides: {}, group_order: ['Other', 'Network', 'Media'] };
+a.page.config = structuredClone(server.kept['']);
+server.steps = [new Promise(done => setTimeout(done, 25))];
+const onHost = a.page.move('Media', 'Network');
+a.page.on('edge');
+a.page.config = { custom_groups: [], route_overrides: {} };
+a.page.reader()(structuredClone(server.kept.edge));
+ok('an agent is read while a save of the host is open', a.page.config.group_order, ['Other', 'Network', 'Media']);
+await onHost;
+ok('and keeps its own when that save ends', [a.page.config.group_order, server.kept[''].group_order], [['Other', 'Network', 'Media'], ['Network', 'Media', 'Other']]);
+
+a.page.on(null);
+a.page.config = { custom_groups: [], route_overrides: {} };
+server.steps = [Object.assign(new Promise(done => setTimeout(done, 15)), { lost: true })];
+const failing = a.page.move('Media', 'Network');
+a.page.reader()(structuredClone(server.kept['']));
+await failing;
+ok('a config read during a save that fails is used', a.page.config.group_order, ['Network', 'Media', 'Other']);
+
+server.down = true;
+a.input.value = 'Never';
+await Promise.all([a.page.move('Network', 'Media'), a.page.rmAddCustomGroup()]);
+ok('a move and a group without a connection: the saved order is back', a.page.config.group_order, ['Network', 'Media', 'Other']);
+await Promise.all([a.page.rmAddCustomGroup(), a.page.move('Network', 'Media')]);
+ok('the same the other way round', [a.page.config.group_order, a.page.config.custom_groups], [['Network', 'Media', 'Other'], []]);
+server.down = false;
 
 const settled = () => new Promise(done => setTimeout(done, 40));
 const sent = () => server.options.filter(o => o.body.includes('ui_prefs')).map(o => JSON.parse(o.body).ui_prefs);

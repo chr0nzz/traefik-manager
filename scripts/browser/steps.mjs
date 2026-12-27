@@ -167,6 +167,9 @@ export async function* steps(page, agent) {
         for (const [open, id, close] of [[openModal, 'appModal', closeModal], [openMwModal, 'mwModal', closeMwModal]]) {
             open(); toggleCustomize(true); await wait(50);
             if (!on(id).classList.contains('open')) console.error('the customize panel closes the form ' + id);
+            const asked = _confirmWith({ title: 'x', message: 'x' }); await wait(50);
+            document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await asked;
+            if (!on(id).classList.contains('open') || !customizeOpen()) console.error('Escape for a question closes ' + id);
             toggleCustomize(false); close(); await wait(50);
             if (on('customConfirmOverlay').getClientRects().length) on('customConfirmOk').click();
         }
@@ -250,7 +253,8 @@ export async function* steps(page, agent) {
     yield page.step;
     yield await step('toasts', "toggleCustomize(false); showToast('saved', 'success', false); showToast('refused', 'error', false)");
     yield await step('every refresh button', "for (const tab of TAB_DEFS) { switchTab(tab.id); for (const b of document.querySelectorAll('#tab-' + tab.id + ' button[onclick^=refresh]')) if (b.offsetParent) b.click(); await new Promise(r => setTimeout(r, 60)); }");
-    yield await step('agent', `switchTab('services'); switchServer('${agent}')`);
+    yield await step('agent', `switchTab('dashboard'); rmOpenGroupsModal(); switchServer('${agent}'); switchTab('services');
+        if (document.getElementById('rmGroupsModal').classList.contains('open')) console.error('the dashboard settings of the host stay open for the agent');`);
     await page.until("document.getElementById('configErrorBanner').style.display === 'block'");
     for (const tab of ['dashboard', 'routemap', 'middlewares', 'live', 'certs', 'tls']) yield await step(`agent, tab ${tab}`, `switchTab('${tab}')`);
     yield await step('host again', "switchServer(null); switchTab('services')");

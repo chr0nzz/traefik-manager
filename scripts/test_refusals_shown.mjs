@@ -60,7 +60,7 @@ function page(replies) {
         + ['function _notice(', 'function _showRouteYamlRefusal(', 'async function _routeYamlRefused(', 'async function _postRouteYaml(', 'async function saveRouteYaml(',
            'async function openRouteYamlEditor(', 'function closeRouteYamlEditor('].map(h => fn(stat, h)).join('')
         + 'let _certFileErrors = [];' + fn(certs, 'function _certFileNotice(')
-        + fn(map, 'let _rmSaveQueue') + fn(map, 'let _rmSavesOpen') + fn(map, 'let _rmSavesMade') + fn(map, 'let _rmLastSaved') + fn(map, 'function rmSaveConfig(') + fn(map, 'async function _rmSaveChange('), ctx);
+        + fn(map, 'let _rmSaveQueue') + fn(map, 'const _rmSaves ') + fn(map, 'function _rmSavesOf(') + fn(map, 'function rmSaveConfig(') + fn(map, 'async function _rmSaveChange('), ctx);
     return { ctx, seen, el, run: code => vm.runInContext(`(async () => ${code})()`, ctx) };
 }
 

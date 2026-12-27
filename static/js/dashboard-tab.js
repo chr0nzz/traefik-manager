@@ -800,20 +800,17 @@ function _dskSections(withHidden) {
     return _dskOrdered([...new Set(all)]);
 }
 
-let _dashOrderSaved;
-
 async function dashMoveSection(name, target) {
     const names = _dskSections(true);
     const to = names.indexOf(target);
     if (to < 0 || name === target || !names.includes(name)) return;
     names.splice(names.indexOf(name), 1);
     names.splice(to, 0, name);
-    if (!rmSavesOpen()) _dashOrderSaved = _rmConfig.group_order;
-    _rmConfig.group_order = names;
+    const saved = rmSaveConfig(config => { config.group_order = names; });
+    _rmConfig = { ..._rmConfig, group_order: names };
     dashDrawOptions();
     dashRender();
-    if (await rmSaveConfig(config => { config.group_order = names; }) || rmSavesOpen()) return;
-    if (_rmConfig.group_order === names) _rmConfig.group_order = _dashOrderSaved;
+    if (await saved) return;
     dashDrawOptions();
     dashRender();
 }

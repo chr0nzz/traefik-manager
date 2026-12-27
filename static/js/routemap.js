@@ -32,36 +32,41 @@ function _rmServerId() {
 }
 
 let _rmSaveQueue = Promise.resolve();
-let _rmSavesOpen = 0;
-let _rmSavesMade = 0;
-let _rmLastSaved = null;
+const _rmSaves = new Map();
 
-function rmSavesOpen() { return _rmSavesOpen > 0; }
+function _rmSavesOf(srv) {
+    if (!_rmSaves.has(srv)) _rmSaves.set(srv, { open: 0, made: 0, before: null, saved: null });
+    return _rmSaves.get(srv);
+}
 
 function rmConfigReader() {
-    const srv = _rmServerId(), made = _rmSavesMade;
-    return config => { if (made === _rmSavesMade && !_rmSavesOpen && _rmServerId() === srv) _rmConfig = config; };
+    const srv = _rmServerId(), saves = _rmSavesOf(srv), made = saves.made;
+    return config => {
+        if (_rmServerId() !== srv) return;
+        if (saves.open) saves.before = config;
+        else if (made === saves.made) _rmConfig = config;
+    };
 }
 
 function rmSaveConfig(change) {
-    const srv = _rmServerId();
-    _rmSavesOpen++;
-    _rmSavesMade++;
-    const saved = _rmSaveQueue.then(() => _rmSaveChange(change, srv)).catch(() => {
+    const srv = _rmServerId(), saves = _rmSavesOf(srv);
+    if (!saves.open) Object.assign(saves, { before: _rmConfig, saved: null });
+    saves.open++;
+    saves.made++;
+    const done = _rmSaveQueue.then(() => _rmSaveChange(change, srv)).catch(() => {
         showToast(t('Could not save the setting'), 'error');
         return null;
     }).then(config => {
-        _rmSavesOpen--;
-        if (config) _rmLastSaved = { srv, config };
-        if (!_rmSavesOpen) {
-            if (_rmLastSaved && _rmLastSaved.srv === _rmServerId()) _rmConfig = _rmLastSaved.config;
-            _rmLastSaved = null;
+        saves.open--;
+        if (config) saves.saved = config;
+        if (!saves.open && _rmServerId() === srv) {
+            _rmConfig = saves.saved || saves.before;
             if (typeof window.rmSyncGroupsList === 'function') window.rmSyncGroupsList();
         }
         return !!config;
     });
-    _rmSaveQueue = saved;
-    return saved;
+    _rmSaveQueue = done;
+    return done;
 }
 
 async function _rmSaveChange(change, srv) {
@@ -203,6 +208,7 @@ window.rmServerChanged = function() {
     _rmAllRoutes    = [];
     _rmAllEps       = {};
     _rmConfig       = { custom_groups: [], route_overrides: {} };
+    ['rmGroupsModal', 'rmEditModal'].forEach(id => { if (document.getElementById(id)?.classList.contains('open')) window[MODAL_CLOSERS[id]](); });
     _rmRouterStatus = {};
     _rmSvcStatus    = {};
     _rmSvcLoaded    = false;

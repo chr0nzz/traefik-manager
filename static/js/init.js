@@ -21,7 +21,8 @@ document.addEventListener('click', e => {
 
 document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-        if (customizeOpen() && !document.getElementById('customConfirmOverlay')?.getClientRects().length && (!_isTyping() || document.activeElement.closest('#customizePanel'))) { toggleCustomize(false); return; }
+        if (document.getElementById('customConfirmOverlay')?.getClientRects().length) return;
+        if (customizeOpen() && (!_isTyping() || document.activeElement.closest('#customizePanel'))) { toggleCustomize(false); return; }
         if (_closeTopModal()) return;
         closeRouteDetail();
         closeMwDetail();
