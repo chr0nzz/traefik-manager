@@ -838,6 +838,8 @@ function dashDrawOptions() {
     const sections = document.getElementById('dashSections');
     if (!sections) return;
     sections.replaceChildren(..._dskSections().map(_dashSectionRow));
+    document.getElementById('dashView').value = dashPodDensity();
+    ['dashFieldsHead', 'dashFields'].forEach(id => { document.getElementById(id).style.display = dashPodDensity() === 'icons' ? 'none' : ''; });
     document.getElementById('dashColumns').value = tmPref('dashColumns');
     const fields = tmPref('dashFields');
     document.getElementById('dashFields').replaceChildren(...DASH_FIELDS.map(([field, name]) => {

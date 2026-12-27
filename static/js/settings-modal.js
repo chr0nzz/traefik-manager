@@ -2151,6 +2151,7 @@ function toggleStatTab(tab) {
 function setDashPodDensity(v) {
     tmSetPref('dashPodDensity', v);
     loadUiTogglesIntoModal();
+    if (typeof window.dashDrawOptions === 'function') window.dashDrawOptions();
     if (typeof window.refreshDashboardTab === 'function') window.refreshDashboardTab();
 }
 

@@ -58,7 +58,7 @@ A pod with a failing route gets a red left spine, a red-tinted border, and a `2 
 
 ### Icons view
 
-Under **Settings - Interface - Dashboard** you can switch **Dashboard categories** from **Rows** to **Icons**. Tiles are not shrunken rows: a grid of 40px icon plates with the app name under each, and nothing else. The column count follows the pod's own width rather than the viewport, so a narrow pod gets four across and a wide one gets more.
+In the **Dashboard settings** panel, or under **Settings - Interface - Dashboard**, you can switch **Dashboard categories** from **Rows** to **Icons**. Tiles are not shrunken rows: a grid of 40px icon plates with the app name under each, and nothing else. The column count follows the pod's own width rather than the viewport, so a narrow pod gets four across and a wide one gets more.
 
 Icons view keeps the same plate, the same monogram fallback, and the same status dot with the same tooltip. A failing tile also takes a coloured ring, since a 7px dot is too weak at tile scale. Tiles with nothing to launch are dimmed and inert.
 
