@@ -5473,7 +5473,7 @@ def _tls_opt_sources(server):
         cfgs = _agent_load_configs(agent)
         return [(name, cfg, name) for name, cfg in cfgs.items()], True
     out = []
-    for p in env.CONFIG_PATHS:
+    for p in env.refresh_config_paths():
         short = os.path.basename(p) if (env.MULTI_CONFIG or ACTIVE_CONFIG_DIR) else ''
         out.append((short, _load_config_display(p), p))
     return out, False
@@ -5567,6 +5567,7 @@ def api_tls_options_save():
         config = _agent_config_for_write(cfgs, cfg_name)
         target_path = None
     else:
+        env.refresh_config_paths()
         target_path = _resolve_config_path(config_file) or env.CONFIG_PATH
         config = load_config(target_path)
     original = str(data.get('originalName') or '').strip()
@@ -5592,6 +5593,7 @@ def api_tls_options_save():
     else:
         create_backup(target_path)
         save_config(_strip_empty_sections(config), target_path)
+        _register_config_path(target_path)
     if original and original != name:
         _cascade_across_configs(agent, lambda c: _retarget_tls_option(c, original, name),
                                 already=cfg_name if agent else target_path)
@@ -5613,6 +5615,7 @@ def api_tls_options_delete(name):
         config = cfgs.get(cfg_name, {})
         target_path = None
     else:
+        env.refresh_config_paths()
         target_path = _resolve_config_path(config_file) or env.CONFIG_PATH
         config = load_config(target_path)
     tls_opts = (config.get('tls') or {}).get('options', {})
