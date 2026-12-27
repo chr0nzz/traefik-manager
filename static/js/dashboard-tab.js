@@ -810,7 +810,7 @@ async function dashMoveSection(name, target) {
     _rmConfig = { ..._rmConfig, group_order: names };
     dashDrawOptions();
     dashRender();
-    if (await saved) return;
+    await saved;
     dashDrawOptions();
     dashRender();
 }

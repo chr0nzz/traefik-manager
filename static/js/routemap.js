@@ -58,7 +58,10 @@ function rmSaveConfig(change) {
         return null;
     }).then(config => {
         saves.open--;
-        if (config) saves.saved = config;
+        if (config) {
+            saves.saved = config;
+            saves.made++;
+        }
         if (!saves.open && _rmServerId() === srv) {
             _rmConfig = saves.saved || saves.before;
             if (typeof window.rmSyncGroupsList === 'function') window.rmSyncGroupsList();

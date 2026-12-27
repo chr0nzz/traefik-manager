@@ -158,6 +158,16 @@ a.page.reader()(structuredClone(server.kept['']));
 await failing;
 ok('a config read during a save that fails is used', a.page.config.group_order, ['Network', 'Media', 'Other']);
 
+server.kept[''].group_order = ['Media', 'Network', 'Other'];
+a.page.config = structuredClone(server.kept['']);
+const during = a.page.move('Media', 'Other');
+const slowRead = a.page.reader(), early = structuredClone(server.kept['']);
+await during;
+slowRead(early);
+ok('a refresh that started during a save and ends after it does not bring the old order back', a.page.config.group_order, ['Network', 'Other', 'Media']);
+server.kept[''].group_order = ['Network', 'Media', 'Other'];
+a.page.config = structuredClone(server.kept['']);
+
 server.down = true;
 a.input.value = 'Never';
 await Promise.all([a.page.move('Network', 'Media'), a.page.rmAddCustomGroup()]);
