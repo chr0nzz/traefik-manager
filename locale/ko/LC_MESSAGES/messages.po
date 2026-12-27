@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 12:17-0500\n"
+"POT-Creation-Date: 2026-12-27 12:49-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -226,7 +226,9 @@ msgstr "%(name)s 항목은 자기 자신을 백엔드로 사용할 수 없습니
 msgid ""
 "%(name)s exists as an HTTP and as a TCP middleware. Send mwProtocol to pick "
 "one"
-msgstr "%(name)s 항목이 HTTP 미들웨어와 TCP 미들웨어로 모두 존재합니다. mwProtocol을 보내 하나를 선택하세요"
+msgstr ""
+"%(name)s 항목이 HTTP 미들웨어와 TCP 미들웨어로 모두 존재합니다. mwProtocol을 "
+"보내 하나를 선택하세요"
 
 #, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
@@ -12030,6 +12032,10 @@ msgid ""
 "The feed below is listing active decisions rather than the alerts that "
 "caused them"
 msgstr "아래 피드에는 조치를 일으킨 경고 대신 활성 조치가 표시됩니다"
+
+#, python-format
+msgid "The file %(file)s cannot be used, so nothing was saved"
+msgstr "%(file)s 파일을 사용할 수 없어 아무것도 저장하지 않았습니다"
 
 msgid "The file is not a map of sections, so nothing in it is shown"
 msgstr ""

@@ -9144,7 +9144,13 @@ def delete_middleware(mw_name):
                 raise _unreadable
         else:
             _files = {_p: load_config(_p) for _p in env.CONFIG_PATHS}
-            _target = (_resolve_config_path(config_file_raw) or env.CONFIG_PATH) if config_file_raw else ''
+            _target = _resolve_config_path(config_file_raw) if config_file_raw else ''
+            if config_file_raw and not _target:
+                msg = gettext('The file %(file)s cannot be used, so nothing was saved', file=config_file_raw)
+                if fetch:
+                    return jsonify({'ok': False, 'message': msg}), 400
+                flash(msg, "error")
+                return redirect(url_for('index'))
             if _target and _target not in _files:
                 _files[_target] = load_config(_target)
         _all      = list(_files.values())

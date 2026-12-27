@@ -388,7 +388,7 @@ Delete a middleware by name. Accepts `application/x-www-form-urlencoded`.
 | `mwProtocol` | `http` or `tcp`, needed when the searched files have both with this name, else `409` (body) |
 | `force` | Remove the middleware from the routes and chains using it, then delete it (body) |
 
-`404` when the searched files do not define it; nothing is changed then. While another file still defines it, the routes keep it.
+`400` when `configFile` is not one of the config files, `404` when the searched files do not define the middleware; nothing is changed then. While another file still defines it, the routes keep it.
 
 Refused with `409` while a router, a chain or a switched-off route still references it. That includes routers from other providers
 (Docker labels, Kubernetes and so on) that Traefik lists in the middleware's `usedBy`. The response

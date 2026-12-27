@@ -101,6 +101,15 @@ def test_routes_keep_it_while_another_file_still_has_it(files):
     assert now['other.yml']['http']['routers']['api']['middlewares'] == ['auth']
 
 
+def test_an_unknown_file_deletes_nothing(files):
+    files.put(HTTP, TCP)
+    before = copy.deepcopy(files.read())
+    r = files.delete(configFile='/etc/elsewhere.yml')
+    assert r.status_code == (404 if files.agent else 400), r.get_json()
+    assert files.agent or 'elsewhere.yml' in r.get_json()['message']
+    assert files.read() == before
+
+
 def test_a_file_that_cannot_be_read_stops_the_delete(files):
     files.put(HTTP, 'http: {}\n')
     if files.agent:
