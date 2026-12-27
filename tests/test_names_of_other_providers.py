@@ -103,11 +103,11 @@ def test_the_protocol_picks_the_middleware(client):
     assert 'middlewares' not in doc['tcp']['routers']['db']
 
 
-def test_without_a_protocol_the_http_middleware_is_taken_first(client):
-    write_config(MIDDLEWARES)
+def test_without_a_protocol_the_only_middleware_is_taken(client):
+    write_config(MIDDLEWARES.replace('    auth: {ipAllowList: {sourceRange: [10.0.0.0/8]}}', '    tcponly: {ipAllowList: {sourceRange: [10.0.0.0/8]}}'))
     assert post_form(client, '/delete-middleware/auth', force='1').status_code == 200
     doc = read_config()
-    assert 'auth' not in doc['http']['middlewares'] and 'auth' in doc['tcp']['middlewares']
+    assert 'auth' not in doc['http']['middlewares']
     assert doc['tcp']['routers']['db']['middlewares'] == ['auth']
 
 

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 11:12-0500\n"
+"POT-Creation-Date: 2026-12-27 12:17-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -190,6 +190,12 @@ msgstr ""
 
 #, python-format
 msgid "%(name)s cannot use itself as a backend"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(name)s exists as an HTTP and as a TCP middleware. Send mwProtocol to "
+"pick one"
 msgstr ""
 
 #, python-format
@@ -6344,6 +6350,10 @@ msgstr ""
 
 #, python-format
 msgid "Middleware %(name)s deleted"
+msgstr ""
+
+#, python-format
+msgid "Middleware %(name)s not found"
 msgstr ""
 
 #, python-format

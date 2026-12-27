@@ -9121,12 +9121,33 @@ def delete_middleware(mw_name):
         agent_id        = _edit_agent_id()
         agent           = _agent_by_id(agent_id) if agent_id else None
         force           = str(request.form.get('force', '')).strip().lower() in ('1', 'true', 'yes')
-        _all = (list(_agent_load_configs(agent).values()) if agent
-                else [load_config(_p) for _p in env.CONFIG_PATHS])
-        proto = request.form.get('mwProtocol', '').strip().lower()
-        if proto not in ('http', 'tcp'):
-            proto = next((p for p in ('http', 'tcp')
-                          if any(mw_name in _definition_section(c, p, 'middlewares') for c in _all)), 'http')
+        if agent:
+            _files = _agent_load_configs(agent)
+            _target = _agent_target_name(_files, config_file_raw, '')
+            for _unreadable in getattr(_files, 'unreadable', {}).values():
+                raise _unreadable
+        else:
+            _files = {_p: load_config(_p) for _p in env.CONFIG_PATHS}
+            _target = (_resolve_config_path(config_file_raw) or env.CONFIG_PATH) if config_file_raw else ''
+            if _target and _target not in _files:
+                _files[_target] = load_config(_target)
+        _all      = list(_files.values())
+        _searched = {f: c for f, c in _files.items() if not _target or f == _target}
+        _fits     = [p for p in ('http', 'tcp')
+                     if any(mw_name in _definition_section(c, p, 'middlewares') for c in _searched.values())]
+        proto     = request.form.get('mwProtocol', '').strip().lower()
+        if proto in ('http', 'tcp'):
+            _fits = [p for p in _fits if p == proto]
+        if len(_fits) != 1:
+            msg = (gettext('%(name)s exists as an HTTP and as a TCP middleware. Send mwProtocol to pick one', name=mw_name) if _fits
+                   else gettext('Middleware %(name)s not found', name=mw_name))
+            if fetch:
+                return jsonify({'ok': False, 'message': msg}), 409 if _fits else 404
+            flash(msg, "error")
+            return redirect(url_for('index'))
+        proto = _fits[0]
+        _last = not any(mw_name in _definition_section(c, proto, 'middlewares')
+                        for f, c in _files.items() if f not in _searched)
         _users = [] if force else _middleware_users(_all, mw_name, proto, agent_id)
         _external = [] if force else _live_middleware_users(mw_name, proto, agent)
         _users = _users + _external
@@ -9136,34 +9157,17 @@ def delete_middleware(mw_name):
                 return jsonify({'ok': False, 'message': msg, 'inUseBy': _users, 'externalUsers': _external}), 409
             flash(msg, "error")
             return redirect(url_for('index'))
-        if agent:
-            all_configs = _agent_load_configs(agent)
-            config_file_raw = _agent_target_name(all_configs, config_file_raw, '')
-            for fname, config in all_configs.items():
-                if config_file_raw and fname != config_file_raw:
-                    continue
-                found = mw_name in _definition_section(config, proto, 'middlewares')
-                if found:
-                    del config[proto]['middlewares'][mw_name]
-                if _retarget_middleware(config, proto, mw_name, ''):
-                    found = True
-                if found:
-                    _agent_write_config(agent, fname, config)
-        else:
-            if config_file_raw:
-                search_paths = [_resolve_config_path(config_file_raw) or env.CONFIG_PATH]
-            else:
-                search_paths = env.CONFIG_PATHS
-            for target_path in search_paths:
-                config = load_config(target_path)
-                found = mw_name in _definition_section(config, proto, 'middlewares')
-                if found:
-                    del config[proto]['middlewares'][mw_name]
-                if _retarget_middleware(config, proto, mw_name, ''):
-                    found = True
-                if found:
-                    create_backup(target_path)
-                    save_config(_strip_empty_sections(config), target_path)
+        for _where, config in _searched.items():
+            found = mw_name in _definition_section(config, proto, 'middlewares')
+            if found:
+                del config[proto]['middlewares'][mw_name]
+            if _last and _retarget_middleware(config, proto, mw_name, ''):
+                found = True
+            if found and agent:
+                _agent_write_config(agent, _where, config)
+            elif found:
+                create_backup(_where)
+                save_config(_strip_empty_sections(config), _where)
         if agent:
             threading.Thread(target=lambda: _git_push_agent_if_enabled(agent, 'middleware delete'), daemon=True).start()
         else:
@@ -9173,6 +9177,10 @@ def delete_middleware(mw_name):
         if fetch:
             return jsonify({'ok': True, 'message': msg})
         flash(msg, "success")
+    except _cfg.ConfigUnreadable as e:
+        if fetch:
+            return jsonify({'ok': False, 'message': e.message}), 409
+        flash(_i18n.shown(e.message), "error")
     except Exception:
         logger.exception("Middleware delete error")
         if fetch:

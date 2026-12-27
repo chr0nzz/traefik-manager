@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 11:12-0500\n"
+"POT-Creation-Date: 2026-12-27 12:17-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/"
@@ -217,6 +217,14 @@ msgstr "%(n8)s Senha"
 #, python-format
 msgid "%(name)s cannot use itself as a backend"
 msgstr "%(name)s não pode usar a si mesmo como backend"
+
+#, python-format
+msgid ""
+"%(name)s exists as an HTTP and as a TCP middleware. Send mwProtocol to pick "
+"one"
+msgstr ""
+"%(name)s existe como middleware HTTP e como middleware TCP. Envie "
+"mwProtocol para escolher um"
 
 #, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
@@ -6838,6 +6846,10 @@ msgid "Middleware %(name)s deleted"
 msgstr "Middleware %(name)s excluído"
 
 #, python-format
+msgid "Middleware %(name)s not found"
+msgstr "Middleware %(name)s não encontrado"
+
+#, python-format
 msgid "Middleware %(name)s updated"
 msgstr "Middleware %(name)s atualizado"
 
@@ -7743,8 +7755,8 @@ msgid ""
 "Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to "
 "CrowdSec"
 msgstr ""
-"Não é um endereço IP nem um intervalo como 203.0.113.0/24. Nada foi "
-"enviado ao CrowdSec"
+"Não é um endereço IP nem um intervalo como 203.0.113.0/24. Nada foi enviado "
+"ao CrowdSec"
 
 msgid "Not authenticated"
 msgstr "Não autenticado"
