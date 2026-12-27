@@ -6,7 +6,7 @@ from flask_babel import gettext
 
 from core import config, env, i18n
 
-_FILE_KEYS = frozenset({'certfile', 'keyfile', 'cafiles', 'rootcas', 'cert', 'key', 'ca'})
+_FILE_KEYS = frozenset({'certfile', 'keyfile', 'cafiles', 'rootcas', 'cert', 'key', 'ca', 'usersfile'})
 _HEAD_BYTES = 64 * 1024
 _STORE_BYTES = 64 * 1024 * 1024
 _PEM_LINE = re.compile(rb'^-----BEGIN [A-Z0-9 ]+-----', re.MULTILINE)

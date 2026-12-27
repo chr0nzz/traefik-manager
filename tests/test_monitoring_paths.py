@@ -74,6 +74,8 @@ def _named(path, where):
         'transport': f'http:\n  serversTransports:\n    t:\n      certificates:\n        - {{certFile: /x, keyFile: {path}}}\n',
         'middleware': f'http:\n  middlewares:\n    m:\n      forwardAuth:\n        address: http://a\n        tls:\n'
                       f'          key: {path}\n',
+        'usersFile': f'http:\n  middlewares:\n    m:\n      basicAuth:\n        usersFile: {path}\n',
+        'usersfile': f'http:\n  middlewares:\n    m:\n      digestauth:\n        usersfile: {path}\n',
     }[where])
 
 
@@ -99,8 +101,8 @@ def test_a_link_is_followed_before_the_check(client, make, tmp_path):
     assert post_json(client, '/api/settings', _body(access_log_path=str(link))).status_code == 400
 
 
-@pytest.mark.parametrize('where', ['certFile', 'keyFile', 'store', 'caFiles', 'transport', 'middleware'])
-def test_a_certificate_or_key_named_in_the_config_is_not_a_log(client, make, where):
+@pytest.mark.parametrize('where', ['certFile', 'keyFile', 'store', 'caFiles', 'transport', 'middleware', 'usersFile', 'usersfile'])
+def test_a_secret_file_named_in_the_config_is_not_a_log(client, make, where):
     path = make('certs/a.bin', b'\x30\x82')
     assert settings_mod.saved_path_problem('log', path) == ''
     _named(path, where)
