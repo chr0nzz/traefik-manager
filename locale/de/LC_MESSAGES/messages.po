@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 11:06-0500\n"
+"POT-Creation-Date: 2026-12-27 11:08-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/traefik-manager/"
@@ -240,16 +240,16 @@ msgid ""
 "%(name)s on line %(line)s is not part of a route and would be lost, so "
 "nothing was saved. Remove it here, or add it to the file itself."
 msgstr ""
-"%(name)s in Zeile %(line)s gehört nicht zu einer Route und ginge "
-"verloren, daher wurde nichts gespeichert. Entferne es hier oder füge es "
-"in der Datei selbst hinzu."
+"%(name)s in Zeile %(line)s gehört nicht zu einer Route und ginge verloren, "
+"daher wurde nichts gespeichert. Entferne es hier oder füge es in der Datei "
+"selbst hinzu."
 
 #, python-format
 msgid ""
 "%(name)s on line %(line)s must be a map of entries, so nothing was saved."
 msgstr ""
-"%(name)s in Zeile %(line)s muss ein Mapping aus Einträgen sein, daher "
-"wurde nichts gespeichert."
+"%(name)s in Zeile %(line)s muss ein Mapping aus Einträgen sein, daher wurde "
+"nichts gespeichert."
 
 #, python-format
 msgid "%(names)s and %(num)d more"
@@ -847,8 +847,8 @@ msgid ""
 "A route named %(name)s already exists in %(file)s, so nothing was saved. "
 "Choose another name."
 msgstr ""
-"Eine Route namens %(name)s existiert bereits in %(file)s, daher wurde "
-"nichts gespeichert. Wähle einen anderen Namen."
+"Eine Route namens %(name)s existiert bereits in %(file)s, daher wurde nichts "
+"gespeichert. Wähle einen anderen Namen."
 
 #, python-format
 msgid ""
@@ -8998,6 +8998,9 @@ msgid ""
 "as the Provider URL is recommended."
 msgstr ""
 
+msgid "Provider settings must be a YAML mapping"
+msgstr "Provider-Einstellungen müssen ein YAML-Mapping sein"
+
 msgid "Provider tabs"
 msgstr "Provider-Tabs"
 
@@ -13207,6 +13210,14 @@ msgstr ""
 "Speichern im einfachen Modus ersetzt sie durch eine aus diesen Feldern "
 "erstellte Regel. Wechsle zurück zur erweiterten Regel, um sie unverändert zu "
 "behalten."
+
+#, python-format
+msgid ""
+"This saves the static config of the Host only. Save the file of an agent "
+"through %(path)s"
+msgstr ""
+"Hier wird nur die statische Konfiguration des Hosts gespeichert. "
+"Speichere die Datei eines Agents über %(path)s"
 
 #. Used in the browser
 msgid ""

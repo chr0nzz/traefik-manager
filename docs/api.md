@@ -1502,6 +1502,8 @@ Validate and write an updated static config. A timestamped backup is created bef
 
 Returns `400` with `{ "error": "..." }` for empty content, invalid YAML or no configured path, and `403` if the path resolves outside the allowed directories.
 
+This saves the file of the Host only: with `server` or `agent_id` it returns `400`. The file of an agent is saved through `/api/agents/proxy/{id}/api/static`.
+
 When the saved config has an HTTP/3 entrypoint and a `/udp` entrypoint on the same UDP port and address, which Traefik will not start with, the file is still written and the response lists the clashes: `{ "ok": true, "warnings": ["..."] }`.
 
 ---
@@ -1573,7 +1575,7 @@ Edit one named section of the static config without writing raw YAML. **Nothing 
 | `observability` | `set` | `ping`, `prometheus`, `prom_ep_labels`, `prom_router_labels`, `prom_svc_labels` |
 | `system` | `set` | `check_new_version`, `send_usage`, `global_alias_headers`, `rule_syntax`, `plugin_runtime` (empty or `v2`, Traefik 3.8+, left unchanged when omitted), `st_insecure`, `st_root_cas`, `st_max_idle`, `st_dial`, `st_resp_header`, `st_idle_conn`, and on Traefik 3.7.22+ or 3.8.2+ `strict_http_st` (boolean), `st_min_version`, `st_max_version`, `st_cipher_suites`, `st_curve_preferences` for the default HTTP transport and the same with `tcp_st_` for `tcpServersTransport.tls` (versions as strings, the others as lists of names). Each of these is left unchanged when omitted and removed when empty |
 
-Returns `{ "ok": true, "raw": "...", "parsed": { } }`. `400` for an unknown section, a missing field, an invalid duration, CIDR or number, or an unknown TLS version, cipher suite or curve.
+Returns `{ "ok": true, "raw": "...", "parsed": { } }`. `400` for an unknown section, a missing field, provider settings that are not a YAML mapping, an invalid duration, CIDR or number, or an unknown TLS version, cipher suite or curve.
 
 On `entrypoints`, a save that would leave the saved entrypoint and another one listening on the same UDP port and address, one with HTTP/3 and the other a `/udp` entrypoint, returns `400`, because Traefik does not start with both. Clashes between other entrypoints are left to the raw editor's warning.
 

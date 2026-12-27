@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 11:06-0500\n"
+"POT-Creation-Date: 2026-12-27 11:08-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -8253,6 +8253,9 @@ msgid ""
 "recommended."
 msgstr ""
 
+msgid "Provider settings must be a YAML mapping"
+msgstr ""
+
 msgid "Provider tabs"
 msgstr ""
 
@@ -11950,6 +11953,12 @@ msgid ""
 "This route's original rule does not fit the simple form. Saving in Simple"
 " mode replaces it with a rule built from these fields. Switch back to "
 "Advanced rule to keep it as it is."
+msgstr ""
+
+#, python-format
+msgid ""
+"This saves the static config of the Host only. Save the file of an agent "
+"through %(path)s"
 msgstr ""
 
 #. Used in the browser

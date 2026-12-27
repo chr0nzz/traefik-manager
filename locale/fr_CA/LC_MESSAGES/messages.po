@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 11:06-0500\n"
+"POT-Creation-Date: 2026-12-27 11:08-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French (Canada) <https://hosted.weblate.org/projects/traefik-"
@@ -239,16 +239,16 @@ msgid ""
 "%(name)s on line %(line)s is not part of a route and would be lost, so "
 "nothing was saved. Remove it here, or add it to the file itself."
 msgstr ""
-"%(name)s à la ligne %(line)s ne fait pas partie d’une route et serait "
-"perdu, donc rien n’a été enregistré. Retirez-le d’ici, ou ajoutez-le dans"
-" le fichier lui-même."
+"%(name)s à la ligne %(line)s ne fait pas partie d’une route et serait perdu, "
+"donc rien n’a été enregistré. Retirez-le d’ici, ou ajoutez-le dans le "
+"fichier lui-même."
 
 #, python-format
 msgid ""
 "%(name)s on line %(line)s must be a map of entries, so nothing was saved."
 msgstr ""
-"%(name)s à la ligne %(line)s doit être un mapping d’entrées, donc rien "
-"n’a été enregistré."
+"%(name)s à la ligne %(line)s doit être un mapping d’entrées, donc rien n’a "
+"été enregistré."
 
 #, python-format
 msgid "%(names)s and %(num)d more"
@@ -9090,6 +9090,9 @@ msgid ""
 "as the Provider URL is recommended."
 msgstr ""
 
+msgid "Provider settings must be a YAML mapping"
+msgstr "Les paramètres du fournisseur doivent être un mapping YAML"
+
 msgid "Provider tabs"
 msgstr "Onglets des fournisseurs"
 
@@ -13353,6 +13356,14 @@ msgstr ""
 "La règle d’origine de cette route ne correspond pas au formulaire simple. Un "
 "enregistrement en mode Simple la remplace par une règle générée à partir de "
 "ces champs. Revenez à la règle avancée pour la conserver telle quelle."
+
+#, python-format
+msgid ""
+"This saves the static config of the Host only. Save the file of an agent "
+"through %(path)s"
+msgstr ""
+"Ceci enregistre uniquement la configuration statique de l’hôte. "
+"Enregistrez le fichier d’un agent via %(path)s"
 
 #. Used in the browser
 msgid ""

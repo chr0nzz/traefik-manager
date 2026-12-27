@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 11:06-0500\n"
+"POT-Creation-Date: 2026-12-27 11:08-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/traefik-manager/"
@@ -233,16 +233,16 @@ msgid ""
 "%(name)s on line %(line)s is not part of a route and would be lost, so "
 "nothing was saved. Remove it here, or add it to the file itself."
 msgstr ""
-"%(name)s op regel %(line)s hoort niet bij een route en zou verloren gaan,"
-" dus er is niets opgeslagen. Verwijder het hier of voeg het toe aan het "
+"%(name)s op regel %(line)s hoort niet bij een route en zou verloren gaan, "
+"dus er is niets opgeslagen. Verwijder het hier of voeg het toe aan het "
 "bestand zelf."
 
 #, python-format
 msgid ""
 "%(name)s on line %(line)s must be a map of entries, so nothing was saved."
 msgstr ""
-"%(name)s op regel %(line)s moet een mapping van items zijn, dus er is "
-"niets opgeslagen."
+"%(name)s op regel %(line)s moet een mapping van items zijn, dus er is niets "
+"opgeslagen."
 
 #, python-format
 msgid "%(names)s and %(num)d more"
@@ -839,8 +839,8 @@ msgid ""
 "A route named %(name)s already exists in %(file)s, so nothing was saved. "
 "Choose another name."
 msgstr ""
-"Er bestaat al een route met de naam %(name)s in %(file)s, dus er is niets"
-" opgeslagen. Kies een andere naam."
+"Er bestaat al een route met de naam %(name)s in %(file)s, dus er is niets "
+"opgeslagen. Kies een andere naam."
 
 #, python-format
 msgid ""
@@ -8949,6 +8949,9 @@ msgid ""
 "as the Provider URL is recommended."
 msgstr ""
 
+msgid "Provider settings must be a YAML mapping"
+msgstr "Providerinstellingen moeten een YAML-mapping zijn"
+
 msgid "Provider tabs"
 msgstr "Providertabbladen"
 
@@ -13139,6 +13142,14 @@ msgstr ""
 "formulier. Opslaan in de eenvoudige modus vervangt hem door een regel die "
 "uit deze velden is opgebouwd. Schakel terug naar Geavanceerde regel om hem "
 "te behouden zoals hij is."
+
+#, python-format
+msgid ""
+"This saves the static config of the Host only. Save the file of an agent "
+"through %(path)s"
+msgstr ""
+"Dit slaat alleen de statische configuratie van de Host op. Sla het "
+"bestand van een agent op via %(path)s"
 
 #. Used in the browser
 msgid ""

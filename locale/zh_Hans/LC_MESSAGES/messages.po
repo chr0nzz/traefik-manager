@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 11:06-0500\n"
+"POT-Creation-Date: 2026-12-27 11:08-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -210,7 +210,9 @@ msgstr "%(name)s 仍被 %(users)s 使用。先删除这些中间件"
 msgid ""
 "%(name)s on line %(line)s is not part of a route and would be lost, so "
 "nothing was saved. Remove it here, or add it to the file itself."
-msgstr "第 %(line)s 行的 %(name)s 不属于任何路由，保存后会丢失，因此未保存任何内容。请在此处移除它，或将它直接添加到文件中。"
+msgstr ""
+"第 %(line)s 行的 %(name)s 不属于任何路由，保存后会丢失，因此未保存任何内容。"
+"请在此处移除它，或将它直接添加到文件中。"
 
 #, python-format
 msgid ""
@@ -765,7 +767,8 @@ msgstr "名为 %(name)s 的路由已存在"
 msgid ""
 "A route named %(name)s already exists in %(file)s, so nothing was saved. "
 "Choose another name."
-msgstr "%(file)s 中已存在名为 %(name)s 的路由，因此未保存任何内容。请选择其他名称。"
+msgstr ""
+"%(file)s 中已存在名为 %(name)s 的路由，因此未保存任何内容。请选择其他名称。"
 
 #, python-format
 msgid ""
@@ -8471,6 +8474,9 @@ msgid ""
 "as the Provider URL is recommended."
 msgstr ""
 
+msgid "Provider settings must be a YAML mapping"
+msgstr "提供者设置必须是 YAML 映射"
+
 msgid "Provider tabs"
 msgstr "提供者标签页"
 
@@ -12308,6 +12314,12 @@ msgid ""
 msgstr ""
 "此路由的原始规则不符合简单表单。在简单模式下保存会将其替换为由这些字段构建的"
 "规则。切换回高级规则可保持原样。"
+
+#, python-format
+msgid ""
+"This saves the static config of the Host only. Save the file of an agent "
+"through %(path)s"
+msgstr "此处仅保存主机的静态配置。请通过 %(path)s 保存 Agent 的文件"
 
 #. Used in the browser
 msgid ""

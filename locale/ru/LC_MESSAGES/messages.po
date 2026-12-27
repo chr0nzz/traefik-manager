@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 11:06-0500\n"
+"POT-Creation-Date: 2026-12-27 11:08-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -872,8 +872,8 @@ msgid ""
 "A route named %(name)s already exists in %(file)s, so nothing was saved. "
 "Choose another name."
 msgstr ""
-"Маршрут с именем %(name)s уже существует в файле %(file)s, поэтому ничего"
-" не сохранено. Выберите другое имя."
+"Маршрут с именем %(name)s уже существует в файле %(file)s, поэтому ничего не "
+"сохранено. Выберите другое имя."
 
 #, python-format
 msgid ""
@@ -9020,6 +9020,9 @@ msgid ""
 "as the Provider URL is recommended."
 msgstr ""
 
+msgid "Provider settings must be a YAML mapping"
+msgstr "Настройки провайдера должны быть словарём YAML"
+
 msgid "Provider tabs"
 msgstr "Вкладки провайдеров"
 
@@ -13248,6 +13251,14 @@ msgstr ""
 "Исходное правило этого маршрута не подходит для простой формы. При "
 "сохранении в простом режиме оно будет заменено правилом, построенным из этих "
 "полей. Вернитесь к расширенному правилу, чтобы сохранить его как есть."
+
+#, python-format
+msgid ""
+"This saves the static config of the Host only. Save the file of an agent "
+"through %(path)s"
+msgstr ""
+"Здесь сохраняется только статическая конфигурация хоста. Сохраните файл "
+"агента через %(path)s"
 
 #. Used in the browser
 msgid ""

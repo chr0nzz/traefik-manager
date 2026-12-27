@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 11:06-0500\n"
+"POT-Creation-Date: 2026-12-27 11:08-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
@@ -231,15 +231,14 @@ msgid ""
 "%(name)s on line %(line)s is not part of a route and would be lost, so "
 "nothing was saved. Remove it here, or add it to the file itself."
 msgstr ""
-"%(name)s na řádku %(line)s není součástí trasy a ztratilo by se, takže se"
-" nic neuložilo. Odeberte to zde, nebo to přidejte přímo do souboru."
+"%(name)s na řádku %(line)s není součástí trasy a ztratilo by se, takže se "
+"nic neuložilo. Odeberte to zde, nebo to přidejte přímo do souboru."
 
 #, python-format
 msgid ""
 "%(name)s on line %(line)s must be a map of entries, so nothing was saved."
 msgstr ""
-"%(name)s na řádku %(line)s musí být mapování položek, takže se nic "
-"neuložilo."
+"%(name)s na řádku %(line)s musí být mapování položek, takže se nic neuložilo."
 
 #, python-format
 msgid "%(names)s and %(num)d more"
@@ -8936,6 +8935,9 @@ msgid ""
 "as the Provider URL is recommended."
 msgstr ""
 
+msgid "Provider settings must be a YAML mapping"
+msgstr "Nastavení poskytovatele musí být YAML mapování"
+
 msgid "Provider tabs"
 msgstr "Karty poskytovatelů"
 
@@ -13135,6 +13137,14 @@ msgstr ""
 "Původní pravidlo této trasy nezapadá do jednoduchého formuláře. Uložení v "
 "jednoduchém režimu ho nahradí pravidlem sestaveným z těchto polí. Chcete-li "
 "ho ponechat beze změny, přepněte zpět na pokročilé pravidlo."
+
+#, python-format
+msgid ""
+"This saves the static config of the Host only. Save the file of an agent "
+"through %(path)s"
+msgstr ""
+"Tímto se ukládá pouze statická konfigurace hostitele. Soubor agenta "
+"uložte přes %(path)s"
 
 #. Used in the browser
 msgid ""

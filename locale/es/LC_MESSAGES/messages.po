@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 11:06-0500\n"
+"POT-Creation-Date: 2026-12-27 11:08-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -238,16 +238,15 @@ msgid ""
 "%(name)s on line %(line)s is not part of a route and would be lost, so "
 "nothing was saved. Remove it here, or add it to the file itself."
 msgstr ""
-"%(name)s en la línea %(line)s no forma parte de una ruta y se perdería, "
-"así que no se guardó nada. Quítalo de aquí o añádelo directamente al "
-"archivo."
+"%(name)s en la línea %(line)s no forma parte de una ruta y se perdería, así "
+"que no se guardó nada. Quítalo de aquí o añádelo directamente al archivo."
 
 #, python-format
 msgid ""
 "%(name)s on line %(line)s must be a map of entries, so nothing was saved."
 msgstr ""
-"%(name)s en la línea %(line)s debe ser un mapa de entradas, así que no se"
-" guardó nada."
+"%(name)s en la línea %(line)s debe ser un mapa de entradas, así que no se "
+"guardó nada."
 
 #, python-format
 msgid "%(names)s and %(num)d more"
@@ -841,8 +840,8 @@ msgid ""
 "A route named %(name)s already exists in %(file)s, so nothing was saved. "
 "Choose another name."
 msgstr ""
-"Ya existe una ruta llamada %(name)s en %(file)s, así que no se guardó "
-"nada. Elige otro nombre."
+"Ya existe una ruta llamada %(name)s en %(file)s, así que no se guardó nada. "
+"Elige otro nombre."
 
 #, python-format
 msgid ""
@@ -8977,6 +8976,9 @@ msgid ""
 "as the Provider URL is recommended."
 msgstr ""
 
+msgid "Provider settings must be a YAML mapping"
+msgstr "Los ajustes del proveedor deben ser un mapa YAML"
+
 msgid "Provider tabs"
 msgstr "Pestañas de proveedores"
 
@@ -13171,6 +13173,14 @@ msgstr ""
 "La regla original de esta ruta no encaja en el formulario simple. Guardar en "
 "modo Simple la reemplaza por una regla creada con estos campos. Vuelve a "
 "Regla avanzada para conservarla tal cual."
+
+#, python-format
+msgid ""
+"This saves the static config of the Host only. Save the file of an agent "
+"through %(path)s"
+msgstr ""
+"Esto solo guarda la configuración estática del Host. Guarda el archivo de"
+" un agente a través de %(path)s"
 
 #. Used in the browser
 msgid ""

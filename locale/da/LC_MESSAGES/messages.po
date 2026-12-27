@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 11:06-0500\n"
+"POT-Creation-Date: 2026-12-27 11:08-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -225,8 +225,8 @@ msgid ""
 "%(name)s on line %(line)s is not part of a route and would be lost, so "
 "nothing was saved. Remove it here, or add it to the file itself."
 msgstr ""
-"%(name)s på linje %(line)s er ikke en del af en rute og ville gå tabt, så"
-" intet blev gemt. Fjern det her, eller tilføj det i selve filen."
+"%(name)s på linje %(line)s er ikke en del af en rute og ville gå tabt, så "
+"intet blev gemt. Fjern det her, eller tilføj det i selve filen."
 
 #, python-format
 msgid ""
@@ -825,8 +825,8 @@ msgid ""
 "A route named %(name)s already exists in %(file)s, so nothing was saved. "
 "Choose another name."
 msgstr ""
-"Der findes allerede en rute med navnet %(name)s i %(file)s, så intet blev"
-" gemt. Vælg et andet navn."
+"Der findes allerede en rute med navnet %(name)s i %(file)s, så intet blev "
+"gemt. Vælg et andet navn."
 
 #, python-format
 msgid ""
@@ -8879,6 +8879,9 @@ msgid ""
 "as the Provider URL is recommended."
 msgstr ""
 
+msgid "Provider settings must be a YAML mapping"
+msgstr "Provider-indstillinger skal være en YAML-mapping"
+
 msgid "Provider tabs"
 msgstr "Provider-faner"
 
@@ -13002,6 +13005,14 @@ msgstr ""
 "Rutens oprindelige regel passer ikke til den simple formular. Hvis du gemmer "
 "i simpel tilstand, erstattes den af en regel bygget ud fra disse felter. "
 "Skift tilbage til avanceret regel for at beholde den, som den er."
+
+#, python-format
+msgid ""
+"This saves the static config of the Host only. Save the file of an agent "
+"through %(path)s"
+msgstr ""
+"Dette gemmer kun den statiske konfiguration for Host. Gem en agents fil "
+"via %(path)s"
 
 #. Used in the browser
 msgid ""

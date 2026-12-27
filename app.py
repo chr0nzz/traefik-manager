@@ -375,18 +375,30 @@ _encrypt_otp_secret  = crypto.encrypt_secret
 _decrypt_otp_secret  = crypto.decrypt_secret
 
 
-def load_templates() -> list:
-    if not os.path.exists(TEMPLATES_PATH):
-        return []
+def _templates_for_write() -> list:
     try:
         with open(TEMPLATES_PATH, 'r') as f:
             raw = _yaml_safe.load(f) or {}
-        return [
-            {'id': str(t['id']), 'name': str(t.get('name', ''))[:100], 'yaml': str(t.get('yaml', ''))}
-            for t in (raw.get('templates', []) or [])
-            if isinstance(t, dict) and t.get('id') and t.get('name')
-        ]
+    except FileNotFoundError:
+        return []
+    except OSError as e:
+        raise _cfg.ConfigUnreadable(TEMPLATES_PATH, e.strerror or type(e).__name__) from e
     except Exception as e:
+        raise _cfg.ConfigUnreadable(TEMPLATES_PATH, _cfg._parse_error_line(e)) from e
+    listed = (raw.get('templates') or []) if isinstance(raw, dict) else None
+    if not isinstance(listed, list):
+        raise _cfg.ConfigUnreadable(TEMPLATES_PATH)
+    return [
+        {'id': str(t['id']), 'name': str(t.get('name', ''))[:100], 'yaml': str(t.get('yaml', ''))}
+        for t in listed
+        if isinstance(t, dict) and t.get('id') and t.get('name')
+    ]
+
+
+def load_templates() -> list:
+    try:
+        return _templates_for_write()
+    except _cfg.ConfigUnreadable as e:
         logger.warning(f"Could not load templates.yml: {e}")
         return []
 
@@ -3204,6 +3216,11 @@ def api_static_config_get():
 @login_required
 @_config_edit
 def api_static_config_save():
+    agent_id = _edit_agent_id()
+    if agent_id:
+        proxied = f'/api/agents/proxy/{agent_id}/api/static'
+        return jsonify({'error': gettext('This saves the static config of the Host only. Save the file of an agent through %(path)s',
+                                         path=proxied)}), 400
     path = _get_static_config_path()
     if not path:
         refused = _settings.refused_path('static')
@@ -3843,12 +3860,12 @@ def api_static_section_update():
                 yaml_config = str(payload.get('yaml_config', '')).strip()
                 if yaml_config:
                     try:
-                        _yp = SafeYAML(typ='safe')
-                        parsed = _yp.load(yaml_config)
-                        if isinstance(parsed, dict):
-                            prov_cfg = parsed
-                    except Exception:
-                        pass
+                        parsed = SafeYAML(typ='safe').load(yaml_config)
+                    except Exception as e:
+                        return jsonify({'error': gettext('Invalid YAML: %(error)s', error=e)}), 400
+                    if parsed is not None and not isinstance(parsed, dict):
+                        return jsonify({'error': gettext('Provider settings must be a YAML mapping')}), 400
+                    prov_cfg = parsed or {}
                 providers[name] = prov_cfg
             if not providers:
                 config.pop('providers', None)
@@ -9638,7 +9655,7 @@ def api_mw_templates_create():
     yaml_content = str(data.get('yaml', '')).strip()
     if not name:
         return jsonify({'error': gettext('name is required')}), 400
-    templates = load_templates()
+    templates = _templates_for_write()
     template = {'id': str(_uuid.uuid4()), 'name': name, 'yaml': yaml_content}
     templates.append(template)
     save_templates_file(templates)
@@ -9650,7 +9667,7 @@ def api_mw_templates_create():
 @login_required
 def api_mw_templates_update(template_id):
     data = request.get_json(silent=True) or {}
-    templates = load_templates()
+    templates = _templates_for_write()
     updated = False
     for i, t in enumerate(templates):
         if t['id'] == template_id:
@@ -9670,7 +9687,7 @@ def api_mw_templates_update(template_id):
 @csrf_protect
 @login_required
 def api_mw_templates_delete(template_id):
-    templates = [t for t in load_templates() if t['id'] != template_id]
+    templates = [t for t in _templates_for_write() if t['id'] != template_id]
     save_templates_file(templates)
     return jsonify({'ok': True})
 

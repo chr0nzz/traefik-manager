@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 11:06-0500\n"
+"POT-Creation-Date: 2026-12-27 11:08-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -230,15 +230,14 @@ msgid ""
 "%(name)s on line %(line)s is not part of a route and would be lost, so "
 "nothing was saved. Remove it here, or add it to the file itself."
 msgstr ""
-"%(name)s در خط %(line)s بخشی از یک مسیر نیست و از دست می‌رفت، بنابراین "
-"چیزی ذخیره نشد. آن را از اینجا بردارید، یا به خود فایل اضافه کنید."
+"%(name)s در خط %(line)s بخشی از یک مسیر نیست و از دست می‌رفت، بنابراین چیزی "
+"ذخیره نشد. آن را از اینجا بردارید، یا به خود فایل اضافه کنید."
 
 #, python-format
 msgid ""
 "%(name)s on line %(line)s must be a map of entries, so nothing was saved."
 msgstr ""
-"%(name)s در خط %(line)s باید نگاشتی از ورودی‌ها باشد، بنابراین چیزی ذخیره"
-" نشد."
+"%(name)s در خط %(line)s باید نگاشتی از ورودی‌ها باشد، بنابراین چیزی ذخیره نشد."
 
 #, python-format
 msgid "%(names)s and %(num)d more"
@@ -835,8 +834,8 @@ msgid ""
 "A route named %(name)s already exists in %(file)s, so nothing was saved. "
 "Choose another name."
 msgstr ""
-"مسیری با نام %(name)s از قبل در %(file)s وجود دارد، بنابراین چیزی ذخیره "
-"نشد. نام دیگری انتخاب کنید."
+"مسیری با نام %(name)s از قبل در %(file)s وجود دارد، بنابراین چیزی ذخیره نشد. "
+"نام دیگری انتخاب کنید."
 
 #, python-format
 msgid ""
@@ -8858,6 +8857,9 @@ msgid ""
 "as the Provider URL is recommended."
 msgstr ""
 
+msgid "Provider settings must be a YAML mapping"
+msgstr "تنظیمات ارائه‌دهنده باید یک نگاشت YAML باشد"
+
 msgid "Provider tabs"
 msgstr "زبانه‌های ارائه‌دهنده"
 
@@ -12981,6 +12983,14 @@ msgstr ""
 "قانون اصلی این مسیر در فرم ساده نمی‌گنجد. ذخیره در حالت ساده آن را با قانونی "
 "ساخته‌شده از این فیلدها جایگزین می‌کند. برای نگه داشتن آن به همان شکل، به "
 "قانون پیشرفته برگردید."
+
+#, python-format
+msgid ""
+"This saves the static config of the Host only. Save the file of an agent "
+"through %(path)s"
+msgstr ""
+"این فقط پیکربندی ایستای میزبان را ذخیره می‌کند. فایل یک ایجنت را از طریق "
+"%(path)s ذخیره کنید"
 
 #. Used in the browser
 msgid ""

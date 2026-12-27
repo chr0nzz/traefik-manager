@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 11:06-0500\n"
+"POT-Creation-Date: 2026-12-27 11:08-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/"
@@ -232,15 +232,15 @@ msgid ""
 "%(name)s on line %(line)s is not part of a route and would be lost, so "
 "nothing was saved. Remove it here, or add it to the file itself."
 msgstr ""
-"%(name)s na linha %(line)s não faz parte de uma rota e seria perdido, "
-"então nada foi salvo. Remova daqui ou adicione ao próprio arquivo."
+"%(name)s na linha %(line)s não faz parte de uma rota e seria perdido, então "
+"nada foi salvo. Remova daqui ou adicione ao próprio arquivo."
 
 #, python-format
 msgid ""
 "%(name)s on line %(line)s must be a map of entries, so nothing was saved."
 msgstr ""
-"%(name)s na linha %(line)s deve ser um mapeamento de entradas, então nada"
-" foi salvo."
+"%(name)s na linha %(line)s deve ser um mapeamento de entradas, então nada "
+"foi salvo."
 
 #, python-format
 msgid "%(names)s and %(num)d more"
@@ -8938,6 +8938,9 @@ msgid ""
 "as the Provider URL is recommended."
 msgstr ""
 
+msgid "Provider settings must be a YAML mapping"
+msgstr "As configurações do provedor devem ser um mapeamento YAML"
+
 msgid "Provider tabs"
 msgstr "Abas de provedores"
 
@@ -13100,6 +13103,14 @@ msgstr ""
 "A regra original desta rota não cabe no formulário simples. Salvar no modo "
 "Simples a substitui por uma regra montada a partir destes campos. Volte para "
 "Regra avançada para mantê-la como está."
+
+#, python-format
+msgid ""
+"This saves the static config of the Host only. Save the file of an agent "
+"through %(path)s"
+msgstr ""
+"Isto salva apenas a configuração estática do Host. Salve o arquivo de um "
+"agente por meio de %(path)s"
 
 #. Used in the browser
 msgid ""
