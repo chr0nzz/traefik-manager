@@ -116,7 +116,7 @@ Override the URL the card opens, for cards where the route's URL is not the righ
 
 ## Layout
 
-In **Dashboard settings**, the sliders button in the filter bar.
+In **Dashboard settings**, the sliders button in the filter bar. For colours, spacing and tabs see [Customize](customize.md).
 
 | Option | |
 |---|---|
