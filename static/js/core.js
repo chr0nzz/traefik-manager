@@ -1366,6 +1366,7 @@ function _copyCode(btn, text) {
 }
 
 let _tlsOptionsCache = { server: null, list: null, inflight: null };
+let _tlsOptionsTurn = 0;
 
 function _dropTlsOptionsCache() {
     _tlsOptionsCache = { server: null, list: null, inflight: null };
@@ -1390,12 +1391,25 @@ function _tlsOptionNames() {
 async function _populateTlsOptionsSelect() {
     const sel = document.getElementById('tlsOptionsProfileSelect');
     if (!sel) return;
-    const current = sel.value;
+    const turn = ++_tlsOptionsTurn;
     try {
         const names = await _tlsOptionNames();
-        sel.innerHTML = `<option value="">${th('None (default)')}</option>${names.map(n => `<option value="${_esc(n)}">${_esc(n)}</option>`).join('')}`;
-        sel.value = current;
+        if (turn === _tlsOptionsTurn) _drawTlsOptions(sel, names, sel.value);
     } catch(e) {}
+}
+
+function _drawTlsOptions(sel, names, chosen) {
+    const all = chosen && !names.includes(chosen) ? [...names, chosen] : names;
+    sel.innerHTML = `<option value="">${th('None (default)')}</option>${all.map(n => `<option value="${_esc(n)}">${_esc(n)}</option>`).join('')}`;
+    sel.value = chosen;
+}
+
+function _startTlsOptionsSelect(chosen) {
+    const sel = document.getElementById('tlsOptionsProfileSelect');
+    const server = (typeof _activeAgent !== 'undefined' && _activeAgent) ? _activeAgent.id : '';
+    const known = _tlsOptionsCache.server === server ? _tlsOptionsCache.list : null;
+    _dropTlsOptionsCache();
+    if (sel) _drawTlsOptions(sel, known || [], chosen);
 }
 
 let _geoEnabled = false, _geoAvailable = false, _geoStatusLoaded = false;

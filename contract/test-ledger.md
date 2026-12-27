@@ -281,6 +281,7 @@ How it was closed: a full run of the 5,245 tests noted for each one whether v1's
 | pytest file | Go tests | Status |
 |---|---|---|
 | `test_tls_options_keep_fields.py` | `internal/routesapi` `TestTLSOptionViewsMatchV1` (`*-edit-*`), `TestTLSProfileKeepsWhatTheFormDoesNotShow` | Go |
+| `test_tls_profile_list.py` | Node driver `scripts/test_tls_profile_list.mjs`, new in v2; server side `internal/routesapi` `TestTLSProfilesInNewFilesAreListed` | Kept |
 | `test_tls_default_confirm.py` | Node driver `scripts/test_tls_default_confirm.mjs`, new in v2; server side `internal/routesapi` `TestRemovingTheDefaultProfileNamesItsRoutes` | Kept |
 | `test_tls_options_validation.py` | `internal/tlsnames` vectors; `internal/routesapi` `TestTLSOptionViewsMatchV1` (`b-*`) | Go |
 | `test_modal_fast_open.py` | - | Node |
