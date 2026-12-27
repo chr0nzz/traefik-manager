@@ -246,7 +246,7 @@ services:
       - socket-proxy-net
 
   socket-proxy:
-    image: tecnativa/docker-socket-proxy:3.4@sha256:c515059ceacd2c91caae8c89476d2bdd16d5380cd87fd408dabc11a1ba106c78
+    image: tecnativa/docker-socket-proxy:3.4@sha256:4b1720d61e834edd1045a6ea10ed1695d86a61b9e84ea4a4fd07069298cc8fd2
     restart: unless-stopped
     environment:
       ALLOW_RESTARTS: 1
