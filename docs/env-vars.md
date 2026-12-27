@@ -485,13 +485,15 @@ Environment=BACKUP_KEEP_COUNT=30
 
 Path to the Traefik Manager settings file. Its content is [JSON](manager-yml.md#format). Its directory also holds the [companion files](manager-yml.md#companion-files) and the keys `.secret_key` and `.otp_key`.
 
+Name the file you have. With `manager.json` here and only `manager.yml` in the folder, Traefik Manager starts as a new install.
+
 :::tabs
 == Docker / Podman
 ```yaml
 environment:
   - SETTINGS_PATH=/data/manager.json
 volumes:
-  - /path/to/manager.json:/data/manager.json
+  - /path/to/config:/data
 ```
 == Linux (systemd)
 ```ini
