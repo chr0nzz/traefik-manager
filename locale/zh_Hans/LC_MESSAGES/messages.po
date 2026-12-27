@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 17:12-0500\n"
+"POT-Creation-Date: 2026-12-26 21:19-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -1147,7 +1147,7 @@ msgid "About"
 msgstr "关于"
 
 msgid "Accent colour"
-msgstr ""
+msgstr "强调色"
 
 #. Used in the browser
 msgid "Accept PROXY protocol from everyone"
@@ -2007,7 +2007,11 @@ msgstr "保存时自动推送"
 
 #. Used in the browser
 msgid "Automatic"
-msgstr ""
+msgstr "自动"
+
+msgctxt "columns"
+msgid "Automatic"
+msgstr "自动"
 
 msgid "Automatic sign-in"
 msgstr "自动登录"
@@ -2347,7 +2351,7 @@ msgstr "位于代理后 - 受信任跳数深度"
 #. Used in the browser
 msgctxt "colour"
 msgid "Blue"
-msgstr ""
+msgstr "蓝色"
 
 #. Used in the browser
 msgid "Bot Token"
@@ -2961,12 +2965,15 @@ msgstr "收起"
 msgid "Collapse navigation"
 msgstr "收起导航"
 
+msgid "Columns"
+msgstr "列数"
+
 msgid "Combine backends as"
 msgstr "后端组合方式"
 
 msgctxt "spacing"
 msgid "Comfortable"
-msgstr ""
+msgstr "宽松"
 
 msgid "Comma-separated group names. Leave empty to skip group check."
 msgstr "以逗号分隔的组名。留空则跳过组检查。"
@@ -3008,7 +3015,7 @@ msgstr "未找到提交"
 
 msgctxt "spacing"
 msgid "Compact"
-msgstr ""
+msgstr "紧凑"
 
 msgid "Compact stat cards"
 msgstr "紧凑统计卡片"
@@ -3189,7 +3196,7 @@ msgid "Continue"
 msgstr "继续"
 
 msgid "Contrast"
-msgstr ""
+msgstr "对比度"
 
 msgid ""
 "Convenience list used to build Host() rules in the route form - it does not "
@@ -3405,7 +3412,7 @@ msgstr "国家/地区查询已开启，因此下方的地理分布面板为实�
 msgid ""
 "Counts in every browser. Change it later with the palette button in the top "
 "bar."
-msgstr ""
+msgstr "在所有浏览器中生效。之后可通过顶部栏的调色板按钮更改。"
 
 #. Used in the browser
 msgctxt "button"
@@ -3622,7 +3629,7 @@ msgstr "曲线偏好"
 #. Used in the browser
 msgctxt "colour"
 msgid "Custom"
-msgstr ""
+msgstr "自定义"
 
 msgid "Custom Decisions"
 msgstr "自定义决策"
@@ -3643,7 +3650,7 @@ msgstr "自定义分组"
 
 msgctxt "tooltip"
 msgid "Customize"
-msgstr ""
+msgstr "个性化"
 
 msgctxt "option"
 msgid "Custom…"
@@ -3781,7 +3788,7 @@ msgstr "默认"
 #. Used in the browser
 msgctxt "preset"
 msgid "Default"
-msgstr ""
+msgstr "默认"
 
 #. Used in the browser
 msgid "Default (RSA4096)"
@@ -4255,6 +4262,11 @@ msgid "Domain"
 msgstr "域名"
 
 #. Used in the browser
+msgctxt "field"
+msgid "Domain"
+msgstr "域名"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Domain"
 msgstr "域名"
@@ -4321,7 +4333,7 @@ msgid "Downloading…"
 msgstr "下载中…"
 
 msgid "Drag or use the arrows to sort. Pinned tabs are at the top."
-msgstr ""
+msgstr "拖动或使用箭头排序。固定的标签页显示在顶部。"
 
 #. Used in the browser
 msgid "Drag to resize - double-click to reset"
@@ -5318,7 +5330,7 @@ msgid "Focus search"
 msgstr "聚焦搜索"
 
 msgid "Fold provider tabs into one entry"
-msgstr ""
+msgstr "将提供者标签页折叠为一项"
 
 msgid "Follow redirects"
 msgstr "跟随重定向"
@@ -5810,15 +5822,15 @@ msgstr "从仪表盘中隐藏"
 
 #. Used in the browser
 msgid "Hide tab"
-msgstr ""
+msgstr "隐藏标签页"
 
 #. Used in the browser
 msgid "Hide this tab?"
-msgstr ""
+msgstr "隐藏此标签页？"
 
 msgctxt "contrast"
 msgid "High"
-msgstr ""
+msgstr "高"
 
 msgctxt "heading"
 msgid "History"
@@ -6002,7 +6014,7 @@ msgstr "密码错误。"
 #. Used in the browser
 msgctxt "colour"
 msgid "Indigo"
-msgstr ""
+msgstr "靛蓝"
 
 #. Used in the browser
 msgid "Info"
@@ -6388,6 +6400,9 @@ msgstr "上次使用于 {date}"
 msgid "Last {n} minute"
 msgid_plural "Last {n} minutes"
 msgstr[0] "最近 {n} 分钟"
+
+msgid "Layout"
+msgstr "布局"
 
 msgctxt "setting"
 msgid "Layout"
@@ -6885,6 +6900,11 @@ msgctxt "button"
 msgid "Middlewares"
 msgstr "中间件"
 
+#. Used in the browser
+msgctxt "field"
+msgid "Middlewares"
+msgstr "中间件"
+
 msgctxt "heading"
 msgid "Middlewares"
 msgstr "中间件"
@@ -6957,7 +6977,7 @@ msgid "Mobile app"
 msgstr "移动应用"
 
 msgid "Mode"
-msgstr ""
+msgstr "模式"
 
 msgctxt "setting"
 msgid "Mode"
@@ -7040,12 +7060,12 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "Move {tab} down"
-msgstr ""
+msgstr "下移{tab}"
 
 #. Used in the browser
 #, python-brace-format
 msgid "Move {tab} up"
-msgstr ""
+msgstr "上移{tab}"
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -7712,7 +7732,7 @@ msgstr "无（外部 / 自定义证书）"
 
 msgctxt "contrast"
 msgid "Normal"
-msgstr ""
+msgstr "标准"
 
 #. Used in the browser
 msgid "Not Acceptable"
@@ -8032,7 +8052,7 @@ msgstr "所选请求中从最早一行到最新一行。上方的窗口跨度不
 #. Used in the browser
 msgctxt "colour"
 msgid "Olive"
-msgstr ""
+msgstr "橄榄绿"
 
 msgid ""
 "One command on the remote host. It asks whether you want Docker, Docker with "
@@ -8305,7 +8325,10 @@ msgstr "或手动输入：%(otp_manual_secret)s"
 #. Used in the browser
 msgctxt "colour"
 msgid "Orange"
-msgstr ""
+msgstr "橙色"
+
+msgid "Order of the sections on this server"
+msgstr "此服务器上的分区顺序"
 
 #. Used in the browser
 msgid "Origin Status"
@@ -8341,7 +8364,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "Own colour"
-msgstr ""
+msgstr "自选颜色"
 
 msgid "PROXY protocol"
 msgstr "PROXY 协议"
@@ -8593,7 +8616,7 @@ msgstr "选择入口点"
 #. Used in the browser
 #, python-brace-format
 msgid "Pin {tab} to the top"
-msgstr ""
+msgstr "将{tab}固定到顶部"
 
 msgid "Ping all HTTP routes"
 msgstr "Ping 所有 HTTP 路由"
@@ -8632,12 +8655,12 @@ msgstr "正在 Ping…"
 #. Used in the browser
 msgctxt "colour"
 msgid "Pink"
-msgstr ""
+msgstr "粉色"
 
 #. Used in the browser
 msgctxt "label"
 msgid "Pinned"
-msgstr ""
+msgstr "已固定"
 
 msgid ""
 "Pins a client to the same backend using a cookie "
@@ -8803,15 +8826,15 @@ msgid ""
 msgstr "预置到此入口点上的每个路由器，以逗号分隔，需包含提供者后缀。"
 
 msgid "Preset"
-msgstr ""
+msgstr "主题"
 
 #. Used in the browser
 msgctxt "colour"
 msgid "Preset"
-msgstr ""
+msgstr "主题"
 
 msgid "Presets, accent colour, contrast and spacing:"
-msgstr ""
+msgstr "主题、强调色、对比度和间距："
 
 msgid "Preview change"
 msgstr "预览更改"
@@ -8882,6 +8905,11 @@ msgid "Protocol"
 msgstr "协议"
 
 #. Used in the browser
+msgid "Provider"
+msgstr "提供者"
+
+#. Used in the browser
+msgctxt "field"
 msgid "Provider"
 msgstr "提供者"
 
@@ -10133,7 +10161,7 @@ msgstr "路由"
 
 #. Used in the browser
 msgid "Routes always stays"
-msgstr ""
+msgstr "路由始终显示"
 
 #. Used in the browser
 msgid "Routes discovered via Amazon ECS will appear here"
@@ -10720,6 +10748,11 @@ msgid "Service"
 msgstr "服务"
 
 #. Used in the browser
+msgctxt "field"
+msgid "Service"
+msgstr "服务"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Service"
 msgstr "服务"
@@ -11122,7 +11155,7 @@ msgstr[0] "显示 {name} 中另外 {n} 个路由，其中 {warn} 个降级"
 #. Used in the browser
 #, python-brace-format
 msgid "Show {tab}"
-msgstr ""
+msgstr "显示{tab}"
 
 #. Used in the browser
 #, python-brace-format
@@ -11141,6 +11174,9 @@ msgid ""
 "Showing the newest {shown} of {count} lines. Refine the filter to see older "
 "ones."
 msgstr "正在显示 {count} 行中最新的 {shown} 行。细化筛选条件可查看更早的行。"
+
+msgid "Shown on a row"
+msgstr "每行显示的内容"
 
 msgid "Shown on the login button: \"Sign in with …\""
 msgstr "显示在登录按钮上：“使用 … 登录”"
@@ -11244,7 +11280,7 @@ msgstr[0] "已跳过 {n} 个未在配置文件中定义的路由。"
 #. Used in the browser
 msgctxt "colour"
 msgid "Slate"
-msgstr ""
+msgstr "石板灰"
 
 #. Used in the browser
 msgctxt "button"
@@ -11262,14 +11298,14 @@ msgid "Sources to add"
 msgstr "要添加的来源"
 
 msgid "Spacing"
-msgstr ""
+msgstr "间距"
 
 msgctxt "label"
 msgid "Start"
 msgstr "开始"
 
 msgid "Start page"
-msgstr ""
+msgstr "起始页"
 
 #. Used in the browser
 msgid "Static Config"
@@ -11369,6 +11405,10 @@ msgstr "状态码筛选 {optional}"
 #, python-format
 msgid "Status codes %(one_per_line)s"
 msgstr "状态码 %(one_per_line)s"
+
+#. Used in the browser
+msgid "Status text"
+msgstr "状态文本"
 
 #. Used in the browser
 msgid "Status unknown (API unavailable)"
@@ -11729,7 +11769,7 @@ msgid "Tab Visibility"
 msgstr "标签页可见性"
 
 msgid "Tabs"
-msgstr ""
+msgstr "标签页"
 
 msgctxt "button"
 msgid "Tabs"
@@ -11780,7 +11820,7 @@ msgstr "受攻击的路由"
 #. Used in the browser
 msgctxt "colour"
 msgid "Teal"
-msgstr ""
+msgstr "青色"
 
 msgid "Template"
 msgstr "模板"
@@ -14068,7 +14108,7 @@ msgstr ""
 #. Used in the browser
 msgctxt "colour"
 msgid "Violet"
-msgstr ""
+msgstr "紫色"
 
 msgctxt "heading"
 msgid "Visualizations"
@@ -17085,7 +17125,7 @@ msgstr "{asName} (AS{asNum})"
 #. Used in the browser
 #, python-brace-format
 msgid "{asked} would be hard to read here. Shown as {shown}."
-msgstr ""
+msgstr "{asked} 在此处难以辨认，已显示为 {shown}。"
 
 #. Used in the browser
 #, python-brace-format
@@ -18282,7 +18322,7 @@ msgid ""
 msgid_plural ""
 "{n} middlewares are used by your routes. Hiding the tab does not change or "
 "stop them."
-msgstr[0] ""
+msgstr[0] "您的路由正在使用 {n} 个中间件。隐藏标签页不会更改或停止它们。"
 
 #. Used in the browser
 #, python-brace-format
@@ -18560,7 +18600,7 @@ msgid ""
 msgid_plural ""
 "{n} services are used by your routes. Hiding the tab does not change or stop "
 "them."
-msgstr[0] ""
+msgstr[0] "您的路由正在使用 {n} 个服务。隐藏标签页不会更改或停止它们。"
 
 #. Used in the browser
 #, python-brace-format

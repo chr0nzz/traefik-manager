@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 17:12-0500\n"
+"POT-Creation-Date: 2026-12-26 21:19-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1233,7 +1233,7 @@ msgid "About"
 msgstr "정보"
 
 msgid "Accent colour"
-msgstr ""
+msgstr "강조 색상"
 
 #. Used in the browser
 msgid "Accept PROXY protocol from everyone"
@@ -2122,7 +2122,11 @@ msgstr "저장 시 자동 푸시"
 
 #. Used in the browser
 msgid "Automatic"
-msgstr ""
+msgstr "자동"
+
+msgctxt "columns"
+msgid "Automatic"
+msgstr "자동"
 
 msgid "Automatic sign-in"
 msgstr "자동 로그인"
@@ -2469,7 +2473,7 @@ msgstr "프록시 뒤 - 신뢰할 홉 깊이"
 #. Used in the browser
 msgctxt "colour"
 msgid "Blue"
-msgstr ""
+msgstr "파랑"
 
 #. Used in the browser
 msgid "Bot Token"
@@ -3098,12 +3102,15 @@ msgstr "접기"
 msgid "Collapse navigation"
 msgstr "탐색 메뉴 접기"
 
+msgid "Columns"
+msgstr "열"
+
 msgid "Combine backends as"
 msgstr "백엔드 결합 방식"
 
 msgctxt "spacing"
 msgid "Comfortable"
-msgstr ""
+msgstr "넓게"
 
 msgid "Comma-separated group names. Leave empty to skip group check."
 msgstr "쉼표로 구분된 그룹 이름입니다. 그룹 확인을 건너뛰려면 비워 두세요."
@@ -3147,7 +3154,7 @@ msgstr "커밋을 찾을 수 없습니다"
 
 msgctxt "spacing"
 msgid "Compact"
-msgstr ""
+msgstr "좁게"
 
 msgid "Compact stat cards"
 msgstr "간결한 통계 카드"
@@ -3330,7 +3337,7 @@ msgid "Continue"
 msgstr "계속"
 
 msgid "Contrast"
-msgstr ""
+msgstr "대비"
 
 msgid ""
 "Convenience list used to build Host() rules in the route form - it does not "
@@ -3552,7 +3559,7 @@ msgstr "국가 조회가 켜져 있으므로 아래 지리 정보 패널이 실�
 msgid ""
 "Counts in every browser. Change it later with the palette button in the top "
 "bar."
-msgstr ""
+msgstr "모든 브라우저에 적용됩니다. 나중에 상단 바의 팔레트 버튼으로 변경할 수 있습니다."
 
 #. Used in the browser
 msgctxt "button"
@@ -3776,7 +3783,7 @@ msgstr "곡선 우선순위"
 #. Used in the browser
 msgctxt "colour"
 msgid "Custom"
-msgstr ""
+msgstr "직접 선택"
 
 msgid "Custom Decisions"
 msgstr "사용자 지정 조치"
@@ -3799,7 +3806,7 @@ msgstr "사용자 지정 그룹"
 
 msgctxt "tooltip"
 msgid "Customize"
-msgstr ""
+msgstr "사용자 지정"
 
 msgctxt "option"
 msgid "Custom…"
@@ -3938,7 +3945,7 @@ msgstr "기본값"
 #. Used in the browser
 msgctxt "preset"
 msgid "Default"
-msgstr ""
+msgstr "기본"
 
 #. Used in the browser
 msgid "Default (RSA4096)"
@@ -4435,6 +4442,11 @@ msgid "Domain"
 msgstr "도메인"
 
 #. Used in the browser
+msgctxt "field"
+msgid "Domain"
+msgstr "도메인"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Domain"
 msgstr "도메인"
@@ -4502,7 +4514,7 @@ msgid "Downloading…"
 msgstr "다운로드 중…"
 
 msgid "Drag or use the arrows to sort. Pinned tabs are at the top."
-msgstr ""
+msgstr "끌어 놓거나 화살표로 순서를 바꾸세요. 고정한 탭은 맨 위에 표시됩니다."
 
 #. Used in the browser
 msgid "Drag to resize - double-click to reset"
@@ -5522,7 +5534,7 @@ msgid "Focus search"
 msgstr "검색에 포커스"
 
 msgid "Fold provider tabs into one entry"
-msgstr ""
+msgstr "프로바이더 탭을 한 항목으로 접기"
 
 msgid "Follow redirects"
 msgstr "리디렉션 따르기"
@@ -6024,15 +6036,15 @@ msgstr "대시보드에서 숨기기"
 
 #. Used in the browser
 msgid "Hide tab"
-msgstr ""
+msgstr "탭 숨기기"
 
 #. Used in the browser
 msgid "Hide this tab?"
-msgstr ""
+msgstr "이 탭을 숨길까요?"
 
 msgctxt "contrast"
 msgid "High"
-msgstr ""
+msgstr "높음"
 
 msgctxt "heading"
 msgid "History"
@@ -6222,7 +6234,7 @@ msgstr "비밀번호가 올바르지 않습니다."
 #. Used in the browser
 msgctxt "colour"
 msgid "Indigo"
-msgstr ""
+msgstr "남색"
 
 #. Used in the browser
 msgid "Info"
@@ -6616,6 +6628,9 @@ msgstr "마지막 사용: {date}"
 msgid "Last {n} minute"
 msgid_plural "Last {n} minutes"
 msgstr[0] "최근 {n}분"
+
+msgid "Layout"
+msgstr "레이아웃"
 
 msgctxt "setting"
 msgid "Layout"
@@ -7119,6 +7134,11 @@ msgctxt "button"
 msgid "Middlewares"
 msgstr "미들웨어"
 
+#. Used in the browser
+msgctxt "field"
+msgid "Middlewares"
+msgstr "미들웨어"
+
 msgctxt "heading"
 msgid "Middlewares"
 msgstr "미들웨어"
@@ -7191,7 +7211,7 @@ msgid "Mobile app"
 msgstr "모바일 앱"
 
 msgid "Mode"
-msgstr ""
+msgstr "모드"
 
 msgctxt "setting"
 msgid "Mode"
@@ -7276,12 +7296,12 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "Move {tab} down"
-msgstr ""
+msgstr "{tab} 아래로 이동"
 
 #. Used in the browser
 #, python-brace-format
 msgid "Move {tab} up"
-msgstr ""
+msgstr "{tab} 위로 이동"
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -7967,7 +7987,7 @@ msgstr "없음(외부 / 사용자 지정 인증서)"
 
 msgctxt "contrast"
 msgid "Normal"
-msgstr ""
+msgstr "보통"
 
 #. Used in the browser
 msgid "Not Acceptable"
@@ -8305,7 +8325,7 @@ msgstr ""
 #. Used in the browser
 msgctxt "colour"
 msgid "Olive"
-msgstr ""
+msgstr "올리브"
 
 msgid ""
 "One command on the remote host. It asks whether you want Docker, Docker with "
@@ -8593,7 +8613,10 @@ msgstr "또는 직접 입력: %(otp_manual_secret)s"
 #. Used in the browser
 msgctxt "colour"
 msgid "Orange"
-msgstr ""
+msgstr "주황"
+
+msgid "Order of the sections on this server"
+msgstr "이 서버의 섹션 순서"
 
 #. Used in the browser
 msgid "Origin Status"
@@ -8632,7 +8655,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "Own colour"
-msgstr ""
+msgstr "직접 선택한 색상"
 
 msgid "PROXY protocol"
 msgstr "PROXY 프로토콜"
@@ -8891,7 +8914,7 @@ msgstr "엔트리포인트를 선택하세요"
 #. Used in the browser
 #, python-brace-format
 msgid "Pin {tab} to the top"
-msgstr ""
+msgstr "{tab} 맨 위에 고정"
 
 msgid "Ping all HTTP routes"
 msgstr "모든 HTTP 라우트 핑"
@@ -8930,12 +8953,12 @@ msgstr "핑 중…"
 #. Used in the browser
 msgctxt "colour"
 msgid "Pink"
-msgstr ""
+msgstr "분홍"
 
 #. Used in the browser
 msgctxt "label"
 msgid "Pinned"
-msgstr ""
+msgstr "고정됨"
 
 msgid ""
 "Pins a client to the same backend using a cookie "
@@ -9109,15 +9132,15 @@ msgstr ""
 "미사를 포함합니다."
 
 msgid "Preset"
-msgstr ""
+msgstr "테마"
 
 #. Used in the browser
 msgctxt "colour"
 msgid "Preset"
-msgstr ""
+msgstr "테마"
 
 msgid "Presets, accent colour, contrast and spacing:"
-msgstr ""
+msgstr "테마, 강조 색상, 대비, 간격:"
 
 msgid "Preview change"
 msgstr "변경 사항 미리 보기"
@@ -9190,6 +9213,11 @@ msgid "Protocol"
 msgstr "프로토콜"
 
 #. Used in the browser
+msgid "Provider"
+msgstr "프로바이더"
+
+#. Used in the browser
+msgctxt "field"
 msgid "Provider"
 msgstr "프로바이더"
 
@@ -10499,7 +10527,7 @@ msgstr "라우트"
 
 #. Used in the browser
 msgid "Routes always stays"
-msgstr ""
+msgstr "라우트 탭은 항상 표시됩니다"
 
 #. Used in the browser
 msgid "Routes discovered via Amazon ECS will appear here"
@@ -11096,6 +11124,11 @@ msgid "Service"
 msgstr "서비스"
 
 #. Used in the browser
+msgctxt "field"
+msgid "Service"
+msgstr "서비스"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Service"
 msgstr "서비스"
@@ -11506,7 +11539,7 @@ msgstr[0] "{name}의 라우트 {n}개 더 표시, 그중 {warn}개 저하됨"
 #. Used in the browser
 #, python-brace-format
 msgid "Show {tab}"
-msgstr ""
+msgstr "{tab} 표시"
 
 #. Used in the browser
 #, python-brace-format
@@ -11529,6 +11562,9 @@ msgid ""
 msgstr ""
 "{count}개 줄 중 최신 {shown}개를 표시하고 있습니다. 이전 줄을 보려면 필터를 "
 "좁히세요."
+
+msgid "Shown on a row"
+msgstr "행에 표시할 항목"
 
 msgid "Shown on the login button: \"Sign in with …\""
 msgstr "로그인 버튼에 표시됨: \"… 계정으로 로그인\""
@@ -11639,7 +11675,7 @@ msgstr[0] "구성 파일에 정의되지 않은 라우트 {n}개를 건너뛰었
 #. Used in the browser
 msgctxt "colour"
 msgid "Slate"
-msgstr ""
+msgstr "슬레이트"
 
 #. Used in the browser
 msgctxt "button"
@@ -11657,14 +11693,14 @@ msgid "Sources to add"
 msgstr "추가할 소스"
 
 msgid "Spacing"
-msgstr ""
+msgstr "간격"
 
 msgctxt "label"
 msgid "Start"
 msgstr "시작"
 
 msgid "Start page"
-msgstr ""
+msgstr "시작 페이지"
 
 #. Used in the browser
 msgid "Static Config"
@@ -11765,6 +11801,10 @@ msgstr "상태 코드 필터 {optional}"
 #, python-format
 msgid "Status codes %(one_per_line)s"
 msgstr "상태 코드 %(one_per_line)s"
+
+#. Used in the browser
+msgid "Status text"
+msgstr "상태 텍스트"
 
 #. Used in the browser
 msgid "Status unknown (API unavailable)"
@@ -12134,7 +12174,7 @@ msgid "Tab Visibility"
 msgstr "탭 표시 여부"
 
 msgid "Tabs"
-msgstr ""
+msgstr "탭"
 
 msgctxt "button"
 msgid "Tabs"
@@ -12186,7 +12226,7 @@ msgstr "공격 대상 라우트"
 #. Used in the browser
 msgctxt "colour"
 msgid "Teal"
-msgstr ""
+msgstr "청록"
 
 msgid "Template"
 msgstr "템플릿"
@@ -14679,7 +14719,7 @@ msgstr ""
 #. Used in the browser
 msgctxt "colour"
 msgid "Violet"
-msgstr ""
+msgstr "보라"
 
 msgctxt "heading"
 msgid "Visualizations"
@@ -17743,7 +17783,7 @@ msgstr "{asName} (AS{asNum})"
 #. Used in the browser
 #, python-brace-format
 msgid "{asked} would be hard to read here. Shown as {shown}."
-msgstr ""
+msgstr "{asked} 색상은 여기서 읽기 어려워 {shown}(으)로 표시됩니다."
 
 #. Used in the browser
 #, python-brace-format
@@ -18973,7 +19013,7 @@ msgid ""
 msgid_plural ""
 "{n} middlewares are used by your routes. Hiding the tab does not change or "
 "stop them."
-msgstr[0] ""
+msgstr[0] "라우트에서 미들웨어 {n}개를 사용 중입니다. 탭을 숨겨도 변경되거나 중지되지 않습니다."
 
 #. Used in the browser
 #, python-brace-format
@@ -19256,7 +19296,7 @@ msgid ""
 msgid_plural ""
 "{n} services are used by your routes. Hiding the tab does not change or stop "
 "them."
-msgstr[0] ""
+msgstr[0] "라우트에서 서비스 {n}개를 사용 중입니다. 탭을 숨겨도 변경되거나 중지되지 않습니다."
 
 #. Used in the browser
 #, python-brace-format

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 17:12-0500\n"
+"POT-Creation-Date: 2026-12-26 21:19-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1253,7 +1253,7 @@ msgid "About"
 msgstr "درباره"
 
 msgid "Accent colour"
-msgstr ""
+msgstr "رنگ تأکیدی"
 
 #. Used in the browser
 msgid "Accept PROXY protocol from everyone"
@@ -2155,7 +2155,11 @@ msgstr "ارسال خودکار هنگام ذخیره"
 
 #. Used in the browser
 msgid "Automatic"
-msgstr ""
+msgstr "خودکار"
+
+msgctxt "columns"
+msgid "Automatic"
+msgstr "خودکار"
 
 msgid "Automatic sign-in"
 msgstr "ورود خودکار"
@@ -2519,7 +2523,7 @@ msgstr "پشت پراکسی - عمق hop مورد اعتماد"
 #. Used in the browser
 msgctxt "colour"
 msgid "Blue"
-msgstr ""
+msgstr "آبی"
 
 #. Used in the browser
 msgid "Bot Token"
@@ -3152,12 +3156,15 @@ msgstr "جمع کردن"
 msgid "Collapse navigation"
 msgstr "جمع کردن ناوبری"
 
+msgid "Columns"
+msgstr "ستون‌ها"
+
 msgid "Combine backends as"
 msgstr "ترکیب بک‌اندها به صورت"
 
 msgctxt "spacing"
 msgid "Comfortable"
-msgstr ""
+msgstr "باز"
 
 msgid "Comma-separated group names. Leave empty to skip group check."
 msgstr "نام گروه‌ها، جداشده با کاما. برای رد شدن از بررسی گروه، خالی بگذارید."
@@ -3202,7 +3209,7 @@ msgstr "commit پیدا نشد"
 
 msgctxt "spacing"
 msgid "Compact"
-msgstr ""
+msgstr "فشرده"
 
 msgid "Compact stat cards"
 msgstr "کارت‌های آمار فشرده"
@@ -3388,7 +3395,7 @@ msgid "Continue"
 msgstr "ادامه"
 
 msgid "Contrast"
-msgstr ""
+msgstr "کنتراست"
 
 msgid ""
 "Convenience list used to build Host() rules in the route form - it does not "
@@ -3611,7 +3618,7 @@ msgstr "جستجوی کشور روشن است، پس پنل جغرافیا در 
 msgid ""
 "Counts in every browser. Change it later with the palette button in the top "
 "bar."
-msgstr ""
+msgstr "در همه مرورگرها اعمال می‌شود. بعداً می‌توانید آن را با دکمه پالت در نوار بالا تغییر دهید."
 
 #. Used in the browser
 msgctxt "button"
@@ -3846,7 +3853,7 @@ msgstr "Curve Preferences"
 #. Used in the browser
 msgctxt "colour"
 msgid "Custom"
-msgstr ""
+msgstr "سفارشی"
 
 msgid "Custom Decisions"
 msgstr "اقدام‌های سفارشی"
@@ -3869,7 +3876,7 @@ msgstr "گروه‌های سفارشی"
 
 msgctxt "tooltip"
 msgid "Customize"
-msgstr ""
+msgstr "شخصی‌سازی"
 
 msgctxt "option"
 msgid "Custom…"
@@ -4008,7 +4015,7 @@ msgstr "پیش‌فرض"
 #. Used in the browser
 msgctxt "preset"
 msgid "Default"
-msgstr ""
+msgstr "پیش‌فرض"
 
 #. Used in the browser
 msgid "Default (RSA4096)"
@@ -4507,6 +4514,11 @@ msgid "Domain"
 msgstr "دامنه"
 
 #. Used in the browser
+msgctxt "field"
+msgid "Domain"
+msgstr "دامنه"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Domain"
 msgstr "دامنه"
@@ -4574,7 +4586,7 @@ msgid "Downloading…"
 msgstr "در حال دانلود…"
 
 msgid "Drag or use the arrows to sort. Pinned tabs are at the top."
-msgstr ""
+msgstr "برای مرتب‌سازی بکشید یا از پیکان‌ها استفاده کنید. زبانه‌های سنجاق‌شده در بالا هستند."
 
 #. Used in the browser
 msgid "Drag to resize - double-click to reset"
@@ -5609,7 +5621,7 @@ msgid "Focus search"
 msgstr "تمرکز روی جستجو"
 
 msgid "Fold provider tabs into one entry"
-msgstr ""
+msgstr "جمع کردن زبانه‌های ارائه‌دهنده در یک مورد"
 
 msgid "Follow redirects"
 msgstr "دنبال کردن تغییر مسیرها"
@@ -6116,15 +6128,15 @@ msgstr "پنهان کردن از داشبورد"
 
 #. Used in the browser
 msgid "Hide tab"
-msgstr ""
+msgstr "پنهان کردن زبانه"
 
 #. Used in the browser
 msgid "Hide this tab?"
-msgstr ""
+msgstr "این زبانه پنهان شود؟"
 
 msgctxt "contrast"
 msgid "High"
-msgstr ""
+msgstr "زیاد"
 
 msgctxt "heading"
 msgid "History"
@@ -6316,7 +6328,7 @@ msgstr "گذرواژه نادرست است."
 #. Used in the browser
 msgctxt "colour"
 msgid "Indigo"
-msgstr ""
+msgstr "نیلی"
 
 #. Used in the browser
 msgid "Info"
@@ -6713,6 +6725,9 @@ msgid "Last {n} minute"
 msgid_plural "Last {n} minutes"
 msgstr[0] "{n} دقیقه اخیر"
 msgstr[1] "{n} دقیقه اخیر"
+
+msgid "Layout"
+msgstr "چیدمان"
 
 msgctxt "setting"
 msgid "Layout"
@@ -7217,6 +7232,11 @@ msgctxt "button"
 msgid "Middlewares"
 msgstr "میان‌افزارها"
 
+#. Used in the browser
+msgctxt "field"
+msgid "Middlewares"
+msgstr "میان‌افزارها"
+
 msgctxt "heading"
 msgid "Middlewares"
 msgstr "میان‌افزارها"
@@ -7289,7 +7309,7 @@ msgid "Mobile app"
 msgstr "برنامه موبایل"
 
 msgid "Mode"
-msgstr ""
+msgstr "حالت"
 
 msgctxt "setting"
 msgid "Mode"
@@ -7374,12 +7394,12 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "Move {tab} down"
-msgstr ""
+msgstr "انتقال {tab} به پایین"
 
 #. Used in the browser
 #, python-brace-format
 msgid "Move {tab} up"
-msgstr ""
+msgstr "انتقال {tab} به بالا"
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -8072,7 +8092,7 @@ msgstr "هیچ‌کدام (گواهی خارجی / سفارشی)"
 
 msgctxt "contrast"
 msgid "Normal"
-msgstr ""
+msgstr "عادی"
 
 #. Used in the browser
 msgid "Not Acceptable"
@@ -8410,7 +8430,7 @@ msgstr ""
 #. Used in the browser
 msgctxt "colour"
 msgid "Olive"
-msgstr ""
+msgstr "زیتونی"
 
 msgid ""
 "One command on the remote host. It asks whether you want Docker, Docker with "
@@ -8703,7 +8723,10 @@ msgstr "یا به صورت دستی وارد کنید: %(otp_manual_secret)s"
 #. Used in the browser
 msgctxt "colour"
 msgid "Orange"
-msgstr ""
+msgstr "نارنجی"
+
+msgid "Order of the sections on this server"
+msgstr "ترتیب بخش‌ها در این سرور"
 
 #. Used in the browser
 msgid "Origin Status"
@@ -8742,7 +8765,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "Own colour"
-msgstr ""
+msgstr "رنگ دلخواه"
 
 msgid "PROXY protocol"
 msgstr "پروتکل PROXY"
@@ -9005,7 +9028,7 @@ msgstr "یک نقطه ورود انتخاب کنید"
 #. Used in the browser
 #, python-brace-format
 msgid "Pin {tab} to the top"
-msgstr ""
+msgstr "سنجاق کردن {tab} در بالا"
 
 msgid "Ping all HTTP routes"
 msgstr "پینگ همه مسیرهای HTTP"
@@ -9046,12 +9069,12 @@ msgstr "در حال پینگ…"
 #. Used in the browser
 msgctxt "colour"
 msgid "Pink"
-msgstr ""
+msgstr "صورتی"
 
 #. Used in the browser
 msgctxt "label"
 msgid "Pinned"
-msgstr ""
+msgstr "سنجاق‌شده"
 
 msgid ""
 "Pins a client to the same backend using a cookie "
@@ -9226,15 +9249,15 @@ msgstr ""
 "با پسوند ارائه‌دهنده."
 
 msgid "Preset"
-msgstr ""
+msgstr "پوسته"
 
 #. Used in the browser
 msgctxt "colour"
 msgid "Preset"
-msgstr ""
+msgstr "پوسته"
 
 msgid "Presets, accent colour, contrast and spacing:"
-msgstr ""
+msgstr "پوسته‌ها، رنگ تأکیدی، کنتراست و فاصله‌ها:"
 
 msgid "Preview change"
 msgstr "پیش‌نمایش تغییر"
@@ -9306,6 +9329,11 @@ msgid "Protocol"
 msgstr "پروتکل"
 
 #. Used in the browser
+msgid "Provider"
+msgstr "ارائه‌دهنده"
+
+#. Used in the browser
+msgctxt "field"
 msgid "Provider"
 msgstr "ارائه‌دهنده"
 
@@ -10636,7 +10664,7 @@ msgstr "مسیرها"
 
 #. Used in the browser
 msgid "Routes always stays"
-msgstr ""
+msgstr "مسیرها همیشه نمایش داده می‌شود"
 
 #. Used in the browser
 msgid "Routes discovered via Amazon ECS will appear here"
@@ -11237,6 +11265,11 @@ msgid "Service"
 msgstr "سرویس"
 
 #. Used in the browser
+msgctxt "field"
+msgid "Service"
+msgstr "سرویس"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Service"
 msgstr "سرویس"
@@ -11668,7 +11701,7 @@ msgstr[1] "نمایش {n} مسیر دیگر در {name}، {warn} مورد از �
 #. Used in the browser
 #, python-brace-format
 msgid "Show {tab}"
-msgstr ""
+msgstr "نمایش {tab}"
 
 #. Used in the browser
 #, python-brace-format
@@ -11691,6 +11724,9 @@ msgid ""
 msgstr ""
 "نمایش جدیدترین {shown} خط از {count} خط. برای دیدن خطوط قدیمی‌تر، فیلتر را "
 "محدودتر کنید."
+
+msgid "Shown on a row"
+msgstr "موارد نمایش در هر ردیف"
 
 msgid "Shown on the login button: \"Sign in with …\""
 msgstr "روی دکمه ورود نمایش داده می‌شود: «ورود با …»"
@@ -11800,7 +11836,7 @@ msgstr[1] "{n} مسیر که در فایل پیکربندی تعریف نشده 
 #. Used in the browser
 msgctxt "colour"
 msgid "Slate"
-msgstr ""
+msgstr "خاکستری"
 
 #. Used in the browser
 msgctxt "button"
@@ -11818,14 +11854,14 @@ msgid "Sources to add"
 msgstr "منابع برای افزودن"
 
 msgid "Spacing"
-msgstr ""
+msgstr "فاصله‌ها"
 
 msgctxt "label"
 msgid "Start"
 msgstr "شروع"
 
 msgid "Start page"
-msgstr ""
+msgstr "صفحه شروع"
 
 #. Used in the browser
 msgid "Static Config"
@@ -11927,6 +11963,10 @@ msgstr "فیلتر کد وضعیت {optional}"
 #, python-format
 msgid "Status codes %(one_per_line)s"
 msgstr "کدهای وضعیت %(one_per_line)s"
+
+#. Used in the browser
+msgid "Status text"
+msgstr "متن وضعیت"
 
 #. Used in the browser
 msgid "Status unknown (API unavailable)"
@@ -12300,7 +12340,7 @@ msgid "Tab Visibility"
 msgstr "نمایش زبانه‌ها"
 
 msgid "Tabs"
-msgstr ""
+msgstr "زبانه‌ها"
 
 msgctxt "button"
 msgid "Tabs"
@@ -12352,7 +12392,7 @@ msgstr "مسیرهای هدف"
 #. Used in the browser
 msgctxt "colour"
 msgid "Teal"
-msgstr ""
+msgstr "سبزآبی"
 
 msgid "Template"
 msgstr "قالب"
@@ -14892,7 +14932,7 @@ msgstr ""
 #. Used in the browser
 msgctxt "colour"
 msgid "Violet"
-msgstr ""
+msgstr "بنفش"
 
 msgctxt "heading"
 msgid "Visualizations"
@@ -17972,7 +18012,7 @@ msgstr "{asName} (AS{asNum})"
 #. Used in the browser
 #, python-brace-format
 msgid "{asked} would be hard to read here. Shown as {shown}."
-msgstr ""
+msgstr "خواندن {asked} در اینجا دشوار است. به‌صورت {shown} نمایش داده می‌شود."
 
 #. Used in the browser
 #, python-brace-format
@@ -19379,8 +19419,8 @@ msgid ""
 msgid_plural ""
 "{n} middlewares are used by your routes. Hiding the tab does not change or "
 "stop them."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "مسیرهای شما از {n} میان‌افزار استفاده می‌کنند. پنهان کردن زبانه آن را تغییر نمی‌دهد و متوقف نمی‌کند."
+msgstr[1] "مسیرهای شما از {n} میان‌افزار استفاده می‌کنند. پنهان کردن زبانه آن‌ها را تغییر نمی‌دهد و متوقف نمی‌کند."
 
 #. Used in the browser
 #, python-brace-format
@@ -19716,8 +19756,8 @@ msgid ""
 msgid_plural ""
 "{n} services are used by your routes. Hiding the tab does not change or stop "
 "them."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "مسیرهای شما از {n} سرویس استفاده می‌کنند. پنهان کردن زبانه آن را تغییر نمی‌دهد و متوقف نمی‌کند."
+msgstr[1] "مسیرهای شما از {n} سرویس استفاده می‌کنند. پنهان کردن زبانه آن‌ها را تغییر نمی‌دهد و متوقف نمی‌کند."
 
 #. Used in the browser
 #, python-brace-format

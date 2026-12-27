@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 17:12-0500\n"
+"POT-Creation-Date: 2026-12-26 21:19-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/"
@@ -1261,7 +1261,7 @@ msgid "About"
 msgstr "Sobre"
 
 msgid "Accent colour"
-msgstr ""
+msgstr "Cor de destaque"
 
 #. Used in the browser
 msgid "Accept PROXY protocol from everyone"
@@ -2166,7 +2166,11 @@ msgstr "Push automático ao salvar"
 
 #. Used in the browser
 msgid "Automatic"
-msgstr ""
+msgstr "Automático"
+
+msgctxt "columns"
+msgid "Automatic"
+msgstr "Automático"
 
 msgid "Automatic sign-in"
 msgstr "Login automático"
@@ -2537,7 +2541,7 @@ msgstr "Atrás de proxies - profundidade de saltos confiáveis"
 #. Used in the browser
 msgctxt "colour"
 msgid "Blue"
-msgstr ""
+msgstr "Azul"
 
 #. Used in the browser
 msgid "Bot Token"
@@ -3181,12 +3185,15 @@ msgstr "Recolher"
 msgid "Collapse navigation"
 msgstr "Recolher navegação"
 
+msgid "Columns"
+msgstr "Colunas"
+
 msgid "Combine backends as"
 msgstr "Combinar backends como"
 
 msgctxt "spacing"
 msgid "Comfortable"
-msgstr ""
+msgstr "Amplo"
 
 msgid "Comma-separated group names. Leave empty to skip group check."
 msgstr ""
@@ -3234,7 +3241,7 @@ msgstr "Commit não encontrado"
 
 msgctxt "spacing"
 msgid "Compact"
-msgstr ""
+msgstr "Compacto"
 
 msgid "Compact stat cards"
 msgstr "Cards de estatísticas compactos"
@@ -3423,7 +3430,7 @@ msgid "Continue"
 msgstr "Continuar"
 
 msgid "Contrast"
-msgstr ""
+msgstr "Contraste"
 
 msgid ""
 "Convenience list used to build Host() rules in the route form - it does not "
@@ -3647,7 +3654,7 @@ msgstr ""
 msgid ""
 "Counts in every browser. Change it later with the palette button in the top "
 "bar."
-msgstr ""
+msgstr "Vale em todos os navegadores. Você pode mudar isso depois com o botão da paleta na barra superior."
 
 #. Used in the browser
 msgctxt "button"
@@ -3883,7 +3890,7 @@ msgstr "Preferências de curva"
 #. Used in the browser
 msgctxt "colour"
 msgid "Custom"
-msgstr ""
+msgstr "Própria"
 
 msgid "Custom Decisions"
 msgstr "Decisões personalizadas"
@@ -3906,7 +3913,7 @@ msgstr "Grupos personalizados"
 
 msgctxt "tooltip"
 msgid "Customize"
-msgstr ""
+msgstr "Personalizar"
 
 msgctxt "option"
 msgid "Custom…"
@@ -4045,7 +4052,7 @@ msgstr "Padrão"
 #. Used in the browser
 msgctxt "preset"
 msgid "Default"
-msgstr ""
+msgstr "Padrão"
 
 #. Used in the browser
 msgid "Default (RSA4096)"
@@ -4552,6 +4559,11 @@ msgid "Domain"
 msgstr "Domínio"
 
 #. Used in the browser
+msgctxt "field"
+msgid "Domain"
+msgstr "Domínio"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Domain"
 msgstr "Domínio"
@@ -4619,7 +4631,7 @@ msgid "Downloading…"
 msgstr "Baixando…"
 
 msgid "Drag or use the arrows to sort. Pinned tabs are at the top."
-msgstr ""
+msgstr "Arraste ou use as setas para ordenar. As abas fixadas ficam no topo."
 
 #. Used in the browser
 msgid "Drag to resize - double-click to reset"
@@ -5668,7 +5680,7 @@ msgid "Focus search"
 msgstr "Focar a pesquisa"
 
 msgid "Fold provider tabs into one entry"
-msgstr ""
+msgstr "Agrupar as abas de provedores em um só item"
 
 msgid "Follow redirects"
 msgstr "Seguir redirecionamentos"
@@ -6181,15 +6193,15 @@ msgstr "Ocultar do painel"
 
 #. Used in the browser
 msgid "Hide tab"
-msgstr ""
+msgstr "Ocultar aba"
 
 #. Used in the browser
 msgid "Hide this tab?"
-msgstr ""
+msgstr "Ocultar esta aba?"
 
 msgctxt "contrast"
 msgid "High"
-msgstr ""
+msgstr "Alto"
 
 msgctxt "heading"
 msgid "History"
@@ -6381,7 +6393,7 @@ msgstr "Senha incorreta."
 #. Used in the browser
 msgctxt "colour"
 msgid "Indigo"
-msgstr ""
+msgstr "Índigo"
 
 #. Used in the browser
 msgid "Info"
@@ -6779,6 +6791,9 @@ msgid "Last {n} minute"
 msgid_plural "Last {n} minutes"
 msgstr[0] "Último {n} minuto"
 msgstr[1] "Últimos {n} minutos"
+
+msgid "Layout"
+msgstr "Layout"
 
 msgctxt "setting"
 msgid "Layout"
@@ -7288,6 +7303,11 @@ msgctxt "button"
 msgid "Middlewares"
 msgstr "Middlewares"
 
+#. Used in the browser
+msgctxt "field"
+msgid "Middlewares"
+msgstr "Middlewares"
+
 msgctxt "heading"
 msgid "Middlewares"
 msgstr "Middlewares"
@@ -7360,7 +7380,7 @@ msgid "Mobile app"
 msgstr "App mobile"
 
 msgid "Mode"
-msgstr ""
+msgstr "Modo"
 
 msgctxt "setting"
 msgid "Mode"
@@ -7445,12 +7465,12 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "Move {tab} down"
-msgstr ""
+msgstr "Mover {tab} para baixo"
 
 #. Used in the browser
 #, python-brace-format
 msgid "Move {tab} up"
-msgstr ""
+msgstr "Mover {tab} para cima"
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -8155,7 +8175,7 @@ msgstr "Nenhum (certificado externo / personalizado)"
 
 msgctxt "contrast"
 msgid "Normal"
-msgstr ""
+msgstr "Normal"
 
 #. Used in the browser
 msgid "Not Acceptable"
@@ -8494,7 +8514,7 @@ msgstr ""
 #. Used in the browser
 msgctxt "colour"
 msgid "Olive"
-msgstr ""
+msgstr "Oliva"
 
 msgid ""
 "One command on the remote host. It asks whether you want Docker, Docker with "
@@ -8793,7 +8813,10 @@ msgstr "Ou digite manualmente: %(otp_manual_secret)s"
 #. Used in the browser
 msgctxt "colour"
 msgid "Orange"
-msgstr ""
+msgstr "Laranja"
+
+msgid "Order of the sections on this server"
+msgstr "Ordem das seções neste servidor"
 
 #. Used in the browser
 msgid "Origin Status"
@@ -8830,7 +8853,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "Own colour"
-msgstr ""
+msgstr "Cor própria"
 
 msgid "PROXY protocol"
 msgstr "Protocolo PROXY"
@@ -9096,7 +9119,7 @@ msgstr "Escolha um entrypoint"
 #. Used in the browser
 #, python-brace-format
 msgid "Pin {tab} to the top"
-msgstr ""
+msgstr "Fixar {tab} no topo"
 
 msgid "Ping all HTTP routes"
 msgstr "Fazer ping em todas as rotas HTTP"
@@ -9137,12 +9160,12 @@ msgstr "Fazendo ping…"
 #. Used in the browser
 msgctxt "colour"
 msgid "Pink"
-msgstr ""
+msgstr "Rosa"
 
 #. Used in the browser
 msgctxt "label"
 msgid "Pinned"
-msgstr ""
+msgstr "Fixadas"
 
 msgid ""
 "Pins a client to the same backend using a cookie "
@@ -9320,15 +9343,15 @@ msgstr ""
 "vírgula, incluindo o sufixo do provedor."
 
 msgid "Preset"
-msgstr ""
+msgstr "Tema"
 
 #. Used in the browser
 msgctxt "colour"
 msgid "Preset"
-msgstr ""
+msgstr "Tema"
 
 msgid "Presets, accent colour, contrast and spacing:"
-msgstr ""
+msgstr "Temas, cor de destaque, contraste e espaçamento:"
 
 msgid "Preview change"
 msgstr "Pré-visualizar alteração"
@@ -9401,6 +9424,11 @@ msgid "Protocol"
 msgstr "Protocolo"
 
 #. Used in the browser
+msgid "Provider"
+msgstr "Provedor"
+
+#. Used in the browser
+msgctxt "field"
 msgid "Provider"
 msgstr "Provedor"
 
@@ -10750,7 +10778,7 @@ msgstr "Rotas"
 
 #. Used in the browser
 msgid "Routes always stays"
-msgstr ""
+msgstr "Rotas fica sempre visível"
 
 #. Used in the browser
 msgid "Routes discovered via Amazon ECS will appear here"
@@ -11352,6 +11380,11 @@ msgid "Service"
 msgstr "Serviço"
 
 #. Used in the browser
+msgctxt "field"
+msgid "Service"
+msgstr "Serviço"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Service"
 msgstr "Serviço"
@@ -11781,7 +11814,7 @@ msgstr[1] "Mostrar mais {n} rotas em {name}, {warn} delas degradadas"
 #. Used in the browser
 #, python-brace-format
 msgid "Show {tab}"
-msgstr ""
+msgstr "Mostrar {tab}"
 
 #. Used in the browser
 #, python-brace-format
@@ -11802,6 +11835,9 @@ msgid ""
 msgstr ""
 "Mostrando as {shown} linhas mais recentes de {count}. Refine o filtro para "
 "ver as mais antigas."
+
+msgid "Shown on a row"
+msgstr "Exibido em cada linha"
 
 msgid "Shown on the login button: \"Sign in with …\""
 msgstr "Exibido no botão de login: \"Entrar com …\""
@@ -11912,7 +11948,7 @@ msgstr[1] ""
 #. Used in the browser
 msgctxt "colour"
 msgid "Slate"
-msgstr ""
+msgstr "Ardósia"
 
 #. Used in the browser
 msgctxt "button"
@@ -11930,14 +11966,14 @@ msgid "Sources to add"
 msgstr "Origens a adicionar"
 
 msgid "Spacing"
-msgstr ""
+msgstr "Espaçamento"
 
 msgctxt "label"
 msgid "Start"
 msgstr "Início"
 
 msgid "Start page"
-msgstr ""
+msgstr "Página inicial"
 
 #. Used in the browser
 msgid "Static Config"
@@ -12040,6 +12076,10 @@ msgstr "Filtro de código de status {optional}"
 #, python-format
 msgid "Status codes %(one_per_line)s"
 msgstr "Códigos de status %(one_per_line)s"
+
+#. Used in the browser
+msgid "Status text"
+msgstr "Texto de status"
 
 #. Used in the browser
 msgid "Status unknown (API unavailable)"
@@ -12413,7 +12453,7 @@ msgid "Tab Visibility"
 msgstr "Visibilidade das abas"
 
 msgid "Tabs"
-msgstr ""
+msgstr "Abas"
 
 msgctxt "button"
 msgid "Tabs"
@@ -12465,7 +12505,7 @@ msgstr "Rotas visadas"
 #. Used in the browser
 msgctxt "colour"
 msgid "Teal"
-msgstr ""
+msgstr "Petróleo"
 
 msgid "Template"
 msgstr "Modelo"
@@ -15057,7 +15097,7 @@ msgstr ""
 #. Used in the browser
 msgctxt "colour"
 msgid "Violet"
-msgstr ""
+msgstr "Violeta"
 
 msgctxt "heading"
 msgid "Visualizations"
@@ -18156,7 +18196,7 @@ msgstr "{asName} (AS{asNum})"
 #. Used in the browser
 #, python-brace-format
 msgid "{asked} would be hard to read here. Shown as {shown}."
-msgstr ""
+msgstr "{asked} seria difícil de ler aqui. Exibida como {shown}."
 
 #. Used in the browser
 #, python-brace-format
@@ -19582,8 +19622,8 @@ msgid ""
 msgid_plural ""
 "{n} middlewares are used by your routes. Hiding the tab does not change or "
 "stop them."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} middleware é usado pelas suas rotas. Ocultar a aba não o altera nem o interrompe."
+msgstr[1] "{n} middlewares são usados pelas suas rotas. Ocultar a aba não os altera nem os interrompe."
 
 #. Used in the browser
 #, python-brace-format
@@ -19932,8 +19972,8 @@ msgid ""
 msgid_plural ""
 "{n} services are used by your routes. Hiding the tab does not change or stop "
 "them."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} serviço é usado pelas suas rotas. Ocultar a aba não o altera nem o interrompe."
+msgstr[1] "{n} serviços são usados pelas suas rotas. Ocultar a aba não os altera nem os interrompe."
 
 #. Used in the browser
 #, python-brace-format

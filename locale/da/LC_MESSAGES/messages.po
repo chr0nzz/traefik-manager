@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 17:12-0500\n"
+"POT-Creation-Date: 2026-12-26 21:19-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1245,7 +1245,7 @@ msgid "About"
 msgstr "Om"
 
 msgid "Accent colour"
-msgstr ""
+msgstr "Accentfarve"
 
 #. Used in the browser
 msgid "Accept PROXY protocol from everyone"
@@ -2144,7 +2144,11 @@ msgstr "Auto-push ved gemning"
 
 #. Used in the browser
 msgid "Automatic"
-msgstr ""
+msgstr "Automatisk"
+
+msgctxt "columns"
+msgid "Automatic"
+msgstr "Automatisk"
 
 msgid "Automatic sign-in"
 msgstr "Automatisk login"
@@ -2509,7 +2513,7 @@ msgstr "Bag proxyer - antal betroede hop"
 #. Used in the browser
 msgctxt "colour"
 msgid "Blue"
-msgstr ""
+msgstr "Blå"
 
 #. Used in the browser
 msgid "Bot Token"
@@ -3144,12 +3148,15 @@ msgstr "Skjul"
 msgid "Collapse navigation"
 msgstr "Skjul navigation"
 
+msgid "Columns"
+msgstr "Kolonner"
+
 msgid "Combine backends as"
 msgstr "Kombiner backends som"
 
 msgctxt "spacing"
 msgid "Comfortable"
-msgstr ""
+msgstr "Luftig"
 
 msgid "Comma-separated group names. Leave empty to skip group check."
 msgstr ""
@@ -3197,7 +3204,7 @@ msgstr "Commit ikke fundet"
 
 msgctxt "spacing"
 msgid "Compact"
-msgstr ""
+msgstr "Kompakt"
 
 msgid "Compact stat cards"
 msgstr "Kompakte statistikkort"
@@ -3384,7 +3391,7 @@ msgid "Continue"
 msgstr "Fortsæt"
 
 msgid "Contrast"
-msgstr ""
+msgstr "Kontrast"
 
 msgid ""
 "Convenience list used to build Host() rules in the route form - it does not "
@@ -3607,7 +3614,7 @@ msgstr "Landeopslag er slået til, så Geografi-panelet nedenfor er aktivt."
 msgid ""
 "Counts in every browser. Change it later with the palette button in the top "
 "bar."
-msgstr ""
+msgstr "Gælder i alle browsere. Du kan ændre det senere med paletknappen i topbjælken."
 
 #. Used in the browser
 msgctxt "button"
@@ -3843,7 +3850,7 @@ msgstr "Kurvepræferencer"
 #. Used in the browser
 msgctxt "colour"
 msgid "Custom"
-msgstr ""
+msgstr "Egen"
 
 msgid "Custom Decisions"
 msgstr "Brugerdefinerede decisions"
@@ -3866,7 +3873,7 @@ msgstr "Brugerdefinerede grupper"
 
 msgctxt "tooltip"
 msgid "Customize"
-msgstr ""
+msgstr "Tilpas"
 
 msgctxt "option"
 msgid "Custom…"
@@ -4005,7 +4012,7 @@ msgstr "Standard"
 #. Used in the browser
 msgctxt "preset"
 msgid "Default"
-msgstr ""
+msgstr "Standard"
 
 #. Used in the browser
 msgid "Default (RSA4096)"
@@ -4507,6 +4514,11 @@ msgid "Domain"
 msgstr "Domæne"
 
 #. Used in the browser
+msgctxt "field"
+msgid "Domain"
+msgstr "Domæne"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Domain"
 msgstr "Domæne"
@@ -4574,7 +4586,7 @@ msgid "Downloading…"
 msgstr "Downloader…"
 
 msgid "Drag or use the arrows to sort. Pinned tabs are at the top."
-msgstr ""
+msgstr "Træk eller brug pilene for at sortere. Fastgjorte faner ligger øverst."
 
 #. Used in the browser
 msgid "Drag to resize - double-click to reset"
@@ -5622,7 +5634,7 @@ msgid "Focus search"
 msgstr "Fokusér søgning"
 
 msgid "Fold provider tabs into one entry"
-msgstr ""
+msgstr "Fold provider-faner sammen til ét punkt"
 
 msgid "Follow redirects"
 msgstr "Følg omdirigeringer"
@@ -6128,15 +6140,15 @@ msgstr "Skjul fra dashboardet"
 
 #. Used in the browser
 msgid "Hide tab"
-msgstr ""
+msgstr "Skjul fane"
 
 #. Used in the browser
 msgid "Hide this tab?"
-msgstr ""
+msgstr "Skjul denne fane?"
 
 msgctxt "contrast"
 msgid "High"
-msgstr ""
+msgstr "Høj"
 
 msgctxt "heading"
 msgid "History"
@@ -6329,7 +6341,7 @@ msgstr "Forkert adgangskode."
 #. Used in the browser
 msgctxt "colour"
 msgid "Indigo"
-msgstr ""
+msgstr "Indigo"
 
 #. Used in the browser
 msgid "Info"
@@ -6726,6 +6738,9 @@ msgid "Last {n} minute"
 msgid_plural "Last {n} minutes"
 msgstr[0] "Seneste {n} minut"
 msgstr[1] "Seneste {n} minutter"
+
+msgid "Layout"
+msgstr "Layout"
 
 msgctxt "setting"
 msgid "Layout"
@@ -7233,6 +7248,11 @@ msgctxt "button"
 msgid "Middlewares"
 msgstr "Middlewares"
 
+#. Used in the browser
+msgctxt "field"
+msgid "Middlewares"
+msgstr "Middlewares"
+
 msgctxt "heading"
 msgid "Middlewares"
 msgstr "Middlewares"
@@ -7305,7 +7325,7 @@ msgid "Mobile app"
 msgstr "Mobilapp"
 
 msgid "Mode"
-msgstr ""
+msgstr "Tilstand"
 
 msgctxt "setting"
 msgid "Mode"
@@ -7392,12 +7412,12 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "Move {tab} down"
-msgstr ""
+msgstr "Flyt {tab} ned"
 
 #. Used in the browser
 #, python-brace-format
 msgid "Move {tab} up"
-msgstr ""
+msgstr "Flyt {tab} op"
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -8094,7 +8114,7 @@ msgstr "Ingen (eksternt / eget certifikat)"
 
 msgctxt "contrast"
 msgid "Normal"
-msgstr ""
+msgstr "Normal"
 
 #. Used in the browser
 msgid "Not Acceptable"
@@ -8432,7 +8452,7 @@ msgstr ""
 #. Used in the browser
 msgctxt "colour"
 msgid "Olive"
-msgstr ""
+msgstr "Oliven"
 
 msgid ""
 "One command on the remote host. It asks whether you want Docker, Docker with "
@@ -8727,7 +8747,10 @@ msgstr "Eller indtast manuelt: %(otp_manual_secret)s"
 #. Used in the browser
 msgctxt "colour"
 msgid "Orange"
-msgstr ""
+msgstr "Orange"
+
+msgid "Order of the sections on this server"
+msgstr "Sektionernes rækkefølge på denne server"
 
 #. Used in the browser
 msgid "Origin Status"
@@ -8764,7 +8787,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "Own colour"
-msgstr ""
+msgstr "Egen farve"
 
 msgid "PROXY protocol"
 msgstr "PROXY-protokol"
@@ -9028,7 +9051,7 @@ msgstr "Vælg et entrypoint"
 #. Used in the browser
 #, python-brace-format
 msgid "Pin {tab} to the top"
-msgstr ""
+msgstr "Fastgør {tab} øverst"
 
 msgid "Ping all HTTP routes"
 msgstr "Ping alle HTTP-ruter"
@@ -9069,12 +9092,12 @@ msgstr "Pinger…"
 #. Used in the browser
 msgctxt "colour"
 msgid "Pink"
-msgstr ""
+msgstr "Pink"
 
 #. Used in the browser
 msgctxt "label"
 msgid "Pinned"
-msgstr ""
+msgstr "Fastgjort"
 
 msgid ""
 "Pins a client to the same backend using a cookie "
@@ -9249,15 +9272,15 @@ msgstr ""
 "provider-suffiks."
 
 msgid "Preset"
-msgstr ""
+msgstr "Tema"
 
 #. Used in the browser
 msgctxt "colour"
 msgid "Preset"
-msgstr ""
+msgstr "Tema"
 
 msgid "Presets, accent colour, contrast and spacing:"
-msgstr ""
+msgstr "Temaer, accentfarve, kontrast og afstand:"
 
 msgid "Preview change"
 msgstr "Forhåndsvis ændring"
@@ -9330,6 +9353,11 @@ msgid "Protocol"
 msgstr "Protokol"
 
 #. Used in the browser
+msgid "Provider"
+msgstr "Provider"
+
+#. Used in the browser
+msgctxt "field"
 msgid "Provider"
 msgstr "Provider"
 
@@ -10670,7 +10698,7 @@ msgstr "Ruter"
 
 #. Used in the browser
 msgid "Routes always stays"
-msgstr ""
+msgstr "Ruter vises altid"
 
 #. Used in the browser
 msgid "Routes discovered via Amazon ECS will appear here"
@@ -11267,6 +11295,11 @@ msgid "Service"
 msgstr "Service"
 
 #. Used in the browser
+msgctxt "field"
+msgid "Service"
+msgstr "Service"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Service"
 msgstr "Service"
@@ -11691,7 +11724,7 @@ msgstr[1] "Vis {n} ruter mere i {name}, {warn} af dem forringet"
 #. Used in the browser
 #, python-brace-format
 msgid "Show {tab}"
-msgstr ""
+msgstr "Vis {tab}"
 
 #. Used in the browser
 #, python-brace-format
@@ -11713,6 +11746,9 @@ msgid ""
 msgstr ""
 "Viser de nyeste {shown} af {count} linjer. Afgræns filteret for at se ældre "
 "linjer."
+
+msgid "Shown on a row"
+msgstr "Vises på en række"
 
 msgid "Shown on the login button: \"Sign in with …\""
 msgstr "Vises på login-knappen: \"Log ind med …\""
@@ -11822,7 +11858,7 @@ msgstr[1] ""
 #. Used in the browser
 msgctxt "colour"
 msgid "Slate"
-msgstr ""
+msgstr "Skifergrå"
 
 #. Used in the browser
 msgctxt "button"
@@ -11840,14 +11876,14 @@ msgid "Sources to add"
 msgstr "Kilder, der skal tilføjes"
 
 msgid "Spacing"
-msgstr ""
+msgstr "Afstand"
 
 msgctxt "label"
 msgid "Start"
 msgstr "Start"
 
 msgid "Start page"
-msgstr ""
+msgstr "Startside"
 
 #. Used in the browser
 msgid "Static Config"
@@ -11950,6 +11986,10 @@ msgstr "Statuskodefilter {optional}"
 #, python-format
 msgid "Status codes %(one_per_line)s"
 msgstr "Statuskoder %(one_per_line)s"
+
+#. Used in the browser
+msgid "Status text"
+msgstr "Statustekst"
 
 #. Used in the browser
 msgid "Status unknown (API unavailable)"
@@ -12322,7 +12362,7 @@ msgid "Tab Visibility"
 msgstr "Synlighed af faner"
 
 msgid "Tabs"
-msgstr ""
+msgstr "Faner"
 
 msgctxt "button"
 msgid "Tabs"
@@ -12374,7 +12414,7 @@ msgstr "Angrebne ruter"
 #. Used in the browser
 msgctxt "colour"
 msgid "Teal"
-msgstr ""
+msgstr "Blågrøn"
 
 msgid "Template"
 msgstr "Skabelon"
@@ -14920,7 +14960,7 @@ msgstr ""
 #. Used in the browser
 msgctxt "colour"
 msgid "Violet"
-msgstr ""
+msgstr "Violet"
 
 msgctxt "heading"
 msgid "Visualizations"
@@ -18013,7 +18053,7 @@ msgstr "{asName} (AS{asNum})"
 #. Used in the browser
 #, python-brace-format
 msgid "{asked} would be hard to read here. Shown as {shown}."
-msgstr ""
+msgstr "{asked} ville være svær at læse her. Vises som {shown}."
 
 #. Used in the browser
 #, python-brace-format
@@ -19417,8 +19457,8 @@ msgid ""
 msgid_plural ""
 "{n} middlewares are used by your routes. Hiding the tab does not change or "
 "stop them."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} middleware bruges af dine ruter. Når du skjuler fanen, bliver den hverken ændret eller stoppet."
+msgstr[1] "{n} middlewares bruges af dine ruter. Når du skjuler fanen, bliver de hverken ændret eller stoppet."
 
 #. Used in the browser
 #, python-brace-format
@@ -19761,8 +19801,8 @@ msgid ""
 msgid_plural ""
 "{n} services are used by your routes. Hiding the tab does not change or stop "
 "them."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} service bruges af dine ruter. Når du skjuler fanen, bliver den hverken ændret eller stoppet."
+msgstr[1] "{n} services bruges af dine ruter. Når du skjuler fanen, bliver de hverken ændret eller stoppet."
 
 #. Used in the browser
 #, python-brace-format

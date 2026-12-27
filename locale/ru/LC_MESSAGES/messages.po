@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 17:12-0500\n"
+"POT-Creation-Date: 2026-12-26 21:19-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1305,7 +1305,7 @@ msgid "About"
 msgstr "О программе"
 
 msgid "Accent colour"
-msgstr ""
+msgstr "Акцентный цвет"
 
 #. Used in the browser
 msgid "Accept PROXY protocol from everyone"
@@ -2216,7 +2216,11 @@ msgstr "Автоотправка при сохранении"
 
 #. Used in the browser
 msgid "Automatic"
-msgstr ""
+msgstr "Автоматически"
+
+msgctxt "columns"
+msgid "Automatic"
+msgstr "Автоматически"
 
 msgid "Automatic sign-in"
 msgstr "Автоматический вход"
@@ -2601,7 +2605,7 @@ msgstr "За прокси - доверенная глубина хопов"
 #. Used in the browser
 msgctxt "colour"
 msgid "Blue"
-msgstr ""
+msgstr "Синий"
 
 #. Used in the browser
 msgid "Bot Token"
@@ -3242,12 +3246,15 @@ msgstr "Свернуть"
 msgid "Collapse navigation"
 msgstr "Свернуть навигацию"
 
+msgid "Columns"
+msgstr "Столбцы"
+
 msgid "Combine backends as"
 msgstr "Объединить бэкенды как"
 
 msgctxt "spacing"
 msgid "Comfortable"
-msgstr ""
+msgstr "Просторно"
 
 msgid "Comma-separated group names. Leave empty to skip group check."
 msgstr "Имена групп через запятую. Оставьте пустым, чтобы не проверять группы."
@@ -3293,7 +3300,7 @@ msgstr "Коммит не найден"
 
 msgctxt "spacing"
 msgid "Compact"
-msgstr ""
+msgstr "Компактно"
 
 msgid "Compact stat cards"
 msgstr "Компактные карточки статистики"
@@ -3480,7 +3487,7 @@ msgid "Continue"
 msgstr "Продолжить"
 
 msgid "Contrast"
-msgstr ""
+msgstr "Контраст"
 
 msgid ""
 "Convenience list used to build Host() rules in the route form - it does not "
@@ -3706,7 +3713,7 @@ msgstr "Определение страны включено, поэтому п�
 msgid ""
 "Counts in every browser. Change it later with the palette button in the top "
 "bar."
-msgstr ""
+msgstr "Действует во всех браузерах. Позже это можно изменить кнопкой с палитрой на верхней панели."
 
 #. Used in the browser
 msgctxt "button"
@@ -3951,7 +3958,7 @@ msgstr "Предпочтительные кривые"
 #. Used in the browser
 msgctxt "colour"
 msgid "Custom"
-msgstr ""
+msgstr "Свой"
 
 msgid "Custom Decisions"
 msgstr "Пользовательские decisions"
@@ -3974,7 +3981,7 @@ msgstr "Пользовательские группы"
 
 msgctxt "tooltip"
 msgid "Customize"
-msgstr ""
+msgstr "Оформление"
 
 msgctxt "option"
 msgid "Custom…"
@@ -4113,7 +4120,7 @@ msgstr "По умолчанию"
 #. Used in the browser
 msgctxt "preset"
 msgid "Default"
-msgstr ""
+msgstr "По умолчанию"
 
 #. Used in the browser
 msgid "Default (RSA4096)"
@@ -4625,6 +4632,11 @@ msgid "Domain"
 msgstr "Домен"
 
 #. Used in the browser
+msgctxt "field"
+msgid "Domain"
+msgstr "Домен"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Domain"
 msgstr "Домен"
@@ -4693,7 +4705,7 @@ msgid "Downloading…"
 msgstr "Скачивание…"
 
 msgid "Drag or use the arrows to sort. Pinned tabs are at the top."
-msgstr ""
+msgstr "Перетаскивайте вкладки или используйте стрелки, чтобы изменить порядок. Закреплённые вкладки находятся вверху."
 
 #. Used in the browser
 msgid "Drag to resize - double-click to reset"
@@ -5755,7 +5767,7 @@ msgid "Focus search"
 msgstr "Перейти к поиску"
 
 msgid "Fold provider tabs into one entry"
-msgstr ""
+msgstr "Свернуть вкладки провайдеров в один пункт"
 
 msgid "Follow redirects"
 msgstr "Следовать редиректам"
@@ -6265,15 +6277,15 @@ msgstr "Скрыть с дашборда"
 
 #. Used in the browser
 msgid "Hide tab"
-msgstr ""
+msgstr "Скрыть вкладку"
 
 #. Used in the browser
 msgid "Hide this tab?"
-msgstr ""
+msgstr "Скрыть эту вкладку?"
 
 msgctxt "contrast"
 msgid "High"
-msgstr ""
+msgstr "Высокий"
 
 msgctxt "heading"
 msgid "History"
@@ -6467,7 +6479,7 @@ msgstr "Неверный пароль."
 #. Used in the browser
 msgctxt "colour"
 msgid "Indigo"
-msgstr ""
+msgstr "Индиго"
 
 #. Used in the browser
 msgid "Info"
@@ -6872,6 +6884,9 @@ msgid_plural "Last {n} minutes"
 msgstr[0] "Последняя {n} минута"
 msgstr[1] "Последние {n} минуты"
 msgstr[2] "Последние {n} минут"
+
+msgid "Layout"
+msgstr "Макет"
 
 msgctxt "setting"
 msgid "Layout"
@@ -7385,6 +7400,11 @@ msgctxt "button"
 msgid "Middlewares"
 msgstr "Middleware"
 
+#. Used in the browser
+msgctxt "field"
+msgid "Middlewares"
+msgstr "Middleware"
+
 msgctxt "heading"
 msgid "Middlewares"
 msgstr "Middleware"
@@ -7457,7 +7477,7 @@ msgid "Mobile app"
 msgstr "Мобильное приложение"
 
 msgid "Mode"
-msgstr ""
+msgstr "Режим"
 
 msgctxt "setting"
 msgid "Mode"
@@ -7543,12 +7563,12 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "Move {tab} down"
-msgstr ""
+msgstr "Переместить «{tab}» вниз"
 
 #. Used in the browser
 #, python-brace-format
 msgid "Move {tab} up"
-msgstr ""
+msgstr "Переместить «{tab}» вверх"
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -8247,7 +8267,7 @@ msgstr "Нет (внешний / свой сертификат)"
 
 msgctxt "contrast"
 msgid "Normal"
-msgstr ""
+msgstr "Обычный"
 
 #. Used in the browser
 msgid "Not Acceptable"
@@ -8587,7 +8607,7 @@ msgstr ""
 #. Used in the browser
 msgctxt "colour"
 msgid "Olive"
-msgstr ""
+msgstr "Олива"
 
 msgid ""
 "One command on the remote host. It asks whether you want Docker, Docker with "
@@ -8887,7 +8907,10 @@ msgstr "Или введите вручную: %(otp_manual_secret)s"
 #. Used in the browser
 msgctxt "colour"
 msgid "Orange"
-msgstr ""
+msgstr "Оранжевый"
+
+msgid "Order of the sections on this server"
+msgstr "Порядок разделов на этом сервере"
 
 #. Used in the browser
 msgid "Origin Status"
@@ -8926,7 +8949,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "Own colour"
-msgstr ""
+msgstr "Свой цвет"
 
 msgid "PROXY protocol"
 msgstr "Протокол PROXY"
@@ -9186,7 +9209,7 @@ msgstr "Выберите точку входа"
 #. Used in the browser
 #, python-brace-format
 msgid "Pin {tab} to the top"
-msgstr ""
+msgstr "Закрепить «{tab}» вверху"
 
 msgid "Ping all HTTP routes"
 msgstr "Пинговать все HTTP-маршруты"
@@ -9229,12 +9252,12 @@ msgstr "Пинг…"
 #. Used in the browser
 msgctxt "colour"
 msgid "Pink"
-msgstr ""
+msgstr "Розовый"
 
 #. Used in the browser
 msgctxt "label"
 msgid "Pinned"
-msgstr ""
+msgstr "Закреплённые"
 
 msgid ""
 "Pins a client to the same backend using a cookie "
@@ -9417,15 +9440,15 @@ msgstr ""
 "суффиксом провайдера."
 
 msgid "Preset"
-msgstr ""
+msgstr "Тема"
 
 #. Used in the browser
 msgctxt "colour"
 msgid "Preset"
-msgstr ""
+msgstr "Из темы"
 
 msgid "Presets, accent colour, contrast and spacing:"
-msgstr ""
+msgstr "Темы, акцентный цвет, контраст и отступы:"
 
 msgid "Preview change"
 msgstr "Предпросмотр изменения"
@@ -9498,6 +9521,11 @@ msgid "Protocol"
 msgstr "Протокол"
 
 #. Used in the browser
+msgid "Provider"
+msgstr "Провайдер"
+
+#. Used in the browser
+msgctxt "field"
 msgid "Provider"
 msgstr "Провайдер"
 
@@ -10866,7 +10894,7 @@ msgstr "Маршруты"
 
 #. Used in the browser
 msgid "Routes always stays"
-msgstr ""
+msgstr "Вкладка «Маршруты» видна всегда"
 
 #. Used in the browser
 msgid "Routes discovered via Amazon ECS will appear here"
@@ -11472,6 +11500,11 @@ msgid "Service"
 msgstr "Сервис"
 
 #. Used in the browser
+msgctxt "field"
+msgid "Service"
+msgstr "Сервис"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Service"
 msgstr "Сервис"
@@ -11918,7 +11951,7 @@ msgstr[2] "Показать ещё {n} маршрутов в {name}, из них
 #. Used in the browser
 #, python-brace-format
 msgid "Show {tab}"
-msgstr ""
+msgstr "Показывать «{tab}»"
 
 #. Used in the browser
 #, python-brace-format
@@ -11940,6 +11973,9 @@ msgid ""
 msgstr ""
 "Показаны новейшие строки: {shown} из {count}. Уточните фильтр, чтобы увидеть "
 "более старые."
+
+msgid "Shown on a row"
+msgstr "Показывать в строке"
 
 msgid "Shown on the login button: \"Sign in with …\""
 msgstr "Отображается на кнопке входа: «Войти через …»"
@@ -12050,7 +12086,7 @@ msgstr[2] "Пропущено {n} маршрутов, не определённ�
 #. Used in the browser
 msgctxt "colour"
 msgid "Slate"
-msgstr ""
+msgstr "Сланец"
 
 #. Used in the browser
 msgctxt "button"
@@ -12068,14 +12104,14 @@ msgid "Sources to add"
 msgstr "Источники для добавления"
 
 msgid "Spacing"
-msgstr ""
+msgstr "Отступы"
 
 msgctxt "label"
 msgid "Start"
 msgstr "Начало"
 
 msgid "Start page"
-msgstr ""
+msgstr "Стартовая страница"
 
 #. Used in the browser
 msgid "Static Config"
@@ -12177,6 +12213,10 @@ msgstr "Фильтр кодов статуса {optional}"
 #, python-format
 msgid "Status codes %(one_per_line)s"
 msgstr "Коды статуса %(one_per_line)s"
+
+#. Used in the browser
+msgid "Status text"
+msgstr "Текст состояния"
 
 #. Used in the browser
 msgid "Status unknown (API unavailable)"
@@ -12550,7 +12590,7 @@ msgid "Tab Visibility"
 msgstr "Видимость вкладок"
 
 msgid "Tabs"
-msgstr ""
+msgstr "Вкладки"
 
 msgctxt "button"
 msgid "Tabs"
@@ -12602,7 +12642,7 @@ msgstr "Атакуемые маршруты"
 #. Used in the browser
 msgctxt "colour"
 msgid "Teal"
-msgstr ""
+msgstr "Бирюза"
 
 msgid "Template"
 msgstr "Шаблон"
@@ -15212,7 +15252,7 @@ msgstr ""
 #. Used in the browser
 msgctxt "colour"
 msgid "Violet"
-msgstr ""
+msgstr "Лиловый"
 
 msgctxt "heading"
 msgid "Visualizations"
@@ -18328,7 +18368,7 @@ msgstr "{asName} (AS{asNum})"
 #. Used in the browser
 #, python-brace-format
 msgid "{asked} would be hard to read here. Shown as {shown}."
-msgstr ""
+msgstr "{asked} здесь было бы трудно прочитать. Показан как {shown}."
 
 #. Used in the browser
 #, python-brace-format
@@ -19954,9 +19994,9 @@ msgid ""
 msgid_plural ""
 "{n} middlewares are used by your routes. Hiding the tab does not change or "
 "stop them."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Ваши маршруты используют {n} middleware. Скрытие вкладки не изменит и не остановит его."
+msgstr[1] "Ваши маршруты используют {n} middleware. Скрытие вкладки не изменит и не остановит их."
+msgstr[2] "Ваши маршруты используют {n} middleware. Скрытие вкладки не изменит и не остановит их."
 
 #. Used in the browser
 #, python-brace-format
@@ -20356,9 +20396,9 @@ msgid ""
 msgid_plural ""
 "{n} services are used by your routes. Hiding the tab does not change or stop "
 "them."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Ваши маршруты используют {n} сервис. Скрытие вкладки не изменит и не остановит его."
+msgstr[1] "Ваши маршруты используют {n} сервиса. Скрытие вкладки не изменит и не остановит их."
+msgstr[2] "Ваши маршруты используют {n} сервисов. Скрытие вкладки не изменит и не остановит их."
 
 #. Used in the browser
 #, python-brace-format
