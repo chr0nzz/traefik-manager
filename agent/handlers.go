@@ -395,33 +395,41 @@ func atomicWriteAs(path string, data []byte, mode os.FileMode) error {
 	if err != nil {
 		return err
 	}
+	defer f.Close()
 	tmp := f.Name()
-	_, werr := f.Write(data)
-	if cerr := f.Close(); werr == nil {
-		werr = cerr
-	}
-	if werr == nil && !keepOwner(tmp, st) && mode&0o004 == 0 {
-		os.Remove(tmp)
-		return overwrite(path, data)
-	}
-	if werr == nil {
-		werr = os.Chmod(tmp, mode)
-	}
-	if werr != nil {
-		os.Remove(tmp)
-		return werr
-	}
-	if err := os.Rename(tmp, path); err != nil {
-		os.Remove(tmp)
-		if errors.Is(err, syscall.EBUSY) || errors.Is(err, syscall.EXDEV) {
-			return overwrite(path, data)
-		}
+	defer os.Remove(tmp)
+	if _, err := f.Write(data); err != nil {
 		return err
 	}
-	return nil
+	tempWritten(tmp)
+	if !keepOwner(f, st) && mode&0o004 == 0 {
+		return overwrite(path, data)
+	}
+	if err := errors.Join(f.Chmod(mode), f.Sync()); err != nil {
+		return err
+	}
+	if !stillAt(tmp, f) {
+		return fmt.Errorf("%s was replaced during the write", filepath.Base(tmp))
+	}
+	err = os.Rename(tmp, path)
+	if errors.Is(err, syscall.EBUSY) || errors.Is(err, syscall.EXDEV) {
+		return overwrite(path, data)
+	}
+	return err
 }
 
-func keepOwner(tmp string, was os.FileInfo) bool {
+var tempWritten = func(string) {}
+
+func stillAt(path string, f *os.File) bool {
+	named, err := os.Lstat(path)
+	if err != nil {
+		return false
+	}
+	open, err := f.Stat()
+	return err == nil && os.SameFile(named, open)
+}
+
+func keepOwner(f *os.File, was os.FileInfo) bool {
 	if was == nil {
 		return true
 	}
@@ -429,12 +437,19 @@ func keepOwner(tmp string, was os.FileInfo) bool {
 	if !ok {
 		return true
 	}
-	return os.Chown(tmp, int(old.Uid), int(old.Gid)) == nil
+	return f.Chown(int(old.Uid), int(old.Gid)) == nil
 }
 
 func overwrite(path string, data []byte) error {
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_TRUNC|syscall.O_NOFOLLOW, 0)
+	f, err := os.OpenFile(path, os.O_WRONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
 	if err != nil {
+		return err
+	}
+	defer f.Close()
+	if st, err := f.Stat(); err != nil || !st.Mode().IsRegular() {
+		return fmt.Errorf("%s is not a regular file", filepath.Base(path))
+	}
+	if err := f.Truncate(0); err != nil {
 		return err
 	}
 	_, err = f.Write(data)
@@ -1300,15 +1315,26 @@ func (a *App) createFileBak(targetPath, name string) error {
 	return err
 }
 
+var sourceRead = func() {}
+
 func (a *App) copyToBackup(source, base string) (string, error) {
-	data, err := os.ReadFile(source)
+	src, err := os.OpenFile(source, os.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
 		return "", err
 	}
-	st, err := os.Stat(source)
+	defer src.Close()
+	st, err := src.Stat()
 	if err != nil {
 		return "", err
 	}
+	if !st.Mode().IsRegular() {
+		return "", fmt.Errorf("%s is not a regular file", base)
+	}
+	data, err := io.ReadAll(src)
+	if err != nil {
+		return "", err
+	}
+	sourceRead()
 	dir := a.backupDir()
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
@@ -1328,9 +1354,8 @@ func (a *App) copyToBackup(source, base string) (string, error) {
 			return "", err
 		}
 		_, err = f.Write(data)
-		if err = errors.Join(err, f.Close()); err == nil {
-			err = os.Chmod(dest, st.Mode().Perm())
-		}
+		tempWritten(dest)
+		err = errors.Join(err, f.Chmod(st.Mode().Perm()), f.Close())
 		if err != nil {
 			os.Remove(dest)
 			return "", err
@@ -1989,10 +2014,7 @@ func (a *App) gitAskpassScript() (string, error) {
 		tmp.Close()
 		return "", err
 	}
-	if err := tmp.Close(); err != nil {
-		return "", err
-	}
-	if err := os.Chmod(tmp.Name(), 0o700); err != nil {
+	if err := errors.Join(tmp.Chmod(0o700), tmp.Close()); err != nil {
 		return "", err
 	}
 	if err := os.Rename(tmp.Name(), path); err != nil {
@@ -4048,7 +4070,7 @@ func acmeBackupBytes(path string, raw []byte, a *App) (string, error) {
 			return "", err
 		}
 		_, werr := fh.Write(raw)
-		serr := fh.Sync()
+		serr := errors.Join(fh.Chmod(0o600), fh.Sync())
 		cerr := fh.Close()
 		if werr != nil {
 			return "", werr
@@ -4059,7 +4081,7 @@ func acmeBackupBytes(path string, raw []byte, a *App) (string, error) {
 		if cerr != nil {
 			return "", cerr
 		}
-		return dest, os.Chmod(dest, 0o600)
+		return dest, nil
 	}
 	return "", fmt.Errorf("could not create a unique backup of %s, nothing was changed", base)
 }
@@ -4075,9 +4097,6 @@ func acmeWriteInPlace(path string, data []byte, restore []byte) error {
 				log.Printf("certs: could not put %s back after a failed write: %v", filepath.Base(path), perr)
 			}
 		}
-		return err
-	}
-	if err := os.Chmod(path, 0o600); err != nil {
 		return err
 	}
 	got, err := os.ReadFile(path)
@@ -4104,6 +4123,9 @@ func acmeWriteAll(path string, padded []byte, size int64) error {
 		return err
 	}
 	defer fh.Close()
+	if err := fh.Chmod(0o600); err != nil {
+		return err
+	}
 	if _, err := fh.Write(padded); err != nil {
 		return err
 	}
