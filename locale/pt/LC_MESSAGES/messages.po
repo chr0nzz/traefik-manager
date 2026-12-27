@@ -2177,7 +2177,7 @@ msgstr "Push automático ao guardar"
 
 #. Used in the browser
 msgid "Automatic"
-msgstr "Automático"
+msgstr "Automática"
 
 msgctxt "columns"
 msgid "Automatic"
@@ -4067,7 +4067,7 @@ msgstr "Predefinido"
 #. Used in the browser
 msgctxt "preset"
 msgid "Default"
-msgstr "Predefinição"
+msgstr "Predefinido"
 
 #. Used in the browser
 msgid "Default (RSA4096)"
@@ -8894,7 +8894,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "Own colour"
-msgstr "Cor própria"
+msgstr "Cor personalizada"
 
 msgid "PROXY protocol"
 msgstr "Protocolo PROXY"
@@ -10831,7 +10831,7 @@ msgstr "Rotas"
 
 #. Used in the browser
 msgid "Routes always stays"
-msgstr "Rotas permanece sempre visível"
+msgstr "O separador Rotas permanece sempre visível"
 
 #. Used in the browser
 msgid "Routes discovered via Amazon ECS will appear here"

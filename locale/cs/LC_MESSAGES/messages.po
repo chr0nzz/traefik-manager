@@ -10781,7 +10781,7 @@ msgstr "Trasy"
 
 #. Used in the browser
 msgid "Routes always stays"
-msgstr "Trasy zůstávají vždy zobrazené"
+msgstr "Karta Trasy zůstává vždy zobrazená"
 
 #. Used in the browser
 msgid "Routes discovered via Amazon ECS will appear here"

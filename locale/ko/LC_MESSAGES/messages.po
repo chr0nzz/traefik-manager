@@ -6040,7 +6040,7 @@ msgstr "탭 숨기기"
 
 #. Used in the browser
 msgid "Hide this tab?"
-msgstr "이 탭을 숨길까요?"
+msgstr "이 탭을 숨기시겠습니까?"
 
 msgctxt "contrast"
 msgid "High"
@@ -7296,12 +7296,12 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "Move {tab} down"
-msgstr "{tab} 아래로 이동"
+msgstr "{tab} 항목을 아래로 이동"
 
 #. Used in the browser
 #, python-brace-format
 msgid "Move {tab} up"
-msgstr "{tab} 위로 이동"
+msgstr "{tab} 항목을 위로 이동"
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -8914,7 +8914,7 @@ msgstr "엔트리포인트를 선택하세요"
 #. Used in the browser
 #, python-brace-format
 msgid "Pin {tab} to the top"
-msgstr "{tab} 맨 위에 고정"
+msgstr "{tab} 항목을 맨 위에 고정"
 
 msgid "Ping all HTTP routes"
 msgstr "모든 HTTP 라우트 핑"

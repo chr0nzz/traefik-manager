@@ -7060,12 +7060,12 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "Move {tab} down"
-msgstr "下移{tab}"
+msgstr "下移 {tab}"
 
 #. Used in the browser
 #, python-brace-format
 msgid "Move {tab} up"
-msgstr "上移{tab}"
+msgstr "上移 {tab}"
 
 #. Used in the browser
 msgid "Moved Permanently"
@@ -8616,7 +8616,7 @@ msgstr "选择入口点"
 #. Used in the browser
 #, python-brace-format
 msgid "Pin {tab} to the top"
-msgstr "将{tab}固定到顶部"
+msgstr "将 {tab} 固定到顶部"
 
 msgid "Ping all HTTP routes"
 msgstr "Ping 所有 HTTP 路由"
@@ -10161,7 +10161,7 @@ msgstr "路由"
 
 #. Used in the browser
 msgid "Routes always stays"
-msgstr "路由始终显示"
+msgstr "路由标签页始终显示"
 
 #. Used in the browser
 msgid "Routes discovered via Amazon ECS will appear here"
@@ -11155,7 +11155,7 @@ msgstr[0] "显示 {name} 中另外 {n} 个路由，其中 {warn} 个降级"
 #. Used in the browser
 #, python-brace-format
 msgid "Show {tab}"
-msgstr "显示{tab}"
+msgstr "显示 {tab}"
 
 #. Used in the browser
 #, python-brace-format

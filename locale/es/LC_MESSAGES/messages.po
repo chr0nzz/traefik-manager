@@ -2186,7 +2186,7 @@ msgstr "Enviar automáticamente al guardar"
 
 #. Used in the browser
 msgid "Automatic"
-msgstr "Automático"
+msgstr "Automática"
 
 msgctxt "columns"
 msgid "Automatic"
@@ -8912,7 +8912,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "Own colour"
-msgstr "Color propio"
+msgstr "Color personalizado"
 
 msgid "PROXY protocol"
 msgstr "Protocolo PROXY"
@@ -10852,7 +10852,7 @@ msgstr "Rutas"
 
 #. Used in the browser
 msgid "Routes always stays"
-msgstr "Rutas siempre está visible"
+msgstr "La pestaña Rutas siempre está visible"
 
 #. Used in the browser
 msgid "Routes discovered via Amazon ECS will appear here"

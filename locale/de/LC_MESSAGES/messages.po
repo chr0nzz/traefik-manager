@@ -10867,7 +10867,7 @@ msgstr "Routen"
 
 #. Used in the browser
 msgid "Routes always stays"
-msgstr "Routen bleibt immer sichtbar"
+msgstr "Der Tab Routen bleibt immer sichtbar"
 
 #. Used in the browser
 msgid "Routes discovered via Amazon ECS will appear here"

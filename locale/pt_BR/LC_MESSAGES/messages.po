@@ -2166,7 +2166,7 @@ msgstr "Push automático ao salvar"
 
 #. Used in the browser
 msgid "Automatic"
-msgstr "Automático"
+msgstr "Automática"
 
 msgctxt "columns"
 msgid "Automatic"
@@ -8853,7 +8853,7 @@ msgstr ""
 
 #. Used in the browser
 msgid "Own colour"
-msgstr "Cor própria"
+msgstr "Cor personalizada"
 
 msgid "PROXY protocol"
 msgstr "Protocolo PROXY"
@@ -10778,7 +10778,7 @@ msgstr "Rotas"
 
 #. Used in the browser
 msgid "Routes always stays"
-msgstr "Rotas fica sempre visível"
+msgstr "A aba Rotas fica sempre visível"
 
 #. Used in the browser
 msgid "Routes discovered via Amazon ECS will appear here"

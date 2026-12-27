@@ -9097,7 +9097,7 @@ msgstr "Pink"
 #. Used in the browser
 msgctxt "label"
 msgid "Pinned"
-msgstr "Fastgjort"
+msgstr "Fastgjorte"
 
 msgid ""
 "Pins a client to the same backend using a cookie "
@@ -10698,7 +10698,7 @@ msgstr "Ruter"
 
 #. Used in the browser
 msgid "Routes always stays"
-msgstr "Ruter vises altid"
+msgstr "Fanen Ruter vises altid"
 
 #. Used in the browser
 msgid "Routes discovered via Amazon ECS will appear here"

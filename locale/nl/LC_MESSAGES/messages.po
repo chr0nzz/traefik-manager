@@ -9374,7 +9374,7 @@ msgid "Preset"
 msgstr "Thema"
 
 msgid "Presets, accent colour, contrast and spacing:"
-msgstr "Thema’s, accentkleur, contrast en ruimte:"
+msgstr "Thema’s, accentkleur, contrast en tussenruimte:"
 
 msgid "Preview change"
 msgstr "Wijziging bekijken"
@@ -10806,7 +10806,7 @@ msgstr "Routes"
 
 #. Used in the browser
 msgid "Routes always stays"
-msgstr "Routes blijft altijd zichtbaar"
+msgstr "Het tabblad Routes blijft altijd zichtbaar"
 
 #. Used in the browser
 msgid "Routes discovered via Amazon ECS will appear here"
@@ -11877,7 +11877,7 @@ msgstr ""
 "oudere te zien."
 
 msgid "Shown on a row"
-msgstr "Getoond op een rij"
+msgstr "Getoond per rij"
 
 msgid "Shown on the login button: \"Sign in with …\""
 msgstr "Getoond op de inlogknop: “Inloggen met …”"
@@ -12008,7 +12008,7 @@ msgid "Sources to add"
 msgstr "Toe te voegen bronnen"
 
 msgid "Spacing"
-msgstr "Ruimte"
+msgstr "Tussenruimte"
 
 msgctxt "label"
 msgid "Start"

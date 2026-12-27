@@ -8607,7 +8607,7 @@ msgstr ""
 #. Used in the browser
 msgctxt "colour"
 msgid "Olive"
-msgstr "Олива"
+msgstr "Оливковый"
 
 msgid ""
 "One command on the remote host. It asks whether you want Docker, Docker with "
@@ -12086,7 +12086,7 @@ msgstr[2] "Пропущено {n} маршрутов, не определённ�
 #. Used in the browser
 msgctxt "colour"
 msgid "Slate"
-msgstr "Сланец"
+msgstr "Сланцевый"
 
 #. Used in the browser
 msgctxt "button"
@@ -12642,7 +12642,7 @@ msgstr "Атакуемые маршруты"
 #. Used in the browser
 msgctxt "colour"
 msgid "Teal"
-msgstr "Бирюза"
+msgstr "Бирюзовый"
 
 msgid "Template"
 msgstr "Шаблон"
@@ -18368,7 +18368,7 @@ msgstr "{asName} (AS{asNum})"
 #. Used in the browser
 #, python-brace-format
 msgid "{asked} would be hard to read here. Shown as {shown}."
-msgstr "{asked} здесь было бы трудно прочитать. Показан как {shown}."
+msgstr "Цвет {asked} был бы здесь плохо различим. Показан как {shown}."
 
 #. Used in the browser
 #, python-brace-format

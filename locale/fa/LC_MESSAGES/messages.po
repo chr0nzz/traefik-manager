@@ -10664,7 +10664,7 @@ msgstr "مسیرها"
 
 #. Used in the browser
 msgid "Routes always stays"
-msgstr "مسیرها همیشه نمایش داده می‌شود"
+msgstr "زبانه مسیرها همیشه نمایش داده می‌شود"
 
 #. Used in the browser
 msgid "Routes discovered via Amazon ECS will appear here"
