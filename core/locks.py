@@ -8,7 +8,13 @@ try:
 except ImportError:
     fcntl = None
 
-def open_new(path, mode='w', **options):
+def _open_private(path, flags):
+    return os.open(path, flags, 0o600)
+
+
+def open_new(path, mode='w', instead_of=None, **options):
+    if instead_of and os.path.exists(instead_of):
+        options['opener'] = _open_private
     try:
         os.unlink(path)
     except FileNotFoundError:

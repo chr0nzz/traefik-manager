@@ -5080,7 +5080,7 @@ def api_git_backup_diff(sha):
 def _write_restored(path, content):
     tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
     try:
-        with _locks.open_new(tmp, 'w') as f:
+        with _locks.open_new(tmp, 'w', instead_of=path) as f:
             f.write(content)
         _cfg._replace_or_copy(tmp, path)
     finally:
@@ -7121,7 +7121,7 @@ def _write_groups_config(data, server=''):
         _y = _cfg.state_yaml()
         tmp = f"{GROUPS_CONFIG_FILE}.tmp.{os.getpid()}.{threading.get_ident()}"
         try:
-            with _locks.open_new(tmp, 'w') as f:
+            with _locks.open_new(tmp, 'w', instead_of=GROUPS_CONFIG_FILE) as f:
                 _y.dump(doc, f)
             _cfg._replace_or_copy(tmp, GROUPS_CONFIG_FILE)
         finally:
@@ -7528,7 +7528,7 @@ def _shared_change_prompt(changes):
 def _atomic_write(path, text):
     tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
     try:
-        with _locks.open_new(tmp, 'w') as f:
+        with _locks.open_new(tmp, 'w', instead_of=path) as f:
             f.write(text)
             f.flush()
             os.fsync(f.fileno())

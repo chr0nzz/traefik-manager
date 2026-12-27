@@ -146,3 +146,54 @@ func TestABackupOfEverythingKeepsModesAndEarlierBackups(t *testing.T) {
 		}
 	}
 }
+
+func TestAWriteGivesTheFileAwayLast(t *testing.T) {
+	_, path := modeApp(t, 0o640)
+	var tmp string
+	written, gave := tempWritten, giveTo
+	t.Cleanup(func() { tempWritten, giveTo = written, gave })
+	tempWritten = func(name string) {
+		tmp = name
+		if got := modeOf(t, name); got != 0o600 {
+			t.Errorf("others could read the temporary file: %o", got)
+		}
+	}
+	calls := 0
+	giveTo = func(f *os.File, uid, gid int) error {
+		calls++
+		st, err := f.Stat()
+		if err != nil || st.Mode().Perm() != 0o640 || f.Name() != tmp || uid != os.Getuid() {
+			t.Errorf("given away too early: %v %v, owner %d", st.Mode(), err, uid)
+		}
+		if now, _ := os.ReadFile(path); string(now) != "http: {}\n" {
+			t.Errorf("replaced before the owner was set: %q", now)
+		}
+		return nil
+	}
+	if err := atomicWrite(path, []byte("tcp: {}")); err != nil || calls != 1 {
+		t.Errorf("got %v after %d calls", err, calls)
+	}
+	if now, _ := os.ReadFile(path); string(now) != "tcp: {}" || modeOf(t, path) != 0o640 {
+		t.Errorf("content is %q", now)
+	}
+}
+
+func TestAFileThatCannotBeGivenAwayKeepsItsOwner(t *testing.T) {
+	was := giveTo
+	t.Cleanup(func() { giveTo = was })
+	giveTo = func(*os.File, int, int) error { return syscall.EPERM }
+	for mode, same := range map[os.FileMode]bool{0o600: true, 0o644: false} {
+		_, path := modeApp(t, mode)
+		before, err := os.Stat(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := atomicWrite(path, []byte("tcp: {}")); err != nil {
+			t.Fatal(err)
+		}
+		after, err := os.Stat(path)
+		if err != nil || os.SameFile(before, after) != same || after.Mode().Perm() != mode {
+			t.Errorf("%o: same file %v, mode %v, %v", mode, os.SameFile(before, after), after.Mode(), err)
+		}
+	}
+}

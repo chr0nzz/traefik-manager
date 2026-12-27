@@ -224,12 +224,12 @@ def _keep_stat_of(path, target):
             was = os.stat(path)
         except FileNotFoundError:
             return
-        _keep_owner(was, target)
         os.fchmod(target, stat.S_IMODE(was.st_mode))
+        _keep_owner(was, target)
         return
     try:
-        _keep_owner(os.fstat(source), target)
         keep_stat(source, target)
+        _keep_owner(os.fstat(source), target)
     finally:
         os.close(source)
 
@@ -732,7 +732,7 @@ def save_config(data, path=None):
 def write_config_text(content, path):
     tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
     try:
-        with locks.open_new(tmp, 'w') as f:
+        with locks.open_new(tmp, 'w', instead_of=path) as f:
             f.write(content)
             f.flush()
             os.fsync(f.fileno())

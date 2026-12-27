@@ -402,11 +402,11 @@ func atomicWriteAs(path string, data []byte, mode os.FileMode) error {
 		return err
 	}
 	tempWritten(tmp)
-	if !keepOwner(f, st) && mode&0o004 == 0 {
-		return overwrite(path, data)
-	}
 	if err := errors.Join(f.Chmod(mode), f.Sync()); err != nil {
 		return err
+	}
+	if !keepOwner(f, st) && mode&0o004 == 0 {
+		return overwrite(path, data)
 	}
 	if !stillAt(tmp, f) {
 		return fmt.Errorf("%s was replaced during the write", filepath.Base(tmp))
@@ -429,6 +429,8 @@ func stillAt(path string, f *os.File) bool {
 	return err == nil && os.SameFile(named, open)
 }
 
+var giveTo = (*os.File).Chown
+
 func keepOwner(f *os.File, was os.FileInfo) bool {
 	if was == nil {
 		return true
@@ -437,7 +439,7 @@ func keepOwner(f *os.File, was os.FileInfo) bool {
 	if !ok {
 		return true
 	}
-	return f.Chown(int(old.Uid), int(old.Gid)) == nil
+	return giveTo(f, int(old.Uid), int(old.Gid)) == nil
 }
 
 func overwrite(path string, data []byte) error {

@@ -100,7 +100,7 @@ def _write_state():
     tmp  = f"{path}.tmp.{os.getpid()}"
     _remember_state(_state)
     try:
-        with locks.open_new(tmp, 'w') as f:
+        with locks.open_new(tmp, 'w', instead_of=path) as f:
             json.dump(_state, f)
         cfg_mod._replace_or_copy(tmp, path)
         _persist_ok = True

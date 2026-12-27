@@ -180,7 +180,7 @@ def _write_file(entries, next_id=None):
     _write_counter(next_id)
     tmp  = f"{path}.tmp.{os.getpid()}"
     try:
-        with locks.open_new(tmp, 'w') as f:
+        with locks.open_new(tmp, 'w', instead_of=path) as f:
             state_yaml().dump(list(entries), f)
         _replace_or_copy(tmp, path)
     finally:
