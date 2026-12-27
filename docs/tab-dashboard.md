@@ -116,11 +116,11 @@ Override the URL the card opens, for cards where the route's URL is not the righ
 
 ## Layout
 
-In **Dashboard settings**, the sliders button in the filter bar.
+In **Dashboard settings**, the sliders button in the filter bar. For colours, spacing and tabs see [Customize](customize.md).
 
 | Option | |
 |---|---|
-| Columns | Automatic, or 1 to 4. A phone always has one |
+| Columns | Automatic, or 1 to 4. Fewer when there is no room, a phone always has one |
 | Shown on a row | Domain, service, provider, entry points, middlewares, status text. A problem is always shown |
 | Order of the sections | Drag, or use the arrows. Saved per server. A new section appears at its usual place |
 

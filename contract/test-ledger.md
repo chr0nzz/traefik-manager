@@ -281,6 +281,7 @@ How it was closed: a full run of the 5,245 tests noted for each one whether v1's
 | pytest file | Go tests | Status |
 |---|---|---|
 | `test_tls_options_keep_fields.py` | `internal/routesapi` `TestTLSOptionViewsMatchV1` (`*-edit-*`), `TestTLSProfileKeepsWhatTheFormDoesNotShow` | Go |
+| `test_dashboard_saves.py` | Node driver `scripts/test_dashboard_saves.mjs`, new in v2 | Kept |
 | `test_tls_profile_list.py` | Node driver `scripts/test_tls_profile_list.mjs`, new in v2; server side `internal/routesapi` `TestTLSProfilesInNewFilesAreListed` | Kept |
 | `test_tls_default_confirm.py` | Node driver `scripts/test_tls_default_confirm.mjs`, new in v2; server side `internal/routesapi` `TestRemovingTheDefaultProfileNamesItsRoutes` | Kept |
 | `test_tls_options_validation.py` | `internal/tlsnames` vectors; `internal/routesapi` `TestTLSOptionViewsMatchV1` (`b-*`) | Go |
@@ -564,6 +565,7 @@ Two tests read v1's code and have no place any more: every writer has the lock d
 | `test_dashboard_file_unreadable.py` | Go | - |
 | `test_dashboard_model.py` | Stays | All |
 | `test_dashboard_ping_hybrid.py` | Stays | All |
+| `test_dashboard_saves.py` | Stays | All |
 | `test_dashboard_status_dot.py` | Stays | All |
 | `test_decision_origin_parity.py` | Stays | All |
 | `test_delete_transport_cleanup.py` | Go | - |

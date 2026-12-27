@@ -21,7 +21,8 @@ document.addEventListener('click', e => {
 
 document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-        if (customizeOpen() && !_isTyping()) { toggleCustomize(false); return; }
+        if (document.getElementById('customConfirmOverlay')?.getClientRects().length) return;
+        if (customizeOpen() && (!_isTyping() || document.activeElement.closest('#customizePanel'))) { toggleCustomize(false); return; }
         if (_closeTopModal()) return;
         closeRouteDetail();
         closeMwDetail();
@@ -43,7 +44,7 @@ document.addEventListener('keydown', e => {
             case 'R': e.preventDefault(); switchTab('services'); break;
             case 'W': if (_tabVisible('middlewares')) { e.preventDefault(); switchTab('middlewares'); } break;
             case 'S': if (_tabVisible('live')) { e.preventDefault(); switchTab('live'); } break;
-            case 'L': e.preventDefault(); switchTab('logs'); break;
+            case 'L': if (_tabVisible('logs')) { e.preventDefault(); switchTab('logs'); } break;
             case 'X': e.preventDefault(); openStaticYamlPopoutFromShortcut(); break;
             case 'P': e.preventDefault(); openSettingsModal(); break;
             case 'D': {
@@ -168,4 +169,7 @@ _initDetailPanelSizers();
     document.documentElement.style.setProperty('--tm-nav-h', h + 'px');
 })();
 
+window.addEventListener('pagehide', () => _tmFlushPrefs(true));
+window.addEventListener('pageshow', _tmPageBack);
+Object.entries(TMLook.waiting()).forEach(([key, value]) => tmSetPref(key, value));
 document.addEventListener('tm-look', () => { _syncMonacoTheme(); drawCustomize(); });

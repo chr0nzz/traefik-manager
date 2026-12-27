@@ -25,6 +25,7 @@ window.TMLook = (() => {
     const STATUS = { dark: { green: '#56d364', yellow: '#e3b341', red: '#ff9992' }, light: { green: '#116329', yellow: '#6b4700', red: '#a40e26' } };
     const HEX = /^#[0-9a-f]{6}$/;
     const CACHE = 'tm-look';
+    const WAITING = 'tm-prefs-waiting';
 
     const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
     const mix = (a, b, part) => '#' + rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * part).toString(16).padStart(2, '0')).join('');
@@ -97,10 +98,27 @@ window.TMLook = (() => {
         return now;
     }
 
+    function waiting(prefs) {
+        let kept = {};
+        try {
+            const stored = JSON.parse(sessionStorage.getItem(WAITING));
+            if (stored && Date.now() - stored.at < 120000 && stored.prefs && typeof stored.prefs === 'object') kept = stored.prefs;
+        } catch (e) {}
+        if (prefs) Object.assign(prefs, kept);
+        return kept;
+    }
+
+    function wait(prefs) {
+        try {
+            if (Object.keys(prefs).length) sessionStorage.setItem(WAITING, JSON.stringify({ at: Date.now(), prefs }));
+            else sessionStorage.removeItem(WAITING);
+        } catch (e) {}
+    }
+
     function cached() {
         try { return JSON.parse(localStorage.getItem(CACHE)) || {}; } catch (e) { return {}; }
     }
 
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (current.mode === 'system') apply(current); });
-    return { PRESETS, DEFAULT, MODES, apply, cached, compute, ratio, worst, get choice() { return { ...current }; } };
+    return { PRESETS, DEFAULT, MODES, apply, cached, waiting, wait, compute, ratio, worst, get choice() { return { ...current }; } };
 })();

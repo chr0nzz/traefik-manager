@@ -1352,9 +1352,10 @@ async function _ensureRouteIconConfig() {
     window._routeIconCfgLoaded = true;
     if (typeof _rmDataLoaded !== 'undefined' && _rmDataLoaded) return;
     try {
-        const r = await fetch('/api/dashboard/config');
+        const keepConfig = rmConfigReader(), srv = _rmServerId();
+        const r = await fetch('/api/dashboard/config' + (srv ? '?server=' + encodeURIComponent(srv) : ''));
         const c = await r.json();
-        if (c && typeof c === 'object' && typeof _rmConfig !== 'undefined') _rmConfig = c;
+        if (c && typeof c === 'object') keepConfig(c);
     } catch (_) {}
 }
 
