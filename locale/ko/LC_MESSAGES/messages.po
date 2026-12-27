@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 21:19-0500\n"
+"POT-Creation-Date: 2026-12-26 22:40-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -3107,7 +3107,10 @@ msgid ""
 "Colours, spacing, tabs and dashboard options go back to the defaults in "
 "every browser, the order of the sections only on this server. Optional tabs, "
 "groups and hidden apps stay as they are."
-msgstr "색상, 간격, 탭, 대시보드 옵션은 모든 브라우저에서 기본값으로 돌아가고, 섹션 순서는 이 서버에서만 초기화됩니다. 선택 탭, 그룹, 숨긴 앱은 그대로 유지됩니다."
+msgstr ""
+"색상, 간격, 탭, 대시보드 옵션은 모든 브라우저에서 기본값으로 돌아가고, 섹션 "
+"순서는 이 서버에서만 초기화됩니다. 선택 탭, 그룹, 숨긴 앱은 그대로 유지됩니"
+"다."
 
 msgid "Columns"
 msgstr "열"
@@ -3566,7 +3569,9 @@ msgstr "국가 조회가 켜져 있으므로 아래 지리 정보 패널이 실�
 msgid ""
 "Counts in every browser. Change it later with the palette button in the top "
 "bar."
-msgstr "모든 브라우저에 적용됩니다. 나중에 상단 바의 팔레트 버튼으로 변경할 수 있습니다."
+msgstr ""
+"모든 브라우저에 적용됩니다. 나중에 상단 바의 팔레트 버튼으로 변경할 수 있습니"
+"다."
 
 #. Used in the browser
 msgctxt "button"
@@ -19024,7 +19029,9 @@ msgid ""
 msgid_plural ""
 "{n} middlewares are used by your routes. Hiding the tab does not change or "
 "stop them."
-msgstr[0] "라우트에서 미들웨어 {n}개를 사용 중입니다. 탭을 숨겨도 변경되거나 중지되지 않습니다."
+msgstr[0] ""
+"라우트에서 미들웨어 {n}개를 사용 중입니다. 탭을 숨겨도 변경되거나 중지되지 않"
+"습니다."
 
 #. Used in the browser
 #, python-brace-format
@@ -19307,7 +19314,9 @@ msgid ""
 msgid_plural ""
 "{n} services are used by your routes. Hiding the tab does not change or stop "
 "them."
-msgstr[0] "라우트에서 서비스 {n}개를 사용 중입니다. 탭을 숨겨도 변경되거나 중지되지 않습니다."
+msgstr[0] ""
+"라우트에서 서비스 {n}개를 사용 중입니다. 탭을 숨겨도 변경되거나 중지되지 않습"
+"니다."
 
 #. Used in the browser
 #, python-brace-format
