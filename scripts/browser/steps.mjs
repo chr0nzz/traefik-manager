@@ -182,11 +182,18 @@ export async function* steps(page, agent) {
         document.getElementById('navFold').click();
         document.getElementById('navFold').click();`);
     yield await step('customize, reset', `const wait = ms => new Promise(r => setTimeout(r, ms));
-        switchTab('dashboard'); await window.rmEnsureData(); await window.dashResetOrder();
         const pods = () => [...document.querySelectorAll('#dashPodsGrid .dsk-pod')].map(p => p.dataset.pod).join('|');
+        const sent = {}, real = window.fetch, kept = ['/api/settings/ui', '/api/settings/theme', '/api/dashboard/config'];
+        window.fetch = (url, o) => {
+            const path = String(url).split('?')[0];
+            if (o?.method !== 'POST' && path === '/api/dashboard/config' && sent[path]) return Promise.resolve(new Response(JSON.stringify(sent[path])));
+            if (o?.method !== 'POST' || !kept.includes(path)) return real(url, o);
+            const body = JSON.parse(o.body);
+            sent[path] = path === '/api/settings/ui' ? { ...sent[path], ...body.ui_prefs } : body;
+            return Promise.resolve(new Response('{}', { headers: { 'Content-Type': 'application/json' } }));
+        };
+        switchTab('dashboard'); await window.rmEnsureData(true, { services: true }); await window.dashResetOrder();
         const names = pods().split('|'), wanted = JSON.stringify(CUSTOMIZE_KEYS.map(k => TM_PREF_DEFAULTS[k]));
-        const sent = {}, real = window.fetch;
-        const watch = (url, o) => { if (o?.method === 'POST') { const path = String(url).split('?')[0], body = JSON.parse(o.body); sent[path] = path === '/api/settings/ui' ? { ...sent[path], ...body.ui_prefs } : body; } return real(url, o); };
         setTheme('light'); setLook('themePreset', 'clay'); setLook('accentColor', '#e0699f'); setLook('contrast', 'high'); setDensity('compact');
         navPin('certs'); navMove('certs', 1); navSave('navHidden', ['live']); navSave('navFoldProviders', true); navSave('startTab', 'certs');
         setDashPodDensity('icons'); dashSetColumns('2'); tmSetPref('dashFields', ['service']); await dashMoveSection(names[0], names[1]); await wait(900);
@@ -194,7 +201,7 @@ export async function* steps(page, agent) {
         if (changed === names.join('|')) console.error('the sections did not move before the reset');
         document.getElementById('lookReset').click(); await wait(200); document.getElementById('customConfirmCancel').click(); await wait(600);
         if (tmPref('themePreset') !== 'clay' || pods() !== changed) console.error('a cancelled reset changes something');
-        window.fetch = watch; document.getElementById('lookReset').click(); await wait(200); document.getElementById('customConfirmOk').click(); await wait(1500); window.fetch = real;
+        document.getElementById('lookReset').click(); await wait(200); document.getElementById('customConfirmOk').click(); await wait(1500); window.fetch = real;
         if (JSON.stringify(CUSTOMIZE_KEYS.map(k => tmPref(k))) !== wanted) console.error('the reset leaves options in the page');
         const saved = JSON.stringify(CUSTOMIZE_KEYS.map(k => sent['/api/settings/ui']?.[k]));
         if (saved !== wanted || sent['/api/settings/theme']?.default_theme !== 'dark') console.error('the reset is not saved: ' + saved);
