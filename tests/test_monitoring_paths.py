@@ -132,6 +132,19 @@ def test_etc_only_holds_log_files_by_name():
         assert settings_mod.saved_path_problem('log', path) == '', path
 
 
+@pytest.mark.parametrize('content', [
+    'admin:$apr1$abc$def\n', 'admin:$2y$05$abcdefghijklmnopqrstuv\n', 'admin:$2b$12$abc', 'admin:{SHA}2jmj7l5rSw0yVb/vlWAYkK/YBwk=\r\n',
+    '# users\n\nfirst last:$apr1$abc$def\n', '\ufeffadmin:$apr1$abc$def\n', 'admin:$5$salt$hash\n', 'admin:$6$salt$hash\n',
+    'admin:realm:0123456789abcdef0123456789abcdef\n', 'users:\n  - "admin:$apr1$abc$def"\n',
+])
+def test_a_list_of_users_is_not_a_log(client, make, content):
+    path = make('data/users', content)
+    assert post_json(client, '/api/settings', _body(access_log_path=path)).status_code == 400
+    settings_mod.update_settings(access_log_path=path)
+    shown = _shown(client)
+    assert shown['lines'] == [] and shown['error'].startswith('Access log path refused: ')
+
+
 def test_the_backup_folder_is_not_a_log():
     for path in (env.BACKUP_DIR, os.path.join(env.BACKUP_DIR, 'acme.json.bak'), os.path.join(env.BACKUP_DIR, 'a.log')):
         assert settings_mod.saved_path_problem('log', path), path
@@ -139,6 +152,9 @@ def test_the_backup_folder_is_not_a_log():
 
 @pytest.mark.parametrize('content', [
     LOG * 3, '', '{"ClientAddr":"10.0.0.1:1","RequestPath":"/"}\n' * 3, '{"ClientAddr":"10.0.0.1:1"}',
+    LOG.replace('GET /', 'GET /a:$apr1$x$y') * 2, LOG.replace('"-"', '"u:{SHA}x="') * 2, '{"RequestPath":"/a:$2y$05$x"}\n' * 2,
+    '2001:db8::1 - admin [10/Oct/2026:13:55:36 +0000] "GET /a:$apr1$ HTTP/2.0" 200 5 "-" "-" 1 "web@file" "http://10.0.0.1" 12ms\n' * 2,
+    'time="2026-10-10T13:55:36Z" level=info msg="a:$apr1$x"\n' * 2, 'a:b:0123456789abcdef0123456789abcdef end\n' * 2,
     LOG.replace('"-"', '"-----BEGIN PRIVATE KEY-----"') * 2, '{"RequestPath":"/{\\"Account\\":1}","Certificates":"x"}\n' * 2,
 ])
 @pytest.mark.parametrize('name', ['logs/access.log', 'logs/access.json', 'data/traefik'])

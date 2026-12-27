@@ -10,6 +10,9 @@ _FILE_KEYS = frozenset({'certfile', 'keyfile', 'cafiles', 'rootcas', 'cert', 'ke
 _HEAD_BYTES = 64 * 1024
 _STORE_BYTES = 64 * 1024 * 1024
 _PEM_LINE = re.compile(rb'^-----BEGIN [A-Z0-9 ]+-----', re.MULTILINE)
+_USER_LINE = re.compile(
+    rb'^[^:"=\r\n]*(?:"[^:"=\r\n]*)?:(?:\$(?:apr1|1|2[abxy]?|5|6)\$|\{S?SHA\})'
+    rb'|^[^:"=\r\n]+:[^:\r\n]*:[0-9a-fA-F]{32}[ \t]*\r?$', re.MULTILINE)
 _named_cache = {}
 _database_cache = {}
 
@@ -77,7 +80,7 @@ def _holds_keys(real) -> bool:
     try:
         with open(real, 'rb') as f:
             head = f.read(_HEAD_BYTES)
-            if _PEM_LINE.search(head):
+            if _PEM_LINE.search(head) or _USER_LINE.search(head):
                 return True
             if not head.lstrip().startswith(b'{'):
                 return False
