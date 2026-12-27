@@ -1,29 +1,62 @@
 import os
+import threading
+import time
 
 from cryptography.fernet import Fernet, InvalidToken
 
-from core import env
+from core import env, locks
 from core.env import logger
+
+
+def _private(path, flags):
+    return os.open(path, flags, 0o600)
+
+
+def _stored_key() -> str:
+    for _ in range(20):
+        with open(env.OTP_KEY_PATH) as f:
+            key = f.read().strip()
+        if key:
+            break
+        time.sleep(0.05)
+    return key
+
+
+def _create_key() -> str:
+    key = Fernet.generate_key().decode()
+    os.makedirs(os.path.dirname(env.OTP_KEY_PATH), exist_ok=True)
+    tmp = f'{env.OTP_KEY_PATH}.tmp.{os.getpid()}.{threading.get_ident()}'
+    try:
+        with locks.open_new(tmp, opener=_private) as f:
+            f.write(key)
+            f.flush()
+            os.fsync(f.fileno())
+        try:
+            os.link(tmp, env.OTP_KEY_PATH)
+        except FileExistsError:
+            raise
+        except OSError:
+            with open(env.OTP_KEY_PATH, 'x', opener=_private) as f:
+                f.write(key)
+    except FileExistsError:
+        return _stored_key()
+    finally:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+    logger.warning(
+        "Generated a new secret encryption key at %s. Any secret stored with an earlier "
+        "key - the two-factor secret, the OIDC client secret, the git backup token - "
+        "can no longer be read and has to be entered again.", env.OTP_KEY_PATH)
+    return key
 
 
 def get_otp_fernet() -> Fernet:
     key = os.environ.get('OTP_ENCRYPTION_KEY', '').strip()
     if not key:
-        if os.path.exists(env.OTP_KEY_PATH):
-            with open(env.OTP_KEY_PATH) as f:
-                key = f.read().strip()
-        else:
-            key = Fernet.generate_key().decode()
-            os.makedirs(os.path.dirname(env.OTP_KEY_PATH), exist_ok=True)
-            fd = os.open(env.OTP_KEY_PATH, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-            with os.fdopen(fd, 'w') as f:
-                f.write(key)
-            logger.warning(
-                "Generated a new secret encryption key at %s. Any secret stored with an earlier "
-                "key - the two-factor secret, the OIDC client secret, the git backup token - "
-                "can no longer be read and has to be entered again.", env.OTP_KEY_PATH)
+        key = _stored_key() if os.path.exists(env.OTP_KEY_PATH) else _create_key()
     return Fernet(key.encode() if isinstance(key, str) else key)
-
 
 def encrypt_secret(secret: str) -> str:
     if not secret:
