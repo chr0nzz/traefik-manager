@@ -71,16 +71,19 @@ func (e Env) get(k string) string {
 	return v
 }
 
+func SettingsPath(lookup func(string) (string, bool)) string {
+	if p, _ := lookup("SETTINGS_PATH"); p != "" {
+		return p
+	}
+	return settings.DefaultPath()
+}
+
 func (e Env) pathEnv() settings.PathEnv {
 	backup, ok := e.Lookup("BACKUP_DIR")
 	if !ok {
 		backup = "/app/backups"
 	}
-	sp, ok := e.Lookup("SETTINGS_PATH")
-	if !ok {
-		sp = settings.DefaultPath()
-	}
-	return settings.PathEnv{SettingsPath: sp, BackupDir: backup, AppDir: e.AppDir, Getenv: e.get}
+	return settings.PathEnv{SettingsPath: SettingsPath(e.Lookup), BackupDir: backup, AppDir: e.AppDir, Getenv: e.get}
 }
 
 func Current(e Env) (List, bool) {
