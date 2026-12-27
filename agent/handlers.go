@@ -383,6 +383,14 @@ func readBackup(path string) ([]byte, error) {
 }
 
 func atomicWrite(path string, data []byte) error {
+	return atomicWriteAs(path, data, 0o644)
+}
+
+func atomicWriteAs(path string, data []byte, mode os.FileMode) error {
+	st, err := os.Stat(path)
+	if err == nil {
+		mode = st.Mode().Perm()
+	}
 	f, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".tmp-*")
 	if err != nil {
 		return err
@@ -392,8 +400,12 @@ func atomicWrite(path string, data []byte) error {
 	if cerr := f.Close(); werr == nil {
 		werr = cerr
 	}
+	if werr == nil && !keepOwner(tmp, st) && mode&0o004 == 0 {
+		os.Remove(tmp)
+		return overwrite(path, data)
+	}
 	if werr == nil {
-		werr = os.Chmod(tmp, 0o644)
+		werr = os.Chmod(tmp, mode)
 	}
 	if werr != nil {
 		os.Remove(tmp)
@@ -407,6 +419,17 @@ func atomicWrite(path string, data []byte) error {
 		return err
 	}
 	return nil
+}
+
+func keepOwner(tmp string, was os.FileInfo) bool {
+	if was == nil {
+		return true
+	}
+	old, ok := was.Sys().(*syscall.Stat_t)
+	if !ok {
+		return true
+	}
+	return os.Chown(tmp, int(old.Uid), int(old.Gid)) == nil
 }
 
 func overwrite(path string, data []byte) error {
@@ -1222,6 +1245,8 @@ func (a *App) crowdsecProxy(w http.ResponseWriter, r *http.Request, method, csPa
 	io.Copy(w, resp.Body)
 }
 
+const backupAttempts = 4
+
 func (a *App) backupDir() string {
 	return filepath.Join(a.cfg.BackupDir, "backups")
 }
@@ -1240,12 +1265,8 @@ func safeBaseName(name string) (string, bool) {
 }
 
 func (a *App) createFileBak(targetPath, name string) error {
-	data, err := os.ReadFile(targetPath)
-	if os.IsNotExist(err) {
+	if _, err := os.Stat(targetPath); os.IsNotExist(err) {
 		return nil
-	}
-	if err != nil {
-		return err
 	}
 	base := name
 	if base == "" {
@@ -1254,20 +1275,49 @@ func (a *App) createFileBak(targetPath, name string) error {
 	if _, ok := safeBaseName(base); !ok {
 		return fmt.Errorf("unsafe backup name %q", base)
 	}
+	_, err := a.copyToBackup(targetPath, base)
+	return err
+}
+
+func (a *App) copyToBackup(source, base string) (string, error) {
+	data, err := os.ReadFile(source)
+	if err != nil {
+		return "", err
+	}
+	st, err := os.Stat(source)
+	if err != nil {
+		return "", err
+	}
 	dir := a.backupDir()
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return err
+		return "", err
 	}
-	ts := time.Now().UTC().Format("20060102_150405")
-	dest := filepath.Join(dir, base+"."+ts+".bak")
-	if rel, err := filepath.Rel(dir, dest); err != nil || strings.ContainsRune(rel, filepath.Separator) {
-		return fmt.Errorf("unsafe backup name %q", base)
+	for attempt := 0; attempt < backupAttempts; attempt++ {
+		name := base + "." + time.Now().UTC().Format("20060102_150405") + ".bak"
+		dest := filepath.Join(dir, name)
+		if rel, err := filepath.Rel(dir, dest); err != nil || strings.ContainsRune(rel, filepath.Separator) {
+			return "", fmt.Errorf("unsafe backup name %q", base)
+		}
+		f, err := os.OpenFile(dest, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+		if os.IsExist(err) {
+			time.Sleep(time.Until(time.Now().Truncate(time.Second).Add(time.Second + 10*time.Millisecond)))
+			continue
+		}
+		if err != nil {
+			return "", err
+		}
+		_, err = f.Write(data)
+		if err = errors.Join(err, f.Close()); err == nil {
+			err = os.Chmod(dest, st.Mode().Perm())
+		}
+		if err != nil {
+			os.Remove(dest)
+			return "", err
+		}
+		a.pruneBackups(base)
+		return name, nil
 	}
-	if err := os.WriteFile(dest, data, 0o644); err != nil {
-		return err
-	}
-	a.pruneBackups(base)
-	return nil
+	return "", fmt.Errorf("could not create a unique backup of %s", base)
 }
 
 func (a *App) pruneBackups(base string) {
@@ -1357,21 +1407,13 @@ func (a *App) backupCreateHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) createBackup() ([]string, error) {
-	dir := a.backupDir()
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(a.backupDir(), 0o755); err != nil {
 		return nil, err
 	}
-	ts := time.Now().UTC().Format("20060102_150405")
 	var names []string
 	bakFile := func(src, base string) {
-		data, err := os.ReadFile(src)
-		if err != nil {
-			return
-		}
-		name := base + "." + ts + ".bak"
-		if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err == nil {
+		if name, err := a.copyToBackup(src, base); err == nil {
 			names = append(names, name)
-			a.pruneBackups(base)
 		}
 	}
 	cfgPath := a.cfg.ConfigPath
@@ -1449,7 +1491,11 @@ func (a *App) restoreHandler(w http.ResponseWriter, r *http.Request) {
 		jsonErrorCode(w, "backup_failed_nothing_restored", map[string]any{"detail": err.Error()}, "backup failed, nothing was restored: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
-	if err := atomicWrite(dest, data); err != nil {
+	mode := os.FileMode(0o644)
+	if st, err := os.Stat(bakPath); err == nil {
+		mode = st.Mode().Perm()
+	}
+	if err := atomicWriteAs(dest, data, mode); err != nil {
 		jsonErrorCode(w, "restore_failed", map[string]any{"detail": err.Error()}, "restore failed: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
