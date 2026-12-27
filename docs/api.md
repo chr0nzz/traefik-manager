@@ -741,6 +741,8 @@ Pass `?server=<agent-id>`, or a `server` key in the body, to write an agent's co
 
 `icon_type` is `auto`, `slug`, or `url`. `url` overrides the URL the dashboard card opens and must start with `http://` or `https://` - anything else is dropped on save. `link_disabled: true` makes the card non-clickable.
 
+`group_order` is a list of section names in their order. Without the key the saved order stays, an empty list removes it.
+
 ---
 
 ### `GET /api/dashboard/icon/{slug}`
@@ -910,6 +912,8 @@ Update one or more preferences. Keys not sent keep their current value. A bare o
 | `navHidden` | list, `middlewares` and `live` only. The other tabs are switched with `visible_tabs` |
 | `navFoldProviders` | boolean |
 | `startTab` | a tab name, or empty: Dashboard when it is on, else Routes |
+| `dashColumns` | `auto`, `1`, `2`, `3` or `4` |
+| `dashFields` | list of `domain`, `service`, `provider`, `entrypoints`, `middlewares`, `status` |
 | `staticOpenSections`, `settingsOpenSections` | string arrays of accordion section names |
 
 Anything else is dropped rather than stored. Returns `400` if `ui_prefs` is not an object.

@@ -38,6 +38,7 @@ window.rmOpenGroupsModal = function() {
     _rmEditingGroupIdx = -1;
     rmRenderGroupsList();
     rmRenderHiddenList();
+    window.dashDrawOptions();
     document.getElementById('rmGroupsModal').classList.add('open');
     document.getElementById('rmGroupsBackdrop').classList.add('open');
     if (!setDetailDockOpen(true)) document.body.style.overflow = 'hidden';
@@ -108,6 +109,7 @@ window.rmSaveGroupRename = async function(i) {
             if (ov.group === oldName) ov.group = newName;
         });
     }
+    if (_rmConfig.group_order) _rmConfig.group_order = _rmConfig.group_order.map(n => n === oldName ? newName : n);
     _rmEditingGroupIdx = -1;
     await rmSaveConfig();
     rmRenderGroupsList();
@@ -628,7 +630,9 @@ function _dskPlate(r, name, s) {
 function dashBuildRouteRow(r, s) {
     const name  = s.ov.display_name || r.name;
     const proto = (r.protocol || 'http').toUpperCase();
-    const host  = _dskHostText(s, r);
+    const fields = tmPref('dashFields');
+    const host  = fields.includes('domain') ? _dskHostText(s, r) : '';
+    const note  = fields.includes('status') || s.health === 'down' || s.health === 'warn' ? s.note : '';
     const row   = document.createElement('div');
 
     row.className = 'dsk-row';
@@ -636,7 +640,15 @@ function dashBuildRouteRow(r, s) {
     if (s.health === 'down' || s.health === 'warn') row.tabIndex = -1;
     row.title = _dskRowTitle(r, s, name);
 
-    row.innerHTML = `${_dskPlate(r, name, s)}<span class="dsk-id">${proto !== 'HTTP' ? '<span class="d-proto">' + _esc(proto) + '</span>' : ''}${s.url ? '<a class="dsk-name" href="' + _esc(tmWebUrl(s.url)) + '" target="_blank" rel="noopener noreferrer">' + _esc(name) + '</a>' : '<span class="dsk-name">' + _esc(name) + '</span>'}${host ? '<span class="dsk-host">' + _esc(host) + '</span>' : ''}</span>${s.note ? '<span class="dsk-note"><i class="' + s.noteIc + ' ' + s.noteCls + '"></i><span class="dsk-note-t">' + s.note + '</span></span>' : ''}<span class="dsk-rail"><button type="button" class="dsk-btn" data-dsk="${_esc(_dskSpec({ act: 'info', id: r.id }))}" title="${th('Route details')}" aria-label="${th('Details for {name}', { name })}"><i class="ph-bold ph-info"></i></button><button type="button" class="dsk-btn" data-dsk="${_esc(_dskSpec({ act: 'edit', id: r.id }))}" title="${th('Card settings')}" aria-label="${th('Card settings for {name}', { name })}"><i class="ph-bold ph-pencil-simple"></i></button></span>`;
+    row.innerHTML = `${_dskPlate(r, name, s)}<span class="dsk-id">${proto !== 'HTTP' ? '<span class="d-proto">' + _esc(proto) + '</span>' : ''}${s.url ? '<a class="dsk-name" href="' + _esc(tmWebUrl(s.url)) + '" target="_blank" rel="noopener noreferrer">' + _esc(name) + '</a>' : '<span class="dsk-name">' + _esc(name) + '</span>'}${host ? '<span class="dsk-host">' + _esc(host) + '</span>' : ''}</span>${note ? '<span class="dsk-note"><i class="' + s.noteIc + ' ' + s.noteCls + '"></i><span class="dsk-note-t">' + s.note + '</span></span>' : ''}<span class="dsk-rail"><button type="button" class="dsk-btn" data-dsk="${_esc(_dskSpec({ act: 'info', id: r.id }))}" title="${th('Route details')}" aria-label="${th('Details for {name}', { name })}"><i class="ph-bold ph-info"></i></button><button type="button" class="dsk-btn" data-dsk="${_esc(_dskSpec({ act: 'edit', id: r.id }))}" title="${th('Card settings')}" aria-label="${th('Card settings for {name}', { name })}"><i class="ph-bold ph-pencil-simple"></i></button></span>`;
+    const meta = _dskMeta(r);
+    if (meta) {
+        const more = document.createElement('span');
+        more.className = 'dsk-meta';
+        more.textContent = meta;
+        more.title = meta;
+        row.appendChild(more);
+    }
     return row;
 }
 
@@ -760,6 +772,102 @@ function _dskPodRank(name) {
     return 1000 + (ci >= 0 ? ci : 999);
 }
 
+function _dskOrdered(names) {
+    const plain = [...names].sort((a, b) => (_dskPodRank(a) - _dskPodRank(b)) || _dskColl.compare(a, b));
+    return navSorted(plain, _rmConfig.group_order);
+}
+
+function _dskSections() {
+    const all = window.rmGetCustomGroups().map(g => g.name);
+    (_rmAllRoutes || []).forEach(r => all.push(rmGetPod(r).name));
+    return _dskOrdered([...new Set(all)]);
+}
+
+async function dashMoveSection(name, target) {
+    const names = _dskSections();
+    const to = names.indexOf(target);
+    if (to < 0 || name === target || !names.includes(name)) return;
+    names.splice(names.indexOf(name), 1);
+    names.splice(to, 0, name);
+    const was = _rmConfig.group_order;
+    _rmConfig.group_order = names;
+    dashDrawOptions();
+    dashRender();
+    if (!await rmSaveConfig()) {
+        _rmConfig.group_order = was;
+        dashDrawOptions();
+        dashRender();
+    }
+}
+
+function dashSetField(field, on) {
+    const fields = tmPref('dashFields').filter(f => f !== field);
+    tmSetPref('dashFields', on ? [...fields, field] : fields);
+    dashRender();
+}
+
+const DASH_FIELDS = [
+    ['domain', tc('field', 'Domain')], ['service', tc('field', 'Service')], ['provider', tc('field', 'Provider')],
+    ['entrypoints', t('Entry points')], ['middlewares', tc('field', 'Middlewares')], ['status', t('Status text')],
+];
+let _dashDragged = '';
+
+function _dashSectionRow(name, i, names) {
+    const row = document.createElement('div');
+    row.className = 'nav-opt';
+    const grip = document.createElement('i');
+    grip.className = 'ph-bold ph-dots-six-vertical';
+    const text = document.createElement('span');
+    text.textContent = _dskGroupLabel(name);
+    const up = _navButton('ph-bold ph-caret-up', t('Move {tab} up', { tab: text.textContent }), () => dashMoveSection(name, names[i - 1]));
+    const down = _navButton('ph-bold ph-caret-down', t('Move {tab} down', { tab: text.textContent }), () => dashMoveSection(name, names[i + 1]));
+    up.disabled = i === 0;
+    down.disabled = i === names.length - 1;
+    row.append(grip, text, up, down);
+    row.draggable = true;
+    row.ondragstart = e => { _dashDragged = name; row.classList.add('nav-opt-drag'); e.dataTransfer.effectAllowed = 'move'; };
+    row.ondragend = () => { _dashDragged = ''; dashDrawOptions(); };
+    row.ondragover = e => { if (_dashDragged) { e.preventDefault(); row.classList.add('nav-opt-over'); } };
+    row.ondragleave = () => row.classList.remove('nav-opt-over');
+    row.ondrop = e => { e.preventDefault(); if (_dashDragged) dashMoveSection(_dashDragged, name); };
+    return row;
+}
+
+function dashDrawOptions() {
+    const sections = document.getElementById('dashSections');
+    if (!sections) return;
+    sections.replaceChildren(..._dskSections().map(_dashSectionRow));
+    document.getElementById('dashColumns').value = tmPref('dashColumns');
+    const fields = tmPref('dashFields');
+    document.getElementById('dashFields').replaceChildren(...DASH_FIELDS.map(([field, name]) => {
+        const label = document.createElement('label');
+        label.className = 'dash-field';
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = fields.includes(field);
+        box.onchange = () => dashSetField(field, box.checked);
+        label.append(box, name);
+        return label;
+    }));
+}
+
+function _dskMeta(r) {
+    const fields = tmPref('dashFields');
+    const parts = [];
+    if (fields.includes('service') && r.service_name) parts.push(r.service_name);
+    if (fields.includes('provider') && r.provider) parts.push(r.provider);
+    if (fields.includes('entrypoints') && (r.entryPoints || []).length) parts.push(r.entryPoints.join(', '));
+    if (fields.includes('middlewares') && (r.middlewares || []).length) parts.push(r.middlewares.join(', '));
+    return parts.join(' \u00b7 ');
+}
+
+window.dashDrawOptions = dashDrawOptions;
+window.dashMoveSection = dashMoveSection;
+window.dashSetColumns = function(value) {
+    tmSetPref('dashColumns', value);
+    dashRender();
+};
+
 function dashRenderPods(routes) {
     const grid = document.getElementById('dashPodsGrid');
     if (!grid) return;
@@ -784,7 +892,10 @@ function dashRenderPods(routes) {
     const pods = [...podMap.values()];
     pods.forEach(p => p.entries.sort((a, b) =>
         (_dskIdleRank(a) - _dskIdleRank(b)) || _dskColl.compare(_dskLabel(a), _dskLabel(b))));
-    pods.sort((a, b) => (_dskPodRank(a.meta.name) - _dskPodRank(b.meta.name)) || _dskColl.compare(a.meta.name, b.meta.name));
+    const names = _dskOrdered(pods.map(p => p.meta.name));
+    pods.sort((a, b) => names.indexOf(a.meta.name) - names.indexOf(b.meta.name));
+    const columns = tmPref('dashColumns');
+    grid.dataset.columns = ['1', '2', '3', '4'].includes(columns) ? columns : 'auto';
     pods.forEach(p => {
         _dskPods.set(p.meta.name, p);
         grid.appendChild(dashBuildPod(p));

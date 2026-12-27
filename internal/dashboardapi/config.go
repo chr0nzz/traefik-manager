@@ -39,11 +39,15 @@ func (a *API) configGet(c *gate.Call) (gate.Reply, bool) {
 	if err != nil {
 		return a.badFile(c)
 	}
-	return jsonReply(200, map[string]any{
+	out := map[string]any{
 		"custom_groups":   traefikapi.Plain(scope.Groups),
 		"route_overrides": traefikapi.Plain(scope.Overrides),
 		"tm_route_name":   traefikapi.Plain(name),
-	})
+	}
+	if len(scope.Order) > 0 {
+		out["group_order"] = scope.Order
+	}
+	return jsonReply(200, out)
 }
 
 func (a *API) badFile(c *gate.Call) (gate.Reply, bool) {

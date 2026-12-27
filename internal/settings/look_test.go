@@ -53,6 +53,7 @@ func TestNavPrefs(t *testing.T) {
 		{"navPinned", list("services", "dashboard"), "[services dashboard]"}, {"navPinned", list(), "[]"},
 		{"navHidden", list("middlewares", "services", "live", "dashboard"), "[middlewares live]"},
 		{"startTab", "logs", "logs"}, {"startTab", "", ""}, {"startTab", "nope", ""}, {"navFoldProviders", true, "true"},
+		{"dashColumns", int64(3), "3"}, {"dashColumns", "9", ""}, {"dashFields", list("status", "secret", "domain"), "[status domain]"}, {"dashFields", list(), "[]"},
 	} {
 		got, _ := SanitizeUIPrefs(yamlrt.Map{{Key: c.key, Value: c.in}}).Get(c.key)
 		text := ""

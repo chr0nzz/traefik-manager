@@ -145,6 +145,13 @@ export async function* steps(page, agent) {
     yield await step('languages', "toggleShortcutsPanel(); if (!document.getElementById('langPickerBtn')?.offsetParent) toggleNavMore(); toggleLangMenu()");
     yield await step('more menu', "document.body.click(); if (!document.getElementById('navMoreMenu').offsetParent) toggleNavMore()");
     yield await step('menu of the phone', 'document.body.click(); toggleSideNavDrawer()');
+    yield await step('dashboard options', `closeSideNavDrawer(); switchTab('dashboard'); await window.rmEnsureData(); rmOpenGroupsModal();
+        for (const box of document.querySelectorAll('#dashFields input')) box.click();
+        for (const box of document.querySelectorAll('#dashFields input')) box.click();
+        const names = () => [...document.querySelectorAll('#dashPodsGrid .dsk-pod')].map(p => p.dataset.pod).join('|');
+        const was = names(), down = document.querySelector('#dashSections .nav-opt:first-child button:last-child');
+        if (down && !down.disabled) { down.click(); await new Promise(r => setTimeout(r, 300)); if (was.includes('|') && names() === was) console.error('the sections did not move'); document.querySelector('#dashSections .nav-opt:first-child button:last-child').click(); await new Promise(r => setTimeout(r, 300)); }
+        rmCloseGroupsModal();`);
     yield await step('customize', 'closeSideNavDrawer(); document.getElementById("customizeBtn").click()');
     yield await step('customize, every option', `const at = () => getComputedStyle(document.body).backgroundColor, seen = new Set();
         const count = document.querySelectorAll('.look-preset').length;

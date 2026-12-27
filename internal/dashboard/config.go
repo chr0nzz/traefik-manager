@@ -45,6 +45,30 @@ func (e *RefusedError) Reason() string {
 type Scope struct {
 	Groups    []any
 	Overrides yamlrt.Map
+	Order     []any
+}
+
+const (
+	maxOrder     = 500
+	maxGroupName = 200
+)
+
+func groupOrder(data yamlrt.Map) []any {
+	v, sent := data.Get("group_order")
+	list, isList := v.([]any)
+	if !sent || !isList {
+		return nil
+	}
+	out, seen := []any{}, map[string]bool{}
+	for _, item := range list {
+		name, isText := item.(string)
+		if name = settings.PyStrip(name); !isText || name == "" || len(name) > maxGroupName || seen[name] || len(out) == maxOrder {
+			continue
+		}
+		seen[name] = true
+		out = append(out, name)
+	}
+	return out
 }
 
 type State struct{ doc yamlrt.Map }
@@ -141,7 +165,7 @@ func Clean(data yamlrt.Map) (Scope, error) {
 			out = append(out, yamlrt.Item{Key: it.Key, Value: cleanLink(ov)})
 		}
 	}
-	return Scope{Groups: list, Overrides: out}, nil
+	return Scope{Groups: list, Overrides: out, Order: groupOrder(data)}, nil
 }
 
 func pyList(v any) ([]any, bool) {
@@ -209,14 +233,36 @@ func (c Config) Save(server string, scope Scope) error {
 		if err != nil {
 			return err
 		}
-		doc = set(doc, "servers", set(servers, key, entry))
+		old, _ := servers.Get(key)
+		was, _ := old.(yamlrt.Map)
+		doc = set(doc, "servers", set(servers, key, withOrder(entry, was, scope.Order)))
 	} else {
-		doc = set(set(doc, "custom_groups", scope.Groups), "route_overrides", scope.Overrides)
+		doc = withOrder(set(set(doc, "custom_groups", scope.Groups), "route_overrides", scope.Overrides), doc, scope.Order)
 	}
 	if err := c.file().Write(doc); err != nil {
 		return &RefusedError{Path: c.Path, Err: err}
 	}
 	return nil
+}
+
+func withOrder(entry, was yamlrt.Map, order []any) yamlrt.Map {
+	if order == nil {
+		order = groupOrder(was)
+	}
+	if len(order) == 0 {
+		return deleted(entry, "group_order")
+	}
+	return set(entry, "group_order", order)
+}
+
+func deleted(m yamlrt.Map, key string) yamlrt.Map {
+	out := make(yamlrt.Map, 0, len(m))
+	for _, it := range m {
+		if it.Key != key {
+			out = append(out, it)
+		}
+	}
+	return out
 }
 
 func (c Config) loadForWrite() (yamlrt.Map, error) {
