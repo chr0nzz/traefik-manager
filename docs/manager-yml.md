@@ -15,7 +15,8 @@ Since version 2 the settings are JSON, in `manager.json`.
 | New | `manager.json` |
 | Updated from version 1 or from 2.0.0-beta.1 | The first start copies `manager.yml` to `manager.json` and uses that one. `manager.yml` stays as it was |
 | [`SETTINGS_PATH`](env-vars.md#settings-path) is set: Linux services, `tm`, Unraid | The file named there, often still `manager.yml`. It is never moved |
-| `manager.yml` is a link, mounted as a single file, empty or broken, or the folder is read-only | `manager.yml` stays in use |
+| `manager.yml` is mounted as a single file, empty or broken, or the folder is read-only | `manager.yml` stays in use |
+| `manager.yml` is a link | The first start replaces the link with a normal file, the next one moves it to `manager.json` |
 
 `agents`, `dashboard`, `templates` and `notifications` follow the settings file: `.json` beside `manager.json`, `.yml` beside `manager.yml`. When both `manager.json` and `manager.yml` are there, `manager.json` counts. The log says so when `manager.yml` is the newer one.
 
@@ -63,6 +64,7 @@ None of these need to be edited by hand. Back up the entire config directory to 
 | | |
 |---|---|
 | Holds | Your old password hash and the encrypted secrets. At most the owner can read it |
+| `manager.json` is gone at a start | `manager.yml` is copied again, with the old password and API keys |
 | Delete it | Once you do not want to go back to v1 |
 | Back to v1 | See [Back to version 1](beta.md#back-to-version-1) |
 | `.before-json` when you go to v2 again | A new copy with the next name, `manager.yml.before-json-1` up to `-99`. Older copies are never changed |
