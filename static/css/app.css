@@ -99,7 +99,7 @@ body > footer { flex-shrink: 0; }
 .sig-root .sig-ok { display: inline-flex; align-items: center; gap: 6px; font: 400 11.5px/1 'JetBrains Mono', monospace; color: var(--muted); }
 .sig-root .sig-fl { display: inline; }
 
-.sig-root .sig-strip { display: flex; flex-wrap: wrap; align-content: flex-start; gap: var(--sig-gap); margin-top: 9px; min-width: 0; }
+.sig-root .sig-strip { display: flex; flex-wrap: wrap; align-content: flex-start; gap: var(--sig-gap); margin-top: 6px; min-width: 0; }
 .sig-root .sig-cell { display: block; width: var(--sig-cell); height: var(--sig-cell); border-radius: 1.5px; flex: 0 0 auto; background: var(--sig-quiet); transition: opacity .12s, transform .12s; }
 .sig-root .sig-cell-warn { background: var(--yellow); }
 .sig-root .sig-cell-err { background: var(--red); }
@@ -2157,3 +2157,38 @@ html.tm-compact #settingsModal .sc-root .sc-set, html.tm-compact .auth-sub-panel
 #dashOptions .dash-field { gap: 8px; min-height: 30px; cursor: pointer; }
 #dashOptions .dash-field input { accent-color: var(--accent); width: 15px; height: 15px; }
 #dashFields { display: grid; grid-template-columns: 1fr 1fr; margin-top: 4px; }
+
+.tm-tip { position: fixed; z-index: 99990; top: 0; left: 0; width: max-content; max-width: min(340px, calc(100vw - 16px)); padding: 11px 13px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--text); box-shadow: 0 10px 28px color-mix(in srgb, #000 28%, transparent); font-size: 12px; line-height: 1.45; pointer-events: none; opacity: 0; visibility: hidden; transform: translateY(3px); transition: opacity .12s, transform .12s; }
+.tm-tip.on { opacity: 1; visibility: visible; transform: none; }
+.tm-tip::before { content: ""; position: absolute; left: var(--tip-at, 50%); width: 9px; height: 9px; margin-left: -5px; background: var(--card); border: solid var(--border); border-width: 0 1px 1px 0; transform: rotate(45deg); }
+.tm-tip[data-side="top"]::before { bottom: -5.5px; }
+.tm-tip[data-side="bottom"]::before { top: -5.5px; transform: rotate(225deg); }
+.tm-tip-plain { padding: 7px 10px 8px; }
+.tm-tip-plain .tm-tip-note { margin: 0; color: var(--text); }
+.tm-tip-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+.tm-tip-head b { font: 600 12.5px/1.4 'JetBrains Mono', monospace; overflow-wrap: anywhere; min-width: 0; }
+.tm-tip-prov { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; color: var(--muted); font-size: 11px; }
+.tm-tip-state { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-weight: 600; color: var(--muted); }
+.tm-tip-state i { font-size: 14px; }
+.tm-tip-state span { display: inline-block; }
+.tm-tip-state span::first-letter { text-transform: uppercase; }
+.tm-tip[data-k="up"] .tm-tip-state { color: var(--green); }
+.tm-tip[data-k="warn"] .tm-tip-state { color: var(--yellow); }
+.tm-tip[data-k="down"] .tm-tip-state { color: var(--red); }
+.tm-tip-rows { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 9px 0 0; padding-top: 9px; border-top: 1px solid var(--border); }
+.tm-tip-rows:empty { display: none; }
+.tm-tip-rows dt { color: var(--muted); }
+.tm-tip-rows dd { margin: 0; overflow-wrap: anywhere; font: 400 11.5px/1.5 'JetBrains Mono', monospace; }
+.tm-tip-list { list-style: none; margin: 9px 0 0; padding: 9px 0 0; border-top: 1px solid var(--border); display: grid; gap: 4px; font: 400 11.5px/1.45 'JetBrains Mono', monospace; }
+.tm-tip-list li { display: flex; align-items: baseline; gap: 7px; }
+.tm-tip-list span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tm-tip-list em { font-style: normal; color: var(--muted); font-size: 10.5px; }
+.tm-tip-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--muted); }
+.tm-tip-dot[data-k="up"] { background: var(--green); }
+.tm-tip-dot[data-k="down"] { background: var(--red); }
+.tm-tip-more { color: var(--muted); }
+.tm-tip-note { margin: 8px 0 0; color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
+.sig-root .sig-strip { padding-block: 3px; margin-block-end: -3px; border-radius: 4px; }
+.sig-root .sig-strip:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.sig-root .sig-strip .sig-cell.tm-tip-on { opacity: 1; transform: scale(1.9); }
+@media (prefers-reduced-motion: reduce) { .tm-tip { transition: none; } }
