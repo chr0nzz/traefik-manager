@@ -281,6 +281,7 @@ How it was closed: a full run of the 5,245 tests noted for each one whether v1's
 | pytest file | Go tests | Status |
 |---|---|---|
 | `test_tls_options_keep_fields.py` | `internal/routesapi` `TestTLSOptionViewsMatchV1` (`*-edit-*`), `TestTLSProfileKeepsWhatTheFormDoesNotShow` | Go |
+| `test_tls_profile_list.py` | Node driver `scripts/test_tls_profile_list.mjs`, new in v2; server side `internal/routesapi` `TestTLSProfilesInNewFilesAreListed` | Kept |
 | `test_tls_default_confirm.py` | Node driver `scripts/test_tls_default_confirm.mjs`, new in v2; server side `internal/routesapi` `TestRemovingTheDefaultProfileNamesItsRoutes` | Kept |
 | `test_tls_options_validation.py` | `internal/tlsnames` vectors; `internal/routesapi` `TestTLSOptionViewsMatchV1` (`b-*`) | Go |
 | `test_modal_fast_open.py` | - | Node |
@@ -769,6 +770,7 @@ Two tests read v1's code and have no place any more: every writer has the lock d
 | `test_tls_default_confirm.py` | Stays | All |
 | `test_tls_options_keep_fields.py` | Go | - |
 | `test_tls_options_validation.py` | Go | - |
+| `test_tls_profile_list.py` | Stays | All |
 | `test_toast_category.py` | Go, part stays | `the_driver_ships_with_the_repo`, `toast_category_inference` |
 | `test_tooling_card.py` | Stays | All |
 | `test_traefik_38_forms.py` | Stays | All |

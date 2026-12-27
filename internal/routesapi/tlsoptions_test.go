@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -223,4 +224,29 @@ func TestTLSProfileEditsShareTheLockWithV1(t *testing.T) {
 	if options.Len() != n+1 || !options.Has(fmt.Sprintf("t%d", n)) {
 		t.Errorf("profiles lost: %v", options.Keys)
 	}
+}
+
+func TestTLSProfilesInNewFilesAreListed(t *testing.T) {
+	h := newEntityGate(t, tlsFileA, tlsFileB, "")
+	tree := filepath.Join(t.TempDir(), "dynamic")
+	if err := os.Mkdir(tree, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(tree, "first.yml"), []byte(tlsFileB), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	delete(h.env, "CONFIG_PATHS")
+	h.env["CONFIG_DIR"] = tree
+	h.shownProfile("second", "")
+	if w := h.saveTLS(map[string]any{"name": "pq-only", "configFile": "pq.yml", "minVersion": "VersionTLS13"}); w.Code != 200 {
+		t.Fatalf("%d %s", w.Code, w.Body)
+	}
+	if _, err := os.Stat(filepath.Join(tree, "pq.yml")); err != nil {
+		t.Fatal(err)
+	}
+	h.shownProfile("pq-only", "")
+	if err := os.WriteFile(filepath.Join(tree, "hand.yml"), []byte("tls: {options: {by-hand: {minVersion: VersionTLS12}}}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	h.shownProfile("by-hand", "")
 }
