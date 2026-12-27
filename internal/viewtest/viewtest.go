@@ -209,6 +209,11 @@ func Load(t *testing.T, path string) (Meta, []Case) {
 	if err := json.Unmarshal(versiontest.Ours(raw), &v); err != nil {
 		t.Fatal(err)
 	}
+	for i := range v.Cases {
+		if c := &v.Cases[i]; c.Method == "GET" && c.Status == 200 && strings.HasSuffix(c.Path, "/api/settings/ui") {
+			c.RespBody = withAccent(t, c.RespBody)
+		}
+	}
 	return v.Meta, v.Cases
 }
 

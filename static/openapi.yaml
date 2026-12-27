@@ -2136,6 +2136,12 @@ paths:
                   ok: { type: boolean }
                   ui_prefs: { $ref: "#/components/schemas/UiPrefs" }
                   log_line_steps: { type: array, items: {type: integer} }
+                  accent:
+                    type: object
+                    description: The accent colour in use, your own or the one of the preset
+                    properties:
+                      dark: { type: string, example: "#858b94" }
+                      light: { type: string, example: "#63686e" }
         "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       tags: [Settings]
