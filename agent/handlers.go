@@ -1163,6 +1163,18 @@ func (a *App) crowdsecAlertsHandler(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(out)
 }
 
+func banTarget(value string) (target, scope string, ok bool) {
+	if !strings.Contains(value, "/") {
+		at, err := netip.ParseAddr(value)
+		return value, "Ip", err == nil && at.Zone() == ""
+	}
+	p, err := netip.ParsePrefix(value)
+	if err == nil && p.IsSingleIP() {
+		return value[:strings.IndexByte(value, '/')], "Ip", true
+	}
+	return value, "Range", err == nil
+}
+
 func (a *App) crowdsecAddDecisionHandler(w http.ResponseWriter, r *http.Request) {
 	if a.cfg.CrowdSecLAPIURL == "" {
 		jsonErrorCode(w, "crowdsec_missing", nil, "CROWDSEC_LAPI_URL not configured", http.StatusNotFound)
@@ -1191,6 +1203,11 @@ func (a *App) crowdsecAddDecisionHandler(w http.ResponseWriter, r *http.Request)
 		jsonErrorCode(w, "invalid_type", nil, "Invalid type", http.StatusBadRequest)
 		return
 	}
+	ip, scope, ok := banTarget(ip)
+	if !ok {
+		jsonErrorCode(w, "ban_value_invalid", nil, "Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec", http.StatusBadRequest)
+		return
+	}
 	duration := strings.TrimSpace(body.Duration)
 	if duration == "" {
 		duration = "24h"
@@ -1204,12 +1221,12 @@ func (a *App) crowdsecAddDecisionHandler(w http.ResponseWriter, r *http.Request)
 		"capacity": 0,
 		"decisions": []map[string]any{{
 			"duration": duration, "origin": "manual", "scenario": reason,
-			"scope": "Ip", "type": dtype, "value": ip, "simulated": false,
+			"scope": scope, "type": dtype, "value": ip, "simulated": false,
 		}},
 		"events": []any{}, "events_count": 1, "labels": nil, "leakspeed": "0",
 		"message": reason, "scenario": reason, "scenario_hash": "", "scenario_version": "",
 		"simulated": false,
-		"source":    map[string]any{"ip": ip, "scope": "Ip", "value": ip},
+		"source":    map[string]any{"ip": ip, "scope": scope, "value": ip},
 		"start_at":  now, "stop_at": now,
 	}}
 	buf, _ := json.Marshal(payload)
@@ -1229,17 +1246,21 @@ func (a *App) crowdsecAddDecisionHandler(w http.ResponseWriter, r *http.Request)
 	jsonOK(w, map[string]any{"ok": true})
 }
 
-func (a *App) crowdsecProxy(w http.ResponseWriter, r *http.Request, method, csPath string) {
+func (a *App) crowdsecUnbanHandler(w http.ResponseWriter, r *http.Request, id string) {
 	if a.cfg.CrowdSecLAPIURL == "" {
 		jsonErrorCode(w, "crowdsec_missing", nil, "CROWDSEC_LAPI_URL not configured", http.StatusNotFound)
 		return
 	}
-	resp, err := a.csRequest(r.Context(), method, csPath, r.Body, true)
+	resp, err := a.csRequest(r.Context(), http.MethodDelete, "/v1/decisions/"+id, r.Body, true)
 	if err != nil {
 		jsonErrorCode(w, "crowdsec_unavailable", map[string]any{"detail": err.Error()}, "crowdsec unavailable: "+err.Error(), http.StatusBadGateway)
 		return
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
+		jsonOK(w, map[string]any{"ok": true})
+		return
+	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(resp.StatusCode)
 	io.Copy(w, resp.Body)

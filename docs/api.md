@@ -2071,7 +2071,8 @@ credentials when configured, otherwise the bouncer API key.
 { "value": "203.0.113.10", "type": "ban", "duration": "24h", "reason": "brute force" }
 ```
 
-Returns `{ "ok": true }`. Errors: `400` when `value` is missing or `type` is not one of the three,
+A range is sent with the scope `Range`. Returns `{ "ok": true }`. Errors: `400` when `value` is missing or is not an address
+or range, or `type` is not one of the three,
 `503` when CrowdSec is not configured, `502` when the LAPI call fails (commonly missing write permission).
 
 ### `DELETE /api/crowdsec/decisions/{id}`

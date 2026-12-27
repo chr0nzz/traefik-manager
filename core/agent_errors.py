@@ -42,6 +42,7 @@ MESSAGES = {
     'invalid_decision_id': lambda p: gettext('The decision id must be a positive whole number'),
     'crowdsec_unavailable': lambda p: gettext('CrowdSec unavailable: %(detail)s', detail=p['detail']),
     'ip_required': lambda p: gettext('IP/Range is required'),
+    'ban_value_invalid': lambda p: gettext('Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec'),
     'invalid_type': lambda p: gettext('Invalid type'),
     'decision_add_failed': lambda p: gettext('Failed to add decision: %(detail)s', detail=p['detail']),
     'backup_failed': lambda p: gettext('Backup failed: %(detail)s', detail=p['detail']),

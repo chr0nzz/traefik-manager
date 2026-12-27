@@ -2910,6 +2910,18 @@ def api_cs_alerts():
     out.headers['X-CS-Alert-Capped'] = '1' if (_limit and len(alerts) >= _limit) else '0'
     return out
 
+def _ban_target(value: str):
+    try:
+        if '/' not in value:
+            return (value, 'Ip') if '%' not in value and ipaddress.ip_address(value) else None
+        if not re.fullmatch(r'[^/%]+/(0|[1-9][0-9]{0,2})', value):
+            return None
+        network = ipaddress.ip_network(value, strict=False)
+    except ValueError:
+        return None
+    return (value.split('/')[0], 'Ip') if network.prefixlen == network.max_prefixlen else (value, 'Range')
+
+
 @app.route('/api/crowdsec/decisions', methods=['POST'])
 @csrf_protect
 @login_required
@@ -2927,15 +2939,19 @@ def api_cs_add_decision():
         return jsonify({'error': gettext('IP/Range is required')}), 400
     if dtype not in ('ban', 'captcha', 'bypass'):
         return jsonify({'error': gettext('Invalid type')}), 400
+    target = _ban_target(ip)
+    if not target:
+        return jsonify({'error': _agent_err.MESSAGES['ban_value_invalid']({})}), 400
+    ip, scope = target
     now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     payload = [{
         'capacity': 0,
         'decisions': [{'duration': duration, 'origin': 'manual', 'scenario': reason,
-                       'scope': 'Ip', 'type': dtype, 'value': ip, 'simulated': False}],
+                       'scope': scope, 'type': dtype, 'value': ip, 'simulated': False}],
         'events': [], 'events_count': 1, 'labels': None, 'leakspeed': '0',
         'message': reason, 'scenario': reason, 'scenario_hash': '', 'scenario_version': '',
         'simulated': False,
-        'source': {'ip': ip, 'scope': 'Ip', 'value': ip},
+        'source': {'ip': ip, 'scope': scope, 'value': ip},
         'start_at': now, 'stop_at': now,
     }]
     if _cs_has_machine():

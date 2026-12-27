@@ -45,11 +45,11 @@ TM handles authentication automatically when proxying calls through `/api/agents
 | GET | `/api/static/status` | `up` (Traefik API answers), `configured`, `path`, `restart_method`, `traefik_container`, `proxy_too_open` (the socket proxy also lists containers) and `restart_error` (why the last restart failed, empty when it did not) |
 | POST | `/api/static/restart` | Restart Traefik (requires `RESTART_METHOD`). Answers `500` when the Docker API cannot find the container or returns an error. A `403` from a restart-only socket proxy is accepted, the outcome shows in `restart_error`. At most `TMA_RESTART_LIMIT` per minute per IP and `TMA_RESTART_TOTAL_LIMIT` in total, then `429` with `Retry-After` |
 | GET | `/api/crowdsec/decisions` | CrowdSec active decisions (requires CrowdSec config) |
-| POST | `/api/crowdsec/decisions` | Add a decision - body: `{"value": "<ip>", "type": "ban", "duration": "24h", "reason": "..."}`; `type` is `ban`, `captcha` or `bypass` |
+| POST | `/api/crowdsec/decisions` | Add a decision - body: `{"value": "<ip>", "type": "ban", "duration": "24h", "reason": "..."}`; `type` is `ban`, `captcha` or `bypass`. `value` is an IP address or a range in CIDR notation, a range is sent with the scope `Range`; anything else returns `400` |
 | GET | `/api/crowdsec/alerts` | CrowdSec recent alerts - `?limit=N` (0 to 100000, defaults to `CROWDSEC_ALERT_LIMIT`), `?full=1` forces a full resync of the alert cache. Returns `X-CS-Alert-Limit` and `X-CS-Alert-Capped` (`1` when the response hit the limit) |
 | GET | `/api/crowdsec/summary` | Decision counts, decisions added by hand and trimmed alerts in one response - `?version=<v>` answers `{"version", "unchanged": true}` when nothing changed, `?limit=N` as for alerts, `?full=1` resyncs both caches. Same shape as the Host endpoint |
 | GET | `/api/crowdsec/decisions/search` | One page of active decisions filtered on the agent - `q`, `origin`, `type`, `ip`, `scenario`, `page`, `per`. Same shape as the Host endpoint |
-| DELETE | `/api/crowdsec/decisions/<id>` | Unban an IP. `<id>` is a positive whole number, anything else returns 400 |
+| DELETE | `/api/crowdsec/decisions/<id>` | Unban an IP. `<id>` is a positive whole number, anything else returns 400. Answers `{"ok": true}` |
 | GET | `/api/backups` | List local `.bak` backup files |
 | POST | `/api/backup/create` | Create `.bak` backups for all config files (one per file) |
 | POST | `/api/restore/<filename>` | Restore a config file or certificate store from a `.bak` backup. A certificate store restore counts toward the restart limit (`429`) |
