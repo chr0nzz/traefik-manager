@@ -1247,7 +1247,7 @@ function _sdRender(model) {
             eps.forEach(ep => info.set(ep.name, {
                 n: 0, err: 0, warn: 0, idle: 0, ok: 0, down: 0, degraded: 0, tls: false,
                 httpN: 0, tcpN: 0, udpN: 0, blind: epBlind, objs: [],
-                cells: { err: [], warn: [], idle: [], ok: 0, blind: epBlind },
+                cells: { err: [], warn: [], idle: [], ok: 0, fine: [], blind: epBlind },
                 providers: new Set(), internalOnly: false,
             }));
             model.pairs.forEach(pair => {
@@ -1264,8 +1264,8 @@ function _sdRender(model) {
                     i.objs.push(o);
                     if (o.down) i.down++;
                     if (o.degraded) i.degraded++;
-                    if (o.cell === 'ok') { i.ok++; i.cells.ok++; }
-                    else { i[o.cell]++; i.cells[o.cell].push((o.name || o.short) + ': ' + _sdCellReason(o)); }
+                    if (o.cell === 'ok') { i.ok++; i.cells.ok++; i.cells.fine.push(_sdTip(o)); }
+                    else { i[o.cell]++; i.cells[o.cell].push(_sdTip(o)); }
                 });
             });
             let httpN = 0, strN = 0, idleN = 0;

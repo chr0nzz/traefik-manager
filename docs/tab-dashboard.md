@@ -52,6 +52,18 @@ Every dot carries a full-sentence tooltip. When the Traefik API cannot be read a
 
 Disabled routes are shown dimmed, with a `disabled, not served by Traefik` note. They sort to the end of their category so they never push a live app behind **N more**.
 
+### Pop-ups of the stat cards
+
+Point at a dot on a stat card to see what it stands for. On a touch screen tap it. With the keyboard, focus the row of dots and use the left and right arrow.
+
+| Card | Shows |
+|---|---|
+| Routers | Rule, service, entry points, TLS, middlewares, last route check, errors |
+| Services | Health check, routes that use it, each backend with its state. Without a health check: the last check of a route that uses it |
+| Middlewares | Type and the routes that use it |
+
+The cards of [Logs](tab-logs.md) and [CrowdSec](tab-crowdsec.md) work the same way.
+
 ### Failure at a glance
 
 A pod with a failing route gets a red left spine, a red-tinted border, and a `2 down` flag in its header. The flag is a button: clicking it expands the pod and jumps to the first failing route. A pod whose only trouble is a degraded backend gets the same treatment in yellow. A healthy pod shows none of this.
