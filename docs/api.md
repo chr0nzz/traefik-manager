@@ -307,8 +307,9 @@ An HTTP, a TCP and a UDP route can have the same ID. These fields name the one t
 | Answer | When |
 |---|---|
 | `404` | The type is sent and no route with this ID has it |
-| `409`, `code` `route_type_needed` | The type is not sent and several routes have this ID. Three calls still work then: an edit whose `protocol` is the type of one of them, a raw read, which shows the first, and a raw save that keeps that first route under its name. The order is `http`, `tcp`, `udp`. A delete takes the first |
+| `409`, `code` `route_type_needed` | The type is not sent and several routes have this ID. Three calls still work then: an edit whose `protocol` is the type of one of them, a raw read, which shows the first, and a raw save that keeps that first route under its name. The order is `http`, `tcp`, `udp`. A delete takes the first. A raw save through an agent that does not know the field yet always needs it |
 | `409`, `code` `route_type_unsupported` | The raw YAML of an agent that does not know the field yet and has another route first. Update the agent |
+| `409` `A service named 'x' already exists` | `POST /save` moves the route to a file, or an older app changes its type, and another route there already uses a service with that name |
 
 With `originalProtocol`, another `protocol` changes the type: the old route goes and the new one appears. `409` when a route of the new type already has the name.
 

@@ -1461,7 +1461,7 @@ paths:
           content:
             application/json:
               schema: { type: object, properties: {message: {type: string}, ok: {type: boolean}} }
-        "409": { description: Another route of the same protocol already uses that name, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "409": { description: Another route of the same protocol already uses that name; on a move another route uses a service with that name, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "400": { $ref: "#/components/responses/BadRequest" }
         "403": { $ref: "#/components/responses/Forbidden" }
 
