@@ -4,6 +4,8 @@ import "sort"
 
 func (p *Parsed) Unusable() bool { return p.ReadError || p.Error != nil || p.Lost }
 
+func TypesNamed(p *Parsed, name string) []string { return typesOf(name, p.Display) }
+
 func RouterNames(files []*Parsed) []string {
 	seen := map[string]bool{}
 	for _, p := range files {

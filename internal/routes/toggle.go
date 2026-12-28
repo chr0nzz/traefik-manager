@@ -126,6 +126,8 @@ type editRun struct {
 	extra    map[*rawFile]*yamlrt.PatchOptions
 	agents   []*agentSet
 	within   string
+	server   *string
+	rest     func(found func(*Dict) bool) bool
 }
 
 func newEditRun(env *EditEnv) *editRun {
@@ -386,7 +388,14 @@ func (er *editRun) inDisabledSnapshots(target, exclude string) bool {
 		if !ok || er.within != "" && er.savedType(key) != er.within {
 			continue
 		}
-		if disabledRouterName(key) == exclude {
+		name := disabledRouterName(key)
+		if er.server != nil {
+			agent, id := snapshotScope(key)
+			if name = disabledRouterName(id); agent != *er.server {
+				continue
+			}
+		}
+		if name == exclude {
 			continue
 		}
 		if router, ok := snap.GetOr("router", nil).(*Dict); ok && svcKey(router.GetOr("service", "")) == target {

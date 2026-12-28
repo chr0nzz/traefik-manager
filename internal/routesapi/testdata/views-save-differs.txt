@@ -1669,7 +1669,13 @@ s123@single	fetch	ag-ledger-edit-ref	/save	the row of the removed transport goes
 s123@single	fetch	ag-ledger-nokey	/save	v1 answers 500, Go says why
 s123@single	fetch-nocsrf	mp-ag-ledger-edit-ref	/save	the row of the removed transport goes too
 s123@single	fetch-nocsrf	mp-ag-ledger-nokey	/save	v1 answers 500, Go says why
+s124@single	fetch	ag-dis-edit-gone	/save	the edit of a disabled route is saved
+s124@single	fetch	ag-dis-edit-gone-move	/save	the edit of a disabled route is saved
+s124@single	fetch	ag-dis-edit-gone-rn	/save	a transport that this route does not own, or that is still used, stays; the edit of a disabled route is saved
 s124@single	fetch	ag-dis-nokey	/save	v1 answers 500, Go says why
+s124@single	fetch-nocsrf	mp-ag-dis-edit-gone	/save	the edit of a disabled route is saved
+s124@single	fetch-nocsrf	mp-ag-dis-edit-gone-move	/save	the edit of a disabled route is saved
+s124@single	fetch-nocsrf	mp-ag-dis-edit-gone-rn	/save	a transport that this route does not own, or that is still used, stays; the edit of a disabled route is saved
 s124@single	fetch-nocsrf	mp-ag-dis-nokey	/save	v1 answers 500, Go says why
 s127@alias	fetch	al-other	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s127@alias	fetch	al-other-rn	/save	a route of another type stays as it is; the row of a transport that stays is kept
@@ -1887,6 +1893,7 @@ s1@multi	fetch	f-cf-new-m-edit	/save	the route stays when the old and the new fi
 s1@multi	fetch	f-cf-nope-m-edit	/save	the route stays when the old and the new file are one file
 s1@multi	fetch	f-cf-own-m-edit	/save	the route stays when the old and the new file are one file
 s1@multi	fetch	f-cf-trav-m-edit	/save	the route stays when the old and the new file are one file
+s1@multi	fetch	f-orig-cross-m-new	/save	the route stays when the old and the new file are one file
 s1@multi	fetch	mv-multi-n-blank	/save	a route of another type stays as it is
 s1@multi	fetch	mv-multi-n-blank2	/save	the route stays when the old and the new file are one file
 s1@multi	fetch	mv-multi-n-cmp	/save	a route of another type stays as it is
@@ -1915,6 +1922,7 @@ s1@multi	fetch-nocsrf	mp-f-cf-new-m-edit	/save	the route stays when the old and 
 s1@multi	fetch-nocsrf	mp-f-cf-nope-m-edit	/save	the route stays when the old and the new file are one file
 s1@multi	fetch-nocsrf	mp-f-cf-own-m-edit	/save	the route stays when the old and the new file are one file
 s1@multi	fetch-nocsrf	mp-f-cf-trav-m-edit	/save	the route stays when the old and the new file are one file
+s1@multi	fetch-nocsrf	mp-f-orig-cross-m-new	/save	the route stays when the old and the new file are one file
 s1@multi	fetch-nocsrf	mp-mv-multi-n-blank	/save	a route of another type stays as it is
 s1@multi	fetch-nocsrf	mp-mv-multi-n-blank2	/save	the route stays when the old and the new file are one file
 s1@multi	fetch-nocsrf	mp-mv-multi-n-cmp	/save	a route of another type stays as it is
@@ -2368,38 +2376,46 @@ s87@multi	fetch-nocsrf	mp-dis-composite-multi-t1-cmp	/save	a transport that this
 s87@multi	fetch-nocsrf	mp-dis-composite-multi-t1-ins	/save	a transport that this route does not own, or that is still used, stays
 s87@multi	fetch-nocsrf	mp-dis-composite-multi-t1-plain	/save	a transport that this route does not own, or that is still used, stays
 s87@multi	fetch-nocsrf	mp-dis-composite-multi-t1-ref-web	/save	a transport that this route does not own, or that is still used, stays
-s89@single	fetch	dis-tcp-single-t1-cmp	/save	a transport that this route does not own, or that is still used, stays
-s89@single	fetch	dis-tcp-single-t1-ins	/save	a transport that this route does not own, or that is still used, stays
-s89@single	fetch	dis-tcp-single-t1-plain	/save	a transport that this route does not own, or that is still used, stays
+s89@single	fetch	dis-tcp-single-t1-cmp	/save	refused: A service named 'web' already exists
+s89@single	fetch	dis-tcp-single-t1-ins	/save	refused: A service named 'web' already exists
+s89@single	fetch	dis-tcp-single-t1-plain	/save	refused: A service named 'web' already exists
 s89@single	fetch	dis-tcp-single-t1-ref-web	/save	a transport that this route does not own, or that is still used, stays
-s89@single	fetch-nocsrf	mp-dis-tcp-single-t1-cmp	/save	a transport that this route does not own, or that is still used, stays
-s89@single	fetch-nocsrf	mp-dis-tcp-single-t1-ins	/save	a transport that this route does not own, or that is still used, stays
-s89@single	fetch-nocsrf	mp-dis-tcp-single-t1-plain	/save	a transport that this route does not own, or that is still used, stays
+s89@single	fetch	dis-tcp-single-t1-rename	/save	refused: A service named 'web' already exists
+s89@single	fetch-nocsrf	mp-dis-tcp-single-t1-cmp	/save	refused: A service named 'web' already exists
+s89@single	fetch-nocsrf	mp-dis-tcp-single-t1-ins	/save	refused: A service named 'web' already exists
+s89@single	fetch-nocsrf	mp-dis-tcp-single-t1-plain	/save	refused: A service named 'web' already exists
 s89@single	fetch-nocsrf	mp-dis-tcp-single-t1-ref-web	/save	a transport that this route does not own, or that is still used, stays
-s90@multi	fetch	dis-tcp-multi-t1-cmp	/save	a transport that this route does not own, or that is still used, stays
-s90@multi	fetch	dis-tcp-multi-t1-ins	/save	a transport that this route does not own, or that is still used, stays
-s90@multi	fetch	dis-tcp-multi-t1-plain	/save	a transport that this route does not own, or that is still used, stays
+s89@single	fetch-nocsrf	mp-dis-tcp-single-t1-rename	/save	refused: A service named 'web' already exists
+s90@multi	fetch	dis-tcp-multi-t1-cmp	/save	refused: A service named 'web' already exists
+s90@multi	fetch	dis-tcp-multi-t1-ins	/save	refused: A service named 'web' already exists
+s90@multi	fetch	dis-tcp-multi-t1-plain	/save	refused: A service named 'web' already exists
 s90@multi	fetch	dis-tcp-multi-t1-ref-web	/save	a transport that this route does not own, or that is still used, stays
-s90@multi	fetch-nocsrf	mp-dis-tcp-multi-t1-cmp	/save	a transport that this route does not own, or that is still used, stays
-s90@multi	fetch-nocsrf	mp-dis-tcp-multi-t1-ins	/save	a transport that this route does not own, or that is still used, stays
-s90@multi	fetch-nocsrf	mp-dis-tcp-multi-t1-plain	/save	a transport that this route does not own, or that is still used, stays
+s90@multi	fetch	dis-tcp-multi-t1-rename	/save	refused: A service named 'web' already exists
+s90@multi	fetch-nocsrf	mp-dis-tcp-multi-t1-cmp	/save	refused: A service named 'web' already exists
+s90@multi	fetch-nocsrf	mp-dis-tcp-multi-t1-ins	/save	refused: A service named 'web' already exists
+s90@multi	fetch-nocsrf	mp-dis-tcp-multi-t1-plain	/save	refused: A service named 'web' already exists
 s90@multi	fetch-nocsrf	mp-dis-tcp-multi-t1-ref-web	/save	a transport that this route does not own, or that is still used, stays
-s92@single	fetch	dis-udp-single-t1-cmp	/save	a transport that this route does not own, or that is still used, stays
-s92@single	fetch	dis-udp-single-t1-ins	/save	a transport that this route does not own, or that is still used, stays
-s92@single	fetch	dis-udp-single-t1-plain	/save	a transport that this route does not own, or that is still used, stays
+s90@multi	fetch-nocsrf	mp-dis-tcp-multi-t1-rename	/save	refused: A service named 'web' already exists
+s92@single	fetch	dis-udp-single-t1-cmp	/save	refused: A service named 'web' already exists
+s92@single	fetch	dis-udp-single-t1-ins	/save	refused: A service named 'web' already exists
+s92@single	fetch	dis-udp-single-t1-plain	/save	refused: A service named 'web' already exists
 s92@single	fetch	dis-udp-single-t1-ref-web	/save	a transport that this route does not own, or that is still used, stays
-s92@single	fetch-nocsrf	mp-dis-udp-single-t1-cmp	/save	a transport that this route does not own, or that is still used, stays
-s92@single	fetch-nocsrf	mp-dis-udp-single-t1-ins	/save	a transport that this route does not own, or that is still used, stays
-s92@single	fetch-nocsrf	mp-dis-udp-single-t1-plain	/save	a transport that this route does not own, or that is still used, stays
+s92@single	fetch	dis-udp-single-t1-rename	/save	refused: A service named 'web' already exists
+s92@single	fetch-nocsrf	mp-dis-udp-single-t1-cmp	/save	refused: A service named 'web' already exists
+s92@single	fetch-nocsrf	mp-dis-udp-single-t1-ins	/save	refused: A service named 'web' already exists
+s92@single	fetch-nocsrf	mp-dis-udp-single-t1-plain	/save	refused: A service named 'web' already exists
 s92@single	fetch-nocsrf	mp-dis-udp-single-t1-ref-web	/save	a transport that this route does not own, or that is still used, stays
-s93@multi	fetch	dis-udp-multi-t1-cmp	/save	a transport that this route does not own, or that is still used, stays
-s93@multi	fetch	dis-udp-multi-t1-ins	/save	a transport that this route does not own, or that is still used, stays
-s93@multi	fetch	dis-udp-multi-t1-plain	/save	a transport that this route does not own, or that is still used, stays
+s92@single	fetch-nocsrf	mp-dis-udp-single-t1-rename	/save	refused: A service named 'web' already exists
+s93@multi	fetch	dis-udp-multi-t1-cmp	/save	refused: A service named 'web' already exists
+s93@multi	fetch	dis-udp-multi-t1-ins	/save	refused: A service named 'web' already exists
+s93@multi	fetch	dis-udp-multi-t1-plain	/save	refused: A service named 'web' already exists
 s93@multi	fetch	dis-udp-multi-t1-ref-web	/save	a transport that this route does not own, or that is still used, stays
-s93@multi	fetch-nocsrf	mp-dis-udp-multi-t1-cmp	/save	a transport that this route does not own, or that is still used, stays
-s93@multi	fetch-nocsrf	mp-dis-udp-multi-t1-ins	/save	a transport that this route does not own, or that is still used, stays
-s93@multi	fetch-nocsrf	mp-dis-udp-multi-t1-plain	/save	a transport that this route does not own, or that is still used, stays
+s93@multi	fetch	dis-udp-multi-t1-rename	/save	refused: A service named 'web' already exists
+s93@multi	fetch-nocsrf	mp-dis-udp-multi-t1-cmp	/save	refused: A service named 'web' already exists
+s93@multi	fetch-nocsrf	mp-dis-udp-multi-t1-ins	/save	refused: A service named 'web' already exists
+s93@multi	fetch-nocsrf	mp-dis-udp-multi-t1-plain	/save	refused: A service named 'web' already exists
 s93@multi	fetch-nocsrf	mp-dis-udp-multi-t1-ref-web	/save	a transport that this route does not own, or that is still used, stays
+s93@multi	fetch-nocsrf	mp-dis-udp-multi-t1-rename	/save	refused: A service named 'web' already exists
 s95@single	fetch	dis-proto-odd-single-t0-cmp	/save	refused: disabled_copy_odd
 s95@single	fetch	dis-proto-odd-single-t0-detach	/save	refused: disabled_copy_odd
 s95@single	fetch	dis-proto-odd-single-t0-hdr	/save	refused: disabled_copy_odd

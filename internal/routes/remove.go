@@ -140,6 +140,29 @@ func equalsText(v any, s string) bool {
 	return ok && x == s
 }
 
+func (er *editRun) usedInRest(cfg *Dict, uses func(*Dict) bool) bool {
+	if er.rest == nil {
+		return false
+	}
+	used := true
+	caught(func() { used = er.rest(func(c *Dict) bool { return c != cfg && uses(c) }) })
+	return used
+}
+
+func (er *editRun) hostRest(target string) func(found func(*Dict) bool) bool {
+	same := func(path string) bool {
+		return path == target || er.r.env.Realpath != nil && er.r.realpath(path) == er.r.realpath(target)
+	}
+	return func(found func(*Dict) bool) bool {
+		return slices.ContainsFunc(er.r.env.Paths, func(path string) bool { return !same(path) && found(er.file(path).data) })
+	}
+}
+
+func linksTransport(cfg *Dict, proto, name, exclude string) bool {
+	services := rawSection(cfg, proto, "services")
+	return slices.ContainsFunc(services.keys(), func(k string) bool { return k != exclude && transportName(services.M[k]) == name })
+}
+
 func (er *editRun) transportInUse(cfg *Dict, name, exclude string) bool {
 	http := orDictGet(cfg, "http")
 	services := orDictGet(http, "services")
@@ -151,6 +174,9 @@ func (er *editRun) transportInUse(cfg *Dict, name, exclude string) bool {
 		if lb, ok := sd.GetOr("loadBalancer", nil).(*Dict); ok && equalsText(lb.GetOr("serversTransport", nil), name) {
 			return true
 		}
+	}
+	if er.usedInRest(cfg, func(c *Dict) bool { return linksTransport(c, "http", name, "") }) {
+		return true
 	}
 	for _, k := range er.disabled.Keys {
 		snap, ok := er.disabled.M[k].(*Dict)
@@ -179,6 +205,9 @@ func (er *editRun) tcpTransportInUse(cfg *Dict, name string) bool {
 		if lb, ok := sd.GetOr("loadBalancer", nil).(*Dict); ok && equalsText(lb.GetOr("serversTransport", nil), name) {
 			return true
 		}
+	}
+	if er.usedInRest(cfg, func(c *Dict) bool { return linksTransport(c, "tcp", name, "") }) {
+		return true
 	}
 	for _, k := range er.disabled.Keys {
 		snap, ok := er.disabled.M[k].(*Dict)
@@ -365,6 +394,7 @@ func (er *editRun) deleteRoute(in DeleteInput) *EditResult {
 	deleted, changed := false, false
 	for _, target := range search {
 		f := er.file(target)
+		er.rest = er.hostRest(target)
 		for _, sec := range sections {
 			if er.removeRouter(hostEdit{er, f}, sec, plain, ledger, in.AgentID, er.localOthers(target)) {
 				changed, deleted = true, true

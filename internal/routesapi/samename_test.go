@@ -299,7 +299,7 @@ func TestAMoveLeavesTheRoutesOfTheNewFile(t *testing.T) {
 	})
 	onBoth(t, func(t *testing.T, p *samePlace) {
 		p.write("dynamic.yml", sameNames(true, "http"))
-		p.write("other.yml", sameNames(true, "http"))
+		p.write("other.yml", sameNames(false, "http"))
 		p.code(p.save("dynamic.yml::web", "http", "configFile", "other.yml", "serviceName", "fresh", "originalProtocol", "http"), 200)
 		if now := p.names("other.yml", "http", "routers"); !reflect.DeepEqual(now, []string{"fresh", "web"}) {
 			t.Errorf("routers %v", now)

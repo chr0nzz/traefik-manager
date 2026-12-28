@@ -168,7 +168,7 @@ func (s *saveRun) tcpRoute(a saveArgs, config *Dict, routerName, serviceName, se
 					s.ledger.set(tpKey, yamlrt.Map{{Key: "kind", Value: "route-transport"}, {Key: "route", Value: routerName}})
 					s.ledgerChg = true
 				}
-			} else {
+			} else if !transports.Has(tpName) || !s.keepsTransport(a, "tcp", tpName) {
 				if transports.Has(tpName) {
 					del(transports, tpName)
 					if transports.Len() == 0 {

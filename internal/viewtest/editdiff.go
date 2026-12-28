@@ -45,6 +45,24 @@ func postedFiles(sent []SentSpec) map[string]string {
 	return out
 }
 
+func listedFiles(c Case) map[string]string {
+	out := map[string]string{}
+	for call, answer := range c.Outbound {
+		if !strings.HasPrefix(call, "GET ") || !strings.HasSuffix(call, "/api/configs") {
+			continue
+		}
+		var in struct {
+			Files []struct{ Name, Content string }
+		}
+		if json.Unmarshal([]byte(answer.Body), &in) == nil {
+			for _, f := range in.Files {
+				out[f.Name] = f.Content
+			}
+		}
+	}
+	return out
+}
+
 func outcomes(h *harness, w *httptest.ResponseRecorder, c Case) (got, want, before outcome) {
 	cfg := func(s string) string { return strings.ReplaceAll(s, h.dir, "<CFG>") }
 	got = outcome{w.Code, cfg(w.Body.String()), configFiles(Snapshot(h.dir)), ""}
@@ -73,9 +91,10 @@ func outcomes(h *harness, w *httptest.ResponseRecorder, c Case) (got, want, befo
 	if v1form.Same(got.rows, want.rows) {
 		got.rows = want.rows
 	}
+	listed := listedFiles(c)
 	for k, v := range got.files {
 		if _, posted := before.files[k]; !posted && strings.HasPrefix(k, "agent:") {
-			before.files[k] = "not posted: " + v[:0]
+			before.files[k] = "not posted:" + listed[strings.TrimPrefix(k, "agent:")] + v[:0]
 		}
 	}
 	return got, want, before
@@ -311,7 +330,7 @@ func whyValue(d valueDiff, was any, by edited) string {
 		return "digits of another script are written as 0 to 9"
 	case len(d.path) > 0 && !strings.Contains(" http tcp udp tls ", " "+d.path[0]+" ") && fmt.Sprint(d.got) == fmt.Sprint(was):
 		return "an entry that was not edited stays as it is"
-	case by.edit && by.proto != "" && d.got != nil && d.want == nil && strings.Contains(" http tcp udp ", " "+d.path[0]+" ") && d.path[0] != by.proto && (was == nil || fmt.Sprint(d.got) == fmt.Sprint(was)):
+	case by.edit && by.proto != "" && d.got != nil && d.want == nil && strings.Contains(" http tcp udp ", " "+d.path[0]+" ") && d.path[0] != by.proto && fmt.Sprint(d.got) == fmt.Sprint(was):
 		return "a route of another type stays as it is"
 	case strings.Contains(fmt.Sprint(d.want), "__TM_TEMPLATE_") && !strings.Contains(fmt.Sprint(d.got), "__TM_TEMPLATE_"):
 		return "the template itself, v1 writes a marker"
@@ -341,6 +360,8 @@ func whyValue(d valueDiff, was any, by edited) string {
 		return "a transport that this route does not own, or that is still used, stays"
 	case by.edit && len(d.path) == 4 && d.path[0] == by.proto && d.path[1] == "routers" && last == "service":
 		return "the service comes from the route of the same type"
+	case by.edit && len(d.path) > 3 && d.path[1] == "services" && d.got != nil && d.want != nil && fmt.Sprint(d.want) == fmt.Sprint(was):
+		return "the new backend is saved, v1 keeps the old one"
 	case len(d.path) <= 2 && emptyMap(d.got) && emptyMap(d.want):
 		return "an empty section stays"
 	}
@@ -440,6 +461,9 @@ func whyEditDiffers(got, want, before outcome, by edited) string {
 			add("layout of manager.yml, same values")
 		}
 		for _, d := range diffs {
+			if d.path[0] == "self_route" && d.want == nil && (d.got == "" || d.got == "traefik-manager") {
+				continue
+			}
 			why := whyRow(d, at(bv, d.path), c1)
 			if why == "" {
 				return fmt.Sprintf("! manager.yml: %s: got %.120v, v1 %.120v", strings.Join(d.path, "."), d.got, d.want)
@@ -469,6 +493,10 @@ func whyRow(d valueDiff, was any, untouched bool) string {
 		return "the text of the disabled route is kept"
 	case d.path[0] == "managed_middlewares" && len(d.path) == 2 && d.got == nil && (strings.Contains(last, "tp::")):
 		return "the row of the removed transport goes too"
+	case d.path[0] == "disabled_routes" && len(d.path) > 3 && (d.path[2] == "router" || d.path[2] == "service") && fmt.Sprint(d.want) == fmt.Sprint(was),
+		d.path[0] == "disabled_routes" && len(d.path) > 3 && d.path[2] == "service" && d.path[3] == "loadBalancer" && d.got != nil && fmt.Sprint(d.got) != fmt.Sprint(was),
+		d.path[0] == "managed_middlewares" && len(d.path) > 1 && strings.Contains(d.path[1], "tp::") && d.want == nil && was == nil:
+		return "the edit of a disabled route is saved"
 	}
 	return ""
 }

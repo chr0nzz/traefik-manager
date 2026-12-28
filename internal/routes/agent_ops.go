@@ -459,6 +459,7 @@ func (er *editRun) agentDelete(load AgentLoad, agentID string, in DeleteInput) *
 			continue
 		}
 		f := all.files[fname]
+		er.rest = all.others(fname)
 		for _, sec := range sections {
 			if er.removeRouter(hostEdit{er, f}, sec, plain, ledger, agentID, all.others(fname)) {
 				changed, deleted = true, true

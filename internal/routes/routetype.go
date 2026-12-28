@@ -148,7 +148,11 @@ func (s *saveRun) pickOrigin(a *saveArgs) *EditResult {
 		if !s.changesType(a) {
 			s.read = all
 		}
-		cfg = all.data(all.realName(file))
+		name := all.realName(file)
+		if s.unlisted = all.files[name] == nil; s.unlisted {
+			name = all.realName(a.cfgFilename)
+		}
+		cfg = all.data(name)
 	} else {
 		path := a.targetPath
 		if strings.Contains(a.originalID, "::") {
@@ -175,6 +179,8 @@ func (s *saveRun) pickOrigin(a *saveArgs) *EditResult {
 		s.origin = a.protocol
 	case len(types) > 1:
 		return er.turnedDown(severalTypes(name, types, "originalProtocol"))
+	default:
+		s.gone = true
 	}
 	if saved == "" || s.origin == "" {
 		return nil
@@ -192,6 +198,9 @@ func (s *saveRun) pickOrigin(a *saveArgs) *EditResult {
 }
 
 func (s *saveRun) origins() []string {
+	if s.gone {
+		return nil
+	}
 	if s.origin == "" {
 		return protos
 	}
@@ -259,14 +268,74 @@ func (s *saveRun) anywhere(a saveArgs, found func(cfg *Dict) bool) bool {
 	})
 }
 
+func (s *saveRun) keepsHeaders(a saveArgs, name string) bool {
+	uses := func(cfg *Dict, own string) bool {
+		return slices.ContainsFunc(append(routerRefs(cfg, "http"), chainRefs(cfg, "http")...), func(r mwRef) bool {
+			return (r.chain || r.owner != own) && slices.ContainsFunc(r.list, func(ref any) bool { return refersTo(ref, name) })
+		})
+	}
+	saved := slices.ContainsFunc(disabledRefs(s.er.disabled, s.agentID, "http"), func(r mwRef) bool {
+		return r.owner != s.ownKey && slices.ContainsFunc(r.list, func(ref any) bool { return refersTo(ref, name) })
+	})
+	return rawSection(s.target.data, "http", "middlewares").Has(name) &&
+		(saved || uses(s.target.data, a.svcName) || s.er.usedInRest(s.target.data, func(c *Dict) bool { return uses(c, "") }))
+}
+
 func (s *saveRun) usesMiddleware(a saveArgs, name string) bool {
 	uses := func(refs []mwRef) bool {
 		return slices.ContainsFunc(refs, func(r mwRef) bool {
-			return (s.ownKey == "" || r.owner != s.ownKey) && slices.ContainsFunc(r.list, func(ref any) bool { return refersTo(ref, name) })
+			own := s.ownKey != "" && r.owner == s.ownKey
+			return !own && slices.ContainsFunc(r.list, func(ref any) bool { return refersTo(ref, name) })
 		})
 	}
 	return uses(disabledRefs(s.er.disabled, s.agentID, "http")) ||
 		s.anywhere(a, func(cfg *Dict) bool { return uses(routerRefs(cfg, "http")) || uses(chainRefs(cfg, "http")) })
+}
+
+func (s *saveRun) neededElsewhere(a saveArgs, cfg *Dict, proto, service string) bool {
+	s.er.within = proto
+	defer func() { s.er.within = "" }()
+	return s.er.usedInRest(cfg, func(c *Dict) bool {
+		replaced := ""
+		if c == s.target.data && proto == a.protocol {
+			replaced = a.svcName
+		}
+		return !rawSection(c, proto, "services").Has(service) && s.er.usedIn(c, service, replaced, true)
+	})
+}
+
+func (s *saveRun) serviceTaken(a saveArgs, seeded *seedInfo, prevSrc *Dict, service, plainID string) bool {
+	proto, config := a.protocol, s.target.data
+	own := ""
+	switch {
+	case seeded != nil:
+		if !seeded.hadServices[proto][service] {
+			return false
+		}
+		own = plainID
+	case !rawSection(config, proto, "services").Has(service):
+		return false
+	case slices.Contains(typesOf(a.svcName, config), proto):
+		own = a.svcName
+	}
+	s.er.within = proto
+	defer func() { s.er.within = "" }()
+	if s.er.usedIn(config, service, own, true) {
+		return true
+	}
+	for _, key := range s.er.disabled.keys() {
+		router := asDict(asDict(s.er.disabled.M[key]).GetOr("router", nil))
+		if agent, _ := snapshotScope(key); agent == s.agentID && key != s.ownKey && s.er.savedType(key) == proto && svcKey(router.GetOr("service", "")) == service {
+			return true
+		}
+	}
+	return s.er.usedInRest(config, func(c *Dict) bool {
+		moved := ""
+		if c == prevSrc {
+			moved = plainID
+		}
+		return !rawSection(c, proto, "services").Has(service) && s.er.usedIn(c, service, moved, true)
+	})
 }
 
 func (s *saveRun) usesTransport(a saveArgs, proto, name string) bool {
@@ -279,9 +348,16 @@ func (s *saveRun) usesTransport(a saveArgs, proto, name string) bool {
 	return s.anywhere(a, func(cfg *Dict) bool {
 		services := rawSection(cfg, proto, "services")
 		return slices.ContainsFunc(services.keys(), func(k string) bool {
-			return transportName(services.M[k]) == name && (k != s.left || s.movedOld == nil || cfg != s.movedOld.data)
+			return transportName(services.M[k]) == name && (k != s.left || s.movedOld == nil || cfg != s.movedOld.data) &&
+				(cfg != s.target.data || k != s.service && !s.ledger.ownsChild(k, s.rawAgentID, []string{s.service, a.svcName, a.svcName + "-service"}))
 		})
 	})
+}
+
+func (s *saveRun) keepsTransport(a saveArgs, proto, name string) bool {
+	used := true
+	caught(func() { used = s.usesTransport(a, proto, name) })
+	return used
 }
 
 func (s *saveRun) dropMovedTransport(a saveArgs, cfg *Dict, proto, key, name string) {

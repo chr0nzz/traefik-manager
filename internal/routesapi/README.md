@@ -227,6 +227,10 @@ Comments, anchors, aliases, tags and templates: see `internal/routes/README.md`.
 | File that changes between the read and the write, agent and Host | Compared before the write: 409, try again | `TestAgentFileChangedDuringAnEditIsNotOverwritten`, `TestAHostFileChangedBetweenReadAndWrite` |
 | Edit, rename or move beside a route of another type with the same name | Only the edited route changes. v1 deletes the other one, or gives the edited one its service | `samename_test.go`, `views-save-differs.txt` ("a route of another type stays as it is", "the service comes from the route of the same type") |
 | Edit of a route that is live and also saved as disabled, move of a disabled route onto another one | 409, nothing written | `TestADisabledRouteDoesNotReplaceAnother`, `views-save-differs.txt` (`set-disabled-web-edit`, `tdis-multi-cf-b`) |
+| Move, or a type change by an older app, onto a service another route uses | 409, nothing written | `TestAMoveDoesNotOverwriteAService`, `TestAnOldClientThatChangesTheTypeDoesNotTakeAService`, `views-save-differs.txt` (`dis-*-t1-*`), `views-agentedit-differs.txt` (`rnd-*-move`) |
+| Edit of a route its file no longer has | Saved as before, nothing is cleaned up by the old name | `TestAnEditOfARouteThatIsGoneCleansNothing` |
+| Transport or headers middleware that a service or route in any file still uses | Stays | `samenamekeeps_test.go` |
+| Backend edit of a disabled route on an agent, or beside a disabled route with the same name | Saved. v1 answers 200 and keeps the old backend | `TestABackendEditIsSaved`, `views-agentedit-differs.txt` ("the edit of a disabled route is saved") |
 | Move between two names of one file | The route stays | `views-save-differs.txt` |
 | Save that fails on an agent | Its rows in `manager.yml` are put back | `views-save-differs.txt` |
 | Notifications file that cannot be set aside | A bind-mounted file is copied aside and history goes on; when no copy can be made the file is kept and writes are refused | `TestBindMountedNotificationsAreCopiedAside`, `TestFailedMoveAsideKeepsFileAndNoPlaceholder` (`internal/notify`) |
