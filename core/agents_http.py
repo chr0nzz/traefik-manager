@@ -114,6 +114,24 @@ def targets_restart(agent: dict, path: str) -> bool:
     return _sent_path_matches(agent, path, _names_restart)
 
 
+def raw_route_id(agent: dict, path: str) -> str:
+    base = str(agent.get('url', '')).rstrip('/')
+    try:
+        sent = urlsplit(requests.Request('GET', base + '/' + path.lstrip('/')).prepare().url).path
+        prefix = urlsplit(base).path.rstrip('/')
+    except (ValueError, requests.exceptions.RequestException):
+        return ''
+    for _ in range(_DECODE_ROUNDS):
+        decoded = unquote(sent)
+        found = re.fullmatch(r'/+api/routes/(.*)/raw', decoded.removeprefix(prefix), re.S)
+        if found:
+            return found.group(1)
+        if decoded == sent:
+            break
+        sent = decoded
+    return ''
+
+
 def _sent_path_matches(agent: dict, path: str, names) -> bool:
     base = str(agent.get('url', '')).rstrip('/')
     full = base + '/' + path.lstrip('/')
