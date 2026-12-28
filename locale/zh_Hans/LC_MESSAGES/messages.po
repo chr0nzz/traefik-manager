@@ -1250,6 +1250,10 @@ msgstr "无法读取有效决策，因此这里无法判断攻击来源是否仍
 msgid "Actively probed"
 msgstr "正被主动探测"
 
+#. Used in the browser
+msgid "Activity"
+msgstr "活动"
+
 msgctxt "button"
 msgid "Add"
 msgstr "添加"
@@ -4773,6 +4777,11 @@ msgctxt "button"
 msgid "Errors"
 msgstr "错误"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Event {n} of {events}"
+msgstr "第 {n} 个事件，共 {events} 个"
+
 msgctxt "setting"
 msgid "Every"
 msgstr "每隔"
@@ -5810,8 +5819,15 @@ msgctxt "setting"
 msgid "Headers"
 msgstr "标头"
 
+#. Used in the browser
 msgid "Health check"
 msgstr "健康检查"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Healthy, {up} of {n} backend up"
+msgid_plural "Healthy, {up} of {n} backends up"
+msgstr[0] "健康，{n} 个后端中有 {up} 个正常"
 
 msgid "Hidden apps"
 msgstr "隐藏的应用"
@@ -6400,6 +6416,10 @@ msgid "Last push: {span} · {last_push}"
 msgstr "上次推送：{span} · {last_push}"
 
 #. Used in the browser
+msgid "Last seen"
+msgstr "最后出现"
+
+#. Used in the browser
 #, python-brace-format
 msgid "Last used {date}"
 msgstr "上次使用于 {date}"
@@ -6735,6 +6755,10 @@ msgstr "机器密码 %(optional)s"
 
 msgid "Machine password configured"
 msgstr "已配置机器密码"
+
+#. Used in the browser
+msgid "Made of other services"
+msgstr "由其他服务组成"
 
 #. Used in the browser
 msgctxt "role"
@@ -7507,6 +7531,10 @@ msgstr "未找到入口点"
 #. Used in the browser
 msgid "No etcd routes found"
 msgstr "未找到 etcd 路由"
+
+#. Used in the browser
+msgid "No health check"
+msgstr "无健康检查"
 
 #. Used in the browser
 msgid "No health check on this service, so Traefik reports every server as UP"
@@ -10023,6 +10051,10 @@ msgid "Route Monitoring"
 msgstr "路由监控"
 
 #. Used in the browser
+msgid "Route check"
+msgstr "路由检查"
+
+#. Used in the browser
 msgid "Route check interval saved"
 msgstr "路由检查间隔已保存"
 
@@ -10478,6 +10510,10 @@ msgstr ""
 "确认。"
 
 #. Used in the browser
+msgid "Scenario"
+msgstr "场景"
+
+#. Used in the browser
 msgid "Scenarios"
 msgstr "场景"
 
@@ -10494,6 +10530,10 @@ msgstr "协议"
 msgctxt "setting"
 msgid "Scheme"
 msgstr "协议"
+
+#. Used in the browser
+msgid "Scope"
+msgstr "范围"
 
 #. Used in the browser
 #, python-brace-format
@@ -11306,6 +11346,10 @@ msgstr "Socket 代理"
 #. Used in the browser
 msgid "Socket peer"
 msgstr "Socket 对端"
+
+#. Used in the browser
+msgid "Source"
+msgstr "来源"
 
 msgid "Sources to add"
 msgstr "要添加的来源"
@@ -13114,6 +13158,10 @@ msgstr ""
 "这不会影响您的远程仓库或任何提交。"
 
 #. Used in the browser
+msgid "Time left"
+msgstr "剩余时间"
+
+#. Used in the browser
 msgid "Time left on this decision, counting down live"
 msgstr "此决策的剩余时间，实时倒计时"
 
@@ -13463,6 +13511,11 @@ msgstr "Traefik Manager：错误"
 msgid "Traefik Manager: warning"
 msgstr "Traefik Manager：警告"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik answered, the backend said {origin}."
+msgstr "Traefik 已响应，后端返回 {origin}。"
+
 msgid ""
 "Traefik creates these itself. They are read-only here and are turned on or "
 "off in your static config."
@@ -13490,6 +13543,10 @@ msgstr ""
 #. Used in the browser
 msgid "Traefik does not report this route"
 msgstr "Traefik 未报告此路由"
+
+#. Used in the browser
+msgid "Traefik does not test this service and always sends requests to it."
+msgstr "Traefik 不检查此服务，始终向其发送请求。"
 
 msgid "Traefik entry point the route listens on."
 msgstr "路由监听的 Traefik 入口点。"
@@ -15172,6 +15229,11 @@ msgid ""
 msgstr "所有触发场景的来源均已封禁，没有场景处于模拟模式"
 
 #. Used in the browser
+#, python-brace-format
+msgid "every {time}"
+msgstr "每 {time}"
+
+#. Used in the browser
 msgctxt "label"
 msgid "expired"
 msgstr "已过期"
@@ -15245,11 +15307,6 @@ msgstr "适用于需要外部账户绑定的 CA"
 #. Used in the browser
 msgid "forwardedHeaders.insecure is on, any client can set X-Forwarded-For"
 msgstr "forwardedHeaders.insecure 已开启，任何客户端都可以设置 X-Forwarded-For"
-
-#. Used in the browser
-#, python-brace-format
-msgid "from {ip}"
-msgstr "来自 {ip}"
 
 #. Used in the browser
 msgid "generic clf access log"
@@ -16885,6 +16942,11 @@ msgid "unused"
 msgstr "未使用"
 
 #. Used in the browser
+msgctxt "label"
+msgid "up"
+msgstr "正常"
+
+#. Used in the browser
 #, python-brace-format
 msgid "up {d}d {h}h"
 msgstr "已运行 {d} 天 {h} 小时"
@@ -17738,11 +17800,6 @@ msgstr[0] "{n} 个后端中 {down} 个不可用"
 msgid "{down} of {n} server down"
 msgid_plural "{down} of {n} servers down"
 msgstr[0] "{n} 个服务器中 {down} 个不可用"
-
-#. Used in the browser
-#, python-brace-format
-msgid "{duration} left"
-msgstr "剩余 {duration}"
 
 #. Used in the browser
 #, python-brace-format
@@ -18916,16 +18973,6 @@ msgstr ""
 
 #. Used in the browser
 #, python-brace-format
-msgid "{scenario} event {n} of {events}, {ip}"
-msgstr "{scenario} 第 {n}/{events} 个事件，{ip}"
-
-#. Used in the browser
-#, python-brace-format
-msgid "{scope} scope"
-msgstr "{scope} 范围"
-
-#. Used in the browser
-#, python-brace-format
 msgid "{scope} scope, in {range}, {kind}"
 msgstr "{scope} 范围，位于 {range}，{kind}"
 
@@ -19038,26 +19085,6 @@ msgstr "{status} 已封禁"
 #, python-brace-format
 msgid "{status} on {sdShort}, {share} of that path"
 msgstr "{sdShort} 上的 {status}，占该路径请求的 {share}"
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"{status} {name} {method} {path} (traefik answered, backend said {origin})"
-msgstr "{status} {name} {method} {path}（Traefik 已应答，后端返回 {origin}）"
-
-#. Used in the browser
-#, python-brace-format
-msgid "{status} {name} {method} {path} from {ip}"
-msgstr "{status} {name} {method} {path}，来自 {ip}"
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"{status} {name} {method} {path} from {ip} (traefik answered, backend said "
-"{origin})"
-msgstr ""
-"{status} {name} {method} {path}，来自 {ip}（Traefik 已应答，后端返回 "
-"{origin}）"
 
 #. Used in the browser
 #, python-brace-format
