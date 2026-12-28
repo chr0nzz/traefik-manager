@@ -13989,7 +13989,9 @@ msgstr ""
 "usam são somente leitura."
 
 msgid "This setup is no longer valid. Start again to get a new QR code."
-msgstr "Esta configuração não é mais válida. Comece de novo para obter um novo código QR."
+msgstr ""
+"Esta configuração não é mais válida. Comece de novo para obter um novo QR "
+"code."
 
 #. Used in the browser
 msgid ""
