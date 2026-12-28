@@ -12127,6 +12127,11 @@ msgstr ""
 "کنید که hopهای مورد اعتماد و {trustedips} بالادستی درست تنظیم شده باشند، "
 "وگرنه IP واقعی کلاینت‌ها در لاگ‌ها، CrowdSec و ipAllowList از دست می‌رود."
 
+msgid ""
+"The clocks of this server and your device differ. Correct the time and enter "
+"a new code."
+msgstr "ساعت این سرور با ساعت دستگاه شما یکسان نیست. زمان را اصلاح کنید و کد جدیدی وارد کنید."
+
 msgid "The commit holds no config files for this agent"
 msgstr "این commit هیچ فایل پیکربندی برای این ایجنت ندارد"
 
@@ -13021,6 +13026,9 @@ msgid ""
 msgstr ""
 "این سرویس توسط Traefik Manager مدیریت نمی‌شود، بنابراین مسیرهایی که از آن "
 "استفاده می‌کنند فقط‌خواندنی هستند."
+
+msgid "This setup is no longer valid. Start again to get a new QR code."
+msgstr "این راه‌اندازی دیگر معتبر نیست. برای دریافت کد QR جدید دوباره شروع کنید."
 
 #. Used in the browser
 msgid ""
