@@ -13,11 +13,17 @@ function _tipNode(tag, cls, text) {
     return el;
 }
 
+function _tipValue(tag, text) {
+    const el = _tipNode(tag);
+    el.append(_tipNode('bdi', '', text));
+    return el;
+}
+
 function _tipDraw(box, tip) {
     const parts = [];
     if (tip.h) {
         const head = _tipNode('div', 'tm-tip-head');
-        head.append(_tipNode('b', '', tip.h));
+        head.append(_tipValue('b', tip.h));
         if (tip.p) {
             const from = _tipNode('span', 'tm-tip-prov');
             from.append(_tipNode('i', 'ph-bold ' + _sdProvMeta(tip.p).g), tip.p);
@@ -32,7 +38,7 @@ function _tipDraw(box, tip) {
     }
     if (tip.r && tip.r.length) {
         const rows = _tipNode('dl', 'tm-tip-rows');
-        tip.r.forEach(([label, value]) => rows.append(_tipNode('dt', '', label), _tipNode('dd', '', value)));
+        tip.r.forEach(([label, value]) => rows.append(_tipNode('dt', '', label), _tipValue('dd', value)));
         parts.push(rows);
     }
     if (tip.b && tip.b.length) {
@@ -41,7 +47,7 @@ function _tipDraw(box, tip) {
             const row = _tipNode('li');
             const dot = _tipNode('i', 'tm-tip-dot');
             dot.dataset.k = state;
-            row.append(dot, _tipNode('span', '', name), _tipNode('em', '', text));
+            row.append(dot, _tipValue('span', name), _tipNode('em', '', text));
             list.append(row);
         });
         if (tip.tipMore) list.append(_tipNode('li', 'tm-tip-more', tip.tipMore));
