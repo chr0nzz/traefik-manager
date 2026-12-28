@@ -5827,7 +5827,7 @@ msgstr "健康检查"
 #, python-brace-format
 msgid "Healthy, {up} of {n} backend up"
 msgid_plural "Healthy, {up} of {n} backends up"
-msgstr[0] "健康，{n} 个后端中有 {up} 个正常"
+msgstr[0] "健康，{n} 个后端中有 {up} 个可用"
 
 msgid "Hidden apps"
 msgstr "隐藏的应用"
@@ -16944,7 +16944,7 @@ msgstr "未使用"
 #. Used in the browser
 msgctxt "label"
 msgid "up"
-msgstr "正常"
+msgstr "可用"
 
 #. Used in the browser
 #, python-brace-format

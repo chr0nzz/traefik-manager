@@ -6200,8 +6200,8 @@ msgstr "Health check"
 #, python-brace-format
 msgid "Healthy, {up} of {n} backend up"
 msgid_plural "Healthy, {up} of {n} backends up"
-msgstr[0] "Saudável, {up} de {n} backend disponível"
-msgstr[1] "Saudável, {up} de {n} backends disponíveis"
+msgstr[0] "Saudável, {up} de {n} backend no ar"
+msgstr[1] "Saudável, {up} de {n} backends no ar"
 
 msgid "Hidden apps"
 msgstr "Apps ocultos"
@@ -18013,7 +18013,7 @@ msgstr "sem uso"
 #. Used in the browser
 msgctxt "label"
 msgid "up"
-msgstr "disponível"
+msgstr "no ar"
 
 #. Used in the browser
 #, python-brace-format

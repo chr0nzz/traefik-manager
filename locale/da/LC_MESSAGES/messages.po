@@ -16118,7 +16118,7 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "every {time}"
-msgstr "hver {time}"
+msgstr "hvert {time}"
 
 #. Used in the browser
 msgctxt "label"
