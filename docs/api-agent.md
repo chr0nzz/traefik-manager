@@ -61,8 +61,8 @@ TM handles authentication automatically when proxying calls through `/api/agents
 | GET | `/api/backup/git/commit/<sha>/diff` | Per-file diff for a commit |
 | POST | `/api/backup/git/restore/<sha>` | Restore configs from a git commit. Files the agent no longer has and empty files are listed in `skipped` |
 | DELETE | `/api/backup/git/repo` | Reset (delete) local git repo clone |
-| GET | `/api/routes/<id>/raw` | Raw YAML for a single route: router, service, and the `serversTransports`, middlewares and TLS options it references, plus `origins` naming the file each one lives in and `fingerprints` to send back on save - `id` is the route name or `configFile::routeName` |
-| POST | `/api/routes/<id>/raw` | Save raw YAML for a route - body: `{"content": "<yaml>", "applyShared": false, "fingerprints": {}}`. A changed definition that lives in another file, or that other routes use in the same file, answers `409` with `needsConfirm` and `sharedChanges`; repeat with `applyShared: true` to write it to the file that owns it |
+| GET | `/api/routes/<id>/raw` | Raw YAML for a single route: router, service, and the `serversTransports`, middlewares and TLS options it references, plus `origins` naming the file each one lives in and `fingerprints` to send back on save - `id` is the route name or `configFile::routeName`. `?protocol=tcp` picks one of several routes with that name, without it the first of `http`, `tcp`, `udp` |
+| POST | `/api/routes/<id>/raw` | Save raw YAML for a route - body: `{"content": "<yaml>", "applyShared": false, "fingerprints": {}}`. A changed definition that lives in another file, or that other routes use in the same file, answers `409` with `needsConfirm` and `sharedChanges`; repeat with `applyShared: true` to write it to the file that owns it. `protocol` (`http`, `tcp`, `udp`) names the type of the route. Without it, a save that does not keep the first of several routes with that name answers `409` `route_type_needed` |
 | GET | `/api/keys` | List API keys |
 | POST | `/api/keys` | Create an API key - body: `{"name": "..."}`. Main key only |
 | DELETE | `/api/keys/<id>` | Delete an API key. Main key only |

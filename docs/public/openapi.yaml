@@ -501,6 +501,7 @@ components:
         ok: { type: boolean, example: false }
         error: { type: string }
         code: { type: string, description: "Machine-readable reason, when the route has one (for example confirm_required, agent_key_required). Every route can answer bad_request (400), too_large (413) and try_again (503); routes that ask an agent also agent_unreachable (502)." }
+        params: { type: object, description: "Values in the text of `code`, for example file, line, name or types." }
         confirm: { $ref: "#/components/schemas/ConfirmInfo" }
         message: { type: string, description: "Older routes use message instead of error." }
         success: { type: boolean, description: "Older routes use success instead of ok." }
@@ -1465,6 +1466,7 @@ paths:
               required: [enable]
               properties:
                 enable: { type: boolean }
+                protocol: { type: string, enum: [http, tcp, udp], description: The type of the route. Needed when several routes have this ID }
                 agent_id: { type: string, description: "Agent id. Omit for the Host." }
       responses:
         "400": { $ref: "#/components/responses/BadRequest" }
@@ -1568,6 +1570,7 @@ paths:
                 configFile: { type: string, description: "Target config file basename (multi-config only)" }
                 isEdit: { type: boolean }
                 originalId: { type: string }
+                originalProtocol: { type: string, enum: [http, tcp, udp], description: The type the edited route has now. Needed when several routes have this ID }
                 cloneOf: { type: string, description: "ID of the route a new one is cloned from. Copies TLS settings the form does not show. Ignored on an edit." }
                 cloneOfFile: { type: string, description: "Config file of the cloneOf route, used when its ID has no file:: prefix." }
       responses:
@@ -4825,6 +4828,7 @@ paths:
         expanded.
       parameters:
         - { name: route_id, in: path, required: true, schema: { type: string }, description: "Router name, or file.yml::router on a multi-file install" }
+        - { name: protocol, in: query, schema: { type: string, enum: [http, tcp, udp] }, description: "The type of the route. Without it, the first of http, tcp, udp with this ID" }
       responses:
         "503": { $ref: "#/components/responses/Unavailable" }
         "401": { $ref: '#/components/responses/Unauthorized' }
@@ -4887,6 +4891,7 @@ paths:
               required: [content]
               properties:
                 content: { type: string }
+                protocol: { type: string, enum: [http, tcp, udp], description: The type of the route. Needed when several routes have this ID }
                 applyShared:
                   type: boolean
                   description: Write changed definitions that live in other files. Without it such a change answers 409.

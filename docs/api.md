@@ -261,6 +261,7 @@ Create or update a route. Accepts `application/x-www-form-urlencoded`.
 | `agent_id` | string | Write to this agent instead of the Host. An unknown id is a `404`, nothing is written |
 | `isEdit` | boolean | `true` when updating an existing route |
 | `originalId` | string | Original route ID when renaming. A new or renamed route whose name another route of the same protocol already uses on that server gets `409` |
+| `originalProtocol` | string | `http`, `tcp` or `udp`: the type the edited route has now. Send it on every edit, see [Routes that share a name](#routes-that-share-a-name) |
 | `cloneOf` | string | ID of the route a new one is cloned from, on the same server. Copies the TLS settings the form does not show: the other `tls.domains` entries on HTTP, `tls.domains` and `tls.options` on TCP. Ignored on an edit |
 | `cloneOfFile` | string | Config file of the `cloneOf` route, used when its ID has no `file::` prefix. Without either, the target file is searched first, then the others |
 
@@ -305,6 +306,28 @@ The same protection covers shared services: an edit that omits `serviceRef` on a
 
 ---
 
+### Routes that share a name
+
+An HTTP, a TCP and a UDP route can have the same ID. These fields name the one that is meant. Other values count as not sent.
+
+| Call | Field |
+|---|---|
+| `POST /save` with `isEdit` | `originalProtocol` (form) |
+| `POST /delete/{route_id}` | `protocol` (form) |
+| `POST /api/routes/{route_id}/toggle` | `protocol` (JSON) |
+| `GET /api/routes/{route_id}/raw` | `protocol` (query) |
+| `POST /api/routes/{route_id}/raw` | `protocol` (JSON) |
+
+| Answer | When |
+|---|---|
+| `404` | The type is sent and no route with this ID has it |
+| `409`, `code` `route_type_needed` | The type is not sent and several routes have this ID. Three calls still work then: an edit whose `protocol` is the type of one of them, a raw read, which shows the first, and a raw save that keeps that first route under its name. The order is `http`, `tcp`, `udp`. A delete takes the first |
+| `409`, `code` `route_type_unsupported` | The raw YAML of an agent that does not know the field yet and has another route first. Update the agent |
+
+With `originalProtocol`, another `protocol` changes the type: the old route goes and the new one appears. `409` when a route of the new type already has the name.
+
+---
+
 ### `POST /delete/{route_id}`
 
 Delete a route by ID. Accepts `application/x-www-form-urlencoded`. Removes the router and, unless another router still uses it, its service. `404` when no config file and no disabled-route record holds that router. When a disabled route has the same ID as a live route of another protocol, only the disabled one is deleted, unless `protocol` names the live one.
@@ -324,7 +347,7 @@ Delete a route by ID. Accepts `application/x-www-form-urlencoded`. Removes the r
 Enable or disable a route without deleting it. Config is preserved in `manager.json`. Pass `agent_id` to toggle a route on an agent. An unknown id is a `404`, nothing is changed.
 
 ```json
-{ "enable": true, "agent_id": "" }
+{ "enable": true, "agent_id": "", "protocol": "http" }
 ```
 
 `409` when a disabled route with the same id and another protocol is saved: switching this one off would replace its settings. `message` names both. Delete or rename the disabled one first.
