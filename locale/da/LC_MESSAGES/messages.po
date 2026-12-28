@@ -14377,7 +14377,8 @@ msgstr "Traefik rapporterer ikke denne rute"
 
 #. Used in the browser
 msgid "Traefik does not test this service and always sends requests to it."
-msgstr "Traefik tester ikke denne service og sender altid forespørgsler til den."
+msgstr ""
+"Traefik tester ikke denne service og sender altid forespørgsler til den."
 
 msgid "Traefik entry point the route listens on."
 msgstr "Det Traefik-entrypoint, ruten lytter på."
