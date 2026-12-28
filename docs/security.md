@@ -113,7 +113,7 @@ The TOTP secret is encrypted at rest using Fernet symmetric encryption. The encr
 |---|---|
 | Invalid code | Enter the current code. The QR code stays valid |
 | The clocks differ | Correct the time of the server (`timedatectl` on Linux) or of your device, then enter a new code |
-| The setup is no longer valid | Start again and scan the new QR code. Delete the old entry in your app |
+| The setup is no longer valid | A setup ends after 10 minutes. Start again and scan the new QR code. Delete the old entry in your app |
 
 The log names the reason, never the code.
 

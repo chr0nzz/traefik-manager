@@ -98,6 +98,8 @@ const otpIssuer = "traefik-manager"
 const (
 	pendingSecret   = "otp_pending_secret"
 	pendingReplaces = "otp_pending_replaces"
+	pendingSince    = "otp_pending_since"
+	setupWait       = 600
 )
 
 func otpOn(s yamlrt.Map) bool { return settings.Truthy(get(s, "otp_enabled", false)) }
@@ -139,7 +141,14 @@ func (a *API) otpSetup(c *gate.Call, b confirm.Body) gate.Reply {
 	secret := a.Random.Base32()
 	uri := "otpauth://totp/" + otpIssuer + ":Traefik%20Manager?secret=" + secret + "&issuer=" + otpIssuer
 	c.Set(pendingSecret, secret)
+	c.Set(pendingSince, c.Now().Unix())
 	return ok200(map[string]any{"secret": secret, "uri": uri})
+}
+
+func forgetSetup(c *gate.Call) {
+	c.Pop(pendingSecret)
+	c.Pop(pendingReplaces)
+	c.Pop(pendingSince)
 }
 
 func otpRefused(c *gate.Call, reason, text string) gate.Reply {
@@ -162,6 +171,10 @@ func (a *API) otpEnable(c *gate.Call, b flaskjson.Body) gate.Reply {
 	}
 	code := settings.PyStrip(raw)
 	pending, over := c.Get(pendingSecret), c.Get(pendingReplaces)
+	if since, timed := c.Session().Number(pendingSince); timed && settings.Truthy(pending) && float64(c.Now().Unix())-since > setupWait {
+		forgetSetup(c)
+		return otpRefused(c, "the setup is older than 10 minutes", c.T().Gettext("This setup is no longer valid. Start again to get a new QR code."))
+	}
 	if !settings.Truthy(pending) {
 		return otpRefused(c, "no setup is open", c.T().Gettext("This setup is no longer valid. Start again to get a new QR code."))
 	}
@@ -184,8 +197,7 @@ func (a *API) otpEnable(c *gate.Call, b flaskjson.Body) gate.Reply {
 	if err != nil {
 		return flaskjson.ServerError(c)
 	}
-	c.Pop(pendingSecret)
-	c.Pop(pendingReplaces)
+	forgetSetup(c)
 	if !saved {
 		c.Warn().Printf("A new two-factor secret from %s was not saved, two-factor authentication is on and the change was not confirmed", c.Remote())
 		return gate.JSONReply(400, map[string]any{"error": c.T().Gettext("This setup is no longer valid. Start again to get a new QR code.")})

@@ -315,3 +315,21 @@ func TestARefusedReplacementEndsItsSetup(t *testing.T) {
 		t.Errorf("stored %v %v", now, on)
 	}
 }
+
+func TestAnOpenSetupEndsAfterTenMinutes(t *testing.T) {
+	const secret = "KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU"
+	for age, want := range map[int64]int{590: 200, 610: 400} {
+		b := newBrowser(t, "", nil)
+		b.signIn(auth.Session{pendingSecret: secret, pendingSince: time.Now().Unix() - age})
+		status, text := b.tryCode(codeOf(secret))
+		if status != want || want == 400 && text != setupGone {
+			t.Errorf("%d s: %d %q", age, status, text)
+		}
+		if _, on := b.stored(); (on == true) != (want == 200) {
+			t.Errorf("%d s: two-factor authentication is %v", age, on)
+		}
+		if status, text := b.tryCode(codeOf(secret)); status != 400 || text != setupGone {
+			t.Errorf("%d s, once more: %d %q", age, status, text)
+		}
+	}
+}
