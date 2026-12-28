@@ -16,6 +16,8 @@ function check(ok, label, got) {
 
 const apps = [
     { id: 'web', name: 'web', protocol: 'http', enabled: true, configFile: 'live.yml' },
+    { id: 'web', name: 'web', protocol: 'tcp', enabled: true, configFile: 'stream.yml' },
+    { id: 'web', name: 'web', protocol: 'udp', enabled: true, configFile: 'stream.yml' },
     { id: 'web', name: 'web', protocol: 'tcp', enabled: false, configFile: 'paused.yml' },
 ];
 
@@ -32,8 +34,8 @@ function harness() {
         const document = {
             querySelector: sel => {
                 if (sel.startsWith('meta')) return { content: 'tok' };
-                const rid = /data-rid="([^"]*)"/.exec(sel)[1], on = (/data-enabled="([^"]*)"/.exec(sel) || [])[1];
-                return state.cards.find(c => c.rid === rid && (on === undefined || c.enabled === on)) || null;
+                const rid = /data-rid="([^"]*)"/.exec(sel)[1], on = (/data-enabled="([^"]*)"/.exec(sel) || [])[1], proto = (/data-protocol="([^"]*)"/.exec(sel) || [])[1];
+                return state.cards.find(c => c.rid === rid && (on === undefined || c.enabled === on) && (proto === undefined || c.dataset.protocol === proto)) || null;
             },
             getElementById: id => id === 'routeActionsMenu' ? state.menu : null,
         };
@@ -62,26 +64,25 @@ for (const app of apps) {
     api._openRouteMenu({ stopPropagation() {} }, btn);
     await api.press();
     const [url, body] = state.sent[0];
-    check(url === '/delete/web' && body.enabled === String(app.enabled) && body.configFile === app.configFile && body.agent_id === 'a1', 'the menu of a card names its state', state.sent);
+    check(url === '/delete/web' && body.enabled === String(app.enabled) && body.protocol === app.protocol && body.configFile === app.configFile && body.agent_id === 'a1', 'the menu of a card names its state and type', state.sent);
 }
 
 for (const app of apps) {
     const { state, api } = harness();
-    api.toggleBulkSelect('web', app.enabled);
+    api.toggleBulkSelect('web', app.enabled, app.protocol);
     check(state.cards.map(c => c.box.checked).join() === apps.map(a => a === app).join(), 'one card is selected', state.cards);
     await api.bulkDelete();
-    check(state.sent.length === 1 && state.sent[0][1].enabled === String(app.enabled) && state.sent[0][1].configFile === app.configFile, 'a selected card names its state', state.sent);
+    check(state.sent.length === 1 && state.sent[0][1].enabled === String(app.enabled) && state.sent[0][1].protocol === app.protocol && state.sent[0][1].configFile === app.configFile, 'a selected card names its state and type', state.sent);
 }
 
 {
     const { state, api } = harness();
-    api.toggleBulkSelect('web', true);
-    api.toggleBulkSelect('web', false);
-    check(api.size() === 2, 'two cards of one name are two selections', api.size());
+    for (const app of apps) api.toggleBulkSelect('web', app.enabled, app.protocol);
+    check(api.size() === apps.length, 'every card of one name is its own selection', api.size());
     await api.bulkDelete();
-    check(state.sent.map(s => s[1].enabled).sort().join() === 'false,true', 'both are deleted', state.sent);
-    api.toggleBulkSelect('web', true);
-    api.toggleBulkSelect('web', false);
+    check(state.sent.map(s => [s[1].protocol, s[1].enabled, s[1].configFile].join(' ')).join() === apps.map(a => [a.protocol, a.enabled, a.configFile].join(' ')).join(), 'each one is deleted', state.sent);
+    api.toggleBulkSelect('web', true, 'http');
+    api.toggleBulkSelect('web', false, 'tcp');
     await api.bulkEnable();
     check(JSON.stringify(state.toggled) === '[["web",false]]', 'only the disabled one is enabled', state.toggled);
 }
@@ -89,7 +90,8 @@ for (const app of apps) {
 const calls = src.match(/fetch\('\/delete\/'/g) || [];
 const named = src.match(/data\.append\('enabled', enabled \? 'true' : 'false'\)/g) || [];
 check(calls.length === 2 && named.length === calls.length, 'every delete names the state', [calls.length, named.length]);
-check((src.match(/onchange="toggleBulkSelect\(\$\{_jsArg\(app\.id\)\},\$\{enabled\}\)"/g) || []).length === 2, 'the checkboxes of both views name the state');
+check((src.match(/data\.append\('protocol', protocol\)/g) || []).length === calls.length, 'every delete names the type');
+check((src.match(/onchange="toggleBulkSelect\(\$\{_jsArg\(app\.id\)\},\$\{enabled\},\$\{_jsArg\(proto\)\}\)"/g) || []).length === 2, 'the checkboxes of both views name the state and type');
 
 if (failed) process.exit(1);
 console.log('ok');

@@ -235,10 +235,11 @@ async function _certsForRoutes(ids) {
     const srv = _tlsSrv();
     const wanted = (ids || []).map(String);
     const pool = window._lastRenderedApps || (typeof APP_DATA !== 'undefined' ? APP_DATA : []) || [];
+    const named = id => pool.filter(a => String(a.id) === id);
+    if (wanted.some(id => named(id).length > wanted.filter(w => w === id).length)) return [];
     const hosts = new Set();
-    wanted.forEach(id => {
-        const app = pool.find(a => String(a.id) === id);
-        if (!app || !(app.tls || app.tlsInherited)) return;
+    wanted.flatMap(named).forEach(app => {
+        if (!(app.tls || app.tlsInherited)) return;
         [...String((app.liveRule || app.rule) || '').matchAll(/Host(?:SNI)?\(`([^`]+)`\)/g)].forEach(m => {
             const h = m[1].trim().toLowerCase();
             if (h && h !== '*') hosts.add(h);
