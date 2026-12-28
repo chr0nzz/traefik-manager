@@ -2143,7 +2143,7 @@ def _remove_router(config, sec, name, ledger, agent_id='', others=(), child_othe
             _tcp_link = str(_cfg.as_dict(_cfg.as_dict(s['services'][svc]).get('loadBalancer')).get('serversTransport') or '')
         link = _service_transport_link(s['services'][svc]) if sec == 'http' else ''
         del s['services'][svc]
-        _drop_owned_transport(config, svc, ledger, agent_id)
+        _drop_owned_transport(config, svc if sec == 'http' else '', ledger, agent_id, name=f"{svc}-transport")
         if link and link != f"{svc}-transport":
             _drop_owned_transport(config, svc, ledger, agent_id, name=link)
         if _tcp_link:
@@ -8753,7 +8753,11 @@ def delete_entry(router_id):
         agent_id        = _edit_agent_id()
         agent           = _agent_by_id(agent_id) if agent_id else None
         plain_id = router_id.split('::', 1)[1] if '::' in router_id else router_id
-        enabled = {'true': True, 'false': False}.get(request.form.get('enabled', '').strip().lower())
+        enabled  = {'true': True, 'false': False}.get(request.form.get('enabled', '').strip().lower())
+        proto    = request.form.get('protocol', '').strip().lower()
+        sections = (proto,) if proto in ('http', 'tcp', 'udp') else ('http', 'tcp', 'udp')
+        paused   = {k: v for k, v in (settings.get('disabled_routes') or {}).items()
+                    if len(sections) > 1 or (isinstance(v, dict) and v.get('protocol', 'http') == proto)}
         deleted = False
         _del_ledger = dict(settings.get('managed_middlewares', {}) or {})
         _del_ledger_changed = False
@@ -8761,13 +8765,13 @@ def delete_entry(router_id):
             pass
         elif agent:
             all_configs = _agent_load_configs(agent)
-            if enabled or f"agent_{agent_id}::{router_id}" not in (settings.get('disabled_routes') or {}):
+            if enabled or f"agent_{agent_id}::{router_id}" not in paused:
                 config_file_raw = _agent_target_name(all_configs, config_file_raw, '')
             for fname, config in all_configs.items():
                 if config_file_raw and fname != config_file_raw:
                     continue
                 others = [c for f, c in all_configs.items() if f != fname]
-                for sec in ('http', 'tcp', 'udp'):
+                for sec in sections:
                     if _remove_router(config, sec, plain_id, _del_ledger, agent_id, others):
                         _del_ledger_changed = True
                         _agent_write_config(agent, fname, config)
@@ -8786,7 +8790,7 @@ def delete_entry(router_id):
                     _cache[target_path] = load_config(target_path)
                 config = _cache[target_path]
                 others = _other_configs(current=target_path, cache=_cache)
-                for sec in ('http', 'tcp', 'udp'):
+                for sec in sections:
                     if _remove_router(config, sec, plain_id, _del_ledger, agent_id, others):
                         _del_ledger_changed = True
                         create_backup(target_path)
@@ -8796,15 +8800,15 @@ def delete_entry(router_id):
                 if deleted:
                     break
         if not deleted and not enabled:
-            disabled = dict(settings.get('disabled_routes', {}))
             if enabled is False:
-                store_key = _paused_key(disabled, router_id, agent_id if agent else '')
+                store_key = _paused_key(paused, router_id, agent_id if agent else '')
             elif agent:
                 prefix = f"agent_{agent_id}::"
-                store_key = _disabled_key(disabled, prefix + router_id, plain_id, prefix)
+                store_key = _disabled_key(paused, prefix + router_id, plain_id, prefix)
             else:
-                store_key = _disabled_key(disabled, router_id, plain_id)
+                store_key = _disabled_key(paused, router_id, plain_id)
             if store_key:
+                disabled = dict(settings.get('disabled_routes', {}))
                 disabled.pop(store_key)
                 _save_disabled_routes(settings, disabled)
                 deleted = True
