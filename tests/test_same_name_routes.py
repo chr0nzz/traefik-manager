@@ -176,7 +176,7 @@ def test_a_move_leaves_the_routes_of_the_new_file(place):
     ok(place.save('http', 'http', configFile='other.yml', serviceName='fresh'))
     others_stay(place, was, 'http', 'other.yml')
     place.write(twins(['http'], True))
-    place.write(twins(['http'], True), 'other.yml')
+    place.write(twins(['http'], False), 'other.yml')
     ok(place.save('http', 'http', configFile='other.yml', serviceName='fresh'))
     assert place.names('http', name='other.yml') == ['fresh', 'web']
 
