@@ -12141,6 +12141,11 @@ msgstr ""
 "写它：检查可信跳数和上游 {trustedips} 是否设置正确，否则日志、CrowdSec 和 "
 "ipAllowList 将无法获得真实的客户端 IP。"
 
+msgid ""
+"The clocks of this server and your device differ. Correct the time and enter "
+"a new code."
+msgstr "此服务器与您设备的时钟不一致。请校正时间，然后输入新的验证码。"
+
 #, python-format
 msgid ""
 "The comment on line %(line)s would be lost: this text has no route, service "
@@ -13077,6 +13082,9 @@ msgid ""
 "This service is not managed by Traefik Manager, so routes using it are read "
 "only."
 msgstr "此服务不由 Traefik Manager 管理，因此使用它的路由为只读。"
+
+msgid "This setup is no longer valid. Start again to get a new QR code."
+msgstr "此设置已失效。请重新开始以获取新的二维码。"
 
 #. Used in the browser
 msgid ""

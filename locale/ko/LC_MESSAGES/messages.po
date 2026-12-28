@@ -12569,6 +12569,11 @@ msgstr ""
 "과 업스트림 {trustedips} 설정이 올바른지 확인하세요. 그렇지 않으면 실제 클라"
 "이언트 IP가 로그, CrowdSec, ipAllowList에 남지 않습니다."
 
+msgid ""
+"The clocks of this server and your device differ. Correct the time and enter "
+"a new code."
+msgstr "이 서버와 기기의 시계가 서로 다릅니다. 시간을 맞춘 후 새 코드를 입력하세요."
+
 #, python-format
 msgid ""
 "The comment on line %(line)s would be lost: this text has no route, service "
@@ -13632,6 +13637,9 @@ msgid ""
 msgstr ""
 "이 서비스는 Traefik Manager가 관리하지 않으므로 이 서비스를 사용하는 라우트"
 "는 읽기 전용입니다."
+
+msgid "This setup is no longer valid. Start again to get a new QR code."
+msgstr "이 설정은 더 이상 유효하지 않습니다. 새 QR 코드를 받으려면 다시 시작하세요."
 
 #. Used in the browser
 msgid ""

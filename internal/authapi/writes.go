@@ -142,6 +142,11 @@ func (a *API) otpSetup(c *gate.Call, b confirm.Body) gate.Reply {
 	return ok200(map[string]any{"secret": secret, "uri": uri})
 }
 
+func otpRefused(c *gate.Call, reason, text string) gate.Reply {
+	c.Warn().Printf("Two-factor setup from %s refused: %s", c.Remote(), reason)
+	return gate.JSONReply(400, map[string]any{"error": text})
+}
+
 func (a *API) otpEnable(c *gate.Call, b flaskjson.Body) gate.Reply {
 	v, refused := flaskjson.Strict(b)
 	if refused != nil {
@@ -156,17 +161,19 @@ func (a *API) otpEnable(c *gate.Call, b flaskjson.Body) gate.Reply {
 		return flaskjson.WrongType(c, "code")
 	}
 	code := settings.PyStrip(raw)
-	popped, _ := c.Pop(pendingSecret)
-	over, _ := c.Pop(pendingReplaces)
-	if !settings.Truthy(popped) {
-		return gate.JSONReply(400, map[string]any{"error": c.T().Gettext("Invalid code - please try again.")})
+	pending, over := c.Get(pendingSecret), c.Get(pendingReplaces)
+	if !settings.Truthy(pending) {
+		return otpRefused(c, "no setup is open", c.T().Gettext("This setup is no longer valid. Start again to get a new QR code."))
 	}
-	secret, isStr := popped.(string)
+	secret, isStr := pending.(string)
 	if !isStr || !auth.ValidTOTPSecret(secret) {
 		return flaskjson.ServerError(c)
 	}
 	if !auth.VerifyTOTP(secret, code, c.Now()) {
-		return gate.JSONReply(400, map[string]any{"error": c.T().Gettext("Invalid code - please try again.")})
+		if auth.TOTPOfAnotherTime(secret, code, c.Now()) {
+			return otpRefused(c, "the clocks of the server and the device differ", c.T().Gettext("The clocks of this server and your device differ. Correct the time and enter a new code."))
+		}
+		return otpRefused(c, "wrong code", c.T().Gettext("Invalid code - please try again."))
 	}
 	saved, err := a.Settings.Modify(func(now yamlrt.Map) settings.Changes {
 		if otpOn(now) && over != replaces(now) {
@@ -177,9 +184,11 @@ func (a *API) otpEnable(c *gate.Call, b flaskjson.Body) gate.Reply {
 	if err != nil {
 		return flaskjson.ServerError(c)
 	}
+	c.Pop(pendingSecret)
+	c.Pop(pendingReplaces)
 	if !saved {
 		c.Warn().Printf("A new two-factor secret from %s was not saved, two-factor authentication is on and the change was not confirmed", c.Remote())
-		return gate.JSONReply(400, map[string]any{"error": c.T().Gettext("Invalid code - please try again.")})
+		return gate.JSONReply(400, map[string]any{"error": c.T().Gettext("This setup is no longer valid. Start again to get a new QR code.")})
 	}
 	c.Info().Printf("OTP enabled by %s", c.Remote())
 	return ok200(map[string]any{"success": true})

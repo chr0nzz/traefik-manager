@@ -13123,6 +13123,11 @@ msgstr ""
 "correctement définis, sinon les véritables adresses IP clientes seront "
 "perdues pour les journaux, CrowdSec et ipAllowList."
 
+msgid ""
+"The clocks of this server and your device differ. Correct the time and enter "
+"a new code."
+msgstr "Les horloges de ce serveur et de votre appareil diffèrent. Corrigez l’heure et saisissez un nouveau code."
+
 #, python-format
 msgid ""
 "The comment on line %(line)s would be lost: this text has no route, service "
@@ -14283,6 +14288,9 @@ msgid ""
 msgstr ""
 "Ce service n’est pas géré par Traefik Manager ; les routes qui l’utilisent "
 "sont donc en lecture seule."
+
+msgid "This setup is no longer valid. Start again to get a new QR code."
+msgstr "Cette configuration n’est plus valide. Recommencez pour obtenir un nouveau code QR."
 
 #. Used in the browser
 msgid ""
