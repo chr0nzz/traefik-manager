@@ -13191,8 +13191,8 @@ msgid ""
 "This saves the static config of the Host only. Save the file of an agent "
 "through %(path)s"
 msgstr ""
-"Isto guarda apenas a configuração estática do Anfitrião. Guarde o ficheiro "
-"de um agente através de %(path)s"
+"Isto guarda apenas a configuração estática do Anfitrião. Guardar o "
+"ficheiro de um agente através de %(path)s"
 
 #. Used in the browser
 msgid ""
