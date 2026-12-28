@@ -52,9 +52,9 @@ export default defineConfig({
       },
       { text: 'Security', link: '/security' },
       {
-        text: 'v2.0.0-beta.1',
+        text: 'v2.0.0-beta.2',
         items: [
-          { text: 'v2.0.0-beta.1', link: 'https://github.com/chr0nzz/traefik-manager/releases/tag/v2.0.0-beta.1' },
+          { text: 'v2.0.0-beta.2', link: 'https://github.com/chr0nzz/traefik-manager/releases/tag/v2.0.0-beta.2' },
           { text: 'All releases', link: 'https://github.com/chr0nzz/traefik-manager/releases' },
         ],
       },
