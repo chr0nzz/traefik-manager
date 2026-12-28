@@ -139,7 +139,10 @@ type edited struct {
 	names map[string]bool
 	edit  bool
 	found bool
+	proto string
 }
+
+var protoPart = regexp.MustCompile(`name="protocol"\r?\n\r?\n([a-z]+)`)
 
 func editedBy(c Case) edited {
 	e := edited{names: map[string]bool{}}
@@ -157,6 +160,10 @@ func editedBy(c Case) edited {
 				add(form.Get(k))
 			}
 			e.edit = form.Get("isEdit") == "true"
+			e.proto = form.Get("protocol")
+		}
+		if m := protoPart.FindStringSubmatch(*c.Body); m != nil {
+			e.proto = m[1]
 		}
 		var in struct{ Name, OriginalName string }
 		if json.Unmarshal([]byte(*c.Body), &in) == nil {
@@ -304,6 +311,8 @@ func whyValue(d valueDiff, was any, by edited) string {
 		return "digits of another script are written as 0 to 9"
 	case len(d.path) > 0 && !strings.Contains(" http tcp udp tls ", " "+d.path[0]+" ") && fmt.Sprint(d.got) == fmt.Sprint(was):
 		return "an entry that was not edited stays as it is"
+	case by.edit && by.proto != "" && d.got != nil && d.want == nil && strings.Contains(" http tcp udp ", " "+d.path[0]+" ") && d.path[0] != by.proto && (was == nil || fmt.Sprint(d.got) == fmt.Sprint(was)):
+		return "a route of another type stays as it is"
 	case strings.Contains(fmt.Sprint(d.want), "__TM_TEMPLATE_") && !strings.Contains(fmt.Sprint(d.got), "__TM_TEMPLATE_"):
 		return "the template itself, v1 writes a marker"
 	case by.found && d.got == nil:
@@ -330,6 +339,8 @@ func whyValue(d valueDiff, was any, by edited) string {
 		return "a -backend- service that this route does not own stays"
 	case d.want == nil && len(d.path) == 3 && d.path[1] == "serversTransports", d.want == nil && len(d.path) == 2 && last == "serversTransports":
 		return "a transport that this route does not own, or that is still used, stays"
+	case by.edit && len(d.path) == 4 && d.path[0] == by.proto && d.path[1] == "routers" && last == "service":
+		return "the service comes from the route of the same type"
 	case len(d.path) <= 2 && emptyMap(d.got) && emptyMap(d.want):
 		return "an empty section stays"
 	}

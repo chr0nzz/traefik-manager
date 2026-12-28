@@ -40,6 +40,7 @@ type RawEnv struct {
 	Store     func(string) bool
 	Open      func(path string) (*fileio.Place, error)
 	Put       func(p *fileio.Place, data []byte) error
+	Protocol  string
 
 	EntryPoints func() (points []EntryPoint, known bool)
 	Live        func(proto string, names []string) []string
@@ -803,7 +804,7 @@ func (r *rawRun) view(routeID string) *RawReply {
 			stop("load raises")
 		}
 		r.notAStore(f)
-		for _, proto := range rawProtos {
+		for _, proto := range r.typesHere() {
 			block := protoBlock(f.data, proto)
 			if !routersHave(block, rname) {
 				continue

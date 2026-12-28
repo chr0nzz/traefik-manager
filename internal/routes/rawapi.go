@@ -161,6 +161,7 @@ func (e *RawEnv) attempt(plain, text func(r *rawRun)) *RawReply {
 func RawGet(env *RawEnv, routeID string) (reply *RawReply) {
 	env = env.forEditor()
 	env.found = &foundTarget{}
+	env.Protocol = RouteType(env.Protocol)
 	if ref := env.attempt(func(r *rawRun) { reply = r.view(routeID) }, func(r *rawRun) { reply = r.getText(routeID) }); ref != nil {
 		if ref.Code == "raw_file_unlisted" {
 			return env.notFound(map[string]any{"error": env.T.Gettext("Route not found")})
@@ -173,6 +174,7 @@ func RawGet(env *RawEnv, routeID string) (reply *RawReply) {
 func RawSave(env *RawEnv, routeID string, in RawSaveInput) *RawSaveResult {
 	env = env.forEditor()
 	env.found = &foundTarget{}
+	env.Protocol = RouteType(in.Protocol)
 	if len(in.Content) > MaxFileBytes {
 		return &RawSaveResult{Reply: env.refused(refusal{status: 409, code: "raw_text_large"})}
 	}

@@ -125,6 +125,7 @@ type editRun struct {
 	name     string
 	extra    map[*rawFile]*yamlrt.PatchOptions
 	agents   []*agentSet
+	within   string
 }
 
 func newEditRun(env *EditEnv) *editRun {
@@ -270,6 +271,9 @@ func (er *editRun) usedIn(cfg *Dict, target, exclude string, middlewares bool) b
 		return true
 	}
 	for _, sec := range rawProtos {
+		if er.within != "" && sec != er.within {
+			continue
+		}
 		block := orDictGet(cfg, sec)
 		for _, rn := range orDictGet(block, "routers").keys() {
 			rd, _ := orDictGet(block, "routers").Get(rn)
@@ -379,7 +383,7 @@ func disabledRouterName(key string) string {
 func (er *editRun) inDisabledSnapshots(target, exclude string) bool {
 	for _, key := range er.disabled.Keys {
 		snap, ok := er.disabled.M[key].(*Dict)
-		if !ok {
+		if !ok || er.within != "" && er.savedType(key) != er.within {
 			continue
 		}
 		if disabledRouterName(key) == exclude {

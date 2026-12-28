@@ -74,6 +74,10 @@ func dictEmpty(v any) bool {
 func Toggle(env *EditEnv, routeID string, enable bool) (*EditResult, error) {
 	return env.attempt(func(er *editRun) *EditResult {
 		if enable {
+			_, name := splitID(routeID)
+			if res := er.switchedOn(routeID, name, func() []*Dict { return er.readable(er.r.env.Paths) }); res != nil {
+				return res
+			}
 			return er.enable(routeID)
 		}
 		return er.disable(routeID)
@@ -107,9 +111,13 @@ func (er *editRun) disable(routeID string) *EditResult {
 		target *rawFile
 		router removed
 	)
+	types, res := er.switchedOff(routeID, rname, er.readable(search), search)
+	if res != nil {
+		return res
+	}
 	for _, p := range search {
 		f := er.file(p)
-		for _, prot := range protos {
+		for _, prot := range types {
 			routers := getDict(getDict(f.data, prot), "routers")
 			if routers.Has(rname) {
 				proto, target = prot, f
@@ -201,7 +209,7 @@ func (er *editRun) disable(routeID string) *EditResult {
 	snap := yamlrt.Map{{Key: "protocol", Value: proto}, {Key: "router", Value: routerSnap}, {Key: "service", Value: svcSnap},
 		{Key: "configFile", Value: cf}, {Key: "serviceConfigFile", Value: svcCF}}
 	er.save(target)
-	res := er.result()
+	res = er.result()
 	res.DisabledAfter = setItem(copyMap(er.env.Disabled), routeID, withSource(snap, routerText, serviceText))
 	res.SaveDisabled = true
 	return res

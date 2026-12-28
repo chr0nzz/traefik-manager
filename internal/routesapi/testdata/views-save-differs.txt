@@ -43,6 +43,8 @@ s0@single	fetch	agsc-get-refused-edit-api	/save	v1 answers 500, Go says why
 s0@single	fetch	agsc-get-refused-edit-ref	/save	v1 answers 500, Go says why
 s0@single	fetch	agsc-get-refused-move	/save	v1 answers 500, Go says why
 s0@single	fetch	agsc-get-refused-new	/save	v1 answers 500, Go says why
+s0@single	fetch	agsc-get-three-protos-edit	/save	a route of another type stays as it is
+s0@single	fetch	agsc-get-three-protos-move	/save	a route of another type stays as it is
 s0@single	fetch	agsc-get-unicode-move	/save	refused: agent_one_file
 s0@single	fetch	agt-plain-get-three-protos-git	/save	v1 answers 500, Go says why
 s0@single	fetch	agtsc-get-500-edit-btls	/save	v1 answers 500, Go says why
@@ -920,6 +922,12 @@ s0@single	fetch	tdoc-comments-n-proxy	/save	layout of the file, same values
 s0@single	fetch	tdoc-comments-n-tls	/save	layout of the file, same values
 s0@single	fetch	tdoc-comments-n-to	/save	layout of the file, same values
 s0@single	fetch	tdoc-comments-n-to-clear	/save	layout of the file, same values
+s0@single	fetch	tdoc-provider-file-n-udp	/save	the service comes from the route of the same type
+s0@single	fetch	tdoc-provider-file-n-udp-be	/save	the service comes from the route of the same type
+s0@single	fetch	tdoc-provider-file-n-udp-detach	/save	the service comes from the route of the same type
+s0@single	fetch	tdoc-provider-n-udp	/save	the service comes from the route of the same type
+s0@single	fetch	tdoc-provider-n-udp-be	/save	the service comes from the route of the same type
+s0@single	fetch	tdoc-provider-n-udp-detach	/save	the service comes from the route of the same type; the route stays when the old and the new file are one file
 s0@single	fetch	tdoc-router-null-n-btls	/save	v1 answers 500, Go says why
 s0@single	fetch	tdoc-router-null-n-btls-off	/save	v1 answers 500, Go says why
 s0@single	fetch	tdoc-router-null-n-detach	/save	v1 answers 500, Go says why
@@ -1139,6 +1147,8 @@ s0@single	fetch-nocsrf	mp-agsc-get-refused-edit-api	/save	v1 answers 500, Go say
 s0@single	fetch-nocsrf	mp-agsc-get-refused-edit-ref	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-agsc-get-refused-move	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-agsc-get-refused-new	/save	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-agsc-get-three-protos-edit	/save	a route of another type stays as it is
+s0@single	fetch-nocsrf	mp-agsc-get-three-protos-move	/save	a route of another type stays as it is
 s0@single	fetch-nocsrf	mp-agsc-get-unicode-move	/save	refused: agent_one_file
 s0@single	fetch-nocsrf	mp-agt-plain-get-three-protos-git	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-agtsc-get-500-edit-btls	/save	v1 answers 500, Go says why
@@ -1398,6 +1408,12 @@ s0@single	fetch-nocsrf	mp-tdoc-comments-n-proxy	/save	layout of the file, same v
 s0@single	fetch-nocsrf	mp-tdoc-comments-n-tls	/save	layout of the file, same values
 s0@single	fetch-nocsrf	mp-tdoc-comments-n-to	/save	layout of the file, same values
 s0@single	fetch-nocsrf	mp-tdoc-comments-n-to-clear	/save	layout of the file, same values
+s0@single	fetch-nocsrf	mp-tdoc-provider-file-n-udp	/save	the service comes from the route of the same type
+s0@single	fetch-nocsrf	mp-tdoc-provider-file-n-udp-be	/save	the service comes from the route of the same type
+s0@single	fetch-nocsrf	mp-tdoc-provider-file-n-udp-detach	/save	the service comes from the route of the same type
+s0@single	fetch-nocsrf	mp-tdoc-provider-n-udp	/save	the service comes from the route of the same type
+s0@single	fetch-nocsrf	mp-tdoc-provider-n-udp-be	/save	the service comes from the route of the same type
+s0@single	fetch-nocsrf	mp-tdoc-provider-n-udp-detach	/save	the service comes from the route of the same type; the route stays when the old and the new file are one file
 s0@single	fetch-nocsrf	mp-tdoc-router-null-n-btls	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-tdoc-router-null-n-btls-off	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-tdoc-router-null-n-detach	/save	v1 answers 500, Go says why
@@ -1655,18 +1671,22 @@ s123@single	fetch-nocsrf	mp-ag-ledger-edit-ref	/save	the row of the removed tran
 s123@single	fetch-nocsrf	mp-ag-ledger-nokey	/save	v1 answers 500, Go says why
 s124@single	fetch	ag-dis-nokey	/save	v1 answers 500, Go says why
 s124@single	fetch-nocsrf	mp-ag-dis-nokey	/save	v1 answers 500, Go says why
-s127@alias	fetch	al-same	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; an entry that was not edited stays as it is; the row of a transport that stays is kept
-s127@alias	fetch	al-same-back	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; an entry that was not edited stays as it is; the row of a transport that stays is kept
-s127@alias	fetch	al-same-back-rn	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; an entry that was not edited stays as it is; the row of a transport that stays is kept
-s127@alias	fetch	al-same-real	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; an entry that was not edited stays as it is; the row of a transport that stays is kept
-s127@alias	fetch	al-same-real-rn	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; an entry that was not edited stays as it is; the row of a transport that stays is kept
-s127@alias	fetch	al-same-rn	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; an entry that was not edited stays as it is; the row of a transport that stays is kept
-s127@alias	fetch-nocsrf	mp-al-same	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; an entry that was not edited stays as it is; the row of a transport that stays is kept
-s127@alias	fetch-nocsrf	mp-al-same-back	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; an entry that was not edited stays as it is; the row of a transport that stays is kept
-s127@alias	fetch-nocsrf	mp-al-same-back-rn	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; an entry that was not edited stays as it is; the row of a transport that stays is kept
-s127@alias	fetch-nocsrf	mp-al-same-real	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; an entry that was not edited stays as it is; the row of a transport that stays is kept
-s127@alias	fetch-nocsrf	mp-al-same-real-rn	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; an entry that was not edited stays as it is; the row of a transport that stays is kept
-s127@alias	fetch-nocsrf	mp-al-same-rn	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; an entry that was not edited stays as it is; the row of a transport that stays is kept
+s127@alias	fetch	al-other	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s127@alias	fetch	al-other-rn	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s127@alias	fetch	al-same	/save	the route stays when the old and the new file are one file; a route of another type stays as it is; the row of a transport that stays is kept
+s127@alias	fetch	al-same-back	/save	the route stays when the old and the new file are one file; a route of another type stays as it is; the row of a transport that stays is kept
+s127@alias	fetch	al-same-back-rn	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; a route of another type stays as it is; the row of a transport that stays is kept
+s127@alias	fetch	al-same-real	/save	the route stays when the old and the new file are one file; a route of another type stays as it is; the row of a transport that stays is kept
+s127@alias	fetch	al-same-real-rn	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; a route of another type stays as it is; the row of a transport that stays is kept
+s127@alias	fetch	al-same-rn	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; a route of another type stays as it is; the row of a transport that stays is kept
+s127@alias	fetch-nocsrf	mp-al-other	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s127@alias	fetch-nocsrf	mp-al-other-rn	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s127@alias	fetch-nocsrf	mp-al-same	/save	the route stays when the old and the new file are one file; a route of another type stays as it is; the row of a transport that stays is kept
+s127@alias	fetch-nocsrf	mp-al-same-back	/save	the route stays when the old and the new file are one file; a route of another type stays as it is; the row of a transport that stays is kept
+s127@alias	fetch-nocsrf	mp-al-same-back-rn	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; a route of another type stays as it is; the row of a transport that stays is kept
+s127@alias	fetch-nocsrf	mp-al-same-real	/save	the route stays when the old and the new file are one file; a route of another type stays as it is; the row of a transport that stays is kept
+s127@alias	fetch-nocsrf	mp-al-same-real-rn	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; a route of another type stays as it is; the row of a transport that stays is kept
+s127@alias	fetch-nocsrf	mp-al-same-rn	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; a route of another type stays as it is; the row of a transport that stays is kept
 s128@single	fetch	tcp-l-s-be-bad-edit-bare	/save	refused: bad_request
 s128@single	fetch	tcp-l-s-be-bad-edit-db	/save	refused: bad_request
 s128@single	fetch	tcp-l-s-be-bad-new	/save	refused: bad_request
@@ -1699,6 +1719,12 @@ s131@single	fetch	tdoc-comments-l-proxy	/save	layout of the file, same values
 s131@single	fetch	tdoc-comments-l-tls	/save	layout of the file, same values
 s131@single	fetch	tdoc-comments-l-to	/save	layout of the file, same values
 s131@single	fetch	tdoc-comments-l-to-clear	/save	layout of the file, same values
+s131@single	fetch	tdoc-provider-file-l-udp	/save	the service comes from the route of the same type
+s131@single	fetch	tdoc-provider-file-l-udp-be	/save	the service comes from the route of the same type
+s131@single	fetch	tdoc-provider-file-l-udp-detach	/save	the service comes from the route of the same type
+s131@single	fetch	tdoc-provider-l-udp	/save	the service comes from the route of the same type
+s131@single	fetch	tdoc-provider-l-udp-be	/save	the service comes from the route of the same type
+s131@single	fetch	tdoc-provider-l-udp-detach	/save	the service comes from the route of the same type; the route stays when the old and the new file are one file
 s131@single	fetch	tdoc-router-null-l-btls	/save	v1 answers 500, Go says why
 s131@single	fetch	tdoc-router-null-l-btls-off	/save	v1 answers 500, Go says why
 s131@single	fetch	tdoc-router-null-l-detach	/save	v1 answers 500, Go says why
@@ -1772,6 +1798,12 @@ s131@single	fetch-nocsrf	mp-tdoc-comments-l-proxy	/save	layout of the file, same
 s131@single	fetch-nocsrf	mp-tdoc-comments-l-tls	/save	layout of the file, same values
 s131@single	fetch-nocsrf	mp-tdoc-comments-l-to	/save	layout of the file, same values
 s131@single	fetch-nocsrf	mp-tdoc-comments-l-to-clear	/save	layout of the file, same values
+s131@single	fetch-nocsrf	mp-tdoc-provider-file-l-udp	/save	the service comes from the route of the same type
+s131@single	fetch-nocsrf	mp-tdoc-provider-file-l-udp-be	/save	the service comes from the route of the same type
+s131@single	fetch-nocsrf	mp-tdoc-provider-file-l-udp-detach	/save	the service comes from the route of the same type
+s131@single	fetch-nocsrf	mp-tdoc-provider-l-udp	/save	the service comes from the route of the same type
+s131@single	fetch-nocsrf	mp-tdoc-provider-l-udp-be	/save	the service comes from the route of the same type
+s131@single	fetch-nocsrf	mp-tdoc-provider-l-udp-detach	/save	the service comes from the route of the same type; the route stays when the old and the new file are one file
 s131@single	fetch-nocsrf	mp-tdoc-router-null-l-btls	/save	v1 answers 500, Go says why
 s131@single	fetch-nocsrf	mp-tdoc-router-null-l-btls-off	/save	v1 answers 500, Go says why
 s131@single	fetch-nocsrf	mp-tdoc-router-null-l-detach	/save	v1 answers 500, Go says why
@@ -1837,6 +1869,8 @@ s131@single	fetch-nocsrf	mp-tdoc-udp-routers-list-l-udp	/save	v1 answers 500, Go
 s131@single	fetch-nocsrf	mp-tdoc-udp-routers-list-l-udp-be	/save	v1 answers 500, Go says why
 s131@single	fetch-nocsrf	mp-tdoc-udp-routers-list-l-udp-detach	/save	v1 answers 500, Go says why
 s131@single	fetch-nocsrf	mp-tdoc-udp-routers-list-l-udp-new	/save	v1 answers 500, Go says why
+s135@multi	fetch	tdis-multi-cf-b	/save	refused: A route named tdb already exists
+s135@multi	fetch-nocsrf	mp-tdis-multi-cf-b	/save	refused: A route named tdb already exists
 s136@single	fetch	agt-ledger-get-three-protos-git	/save	v1 answers 500, Go says why
 s136@single	fetch-nocsrf	mp-agt-ledger-get-three-protos-git	/save	v1 answers 500, Go says why
 s1@multi	fetch	cl-multi-dom-tpl-a.com	/save	the template itself, v1 writes a marker
@@ -1853,9 +1887,20 @@ s1@multi	fetch	f-cf-new-m-edit	/save	the route stays when the old and the new fi
 s1@multi	fetch	f-cf-nope-m-edit	/save	the route stays when the old and the new file are one file
 s1@multi	fetch	f-cf-own-m-edit	/save	the route stays when the old and the new file are one file
 s1@multi	fetch	f-cf-trav-m-edit	/save	the route stays when the old and the new file are one file
+s1@multi	fetch	mv-multi-n-blank	/save	a route of another type stays as it is
 s1@multi	fetch	mv-multi-n-blank2	/save	the route stays when the old and the new file are one file
-s1@multi	fetch	mv-multi-n-new	/save	the route stays when the old and the new file are one file
-s1@multi	fetch	mv-multi-n-tpl	/save	layout of the file, same values
+s1@multi	fetch	mv-multi-n-cmp	/save	a route of another type stays as it is
+s1@multi	fetch	mv-multi-n-comments	/save	a route of another type stays as it is
+s1@multi	fetch	mv-multi-n-hdr-absent	/save	a route of another type stays as it is
+s1@multi	fetch	mv-multi-n-hdr-on	/save	a route of another type stays as it is
+s1@multi	fetch	mv-multi-n-ins	/save	a route of another type stays as it is
+s1@multi	fetch	mv-multi-n-new	/save	the route stays when the old and the new file are one file; a route of another type stays as it is
+s1@multi	fetch	mv-multi-n-plain	/save	a route of another type stays as it is
+s1@multi	fetch	mv-multi-n-ref	/save	a route of another type stays as it is
+s1@multi	fetch	mv-multi-n-rename	/save	a route of another type stays as it is
+s1@multi	fetch	mv-multi-n-same	/save	a route of another type stays as it is
+s1@multi	fetch	mv-multi-n-tls	/save	a route of another type stays as it is
+s1@multi	fetch	mv-multi-n-tpl	/save	a route of another type stays as it is
 s1@multi	fetch-nocsrf	mp-cl-multi-dom-tpl-a.com	/save	the template itself, v1 writes a marker
 s1@multi	fetch-nocsrf	mp-cmp-multi-empty-edit	/save	an entry that was not edited stays as it is; manager.yml is not written when no row changes
 s1@multi	fetch-nocsrf	mp-cmp-multi-empty-new	/save	an entry that was not edited stays as it is; manager.yml is not written when no row changes
@@ -1870,19 +1915,52 @@ s1@multi	fetch-nocsrf	mp-f-cf-new-m-edit	/save	the route stays when the old and 
 s1@multi	fetch-nocsrf	mp-f-cf-nope-m-edit	/save	the route stays when the old and the new file are one file
 s1@multi	fetch-nocsrf	mp-f-cf-own-m-edit	/save	the route stays when the old and the new file are one file
 s1@multi	fetch-nocsrf	mp-f-cf-trav-m-edit	/save	the route stays when the old and the new file are one file
+s1@multi	fetch-nocsrf	mp-mv-multi-n-blank	/save	a route of another type stays as it is
 s1@multi	fetch-nocsrf	mp-mv-multi-n-blank2	/save	the route stays when the old and the new file are one file
-s1@multi	fetch-nocsrf	mp-mv-multi-n-new	/save	the route stays when the old and the new file are one file
-s1@multi	fetch-nocsrf	mp-mv-multi-n-tpl	/save	layout of the file, same values
+s1@multi	fetch-nocsrf	mp-mv-multi-n-cmp	/save	a route of another type stays as it is
+s1@multi	fetch-nocsrf	mp-mv-multi-n-comments	/save	a route of another type stays as it is
+s1@multi	fetch-nocsrf	mp-mv-multi-n-hdr-absent	/save	a route of another type stays as it is
+s1@multi	fetch-nocsrf	mp-mv-multi-n-hdr-on	/save	a route of another type stays as it is
+s1@multi	fetch-nocsrf	mp-mv-multi-n-ins	/save	a route of another type stays as it is
+s1@multi	fetch-nocsrf	mp-mv-multi-n-new	/save	the route stays when the old and the new file are one file; a route of another type stays as it is
+s1@multi	fetch-nocsrf	mp-mv-multi-n-plain	/save	a route of another type stays as it is
+s1@multi	fetch-nocsrf	mp-mv-multi-n-ref	/save	a route of another type stays as it is
+s1@multi	fetch-nocsrf	mp-mv-multi-n-rename	/save	a route of another type stays as it is
+s1@multi	fetch-nocsrf	mp-mv-multi-n-same	/save	a route of another type stays as it is
+s1@multi	fetch-nocsrf	mp-mv-multi-n-tls	/save	a route of another type stays as it is
+s1@multi	fetch-nocsrf	mp-mv-multi-n-tpl	/save	a route of another type stays as it is
 s2@dir	fetch	f-orig-cross-d-new	/save	the route stays when the old and the new file are one file
 s2@dir	fetch	fs-readonly-dir-new	/save	v1 answers 500, Go saves
 s2@dir	fetch	mv-dir-n-blank	/save	the route stays when the old and the new file are one file
-s2@dir	fetch	mv-dir-n-same	/save	the route stays when the old and the new file are one file
-s2@dir	fetch	mv-dir-n-tpl	/save	layout of the file, same values
+s2@dir	fetch	mv-dir-n-cmp	/save	a route of another type stays as it is
+s2@dir	fetch	mv-dir-n-comments	/save	a route of another type stays as it is
+s2@dir	fetch	mv-dir-n-hdr-absent	/save	a route of another type stays as it is
+s2@dir	fetch	mv-dir-n-hdr-on	/save	a route of another type stays as it is
+s2@dir	fetch	mv-dir-n-ins	/save	a route of another type stays as it is
+s2@dir	fetch	mv-dir-n-new	/save	a route of another type stays as it is
+s2@dir	fetch	mv-dir-n-noext	/save	a route of another type stays as it is
+s2@dir	fetch	mv-dir-n-plain	/save	a route of another type stays as it is
+s2@dir	fetch	mv-dir-n-ref	/save	a route of another type stays as it is
+s2@dir	fetch	mv-dir-n-rename	/save	a route of another type stays as it is
+s2@dir	fetch	mv-dir-n-same	/save	the route stays when the old and the new file are one file; a route of another type stays as it is
+s2@dir	fetch	mv-dir-n-tls	/save	a route of another type stays as it is
+s2@dir	fetch	mv-dir-n-tpl	/save	a route of another type stays as it is
 s2@dir	fetch-nocsrf	mp-f-orig-cross-d-new	/save	the route stays when the old and the new file are one file
 s2@dir	fetch-nocsrf	mp-fs-readonly-dir-new	/save	v1 answers 500, Go saves
 s2@dir	fetch-nocsrf	mp-mv-dir-n-blank	/save	the route stays when the old and the new file are one file
-s2@dir	fetch-nocsrf	mp-mv-dir-n-same	/save	the route stays when the old and the new file are one file
-s2@dir	fetch-nocsrf	mp-mv-dir-n-tpl	/save	layout of the file, same values
+s2@dir	fetch-nocsrf	mp-mv-dir-n-cmp	/save	a route of another type stays as it is
+s2@dir	fetch-nocsrf	mp-mv-dir-n-comments	/save	a route of another type stays as it is
+s2@dir	fetch-nocsrf	mp-mv-dir-n-hdr-absent	/save	a route of another type stays as it is
+s2@dir	fetch-nocsrf	mp-mv-dir-n-hdr-on	/save	a route of another type stays as it is
+s2@dir	fetch-nocsrf	mp-mv-dir-n-ins	/save	a route of another type stays as it is
+s2@dir	fetch-nocsrf	mp-mv-dir-n-new	/save	a route of another type stays as it is
+s2@dir	fetch-nocsrf	mp-mv-dir-n-noext	/save	a route of another type stays as it is
+s2@dir	fetch-nocsrf	mp-mv-dir-n-plain	/save	a route of another type stays as it is
+s2@dir	fetch-nocsrf	mp-mv-dir-n-ref	/save	a route of another type stays as it is
+s2@dir	fetch-nocsrf	mp-mv-dir-n-rename	/save	a route of another type stays as it is
+s2@dir	fetch-nocsrf	mp-mv-dir-n-same	/save	the route stays when the old and the new file are one file; a route of another type stays as it is
+s2@dir	fetch-nocsrf	mp-mv-dir-n-tls	/save	a route of another type stays as it is
+s2@dir	fetch-nocsrf	mp-mv-dir-n-tpl	/save	a route of another type stays as it is
 s34@single	fetch	set-domains-empty-cl	/save	v1 answers 500, Go saves
 s34@single	fetch	set-domains-empty-edit	/save	v1 answers 500, Go saves
 s34@single	fetch	set-domains-empty-err	/save	v1 answers 500, Go says why
@@ -1893,6 +1971,8 @@ s34@single	fetch-nocsrf	mp-set-domains-empty-edit	/save	v1 answers 500, Go saves
 s34@single	fetch-nocsrf	mp-set-domains-empty-err	/save	v1 answers 500, Go says why
 s34@single	fetch-nocsrf	mp-set-domains-empty-new	/save	v1 answers 500, Go saves
 s34@single	fetch-nocsrf	mp-set-domains-empty-taken	/save	v1 answers 500, Go says why
+s37@single	fetch	set-disabled-web-edit	/save	refused: A route named web already exists
+s37@single	fetch-nocsrf	mp-set-disabled-web-edit	/save	refused: A route named web already exists
 s3@single	fetch	py-264-own	/save	layout of the file, same values
 s40@single	fetch	cmp-cl-addr-edit	/save	an entry that was not edited stays as it is; the row of a -backend- service that stays is kept
 s40@single	fetch	cmp-cl-addr-float-edit	/save	an entry that was not edited stays as it is; the row of a -backend- service that stays is kept
@@ -2112,18 +2192,66 @@ s40@single	fetch-nocsrf	mp-cmp-m-weights-nl-edit	/save	an entry that was not edi
 s40@single	fetch-nocsrf	mp-cmp-m-weights-nl-new	/save	layout of the file, same values
 s40@single	fetch-nocsrf	mp-cmp-m-weights-unicode-edit	/save	an entry that was not edited stays as it is
 s40@single	fetch-nocsrf	mp-cmp-m-zero-edit	/save	an entry that was not edited stays as it is
+s52@multi	fetch	mv-multi-l-blank	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch	mv-multi-l-blank2	/save	the route stays when the old and the new file are one file
-s52@multi	fetch	mv-multi-l-new	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; the row of a transport that stays is kept
-s52@multi	fetch	mv-multi-l-tpl	/save	layout of the file, same values
+s52@multi	fetch	mv-multi-l-cmp	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch	mv-multi-l-comments	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch	mv-multi-l-hdr-absent	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch	mv-multi-l-hdr-on	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch	mv-multi-l-ins	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch	mv-multi-l-new	/save	the route stays when the old and the new file are one file; a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch	mv-multi-l-plain	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch	mv-multi-l-ref	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch	mv-multi-l-rename	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch	mv-multi-l-same	/save	a route of another type stays as it is
+s52@multi	fetch	mv-multi-l-tls	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch	mv-multi-l-tpl	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch	mvchain-multi-0	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch-nocsrf	mp-mv-multi-l-blank	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch-nocsrf	mp-mv-multi-l-blank2	/save	the route stays when the old and the new file are one file
-s52@multi	fetch-nocsrf	mp-mv-multi-l-new	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; the row of a transport that stays is kept
-s52@multi	fetch-nocsrf	mp-mv-multi-l-tpl	/save	layout of the file, same values
+s52@multi	fetch-nocsrf	mp-mv-multi-l-cmp	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch-nocsrf	mp-mv-multi-l-comments	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch-nocsrf	mp-mv-multi-l-hdr-absent	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch-nocsrf	mp-mv-multi-l-hdr-on	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch-nocsrf	mp-mv-multi-l-ins	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch-nocsrf	mp-mv-multi-l-new	/save	the route stays when the old and the new file are one file; a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch-nocsrf	mp-mv-multi-l-plain	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch-nocsrf	mp-mv-multi-l-ref	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch-nocsrf	mp-mv-multi-l-rename	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch-nocsrf	mp-mv-multi-l-same	/save	a route of another type stays as it is
+s52@multi	fetch-nocsrf	mp-mv-multi-l-tls	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch-nocsrf	mp-mv-multi-l-tpl	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch-nocsrf	mp-mvchain-multi-0	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch	mv-dir-l-blank	/save	the route stays when the old and the new file are one file
-s56@dir	fetch	mv-dir-l-same	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; the row of a transport that stays is kept
-s56@dir	fetch	mv-dir-l-tpl	/save	layout of the file, same values
+s56@dir	fetch	mv-dir-l-cmp	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch	mv-dir-l-comments	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch	mv-dir-l-hdr-absent	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch	mv-dir-l-hdr-on	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch	mv-dir-l-ins	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch	mv-dir-l-new	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch	mv-dir-l-noext	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch	mv-dir-l-plain	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch	mv-dir-l-ref	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch	mv-dir-l-rename	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch	mv-dir-l-same	/save	the route stays when the old and the new file are one file; a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch	mv-dir-l-tls	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch	mv-dir-l-tpl	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch	mvchain-dir-0	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch-nocsrf	mp-mv-dir-l-blank	/save	the route stays when the old and the new file are one file
-s56@dir	fetch-nocsrf	mp-mv-dir-l-same	/save	the route stays when the old and the new file are one file; a transport that this route does not own, or that is still used, stays; the row of a transport that stays is kept
-s56@dir	fetch-nocsrf	mp-mv-dir-l-tpl	/save	layout of the file, same values
+s56@dir	fetch-nocsrf	mp-mv-dir-l-cmp	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch-nocsrf	mp-mv-dir-l-comments	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch-nocsrf	mp-mv-dir-l-hdr-absent	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch-nocsrf	mp-mv-dir-l-hdr-on	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch-nocsrf	mp-mv-dir-l-ins	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch-nocsrf	mp-mv-dir-l-new	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch-nocsrf	mp-mv-dir-l-noext	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch-nocsrf	mp-mv-dir-l-plain	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch-nocsrf	mp-mv-dir-l-ref	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch-nocsrf	mp-mv-dir-l-rename	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch-nocsrf	mp-mv-dir-l-same	/save	the route stays when the old and the new file are one file; a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch-nocsrf	mp-mv-dir-l-tls	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch-nocsrf	mp-mv-dir-l-tpl	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch-nocsrf	mp-mvchain-dir-0	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s65@single	fetch	dis-plain-single-t1-cmp	/save	a transport that this route does not own, or that is still used, stays
 s65@single	fetch	dis-plain-single-t1-ins	/save	a transport that this route does not own, or that is still used, stays
 s65@single	fetch	dis-plain-single-t1-plain	/save	a transport that this route does not own, or that is still used, stays

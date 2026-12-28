@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-28 08:19-0500\n"
+"POT-Creation-Date: 2026-12-28 15:49-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -439,6 +439,12 @@ msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr ""
 "%(name)s 항목을 아직 %(users)s에서 사용 중입니다. 해당 미들웨어를 먼저 삭제하"
 "세요"
+
+#, python-format
+msgid ""
+"%(name)s is the name of more than one route here (%(types)s), so nothing was "
+"changed. Update the app you are using, or send %(field)s to choose one."
+msgstr ""
 
 #, python-format
 msgid ""
@@ -13512,6 +13518,12 @@ msgid ""
 msgstr ""
 "이 에이전트는 자체 %(git_backup)s 환경 변수를 사용해 독립적으로 푸시할 수도 "
 "있습니다."
+
+#, python-format
+msgid ""
+"This agent cannot tell apart routes that share the name %(name)s, so nothing "
+"was changed. Update the agent first."
+msgstr ""
 
 #, python-format
 msgid ""

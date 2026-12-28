@@ -111,7 +111,11 @@ func (er *editRun) removeRouter(c cfgEdit, sec, name string, ledger *ledgerMap, 
 		}
 	}
 	c.del(services, []string{sec, "services"}, svc)
-	er.dropOwnedTransport(c, svc, ledger, agentID, "")
+	exclude := ""
+	if sec == "http" {
+		exclude = svc
+	}
+	er.dropOwnedTransport(c, exclude, ledger, agentID, svc+"-transport")
 	if link != "" && link != svc+"-transport" {
 		er.dropOwnedTransport(c, svc, ledger, agentID, link)
 	}

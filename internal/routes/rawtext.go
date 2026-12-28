@@ -193,7 +193,7 @@ func (r *rawRun) entry(f *rawFile, dep rawDep) (*yamlrt.Section, *yamlrt.Entry) 
 }
 
 func (r *rawRun) routeProto(data *Dict, rname string) string {
-	for _, proto := range rawProtos {
+	for _, proto := range r.typesHere() {
 		if rawSection(data, proto, "routers").Has(rname) {
 			return proto
 		}
@@ -517,6 +517,12 @@ func (r *rawRun) saveText(routeID string, in RawSaveInput) (*RawReply, func() *R
 		return r.invalid("Expected a YAML mapping"), nil
 	}
 	target := r.listed(cf)
+	sent := NewDict()
+	if !foreign && r.env.Protocol == "" {
+		caught(func() { sent = r.values(src.Root) })
+	}
+	named := r.env.Protocol != ""
+	r.pickType(r.scan(target), rname, sent)
 	if target == "" {
 		for _, p := range r.env.Paths {
 			f := r.load(p)
@@ -540,6 +546,9 @@ func (r *rawRun) saveText(routeID string, in RawSaveInput) (*RawReply, func() *R
 		return r.notAMap(target), nil
 	}
 	r.notAStore(f)
+	if named && r.routeProto(f.data, rname) == "" {
+		return r.env.notFound(map[string]any{"ok": false, "error": r.env.T.Gettext("Route not found")}), nil
+	}
 	if foreign {
 		with, again := yamlrt.ParseSourceWith(r.userAnchors(f, in.Content), in.Content, r.hider, r.charge)
 		if again != nil {

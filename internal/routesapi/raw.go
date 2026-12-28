@@ -157,6 +157,7 @@ func (a *API) rawGet(c *gate.Call) (*rawState, bool) {
 	if !ok {
 		return nil, false
 	}
+	env.Protocol = c.Request().URL.Query().Get("protocol")
 	r := routes.RawGet(env, id)
 	reply, ok := jsonReply(r.Status, r.Body)
 	if !ok {
@@ -188,6 +189,7 @@ func (a *API) rawSaveInput(c *gate.Call) (routes.RawSaveInput, bool) {
 	as, _ := body.Get("applyShared")
 	in.ApplyRename, in.ApplyShared = settings.Truthy(ar), settings.Truthy(as)
 	in.Fingerprints, _ = body.Get("fingerprints")
+	in.Protocol, _ = d.Get("protocol", "").(string)
 	return in, true
 }
 

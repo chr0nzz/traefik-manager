@@ -225,6 +225,8 @@ Comments, anchors, aliases, tags and templates: see `internal/routes/README.md`.
 | Agent with one config file | When the agent says `single: true`, the edit goes into its file. An agent that does not say it: see Agent files | `TestSingleFileAgentKeepsItsRoutesUnderAnotherName` |
 | Templates in comments of an agent file | Shown again like values | `TestAgentEditKeepsTemplatesInComments`, `TestAgentTextMatchesV1` |
 | File that changes between the read and the write, agent and Host | Compared before the write: 409, try again | `TestAgentFileChangedDuringAnEditIsNotOverwritten`, `TestAHostFileChangedBetweenReadAndWrite` |
+| Edit, rename or move beside a route of another type with the same name | Only the edited route changes. v1 deletes the other one, or gives the edited one its service | `samename_test.go`, `views-save-differs.txt` ("a route of another type stays as it is", "the service comes from the route of the same type") |
+| Edit of a route that is live and also saved as disabled, move of a disabled route onto another one | 409, nothing written | `TestADisabledRouteDoesNotReplaceAnother`, `views-save-differs.txt` (`set-disabled-web-edit`, `tdis-multi-cf-b`) |
 | Move between two names of one file | The route stays | `views-save-differs.txt` |
 | Save that fails on an agent | Its rows in `manager.yml` are put back | `views-save-differs.txt` |
 | Notifications file that cannot be set aside | A bind-mounted file is copied aside and history goes on; when no copy can be made the file is kept and writes are refused | `TestBindMountedNotificationsAreCopiedAside`, `TestFailedMoveAsideKeepsFileAndNoPlaceholder` (`internal/notify`) |

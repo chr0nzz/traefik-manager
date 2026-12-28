@@ -311,7 +311,9 @@ func (a *API) toggle(c *gate.Call) (*editState, bool) {
 	if agentID != "" {
 		scope = "config:agent:" + agentID
 	}
+	protocol, _ := d.Get("protocol", "").(string)
 	return a.lockedEdit(c, editInput{agentID: agentID, scope: scope, action: "route toggle"}, func(s yamlrt.Map, env *routes.EditEnv, ag *agentcfg.Agent, held *heldLog) (*editState, bool) {
+		env.Raw.Protocol = routes.RouteType(protocol)
 		if ag != nil {
 			r, err := routes.AgentToggle(env, a.agentLoad(c, ag, env.Raw.Budget), agentID, id, enable)
 			if !planned(c, err) {

@@ -220,5 +220,19 @@
    "detail": "detail",
    "file": "file"
   }
+ },
+ "route_type_needed": {
+  "id": "%(name)s is the name of more than one route here (%(types)s), so nothing was changed. Update the app you are using, or send %(field)s to choose one.",
+  "params": {
+   "field": "field",
+   "name": "name",
+   "types": "types"
+  }
+ },
+ "route_type_unsupported": {
+  "id": "This agent cannot tell apart routes that share the name %(name)s, so nothing was changed. Update the agent first.",
+  "params": {
+   "name": "name"
+  }
  }
 }

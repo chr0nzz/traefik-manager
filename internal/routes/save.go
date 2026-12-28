@@ -129,9 +129,24 @@ type saveRun struct {
 	movedTrack *tracked
 	tracks     map[*rawFile]*tracked
 	rawAgentID string
+	origin     string
+	changing   bool
+	unlisted   bool
+	ownKey     string
+	kept       []keptPart
+	read       *agentSet
+	last       *agentSet
+	left       string
 }
 
-func (s *saveRun) agentAll() *agentSet { return s.er.mustLoad(s.in.Agent.Load) }
+func (s *saveRun) agentAll() *agentSet {
+	if all := s.read; all != nil {
+		s.read = nil
+		return all
+	}
+	s.last = s.er.mustLoad(s.in.Agent.Load)
+	return s.last
+}
 
 func (s *saveRun) agentSource(name string) *Dict {
 	f := s.agentAll().files[name]
@@ -239,7 +254,11 @@ func (s *saveRun) moveOut(a saveArgs, plainID, origCF, serviceRef, serviceName s
 		t = s.trackFile(old)
 		cfg = old.data
 	}
-	for _, sec := range protos {
+	s.movedOld, s.movedTrack = old, t
+	if s.changing {
+		s.takeOut(a, cfg, plainID)
+	}
+	for _, sec := range s.origins() {
 		block := pget(cfg, sec)
 		oldRouters := pget(block, "routers")
 		var oldRouter *Dict
@@ -250,6 +269,9 @@ func (s *saveRun) moveOut(a saveArgs, plainID, origCF, serviceRef, serviceName s
 		if oldRouters.Has(plainID) {
 			del(oldRouters, plainID)
 		}
+		if oldSvc != "" && serviceRef != "" && !er.sharedMw(cfg, oldSvc, plainID, nil, true) {
+			s.left = oldSvc
+		}
 		if oldSvc != "" && block.Has("services") && serviceRef == "" {
 			services := pget(block, "services")
 			if services.Has(oldSvc) && !er.sharedMw(cfg, oldSvc, plainID, nil, oldSvc != serviceName) {
@@ -258,39 +280,13 @@ func (s *saveRun) moveOut(a saveArgs, plainID, origCF, serviceRef, serviceName s
 		}
 	}
 	tpName := plainID + "-transport"
-	httpSec := pget(cfg, "http")
-	tps := pget(httpSec, "serversTransports")
-	if key := s.ledgerKey("tp::" + tpName); tps.Has(tpName) && s.ledger.has(key) {
-		del(tps, tpName)
-		if tps.Len() == 0 {
-			del(httpSec, "serversTransports")
-		}
-		s.ledger.pop(key)
-		s.ledgerChg = true
+	s.dropMovedTransport(a, cfg, "http", s.ledgerKey("tp::"+tpName), tpName)
+	s.dropMovedTransport(a, cfg, "tcp", s.ledgerKey("tcptp::"+tpName), tpName)
+	if hdrPresent {
+		s.dropHeaders(a, cfg, plainID+"-headers")
 	}
-	tcpSec := pget(cfg, "tcp")
-	tcpTps := pget(tcpSec, "serversTransports")
-	if key := s.ledgerKey("tcptp::" + tpName); tcpTps.Has(tpName) && s.ledger.has(key) {
-		del(tcpTps, tpName)
-		if tcpTps.Len() == 0 {
-			del(tcpSec, "serversTransports")
-		}
-		s.ledger.pop(key)
-		s.ledgerChg = true
-	}
-	hdrName := plainID + "-headers"
-	if key := s.ledgerKey(hdrName); hdrPresent && s.ledger.has(key) {
-		mws := pget(httpSec, "middlewares")
-		popKey(mws, hdrName)
-		if mws.Len() == 0 && httpSec.Has("middlewares") {
-			del(httpSec, "middlewares")
-		}
-		s.ledger.pop(key)
-		s.ledgerChg = true
-	}
-	s.movedOld, s.movedTrack = old, t
 	if old != nil {
-		for _, sec := range protos {
+		for _, sec := range s.origins() {
 			er.carry(old, []string{sec, "routers", plainID}, s.target, []string{a.protocol, "routers", a.svcName})
 		}
 	}
@@ -479,11 +475,17 @@ func (s *saveRun) run() *EditResult {
 			snapshot = deepCopyDict(v)
 		}
 	}
+	picked := saveArgs{isEdit: isEdit, originalID: originalID, protocol: protocol, targetPath: targetPath, cfgFilename: cfgFilename,
+		oldDKey: oldDKey, snapshot: snapshot}
+	if res := s.pickOrigin(&picked); res != nil {
+		return res
+	}
+	snapshot = picked.snapshot
 	compName := settings.PyStrip(f.get("originalName", ""))
 	if compName == "" {
 		compName = svcName
 	}
-	existingComposite := s.resolvesToComposite(compName) || (snapshot != nil && compositeType(snapshot.GetOr("service", nil)) != "")
+	existingComposite := !s.changing && s.resolvesToComposite(compName) || !s.changing && (snapshot != nil && compositeType(snapshot.GetOr("service", nil)) != "")
 	index := map[string]int64{"http": 0, "tcp": 1, "udp": 2}[protocol]
 	if targetIP == "" && !hasBackends && serviceRef == "" && !existingComposite {
 		return s.fail(400, er.msg("A backend host is required for %(protocol)s routes. Send targetIp (repeated per protocol, index %(index)s) or %(field)s.",
@@ -731,14 +733,17 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 		}
 	}
 	skip := ""
-	if a.isEdit {
+	if a.isEdit && (a.snapshot != nil || s.origin == "") {
 		skip = a.oldDKey
 	}
 	renaming := !(a.isEdit && plainID != "") || plainID != routerName
-	if renaming && s.routeNameTaken(routerName, a.protocol, skip) {
+	moving := a.isEdit && plainID != "" && origCF != a.cfgFilename
+	inTheWay := s.origin != "" && a.snapshot != nil && (moving && slices.Contains(typesOf(plainID, config), s.origin) ||
+		s.newID(a, routerName) != a.oldDKey && er.disabled.Has(s.newID(a, routerName)))
+	if inTheWay || (renaming || s.changing) && s.routeNameTaken(routerName, a.protocol, skip) {
 		return s.fail(409, er.msg("A route named %(name)s already exists", p("name", routerName)))
 	}
-	if renaming && len(s.unseen) > 0 {
+	if (renaming || s.changing) && len(s.unseen) > 0 {
 		return er.nameUnchecked(s.unseen[0], routerName)
 	}
 	var seeded *seedInfo
@@ -761,7 +766,6 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 			}
 		}
 	}
-	moving := a.isEdit && plainID != "" && origCF != a.cfgFilename
 	var prevDomains []any
 	var prevDomainNodes *Dict
 	prevTCP := tcpPrev{tls: NewDict()}
@@ -789,7 +793,7 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 			prevDomainNodes = tlsv
 		}
 		prevTCP.tls = asDict(pgetAny(tcpRouter, "tls"))
-		for _, sec := range protos {
+		for _, sec := range s.origins() {
 			router, ok := pget(pget(prevSrc, sec), "routers").GetOr(plainID, nil).(*Dict)
 			if !ok {
 				continue
@@ -800,6 +804,9 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 			}
 			break
 		}
+	}
+	if s.changing {
+		serviceName = s.freeService(a, a.protocol, serviceName, a.svcName)
 	}
 	if clone := settings.PyStrip(f.get("cloneOf", "")); clone != "" && !a.isEdit {
 		tlsv := s.cloneSourceTLS(clone, a.protocol, file, config, a.cfgFilename, settings.PyStrip(f.get("cloneOfFile", "")))
@@ -815,8 +822,8 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 		}
 	}
 	detach := f.get("detachServiceRef", "") == "true"
-	if serviceRef == "" && a.isEdit && plainID != "" {
-		for _, sec := range protos {
+	if serviceRef == "" && a.isEdit && plainID != "" && !s.changing {
+		for _, sec := range s.origins() {
 			router, ok := pget(pget(prevSrc, sec), "routers").GetOr(plainID, nil).(*Dict)
 			if !ok {
 				continue
@@ -859,9 +866,12 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 			return res
 		}
 	}
-	if a.isEdit && plainID != "" {
+	if s.changing && !moving {
+		s.takeOut(a, config, plainID)
+	}
+	if a.isEdit && plainID != "" && !s.changing && (!moving || !renaming || s.unlisted || a.snapshot != nil || s.origin == "") {
 		others := s.others(a)
-		for _, sec := range protos {
+		for _, sec := range s.origins() {
 			block := pget(config, sec)
 			oldRouters := pget(block, "routers")
 			var oldRouter *Dict
@@ -887,16 +897,7 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 			}
 		}
 		if hdrPresent && plainID != routerName {
-			rnName := plainID + "-headers"
-			if rnKey := s.ledgerKey(rnName); s.ledger.has(rnKey) {
-				mws := pget(pget(config, "http"), "middlewares")
-				popKey(mws, rnName)
-				if mws.Len() == 0 && config.Has("http") && pget(config, "http").Has("middlewares") {
-					del(pget(config, "http"), "middlewares")
-				}
-				s.ledger.pop(rnKey)
-				s.ledgerChg = true
-			}
+			s.dropHeaders(a, config, plainID+"-headers")
 		}
 	}
 
@@ -1232,6 +1233,7 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 			}
 		}
 	}
+	s.dropReplaced(config)
 	var disabledAfter yamlrt.Map
 	if seeded != nil {
 		cf := ""
@@ -1249,13 +1251,7 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 		if _, ok := disabledAfter.Get(a.oldDKey); ok {
 			disabledAfter = delItem(disabledAfter, a.oldDKey)
 		}
-		newRid := routerName
-		if s.agentID != "" || strings.Contains(a.originalID, "::") {
-			newRid = a.cfgFilename + "::" + routerName
-		}
-		if s.agentID != "" {
-			newRid = "agent_" + s.agentID + "::" + newRid
-		}
+		newRid := s.newID(a, routerName)
 		if old, ok := mapGet(er.env.Disabled, a.oldDKey, nil).(yamlrt.Map); ok {
 			now := routeNames(newRid, updated)
 			now["router"] = routerName
@@ -1323,12 +1319,8 @@ func (s *saveRun) cloneSourceTLS(routeID, proto string, target *rawFile, targetC
 	if s.agentID != "" {
 		key = "agent_" + s.agentID + "::" + routeID
 	}
-	if snap, ok := er.disabled.GetOr(key, nil).(*Dict); ok {
-		var router any
-		if equalsAny(snap.GetOr("protocol", "http"), proto) {
-			router = snap.GetOr("router", nil)
-		}
-		return asDict(asDict(router).GetOr("tls", nil))
+	if snap, ok := er.disabled.GetOr(key, nil).(*Dict); ok && equalsAny(snap.GetOr("protocol", "http"), proto) {
+		return asDict(asDict(snap.GetOr("router", nil)).GetOr("tls", nil))
 	}
 	routersOf := func(cfg *Dict) *Dict {
 		return asDict(asDict(cfg.GetOr(proto, nil)).GetOr("routers", nil))

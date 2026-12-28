@@ -169,6 +169,14 @@ func (as *agentSet) data(name string) *Dict {
 	return NewDict()
 }
 
+func (as *agentSet) configs() []*Dict {
+	out := make([]*Dict, len(as.names))
+	for i, name := range as.names {
+		out[i] = as.files[name].data
+	}
+	return out
+}
+
 func (as *agentSet) realName(name string) string {
 	if as.files[name] != nil || len(as.names) != 1 {
 		return name
@@ -321,6 +329,9 @@ func (er *editRun) agentToggle(load AgentLoad, agentID, routeID string, enable b
 	_, rname := splitID(routeID)
 	storeKey := "agent_" + agentID + "::" + routeID
 	if enable {
+		if res := er.switchedOn(storeKey, rname, func() []*Dict { return er.mustLoad(load).configs() }); res != nil {
+			return res
+		}
 		return er.agentEnable(load, storeKey, rname)
 	}
 	res := er.result()
@@ -331,9 +342,17 @@ func (er *editRun) agentToggle(load AgentLoad, agentID, routeID string, enable b
 	if all.files[cfPrefix] != nil {
 		names = []string{cfPrefix}
 	}
+	configs := make([]*Dict, len(names))
+	for i, name := range names {
+		configs[i] = all.files[name].data
+	}
+	types, told := er.switchedOff(storeKey, rname, configs, nil)
+	if told != nil {
+		return told
+	}
 	for _, fname := range names {
 		f := all.files[fname]
-		for _, prot := range protos {
+		for _, prot := range types {
 			routers := getDict(getDict(f.data, prot), "routers")
 			if !routers.Has(rname) {
 				continue
