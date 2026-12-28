@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-26 22:40-0500\n"
+"POT-Creation-Date: 2026-12-28 08:19-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11758,6 +11758,11 @@ msgid ""
 "real client IPs will be lost to logs, CrowdSec and ipAllowList."
 msgstr ""
 
+msgid ""
+"The clocks of this server and your device differ. Correct the time and "
+"enter a new code."
+msgstr ""
+
 #, python-format
 msgid ""
 "The comment on line %(line)s would be lost: this text has no route, "
@@ -12626,6 +12631,9 @@ msgstr ""
 msgid ""
 "This service is not managed by Traefik Manager, so routes using it are "
 "read only."
+msgstr ""
+
+msgid "This setup is no longer valid. Start again to get a new QR code."
 msgstr ""
 
 #. Used in the browser

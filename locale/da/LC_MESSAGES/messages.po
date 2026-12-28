@@ -12756,6 +12756,11 @@ msgstr ""
 "betroede hop og upstream {trustedips} er sat korrekt, ellers går rigtige "
 "klient-IP'er tabt for logs, CrowdSec og ipAllowList."
 
+msgid ""
+"The clocks of this server and your device differ. Correct the time and enter "
+"a new code."
+msgstr "Urene på denne server og din enhed går forskelligt. Ret tiden, og indtast en ny kode."
+
 #, python-format
 msgid ""
 "The comment on line %(line)s would be lost: this text has no route, service "
@@ -13861,6 +13866,9 @@ msgid ""
 msgstr ""
 "Denne service administreres ikke af Traefik Manager, så ruter, der bruger "
 "den, er skrivebeskyttede."
+
+msgid "This setup is no longer valid. Start again to get a new QR code."
+msgstr "Denne opsætning er ikke længere gyldig. Start forfra for at få en ny QR-kode."
 
 #. Used in the browser
 msgid ""
