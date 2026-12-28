@@ -648,7 +648,7 @@ function _lgStrip(groups, aria, extraCls) {
         html = `<span class="sig-more" style="margin-inline-start:0">${th('no requests')}</span>`;
     } else if (total <= LG_CELL_CAP) {
         live.forEach(g => g.items.forEach(t => {
-            html += '<i class="sig-cell' + (g.cls ? ' ' + g.cls : '') + '" title="' + _esc(t) + '"></i>';
+            html += '<i class="sig-cell' + (g.cls ? ' ' + g.cls : '') + '"' + tmTip(t) + '></i>';
         }));
     } else {
         const per = total / LG_CELL_CAP;
@@ -659,23 +659,29 @@ function _lgStrip(groups, aria, extraCls) {
             want = Math.max(0, Math.min(want, LG_CELL_CAP - drawn));
             for (let i = 0; i < want; i++) {
                 const t = g.items[Math.min(g.items.length - 1, Math.floor(i * g.items.length / want))];
-                html += '<i class="sig-cell' + (g.cls ? ' ' + g.cls : '') + '" title="' + _esc(t) + '"></i>';
+                html += '<i class="sig-cell' + (g.cls ? ' ' + g.cls : '') + '"' + tmTip(t) + '></i>';
             }
             drawn += want;
         });
         html += `<span class="sig-more" title="${thn('{total} requests drawn as {drawn} cells, so each cell stands for about {n} request', '{total} requests drawn as {drawn} cells, so each cell stands for about {n} requests', Math.round(per), { total: tmHtml(_sdNum(total)), drawn: tmHtml(_sdNum(drawn)), n: tmHtml(_sdNum(Math.round(per))) })}">${th('1 cell = {round}', { round: tmHtml(Math.round(per)) })}</span>`;
     }
-    return '<div class="sig-strip' + (extraCls ? ' ' + extraCls : '') + '" role="img" aria-label="'
+    return '<div class="sig-strip' + (extraCls ? ' ' + extraCls : '') + '" tabindex="0" role="img" aria-label="'
         + _esc(aria) + '">' + html + '</div>';
 }
 
-function _lgCellLabel(e) {
-    const p = { status: e.status || '-', name: _lgStatusName(e.status), method: e.method, path: e.path, ip: e.ip, origin: e.origin };
-    const split = e.origin != null && e.origin !== e.status;
-    if (e.ip && split) return t('{status} {name} {method} {path} from {ip} (traefik answered, backend said {origin})', p);
-    if (e.ip) return t('{status} {name} {method} {path} from {ip}', p);
-    if (split) return t('{status} {name} {method} {path} (traefik answered, backend said {origin})', p);
-    return [p.status, p.name, p.method, p.path].join(' ');
+function _lgCellTip(e) {
+    const kind = { '5xx': 'down', '4xx': 'warn', '2xx': 'up' }[_lgStatusClass(e.status)] || 'info';
+    const rows = [], row = (label, value) => { if (value) rows.push([label, String(value)]); };
+    row(t('Client'), e.ip);
+    row(tc('label', 'Domain'), e.domain);
+    row(tc('label', 'Router'), _sdShort(e.router));
+    row(tc('label', 'Service'), _sdShort(e.service));
+    row(tc('label', 'Duration'), e.durMs != null ? _lgMs(e.durMs) : '');
+    const when = new Date(e.date);
+    row(tc('label', 'Date'), isNaN(when) ? e.date : tmDate(when, { dateStyle: 'medium', timeStyle: 'medium' }));
+    const tip = { k: kind, h: [e.method, e.path].filter(Boolean).join(' '), s: [e.status || '-', _lgStatusName(e.status)].filter(Boolean).join(' '), r: rows };
+    if (e.origin != null && e.origin !== e.status) tip.tipText = t('Traefik answered, the backend said {origin}.', { origin: e.origin });
+    return tip;
 }
 
 function _lgRank(rows, keyFn, kindFn) {
@@ -974,10 +980,10 @@ function _lgStatusCard(rows, bucket, codeRank, total) {
     if (!flags.length) flags.push(_lgOk(t('all 2xx')));
 
     const groups = [
-        { cls: 'sig-cell-err',  items: rows.filter(e => _lgStatusClass(e.status) === '5xx').map(_lgCellLabel) },
-        { cls: 'sig-cell-warn', items: rows.filter(e => _lgStatusClass(e.status) === '4xx').map(_lgCellLabel) },
-        { cls: 'sig-cell-idle', items: rows.filter(e => ['3xx', '1xx', 'other'].indexOf(_lgStatusClass(e.status)) >= 0).map(_lgCellLabel) },
-        { cls: '',              items: rows.filter(e => _lgStatusClass(e.status) === '2xx').map(_lgCellLabel) },
+        { cls: 'sig-cell-err',  items: rows.filter(e => _lgStatusClass(e.status) === '5xx').map(_lgCellTip) },
+        { cls: 'sig-cell-warn', items: rows.filter(e => _lgStatusClass(e.status) === '4xx').map(_lgCellTip) },
+        { cls: 'sig-cell-idle', items: rows.filter(e => ['3xx', '1xx', 'other'].indexOf(_lgStatusClass(e.status)) >= 0).map(_lgCellTip) },
+        { cls: '',              items: rows.filter(e => _lgStatusClass(e.status) === '2xx').map(_lgCellTip) },
     ];
     const aria = tn('{total} request. Server errors: {s5}, client errors: {s4}, redirects: {v3xx}, ok: {v2xx}', '{total} requests. Server errors: {s5}, client errors: {s4}, redirects: {v3xx}, ok: {v2xx}', total, { total: _sdNum(total), s5: _sdNum(s5), s4: _sdNum(s4), v3xx: _sdNum(bucket['3xx']), v2xx: _sdNum(bucket['2xx']) });
 
@@ -1051,11 +1057,10 @@ function _lgLatencyCard(rows, timed, d) {
     const sub = _lgSub(`${th('p50 {b}{SD_SEP}p95 {b2}{SD_SEP}max {b3}{maxWhere}', { b: tmHtml(`<b>${_lgMs(d.p50)}</b>`), SD_SEP: tmHtml(SD_SEP), b2: tmHtml(`<b>${_lgMs(d.p95)}</b>`), b3: tmHtml(`<b>${_lgMs(d.maxDur)}</b>`), maxWhere })}`,
         tailBits.join(SD_SEP));
 
-    const lab = e => _lgMs(e.durMs) + ' ' + e.method + ' ' + e.path + (e.ip ? ' ' + t('from {ip}', { ip: e.ip }) : '');
     const groups = [
-        { cls: 'sig-cell-err',  items: timed.filter(e => e.durMs >= 2000).sort((a, b) => b.durMs - a.durMs).map(lab) },
-        { cls: 'sig-cell-warn', items: timed.filter(e => e.durMs >= 100 && e.durMs < 2000).sort((a, b) => b.durMs - a.durMs).map(lab) },
-        { cls: '',              items: timed.filter(e => e.durMs < 100).sort((a, b) => b.durMs - a.durMs).map(lab) },
+        { cls: 'sig-cell-err',  items: timed.filter(e => e.durMs >= 2000).sort((a, b) => b.durMs - a.durMs).map(_lgCellTip) },
+        { cls: 'sig-cell-warn', items: timed.filter(e => e.durMs >= 100 && e.durMs < 2000).sort((a, b) => b.durMs - a.durMs).map(_lgCellTip) },
+        { cls: '',              items: timed.filter(e => e.durMs < 100).sort((a, b) => b.durMs - a.durMs).map(_lgCellTip) },
     ];
     const aria = tn('{timed_count} timed request, median {lgMs}, slowest {lgMs2}', '{timed_count} timed requests, median {lgMs}, slowest {lgMs2}', timed.length, { timed_count: _sdNum(timed.length), lgMs: _lgMs(d.p50), lgMs2: _lgMs(d.maxDur) });
 

@@ -50,7 +50,7 @@ function harness(steps) {
         tmHtml: h => ({ __html: h }), tmDigits: ident, tmList: a => a.join(', '),
         tmPref: () => false, tmSetPref: () => {},
         _esc: s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'),
-        _sdNum: n => String(n), _sdShort: ident, _sdAgo: () => 'now', SD_SEP: ' · ',
+        _sdNum: n => String(n), tmTip: x => ' data-tip="' + String(JSON.stringify(x)).replace(/"/g, '&quot;') + '"', _sdShort: ident, _sdAgo: () => 'now', SD_SEP: ' · ',
         _geoEnabled: false, _geoAvailable: false, _geoCache: {},
         _geoCountryCounts: () => ({}), _geoPanelHtml: () => '', renderGeoMap: () => {},
         _flagEmoji: () => '', loadGeoStatus: async () => {}, geoLookup: async () => ({}),

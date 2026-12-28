@@ -174,9 +174,12 @@ func TestProxiedWritesTakeTheEditLock(t *testing.T) {
 func TestTheEditLockIsHeldWhileTheAgentWrites(t *testing.T) {
 	var r *rig
 	free := make(chan bool, 1)
+	var helper sync.WaitGroup
 	r = newRig(t, echoAgent(t, func(w http.ResponseWriter, _ *http.Request) {
 		got := make(chan struct{})
+		helper.Add(1)
 		go func() {
+			defer helper.Done()
 			if unlock, ok := fileio.StrictEditLock(r.api.Settings.Path, "config:agent:a1"); ok {
 				unlock()
 			}
@@ -190,6 +193,7 @@ func TestTheEditLockIsHeldWhileTheAgentWrites(t *testing.T) {
 		}
 		okAnswer(w)
 	}))
+	t.Cleanup(func() { helper.Wait() })
 	if w := r.do("POST", "/api/agents/proxy/a1/configs", "{}"); w.Code != 200 || <-free {
 		t.Fatalf("the edit lock was free while the agent wrote (%d)", w.Code)
 	}

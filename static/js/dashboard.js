@@ -240,6 +240,7 @@ function _sdObj(raw, kind, ctx) {
         cell: 'ok',
         reason: '',
         kind: kind,
+        raw: raw || {},
     };
     if (o.status === 'disabled') {
         o.cell = 'err';
@@ -328,21 +329,93 @@ function _sdWorstFirst(objs) {
 }
 
 function _sdCells(objs) {
-    const c = { err: [], warn: [], idle: [], ok: 0 };
+    const c = { err: [], warn: [], idle: [], ok: 0, fine: [] };
     objs.forEach(o => {
-        if (o.cell === 'ok') { c.ok++; return; }
-        c[o.cell].push((o.name || o.short) + ': ' + _sdCellReason(o));
+        if (o.cell === 'ok') { c.ok++; c.fine.push(_sdTip(o)); return; }
+        c[o.cell].push(_sdTip(o));
     });
     return c;
 }
 
+const SD_TIP_NAMES = 4;
+
+function _sdTipList(list) {
+    const names = list.map(_sdShort);
+    const more = names.length - SD_TIP_NAMES;
+    return names.slice(0, SD_TIP_NAMES).join(', ') + (more > 0 ? ' ' + tn('+{n} more', '+{n} more', more, { n: _sdNum(more) }) : '');
+}
+
+function _sdTipState(o) {
+    const h = o.kind === 'service' ? o.backends : null;
+    if (o.status === 'disabled') return ['down', tc('status', 'Disabled')];
+    if (o.cell === 'err')  return ['down', o.down ? t('Unreachable') : tc('label', 'error')];
+    if (o.cell === 'warn') return ['warn', o.degraded ? tc('label', 'degraded') : t('warning')];
+    if (o.unchecked) return ['idle', t('No health check')];
+    if (o.unused)    return ['idle', tc('label', 'unused')];
+    if (o.unbound)   return ['idle', tc('label', 'unbound')];
+    if (o.cell === 'idle') return ['idle', tc('label', 'idle')];
+    if (h) return ['up', tn('Healthy, {up} of {n} backend up', 'Healthy, {up} of {n} backends up', h.total, { up: h.up })];
+    if (o.composite) return ['info', t('Made of other services')];
+    return ['up', tc('label', 'healthy')];
+}
+
+function _sdTipCheck(names) {
+    for (const name of names) {
+        const h = window._rhByName(_sdShort(name));
+        if (!h || !h.state || h.state === 'unknown') continue;
+        const words = { up: tc('label', 'up'), down: tc('label', 'down'), degraded: tc('label', 'degraded') };
+        return [words[h.state] || h.state, h.latency_ms != null ? Math.round(h.latency_ms) + ' ms' : '', _rhAgo(h.at || _rhMeta.checked_at)].filter(Boolean).join(' · ');
+    }
+    return '';
+}
+
+function _sdTip(o) {
+    const raw = o.raw || {}, rows = [], row = (label, value) => { if (value) rows.push([label, String(value)]); };
+    const [k, s] = _sdTipState(o);
+    const tip = { k, s, h: o.short || o.name, p: o.provider, r: rows };
+    const wrong = o.cell === 'err' || o.cell === 'warn';
+    if (o.kind === 'service') {
+        const lb = raw.loadBalancer || {}, check = lb.healthCheck;
+        const users = _sdList(raw.usedBy), servers = raw.serverStatus && typeof raw.serverStatus === 'object' ? Object.entries(raw.serverStatus) : [];
+        if (o.composite) row(tc('label', 'Type'), o.composite);
+        if (check) row(t('Health check'), [check.path || check.mode || 'TCP', check.interval ? t('every {time}', { time: check.interval }) : ''].filter(Boolean).join(', '));
+        if (users.length) row(t('Used by'), _sdTipList(users));
+        const checked = _sdTipCheck(users);
+        if (checked) row(t('Route check'), checked);
+        const known = !!o.backends;
+        const list = servers.length ? servers : _sdList(lb.servers).map(x => [x.url || x.address || '', '']).filter(x => x[0]);
+        const up = v => String(v).toUpperCase() === 'UP';
+        tip.b = list.sort((a, b) => up(a[1]) - up(b[1])).slice(0, SD_TIP_NAMES)
+            .map(([name, v]) => [name, known ? (up(v) ? 'up' : 'down') : 'idle', known ? String(v) : '']);
+        if (list.length > SD_TIP_NAMES) tip.tipMore = tn('+{n} more', '+{n} more', list.length - SD_TIP_NAMES, { n: _sdNum(list.length - SD_TIP_NAMES) });
+        if (o.unchecked) tip.tipText = t('Traefik does not test this service and always sends requests to it.');
+        else if (o.composite) tip.tipText = _sdCompositeReason(o.composite);
+    } else if (o.kind === 'middleware') {
+        row(tc('label', 'Type'), raw.type);
+        const users = _sdList(raw.usedBy);
+        if (users.length) row(t('Used by'), _sdTipList(users));
+        if (o.unused) tip.tipText = o.reason;
+    } else {
+        row(tc('label', 'Rule'), raw.rule);
+        row(tc('label', 'Service'), raw.service);
+        row(t('Entry points'), _sdUsing(raw).join(', '));
+        row('TLS', raw.tls ? (raw.tls.certResolver || (raw.tls.passthrough ? 'passthrough' : t('on'))) : '');
+        const mws = _sdList(raw.middlewares);
+        if (mws.length) row(tc('label', 'Middlewares'), _sdTipList(mws));
+        row(t('Route check'), _sdTipCheck([o.name]));
+        if (o.unbound) tip.tipText = o.reason;
+    }
+    if (wrong || o.status === 'unknown') tip.tipText = o.errors.length ? o.errors.join(' ') : _sdCellReason(o);
+    return tip;
+}
+
 function _sdStrip(cells, aria, extraCls) {
-    const err = cells.err || [], warn = cells.warn || [], idle = cells.idle || [], ok = cells.ok || 0;
+    const err = cells.err || [], warn = cells.warn || [], idle = cells.idle || [], ok = cells.ok || 0, fine = cells.fine || [];
     const anomalies = err.length + warn.length + idle.length;
     const total = anomalies + ok;
     const cell = (cls, title) =>
         '<i class="sig-cell' + (cls ? ' sig-cell-' + cls : '') + '"'
-        + (title ? ' title="' + _esc(title) + '"' : '') + '></i>';
+        + (title ? tmTip(title) : '') + '></i>';
     let html = '';
     let budget = SD_ANOM_CAP;
     let dropped = 0;
@@ -353,7 +426,7 @@ function _sdStrip(cells, aria, extraCls) {
     });
     const room = Math.max(0, SD_STRIP_CAP - Math.min(anomalies, SD_ANOM_CAP));
     const shownOk = Math.min(ok, room);
-    for (let i = 0; i < shownOk; i++) html += cell('', '');
+    for (let i = 0; i < shownOk; i++) html += cell('', fine[i]);
     const hidden = (ok - shownOk) + dropped;
     if (hidden > 0) {
         html += `<span class="sig-more" title="${thn('{n} more object not drawn individually', '{n} more objects not drawn individually', hidden, { n: _sdNum(hidden) })}">+${_sdNum(hidden)}</span>`;
@@ -361,7 +434,7 @@ function _sdStrip(cells, aria, extraCls) {
     if (total === 0) {
         html = `<span class="sig-more" style="margin-inline-start:0">${cells.blind ? th('no data') : th('nothing configured')}</span>`;
     }
-    return '<div class="sig-strip' + (extraCls ? ' ' + extraCls : '') + '" role="img" aria-label="'
+    return '<div class="sig-strip' + (extraCls ? ' ' + extraCls : '') + '" tabindex="0" role="img" aria-label="'
          + _esc(aria) + '">' + html + '</div>';
 }
 
@@ -1174,7 +1247,7 @@ function _sdRender(model) {
             eps.forEach(ep => info.set(ep.name, {
                 n: 0, err: 0, warn: 0, idle: 0, ok: 0, down: 0, degraded: 0, tls: false,
                 httpN: 0, tcpN: 0, udpN: 0, blind: epBlind, objs: [],
-                cells: { err: [], warn: [], idle: [], ok: 0, blind: epBlind },
+                cells: { err: [], warn: [], idle: [], ok: 0, fine: [], blind: epBlind },
                 providers: new Set(), internalOnly: false,
             }));
             model.pairs.forEach(pair => {
@@ -1191,8 +1264,8 @@ function _sdRender(model) {
                     i.objs.push(o);
                     if (o.down) i.down++;
                     if (o.degraded) i.degraded++;
-                    if (o.cell === 'ok') { i.ok++; i.cells.ok++; }
-                    else { i[o.cell]++; i.cells[o.cell].push((o.name || o.short) + ': ' + _sdCellReason(o)); }
+                    if (o.cell === 'ok') { i.ok++; i.cells.ok++; i.cells.fine.push(_sdTip(o)); }
+                    else { i[o.cell]++; i.cells[o.cell].push(_sdTip(o)); }
                 });
             });
             let httpN = 0, strN = 0, idleN = 0;

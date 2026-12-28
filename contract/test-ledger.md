@@ -282,6 +282,7 @@ How it was closed: a full run of the 5,245 tests noted for each one whether v1's
 |---|---|---|
 | `test_tls_options_keep_fields.py` | `internal/routesapi` `TestTLSOptionViewsMatchV1` (`*-edit-*`), `TestTLSProfileKeepsWhatTheFormDoesNotShow` | Go |
 | `test_dashboard_saves.py` | Node driver `scripts/test_dashboard_saves.mjs`, new in v2 | Kept |
+| `test_stat_card_tips.py` | Node driver `scripts/test_stat_card_tips.mjs`, new in v2 | Kept |
 | `test_tls_profile_list.py` | Node driver `scripts/test_tls_profile_list.mjs`, new in v2; server side `internal/routesapi` `TestTLSProfilesInNewFilesAreListed` | Kept |
 | `test_tls_default_confirm.py` | Node driver `scripts/test_tls_default_confirm.mjs`, new in v2; server side `internal/routesapi` `TestRemovingTheDefaultProfileNamesItsRoutes` | Kept |
 | `test_tls_options_validation.py` | `internal/tlsnames` vectors; `internal/routesapi` `TestTLSOptionViewsMatchV1` (`b-*`) | Go |
@@ -754,6 +755,7 @@ Two tests read v1's code and have no place any more: every writer has the lock d
 | `test_ssrf_redirect_hops.py` | Go | - |
 | `test_stale_server_data.py` | Stays | All |
 | `test_startup_log_keys.py` | Go | - |
+| `test_stat_card_tips.py` | Stays | All |
 | `test_static_form_save_error.py` | Stays | All |
 | `test_static_path_allowed.py` | Go | - |
 | `test_static_provider_keys.py` | Go, part stays | `every_provider_option_is_a_key_traefik_understands`, `every_template_is_a_key_traefik_understands`, `every_option_has_a_template`, `the_crd_provider_is_offered` |

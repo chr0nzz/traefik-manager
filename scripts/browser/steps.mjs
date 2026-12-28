@@ -244,6 +244,32 @@ export async function* steps(page, agent) {
         if (document.querySelector('#dashPodsGrid .dsk-pod-icons')) console.error('the reset leaves the icons');
         const config = sent['/api/dashboard/config'] || {};
         if (config.group_order?.length !== 0 || !config.custom_groups?.length || !Object.keys(config.route_overrides || {}).length) console.error('the reset leaves the order or removes groups');`);
+    yield await step('stat card pop-ups', `toggleCustomize(false); const wait = ms => new Promise(r => setTimeout(r, ms)), tip = () => document.getElementById('tmTip');
+        const over = (el, type) => el.dispatchEvent(new PointerEvent(type || 'pointerover', { bubbles: true, pointerType: type ? 'touch' : 'mouse' }));
+        for (const tab of ['dashboard', 'logs', 'crowdsec']) {
+            switchTab(tab); await wait(900);
+            const strips = [...document.querySelectorAll('#statsPanel .sig-strip, .tab-content.active .sig-strip')].filter(e => e.getClientRects().length);
+            if (!strips.length) { console.error('no strips on ' + tab); continue; }
+            const bare = strips.flatMap(s => [...s.querySelectorAll('.sig-cell')]).filter(c => !c.dataset.tip);
+            if (bare.length) console.error(bare.length + ' dots without a pop-up on ' + tab);
+            const all = () => [...document.querySelectorAll('#statsPanel .sig-strip, .tab-content.active .sig-strip')].filter(e => e.getClientRects().length && e.querySelectorAll('.sig-cell').length > 1);
+            const shows = async act => { for (let i = 0; i < 5; i++) { const strip = all()[0]; if (!strip) return true; act(strip); await wait(250); if (strip.isConnected) return tip().classList.contains('on') && !!tip().textContent.trim() && !!strip.querySelector('.tm-tip-on'); } return false; };
+            all()[0]?.scrollIntoView({ block: 'center' }); await wait(150);
+            if (!await shows(strip => over(strip.querySelector('.sig-cell')))) console.error('no pop-up on ' + tab);
+            const box = tip().getBoundingClientRect();
+            if (box.left < 0 || box.top < 0 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1) console.error('the pop-up leaves the window on ' + tab);
+            document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+            if (tip().classList.contains('on')) console.error('Escape leaves the pop-up open');
+            const key = document.documentElement.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+            if (!await shows(strip => { strip.focus(); for (let i = 0; i < 2; i++) strip.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })); })) console.error('the arrow keys show no pop-up on ' + tab);
+            document.activeElement?.blur(); await wait(50);
+            if (!await shows(strip => { if (!strip.querySelector('.tm-tip-on')) over(strip.querySelector('.sig-cell'), 'pointerdown'); })) console.error('a touch shows no pop-up on ' + tab);
+            over(document.body, 'pointerdown');
+            if (tip().classList.contains('on')) console.error('a touch elsewhere leaves the pop-up open');
+        }
+        switchTab('dashboard'); await wait(300);
+        const flag = document.querySelector('#statsPanel .sig-flag[title]');
+        if (flag) { const was = flag.title; over(flag); await wait(250); if (flag.title) console.error('the tooltip of the browser stays'); over(document.body); await wait(50); if (flag.title !== was) console.error('the title is not put back'); }`);
     page.step = 'reload right after a choice';
     await js("tmSetPref('dashColumns', '3')");
     await page.goto((await page.js('return location.href')).slice(page.base.length));

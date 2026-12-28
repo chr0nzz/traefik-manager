@@ -266,7 +266,7 @@ function _atkStrip(groups, aria, opts) {
     const cap = o.cap || ATK_CELL_CAP;
     const live = groups.filter(g => g && g.n > 0);
     const total = live.reduce((a, g) => a + g.n, 0);
-    const cell = (cls, title) => '<i class="sig-cell' + (cls ? ' ' + cls : '') + '" title="' + _esc(title) + '"></i>';
+    const cell = (cls, title) => '<i class="sig-cell' + (cls ? ' ' + cls : '') + '"' + tmTip(title) + '></i>';
     let html = '';
     if (!total) {
         html = '<span class="sig-more" style="margin-inline-start:0">' + _esc(o.empty || t('none')) + '</span>';
@@ -289,7 +289,7 @@ function _atkStrip(groups, aria, opts) {
         const tip = (ATK_STRIP_TIP[noun] || ATK_STRIP_TIP.objects)[per < 1.5 ? 'few' : 'each'](total, { count: _sdNum(total), drawn: _sdNum(drawn), each: _sdNum(each) });
         html += '<span class="sig-more" title="' + _esc(tip) + '">' + _esc(legend) + '</span>';
     }
-    return '<div class="sig-strip' + (o.cls ? ' ' + o.cls : '') + '" role="img" aria-label="' + _esc(aria) + '">' + html + '</div>';
+    return '<div class="sig-strip' + (o.cls ? ' ' + o.cls : '') + '" tabindex="0" role="img" aria-label="' + _esc(aria) + '">' + html + '</div>';
 }
 
 function _atkRank(rows, keyFn, opts) {
@@ -818,9 +818,10 @@ function _atkCardSources(d) {
     const once = loose.filter(s => s.n === 1);
     const repeat = srcs.filter(s => s.n > 1);
     const sim = srcs.filter(s => s.sim);
-    const label = s => s.ip + ' - ' + [_lgCount('events', s.ev), _lgCount('alerts', s.n),
-        Array.from(s.scen).map(_scenShort).slice(0, 2).join(' + ')].concat(s.cc ? [s.cc] : [], [_sdAgo(s.last),
-        !known ? t('ban state unknown') : (s.handled ? t('banned') : (s.sim ? t('simulated, nothing was enforced') : t('no active ban')))]).join(', ');
+    const label = s => ({ h: s.ip, k: !known ? 'info' : (s.handled ? 'up' : (s.sim ? 'idle' : (s.n > 1 ? 'down' : 'warn'))),
+        s: !known ? t('ban state unknown') : (s.handled ? t('banned') : (s.sim ? t('simulated, nothing was enforced') : t('no active ban'))),
+        r: [[t('Scenario'), Array.from(s.scen).map(_scenShort).slice(0, 3).join(', ')], [t('Activity'), [_lgCount('events', s.ev), _lgCount('alerts', s.n)].join(', ')],
+            [tc('label', 'Country'), s.cc], [t('Last seen'), _sdAgo(s.last)]].filter(x => x[1]) });
     const top = srcs[0];
     const ccs = new Set(srcs.map(s => s.cc).filter(Boolean));
     return _atkCard({
@@ -1170,8 +1171,8 @@ function _atkCardBans(d) {
     const captcha = Number(sum.types.captcha) || 0;
     const wide = sum.wide;
     const rows = sum.rows;
-    const lab = x => x.value + ' - ' + [x.type, x.origin || t('unknown'), _scenShort(x.scenario)]
-        .concat(x.duration ? [t('{duration} left', { duration: x.duration })] : [], x.scope !== 'Ip' ? [t('{scope} scope', { scope: x.scope })] : []).join(', ');
+    const lab = x => ({ h: x.value, k: x.type === 'ban' ? 'down' : 'warn', s: x.type,
+        r: [[t('Source'), x.origin || t('unknown')], [t('Scenario'), _scenShort(x.scenario)], [t('Time left'), x.duration], [t('Scope'), x.scope !== 'Ip' ? x.scope : '']].filter(y => y[1]) });
     return _atkCard({
         key: 'bans', accent: d.stale ? 'var(--yellow)' : 'var(--green)',
         ic: d.stale ? 'ph-fill ph-clock-countdown' : 'ph-fill ph-shield-check',
@@ -1371,7 +1372,7 @@ function _atkGeoPanel(alerts) {
 function _atkAlertRow(a) {
     const open = _atkOpen === a.uuid;
     const drawn = Math.min(a.events, ATK_EV_CAP);
-    const cellLab = i => t('{scenario} event {n} of {events}, {ip}', { scenario: _scenShort(a.scenario), n: i + 1, events: _sdNum(a.events), ip: a.ip });
+    const cellLab = i => ({ h: a.ip, k: a.simulated ? 'idle' : ((a.handled || !a.known) ? 'info' : 'warn'), s: t('Event {n} of {events}', { n: _sdNum(i + 1), events: _sdNum(a.events) }), r: [[t('Scenario'), _scenShort(a.scenario)]] });
     const strip = _atkStrip([{ cls: (a.handled || !a.known) ? '' : (a.simulated ? 'sig-cell-idle' : 'sig-cell-warn'), n: drawn, at: cellLab }],
         _lgCount('events', a.events), { noun: 'events', cap: ATK_ROW_CELL_CAP, cls: 'sig-strip-xs' });
     const target = a.uris.length

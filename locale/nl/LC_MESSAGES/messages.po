@@ -1377,6 +1377,10 @@ msgstr ""
 msgid "Actively probed"
 msgstr "Actief gescand"
 
+#. Used in the browser
+msgid "Activity"
+msgstr "Activiteit"
+
 msgctxt "button"
 msgid "Add"
 msgstr "Toevoegen"
@@ -5099,6 +5103,11 @@ msgctxt "button"
 msgid "Errors"
 msgstr "Fouten"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Event {n} of {events}"
+msgstr "Gebeurtenis {n} van {events}"
+
 msgctxt "setting"
 msgid "Every"
 msgstr "Elke"
@@ -6190,8 +6199,16 @@ msgctxt "setting"
 msgid "Headers"
 msgstr "Headers"
 
+#. Used in the browser
 msgid "Health check"
 msgstr "Healthcheck"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Healthy, {up} of {n} backend up"
+msgid_plural "Healthy, {up} of {n} backends up"
+msgstr[0] "Gezond, {up} van {n} backend bereikbaar"
+msgstr[1] "Gezond, {up} van {n} backends bereikbaar"
 
 msgid "Hidden apps"
 msgstr "Verborgen apps"
@@ -6806,6 +6823,10 @@ msgid "Last push: {span} · {last_push}"
 msgstr "Laatste push: {span} · {last_push}"
 
 #. Used in the browser
+msgid "Last seen"
+msgstr "Laatst gezien"
+
+#. Used in the browser
 #, python-brace-format
 msgid "Last used {date}"
 msgstr "Laatst gebruikt {date}"
@@ -7153,6 +7174,10 @@ msgstr "Machinewachtwoord %(optional)s"
 
 msgid "Machine password configured"
 msgstr "Machinewachtwoord geconfigureerd"
+
+#. Used in the browser
+msgid "Made of other services"
+msgstr "Bestaat uit andere services"
 
 #. Used in the browser
 msgctxt "role"
@@ -7955,6 +7980,10 @@ msgstr "Geen entrypoints gevonden"
 #. Used in the browser
 msgid "No etcd routes found"
 msgstr "Geen etcd-routes gevonden"
+
+#. Used in the browser
+msgid "No health check"
+msgstr "Geen healthcheck"
 
 #. Used in the browser
 msgid "No health check on this service, so Traefik reports every server as UP"
@@ -10660,6 +10689,10 @@ msgid "Route Monitoring"
 msgstr "Routemonitoring"
 
 #. Used in the browser
+msgid "Route check"
+msgstr "Routecontrole"
+
+#. Used in the browser
 msgid "Route check interval saved"
 msgstr "Interval voor routecontroles opgeslagen"
 
@@ -11141,6 +11174,10 @@ msgstr ""
 "daarna de 6-cijferige code in om te bevestigen."
 
 #. Used in the browser
+msgid "Scenario"
+msgstr "Scenario"
+
+#. Used in the browser
 msgid "Scenarios"
 msgstr "Scenario’s"
 
@@ -11157,6 +11194,10 @@ msgstr "Schema"
 msgctxt "setting"
 msgid "Scheme"
 msgstr "Schema"
+
+#. Used in the browser
+msgid "Scope"
+msgstr "Bereik"
 
 #. Used in the browser
 #, python-brace-format
@@ -12021,6 +12062,10 @@ msgstr "Socket-proxy"
 #. Used in the browser
 msgid "Socket peer"
 msgstr "Socketpeer"
+
+#. Used in the browser
+msgid "Source"
+msgstr "Bron"
 
 msgid "Sources to add"
 msgstr "Toe te voegen bronnen"
@@ -14087,6 +14132,10 @@ msgstr ""
 "Dit heeft GEEN invloed op je externe repository of commits."
 
 #. Used in the browser
+msgid "Time left"
+msgstr "Resterende tijd"
+
+#. Used in the browser
 msgid "Time left on this decision, counting down live"
 msgstr "Resterende tijd van deze decision, live aftellend"
 
@@ -14467,6 +14516,11 @@ msgstr "Traefik Manager: fout"
 msgid "Traefik Manager: warning"
 msgstr "Traefik Manager: waarschuwing"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik answered, the backend said {origin}."
+msgstr "Traefik antwoordde, de backend gaf {origin}."
+
 msgid ""
 "Traefik creates these itself. They are read-only here and are turned on or "
 "off in your static config."
@@ -14498,6 +14552,12 @@ msgstr ""
 #. Used in the browser
 msgid "Traefik does not report this route"
 msgstr "Traefik meldt deze route niet"
+
+#. Used in the browser
+msgid "Traefik does not test this service and always sends requests to it."
+msgstr ""
+"Traefik controleert deze service niet en stuurt er altijd verzoeken "
+"naartoe."
 
 msgid "Traefik entry point the route listens on."
 msgstr "Traefik-entrypoint waarop de route luistert."
@@ -16270,6 +16330,11 @@ msgstr ""
 "simulatiemodus"
 
 #. Used in the browser
+#, python-brace-format
+msgid "every {time}"
+msgstr "elke {time}"
+
+#. Used in the browser
 msgctxt "label"
 msgid "expired"
 msgstr "verlopen"
@@ -16347,11 +16412,6 @@ msgid "forwardedHeaders.insecure is on, any client can set X-Forwarded-For"
 msgstr ""
 "forwardedHeaders.insecure staat aan, elke client kan X-Forwarded-For "
 "instellen"
-
-#. Used in the browser
-#, python-brace-format
-msgid "from {ip}"
-msgstr "vanaf {ip}"
 
 #. Used in the browser
 msgid "generic clf access log"
@@ -18029,6 +18089,11 @@ msgid "unused"
 msgstr "ongebruikt"
 
 #. Used in the browser
+msgctxt "label"
+msgid "up"
+msgstr "bereikbaar"
+
+#. Used in the browser
 #, python-brace-format
 msgid "up {d}d {h}h"
 msgstr "uptime {d}d {h}h"
@@ -19029,11 +19094,6 @@ msgid "{down} of {n} server down"
 msgid_plural "{down} of {n} servers down"
 msgstr[0] "{down} van {n} server onbereikbaar"
 msgstr[1] "{down} van {n} servers onbereikbaar"
-
-#. Used in the browser
-#, python-brace-format
-msgid "{duration} left"
-msgstr "nog {duration}"
 
 #. Used in the browser
 #, python-brace-format
@@ -20443,16 +20503,6 @@ msgstr ""
 
 #. Used in the browser
 #, python-brace-format
-msgid "{scenario} event {n} of {events}, {ip}"
-msgstr "{scenario} event {n} van {events}, {ip}"
-
-#. Used in the browser
-#, python-brace-format
-msgid "{scope} scope"
-msgstr "scope {scope}"
-
-#. Used in the browser
-#, python-brace-format
 msgid "{scope} scope, in {range}, {kind}"
 msgstr "scope {scope}, in {range}, {kind}"
 
@@ -20583,27 +20633,6 @@ msgstr "{status} geblokkeerd"
 #, python-brace-format
 msgid "{status} on {sdShort}, {share} of that path"
 msgstr "{status} op {sdShort}, {share} van de verzoeken naar dat pad"
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"{status} {name} {method} {path} (traefik answered, backend said {origin})"
-msgstr ""
-"{status} {name} {method} {path} (traefik antwoordde, backend meldde {origin})"
-
-#. Used in the browser
-#, python-brace-format
-msgid "{status} {name} {method} {path} from {ip}"
-msgstr "{status} {name} {method} {path} van {ip}"
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"{status} {name} {method} {path} from {ip} (traefik answered, backend said "
-"{origin})"
-msgstr ""
-"{status} {name} {method} {path} van {ip} (traefik antwoordde, backend meldde "
-"{origin})"
 
 #. Used in the browser
 #, python-brace-format

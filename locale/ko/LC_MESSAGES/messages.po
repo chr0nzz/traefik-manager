@@ -1340,6 +1340,10 @@ msgstr ""
 msgid "Actively probed"
 msgstr "능동적으로 검사됨"
 
+#. Used in the browser
+msgid "Activity"
+msgstr "활동"
+
 msgctxt "button"
 msgid "Add"
 msgstr "추가"
@@ -4963,6 +4967,11 @@ msgctxt "button"
 msgid "Errors"
 msgstr "오류"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Event {n} of {events}"
+msgstr "이벤트 {n}/{events}"
+
 msgctxt "setting"
 msgid "Every"
 msgstr "주기"
@@ -6025,8 +6034,15 @@ msgctxt "setting"
 msgid "Headers"
 msgstr "헤더"
 
+#. Used in the browser
 msgid "Health check"
 msgstr "상태 확인"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Healthy, {up} of {n} backend up"
+msgid_plural "Healthy, {up} of {n} backends up"
+msgstr[0] "정상, 백엔드 {n}개 중 {up}개 작동"
 
 msgid "Hidden apps"
 msgstr "숨긴 앱"
@@ -6630,6 +6646,10 @@ msgid "Last push: {span} · {last_push}"
 msgstr "마지막 푸시: {span} · {last_push}"
 
 #. Used in the browser
+msgid "Last seen"
+msgstr "마지막 확인"
+
+#. Used in the browser
 #, python-brace-format
 msgid "Last used {date}"
 msgstr "마지막 사용: {date}"
@@ -6971,6 +6991,10 @@ msgstr "머신 비밀번호 %(optional)s"
 
 msgid "Machine password configured"
 msgstr "머신 비밀번호 구성됨"
+
+#. Used in the browser
+msgid "Made of other services"
+msgstr "다른 서비스로 구성됨"
 
 #. Used in the browser
 msgctxt "role"
@@ -7757,6 +7781,10 @@ msgstr "엔트리포인트를 찾을 수 없습니다"
 #. Used in the browser
 msgid "No etcd routes found"
 msgstr "etcd 라우트를 찾을 수 없습니다"
+
+#. Used in the browser
+msgid "No health check"
+msgstr "상태 확인 없음"
 
 #. Used in the browser
 msgid "No health check on this service, so Traefik reports every server as UP"
@@ -10380,6 +10408,10 @@ msgid "Route Monitoring"
 msgstr "라우트 모니터링"
 
 #. Used in the browser
+msgid "Route check"
+msgstr "라우트 확인"
+
+#. Used in the browser
 msgid "Route check interval saved"
 msgstr "라우트 확인 간격을 저장했습니다"
 
@@ -10853,6 +10885,10 @@ msgstr ""
 "를 입력하여 확인하세요."
 
 #. Used in the browser
+msgid "Scenario"
+msgstr "시나리오"
+
+#. Used in the browser
 msgid "Scenarios"
 msgstr "시나리오"
 
@@ -10869,6 +10905,10 @@ msgstr "스킴"
 msgctxt "setting"
 msgid "Scheme"
 msgstr "스킴"
+
+#. Used in the browser
+msgid "Scope"
+msgstr "범위"
 
 #. Used in the browser
 #, python-brace-format
@@ -11703,6 +11743,10 @@ msgstr "소켓 프록시"
 #. Used in the browser
 msgid "Socket peer"
 msgstr "소켓 피어"
+
+#. Used in the browser
+msgid "Source"
+msgstr "소스"
 
 msgid "Sources to add"
 msgstr "추가할 소스"
@@ -13680,6 +13724,10 @@ msgstr ""
 "원격 저장소나 커밋에는 영향을 주지 않습니다."
 
 #. Used in the browser
+msgid "Time left"
+msgstr "남은 시간"
+
+#. Used in the browser
 msgid "Time left on this decision, counting down live"
 msgstr "이 조치의 남은 시간(실시간 카운트다운)"
 
@@ -14046,6 +14094,11 @@ msgstr "Traefik Manager: 오류"
 msgid "Traefik Manager: warning"
 msgstr "Traefik Manager: 주의"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik answered, the backend said {origin}."
+msgstr "Traefik이 응답했고 백엔드는 {origin}을(를) 반환했습니다."
+
 msgid ""
 "Traefik creates these itself. They are read-only here and are turned on or "
 "off in your static config."
@@ -14077,6 +14130,10 @@ msgstr ""
 #. Used in the browser
 msgid "Traefik does not report this route"
 msgstr "Traefik이 이 라우트를 보고하지 않음"
+
+#. Used in the browser
+msgid "Traefik does not test this service and always sends requests to it."
+msgstr "Traefik은 이 서비스를 확인하지 않고 항상 요청을 보냅니다."
 
 msgid "Traefik entry point the route listens on."
 msgstr "라우트가 수신하는 Traefik 엔트리포인트입니다."
@@ -15821,6 +15878,11 @@ msgstr ""
 "습니다"
 
 #. Used in the browser
+#, python-brace-format
+msgid "every {time}"
+msgstr "{time}마다"
+
+#. Used in the browser
 msgctxt "label"
 msgid "expired"
 msgstr "만료됨"
@@ -15897,11 +15959,6 @@ msgid "forwardedHeaders.insecure is on, any client can set X-Forwarded-For"
 msgstr ""
 "forwardedHeaders.insecure가 켜져 있어, 모든 클라이언트가 X-Forwarded-For를 설"
 "정할 수 있습니다"
-
-#. Used in the browser
-#, python-brace-format
-msgid "from {ip}"
-msgstr "{ip}에서"
 
 #. Used in the browser
 msgid "generic clf access log"
@@ -17553,6 +17610,11 @@ msgid "unused"
 msgstr "미사용"
 
 #. Used in the browser
+msgctxt "label"
+msgid "up"
+msgstr "정상 작동"
+
+#. Used in the browser
 #, python-brace-format
 msgid "up {d}d {h}h"
 msgstr "가동 {d}d {h}h"
@@ -18426,11 +18488,6 @@ msgstr[0] "백엔드 {n}개 중 {down}개 다운"
 msgid "{down} of {n} server down"
 msgid_plural "{down} of {n} servers down"
 msgstr[0] "서버 {n}개 중 {down}개 다운"
-
-#. Used in the browser
-#, python-brace-format
-msgid "{duration} left"
-msgstr "{duration} 남음"
 
 #. Used in the browser
 #, python-brace-format
@@ -19643,16 +19700,6 @@ msgstr ""
 
 #. Used in the browser
 #, python-brace-format
-msgid "{scenario} event {n} of {events}, {ip}"
-msgstr "{scenario} 이벤트 {events}개 중 {n}번째, {ip}"
-
-#. Used in the browser
-#, python-brace-format
-msgid "{scope} scope"
-msgstr "{scope} 스코프"
-
-#. Used in the browser
-#, python-brace-format
 msgid "{scope} scope, in {range}, {kind}"
 msgstr "{scope} 스코프, {range} 내, {kind}"
 
@@ -19766,27 +19813,6 @@ msgstr "{status} 차단됨"
 #, python-brace-format
 msgid "{status} on {sdShort}, {share} of that path"
 msgstr "{sdShort}의 {status}, 해당 경로의 {share}"
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"{status} {name} {method} {path} (traefik answered, backend said {origin})"
-msgstr ""
-"{status} {name} {method} {path} (Traefik이 응답, 백엔드 응답: {origin})"
-
-#. Used in the browser
-#, python-brace-format
-msgid "{status} {name} {method} {path} from {ip}"
-msgstr "{status} {name} {method} {path}, 출처 {ip}"
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"{status} {name} {method} {path} from {ip} (traefik answered, backend said "
-"{origin})"
-msgstr ""
-"{status} {name} {method} {path}, 출처 {ip} (Traefik이 응답, 백엔드 응답: "
-"{origin})"
 
 #. Used in the browser
 #, python-brace-format
