@@ -300,6 +300,7 @@ Delete a route by ID. Accepts `application/x-www-form-urlencoded`. Removes the r
 | `route_id` | Route ID (path) |
 | `configFile` | Config file basename (body, multi-config only) |
 | `agent_id` | Delete on this agent instead of the Host (body) |
+| `protocol` | `http`, `tcp` or `udp`: deletes only the route of that type (body). `404` when that one does not exist. Without it, or with another value, the first match in the order `http`, `tcp`, `udp` is deleted |
 | `enabled` | `true` deletes only the live route, `false` only the saved copy of a disabled route (body). `404` when that one does not exist. Without it, the live route is deleted when there is one, else the disabled one |
 
 ---
