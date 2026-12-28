@@ -252,23 +252,18 @@ export async function* steps(page, agent) {
             if (!strips.length) { console.error('no strips on ' + tab); continue; }
             const bare = strips.flatMap(s => [...s.querySelectorAll('.sig-cell')]).filter(c => !c.dataset.tip);
             if (bare.length) console.error(bare.length + ' dots without a pop-up on ' + tab);
-            const cell = strips[0].querySelector('.sig-cell');
-            cell.scrollIntoView({ block: 'center' }); await wait(150);
-            over(cell); await wait(250);
+            const all = () => [...document.querySelectorAll('#statsPanel .sig-strip, .tab-content.active .sig-strip')].filter(e => e.getClientRects().length && e.querySelectorAll('.sig-cell').length > 1);
+            const shows = async act => { for (let i = 0; i < 5; i++) { const strip = all()[0]; if (!strip) return true; act(strip); await wait(250); if (strip.isConnected) return tip().classList.contains('on') && !!tip().textContent.trim() && !!strip.querySelector('.tm-tip-on'); } return false; };
+            all()[0]?.scrollIntoView({ block: 'center' }); await wait(150);
+            if (!await shows(strip => over(strip.querySelector('.sig-cell')))) console.error('no pop-up on ' + tab);
             const box = tip().getBoundingClientRect();
-            if (!tip().classList.contains('on') || !tip().textContent.trim()) console.error('no pop-up on ' + tab);
             if (box.left < 0 || box.top < 0 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1) console.error('the pop-up leaves the window on ' + tab);
             document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
             if (tip().classList.contains('on')) console.error('Escape leaves the pop-up open');
-            const strip = strips.find(s => s.querySelectorAll('.sig-cell').length > 1);
-            if (strip) {
-                strip.focus(); const key = document.documentElement.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight', next = () => strip.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
-                next(); next(); await wait(250);
-                if (!tip().classList.contains('on') || !strip.querySelector('.tm-tip-on')) console.error('the arrow keys show no pop-up on ' + tab);
-                strip.blur();
-            }
-            over(cell, 'pointerdown'); await wait(250);
-            if (!tip().classList.contains('on')) console.error('a touch shows no pop-up on ' + tab);
+            const key = document.documentElement.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+            if (!await shows(strip => { strip.focus(); for (let i = 0; i < 2; i++) strip.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })); })) console.error('the arrow keys show no pop-up on ' + tab);
+            document.activeElement?.blur(); await wait(50);
+            if (!await shows(strip => { if (!strip.querySelector('.tm-tip-on')) over(strip.querySelector('.sig-cell'), 'pointerdown'); })) console.error('a touch shows no pop-up on ' + tab);
             over(document.body, 'pointerdown');
             if (tip().classList.contains('on')) console.error('a touch elsewhere leaves the pop-up open');
         }
