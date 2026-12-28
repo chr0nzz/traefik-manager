@@ -50,9 +50,9 @@ export default defineConfig({
       },
       { text: 'Security', link: '/security' },
       {
-        text: 'v1.17.2',
+        text: 'v1.17.3',
         items: [
-          { text: 'v1.17.2', link: 'https://github.com/chr0nzz/traefik-manager/releases/tag/v1.17.2' },
+          { text: 'v1.17.3', link: 'https://github.com/chr0nzz/traefik-manager/releases/tag/v1.17.3' },
           { text: 'All releases', link: 'https://github.com/chr0nzz/traefik-manager/releases' },
         ],
       },
