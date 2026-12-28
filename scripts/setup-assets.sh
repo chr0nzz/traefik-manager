@@ -173,7 +173,7 @@ cp "$WORK/package/themes/GitHub Light.json" "$WORK/package/themes/GitHub Dark.js
 rm -rf "$WORK/package"
 
 echo "Downloading Inter font..."
-"$FETCH" --tar-xz "https://registry.npmjs.org/@fontsource/inter/-/inter-6.0.0.tgz" "$WORK"
+"$FETCH" --tar-xz "https://registry.npmjs.org/@fontsource/inter/-/inter-6.0.1.tgz" "$WORK"
 cp "$WORK/package/index.css" "$VENDOR/fonts/inter.css"
 sed -i \
   -e "s|url('./files/|url('./inter/|g" \
@@ -184,7 +184,7 @@ cp "$WORK"/package/files/* "$WORK/package/LICENSE" "$VENDOR/fonts/inter/"
 rm -rf "$WORK/package"
 
 echo "Downloading JetBrains Mono font..."
-"$FETCH" --tar-xz "https://registry.npmjs.org/@fontsource/jetbrains-mono/-/jetbrains-mono-6.0.0.tgz" "$WORK"
+"$FETCH" --tar-xz "https://registry.npmjs.org/@fontsource/jetbrains-mono/-/jetbrains-mono-6.0.1.tgz" "$WORK"
 cp "$WORK/package/index.css" "$VENDOR/fonts/jetbrains-mono.css"
 sed -i \
   -e "s|url('./files/|url('./jetbrains-mono/|g" \

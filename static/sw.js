@@ -1,4 +1,4 @@
-const CACHE_NAME = 'traefik-manager-v2.0.0-beta.1';
+const CACHE_NAME = 'traefik-manager-v2.0.0-beta.2';
 
 const HOME = new URL(self.registration.scope).pathname;
 
