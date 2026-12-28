@@ -11803,6 +11803,11 @@ msgid ""
 "real client IPs will be lost to logs, CrowdSec and ipAllowList."
 msgstr ""
 
+msgid ""
+"The clocks of this server and your device differ. Correct the time and "
+"enter a new code."
+msgstr ""
+
 #, python-format
 msgid ""
 "The comment on line %(line)s would be lost: this text has no route, "
@@ -12671,6 +12676,9 @@ msgstr ""
 msgid ""
 "This service is not managed by Traefik Manager, so routes using it are "
 "read only."
+msgstr ""
+
+msgid "This setup is no longer valid. Start again to get a new QR code."
 msgstr ""
 
 #. Used in the browser

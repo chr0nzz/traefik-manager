@@ -12907,6 +12907,11 @@ msgstr ""
 "nastaveny správně, jinak se skutečné IP klientů ztratí pro logy, CrowdSec i "
 "ipAllowList."
 
+msgid ""
+"The clocks of this server and your device differ. Correct the time and enter "
+"a new code."
+msgstr "Hodiny tohoto serveru a vašeho zařízení se liší. Opravte čas a zadejte nový kód."
+
 #, python-format
 msgid ""
 "The comment on line %(line)s would be lost: this text has no route, service "
@@ -14038,6 +14043,9 @@ msgid ""
 msgstr ""
 "Tuto službu nespravuje Traefik Manager, takže trasy, které ji používají, "
 "jsou jen pro čtení."
+
+msgid "This setup is no longer valid. Start again to get a new QR code."
+msgstr "Toto nastavení už není platné. Začněte znovu, abyste získali nový QR kód."
 
 #. Used in the browser
 msgid ""

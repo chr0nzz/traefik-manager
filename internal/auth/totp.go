@@ -19,6 +19,7 @@ const (
 	totpDigits   = 6
 	totpInterval = 30
 	totpWindow   = 1
+	totpSearch   = 20
 	base32Chars  = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
 )
 
@@ -74,6 +75,14 @@ func TOTPAt(secret string, t time.Time) (string, error) {
 }
 
 func VerifyTOTP(secret, code string, now time.Time) bool {
+	return matchTOTP(secret, code, now, totpWindow)
+}
+
+func TOTPOfAnotherTime(secret, code string, now time.Time) bool {
+	return !VerifyTOTP(secret, code, now) && matchTOTP(secret, code, now, totpSearch)
+}
+
+func matchTOTP(secret, code string, now time.Time, window int64) bool {
 	if secret == "" {
 		return false
 	}
@@ -83,7 +92,7 @@ func VerifyTOTP(secret, code string, now time.Time) bool {
 	}
 	given := []byte(norm.NFKC.String(code))
 	counter := now.Unix() / totpInterval
-	for i := int64(-totpWindow); i <= totpWindow; i++ {
+	for i := -window; i <= window; i++ {
 		want, err := hotp(key, counter+i)
 		if err != nil {
 			return false

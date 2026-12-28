@@ -12947,6 +12947,11 @@ msgstr ""
 "zijn ingesteld, anders gaan echte client-IP’s verloren voor logs, CrowdSec "
 "en ipAllowList."
 
+msgid ""
+"The clocks of this server and your device differ. Correct the time and enter "
+"a new code."
+msgstr "De klokken van deze server en je apparaat lopen niet gelijk. Corrigeer de tijd en voer een nieuwe code in."
+
 #, python-format
 msgid ""
 "The comment on line %(line)s would be lost: this text has no route, service "
@@ -14082,6 +14087,11 @@ msgid ""
 msgstr ""
 "Deze service wordt niet beheerd door Traefik Manager, dus routes die hem "
 "gebruiken zijn alleen-lezen."
+
+msgid "This setup is no longer valid. Start again to get a new QR code."
+msgstr ""
+"Deze configuratie is niet meer geldig. Begin opnieuw om een nieuwe QR-code"
+" te krijgen."
 
 #. Used in the browser
 msgid ""

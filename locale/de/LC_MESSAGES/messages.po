@@ -13018,6 +13018,11 @@ msgstr ""
 "{trustedips} richtig gesetzt sind, sonst gehen echte Client-IPs für Logs, "
 "CrowdSec und ipAllowList verloren."
 
+msgid ""
+"The clocks of this server and your device differ. Correct the time and enter "
+"a new code."
+msgstr "Die Uhren dieses Servers und deines Geräts gehen verschieden. Korrigiere die Zeit und gib einen neuen Code ein."
+
 #, python-format
 msgid ""
 "The comment on line %(line)s would be lost: this text has no route, service "
@@ -14172,6 +14177,9 @@ msgid ""
 msgstr ""
 "Dieser Service wird nicht von Traefik Manager verwaltet, daher sind Routen, "
 "die ihn verwenden, schreibgeschützt."
+
+msgid "This setup is no longer valid. Start again to get a new QR code."
+msgstr "Diese Einrichtung ist nicht mehr gültig. Beginne von vorn, um einen neuen QR-Code zu erhalten."
 
 #. Used in the browser
 msgid ""

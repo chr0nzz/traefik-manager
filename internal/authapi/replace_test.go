@@ -241,3 +241,95 @@ func TestGuessesAtTheSetupCountLikeTheOnesAtSwitchingOff(t *testing.T) {
 		}
 	}
 }
+
+func (b *browser) tryCode(code string) (int, string) {
+	status, out := b.post("/api/auth/otp/enable", `{"code":"`+code+`"}`)
+	text, _ := out["error"].(string)
+	return status, text
+}
+
+const (
+	setupGone  = "This setup is no longer valid. Start again to get a new QR code."
+	clocksOff  = "The clocks of this server and your device differ. Correct the time and enter a new code."
+	wrongCode  = "Invalid code - please try again."
+	neverRight = "abcdef"
+)
+
+func TestASetupCanBeTriedAgainAfterAWrongCode(t *testing.T) {
+	b := newBrowser(t, "", nil)
+	_, out := b.post("/api/auth/otp/setup", "")
+	secret, _ := out["secret"].(string)
+	for i := 0; i < 3; i++ {
+		if status, text := b.tryCode(neverRight); status != 400 || text != wrongCode {
+			t.Errorf("%d %q", status, text)
+		}
+	}
+	if _, on := b.stored(); on == true {
+		t.Fatal("a wrong code switched two-factor authentication on")
+	}
+	if status := b.enable(secret); status != 200 {
+		t.Fatalf("the right code after wrong ones: %d", status)
+	}
+	if status, text := b.tryCode(codeOf(secret)); status != 400 || text != setupGone {
+		t.Errorf("after the setup is finished: %d %q", status, text)
+	}
+}
+
+func TestACodeWithoutASetupSaysSo(t *testing.T) {
+	b := newBrowser(t, "", nil)
+	b.signIn(nil)
+	if status, text := b.tryCode("123456"); status != 400 || text != setupGone {
+		t.Errorf("%d %q", status, text)
+	}
+}
+
+func TestACodeOfAnotherTimeNamesTheClocks(t *testing.T) {
+	b := newBrowser(t, "", nil)
+	_, out := b.post("/api/auth/otp/setup", "")
+	secret, _ := out["secret"].(string)
+	for _, off := range []time.Duration{-9 * time.Minute, -2 * time.Minute, 2 * time.Minute, 9 * time.Minute} {
+		code, _ := auth.TOTPAt(secret, time.Now().Add(off))
+		if status, text := b.tryCode(code); status != 400 || text != clocksOff {
+			t.Errorf("%s: %d %q", off, status, text)
+		}
+	}
+	code, _ := auth.TOTPAt(secret, time.Now().Add(-30*time.Minute))
+	if status, text := b.tryCode(code); status != 400 || text != wrongCode {
+		t.Errorf("half an hour: %d %q", status, text)
+	}
+	if _, on := b.stored(); on == true {
+		t.Error("a code of another time switched two-factor authentication on")
+	}
+}
+
+func TestARefusedReplacementEndsItsSetup(t *testing.T) {
+	b := newBrowser(t, withOTP, nil)
+	other := "KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU"
+	b.signIn(auth.Session{pendingSecret: other, pendingReplaces: "x"})
+	for i := 0; i < 2; i++ {
+		if status, text := b.tryCode(codeOf(other)); status != 400 || text != setupGone {
+			t.Errorf("%d: %d %q", i, status, text)
+		}
+	}
+	if now, on := b.stored(); now != firstSecret || on != true {
+		t.Errorf("stored %v %v", now, on)
+	}
+}
+
+func TestAnOpenSetupEndsAfterTenMinutes(t *testing.T) {
+	const secret = "KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU"
+	for age, want := range map[int64]int{590: 200, 610: 400} {
+		b := newBrowser(t, "", nil)
+		b.signIn(auth.Session{pendingSecret: secret, pendingSince: time.Now().Unix() - age})
+		status, text := b.tryCode(codeOf(secret))
+		if status != want || want == 400 && text != setupGone {
+			t.Errorf("%d s: %d %q", age, status, text)
+		}
+		if _, on := b.stored(); (on == true) != (want == 200) {
+			t.Errorf("%d s: two-factor authentication is %v", age, on)
+		}
+		if status, text := b.tryCode(codeOf(secret)); status != 400 || text != setupGone {
+			t.Errorf("%d s, once more: %d %q", age, status, text)
+		}
+	}
+}

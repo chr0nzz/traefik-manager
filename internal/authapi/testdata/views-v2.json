@@ -1,0 +1,3656 @@
+[
+ {
+  "at": 603,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 604,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 610,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 697,
+  "is": {
+   "caller": "oidc",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "oidc",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:19:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 698,
+  "is": {
+   "caller": "oidc",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 704,
+  "is": {
+   "caller": "oidc",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 743,
+  "is": {
+   "caller": "german",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 744,
+  "is": {
+   "caller": "german",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 750,
+  "is": {
+   "caller": "german",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 789,
+  "is": {
+   "caller": "proxied",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 790,
+  "is": {
+   "caller": "proxied",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "198.51.100.4 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 198.51.100.4 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 796,
+  "is": {
+   "caller": "proxied",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "198.51.100.4 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 198.51.100.4 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 835,
+  "is": {
+   "caller": "permanent",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "_permanent": true,
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 836,
+  "is": {
+   "caller": "permanent",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 842,
+  "is": {
+   "caller": "permanent",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 976,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 982,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1070,
+  "is": {
+   "caller": "oidc",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1076,
+  "is": {
+   "caller": "oidc",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1116,
+  "is": {
+   "caller": "german",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1122,
+  "is": {
+   "caller": "german",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1162,
+  "is": {
+   "caller": "proxied",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "198.51.100.4 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 198.51.100.4 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1168,
+  "is": {
+   "caller": "proxied",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "198.51.100.4 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 198.51.100.4 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1208,
+  "is": {
+   "caller": "permanent",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1214,
+  "is": {
+   "caller": "permanent",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1347,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "oidc-only"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 1348,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "oidc-only"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1354,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "oidc-only"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1441,
+  "is": {
+   "caller": "oidc",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "oidc-only"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "oidc",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:19:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 1442,
+  "is": {
+   "caller": "oidc",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "oidc-only"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1448,
+  "is": {
+   "caller": "oidc",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "oidc-only"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1487,
+  "is": {
+   "caller": "german",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "oidc-only"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 1488,
+  "is": {
+   "caller": "german",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "oidc-only"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1494,
+  "is": {
+   "caller": "german",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "oidc-only"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1533,
+  "is": {
+   "caller": "proxied",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "oidc-only"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 1534,
+  "is": {
+   "caller": "proxied",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "oidc-only"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "198.51.100.4 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 198.51.100.4 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1540,
+  "is": {
+   "caller": "proxied",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "oidc-only"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "198.51.100.4 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 198.51.100.4 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1579,
+  "is": {
+   "caller": "permanent",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "oidc-only"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "_permanent": true,
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 1580,
+  "is": {
+   "caller": "permanent",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "oidc-only"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1586,
+  "is": {
+   "caller": "permanent",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "oidc-only"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1719,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "authoff"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 1720,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "authoff"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1726,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "authoff"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1813,
+  "is": {
+   "caller": "oidc",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "authoff"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "oidc",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:19:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 1814,
+  "is": {
+   "caller": "oidc",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "authoff"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1820,
+  "is": {
+   "caller": "oidc",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "authoff"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1859,
+  "is": {
+   "caller": "german",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "authoff"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 1860,
+  "is": {
+   "caller": "german",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "authoff"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1866,
+  "is": {
+   "caller": "german",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "authoff"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1905,
+  "is": {
+   "caller": "proxied",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "authoff"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 1906,
+  "is": {
+   "caller": "proxied",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "authoff"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "198.51.100.4 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 198.51.100.4 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1912,
+  "is": {
+   "caller": "proxied",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "authoff"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "198.51.100.4 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 198.51.100.4 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1951,
+  "is": {
+   "caller": "permanent",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "authoff"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "_permanent": true,
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 1952,
+  "is": {
+   "caller": "permanent",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "authoff"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 1958,
+  "is": {
+   "caller": "permanent",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "authoff"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2092,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "admin-env"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2098,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "admin-env"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2186,
+  "is": {
+   "caller": "oidc",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "admin-env"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2192,
+  "is": {
+   "caller": "oidc",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "admin-env"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2232,
+  "is": {
+   "caller": "german",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "admin-env"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2238,
+  "is": {
+   "caller": "german",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "admin-env"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2278,
+  "is": {
+   "caller": "proxied",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "admin-env"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "198.51.100.4 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 198.51.100.4 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2284,
+  "is": {
+   "caller": "proxied",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "admin-env"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "198.51.100.4 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 198.51.100.4 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2324,
+  "is": {
+   "caller": "permanent",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "admin-env"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2330,
+  "is": {
+   "caller": "permanent",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "admin-env"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2463,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "german"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 2464,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "german"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2470,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "german"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2557,
+  "is": {
+   "caller": "oidc",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "german"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "oidc",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:19:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 2558,
+  "is": {
+   "caller": "oidc",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "german"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2564,
+  "is": {
+   "caller": "oidc",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "german"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2603,
+  "is": {
+   "caller": "german",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "german"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 2604,
+  "is": {
+   "caller": "german",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "german"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2610,
+  "is": {
+   "caller": "german",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "german"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2649,
+  "is": {
+   "caller": "proxied",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "german"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 2650,
+  "is": {
+   "caller": "proxied",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "german"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "198.51.100.4 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 198.51.100.4 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2656,
+  "is": {
+   "caller": "proxied",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "german"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "198.51.100.4 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 198.51.100.4 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2695,
+  "is": {
+   "caller": "permanent",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "german"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "_permanent": true,
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 2696,
+  "is": {
+   "caller": "permanent",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "german"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2702,
+  "is": {
+   "caller": "permanent",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "german"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2835,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "no-keys"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 2836,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "no-keys"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2842,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "no-keys"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2929,
+  "is": {
+   "caller": "oidc",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "no-keys"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "oidc",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:19:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 2930,
+  "is": {
+   "caller": "oidc",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "no-keys"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2936,
+  "is": {
+   "caller": "oidc",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "no-keys"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2975,
+  "is": {
+   "caller": "german",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "no-keys"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 2976,
+  "is": {
+   "caller": "german",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "no-keys"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 2982,
+  "is": {
+   "caller": "german",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "no-keys"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3021,
+  "is": {
+   "caller": "proxied",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "no-keys"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 3022,
+  "is": {
+   "caller": "proxied",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "no-keys"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "198.51.100.4 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 198.51.100.4 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3028,
+  "is": {
+   "caller": "proxied",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "no-keys"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "198.51.100.4 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 198.51.100.4 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3067,
+  "is": {
+   "caller": "permanent",
+   "path": "/api/auth/otp/setup",
+   "request": "otp-setup",
+   "setting": "no-keys"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "_permanent": true,
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPAAAAAAAAAAAAAAAA",
+    "otp_pending_since": 1766100000
+   }
+  },
+  "why": "a setup ends after ten minutes"
+ },
+ {
+  "at": 3068,
+  "is": {
+   "caller": "permanent",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-nothing",
+   "setting": "no-keys"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3074,
+  "is": {
+   "caller": "permanent",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-null",
+   "setting": "no-keys"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3133,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3134,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3135,
+  "is": {
+   "caller": "pending-int",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 5
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3136,
+  "is": {
+   "caller": "pending-int",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 5
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3137,
+  "is": {
+   "caller": "pending-bad",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "0189!!"
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3138,
+  "is": {
+   "caller": "pending-bad",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "0189!!"
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3139,
+  "is": {
+   "caller": "pending-zero",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 0
+   },
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3140,
+  "is": {
+   "caller": "pending-zero",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 0
+   },
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3143,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#2",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3144,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#2",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3145,
+  "is": {
+   "caller": "pending-int",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#2",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 5
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3146,
+  "is": {
+   "caller": "pending-int",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#2",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 5
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3147,
+  "is": {
+   "caller": "pending-bad",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#2",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "0189!!"
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3148,
+  "is": {
+   "caller": "pending-bad",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#2",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "0189!!"
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3149,
+  "is": {
+   "caller": "pending-zero",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#2",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 0
+   },
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3150,
+  "is": {
+   "caller": "pending-zero",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#2",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 0
+   },
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3151,
+  "is": {
+   "caller": "pending",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#3",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
+   },
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: wrong code"
+    ]
+   ]
+  },
+  "why": "a wrong code leaves the setup open, so the next code can be right"
+ },
+ {
+  "at": 3152,
+  "is": {
+   "caller": "pending",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#3",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
+   },
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: wrong code"
+    ]
+   ]
+  },
+  "why": "a wrong code leaves the setup open, so the next code can be right"
+ },
+ {
+  "at": 3153,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#3",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3154,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#3",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3155,
+  "is": {
+   "caller": "pending-int",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#3",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 5
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3156,
+  "is": {
+   "caller": "pending-int",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#3",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 5
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3157,
+  "is": {
+   "caller": "pending-bad",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#3",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "0189!!"
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3158,
+  "is": {
+   "caller": "pending-bad",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#3",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "0189!!"
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3159,
+  "is": {
+   "caller": "pending-zero",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#3",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 0
+   },
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3160,
+  "is": {
+   "caller": "pending-zero",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#3",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 0
+   },
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3161,
+  "is": {
+   "caller": "pending",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#4",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
+   },
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: wrong code"
+    ]
+   ]
+  },
+  "why": "a wrong code leaves the setup open, so the next code can be right"
+ },
+ {
+  "at": 3162,
+  "is": {
+   "caller": "pending",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#4",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
+   },
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: wrong code"
+    ]
+   ]
+  },
+  "why": "a wrong code leaves the setup open, so the next code can be right"
+ },
+ {
+  "at": 3163,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#4",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3164,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#4",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3165,
+  "is": {
+   "caller": "pending-int",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#4",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 5
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3166,
+  "is": {
+   "caller": "pending-int",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#4",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 5
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3167,
+  "is": {
+   "caller": "pending-bad",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#4",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "0189!!"
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3168,
+  "is": {
+   "caller": "pending-bad",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#4",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "0189!!"
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3169,
+  "is": {
+   "caller": "pending-zero",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#4",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 0
+   },
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3170,
+  "is": {
+   "caller": "pending-zero",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#4",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 0
+   },
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3171,
+  "is": {
+   "caller": "pending",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#5",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
+   },
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: wrong code"
+    ]
+   ]
+  },
+  "why": "a wrong code leaves the setup open, so the next code can be right"
+ },
+ {
+  "at": 3172,
+  "is": {
+   "caller": "pending",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#5",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
+   },
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: wrong code"
+    ]
+   ]
+  },
+  "why": "a wrong code leaves the setup open, so the next code can be right"
+ },
+ {
+  "at": 3173,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#5",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3174,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#5",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3175,
+  "is": {
+   "caller": "pending-int",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#5",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 5
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3176,
+  "is": {
+   "caller": "pending-int",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#5",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 5
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3177,
+  "is": {
+   "caller": "pending-bad",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#5",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "0189!!"
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3178,
+  "is": {
+   "caller": "pending-bad",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#5",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "0189!!"
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3179,
+  "is": {
+   "caller": "pending-zero",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#5",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 0
+   },
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3180,
+  "is": {
+   "caller": "pending-zero",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#5",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 0
+   },
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3183,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#6",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3184,
+  "is": {
+   "caller": "session",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#6",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3185,
+  "is": {
+   "caller": "pending-int",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#6",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 5
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3186,
+  "is": {
+   "caller": "pending-int",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#6",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 5
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3187,
+  "is": {
+   "caller": "pending-bad",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#6",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "0189!!"
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3188,
+  "is": {
+   "caller": "pending-bad",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#6",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": "0189!!"
+   }
+  },
+  "why": "a setup is only forgotten when it is finished or refused for good"
+ },
+ {
+  "at": 3189,
+  "is": {
+   "caller": "pending-zero",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#6",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 0
+   },
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ },
+ {
+  "at": 3190,
+  "is": {
+   "caller": "pending-zero",
+   "path": "/api/auth/otp/enable",
+   "request": "otp-enable-code#6",
+   "setting": "otp"
+  },
+  "list": "cases",
+  "v2": {
+   "cookie": {
+    "auth_method": "password",
+    "authenticated": true,
+    "csrf_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "epoch": 2,
+    "last_active": 1766100000.0,
+    "login_time": "2025-12-18T23:15:00+00:00",
+    "otp_pending_secret": 0
+   },
+   "logs": [
+    [
+     "INFO",
+     "127.0.0.1 → POST /api/auth/otp/enable"
+    ],
+    [
+     "WARNING",
+     "Two-factor setup from 127.0.0.1 refused: no setup is open"
+    ]
+   ],
+   "resp_body": "{\"error\":\"This setup is no longer valid. Start again to get a new QR code.\"}\n"
+  },
+  "why": "without an open setup the answer says so"
+ }
+]
