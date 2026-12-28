@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 12:49-0500\n"
+"POT-Creation-Date: 2026-12-28 15:49-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -213,6 +213,12 @@ msgstr "%(name)s 定义在 %(file)s 中，该文件在此处为只读。"
 #, python-format
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr "%(name)s 仍被 %(users)s 使用。先删除这些中间件"
+
+#, python-format
+msgid ""
+"%(name)s is the name of more than one route here (%(types)s), so nothing was "
+"changed. Update the app you are using, or send %(field)s to choose one."
+msgstr ""
 
 #, python-format
 msgid ""
@@ -12217,6 +12223,12 @@ msgid ""
 "This agent can also push independently using its own %(git_backup)s "
 "environment variables."
 msgstr "此 Agent 也可以使用自己的 %(git_backup)s 环境变量独立推送。"
+
+#, python-format
+msgid ""
+"This agent cannot tell apart routes that share the name %(name)s, so nothing "
+"was changed. Update the agent first."
+msgstr ""
 
 #. Used in the browser
 msgid ""

@@ -1122,6 +1122,7 @@ async function saveRouteAjax(event) {
         } else if (_svcDetach[currentProto] && document.getElementById('isEdit').value === 'true') {
             fd.append('detachServiceRef', 'true');
         }
+        if (_editedProtocol && document.getElementById('isEdit').value === 'true') fd.append('originalProtocol', _editedProtocol);
         if (_activeAgent) fd.append('agent_id', _activeAgent.id);
         const res = await fetch(form.action, { method:'POST', headers:{'X-Requested-With':'fetch'}, body: fd });
         if (!res.ok) { showToast(await _errText(res, t('Error saving route')), 'error'); return; }
@@ -1180,14 +1181,14 @@ async function deleteRoute(id, configFile, protocol, enabled) {
     } catch(e) { showToast(_netErrText(e, t('Error deleting route')), 'error'); }
 }
 
-async function toggleRoute(id, currentlyEnabled, silent = false) {
+async function toggleRoute(id, currentlyEnabled, silent = false, protocol = '') {
     const data = new FormData();
     data.append('csrf_token', document.querySelector('meta[name="csrf-token"]')?.content || '');
     try {
         const res = await fetch('/api/routes/' + encodeURIComponent(id) + '/toggle', {
             method: 'POST',
             headers: { 'X-Requested-With': 'fetch', 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '', 'Content-Type': 'application/json' },
-            body: JSON.stringify({ enable: !currentlyEnabled, agent_id: _activeAgent ? _activeAgent.id : '', csrf_token: document.querySelector('meta[name="csrf-token"]')?.content || '' })
+            body: JSON.stringify({ enable: !currentlyEnabled, protocol, agent_id: _activeAgent ? _activeAgent.id : '', csrf_token: document.querySelector('meta[name="csrf-token"]')?.content || '' })
         });
         if (!res.ok) {
             const err = await _errText(res, t('Failed to toggle route'));
@@ -1439,7 +1440,7 @@ function _tmRouteCard(app, i, opts) {
         app.service_name ? `<span class="tm-svcname">${_esc(app.service_name)}</span>` : '',
     ].filter(Boolean).join('<span class="tm-sep"> \u00b7 </span>');
 
-    const rail = `<span class="tm-rail" onclick="event.stopPropagation()">${openUrl ? '<i class="ph-bold ph-arrow-up-right tm-hint"></i>' : ''}<button type="button" class="tm-btn" title="${thc('tooltip', 'More')}" data-app='${appJson}' data-openurl="${_esc(openUrl)}" onclick="event.stopPropagation();_openRouteMenu(event,this)"><i class="ph-bold ph-dots-three"></i></button><button type="button" class="tm-btn" title="${thc('tooltip', 'Edit')}" data-app='${appJson}' onclick="event.stopPropagation();handleEdit(this)"><i class="ph-bold ph-pencil-simple"></i></button>${isFile ? `<span role="switch" tabindex="0" aria-checked="${enabled}" class="toggle-switch toggle-sm${enabled ? ' on' : ''}" title="${enabled ? th('Disable route') : th('Enable route')}" onclick="event.stopPropagation();toggleRoute(${_jsArg(app.id)},${enabled})" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();event.stopPropagation();toggleRoute(${_jsArg(app.id)},${enabled});}"><span class="toggle-knob"></span></span>` : ''}</span>`;
+    const rail = `<span class="tm-rail" onclick="event.stopPropagation()">${openUrl ? '<i class="ph-bold ph-arrow-up-right tm-hint"></i>' : ''}<button type="button" class="tm-btn" title="${thc('tooltip', 'More')}" data-app='${appJson}' data-openurl="${_esc(openUrl)}" onclick="event.stopPropagation();_openRouteMenu(event,this)"><i class="ph-bold ph-dots-three"></i></button><button type="button" class="tm-btn" title="${thc('tooltip', 'Edit')}" data-app='${appJson}' onclick="event.stopPropagation();handleEdit(this)"><i class="ph-bold ph-pencil-simple"></i></button>${isFile ? `<span role="switch" tabindex="0" aria-checked="${enabled}" class="toggle-switch toggle-sm${enabled ? ' on' : ''}" title="${enabled ? th('Disable route') : th('Enable route')}" onclick="event.stopPropagation();toggleRoute(${_jsArg(app.id)},${enabled},false,${_jsArg(proto)})" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();event.stopPropagation();toggleRoute(${_jsArg(app.id)},${enabled},false,${_jsArg(proto)});}"><span class="toggle-knob"></span></span>` : ''}</span>`;
 
     const bulkCheckbox = _bulkMode
         ? `<input type="checkbox" class="bulk-check" onclick="event.stopPropagation()" ${bulkSel ? 'checked' : ''} onchange="toggleBulkSelect(${_jsArg(app.id)},${enabled},${_jsArg(proto)})" style="width:15px;height:15px;accent-color:var(--blue);cursor:pointer;flex-shrink:0;margin-top:6px">`
@@ -1522,7 +1523,7 @@ function renderRouteGrid(apps) {
         const iconHtml = _routeIconHtml(app);
         const toggleIcon = enabled ? 'ph-toggle-right' : 'ph-toggle-left';
         const toggleTitle = enabled ? t('Disable route') : t('Enable route');
-        const toggleBtn = isFileRoute ? `<button type="button" onclick="toggleRoute(${_jsArg(app.id)},${enabled})" class="pill-btn ${enabled ? 'pill-btn-green' : 'pill-btn-muted'}" title="${toggleTitle}"><i class="ph-bold ${toggleIcon} text-sm"></i></button>` : '';
+        const toggleBtn = isFileRoute ? `<button type="button" onclick="toggleRoute(${_jsArg(app.id)},${enabled},false,${_jsArg(proto)})" class="pill-btn ${enabled ? 'pill-btn-green' : 'pill-btn-muted'}" title="${toggleTitle}"><i class="ph-bold ${toggleIcon} text-sm"></i></button>` : '';
         const _copyBtn = (val, col) => `<button onclick="event.stopPropagation();_copyToClipboard(${_jsArg(val)})" title="${thc('tooltip', 'Copy')}" style="background:none;border:none;cursor:pointer;padding:2px;color:var(--muted);flex-shrink:0;line-height:1;border-radius:3px" onmouseover="this.style.color='var(--${col})'" onmouseout="this.style.color='var(--muted)'"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 256 256" fill="currentColor"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32Zm-56,176H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg></button>`;
         const domainDisplay = allDomains.length > 1
             ? `<div style="display:flex;flex-direction:column;gap:2px">${allDomains.map(d => `<div style="display:flex;align-items:center;gap:4px"><div class="text-xs font-mono truncate" style="color:var(--blue)">${_esc(d)}</div>${_copyBtn(d,'blue')}</div>`).join('')}</div>`
@@ -2576,7 +2577,7 @@ function _openRouteMenu(event, btn) {
     let items = `<button class="route-ctx-item" onclick="_closeRouteMenu();openRouteDetailFromCard(_routeMenuCard)"><i class="ph-bold ph-info"></i> ${th('View Details')}</button>`;
     if (openUrl) items += `<a class="route-ctx-item" href="${_esc(openUrl)}" target="_blank" rel="noopener" onclick="_closeRouteMenu()"><i class="ph-bold ph-arrow-square-out"></i> ${thc('button', 'Open')}</a>`;
     items += `<button class="route-ctx-item" data-app='${appJsonStr}' onclick="_closeRouteMenu();cloneRoute(this)"><i class="ph-bold ph-copy"></i> ${thc('button', 'Clone')}</button>`;
-    items += `<button class="route-ctx-item" onclick="_closeRouteMenu();openRouteYamlEditor(${_jsArg(id)})"><i class="ph-bold ph-code"></i> ${th('Raw YAML')}</button>`;
+    items += `<button class="route-ctx-item" onclick="_closeRouteMenu();openRouteYamlEditor(${_jsArg(id)},${_jsArg(app.protocol || '')})"><i class="ph-bold ph-code"></i> ${th('Raw YAML')}</button>`;
     items += `<div style="height:1px;background:var(--border);margin:3px 6px"></div>`;
     items += `<button class="route-ctx-item route-ctx-danger" onclick="_closeRouteMenu();deleteRoute(${_jsArg(id)},${cf},${_jsArg(app.protocol || '')},${app.enabled !== false})"><i class="ph-bold ph-trash"></i> ${thc('button', 'Delete')}</button>`;
     menu.innerHTML = items;
@@ -2597,10 +2598,13 @@ function _closeRouteMenu() {
     if (menu) menu.style.display = 'none';
 }
 
+let _editedProtocol = '';
+
 async function handleEdit(btn) {
     const app = JSON.parse(btn.getAttribute('data-app'));
     document.getElementById('isEdit').value = 'true';
     document.getElementById('originalId').value = app.id;
+    _editedProtocol = app.protocol || '';
     _applyRoute38(null);
     document.getElementById('cloneOf').value = '';
     document.getElementById('cloneOfFile').value = '';
@@ -2734,7 +2738,7 @@ async function _bulkSetEnabled(enable) {
         const app = _bulkApp(id, enabled, protocol);
         if (!app || (app.provider && app.provider !== 'file')) { skipped++; continue; }
         if ((app.enabled !== false) === enable) continue;
-        const result = await toggleRoute(id, !enable, true);
+        const result = await toggleRoute(id, !enable, true, protocol);
         if (result && result.ok) changed++;
         else { failed++; if (!firstErr && result) firstErr = result.error || ''; }
     }
@@ -2831,7 +2835,8 @@ function openRouteDetailFromCard(card) {
     const routeKey = card.getAttribute('data-routekey');
     if (!routeKey) return;
     const pool = window._lastRenderedApps || APP_DATA || [];
-    const appData = pool.find(a => a.name === routeKey) || pool.find(a => a.id === routeKey);
+    const appData = pool.find(a => a.name === routeKey && (a.protocol || 'http') === card.getAttribute('data-protocol'))
+        || pool.find(a => a.name === routeKey) || pool.find(a => a.id === routeKey);
     if (!appData) return;
     openRouteDetail(appData.name, appData.protocol, appData);
 }

@@ -6,14 +6,14 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-28 08:20-0500\n"
+"POT-Creation-Date: 2026-12-28 15:49-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.19.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #. Used in the browser
 #, python-brace-format
@@ -204,6 +204,13 @@ msgstr ""
 
 #, python-format
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(name)s is the name of more than one route here (%(types)s), so nothing "
+"was changed. Update the app you are using, or send %(field)s to choose "
+"one."
 msgstr ""
 
 #, python-format
@@ -11867,6 +11874,12 @@ msgstr ""
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
 "environment variables."
+msgstr ""
+
+#, python-format
+msgid ""
+"This agent cannot tell apart routes that share the name %(name)s, so "
+"nothing was changed. Update the agent first."
 msgstr ""
 
 #. Used in the browser

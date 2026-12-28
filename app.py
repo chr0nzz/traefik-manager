@@ -2130,14 +2130,14 @@ def _drop_owned_children(section, parents, keep, ledger, agent_id, used) -> list
     return gone
 
 
-def _remove_router(config, sec, name, ledger, agent_id='', others=(), child_others=()):
+def _remove_router(config, sec, name, ledger, agent_id='', others=(), child_others=(), within=''):
     s = config.get(sec) or {}
     routers = s.get('routers') or {}
     if name not in routers:
         return False
     svc = str((routers[name] or {}).get('service') or '').strip()
     del routers[name]
-    if svc and 'services' in s and svc in s['services'] and not _service_shared(config, svc, name, others):
+    if svc and 'services' in s and svc in s['services'] and not _service_shared(config, svc, name, others, within=within):
         _tcp_link = ''
         if sec == 'tcp':
             _tcp_link = str(_cfg.as_dict(_cfg.as_dict(s['services'][svc]).get('loadBalancer')).get('serversTransport') or '')
@@ -6698,13 +6698,13 @@ def _composite_children(svc_def) -> list:
     return [n for n in names if isinstance(n, str) and n]
 
 
-def _service_in_disabled_snapshots(target: str, exclude_router: str) -> bool:
+def _service_in_disabled_snapshots(target: str, exclude_router: str, within: str = '') -> bool:
     try:
         disabled = load_settings().get('disabled_routes', {}) or {}
     except Exception:
         return False
     for key, snap in disabled.items():
-        if not isinstance(snap, dict):
+        if not isinstance(snap, dict) or within and snap.get('protocol', 'http') != within:
             continue
         if _disabled_router_name(str(key)) == exclude_router:
             continue
@@ -6754,10 +6754,10 @@ def _other_configs(agent=None, current='', cache=None, overrides=None):
     return _LazyConfigs(_loader(p) for p in env.CONFIG_PATHS if p != current)
 
 
-def _service_used_in(cfg: dict, target: str, exclude_router: str = '', middlewares: bool = True) -> bool:
+def _service_used_in(cfg: dict, target: str, exclude_router: str = '', middlewares: bool = True, within: str = '') -> bool:
     if middlewares and _svc_own.middlewares_using(cfg, target):
         return True
-    for sec in ('http', 'tcp', 'udp'):
+    for sec in (within,) if within else ROUTE_TYPES:
         sec_cfg = cfg.get(sec) or {}
         for rn, rd in (sec_cfg.get('routers') or {}).items():
             if (exclude_router and rn == exclude_router) or not isinstance(rd, dict):
@@ -6774,13 +6774,118 @@ def _service_used_in(cfg: dict, target: str, exclude_router: str = '', middlewar
 
 
 def _service_shared(config: dict, svc_name: str, exclude_router: str, others=(),
-                    middlewares: bool = True) -> bool:
+                    middlewares: bool = True, within: str = '') -> bool:
     target = _svc_key(svc_name)
-    if _service_used_in(config, target, exclude_router, middlewares):
+    if _service_used_in(config, target, exclude_router, middlewares, within):
         return True
-    if _service_in_disabled_snapshots(target, exclude_router):
+    if _service_in_disabled_snapshots(target, exclude_router, within):
         return True
-    return any(_service_used_in(cfg, target, middlewares=middlewares) for cfg in others)
+    return any(_service_used_in(cfg, target, middlewares=middlewares, within=within) for cfg in others)
+
+
+ROUTE_TYPES = ('http', 'tcp', 'udp')
+
+
+def _route_type(sent) -> str:
+    sent = str(sent or '').strip().lower()
+    return sent if sent in ROUTE_TYPES else ''
+
+
+def _types_of(name: str, configs) -> list:
+    configs = list(configs)
+    return [t for t in ROUTE_TYPES if any(name in _definition_section(c, t, 'routers') for c in configs)]
+
+
+def _type_needed(name: str, types, field: str) -> dict:
+    params = {'name': name, 'types': ', '.join(types).upper(), 'field': field}
+    text   = _agent_err.MESSAGES['route_type_needed'](params)
+    return {'ok': False, 'message': text, 'error': text, 'code': 'route_type_needed', 'params': params}
+
+
+def _readable_configs(paths) -> list:
+    configs = []
+    for path in paths:
+        try:
+            configs.append(load_config(path))
+        except _cfg.ConfigUnreadable:
+            continue
+    return configs
+
+
+def _saved_type(key: str) -> str:
+    snap = (load_settings().get('disabled_routes') or {}).get(key)
+    return str(snap.get('protocol', 'http')) if isinstance(snap, dict) else ''
+
+
+def _transport_name(service) -> str:
+    return str(_cfg.as_dict(_cfg.as_dict(service).get('loadBalancer')).get('serversTransport') or '')
+
+
+class _MovedParts:
+    def __init__(self, ledger, agent_id, own_key):
+        self.ledger, self.agent_id, self.own_key = ledger, agent_id, own_key
+        self.prefix = f'agent_{agent_id}::' if agent_id else ''
+        self.kept, self.changed, self.left = [], False, None
+
+    def paused(self, proto):
+        for key, snap in (load_settings().get('disabled_routes') or {}).items():
+            mine = key.startswith(self.prefix) if self.prefix else not key.startswith('agent_')
+            if mine and key != self.own_key and isinstance(snap, dict) and snap.get('protocol', 'http') == proto:
+                yield _disabled_router_name(key[len(self.prefix):]), snap
+
+    def uses_middleware(self, name, configs):
+        def refers(entry):
+            return any(_naming.refers_to(ref, name) for ref in _to_list(_cfg.as_dict(entry).get('middlewares')))
+        return any(refers(snap.get('router')) for _, snap in self.paused('http')) or any(
+            any(refers(r) for r in _definition_section(c, 'http', 'routers').values())
+            or any(refers(_cfg.as_dict(m).get('chain')) for m in _definition_section(c, 'http', 'middlewares').values())
+            for c in configs)
+
+    def uses_transport(self, proto, name, configs):
+        return any(_transport_name(snap.get('service')) == name for _, snap in self.paused(proto)) or any(
+            _transport_name(s) == name and (id(c), k) != self.left
+            for c in configs for k, s in _definition_section(c, proto, 'services').items())
+
+    def drop(self, config, proto, kind, name, key, used):
+        if key not in self.ledger:
+            return
+        if used:
+            self.kept.append((config, proto, kind, name))
+            return
+        entries = _definition_section(config, proto, kind)
+        entries.pop(name, None)
+        if not entries and kind in (config.get(proto) or {}):
+            del config[proto][kind]
+        del self.ledger[key]
+        self.changed = True
+
+    def drop_headers(self, config, route, configs):
+        name = f'{route}-headers'
+        used = name in _definition_section(config, 'http', 'middlewares') and self.uses_middleware(name, configs)
+        self.drop(config, 'http', 'middlewares', name, self.prefix + name, used)
+
+    def drop_transports(self, config, route, configs):
+        name = f'{route}-transport'
+        for proto, key in (('http', f'{self.prefix}tp::{name}'), ('tcp', _tcp_tp.ledger_key(name, self.agent_id))):
+            named = route in _definition_section(config, proto, 'routers') or any(n == route for n, _ in self.paused(proto))
+            if name in _definition_section(config, proto, 'serversTransports') and not named:
+                self.drop(config, proto, 'serversTransports', name, key, self.uses_transport(proto, name, configs))
+
+    def drop_replaced(self, config):
+        for old, proto, kind, name in self.kept:
+            if old is not config and name in _definition_section(config, proto, kind):
+                entries = _definition_section(old, proto, kind)
+                entries.pop(name, None)
+                if not entries:
+                    del old[proto][kind]
+
+
+def _free_service(configs, proto, wanted, name):
+    taken = {s for c in configs for s in _definition_section(c, proto, 'services')}
+    service, n = wanted, 1
+    while service in taken:
+        service, n = f'{name}-service' if n == 1 else f'{name}-service-{n}', n + 1
+    return service
 
 
 def _paused_key(disabled, router_id, agent_id=''):
@@ -6849,9 +6954,8 @@ def _clone_source_tls(route_id: str, proto: str, agent, config: dict, cfg_filena
     id_file, _, name = route_id.rpartition('::')
     key  = f"agent_{agent['id']}::{route_id}" if agent else route_id
     snap = load_settings().get('disabled_routes', {}).get(key)
-    if isinstance(snap, dict):
-        router = snap.get('router') if snap.get('protocol', 'http') == proto else None
-        return _cfg.as_dict(_cfg.as_dict(router).get('tls'))
+    if isinstance(snap, dict) and snap.get('protocol', 'http') == proto:
+        return _cfg.as_dict(_cfg.as_dict(snap.get('router')).get('tls'))
 
     def routers_of(cfg):
         return _cfg.as_dict(_cfg.as_dict(_cfg.as_dict(cfg).get(proto)).get('routers'))
@@ -6897,7 +7001,7 @@ def _take_disabled_route(config: dict, snapshot: dict, seeded: dict, proto: str,
             'serviceConfigFile': svc_cf if same_svc and svc_cf != old_cf else config_file}
 
 
-def _toggle_route(route_id: str, enable: bool) -> bool:
+def _toggle_route(route_id: str, enable: bool, types=ROUTE_TYPES) -> bool:
     settings = load_settings()
     disabled = settings.get('disabled_routes', {})
     rname = route_id.split('::', 1)[1] if '::' in route_id else route_id
@@ -6947,7 +7051,7 @@ def _toggle_route(route_id: str, enable: bool) -> bool:
         search_paths = [_pref_path] if _pref_path else env.CONFIG_PATHS
         for p in search_paths:
             config = load_config(p)
-            for prot in ('http', 'tcp', 'udp'):
+            for prot in types:
                 routers = config.get(prot, {}).get('routers', {})
                 if rname in routers:
                     proto       = prot
@@ -7194,7 +7298,7 @@ def dashboard_icon(slug):
     return ('', 404)
 
 
-def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool) -> bool:
+def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool, types=ROUTE_TYPES) -> bool:
     settings = load_settings()
     disabled = dict(settings.get('disabled_routes', {}))
     rname    = route_id.split('::', 1)[1] if '::' in route_id else route_id
@@ -7219,7 +7323,7 @@ def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool)
         cf_prefix = route_id.split('::', 1)[0] if '::' in route_id else ''
         cfg_items = [(cf_prefix, all_cfgs[cf_prefix])] if cf_prefix in all_cfgs else list(all_cfgs.items())
         for fname, config in cfg_items:
-            for prot in ('http', 'tcp', 'udp'):
+            for prot in types:
                 routers = config.get(prot, {}).get('routers', {})
                 if rname in routers:
                     if store_key in disabled:
@@ -7241,6 +7345,30 @@ def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool)
     return True
 
 
+def _toggle_types(route_id, enable, sent, agent, agent_id):
+    file, _, name = route_id.partition('::') if '::' in route_id else ('', '', route_id)
+    key = f'agent_{agent_id}::{route_id}' if agent else route_id
+    if enable and (not sent or _saved_type(key) == sent):
+        return ROUTE_TYPES, None
+    if agent:
+        files   = _agent_load_configs(agent)
+        configs = [files[file]] if file in files and not enable else list(files.values())
+    else:
+        path    = _resolve_config_path(file) if file and not enable else None
+        paths   = [path] if path else env.CONFIG_PATHS
+        configs = [load_config(p) for p in paths] if sent else _readable_configs(paths)
+    types = _types_of(name, configs)
+    if sent:
+        if sent in types and not enable:
+            return (sent,), None
+        if sent in types or _saved_type(key) == sent:
+            return (), ({'ok': True}, 200)
+        return (), ({'ok': False, 'message': gettext('Route "%(plain_id)s" not found', plain_id=name)}, 404)
+    if len(types) > 1:
+        return (), (_type_needed(name, types, 'protocol'), 409)
+    return ROUTE_TYPES, None
+
+
 @app.route('/api/routes/<path:route_id>/toggle', methods=['POST'])
 @csrf_protect
 @login_required
@@ -7251,12 +7379,15 @@ def api_toggle_route(route_id):
     agent_id = _edit_agent_id()
     agent    = _agent_by_id(agent_id) if agent_id else None
     try:
+        types, told = _toggle_types(route_id, bool(enable), _route_type(body.get('protocol')), agent, agent_id)
+        if told:
+            return jsonify(told[0]), told[1]
         saved = (load_settings().get('disabled_routes') or {}).get(f"agent_{agent_id}::{route_id}" if agent else route_id)
         rname = route_id.split('::', 1)[1] if '::' in route_id else route_id
         taken = enable and isinstance(saved, dict) and _entry_in_files(rname, saved.get('protocol', 'http'), 'routers', agent)
         if not taken:
-            taken = not (_toggle_route_agent(agent, agent_id, route_id, bool(enable)) if agent
-                         else _toggle_route(route_id, bool(enable)))
+            taken = not (_toggle_route_agent(agent, agent_id, route_id, bool(enable), types) if agent
+                         else _toggle_route(route_id, bool(enable), types))
         if taken:
             msg = gettext('A route named %(name)s already exists', name=rname)
             return jsonify({'ok': False, 'error': msg, 'message': msg}), 409
@@ -7706,12 +7837,12 @@ def _raw_foreign_section(data, user_map):
     return None
 
 
-def _route_protocol(config, name):
-    return next((p for p in ('http', 'tcp', 'udp') if _route_key(config, p, name) is not None), '')
+def _route_protocol(config, name, types=ROUTE_TYPES):
+    return next((p for p in types if _route_key(config, p, name) is not None), '')
 
 
-def _raw_name_taken(new_data, config, target_path, rname, user_map):
-    own = _route_protocol(config, rname)
+def _raw_name_taken(new_data, config, target_path, rname, user_map, types=ROUTE_TYPES):
+    own = _route_protocol(config, rname, types)
     for proto in ('http', 'tcp', 'udp'):
         for key in _definition_section(new_data, proto, 'routers'):
             name = _restore_go_templates(_key_text(key), user_map)
@@ -7746,9 +7877,12 @@ def api_route_raw_get(route_id):
     target_path   = _resolve_config_path(cf) if cf else None
     paths_to_scan = [target_path] if target_path else env.CONFIG_PATHS
 
+    sent  = _route_type(request.args.get('protocol'))
+    types = (sent,) if sent else ROUTE_TYPES
+
     for p in paths_to_scan:
         config = load_config(p)
-        for proto in ('http', 'tcp', 'udp'):
+        for proto in types:
             routers = config.get(proto, {}).get('routers', {})
             if rname in routers:
                 router   = routers[rname]
@@ -7810,10 +7944,18 @@ def api_route_raw_save(route_id):
         return _raw_refused(400, 'router_name_required')
 
     target_path = _resolve_config_path(cf) if cf else None
+    sent        = _route_type(body.get('protocol'))
+    types       = (sent,) if sent else ROUTE_TYPES
+    if not sent:
+        found = _types_of(rname, _readable_configs([target_path] if target_path else env.CONFIG_PATHS))
+        if len(found) > 1:
+            types = (found[0],)
+            if not any(_route_key(new_data, t, rname) is not None for t in found):
+                return _raw_refused(409, 'route_type_needed', name=rname, types=', '.join(found).upper(), field='protocol')
     if not target_path:
         for p in env.CONFIG_PATHS:
             cfg = load_config(p)
-            for proto in ('http', 'tcp', 'udp'):
+            for proto in types:
                 if rname in cfg.get(proto, {}).get('routers', {}):
                     target_path = p
                     break
@@ -7823,6 +7965,8 @@ def api_route_raw_save(route_id):
         return jsonify({'ok': False, 'error': gettext('Route not found')}), 404
 
     config = load_config(target_path)
+    if sent and not _route_protocol(config, rname, types):
+        return jsonify({'ok': False, 'error': gettext('Route not found')}), 404
 
     file_map = {}
     if os.path.exists(target_path):
@@ -7833,7 +7977,7 @@ def api_route_raw_save(route_id):
         except _cfg.ConfigUnreadable as e:
             return jsonify({'ok': False, 'error': e.message, 'message': e.message}), 409
 
-    taken = _raw_name_taken(new_data, config, target_path, rname, user_map)
+    taken = _raw_name_taken(new_data, config, target_path, rname, user_map, types)
     if taken:
         return _raw_refused(409, 'raw_route_taken', name=taken[0], file=taken[1])
 
@@ -7875,7 +8019,7 @@ def api_route_raw_save(route_id):
     for change in changed:
         _definition_section(new_data, change['scope'], change['kind']).pop(change['name'], None)
 
-    own_proto = _route_protocol(config, rname)
+    own_proto = _route_protocol(config, rname, types)
     if own_proto:
         old_router = _cfg.as_dict(config[own_proto]['routers'].pop(_route_key(config, own_proto, rname)))
         old_svc = _naming.own_name(old_router.get('service', rname))
@@ -8047,12 +8191,48 @@ def save_entry():
             return redirect(url_for('index'))
         _old_dkey  = f"agent_{agent_id}::{original_id}" if agent else original_id
         _snapshot  = None
+        _origin    = ''
+        _changing  = False
+        _unlisted  = False
         if is_edit and original_id:
             _snapshot = copy.deepcopy(load_settings().get('disabled_routes', {}).get(_old_dkey))
+            _o_file, _, _o_name = original_id.partition('::') if '::' in original_id else (cfg_filename, '', original_id)
+            if agent:
+                _o_cfgs = _agent_load_configs(agent)
+                _o_cfg  = _o_cfgs.get(_agent_target_name(_o_cfgs, _o_file)) or {}
+            else:
+                _o_path = _resolve_config_path(_o_file) if '::' in original_id else ''
+                _o_cfg  = load_config(_o_path or target_path)
+                _unlisted = '::' in original_id and not _o_path
+            _live  = _types_of(_o_name, [_o_cfg])
+            _saved = _saved_type(_old_dkey)
+            if not _saved or _saved in ROUTE_TYPES:
+                _types = [t for t in ROUTE_TYPES if t == _saved or t in _live]
+                _sent  = _route_type(request.form.get('originalProtocol'))
+                _reply = None
+                if _sent and _sent not in _types:
+                    _reply = {'ok': False, 'message': gettext('Route "%(plain_id)s" not found', plain_id=_o_name)}, 404
+                elif _sent or len(_types) == 1:
+                    _origin   = _sent or _types[0]
+                    _changing = bool(_sent) and _sent != protocol
+                elif protocol in _types:
+                    _origin = protocol
+                elif _types:
+                    _reply = _type_needed(_o_name, _types, 'originalProtocol'), 409
+                if _reply is None and _origin and _origin == _saved and _saved in _live:
+                    _reply = {'ok': False, 'message': gettext('A route named %(name)s already exists', name=_o_name)}, 409
+                if _reply:
+                    if fetch:
+                        return jsonify(_reply[0]), _reply[1]
+                    flash(_reply[0]['message'], "error")
+                    return redirect(url_for('index'))
+                if _saved != _origin:
+                    _snapshot = None
+        _origins      = (_origin,) if _origin else ROUTE_TYPES
         _was_disabled = isinstance(_snapshot, dict)
-        _existing_is_composite = _router_resolves_to_composite(
-            request.form.get('originalName', '').strip() or svc_name, agent) \
-            or (_was_disabled and bool(_svc_own.composite_type(_snapshot.get('service'))))
+        _existing_is_composite = not _changing and (_router_resolves_to_composite(
+            request.form.get('originalName', '').strip() or svc_name, agent)
+            or (_was_disabled and bool(_svc_own.composite_type(_snapshot.get('service')))))
         if not target_ip and not _has_backends_json and not service_ref \
                 and not _existing_is_composite:
             _msg = gettext('A backend host is required for %(protocol)s routes. '
@@ -8101,8 +8281,11 @@ def save_entry():
         _renaming = not (is_edit and plain_original_id) or plain_original_id != router_name
         _new_rid  = f"{cfg_filename}::{router_name}" if agent or '::' in original_id else router_name
         _new_dkey = f"agent_{agent_id}::{_new_rid}" if agent else _new_rid
-        if (_renaming and _route_name_taken(router_name, protocol, agent, agent_id,
-                                            target_path, _old_dkey if is_edit else '')) \
+        _moving   = bool(is_edit and plain_original_id and orig_cfg_file != cfg_filename)
+        _in_way   = _origin and _moving and _was_disabled and _origin in _types_of(plain_original_id, [config])
+        _skip_key = _old_dkey if is_edit and (_was_disabled or not _origin) else ''
+        if _in_way or ((_renaming or _changing) and _route_name_taken(router_name, protocol, agent, agent_id,
+                                                                      target_path, _skip_key)) \
                 or (_was_disabled and _new_dkey != _old_dkey and _new_dkey in settings.get('disabled_routes', {})):
             _msg = gettext('A route named %(name)s already exists', name=router_name)
             if fetch:
@@ -8150,7 +8333,7 @@ def save_entry():
             _prev_http_domains = _cfg.as_dict(_prev_src.get('http', {}).get('routers', {}).get(plain_original_id, {}).get('tls')).get('domains')
             _prev_http_domains = list(_prev_http_domains) if isinstance(_prev_http_domains, list) else []
             _prev_tcp_tls = _cfg.as_dict(_prev_src.get('tcp', {}).get('routers', {}).get(plain_original_id, {}).get('tls'))
-            for sec in ('http', 'tcp', 'udp'):
+            for sec in _origins:
                 prev_router = _prev_src.get(sec, {}).get('routers', {}).get(plain_original_id)
                 if not isinstance(prev_router, dict):
                     continue
@@ -8158,6 +8341,10 @@ def save_entry():
                 if prev_svc and prev_svc in _prev_src.get(sec, {}).get('services', {}):
                     service_name = prev_svc
                 break
+
+        if _changing:
+            service_name = _free_service([config, *_other_configs(agent, cfg_filename if agent else target_path)],
+                                         protocol, service_name, svc_name)
 
         clone_of = request.form.get('cloneOf', '').strip()
         if clone_of and not is_edit:
@@ -8170,8 +8357,8 @@ def save_entry():
                 _prev_http_domains = list(_prev_http_domains) if isinstance(_prev_http_domains, list) else []
 
         _detach_ref = request.form.get('detachServiceRef') == 'true'
-        if not service_ref and is_edit and plain_original_id:
-            for sec in ('http', 'tcp', 'udp'):
+        if not service_ref and is_edit and plain_original_id and not _changing:
+            for sec in _origins:
                 prev_router = _prev_src.get(sec, {}).get('routers', {}).get(plain_original_id)
                 if not isinstance(prev_router, dict):
                     continue
@@ -8205,60 +8392,55 @@ def save_entry():
             service_name = service_ref
 
         _moved_from = {}
-        if is_edit and plain_original_id and orig_cfg_file != cfg_filename:
+        _parts      = _MovedParts(_ledger, agent_id if agent else '', _old_dkey if _was_disabled else '')
+        if _moving:
             if agent:
                 old_all_cfgs = _agent_load_configs(agent)
                 old_config = _agent_config_for_write(old_all_cfgs, orig_cfg_file)
             else:
                 orig_target_path = _resolve_config_path(orig_cfg_file)
                 old_config = load_config(orig_target_path) if orig_target_path else {}
-            for sec in ('http', 'tcp', 'udp'):
+            _old_key = orig_cfg_file if agent else orig_target_path
+            _all_now = [config, *_other_configs(agent, cfg_filename if agent else target_path,
+                                                overrides={_old_key: old_config} if _old_key else {})]
+            if _changing:
+                _remove_router(old_config, _origin, plain_original_id, _ledger, agent_id if agent else '',
+                               [c for c in _all_now if c is not old_config], within=_origin)
+                _parts.changed = True
+                if _origin == 'http':
+                    _parts.drop_headers(old_config, plain_original_id, _all_now)
+            for sec in _origins:
                 s = old_config.get(sec, {})
                 old_routers = s.get('routers', {})
                 old_svc = (old_routers.get(plain_original_id, {}).get('service') or '').strip()
                 if plain_original_id in old_routers:
                     del old_routers[plain_original_id]
+                if old_svc and service_ref and not _service_shared(old_config, old_svc, plain_original_id):
+                    _parts.left = (id(old_config), old_svc)
                 if (old_svc and 'services' in s and old_svc in s['services']
                         and not service_ref
                         and not _service_shared(old_config, old_svc, plain_original_id,
                                                 middlewares=old_svc != service_name)):
                     del s['services'][old_svc]
-            old_transport_name = f"{plain_original_id}-transport"
-            http_sec = old_config.get('http', {})
-            old_transports = http_sec.get('serversTransports', {})
-            old_tp_key = f"agent_{agent_id}::tp::{old_transport_name}" if agent else f"tp::{old_transport_name}"
-            if old_transport_name in old_transports and old_tp_key in _ledger:
-                del old_transports[old_transport_name]
-                if not old_transports:
-                    del http_sec['serversTransports']
-                del _ledger[old_tp_key]
-                _ledger_changed = True
-            old_tcp_sec = old_config.get('tcp', {})
-            old_tcp_tps = old_tcp_sec.get('serversTransports', {})
-            old_tcp_key = _tcp_tp.ledger_key(old_transport_name, agent_id if agent else '')
-            if old_transport_name in old_tcp_tps and old_tcp_key in _ledger:
-                del old_tcp_tps[old_transport_name]
-                if not old_tcp_tps:
-                    del old_tcp_sec['serversTransports']
-                del _ledger[old_tcp_key]
-                _ledger_changed = True
-            old_hdr_name = f"{plain_original_id}-headers"
-            old_hdr_key  = f"agent_{agent_id}::{old_hdr_name}" if agent else old_hdr_name
-            if hdr_preset_present and old_hdr_key in _ledger:
-                old_hdr_mws = http_sec.get('middlewares', {})
-                old_hdr_mws.pop(old_hdr_name, None)
-                if not old_hdr_mws and 'middlewares' in http_sec:
-                    del http_sec['middlewares']
-                del _ledger[old_hdr_key]
-                _ledger_changed = True
+            _parts.drop_transports(old_config, plain_original_id, _all_now)
+            if hdr_preset_present:
+                _parts.drop_headers(old_config, plain_original_id, _all_now)
             if agent:
                 _moved_from = {orig_cfg_file: old_config}
             elif orig_target_path:
                 _moved_from = {orig_target_path: old_config}
 
-        if is_edit and plain_original_id:
+        if _changing and not _moving:
+            _rest = list(_other_configs(agent, cfg_filename if agent else target_path))
+            if _remove_router(config, _origin, plain_original_id, _ledger, agent_id if agent else '', _rest, within=_origin):
+                _parts.changed = True
+            if _origin == 'http':
+                _parts.drop_headers(config, plain_original_id, [config, *_rest])
+
+        if is_edit and plain_original_id and not _changing and (
+                not _moving or not _renaming or _unlisted or _was_disabled or not _origin):
             others = _other_configs(agent, cfg_filename if agent else target_path, overrides=_moved_from)
-            for sec in ('http', 'tcp', 'udp'):
+            for sec in _origins:
                 s = config.get(sec, {})
                 old_routers = s.get('routers', {})
                 old_svc = (old_routers.get(plain_original_id, {}).get('service') or '').strip()
@@ -8273,15 +8455,8 @@ def save_entry():
                     if _old_tcp_link and _drop_owned_tcp_transport(config, _old_tcp_link, _ledger, agent_id if agent else ''):
                         _ledger_changed = True
             if hdr_preset_present and plain_original_id != router_name:
-                rn_hdr_name = f"{plain_original_id}-headers"
-                rn_hdr_key  = f"agent_{agent_id}::{rn_hdr_name}" if agent else rn_hdr_name
-                if rn_hdr_key in _ledger:
-                    rn_hdr_mws = config.get('http', {}).get('middlewares', {})
-                    rn_hdr_mws.pop(rn_hdr_name, None)
-                    if not rn_hdr_mws and 'http' in config and 'middlewares' in config['http']:
-                        del config['http']['middlewares']
-                    del _ledger[rn_hdr_key]
-                    _ledger_changed = True
+                _parts.drop_headers(config, plain_original_id, [config, *others])
+        _ledger_changed = _ledger_changed or _parts.changed
 
         if protocol == 'http':
             if http_rule:
@@ -8606,6 +8781,7 @@ def save_entry():
                 _merge_service(config['udp']['services'], service_name, _udp_lb, 'address', '',
                                managed_backends=_udp_managed)
 
+        _parts.drop_replaced(config)
         _disabled_after = None
         if _was_disabled:
             _stored_cf = cfg_filename if agent else (
@@ -10314,6 +10490,28 @@ def api_agents_health(agent_id):
         return jsonify({'ok': False, 'latency_ms': -1, 'error': str(e)})
 
 
+def _raw_route_type(agent_path, body) -> str:
+    if not (agent_path.startswith('/api/routes/') and agent_path.endswith('/raw')):
+        return ''
+    if request.method == 'GET':
+        return _route_type(request.args.get('protocol'))
+    return _route_type(_cfg.as_dict(body).get('protocol')) if request.method == 'POST' else ''
+
+
+def _shows_other_type(resp, named) -> bool:
+    try:
+        return _cfg.as_dict(resp.json()).get('proto') != named
+    except ValueError:
+        return True
+
+
+def _type_unsupported(agent_path):
+    name = agent_path[len('/api/routes/'):-len('/raw')]
+    name = name.split('::', 1)[1] if '::' in name else name
+    text = gettext('This agent cannot tell apart routes that share the name %(name)s, so nothing was changed. Update the agent first.', name=name)
+    return jsonify({'ok': False, 'error': text, 'code': 'route_type_unsupported', 'params': {'name': name}}), 409
+
+
 @app.route('/api/agents/proxy/<agent_id>/<path:path>', methods=['GET', 'POST', 'PUT', 'DELETE', 'PATCH'])
 @_confirm_limited
 @csrf_protect
@@ -10344,6 +10542,15 @@ def api_agents_proxy(agent_id, path):
                 return refusal
         if request.query_string:
             kwargs['params'] = request.query_string
+        named = _raw_route_type(agent_path, kwargs.get('json'))
+        if named and request.method == 'POST':
+            shown = _agent_request(agent, 'GET', agent_path, params={'protocol': named})
+            if shown.status_code != 200:
+                if not _agen.is_json_answer(shown):
+                    return jsonify({'ok': False, 'error': gettext('the agent answered HTTP %(status)s', status=shown.status_code)}), 502
+                return _agent_err.localize_bytes(shown.content, 'application/json'), shown.status_code, {'Content-Type': 'application/json'}
+            if _shows_other_type(shown, named):
+                return _type_unsupported(agent_path)
         restart_taken = None
         cert_change = request.method == 'POST' and _agen.targets_cert_change(agent, agent_path)
         if cert_change or (request.method == 'POST' and _agen.targets_restart(agent, agent_path)):
@@ -10359,6 +10566,8 @@ def api_agents_proxy(agent_id, path):
             _restart_release(restart_taken)
         elif restart_taken is None and request.method != 'GET' and _agent_restarted(resp):
             _restart_note(f"agent/{agent.get('id', agent_id)}")
+        if named and request.method == 'GET' and resp.status_code == 200 and _shows_other_type(resp, named):
+            return _type_unsupported(agent_path)
         if (request.method in ('POST', 'PUT', 'DELETE') and resp.status_code < 400
                 and not agent_path.startswith('/api/backup/git')
                 and any(agent_path.startswith(x) for x in ('/api/configs', '/api/routes', '/api/middlewares', '/api/static', '/api/restore/', '/api/backup/'))):

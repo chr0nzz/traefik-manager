@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 12:49-0500\n"
+"POT-Creation-Date: 2026-12-28 15:49-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -227,6 +227,12 @@ msgstr "%(name)s er defineret i %(file)s, som er skrivebeskyttet her."
 #, python-format
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr "%(name)s bruges stadig af %(users)s. Slet de middlewares først"
+
+#, python-format
+msgid ""
+"%(name)s is the name of more than one route here (%(types)s), so nothing was "
+"changed. Update the app you are using, or send %(field)s to choose one."
+msgstr ""
 
 #, python-format
 msgid ""
@@ -12148,7 +12154,9 @@ msgstr ""
 msgid ""
 "The clocks of this server and your device differ. Correct the time and enter "
 "a new code."
-msgstr "Urene på denne server og din enhed går forskelligt. Ret tiden, og indtast en ny kode."
+msgstr ""
+"Urene på denne server og din enhed går forskelligt. Ret tiden, og indtast en "
+"ny kode."
 
 msgid "The commit holds no config files for this agent"
 msgstr "Committet indeholder ingen konfigurationsfiler for denne agent"
@@ -12892,6 +12900,12 @@ msgstr ""
 "Denne agent kan også pushe selvstændigt med sine egne %(git_backup)s-"
 "miljøvariabler."
 
+#, python-format
+msgid ""
+"This agent cannot tell apart routes that share the name %(name)s, so nothing "
+"was changed. Update the agent first."
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "This agent is running an older version that restores static backups to the "
@@ -13051,7 +13065,8 @@ msgstr ""
 "den, er skrivebeskyttede."
 
 msgid "This setup is no longer valid. Start again to get a new QR code."
-msgstr "Denne opsætning er ikke længere gyldig. Start forfra for at få en ny QR-kode."
+msgstr ""
+"Denne opsætning er ikke længere gyldig. Start forfra for at få en ny QR-kode."
 
 #. Used in the browser
 msgid ""

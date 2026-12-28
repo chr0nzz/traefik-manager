@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 12:49-0500\n"
+"POT-Creation-Date: 2026-12-28 15:49-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -241,6 +241,12 @@ msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr ""
 "%(name)s 항목을 아직 %(users)s에서 사용 중입니다. 해당 미들웨어를 먼저 삭제하"
 "세요"
+
+#, python-format
+msgid ""
+"%(name)s is the name of more than one route here (%(types)s), so nothing was "
+"changed. Update the app you are using, or send %(field)s to choose one."
+msgstr ""
 
 #, python-format
 msgid ""
@@ -11959,7 +11965,8 @@ msgstr ""
 msgid ""
 "The clocks of this server and your device differ. Correct the time and enter "
 "a new code."
-msgstr "이 서버와 기기의 시계가 서로 다릅니다. 시간을 맞춘 후 새 코드를 입력하세요."
+msgstr ""
+"이 서버와 기기의 시계가 서로 다릅니다. 시간을 맞춘 후 새 코드를 입력하세요."
 
 msgid "The commit holds no config files for this agent"
 msgstr "이 커밋에는 이 에이전트의 구성 파일이 없습니다"
@@ -12676,6 +12683,12 @@ msgstr ""
 "이 에이전트는 자체 %(git_backup)s 환경 변수를 사용해 독립적으로 푸시할 수도 "
 "있습니다."
 
+#, python-format
+msgid ""
+"This agent cannot tell apart routes that share the name %(name)s, so nothing "
+"was changed. Update the agent first."
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "This agent is running an older version that restores static backups to the "
@@ -12828,7 +12841,8 @@ msgstr ""
 "는 읽기 전용입니다."
 
 msgid "This setup is no longer valid. Start again to get a new QR code."
-msgstr "이 설정은 더 이상 유효하지 않습니다. 새 QR 코드를 받으려면 다시 시작하세요."
+msgstr ""
+"이 설정은 더 이상 유효하지 않습니다. 새 QR 코드를 받으려면 다시 시작하세요."
 
 #. Used in the browser
 msgid ""

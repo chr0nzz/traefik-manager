@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 12:49-0500\n"
+"POT-Creation-Date: 2026-12-28 15:49-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/traefik-manager/"
@@ -235,6 +235,12 @@ msgstr "%(name)s is gedefinieerd in %(file)s, dat hier alleen-lezen is."
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr ""
 "%(name)s wordt nog gebruikt door %(users)s. Verwijder die middlewares eerst"
+
+#, python-format
+msgid ""
+"%(name)s is the name of more than one route here (%(types)s), so nothing was "
+"changed. Update the app you are using, or send %(field)s to choose one."
+msgstr ""
 
 #, python-format
 msgid ""
@@ -12265,7 +12271,9 @@ msgstr ""
 msgid ""
 "The clocks of this server and your device differ. Correct the time and enter "
 "a new code."
-msgstr "De klokken van deze server en je apparaat lopen niet gelijk. Corrigeer de tijd en voer een nieuwe code in."
+msgstr ""
+"De klokken van deze server en je apparaat lopen niet gelijk. Corrigeer de "
+"tijd en voer een nieuwe code in."
 
 msgid "The commit holds no config files for this agent"
 msgstr "De commit bevat geen configuratiebestanden voor deze agent"
@@ -12352,7 +12360,8 @@ msgstr ""
 
 #, python-format
 msgid "The file %(file)s cannot be used, so nothing was saved"
-msgstr "Het bestand %(file)s kan niet worden gebruikt, dus er is niets opgeslagen"
+msgstr ""
+"Het bestand %(file)s kan niet worden gebruikt, dus er is niets opgeslagen"
 
 msgid "The file is not a map of sections, so nothing in it is shown"
 msgstr ""
@@ -13025,6 +13034,12 @@ msgstr ""
 "Deze agent kan ook zelfstandig pushen met zijn eigen %(git_backup)s-"
 "omgevingsvariabelen."
 
+#, python-format
+msgid ""
+"This agent cannot tell apart routes that share the name %(name)s, so nothing "
+"was changed. Update the agent first."
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "This agent is running an older version that restores static backups to the "
@@ -13189,8 +13204,8 @@ msgstr ""
 
 msgid "This setup is no longer valid. Start again to get a new QR code."
 msgstr ""
-"Deze configuratie is niet meer geldig. Begin opnieuw om een nieuwe QR-code"
-" te krijgen."
+"Deze configuratie is niet meer geldig. Begin opnieuw om een nieuwe QR-code "
+"te krijgen."
 
 #. Used in the browser
 msgid ""

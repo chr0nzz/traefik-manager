@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 12:49-0500\n"
+"POT-Creation-Date: 2026-12-28 15:49-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
@@ -233,6 +233,12 @@ msgstr "%(name)s je definováno v %(file)s, který je zde jen pro čtení."
 #, python-format
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr "%(name)s stále používá %(users)s. Nejprve smažte tato middleware"
+
+#, python-format
+msgid ""
+"%(name)s is the name of more than one route here (%(types)s), so nothing was "
+"changed. Update the app you are using, or send %(field)s to choose one."
+msgstr ""
 
 #, python-format
 msgid ""
@@ -12249,7 +12255,9 @@ msgstr ""
 msgid ""
 "The clocks of this server and your device differ. Correct the time and enter "
 "a new code."
-msgstr "Hodiny tohoto serveru a vašeho zařízení se liší. Opravte čas a zadejte nový kód."
+msgstr ""
+"Hodiny tohoto serveru a vašeho zařízení se liší. Opravte čas a zadejte nový "
+"kód."
 
 msgid "The commit holds no config files for this agent"
 msgstr "Commit neobsahuje žádné konfigurační soubory pro tohoto agenta"
@@ -13020,6 +13028,12 @@ msgstr ""
 "Tento agent může také odesílat samostatně pomocí vlastních proměnných "
 "prostředí %(git_backup)s."
 
+#, python-format
+msgid ""
+"This agent cannot tell apart routes that share the name %(name)s, so nothing "
+"was changed. Update the agent first."
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "This agent is running an older version that restores static backups to the "
@@ -13183,7 +13197,8 @@ msgstr ""
 "jsou jen pro čtení."
 
 msgid "This setup is no longer valid. Start again to get a new QR code."
-msgstr "Toto nastavení už není platné. Začněte znovu, abyste získali nový QR kód."
+msgstr ""
+"Toto nastavení už není platné. Začněte znovu, abyste získali nový QR kód."
 
 #. Used in the browser
 msgid ""
