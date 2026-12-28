@@ -299,6 +299,24 @@ func (t Target) matches(check func(string) bool) bool {
 	return true
 }
 
+func (t Target) RawRoute() (id string, ok bool) {
+	sent := t.sent
+	for range decodeRounds {
+		decoded := unquote(sent)
+		path, _ := strings.CutPrefix(decoded, strings.TrimRight(t.base, "/"))
+		if rest, found := strings.CutPrefix(strings.TrimLeft(path, "/"), "api/routes/"); found {
+			if id, found := strings.CutSuffix(rest, "/raw"); found {
+				return id, true
+			}
+		}
+		if decoded == sent {
+			break
+		}
+		sent = decoded
+	}
+	return "", false
+}
+
 func (t Target) LeavesAPI(agentPath string) bool {
 	text, settled := agentPath, false
 	for range decodeRounds {

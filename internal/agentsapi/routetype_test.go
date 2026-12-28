@@ -1,7 +1,9 @@
 package agentsapi
 
 import (
+	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"sync"
 	"testing"
@@ -20,6 +22,10 @@ func TestAnAgentThatIgnoresTheTypeIsNotTrusted(t *testing.T) {
 			return
 		}
 		gets++
+		if strings.HasSuffix(q.URL.Path, "/configs") {
+			w.Write([]byte(`{"files": [{"name": "dynamic.yml", "content": "tcp: {routers: {web: {service: a}}}"}]}`))
+			return
+		}
 		if proto == "" {
 			w.WriteHeader(404)
 			w.Write([]byte(`{"ok": false, "code": "route_not_found", "error": "Route not found"}`))
@@ -58,7 +64,84 @@ func TestAnAgentThatIgnoresTheTypeIsNotTrusted(t *testing.T) {
 	gets = 0
 	passed("POST", path, `{"content": "x: 1"}`, 200)
 	passed("POST", path, `{"content": "x: 1", "protocol": "other"}`, 200)
-	if gets != 0 || posts != 4 {
+	if gets != 2 || posts != 4 {
 		t.Fatalf("without a type: %d reads, %d saves", gets, posts)
+	}
+}
+
+const bothTypes = "http:\n  routers:\n    web: {rule: Host(`a`), service: web}\n  services:\n    web: {loadBalancer: {servers: [{url: 'http://h:1'}]}}\n" +
+	"tcp:\n  routers:\n    web: {rule: HostSNI(`*`), service: web}\n  services:\n    web: {loadBalancer: {servers: [{address: 'h:2'}]}}\n"
+
+func TestASaveWithoutTheTypeIsNotGuessed(t *testing.T) {
+	const tcpBody = `"content": "tcp: {routers: {db: {service: web}}}"`
+	for _, tc := range []struct {
+		name, ctype, body, files string
+		knows                    bool
+		want                     int
+		code                     string
+	}{
+		{"old agent", "application/json", `{` + tcpBody + `}`, bothTypes, false, 409, "route_type_needed"},
+		{"old agent, plain text without the type", "text/plain", `{` + tcpBody + `}`, bothTypes, false, 409, "route_type_needed"},
+		{"old agent, plain text", "text/plain", `{"protocol": "tcp", ` + tcpBody + `}`, bothTypes, false, 409, "route_type_unsupported"},
+		{"old agent, another spelling", "application/json", `{"Protocol": "tcp", ` + tcpBody + `}`, bothTypes, false, 409, "route_type_unsupported"},
+		{"old agent, sent twice", "text/plain", `{"protocol": "http", "protocol": "tcp", ` + tcpBody + `}`, bothTypes, false, 409, "route_type_unsupported"},
+		{"old agent, no JSON", "text/plain", "content: x", bothTypes, false, 409, "route_type_needed"},
+		{"old agent, one type", "application/json", `{` + tcpBody + `}`, strings.Split(bothTypes, "tcp:")[0], false, 200, ""},
+		{"old agent, no such route", "application/json", `{` + tcpBody + `}`, "http: {}", false, 200, ""},
+		{"old agent, no content", "application/json", `{}`, bothTypes, false, 200, ""},
+		{"old agent, content without sections", "application/json", `{"content": "x"}`, bothTypes, false, 200, ""},
+		{"old agent, empty map", "application/json", `{"content": "{}"}`, bothTypes, false, 409, "route_type_needed"},
+		{"new agent", "application/json", `{` + tcpBody + `}`, bothTypes, true, 200, ""},
+		{"new agent, another spelling", "text/plain", `{"PROTOCOL": "tcp", ` + tcpBody + `}`, bothTypes, true, 200, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var mu sync.Mutex
+			posts := 0
+			r := newRig(t, echoAgent(t, func(w http.ResponseWriter, q *http.Request) {
+				mu.Lock()
+				defer mu.Unlock()
+				w.Header().Set("Content-Type", "application/json")
+				proto := "http"
+				if tc.knows {
+					proto = q.URL.Query().Get("protocol")
+				}
+				switch {
+				case q.Method == "POST":
+					posts++
+					w.Write([]byte(`{"ok": true}`))
+				case strings.HasSuffix(q.URL.Path, "/configs"):
+					b, _ := json.Marshal(map[string]any{"files": []any{map[string]any{"name": "dynamic.yml", "content": tc.files}}})
+					w.Write(b)
+				default:
+					w.Write([]byte(`{"raw": "x: 1", "proto": "` + proto + `"}`))
+				}
+			}))
+			for _, id := range []string{"web/raw", "dynamic.yml::web/raw", "dynamic.yml::web/%2572aw"} {
+				posts = 0
+				w := httptest.NewRecorder()
+				r.gate.ServeHTTP(w, r.request("POST", "/api/agents/proxy/a1/routes/"+id, tc.body, tc.ctype))
+				if w.Code != tc.want || !strings.Contains(w.Body.String(), tc.code) {
+					t.Errorf("%s: %d %s", id, w.Code, w.Body)
+				}
+				if reached := posts == 1; reached != (tc.want == 200) {
+					t.Errorf("%s: %d saves reached the agent", id, posts)
+				}
+			}
+		})
+	}
+}
+
+func TestAnAgentThatCannotListItsFilesGetsNoSaveWithoutTheType(t *testing.T) {
+	posts := 0
+	r := newRig(t, echoAgent(t, func(w http.ResponseWriter, q *http.Request) {
+		if q.Method == "POST" {
+			posts++
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(500)
+		w.Write([]byte(`{"ok": false}`))
+	}))
+	if w := r.do("POST", "/api/agents/proxy/a1/routes/web/raw", `{"content": "x: 1"}`); w.Code < 500 || posts != 0 {
+		t.Errorf("%d %s, %d saves", w.Code, w.Body, posts)
 	}
 }
