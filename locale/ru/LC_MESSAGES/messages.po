@@ -12356,6 +12356,11 @@ msgstr ""
 "правильно, иначе реальные IP клиентов будут потеряны для логов, CrowdSec и "
 "ipAllowList."
 
+msgid ""
+"The clocks of this server and your device differ. Correct the time and enter "
+"a new code."
+msgstr "Часы этого сервера и вашего устройства расходятся. Исправьте время и введите новый код."
+
 msgid "The commit holds no config files for this agent"
 msgstr "В коммите нет файлов конфигурации для этого агента"
 
@@ -13290,6 +13295,9 @@ msgid ""
 msgstr ""
 "Этот сервис не управляется Traefik Manager, поэтому маршруты, которые его "
 "используют, доступны только для чтения."
+
+msgid "This setup is no longer valid. Start again to get a new QR code."
+msgstr "Эта настройка больше не действительна. Начните заново, чтобы получить новый QR-код."
 
 #. Used in the browser
 msgid ""

@@ -1827,6 +1827,8 @@ def login_otp():
                            csrf_token=_get_csrf_token())
 
 
+OTP_CLOCK_SEARCH = 20
+
 def _otp_replaces(settings: dict) -> str:
     return hashlib.sha256(('otp_pending_replaces\0' + settings.get('otp_secret', '')).encode()).hexdigest()
 
@@ -1851,6 +1853,7 @@ def api_otp_setup():
         issuer_name='traefik-manager'
     )
     session['otp_pending_secret'] = secret
+    session['otp_pending_since'] = int(time.time())
     return jsonify({'secret': secret, 'uri': uri})
 
 
@@ -1861,9 +1864,30 @@ def api_otp_setup():
 def api_otp_enable():
     import pyotp
     code   = (request.get_json() or {}).get('code', '').strip()
-    secret = session.pop('otp_pending_secret', '')
-    replaces = session.pop('otp_pending_replaces', '')
+    secret = session.get('otp_pending_secret', '')
+    replaces = session.get('otp_pending_replaces', '')
     saved = []
+
+    def refused(reason, message):
+        logger.warning(f"Two-factor setup from {request.remote_addr} refused: {reason}")
+        return jsonify({'error': message}), 400
+
+    def forget():
+        for key in ('otp_pending_secret', 'otp_pending_replaces', 'otp_pending_since'):
+            session.pop(key, None)
+
+    if secret and time.time() - session.get('otp_pending_since', time.time()) > _auth.OTP_PENDING_SECONDS:
+        forget()
+        return refused('the setup is older than 10 minutes',
+                       gettext('This setup is no longer valid. Start again to get a new QR code.'))
+    if not secret:
+        return refused('no setup is open', gettext('This setup is no longer valid. Start again to get a new QR code.'))
+    totp = pyotp.TOTP(secret)
+    if not totp.verify(code, valid_window=1):
+        if totp.verify(code, valid_window=OTP_CLOCK_SEARCH):
+            return refused('the clocks of the server and the device differ',
+                           gettext('The clocks of this server and your device differ. Correct the time and enter a new code.'))
+        return refused('wrong code', gettext('Invalid code - please try again.'))
 
     def enable(current):
         if current.get('otp_enabled') and replaces != _otp_replaces(current):
@@ -1871,13 +1895,12 @@ def api_otp_enable():
         saved.append(True)
         return {'otp_secret': secret, 'otp_enabled': True}
 
-    if secret and pyotp.TOTP(secret).verify(code, valid_window=1):
-        _settings.modify_settings(enable)
-        if not saved:
-            logger.warning(f"A new two-factor secret from {request.remote_addr} was not saved, "
-                           "two-factor authentication is on and the change was not confirmed")
+    _settings.modify_settings(enable)
+    forget()
     if not saved:
-        return jsonify({'error': gettext('Invalid code - please try again.')}), 400
+        logger.warning(f"A new two-factor secret from {request.remote_addr} was not saved, "
+                       "two-factor authentication is on and the change was not confirmed")
+        return jsonify({'error': gettext('This setup is no longer valid. Start again to get a new QR code.')}), 400
     logger.info(f"OTP enabled by {request.remote_addr}")
     return jsonify({'success': True})
 

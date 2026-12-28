@@ -12278,6 +12278,11 @@ msgstr ""
 "definidos corretamente, caso contrário os IP reais dos clientes perdem-se "
 "nos logs, no CrowdSec e no ipAllowList."
 
+msgid ""
+"The clocks of this server and your device differ. Correct the time and enter "
+"a new code."
+msgstr "Os relógios deste servidor e do dispositivo não coincidem. Corrigir a hora e introduzir um novo código."
+
 msgid "The commit holds no config files for this agent"
 msgstr "O commit não contém ficheiros de configuração para este agente"
 
@@ -13196,6 +13201,9 @@ msgid ""
 msgstr ""
 "Este serviço não é gerido pelo Traefik Manager, por isso as rotas que o "
 "utilizam são só de leitura."
+
+msgid "This setup is no longer valid. Start again to get a new QR code."
+msgstr "Esta configuração já não é válida. Recomeçar para obter um novo código QR."
 
 #. Used in the browser
 msgid ""
