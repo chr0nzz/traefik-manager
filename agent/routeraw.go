@@ -466,8 +466,8 @@ func sortedKeys(m map[string]any) []string {
 	return keys
 }
 
-func routeProtocol(cfg map[string]any, rname string) string {
-	for _, proto := range rawProtocols {
+func routeProtocol(cfg map[string]any, rname string, types []string) string {
+	for _, proto := range types {
 		if _, ok := sectionMap(cfg, proto, "routers")[rname]; ok {
 			return proto
 		}
@@ -475,8 +475,8 @@ func routeProtocol(cfg map[string]any, rname string) string {
 	return ""
 }
 
-func (a *App) nameTaken(newData, cfg map[string]any, targetPath, rname string) *rawRefusal {
-	own := routeProtocol(cfg, rname)
+func (a *App) nameTaken(newData, cfg map[string]any, targetPath, rname string, types []string) *rawRefusal {
+	own := routeProtocol(cfg, rname, types)
 	for _, proto := range rawProtocols {
 		for _, name := range sortedKeys(sectionMap(newData, proto, "routers")) {
 			if name == rname && proto == own {

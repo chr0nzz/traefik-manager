@@ -2726,6 +2726,10 @@ func (a *App) routeRawGetHandler(w http.ResponseWriter, r *http.Request, routeID
 		scanPaths = a.configFiles()
 	}
 
+	types := routeTypes
+	if sent := routeType(r.URL.Query().Get("protocol")); sent != "" {
+		types = []string{sent}
+	}
 	for _, p := range scanPaths {
 		data, err := os.ReadFile(p)
 		if err != nil {
@@ -2735,7 +2739,7 @@ func (a *App) routeRawGetHandler(w http.ResponseWriter, r *http.Request, routeID
 		if err := unmarshalConfig(data, &config); err != nil {
 			continue
 		}
-		for _, proto := range []string{"http", "tcp", "udp"} {
+		for _, proto := range types {
 			protoMap, _ := config[proto].(map[string]any)
 			if protoMap == nil {
 				continue
@@ -2777,6 +2781,7 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 		ApplyShared  bool              `json:"applyShared"`
 		ApplyRename  bool              `json:"applyRename"`
 		Fingerprints map[string]string `json:"fingerprints"`
+		Protocol     any               `json:"protocol"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || strings.TrimSpace(body.Content) == "" {
 		jsonErrorCode(w, "invalid_body", nil, "invalid request body", http.StatusBadRequest)
@@ -2800,6 +2805,9 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 	a.cfgMu.Lock()
 	defer a.cfgMu.Unlock()
 
+	sentText, _ := body.Protocol.(string)
+	sent := routeType(sentText)
+	var types []string
 	var targetPath string
 	if cf != "" {
 		path, ok := a.namedConfigFile(w, cf)
@@ -2807,7 +2815,15 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 			return
 		}
 		targetPath = path
+		if types, refused = pickRouteType([]string{path}, rname, sent, newData); refused != nil {
+			jsonErrorCode(w, refused.code, refused.params, refused.text, refused.status)
+			return
+		}
 	} else {
+		if types, refused = pickRouteType(a.configFiles(), rname, sent, newData); refused != nil {
+			jsonErrorCode(w, refused.code, refused.params, refused.text, refused.status)
+			return
+		}
 		for _, p := range a.configFiles() {
 			data, err := os.ReadFile(p)
 			if err != nil {
@@ -2817,7 +2833,7 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 			if err := unmarshalConfig(data, &cfg); err != nil {
 				continue
 			}
-			for _, proto := range []string{"http", "tcp", "udp"} {
+			for _, proto := range types {
 				protoMap, _ := cfg[proto].(map[string]any)
 				routers, _ := protoMap["routers"].(map[string]any)
 				if _, ok := routers[rname]; ok {
@@ -2849,7 +2865,11 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 		config = map[string]any{}
 	}
 
-	if refused := a.nameTaken(newData, config, targetPath, rname); refused != nil {
+	if sent != "" && routeProtocol(config, rname, types) == "" {
+		jsonErrorCode(w, "route_not_found", nil, "Route not found", http.StatusNotFound)
+		return
+	}
+	if refused := a.nameTaken(newData, config, targetPath, rname, types); refused != nil {
 		jsonErrorCode(w, refused.code, refused.params, refused.text, refused.status)
 		return
 	}
@@ -2913,7 +2933,7 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 		delete(sectionMap(newData, change.Dep.Scope, change.Dep.Kind), change.Dep.Name)
 	}
 
-	if proto := routeProtocol(config, rname); proto != "" {
+	if proto := routeProtocol(config, rname, types); proto != "" {
 		routers := sectionMap(config, proto, "routers")
 		svcName := fileReference(routeService(routers[rname], rname))
 		delete(routers, rname)
