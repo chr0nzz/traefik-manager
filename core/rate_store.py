@@ -8,6 +8,7 @@ from limits.storage import MemoryStorage, Storage
 
 from core import env
 from core.env import logger
+from core import locks
 from core.locks import file_lock
 
 SCHEME = 'tmshared://'
@@ -65,7 +66,7 @@ class SharedStorage(Storage):
         path = self._path()
         tmp  = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
         try:
-            with open(tmp, 'w', encoding='utf-8') as fh:
+            with locks.open_new(tmp, 'w', encoding='utf-8') as fh:
                 json.dump(data, fh, separators=(',', ':'))
             os.replace(tmp, path)
         except OSError:

@@ -565,3 +565,64 @@ def test_the_agent_never_receives_the_confirmation_in_any_casing(world, ctype):
         _session().post(f'/api/agents/proxy/a1/{path}', data=body, content_type=ctype,
                         headers={'X-CSRF-Token': 'testtoken'})
     assert all(CONFIRM_PASSWORD.encode() not in hit[2] for hit in world.hits)
+
+SETUP_GONE = 'This setup is no longer valid. Start again to get a new QR code.'
+CLOCKS_OFF = 'The clocks of this server and your device differ. Correct the time and enter a new code.'
+WRONG_CODE = 'Invalid code - please try again.'
+
+
+def _try_code(c, code):
+    r = c.post('/api/auth/otp/enable', json={'code': code}, headers={'X-CSRF-Token': 'testtoken'})
+    return r.status_code, r.get_json().get('error')
+
+
+def _open_setup(c):
+    return c.post('/api/auth/otp/setup', json={}, headers={'X-CSRF-Token': 'testtoken'}).get_json()['secret']
+
+
+def test_a_setup_can_be_tried_again_after_a_wrong_code(world):
+    c = _session()
+    secret = _open_setup(c)
+    for _ in range(3):
+        assert _try_code(c, 'abcdef') == (400, WRONG_CODE)
+    assert not settings_mod.load_settings()['otp_enabled']
+    assert _try_code(c, pyotp.TOTP(secret).now())[0] == 200
+    assert settings_mod.load_settings()['otp_secret'] == secret
+    assert _try_code(c, pyotp.TOTP(secret).now()) == (400, SETUP_GONE)
+
+
+def test_a_code_without_a_setup_says_so(world):
+    assert _try_code(_session(), '123456') == (400, SETUP_GONE)
+
+
+@pytest.mark.parametrize('minutes', [-9, -2, 2, 9])
+def test_a_code_of_another_time_names_the_clocks(world, caplog, minutes):
+    c = _session()
+    secret = _open_setup(c)
+    code = pyotp.TOTP(secret).at(datetime.now() + timedelta(minutes=minutes))
+    assert _try_code(c, code) == (400, CLOCKS_OFF)
+    assert not settings_mod.load_settings()['otp_enabled']
+    assert code not in caplog.text and secret not in caplog.text
+    assert _try_code(c, pyotp.TOTP(secret).now())[0] == 200
+
+
+def test_a_refused_replacement_ends_its_setup(world, two_factor):
+    c = _session()
+    with c.session_transaction() as s:
+        s['otp_pending_secret'], s['otp_pending_replaces'] = 'KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU', 'x'
+    for _ in range(2):
+        assert _try_code(c, pyotp.TOTP('KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU').now()) == (400, SETUP_GONE)
+    assert settings_mod.load_settings()['otp_secret'] == two_factor
+
+
+@pytest.mark.parametrize('age,status', [(590, 200), (610, 400)])
+def test_an_open_setup_ends_after_ten_minutes(world, age, status):
+    c = _session()
+    secret = _open_setup(c)
+    with c.session_transaction() as s:
+        s['otp_pending_since'] -= age
+    code = pyotp.TOTP(secret).now()
+    assert _try_code(c, code) == ((200, None) if status == 200 else (400, SETUP_GONE))
+    assert bool(settings_mod.load_settings()['otp_enabled']) is (status == 200)
+    with c.session_transaction() as s:
+        assert not [k for k in s if k.startswith('otp_pending')]

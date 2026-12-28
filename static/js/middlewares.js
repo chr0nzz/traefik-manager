@@ -547,17 +547,18 @@ async function saveMwAjax(event) {
     }
 }
 
-async function deleteMw(name, configFile) {
+async function deleteMw(name, configFile, proto) {
     if (!await _confirm(t('Delete middleware "{name}"?', { name }), t('Delete Middleware'), tc('button', 'Delete'), _confirmWordFor(name))) return;
-    await _sendMwDelete(name, configFile, false);
+    await _sendMwDelete(name, configFile, false, proto);
 }
 
-async function _sendMwDelete(name, configFile, force) {
+async function _sendMwDelete(name, configFile, force, proto) {
     const data = new FormData();
     data.append('csrf_token', document.querySelector('meta[name="csrf-token"]')?.content || '');
     if (configFile) data.append('configFile', configFile);
     if (_activeAgent) data.append('agent_id', _activeAgent.id);
     if (force) data.append('force', 'true');
+    if (proto) data.append('mwProtocol', proto);
     try {
         const res = await fetch('/delete-middleware/' + encodeURIComponent(name), { method:'POST', headers:{'X-Requested-With':'fetch'}, body: data });
         const json = await res.json().catch(() => null);
@@ -578,7 +579,7 @@ async function _sendMwDelete(name, configFile, force) {
                 msg = lines.join(' ').replace(/([。！？]) /g, '$1');
             }
             if (await _confirm(msg, t('Middleware In Use'), ext.length ? t('Delete anyway') : t('Remove and delete'), _confirmWordFor(name))) {
-                await _sendMwDelete(name, configFile, true);
+                await _sendMwDelete(name, configFile, true, proto);
             }
             return;
         }
@@ -673,7 +674,7 @@ function _tmMwCard(mw, showCf) {
     const usage = used ? thn('used by {n} route', 'used by {n} routes', used)
                        : chained ? th('used in a chain') : thc('label', 'unused');
     const yaml = String(mw.yaml || '').split('\n').slice(0, 4).join('\n');
-    const rail = `<span class="tm-rail tm-rail-sm" onclick="event.stopPropagation()">${_faNeedsLimit(mw.yaml) ? `<button type="button" class="tm-btn" title="${th('No response size limit set - Traefik 3.7 warns about this. Click to add one')}" data-mw='${mwJson}' onclick="event.stopPropagation();addFaLimit(this)"><i class="ph-bold ph-warning" style="color:var(--yellow)"></i></button>` : ''}<button type="button" class="tm-btn" title="${thc('tooltip', 'Edit')}" data-mw='${mwJson}' onclick="event.stopPropagation();handleMwEdit(this)"><i class="ph-bold ph-pencil-simple"></i></button><button type="button" class="tm-btn" title="${thc('tooltip', 'Delete')}" onclick="event.stopPropagation();deleteMw(${_jsArg(mw.name)}${cfArg})"><i class="ph-bold ph-trash"></i></button></span>`;
+    const rail = `<span class="tm-rail tm-rail-sm" onclick="event.stopPropagation()">${_faNeedsLimit(mw.yaml) ? `<button type="button" class="tm-btn" title="${th('No response size limit set - Traefik 3.7 warns about this. Click to add one')}" data-mw='${mwJson}' onclick="event.stopPropagation();addFaLimit(this)"><i class="ph-bold ph-warning" style="color:var(--yellow)"></i></button>` : ''}<button type="button" class="tm-btn" title="${thc('tooltip', 'Edit')}" data-mw='${mwJson}' onclick="event.stopPropagation();handleMwEdit(this)"><i class="ph-bold ph-pencil-simple"></i></button><button type="button" class="tm-btn" title="${thc('tooltip', 'Delete')}" onclick="event.stopPropagation();deleteMw(${_jsArg(mw.name)}${cfArg},${_jsArg(mw.type || 'http')})"><i class="ph-bold ph-trash"></i></button></span>`;
     return `<div class="tm-card mw-card" data-mwname="${_esc(mw.name.toLowerCase())}" data-mwtype="${_esc(typeLower)}" style="--tm-accent:var(--purple)" data-mw='${mwJson}' onclick="openMwDetail(this)">
         <div class="tm-head">
             <span class="tm-ic tm-ic-tile"><i class="ph-bold ${_tmMwIcon(mw)}"></i></span>
@@ -704,7 +705,7 @@ function renderMwGrid(middlewares) {
         const mwCfArg = `,${_jsArg(mw.configFile || '')}`;
         const mwCfBadge = mw.configFile ? `<span class="badge badge-muted" style="font-size:9px;white-space:nowrap">${_esc(mw.configFile)}</span>` : '';
         const dataAttrs = `data-mwname="${_esc(mw.name.toLowerCase())}" data-mwtype="${_esc(typeLower)}"`;
-        const actions = `<div class="flex gap-1.5"><button type="button" data-mw='${mwJson}' onclick="openMwDetail(this)" class="pill-btn pill-btn-blue" title="${th('View details')}"><i class="ph-bold ph-info text-xs"></i></button><button type="button" onclick="deleteMw(${_jsArg(mw.name)}${mwCfArg})" class="pill-btn pill-btn-red" title="${thc('tooltip', 'Delete')}"><i class="ph-bold ph-trash text-xs"></i></button><button type="button" data-mw='${mwJson}' onclick="handleMwEdit(this)" class="pill-btn pill-btn-blue" title="${thc('tooltip', 'Edit')}"><i class="ph-bold ph-pencil-simple text-xs"></i></button></div>`;
+        const actions = `<div class="flex gap-1.5"><button type="button" data-mw='${mwJson}' onclick="openMwDetail(this)" class="pill-btn pill-btn-blue" title="${th('View details')}"><i class="ph-bold ph-info text-xs"></i></button><button type="button" onclick="deleteMw(${_jsArg(mw.name)}${mwCfArg},${_jsArg(mw.type || 'http')})" class="pill-btn pill-btn-red" title="${thc('tooltip', 'Delete')}"><i class="ph-bold ph-trash text-xs"></i></button><button type="button" data-mw='${mwJson}' onclick="handleMwEdit(this)" class="pill-btn pill-btn-blue" title="${thc('tooltip', 'Edit')}"><i class="ph-bold ph-pencil-simple text-xs"></i></button></div>`;
         if (_mwViewMode === 'list') {
             return `<div class="svc-list-row mw-list-grid mw-card" ${dataAttrs}><div style="display:flex;align-items:center"><span class="d-flat d-proto d-proto-${_esc(typeLower)}">${typeUpper}</span></div><div class="svc-list-col-name">${_esc(mw.name)}</div><div>${mw.configFile ? `<span class="d-flat d-off" style="white-space:nowrap">${_esc(mw.configFile)}</span>` : ''}</div>${actions}</div>`;
         }

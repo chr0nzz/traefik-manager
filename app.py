@@ -24,6 +24,7 @@ from flask import (Flask, render_template, request, redirect,
                    url_for, flash, jsonify, abort, session, send_file, g, has_request_context)
 from functools import wraps
 from werkzeug.middleware.proxy_fix import ProxyFix
+from ruamel.yaml.comments import CommentedMap
 from ruamel.yaml import YAML
 from ruamel.yaml import YAML as SafeYAML
 from ruamel.yaml.scalarstring import DoubleQuotedScalarString
@@ -345,12 +346,12 @@ def _load_or_create_secret_key() -> bytes:
     key_dir = os.path.dirname(_SECRET_KEY_PATH)
     os.makedirs(key_dir, exist_ok=True)
     tmp = os.path.join(key_dir, '.secret_key.%d.tmp' % os.getpid())
-    with open(tmp, 'wb') as f:
+    with _locks.open_new(tmp, 'wb') as f:
+        try:
+            os.fchmod(f.fileno(), 0o600)
+        except OSError:
+            pass
         f.write(key)
-    try:
-        os.chmod(tmp, 0o600)
-    except OSError:
-        pass
     try:
         os.link(tmp, _SECRET_KEY_PATH)
     except FileExistsError:
@@ -375,18 +376,30 @@ _encrypt_otp_secret  = crypto.encrypt_secret
 _decrypt_otp_secret  = crypto.decrypt_secret
 
 
-def load_templates() -> list:
-    if not os.path.exists(TEMPLATES_PATH):
-        return []
+def _templates_for_write() -> list:
     try:
         with open(TEMPLATES_PATH, 'r') as f:
             raw = _yaml_safe.load(f) or {}
-        return [
-            {'id': str(t['id']), 'name': str(t.get('name', ''))[:100], 'yaml': str(t.get('yaml', ''))}
-            for t in (raw.get('templates', []) or [])
-            if isinstance(t, dict) and t.get('id') and t.get('name')
-        ]
+    except FileNotFoundError:
+        return []
+    except OSError as e:
+        raise _cfg.ConfigUnreadable(TEMPLATES_PATH, e.strerror or type(e).__name__) from e
     except Exception as e:
+        raise _cfg.ConfigUnreadable(TEMPLATES_PATH, _cfg._parse_error_line(e)) from e
+    listed = (raw.get('templates') or []) if isinstance(raw, dict) else None
+    if not isinstance(listed, list):
+        raise _cfg.ConfigUnreadable(TEMPLATES_PATH)
+    return [
+        {'id': str(t['id']), 'name': str(t.get('name', ''))[:100], 'yaml': str(t.get('yaml', ''))}
+        for t in listed
+        if isinstance(t, dict) and t.get('id') and t.get('name')
+    ]
+
+
+def load_templates() -> list:
+    try:
+        return _templates_for_write()
+    except _cfg.ConfigUnreadable as e:
         logger.warning(f"Could not load templates.yml: {e}")
         return []
 
@@ -397,7 +410,7 @@ def save_templates_file(templates: list):
     tmp = f"{TEMPLATES_PATH}.tmp.{os.getpid()}.{threading.get_ident()}"
     safe = [{'id': t['id'], 'name': t['name'], 'yaml': t['yaml']} for t in templates]
     try:
-        with open(tmp, 'w') as f:
+        with _locks.open_new(tmp, 'w') as f:
             yaml.dump({'templates': _json.loads(_json.dumps(safe))}, f)
         os.replace(tmp, TEMPLATES_PATH)
     finally:
@@ -1196,7 +1209,7 @@ def login():
         admin_pw = os.environ.get('ADMIN_PASSWORD', '').strip()
 
         if admin_pw:
-            ok = secrets.compare_digest(password, admin_pw)
+            ok = _confirm.same_text(password, admin_pw)
         else:
             ok = bool(pw_hash) and _check_password(password, pw_hash)
 
@@ -1701,7 +1714,7 @@ def api_change_password():
     admin_pw   = os.environ.get('ADMIN_PASSWORD', '').strip()
 
     if admin_pw:
-        ok = secrets.compare_digest(current_pw, admin_pw)
+        ok = _confirm.same_text(current_pw, admin_pw)
     else:
         ok = bool(pw_hash) and _check_password(current_pw, pw_hash)
 
@@ -1814,6 +1827,8 @@ def login_otp():
                            csrf_token=_get_csrf_token())
 
 
+OTP_CLOCK_SEARCH = 20
+
 def _otp_replaces(settings: dict) -> str:
     return hashlib.sha256(('otp_pending_replaces\0' + settings.get('otp_secret', '')).encode()).hexdigest()
 
@@ -1838,6 +1853,7 @@ def api_otp_setup():
         issuer_name='traefik-manager'
     )
     session['otp_pending_secret'] = secret
+    session['otp_pending_since'] = int(time.time())
     return jsonify({'secret': secret, 'uri': uri})
 
 
@@ -1848,9 +1864,30 @@ def api_otp_setup():
 def api_otp_enable():
     import pyotp
     code   = (request.get_json() or {}).get('code', '').strip()
-    secret = session.pop('otp_pending_secret', '')
-    replaces = session.pop('otp_pending_replaces', '')
+    secret = session.get('otp_pending_secret', '')
+    replaces = session.get('otp_pending_replaces', '')
     saved = []
+
+    def refused(reason, message):
+        logger.warning(f"Two-factor setup from {request.remote_addr} refused: {reason}")
+        return jsonify({'error': message}), 400
+
+    def forget():
+        for key in ('otp_pending_secret', 'otp_pending_replaces', 'otp_pending_since'):
+            session.pop(key, None)
+
+    if secret and time.time() - session.get('otp_pending_since', time.time()) > _auth.OTP_PENDING_SECONDS:
+        forget()
+        return refused('the setup is older than 10 minutes',
+                       gettext('This setup is no longer valid. Start again to get a new QR code.'))
+    if not secret:
+        return refused('no setup is open', gettext('This setup is no longer valid. Start again to get a new QR code.'))
+    totp = pyotp.TOTP(secret)
+    if not totp.verify(code, valid_window=1):
+        if totp.verify(code, valid_window=OTP_CLOCK_SEARCH):
+            return refused('the clocks of the server and the device differ',
+                           gettext('The clocks of this server and your device differ. Correct the time and enter a new code.'))
+        return refused('wrong code', gettext('Invalid code - please try again.'))
 
     def enable(current):
         if current.get('otp_enabled') and replaces != _otp_replaces(current):
@@ -1858,13 +1895,12 @@ def api_otp_enable():
         saved.append(True)
         return {'otp_secret': secret, 'otp_enabled': True}
 
-    if secret and pyotp.TOTP(secret).verify(code, valid_window=1):
-        _settings.modify_settings(enable)
-        if not saved:
-            logger.warning(f"A new two-factor secret from {request.remote_addr} was not saved, "
-                           "two-factor authentication is on and the change was not confirmed")
+    _settings.modify_settings(enable)
+    forget()
     if not saved:
-        return jsonify({'error': gettext('Invalid code - please try again.')}), 400
+        logger.warning(f"A new two-factor secret from {request.remote_addr} was not saved, "
+                       "two-factor authentication is on and the change was not confirmed")
+        return jsonify({'error': gettext('This setup is no longer valid. Start again to get a new QR code.')}), 400
     logger.info(f"OTP enabled by {request.remote_addr}")
     return jsonify({'success': True})
 
@@ -2018,7 +2054,7 @@ def api_routers():
 def api_service_ownership(name):
     data   = request.get_json(silent=True) or {}
     adopt  = bool(data.get('adopt'))
-    bare   = str(name).split('@')[0]
+    bare   = _naming.own_name(name)
     agent_id, agent, err = _svc_agent_ctx()
     if err:
         return err
@@ -2055,13 +2091,21 @@ def _disabled_router_name(key: str) -> str:
     return key.split('::', 1)[1] if '::' in key else key
 
 
-def _service_routers_using(configs, name: str) -> list:
-    out = []
-    for cfg in configs:
-        for section in ('http', 'tcp', 'udp'):
-            for rname, rdata in ((cfg.get(section) or {}).get('routers') or {}).items():
-                if isinstance(rdata, dict) and str(rdata.get('service') or '').split('@')[0] == name:
-                    out.append(rname)
+def _switched_off_routes(protocols, agent_id: str = ''):
+    prefix = f'agent_{agent_id}::' if agent_id else ''
+    for key, snap in (load_settings().get('disabled_routes') or {}).items():
+        mine = key.startswith(prefix) if prefix else not key.startswith('agent_')
+        if mine and isinstance(snap, dict) and isinstance(snap.get('router'), dict) \
+                and snap.get('protocol', 'http') in protocols:
+            yield _disabled_router_name(key[len(prefix):]), snap
+
+
+def _service_routers_using(configs, name: str, agent_id: str = '') -> list:
+    out = [rname for cfg in configs for rname, rdata in _definition_section(cfg, 'http', 'routers').items()
+           if isinstance(rdata, dict) and _naming.refers_to(rdata.get('service'), name)]
+    out += [rname for rname, snap in _switched_off_routes(('http',), agent_id)
+            if any(_naming.refers_to(ref, name)
+                   for ref in [snap['router'].get('service')] + _svc_own.child_names(snap.get('service')))]
     return out
 
 
@@ -2077,7 +2121,16 @@ def _stream_service_proto(name: str) -> str:
     return ''
 
 
-def _remove_router(config, sec, name, ledger, agent_id='', others=()):
+def _drop_owned_children(section, parents, keep, ledger, agent_id, used) -> list:
+    gone = [child for child in _svc_own.owned_children(ledger, parents, agent_id)
+            if child in section and child not in keep and not used(child)]
+    for child in gone:
+        del section[child]
+        ledger.pop(_svc_ledger_key(child, agent_id), None)
+    return gone
+
+
+def _remove_router(config, sec, name, ledger, agent_id='', others=(), child_others=()):
     s = config.get(sec) or {}
     routers = s.get('routers') or {}
     if name not in routers:
@@ -2096,8 +2149,8 @@ def _remove_router(config, sec, name, ledger, agent_id='', others=()):
         if _tcp_link:
             _drop_owned_tcp_transport(config, _tcp_link, ledger, agent_id)
         if sec == 'http':
-            for gone in _composite.drop_orphan_children(s['services'], name, set()):
-                ledger.pop(_svc_ledger_key(gone, agent_id), None)
+            _drop_owned_children(s['services'], {svc, name, f'{name}-service'}, (), ledger, agent_id,
+                                 lambda child: _service_shared(config, child, name, child_others or others))
             ledger.pop(_svc_ledger_key(svc, agent_id), None)
     return True
 
@@ -2115,12 +2168,12 @@ def _strip_service_child(config, parent, child):
             lst = block.get(key)
             if isinstance(lst, list):
                 kept = [c for c in lst if not (isinstance(c, dict)
-                                               and str(c.get('name') or '').split('@')[0] == child)]
+                                               and _naming.refers_to(c.get('name'), child))]
                 if len(kept) != len(lst):
                     hit = True
                     block[key] = kept
         for key in ('service', 'fallback'):
-            if str(block.get(key) or '').split('@')[0] == child:
+            if _naming.refers_to(block.get(key), child):
                 hit = True
                 block.pop(key, None)
     if not hit:
@@ -2134,7 +2187,7 @@ def _service_referenced_by(configs, name: str) -> list:
         for sname, sdef in ((cfg.get('http') or {}).get('services') or {}).items():
             if sname == name:
                 continue
-            if name in _svc_own.child_names(sdef):
+            if any(_naming.refers_to(child, name) for child in _svc_own.child_names(sdef)):
                 out.append(sname)
     return out
 
@@ -2153,7 +2206,7 @@ def _service_home_path(name: str) -> str:
     return ''
 
 
-def _children_claimed_by_another(ledger, parent: str, agent_id: str = ''):
+def _children_claimed_by_another(ledger, parent: str, original: str = ''):
     prefix = f'{parent}-backend-'
     for key, value in (ledger or {}).items():
         if not (isinstance(key, str) and isinstance(value, dict)):
@@ -2162,24 +2215,19 @@ def _children_claimed_by_another(ledger, parent: str, agent_id: str = ''):
         if not bare.startswith(prefix) or not value.get('child'):
             continue
         owner = value.get('parent')
-        if owner and owner != parent:
+        if owner and owner not in (parent, original):
             return (bare, owner)
     return None
 
 
-def _children_still_in_use(configs, parent: str, keep) -> list:
-    prefix = f'{parent}-backend-'
-    keep   = set(keep or ())
+def _children_still_in_use(configs, parent: str, children, agent_id: str = '') -> list:
     blocked = []
-    for cfg in configs:
-        for child in ((cfg.get('http') or {}).get('services') or {}):
-            if not (isinstance(child, str) and child.startswith(prefix)) or child in keep:
-                continue
-            users = _service_routers_using(configs, child)
-            owners = [o for o in _service_referenced_by(configs, child) if o != parent]
-            owners += _service_middlewares_using(configs, child)
-            if users or owners:
-                blocked.append((child, sorted(set(users + owners))))
+    for child in children:
+        users = _service_routers_using(configs, child, agent_id)
+        users += [o for o in _service_referenced_by(configs, child) if o != parent]
+        users += _service_middlewares_using(configs, child)
+        if users:
+            blocked.append((child, sorted(set(users))))
     return blocked
 
 
@@ -2292,20 +2340,27 @@ def api_service_save():
         if not _svc_own.is_owned(original, _orig_def, ledger, agent_id) \
                 and not (isinstance(_orig_def, dict) and 'loadBalancer' in _orig_def):
             return jsonify({'ok': False, 'error': gettext('That service is not managed here')}), 403
-        section.pop(original, None)
+        section[name] = section.pop(original)
         _retarget_service(config, original, name)
-        for gone in _composite.drop_orphan_children(section, original, set()):
-            ledger.pop(_svc_ledger_key(gone, agent_id), None)
         ledger.pop(_svc_ledger_key(original, agent_id), None)
 
-    blocked = _children_still_in_use([config], name, owned)
+    listed   = _svc_own.child_names(section.get(name))
+    known    = _svc_own.owned_children(ledger, (name, original), agent_id)
+    stale    = [c for c in known if c not in _names]
+    configs  = list(agent_configs.values()) if agent \
+        else [config] + [load_config(p) for p in env.CONFIG_PATHS if p != target_path]
+    blocked  = _children_still_in_use(configs, name, stale, agent_id)
     if blocked:
         return _in_use_error(blocked)
 
-    claimed = _children_claimed_by_another(ledger, name, agent_id)
+    claimed = _children_claimed_by_another(ledger, name, original)
     if claimed:
         return jsonify({'ok': False,
                         'error': gettext('%(claimed)s already belongs to %(claimed2)s. Pick a different name', claimed=claimed[0], claimed2=claimed[1])}), 409
+
+    for child in owned:
+        if child not in known and child not in listed and _entry_in_files(child, 'http', 'services', agent, target_path):
+            return jsonify({'ok': False, 'error': gettext("A service named '%(name)s' already exists", name=child)}), 409
 
     _loop = _composite.find_cycle(section, name, children)
     if _loop:
@@ -2314,7 +2369,7 @@ def api_service_save():
                                   else gettext('%(loop)s already routes back to %(name)s, which would make a cycle Traefik cannot load', loop=_loop, name=name))}), 400
 
     if hc_sent:
-        _prev_def = section.get(original or name)
+        _prev_def = section.get(name)
         _prev_hc  = (_prev_def.get('loadBalancer') or {}).get('healthCheck') \
             if isinstance(_prev_def, dict) and isinstance(_prev_def.get('loadBalancer'), dict) else None
         _new_hc   = (block.get('loadBalancer') or {}).get('healthCheck')
@@ -2325,8 +2380,7 @@ def api_service_save():
     _composite.merge_into(section, name, block, owned,
                           extra_authored=(('healthCheck',) if hc_sent else ())
                           + (('streamBody',) if stream_sent else ()))
-    for gone in _composite.drop_orphan_children(section, name, set(owned)):
-        ledger.pop(_svc_ledger_key(gone, agent_id), None)
+    _drop_owned_children(section, (name, original), _names, ledger, agent_id, lambda child: False)
     if kind in _composite.TYPES:
         ledger.update(_composite.ledger_entries(name, block, owned, cfg_filename, agent_id))
     else:
@@ -2356,17 +2410,19 @@ def api_service_save():
 @login_required
 @_config_edit
 def api_service_delete(name):
-    bare     = str(name).split('@')[0]
+    bare     = _naming.own_name(name)
     agent_id, agent, err = _svc_agent_ctx()
     if err:
         return err
+    if not bare:
+        return jsonify({'ok': False, 'error': gettext('Service not found')}), 404
     agent_configs = _agent_load_configs(agent) if agent else {}
     configs  = list(agent_configs.values()) if agent else [load_config(p) for p in env.CONFIG_PATHS]
     force    = str(request.args.get('force') or '').strip().lower() in ('1', 'true', 'yes')
     mw_users = _service_middlewares_using(configs, bare)
     if mw_users:
         return _in_use_by_middleware_error(bare, mw_users)
-    used_by  = sorted(set(_service_routers_using(configs, bare)))
+    used_by  = sorted(set(_service_routers_using(configs, bare, agent_id)))
     parents  = sorted(set(_service_referenced_by(configs, bare)))
     if (used_by or parents) and not force:
         if used_by and parents:
@@ -2395,7 +2451,7 @@ def api_service_delete(name):
     if home is None:
         return jsonify({'ok': False, 'error': gettext('Service not found')}), 404
     if not force:
-        child_users = _children_still_in_use(configs, bare, set())
+        child_users = _children_still_in_use(configs, bare, _svc_own.owned_children(ledger, (bare,), agent_id), agent_id)
         if child_users:
             return _in_use_error(child_users)
 
@@ -2405,13 +2461,12 @@ def api_service_delete(name):
     while frontier:
         victim = frontier.pop()
         for idx, (where, config) in enumerate(targets):
-            for sec in ('http', 'tcp', 'udp'):
-                for rname in list(((config.get(sec) or {}).get('routers') or {})):
-                    rd = config[sec]['routers'].get(rname)
-                    if isinstance(rd, dict) and str(rd.get('service') or '').split('@')[0] == victim:
-                        if _remove_router(config, sec, rname, ledger, agent_id):
-                            deleted_routers.append(rname)
-                            touched.add(idx)
+            for rname, rd in list(_definition_section(config, 'http', 'routers').items()):
+                if isinstance(rd, dict) and _naming.refers_to(rd.get('service'), victim) \
+                        and _remove_router(config, 'http', rname, ledger, agent_id,
+                                           child_others=[c for _w, c in targets if c is not config]):
+                    deleted_routers.append(rname)
+                    touched.add(idx)
             for pname in list(((config.get('http') or {}).get('services') or {})):
                 if pname in victims:
                     continue
@@ -2430,9 +2485,8 @@ def api_service_delete(name):
             if victim not in section:
                 continue
             section.pop(victim, None)
-            keep = {c for c, _u in _children_still_in_use([cfg for _w, cfg in targets], victim, set())}
-            for gone in _composite.drop_orphan_children(section, victim, keep):
-                ledger.pop(_svc_ledger_key(gone, agent_id), None)
+            _drop_owned_children(section, (victim,), (), ledger, agent_id,
+                                 lambda child: _children_still_in_use([cfg for _w, cfg in targets], '', [child], agent_id))
             ledger.pop(_svc_ledger_key(victim, agent_id), None)
             deleted_services.append(victim)
             touched.add(idx)
@@ -2880,6 +2934,18 @@ def api_cs_alerts():
     out.headers['X-CS-Alert-Capped'] = '1' if (_limit and len(alerts) >= _limit) else '0'
     return out
 
+def _ban_target(value: str):
+    try:
+        if '/' not in value:
+            return (value, 'Ip') if '%' not in value and ipaddress.ip_address(value) else None
+        if not re.fullmatch(r'[^/%]+/(0|[1-9][0-9]{0,2})', value):
+            return None
+        network = ipaddress.ip_network(value, strict=False)
+    except ValueError:
+        return None
+    return (value.split('/')[0], 'Ip') if network.prefixlen == network.max_prefixlen else (value, 'Range')
+
+
 @app.route('/api/crowdsec/decisions', methods=['POST'])
 @csrf_protect
 @login_required
@@ -2897,15 +2963,19 @@ def api_cs_add_decision():
         return jsonify({'error': gettext('IP/Range is required')}), 400
     if dtype not in ('ban', 'captcha', 'bypass'):
         return jsonify({'error': gettext('Invalid type')}), 400
+    target = _ban_target(ip)
+    if not target:
+        return jsonify({'error': _agent_err.MESSAGES['ban_value_invalid']({})}), 400
+    ip, scope = target
     now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     payload = [{
         'capacity': 0,
         'decisions': [{'duration': duration, 'origin': 'manual', 'scenario': reason,
-                       'scope': 'Ip', 'type': dtype, 'value': ip, 'simulated': False}],
+                       'scope': scope, 'type': dtype, 'value': ip, 'simulated': False}],
         'events': [], 'events_count': 1, 'labels': None, 'leakspeed': '0',
         'message': reason, 'scenario': reason, 'scenario_hash': '', 'scenario_version': '',
         'simulated': False,
-        'source': {'ip': ip, 'scope': 'Ip', 'value': ip},
+        'source': {'ip': ip, 'scope': scope, 'value': ip},
         'start_at': now, 'stop_at': now,
     }]
     if _cs_has_machine():
@@ -3186,6 +3256,11 @@ def api_static_config_get():
 @login_required
 @_config_edit
 def api_static_config_save():
+    agent_id = _edit_agent_id()
+    if agent_id:
+        proxied = f'/api/agents/proxy/{agent_id}/api/static'
+        return jsonify({'error': gettext('This saves the static config of the Host only. Save the file of an agent through %(path)s',
+                                         path=proxied)}), 400
     path = _get_static_config_path()
     if not path:
         refused = _settings.refused_path('static')
@@ -3825,12 +3900,12 @@ def api_static_section_update():
                 yaml_config = str(payload.get('yaml_config', '')).strip()
                 if yaml_config:
                     try:
-                        _yp = SafeYAML(typ='safe')
-                        parsed = _yp.load(yaml_config)
-                        if isinstance(parsed, dict):
-                            prov_cfg = parsed
-                    except Exception:
-                        pass
+                        parsed = SafeYAML(typ='safe').load(yaml_config)
+                    except Exception as e:
+                        return jsonify({'error': gettext('Invalid YAML: %(error)s', error=e)}), 400
+                    if parsed is not None and not isinstance(parsed, dict):
+                        return jsonify({'error': gettext('Provider settings must be a YAML mapping')}), 400
+                    prov_cfg = parsed or {}
                 providers[name] = prov_cfg
             if not providers:
                 config.pop('providers', None)
@@ -4399,15 +4474,50 @@ def api_plugin_catalog():
     return jsonify({'plugins': _PLUGIN_CATALOG['map']})
 
 
-def _snippet_middlewares(text: str) -> list:
+def _has_template(text: str) -> bool:
     try:
         parsed = SafeYAML(typ='safe').load(text)
     except Exception:
-        return []
-    block = _cfg.as_dict(parsed)
-    if isinstance(block.get('http'), dict):
+        parsed = None
+    todo, seen = [text, parsed], set()
+    while todo:
+        value = todo.pop()
+        if isinstance(value, str) and any(m in value for m in ('{{', '__TM_TEMPLATE_', '__TM_TPL_')):
+            return True
+        if isinstance(value, (dict, list, tuple, set)) and id(value) not in seen:
+            seen.add(id(value))
+            todo.extend(value)
+            todo.extend(value.values() if isinstance(value, dict) else ())
+    return False
+
+
+def _snippet_middlewares(text: str) -> dict:
+    block = SafeYAML(typ='safe').load(text)
+    if isinstance(block, dict) and isinstance(block.get('http'), dict):
         block = block['http']
-    return list(_cfg.as_dict(block.get('middlewares')))
+    found = (block.get('middlewares') or {}) if isinstance(block, dict) else block
+    if found is not None and not isinstance(found, dict):
+        raise ValueError('Expected a YAML mapping')
+    return found or {}
+
+
+def _plugin_middleware_file(chosen: str, middlewares: dict, agent) -> tuple:
+    if agent:
+        name = os.path.basename(chosen)
+        if '..' in name:
+            raise ValueError(gettext('invalid middleware file name'))
+        if name and not name.endswith(('.yml', '.yaml')):
+            name += '.yml'
+        configs  = _agent_load_configs(agent)
+        target   = _agent_target_name(configs, name, 'plugin-middlewares.yml')
+        existing = _agent_config_for_write(configs, target)
+    else:
+        target = _resolve_config_path(chosen) if chosen else os.path.join(ACTIVE_CONFIG_DIR, 'plugin-middlewares.yml')
+        if not target:
+            raise ValueError(gettext('middleware file not allowed: %(file)s', file=repr(chosen)))
+        existing = load_config(target)
+    existing.setdefault('http', {}).setdefault('middlewares', {}).update(middlewares)
+    return target, (_cfg.dump_config_text if agent else _cfg.render_config)(existing, target)
 
 
 @app.route('/api/plugins/install', methods=['POST'])
@@ -4452,10 +4562,24 @@ def api_plugins_install():
             return jsonify({'ok': False, 'error': gettext('Static config not found')}), 404
         with open(static_path, 'r') as f:
             source_raw = f.read()
+    mw_file = mw_text = None
     if middleware_yaml and (agent or ACTIVE_CONFIG_DIR):
-        for taken in _snippet_middlewares(middleware_yaml):
+        if _has_template(middleware_yaml):
+            return jsonify({'ok': False, 'error': gettext('The middleware snippet contains template placeholders (%(example)s) that must be replaced with real values before saving. Edit the middleware in the editor and replace all %(marker)s placeholders.', example='{{ ... }}', marker='{{ }}')}), 400
+        try:
+            middlewares = _snippet_middlewares(middleware_yaml)
+        except Exception as e:
+            return jsonify({'ok': False, 'error': gettext('Invalid YAML: %(error)s', error=e)}), 400
+        for taken in middlewares:
             if _entry_in_files(taken, 'http', 'middlewares', agent):
                 return jsonify({'ok': False, 'error': gettext('A middleware named %(name)s already exists', name=taken)}), 409
+        try:
+            if middlewares:
+                mw_file, mw_text = _plugin_middleware_file(str(data.get('middleware_file') or '').strip(), middlewares, agent)
+        except _cfg.ConfigUnreadable as e:
+            return jsonify({'ok': False, 'error': e.message}), 409
+        except ValueError as e:
+            return jsonify({'ok': False, 'error': str(e)}), 400
     try:
         _ry = YAML()
         _ry.preserve_quotes = True
@@ -4490,59 +4614,18 @@ def api_plugins_install():
     mw_written = None
     if middleware_yaml and not agent and not ACTIVE_CONFIG_DIR:
         warning = gettext('Plugin saved, but the middleware was not written - no config directory is configured, so there is no file to write it to')
-    if middleware_yaml and (agent or ACTIVE_CONFIG_DIR):
-        if '{{' in middleware_yaml or '__TM_TEMPLATE_' in middleware_yaml or '__TM_TPL_' in middleware_yaml:
-            return jsonify({'ok': False, 'error': gettext('The middleware snippet contains template placeholders (%(example)s) that must be replaced with real values before saving. Edit the middleware in the editor and replace all %(marker)s placeholders.', example='{{ ... }}', marker='{{ }}')}), 400
+    if mw_text is not None:
         try:
-            _ym = SafeYAML(typ='safe')
-            parsed_mw = _ym.load(middleware_yaml) or {}
-            if isinstance(parsed_mw.get('http'), dict):
-                middlewares = parsed_mw['http'].get('middlewares') or {}
-            elif 'middlewares' in parsed_mw:
-                middlewares = parsed_mw['middlewares']
+            if agent:
+                mresp = _agent_request(agent, 'POST', '/api/configs', json={'name': mw_file, 'content': mw_text})
+                if mresp.status_code != 200:
+                    raise RuntimeError(_i18n.Message('agent rejected the middleware file write',
+                                                     lambda: gettext('agent rejected the middleware file write')))
             else:
-                middlewares = {}
-            if middlewares and isinstance(middlewares, dict):
-                mw_choice = str(data.get('middleware_file') or '').strip()
-                existing = {}
-                if agent:
-                    mw_name = os.path.basename(mw_choice)
-                    if '..' in mw_name:
-                        raise ValueError(_i18n.Message('invalid middleware file name',
-                                                       lambda: gettext('invalid middleware file name')))
-                    if mw_name and not mw_name.endswith(('.yml', '.yaml')):
-                        mw_name += '.yml'
-                    agent_configs = _agent_load_configs(agent)
-                    mw_name  = _agent_target_name(agent_configs, mw_name, 'plugin-middlewares.yml')
-                    mw_label = mw_name
-                    existing = _agent_config_for_write(agent_configs, mw_name)
-                else:
-                    if mw_choice:
-                        mw_file = _resolve_config_path(mw_choice)
-                        if not mw_file:
-                            raise ValueError(_i18n.Message(
-                                f'middleware file not allowed: {mw_choice!r}',
-                                lambda: gettext('middleware file not allowed: %(file)s', file=repr(mw_choice))))
-                    else:
-                        mw_file = os.path.join(ACTIVE_CONFIG_DIR, 'plugin-middlewares.yml')
-                    mw_label = os.path.basename(mw_file)
-                    existing = load_config(mw_file)
-                if 'http' not in existing:
-                    existing['http'] = {}
-                if 'middlewares' not in existing['http']:
-                    existing['http']['middlewares'] = {}
-                existing['http']['middlewares'].update(middlewares)
-                if agent:
-                    mresp = _agent_request(agent, 'POST', '/api/configs',
-                                           json={'name': mw_name, 'content': _cfg.dump_config_text(existing)})
-                    if mresp.status_code != 200:
-                        raise RuntimeError(_i18n.Message('agent rejected the middleware file write',
-                                                         lambda: gettext('agent rejected the middleware file write')))
-                else:
-                    if os.path.exists(mw_file):
-                        create_backup(mw_file)
-                    save_config(existing, mw_file)
-                mw_written = mw_label
+                if os.path.exists(mw_file):
+                    create_backup(mw_file)
+                _cfg.write_config_text(mw_text, mw_file)
+            mw_written = os.path.basename(mw_file)
         except Exception as e:
             logger.exception("Failed to save middleware")
             warning = gettext('Plugin saved but middleware could not be written: %(error)s',
@@ -5020,7 +5103,7 @@ def api_git_backup_diff(sha):
 def _write_restored(path, content):
     tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
     try:
-        with open(tmp, 'w') as f:
+        with _locks.open_new(tmp, 'w', instead_of=path) as f:
             f.write(content)
         _cfg._replace_or_copy(tmp, path)
     finally:
@@ -5473,7 +5556,7 @@ def _tls_opt_sources(server):
         cfgs = _agent_load_configs(agent)
         return [(name, cfg, name) for name, cfg in cfgs.items()], True
     out = []
-    for p in env.CONFIG_PATHS:
+    for p in env.refresh_config_paths():
         short = os.path.basename(p) if (env.MULTI_CONFIG or ACTIVE_CONFIG_DIR) else ''
         out.append((short, _load_config_display(p), p))
     return out, False
@@ -5567,6 +5650,7 @@ def api_tls_options_save():
         config = _agent_config_for_write(cfgs, cfg_name)
         target_path = None
     else:
+        env.refresh_config_paths()
         target_path = _resolve_config_path(config_file) or env.CONFIG_PATH
         config = load_config(target_path)
     original = str(data.get('originalName') or '').strip()
@@ -5592,6 +5676,7 @@ def api_tls_options_save():
     else:
         create_backup(target_path)
         save_config(_strip_empty_sections(config), target_path)
+        _register_config_path(target_path)
     if original and original != name:
         _cascade_across_configs(agent, lambda c: _retarget_tls_option(c, original, name),
                                 already=cfg_name if agent else target_path)
@@ -5613,13 +5698,14 @@ def api_tls_options_delete(name):
         config = cfgs.get(cfg_name, {})
         target_path = None
     else:
+        env.refresh_config_paths()
         target_path = _resolve_config_path(config_file) or env.CONFIG_PATH
         config = load_config(target_path)
     tls_opts = (config.get('tls') or {}).get('options', {})
     if name not in tls_opts:
         return jsonify({'ok': False, 'message': gettext('Profile not found')}), 404
     _tls_all = (list(cfgs.values()) if agent else [load_config(_p) for _p in env.CONFIG_PATHS])
-    _tls_users = _tls_option_routers_using(_tls_all, name) if name != 'default' else []
+    _tls_users = _tls_option_routers_using(_tls_all, name, server if agent else '') if name != 'default' else []
     if name == 'default' and request.args.get('force', '').strip().lower() not in ('1', 'true', 'yes'):
         asked = _default_profile_question(tls_opts[name], agent)
         if asked:
@@ -6811,14 +6897,14 @@ def _take_disabled_route(config: dict, snapshot: dict, seeded: dict, proto: str,
             'serviceConfigFile': svc_cf if same_svc and svc_cf != old_cf else config_file}
 
 
-def _toggle_route(route_id: str, enable: bool):
+def _toggle_route(route_id: str, enable: bool) -> bool:
     settings = load_settings()
     disabled = settings.get('disabled_routes', {})
     rname = route_id.split('::', 1)[1] if '::' in route_id else route_id
 
     if enable:
         if route_id not in disabled:
-            return
+            return True
         saved       = disabled.pop(route_id)
         proto       = saved.get('protocol', 'http')
         router      = saved.get('router', {})
@@ -6873,7 +6959,10 @@ def _toggle_route(route_id: str, enable: bool):
             if proto:
                 break
         if proto is None:
-            return
+            return True
+        if route_id in disabled:
+            return False
+        writes = []
         _cache = {}
         others = _other_configs(current=target_path, cache=_cache)
         shared = _service_shared(svc_config, svc_name, rname, others)
@@ -6893,8 +6982,7 @@ def _toggle_route(route_id: str, enable: bool):
                         svc = dict(other[proto]['services'][svc_name])
                     else:
                         svc = dict(other[proto]['services'].pop(svc_name))
-                        create_backup(p)
-                        save_config(_strip_empty_sections(other), p)
+                        writes.append((p, _cfg.render_config(_strip_empty_sections(other), p)))
                     svc = _restore_go_templates(svc, svc_map)
                     break
         _target_map = _file_template_map(target_path)
@@ -6904,10 +6992,13 @@ def _toggle_route(route_id: str, enable: bool):
         cf = os.path.basename(target_path) if (env.MULTI_CONFIG or ACTIVE_CONFIG_DIR) else ''
         svc_cf = os.path.basename(svc_path) if svc_path and (env.MULTI_CONFIG or ACTIVE_CONFIG_DIR) else cf
         disabled[route_id] = {'protocol': proto, 'router': router, 'service': svc, 'configFile': cf, 'serviceConfigFile': svc_cf}
-        create_backup(target_path)
-        save_config(_strip_empty_sections(svc_config), target_path)
+        writes.append((target_path, _cfg.render_config(_strip_empty_sections(svc_config), target_path)))
+        for p, text in writes:
+            create_backup(p)
+            _cfg.write_config_text(text, p)
 
     _save_edit_dicts(disabled_routes=disabled)
+    return True
 
 
 def _self_route_service_name() -> str:
@@ -7053,7 +7144,7 @@ def _write_groups_config(data, server=''):
         _y = _cfg.state_yaml()
         tmp = f"{GROUPS_CONFIG_FILE}.tmp.{os.getpid()}.{threading.get_ident()}"
         try:
-            with open(tmp, 'w') as f:
+            with _locks.open_new(tmp, 'w', instead_of=GROUPS_CONFIG_FILE) as f:
                 _y.dump(doc, f)
             _cfg._replace_or_copy(tmp, GROUPS_CONFIG_FILE)
         finally:
@@ -7103,14 +7194,14 @@ def dashboard_icon(slug):
     return ('', 404)
 
 
-def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool):
+def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool) -> bool:
     settings = load_settings()
     disabled = dict(settings.get('disabled_routes', {}))
     rname    = route_id.split('::', 1)[1] if '::' in route_id else route_id
     store_key = f"agent_{agent_id}::{route_id}"
     if enable:
         if store_key not in disabled:
-            return
+            return True
         saved    = disabled.pop(store_key)
         proto    = saved.get('protocol', 'http')
         router   = saved.get('router', {})
@@ -7131,6 +7222,8 @@ def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool)
             for prot in ('http', 'tcp', 'udp'):
                 routers = config.get(prot, {}).get('routers', {})
                 if rname in routers:
+                    if store_key in disabled:
+                        return False
                     router   = dict(routers.pop(rname))
                     svc_name = _svc_key(router.get('service', rname))
                     others = [c for f, c in all_cfgs.items() if f != fname]
@@ -7145,6 +7238,7 @@ def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool)
                 continue
             break
     _save_edit_dicts(disabled_routes=disabled)
+    return True
 
 
 @app.route('/api/routes/<path:route_id>/toggle', methods=['POST'])
@@ -7159,14 +7253,16 @@ def api_toggle_route(route_id):
     try:
         saved = (load_settings().get('disabled_routes') or {}).get(f"agent_{agent_id}::{route_id}" if agent else route_id)
         rname = route_id.split('::', 1)[1] if '::' in route_id else route_id
-        if enable and isinstance(saved, dict) and _entry_in_files(rname, saved.get('protocol', 'http'), 'routers', agent):
+        taken = enable and isinstance(saved, dict) and _entry_in_files(rname, saved.get('protocol', 'http'), 'routers', agent)
+        if not taken:
+            taken = not (_toggle_route_agent(agent, agent_id, route_id, bool(enable)) if agent
+                         else _toggle_route(route_id, bool(enable)))
+        if taken:
             msg = gettext('A route named %(name)s already exists', name=rname)
             return jsonify({'ok': False, 'error': msg, 'message': msg}), 409
         if agent:
-            _toggle_route_agent(agent, agent_id, route_id, bool(enable))
             threading.Thread(target=lambda: _git_push_agent_if_enabled(agent, 'route toggle'), daemon=True).start()
         else:
-            _toggle_route(route_id, bool(enable))
             threading.Thread(target=lambda: _git_push_if_enabled('route toggle'), daemon=True).start()
         return jsonify({'ok': True})
     except _cfg.ConfigUnreadable as e:
@@ -7455,7 +7551,7 @@ def _shared_change_prompt(changes):
 def _atomic_write(path, text):
     tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
     try:
-        with open(tmp, 'w') as f:
+        with _locks.open_new(tmp, 'w', instead_of=path) as f:
             f.write(text)
             f.flush()
             os.fsync(f.fileno())
@@ -7513,6 +7609,7 @@ def _write_shared_definitions(changes, user_map):
                 sanitized, their_map = _sanitize_go_templates(f.read())
             _cfg._config_mapping(path, sanitized)
         loaded[path] = (cfg, their_map)
+    texts = []
     for path in paths:
         cfg, their_map = loaded[path]
         for change in changes:
@@ -7520,12 +7617,12 @@ def _write_shared_definitions(changes, user_map):
                 continue
             holder = cfg.setdefault(change['scope'], {})
             holder.setdefault(change['kind'], {})[change['name']] = change['value']
-        create_backup(path)
-        stream = StringIO()
-        yaml.dump(_strip_empty_sections(cfg), stream)
-        text = stream.getvalue()
+        text = _cfg.dump_readable(_strip_empty_sections(cfg), path)
         for placeholder, original in {**their_map, **user_map}.items():
             text = text.replace(placeholder, original)
+        texts.append((path, text))
+    for path, text in texts:
+        create_backup(path)
         _atomic_write(path, text)
         logger.info(f"Shared definitions written to {path} from a route raw save")
 
@@ -7552,6 +7649,92 @@ def _renamed_shared_definition(new_data, config, target_path):
                     if where is None:
                         return dep_name, os.path.basename(path)
     return None, None
+
+
+def _raw_refused(status, code, **params):
+    body = {'ok': False, 'error': _agent_err.MESSAGES[code](params), 'code': code}
+    return jsonify({**body, 'params': params} if params else body), status
+
+
+_RAW_SECTIONS = {**{proto: ('routers', 'services', 'middlewares', 'serversTransports') for proto in ('http', 'tcp', 'udp')},
+                 'tls': ('options',)}
+
+
+def _without_merge_keys(node, levels):
+    if not isinstance(node, dict):
+        return node
+    if getattr(node, 'merge', None):
+        plain = CommentedMap((key, node[key]) for key in node)
+        plain.ca.items.update({key: note for key, note in node.ca.items.items() if key in plain})
+        for key, place in (node.lc.data or {}).items():
+            plain.lc.add_kv_line_col(key, place)
+        node = plain
+    for key in list(node) if levels else ():
+        node[key] = _without_merge_keys(node[key], levels - 1)
+    return node
+
+
+def _key_text(key) -> str:
+    return str(key).lower() if isinstance(key, bool) else str(key)
+
+
+def _route_key(config, proto, name):
+    return next((key for key in _definition_section(config, proto, 'routers') if _key_text(key) == name), None)
+
+
+def _raw_foreign_section(data, user_map):
+    def refuse(code, holder, key, *names):
+        placed = getattr(getattr(holder, 'lc', None), 'data', None) or {}
+        line = placed[key][0] + 1 if key in placed else 1
+        name = '.'.join(str(_restore_go_templates(n, user_map)) for n in names)
+        return _raw_refused(409, code, name=name, line=line)
+
+    for scope, block in data.items():
+        if not block:
+            continue
+        if scope not in _RAW_SECTIONS:
+            return refuse('raw_extra_section', data, scope, scope)
+        if not isinstance(block, dict):
+            return refuse('raw_text_section', data, scope, scope)
+        for kind, entries in block.items():
+            if not entries:
+                continue
+            if kind not in _RAW_SECTIONS[scope]:
+                return refuse('raw_extra_section', block, kind, scope, kind)
+            if not isinstance(entries, dict):
+                return refuse('raw_text_section', block, kind, scope, kind)
+    return None
+
+
+def _route_protocol(config, name):
+    return next((p for p in ('http', 'tcp', 'udp') if _route_key(config, p, name) is not None), '')
+
+
+def _raw_name_taken(new_data, config, target_path, rname, user_map):
+    own = _route_protocol(config, rname)
+    for proto in ('http', 'tcp', 'udp'):
+        for key in _definition_section(new_data, proto, 'routers'):
+            name = _restore_go_templates(_key_text(key), user_map)
+            if name == rname and proto == own:
+                continue
+            for off, snap in _switched_off_routes((proto,)):
+                if off == name:
+                    return name, os.path.basename(snap.get('configFile') or target_path)
+            for path in [target_path] + [p for p in env.CONFIG_PATHS if p != target_path]:
+                cfg = config if path == target_path else load_config(path)
+                if name in [_restore_go_templates(_key_text(r), _file_template_map(path))
+                            for r in _definition_section(cfg, proto, 'routers')]:
+                    return name, os.path.basename(path)
+    return None
+
+
+def _raw_service_stays(new_data, config, target_path, name, rname):
+    if _service_used_in(new_data, name):
+        return True
+    try:
+        return _service_shared(config, name, rname, _other_configs(current=target_path))
+    except _cfg.ConfigUnreadable:
+        return True
 
 
 @app.route('/api/routes/<path:route_id>/raw', methods=['GET'])
@@ -7617,8 +7800,14 @@ def api_route_raw_save(route_id):
         new_data = yaml.load(sanitized_user)
         if not isinstance(new_data, dict):
             raise ValueError("Expected a YAML mapping")
+        new_data = _without_merge_keys(new_data, 2)
     except Exception as e:
         return jsonify({'ok': False, 'error': gettext('Invalid YAML: %(error)s', error=e)}), 400
+    refused = _raw_foreign_section(new_data, user_map)
+    if refused:
+        return refused
+    if not any(_definition_section(new_data, p, 'routers') for p in ('http', 'tcp', 'udp')):
+        return _raw_refused(400, 'router_name_required')
 
     target_path = _resolve_config_path(cf) if cf else None
     if not target_path:
@@ -7643,6 +7832,10 @@ def api_route_raw_save(route_id):
             _cfg._config_mapping(target_path, sanitized)
         except _cfg.ConfigUnreadable as e:
             return jsonify({'ok': False, 'error': e.message, 'message': e.message}), 409
+
+    taken = _raw_name_taken(new_data, config, target_path, rname, user_map)
+    if taken:
+        return _raw_refused(409, 'raw_route_taken', name=taken[0], file=taken[1])
 
     renamed, renamed_file = _renamed_shared_definition(new_data, config, target_path)
     if renamed:
@@ -7682,12 +7875,12 @@ def api_route_raw_save(route_id):
     for change in changed:
         _definition_section(new_data, change['scope'], change['kind']).pop(change['name'], None)
 
-    for proto in ('http', 'tcp', 'udp'):
-        proto_cfg  = config.get(proto, {})
-        old_router = proto_cfg.get('routers', {}).pop(rname, None)
-        if old_router:
-            old_svc = _svc_key(old_router.get('service', rname))
-            proto_cfg.get('services', {}).pop(old_svc, None)
+    own_proto = _route_protocol(config, rname)
+    if own_proto:
+        old_router = _cfg.as_dict(config[own_proto]['routers'].pop(_route_key(config, own_proto, rname)))
+        old_svc = _naming.own_name(old_router.get('service', rname))
+        if not _raw_service_stays(new_data, config, target_path, old_svc, rname):
+            _definition_section(config, own_proto, 'services').pop(old_svc, None)
 
     for proto in ('http', 'tcp', 'udp'):
         new_proto = new_data.get(proto, {})
@@ -7710,31 +7903,19 @@ def api_route_raw_save(route_id):
         config.setdefault('tls', {}).setdefault('options', {}).update(new_tls_options)
 
     try:
+        yaml_content = _cfg.dump_readable(_strip_empty_sections(config), target_path)
+        for placeholder, original in {**file_map, **user_map}.items():
+            yaml_content = yaml_content.replace(placeholder, original)
         if changed:
             _write_shared_definitions(changed, user_map)
         create_backup(target_path)
-        combined_map = {**file_map, **user_map}
-        stream = StringIO()
-        yaml.dump(_strip_empty_sections(config), stream)
-        yaml_content = stream.getvalue()
-        for placeholder, original in combined_map.items():
-            yaml_content = yaml_content.replace(placeholder, original)
-        tmp = f"{target_path}.tmp.{os.getpid()}.{threading.get_ident()}"
-        try:
-            with open(tmp, 'w') as f:
-                f.write(yaml_content)
-                f.flush()
-                os.fsync(f.fileno())
-            _cfg._replace_or_copy(tmp, target_path)
-        finally:
-            try:
-                os.unlink(tmp)
-            except OSError:
-                pass
+        _atomic_write(target_path, yaml_content)
         logger.info(f"Route '{rname}' raw config saved: {target_path}")
         add_notification('success', _i18n.lazy_gettext("Route '%(name)s' updated", name=rname))
         threading.Thread(target=lambda: _git_push_if_enabled('route raw save'), daemon=True).start()
         return jsonify({'ok': True})
+    except _cfg.ConfigUnreadable as e:
+        return jsonify({'ok': False, 'error': e.message, 'message': e.message}), 409
     except Exception as e:
         logger.exception("Route raw save error")
         return jsonify({'ok': False, 'error': str(e)}), 500
@@ -7912,10 +8093,17 @@ def save_entry():
         orig_cfg_file = orig_parts[0] if len(orig_parts) > 1 else cfg_filename
         if agent:
             orig_cfg_file = _agent_target_name(_agent_cfgs, orig_cfg_file)
+        elif orig_cfg_file != cfg_filename:
+            _orig_path = _resolve_config_path(orig_cfg_file)
+            if _orig_path and os.path.realpath(_orig_path) == os.path.realpath(target_path):
+                orig_cfg_file = cfg_filename
 
         _renaming = not (is_edit and plain_original_id) or plain_original_id != router_name
-        if _renaming and _route_name_taken(router_name, protocol, agent, agent_id,
-                                           target_path, _old_dkey if is_edit else ''):
+        _new_rid  = f"{cfg_filename}::{router_name}" if agent or '::' in original_id else router_name
+        _new_dkey = f"agent_{agent_id}::{_new_rid}" if agent else _new_rid
+        if (_renaming and _route_name_taken(router_name, protocol, agent, agent_id,
+                                            target_path, _old_dkey if is_edit else '')) \
+                or (_was_disabled and _new_dkey != _old_dkey and _new_dkey in settings.get('disabled_routes', {})):
             _msg = gettext('A route named %(name)s already exists', name=router_name)
             if fetch:
                 return jsonify({'ok': False, 'message': _msg}), 409
@@ -8182,12 +8370,8 @@ def save_entry():
             if service_ref:
                 _merge_router(config['http']['routers'], router_name, r,
                               ('rule', 'entryPoints', 'service', 'middlewares', 'tls') + _router_38)
-                _orphan_tp = f"{svc_name}-transport"
-                _transports = config.get('http', {}).get('serversTransports', {})
-                if _orphan_tp in _transports:
-                    del _transports[_orphan_tp]
-                    if not _transports:
-                        del config['http']['serversTransports']
+                if _drop_owned_transport(config, '', _ledger, agent_id if agent else '', name=f"{svc_name}-transport"):
+                    _ledger_changed = True
             else:
                 _be = _parse_backends_json(request.form.get('backendsJsonHttp'))
                 _managed_backends = False
@@ -8266,6 +8450,10 @@ def save_entry():
                     if _managed_backends else ('rule', 'entryPoints', 'service', 'middlewares', 'tls')
                 _merge_router(config['http']['routers'], router_name, r, _http_managed + _router_38)
                 _svc_section = config['http']['services']
+                _child_others = _other_configs(agent, cfg_filename if agent else target_path, overrides=_moved_from)
+
+                def _child_used(child):
+                    return _service_shared(config, child, router_name, _child_others)
                 if _composite_posted:
                     _loop = _composite.find_cycle(_svc_section, service_name, _be.get('children'))
                     if _loop:
@@ -8286,20 +8474,14 @@ def save_entry():
                     _stale_prefixes = [router_name]
                     if is_edit and plain_original_id and plain_original_id != router_name:
                         _stale_prefixes.append(plain_original_id)
-                    for _prefix in _stale_prefixes:
-                        for _gone in _composite.drop_orphan_children(_svc_section, _prefix,
-                                                                     set(_cmp_owned)):
-                            _ledger.pop(_svc_ledger_key(_gone, agent_id), None)
-                            _ledger_changed = True
+                    _drop_owned_children(_svc_section, {service_name, *(f'{p}-service' for p in _stale_prefixes)},
+                                         _cmp_owned, _ledger, agent_id, _child_used)
                     for _k, _v in _composite.ledger_entries(service_name, _cmp_block, _cmp_owned,
                                                             cfg_filename, agent_id).items():
                         _ledger[_k] = _v
                     _ledger_changed = True
                 else:
                     if _composite_posted:
-                        for _gone in _composite.drop_orphan_children(_svc_section, router_name, set()):
-                            _ledger.pop(_svc_ledger_key(_gone, agent_id), None)
-                            _ledger_changed = True
                         if _svc_ledger_key(service_name, agent_id) in _ledger:
                             del _ledger[_svc_ledger_key(service_name, agent_id)]
                             _ledger_changed = True
@@ -8307,6 +8489,8 @@ def save_entry():
                             if isinstance(_existing_svc, dict):
                                 for _stale in _composite.TYPES + ('highestRandomWeight',):
                                     _existing_svc.pop(_stale, None)
+                        if _drop_owned_children(_svc_section, (service_name,), (), _ledger, agent_id, _child_used):
+                            _ledger_changed = True
                     _merge_service(_svc_section, service_name, lb, 'url', transport_name,
                                    managed_backends=_managed_backends)
                     if _http_prev_link and _http_prev_link != transport_name \
@@ -8422,8 +8606,7 @@ def save_entry():
                 _merge_service(config['udp']['services'], service_name, _udp_lb, 'address', '',
                                managed_backends=_udp_managed)
 
-        if _ledger_changed:
-            _save_edit_dicts(managed_middlewares=_ledger)
+        _disabled_after = None
         if _was_disabled:
             _stored_cf = cfg_filename if agent else (
                 os.path.basename(target_path) if (env.MULTI_CONFIG or ACTIVE_CONFIG_DIR) else '')
@@ -8434,22 +8617,24 @@ def save_entry():
                 _tpl_map = _file_template_map(target_path)
                 _updated['router']  = _restore_go_templates(_updated['router'], _tpl_map)
                 _updated['service'] = _restore_go_templates(_updated['service'], _tpl_map)
-            disabled = dict(load_settings().get('disabled_routes', {}))
-            disabled.pop(_old_dkey, None)
-            _new_rid = f"{cfg_filename}::{router_name}" if agent or '::' in original_id else router_name
-            _new_dkey = f"agent_{agent_id}::{_new_rid}" if agent else _new_rid
-            disabled[_new_dkey] = _updated
-            _save_disabled_routes(load_settings(), disabled)
+            _disabled_after = dict(load_settings().get('disabled_routes', {}))
+            _disabled_after.pop(_old_dkey, None)
+            _disabled_after[_new_dkey] = _updated
+        _render = _cfg.dump_config_text if agent else _cfg.render_config
+        _texts  = [(_name, _render(_strip_empty_sections(_doc), _name))
+                   for _name, _doc in [(cfg_filename if agent else target_path, config), *_moved_from.items()]]
+        if _ledger_changed:
+            _save_edit_dicts(managed_middlewares=_ledger)
+        if _disabled_after is not None:
+            _save_disabled_routes(load_settings(), _disabled_after)
         if agent:
             _agent_write_config(agent, cfg_filename, config)
-        else:
-            save_config(_strip_empty_sections(config), target_path)
-            _register_config_path(target_path)
-        for _moved_name, _moved_cfg in _moved_from.items():
-            if agent:
+            for _moved_name, _moved_cfg in _moved_from.items():
                 _agent_write_config(agent, _moved_name, _moved_cfg)
-            else:
-                save_config(_strip_empty_sections(_moved_cfg), _moved_name)
+        else:
+            for _path, _text in _texts:
+                _cfg.write_config_text(_text, _path)
+            _register_config_path(target_path)
         if agent:
             threading.Thread(target=lambda: _git_push_agent_if_enabled(agent, 'route save'), daemon=True).start()
         else:
@@ -8749,21 +8934,21 @@ def save_middleware():
         if is_edit and original_id and (original_id != mw_name or original_proto != mw_protocol):
             config.get(original_proto, {}).get('middlewares', {}).pop(original_id, None)
             if original_id != mw_name:
-                _retarget_middleware(config, original_id, mw_name)
+                _retarget_middleware(config, original_proto, original_id, mw_name)
                 _mw_rename_cascade = (original_id, mw_name)
         config[mw_protocol]['middlewares'][mw_name] = parsed_mw
         if agent:
             _agent_write_config(agent, cfg_filename, config)
             if _mw_rename_cascade:
                 _o, _n = _mw_rename_cascade
-                _cascade_across_configs(agent, lambda c: _retarget_middleware(c, _o, _n),
+                _cascade_across_configs(agent, lambda c: _retarget_middleware(c, original_proto, _o, _n),
                                         already=cfg_filename)
             threading.Thread(target=lambda: _git_push_agent_if_enabled(agent, 'middleware save'), daemon=True).start()
         else:
             save_config(_strip_empty_sections(config), target_path)
             if _mw_rename_cascade:
                 _o, _n = _mw_rename_cascade
-                _cascade_across_configs(None, lambda c: _retarget_middleware(c, _o, _n),
+                _cascade_across_configs(None, lambda c: _retarget_middleware(c, original_proto, _o, _n),
                                         already=target_path)
             _register_config_path(target_path)
             threading.Thread(target=lambda: _git_push_if_enabled('middleware save'), daemon=True).start()
@@ -8787,13 +8972,12 @@ def save_middleware():
 
 
 def _retarget_service(config, old: str, new: str) -> bool:
-    bare = str(old or '').split('@')[0]
+    bare = _naming.own_name(old)
     changed = False
-    for section in ('http', 'tcp', 'udp'):
-        for rdata in ((config.get(section) or {}).get('routers') or {}).values():
-            if isinstance(rdata, dict) and str(rdata.get('service') or '').split('@')[0] == bare:
-                rdata['service'] = new
-                changed = True
+    for rdata in _definition_section(config, 'http', 'routers').values():
+        if isinstance(rdata, dict) and _naming.refers_to(rdata.get('service'), bare):
+            rdata['service'] = new
+            changed = True
     for sdata in ((config.get('http') or {}).get('services') or {}).values():
         if not isinstance(sdata, dict):
             continue
@@ -8802,17 +8986,16 @@ def _retarget_service(config, old: str, new: str) -> bool:
             if not isinstance(block, dict):
                 continue
             for key in ('service', 'fallback'):
-                if str(block.get(key) or '').split('@')[0] == bare:
+                if _naming.refers_to(block.get(key), bare):
                     block[key] = new
                     changed = True
             for child in (block.get('services') or []) + (block.get('mirrors') or []):
-                if isinstance(child, dict) and str(child.get('name') or '').split('@')[0] == bare:
+                if isinstance(child, dict) and _naming.refers_to(child.get('name'), bare):
                     child['name'] = new
                     changed = True
     for mw_def in ((config.get('http') or {}).get('middlewares') or {}).values():
         for block in _svc_own.middleware_service_refs(mw_def):
-            name, _, provider = block['service'].strip().partition('@')
-            if name == bare and provider in ('', 'file'):
+            if _naming.refers_to(block['service'], bare):
                 block['service'] = new
                 changed = True
     return changed
@@ -8886,96 +9069,83 @@ def _retarget_plugin(config, old: str, new: str) -> bool:
 
 
 def _retarget_tls_option(config, old: str, new: str) -> bool:
-    bare = str(old or '').split('@')[0]
+    bare = _naming.own_name(old)
     changed = False
     for section in ('http', 'tcp'):
         for rdata in ((config.get(section) or {}).get('routers') or {}).values():
             if not isinstance(rdata, dict):
                 continue
             tls = rdata.get('tls')
-            if isinstance(tls, dict) and str(tls.get('options') or '').split('@')[0] == bare:
+            if isinstance(tls, dict) and _naming.refers_to(tls.get('options'), bare):
                 tls['options'] = new
                 changed = True
     return changed
 
 
-def _tls_option_routers_using(configs, name: str) -> list:
-    bare = str(name or '').split('@')[0]
-    out = []
-    for cfg in configs:
-        for section in ('http', 'tcp'):
-            for rname, rdata in ((cfg.get(section) or {}).get('routers') or {}).items():
-                if not isinstance(rdata, dict):
-                    continue
-                tls = rdata.get('tls')
-                if isinstance(tls, dict) and str(tls.get('options') or '').split('@')[0] == bare:
-                    out.append(rname)
-    return sorted(set(out))
+def _tls_option_routers_using(configs, name: str, agent_id: str = '') -> list:
+    routers = [item for cfg in configs for section in ('http', 'tcp')
+               for item in _definition_section(cfg, section, 'routers').items()]
+    routers += [(rname, snap['router']) for rname, snap in _switched_off_routes(('http', 'tcp'), agent_id)]
+    return sorted({rname for rname, rdata in routers if isinstance(rdata, dict)
+                   and _naming.refers_to(_cfg.as_dict(rdata.get('tls')).get('options'), name)})
 
 
-def _middleware_routers_using(configs, name: str) -> list:
-    bare = str(name or '').split('@')[0]
-    out = []
-    for cfg in configs:
-        for section in ('http', 'tcp'):
-            for rname, rdata in ((cfg.get(section) or {}).get('routers') or {}).items():
-                if not isinstance(rdata, dict):
-                    continue
-                for ref in (rdata.get('middlewares') or []):
-                    if str(ref).split('@')[0] == bare:
-                        out.append(rname)
-                        break
-    return sorted(set(out))
+def _middleware_lists(config, proto: str):
+    for rname, rdata in _definition_section(config, proto, 'routers').items():
+        if isinstance(rdata, dict) and rdata.get('middlewares'):
+            yield rname, rdata, False
+    if proto == 'http':
+        for mname, mdata in _definition_section(config, proto, 'middlewares').items():
+            chain = mdata.get('chain') if isinstance(mdata, dict) else None
+            if isinstance(chain, dict) and chain.get('middlewares'):
+                yield mname, chain, True
 
 
-def _live_middleware_users(name: str, agent=None) -> list:
-    bare = str(name or '').split('@')[0]
+def _middleware_users(configs, name: str, proto: str, agent_id: str = '') -> list:
+    lists = [(owner, holder) for cfg in configs for owner, holder, _chain in _middleware_lists(cfg, proto)]
+    lists += [(rname, snap['router']) for rname, snap in _switched_off_routes((proto,), agent_id)]
+    return sorted({owner for owner, holder in lists
+                   if any(_naming.refers_to(ref, name) for ref in _to_list(holder.get('middlewares')))})
+
+
+def _live_middleware_users(name: str, proto: str, agent=None) -> list:
+    bare = _naming.own_name(name)
     if not bare:
         return []
     try:
         if agent:
             resp = _agent_request(agent, 'GET', '/api/traefik/middlewares')
             data = resp.json() if resp.ok else {}
-            lists = [data.get('http'), data.get('tcp')] if isinstance(data, dict) else []
+            items = data.get(proto) if isinstance(data, dict) else []
         else:
-            lists = [traefik_api_get_all('/api/http/middlewares'), traefik_api_get_all('/api/tcp/middlewares')]
+            items = traefik_api_get_all(f'/api/{proto}/middlewares')
     except Exception as e:
         logger.debug(f"Live middleware usage unavailable: {e}")
         return []
     out = set()
-    for items in lists:
-        for mw in (items if isinstance(items, list) else []):
-            if not isinstance(mw, dict) or mw.get('name') != f'{bare}@file':
-                continue
-            for router in (mw.get('usedBy') or []):
-                router = str(router)
-                if '@' in router and not router.endswith('@file'):
-                    out.add(router)
+    for mw in (items if isinstance(items, list) else []):
+        if not isinstance(mw, dict) or mw.get('name') != f'{bare}@file':
+            continue
+        for router in (mw.get('usedBy') or []):
+            router = str(router)
+            if '@' in router and not router.endswith('@file'):
+                out.add(router)
     return sorted(out)
 
 
-def _retarget_middleware(config, old: str, new: str) -> bool:
-    bare = str(old or '').split('@')[0]
+def _retarget_middleware(config, proto: str, old: str, new: str) -> bool:
     changed = False
-    for section in ('http', 'tcp'):
-        for rdata in ((config.get(section) or {}).get('routers') or {}).values():
-            if not isinstance(rdata, dict) or not rdata.get('middlewares'):
-                continue
-            rebuilt = []
-            hit = False
-            for ref in rdata['middlewares']:
-                if str(ref).split('@')[0] == bare:
-                    hit = True
-                    if new:
-                        rebuilt.append(new)
-                else:
-                    rebuilt.append(ref)
-            if hit:
-                changed = True
-                if rebuilt:
-                    rdata['middlewares'] = rebuilt
-                else:
-                    rdata.pop('middlewares', None)
+    for _owner, holder, chain in list(_middleware_lists(config, proto)):
+        refs = _to_list(holder['middlewares'])
+        if not any(_naming.refers_to(ref, old) for ref in refs):
+            continue
+        rebuilt = [new if _naming.refers_to(ref, old) else ref for ref in refs
+                   if new or not _naming.refers_to(ref, old)]
+        changed = True
+        if rebuilt or chain:
+            holder['middlewares'] = rebuilt
+        else:
+            holder.pop('middlewares', None)
     return changed
 
 
@@ -8990,10 +9160,41 @@ def delete_middleware(mw_name):
         agent_id        = _edit_agent_id()
         agent           = _agent_by_id(agent_id) if agent_id else None
         force           = str(request.form.get('force', '')).strip().lower() in ('1', 'true', 'yes')
-        _all = (list(_agent_load_configs(agent).values()) if agent
-                else [load_config(_p) for _p in env.CONFIG_PATHS])
-        _users = [] if force else _middleware_routers_using(_all, mw_name)
-        _external = [] if force else _live_middleware_users(mw_name, agent)
+        if agent:
+            _files = _agent_load_configs(agent)
+            _target = _agent_target_name(_files, config_file_raw, '')
+            for _unreadable in getattr(_files, 'unreadable', {}).values():
+                raise _unreadable
+        else:
+            _files = {_p: load_config(_p) for _p in env.CONFIG_PATHS}
+            _target = _resolve_config_path(config_file_raw) if config_file_raw else ''
+            if config_file_raw and not _target:
+                msg = gettext('The file %(file)s cannot be used, so nothing was saved', file=config_file_raw)
+                if fetch:
+                    return jsonify({'ok': False, 'message': msg}), 400
+                flash(msg, "error")
+                return redirect(url_for('index'))
+            if _target and _target not in _files:
+                _files[_target] = load_config(_target)
+        _all      = list(_files.values())
+        _searched = {f: c for f, c in _files.items() if not _target or f == _target}
+        _fits     = [p for p in ('http', 'tcp')
+                     if any(mw_name in _definition_section(c, p, 'middlewares') for c in _searched.values())]
+        proto     = request.form.get('mwProtocol', '').strip().lower()
+        if proto in ('http', 'tcp'):
+            _fits = [p for p in _fits if p == proto]
+        if len(_fits) != 1:
+            msg = (gettext('%(name)s exists as an HTTP and as a TCP middleware. Send mwProtocol to pick one', name=mw_name) if _fits
+                   else gettext('Middleware %(name)s not found', name=mw_name))
+            if fetch:
+                return jsonify({'ok': False, 'message': msg}), 409 if _fits else 404
+            flash(msg, "error")
+            return redirect(url_for('index'))
+        proto = _fits[0]
+        _last = not any(mw_name in _definition_section(c, proto, 'middlewares')
+                        for f, c in _files.items() if f not in _searched)
+        _users = [] if force else _middleware_users(_all, mw_name, proto, agent_id)
+        _external = [] if force else _live_middleware_users(mw_name, proto, agent)
         _users = _users + _external
         if _users and not force:
             msg = gettext('%(child)s is still used by %(users)s', child=mw_name, users=_name_list(_users))
@@ -9001,42 +9202,17 @@ def delete_middleware(mw_name):
                 return jsonify({'ok': False, 'message': msg, 'inUseBy': _users, 'externalUsers': _external}), 409
             flash(msg, "error")
             return redirect(url_for('index'))
-        if agent:
-            all_configs = _agent_load_configs(agent)
-            config_file_raw = _agent_target_name(all_configs, config_file_raw, '')
-            for fname, config in all_configs.items():
-                if config_file_raw and fname != config_file_raw:
-                    continue
-                found = False
-                for section in ('http', 'tcp'):
-                    mws = config.get(section, {}).get('middlewares', {})
-                    if mw_name in mws:
-                        mws.pop(mw_name, None)
-                        found = True
-                        break
-                if _retarget_middleware(config, mw_name, ''):
-                    found = True
-                if found:
-                    _agent_write_config(agent, fname, config)
-        else:
-            if config_file_raw:
-                search_paths = [_resolve_config_path(config_file_raw) or env.CONFIG_PATH]
-            else:
-                search_paths = env.CONFIG_PATHS
-            for target_path in search_paths:
-                config = load_config(target_path)
-                found = False
-                for section in ('http', 'tcp'):
-                    mws = config.get(section, {}).get('middlewares', {})
-                    if mw_name in mws:
-                        mws.pop(mw_name, None)
-                        found = True
-                        break
-                if _retarget_middleware(config, mw_name, ''):
-                    found = True
-                if found:
-                    create_backup(target_path)
-                    save_config(_strip_empty_sections(config), target_path)
+        for _where, config in _searched.items():
+            found = mw_name in _definition_section(config, proto, 'middlewares')
+            if found:
+                del config[proto]['middlewares'][mw_name]
+            if _last and _retarget_middleware(config, proto, mw_name, ''):
+                found = True
+            if found and agent:
+                _agent_write_config(agent, _where, config)
+            elif found:
+                create_backup(_where)
+                save_config(_strip_empty_sections(config), _where)
         if agent:
             threading.Thread(target=lambda: _git_push_agent_if_enabled(agent, 'middleware delete'), daemon=True).start()
         else:
@@ -9046,6 +9222,10 @@ def delete_middleware(mw_name):
         if fetch:
             return jsonify({'ok': True, 'message': msg})
         flash(msg, "success")
+    except _cfg.ConfigUnreadable as e:
+        if fetch:
+            return jsonify({'ok': False, 'message': e.message}), 409
+        flash(_i18n.shown(e.message), "error")
     except Exception:
         logger.exception("Middleware delete error")
         if fetch:
@@ -9055,7 +9235,14 @@ def delete_middleware(mw_name):
 
 
 def _oidc_redirect_uri() -> str:
-    return env.OIDC_REDIRECT_URI or url_for('oidc_callback', _external=True)
+    if env.OIDC_REDIRECT_URI:
+        return env.OIDC_REDIRECT_URI
+    address  = url_for('oidc_callback', _external=True)
+    language = request.environ.get(_i18n.URL_LOCALE_KEY)
+    if not language:
+        return address
+    before, _, path = address.rpartition(f'/{language}/')
+    return f'{before}/{path}'
 
 
 def _oidc_issuer_matches(issuer, provider_url) -> bool:
@@ -9561,7 +9748,7 @@ def api_mw_templates_create():
     yaml_content = str(data.get('yaml', '')).strip()
     if not name:
         return jsonify({'error': gettext('name is required')}), 400
-    templates = load_templates()
+    templates = _templates_for_write()
     template = {'id': str(_uuid.uuid4()), 'name': name, 'yaml': yaml_content}
     templates.append(template)
     save_templates_file(templates)
@@ -9573,7 +9760,7 @@ def api_mw_templates_create():
 @login_required
 def api_mw_templates_update(template_id):
     data = request.get_json(silent=True) or {}
-    templates = load_templates()
+    templates = _templates_for_write()
     updated = False
     for i, t in enumerate(templates):
         if t['id'] == template_id:
@@ -9593,7 +9780,7 @@ def api_mw_templates_update(template_id):
 @csrf_protect
 @login_required
 def api_mw_templates_delete(template_id):
-    templates = [t for t in load_templates() if t['id'] != template_id]
+    templates = [t for t in _templates_for_write() if t['id'] != template_id]
     save_templates_file(templates)
     return jsonify({'ok': True})
 

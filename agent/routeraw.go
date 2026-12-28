@@ -3,12 +3,18 @@ package main
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
 	"reflect"
 	"sort"
 	"strings"
+
+	"gopkg.in/yaml.v3"
 )
+
+var rawProtocols = []string{"http", "tcp", "udp"}
 
 type routeDep struct {
 	Scope string
@@ -263,6 +269,236 @@ func (a *App) missingRouteReferences(newData, cfg map[string]any, targetPath str
 		}
 	}
 	return missing
+}
+
+func refsTo(ref any, name string) bool {
+	text, _ := ref.(string)
+	return text != "" && fileReference(text) == name
+}
+
+func childServices(svc any) []any {
+	def, _ := svc.(map[string]any)
+	var out []any
+	list := func(raw any) {
+		items, _ := raw.([]any)
+		for _, item := range items {
+			child, _ := item.(map[string]any)
+			out = append(out, child["name"])
+		}
+	}
+	for _, kind := range []string{"weighted", "highestRandomWeight", "mirroring", "failover"} {
+		block, _ := def[kind].(map[string]any)
+		list(block["services"])
+		list(block["mirrors"])
+		out = append(out, block["service"], block["fallback"])
+	}
+	return out
+}
+
+func middlewareServices(mw any) []any {
+	def, _ := mw.(map[string]any)
+	tap, _ := def["tap"].(map[string]any)
+	var out []any
+	for _, raw := range []any{def["errors"], tap["request"], tap["response"]} {
+		block, _ := raw.(map[string]any)
+		out = append(out, block["service"])
+	}
+	return out
+}
+
+func routeService(router any, rname string) string {
+	def, _ := router.(map[string]any)
+	if name, ok := def["service"].(string); ok && name != "" {
+		return name
+	}
+	return rname
+}
+
+func serviceUsedIn(cfg map[string]any, proto, name, skipRoute string) bool {
+	for rname, router := range sectionMap(cfg, proto, "routers") {
+		if rname != skipRoute && refsTo(routeService(router, rname), name) {
+			return true
+		}
+	}
+	var refs []any
+	for sname, svc := range sectionMap(cfg, proto, "services") {
+		if sname != name {
+			refs = append(refs, childServices(svc)...)
+		}
+	}
+	for _, mw := range sectionMap(cfg, proto, "middlewares") {
+		refs = append(refs, middlewareServices(mw)...)
+	}
+	for _, ref := range refs {
+		if refsTo(ref, name) {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *App) serviceStays(newData, cfg map[string]any, targetPath, proto, name, rname string) bool {
+	if serviceUsedIn(newData, proto, name, "") || serviceUsedIn(cfg, proto, name, rname) {
+		return true
+	}
+	for _, path := range a.configFiles() {
+		if sameFile(path, targetPath) {
+			continue
+		}
+		other, err := parseConfigFile(path)
+		if err != nil || serviceUsedIn(other, proto, name, "") {
+			return true
+		}
+	}
+	return false
+}
+
+func parseConfigFile(path string) (map[string]any, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var cfg map[string]any
+	return cfg, unmarshalConfig(data, &cfg)
+}
+
+type rawRefusal struct {
+	status int
+	code   string
+	params map[string]any
+	text   string
+}
+
+func rawContent(content string) (map[string]any, *rawRefusal) {
+	bad := func(detail string) *rawRefusal {
+		return &rawRefusal{http.StatusBadRequest, "invalid_yaml", map[string]any{"detail": detail}, "invalid YAML: " + detail}
+	}
+	var doc yaml.Node
+	if err := yaml.Unmarshal(hideTemplates([]byte(content)), &doc); err != nil {
+		return nil, bad(err.Error())
+	}
+	if doc.Kind == 0 || doc.Content[0].Kind != yaml.MappingNode {
+		return nil, bad("Expected a YAML mapping")
+	}
+	var data map[string]any
+	if err := unmarshalConfig([]byte(content), &data); err != nil {
+		return nil, bad(err.Error())
+	}
+	if refused := foreignSection(data, doc.Content[0]); refused != nil {
+		return nil, refused
+	}
+	for _, proto := range rawProtocols {
+		if len(sectionMap(data, proto, "routers")) > 0 {
+			return data, nil
+		}
+	}
+	return nil, &rawRefusal{http.StatusBadRequest, "router_name_required", nil, "router name is required"}
+}
+
+func keyLine(node *yaml.Node, keys ...string) int {
+	line := 1
+	for _, key := range keys {
+		for i := 0; i+1 < len(node.Content) && node.Kind == yaml.MappingNode; i += 2 {
+			if node.Content[i].Value == key {
+				line, node = node.Content[i].Line, node.Content[i+1]
+				break
+			}
+		}
+	}
+	return line
+}
+
+func emptyValue(v any) bool {
+	switch x := v.(type) {
+	case nil:
+		return true
+	case map[string]any:
+		return len(x) == 0
+	case []any:
+		return len(x) == 0
+	}
+	return v == "" || v == false || v == 0
+}
+
+func foreignSection(data map[string]any, root *yaml.Node) *rawRefusal {
+	kinds := map[string][]string{"tls": {"options"}}
+	for _, proto := range rawProtocols {
+		kinds[proto] = []string{"routers", "services", "middlewares", "serversTransports"}
+	}
+	refuse := func(code, text string, keys ...string) *rawRefusal {
+		name, line := strings.Join(keys, "."), keyLine(root, keys...)
+		return &rawRefusal{http.StatusConflict, code, map[string]any{"name": name, "line": line}, fmt.Sprintf(text, name, line)}
+	}
+	extra := "%s on line %d is not part of a route and would be lost, so nothing was saved. Remove it here, or add it to the file itself."
+	form := "%s on line %d must be a map of entries, so nothing was saved."
+	for _, scope := range sortedKeys(data) {
+		if emptyValue(data[scope]) {
+			continue
+		}
+		if kinds[scope] == nil {
+			return refuse("raw_extra_section", extra, scope)
+		}
+		block, ok := data[scope].(map[string]any)
+		if !ok {
+			return refuse("raw_text_section", form, scope)
+		}
+		for _, kind := range sortedKeys(block) {
+			if emptyValue(block[kind]) {
+				continue
+			}
+			if !slicesContains(kinds[scope], kind) {
+				return refuse("raw_extra_section", extra, scope, kind)
+			}
+			if _, ok := block[kind].(map[string]any); !ok {
+				return refuse("raw_text_section", form, scope, kind)
+			}
+		}
+	}
+	return nil
+}
+
+func sortedKeys(m map[string]any) []string {
+	keys := make([]string, 0, len(m))
+	for key := range m {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	return keys
+}
+
+func routeProtocol(cfg map[string]any, rname string) string {
+	for _, proto := range rawProtocols {
+		if _, ok := sectionMap(cfg, proto, "routers")[rname]; ok {
+			return proto
+		}
+	}
+	return ""
+}
+
+func (a *App) nameTaken(newData, cfg map[string]any, targetPath, rname string) *rawRefusal {
+	own := routeProtocol(cfg, rname)
+	for _, proto := range rawProtocols {
+		for _, name := range sortedKeys(sectionMap(newData, proto, "routers")) {
+			if name == rname && proto == own {
+				continue
+			}
+			for _, path := range append([]string{targetPath}, a.configFiles()...) {
+				other, file := cfg, filepath.Base(path)
+				if !sameFile(path, targetPath) {
+					var err error
+					if other, err = parseConfigFile(path); err != nil {
+						return &rawRefusal{http.StatusConflict, "file_unreadable", map[string]any{"file": file, "detail": err.Error()},
+							"could not read " + file + ": " + err.Error()}
+					}
+				}
+				if _, taken := sectionMap(other, proto, "routers")[name]; taken {
+					return &rawRefusal{http.StatusConflict, "raw_route_taken", map[string]any{"name": name, "file": file},
+						"A route named " + name + " already exists in " + file + ", so nothing was saved. Choose another name."}
+				}
+			}
+		}
+	}
+	return nil
 }
 
 func writableFile(path string) error {

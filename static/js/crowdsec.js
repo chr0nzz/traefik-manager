@@ -1720,7 +1720,7 @@ async function csUnban(id) {
         const res = await agentFetch('/api/crowdsec/decisions/' + id, { method: 'DELETE' });
         let data = {};
         try { data = await res.json() || {}; } catch (_) {}
-        if (res.ok && data.ok) { showToast(t('Decision {id} deleted', { id }), 'success'); refreshCrowdSecTab(); }
+        if (res.ok && (data.ok || (data.ok === undefined && data.nbDeleted !== undefined))) { showToast(t('Decision {id} deleted', { id }), 'success'); refreshCrowdSecTab(); }
         else showToast(data.error || data.message || (t('Failed to delete decision {id} (HTTP {status})', { id, status: res.status })), 'error');
     } catch(e) { showToast(_netErrText(e, t('Failed to delete decision {id}', { id })), 'error'); }
 }

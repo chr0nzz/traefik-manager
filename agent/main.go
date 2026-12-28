@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const Version = "1.17.2"
+const Version = "1.17.3"
 
 type Config struct {
 	APIKey                    string
@@ -284,7 +284,7 @@ func (a *App) router(w http.ResponseWriter, r *http.Request) {
 		a.crowdsecDecisionsSearchHandler(w, r)
 	case strings.HasPrefix(p, "/api/crowdsec/decisions/") && m == http.MethodDelete:
 		if id := strings.TrimPrefix(p, "/api/crowdsec/decisions/"); validDecisionID(id) {
-			a.crowdsecProxy(w, r, http.MethodDelete, "/v1/decisions/"+id)
+			a.crowdsecUnbanHandler(w, r, id)
 			csCacheReset()
 		} else {
 			refuseDecisionID(w)

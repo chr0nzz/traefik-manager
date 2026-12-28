@@ -465,7 +465,12 @@ async function _errText(res, fallback) {
         } catch (e) {}
         return t('Cannot reach the agent. Check that it is running and reachable.');
     }
-    if (res && res.status === 401) { tabCacheClear(); return t('Session expired. Sign in again.'); }
+    if (res && res.status === 401) {
+        const data = await res.clone().json().catch(() => null);
+        if (data && !data.auth_required && data.error) return String(data.error).slice(0, 300);
+        tabCacheClear();
+        return t('Session expired. Sign in again.');
+    }
     if (res && (res.status === 403 || res.status === 429)) {
         try {
             const data = await res.clone().json();
@@ -797,10 +802,16 @@ function _tmHandleAuthLoss() {
             let url = '';
             try { url = new URL(typeof input === 'string' ? input : input.url, window.location.origin).pathname; }
             catch (e) { url = String(input || ''); }
-            if (_tmAppPath(url).startsWith('/api/') && !_tmAppPath(window.location.pathname).startsWith('/login')) {
+            const path = _tmAppPath(url);
+            if (!path.startsWith('/api/') || _tmAppPath(window.location.pathname).startsWith('/login')) return res;
+            if (!path.startsWith('/api/agents/proxy/')) {
                 _tmHandleAuthLoss();
+                return res;
             }
-            return res;
+            return res.clone().json().catch(() => null).then(body => {
+                if (!body || body.auth_required) _tmHandleAuthLoss();
+                return res;
+            });
         });
     };
 })();
@@ -1136,6 +1147,7 @@ function _copyCode(btn, text) {
 }
 
 let _tlsOptionsCache = { server: null, list: null, inflight: null };
+let _tlsOptionsTurn = 0;
 
 function _dropTlsOptionsCache() {
     _tlsOptionsCache = { server: null, list: null, inflight: null };
@@ -1160,12 +1172,25 @@ function _tlsOptionNames() {
 async function _populateTlsOptionsSelect() {
     const sel = document.getElementById('tlsOptionsProfileSelect');
     if (!sel) return;
-    const current = sel.value;
+    const turn = ++_tlsOptionsTurn;
     try {
         const names = await _tlsOptionNames();
-        sel.innerHTML = `<option value="">${th('None (default)')}</option>${names.map(n => `<option value="${_esc(n)}">${_esc(n)}</option>`).join('')}`;
-        sel.value = current;
+        if (turn === _tlsOptionsTurn) _drawTlsOptions(sel, names, sel.value);
     } catch(e) {}
+}
+
+function _drawTlsOptions(sel, names, chosen) {
+    const all = chosen && !names.includes(chosen) ? [...names, chosen] : names;
+    sel.innerHTML = `<option value="">${th('None (default)')}</option>${all.map(n => `<option value="${_esc(n)}">${_esc(n)}</option>`).join('')}`;
+    sel.value = chosen;
+}
+
+function _startTlsOptionsSelect(chosen) {
+    const sel = document.getElementById('tlsOptionsProfileSelect');
+    const server = (typeof _activeAgent !== 'undefined' && _activeAgent) ? _activeAgent.id : '';
+    const known = _tlsOptionsCache.server === server ? _tlsOptionsCache.list : null;
+    _dropTlsOptionsCache();
+    if (sel) _drawTlsOptions(sel, known || [], chosen);
 }
 
 let _geoEnabled = false, _geoAvailable = false, _geoStatusLoaded = false;

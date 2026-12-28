@@ -5,6 +5,7 @@ import os
 import re
 import secrets
 import shutil
+import stat
 import threading
 from io import StringIO
 from urllib.parse import urlsplit
@@ -42,21 +43,36 @@ def open_private(tmp_path: str, final_path: str):
     return os.fdopen(fd, 'w')
 
 
+def _name_wide_target(path) -> None:
+    try:
+        current = os.stat(path).st_mode & 0o777
+    except OSError:
+        return
+    if current & 0o077:
+        logger.warning("%s is a link, so its permissions were not narrowed. The file it leads to holds secrets and "
+                       "is readable by other users (%o); chmod 600 that file by hand.", path, current)
+
+
 def tighten_secret_files(*paths) -> None:
     for path in paths:
         try:
-            current = os.stat(path).st_mode & 0o777
-        except OSError:
-            continue
-        if not current & 0o077:
+            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        except OSError as exc:
+            if exc.errno == errno.ELOOP:
+                _name_wide_target(path)
             continue
         try:
-            os.chmod(path, current & SECRET_FILE_MODE)
+            current = os.fstat(fd).st_mode & 0o777
+            if not current & 0o077:
+                continue
+            os.fchmod(fd, current & SECRET_FILE_MODE)
             logger.info("Narrowed %s from %o to %o - it holds secrets and was readable by "
                         "other users on the host", path, current, current & SECRET_FILE_MODE)
         except OSError as exc:
             logger.warning("Could not narrow the permissions on %s (%s). It holds secrets and "
                            "is readable by other users; chmod 600 it by hand.", path, exc)
+        finally:
+            os.close(fd)
 
 
 _STR_TAG = 'tag:yaml.org,2002:str'
@@ -170,9 +186,61 @@ def forget_parse(name=None):
 _INPLACE_PATHS = set()
 
 
+def _attribute_names(source: int) -> list:
+    if not hasattr(os, 'listxattr'):
+        return []
+    try:
+        return os.listxattr(source)
+    except OSError as e:
+        if e.errno not in (errno.ENOTSUP, errno.ENODATA, errno.EINVAL):
+            raise
+        return []
+
+
+def keep_stat(source: int, target: int):
+    was = os.fstat(source)
+    for name in _attribute_names(source):
+        try:
+            os.setxattr(target, name, os.getxattr(source, name))
+        except OSError as e:
+            if e.errno not in (errno.EPERM, errno.ENOTSUP, errno.ENODATA, errno.EINVAL, errno.EACCES):
+                raise
+    os.utime(target, ns=(was.st_atime_ns, was.st_mtime_ns))
+    os.fchmod(target, stat.S_IMODE(was.st_mode))
+
+
+def _keep_owner(was, target):
+    try:
+        os.fchown(target, was.st_uid, was.st_gid)
+    except OSError as e:
+        logger.debug("Could not keep the owner of a saved file: %s", e)
+
+
+def _keep_stat_of(path, target):
+    try:
+        source = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+    except OSError:
+        try:
+            was = os.stat(path)
+        except FileNotFoundError:
+            return
+        os.fchmod(target, stat.S_IMODE(was.st_mode))
+        _keep_owner(was, target)
+        return
+    try:
+        keep_stat(source, target)
+        _keep_owner(os.fstat(source), target)
+    finally:
+        os.close(source)
+
+
 def _replace_or_copy(tmp: str, path: str):
-    if os.path.exists(path):
-        shutil.copystat(path, tmp)
+    with open(tmp, 'rb', opener=lambda p, flags: os.open(p, flags | os.O_NOFOLLOW | os.O_NONBLOCK)) as written:
+        _keep_stat_of(path, written.fileno())
+        _put_in_place(tmp, path, written)
+
+
+def _put_in_place(tmp, path, written):
     try:
         os.replace(tmp, path)
     except OSError as e:
@@ -182,7 +250,8 @@ def _replace_or_copy(tmp: str, path: str):
             _INPLACE_PATHS.add(path)
             logger.info(f"{path} is a bind-mounted file, writing through it in place")
         with locks.file_lock(path):
-            shutil.copyfile(tmp, path)
+            with open(path, 'wb') as out:
+                shutil.copyfileobj(written, out)
 
 
 def safe_file_path(path: str) -> str:
@@ -574,12 +643,18 @@ def load_config_text(raw, name='') -> dict:
     return show_go_templates_in(data, nonce) if data else data
 
 
-def dump_config_text(data) -> str:
+def dump_config_text(data, name='') -> str:
     nonce = secrets.token_hex(8)
     hidden = hide_go_templates_in(copy.deepcopy(data) if data else {}, nonce)
+    return show_go_templates(dump_readable(hidden, name), nonce)
+
+
+def dump_readable(data, name) -> str:
     stream = StringIO()
-    yaml.dump(hidden, stream)
-    return show_go_templates(stream.getvalue(), nonce)
+    yaml.dump(data, stream)
+    text = stream.getvalue()
+    _config_mapping(name, text)
+    return text
 
 
 _PROTO_SECTIONS = {
@@ -637,22 +712,27 @@ def strip_empty_sections(config: dict) -> dict:
     return config
 
 
-def save_config(data, path=None):
-    if path is None:
-        path = env.CONFIG_PATH
+def render_config(data, path) -> str:
     template_map = {}
     if os.path.exists(path):
         with open(path, 'r') as f:
             sanitized, template_map = sanitize_go_templates(f.read())
         _config_mapping(path, sanitized)
-    stream = StringIO()
-    yaml.dump(data, stream)
-    content = stream.getvalue()
+    content = dump_readable(data, path)
     for placeholder, original in template_map.items():
         content = content.replace(placeholder, original)
+    return content
+
+
+def save_config(data, path=None):
+    path = env.CONFIG_PATH if path is None else path
+    write_config_text(render_config(data, path), path)
+
+
+def write_config_text(content, path):
     tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
     try:
-        with open(tmp, 'w') as f:
+        with locks.open_new(tmp, 'w', instead_of=path) as f:
             f.write(content)
             f.flush()
             os.fsync(f.fileno())

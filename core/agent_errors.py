@@ -42,6 +42,7 @@ MESSAGES = {
     'invalid_decision_id': lambda p: gettext('The decision id must be a positive whole number'),
     'crowdsec_unavailable': lambda p: gettext('CrowdSec unavailable: %(detail)s', detail=p['detail']),
     'ip_required': lambda p: gettext('IP/Range is required'),
+    'ban_value_invalid': lambda p: gettext('Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec'),
     'invalid_type': lambda p: gettext('Invalid type'),
     'decision_add_failed': lambda p: gettext('Failed to add decision: %(detail)s', detail=p['detail']),
     'backup_failed': lambda p: gettext('Backup failed: %(detail)s', detail=p['detail']),
@@ -68,6 +69,14 @@ MESSAGES = {
     'invalid_config_file': lambda p: gettext('Invalid config file'),
     'yaml_marshal_failed': lambda p: gettext('Failed to build the YAML'),
     'route_not_found': lambda p: gettext('Route not found'),
+    'raw_route_taken': lambda p: gettext(
+        'A route named %(name)s already exists in %(file)s, so nothing was saved. Choose another name.',
+        name=p['name'], file=p['file']),
+    'raw_extra_section': lambda p: gettext(
+        '%(name)s on line %(line)s is not part of a route and would be lost, so nothing was saved. '
+        'Remove it here, or add it to the file itself.', name=p['name'], line=p['line']),
+    'raw_text_section': lambda p: gettext(
+        '%(name)s on line %(line)s must be a map of entries, so nothing was saved.', name=p['name'], line=p['line']),
     'shared_definition_read_only': lambda p: gettext(
         '%(name)s is defined in %(file)s, which is read-only here.', name=p['name'], file=p['file']),
     'shared_file_changed': lambda p: gettext(

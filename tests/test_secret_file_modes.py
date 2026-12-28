@@ -1,7 +1,8 @@
-
+import logging
 import os
 import stat
 
+import pytest
 
 import core.agents_store as agents_store
 import core.config as config_mod
@@ -50,3 +51,13 @@ def test_an_already_wide_file_is_narrowed_at_startup(tmp_path):
     assert not _mode(str(wide)) & 0o077, 'an upgraded install should be narrowed, not left open'
 
 
+@pytest.mark.parametrize('mode, told', [(0o644, True), (0o600, False)])
+def test_a_wide_secret_file_behind_a_link_is_named(tmp_path, caplog, mode, told):
+    target = tmp_path / 'target'
+    target.write_text('x')
+    target.chmod(mode)
+    link = tmp_path / 'manager.yml'
+    link.symlink_to(target)
+    with caplog.at_level(logging.WARNING, 'traefik-manager'):
+        config_mod.tighten_secret_files(str(link), str(tmp_path / 'missing'))
+    assert (str(link) in caplog.text) is told and _mode(str(target)) == mode

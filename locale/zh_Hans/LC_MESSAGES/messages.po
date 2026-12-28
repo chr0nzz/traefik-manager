@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-22 23:39-0500\n"
+"POT-Creation-Date: 2026-12-27 12:49-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -199,12 +199,33 @@ msgid "%(name)s cannot use itself as a backend"
 msgstr "%(name)s 不能将自身用作后端"
 
 #, python-format
+msgid ""
+"%(name)s exists as an HTTP and as a TCP middleware. Send mwProtocol to pick "
+"one"
+msgstr ""
+"%(name)s 同时作为 HTTP 中间件和 TCP 中间件存在。请发送 mwProtocol 以选择其中"
+"一个"
+
+#, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
 msgstr "%(name)s 定义在 %(file)s 中，该文件在此处为只读。"
 
 #, python-format
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr "%(name)s 仍被 %(users)s 使用。先删除这些中间件"
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s is not part of a route and would be lost, so "
+"nothing was saved. Remove it here, or add it to the file itself."
+msgstr ""
+"第 %(line)s 行的 %(name)s 不属于任何路由，保存后会丢失，因此未保存任何内容。"
+"请在此处移除它，或将它直接添加到文件中。"
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s must be a map of entries, so nothing was saved."
+msgstr "第 %(line)s 行的 %(name)s 必须是由条目组成的映射，因此未保存任何内容。"
 
 #, python-format
 msgid "%(names)s and %(num)d more"
@@ -748,7 +769,14 @@ msgstr "对请求或响应关闭缓冲时，不能使用重试表达式"
 
 #, python-format
 msgid "A route named %(name)s already exists"
+msgstr "名为 %(name)s 的路由已存在"
+
+#, python-format
+msgid ""
+"A route named %(name)s already exists in %(file)s, so nothing was saved. "
+"Choose another name."
 msgstr ""
+"%(file)s 中已存在名为 %(name)s 的路由，因此未保存任何内容。请选择其他名称。"
 
 #, python-format
 msgid ""
@@ -6466,6 +6494,10 @@ msgid "Middleware %(name)s deleted"
 msgstr "中间件 %(name)s 已删除"
 
 #, python-format
+msgid "Middleware %(name)s not found"
+msgstr "未找到中间件 %(name)s"
+
+#, python-format
 msgid "Middleware %(name)s updated"
 msgstr "中间件 %(name)s 已更新"
 
@@ -7331,6 +7363,12 @@ msgstr "未修改"
 #. Used in the browser
 msgid "Not allowed. Your session may have expired."
 msgstr "不允许此操作。会话可能已过期。"
+
+msgid ""
+"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to "
+"CrowdSec"
+msgstr ""
+"不是 IP 地址，也不是 203.0.113.0/24 这样的范围。未向 CrowdSec 发送任何内容"
 
 msgid "Not authenticated"
 msgstr "未认证"
@@ -8453,6 +8491,9 @@ msgid ""
 "Provider reachable. Using https://login.microsoftonline.com/%(tenant)s/v2.0 "
 "as the Provider URL is recommended."
 msgstr ""
+
+msgid "Provider settings must be a YAML mapping"
+msgstr "提供者设置必须是 YAML 映射"
 
 msgid "Provider tabs"
 msgstr "提供者标签页"
@@ -11547,6 +11588,11 @@ msgstr ""
 "写它：检查可信跳数和上游 {trustedips} 是否设置正确，否则日志、CrowdSec 和 "
 "ipAllowList 将无法获得真实的客户端 IP。"
 
+msgid ""
+"The clocks of this server and your device differ. Correct the time and enter "
+"a new code."
+msgstr "此服务器与您设备的时钟不一致。请校正时间，然后输入新的验证码。"
+
 msgid "The commit holds no config files for this agent"
 msgstr "该提交中没有此 Agent 的配置文件"
 
@@ -11614,6 +11660,10 @@ msgid ""
 "The feed below is listing active decisions rather than the alerts that "
 "caused them"
 msgstr "下方的信息流列出的是活动决策，而非引发它们的告警"
+
+#, python-format
+msgid "The file %(file)s cannot be used, so nothing was saved"
+msgstr "无法使用文件 %(file)s，因此未保存任何内容"
 
 msgid "The file is not a map of sections, so nothing in it is shown"
 msgstr ""
@@ -12292,11 +12342,20 @@ msgstr ""
 "此路由的原始规则不符合简单表单。在简单模式下保存会将其替换为由这些字段构建的"
 "规则。切换回高级规则可保持原样。"
 
+#, python-format
+msgid ""
+"This saves the static config of the Host only. Save the file of an agent "
+"through %(path)s"
+msgstr "此处仅保存主机的静态配置。请通过 %(path)s 保存 Agent 的文件"
+
 #. Used in the browser
 msgid ""
 "This service is not managed by Traefik Manager, so routes using it are read "
 "only."
 msgstr "此服务不由 Traefik Manager 管理，因此使用它的路由为只读。"
+
+msgid "This setup is no longer valid. Start again to get a new QR code."
+msgstr "此设置已失效。请重新开始以获取新的二维码。"
 
 #. Used in the browser
 msgid ""

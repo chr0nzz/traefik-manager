@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Traefik Manager API
-  version: 1.17.2
+  version: 1.17.3
   description: |
     REST API powering the Traefik Manager web UI and official mobile app.
 
@@ -1532,6 +1532,8 @@ paths:
               type: object
               properties:
                 configFile: { type: string }
+                mwProtocol: { type: string, enum: [http, tcp], description: Which of two middlewares with the same name. Without it such a delete answers 409 }
+                force: { type: string, description: Send `true` to delete it although routes or chains use it }
       responses:
         "200":
           description: Success
@@ -4523,6 +4525,8 @@ paths:
         first call answers 409 with needsConfirm and sharedChanges, and the caller repeats the
         request with applyShared true to write it to the file that owns it. Dependencies are
         written before the route.
+        A name in use (raw_route_taken) or a part that is not of a route (raw_extra_section,
+        raw_text_section) answers 409, content without a route 400. Nothing is saved then.
       parameters:
         - { name: route_id, in: path, required: true, schema: { type: string } }
       requestBody:

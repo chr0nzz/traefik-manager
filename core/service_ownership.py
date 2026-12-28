@@ -87,6 +87,13 @@ def is_owned(name: str, svc_def, ledger, agent_id: str = '') -> bool:
     return [str(c) for c in recorded] == child_names(svc_def)
 
 
+def owned_children(ledger, parents, agent_id: str = '') -> list:
+    prefix = ledger_key('', agent_id)
+    return [key[len(prefix):] for key, entry in (ledger or {}).items()
+            if isinstance(key, str) and key.startswith(prefix) and isinstance(entry, dict)
+            and entry.get('kind') == LEDGER_KIND and entry.get('child') is True and entry.get('parent') in parents]
+
+
 def _live_service_names(configs) -> set:
     names = set()
     for cfg in configs:

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-22 23:39-0500\n"
+"POT-Creation-Date: 2026-12-27 12:49-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/traefik-manager/"
@@ -220,6 +220,14 @@ msgid "%(name)s cannot use itself as a backend"
 msgstr "%(name)s kan zichzelf niet als backend gebruiken"
 
 #, python-format
+msgid ""
+"%(name)s exists as an HTTP and as a TCP middleware. Send mwProtocol to pick "
+"one"
+msgstr ""
+"%(name)s bestaat als HTTP- en als TCP-middleware. Stuur mwProtocol mee om er "
+"een te kiezen"
+
+#, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
 msgstr "%(name)s is gedefinieerd in %(file)s, dat hier alleen-lezen is."
 
@@ -227,6 +235,22 @@ msgstr "%(name)s is gedefinieerd in %(file)s, dat hier alleen-lezen is."
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr ""
 "%(name)s wordt nog gebruikt door %(users)s. Verwijder die middlewares eerst"
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s is not part of a route and would be lost, so "
+"nothing was saved. Remove it here, or add it to the file itself."
+msgstr ""
+"%(name)s op regel %(line)s hoort niet bij een route en zou verloren gaan, "
+"dus er is niets opgeslagen. Verwijder het hier of voeg het toe aan het "
+"bestand zelf."
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s must be a map of entries, so nothing was saved."
+msgstr ""
+"%(name)s op regel %(line)s moet een mapping van items zijn, dus er is niets "
+"opgeslagen."
 
 #, python-format
 msgid "%(names)s and %(num)d more"
@@ -816,7 +840,15 @@ msgstr ""
 
 #, python-format
 msgid "A route named %(name)s already exists"
+msgstr "Er bestaat al een route met de naam %(name)s"
+
+#, python-format
+msgid ""
+"A route named %(name)s already exists in %(file)s, so nothing was saved. "
+"Choose another name."
 msgstr ""
+"Er bestaat al een route met de naam %(name)s in %(file)s, dus er is niets "
+"opgeslagen. Kies een andere naam."
 
 #, python-format
 msgid ""
@@ -6818,6 +6850,10 @@ msgid "Middleware %(name)s deleted"
 msgstr "Middleware %(name)s verwijderd"
 
 #, python-format
+msgid "Middleware %(name)s not found"
+msgstr "Middleware %(name)s niet gevonden"
+
+#, python-format
 msgid "Middleware %(name)s updated"
 msgstr "Middleware %(name)s bijgewerkt"
 
@@ -7716,6 +7752,13 @@ msgstr "Niet gewijzigd"
 #. Used in the browser
 msgid "Not allowed. Your session may have expired."
 msgstr "Niet toegestaan. Je sessie is mogelijk verlopen."
+
+msgid ""
+"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to "
+"CrowdSec"
+msgstr ""
+"Geen IP-adres of bereik zoals 203.0.113.0/24. Er is niets naar CrowdSec "
+"gestuurd"
 
 msgid "Not authenticated"
 msgstr "Niet geauthenticeerd"
@@ -8924,6 +8967,9 @@ msgid ""
 "Provider reachable. Using https://login.microsoftonline.com/%(tenant)s/v2.0 "
 "as the Provider URL is recommended."
 msgstr ""
+
+msgid "Provider settings must be a YAML mapping"
+msgstr "Providerinstellingen moeten een YAML-mapping zijn"
 
 msgid "Provider tabs"
 msgstr "Providertabbladen"
@@ -12216,6 +12262,11 @@ msgstr ""
 "zijn ingesteld, anders gaan echte client-IP’s verloren voor logs, CrowdSec "
 "en ipAllowList."
 
+msgid ""
+"The clocks of this server and your device differ. Correct the time and enter "
+"a new code."
+msgstr "De klokken van deze server en je apparaat lopen niet gelijk. Corrigeer de tijd en voer een nieuwe code in."
+
 msgid "The commit holds no config files for this agent"
 msgstr "De commit bevat geen configuratiebestanden voor deze agent"
 
@@ -12298,6 +12349,10 @@ msgid ""
 msgstr ""
 "De feed hieronder toont actieve decisions in plaats van de alerts die ze "
 "veroorzaakten"
+
+#, python-format
+msgid "The file %(file)s cannot be used, so nothing was saved"
+msgstr "Het bestand %(file)s kan niet worden gebruikt, dus er is niets opgeslagen"
 
 msgid "The file is not a map of sections, so nothing in it is shown"
 msgstr ""
@@ -13116,6 +13171,14 @@ msgstr ""
 "uit deze velden is opgebouwd. Schakel terug naar Geavanceerde regel om hem "
 "te behouden zoals hij is."
 
+#, python-format
+msgid ""
+"This saves the static config of the Host only. Save the file of an agent "
+"through %(path)s"
+msgstr ""
+"Dit slaat alleen de statische configuratie van de Host op. Sla het bestand "
+"van een agent op via %(path)s"
+
 #. Used in the browser
 msgid ""
 "This service is not managed by Traefik Manager, so routes using it are read "
@@ -13123,6 +13186,11 @@ msgid ""
 msgstr ""
 "Deze service wordt niet beheerd door Traefik Manager, dus routes die hem "
 "gebruiken zijn alleen-lezen."
+
+msgid "This setup is no longer valid. Start again to get a new QR code."
+msgstr ""
+"Deze configuratie is niet meer geldig. Begin opnieuw om een nieuwe QR-code"
+" te krijgen."
 
 #. Used in the browser
 msgid ""

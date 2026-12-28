@@ -56,6 +56,8 @@ Renaming a profile moves every router using it to the new name. Deleting one a r
 
 ## Assigning a profile to a router
 
-In the **Add / Edit Route** form, select a profile from the **TLS Options Profile** dropdown, which appears once TLS is enabled on the route. TM writes `tls.options: <name>` to the router config.
+In the **Add / Edit Route** form, open the **Certificate** tab and select a profile from the **TLS Options Profile** dropdown. It is hidden while **Cert Resolver** is **No TLS**. TM writes `tls.options: <name>` to the router config.
+
+The list is read again each time the form opens, so a profile added to a config file by hand is there too.
 
 Traefik documentation: [TLS Options](https://doc.traefik.io/traefik/reference/routing-configuration/http/tls/tls-options/)

@@ -136,10 +136,14 @@ def refusal(code: str, info: dict, message_code=None):
     return jsonify(body), 403
 
 
+def same_text(given, wanted) -> bool:
+    return secrets.compare_digest(str(given).encode('utf-8', 'surrogatepass'), str(wanted).encode('utf-8', 'surrogatepass'))
+
+
 def _password_ok(given: str, settings: dict) -> bool:
     admin = _admin_password()
     if admin:
-        return secrets.compare_digest(given.encode('utf-8', 'surrogatepass'), admin.encode('utf-8', 'surrogatepass'))
+        return same_text(given, admin)
     stored = settings.get('password_hash', '')
     return bool(stored) and auth_mod._check_password(given, stored)
 

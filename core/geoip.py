@@ -6,6 +6,7 @@ import time
 from core import http_ua
 from core import env
 from core import settings as settings_mod
+from core import locks
 from core.env import logger
 
 _DBIP_URL = 'https://download.db-ip.com/free/dbip-country-lite-{ym}.mmdb.gz'
@@ -83,7 +84,7 @@ def _stream_gunzip(resp, dest: str) -> int:
     import zlib
     decoder = zlib.decompressobj(16 + zlib.MAX_WBITS)
     downloaded = written = 0
-    with open(dest, 'wb') as out:
+    with locks.open_new(dest, 'wb') as out:
         for chunk in resp.iter_content(chunk_size=256 * 1024):
             if not chunk:
                 continue

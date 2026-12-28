@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-22 23:39-0500\n"
+"POT-Creation-Date: 2026-12-27 12:49-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -223,6 +223,14 @@ msgid "%(name)s cannot use itself as a backend"
 msgstr "%(name)s 항목은 자기 자신을 백엔드로 사용할 수 없습니다"
 
 #, python-format
+msgid ""
+"%(name)s exists as an HTTP and as a TCP middleware. Send mwProtocol to pick "
+"one"
+msgstr ""
+"%(name)s 항목이 HTTP 미들웨어와 TCP 미들웨어로 모두 존재합니다. mwProtocol을 "
+"보내 하나를 선택하세요"
+
+#, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
 msgstr ""
 "%(name)s 항목은 %(file)s 파일에 정의되어 있으며, 이 파일은 여기서 읽기 전용입"
@@ -233,6 +241,21 @@ msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr ""
 "%(name)s 항목을 아직 %(users)s에서 사용 중입니다. 해당 미들웨어를 먼저 삭제하"
 "세요"
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s is not part of a route and would be lost, so "
+"nothing was saved. Remove it here, or add it to the file itself."
+msgstr ""
+"%(line)s번째 줄의 %(name)s 항목은 라우트에 속하지 않아 사라지게 되므로 아무것"
+"도 저장하지 않았습니다. 여기서 제거하거나 파일에 직접 추가하세요."
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s must be a map of entries, so nothing was saved."
+msgstr ""
+"%(line)s번째 줄의 %(name)s 항목은 매핑이어야 하므로 아무것도 저장하지 않았습"
+"니다."
 
 #, python-format
 msgid "%(names)s and %(num)d more"
@@ -790,7 +813,15 @@ msgstr ""
 
 #, python-format
 msgid "A route named %(name)s already exists"
+msgstr "%(name)s 라우트가 이미 있습니다"
+
+#, python-format
+msgid ""
+"A route named %(name)s already exists in %(file)s, so nothing was saved. "
+"Choose another name."
 msgstr ""
+"%(name)s 라우트가 %(file)s 파일에 이미 있어 아무것도 저장하지 않았습니다. 다"
+"른 이름을 선택하세요."
 
 #, python-format
 msgid ""
@@ -6652,6 +6683,10 @@ msgid "Middleware %(name)s deleted"
 msgstr "미들웨어 %(name)s 삭제됨"
 
 #, python-format
+msgid "Middleware %(name)s not found"
+msgstr "%(name)s 미들웨어를 찾을 수 없습니다"
+
+#, python-format
 msgid "Middleware %(name)s updated"
 msgstr "미들웨어 %(name)s 업데이트됨"
 
@@ -7535,6 +7570,13 @@ msgstr "수정되지 않음"
 #. Used in the browser
 msgid "Not allowed. Your session may have expired."
 msgstr "허용되지 않습니다. 세션이 만료되었을 수 있습니다."
+
+msgid ""
+"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to "
+"CrowdSec"
+msgstr ""
+"IP 주소 또는 203.0.113.0/24 같은 범위가 아닙니다. CrowdSec에 아무것도 보내지 "
+"않았습니다"
 
 msgid "Not authenticated"
 msgstr "인증되지 않음"
@@ -8712,6 +8754,9 @@ msgid ""
 "Provider reachable. Using https://login.microsoftonline.com/%(tenant)s/v2.0 "
 "as the Provider URL is recommended."
 msgstr ""
+
+msgid "Provider settings must be a YAML mapping"
+msgstr "프로바이더 설정은 YAML 매핑이어야 합니다"
 
 msgid "Provider tabs"
 msgstr "프로바이더 탭"
@@ -11911,6 +11956,11 @@ msgstr ""
 "과 업스트림 {trustedips} 설정이 올바른지 확인하세요. 그렇지 않으면 실제 클라"
 "이언트 IP가 로그, CrowdSec, ipAllowList에 남지 않습니다."
 
+msgid ""
+"The clocks of this server and your device differ. Correct the time and enter "
+"a new code."
+msgstr "이 서버와 기기의 시계가 서로 다릅니다. 시간을 맞춘 후 새 코드를 입력하세요."
+
 msgid "The commit holds no config files for this agent"
 msgstr "이 커밋에는 이 에이전트의 구성 파일이 없습니다"
 
@@ -11987,6 +12037,10 @@ msgid ""
 "The feed below is listing active decisions rather than the alerts that "
 "caused them"
 msgstr "아래 피드에는 조치를 일으킨 경고 대신 활성 조치가 표시됩니다"
+
+#, python-format
+msgid "The file %(file)s cannot be used, so nothing was saved"
+msgstr "%(file)s 파일을 사용할 수 없어 아무것도 저장하지 않았습니다"
 
 msgid "The file is not a map of sections, so nothing in it is shown"
 msgstr ""
@@ -12757,6 +12811,14 @@ msgstr ""
 "필드로 만든 규칙으로 대체됩니다. 그대로 유지하려면 고급 규칙으로 다시 전환하"
 "세요."
 
+#, python-format
+msgid ""
+"This saves the static config of the Host only. Save the file of an agent "
+"through %(path)s"
+msgstr ""
+"여기서는 호스트의 정적 구성만 저장합니다. 에이전트의 파일은 다음 경로로 저장"
+"하세요: %(path)s"
+
 #. Used in the browser
 msgid ""
 "This service is not managed by Traefik Manager, so routes using it are read "
@@ -12764,6 +12826,9 @@ msgid ""
 msgstr ""
 "이 서비스는 Traefik Manager가 관리하지 않으므로 이 서비스를 사용하는 라우트"
 "는 읽기 전용입니다."
+
+msgid "This setup is no longer valid. Start again to get a new QR code."
+msgstr "이 설정은 더 이상 유효하지 않습니다. 새 QR 코드를 받으려면 다시 시작하세요."
 
 #. Used in the browser
 msgid ""

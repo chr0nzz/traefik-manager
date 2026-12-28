@@ -3,7 +3,7 @@ import re
 import shutil
 import time
 
-from core import env
+from core import config, env
 from core import settings as settings_mod
 from core.env import logger
 
@@ -75,19 +75,31 @@ def _pause():
     time.sleep(0.05)
 
 
+def _copy_to_new(path, base):
+    with open(path, 'rb') as source:
+        for attempt in range(41):
+            dest = os.path.join(env.BACKUP_DIR, f"{base}.{_stamp()}.bak")
+            try:
+                fd = os.open(dest, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            except FileExistsError:
+                if attempt == 40:
+                    raise
+                _pause()
+                continue
+            with os.fdopen(fd, 'wb') as out:
+                shutil.copyfileobj(source, out)
+                out.flush()
+                config.keep_stat(source.fileno(), out.fileno())
+            return dest
+
+
 def create_backup(path=None):
     if path is None:
         path = env.CONFIG_PATH
     ensure_backup_dir()
     if os.path.exists(path):
         base = backup_base(path)
-        dest = os.path.join(env.BACKUP_DIR, f"{base}.{_stamp()}.bak")
-        for _ in range(40):
-            if not os.path.exists(dest):
-                break
-            _pause()
-            dest = os.path.join(env.BACKUP_DIR, f"{base}.{_stamp()}.bak")
-        shutil.copy2(path, dest)
+        dest = _copy_to_new(path, base)
         logger.info(f"Backup created: {dest}")
         _prune_backups(base)
         return dest

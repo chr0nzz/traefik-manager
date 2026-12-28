@@ -6,7 +6,7 @@ COPY go.mod ./
 COPY *.go ./
 RUN go mod tidy && CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o tma .
 
-FROM alpine:3.21
+FROM alpine:3.25
 
 RUN apk add --no-cache git ca-certificates curl tzdata su-exec
 

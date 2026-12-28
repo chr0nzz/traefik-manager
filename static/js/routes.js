@@ -997,9 +997,8 @@ async function _fillRouteSelects(app, proto, opts) {
         step(() => _initEntrypointChips('tcp', epsFor('tcp'))),
         step(() => _initEntrypointChips('udp', epsFor('udp'))),
         step(async () => {
+            _startTlsOptionsSelect(app ? (app.tlsOptionsProfile || '') : '');
             await _populateTlsOptionsSelect();
-            const sel = document.getElementById('tlsOptionsProfileSelect');
-            if (fresh() && sel) sel.value = app ? (app.tlsOptionsProfile || '') : '';
         }),
         step(async () => {
             await _populateConfigFileSelect('route');

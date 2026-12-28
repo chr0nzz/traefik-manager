@@ -14,7 +14,7 @@ from tests.conftest import tm
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HDR = {'X-CSRF-Token': 'testtoken', 'X-Requested-With': 'fetch', 'Accept-Language': 'de'}
 AGENT = {'id': 'a1', 'name': 'edge', 'url': 'http://agent.invalid:8090', 'api_key': 'k'}
-SAMPLE = {'detail': 'boom', 'file': 'routes.yml', 'url': 'http://traefik:8080', 'path': '/logs/access.log', 'removed': 2, 'name': 'chain-no-auth', 'limit': 10, 'users': 'a, b', 'seconds': 30}
+SAMPLE = {'detail': 'boom', 'file': 'routes.yml', 'url': 'http://traefik:8080', 'path': '/logs/access.log', 'removed': 2, 'name': 'chain-no-auth', 'limit': 10, 'users': 'a, b', 'seconds': 30, 'line': 4}
 
 
 def _agent_codes():
@@ -25,6 +25,7 @@ def _agent_codes():
         src = open(path, encoding='utf-8').read()
         codes |= set(re.findall(r'jsonErrorCode\(w, "(\w+)"', src))
         codes |= set(re.findall(r'"code": "(\w+)"', src))
+        codes |= set(re.findall(r'(?:rawRefusal\{http\.\w+, |refuse\()"(\w+)"', src))
         codes |= set(re.findall(r'reasonCode = "[^"]*", "(\w+)"', src))
     return codes
 
