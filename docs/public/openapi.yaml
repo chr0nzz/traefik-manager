@@ -1358,6 +1358,7 @@ paths:
               required: [enable]
               properties:
                 enable: { type: boolean }
+                protocol: { type: string, enum: [http, tcp, udp], description: The type of the route. Needed when several routes have this ID }
       responses:
         "200":
           description: Success
@@ -1451,6 +1452,7 @@ paths:
                 configFile: { type: string, description: "Target config file basename (multi-config only)" }
                 isEdit: { type: boolean }
                 originalId: { type: string }
+                originalProtocol: { type: string, enum: [http, tcp, udp], description: The type the edited route has now. Needed when several routes have this ID }
                 cloneOf: { type: string, description: "ID of the route a new one is cloned from. Copies TLS settings the form does not show. Ignored on an edit." }
                 cloneOfFile: { type: string, description: "Config file of the cloneOf route, used when its ID has no file:: prefix." }
       responses:
@@ -4487,6 +4489,7 @@ paths:
         expanded.
       parameters:
         - { name: route_id, in: path, required: true, schema: { type: string }, description: "Router name, or file.yml::router on a multi-file install" }
+        - { name: protocol, in: query, schema: { type: string, enum: [http, tcp, udp] }, description: "The type of the route. Without it, the first of http, tcp, udp with this ID" }
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
         "404": { description: No config file contains that router, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
@@ -4539,6 +4542,7 @@ paths:
               required: [content]
               properties:
                 content: { type: string }
+                protocol: { type: string, enum: [http, tcp, udp], description: The type of the route. Needed when several routes have this ID }
                 applyShared:
                   type: boolean
                   description: Write changed definitions that live in other files. Without it such a change answers 409.
