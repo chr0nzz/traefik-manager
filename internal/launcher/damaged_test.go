@@ -20,6 +20,7 @@ import (
 	"github.com/chr0nzz/traefik-manager/internal/auth"
 	"github.com/chr0nzz/traefik-manager/internal/gate"
 	"github.com/chr0nzz/traefik-manager/internal/settings"
+	"github.com/chr0nzz/traefik-manager/internal/startup"
 )
 
 const fixturePassword = "Fixture-pass-123"
@@ -191,7 +192,9 @@ func (p *program) start() {
 	for end := time.Now().Add(20 * time.Second); time.Now().Before(end); time.Sleep(20 * time.Millisecond) {
 		if resp, err := http.Get("http://" + p.addr + "/api/health"); err == nil {
 			resp.Body.Close()
-			return
+			if strings.Contains(p.logs.String(), startup.UpAndReady) {
+				return
+			}
 		}
 	}
 	p.t.Fatalf("does not start\n%s", p.logs)
