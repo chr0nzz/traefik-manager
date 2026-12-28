@@ -1,6 +1,7 @@
 import ipaddress
 import logging
 import os
+import secrets
 import stat
 import threading
 import time
@@ -236,11 +237,13 @@ def _probe_writable(path: str) -> str:
             os.makedirs(path, exist_ok=True)
         except Exception as e:
             return f'cannot be created: {e}'
-    probe = os.path.join(path, f'.tm-write-probe.{os.getpid()}')
+    probe = os.path.join(path, f'.tm-write-probe.{os.getpid()}.{secrets.token_hex(6)}')
     try:
-        with open(probe, 'w') as fh:
-            fh.write('probe')
-        os.remove(probe)
+        with open(probe, 'x') as fh:
+            try:
+                fh.write('probe')
+            finally:
+                os.remove(probe)
     except Exception as e:
         return str(e)
     return ''

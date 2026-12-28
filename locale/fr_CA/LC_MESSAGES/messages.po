@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-22 23:39-0500\n"
+"POT-Creation-Date: 2026-12-27 12:49-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French (Canada) <https://hosted.weblate.org/projects/traefik-"
@@ -225,6 +225,14 @@ msgid "%(name)s cannot use itself as a backend"
 msgstr "%(name)s ne peut pas se servir de lui-même comme backend"
 
 #, python-format
+msgid ""
+"%(name)s exists as an HTTP and as a TCP middleware. Send mwProtocol to pick "
+"one"
+msgstr ""
+"%(name)s existe à la fois comme middleware HTTP et comme middleware TCP. "
+"Envoyez mwProtocol pour en choisir un"
+
+#, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
 msgstr "%(name)s est défini dans %(file)s, qui est en lecture seule."
 
@@ -233,6 +241,22 @@ msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr ""
 "%(name)s est toujours utilisé par %(users)s. Supprimez d’abord ces "
 "middlewares"
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s is not part of a route and would be lost, so "
+"nothing was saved. Remove it here, or add it to the file itself."
+msgstr ""
+"%(name)s à la ligne %(line)s ne fait pas partie d’une route et serait perdu, "
+"donc rien n’a été enregistré. Retirez-le d’ici, ou ajoutez-le dans le "
+"fichier lui-même."
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s must be a map of entries, so nothing was saved."
+msgstr ""
+"%(name)s à la ligne %(line)s doit être un mapping d’entrées, donc rien n’a "
+"été enregistré."
 
 #, python-format
 msgid "%(names)s and %(num)d more"
@@ -822,7 +846,15 @@ msgstr ""
 
 #, python-format
 msgid "A route named %(name)s already exists"
+msgstr "Une route nommée %(name)s existe déjà"
+
+#, python-format
+msgid ""
+"A route named %(name)s already exists in %(file)s, so nothing was saved. "
+"Choose another name."
 msgstr ""
+"Une route nommée %(name)s existe déjà dans %(file)s, donc rien n’a été "
+"enregistré. Choisissez un autre nom."
 
 #, python-format
 msgid ""
@@ -6914,6 +6946,10 @@ msgid "Middleware %(name)s deleted"
 msgstr "Middleware %(name)s supprimé"
 
 #, python-format
+msgid "Middleware %(name)s not found"
+msgstr "Middleware %(name)s introuvable"
+
+#, python-format
 msgid "Middleware %(name)s updated"
 msgstr "Middleware %(name)s mis à jour"
 
@@ -7832,6 +7868,13 @@ msgstr "Non modifié"
 #. Used in the browser
 msgid "Not allowed. Your session may have expired."
 msgstr "Non autorisé. Il se peut que votre session ait expiré."
+
+msgid ""
+"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to "
+"CrowdSec"
+msgstr ""
+"Ce n’est ni une adresse IP ni une plage telle que 203.0.113.0/24. Rien n’a "
+"été envoyé à CrowdSec"
 
 msgid "Not authenticated"
 msgstr "Non authentifié"
@@ -9065,6 +9108,9 @@ msgid ""
 "Provider reachable. Using https://login.microsoftonline.com/%(tenant)s/v2.0 "
 "as the Provider URL is recommended."
 msgstr ""
+
+msgid "Provider settings must be a YAML mapping"
+msgstr "Les paramètres du fournisseur doivent être un mapping YAML"
 
 msgid "Provider tabs"
 msgstr "Onglets des fournisseurs"
@@ -12495,6 +12541,10 @@ msgstr ""
 "Le flux ci-dessous répertorie les décisions actives plutôt que les alertes "
 "qui les ont provoquées"
 
+#, python-format
+msgid "The file %(file)s cannot be used, so nothing was saved"
+msgstr "Le fichier %(file)s ne peut pas être utilisé, donc rien n’a été enregistré"
+
 msgid "The file is not a map of sections, so nothing in it is shown"
 msgstr ""
 
@@ -13329,6 +13379,14 @@ msgstr ""
 "La règle d’origine de cette route ne correspond pas au formulaire simple. Un "
 "enregistrement en mode Simple la remplace par une règle générée à partir de "
 "ces champs. Revenez à la règle avancée pour la conserver telle quelle."
+
+#, python-format
+msgid ""
+"This saves the static config of the Host only. Save the file of an agent "
+"through %(path)s"
+msgstr ""
+"Ceci enregistre uniquement la configuration statique de l’hôte. Enregistrez "
+"le fichier d’un agent via %(path)s"
 
 #. Used in the browser
 msgid ""

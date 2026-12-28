@@ -166,11 +166,11 @@ def backup(path, raw=None, key=None):
             _wait_for_next_second()
             continue
         try:
+            os.fchmod(fd, SAFE_MODE)
             _write_all(fd, raw)
             os.fsync(fd)
         finally:
             os.close(fd)
-        os.chmod(dest, SAFE_MODE)
         return dest
     raise AcmeStoreError(i18n.Message(
         f'Could not create a unique backup of {base}, nothing was changed',
@@ -194,6 +194,11 @@ def write_bytes_in_place(path, body, restore=None):
             _write_all(fd, padded)
             os.fsync(fd)
             os.ftruncate(fd, len(body))
+            mode = stat.S_IMODE(before.st_mode) if before else SAFE_MODE
+            if mode & 0o077:
+                logger.warning(f"{os.path.basename(path)} had mode {mode:o}, tightening it to 600 so Traefik still reads it")
+                mode = SAFE_MODE
+            os.fchmod(fd, mode)
             os.fsync(fd)
         finally:
             os.close(fd)
@@ -201,11 +206,6 @@ def write_bytes_in_place(path, body, restore=None):
         if restore is not None:
             _put_back(path, restore)
         raise
-    mode = stat.S_IMODE(before.st_mode) if before else SAFE_MODE
-    if mode & 0o077:
-        logger.warning(f"{os.path.basename(path)} had mode {mode:o}, tightening it to 600 so Traefik still reads it")
-        mode = SAFE_MODE
-    os.chmod(path, mode)
     _verify(path, body, restore)
     return len(body)
 

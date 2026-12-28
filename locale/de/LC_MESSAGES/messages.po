@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-22 23:39-0500\n"
+"POT-Creation-Date: 2026-12-27 12:49-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/traefik-manager/"
@@ -225,6 +225,14 @@ msgid "%(name)s cannot use itself as a backend"
 msgstr "%(name)s kann sich nicht selbst als Backend verwenden"
 
 #, python-format
+msgid ""
+"%(name)s exists as an HTTP and as a TCP middleware. Send mwProtocol to pick "
+"one"
+msgstr ""
+"%(name)s existiert als HTTP- und als TCP-Middleware. Sende mwProtocol, um "
+"eine davon auszuwählen"
+
+#, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
 msgstr ""
 "%(name)s ist in %(file)s definiert, und diese Datei ist hier "
@@ -234,6 +242,22 @@ msgstr ""
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr ""
 "%(name)s wird noch von %(users)s verwendet. Lösche zuerst diese Middlewares"
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s is not part of a route and would be lost, so "
+"nothing was saved. Remove it here, or add it to the file itself."
+msgstr ""
+"%(name)s in Zeile %(line)s gehört nicht zu einer Route und ginge verloren, "
+"daher wurde nichts gespeichert. Entferne es hier oder füge es in der Datei "
+"selbst hinzu."
+
+#, python-format
+msgid ""
+"%(name)s on line %(line)s must be a map of entries, so nothing was saved."
+msgstr ""
+"%(name)s in Zeile %(line)s muss ein Mapping aus Einträgen sein, daher wurde "
+"nichts gespeichert."
 
 #, python-format
 msgid "%(names)s and %(num)d more"
@@ -824,7 +848,15 @@ msgstr ""
 
 #, python-format
 msgid "A route named %(name)s already exists"
+msgstr "Eine Route namens %(name)s existiert bereits"
+
+#, python-format
+msgid ""
+"A route named %(name)s already exists in %(file)s, so nothing was saved. "
+"Choose another name."
 msgstr ""
+"Eine Route namens %(name)s existiert bereits in %(file)s, daher wurde nichts "
+"gespeichert. Wähle einen anderen Namen."
 
 #, python-format
 msgid ""
@@ -6851,6 +6883,10 @@ msgid "Middleware %(name)s deleted"
 msgstr "Middleware %(name)s gelöscht"
 
 #, python-format
+msgid "Middleware %(name)s not found"
+msgstr "Middleware %(name)s nicht gefunden"
+
+#, python-format
 msgid "Middleware %(name)s updated"
 msgstr "Middleware %(name)s aktualisiert"
 
@@ -7751,6 +7787,13 @@ msgstr "Nicht geändert"
 #. Used in the browser
 msgid "Not allowed. Your session may have expired."
 msgstr "Nicht erlaubt. Deine Sitzung ist möglicherweise abgelaufen."
+
+msgid ""
+"Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to "
+"CrowdSec"
+msgstr ""
+"Keine IP-Adresse und kein Bereich wie 203.0.113.0/24. Es wurde nichts an "
+"CrowdSec gesendet"
 
 msgid "Not authenticated"
 msgstr "Nicht authentifiziert"
@@ -8973,6 +9016,9 @@ msgid ""
 "Provider reachable. Using https://login.microsoftonline.com/%(tenant)s/v2.0 "
 "as the Provider URL is recommended."
 msgstr ""
+
+msgid "Provider settings must be a YAML mapping"
+msgstr "Provider-Einstellungen müssen ein YAML-Mapping sein"
 
 msgid "Provider tabs"
 msgstr "Provider-Tabs"
@@ -12360,6 +12406,12 @@ msgstr ""
 "Der Feed unten listet aktive Decisions statt der Alerts, die sie ausgelöst "
 "haben"
 
+#, python-format
+msgid "The file %(file)s cannot be used, so nothing was saved"
+msgstr ""
+"Die Datei %(file)s kann nicht verwendet werden, daher wurde nichts "
+"gespeichert"
+
 msgid "The file is not a map of sections, so nothing in it is shown"
 msgstr ""
 
@@ -13183,6 +13235,14 @@ msgstr ""
 "Speichern im einfachen Modus ersetzt sie durch eine aus diesen Feldern "
 "erstellte Regel. Wechsle zurück zur erweiterten Regel, um sie unverändert zu "
 "behalten."
+
+#, python-format
+msgid ""
+"This saves the static config of the Host only. Save the file of an agent "
+"through %(path)s"
+msgstr ""
+"Hier wird nur die statische Konfiguration des Hosts gespeichert. Speichere "
+"die Datei eines Agents über %(path)s"
 
 #. Used in the browser
 msgid ""

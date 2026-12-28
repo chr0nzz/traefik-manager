@@ -312,6 +312,8 @@ Enable or disable a route without deleting it. Config is preserved in `manager.y
 { "enable": true, "agent_id": "" }
 ```
 
+`409` when the name is taken: by a live route when switching on, or by another switched-off route when switching off. Nothing is changed then.
+
 ---
 
 ### `GET /api/routes/{route_id}/raw`
@@ -334,7 +336,13 @@ Replace that route's YAML. A backup is taken first, and Go templates in your con
 { "content": "http:\n  routers:\n    my-app:\n      rule: Host(`app.example.com`)" }
 ```
 
-Returns `400` for empty content or invalid YAML, `404` if the route cannot be located.
+| Status | When |
+|---|---|
+| `400` | No content, invalid YAML, or no route in it |
+| `404` | The route cannot be located |
+| `409` | Nothing was saved. `code` is `raw_route_taken` (a route with that name exists, live or switched off), `raw_extra_section` (a part that is not of a route, such as `tls.stores`) or `raw_text_section` (a section that is not a map) |
+
+Only the route itself is replaced. Its old service goes too, unless something else still uses it.
 
 ---
 
@@ -377,14 +385,17 @@ Delete a middleware by name. Accepts `application/x-www-form-urlencoded`.
 | `name` | Middleware name (path) |
 | `configFile` | Config file basename (body, multi-config only) |
 | `agent_id` | Delete on this agent instead of the Host (body) |
-| `force` | Remove the middleware from the routes using it, then delete it (body) |
+| `mwProtocol` | `http` or `tcp`, needed when the searched files have both with this name, else `409` (body) |
+| `force` | Remove the middleware from the routes and chains using it, then delete it (body) |
 
-Refused with `409` while a router still references it. That includes routers from other providers
+`400` when `configFile` is not one of the config files, `404` when the searched files do not define the middleware; nothing is changed then. While another file still defines it, the routes keep it.
+
+Refused with `409` while a router, a chain or a switched-off route still references it. That includes routers from other providers
 (Docker labels, Kubernetes and so on) that Traefik lists in the middleware's `usedBy`. The response
 carries `inUseBy` with the router names (routers from other providers keep their `@provider` suffix)
 and `externalUsers` with only those from other providers. Send `force` to remove it from the routers
-in the config files and delete it; routers from other providers keep the reference and fail until it
-is removed there. When the Traefik API cannot be reached, only the config files are checked.
+and chains in the config files and delete it; switched-off routes and routers from other providers keep
+the reference and fail until it is removed there. When the Traefik API cannot be reached, only the config files are checked.
 
 ---
 
@@ -1493,6 +1504,8 @@ Validate and write an updated static config. A timestamped backup is created bef
 
 Returns `400` with `{ "error": "..." }` for empty content, invalid YAML or no configured path, and `403` if the path resolves outside the allowed directories.
 
+This saves the file of the Host only: with `server` or `agent_id` it returns `400`. The file of an agent is saved through `/api/agents/proxy/{id}/api/static`.
+
 When the saved config has an HTTP/3 entrypoint and a `/udp` entrypoint on the same UDP port and address, which Traefik will not start with, the file is still written and the response lists the clashes: `{ "ok": true, "warnings": ["..."] }`.
 
 ---
@@ -1564,7 +1577,7 @@ Edit one named section of the static config without writing raw YAML. **Nothing 
 | `observability` | `set` | `ping`, `prometheus`, `prom_ep_labels`, `prom_router_labels`, `prom_svc_labels` |
 | `system` | `set` | `check_new_version`, `send_usage`, `global_alias_headers`, `rule_syntax`, `plugin_runtime` (empty or `v2`, Traefik 3.8+, left unchanged when omitted), `st_insecure`, `st_root_cas`, `st_max_idle`, `st_dial`, `st_resp_header`, `st_idle_conn`, and on Traefik 3.7.22+ or 3.8.2+ `strict_http_st` (boolean), `st_min_version`, `st_max_version`, `st_cipher_suites`, `st_curve_preferences` for the default HTTP transport and the same with `tcp_st_` for `tcpServersTransport.tls` (versions as strings, the others as lists of names). Each of these is left unchanged when omitted and removed when empty |
 
-Returns `{ "ok": true, "raw": "...", "parsed": { } }`. `400` for an unknown section, a missing field, an invalid duration, CIDR or number, or an unknown TLS version, cipher suite or curve.
+Returns `{ "ok": true, "raw": "...", "parsed": { } }`. `400` for an unknown section, a missing field, provider settings that are not a YAML mapping, an invalid duration, CIDR or number, or an unknown TLS version, cipher suite or curve.
 
 On `entrypoints`, a save that would leave the saved entrypoint and another one listening on the same UDP port and address, one with HTTP/3 and the other a `/udp` entrypoint, returns `400`, because Traefik does not start with both. Clashes between other entrypoints are left to the raw editor's warning.
 
@@ -1911,7 +1924,7 @@ Install a Traefik plugin by pasting the YAML from its plugin page. `static_yaml`
 { "static_yaml": "experimental:\n  plugins:\n    ...", "middleware_yaml": "...", "middleware_file": "dynamic.yml", "server": "" }
 ```
 
-Returns `{ "ok": true, "plugins": ["name"] }`, plus `middleware_file` when one was written and `warning` when the plugin saved but the middleware did not. `400` for invalid YAML, no plugins block, or a middleware snippet that still contains `{{ }}` placeholders; `404` for an unknown agent or a missing static config.
+Returns `{ "ok": true, "plugins": ["name"] }`, plus `middleware_file` when one was written and `warning` when the plugin saved but the middleware did not. `400` for invalid YAML, no plugins block, or a middleware snippet that is no YAML map or still contains `{{ }}` placeholders, or a `middleware_file` that is not allowed; `409` for a middleware name in use or a middleware file that cannot be read. Nothing is saved then; `404` for an unknown agent or a missing static config.
 
 ---
 
@@ -2060,7 +2073,8 @@ credentials when configured, otherwise the bouncer API key.
 { "value": "203.0.113.10", "type": "ban", "duration": "24h", "reason": "brute force" }
 ```
 
-Returns `{ "ok": true }`. Errors: `400` when `value` is missing or `type` is not one of the three,
+A range is sent with the scope `Range`. Returns `{ "ok": true }`. Errors: `400` when `value` is missing or is not an address
+or range, or `type` is not one of the three,
 `503` when CrowdSec is not configured, `502` when the LAPI call fails (commonly missing write permission).
 
 ### `DELETE /api/crowdsec/decisions/{id}`

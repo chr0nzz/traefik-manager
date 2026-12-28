@@ -127,16 +127,6 @@ def merge_into(section: dict, parent_name: str, block: dict, owned: dict, extra_
             section[name] = child_block
 
 
-def drop_orphan_children(section: dict, route_name: str, keep: set) -> list:
-    prefix = f'{route_name}-backend-'
-    dropped = []
-    for name in [n for n in section if isinstance(n, str) and n.startswith(prefix)]:
-        if name not in keep:
-            del section[name]
-            dropped.append(name)
-    return dropped
-
-
 def ledger_entries(parent_name: str, block: dict, owned: dict,
                    config_file: str = '', agent_id: str = '') -> dict:
     out = {own.ledger_key(parent_name, agent_id): own.ledger_entry(block, config_file)}

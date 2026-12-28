@@ -256,7 +256,7 @@ def _agent_parsed_configs(agent: dict) -> list:
             for f in files if isinstance(f, dict)]
 
 def _agent_write_config(agent: dict, filename: str, config_dict: dict):
-    content = config.dump_config_text(config.strip_empty_sections(config_dict) if config_dict else {})
+    content = config.dump_config_text(config.strip_empty_sections(config_dict) if config_dict else {}, filename)
     _agent_require_writable(agent, filename)
     resp = _agent_request(agent, 'POST', '/api/configs', json={'name': filename, 'content': content})
     resp.raise_for_status()

@@ -179,7 +179,7 @@ def test_plugin_middleware_write_into_unreadable_file_is_refused(client, agent, 
         'server': 'a1', 'middleware_file': 'bad.yml',
         'static_yaml': 'experimental:\n  plugins:\n    demo:\n      moduleName: github.com/x/demo\n      version: v1.0.0\n',
         'middleware_yaml': 'http:\n  middlewares:\n    added:\n      plugin:\n        demo:\n          on: true\n'})
-    assert r.get_json().get('warning'), r.get_json()
+    assert r.status_code == 409 and 'bad.yml' in r.get_json()['error'], r.get_json()
     assert agent.files['bad.yml'] == bad
 
 

@@ -41,7 +41,7 @@ def _write_self_route_locked(domain, service_url, cert_resolver, router_name, en
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
         try:
-            with open(tmp, 'w') as f:
+            with locks.open_new(tmp, 'w') as f:
                 config.yaml.dump(content, f)
             os.replace(tmp, path)
         finally:

@@ -208,13 +208,13 @@ def test_a_failed_target_write_keeps_the_source_file(box, monkeypatch):
             return real(agent, name, cfg)
         monkeypatch.setattr(A, '_agent_write_config', _refuse)
     else:
-        real = A.save_config
+        real = A._cfg.write_config_text
 
-        def _refuse(data, path=None):
+        def _refuse(content, path):
             if str(path).endswith('b.yml'):
                 raise OSError('disk full')
-            return real(data, path)
-        monkeypatch.setattr(A, 'save_config', _refuse)
+            return real(content, path)
+        monkeypatch.setattr(A._cfg, 'write_config_text', _refuse)
     r = _move(box)
     assert r.status_code >= 500 or r.status_code == 302, r.status_code
     assert 'web' in (get('a.yml').get('http') or {}).get('routers', {}), get('a.yml')

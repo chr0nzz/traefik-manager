@@ -234,7 +234,7 @@ def test_agent_plugin_middleware_write_refuses_unreadable_file(client, agent):
     broken = 'http:\n  middlewares: [\n'
     agent.files['dynamic.yml'] = broken
     r = post_json(client, '/api/plugins/install', dict(PLUGIN, server='a1', middleware_file='dynamic.yml'))
-    assert r.get_json().get('warning'), r.get_json()
+    assert r.status_code == 409 and 'dynamic.yml' in r.get_json()['error'], r.get_json()
     assert agent.files['dynamic.yml'] == broken
 
 

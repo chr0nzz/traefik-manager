@@ -465,7 +465,12 @@ async function _errText(res, fallback) {
         } catch (e) {}
         return t('Cannot reach the agent. Check that it is running and reachable.');
     }
-    if (res && res.status === 401) { tabCacheClear(); return t('Session expired. Sign in again.'); }
+    if (res && res.status === 401) {
+        const data = await res.clone().json().catch(() => null);
+        if (data && !data.auth_required && data.error) return String(data.error).slice(0, 300);
+        tabCacheClear();
+        return t('Session expired. Sign in again.');
+    }
     if (res && (res.status === 403 || res.status === 429)) {
         try {
             const data = await res.clone().json();
@@ -797,10 +802,16 @@ function _tmHandleAuthLoss() {
             let url = '';
             try { url = new URL(typeof input === 'string' ? input : input.url, window.location.origin).pathname; }
             catch (e) { url = String(input || ''); }
-            if (_tmAppPath(url).startsWith('/api/') && !_tmAppPath(window.location.pathname).startsWith('/login')) {
+            const path = _tmAppPath(url);
+            if (!path.startsWith('/api/') || _tmAppPath(window.location.pathname).startsWith('/login')) return res;
+            if (!path.startsWith('/api/agents/proxy/')) {
                 _tmHandleAuthLoss();
+                return res;
             }
-            return res;
+            return res.clone().json().catch(() => null).then(body => {
+                if (!body || body.auth_required) _tmHandleAuthLoss();
+                return res;
+            });
         });
     };
 })();

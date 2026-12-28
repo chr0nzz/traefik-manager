@@ -150,12 +150,13 @@ def test_merging_updates_an_existing_child_in_place():
     assert child['passHostHeader'] is False, 'child settings must not be rebuilt away'
 
 
-def test_orphan_children_are_dropped_when_rows_are_removed():
-    section = {'api-backend-1': {}, 'api-backend-2': {}, 'api-backend-3': {},
-               'other-backend-1': {}}
-    dropped = cs.drop_orphan_children(section, 'api', {'api-backend-1'})
-    assert sorted(dropped) == ['api-backend-2', 'api-backend-3']
-    assert 'other-backend-1' in section, 'another route\'s children must not be touched'
+def test_only_children_in_the_ledger_belong_to_a_parent():
+    block, owned, _n = cs.build('api', 'weighted', [_manual('a:80'), _manual('b:80'), _ref('canary')])
+    entries = {**cs.ledger_entries('api-service', block, owned),
+               **cs.ledger_entries('api-service', block, owned, agent_id='x')}
+    assert own.owned_children(entries, ('api-service',)) == ['api-backend-1', 'api-backend-2']
+    assert own.owned_children(entries, ('api-service',), 'x') == ['api-backend-1', 'api-backend-2']
+    assert own.owned_children(entries, ('other-service',)) == []
 
 
 def test_the_ledger_records_the_parent_and_every_owned_child():

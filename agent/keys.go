@@ -189,10 +189,7 @@ func writeFileInPlace(path string, data []byte, mode os.FileMode) error {
 	if err := fh.Truncate(int64(len(data))); err != nil {
 		return err
 	}
-	if err := fh.Sync(); err != nil {
-		return err
-	}
-	return os.Chmod(path, mode)
+	return errors.Join(fh.Sync(), fh.Chmod(mode))
 }
 
 func hashKey(key string) string {

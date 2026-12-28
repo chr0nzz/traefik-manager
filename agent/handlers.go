@@ -383,35 +383,75 @@ func readBackup(path string) ([]byte, error) {
 }
 
 func atomicWrite(path string, data []byte) error {
+	return atomicWriteAs(path, data, 0o644)
+}
+
+func atomicWriteAs(path string, data []byte, mode os.FileMode) error {
+	st, err := os.Stat(path)
+	if err == nil {
+		mode = st.Mode().Perm()
+	}
 	f, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".tmp-*")
 	if err != nil {
 		return err
 	}
+	defer f.Close()
 	tmp := f.Name()
-	_, werr := f.Write(data)
-	if cerr := f.Close(); werr == nil {
-		werr = cerr
-	}
-	if werr == nil {
-		werr = os.Chmod(tmp, 0o644)
-	}
-	if werr != nil {
-		os.Remove(tmp)
-		return werr
-	}
-	if err := os.Rename(tmp, path); err != nil {
-		os.Remove(tmp)
-		if errors.Is(err, syscall.EBUSY) || errors.Is(err, syscall.EXDEV) {
-			return overwrite(path, data)
-		}
+	defer os.Remove(tmp)
+	if _, err := f.Write(data); err != nil {
 		return err
 	}
-	return nil
+	tempWritten(tmp)
+	if err := errors.Join(f.Chmod(mode), f.Sync()); err != nil {
+		return err
+	}
+	if !keepOwner(f, st) && mode&0o004 == 0 {
+		return overwrite(path, data)
+	}
+	if !stillAt(tmp, f) {
+		return fmt.Errorf("%s was replaced during the write", filepath.Base(tmp))
+	}
+	err = os.Rename(tmp, path)
+	if errors.Is(err, syscall.EBUSY) || errors.Is(err, syscall.EXDEV) {
+		return overwrite(path, data)
+	}
+	return err
+}
+
+var tempWritten = func(string) {}
+
+func stillAt(path string, f *os.File) bool {
+	named, err := os.Lstat(path)
+	if err != nil {
+		return false
+	}
+	open, err := f.Stat()
+	return err == nil && os.SameFile(named, open)
+}
+
+var giveTo = (*os.File).Chown
+
+func keepOwner(f *os.File, was os.FileInfo) bool {
+	if was == nil {
+		return true
+	}
+	old, ok := was.Sys().(*syscall.Stat_t)
+	if !ok {
+		return true
+	}
+	return giveTo(f, int(old.Uid), int(old.Gid)) == nil
 }
 
 func overwrite(path string, data []byte) error {
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_TRUNC|syscall.O_NOFOLLOW, 0)
+	f, err := os.OpenFile(path, os.O_WRONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
 	if err != nil {
+		return err
+	}
+	defer f.Close()
+	if st, err := f.Stat(); err != nil || !st.Mode().IsRegular() {
+		return fmt.Errorf("%s is not a regular file", filepath.Base(path))
+	}
+	if err := f.Truncate(0); err != nil {
 		return err
 	}
 	_, err = f.Write(data)
@@ -1140,6 +1180,18 @@ func (a *App) crowdsecAlertsHandler(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(out)
 }
 
+func banTarget(value string) (target, scope string, ok bool) {
+	if !strings.Contains(value, "/") {
+		at, err := netip.ParseAddr(value)
+		return value, "Ip", err == nil && at.Zone() == ""
+	}
+	p, err := netip.ParsePrefix(value)
+	if err == nil && p.IsSingleIP() {
+		return value[:strings.IndexByte(value, '/')], "Ip", true
+	}
+	return value, "Range", err == nil
+}
+
 func (a *App) crowdsecAddDecisionHandler(w http.ResponseWriter, r *http.Request) {
 	if a.cfg.CrowdSecLAPIURL == "" {
 		jsonErrorCode(w, "crowdsec_missing", nil, "CROWDSEC_LAPI_URL not configured", http.StatusNotFound)
@@ -1168,6 +1220,11 @@ func (a *App) crowdsecAddDecisionHandler(w http.ResponseWriter, r *http.Request)
 		jsonErrorCode(w, "invalid_type", nil, "Invalid type", http.StatusBadRequest)
 		return
 	}
+	ip, scope, ok := banTarget(ip)
+	if !ok {
+		jsonErrorCode(w, "ban_value_invalid", nil, "Not an IP address or a range such as 203.0.113.0/24. Nothing was sent to CrowdSec", http.StatusBadRequest)
+		return
+	}
 	duration := strings.TrimSpace(body.Duration)
 	if duration == "" {
 		duration = "24h"
@@ -1181,12 +1238,12 @@ func (a *App) crowdsecAddDecisionHandler(w http.ResponseWriter, r *http.Request)
 		"capacity": 0,
 		"decisions": []map[string]any{{
 			"duration": duration, "origin": "manual", "scenario": reason,
-			"scope": "Ip", "type": dtype, "value": ip, "simulated": false,
+			"scope": scope, "type": dtype, "value": ip, "simulated": false,
 		}},
 		"events": []any{}, "events_count": 1, "labels": nil, "leakspeed": "0",
 		"message": reason, "scenario": reason, "scenario_hash": "", "scenario_version": "",
 		"simulated": false,
-		"source":    map[string]any{"ip": ip, "scope": "Ip", "value": ip},
+		"source":    map[string]any{"ip": ip, "scope": scope, "value": ip},
 		"start_at":  now, "stop_at": now,
 	}}
 	buf, _ := json.Marshal(payload)
@@ -1206,21 +1263,27 @@ func (a *App) crowdsecAddDecisionHandler(w http.ResponseWriter, r *http.Request)
 	jsonOK(w, map[string]any{"ok": true})
 }
 
-func (a *App) crowdsecProxy(w http.ResponseWriter, r *http.Request, method, csPath string) {
+func (a *App) crowdsecUnbanHandler(w http.ResponseWriter, r *http.Request, id string) {
 	if a.cfg.CrowdSecLAPIURL == "" {
 		jsonErrorCode(w, "crowdsec_missing", nil, "CROWDSEC_LAPI_URL not configured", http.StatusNotFound)
 		return
 	}
-	resp, err := a.csRequest(r.Context(), method, csPath, r.Body, true)
+	resp, err := a.csRequest(r.Context(), http.MethodDelete, "/v1/decisions/"+id, r.Body, true)
 	if err != nil {
 		jsonErrorCode(w, "crowdsec_unavailable", map[string]any{"detail": err.Error()}, "crowdsec unavailable: "+err.Error(), http.StatusBadGateway)
 		return
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
+		jsonOK(w, map[string]any{"ok": true})
+		return
+	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(resp.StatusCode)
 	io.Copy(w, resp.Body)
 }
+
+const backupAttempts = 4
 
 func (a *App) backupDir() string {
 	return filepath.Join(a.cfg.BackupDir, "backups")
@@ -1240,12 +1303,8 @@ func safeBaseName(name string) (string, bool) {
 }
 
 func (a *App) createFileBak(targetPath, name string) error {
-	data, err := os.ReadFile(targetPath)
-	if os.IsNotExist(err) {
+	if _, err := os.Stat(targetPath); os.IsNotExist(err) {
 		return nil
-	}
-	if err != nil {
-		return err
 	}
 	base := name
 	if base == "" {
@@ -1254,20 +1313,59 @@ func (a *App) createFileBak(targetPath, name string) error {
 	if _, ok := safeBaseName(base); !ok {
 		return fmt.Errorf("unsafe backup name %q", base)
 	}
+	_, err := a.copyToBackup(targetPath, base)
+	return err
+}
+
+var sourceRead = func() {}
+
+func (a *App) copyToBackup(source, base string) (string, error) {
+	src, err := os.OpenFile(source, os.O_RDONLY|syscall.O_NONBLOCK, 0)
+	if err != nil {
+		return "", err
+	}
+	defer src.Close()
+	st, err := src.Stat()
+	if err != nil {
+		return "", err
+	}
+	if !st.Mode().IsRegular() {
+		return "", fmt.Errorf("%s is not a regular file", base)
+	}
+	data, err := io.ReadAll(src)
+	if err != nil {
+		return "", err
+	}
+	sourceRead()
 	dir := a.backupDir()
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return err
+		return "", err
 	}
-	ts := time.Now().UTC().Format("20060102_150405")
-	dest := filepath.Join(dir, base+"."+ts+".bak")
-	if rel, err := filepath.Rel(dir, dest); err != nil || strings.ContainsRune(rel, filepath.Separator) {
-		return fmt.Errorf("unsafe backup name %q", base)
+	for attempt := 0; attempt < backupAttempts; attempt++ {
+		name := base + "." + time.Now().UTC().Format("20060102_150405") + ".bak"
+		dest := filepath.Join(dir, name)
+		if rel, err := filepath.Rel(dir, dest); err != nil || strings.ContainsRune(rel, filepath.Separator) {
+			return "", fmt.Errorf("unsafe backup name %q", base)
+		}
+		f, err := os.OpenFile(dest, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+		if os.IsExist(err) {
+			time.Sleep(time.Until(time.Now().Truncate(time.Second).Add(time.Second + 10*time.Millisecond)))
+			continue
+		}
+		if err != nil {
+			return "", err
+		}
+		_, err = f.Write(data)
+		tempWritten(dest)
+		err = errors.Join(err, f.Chmod(st.Mode().Perm()), f.Close())
+		if err != nil {
+			os.Remove(dest)
+			return "", err
+		}
+		a.pruneBackups(base)
+		return name, nil
 	}
-	if err := os.WriteFile(dest, data, 0o644); err != nil {
-		return err
-	}
-	a.pruneBackups(base)
-	return nil
+	return "", fmt.Errorf("could not create a unique backup of %s", base)
 }
 
 func (a *App) pruneBackups(base string) {
@@ -1357,21 +1455,13 @@ func (a *App) backupCreateHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) createBackup() ([]string, error) {
-	dir := a.backupDir()
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(a.backupDir(), 0o755); err != nil {
 		return nil, err
 	}
-	ts := time.Now().UTC().Format("20060102_150405")
 	var names []string
 	bakFile := func(src, base string) {
-		data, err := os.ReadFile(src)
-		if err != nil {
-			return
-		}
-		name := base + "." + ts + ".bak"
-		if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err == nil {
+		if name, err := a.copyToBackup(src, base); err == nil {
 			names = append(names, name)
-			a.pruneBackups(base)
 		}
 	}
 	cfgPath := a.cfg.ConfigPath
@@ -1449,7 +1539,11 @@ func (a *App) restoreHandler(w http.ResponseWriter, r *http.Request) {
 		jsonErrorCode(w, "backup_failed_nothing_restored", map[string]any{"detail": err.Error()}, "backup failed, nothing was restored: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
-	if err := atomicWrite(dest, data); err != nil {
+	mode := os.FileMode(0o644)
+	if st, err := os.Stat(bakPath); err == nil {
+		mode = st.Mode().Perm()
+	}
+	if err := atomicWriteAs(dest, data, mode); err != nil {
 		jsonErrorCode(w, "restore_failed", map[string]any{"detail": err.Error()}, "restore failed: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
@@ -1922,10 +2016,7 @@ func (a *App) gitAskpassScript() (string, error) {
 		tmp.Close()
 		return "", err
 	}
-	if err := tmp.Close(); err != nil {
-		return "", err
-	}
-	if err := os.Chmod(tmp.Name(), 0o700); err != nil {
+	if err := errors.Join(tmp.Chmod(0o700), tmp.Close()); err != nil {
 		return "", err
 	}
 	if err := os.Rename(tmp.Name(), path); err != nil {
@@ -2700,9 +2791,9 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 		rname = routeID
 	}
 
-	var newData map[string]any
-	if err := unmarshalConfig([]byte(body.Content), &newData); err != nil {
-		jsonErrorCode(w, "invalid_yaml", map[string]any{"detail": err.Error()}, "invalid YAML: "+err.Error(), http.StatusBadRequest)
+	newData, refused := rawContent(body.Content)
+	if refused != nil {
+		jsonErrorCode(w, refused.code, refused.params, refused.text, refused.status)
 		return
 	}
 
@@ -2756,6 +2847,11 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 	}
 	if config == nil {
 		config = map[string]any{}
+	}
+
+	if refused := a.nameTaken(newData, config, targetPath, rname); refused != nil {
+		jsonErrorCode(w, refused.code, refused.params, refused.text, refused.status)
+		return
 	}
 
 	if name, file := a.renamedSharedDefinition(newData, config, targetPath); name != "" {
@@ -2817,22 +2913,12 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 		delete(sectionMap(newData, change.Dep.Scope, change.Dep.Kind), change.Dep.Name)
 	}
 
-	for _, proto := range []string{"http", "tcp", "udp"} {
-		protoMap, _ := config[proto].(map[string]any)
-		if protoMap == nil {
-			continue
-		}
-		routers, _ := protoMap["routers"].(map[string]any)
-		if router, ok := routers[rname]; ok {
-			routerMap, _ := router.(map[string]any)
-			svcName := rname
-			if sn, ok := routerMap["service"].(string); ok && sn != "" {
-				svcName = sn
-			}
-			delete(routers, rname)
-			if services, ok := protoMap["services"].(map[string]any); ok {
-				delete(services, svcName)
-			}
+	if proto := routeProtocol(config, rname); proto != "" {
+		routers := sectionMap(config, proto, "routers")
+		svcName := fileReference(routeService(routers[rname], rname))
+		delete(routers, rname)
+		if !a.serviceStays(newData, config, targetPath, proto, svcName, rname) {
+			delete(sectionMap(config, proto, "services"), svcName)
 		}
 	}
 
@@ -3986,7 +4072,7 @@ func acmeBackupBytes(path string, raw []byte, a *App) (string, error) {
 			return "", err
 		}
 		_, werr := fh.Write(raw)
-		serr := fh.Sync()
+		serr := errors.Join(fh.Chmod(0o600), fh.Sync())
 		cerr := fh.Close()
 		if werr != nil {
 			return "", werr
@@ -3997,7 +4083,7 @@ func acmeBackupBytes(path string, raw []byte, a *App) (string, error) {
 		if cerr != nil {
 			return "", cerr
 		}
-		return dest, os.Chmod(dest, 0o600)
+		return dest, nil
 	}
 	return "", fmt.Errorf("could not create a unique backup of %s, nothing was changed", base)
 }
@@ -4013,9 +4099,6 @@ func acmeWriteInPlace(path string, data []byte, restore []byte) error {
 				log.Printf("certs: could not put %s back after a failed write: %v", filepath.Base(path), perr)
 			}
 		}
-		return err
-	}
-	if err := os.Chmod(path, 0o600); err != nil {
 		return err
 	}
 	got, err := os.ReadFile(path)
@@ -4042,6 +4125,9 @@ func acmeWriteAll(path string, padded []byte, size int64) error {
 		return err
 	}
 	defer fh.Close()
+	if err := fh.Chmod(0o600); err != nil {
+		return err
+	}
 	if _, err := fh.Write(padded); err != nil {
 		return err
 	}
