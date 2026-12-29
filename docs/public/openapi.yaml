@@ -1480,7 +1480,7 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409":
-          description: Not switched. Off - a disabled route with the same id and another protocol is saved. On - a live route already has the name. Or a config file cannot be edited or read
+          description: Not switched. Off - a disabled route with the same id is saved. On - a live route already has the name. Or a config file cannot be edited or read
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -1602,7 +1602,7 @@ paths:
               type: object
               properties:
                 configFile: { type: string }
-                protocol: { type: string, enum: [http, tcp, udp], description: "Only delete a route of this protocol. Send it when a live and a disabled route share the id" }
+                protocol: { type: string, enum: [http, tcp, udp], description: "The type of the route. Needed when several routes have this ID" }
                 enabled: { type: boolean, description: "`true` deletes only the live route, `false` only the saved copy of a disabled route" }
                 agent_id: { type: string, description: "Agent id. Omit for the Host." }
       responses:
@@ -1617,6 +1617,7 @@ paths:
               schema: { type: object, properties: {message: {type: string}, ok: {type: boolean}} }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: "Several routes have this ID and the type was not sent (`code` route_type_needed). Nothing is deleted", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
   /save-middleware:
     post:
       tags: [Routes & Middlewares]

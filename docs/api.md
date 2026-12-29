@@ -321,9 +321,11 @@ An HTTP, a TCP and a UDP route can have the same ID. These fields name the one t
 | Answer | When |
 |---|---|
 | `404` | The type is sent and no route with this ID has it |
-| `409`, `code` `route_type_needed` | The type is not sent and several routes have this ID. Three calls still work then: an edit whose `protocol` is the type of one of them, a raw read, which shows the first, and a raw save that keeps that first route under its name. The order is `http`, `tcp`, `udp`. A delete takes the first. A raw save through an agent that does not know the field yet always needs it |
+| `409`, `code` `route_type_needed` | The type is not sent and several routes have this ID, live or disabled. A delete and switching off always need it then. Three calls still work: an edit whose `protocol` is the type of one of them, a raw read, which shows the first, and a raw save that keeps that first route under its name. The order is `http`, `tcp`, `udp`. A raw save through an agent that does not know the field yet always needs it |
 | `409`, `code` `route_type_unsupported` | The raw YAML of an agent that does not know the field yet and has another route first. Update the agent |
 | `409` `A service named 'x' already exists` | `POST /save` moves the route to a file, or an older app changes its type, and another route there already uses a service with that name |
+
+`POST /save` also answers `409` when the route would move into a file that already has another route with that name and type, live or disabled.
 
 With `originalProtocol`, another `protocol` changes the type: the old route goes and the new one appears. `409` when a route of the new type already has the name.
 
@@ -337,7 +339,7 @@ Delete a route by ID. Accepts `application/x-www-form-urlencoded`. Removes the r
 |---|---|
 | `route_id` | Route ID (path) |
 | `configFile` | Config file basename (body, multi-config only) |
-| `protocol` | `http`, `tcp` or `udp`: only delete a route of this protocol (body) |
+| `protocol` | `http`, `tcp` or `udp`: only delete a route of this protocol (body). Needed when several routes have this ID, else the delete answers `409` and nothing is deleted |
 | `enabled` | `true` deletes only the live route, `false` only the saved copy of a disabled route (body). `404` when that one does not exist |
 | `agent_id` | Delete on this agent instead of the Host (body). An unknown id is a `404`, nothing is deleted |
 
@@ -351,7 +353,7 @@ Enable or disable a route without deleting it. Config is preserved in `manager.j
 { "enable": true, "agent_id": "", "protocol": "http" }
 ```
 
-`409` when a disabled route with the same id and another protocol is saved: switching this one off would replace its settings. `message` names both. Delete or rename the disabled one first.
+`409` when a disabled route with the same id is saved: switching this one off would replace its settings. `message` names both. Delete or rename the disabled one first.
 
 `409` when switching a route on and a live route of the same protocol already has its name, in any config file of that server. `message` names the file. Nothing is changed. The same while a config file cannot be read (`code` `raw_name_unchecked`), because the name may be in it.
 
