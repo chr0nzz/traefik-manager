@@ -333,6 +333,7 @@ An HTTP, a TCP and a UDP route can have the same ID. These fields name the one t
 | ID without a file | Delete and edit: `configFile` when it is sent. Else the one file that has the route |
 | Several files have it | `409`, `code` `route_file_needed`. Send `configFile`, or the file in the ID |
 | The file is not there | `404` (`409` `raw_file_unlisted` for a raw save on the Host) |
+| A file of `CONFIG_PATHS` that is not on disk yet | The same. A raw save without `protocol` creates it |
 | The file cannot be read | `409` |
 | The Host has one config file, not a folder, and it got a new name | The old name still works. The same for an agent from 1.17.1 on. An older agent does not say that it has only one file: `404` |
 | Two config files with one name in different folders | The one that has the route. Both have it: `409`. A delete and an edit take the full path as `configFile` |
