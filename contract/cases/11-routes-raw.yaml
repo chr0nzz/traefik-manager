@@ -252,12 +252,12 @@ cases:
               loadBalancer:
                 servers:
                   - url: http://10.0.0.40
-    status: 200
     files: [config/dynamic.yml, config/b.yml]
+    differs: {status: 409, why: "a file that is not there never means another file"}
   - name: raw-traversal-get
     method: GET
     path: /api/routes/..%2F..%2F..%2Fetc%2Fhosts::other/raw
-    status: 200
+    differs: {status: 404, why: "a file that is not there never means another file"}
   - name: raw-agent-scope-left-to-v1
     method: POST
     path: /api/routes/web2/raw

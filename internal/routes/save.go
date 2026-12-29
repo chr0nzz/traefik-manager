@@ -134,6 +134,7 @@ type saveRun struct {
 	unlisted   bool
 	originPath string
 	gone       bool
+	reuse      bool
 	service    string
 	ownKey     string
 	kept       []keptPart
@@ -600,7 +601,10 @@ func (s *saveRun) routeNameTaken(name, protocol, skip string) bool {
 	er := s.er
 	var configs []any
 	if s.agentID != "" {
-		all := s.agentAll()
+		all := s.last
+		if all == nil || !s.reuse {
+			all = s.agentAll()
+		}
 		s.unseen = all.unseen
 		for _, k := range all.names {
 			configs = append(configs, all.files[k].data)
@@ -767,6 +771,7 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 	if inTheWay {
 		return er.refused(409, er.msg("A route named %(name)s already exists", p("name", routerName)))
 	}
+	s.reuse = s.gone && !renaming && !s.changing
 	if (renaming || s.changing || s.gone) && s.routeNameTaken(routerName, a.protocol, skip) {
 		return s.fail(409, er.msg("A route named %(name)s already exists", p("name", routerName)))
 	}

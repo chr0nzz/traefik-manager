@@ -14,7 +14,7 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-const freeText = `{"content":"http:\n  routers:\n    web:\n      rule: Host(` + "`raw.example.com`" + `)\n      service: web-http\n"%s}`
+const freeText = `{"content":"http:\n  routers:\n    web:\n      rule: Host(` + "`raw.example.com`" + `)\n      service: web-http\n  services:\n    web-http:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.1:80\n"%s}`
 
 type world struct {
 	name   string
@@ -319,7 +319,7 @@ func TestEveryActionPicksOneLiveRoute(t *testing.T) {
 		"file there":                  each("200", map[string]string{"on": "200="}),
 		"file gone":                   gone,
 		"file gone folder of one":     gone,
-		"file listed but not there":   gone,
+		"file listed but not there":   each("404", map[string]string{"raw save": "404 409", "delete elsewhere": "404"}),
 		"file unreadable":             each("409", map[string]string{"delete elsewhere": "404"}),
 		"one file renamed":            each("200", map[string]string{"move": "-", "on": "200="}),
 		"one file agent does not say": each("404", map[string]string{"move": "-"}),
@@ -343,7 +343,7 @@ func TestEveryActionPicksOneStoredRoute(t *testing.T) {
 		"file gone": with("200", map[string]string{"raw save": "409", "delete elsewhere": "404",
 			"edit": "409 409 200 200", "rename": "409 409 200 200", "type": "409 409 200 200"}),
 		"file gone folder of one":   with("200", map[string]string{"raw save": "409", "delete elsewhere": "404", "move": "-"}),
-		"file listed but not there": with("200", map[string]string{"raw save": "409", "delete elsewhere": "404"}),
+		"file listed but not there": with("200", map[string]string{"raw save": "404 409", "delete elsewhere": "404"}),
 		"file unreadable":           with("409", map[string]string{"raw read": "409", "raw save": "409", "off": "200= 409 409 409", "delete elsewhere": "404"}),
 		"one file renamed":          with("200", map[string]string{"move": "-"}),
 		"two folders":               with("200", map[string]string{"raw save": "404"}),
@@ -394,6 +394,18 @@ func TestAFullPathChoosesBetweenTwoFolders(t *testing.T) {
 			if w := run(); w.Code != 200 || p.text("a/dynamic.yml") != was || p.text("b/dynamic.yml") == was {
 				t.Errorf("%s: %d %s\n%s", name, w.Code, w.Body, p.text("b/dynamic.yml"))
 			}
+		}
+	})
+}
+
+func TestARawSaveCreatesAListedFile(t *testing.T) {
+	onOne(t, "host", func(p *samePlace) {
+		p.paths("dynamic.yml", "new.yml")
+		p.write("dynamic.yml", sameNames(true, "udp"))
+		was := p.text("dynamic.yml")
+		p.code(rawCall(p, "POST", world{id: "new.yml::web"}, false), 200)
+		if p.text("dynamic.yml") != was || len(p.names("new.yml", "http", "routers")) != 1 {
+			t.Errorf("%s\n%s", p.text("dynamic.yml"), p.text("new.yml"))
 		}
 	})
 }

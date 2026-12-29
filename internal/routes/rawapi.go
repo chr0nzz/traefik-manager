@@ -120,7 +120,7 @@ func (r *rawRun) listed(cf string) []string {
 		}
 	}
 	if !r.env.found.asked {
-		r.env.found.files, r.env.found.asked = r.filesThere(cf), true
+		r.env.found.files, r.env.found.asked = r.filesNamed(cf), true
 	}
 	if len(r.env.found.files) == 0 {
 		panic(refusal{status: 409, code: "raw_file_unlisted", params: map[string]any{"file": pyBasename(s)}})
