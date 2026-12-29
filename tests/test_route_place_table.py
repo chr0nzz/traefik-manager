@@ -241,3 +241,12 @@ def test_a_route_of_two_folders_goes_back_to_its_file(client, app_module, monkey
     assert side.toggle(True, True).status_code == 200 and list(web()) == ['web']
     assert side.toggle(True, False).status_code == 200 and side.save(True).status_code == 200 and not web()
     assert side.toggle(True, True).status_code == 200 and web()['web']['entryPoints'] == ['new']
+
+
+@pytest.mark.parametrize('act', ['delete', 'edit', 'rename'])
+def test_a_full_path_chooses_between_two_folders(client, app_module, monkeypatch, act):
+    side = Side(client, app_module, monkeypatch, World('two folders', 'dynamic.yml::web', '', {**TWO, 'a/dynamic.yml': WEB}), False)
+    full, was = str(side.paths['b/dynamic.yml']), side.text('a/dynamic.yml')
+    reply = side.drop(False, configFile=full) if act == 'delete' else side.save(False, target=full, name='fresh' if act == 'rename' else 'web')
+    assert reply.status_code == 200, reply.get_json()
+    assert side.text('a/dynamic.yml') == was != side.text('b/dynamic.yml')

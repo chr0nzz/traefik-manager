@@ -8438,6 +8438,8 @@ def save_entry():
             if _o_own and not _o_paths and not _saved_type(_old_dkey):
                 _o_reply = _o_reply or (_route_missing(_o_name), 404)
             _o_live = next((f for f in (_holding(_o_paths, _o_name, t, _o_cfgs) for t in ([(_o_sent,)] if _o_sent else [(protocol,), ROUTE_TYPES])) if f), [])
+            if len(_o_live) > 1 and len(_targets) == 1 and _targets[0] in _o_live:
+                _o_live = _targets
             _o_kept = (load_settings().get('disabled_routes') or {}).get(_old_dkey)
             if _o_kept is not None and not agent and not _o_live and len(_o_paths) > 1:
                 _o_kept = _stored_in(_stored_files(_old_dkey, _o_kept)[-1])
