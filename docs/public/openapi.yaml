@@ -1365,6 +1365,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/OkResponse" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: "The name is taken, several routes have this ID (`code` route_type_needed or route_file_needed), or the file cannot be read. Nothing is changed", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "403": { $ref: "#/components/responses/Forbidden" }
 
   /save:
@@ -1461,7 +1463,7 @@ paths:
           content:
             application/json:
               schema: { type: object, properties: {message: {type: string}, ok: {type: boolean}} }
-        "409": { description: Another route of the same protocol already uses that name; on a move another route uses a service with that name, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "409": { description: Another route of the same protocol already uses that name; several routes have this ID and the type or the file is needed; on a move another route uses a service with that name, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "404": { $ref: "#/components/responses/NotFound" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -1494,7 +1496,7 @@ paths:
               schema: { type: object, properties: {message: {type: string}, ok: {type: boolean}} }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
-        "409": { description: "Several routes have this ID and the type was not sent (`code` route_type_needed). Nothing is deleted", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "409": { description: "Several routes have this ID: the type (`code` route_type_needed) or the file (`code` route_file_needed) is needed, or the file cannot be read. Nothing is deleted", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
   /save-middleware:
     post:
       tags: [Routes & Middlewares]
@@ -4494,6 +4496,7 @@ paths:
         - { name: protocol, in: query, schema: { type: string, enum: [http, tcp, udp] }, description: "The type of the route. Without it, the first of http, tcp, udp with this ID" }
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
+        "409": { description: "Several files have a route with this name (`code` route_file_needed), or the file cannot be read", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "404": { description: No config file contains that router, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "200":
           description: Route YAML
