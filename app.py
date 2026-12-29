@@ -7029,7 +7029,7 @@ def _stored_in(file: str) -> list:
 
 
 def _only_agent_file(configs, name: str) -> str:
-    one = name and len(configs) == 1 and getattr(configs, 'single', None) is not False
+    one = name and len(configs) == 1 and getattr(configs, 'single', None) is True
     return next(iter(configs)) if one else name
 
 
