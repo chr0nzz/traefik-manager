@@ -321,7 +321,7 @@ An HTTP, a TCP and a UDP route can have the same ID. These fields name the one t
 | The file is not there | `404` |
 | The file cannot be read | `409` |
 | The Host or an agent has only one config file, not a folder, and it got a new name | The old name still works |
-| Two config files with one name in different folders | The one that has the route. Both have it: `409`. The full path as `configFile` or in the ID chooses |
+| Two config files with one name in different folders | The one that has the route. Both have it: `409`. A delete and an edit take the full path as `configFile` |
 | `configFile` of an edit that cannot be used | `409` |
 
 Switching a disabled route on when its own file is gone: a folder gets the file back with this route. With `CONFIG_PATHS` the route goes into the first config file. `409` when a live route has its name and type.
