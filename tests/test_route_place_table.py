@@ -292,6 +292,20 @@ def test_an_edit_names_the_file_that_cannot_be_read(client, app_module, monkeypa
     assert side.state() == was
 
 
+@pytest.mark.parametrize('kept, code', [('dynamic.yml', 200), ('old.yml', 409)])
+def test_switching_on_never_writes_over_the_only_file_of_an_older_agent(client, app_module, monkeypatch, kept, code):
+    side = Side(client, app_module, monkeypatch, World('older', f'{kept}::off', '', {'main.yml': WEB}, single=None), True)
+    settings_mod.update_settings(disabled_routes={side.prefix + f'{kept}::off': {**stored(), 'configFile': kept}})
+    reply = side.toggle(True, True)
+    assert reply.status_code == code, reply.get_json()
+    assert set(side.files) == {'main.yml'} and 'web' in YAML(typ='safe').load(side.text('main.yml'))['http']['routers']
+    side.file = 'main.yml'
+    if code == 409:
+        assert side.toggle(True, True).status_code == 200
+    assert set(side.files) == {'main.yml'}
+    assert sorted(YAML(typ='safe').load(side.text('main.yml'))['http']['routers']) == ['off', 'web']
+
+
 def test_a_route_of_two_folders_goes_back_to_its_file(client, app_module, monkeypatch):
     side = Side(client, app_module, monkeypatch, World('two folders', 'dynamic.yml::web', 'dynamic.yml', TWO), False)
     empty = side.text('a/dynamic.yml')

@@ -7515,7 +7515,10 @@ def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool,
         svc      = saved.get('service', {})
         cf       = saved.get('configFile', 'dynamic.yml')
         all_cfgs = _agent_load_configs(agent)
-        cf       = chosen if _shown_as(chosen, all_cfgs)(cf) else _agent_target_name(all_cfgs, cf)
+        only     = next(iter(all_cfgs), '') if getattr(all_cfgs, 'single', False) is None and len(all_cfgs) == 1 else ''
+        if only and cf not in ('', 'dynamic.yml', only) and chosen != only:
+            raise _agen.AgentSingleFile(only)
+        cf       = only or (chosen if _shown_as(chosen, all_cfgs)(cf) else _agent_target_name(all_cfgs, cf))
         config   = _agent_config_for_write(all_cfgs, cf)
         config.setdefault(proto, {}).setdefault('routers', {})[rname] = router
         _put_service_back(config, proto, svc_name, svc)
