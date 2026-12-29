@@ -8627,6 +8627,10 @@ def save_entry():
         if agent:
             _agent_cfgs  = _agent_load_configs(agent)
             cfg_filename = _agent_target_name(_agent_cfgs, config_file_raw)
+            if getattr(_agent_cfgs, 'single', False) is None and len(_agent_cfgs) == 1 and cfg_filename not in _agent_cfgs:
+                if cfg_filename != 'dynamic.yml':
+                    raise _agen.AgentSingleFile(next(iter(_agent_cfgs)))
+                cfg_filename = next(iter(_agent_cfgs))
             config = _agent_config_for_write(_agent_cfgs, cfg_filename)
         else:
             config = load_config(target_path)

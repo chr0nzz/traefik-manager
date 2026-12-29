@@ -306,6 +306,29 @@ def test_switching_on_never_writes_over_the_only_file_of_an_older_agent(client, 
     assert sorted(YAML(typ='safe').load(side.text('main.yml'))['http']['routers']) == ['off', 'web']
 
 
+@pytest.mark.parametrize('target, code', [('new.yml', 409), ('dynamic.yml', 200), ('', 200), ('main.yml', 200)])
+@pytest.mark.parametrize('act', ['create', 'edit', 'rename', 'type', 'stored'])
+def test_a_save_never_writes_over_the_only_file_of_an_older_agent(client, app_module, monkeypatch, act, target, code):
+    keep  = {'routers': {'keep': {'rule': 'Host(`keep.example.com`)', 'service': 'keep'}}, 'services': {'keep': {'loadBalancer': {'servers': [{'url': 'http://keep'}]}}}}
+    files = {'main.yml': {'http': {part: {**WEB['http'][part], **keep[part]} for part in keep}}}
+    side  = Side(client, app_module, monkeypatch, World('older', 'web', target, files, single=None), True)
+    if act == 'stored':
+        side.world.rid = 'main.yml::off'
+        settings_mod.update_settings(disabled_routes={side.prefix + 'main.yml::off': {**stored(), 'configFile': 'main.yml'}})
+    was   = side.state()
+    form  = {'proto': 'tcp'} if act == 'type' else {'name': 'fresh'} if act in ('create', 'rename') else {'name': 'off'} if act == 'stored' else {}
+    side.world.rid = '' if act == 'create' else side.world.rid
+    reply = side.save(act != 'create', **form)
+    assert reply.status_code == code, reply.get_json()
+    if code == 409:
+        assert side.state() == was and 'main.yml' in reply.get_json()['message']
+    assert set(side.files) == {'main.yml'}
+    data  = YAML(typ='safe').load(side.text('main.yml'))
+    names = {(proto, name) for proto, block in data.items() for name in block.get('routers') or {}}
+    moved = {'create': {('http', 'web'), ('http', 'fresh')}, 'rename': {('http', 'fresh')}, 'type': {('tcp', 'web')}}.get(act, {('http', 'web')})
+    assert names == {('http', 'keep')} | (moved if code == 200 else {('http', 'web')})
+
+
 def test_a_route_of_two_folders_goes_back_to_its_file(client, app_module, monkeypatch):
     side = Side(client, app_module, monkeypatch, World('two folders', 'dynamic.yml::web', 'dynamic.yml', TWO), False)
     empty = side.text('a/dynamic.yml')
