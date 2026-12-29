@@ -103,9 +103,10 @@ def test_an_edit_still_moves_a_route_to_another_file(client):
 
 def test_switching_off_keeps_a_switched_off_route_with_that_name(client):
     write_config(BOTH)
-    assert _off(client).status_code == 200
+    off = {'enable': False}
+    assert post_json(client, '/api/routes/db/toggle', {**off, 'protocol': 'http'}).status_code == 200
     before = _disabled()
-    r = _off(client)
+    r = post_json(client, '/api/routes/db/toggle', {**off, 'protocol': 'tcp'})
     assert r.status_code == 409 and 'db' in r.get_json()['error'] and r.get_json()['message']
     assert _disabled() == before and before['db']['protocol'] == 'http'
     assert list(read_config()['tcp']['routers']) == ['db']
@@ -126,9 +127,9 @@ def test_switching_off_on_an_agent_keeps_a_switched_off_route_with_that_name(cli
     monkeypatch.setattr(app_module, '_agent_write_config', lambda a, n, c: files.__setitem__(n, c))
     monkeypatch.setattr(app_module, '_git_push_agent_if_enabled', lambda *a: None)
     body = {'enable': False, 'agent_id': 'edge'}
-    assert post_json(client, '/api/routes/dynamic.yml::db/toggle', body).status_code == 200
+    assert post_json(client, '/api/routes/dynamic.yml::db/toggle', {**body, 'protocol': 'http'}).status_code == 200
     before = _disabled()
-    assert post_json(client, '/api/routes/dynamic.yml::db/toggle', body).status_code == 409
+    assert post_json(client, '/api/routes/dynamic.yml::db/toggle', {**body, 'protocol': 'tcp'}).status_code == 409
     assert _disabled() == before and 'db' in files['dynamic.yml']['tcp']['routers']
 
 
