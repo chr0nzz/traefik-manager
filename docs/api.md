@@ -327,11 +327,18 @@ An HTTP, a TCP and a UDP route can have the same ID. These fields name the one t
 
 `POST /save` also answers `409` when the route would move into a file that already has another route with that name and type, live or disabled.
 
-| File in `originalId` | `POST /save` |
+| Which file | Rule for every route call, on the Host and on agents |
 |---|---|
-| Not there, and the server has one config file | The route is looked up in that file, for a file that got a new name |
-| Not there, and the server has several | `404` with `originalProtocol`. Without it `409` when `configFile` already has a route with that name and type |
-| The agent cannot read it | `409` |
+| ID with a file (`other.yml::web`) | Only that file, never another one |
+| ID without a file | Delete and edit: `configFile` when it is sent. Else the one file that has the route |
+| Several files have it | `409`, `code` `route_file_needed`. Send `configFile`, or the file in the ID |
+| The file is not there | `404` (`409` `raw_file_unlisted` for a raw save on the Host) |
+| The file cannot be read | `409` |
+| The Host or an agent has only one config file, not a folder, and it got a new name | The old name still works |
+| Two config files with one name in different folders | The one that has the route. Both have it: `409`. A delete and an edit take the full path as `configFile` |
+| `configFile` of an edit that cannot be used | `409` |
+
+Switching a disabled route on when its own file is gone: a folder gets the file back with this route. With `CONFIG_PATHS` the route goes into the first config file. `409` when a live route has its name and type.
 
 With `originalProtocol`, another `protocol` changes the type: the old route goes and the new one appears. `409` when a route of the new type already has the name.
 

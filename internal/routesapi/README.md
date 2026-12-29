@@ -232,9 +232,9 @@ Comments, anchors, aliases, tags and templates: see `internal/routes/README.md`.
 | Move into a file that has another route with that name and type, live or disabled | 409, nothing written, no backup | `TestAMoveOntoAnotherRouteIsRefused`, `TestAMoveOntoADisabledRouteIsRefused`, `views-save-differs.txt` (`x-*-cross-hdr`) |
 | Switching off a route when a disabled route of the same type has its id | 409, both stay | `TestSwitchingOffDoesNotReplaceASavedRoute`, `views-toggle-differs.txt` |
 | Edit of a route its file no longer has | Saved as before, nothing is cleaned up by the old name | `TestAnEditOfARouteThatIsGoneCleansNothing` |
-| Edit whose file is not there | One config file: that file counts as the old one under a new name. Several: 404 with the type, 409 without it when the target has that name and type | `TestASaveFromAFileThatIsGoneReplacesNothing`, `TestTheOneFileMayHaveANewName` |
-| Edit from or into a file the agent lists as unreadable | 409 | `TestAFileTheAgentCannotReadIsNotAnOldName` |
-| Delete of a disabled route | Only in the chosen file (`configFile`, else the file in the ID) and on the chosen server. Its exact key always finds it | `TestADeleteStaysInTheChosenFile`, `TestADeleteStaysOnTheChosenServer`, `TestEveryStoredRouteCanBeRemoved` |
+| Which file an ID means | One locator for every route action (`internal/routes/place.go`). Never another file | `placetable_test.go` here, in `internal/agentrole` and in `internal/agentsapi` |
+| Disabled route in a delete | Only in the chosen file and on the chosen server | `TestADeleteStaysInTheChosenFile`, `TestADeleteStaysOnTheChosenServer`, `TestEveryStoredRouteCanBeRemoved` |
+| Two config files with one name in different folders | A route switched off there keeps the full path as `configFile` | `TestARouteOfTwoFoldersGoesBackToItsFile` |
 | Disabled route with an unknown type | Counts as another type in a delete without a type. `enabled=false` deletes it | `TestAStoredRouteWithAnUnknownTypeCounts` |
 | Transport or headers middleware that a service or route in any file still uses | Stays | `samenamekeeps_test.go` |
 | Backend edit of a disabled route on an agent, or beside a disabled route with the same name | Saved. v1 answers 200 and keeps the old backend | `TestABackendEditIsSaved`, `views-agentedit-differs.txt` ("the edit of a disabled route is saved") |
