@@ -11,7 +11,7 @@ from test_same_name_routes import twins
 import core.env as env_mod
 import core.settings as settings_mod
 
-RAW = 'http:\n  routers:\n    web:\n      rule: Host(`raw.example.com`)\n      service: web-http\n'
+RAW = 'http:\n  routers:\n    web:\n      rule: Host(`raw.example.com`)\n      service: web-http\n  services:\n    web-http:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.1:80\n'
 WEB, OFF, IDLE = twins(['http'], True), twins(['udp'], True), {}
 SAME, NO = '200=', '-'
 ROOT = DYNAMIC_PATH.parent
@@ -70,7 +70,7 @@ WANT = {
     'file there': rows('200', on=SAME),
     'file gone': GONE,
     'file gone folder of one': GONE,
-    'file listed but not there': GONE,
+    'file listed but not there': {**GONE, 'raw save': '404 409'},
     'file unreadable': rows('409', delete_elsewhere='404'),
     'one file renamed': rows('200', move=NO, on=SAME),
     'one file agent does not say': rows('404', move=NO),
@@ -85,7 +85,7 @@ WANT_STORED = {
     'file there': off('200'),
     'file gone': off('200', raw_save='404', delete_elsewhere='404', edit='409 409 200 200', rename='409 409 200 200', type='409 409 200 200'),
     'file gone folder of one': off('200', raw_save='404', delete_elsewhere='404', move=NO),
-    'file listed but not there': off('200', raw_save='404', delete_elsewhere='404'),
+    'file listed but not there': off('200', delete_elsewhere='404'),
     'file unreadable': off('409', raw_read='409', raw_save='409', off='409', delete_elsewhere='404'),
     'one file renamed': off('200', move=NO),
     'two folders': off('200', raw_save='404'),
@@ -250,3 +250,10 @@ def test_a_full_path_chooses_between_two_folders(client, app_module, monkeypatch
     reply = side.drop(False, configFile=full) if act == 'delete' else side.save(False, target=full, name='fresh' if act == 'rename' else 'web')
     assert reply.status_code == 200, reply.get_json()
     assert side.text('a/dynamic.yml') == was != side.text('b/dynamic.yml')
+
+
+def test_a_raw_save_creates_a_listed_file(client, app_module, monkeypatch):
+    side = Side(client, app_module, monkeypatch, World('listed', 'new.yml::web', '', {'dynamic.yml': OFF}, listed=['new.yml']), False)
+    was = side.text('dynamic.yml')
+    assert side.run('raw save', False).status_code == 200
+    assert side.text('dynamic.yml') == was and 'raw.example.com' in side.text('new.yml')

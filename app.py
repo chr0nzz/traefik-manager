@@ -8158,7 +8158,7 @@ def api_route_raw_save(route_id):
     if not any(_definition_section(new_data, p, 'routers') for p in ('http', 'tcp', 'udp')):
         return _raw_refused(400, 'router_name_required')
 
-    paths = _host_files(cf) if cf else env.CONFIG_PATHS
+    paths = _host_files(cf, there=False) if cf else env.CONFIG_PATHS
     sent  = _route_type(body.get('protocol'))
     types = (sent,) if sent else ROUTE_TYPES
     if not sent:
