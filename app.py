@@ -10643,8 +10643,8 @@ def _raw_save_body(sent):
     try:
         text = sent.decode('utf-8', 'replace') if isinstance(sent, bytes) else str(sent or '')
         body = json.JSONDecoder(object_pairs_hook=list).raw_decode(text.lstrip())[0]
-        read = {str(k).lower(): v for k, v in body}
-        content = read.get('content') or ''
+        read = {str(k).lower(): v for k, v in body if v is not None or str(k).lower() != 'content'}
+        content = read.get('content', '')
     except (ValueError, TypeError, RecursionError):
         return None
     return (_route_type(read.get('protocol')), content) if isinstance(content, str) else None
