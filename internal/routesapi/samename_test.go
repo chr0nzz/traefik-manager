@@ -277,7 +277,7 @@ func TestAnEditWithAnOldFileNameTouchesOneRoute(t *testing.T) {
 		if p.agent != nil {
 			t.Skip("the agent names its own files")
 		}
-		p.write("dynamic.yml", sameNames(true, "http", "tcp"))
+		p.onlyFile("dynamic.yml", sameNames(true, "http", "tcp"))
 		was := p.sections("dynamic.yml")
 		p.code(p.save("gone::web", "http"), 200)
 		p.othersStay("dynamic.yml", "http", was)

@@ -3,6 +3,7 @@ package viewtest
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net/http/httptest"
 	"net/url"
 	"os"
@@ -21,6 +22,18 @@ type outcome struct {
 	body   string
 	files  map[string]string
 	rows   string
+	kept   string
+}
+
+func backupNames(tree map[string]string) string {
+	var names []string
+	for name := range tree {
+		if strings.HasPrefix(name, "backups/") {
+			names = append(names, name)
+		}
+	}
+	sort.Strings(names)
+	return strings.Join(names, " ")
 }
 
 func configFiles(tree map[string]string) map[string]string {
@@ -65,9 +78,9 @@ func listedFiles(c Case) map[string]string {
 
 func outcomes(h *harness, w *httptest.ResponseRecorder, c Case) (got, want, before outcome) {
 	cfg := func(s string) string { return strings.ReplaceAll(s, h.dir, "<CFG>") }
-	got = outcome{w.Code, cfg(w.Body.String()), configFiles(Snapshot(h.dir)), ""}
-	want = outcome{c.Status, c.RespBody, configFiles(c.AfterTree), ""}
-	before = outcome{0, "", configFiles(h.before), ""}
+	got = outcome{w.Code, cfg(w.Body.String()), configFiles(Snapshot(h.dir)), "", backupNames(Snapshot(h.dir))}
+	want = outcome{c.Status, c.RespBody, configFiles(c.AfterTree), "", backupNames(c.AfterTree)}
+	before = outcome{0, "", configFiles(h.before), "", backupNames(h.before)}
 	if c.AfterTree == nil {
 		got.files, before.files = map[string]string{}, map[string]string{}
 	}
@@ -158,13 +171,14 @@ type edited struct {
 	names map[string]bool
 	edit  bool
 	found bool
+	gone  bool
 	proto string
 }
 
 var protoPart = regexp.MustCompile(`name="protocol"\r?\n\r?\n([a-z]+)`)
 
 func editedBy(c Case) edited {
-	e := edited{names: map[string]bool{}}
+	e := edited{names: map[string]bool{}, gone: strings.HasPrefix(c.Path, "/delete/")}
 	add := func(name string) {
 		if i := strings.LastIndex(name, "::"); i >= 0 {
 			name = name[i+2:]
@@ -364,6 +378,8 @@ func whyValue(d valueDiff, was any, by edited) string {
 		return "the new backend is saved, v1 keeps the old one"
 	case len(d.path) <= 2 && emptyMap(d.got) && emptyMap(d.want):
 		return "an empty section stays"
+	case by.gone && len(d.path) == 3 && (d.path[1] == "routers" || d.path[1] == "services") && by.names[d.path[2]] && d.got != nil && d.want == nil && fmt.Sprint(d.got) == fmt.Sprint(was):
+		return otherFile
 	}
 	return ""
 }
@@ -403,6 +419,8 @@ func whyEditDiffers(got, want, before outcome, by edited) string {
 			return saysWhy
 		case want.status != got.status:
 			return fmt.Sprintf("%d instead of %d", got.status, want.status)
+		case ga == wa && got.kept == before.kept && want.kept != before.kept:
+			return sameRefusal
 		}
 		return "own text for the refusal"
 	}
@@ -443,6 +461,10 @@ func whyEditDiffers(got, want, before outcome, by edited) string {
 	}
 	sort.Strings(sorted)
 	for _, n := range sorted {
+		if by.gone && strings.HasPrefix(n, "agent:") && got.files[n] == "" {
+			add(otherFile)
+			continue
+		}
 		if bad := whyFile(n, got.files[n], want.files[n], before.files[n], by, add); bad != "" {
 			return "! " + bad
 		}
@@ -464,6 +486,10 @@ func whyEditDiffers(got, want, before outcome, by edited) string {
 			if d.path[0] == "self_route" && d.want == nil && (d.got == "" || d.got == "traefik-manager") {
 				continue
 			}
+			if by.gone && d.path[0] == "disabled_routes" && len(d.path) > 1 && at(gv, d.path[:2]) == nil && at(bv, d.path[:2]) != nil {
+				add("the disabled route with exactly this ID is deleted")
+				continue
+			}
 			why := whyRow(d, at(bv, d.path), c1)
 			if why == "" {
 				return fmt.Sprintf("! manager.yml: %s: got %.120v, v1 %.120v", strings.Join(d.path, "."), d.got, d.want)
@@ -471,8 +497,15 @@ func whyEditDiffers(got, want, before outcome, by edited) string {
 			add(why)
 		}
 	}
+	if len(reasons) == 0 && ga == wa && got.rows == before.rows && maps.Equal(got.files, before.files) && got.kept == before.kept && want.kept != before.kept {
+		return sameRefusal
+	}
 	return strings.Join(reasons, "; ")
 }
+
+const sameRefusal = "the same refusal, v1 makes a backup first"
+
+const otherFile = "a route of another file or server stays, v1 deletes it"
 
 func whyRow(d valueDiff, was any, untouched bool) string {
 	last := d.path[len(d.path)-1]
@@ -491,6 +524,8 @@ func whyRow(d valueDiff, was any, untouched bool) string {
 		return "the row of a -backend- service that stays is kept"
 	case d.path[0] == "disabled_routes" && last == "source" && d.want == nil:
 		return "the text of the disabled route is kept"
+	case d.path[0] == "disabled_routes" && len(d.path) == 4 && d.path[2] == "router" && last == "priority" && d.got == nil && d.want != nil && fmt.Sprint(d.want) == fmt.Sprint(was):
+		return "the priority goes when the request has none"
 	case d.path[0] == "managed_middlewares" && len(d.path) == 2 && d.got == nil && (strings.Contains(last, "tp::")):
 		return "the row of the removed transport goes too"
 	case d.path[0] == "disabled_routes" && len(d.path) > 3 && (d.path[2] == "router" || d.path[2] == "service") && fmt.Sprint(d.want) == fmt.Sprint(was),

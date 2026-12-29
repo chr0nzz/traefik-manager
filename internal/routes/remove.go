@@ -276,53 +276,72 @@ func (er *editRun) dropOwnedTCPTransport(c cfgEdit, name string, ledger *ledgerM
 	return true
 }
 
-func disabledKey(disabled yamlrt.Map, full, plain, prefix string) string {
-	for _, k := range []string{full, plain, prefix + plain} {
-		if k != "" {
-			if _, ok := disabled.Get(k); ok {
-				return k
-			}
-		}
-	}
-	for _, it := range disabled {
-		if prefix != "" && !strings.HasPrefix(it.Key, prefix) {
-			continue
-		}
-		if disabledRouterName(it.Key) == plain {
-			return it.Key
-		}
-	}
-	return ""
-}
-
 type DeleteInput struct {
 	RouterID   string
 	ConfigFile string
 	AgentID    string
 	Protocol   string
 	Enabled    *bool
+	KnownAgent func(id string) bool
 }
 
 func (in DeleteInput) wants(enabled bool) bool { return in.Enabled == nil || *in.Enabled == enabled }
 
-func (in DeleteInput) disabledKey(disabled yamlrt.Map, plain, prefix string) string {
-	switch {
-	case in.Enabled == nil:
-		return disabledKey(in.named(disabled), prefix+in.RouterID, plain, prefix)
-	case *in.Enabled:
+func (in DeleteInput) prefix() string {
+	if in.AgentID == "" {
 		return ""
 	}
-	first := ""
-	for _, it := range in.named(disabled) {
-		if it.Key == prefix+in.RouterID {
-			return it.Key
+	return "agent_" + in.AgentID + "::"
+}
+
+func (in DeleteInput) foreign() string {
+	if owner, _ := snapshotScope(in.prefix() + in.RouterID); owner != in.AgentID {
+		return owner
+	}
+	return ""
+}
+
+func (in DeleteInput) chosenFile() string {
+	file, _ := splitID(in.RouterID)
+	return orText(in.ConfigFile, file)
+}
+
+func (in DeleteInput) stored(disabled yamlrt.Map, here func(file string) bool) (yamlrt.Map, bool) {
+	exact := in.prefix() + in.RouterID
+	owner := in.foreign()
+	if v, ok := disabled.Get(exact); ok && (owner == "" || in.KnownAgent == nil || !in.KnownAgent(owner)) {
+		return yamlrt.Map{{Key: exact, Value: v}}, true
+	}
+	if owner != "" {
+		return nil, false
+	}
+	_, plain := splitID(in.RouterID)
+	var out yamlrt.Map
+	for _, it := range disabled {
+		agent, id := snapshotScope(it.Key)
+		if agent != in.AgentID || disabledRouterName(id) != plain {
+			continue
 		}
-		own := strings.HasPrefix(it.Key, prefix) && (prefix != "" || !strings.HasPrefix(it.Key, "agent_"))
-		if first == "" && own && disabledRouterName(it.Key[len(prefix):]) == in.RouterID {
-			first = it.Key
+		file, _ := splitID(id)
+		if m, isMap := it.Value.(yamlrt.Map); isMap && file == "" {
+			file, _ = mapGet(m, "configFile", "").(string)
+		}
+		if here(file) {
+			out = append(out, it)
 		}
 	}
-	return first
+	return out, false
+}
+
+func (in DeleteInput) disabledKey(disabled yamlrt.Map, here func(file string) bool) string {
+	if in.Enabled != nil && *in.Enabled {
+		return ""
+	}
+	found, exact := in.stored(in.named(disabled), here)
+	if len(found) == 0 || !exact && in.Enabled != nil && strings.Contains(in.RouterID, "::") {
+		return ""
+	}
+	return found[0].Key
 }
 
 func (in DeleteInput) snapshot(disabled yamlrt.Map, prefix string) any {
@@ -352,36 +371,62 @@ func (in DeleteInput) sections(snapshot any) []string {
 	return nil
 }
 
-func (in DeleteInput) savedTypes(disabled yamlrt.Map, plain, prefix string, byName bool) []string {
-	_, hasExact := disabled.Get(prefix + in.RouterID)
+func savedTypes(rows yamlrt.Map) []string {
 	var types []string
-	for _, it := range disabled {
-		saved, ok := it.Value.(yamlrt.Map)
-		own := strings.HasPrefix(it.Key, prefix) && (prefix != "" || !strings.HasPrefix(it.Key, "agent_"))
-		if !ok || !own || hasExact && it.Key != prefix+in.RouterID || !hasExact && (!byName || disabledRouterName(it.Key[len(prefix):]) != plain) {
-			continue
+	for _, it := range rows {
+		t := "?"
+		if saved, ok := it.Value.(yamlrt.Map); ok {
+			if text, isText := mapGet(saved, "protocol", "http").(string); isText && text != "" {
+				t = text
+			}
 		}
-		if t, isText := mapGet(saved, "protocol", "http").(string); isText {
-			types = append(types, t)
-		}
+		types = append(types, t)
 	}
 	return types
 }
 
-func (er *editRun) deleteUnclear(in DeleteInput, configs []*Dict, plain, prefix string) *EditResult {
+func (er *editRun) deleteUnclear(in DeleteInput, configs []*Dict, plain string, here func(file string) bool) *EditResult {
 	if slices.Contains(protos, in.Protocol) {
 		return nil
 	}
 	found := typesOf(plain, configs...)
 	if in.wants(false) {
-		byName := !strings.Contains(in.RouterID, "::") || in.Enabled == nil && len(found) == 0
-		found = append(found, in.savedTypes(er.env.Disabled, plain, prefix, byName)...)
+		rows, exact := in.stored(er.env.Disabled, here)
+		if exact || !strings.Contains(in.RouterID, "::") || in.Enabled == nil && len(found) == 0 {
+			found = append(found, savedTypes(rows)...)
+		}
 	}
 	types := slices.DeleteFunc(slices.Clone(protos), func(t string) bool { return !slices.Contains(found, t) })
+	for _, t := range found {
+		if !slices.Contains(types, t) {
+			types = append(types, t)
+		}
+	}
 	if len(types) < 2 {
 		return nil
 	}
 	return er.turnedDown(severalTypes(plain, types, "protocol"))
+}
+
+func (er *editRun) deleteFile(name string, resolve func(string) string) string {
+	path := ""
+	if name != "" {
+		path = resolve(name)
+	}
+	if path == "" && (name == "" || len(er.r.env.Paths) == 1) {
+		return er.configPath()
+	}
+	return path
+}
+
+func (er *editRun) deletesFrom(chosen string) func(file string) bool {
+	return func(file string) bool {
+		if chosen == "" || file == chosen {
+			return true
+		}
+		a, b := er.deleteFile(chosen, er.r.resolveQuietly), er.deleteFile(file, er.r.resolveQuietly)
+		return a != "" && b != "" && er.r.realpath(a) == er.r.realpath(b)
+	}
 }
 
 func (in DeleteInput) named(disabled yamlrt.Map) yamlrt.Map {
@@ -412,17 +457,22 @@ func (er *editRun) deleteRoute(in DeleteInput) *EditResult {
 	_, plain := splitID(in.RouterID)
 	ledger := &ledgerMap{m: copyMap(env.Ledger)}
 	search := er.r.env.Paths
-	if in.ConfigFile != "" {
-		p := er.r.resolve(in.ConfigFile)
-		if p == "" {
-			p = er.configPath()
+	chosen := in.chosenFile()
+	if chosen != "" {
+		resolve := er.r.resolve
+		if in.ConfigFile == "" {
+			resolve = er.r.resolveQuietly
 		}
-		search = []string{p}
+		search = nil
+		if path := er.deleteFile(chosen, resolve); path != "" {
+			search = []string{path}
+		}
 	}
-	if !in.wants(true) {
+	here := er.deletesFrom(chosen)
+	if !in.wants(true) || in.foreign() != "" {
 		search = nil
 	}
-	if res := er.deleteUnclear(in, er.readable(search), plain, ""); res != nil {
+	if res := er.deleteUnclear(in, er.readable(search), plain, here); res != nil {
 		return res
 	}
 	sections := in.sections(in.snapshot(env.Disabled, ""))
@@ -443,7 +493,7 @@ func (er *editRun) deleteRoute(in DeleteInput) *EditResult {
 	}
 	res := er.result()
 	if !deleted {
-		if key := in.disabledKey(env.Disabled, plain, ""); key != "" {
+		if key := in.disabledKey(env.Disabled, here); key != "" {
 			res.DisabledAfter = delItem(copyMap(env.Disabled), key)
 			res.SaveDisabled = true
 			deleted = true

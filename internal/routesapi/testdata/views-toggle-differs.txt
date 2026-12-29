@@ -406,10 +406,16 @@ s244@dir	session	snap-cf-num-on-dir	/api/routes/web15/toggle	v1 answers 500, Go 
 s251@single	session	snap-dated-on-single	/api/routes/web17/toggle	layout of the file, same values
 s252@multi	session	snap-dated-on-multi	/api/routes/web17/toggle	layout of the file, same values
 s253@dir	session	snap-dated-on-dir	/api/routes/web17/toggle	layout of the file, same values
+s254@single	fetch	snap-agent-snap-delfull-single	/delete/agent_a1::web	a route of another file or server stays, v1 deletes it; the disabled route with exactly this ID is deleted
+s254@single	fetch-nocsrf	mp-snap-agent-snap-delfull-single	/delete/agent_a1::web	a route of another file or server stays, v1 deletes it; the disabled route with exactly this ID is deleted
 s254@single	session	snap-agent-snap-off-single	/api/routes/agent_a1::web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s254@single	session	snap-agent-snap-on-single	/api/routes/agent_a1::web/toggle	refused: route_live
+s255@multi	fetch	snap-agent-snap-delfull-multi	/delete/agent_a1::web	a route of another file or server stays, v1 deletes it; the disabled route with exactly this ID is deleted
+s255@multi	fetch-nocsrf	mp-snap-agent-snap-delfull-multi	/delete/agent_a1::web	a route of another file or server stays, v1 deletes it; the disabled route with exactly this ID is deleted
 s255@multi	session	snap-agent-snap-off-multi	/api/routes/agent_a1::web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s255@multi	session	snap-agent-snap-on-multi	/api/routes/agent_a1::web/toggle	refused: route_live
+s256@dir	fetch	snap-agent-snap-delfull-dir	/delete/agent_a1::web	a route of another file or server stays, v1 deletes it; the disabled route with exactly this ID is deleted
+s256@dir	fetch-nocsrf	mp-snap-agent-snap-delfull-dir	/delete/agent_a1::web	a route of another file or server stays, v1 deletes it; the disabled route with exactly this ID is deleted
 s256@dir	session	snap-agent-snap-on-dir	/api/routes/agent_a1::web/toggle	refused: route_live
 s265@single	fetch	ag-get-302-json-snap-del-api	/delete/api	v1 answers 500, Go says why
 s265@single	fetch	ag-get-302-json-snap-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
@@ -459,6 +465,7 @@ s265@single	fetch	ag-get-list-snap-del-gone	/delete/gone	refused: agent_unreacha
 s265@single	fetch	ag-get-list-snap-del-lan	/delete/lan	502 instead of 404
 s265@single	fetch	ag-get-list-snap-del-nope	/delete/nope	502 instead of 404
 s265@single	fetch	ag-get-list-snap-del-web	/delete/web	refused: agent_unreachable
+s265@single	fetch	ag-get-nofiles-snap-del-api	/delete/api	works, v1 refuses with 404
 s265@single	fetch	ag-get-refused-snap-del-api	/delete/api	v1 answers 500, Go says why
 s265@single	fetch	ag-get-refused-snap-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
 s265@single	fetch	ag-get-refused-snap-del-db	/delete/db	v1 answers 500, Go says why
@@ -515,6 +522,7 @@ s265@single	fetch-nocsrf	mp-ag-get-list-snap-del-gone	/delete/gone	refused: agen
 s265@single	fetch-nocsrf	mp-ag-get-list-snap-del-lan	/delete/lan	502 instead of 404
 s265@single	fetch-nocsrf	mp-ag-get-list-snap-del-nope	/delete/nope	502 instead of 404
 s265@single	fetch-nocsrf	mp-ag-get-list-snap-del-web	/delete/web	refused: agent_unreachable
+s265@single	fetch-nocsrf	mp-ag-get-nofiles-snap-del-api	/delete/api	works, v1 refuses with 404
 s265@single	fetch-nocsrf	mp-ag-get-refused-snap-del-api	/delete/api	v1 answers 500, Go says why
 s265@single	fetch-nocsrf	mp-ag-get-refused-snap-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
 s265@single	fetch-nocsrf	mp-ag-get-refused-snap-del-db	/delete/db	v1 answers 500, Go says why
@@ -752,6 +760,11 @@ s284@dir	fetch	twin-list-both-dir-	/delete/dynamic.yml::twin	refused: route_type
 s284@dir	fetch	twin-list-both-dir-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
 s284@dir	fetch-nocsrf	mp-twin-list-both-dir-	/delete/dynamic.yml::twin	refused: route_type_needed
 s284@dir	fetch-nocsrf	mp-twin-list-both-dir-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s3@multi	fetch	delbody-badpct-m	/delete/web	refused: Route "web" not found
+s3@multi	fetch	delbody-cf-nope-m	/delete/web	refused: Route "web" not found
+s3@multi	fetch	delbody-cf-trav-m	/delete/web	refused: Route "web" not found
+s3@multi	fetch	delbody-latin-m	/delete/web	refused: Route "web" not found
+s3@multi	fetch	delbody-semicolon-m	/delete/web	refused: Route "web" not found
 s3@multi	fetch	mpodd-empty-body-m	/delete/web	refused: bad_request
 s3@multi	fetch	shape-bom-multi-del-a	/delete/a	layout of the file, same values
 s3@multi	fetch	shape-keys-multi-del-123	/delete/123	works, v1 refuses with 404
@@ -765,6 +778,10 @@ s3@multi	fetch	shape-template-key-multi-del-app-{{ .Name }}	/delete/app-%7B%7B%2
 s3@multi	fetch	shape-template-key-multi-del-{{ env `N` }}-web	/delete/%7B%7B%20env%20%60N%60%20%7D%7D-web	works, v1 refuses with 404
 s3@multi	fetch	shape-template-key-multi-deloff-app-{{ .Name }}	/delete/app-%7B%7B%20.Name%20%7D%7D	works, v1 refuses with 404
 s3@multi	fetch	shape-template-key-multi-deloff-{{ env `N` }}-web	/delete/%7B%7B%20env%20%60N%60%20%7D%7D-web	works, v1 refuses with 404
+s3@multi	fetch-nocsrf	mp-delbody-badpct-m	/delete/web	refused: Route "web" not found
+s3@multi	fetch-nocsrf	mp-delbody-cf-nope-m	/delete/web	refused: Route "web" not found
+s3@multi	fetch-nocsrf	mp-delbody-cf-trav-m	/delete/web	refused: Route "web" not found
+s3@multi	fetch-nocsrf	mp-delbody-semicolon-m	/delete/web	refused: Route "web" not found
 s3@multi	fetch-nocsrf	mp-shape-bom-multi-del-a	/delete/a	layout of the file, same values
 s3@multi	fetch-nocsrf	mp-shape-keys-multi-del-123	/delete/123	works, v1 refuses with 404
 s3@multi	fetch-nocsrf	mp-shape-keys-multi-deloff-123	/delete/123	works, v1 refuses with 404
@@ -777,8 +794,14 @@ s3@multi	fetch-nocsrf	mp-shape-template-key-multi-del-app-{{ .Name }}	/delete/ap
 s3@multi	fetch-nocsrf	mp-shape-template-key-multi-del-{{ env `N` }}-web	/delete/%7B%7B%20env%20%60N%60%20%7D%7D-web	works, v1 refuses with 404
 s3@multi	fetch-nocsrf	mp-shape-template-key-multi-deloff-app-{{ .Name }}	/delete/app-%7B%7B%20.Name%20%7D%7D	works, v1 refuses with 404
 s3@multi	fetch-nocsrf	mp-shape-template-key-multi-deloff-{{ env `N` }}-web	/delete/%7B%7B%20env%20%60N%60%20%7D%7D-web	works, v1 refuses with 404
+s3@multi	fetch-nocsrf	mpodd-boundary-in-value-m	/delete/web	refused: Route "web" not found
+s3@multi	fetch-nocsrf	mpodd-boundary-line-in-value-m	/delete/web	refused: Route "web" not found
+s3@multi	fetch-nocsrf	mpodd-browser-cf-missing-m	/delete/web	refused: Route "web" not found
 s3@multi	fetch-nocsrf	mpodd-latin1-token-m	/delete/web	v1 answers 500, Go says why
+s3@multi	fetch-nocsrf	mpodd-latin1-value-m	/delete/web	refused: Route "web" not found
+s3@multi	fetch-nocsrf	mpodd-nul-in-value-m	/delete/web	refused: Route "web" not found
 s3@multi	fetch-nocsrf	mpodd-parts-1001-m	/delete/web	403 instead of 413
+s3@multi	fetch-nocsrf	mpodd-utf8-value-m	/delete/web	refused: Route "web" not found
 s3@multi	session	sh-svc-other-tmpl-multi-off-web	/api/routes/web/toggle	the text of the disabled route is kept
 s3@multi	session	shape-alias-router-multi-off-a	/api/routes/a/toggle	the text of the disabled route is kept
 s3@multi	session	shape-alias-router-multi-off-b	/api/routes/b/toggle	the text of the disabled route is kept

@@ -709,6 +709,13 @@ func (r *rawRun) realpath(p string) string {
 	return r.env.Realpath(p)
 }
 
+func (r *rawRun) resolveQuietly(name string) string {
+	warn := r.env.Warn
+	r.env.Warn = nil
+	defer func() { r.env.Warn = warn }()
+	return r.resolve(name)
+}
+
 func (r *rawRun) resolve(cf string) string {
 	s := settings.PyStrip(cf)
 	for _, p := range r.env.Paths {

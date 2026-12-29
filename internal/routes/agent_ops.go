@@ -196,6 +196,13 @@ func (as *agentSet) realName(name string) string {
 	return name
 }
 
+func (as *agentSet) onlyName(name string) string {
+	if name != "" && len(as.names) == 1 && (as.single || !as.singleKnown) {
+		return as.names[0]
+	}
+	return name
+}
+
 func (as *agentSet) target(name string) *rawFile {
 	if f := as.files[name]; f != nil {
 		return f
@@ -441,6 +448,7 @@ func AgentDelete(env *EditEnv, load AgentLoad, agentID string, in DeleteInput) (
 
 func (er *editRun) agentDelete(load AgentLoad, agentID string, in DeleteInput) *EditResult {
 	env := er.env
+	in.AgentID = agentID
 	_, plain := splitID(in.RouterID)
 	ledger := &ledgerMap{m: copyMap(env.Ledger)}
 	all := &agentSet{}
@@ -452,13 +460,19 @@ func (er *editRun) agentDelete(load AgentLoad, agentID string, in DeleteInput) *
 	if snapshot == nil && in.ConfigFile != "" && all.singleKnown {
 		in.ConfigFile = all.realName(in.ConfigFile)
 	}
+	if in.ConfigFile == "" {
+		in.ConfigFile = all.onlyName(in.chosenFile())
+	}
+	here := func(file string) bool {
+		return in.ConfigFile == "" || all.onlyName(orText(file, defaultAgentFile)) == all.onlyName(in.ConfigFile)
+	}
 	var searched []*Dict
 	for _, fname := range all.names {
 		if in.ConfigFile == "" || fname == in.ConfigFile {
 			searched = append(searched, all.files[fname].data)
 		}
 	}
-	if res := er.deleteUnclear(in, searched, plain, "agent_"+agentID+"::"); res != nil {
+	if res := er.deleteUnclear(in, searched, plain, here); res != nil {
 		return res
 	}
 	sections := in.sections(snapshot)
@@ -481,8 +495,7 @@ func (er *editRun) agentDelete(load AgentLoad, agentID string, in DeleteInput) *
 		}
 	}
 	if !deleted {
-		prefix := "agent_" + agentID + "::"
-		if key := in.disabledKey(env.Disabled, plain, prefix); key != "" {
+		if key := in.disabledKey(env.Disabled, here); key != "" {
 			res.DisabledAfter = delItem(copyMap(env.Disabled), key)
 			res.SaveDisabled = true
 			deleted = true

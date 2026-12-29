@@ -1,14 +1,14 @@
-e101	fetch	rnd-70-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
+e101	fetch	rnd-70-edit-off	/save	the new backend is saved, v1 keeps the old one; the priority goes when the request has none; the edit of a disabled route is saved
 e103	fetch	rnd-72-edit-off	/save	the edit of a disabled route is saved
 e105	fetch	rnd-74-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
 e105	session	rnd-74-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
 e106	fetch	rnd-75-edit-off	/save	layout of the file, same values
 e106	session	rnd-75-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
-e110	fetch	rnd-79-edit-off	/save	the edit of a disabled route is saved
+e110	fetch	rnd-79-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
 e110	session	rnd-79-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
-e111	fetch	rnd-80-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
+e111	fetch	rnd-80-edit-off	/save	the new backend is saved, v1 keeps the old one; the priority goes when the request has none; the edit of a disabled route is saved
 e111	session	rnd-80-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
-e112	fetch	rnd-81-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
+e112	fetch	rnd-81-edit-off	/save	the new backend is saved, v1 keeps the old one; the priority goes when the request has none; the edit of a disabled route is saved
 e113	session	rnd-82-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
 e114	session	rnd-83-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
 e115	fetch	rnd-84-edit-off	/save	the edit of a disabled route is saved
@@ -18,50 +18,50 @@ e119	fetch	rnd-88-edit-off	/save	the edit of a disabled route is saved
 e12	session	broken-back	/api/routes/x/toggle	own text for the refusal
 e12	session	comments-inside-back	/api/routes/x/toggle	layout of the file, same values
 e12	session	control-back	/api/routes/x/toggle	own text for the refusal
-e120	fetch	rnd-89-edit-off	/save	the edit of a disabled route is saved
-e121	fetch	rnd-90-edit-off	/save	the edit of a disabled route is saved
+e120	fetch	rnd-89-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
+e121	fetch	rnd-90-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
 e121	session	rnd-90-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
-e122	fetch	rnd-91-edit-off	/save	the edit of a disabled route is saved
+e122	fetch	rnd-91-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
 e125	session	rnd-94-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
-e126	fetch	rnd-95-edit-off	/save	the edit of a disabled route is saved
+e126	fetch	rnd-95-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
 e129	session	rnd-189-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
 e130	fetch	rnd-99-edit-off	/save	the edit of a disabled route is saved
 e138	fetch	rnd-107-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
 e139	fetch	rnd-108-edit-off	/save	the edit of a disabled route is saved
-e144	fetch	rnd-113-edit-off	/save	the edit of a disabled route is saved
+e144	fetch	rnd-113-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
 e145	fetch	rnd-114-edit-off	/save	the edit of a disabled route is saved
-e148	fetch	rnd-117-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
+e148	fetch	rnd-117-edit-off	/save	the new backend is saved, v1 keeps the old one; the priority goes when the request has none; the edit of a disabled route is saved
 e15	fetch	flow-dir-edit-off	/save	the edit of a disabled route is saved
 e15	fetch	flow-edit-off	/save	the edit of a disabled route is saved
 e15	fetch	flow-one-edit-off	/save	the edit of a disabled route is saved
-e154	fetch	rnd-124-edit-off	/save	the edit of a disabled route is saved
+e154	fetch	rnd-124-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
 e155	fetch	rnd-125-edit-off	/save	the edit of a disabled route is saved
-e156	fetch	rnd-126-edit-off	/save	the edit of a disabled route is saved
-e157	fetch	rnd-127-edit-off	/save	the edit of a disabled route is saved
+e156	fetch	rnd-126-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
+e157	fetch	rnd-127-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
 e159	session	rnd-129-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
 e16	fetch	flow-second-edit-off	/save	the edit of a disabled route is saved
-e169	fetch	rnd-139-edit-off	/save	the edit of a disabled route is saved
-e171	fetch	rnd-141-edit-off	/save	the edit of a disabled route is saved
+e169	fetch	rnd-139-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
+e171	fetch	rnd-141-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
 e173	fetch	rnd-143-edit-off	/save	the edit of a disabled route is saved
-e177	fetch	rnd-147-edit-off	/save	the edit of a disabled route is saved
+e177	fetch	rnd-147-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
 e180	session	rnd-150-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
 e182	session	rnd-152-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
-e186	fetch	rnd-156-edit-off	/save	the edit of a disabled route is saved
+e186	fetch	rnd-156-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
 e187	session	rnd-158-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
-e188	fetch	rnd-159-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
+e188	fetch	rnd-159-edit-off	/save	the new backend is saved, v1 keeps the old one; the priority goes when the request has none; the edit of a disabled route is saved
 e189	fetch	rnd-160-edit-off	/save	the edit of a disabled route is saved
-e190	fetch	rnd-161-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
-e191	fetch	rnd-162-edit-off	/save	the edit of a disabled route is saved
+e190	fetch	rnd-161-edit-off	/save	the new backend is saved, v1 keeps the old one; the priority goes when the request has none; the edit of a disabled route is saved
+e191	fetch	rnd-162-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
 e192	fetch	rnd-163-edit-off	/save	the edit of a disabled route is saved
-e193	fetch	rnd-164-edit-off	/save	the edit of a disabled route is saved
+e193	fetch	rnd-164-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
 e195	session	rnd-166-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
 e197	fetch	rnd-168-edit-off	/save	the edit of a disabled route is saved
-e199	fetch	rnd-170-edit-off	/save	the edit of a disabled route is saved
+e199	fetch	rnd-170-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
 e202	fetch	rnd-174-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
 e204	session	rnd-176-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
 e205	fetch	rnd-177-edit-off	/save	the edit of a disabled route is saved
 e205	session	rnd-177-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
-e206	fetch	rnd-178-edit-off	/save	the edit of a disabled route is saved
+e206	fetch	rnd-178-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
 e207	fetch	rnd-179-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
 e209	session	rnd-181-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
 e214	fetch	rnd-186-edit-off	/save	layout of the file, same values
@@ -70,18 +70,18 @@ e216	fetch	rnd-188-edit-off	/save	the new backend is saved, v1 keeps the old one
 e217	session	rnd-190-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
 e221	fetch	rnd-194-edit-off	/save	the edit of a disabled route is saved
 e222	session	rnd-195-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
-e225	fetch	rnd-198-edit-off	/save	the edit of a disabled route is saved
+e225	fetch	rnd-198-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
 e228	fetch	rnd-201-edit-off	/save	the edit of a disabled route is saved
 e23	fetch	tcp-dir-edit-off	/save	the edit of a disabled route is saved
 e23	fetch	tcp-edit-off	/save	the edit of a disabled route is saved
 e23	fetch	tcp-one-edit-off	/save	the edit of a disabled route is saved
 e233	session	rnd-206-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
 e234	session	rnd-207-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
-e235	fetch	rnd-208-edit-off	/save	the edit of a disabled route is saved
+e235	fetch	rnd-208-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
 e236	session	rnd-209-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
 e238	session	rnd-211-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
 e24	fetch	tcp-second-edit-off	/save	the edit of a disabled route is saved
-e242	fetch	rnd-215-edit-off	/save	the edit of a disabled route is saved
+e242	fetch	rnd-215-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
 e245	fetch	rnd-218-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
 e247	session	twin-one-http-off	/api/routes/routes.yml::twin/toggle	refused: twin was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 e247	session	twin-one-http-on	/api/routes/routes.yml::twin/toggle	refused: route_live
@@ -91,6 +91,8 @@ e248	fetch	twin-one-tcp--False	/delete/routes.yml::twin	refused: route_type_need
 e248	fetch	twin-one-tcp--True	/delete/routes.yml::twin	refused: route_type_needed
 e248	fetch	twin-two-tcp--False	/delete/routes.yml::twin	refused: route_type_needed
 e248	fetch	twin-two-tcp--True	/delete/routes.yml::twin	refused: route_type_needed
+e249	fetch	twin-folder-http-&protocol=http-False	/delete/old.yml::twin	a route of another file or server stays, v1 deletes it; the disabled route with exactly this ID is deleted
+e249	fetch	twin-folder-http--False	/delete/old.yml::twin	a route of another file or server stays, v1 deletes it; the disabled route with exactly this ID is deleted
 e249	session	twin-folder-http-off	/api/routes/old.yml::twin/toggle	refused: twin was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 e249	session	twin-folder-http-on	/api/routes/old.yml::twin/toggle	refused: route_live
 e249	session	twin-old-http-off	/api/routes/old.yml::twin/toggle	refused: twin was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
@@ -100,7 +102,7 @@ e249	session	twin-oldagent-http-on	/api/routes/old.yml::twin/toggle	refused: rou
 e25	fetch	udp-dir-edit-off	/save	the edit of a disabled route is saved
 e25	fetch	udp-edit-off	/save	the edit of a disabled route is saved
 e25	fetch	udp-one-edit-off	/save	the edit of a disabled route is saved
-e250	fetch	twin-folder-tcp--False	/delete/old.yml::twin	refused: route_type_needed
+e250	fetch	twin-folder-tcp-&protocol=http-False	/delete/old.yml::twin	refused: Route "twin" not found
 e250	fetch	twin-old-tcp--False	/delete/old.yml::twin	refused: route_type_needed
 e250	fetch	twin-oldagent-tcp--False	/delete/old.yml::twin	refused: route_type_needed
 e250	session	twin-oldagent-tcp-on	/api/routes/old.yml::twin/toggle	refused: agent_one_file
@@ -109,50 +111,50 @@ e27	fetch	last-router-dir-edit-off	/save	the edit of a disabled route is saved
 e27	fetch	last-router-edit-off	/save	the edit of a disabled route is saved
 e27	fetch	last-router-one-edit-off	/save	the edit of a disabled route is saved
 e28	fetch	last-router-second-edit-off	/save	the edit of a disabled route is saved
-e31	fetch	rnd-0-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
+e31	fetch	rnd-0-edit-off	/save	the new backend is saved, v1 keeps the old one; the priority goes when the request has none; the edit of a disabled route is saved
 e31	session	rnd-0-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
 e34	fetch	rnd-3-edit-off	/save	the edit of a disabled route is saved
 e37	fetch	rnd-6-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
 e38	fetch	rnd-7-edit-off	/save	the edit of a disabled route is saved
-e41	fetch	rnd-10-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
+e41	fetch	rnd-10-edit-off	/save	the new backend is saved, v1 keeps the old one; the priority goes when the request has none; the edit of a disabled route is saved
 e41	session	rnd-10-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
 e42	session	rnd-11-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
 e44	session	rnd-13-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
-e45	fetch	rnd-14-edit-off	/save	the edit of a disabled route is saved
-e46	fetch	rnd-15-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
-e49	fetch	rnd-18-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
+e45	fetch	rnd-14-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
+e46	fetch	rnd-15-edit-off	/save	the new backend is saved, v1 keeps the old one; the priority goes when the request has none; the edit of a disabled route is saved
+e49	fetch	rnd-18-edit-off	/save	the new backend is saved, v1 keeps the old one; the priority goes when the request has none; the edit of a disabled route is saved
 e50	fetch	rnd-19-edit-off	/save	the edit of a disabled route is saved
 e52	fetch	rnd-21-edit-off	/save	the edit of a disabled route is saved
 e54	fetch	rnd-23-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
 e56	session	rnd-25-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
-e59	fetch	rnd-28-edit-off	/save	the edit of a disabled route is saved
-e60	fetch	rnd-29-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
+e59	fetch	rnd-28-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
+e60	fetch	rnd-29-edit-off	/save	the new backend is saved, v1 keeps the old one; the priority goes when the request has none; the edit of a disabled route is saved
 e62	fetch	rnd-123-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
 e62	fetch	rnd-31-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
-e64	fetch	rnd-33-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
+e64	fetch	rnd-33-edit-off	/save	the new backend is saved, v1 keeps the old one; the priority goes when the request has none; the edit of a disabled route is saved
 e64	session	rnd-33-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
 e65	session	rnd-34-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
 e66	fetch	rnd-35-edit-off	/save	the edit of a disabled route is saved
-e67	fetch	rnd-36-edit-off	/save	the edit of a disabled route is saved
-e68	fetch	rnd-37-edit-off	/save	the edit of a disabled route is saved
+e67	fetch	rnd-36-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
+e68	fetch	rnd-37-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
 e69	fetch	rnd-38-edit-off	/save	layout of the file, same values
 e70	session	rnd-39-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
 e72	fetch	rnd-41-edit-off	/save	the edit of a disabled route is saved
 e72	session	rnd-41-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
 e74	fetch	rnd-43-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
-e75	fetch	rnd-44-edit-off	/save	the edit of a disabled route is saved
+e75	fetch	rnd-44-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
 e77	fetch	rnd-46-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
 e79	fetch	rnd-48-edit-off	/save	the edit of a disabled route is saved
-e80	fetch	rnd-49-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
+e80	fetch	rnd-49-edit-off	/save	the new backend is saved, v1 keeps the old one; the priority goes when the request has none; the edit of a disabled route is saved
 e80	session	rnd-49-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
 e83	fetch	rnd-52-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
-e84	fetch	rnd-53-edit-off	/save	the edit of a disabled route is saved
-e87	fetch	rnd-56-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
-e88	fetch	rnd-57-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
-e89	fetch	rnd-58-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
+e84	fetch	rnd-53-edit-off	/save	the priority goes when the request has none; the edit of a disabled route is saved
+e87	fetch	rnd-56-edit-off	/save	the new backend is saved, v1 keeps the old one; the priority goes when the request has none; the edit of a disabled route is saved
+e88	fetch	rnd-57-edit-off	/save	the new backend is saved, v1 keeps the old one; the priority goes when the request has none; the edit of a disabled route is saved
+e89	fetch	rnd-58-edit-off	/save	the new backend is saved, v1 keeps the old one; the priority goes when the request has none; the edit of a disabled route is saved
 e93	fetch	rnd-62-edit-off	/save	the edit of a disabled route is saved
 e96	session	rnd-65-on	/api/routes/dynamic.yml::web/toggle	layout of the file, same values
-e97	fetch	rnd-66-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
+e97	fetch	rnd-66-edit-off	/save	the new backend is saved, v1 keeps the old one; the priority goes when the request has none; the edit of a disabled route is saved
 e99	fetch	rnd-68-edit-off	/save	the edit of a disabled route is saved
 normal	fetch	broken-clone	/save	refused: raw_file_broken
 normal	fetch	broken-del	/delete/dynamic.yml::web	409 instead of 404
@@ -357,6 +359,8 @@ normal	fetch	single-null-default	/save	layout of the file, same values
 normal	fetch	single-null-new	/save	refused: agent_one_file
 normal	fetch	single-text-default	/save	edits the one file the agent has
 normal	fetch	single-text-new	/save	refused: agent_one_file
+normal	fetch	twin-folder-None-&protocol=http-False	/delete/old.yml::twin	refused: Route "twin" not found
+normal	fetch	twin-folder-None--False	/delete/old.yml::twin	refused: Route "twin" not found
 normal	fetch	twin-oldagent-clone	/save	refused: agent_one_file
 normal	fetch	twin-oldagent-edit	/save	refused: agent_one_file
 normal	fetch-de	broken-into	/save	own text for the refusal

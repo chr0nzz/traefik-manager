@@ -148,19 +148,25 @@ func (s *saveRun) pickOrigin(a *saveArgs) *EditResult {
 		if !s.changesType(a) {
 			s.read = all
 		}
-		name := all.realName(file)
-		if s.unlisted = all.files[name] == nil; s.unlisted {
-			name = all.realName(a.cfgFilename)
+		from := all.realName(file)
+		if slices.Contains(all.unseen, from) {
+			return er.nameUnchecked(from, name)
 		}
-		cfg = all.data(name)
+		if s.unlisted = all.files[from] == nil && len(all.names)+len(all.unseen) == 1; s.unlisted {
+			from = all.realName(a.cfgFilename)
+		}
+		cfg = all.data(from)
 	} else {
 		path := a.targetPath
 		if strings.Contains(a.originalID, "::") {
 			path = s.resolveQuietly(file)
-			s.unlisted = path == ""
-			path = orText(path, a.targetPath)
+			if s.unlisted = path == "" && len(er.r.env.Paths) == 1; s.unlisted {
+				path = a.targetPath
+			}
 		}
-		cfg = er.file(path).data
+		if path != "" {
+			cfg = er.file(path).data
+		}
 	}
 	live, saved := typesOf(name, cfg), er.savedType(a.oldDKey)
 	if saved != "" && !slices.Contains(protos, saved) {

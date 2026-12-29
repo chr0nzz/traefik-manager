@@ -226,10 +226,10 @@ func (s *saveRun) resolvePy(name string) string {
 }
 
 func (s *saveRun) resolveQuietly(name string) string {
-	warn := s.er.r.env.Warn
-	s.er.r.env.Warn = nil
-	defer func() { s.er.r.env.Warn = warn }()
-	return s.resolvePy(name)
+	if name == "" {
+		return s.er.configPath()
+	}
+	return s.er.r.resolveQuietly(name)
 }
 
 func (s *saveRun) moveOut(a saveArgs, plainID, origCF, serviceRef, serviceName string, hdrPresent bool) *EditResult {
@@ -312,13 +312,7 @@ func (s *saveRun) marked(res *EditResult) *EditResult {
 }
 
 func (s *saveRun) fail(status int, msg string) *EditResult {
-	res := s.er.result()
-	res.Status = status
-	res.Body = map[string]any{"ok": false, "message": msg}
-	if s.backup != "" {
-		res.backups = []string{s.backup}
-	}
-	return s.marked(res)
+	return s.marked(s.er.refused(status, msg))
 }
 
 func Save(env *EditEnv, in SaveInput) (*EditResult, error) {
@@ -702,6 +696,9 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 		all := s.agentAll()
 		agentReal = all.realName
 		a.cfgFilename = agentReal(a.cfgFilename)
+		if slices.Contains(all.unseen, a.cfgFilename) {
+			return er.nameUnchecked(a.cfgFilename, routerName)
+		}
 		file = all.target(a.cfgFilename)
 		if msg := er.agentProblem(file); msg != "" {
 			return s.fail(409, msg)

@@ -21,6 +21,8 @@ s0	c1	1355 test_agent_unparseable_files.py	/save	v1 answers 500, Go says why
 s0	c1	1356 test_agent_unparseable_files.py	/save	v1 answers 500, Go says why
 s0	c1	1357 test_agent_unparseable_files.py	/save	own text for the refusal
 s0	c1	1358 test_agent_unparseable_files.py	/save	own text for the refusal
+s0	c1	1359 test_agent_unparseable_files.py	/save	the same refusal, v1 makes a backup first
+s0	c1	1360 test_agent_unparseable_files.py	/save	the same refusal, v1 makes a backup first
 s0	c1	1361 test_agent_unparseable_files.py	/save-middleware	v1 answers 500, Go says why
 s0	c1	1654 test_composite_service_safety.py	/delete/solo	layout of the file, same values
 s0	c1	1966 test_dashboard_file_unreadable.py	/api/dashboard/config	refused: Agent not found
@@ -112,18 +114,28 @@ s177	c1	3755 test_tcp_tls_edit.py	/save	v1 answers 500, Go says why
 s177	c1	3757 test_tcp_tls_edit.py	/save	v1 answers 500, Go says why
 s177	c1	3759 test_tcp_tls_edit.py	/save	v1 answers 500, Go says why
 s18	c54	1318 test_agent_single_file.py	/api/routes/routes.yml::keep/toggle	v1 answers 500, Go says why
+s180	c1	2806 test_orphan_child_safety.py	/save	the same refusal, v1 makes a backup first
 s186	c324	2799 test_orphan_child_safety.py	/api/services	own text for the refusal
 s19	c1	1325 test_agent_single_file.py	/delete/old.yml::keep	v1 answers 500, Go says why
 s190	c0	3734 test_static_save_host_only.py	/api/static/config?server=edge	refused: This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static
 s190	c0	3735 test_static_save_host_only.py	/api/static/config?agent_id=edge	refused: This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static
 s190	c0	3736 test_static_save_host_only.py	/api/static/config	refused: This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static
 s190	c0	3737 test_static_save_host_only.py	/api/static/config	refused: This saves the static config of the Host only. Save the file of an agent through /api/agents/proxy/<id>/api/static
+s190	c1	3185 test_route_rename_collision.py	/save	the same refusal, v1 makes a backup first
+s190	c1	3186 test_route_rename_collision.py	/save	the same refusal, v1 makes a backup first
+s190	c1	3187 test_route_rename_collision.py	/save	the same refusal, v1 makes a backup first
+s190	c1	3188 test_route_rename_collision.py	/save	the same refusal, v1 makes a backup first
+s190	c1	3189 test_route_rename_collision.py	/save	the same refusal, v1 makes a backup first
+s190	c1	3190 test_route_rename_collision.py	/save	the same refusal, v1 makes a backup first
 s190	c1	3191 test_route_rename_collision.py	/save	v1 answers 500, Go says why
 s190	c1	3192 test_route_rename_collision.py	/save	v1 answers 500, Go says why
 s190	c1	3193 test_route_rename_collision.py	/save	v1 answers 500, Go says why
 s190	c1	3194 test_route_rename_collision.py	/save	v1 answers 500, Go says why
 s190	c1	3195 test_route_rename_collision.py	/save	v1 answers 500, Go says why
 s190	c1	3196 test_route_rename_collision.py	/save	v1 answers 500, Go says why
+s190	c1	3197 test_route_rename_collision.py	/save	the same refusal, v1 makes a backup first
+s190	c1	3198 test_route_rename_collision.py	/save	the same refusal, v1 makes a backup first
+s190	c1	3199 test_route_rename_collision.py	/save	the same refusal, v1 makes a backup first
 s190	c1	3200 test_route_rename_collision.py	/save	v1 answers 500, Go says why
 s190	c1	3201 test_route_rename_collision.py	/save	v1 answers 500, Go says why
 s190	c1	3202 test_route_rename_collision.py	/save	v1 answers 500, Go says why
@@ -144,6 +156,11 @@ s190	c1	3880 test_traefik_38_options.py	/save	v1 answers 500, Go says why
 s190	c1	3889 test_traefik_38_options.py	/save	v1 answers 500, Go says why
 s190	c1	3892 test_traefik_38_options.py	/save	v1 answers 500, Go says why
 s190	c1	3894 test_traefik_38_options.py	/save	v1 answers 500, Go says why
+s190	c1	3895 test_traefik_38_options.py	/save	the same refusal, v1 makes a backup first
+s190	c1	3896 test_traefik_38_options.py	/save	the same refusal, v1 makes a backup first
+s190	c1	3897 test_traefik_38_options.py	/save	the same refusal, v1 makes a backup first
+s190	c1	3898 test_traefik_38_options.py	/save	the same refusal, v1 makes a backup first
+s190	c1	3899 test_traefik_38_options.py	/save	the same refusal, v1 makes a backup first
 s190	c1	3900 test_traefik_38_options.py	/save	v1 answers 500, Go says why
 s190	c1	3901 test_traefik_38_options.py	/save	v1 answers 500, Go says why
 s190	c1	3902 test_traefik_38_options.py	/save	v1 answers 500, Go says why
@@ -176,6 +193,14 @@ s225	c1	3360 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
 s225	c1	3364 test_servers_transport_tls.py	/save	layout of the file, same values
 s225	c1	3366 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
 s225	c1	3369 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s225	c1	3370 test_servers_transport_tls.py	/save	the same refusal, v1 makes a backup first
+s225	c1	3371 test_servers_transport_tls.py	/save	the same refusal, v1 makes a backup first
+s225	c1	3372 test_servers_transport_tls.py	/save	the same refusal, v1 makes a backup first
+s225	c1	3373 test_servers_transport_tls.py	/save	the same refusal, v1 makes a backup first
+s225	c1	3374 test_servers_transport_tls.py	/save	the same refusal, v1 makes a backup first
+s225	c1	3375 test_servers_transport_tls.py	/save	the same refusal, v1 makes a backup first
+s225	c1	3376 test_servers_transport_tls.py	/save	the same refusal, v1 makes a backup first
+s225	c1	3377 test_servers_transport_tls.py	/save	the same refusal, v1 makes a backup first
 s225	c1	3378 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
 s225	c1	3379 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
 s225	c1	3380 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
@@ -186,10 +211,11 @@ s225	c1	3384 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
 s225	c1	3385 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
 s225	c1	3388 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
 s225	c1	3392 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
+s225	c1	3394 test_servers_transport_tls.py	/save	the same refusal, v1 makes a backup first
 s225	c1	3397 test_servers_transport_tls.py	/save	layout of the file, same values
 s225	c1	3400 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
 s225	c1	3831 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
-s225	c1	3834 test_tls_options_keep_fields.py	/api/tls-options	own text for the refusal
+s225	c1	3834 test_tls_options_keep_fields.py	/api/tls-options	the same refusal, v1 makes a backup first
 s225	c1	3842 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
 s225	c394	3028 test_restart_rate_limit.py	/api/agents/proxy/a1/static/restart	the log names a proxy that is not trusted, once for each address
 s225	c394	3101 test_restart_rate_limit.py	/api/static/restart	the log names a proxy that is not trusted, once for each address
@@ -229,6 +255,7 @@ s225	c520	3836 test_tls_options_keep_fields.py	/api/tls-options	layout of the fi
 s225	c521	3837 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
 s225	c521	3838 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
 s225	c522	3840 test_tls_options_keep_fields.py	/api/tls-options	refused: Agent not found
+s226	c1	2921 test_presets.py	/save	the same refusal, v1 makes a backup first
 s237	c391	2966 test_reference_cascade.py	/api/services	layout of the file, same values
 s238	c1	3133 test_route_edit_unknown_agent.py	/api/routes/app/toggle	refused: Agent not found
 s238	c1	3134 test_route_edit_unknown_agent.py	/api/routes/app/toggle	refused: Agent not found
@@ -257,11 +284,16 @@ s24	c56	1481 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
 s24	c56	1482 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
 s24	c56	1483 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
 s24	c56	1484 test_agent_url_changes.py	/api/agents/a1	400 instead of 403
+s242	c1	3240 test_route_server_name.py	/save	the same refusal, v1 makes a backup first
 s243	c1	3154 test_route_move_validation.py	/save	v1 answers 500, Go says why
 s243	c1	3155 test_route_move_validation.py	/save	v1 answers 500, Go says why
 s243	c1	3156 test_route_move_validation.py	/save	v1 answers 500, Go says why
 s243	c1	3157 test_route_move_validation.py	/save	v1 answers 500, Go says why
 s243	c1	3158 test_route_move_validation.py	/save	v1 answers 500, Go says why
+s244	c410	3225 test_route_rename_collision.py	/save	the same refusal, v1 makes a backup first
+s258	c1	3303 test_routes.py	/save	the same refusal, v1 makes a backup first
+s258	c1	3471 test_service_cycles.py	/save	the same refusal, v1 makes a backup first
+s262	c452	3387 test_servers_transport_tls.py	/save	the same refusal, v1 makes a backup first
 s263	c448	3357 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
 s263	c449	3361 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
 s263	c450	3363 test_servers_transport_tls.py	/save	v1 answers 500, Go says why
@@ -277,6 +309,15 @@ s300	c494	3611 test_settings_secret_destinations.py	/api/auth/oidc/test	a login 
 s306	c0	3604 test_settings_secret_destinations.py	/api/settings	a login in an address is hidden
 s306	c494	3661 test_settings_secret_destinations.py	/api/settings	works, v1 refuses with 400
 s323	c1	3765 test_tcp_transports.py	/save	v1 answers 500, Go says why
+s323	c1	3776 test_tcp_transports.py	/save	the same refusal, v1 makes a backup first
+s323	c1	3777 test_tcp_transports.py	/save	the same refusal, v1 makes a backup first
+s323	c1	3778 test_tcp_transports.py	/save	the same refusal, v1 makes a backup first
+s323	c1	3779 test_tcp_transports.py	/save	the same refusal, v1 makes a backup first
+s323	c1	3780 test_tcp_transports.py	/save	the same refusal, v1 makes a backup first
+s323	c1	3781 test_tcp_transports.py	/save	the same refusal, v1 makes a backup first
+s323	c1	3782 test_tcp_transports.py	/save	the same refusal, v1 makes a backup first
+s323	c1	3783 test_tcp_transports.py	/save	the same refusal, v1 makes a backup first
+s323	c1	3784 test_tcp_transports.py	/save	the same refusal, v1 makes a backup first
 s323	c1	3785 test_tcp_transports.py	/save	v1 answers 500, Go says why
 s323	c1	3786 test_tcp_transports.py	/save	v1 answers 500, Go says why
 s323	c1	3787 test_tcp_transports.py	/save	v1 answers 500, Go says why
