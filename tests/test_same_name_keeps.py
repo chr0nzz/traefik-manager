@@ -197,7 +197,8 @@ def test_a_refused_name_makes_no_backup(place, app_module, monkeypatch):
     assert made == []
 
 
-def test_the_served_api_description_names_the_field(client):
+@pytest.mark.parametrize('field', ['originalProtocol', 'originalConfigFile'])
+def test_the_served_api_description_names_the_field(client, field):
     served = client.get('/openapi.yaml')
     assert served.status_code == 200
-    assert any(line.lstrip().startswith('originalProtocol:') and line[0] == ' ' for line in served.get_data(as_text=True).splitlines())
+    assert any(line.lstrip().startswith(f'{field}:') and line[0] == ' ' for line in served.get_data(as_text=True).splitlines())

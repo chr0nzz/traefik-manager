@@ -80,6 +80,9 @@ TCP = '"content": "tcp: {routers: {db: {service: web}}}"'
     ('text/plain', '{"protocol": "tcp", %s}' % TCP, BOTH, 'http', 409, 'route_type_unsupported'),
     ('application/json', '{"Protocol": "tcp", %s}' % TCP, BOTH, 'http', 409, 'route_type_unsupported'),
     ('text/plain', '{"protocol": "http", "protocol": "tcp", %s}' % TCP, BOTH, 'http', 409, 'route_type_unsupported'),
+    ('application/json', '{"protocol": "http", %s}' % TCP, BOTH, 'http', 409, 'route_type_unsupported'),
+    ('application/json', '{"protocol": "http", %s}' % TCP, BOTH, 'any', 200, ''),
+    ('application/json', '{"protocol": "http", %s}' % TCP, BOTH.split('tcp:')[0], 'http', 200, ''),
     ('text/plain', 'content: x', BOTH, 'http', 409, 'route_type_needed'),
     ('text/plain', '{%s, "Content": null}' % TCP, BOTH, 'http', 409, 'route_type_needed'),
     ('text/plain', '{%s, "content": null}' % TCP, BOTH, 'http', 409, 'route_type_needed'),
@@ -157,3 +160,34 @@ def test_an_older_agent_gets_no_raw_save_for_an_unclear_file(client, app_module,
     if save != 200:
         assert (saved.get_json().get('code') or '') == code and saved.get_json()['error']
     assert len(posts) == (1 if save == 200 else 0)
+
+
+@pytest.mark.parametrize('rid, file, files, want', [
+    ('web', 'b.yml', ['a.yml', 'b.yml'], 'b.yml::web'),
+    ('::web', 'b.yml', ['a.yml', 'b.yml'], 'b.yml::web'),
+    ('b.yml::web', 'b.yml', ['a.yml', 'b.yml'], 'b.yml::web'),
+    ('web', 'a.yml', ['a.yml'], 'web'),
+    ('a.yml::web', 'a.yml', ['a.yml'], 'web'),
+    ('a.yml::web', 'b.yml', ['a.yml', 'b.yml'], ''),
+    ('web', '../b.yml', ['a.yml', 'b.yml'], ''),
+    ('web', 'b.yml/../../configs?x=', ['a.yml', 'b.yml'], ''),
+    ('web', '..%2fb.yml', ['a.yml', 'b.yml'], ''),
+    ('web', 'x::b.yml', ['a.yml', 'b.yml'], ''),
+])
+def test_the_sent_file_chooses_the_route_on_the_agent(client, app_module, monkeypatch, rid, file, files, want):
+    asked, http = [], 'http: {routers: {web: {rule: "Host(`a`)", service: a}}}'
+
+    def ask(agent, method, path, **kwargs):
+        if path == '/api/configs':
+            return Reply(200, {'files': [{'name': f, 'content': http} for f in files]})
+        asked.append(path)
+        return Reply(200, {'raw': 'x: 1', 'proto': 'http', 'ok': True})
+
+    monkeypatch.setattr(app_module, '_agent_by_id', lambda i: {'id': i, 'name': i, 'url': 'http://agent.invalid', 'api_key': 'k'})
+    monkeypatch.setattr(app_module, '_agent_request', ask)
+    monkeypatch.setattr(app_module._agen, '_agent_request', ask)
+    path = f'/api/agents/proxy/a1/routes/{rid}/raw'
+    read = client.get(path, query_string={'protocol': 'http', 'configFile': file})
+    save = post_json(client, path, {'content': http, 'protocol': 'http', 'configFile': file})
+    assert (read.status_code, save.status_code) == ((200, 200) if want else (404, 404)), read.get_data(as_text=True)
+    assert set(asked) == ({f'/api/routes/{want}/raw'} if want else set())

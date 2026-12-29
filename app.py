@@ -7002,11 +7002,11 @@ def _stored_files(key, snap) -> list:
     return [rid.split('::', 1)[0], place] if '::' in rid else [place]
 
 
-def _stored_routes(disabled, router_id, agent_id, here, chosen=False):
+def _stored_routes(disabled, router_id, agent_id, here, chosen=False, shown=lambda file: False):
     exact = f'agent_{agent_id}::{router_id}' if agent_id else router_id
     owner = _stored_scope(exact)[0]
     if exact in disabled and (owner == agent_id or not _agent_by_id(owner)) \
-            and (not chosen or any(map(here, _stored_files(exact, disabled[exact])))):
+            and (not chosen or any(here(f) or shown(f) for f in _stored_files(exact, disabled[exact]))):
         return [exact], True
     if owner != agent_id:
         return [], False
@@ -7043,7 +7043,33 @@ def _deletes_from(chosen, configs=None):
     return here
 
 
-def _several_places(name, live, stored, configs=None):
+def _shown_as(chosen, configs=None):
+    def shown(file):
+        if not chosen:
+            return False
+        if configs is not None:
+            return list(configs) == [chosen] and (file or 'dynamic.yml') != chosen
+        only = env.CONFIG_PATHS
+        return len(only) == 1 and only[0] in _host_files(chosen, there=False) and not _host_files(file)
+    return shown
+
+
+def _asked_file(own, chosen, configs=None):
+    if not own or not chosen:
+        return chosen or own, False
+    if configs is not None:
+        return chosen, _only_agent_file(configs, own) != _only_agent_file(configs, chosen)
+    mine = {os.path.realpath(p) for p in _stored_in(own)}
+    return chosen, not mine & {os.path.realpath(p) for p in _stored_in(chosen)}
+
+
+def _sent_file(value):
+    if value and not isinstance(value, str):
+        return '', (jsonify({'ok': False, 'error': gettext('Invalid request body'), 'message': gettext('Invalid request body')}), 400)
+    return (value or '').strip(), None
+
+
+def _several_places(name, live, stored, configs=None, field='configFile'):
     places = {}
     for file in [*live, *stored]:
         if configs is not None:
@@ -7051,32 +7077,42 @@ def _several_places(name, live, stored, configs=None):
         else:
             at = os.path.realpath(next(iter(_stored_in(file)), file))
         places.setdefault(at, file or os.path.basename(at))
-    return _file_needed(name, places.values(), 'configFile') if len(places) > 1 else None
+    return _file_needed(name, places.values(), field) if len(places) > 1 else None
 
 
 def _bare_origin(name, file, proto, sent, configs, agent_id):
     disabled = load_settings().get('disabled_routes') or {}
     here     = _deletes_from(file, configs)
-    if configs is None:
-        files = _host_files(file) if file else env.CONFIG_PATHS
-    else:
-        files = _agent_files(configs, _agent_target_name(configs, file)) if file else list(configs)
-    rows, _ = _stored_routes(disabled, name, agent_id, here, bool(file))
+    shown    = _shown_as(file, configs)
+    files    = _agent_files(configs, file) if configs is not None else _host_files(file) if file else env.CONFIG_PATHS
+    rows, _  = _stored_routes(disabled, name, agent_id, here, bool(file), shown)
     if not sent:
         saved = {_stored_type(disabled[k]) for k in rows}
         types = [t for t in ROUTE_TYPES if t in saved or _holding(files, name, (t,), configs)]
         if not types:
-            return name, None
+            return (_stored_scope(rows[0])[1], '', None) if rows else (name, '', _not_there(name, configs, files))
         if proto not in types and len(types) > 1:
-            return name, (_type_needed(name, types, 'originalProtocol'), 409)
+            return name, '', (_type_needed(name, types, 'originalProtocol'), 409)
         sent = proto if proto in types else types[0]
     live    = _holding(files, name, (sent,), configs)
-    rows, _ = _stored_routes(_of_type(disabled, sent), name, agent_id, here, bool(file))
-    several = _several_places(name, live if configs is not None else [_file_label(p) for p in live],
-                              [_stored_files(k, disabled[k])[0] for k in rows], configs)
+    rows, _ = _stored_routes(_of_type(disabled, sent), name, agent_id, here, bool(file), shown)
+    labels  = live if configs is not None else [_file_label(p) for p in live]
+    if len(live) > 1:
+        return name, '', (_file_needed(name, labels, 'originalConfigFile'), 409)
+    several = _several_places(name, labels, [_stored_files(k, disabled[k])[0] for k in rows], configs, 'originalConfigFile')
     if several:
-        return name, (several, 409)
-    return (_stored_scope(rows[0])[1] if rows and not live else name), None
+        return name, '', (several, 409)
+    if live:
+        return name, live[0], None
+    return (_stored_scope(rows[0])[1], '', None) if rows else (name, '', _not_there(name, configs, files))
+
+
+def _not_there(name, configs, files):
+    for path in files if configs is None else []:
+        load_config(path)
+    for unread in getattr(configs, 'unreadable', {}).values():
+        raise unread
+    return _route_missing(name), 404
 
 
 def _save_disabled_routes(settings, disabled):
@@ -7170,7 +7206,7 @@ def _take_disabled_route(config: dict, snapshot: dict, seeded: dict, proto: str,
             'serviceConfigFile': svc_cf if same_svc and svc_cf != old_cf else config_file}
 
 
-def _toggle_route(route_id: str, enable: bool, types=ROUTE_TYPES, files=()) -> bool:
+def _toggle_route(route_id: str, enable: bool, types=ROUTE_TYPES, files=(), chosen='') -> bool:
     settings = load_settings()
     disabled = settings.get('disabled_routes', {})
     rname = route_id.split('::', 1)[1] if '::' in route_id else route_id
@@ -7192,7 +7228,7 @@ def _toggle_route(route_id: str, enable: bool, types=ROUTE_TYPES, files=()) -> b
                 candidate = os.path.join(os.path.dirname(env.CONFIG_PATH) or '.', safe)
                 p = candidate if _is_safe_path(candidate) else env.CONFIG_PATH
             return p or env.CONFIG_PATH
-        target_path = _resolve_or_fallback(cf)
+        target_path = env.CONFIG_PATHS[0] if _shown_as(chosen)(cf) else _resolve_or_fallback(cf)
         config      = load_config(target_path)
         config.setdefault(proto, {}).setdefault('routers', {})[rname] = router
         if svc_cf == cf or not svc_cf:
@@ -7464,7 +7500,7 @@ def dashboard_icon(slug):
     return ('', 404)
 
 
-def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool, types=ROUTE_TYPES, files=()) -> bool:
+def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool, types=ROUTE_TYPES, files=(), chosen='') -> bool:
     settings = load_settings()
     disabled = dict(settings.get('disabled_routes', {}))
     rname    = route_id.split('::', 1)[1] if '::' in route_id else route_id
@@ -7479,7 +7515,7 @@ def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool,
         svc      = saved.get('service', {})
         cf       = saved.get('configFile', 'dynamic.yml')
         all_cfgs = _agent_load_configs(agent)
-        cf       = _agent_target_name(all_cfgs, cf)
+        cf       = chosen if _shown_as(chosen, all_cfgs)(cf) else _agent_target_name(all_cfgs, cf)
         config   = _agent_config_for_write(all_cfgs, cf)
         config.setdefault(proto, {}).setdefault('routers', {})[rname] = router
         _put_service_back(config, proto, svc_name, svc)
@@ -7511,33 +7547,62 @@ def _toggle_route_agent(agent: dict, agent_id: str, route_id: str, enable: bool,
     return True
 
 
-def _enable_key(route_id, sent, agent, agent_id):
+def _on_in_file(name, own, chosen, sent, configs):
+    file, clash = _asked_file(own, chosen, configs)
+    files = [] if clash else _agent_files(configs, file) if configs is not None else _host_files(file)
+    types = _types_of(name, [configs[f] for f in files] if configs is not None else [load_config(p) for p in files])
+    on    = sent in types if sent else bool(types)
+    return ({'ok': True}, 200) if on else (_route_missing(name), 404)
+
+
+def _enable_key(route_id, sent, agent, agent_id, chosen=''):
     disabled = load_settings().get('disabled_routes') or {}
     owner    = agent_id if agent else ''
     key      = f'agent_{agent_id}::{route_id}' if agent else route_id
     file, _, name = route_id.partition('::') if '::' in route_id else ('', '', route_id)
     if _stored_scope(key)[0] != owner:
         return route_id, (_route_missing(name), 404)
-    if key in disabled:
+    if key in disabled and not chosen:
         return route_id, None
+    configs = _agent_load_configs(agent) if agent and (file or chosen) else None
+    here    = (lambda f: f == chosen) if agent and chosen else _deletes_from(chosen)
+    if key in disabled:
+        shown = _shown_as(chosen, configs)
+        if any(here(f) or shown(f) for f in _stored_files(key, disabled[key])):
+            return route_id, None
+    if file and (chosen or key in disabled):
+        return route_id, (_route_missing(name), 404) if key in disabled else _on_in_file(name, file, chosen, sent, configs)
     if file:
-        configs = _agent_load_configs(agent) if agent else None
-        files   = _agent_files(configs, file) if agent else _host_files(file)
+        files = _agent_files(configs, file) if agent else _host_files(file)
         for path in [] if agent else files:
             load_config(path)
         return route_id, None if files else (_route_missing(name), 404)
-    rows, _ = _stored_routes(_of_type(disabled, sent), route_id, owner, lambda f: True)
+    others  = {k: v for k, v in _of_type(disabled, sent).items() if k != key}
+    rows, _ = _stored_routes(others, route_id, owner, here)
     types   = list(dict.fromkeys(_stored_type(disabled[k]) for k in rows))
     if len(types) > 1:
         return route_id, (_type_needed(name, types, 'protocol'), 409)
     if len(rows) > 1:
-        return route_id, (_file_needed(name, [_stored_files(k, disabled[k])[0] for k in rows], 'route_id'), 409)
+        return route_id, (_file_needed(name, [_stored_files(k, disabled[k])[0] for k in rows], 'configFile'), 409)
+    if chosen and not rows:
+        return route_id, _on_in_file(name, '', chosen, sent, configs)
     return _stored_scope(rows[0])[1] if rows else route_id, None
 
 
-def _toggle_types(route_id, enable, sent, agent, agent_id):
+def _off_already(key, name, sent, owner, chosen, configs):
+    row   = (load_settings().get('disabled_routes') or {}).get(key)
+    saved = _saved_type(key)
+    here  = (lambda f: f == chosen) if configs is not None else _deletes_from(chosen)
+    shown = _shown_as(chosen, configs)
+    kept  = not chosen or row is None or any(here(f) or shown(f) for f in _stored_files(key, row))
+    off   = kept and saved and saved == (sent or saved) and _stored_scope(key)[0] == owner
+    return ({'ok': True}, 200) if off else (_route_missing(name), 404)
+
+
+def _toggle_types(route_id, enable, sent, agent, agent_id, chosen=''):
     file, _, name = route_id.partition('::') if '::' in route_id else ('', '', route_id)
     key   = f'agent_{agent_id}::{route_id}' if agent else route_id
+    owner = agent_id if agent else ''
     saved = _saved_type(key)
     if enable and (not sent or saved == sent):
         return ROUTE_TYPES, (), None
@@ -7545,15 +7610,19 @@ def _toggle_types(route_id, enable, sent, agent, agent_id):
     if enable:
         files = list(configs) if agent else env.CONFIG_PATHS
     else:
+        file, clash = _asked_file(file, chosen, configs)
+        if clash:
+            return (), (), (_route_missing(name), 404)
         files = _agent_files(configs, file) if agent else _host_files(file) if file else env.CONFIG_PATHS
         if not files:
-            off = saved and saved == (sent or saved) and _stored_scope(key)[0] == (agent_id if agent else '')
-            return (), (), ({'ok': True}, 200) if off else (_route_missing(name), 404)
+            return (), (), _off_already(key, name, sent, owner, chosen, configs)
     if agent:
         found = [configs[f] for f in files]
     else:
         found = [load_config(p) for p in files] if sent else _readable_configs(files)
     types = _types_of(name, found)
+    if chosen and not enable and (sent not in types if sent else not types):
+        return (), (), _off_already(key, name, sent, owner, chosen, configs)
     if sent and (sent not in types or enable):
         if sent in types or saved == sent:
             return (), (), ({'ok': True}, 200)
@@ -7563,7 +7632,7 @@ def _toggle_types(route_id, enable, sent, agent, agent_id):
     types = (sent,) if sent else ROUTE_TYPES
     live  = _holding(files, name, types, configs)
     if len(live) > 1:
-        return (), (), (_file_needed(name, live if agent else [_file_label(p) for p in live], 'route_id'), 409)
+        return (), (), (_file_needed(name, live if agent else [_file_label(p) for p in live], 'configFile'), 409)
     return types, files, None
 
 
@@ -7579,18 +7648,21 @@ def api_toggle_route(route_id):
     try:
         sent = _route_type(body.get('protocol'))
         told = None
+        chosen, refused = _sent_file(body.get('configFile'))
+        if refused:
+            return refused
         if enable:
-            route_id, told = _enable_key(route_id, sent, agent, agent_id)
+            route_id, told = _enable_key(route_id, sent, agent, agent_id, chosen)
         if not told:
-            types, files, told = _toggle_types(route_id, bool(enable), sent, agent, agent_id)
+            types, files, told = _toggle_types(route_id, bool(enable), sent, agent, agent_id, chosen)
         if told:
             return jsonify(told[0]), told[1]
         saved = (load_settings().get('disabled_routes') or {}).get(f"agent_{agent_id}::{route_id}" if agent else route_id)
         rname = route_id.split('::', 1)[1] if '::' in route_id else route_id
         taken = enable and isinstance(saved, dict) and _entry_in_files(rname, saved.get('protocol', 'http'), 'routers', agent)
         if not taken:
-            taken = not (_toggle_route_agent(agent, agent_id, route_id, bool(enable), types, files) if agent
-                         else _toggle_route(route_id, bool(enable), types, files))
+            taken = not (_toggle_route_agent(agent, agent_id, route_id, bool(enable), types, files, chosen) if agent
+                         else _toggle_route(route_id, bool(enable), types, files, chosen))
         if taken:
             msg = gettext('A route named %(name)s already exists', name=rname)
             return jsonify({'ok': False, 'error': msg, 'message': msg}), 409
@@ -8076,7 +8148,7 @@ def _raw_several(name, paths, types):
         shown = [t for t in types if _holding([path], name, (t,))]
         live  = _holding(paths, name, shown[:1])
         if len(live) > 1:
-            return _raw_refused(409, 'route_file_needed', name=name, files=', '.join(map(_file_label, live)), field='route_id')
+            return _raw_refused(409, 'route_file_needed', name=name, files=', '.join(map(_file_label, live)), field='configFile')
         if shown:
             break
     return None
@@ -8090,7 +8162,8 @@ def api_route_raw_get(route_id):
 
     sent  = _route_type(request.args.get('protocol'))
     types = (sent,) if sent else ROUTE_TYPES
-    paths = _host_files(cf) if cf else env.CONFIG_PATHS
+    cf, clash = _asked_file(cf, request.args.get('configFile', '').strip())
+    paths = [] if clash else _host_files(cf) if cf else env.CONFIG_PATHS
     several = _raw_several(rname, paths, types)
     if several:
         return several
@@ -8158,7 +8231,11 @@ def api_route_raw_save(route_id):
     if not any(_definition_section(new_data, p, 'routers') for p in ('http', 'tcp', 'udp')):
         return _raw_refused(400, 'router_name_required')
 
-    paths = _host_files(cf, there=False) if cf else env.CONFIG_PATHS
+    chosen, refused = _sent_file(body.get('configFile'))
+    if refused:
+        return refused
+    cf, clash = _asked_file(cf, chosen)
+    paths = [] if clash else _host_files(cf, there=False) if cf else env.CONFIG_PATHS
     sent  = _route_type(body.get('protocol'))
     types = (sent,) if sent else ROUTE_TYPES
     if not sent:
@@ -8408,12 +8485,14 @@ def save_entry():
                 return jsonify({'ok': False, 'message': _msg}), 400
             flash(_msg, "error")
             return redirect(url_for('index'))
-        _o_reply = None
+        _o_reply, _o_start = None, ''
+        _o_asked  = request.form.get('originalConfigFile', '').strip()
+        _o_target = config_file_raw
         if not original_id.partition('::')[0].strip():
             original_id = original_id.partition('::')[2]
         if is_edit and original_id and '::' not in original_id:
-            original_id, _o_reply = _bare_origin(original_id, config_file_raw, protocol, _route_type(request.form.get('originalProtocol')),
-                                                 _agent_load_configs(agent) if agent else None, agent_id if agent else '')
+            original_id, _o_start, _o_reply = _bare_origin(original_id, _o_asked, protocol, _route_type(request.form.get('originalProtocol')),
+                                                           _agent_load_configs(agent) if agent else None, agent_id if agent else '')
         _old_dkey  = f"agent_{agent_id}::{original_id}" if agent else original_id
         _snapshot  = None
         _origin    = ''
@@ -8425,45 +8504,63 @@ def save_entry():
             _o_own, _o_sent = '::' in original_id, _route_type(request.form.get('originalProtocol'))
             _o_file, _, _o_name = original_id.partition('::') if _o_own else ('', '', original_id)
             _o_cfgs  = _agent_load_configs(agent) if agent else None
-            _o_there = _o_own or bool(config_file_raw)
+            _o_row   = (load_settings().get('disabled_routes') or {}).get(_old_dkey)
+            if _o_start and _o_row is not None and not any(map(_deletes_from(_o_asked, _o_cfgs), _stored_files(_old_dkey, _o_row))):
+                _snapshot = _o_row = None
+            _o_kept  = _stored_files(_old_dkey, _o_row)[-1] if _o_row is not None else ''
+            _targets = []
             if agent:
-                _o_paths = _agent_files(_o_cfgs, _agent_target_name(_o_cfgs, _o_file or config_file_raw) if _o_there else '')
-                _targets = []
+                _o_first = _only_agent_file(_o_cfgs, _o_file) if _o_own else _o_start
+                _o_split = _o_own and _asked_file(_o_file, _o_asked, _o_cfgs)[1]
+                _o_paths = [] if _o_split else _agent_files(_o_cfgs, _o_first) if _o_first else []
+                _o_kept  = next(iter(_o_cfgs)) if len(_o_cfgs) == 1 else _o_kept
             else:
                 _targets = _host_files(config_file_raw, there=False) if config_file_raw else []
-                _o_paths = _host_files(_o_file) if _o_own else _targets if config_file_raw else env.CONFIG_PATHS
+                _o_paths = _host_files(_o_file) if _o_own else [_o_start] if _o_start else []
+                if _o_own and _o_asked:
+                    _o_same  = {os.path.realpath(p) for p in _host_files(_o_asked, there=False)}
+                    _o_paths = [p for p in _o_paths if os.path.realpath(p) in _o_same]
+                _o_split = bool(_o_own and _o_asked and not _o_paths)
                 if config_file_raw and not _targets and not (ACTIVE_CONFIG_DIR and _resolve_config_path(config_file_raw)):
                     _o_reply = _o_reply or ({'ok': False, 'message': gettext('The file %(file)s cannot be used, so nothing was saved',
                                                                              file=config_file_raw)}, 409)
-            if _o_own and not _o_paths and not _saved_type(_old_dkey):
+            if _o_split and _o_row is not None:
+                _o_here  = (lambda f: f == _o_asked) if agent else _deletes_from(_o_asked)
+                _o_split = not any(_o_here(f) or _shown_as(_o_asked, _o_cfgs)(f) for f in _stored_files(_old_dkey, _o_row))
+            if _o_split or not _o_paths and _o_row is None:
                 _o_reply = _o_reply or (_route_missing(_o_name), 404)
             _o_live = next((f for f in (_holding(_o_paths, _o_name, t, _o_cfgs) for t in ([(_o_sent,)] if _o_sent else [(protocol,), ROUTE_TYPES])) if f), [])
             if len(_o_live) > 1 and len(_targets) == 1 and _targets[0] in _o_live:
                 _o_live = _targets
-            _o_kept = (load_settings().get('disabled_routes') or {}).get(_old_dkey)
-            if _o_kept is not None and not agent and not _o_live and len(_o_paths) > 1:
-                _o_kept = _stored_in(_stored_files(_old_dkey, _o_kept)[-1])
-                _o_paths = _o_kept if len(_o_kept) == 1 and _o_kept[0] in _o_paths else _o_paths
-            _o_from = _o_live[0] if _o_live else _o_paths[0] if _o_paths and _o_there else ''
+            if _o_row is not None and not agent and not _o_live and len(_o_paths) != 1:
+                _o_kept  = _stored_in(_o_kept)
+                if len(_o_kept) == 1 and (_o_kept[0] in _o_paths or not _o_paths and not config_file_raw):
+                    target_path = _o_kept[0] if not _o_paths else target_path
+                    _o_paths    = [p for p in _o_paths if p == _o_kept[0]]
+            _o_from = _o_live[0] if _o_live else _o_paths[0] if _o_paths else ''
             _shown  = (lambda files: list(files) if agent else [_file_label(p) for p in files])
             if len(_o_live) > 1:
-                _o_reply = _o_reply or (_file_needed(_o_name, _shown(_o_live), 'configFile'), 409)
+                _o_reply = _o_reply or (_file_needed(_o_name, _shown(_o_live), 'originalConfigFile'), 409)
             elif len(_targets) > 1 and _o_from not in _targets:
                 _o_reply = _o_reply or (_file_needed(_o_name, _shown(_targets), 'configFile'), 409)
             _origin_path = _o_from
             if _o_from and not agent and (not config_file_raw or len(_targets) > 1):
                 target_path = _o_from
+            if agent and not _o_from and _o_row is not None and _o_kept:
+                _origin_path = _o_kept if len(_o_cfgs) == 1 else ''
             if not config_file_raw and (_o_own or _o_from and (agent or env.MULTI_CONFIG or ACTIVE_CONFIG_DIR)):
                 config_file_raw = _o_file or _shown([_o_from])[0]
                 cfg_filename    = config_file_raw
+            if agent and not _o_target and not _o_from and _o_kept:
+                config_file_raw = cfg_filename = _o_kept
             if _o_reply:
                 _o_cfg = {}
             elif agent:
-                _o_cfg = _o_cfgs.get(_o_from or _agent_target_name(_o_cfgs, cfg_filename)) or {}
+                _o_cfg = _o_cfgs.get(_o_from) or {}
             else:
-                _o_cfg = load_config(_o_from or target_path) if _o_from or not _o_own else {}
+                _o_cfg = load_config(_o_from) if _o_from else {}
             _live  = _types_of(_o_name, [_o_cfg])
-            _saved = _saved_type(_old_dkey)
+            _saved = _saved_type(_old_dkey) if _o_row is not None else ''
             if _o_reply or not _saved or _saved in ROUTE_TYPES:
                 _types = [t for t in ROUTE_TYPES if t == _saved or t in _live]
                 _sent  = _o_sent
@@ -8479,6 +8576,8 @@ def save_entry():
                     _origin = protocol
                 elif _types:
                     _reply = _type_needed(_o_name, _types, 'originalProtocol'), 409
+                elif _o_asked:
+                    _reply = _route_missing(_o_name), 404
                 else:
                     _gone = True
                 if _reply is None and _origin and _origin == _saved and _saved in _live:
@@ -8531,7 +8630,7 @@ def save_entry():
 
         orig_parts = original_id.split('::', 1)
         plain_original_id = orig_parts[1] if len(orig_parts) > 1 else original_id
-        orig_cfg_file = orig_parts[0] if len(orig_parts) > 1 else cfg_filename
+        orig_cfg_file = orig_parts[0] if len(orig_parts) > 1 else _file_label(_o_start) if _o_start and not agent else cfg_filename
         if agent:
             orig_cfg_file = _origin_path or _agent_target_name(_agent_cfgs, orig_cfg_file)
         elif orig_cfg_file != cfg_filename:
@@ -8540,12 +8639,14 @@ def save_entry():
                 orig_cfg_file = cfg_filename
 
         _renaming = not (is_edit and plain_original_id) or plain_original_id != router_name
-        _new_rid  = f"{cfg_filename}::{router_name}" if agent or '::' in original_id else router_name
+        _new_rid  = f"{cfg_filename}::{router_name}" if '::' in original_id else router_name
+        if _was_disabled and not _renaming and _o_asked and _o_asked == _o_target:
+            _new_rid = original_id
         _new_dkey = f"agent_{agent_id}::{_new_rid}" if agent else _new_rid
         _moving   = bool(is_edit and plain_original_id and orig_cfg_file != cfg_filename)
         _in_way   = _moving and (
             protocol in _types_of(router_name, [config]) or _new_dkey != _old_dkey and _saved_type(_new_dkey) == protocol
-            or _was_disabled and _origin in _types_of(plain_original_id, [config]))
+            ) or _was_disabled and _origin in _types_of(plain_original_id, [config])
         _skip_key = _old_dkey if is_edit and (_was_disabled or not _origin) else ''
         if _in_way or ((_renaming or _changing or _gone) and _route_name_taken(router_name, protocol, agent, agent_id,
                                                                       target_path, _skip_key)) \
@@ -9246,9 +9347,13 @@ def delete_entry(router_id):
         _del_ledger_changed = False
         searched, all_configs = [], {}
         id_file = router_id.split('::', 1)[0] if '::' in router_id else ''
-        if agent and enabled is not False:
+        sent_file, own_key = config_file_raw, f"agent_{agent_id}::{router_id}" if agent else router_id
+        if agent and enabled is False and config_file_raw and own_key in paused \
+                and config_file_raw not in _stored_files(own_key, paused[own_key]):
             all_configs = _agent_load_configs(agent)
-            if enabled or f"agent_{agent_id}::{router_id}" not in paused:
+        elif agent and enabled is not False:
+            all_configs = _agent_load_configs(agent)
+            if enabled or own_key not in paused:
                 config_file_raw = _only_agent_file(all_configs, config_file_raw)
             id_file = _only_agent_file(all_configs, id_file)
             elsewhere    = id_file and config_file_raw and id_file != config_file_raw
@@ -9267,11 +9372,13 @@ def delete_entry(router_id):
             search_paths = []
         chosen = bool(config_file_raw)
         here   = _deletes_from(config_file_raw or id_file, all_configs if agent else None)
+        shown  = _shown_as(sent_file, all_configs if agent else None)
+        split  = _asked_file(id_file, sent_file, all_configs if agent else None)[1]
         if len(sections) > 1:
             found = set(_types_of(plain_id, searched))
             if not enabled:
-                rows, exact = _stored_routes(paused, router_id, agent_id if agent else '', here, chosen)
-                if exact or '::' not in router_id or enabled is None and not found:
+                rows, exact = _stored_routes(paused, router_id, agent_id if agent else '', here, chosen, shown)
+                if exact or '::' not in router_id or enabled is None and not found and not split:
                     found |= {_stored_type(paused[k]) for k in rows}
             types = [t for t in ROUTE_TYPES if t in found] + sorted(found - set(ROUTE_TYPES))
             if len(types) > 1:
@@ -9281,8 +9388,8 @@ def delete_entry(router_id):
                 flash(needed['message'], "error")
                 return redirect(url_for('index'))
         live = [] if enabled is False else _holding(search_paths, plain_id, sections, all_configs if agent else None)
-        rows, exact = ([], False) if enabled else _stored_routes(paused, router_id, agent_id if agent else '', here, chosen)
-        rows = [k for k in rows if exact or enabled is None or '::' not in router_id]
+        rows, exact = ([], False) if enabled else _stored_routes(paused, router_id, agent_id if agent else '', here, chosen, shown)
+        rows = [k for k in rows if exact or enabled is None and not split or '::' not in router_id]
         several = _several_places(plain_id, live if agent else [_file_label(p) for p in live],
                                   [_stored_files(k, paused[k])[0] for k in rows if exact or '::' not in router_id],
                                   all_configs if agent else None)
@@ -10842,7 +10949,12 @@ def _raw_save_body(sent):
         content = read.get('content', '')
     except (ValueError, TypeError, RecursionError):
         return None
-    return (_route_type(read.get('protocol')), content) if isinstance(content, str) else None
+    return (_route_type(read.get('protocol')), content, read.get('configfile')) if isinstance(content, str) else None
+
+
+def _raw_save_file(sent) -> str:
+    body = _raw_save_body(sent)
+    return body[2].strip() if body and isinstance(body[2], str) else ''
 
 
 def _holds_sections(content) -> bool:
@@ -10862,6 +10974,23 @@ def _other_route_shown(agent, agent_path, named):
             return jsonify({'ok': False, 'error': gettext('the agent answered HTTP %(status)s', status=shown.status_code)}), 502
         return _agent_err.localize_bytes(shown.content, 'application/json'), shown.status_code, {'Content-Type': 'application/json'}
     return None if not _shows_other_type(shown, named) else 'other'
+
+
+def _raw_at_file(agent, agent_path, route_id, chosen):
+    prefix = '/api/routes/'
+    own    = route_id.split('::', 1)[0] if '::' in route_id else ''
+    rest   = agent_path[len(prefix):]
+    path   = agent_path if own else f"{prefix}{chosen}::{rest.removeprefix('::')}"
+    if own not in ('', chosen) or not agent_path.startswith(prefix) or '::' in chosen \
+            or re.search(r'[/\\%?#\r\n]', chosen) or _agen.leaves_api(agent, path):
+        return '', _raw_refused(404, 'route_not_found')
+    try:
+        configs = _agent_load_configs(agent)
+    except (ValueError, requests.exceptions.RequestException):
+        return path, None
+    if list(configs) == [chosen] and not getattr(configs, 'unreadable', {}):
+        path = prefix + (rest.split('::', 1)[1] if '::' in rest else rest)
+    return path, None
 
 
 def _raw_files(agent, route_id):
@@ -10890,7 +11019,7 @@ def _raw_read_unclear(agent, route_id, shown):
     except (ValueError, requests.exceptions.RequestException):
         return None
     live = _holding(files, name, (proto,), configs)
-    return _raw_refused(409, 'route_file_needed', name=name, files=', '.join(live), field='route_id') if len(live) > 1 else None
+    return _raw_refused(409, 'route_file_needed', name=name, files=', '.join(live), field='configFile') if len(live) > 1 else None
 
 
 def _raw_save_refused(agent, agent_path, route_id, sent):
@@ -10908,15 +11037,18 @@ def _raw_save_refused(agent, agent_path, route_id, sent):
     meant = typed or (types[0] if len(types) == 1 else '')
     live  = _holding(files, name, (meant,), configs)
     if len(live) > 1:
-        return _raw_refused(409, 'route_file_needed', name=name, files=', '.join(live), field='route_id')
+        return _raw_refused(409, 'route_file_needed', name=name, files=', '.join(live), field='configFile')
     if typed:
         told = _other_route_shown(agent, agent_path, typed)
-        return _type_unsupported(route_id) if told == 'other' else told
+        if told:
+            return _type_unsupported(route_id) if told == 'other' else told
     if len(types) < 2:
         return None
-    told = _other_route_shown(agent, agent_path, types[1])
+    told = _other_route_shown(agent, agent_path, next(t for t in reversed(types[:2]) if t != typed))
     if told != 'other':
         return told
+    if typed:
+        return _type_unsupported(route_id)
     return jsonify({k: v for k, v in _type_needed(name, types, 'protocol').items() if k != 'message'}), 409
 
 
@@ -10964,6 +11096,14 @@ def api_agents_proxy(agent_id, path):
         if request.query_string:
             kwargs['params'] = request.query_string
         raw_route = _agen.raw_route_id(agent, agent_path) if request.method in ('GET', 'POST') else ''
+        chosen    = request.args.get('configFile', '').strip() if raw_route and request.method == 'GET' else ''
+        if raw_route and request.method == 'POST':
+            chosen = _raw_save_file(json.dumps(kwargs['json']) if kwargs.get('json') is not None else kwargs.get('data'))
+        if chosen:
+            agent_path, refused = _raw_at_file(agent, agent_path, raw_route, chosen)
+            if refused:
+                return refused
+            raw_route = _agen.raw_route_id(agent, agent_path)
         named     = _route_type(request.args.get('protocol')) if raw_route and request.method == 'GET' else ''
         if raw_route and request.method == 'POST':
             forwarded = json.dumps(kwargs['json']) if kwargs.get('json') is not None else kwargs.get('data')

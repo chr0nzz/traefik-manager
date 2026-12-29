@@ -43,12 +43,13 @@ function harness() {
         const answer = { ok: false, json: async () => ({ ok: true }) };
         const fetch = async (url, init) => { state.sent.push([url, JSON.parse(init.body)]); return { ok: true, json: async () => ({ ok: true }) }; };
         const agentFetch = async (url, init) => { state.sent.push([url, init ? JSON.parse(init.body) : null]); return answer; };
-        let _routeYamlId = '', _routeYamlProto = '', _routeYamlFingerprints = {};
+        let _routeYamlId = '', _routeYamlFile = '', _routeYamlProto = '', _routeYamlFingerprints = {};
         ${part(routes, 'async function deleteRoute(', 'function _clearRouteViews(')}
         ${part(routes, 'let _routeMenuCard', 'function _closeRouteMenu(')}
         const _closeRouteMenu = () => {};
         ${part(routes, 'let _bulkMode', 'function toggleRouteView(')}
         ${part(routes, 'function openRouteDetailFromCard(', 'function _openRouteByName(')}
+        ${part(editor, 'function _routeYamlQuery(', 'async function openRouteYamlEditor(')}
         ${part(editor, 'async function openRouteYamlEditor(', '\n}\n')}
         }
         ${part(editor, 'async function _postRouteYaml(', '\n}\n')}
@@ -64,9 +65,9 @@ for (const app of apps) {
     const btn = { closest: () => null, getAttribute: n => n === 'data-app' ? JSON.stringify(app) : '', getBoundingClientRect: () => ({ right: 500, bottom: 10, top: 0 }) };
     api._openRouteMenu({ stopPropagation() {} }, btn);
     await api.press('openRouteYamlEditor');
-    check(state.sent[0][0] === '/api/routes/web/raw?protocol=' + app.protocol, 'the editor asks for the type', state.sent);
+    check(state.sent[0][0] === '/api/routes/web/raw?protocol=' + app.protocol + '&configFile=' + app.configFile, 'the editor asks for the type and the file', state.sent);
     await api._postRouteYaml('x: 1', {});
-    check(state.sent[1][1].protocol === app.protocol, 'the editor saves the type', state.sent);
+    check(state.sent[1][1].protocol === app.protocol && state.sent[1][1].configFile === app.configFile, 'the editor saves the type and the file', state.sent);
     api.openRouteDetailFromCard({ getAttribute: n => ({ 'data-routekey': 'web', 'data-protocol': app.protocol })[n] });
     check(state.opened[0][2] === app, 'the details are of the card', state.opened);
 }
@@ -77,12 +78,12 @@ for (const app of apps) {
     check(api.size() === 3 && state.cards.every(c => c.box.checked), 'every card is its own selection', api.size());
     api.toggleBulkSelect('web', true, 'http');
     await api.bulkDisable();
-    check(same(state.sent.map(s => [s[1].protocol, s[1].enable]), [['tcp', false], ['udp', false]]), 'bulk disable names the type', state.sent);
+    check(same(state.sent.map(s => [s[1].protocol, s[1].configFile, s[1].enable]), [['tcp', 'tcp.yml', false], ['udp', 'udp.yml', false]]), 'bulk disable names the type and the file', state.sent);
 }
 
-check((routes.match(/toggleRoute\(\$\{_jsArg\(app\.id\)\},\$\{enabled\},false,\$\{_jsArg\(proto\)\}\)/g) || []).length === 3 && !/toggleRoute\(\$\{_jsArg\(app\.id\)\},\$\{enabled\}\)/.test(routes), 'every switch names the type');
+check((routes.match(/toggleRoute\(\$\{_jsArg\(app\.id\)\},\$\{enabled\},false,\$\{_jsArg\(proto\)\},\$\{_jsArg\(app\.configFile \|\| ''\)\}\)/g) || []).length === 3 && !/toggleRoute\(\$\{_jsArg\(app\.id\)\},\$\{enabled\}\)/.test(routes), 'every switch names the type');
 check(/_editedProtocol = app\.protocol/.test(part(routes, 'async function handleEdit(', '\n}\n')), 'the form keeps the type it was opened with');
-check(/fd\.append\('originalProtocol', _editedProtocol\)/.test(routes), 'the form sends the type it was opened with');
+check(/fd\.append\('originalProtocol', _editedProtocol\)/.test(routes) && /fd\.append\('originalConfigFile', _editedFile\)/.test(routes), 'the form sends the type and the file it was opened with');
 
 {
     const run = new Function('apps', `

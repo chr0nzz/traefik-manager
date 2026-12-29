@@ -35,6 +35,8 @@ LIVE = [
     World('two folders one route', 'dynamic.yml::web', 'dynamic.yml', TWO, sides=['host']),
     World('two folders two routes', 'dynamic.yml::web', 'dynamic.yml', {**TWO, 'a/dynamic.yml': WEB}, sides=['host']),
     World('bare name one', 'web', '', {'dynamic.yml': IDLE, 'other.yml': WEB}),
+    World('bare name to move', 'web', '', {'dynamic.yml': WEB, 'other.yml': IDLE}),
+    World('bare name of no route', 'web', '', {'dynamic.yml': IDLE, 'other.yml': IDLE}),
     World('bare name several', 'web', '', {'dynamic.yml': WEB, 'other.yml': WEB}),
     World('bare name live and stored', 'web', '', {'dynamic.yml': WEB, 'other.yml': IDLE}, ['other.yml::web']),
 ]
@@ -58,7 +60,7 @@ def rows(code, **more):
 
 
 def bare(code, **more):
-    return rows(code, **{'move': NO, 'delete': NO, 'on': SAME, **more})
+    return rows(code, **{'delete': NO, 'on': SAME, **more})
 
 
 def off(code, **more):
@@ -77,21 +79,23 @@ WANT = {
     'two folders one route': rows('200', on=SAME),
     'two folders two routes': rows('409', on=SAME),
     'bare name one': bare('200'),
+    'bare name to move': bare('200'),
+    'bare name of no route': bare('404', off='404 200=', on='404 200='),
     'bare name several': bare('409'),
     'bare name live and stored': bare('409', off='200', on='409', raw_read='200', raw_save='200'),
 }
-BARE = {'move': NO, 'delete': NO, 'off': '404 200=', 'raw_save': '404'}
+BARE = {'delete': NO, 'off': '404 200=', 'raw_save': '404'}
 WANT_STORED = {
     'file there': off('200'),
     'file gone': off('200', raw_save='404', delete_elsewhere='404', edit='409 409 200 200', rename='409 409 200 200', type='409 409 200 200'),
-    'file gone folder of one': off('200', raw_save='404', delete_elsewhere='404', move=NO),
+    'file gone folder of one': off('200', raw_save='404', move=NO),
     'file listed but not there': off('200', delete_elsewhere='404'),
     'file unreadable': off('409', raw_read='409', raw_save='409', off='409', delete_elsewhere='404'),
     'one file renamed': off('200', move=NO),
     'two folders': off('200', raw_save='404'),
     'bare name one': off('200', **BARE),
     'bare name several': off('409', **BARE),
-    'other server only': off('404', **{**BARE, 'edit': '404 200', 'rename': '404 200', 'type': '404 200', 'on': '404 200='}),
+    'other server only': off('404', **{**BARE, 'on': '404 200='}),
 }
 
 
@@ -122,7 +126,8 @@ class Reply:
 
 
 class Side:
-    def __init__(self, client, app_module, monkeypatch, world, remote):
+    def __init__(self, client, app_module, monkeypatch, world, remote, file=''):
+        self.file = file
         self.client, self.world, self.remote, self.posts = client, world, remote, []
         self.prefix = 'agent_a1::' if remote else ''
         self.files  = {n: json.dumps(c) for n, c in world.files.items()}
@@ -170,35 +175,39 @@ class Side:
 
     def state(self):
         texts = {n: self.text(n) for n in (self.files if self.remote else self.paths)}
-        return texts, YAML(typ='safe').load(SETTINGS_PATH.read_text()), backups(), len(self.posts), sorted(os.listdir(ROOT))
+        return texts, YAML(typ='safe').load(SETTINGS_PATH.read_text()), backups(), len(self.posts), sorted(n for n in os.listdir(ROOT) if n.endswith(('.yml', '.yaml')))
 
     def save(self, typed, proto='http', target=None, name='web'):
         form = {'isEdit': 'true', 'originalId': self.world.rid, 'serviceName': name, 'protocol': proto, 'configFile': self.world.target if target is None else target,
                 'httpRule': 'Host(`new.example.com`)', 'tcpRule': 'HostSNI(`new.example.com`)', 'entryPoints': ['new', 'new'],
                 'certResolver': ['__disabled__', '__disabled__'], 'scheme': 'http', 'passHostHeader': 'true', 'targetIp': ['10.0.0.9'] * 3,
-                'targetPort': ['99'] * 3, **({'originalProtocol': 'http'} if typed else {}), **({'agent_id': 'a1'} if self.remote else {})}
+                'targetPort': ['99'] * 3, **({'originalProtocol': 'http'} if typed else {}), **({'originalConfigFile': self.file} if self.file else {}), **({'agent_id': 'a1'} if self.remote else {})}
         return post_form(self.client, '/save', **form)
 
     def drop(self, typed, **form):
         return post_form(self.client, f'/delete/{self.world.rid}', **form, **({'protocol': 'http'} if typed else {}), **({'agent_id': 'a1'} if self.remote else {}))
 
     def toggle(self, typed, enable):
-        return post_json(self.client, f'/api/routes/{self.world.rid}/toggle', {'enable': enable, **({'protocol': 'http'} if typed else {}), **({'agent_id': 'a1'} if self.remote else {})})
+        return post_json(self.client, f'/api/routes/{self.world.rid}/toggle', {'enable': enable, **self.place, **({'protocol': 'http'} if typed else {}), **({'agent_id': 'a1'} if self.remote else {})})
+
+    @property
+    def place(self):
+        return {'configFile': self.file} if self.file else {}
 
     def run(self, act, typed):
-        file, raw = self.world.rid.split('::')[0], f'/api/routes/{self.world.rid}/raw'
+        file, raw = self.file or self.world.rid.split('::')[0], f'/api/routes/{self.world.rid}/raw'
         return {
             'edit': lambda: self.save(typed),
             'rename': lambda: self.save(typed, name='fresh'),
-            'move': lambda: self.save(typed, target='other.yml'),
+            'move': lambda: self.save(typed, target='third.yml' if self.file else 'other.yml'),
             'type': lambda: self.save(typed, proto='tcp'),
             'delete': lambda: self.drop(typed, configFile=file),
             'delete elsewhere': lambda: self.drop(typed, configFile='dynamic.yml'),
             'delete by id': lambda: self.drop(typed),
             'off': lambda: self.toggle(typed, False),
             'on': lambda: self.toggle(typed, True),
-            'raw read': lambda: self.client.get(raw, query_string={'protocol': 'http'} if typed else {}),
-            'raw save': lambda: post_json(self.client, raw, {'content': RAW, **({'protocol': 'http'} if typed else {})}),
+            'raw read': lambda: self.client.get(raw, query_string={**self.place, **({'protocol': 'http'} if typed else {})}),
+            'raw save': lambda: post_json(self.client, raw, {'content': RAW, **self.place, **({'protocol': 'http'} if typed else {})}),
         }[act]()
 
 
@@ -227,6 +236,60 @@ def test_every_action_picks_one_live_route(client, app_module, monkeypatch, worl
 @pytest.mark.parametrize('world, act, side, typed, code', cases(STORED, WANT_STORED))
 def test_every_action_picks_one_stored_route(client, app_module, monkeypatch, world, act, side, typed, code):
     check(Side(client, app_module, monkeypatch, world, side == 'agent'), act, typed, code)
+
+
+THREE = {'dynamic.yml': WEB, 'other.yml': WEB, 'third.yml': IDLE}
+NONE  = dict.fromkeys(THREE, IDLE)
+KEPT  = ['dynamic.yml::web', 'other.yml::web']
+SENT  = [
+    (World('bare name', 'web', 'other.yml', THREE), 'other.yml', '200', {}),
+    (World('named file', 'other.yml::web', 'other.yml', THREE), 'other.yml', '200', {}),
+    (World('another file in the id', 'dynamic.yml::web', 'other.yml', THREE), 'other.yml', '404', {}),
+    (World('no route there', 'web', 'other.yml', THREE), 'third.yml', '404', {'raw save': '404 409'}),
+    (World('no such file', 'web', 'other.yml', THREE), 'gone.yml', '404', {}),
+    (World('stored bare name', 'web', 'other.yml', NONE, KEPT), 'other.yml', '200', {'off': '404', 'raw read': '404', 'raw save': '404 409'}),
+    (World('stored named file', 'other.yml::web', 'other.yml', NONE, KEPT), 'other.yml', '200', {'raw read': '404', 'raw save': '404 409'}),
+    (World('stored and another file in the id', 'dynamic.yml::web', 'other.yml', NONE, KEPT), 'other.yml', '404', {}),
+    (World('stored bare key of another file', 'web', 'other.yml', NONE, ['web']), 'other.yml', '404', {'raw save': '404 409'}),
+]
+
+
+@pytest.mark.parametrize('typed', [True, False], ids=['typed', 'untyped'])
+@pytest.mark.parametrize('remote', [False, True], ids=['host', 'agent'])
+@pytest.mark.parametrize('act', [a for a in ACTS if not a.startswith('delete ')])
+@pytest.mark.parametrize('world, file, code, but', SENT, ids=[w[0].name for w in SENT])
+def test_the_sent_file_is_the_file_of_the_route(client, app_module, monkeypatch, world, file, code, but, act, remote, typed):
+    if remote and act.startswith('raw'):
+        pytest.skip('the raw editor of an agent goes through the proxy')
+    side  = Side(client, app_module, monkeypatch, world, remote, file)
+    if world.saved == ['web']:
+        settings_mod.update_settings(disabled_routes={side.prefix + 'web': {**stored(), 'configFile': 'dynamic.yml'}})
+    was   = side.state()
+    reply = side.run(act, typed)
+    now   = side.state()
+    codes = but.get(act, code).split()
+    assert str(reply.status_code) == codes[0 if typed else -1], reply.get_json()
+    assert now[0]['dynamic.yml'] == was[0]['dynamic.yml']
+    if reply.status_code != 200:
+        assert now == was
+
+
+@pytest.mark.parametrize('call', ['toggle', 'raw'])
+def test_a_file_that_is_no_text_is_refused(client, app_module, monkeypatch, call):
+    side = Side(client, app_module, monkeypatch, World('bare', 'web', '', {'dynamic.yml': WEB}), False)
+    was  = side.state()
+    assert post_json(client, f'/api/routes/web/{call}', {'enable': False, 'content': RAW, 'configFile': ['dynamic.yml']}).status_code == 400
+    assert side.state() == was
+
+
+@pytest.mark.parametrize('remote', [False, True], ids=['host', 'agent'])
+@pytest.mark.parametrize('typed', [True, False], ids=['typed', 'untyped'])
+def test_an_edit_names_the_file_that_cannot_be_read(client, app_module, monkeypatch, remote, typed):
+    side  = Side(client, app_module, monkeypatch, World('broken', 'web', 'dynamic.yml', {'dynamic.yml': IDLE}, unread=True), remote)
+    was   = side.state()
+    reply = side.save(typed)
+    assert reply.status_code == 409 and 'locked.yml' in reply.get_json()['message'], reply.get_json()
+    assert side.state() == was
 
 
 def test_a_route_of_two_folders_goes_back_to_its_file(client, app_module, monkeypatch):
