@@ -253,6 +253,7 @@ shape. The key only takes effect when present, so older clients cannot flatten a
 | `isEdit` | boolean | `true` when updating an existing route |
 | `originalId` | string | Original route ID when renaming. A new or renamed route whose name another route of the same protocol already uses on that server gets `409` |
 | `originalProtocol` | string | `http`, `tcp` or `udp`: the type the edited route has now. Send it on every edit, see [Routes that share a name](#routes-that-share-a-name) |
+| `originalConfigFile` | string | The file the edited route is in now, as `configFile` in the route list. `configFile` is the file to save it in. Send both on every edit |
 | `cloneOf` | string | ID of the route a new one is cloned from, on the same server. Copies the TLS settings the form does not show: the other `tls.domains` entries on HTTP, `tls.domains` and `tls.options` on TCP. Ignored on an edit |
 | `cloneOfFile` | string | Config file of the `cloneOf` route, used when its ID has no `file::` prefix. Without either, the target file is searched first, then the others |
 
@@ -294,21 +295,23 @@ The same protection covers shared services: an edit that omits `serviceRef` on a
 
 ### Routes that share a name
 
-An HTTP, a TCP and a UDP route can have the same ID. These fields name the one that is meant. Other values count as not sent.
+Routes of different types, and routes in different files, can have the same ID. These fields name the one that is meant. Take both values from the route list: `protocol` and `configFile`. Leave `configFile` out when the list has none.
 
-| Call | Field |
-|---|---|
-| `POST /save` with `isEdit` | `originalProtocol` (form) |
-| `POST /delete/{route_id}` | `protocol` (form) |
-| `POST /api/routes/{route_id}/toggle` | `protocol` (JSON) |
-| `GET /api/routes/{route_id}/raw` | `protocol` (query) |
-| `POST /api/routes/{route_id}/raw` | `protocol` (JSON) |
+| Call | Type | File |
+|---|---|---|
+| `POST /save` with `isEdit` | `originalProtocol` (form) | `originalConfigFile` (form) |
+| `POST /delete/{route_id}` | `protocol` (form) | `configFile` (form) |
+| `POST /api/routes/{route_id}/toggle` | `protocol` (JSON) | `configFile` (JSON) |
+| `GET /api/routes/{route_id}/raw` | `protocol` (query) | `configFile` (query) |
+| `POST /api/routes/{route_id}/raw` | `protocol` (JSON) | `configFile` (JSON) |
+
+The raw calls take the same fields through `/api/agents/proxy/{agent_id}/routes/{route_id}/raw`. A type that is not `http`, `tcp` or `udp` counts as not sent. A server that knows the file fields names `originalConfigFile` in `/openapi.yaml`.
 
 | Answer | When |
 |---|---|
 | `404` | The type is sent and no route with this ID has it |
 | `409`, `code` `route_type_needed` | The type is not sent and several routes have this ID, live or disabled. A delete and switching off always need it then. Three calls still work: an edit whose `protocol` is the type of one of them, a raw read, which shows the first, and a raw save that keeps that first route under its name. The order is `http`, `tcp`, `udp`. A raw save through an agent that does not know the field yet always needs it |
-| `409`, `code` `route_type_unsupported` | The raw YAML of an agent that does not know the field yet and has another route first. Update the agent |
+| `409`, `code` `route_type_unsupported` | The raw YAML of a name with several types on an agent that does not know the type field yet. Update the agent. Every other action works |
 | `409` `A service named 'x' already exists` | `POST /save` moves the route to a file, or an older app changes its type, and another route there already uses a service with that name |
 
 `POST /save` also answers `409` when the route would move into a file that already has another route with that name and type, live or disabled.
@@ -316,8 +319,9 @@ An HTTP, a TCP and a UDP route can have the same ID. These fields name the one t
 | Which file | Rule for every route call, on the Host and on agents |
 |---|---|
 | ID with a file (`other.yml::web`) | Only that file, never another one |
-| ID without a file | Delete and edit: `configFile` when it is sent. Else the one file that has the route |
-| Several files have it | `409`, `code` `route_file_needed`. Send `configFile`, or the file in the ID |
+| File sent | Only that file. `404` when the route is not there, or when the ID names another file |
+| No file sent, ID without a file | The one file that has the route. None has it: `404`. A `configFile` in `POST /save` is only the file to save in |
+| Several files have it | `409`, `code` `route_file_needed`. Send the file field above, or the file in the ID |
 | The file is not there | `404` |
 | A file of `CONFIG_PATHS` that is not on disk yet | The same. A raw save without `protocol` creates it |
 | The file cannot be read | `409` |
@@ -325,7 +329,7 @@ An HTTP, a TCP and a UDP route can have the same ID. These fields name the one t
 | Two config files with one name in different folders | The one that has the route. Both have it: `409`. A delete and an edit take the full path as `configFile` |
 | `configFile` of an edit that cannot be used | `409` |
 
-Switching a disabled route on when its own file is gone: a folder gets the file back with this route. With `CONFIG_PATHS` the route goes into the first config file. `409` when a live route has its name and type.
+Switching a disabled route on when its own file is gone: a folder gets the file back with this route. With `CONFIG_PATHS` the route goes into the first config file. `409` when a live route has its name and type. When only one config file is left, the list shows that file for such a route, and sending it switches the route on in it.
 
 With `originalProtocol`, another `protocol` changes the type: the old route goes and the new one appears. `409` when a route of the new type already has the name.
 
