@@ -91,9 +91,6 @@ func (er *editRun) disabledTwin(key, name, proto string) string {
 		return ""
 	}
 	kept := mapGet(saved, "protocol", "http")
-	if kept == proto {
-		return ""
-	}
 	return er.msg("%(name)s was not switched off: a disabled %(kept)s route with the same id is saved, and this %(live)s route would replace it. Delete or rename the disabled one first",
 		p("name", name), p("kept", strings.ToUpper(settings.PyStr(kept))), p("live", strings.ToUpper(proto)))
 }

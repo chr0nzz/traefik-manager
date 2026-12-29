@@ -352,6 +352,38 @@ func (in DeleteInput) sections(snapshot any) []string {
 	return nil
 }
 
+func (in DeleteInput) savedTypes(disabled yamlrt.Map, plain, prefix string, byName bool) []string {
+	_, hasExact := disabled.Get(prefix + in.RouterID)
+	var types []string
+	for _, it := range disabled {
+		saved, ok := it.Value.(yamlrt.Map)
+		own := strings.HasPrefix(it.Key, prefix) && (prefix != "" || !strings.HasPrefix(it.Key, "agent_"))
+		if !ok || !own || hasExact && it.Key != prefix+in.RouterID || !hasExact && (!byName || disabledRouterName(it.Key[len(prefix):]) != plain) {
+			continue
+		}
+		if t, isText := mapGet(saved, "protocol", "http").(string); isText {
+			types = append(types, t)
+		}
+	}
+	return types
+}
+
+func (er *editRun) deleteUnclear(in DeleteInput, configs []*Dict, plain, prefix string) *EditResult {
+	if slices.Contains(protos, in.Protocol) {
+		return nil
+	}
+	found := typesOf(plain, configs...)
+	if in.wants(false) {
+		byName := !strings.Contains(in.RouterID, "::") || in.Enabled == nil && len(found) == 0
+		found = append(found, in.savedTypes(er.env.Disabled, plain, prefix, byName)...)
+	}
+	types := slices.DeleteFunc(slices.Clone(protos), func(t string) bool { return !slices.Contains(found, t) })
+	if len(types) < 2 {
+		return nil
+	}
+	return er.turnedDown(severalTypes(plain, types, "protocol"))
+}
+
 func (in DeleteInput) named(disabled yamlrt.Map) yamlrt.Map {
 	if !slices.Contains(protos, in.Protocol) {
 		return disabled
@@ -389,6 +421,9 @@ func (er *editRun) deleteRoute(in DeleteInput) *EditResult {
 	}
 	if !in.wants(true) {
 		search = nil
+	}
+	if res := er.deleteUnclear(in, er.readable(search), plain, ""); res != nil {
+		return res
 	}
 	sections := in.sections(in.snapshot(env.Disabled, ""))
 	deleted, changed := false, false

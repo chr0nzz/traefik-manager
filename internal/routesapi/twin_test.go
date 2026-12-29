@@ -15,12 +15,12 @@ func TestDeletingADisabledRouteKeepsALiveTwin(t *testing.T) {
 		code                 int
 		live, kept           bool
 	}{
-		{"disabled tcp", "tcp", "", 200, true, false},
-		{"disabled udp", "udp", "", 200, true, false},
+		{"disabled tcp", "tcp", "", 409, true, true},
+		{"disabled udp", "udp", "", 409, true, true},
 		{"disabled tcp named", "tcp", "tcp", 200, true, false},
 		{"live http named", "tcp", "HTTP", 200, false, true},
 		{"nothing of that protocol", "tcp", "udp", 404, true, true},
-		{"unknown protocol", "tcp", "x", 200, true, false},
+		{"unknown protocol", "tcp", "x", 409, true, true},
 		{"same protocol", "http", "", 200, false, true},
 		{"no disabled route", "", "", 200, false, false},
 	} {

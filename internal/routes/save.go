@@ -745,9 +745,14 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 	}
 	renaming := !(a.isEdit && plainID != "") || plainID != routerName
 	moving := a.isEdit && plainID != "" && origCF != a.cfgFilename
+	newID := s.newID(a, routerName)
 	inTheWay := s.origin != "" && a.snapshot != nil && (moving && slices.Contains(typesOf(plainID, config), s.origin) ||
-		s.newID(a, routerName) != a.oldDKey && er.disabled.Has(s.newID(a, routerName)))
-	if inTheWay || (renaming || s.changing) && s.routeNameTaken(routerName, a.protocol, skip) {
+		newID != a.oldDKey && er.disabled.Has(newID)) ||
+		moving && !s.unlisted && (slices.Contains(typesOf(routerName, config), a.protocol) || newID != a.oldDKey && er.savedType(newID) == a.protocol)
+	if inTheWay {
+		return er.refused(409, er.msg("A route named %(name)s already exists", p("name", routerName)))
+	}
+	if (renaming || s.changing) && s.routeNameTaken(routerName, a.protocol, skip) {
 		return s.fail(409, er.msg("A route named %(name)s already exists", p("name", routerName)))
 	}
 	if (renaming || s.changing) && len(s.unseen) > 0 {
@@ -816,7 +821,7 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 		if !moving && (s.origin == "" || s.origin == a.protocol) || s.changing || !s.serviceTaken(a, seeded, prevSrc, service, plainID) {
 			return nil
 		}
-		return s.fail(409, er.msg("A service named '%(name)s' already exists", p("name", service)))
+		return er.refused(409, er.msg("A service named '%(name)s' already exists", p("name", service)))
 	}
 	if seeded != nil && serviceRef == "" && asDict(a.snapshot.GetOr("service", nil)).Len() > 0 {
 		if res := taken(serviceName); res != nil {

@@ -452,6 +452,15 @@ func (er *editRun) agentDelete(load AgentLoad, agentID string, in DeleteInput) *
 	if snapshot == nil && in.ConfigFile != "" && all.singleKnown {
 		in.ConfigFile = all.realName(in.ConfigFile)
 	}
+	var searched []*Dict
+	for _, fname := range all.names {
+		if in.ConfigFile == "" || fname == in.ConfigFile {
+			searched = append(searched, all.files[fname].data)
+		}
+	}
+	if res := er.deleteUnclear(in, searched, plain, "agent_"+agentID+"::"); res != nil {
+		return res
+	}
 	sections := in.sections(snapshot)
 	deleted, changed := false, false
 	for _, fname := range all.names {

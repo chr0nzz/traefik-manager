@@ -86,6 +86,7 @@ s0@single	fetch	shape-template-key-del-{{ env `N` }}-web	/delete/%7B%7B%20env%20
 s0@single	fetch	shape-template-key-deloff-app-{{ .Name }}	/delete/app-%7B%7B%20.Name%20%7D%7D	works, v1 refuses with 404
 s0@single	fetch	shape-template-key-deloff-{{ env `N` }}-web	/delete/%7B%7B%20env%20%60N%60%20%7D%7D-web	works, v1 refuses with 404
 s0@single	fetch	shape-udp-del-bad	/delete/bad	v1 answers 500, Go says why
+s0@single	fetch	twin-live-smtp	/delete/twin	refused: route_type_needed
 s0@single	fetch-nocsrf	mp-ag-get-302-del-api	/delete/api	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-ag-get-302-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-ag-get-302-del-db	/delete/db	v1 answers 500, Go says why
@@ -173,6 +174,7 @@ s0@single	fetch-nocsrf	mp-shape-template-key-del-{{ env `N` }}-web	/delete/%7B%7
 s0@single	fetch-nocsrf	mp-shape-template-key-deloff-app-{{ .Name }}	/delete/app-%7B%7B%20.Name%20%7D%7D	works, v1 refuses with 404
 s0@single	fetch-nocsrf	mp-shape-template-key-deloff-{{ env `N` }}-web	/delete/%7B%7B%20env%20%60N%60%20%7D%7D-web	works, v1 refuses with 404
 s0@single	fetch-nocsrf	mp-shape-udp-del-bad	/delete/bad	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-twin-live-smtp	/delete/twin	refused: route_type_needed
 s0@single	fetch-nocsrf	mpodd-latin1-token-s	/delete/web	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mpodd-parts-1001-s	/delete/web	403 instead of 413
 s0@single	session	ag-get-302-json-names-%20a1%20	/api/manager/router-names?server=%20a1%20	v1 answers 500, Go says why
@@ -369,16 +371,25 @@ s193@single	fetch-nocsrf	mp-own-custom-tp-ttp-agent-keys-del-app1	/delete/app1	a
 s194@single	session	fs-backups-file-on	/api/routes/web/toggle	v1 answers 500, Go says why
 s194@single	session	fs-is-dir-on	/api/routes/web/toggle	v1 answers 500, Go says why
 s194@single	session	fs-readonly-file-on	/api/routes/web/toggle	refused: route_live
+s194@single	session	snap-plain-off-single	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s194@single	session	snap-plain-on-single	/api/routes/web/toggle	refused: route_live
+s195@multi	session	snap-plain-off-multi	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s195@multi	session	snap-plain-on-multi	/api/routes/web/toggle	refused: route_live
 s196@dir	session	fs-readonly-dir-on	/api/routes/web/toggle	v1 answers 500, Go says why
+s196@dir	session	snap-plain-off-dir	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s196@dir	session	snap-plain-on-dir	/api/routes/web/toggle	refused: route_live
+s197@single	session	snap-nocf-off-single	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s197@single	session	snap-nocf-on-single	/api/routes/web/toggle	refused: route_live
+s198@multi	session	snap-nocf-off-multi	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s198@multi	session	snap-nocf-on-multi	/api/routes/web/toggle	refused: route_live
+s199@dir	session	snap-nocf-off-dir	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s199@dir	session	snap-nocf-on-dir	/api/routes/web/toggle	refused: route_live
 s203@single	session	snap-svc-elsewhere-on-single	/api/routes/web3/toggle	layout of the file, same values
+s221@single	session	snap-router-exists-off-single	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s221@single	session	snap-router-exists-on-single	/api/routes/web/toggle	refused: route_live
+s222@multi	session	snap-router-exists-off-multi	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s222@multi	session	snap-router-exists-on-multi	/api/routes/web/toggle	refused: route_live
+s223@dir	session	snap-router-exists-off-dir	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s223@dir	session	snap-router-exists-on-dir	/api/routes/web/toggle	refused: route_live
 s230@single	session	snap-null-router-on-single	/api/routes/web11/toggle	v1 answers 500, Go says why
 s231@multi	session	snap-null-router-on-multi	/api/routes/web11/toggle	v1 answers 500, Go says why
@@ -395,7 +406,9 @@ s244@dir	session	snap-cf-num-on-dir	/api/routes/web15/toggle	v1 answers 500, Go 
 s251@single	session	snap-dated-on-single	/api/routes/web17/toggle	layout of the file, same values
 s252@multi	session	snap-dated-on-multi	/api/routes/web17/toggle	layout of the file, same values
 s253@dir	session	snap-dated-on-dir	/api/routes/web17/toggle	layout of the file, same values
+s254@single	session	snap-agent-snap-off-single	/api/routes/agent_a1::web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s254@single	session	snap-agent-snap-on-single	/api/routes/agent_a1::web/toggle	refused: route_live
+s255@multi	session	snap-agent-snap-off-multi	/api/routes/agent_a1::web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s255@multi	session	snap-agent-snap-on-multi	/api/routes/agent_a1::web/toggle	refused: route_live
 s256@dir	session	snap-agent-snap-on-dir	/api/routes/agent_a1::web/toggle	refused: route_live
 s265@single	fetch	ag-get-302-json-snap-del-api	/delete/api	v1 answers 500, Go says why
@@ -579,6 +592,8 @@ s265@single	session	ag-get-broken-yaml-snap-on-dynamic.yml::api	/api/routes/dyna
 s265@single	session	ag-get-broken-yaml-snap-on-gone	/api/routes/gone/toggle	refused: raw_file_broken
 s265@single	session	ag-get-broken-yaml-snap-on-web	/api/routes/web/toggle	own text for the refusal
 s265@single	session	ag-get-dup-names-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-get-dup-names-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: api was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
+s265@single	session	ag-get-dup-names-snap-off-web	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s265@single	session	ag-get-dup-names-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: route_live
 s265@single	session	ag-get-dup-names-snap-on-gone	/api/routes/gone/toggle	refused: agent_one_file
 s265@single	session	ag-get-dup-names-snap-on-web	/api/routes/web/toggle	refused: route_live
@@ -598,6 +613,8 @@ s265@single	session	ag-get-list-snap-on-gone	/api/routes/gone/toggle	v1 answers 
 s265@single	session	ag-get-list-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-nofiles-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
 s265@single	session	ag-get-null-block-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-get-null-block-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: api was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
+s265@single	session	ag-get-null-block-snap-off-web	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s265@single	session	ag-get-null-block-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: route_live
 s265@single	session	ag-get-null-block-snap-on-web	/api/routes/web/toggle	refused: route_live
 s265@single	session	ag-get-refused-snap-names-%20a1%20	/api/manager/router-names?server=%20a1%20	v1 answers 500, Go says why
@@ -615,26 +632,126 @@ s265@single	session	ag-get-refused-snap-on-dynamic.yml::api	/api/routes/dynamic.
 s265@single	session	ag-get-refused-snap-on-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-refused-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-unicode-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-get-unicode-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: api was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
+s265@single	session	ag-get-unicode-snap-off-web	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s265@single	session	ag-get-unicode-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: route_live
 s265@single	session	ag-get-unicode-snap-on-gone	/api/routes/gone/toggle	refused: agent_one_file
 s265@single	session	ag-get-unicode-snap-on-web	/api/routes/web/toggle	refused: route_live
+s265@single	session	ag-ok-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: api was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
+s265@single	session	ag-ok-snap-off-web	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s265@single	session	ag-ok-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: route_live
 s265@single	session	ag-ok-snap-on-web	/api/routes/web/toggle	refused: route_live
 s265@single	session	ag-post-302-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-post-302-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-post-302-snap-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
 s265@single	session	ag-post-302-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
 s265@single	session	ag-post-302-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
 s265@single	session	ag-post-403-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-post-403-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-post-403-snap-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
 s265@single	session	ag-post-403-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
 s265@single	session	ag-post-403-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
 s265@single	session	ag-post-500-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-post-500-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-post-500-snap-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
 s265@single	session	ag-post-500-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
 s265@single	session	ag-post-500-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s267@single	fetch	twin-udp-both-single-	/delete/twin	refused: route_type_needed
+s267@single	fetch	twin-udp-both-single-protocol=smtp	/delete/twin	refused: route_type_needed
+s267@single	fetch-nocsrf	mp-twin-udp-both-single-	/delete/twin	refused: route_type_needed
+s267@single	fetch-nocsrf	mp-twin-udp-both-single-protocol=smtp	/delete/twin	refused: route_type_needed
+s268@multi	fetch	twin-udp-both-multi-	/delete/dynamic.yml::twin	refused: route_type_needed
+s268@multi	fetch	twin-udp-both-multi-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s268@multi	fetch-nocsrf	mp-twin-udp-both-multi-	/delete/dynamic.yml::twin	refused: route_type_needed
+s268@multi	fetch-nocsrf	mp-twin-udp-both-multi-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s269@dir	fetch	twin-udp-both-dir-	/delete/dynamic.yml::twin	refused: route_type_needed
+s269@dir	fetch	twin-udp-both-dir-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s269@dir	fetch-nocsrf	mp-twin-udp-both-dir-	/delete/dynamic.yml::twin	refused: route_type_needed
+s269@dir	fetch-nocsrf	mp-twin-udp-both-dir-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s270@single	fetch	twin-tcp-http-single-	/delete/twin	refused: route_type_needed
+s270@single	fetch	twin-tcp-http-single-protocol=smtp	/delete/twin	refused: route_type_needed
+s270@single	fetch-nocsrf	mp-twin-tcp-http-single-	/delete/twin	refused: route_type_needed
+s270@single	fetch-nocsrf	mp-twin-tcp-http-single-protocol=smtp	/delete/twin	refused: route_type_needed
+s271@multi	fetch	twin-tcp-http-multi-	/delete/dynamic.yml::twin	refused: route_type_needed
+s271@multi	fetch	twin-tcp-http-multi-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s271@multi	fetch-nocsrf	mp-twin-tcp-http-multi-	/delete/dynamic.yml::twin	refused: route_type_needed
+s271@multi	fetch-nocsrf	mp-twin-tcp-http-multi-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s272@dir	fetch	twin-tcp-http-dir-	/delete/dynamic.yml::twin	refused: route_type_needed
+s272@dir	fetch	twin-tcp-http-dir-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s272@dir	fetch-nocsrf	mp-twin-tcp-http-dir-	/delete/dynamic.yml::twin	refused: route_type_needed
+s272@dir	fetch-nocsrf	mp-twin-tcp-http-dir-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s273@single	fetch	twin-http-both-single-	/delete/twin	refused: route_type_needed
+s273@single	fetch	twin-http-both-single-protocol=smtp	/delete/twin	refused: route_type_needed
+s273@single	fetch	twin-http-tcp-single-	/delete/twin	refused: route_type_needed
+s273@single	fetch	twin-http-tcp-single-protocol=smtp	/delete/twin	refused: route_type_needed
+s273@single	fetch-nocsrf	mp-twin-http-both-single-	/delete/twin	refused: route_type_needed
+s273@single	fetch-nocsrf	mp-twin-http-both-single-protocol=smtp	/delete/twin	refused: route_type_needed
+s273@single	fetch-nocsrf	mp-twin-http-tcp-single-	/delete/twin	refused: route_type_needed
+s273@single	fetch-nocsrf	mp-twin-http-tcp-single-protocol=smtp	/delete/twin	refused: route_type_needed
+s273@single	session	twin-off-http-http-single-False	/api/routes/twin/toggle	refused: twin was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s273@single	session	twin-off-http-http-single-True	/api/routes/twin/toggle	refused: route_live
+s274@multi	fetch	twin-http-both-multi-	/delete/dynamic.yml::twin	refused: route_type_needed
+s274@multi	fetch	twin-http-both-multi-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s274@multi	fetch	twin-http-tcp-multi-	/delete/dynamic.yml::twin	refused: route_type_needed
+s274@multi	fetch	twin-http-tcp-multi-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s274@multi	fetch-nocsrf	mp-twin-http-both-multi-	/delete/dynamic.yml::twin	refused: route_type_needed
+s274@multi	fetch-nocsrf	mp-twin-http-both-multi-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s274@multi	fetch-nocsrf	mp-twin-http-tcp-multi-	/delete/dynamic.yml::twin	refused: route_type_needed
+s274@multi	fetch-nocsrf	mp-twin-http-tcp-multi-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s274@multi	session	twin-off-http-http-multi-False	/api/routes/dynamic.yml::twin/toggle	refused: twin was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s274@multi	session	twin-off-http-http-multi-True	/api/routes/dynamic.yml::twin/toggle	refused: route_live
+s275@dir	fetch	twin-http-both-dir-	/delete/dynamic.yml::twin	refused: route_type_needed
+s275@dir	fetch	twin-http-both-dir-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s275@dir	fetch	twin-http-tcp-dir-	/delete/dynamic.yml::twin	refused: route_type_needed
+s275@dir	fetch	twin-http-tcp-dir-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s275@dir	fetch-nocsrf	mp-twin-http-both-dir-	/delete/dynamic.yml::twin	refused: route_type_needed
+s275@dir	fetch-nocsrf	mp-twin-http-both-dir-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s275@dir	fetch-nocsrf	mp-twin-http-tcp-dir-	/delete/dynamic.yml::twin	refused: route_type_needed
+s275@dir	fetch-nocsrf	mp-twin-http-tcp-dir-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s275@dir	session	twin-off-http-http-dir-False	/api/routes/dynamic.yml::twin/toggle	refused: twin was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s275@dir	session	twin-off-http-http-dir-True	/api/routes/dynamic.yml::twin/toggle	refused: route_live
+s276@single	fetch	twin-none-tcp-single-	/delete/twin	refused: route_type_needed
+s276@single	fetch	twin-none-tcp-single-protocol=smtp	/delete/twin	refused: route_type_needed
+s276@single	fetch-nocsrf	mp-twin-none-tcp-single-	/delete/twin	refused: route_type_needed
+s276@single	fetch-nocsrf	mp-twin-none-tcp-single-protocol=smtp	/delete/twin	refused: route_type_needed
+s276@single	session	twin-off-none-http-single-False	/api/routes/twin/toggle	refused: twin was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s276@single	session	twin-off-none-http-single-True	/api/routes/twin/toggle	refused: route_live
+s277@multi	fetch	twin-none-tcp-multi-	/delete/dynamic.yml::twin	refused: route_type_needed
+s277@multi	fetch	twin-none-tcp-multi-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s277@multi	fetch-nocsrf	mp-twin-none-tcp-multi-	/delete/dynamic.yml::twin	refused: route_type_needed
+s277@multi	fetch-nocsrf	mp-twin-none-tcp-multi-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s277@multi	session	twin-off-none-http-multi-False	/api/routes/dynamic.yml::twin/toggle	refused: twin was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s277@multi	session	twin-off-none-http-multi-True	/api/routes/dynamic.yml::twin/toggle	refused: route_live
+s278@dir	fetch	twin-none-tcp-dir-	/delete/dynamic.yml::twin	refused: route_type_needed
+s278@dir	fetch	twin-none-tcp-dir-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s278@dir	fetch-nocsrf	mp-twin-none-tcp-dir-	/delete/dynamic.yml::twin	refused: route_type_needed
+s278@dir	fetch-nocsrf	mp-twin-none-tcp-dir-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s278@dir	session	twin-off-none-http-dir-False	/api/routes/dynamic.yml::twin/toggle	refused: twin was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s278@dir	session	twin-off-none-http-dir-True	/api/routes/dynamic.yml::twin/toggle	refused: route_live
+s279@single	fetch	twin-odd-both-single-	/delete/twin	refused: route_type_needed
+s279@single	fetch	twin-odd-both-single-protocol=smtp	/delete/twin	refused: route_type_needed
+s279@single	fetch-nocsrf	mp-twin-odd-both-single-	/delete/twin	refused: route_type_needed
+s279@single	fetch-nocsrf	mp-twin-odd-both-single-protocol=smtp	/delete/twin	refused: route_type_needed
+s280@multi	fetch	twin-odd-both-multi-	/delete/dynamic.yml::twin	refused: route_type_needed
+s280@multi	fetch	twin-odd-both-multi-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s280@multi	fetch-nocsrf	mp-twin-odd-both-multi-	/delete/dynamic.yml::twin	refused: route_type_needed
+s280@multi	fetch-nocsrf	mp-twin-odd-both-multi-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s281@dir	fetch	twin-odd-both-dir-	/delete/dynamic.yml::twin	refused: route_type_needed
+s281@dir	fetch	twin-odd-both-dir-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s281@dir	fetch-nocsrf	mp-twin-odd-both-dir-	/delete/dynamic.yml::twin	refused: route_type_needed
+s281@dir	fetch-nocsrf	mp-twin-odd-both-dir-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s282@single	fetch	twin-list-both-single-	/delete/twin	refused: route_type_needed
+s282@single	fetch	twin-list-both-single-protocol=smtp	/delete/twin	refused: route_type_needed
+s282@single	fetch-nocsrf	mp-twin-list-both-single-	/delete/twin	refused: route_type_needed
+s282@single	fetch-nocsrf	mp-twin-list-both-single-protocol=smtp	/delete/twin	refused: route_type_needed
+s283@multi	fetch	twin-list-both-multi-	/delete/dynamic.yml::twin	refused: route_type_needed
+s283@multi	fetch	twin-list-both-multi-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s283@multi	fetch-nocsrf	mp-twin-list-both-multi-	/delete/dynamic.yml::twin	refused: route_type_needed
+s283@multi	fetch-nocsrf	mp-twin-list-both-multi-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s284@dir	fetch	twin-list-both-dir-	/delete/dynamic.yml::twin	refused: route_type_needed
+s284@dir	fetch	twin-list-both-dir-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
+s284@dir	fetch-nocsrf	mp-twin-list-both-dir-	/delete/dynamic.yml::twin	refused: route_type_needed
+s284@dir	fetch-nocsrf	mp-twin-list-both-dir-protocol=smtp	/delete/dynamic.yml::twin	refused: route_type_needed
 s3@multi	fetch	mpodd-empty-body-m	/delete/web	refused: bad_request
 s3@multi	fetch	shape-bom-multi-del-a	/delete/a	layout of the file, same values
 s3@multi	fetch	shape-keys-multi-del-123	/delete/123	works, v1 refuses with 404

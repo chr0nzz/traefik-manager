@@ -1893,6 +1893,7 @@ s1@multi	fetch	f-cf-new-m-edit	/save	the route stays when the old and the new fi
 s1@multi	fetch	f-cf-nope-m-edit	/save	the route stays when the old and the new file are one file
 s1@multi	fetch	f-cf-own-m-edit	/save	the route stays when the old and the new file are one file
 s1@multi	fetch	f-cf-trav-m-edit	/save	the route stays when the old and the new file are one file
+s1@multi	fetch	f-orig-cross-m-edit	/save	refused: A route named web already exists
 s1@multi	fetch	f-orig-cross-m-new	/save	the route stays when the old and the new file are one file
 s1@multi	fetch	mv-multi-n-blank	/save	a route of another type stays as it is
 s1@multi	fetch	mv-multi-n-blank2	/save	the route stays when the old and the new file are one file
@@ -1906,8 +1907,11 @@ s1@multi	fetch	mv-multi-n-plain	/save	a route of another type stays as it is
 s1@multi	fetch	mv-multi-n-ref	/save	a route of another type stays as it is
 s1@multi	fetch	mv-multi-n-rename	/save	a route of another type stays as it is
 s1@multi	fetch	mv-multi-n-same	/save	a route of another type stays as it is
+s1@multi	fetch	mv-multi-n-taken	/save	own text for the refusal
 s1@multi	fetch	mv-multi-n-tls	/save	a route of another type stays as it is
 s1@multi	fetch	mv-multi-n-tpl	/save	a route of another type stays as it is
+s1@multi	fetch	x-tls-many-cross-hdr	/save	refused: A route named web already exists
+s1@multi	fetch	x-tp-foreign-cross-hdr	/save	refused: A route named web already exists
 s1@multi	fetch-nocsrf	mp-cl-multi-dom-tpl-a.com	/save	the template itself, v1 writes a marker
 s1@multi	fetch-nocsrf	mp-cmp-multi-empty-edit	/save	an entry that was not edited stays as it is; manager.yml is not written when no row changes
 s1@multi	fetch-nocsrf	mp-cmp-multi-empty-new	/save	an entry that was not edited stays as it is; manager.yml is not written when no row changes
@@ -1922,6 +1926,7 @@ s1@multi	fetch-nocsrf	mp-f-cf-new-m-edit	/save	the route stays when the old and 
 s1@multi	fetch-nocsrf	mp-f-cf-nope-m-edit	/save	the route stays when the old and the new file are one file
 s1@multi	fetch-nocsrf	mp-f-cf-own-m-edit	/save	the route stays when the old and the new file are one file
 s1@multi	fetch-nocsrf	mp-f-cf-trav-m-edit	/save	the route stays when the old and the new file are one file
+s1@multi	fetch-nocsrf	mp-f-orig-cross-m-edit	/save	refused: A route named web already exists
 s1@multi	fetch-nocsrf	mp-f-orig-cross-m-new	/save	the route stays when the old and the new file are one file
 s1@multi	fetch-nocsrf	mp-mv-multi-n-blank	/save	a route of another type stays as it is
 s1@multi	fetch-nocsrf	mp-mv-multi-n-blank2	/save	the route stays when the old and the new file are one file
@@ -1935,8 +1940,14 @@ s1@multi	fetch-nocsrf	mp-mv-multi-n-plain	/save	a route of another type stays as
 s1@multi	fetch-nocsrf	mp-mv-multi-n-ref	/save	a route of another type stays as it is
 s1@multi	fetch-nocsrf	mp-mv-multi-n-rename	/save	a route of another type stays as it is
 s1@multi	fetch-nocsrf	mp-mv-multi-n-same	/save	a route of another type stays as it is
+s1@multi	fetch-nocsrf	mp-mv-multi-n-taken	/save	own text for the refusal
 s1@multi	fetch-nocsrf	mp-mv-multi-n-tls	/save	a route of another type stays as it is
 s1@multi	fetch-nocsrf	mp-mv-multi-n-tpl	/save	a route of another type stays as it is
+s1@multi	fetch-nocsrf	mp-x-tls-many-cross-hdr	/save	refused: A route named web already exists
+s1@multi	fetch-nocsrf	mp-x-tp-foreign-cross-hdr	/save	refused: A route named web already exists
+s21@multi	fetch	x-tp-owned-cross-hdr	/save	refused: A route named web already exists
+s21@multi	fetch-nocsrf	mp-x-tp-owned-cross-hdr	/save	refused: A route named web already exists
+s2@dir	fetch	f-orig-cross-d-edit	/save	refused: A route named web already exists
 s2@dir	fetch	f-orig-cross-d-new	/save	the route stays when the old and the new file are one file
 s2@dir	fetch	fs-readonly-dir-new	/save	v1 answers 500, Go saves
 s2@dir	fetch	mv-dir-n-blank	/save	the route stays when the old and the new file are one file
@@ -1951,8 +1962,10 @@ s2@dir	fetch	mv-dir-n-plain	/save	a route of another type stays as it is
 s2@dir	fetch	mv-dir-n-ref	/save	a route of another type stays as it is
 s2@dir	fetch	mv-dir-n-rename	/save	a route of another type stays as it is
 s2@dir	fetch	mv-dir-n-same	/save	the route stays when the old and the new file are one file; a route of another type stays as it is
+s2@dir	fetch	mv-dir-n-taken	/save	own text for the refusal
 s2@dir	fetch	mv-dir-n-tls	/save	a route of another type stays as it is
 s2@dir	fetch	mv-dir-n-tpl	/save	a route of another type stays as it is
+s2@dir	fetch-nocsrf	mp-f-orig-cross-d-edit	/save	refused: A route named web already exists
 s2@dir	fetch-nocsrf	mp-f-orig-cross-d-new	/save	the route stays when the old and the new file are one file
 s2@dir	fetch-nocsrf	mp-fs-readonly-dir-new	/save	v1 answers 500, Go saves
 s2@dir	fetch-nocsrf	mp-mv-dir-n-blank	/save	the route stays when the old and the new file are one file
@@ -1967,6 +1980,7 @@ s2@dir	fetch-nocsrf	mp-mv-dir-n-plain	/save	a route of another type stays as it 
 s2@dir	fetch-nocsrf	mp-mv-dir-n-ref	/save	a route of another type stays as it is
 s2@dir	fetch-nocsrf	mp-mv-dir-n-rename	/save	a route of another type stays as it is
 s2@dir	fetch-nocsrf	mp-mv-dir-n-same	/save	the route stays when the old and the new file are one file; a route of another type stays as it is
+s2@dir	fetch-nocsrf	mp-mv-dir-n-taken	/save	own text for the refusal
 s2@dir	fetch-nocsrf	mp-mv-dir-n-tls	/save	a route of another type stays as it is
 s2@dir	fetch-nocsrf	mp-mv-dir-n-tpl	/save	a route of another type stays as it is
 s34@single	fetch	set-domains-empty-cl	/save	v1 answers 500, Go saves
@@ -2212,6 +2226,7 @@ s52@multi	fetch	mv-multi-l-plain	/save	a route of another type stays as it is; t
 s52@multi	fetch	mv-multi-l-ref	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch	mv-multi-l-rename	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch	mv-multi-l-same	/save	a route of another type stays as it is
+s52@multi	fetch	mv-multi-l-taken	/save	own text for the refusal
 s52@multi	fetch	mv-multi-l-tls	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch	mv-multi-l-tpl	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch	mvchain-multi-0	/save	a route of another type stays as it is; the row of a transport that stays is kept
@@ -2227,6 +2242,7 @@ s52@multi	fetch-nocsrf	mp-mv-multi-l-plain	/save	a route of another type stays a
 s52@multi	fetch-nocsrf	mp-mv-multi-l-ref	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch-nocsrf	mp-mv-multi-l-rename	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch-nocsrf	mp-mv-multi-l-same	/save	a route of another type stays as it is
+s52@multi	fetch-nocsrf	mp-mv-multi-l-taken	/save	own text for the refusal
 s52@multi	fetch-nocsrf	mp-mv-multi-l-tls	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch-nocsrf	mp-mv-multi-l-tpl	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch-nocsrf	mp-mvchain-multi-0	/save	a route of another type stays as it is; the row of a transport that stays is kept
@@ -2242,6 +2258,7 @@ s56@dir	fetch	mv-dir-l-plain	/save	a route of another type stays as it is; the r
 s56@dir	fetch	mv-dir-l-ref	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch	mv-dir-l-rename	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch	mv-dir-l-same	/save	the route stays when the old and the new file are one file; a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch	mv-dir-l-taken	/save	own text for the refusal
 s56@dir	fetch	mv-dir-l-tls	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch	mv-dir-l-tpl	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch	mvchain-dir-0	/save	a route of another type stays as it is; the row of a transport that stays is kept
@@ -2257,6 +2274,7 @@ s56@dir	fetch-nocsrf	mp-mv-dir-l-plain	/save	a route of another type stays as it
 s56@dir	fetch-nocsrf	mp-mv-dir-l-ref	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch-nocsrf	mp-mv-dir-l-rename	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch-nocsrf	mp-mv-dir-l-same	/save	the route stays when the old and the new file are one file; a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch-nocsrf	mp-mv-dir-l-taken	/save	own text for the refusal
 s56@dir	fetch-nocsrf	mp-mv-dir-l-tls	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch-nocsrf	mp-mv-dir-l-tpl	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch-nocsrf	mp-mvchain-dir-0	/save	a route of another type stays as it is; the row of a transport that stays is kept

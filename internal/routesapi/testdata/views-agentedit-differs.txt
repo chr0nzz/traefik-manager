@@ -83,14 +83,26 @@ e238	session	rnd-211-on	/api/routes/dynamic.yml::web/toggle	layout of the file, 
 e24	fetch	tcp-second-edit-off	/save	the edit of a disabled route is saved
 e242	fetch	rnd-215-edit-off	/save	the edit of a disabled route is saved
 e245	fetch	rnd-218-edit-off	/save	the new backend is saved, v1 keeps the old one; the edit of a disabled route is saved
+e247	session	twin-one-http-off	/api/routes/routes.yml::twin/toggle	refused: twin was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 e247	session	twin-one-http-on	/api/routes/routes.yml::twin/toggle	refused: route_live
+e247	session	twin-two-http-off	/api/routes/routes.yml::twin/toggle	refused: twin was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 e247	session	twin-two-http-on	/api/routes/routes.yml::twin/toggle	refused: route_live
+e248	fetch	twin-one-tcp--False	/delete/routes.yml::twin	refused: route_type_needed
+e248	fetch	twin-one-tcp--True	/delete/routes.yml::twin	refused: route_type_needed
+e248	fetch	twin-two-tcp--False	/delete/routes.yml::twin	refused: route_type_needed
+e248	fetch	twin-two-tcp--True	/delete/routes.yml::twin	refused: route_type_needed
+e249	session	twin-folder-http-off	/api/routes/old.yml::twin/toggle	refused: twin was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 e249	session	twin-folder-http-on	/api/routes/old.yml::twin/toggle	refused: route_live
+e249	session	twin-old-http-off	/api/routes/old.yml::twin/toggle	refused: twin was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 e249	session	twin-old-http-on	/api/routes/old.yml::twin/toggle	refused: route_live
+e249	session	twin-oldagent-http-off	/api/routes/old.yml::twin/toggle	refused: twin was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 e249	session	twin-oldagent-http-on	/api/routes/old.yml::twin/toggle	refused: route_live
 e25	fetch	udp-dir-edit-off	/save	the edit of a disabled route is saved
 e25	fetch	udp-edit-off	/save	the edit of a disabled route is saved
 e25	fetch	udp-one-edit-off	/save	the edit of a disabled route is saved
+e250	fetch	twin-folder-tcp--False	/delete/old.yml::twin	refused: route_type_needed
+e250	fetch	twin-old-tcp--False	/delete/old.yml::twin	refused: route_type_needed
+e250	fetch	twin-oldagent-tcp--False	/delete/old.yml::twin	refused: route_type_needed
 e250	session	twin-oldagent-tcp-on	/api/routes/old.yml::twin/toggle	refused: agent_one_file
 e26	fetch	udp-second-edit-off	/save	the edit of a disabled route is saved
 e27	fetch	last-router-dir-edit-off	/save	the edit of a disabled route is saved
