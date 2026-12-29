@@ -1462,6 +1462,7 @@ paths:
             application/json:
               schema: { type: object, properties: {message: {type: string}, ok: {type: boolean}} }
         "409": { description: Another route of the same protocol already uses that name; on a move another route uses a service with that name, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "404": { $ref: "#/components/responses/NotFound" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "403": { $ref: "#/components/responses/Forbidden" }
 
@@ -1480,7 +1481,7 @@ paths:
             schema:
               type: object
               properties:
-                configFile: { type: string }
+                configFile: { type: string, description: "Without it the file in route_id counts. Only this file and its disabled routes are looked at" }
                 agent_id: { type: string, description: Delete on this agent instead of the Host }
                 protocol: { type: string, enum: [http, tcp, udp], description: "The type of the route. Needed when several routes have this ID" }
                 enabled: { type: boolean, description: "`true` deletes only the live route, `false` only the saved copy of a disabled route. Without it, the live route is deleted when there is one, else the disabled one" }

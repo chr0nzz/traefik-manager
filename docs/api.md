@@ -313,18 +313,24 @@ An HTTP, a TCP and a UDP route can have the same ID. These fields name the one t
 
 `POST /save` also answers `409` when the route would move into a file that already has another route with that name and type, live or disabled.
 
+| File in `originalId` | `POST /save` |
+|---|---|
+| Not there, and the server has one config file | The route is looked up in that file, for a file that got a new name |
+| Not there, and the server has several | `404` with `originalProtocol`. Without it `409` when `configFile` already has a route with that name and type |
+| The agent cannot read it | `409` |
+
 With `originalProtocol`, another `protocol` changes the type: the old route goes and the new one appears. `409` when a route of the new type already has the name.
 
 ---
 
 ### `POST /delete/{route_id}`
 
-Delete a route by ID. Accepts `application/x-www-form-urlencoded`. Removes the router and, unless another router still uses it, its service. `404` when no config file and no disabled-route record holds that router.
+Delete a route by ID. Accepts `application/x-www-form-urlencoded`. Removes the router and, unless another router still uses it, its service. `404` when no config file and no disabled-route record holds that router. A disabled route is only deleted on its own server. One with a type that is not `http`, `tcp` or `udp` counts as another type: delete it with `enabled=false`.
 
 | Param | Description |
 |---|---|
 | `route_id` | Route ID (path) |
-| `configFile` | Config file basename (body, multi-config only) |
+| `configFile` | Config file basename (body, multi-config only). Without it the file in `route_id` counts. Only this file and its disabled routes are looked at |
 | `agent_id` | Delete on this agent instead of the Host (body) |
 | `protocol` | `http`, `tcp` or `udp`: deletes only the route of that type (body). `404` when that one does not exist. Needed when several routes have this ID, else the delete answers `409` and nothing is deleted |
 | `enabled` | `true` deletes only the live route, `false` only the saved copy of a disabled route (body). `404` when that one does not exist. Without it, the live route is deleted when there is one, else the disabled one |
