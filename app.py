@@ -6941,6 +6941,16 @@ def _free_service(configs, proto, wanted, name):
     return service
 
 
+def _paused_types(disabled, router_id, agent_id, by_name) -> set:
+    prefix = f'agent_{agent_id}::' if agent_id else ''
+    exact  = prefix + router_id
+    plain  = router_id.split('::', 1)[-1]
+    keys   = [exact] if exact in disabled else [
+        k for k in disabled if by_name and (k.startswith(prefix) if prefix else not k.startswith('agent_'))
+        and _disabled_router_name(k[len(prefix):]) == plain]
+    return {str(disabled[k].get('protocol', 'http')) for k in keys if isinstance(disabled[k], dict)}
+
+
 def _paused_key(disabled, router_id, agent_id=''):
     prefix = f'agent_{agent_id}::' if agent_id else ''
     if prefix + router_id in disabled:
@@ -8339,7 +8349,9 @@ def save_entry():
         _new_rid  = f"{cfg_filename}::{router_name}" if agent or '::' in original_id else router_name
         _new_dkey = f"agent_{agent_id}::{_new_rid}" if agent else _new_rid
         _moving   = bool(is_edit and plain_original_id and orig_cfg_file != cfg_filename)
-        _in_way   = _origin and _moving and _was_disabled and _origin in _types_of(plain_original_id, [config])
+        _in_way   = _moving and not _unlisted and (
+            protocol in _types_of(router_name, [config]) or _new_dkey != _old_dkey and _saved_type(_new_dkey) == protocol
+            or _was_disabled and _origin in _types_of(plain_original_id, [config]))
         _skip_key = _old_dkey if is_edit and (_was_disabled or not _origin) else ''
         if _in_way or ((_renaming or _changing) and _route_name_taken(router_name, protocol, agent, agent_id,
                                                                       target_path, _skip_key)) \
@@ -9038,12 +9050,28 @@ def delete_entry(router_id):
         deleted = False
         _del_ledger = dict(settings.get('managed_middlewares', {}) or {})
         _del_ledger_changed = False
-        if enabled is False:
-            pass
-        elif agent:
+        searched = []
+        if agent and enabled is not False:
             all_configs = _agent_load_configs(agent)
             if enabled or f"agent_{agent_id}::{router_id}" not in paused:
                 config_file_raw = _agent_target_name(all_configs, config_file_raw, '')
+            searched = [c for f, c in all_configs.items() if not config_file_raw or f == config_file_raw]
+        elif enabled is not False:
+            searched = _readable_configs([_resolve_config_path(config_file_raw) or env.CONFIG_PATH] if config_file_raw else env.CONFIG_PATHS)
+        if len(sections) > 1:
+            found = set(_types_of(plain_id, searched))
+            if not enabled:
+                found |= _paused_types(paused, router_id, agent_id if agent else '', '::' not in router_id or enabled is None and not found)
+            types = [t for t in ROUTE_TYPES if t in found]
+            if len(types) > 1:
+                needed = _type_needed(plain_id, types, 'protocol')
+                if fetch:
+                    return jsonify(needed), 409
+                flash(needed['message'], "error")
+                return redirect(url_for('index'))
+        if enabled is False:
+            pass
+        elif agent:
             for fname, config in all_configs.items():
                 if config_file_raw and fname != config_file_raw:
                     continue

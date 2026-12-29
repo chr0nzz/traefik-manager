@@ -177,12 +177,15 @@ def test_the_type_is_found_in_a_later_file(place):
 
 
 @pytest.mark.parametrize('sent', [{}, {'protocol': ''}, {'protocol': 'quic'}])
-def test_without_a_known_type_the_order_stays(place, sent):
+def test_without_a_known_type_several_are_refused(place, sent):
     place.write(**{p: section(p) for p in PROTOCOLS})
     place.pause('udp')
-    for left in (['tcp', 'udp'], ['udp'], []):
-        assert place.delete(**sent) == 200
-        assert place.live() == left and place.paused() == ['udp']
+    before = place.text()
+    assert place.delete(**sent) == 409
+    assert place.text() == before and place.paused() == ['udp']
+    place.write(udp=section('udp'))
+    assert place.delete(**sent) == 200
+    assert place.live() == [] and place.paused() == ['udp']
     assert place.delete(**sent) == 200
     assert place.paused() == []
     assert place.delete(**sent) == 404
