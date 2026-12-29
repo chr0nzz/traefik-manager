@@ -6941,36 +6941,55 @@ def _free_service(configs, proto, wanted, name):
     return service
 
 
-def _paused_types(disabled, router_id, agent_id, by_name) -> set:
-    prefix = f'agent_{agent_id}::' if agent_id else ''
-    exact  = prefix + router_id
-    plain  = router_id.split('::', 1)[-1]
-    keys   = [exact] if exact in disabled else [
-        k for k in disabled if by_name and (k.startswith(prefix) if prefix else not k.startswith('agent_'))
-        and _disabled_router_name(k[len(prefix):]) == plain]
-    return {str(disabled[k].get('protocol', 'http')) for k in keys if isinstance(disabled[k], dict)}
+def _stored_scope(key):
+    owner, sep, rest = key.partition('::')
+    if not sep or not owner.startswith('agent_') or owner.endswith(('.yml', '.yaml')):
+        return '', key
+    return owner[len('agent_'):], rest
 
 
-def _paused_key(disabled, router_id, agent_id=''):
-    prefix = f'agent_{agent_id}::' if agent_id else ''
-    if prefix + router_id in disabled:
-        return prefix + router_id
-    if '::' in router_id:
-        return None
-    return next((k for k in disabled if (k.startswith(prefix) if prefix else not k.startswith('agent_'))
-                 and _disabled_router_name(k[len(prefix):]) == router_id), None)
-
-
-def _disabled_key(disabled, full_id, plain_id, prefix=''):
-    for key in (full_id, plain_id, prefix + plain_id):
-        if key and key in disabled:
-            return key
-    for key in disabled:
-        if prefix and not key.startswith(prefix):
+def _stored_routes(disabled, router_id, agent_id, here):
+    exact = f'agent_{agent_id}::{router_id}' if agent_id else router_id
+    owner = _stored_scope(exact)[0]
+    if exact in disabled and (owner == agent_id or not _agent_by_id(owner)):
+        return [exact], True
+    if owner != agent_id:
+        return [], False
+    plain, found = router_id.split('::', 1)[-1], []
+    for key, snap in disabled.items():
+        owner, rid = _stored_scope(key)
+        if owner != agent_id or _disabled_router_name(rid) != plain:
             continue
-        if _disabled_router_name(key) == plain_id:
-            return key
-    return None
+        file = rid.split('::', 1)[0] if '::' in rid else _cfg.as_dict(snap).get('configFile')
+        if here(file if isinstance(file, str) else ''):
+            found.append(key)
+    return found, False
+
+
+def _stored_type(snap) -> str:
+    kind = snap.get('protocol', 'http') if isinstance(snap, dict) else ''
+    return kind if isinstance(kind, str) and kind else '?'
+
+
+def _delete_path(name: str) -> str:
+    path = _resolve_config_path(name) if name else ''
+    return path or (env.CONFIG_PATH if not name or len(env.CONFIG_PATHS) == 1 else '')
+
+
+def _only_agent_file(configs, name: str) -> str:
+    one = name and len(configs) == 1 and getattr(configs, 'single', None) is not False
+    return next(iter(configs)) if one else name
+
+
+def _deletes_from(chosen, configs=None):
+    def here(file):
+        if not chosen or file == chosen:
+            return True
+        if configs is not None:
+            return _only_agent_file(configs, file or 'dynamic.yml') == _only_agent_file(configs, chosen)
+        a, b = _delete_path(chosen), _delete_path(file)
+        return bool(a and b) and os.path.realpath(a) == os.path.realpath(b)
+    return here
 
 
 def _save_disabled_routes(settings, disabled):
@@ -8264,12 +8283,15 @@ def save_entry():
             if agent:
                 _o_cfgs = _agent_load_configs(agent)
                 _o_name_in = _agent_target_name(_o_cfgs, _o_file)
-                _unlisted  = _o_name_in not in _o_cfgs
+                _o_unread  = getattr(_o_cfgs, 'unreadable', {})
+                if _o_name_in in _o_unread:
+                    raise _o_unread[_o_name_in]
+                _unlisted  = _o_name_in not in _o_cfgs and len({*_o_cfgs, *_o_unread}) == 1
                 _o_cfg     = _o_cfgs.get(_agent_target_name(_o_cfgs, cfg_filename) if _unlisted else _o_name_in) or {}
             else:
-                _o_path = _resolve_config_path(_o_file) if '::' in original_id else ''
-                _o_cfg  = load_config(_o_path or target_path)
-                _unlisted = '::' in original_id and not _o_path
+                _o_path   = _resolve_config_path(_o_file) if '::' in original_id else target_path
+                _unlisted = not _o_path and len(env.CONFIG_PATHS) == 1
+                _o_cfg    = load_config(_o_path or target_path) if _o_path or _unlisted else {}
             _live  = _types_of(_o_name, [_o_cfg])
             _saved = _saved_type(_old_dkey)
             if not _saved or _saved in ROUTE_TYPES:
@@ -9050,19 +9072,27 @@ def delete_entry(router_id):
         deleted = False
         _del_ledger = dict(settings.get('managed_middlewares', {}) or {})
         _del_ledger_changed = False
-        searched = []
+        searched, all_configs = [], {}
+        id_file = router_id.split('::', 1)[0] if '::' in router_id else ''
         if agent and enabled is not False:
             all_configs = _agent_load_configs(agent)
             if enabled or f"agent_{agent_id}::{router_id}" not in paused:
                 config_file_raw = _agent_target_name(all_configs, config_file_raw, '')
+            config_file_raw = config_file_raw or _only_agent_file(all_configs, id_file)
             searched = [c for f, c in all_configs.items() if not config_file_raw or f == config_file_raw]
         elif enabled is not False:
-            searched = _readable_configs([_resolve_config_path(config_file_raw) or env.CONFIG_PATH] if config_file_raw else env.CONFIG_PATHS)
+            search_paths = [p for p in (_delete_path(config_file_raw or id_file),) if p] if config_file_raw or id_file else env.CONFIG_PATHS
+            if _stored_scope(router_id)[0]:
+                search_paths = []
+            searched = _readable_configs(search_paths)
+        here = _deletes_from(config_file_raw or id_file, all_configs if agent else None)
         if len(sections) > 1:
             found = set(_types_of(plain_id, searched))
             if not enabled:
-                found |= _paused_types(paused, router_id, agent_id if agent else '', '::' not in router_id or enabled is None and not found)
-            types = [t for t in ROUTE_TYPES if t in found]
+                rows, exact = _stored_routes(paused, router_id, agent_id if agent else '', here)
+                if exact or '::' not in router_id or enabled is None and not found:
+                    found |= {_stored_type(paused[k]) for k in rows}
+            types = [t for t in ROUTE_TYPES if t in found] + sorted(found - set(ROUTE_TYPES))
             if len(types) > 1:
                 needed = _type_needed(plain_id, types, 'protocol')
                 if fetch:
@@ -9085,10 +9115,6 @@ def delete_entry(router_id):
                 if deleted:
                     break
         else:
-            if config_file_raw:
-                search_paths = [_resolve_config_path(config_file_raw) or env.CONFIG_PATH]
-            else:
-                search_paths = env.CONFIG_PATHS
             _cache = {}
             for target_path in search_paths:
                 if target_path not in _cache:
@@ -9105,16 +9131,10 @@ def delete_entry(router_id):
                 if deleted:
                     break
         if not deleted and not enabled:
-            if enabled is False:
-                store_key = _paused_key(paused, router_id, agent_id if agent else '')
-            elif agent:
-                prefix = f"agent_{agent_id}::"
-                store_key = _disabled_key(paused, prefix + router_id, plain_id, prefix)
-            else:
-                store_key = _disabled_key(paused, router_id, plain_id)
-            if store_key:
+            rows, exact = _stored_routes(paused, router_id, agent_id if agent else '', here)
+            if rows and (exact or enabled is None or '::' not in router_id):
                 disabled = dict(settings.get('disabled_routes', {}))
-                disabled.pop(store_key)
+                disabled.pop(rows[0])
                 _save_disabled_routes(settings, disabled)
                 deleted = True
         if not deleted:

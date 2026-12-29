@@ -217,6 +217,11 @@ def _agent_load_configs(agent: dict) -> dict:
         except config.ConfigUnreadable as e:
             result[name] = {}
             result.unreadable[name] = e
+    missed = listing.get('unreadable')
+    for f in missed if isinstance(missed, list) else []:
+        name = str(f.get('name') or '') if isinstance(f, dict) else ''
+        if name and name not in result:
+            result.unreadable[name] = config.ConfigUnreadable(name, str(f.get('error') or ''))
     return result
 
 

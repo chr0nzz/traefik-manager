@@ -33,13 +33,13 @@ def saved(proto):
 
 
 class Reply:
-    status_code, ok, text = 200, True, ''
+    status_code, ok, text, more = 200, True, '', {}
 
     def __init__(self, files):
         self.files = files
 
     def json(self):
-        return {'files': [{'name': n, 'content': c} for n, c in self.files.items()], 'ok': True, 'single': False}
+        return {'files': [{'name': n, 'content': c} for n, c in self.files.items()], 'ok': True, 'single': False, **self.more}
 
     def raise_for_status(self):
         return None
@@ -68,6 +68,14 @@ def place(request, client, app_module, monkeypatch):
     class Place:
         prefix = 'agent_a1::' if agent else ''
         remote = agent
+
+        def only(self, name, sections):
+            files.clear()
+            paths.clear()
+            files[name], paths[name] = '', DYNAMIC_PATH.parent / name
+            monkeypatch.setattr(env_mod, 'CONFIG_PATHS', [str(paths[name])])
+            monkeypatch.setattr(env_mod, 'CONFIG_PATH', str(paths[name]))
+            return self.write(sections, name)
 
         def write(self, sections, name='dynamic.yml'):
             text = json.dumps(sections)
@@ -162,7 +170,7 @@ def test_a_move(place, proto, types, separate, sent):
 
 @pytest.mark.parametrize('place', ['host'], indirect=True)
 def test_an_edit_with_an_old_file_name(place):
-    was = place.write(twins(['http', 'tcp'], True))
+    was = place.only('dynamic.yml', twins(['http', 'tcp'], True))
     ok(place.save('http', originalId='gone::web'))
     others_stay(place, was, 'http')
     ok(place.save('http', originalId='gone::web', serviceName='fresh'))
