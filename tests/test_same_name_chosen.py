@@ -32,19 +32,19 @@ def drop(client, place, rid, **form):
 @pytest.mark.parametrize('proto', TYPES)
 def test_a_save_from_a_file_that_is_gone_replaces_nothing(place, proto, sent, rid):
     place.write(twins([proto], False), 'other.yml')
-    refuses_all(place, 404 if sent else 409, ['not found' if sent else TAKEN],
+    refuses_all(place, 404, ['not found'],
                 lambda: place.save(proto, proto if sent else '', originalId=rid, configFile='other.yml'))
 
 
-def test_a_save_from_a_file_that_is_gone_still_works_for_a_free_name(place):
-    was = place.write(twins(['tcp'], False), 'other.yml')
-    ok(place.save('http', originalId='gone.yml::web', configFile='other.yml'))
-    assert place.names('http', name='other.yml') == ['web'] and place.config('other.yml')['tcp'] == was['tcp']
+def test_a_save_from_a_file_that_is_gone_is_refused_for_a_free_name_too(place):
+    place.write(twins(['tcp'], False), 'other.yml')
+    refuses_all(place, 404, ['not found'], lambda: place.save('http', originalId='gone.yml::web', configFile='other.yml'))
 
 
 @pytest.mark.parametrize('sent', ['http', ''])
-def test_the_one_file_may_have_a_new_name(place, sent):
+def test_the_one_file_may_have_a_new_name(place, monkeypatch, sent):
     was = place.only('main.yml', twins(['http', 'tcp'], True))
+    monkeypatch.setattr(Reply, 'more', {'single': True})
     ok(place.save('http', sent, configFile='main.yml'))
     now = place.config('main.yml')
     assert '10.0.0.9:99' in str(now['http']) and now['tcp'] == was['tcp'] and list(now['http']['routers']) == ['web']
@@ -59,7 +59,7 @@ def test_a_file_the_agent_cannot_read_is_not_an_old_name(place, monkeypatch, pro
     origin = proto if sent else ''
     refuses_all(place, 409, ['locked.yml'], lambda: place.save(proto, origin, originalId='locked.yml::web', configFile='other.yml'))
     refuses_all(place, 409, ['locked.yml'], lambda: place.save(proto, origin, originalId='other.yml::web', configFile='locked.yml'))
-    refuses_all(place, 404 if sent else 409, [], lambda: place.save(proto, origin, originalId='gone.yml::web', configFile='other.yml'))
+    refuses_all(place, 404, [], lambda: place.save(proto, origin, originalId='gone.yml::web', configFile='other.yml'))
 
 
 @pytest.mark.parametrize('sent', [

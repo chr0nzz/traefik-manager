@@ -2730,6 +2730,10 @@ func (a *App) routeRawGetHandler(w http.ResponseWriter, r *http.Request, routeID
 	if sent := routeType(r.URL.Query().Get("protocol")); sent != "" {
 		types = []string{sent}
 	}
+	if refused := severalFiles(scanPaths, rname, types); refused != nil {
+		jsonErrorCode(w, refused.code, refused.params, refused.text, refused.status)
+		return
+	}
 	for _, p := range scanPaths {
 		data, err := os.ReadFile(p)
 		if err != nil {
@@ -2820,7 +2824,10 @@ func (a *App) routeRawSaveHandler(w http.ResponseWriter, r *http.Request, routeI
 			return
 		}
 	} else {
-		if types, refused = pickRouteType(a.configFiles(), rname, sent, newData); refused != nil {
+		if types, refused = pickRouteType(a.configFiles(), rname, sent, newData); refused == nil {
+			refused = severalFiles(a.configFiles(), rname, types)
+		}
+		if refused != nil {
 			jsonErrorCode(w, refused.code, refused.params, refused.text, refused.status)
 			return
 		}

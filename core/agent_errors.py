@@ -69,6 +69,9 @@ MESSAGES = {
     'invalid_config_file': lambda p: gettext('Invalid config file'),
     'yaml_marshal_failed': lambda p: gettext('Failed to build the YAML'),
     'route_not_found': lambda p: gettext('Route not found'),
+    'route_file_needed': lambda p: gettext(
+        '%(name)s is the name of more than one route here (%(types)s), so nothing was changed. '
+        'Update the app you are using, or send %(field)s to choose one.', name=p['name'], types=p.get('files', ''), field=p.get('field', '')),
     'route_type_needed': lambda p: gettext(
         '%(name)s is the name of more than one route here (%(types)s), so nothing was changed. '
         'Update the app you are using, or send %(field)s to choose one.', name=p['name'], types=p.get('types', ''), field=p.get('field', '')),

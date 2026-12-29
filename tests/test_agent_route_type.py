@@ -119,3 +119,41 @@ def test_an_agent_that_cannot_list_its_files_gets_no_save_without_the_type(clien
     monkeypatch.setattr(app_module._agen, '_agent_request', broken)
     assert post_json(client, PATH, {'content': 'x: 1'}).status_code == 502
     assert posts == []
+
+
+HTTP = 'http: {routers: {web: {service: a}}}'
+
+
+@pytest.mark.parametrize('typed', [True, False])
+@pytest.mark.parametrize('rid, files, single, read, save, code', [
+    ('a.yml::web', {'a.yml': HTTP, 'b.yml': HTTP}, False, 200, 200, ''),
+    ('gone.yml::web', {'a.yml': HTTP, 'b.yml': ''}, False, 200, 404, 'route_not_found'),
+    ('gone.yml::web', {'a.yml': HTTP}, False, 200, 404, 'route_not_found'),
+    ('gone.yml::web', {'a.yml': HTTP}, None, 200, 404, 'route_not_found'),
+    ('locked.yml::web', {'a.yml': HTTP}, False, 200, 409, ''),
+    ('old.yml::web', {'main.yml': HTTP}, True, 200, 200, ''),
+    ('web', {'a.yml': '', 'b.yml': HTTP}, False, 200, 200, ''),
+    ('web', {'a.yml': HTTP, 'b.yml': HTTP}, False, 409, 409, 'route_file_needed'),
+])
+def test_an_older_agent_gets_no_raw_save_for_an_unclear_file(client, app_module, monkeypatch, rid, files, single, read, save, code, typed):
+    posts = []
+
+    def ask(agent, method, path, **kwargs):
+        if method == 'POST':
+            posts.append(path)
+            return Reply(200, {'ok': True})
+        if path == '/api/configs':
+            return Reply(200, {'files': [{'name': n, 'content': c} for n, c in files.items()], **({} if single is None else {'single': single}),
+                               'unreadable': [{'name': 'locked.yml', 'code': 'file_unreadable', 'error': 'no'}]})
+        return Reply(200, {'raw': 'x: 1', 'proto': 'http'})
+
+    monkeypatch.setattr(app_module, '_agent_by_id', lambda i: {'id': i, 'name': i, 'url': 'http://agent.invalid', 'api_key': 'k'})
+    monkeypatch.setattr(app_module, '_agent_request', ask)
+    monkeypatch.setattr(app_module._agen, '_agent_request', ask)
+    path = f'/api/agents/proxy/a1/routes/{rid}/raw'
+    shown = client.get(path + ('?protocol=http' if typed else ''))
+    saved = post_json(client, path, {'content': HTTP, **({'protocol': 'http'} if typed else {})})
+    assert (shown.status_code, saved.status_code) == (read, save), saved.get_data(as_text=True)
+    if save != 200:
+        assert (saved.get_json().get('code') or '') == code and saved.get_json()['error']
+    assert len(posts) == (1 if save == 200 else 0)

@@ -31,8 +31,9 @@ def remove(client, place, proto):
 @pytest.mark.parametrize('types', [('http', 'tcp'), ('tcp', 'udp'), TYPES])
 def test_an_edit_of_a_route_that_is_gone_cleans_nothing(place, types, rid, name):
     was = place.write(twins(types, True))
-    if name == 'web':
-        place.refuses(409, ['already exists'], lambda: place.save(types[0], originalId=rid, serviceName=name))
+    if rid == 'gone.yml::web' or name == 'web':
+        status, text = (404, 'not found') if rid == 'gone.yml::web' else (409, 'already exists')
+        place.refuses(status, [text], lambda: place.save(types[0], originalId=rid, serviceName=name))
         return
     ok(place.save(types[0], originalId=rid, serviceName=name))
     others_stay(place, was, types[0])
