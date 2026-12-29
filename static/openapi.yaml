@@ -1482,7 +1482,7 @@ paths:
               properties:
                 configFile: { type: string }
                 agent_id: { type: string, description: Delete on this agent instead of the Host }
-                protocol: { type: string, enum: [http, tcp, udp], description: "Deletes only the route of this type. Without it, the first match in the order http, tcp, udp is deleted" }
+                protocol: { type: string, enum: [http, tcp, udp], description: "The type of the route. Needed when several routes have this ID" }
                 enabled: { type: boolean, description: "`true` deletes only the live route, `false` only the saved copy of a disabled route. Without it, the live route is deleted when there is one, else the disabled one" }
       responses:
         "200":
@@ -1493,6 +1493,7 @@ paths:
               schema: { type: object, properties: {message: {type: string}, ok: {type: boolean}} }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: "Several routes have this ID and the type was not sent (`code` route_type_needed). Nothing is deleted", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
   /save-middleware:
     post:
       tags: [Routes & Middlewares]
