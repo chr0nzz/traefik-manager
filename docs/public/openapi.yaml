@@ -1601,7 +1601,7 @@ paths:
             schema:
               type: object
               properties:
-                configFile: { type: string }
+                configFile: { type: string, description: "Without it the file in route_id counts. Only this file and its disabled routes are looked at" }
                 protocol: { type: string, enum: [http, tcp, udp], description: "The type of the route. Needed when several routes have this ID" }
                 enabled: { type: boolean, description: "`true` deletes only the live route, `false` only the saved copy of a disabled route" }
                 agent_id: { type: string, description: "Agent id. Omit for the Host." }

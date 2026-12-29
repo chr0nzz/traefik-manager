@@ -93,7 +93,7 @@ Each case is in `testdata/views-*-differs.txt` with its reason. The test checks 
 | Rule | |
 |---|---|
 | Lock | `config:local` or `config:agent:<agent_id>` edit lock and an edit slot, like toggle and delete |
-| Order | v1 order: backup of the target file (also when the answer is a 400 or 409 after that point), the old file of a move (no backup), `managed_middlewares` ledger, `disabled_routes`, then the config file. One backup per save |
+| Order | v1 order: backup of the target file (none for a refusal, v1 makes one), the old file of a move (no backup), `managed_middlewares` ledger, `disabled_routes`, then the config file. One backup per save |
 | Logs | Warnings v1 logs after its backup (clone and move lookups) come after `Backup created` |
 | Composite | `children` in `backendsJsonHttp`: weighted, mirroring, failover (two backends), `loadBalancer`; `<route>-backend-N` children, cycle checks, `svc::` ledger rows (raw `agent_id` in the key, like v1) |
 | Clone | `cloneOf`/`cloneOfFile` on create: TLS domains from the source route, a disabled snapshot, another file or the first file that has it |
@@ -232,6 +232,10 @@ Comments, anchors, aliases, tags and templates: see `internal/routes/README.md`.
 | Move into a file that has another route with that name and type, live or disabled | 409, nothing written, no backup | `TestAMoveOntoAnotherRouteIsRefused`, `TestAMoveOntoADisabledRouteIsRefused`, `views-save-differs.txt` (`x-*-cross-hdr`) |
 | Switching off a route when a disabled route of the same type has its id | 409, both stay | `TestSwitchingOffDoesNotReplaceASavedRoute`, `views-toggle-differs.txt` |
 | Edit of a route its file no longer has | Saved as before, nothing is cleaned up by the old name | `TestAnEditOfARouteThatIsGoneCleansNothing` |
+| Edit whose file is not there | One config file: that file counts as the old one under a new name. Several: 404 with the type, 409 without it when the target has that name and type | `TestASaveFromAFileThatIsGoneReplacesNothing`, `TestTheOneFileMayHaveANewName` |
+| Edit from or into a file the agent lists as unreadable | 409 | `TestAFileTheAgentCannotReadIsNotAnOldName` |
+| Delete of a disabled route | Only in the chosen file (`configFile`, else the file in the ID) and on the chosen server. Its exact key always finds it | `TestADeleteStaysInTheChosenFile`, `TestADeleteStaysOnTheChosenServer`, `TestEveryStoredRouteCanBeRemoved` |
+| Disabled route with an unknown type | Counts as another type in a delete without a type. `enabled=false` deletes it | `TestAStoredRouteWithAnUnknownTypeCounts` |
 | Transport or headers middleware that a service or route in any file still uses | Stays | `samenamekeeps_test.go` |
 | Backend edit of a disabled route on an agent, or beside a disabled route with the same name | Saved. v1 answers 200 and keeps the old backend | `TestABackendEditIsSaved`, `views-agentedit-differs.txt` ("the edit of a disabled route is saved") |
 | Move between two names of one file | The route stays | `views-save-differs.txt` |
