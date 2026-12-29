@@ -180,7 +180,7 @@ func (s *saveRun) bareOrigin(name, file, proto string) (string, *EditResult) {
 		s.read = all
 		names := all.names
 		if file != "" {
-			names, _ = all.filesNamed(all.realName(file))
+			names, _ = all.filesNamed(file)
 		}
 		live = func(types []string) []string { return all.holding(names, name, types) }
 		place = func(f string) string { return all.onlyName(orText(f, defaultAgentFile)) }

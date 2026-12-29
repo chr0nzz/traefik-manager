@@ -241,10 +241,11 @@ s0@single	session	ag-get-broken-yaml-off-web	/api/routes/web/toggle	refused: raw
 s0@single	session	ag-get-broken-yaml-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: raw_file_broken
 s0@single	session	ag-get-broken-yaml-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: raw_file_broken
 s0@single	session	ag-get-dup-names-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
-s0@single	session	ag-get-dup-names-off-b.yml::lan	/api/routes/b.yml::lan/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-get-dup-names-off-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: Route "lan" not found
 s0@single	session	ag-get-dup-names-off-gone	/api/routes/gone/toggle	manager.yml is not written when no row changes
 s0@single	session	ag-get-dup-names-off-lan	/api/routes/lan/toggle	manager.yml is not written when no row changes
 s0@single	session	ag-get-dup-names-off-nope	/api/routes/nope/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-get-dup-names-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: Route "lan" not found
 s0@single	session	ag-get-list-names-%20a1%20	/api/manager/router-names?server=%20a1%20	refused: agent_unreachable
 s0@single	session	ag-get-list-names-a1	/api/manager/router-names?server=a1	refused: agent_unreachable
 s0@single	session	ag-get-list-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
@@ -289,10 +290,11 @@ s0@single	session	ag-get-refused-off-web	/api/routes/web/toggle	v1 answers 500, 
 s0@single	session	ag-get-refused-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: agent_unreachable
 s0@single	session	ag-get-refused-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: agent_unreachable
 s0@single	session	ag-get-unicode-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
-s0@single	session	ag-get-unicode-off-b.yml::lan	/api/routes/b.yml::lan/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-get-unicode-off-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: Route "lan" not found
 s0@single	session	ag-get-unicode-off-gone	/api/routes/gone/toggle	manager.yml is not written when no row changes
 s0@single	session	ag-get-unicode-off-lan	/api/routes/lan/toggle	manager.yml is not written when no row changes
 s0@single	session	ag-get-unicode-off-nope	/api/routes/nope/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-get-unicode-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: Route "lan" not found
 s0@single	session	ag-ok-off-gone	/api/routes/gone/toggle	manager.yml is not written when no row changes
 s0@single	session	ag-ok-off-nope	/api/routes/nope/toggle	manager.yml is not written when no row changes
 s0@single	session	ag-post-302-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
@@ -668,13 +670,14 @@ s265@single	session	ag-get-broken-yaml-snap-on-dynamic.yml::api	/api/routes/dyna
 s265@single	session	ag-get-broken-yaml-snap-on-gone	/api/routes/gone/toggle	refused: raw_file_broken
 s265@single	session	ag-get-broken-yaml-snap-on-web	/api/routes/web/toggle	own text for the refusal
 s265@single	session	ag-get-dup-names-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
-s265@single	session	ag-get-dup-names-snap-off-b.yml::lan	/api/routes/b.yml::lan/toggle	manager.yml is not written when no row changes
+s265@single	session	ag-get-dup-names-snap-off-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: Route "lan" not found
 s265@single	session	ag-get-dup-names-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: api was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s265@single	session	ag-get-dup-names-snap-off-gone	/api/routes/gone/toggle	manager.yml is not written when no row changes
 s265@single	session	ag-get-dup-names-snap-off-lan	/api/routes/lan/toggle	manager.yml is not written when no row changes
 s265@single	session	ag-get-dup-names-snap-off-nope	/api/routes/nope/toggle	manager.yml is not written when no row changes
 s265@single	session	ag-get-dup-names-snap-off-web	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s265@single	session	ag-get-dup-names-snap-on-api	/api/routes/api/toggle	refused: route_live
+s265@single	session	ag-get-dup-names-snap-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: Route "lan" not found
 s265@single	session	ag-get-dup-names-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: route_live
 s265@single	session	ag-get-dup-names-snap-on-gone	/api/routes/gone/toggle	refused: agent_one_file
 s265@single	session	ag-get-dup-names-snap-on-web	/api/routes/web/toggle	refused: route_live
@@ -733,13 +736,14 @@ s265@single	session	ag-get-refused-snap-on-dynamic.yml::api	/api/routes/dynamic.
 s265@single	session	ag-get-refused-snap-on-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-refused-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-unicode-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
-s265@single	session	ag-get-unicode-snap-off-b.yml::lan	/api/routes/b.yml::lan/toggle	manager.yml is not written when no row changes
+s265@single	session	ag-get-unicode-snap-off-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: Route "lan" not found
 s265@single	session	ag-get-unicode-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: api was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s265@single	session	ag-get-unicode-snap-off-gone	/api/routes/gone/toggle	manager.yml is not written when no row changes
 s265@single	session	ag-get-unicode-snap-off-lan	/api/routes/lan/toggle	manager.yml is not written when no row changes
 s265@single	session	ag-get-unicode-snap-off-nope	/api/routes/nope/toggle	manager.yml is not written when no row changes
 s265@single	session	ag-get-unicode-snap-off-web	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s265@single	session	ag-get-unicode-snap-on-api	/api/routes/api/toggle	refused: route_live
+s265@single	session	ag-get-unicode-snap-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: Route "lan" not found
 s265@single	session	ag-get-unicode-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: route_live
 s265@single	session	ag-get-unicode-snap-on-gone	/api/routes/gone/toggle	refused: agent_one_file
 s265@single	session	ag-get-unicode-snap-on-web	/api/routes/web/toggle	refused: route_live

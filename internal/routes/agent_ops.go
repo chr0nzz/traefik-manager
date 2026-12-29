@@ -197,7 +197,7 @@ func (as *agentSet) realName(name string) string {
 }
 
 func (as *agentSet) onlyName(name string) string {
-	if name != "" && len(as.names) == 1 && (as.single || !as.singleKnown) {
+	if name != "" && len(as.names) == 1 && as.single {
 		return as.names[0]
 	}
 	return name

@@ -93,19 +93,22 @@ e248	fetch	twin-two-tcp--False	/delete/routes.yml::twin	refused: route_type_need
 e248	fetch	twin-two-tcp--True	/delete/routes.yml::twin	refused: route_type_needed
 e249	fetch	twin-folder-http-&protocol=http-False	/delete/old.yml::twin	a route of another file or server stays, v1 deletes it; the disabled route with exactly this ID is deleted
 e249	fetch	twin-folder-http--False	/delete/old.yml::twin	a route of another file or server stays, v1 deletes it; the disabled route with exactly this ID is deleted
+e249	fetch	twin-oldagent-http-&protocol=http-False	/delete/old.yml::twin	a route of another file or server stays, v1 deletes it; the disabled route with exactly this ID is deleted
+e249	fetch	twin-oldagent-http--False	/delete/old.yml::twin	a route of another file or server stays, v1 deletes it; the disabled route with exactly this ID is deleted
 e249	session	twin-folder-http-off	/api/routes/old.yml::twin/toggle	a route of another file or server stays, v1 deletes it; manager.yml is not written when no row changes
 e249	session	twin-folder-http-on	/api/routes/old.yml::twin/toggle	refused: route_live
 e249	session	twin-old-http-off	/api/routes/old.yml::twin/toggle	refused: twin was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 e249	session	twin-old-http-on	/api/routes/old.yml::twin/toggle	refused: route_live
-e249	session	twin-oldagent-http-off	/api/routes/old.yml::twin/toggle	refused: twin was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
+e249	session	twin-oldagent-http-off	/api/routes/old.yml::twin/toggle	a route of another file or server stays, v1 deletes it; manager.yml is not written when no row changes
 e249	session	twin-oldagent-http-on	/api/routes/old.yml::twin/toggle	refused: route_live
 e25	fetch	udp-dir-edit-off	/save	the edit of a disabled route is saved
 e25	fetch	udp-edit-off	/save	the edit of a disabled route is saved
 e25	fetch	udp-one-edit-off	/save	the edit of a disabled route is saved
 e250	fetch	twin-folder-tcp-&protocol=http-False	/delete/old.yml::twin	refused: Route "twin" not found
 e250	fetch	twin-old-tcp--False	/delete/old.yml::twin	refused: route_type_needed
-e250	fetch	twin-oldagent-tcp--False	/delete/old.yml::twin	refused: route_type_needed
+e250	fetch	twin-oldagent-tcp-&protocol=http-False	/delete/old.yml::twin	refused: Route "twin" not found
 e250	session	twin-folder-tcp-off	/api/routes/old.yml::twin/toggle	works, v1 refuses with 409
+e250	session	twin-oldagent-tcp-off	/api/routes/old.yml::twin/toggle	works, v1 refuses with 409
 e250	session	twin-oldagent-tcp-on	/api/routes/old.yml::twin/toggle	refused: agent_one_file
 e26	fetch	udp-second-edit-off	/save	the edit of a disabled route is saved
 e27	fetch	last-router-dir-edit-off	/save	the edit of a disabled route is saved
@@ -363,10 +366,10 @@ normal	fetch	single-text-new	/save	refused: agent_one_file
 normal	fetch	twin-folder-None-&protocol=http-False	/delete/old.yml::twin	refused: Route "twin" not found
 normal	fetch	twin-folder-None--False	/delete/old.yml::twin	refused: Route "twin" not found
 normal	fetch	twin-folder-edit	/save	refused: Route "twin" not found
-normal	fetch	twin-oldagent-None-&protocol=http-True	/delete/old.yml::twin	works, v1 refuses with 404
-normal	fetch	twin-oldagent-None--True	/delete/old.yml::twin	works, v1 refuses with 404
+normal	fetch	twin-oldagent-None-&protocol=http-False	/delete/old.yml::twin	refused: Route "twin" not found
+normal	fetch	twin-oldagent-None--False	/delete/old.yml::twin	refused: Route "twin" not found
 normal	fetch	twin-oldagent-clone	/save	refused: agent_one_file
-normal	fetch	twin-oldagent-edit	/save	refused: agent_one_file
+normal	fetch	twin-oldagent-edit	/save	refused: Route "twin" not found
 normal	fetch-de	broken-into	/save	own text for the refusal
 normal	fetch-de	comments-inside-into	/save	layout of the file, same values
 normal	fetch-de	control-into	/save	own text for the refusal

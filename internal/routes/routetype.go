@@ -147,11 +147,14 @@ func (s *saveRun) agentOrigin(a *saveArgs, file, name string, own bool, pick pic
 	if a.sentFile == "" {
 		a.cfgFilename = file
 	}
-	from := all.realName(file)
+	from := all.onlyName(file)
+	if !own && a.sentFile == "" {
+		from = all.realName(file)
+	}
 	if slices.Contains(all.unseen, from) {
 		return nil, er.nameUnchecked(from, name)
 	}
-	if own && all.files[from] == nil && er.savedType(a.oldDKey) == "" {
+	if (own || a.sentFile != "") && all.files[from] == nil && (own || all.files[all.realName(file)] != nil) && er.savedType(a.oldDKey) == "" {
 		return nil, er.noRoute(name)
 	}
 	return all.data(from), nil

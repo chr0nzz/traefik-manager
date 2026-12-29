@@ -193,7 +193,7 @@ var liveWorlds = []world{
 		files: map[string]string{"dynamic.yml": sameNames(true, "http"), "other.yml": ""}},
 	{name: "file unreadable", id: "locked.yml::web", target: "dynamic.yml", hosts: both, setup: locked, files: map[string]string{"dynamic.yml": sameNames(true, "http"), "other.yml": ""}},
 	{name: "one file renamed", id: "dynamic.yml::web", target: "main.yml", hosts: both, setup: onlyOne(true), files: map[string]string{"main.yml": sameNames(true, "http")}},
-	{name: "one file renamed agent does not say", id: "dynamic.yml::web", target: "main.yml", hosts: both[1:], setup: onlyOne(nil), files: map[string]string{"main.yml": sameNames(true, "http")}},
+	{name: "one file agent does not say", id: "dynamic.yml::web", target: "main.yml", hosts: both[1:], setup: onlyOne(nil), files: map[string]string{"main.yml": sameNames(true, "http")}},
 	{name: "two folders one route", id: "dynamic.yml::web", target: "dynamic.yml", hosts: both[:1], setup: twoFolders, files: map[string]string{"a/dynamic.yml": "", "b/dynamic.yml": sameNames(true, "http"), "other.yml": ""}},
 	{name: "two folders two routes", id: "dynamic.yml::web", target: "dynamic.yml", hosts: both[:1], setup: twoFolders, files: map[string]string{"a/dynamic.yml": sameNames(true, "http"), "b/dynamic.yml": sameNames(true, "http"), "other.yml": ""}},
 	{name: "bare name one", id: "web", hosts: both, files: map[string]string{"dynamic.yml": "", "other.yml": sameNames(true, "http")}},
@@ -316,18 +316,18 @@ func TestEveryActionPicksOneLiveRoute(t *testing.T) {
 		return out
 	}
 	runTable(t, liveWorlds, map[string]map[string]string{
-		"file there":                          each("200", map[string]string{"on": "200="}),
-		"file gone":                           gone,
-		"file gone folder of one":             gone,
-		"file listed but not there":           gone,
-		"file unreadable":                     each("409", map[string]string{"delete elsewhere": "404"}),
-		"one file renamed":                    each("200", map[string]string{"move": "-", "on": "200="}),
-		"one file renamed agent does not say": each("200", map[string]string{"move": "-", "on": "200="}),
-		"two folders one route":               each("200", map[string]string{"on": "200="}),
-		"two folders two routes":              each("409", map[string]string{"on": "200="}),
-		"bare name one":                       bare("200", nil),
-		"bare name several":                   bare("409", nil),
-		"bare name live and stored":           bare("409", map[string]string{"off": "200", "on": "409", "raw read": "200", "raw save": "200"}),
+		"file there":                  each("200", map[string]string{"on": "200="}),
+		"file gone":                   gone,
+		"file gone folder of one":     gone,
+		"file listed but not there":   gone,
+		"file unreadable":             each("409", map[string]string{"delete elsewhere": "404"}),
+		"one file renamed":            each("200", map[string]string{"move": "-", "on": "200="}),
+		"one file agent does not say": each("404", map[string]string{"move": "-"}),
+		"two folders one route":       each("200", map[string]string{"on": "200="}),
+		"two folders two routes":      each("409", map[string]string{"on": "200="}),
+		"bare name one":               bare("200", nil),
+		"bare name several":           bare("409", nil),
+		"bare name live and stored":   bare("409", map[string]string{"off": "200", "on": "409", "raw read": "200", "raw save": "200"}),
 	})
 }
 
