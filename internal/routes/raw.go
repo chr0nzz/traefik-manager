@@ -25,6 +25,7 @@ type RawEnv struct {
 	Ctx       context.Context
 	Paths     []string
 	ActiveDir string
+	File      string
 	OwnState  func(string) bool
 	Realpath  func(string) string
 	BackupDir string

@@ -519,7 +519,7 @@ func (r *rawRun) saveText(routeID string, in RawSaveInput) (*RawReply, func() *R
 	}
 	named := r.env.Protocol != ""
 	r.pickType(files, rname, sent)
-	if files = r.oneFile(cf, rname); cf != "" && len(files) == 1 {
+	if files = r.oneFile(cf, rname); (cf != "" || r.env.File != "") && len(files) == 1 {
 		target = files[0]
 	}
 	if target == "" {

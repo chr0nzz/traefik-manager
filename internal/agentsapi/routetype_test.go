@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"sync"
 	"testing"
@@ -83,6 +84,8 @@ func TestASaveWithoutTheTypeIsNotGuessed(t *testing.T) {
 		{"old agent", "application/json", `{` + tcpBody + `}`, bothTypes, false, 409, "route_type_needed"},
 		{"old agent, plain text without the type", "text/plain", `{` + tcpBody + `}`, bothTypes, false, 409, "route_type_needed"},
 		{"old agent, plain text", "text/plain", `{"protocol": "tcp", ` + tcpBody + `}`, bothTypes, false, 409, "route_type_unsupported"},
+		{"old agent, the type it shows", "application/json", `{"protocol": "http", ` + tcpBody + `}`, bothTypes, false, 409, "route_type_unsupported"},
+		{"old agent, the only type", "application/json", `{"protocol": "http", ` + tcpBody + `}`, strings.Split(bothTypes, "tcp:")[0], false, 200, ""},
 		{"old agent, another spelling", "application/json", `{"Protocol": "tcp", ` + tcpBody + `}`, bothTypes, false, 409, "route_type_unsupported"},
 		{"old agent, sent twice", "text/plain", `{"protocol": "http", "protocol": "tcp", ` + tcpBody + `}`, bothTypes, false, 409, "route_type_unsupported"},
 		{"old agent, no JSON", "text/plain", "content: x", bothTypes, false, 409, "route_type_needed"},
@@ -95,6 +98,7 @@ func TestASaveWithoutTheTypeIsNotGuessed(t *testing.T) {
 		{"old agent, content without sections", "application/json", `{"content": "x"}`, bothTypes, false, 200, ""},
 		{"old agent, empty map", "application/json", `{"content": "{}"}`, bothTypes, false, 409, "route_type_needed"},
 		{"new agent", "application/json", `{` + tcpBody + `}`, bothTypes, true, 200, ""},
+		{"new agent, the first type", "application/json", `{"protocol": "http", ` + tcpBody + `}`, bothTypes, true, 200, ""},
 		{"new agent, another spelling", "text/plain", `{"PROTOCOL": "tcp", ` + tcpBody + `}`, bothTypes, true, 200, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -146,5 +150,67 @@ func TestAnAgentThatCannotListItsFilesGetsNoSaveWithoutTheType(t *testing.T) {
 	}))
 	if w := r.do("POST", "/api/agents/proxy/a1/routes/web/raw", `{"content": "x: 1"}`); w.Code < 500 || posts != 0 {
 		t.Errorf("%d %s, %d saves", w.Code, w.Body, posts)
+	}
+}
+
+func TestTheSentFileChoosesTheRouteOnTheAgent(t *testing.T) {
+	http1 := strings.Split(bothTypes, "tcp:")[0]
+	two, one := []string{"a.yml", "b.yml"}, []string{"a.yml"}
+	for _, c := range []struct {
+		id, file string
+		files    []string
+		want     string
+	}{
+		{"web", "b.yml", two, "b.yml::web"},
+		{"::web", "b.yml", two, "b.yml::web"},
+		{"b.yml::web", "b.yml", two, "b.yml::web"},
+		{"a%2Fb", "b.yml", two, "b.yml::a/b"},
+		{"web", "a.yml", one, "web"},
+		{"a.yml::web", "a.yml", one, "web"},
+		{"a.yml::web", "b.yml", two, ""},
+		{"web", "../b.yml", two, ""},
+		{"web", "b.yml/../../configs?x=", two, ""},
+		{"web", "..%2fb.yml", two, ""},
+		{"web", "x::b.yml", two, ""},
+	} {
+		t.Run(c.id+" "+c.file, func(t *testing.T) {
+			var asked []string
+			r := newRig(t, echoAgent(t, func(w http.ResponseWriter, q *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				if q.URL.Path == "/api/configs" {
+					files := []any{}
+					for _, f := range c.files {
+						files = append(files, map[string]any{"name": f, "content": http1})
+					}
+					b, _ := json.Marshal(map[string]any{"files": files})
+					w.Write(b)
+					return
+				}
+				asked = append(asked, q.URL.Path)
+				w.Write([]byte(`{"raw": "x: 1", "proto": "http", "ok": true}`))
+			}))
+			path := "/api/agents/proxy/a1/routes/" + c.id + "/raw"
+			body, _ := json.Marshal(map[string]any{"content": http1, "protocol": "http", "configFile": c.file})
+			code := 200
+			if c.want == "" {
+				code = 404
+			}
+			if w := r.do("GET", path+"?protocol=http&configFile="+url.QueryEscape(c.file), ""); w.Code != code {
+				t.Errorf("read: %d %s", w.Code, w.Body)
+			}
+			if c.id != "a%2Fb" {
+				if w := r.do("POST", path, string(body)); w.Code != code {
+					t.Errorf("save: %d %s", w.Code, w.Body)
+				}
+			}
+			for _, at := range asked {
+				if at != "/api/routes/"+c.want+"/raw" {
+					t.Errorf("the agent was asked for %s", at)
+				}
+			}
+			if (len(asked) > 0) != (c.want != "") {
+				t.Errorf("asked %v", asked)
+			}
+		})
 	}
 }

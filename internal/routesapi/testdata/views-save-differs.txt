@@ -215,20 +215,35 @@ s0@single	fetch	cmp-weights-float-big-new	/save	refused: bad_request
 s0@single	fetch	cmp-weights-nl-new	/save	layout of the file, same values
 s0@single	fetch	doc-comments-tail-edit	/save	layout of the file, same values
 s0@single	fetch	doc-comments-tail-new	/save	layout of the file, same values
-s0@single	fetch	doc-comments-tail-tpl	/save	layout of the file, same values
-s0@single	fetch	doc-list-edit	/save	the same refusal, v1 makes a backup first
+s0@single	fetch	doc-comments-tail-tpl	/save	refused: Route "tpl" not found
+s0@single	fetch	doc-comments-tpl	/save	refused: Route "tpl" not found
+s0@single	fetch	doc-empty-edit	/save	refused: Route "web" not found
+s0@single	fetch	doc-empty-tpl	/save	refused: Route "tpl" not found
+s0@single	fetch	doc-flow-tpl	/save	refused: Route "tpl" not found
+s0@single	fetch	doc-hc-existing-tpl	/save	refused: Route "tpl" not found
+s0@single	fetch	doc-http-null-edit	/save	refused: Route "web" not found
+s0@single	fetch	doc-http-null-tpl	/save	refused: Route "tpl" not found
+s0@single	fetch	doc-lb-null-edit	/save	refused: Route "web" not found
+s0@single	fetch	doc-lb-null-tpl	/save	refused: Route "tpl" not found
+s0@single	fetch	doc-list-edit	/save	404 instead of 409
 s0@single	fetch	doc-list-new	/save	the same refusal, v1 makes a backup first
-s0@single	fetch	doc-list-tpl	/save	the same refusal, v1 makes a backup first
+s0@single	fetch	doc-list-tpl	/save	404 instead of 409
 s0@single	fetch	doc-mws-list-edit	/save	v1 answers 500, Go says why
 s0@single	fetch	doc-mws-list-new	/save	v1 answers 500, Go says why
 s0@single	fetch	doc-mws-list-tpl	/save	v1 answers 500, Go says why
+s0@single	fetch	doc-quoted-tpl	/save	refused: Route "tpl" not found
 s0@single	fetch	doc-router-null-edit	/save	v1 answers 500, Go says why
+s0@single	fetch	doc-router-null-tpl	/save	refused: Route "tpl" not found
 s0@single	fetch	doc-routers-list-edit	/save	v1 answers 500, Go says why
 s0@single	fetch	doc-routers-list-new	/save	v1 answers 500, Go says why
 s0@single	fetch	doc-routers-list-tpl	/save	v1 answers 500, Go says why
 s0@single	fetch	doc-services-str-edit	/save	v1 answers 500, Go says why
 s0@single	fetch	doc-services-str-new	/save	v1 answers 500, Go says why
 s0@single	fetch	doc-services-str-tpl	/save	v1 answers 500, Go says why
+s0@single	fetch	doc-tcp-only-edit	/save	refused: Route "web" not found
+s0@single	fetch	doc-tcp-only-tpl	/save	refused: Route "tpl" not found
+s0@single	fetch	doc-tls-domains-tpl	/save	refused: Route "tpl" not found
+s0@single	fetch	doc-tpl-edit	/save	refused: Route "web" not found
 s0@single	fetch	doc-tps-str-edit	/save	v1 answers 500, Go says why
 s0@single	fetch	doc-tps-str-new	/save	v1 answers 500, Go says why
 s0@single	fetch	doc-tps-str-tpl	/save	v1 answers 500, Go says why
@@ -244,7 +259,8 @@ s0@single	fetch	f-huge-rule-s-edit	/save	layout of the file, same values
 s0@single	fetch	f-huge-rule-s-new	/save	layout of the file, same values
 s0@single	fetch	f-orig-cross-s-edit	/save	the service comes from the route of the same type; the route is edited in the file that has it, v1 writes a second one
 s0@single	fetch	f-orig-cross-s-new	/save	the service comes from the route of the same type; the route is edited in the file that has it, v1 writes a second one
-s0@single	fetch	f-orig-missing-s-edit	/save	the same refusal, v1 makes a backup first
+s0@single	fetch	f-orig-missing-s-edit	/save	404 instead of 409
+s0@single	fetch	f-orig-missing-s-new	/save	refused: Route "ghost" not found
 s0@single	fetch	f-ref-missing-s-edit	/save	the same refusal, v1 makes a backup first
 s0@single	fetch	f-ref-missing-s-new	/save	the same refusal, v1 makes a backup first
 s0@single	fetch	f-rt-bad-s-edit	/save	the same refusal, v1 makes a backup first
@@ -930,11 +946,13 @@ s0@single	fetch	sh-dup-single-edit-web	/save	own text for the refusal
 s0@single	fetch	sh-dup-single-new	/save	own text for the refusal
 s0@single	fetch	sh-dup-single-ref-web	/save	own text for the refusal
 s0@single	fetch	sh-dup-single-rn-web	/save	own text for the refusal
-s0@single	fetch	sh-empty-single-ref-web	/save	the same refusal, v1 makes a backup first
-s0@single	fetch	sh-list-root-single-edit-web	/save	the same refusal, v1 makes a backup first
+s0@single	fetch	sh-empty-single-edit-web	/save	refused: Route "web" not found
+s0@single	fetch	sh-empty-single-ref-web	/save	404 instead of 400
+s0@single	fetch	sh-empty-single-rn-web	/save	refused: Route "web" not found
+s0@single	fetch	sh-list-root-single-edit-web	/save	404 instead of 409
 s0@single	fetch	sh-list-root-single-new	/save	the same refusal, v1 makes a backup first
-s0@single	fetch	sh-list-root-single-ref-web	/save	the same refusal, v1 makes a backup first
-s0@single	fetch	sh-list-root-single-rn-web	/save	the same refusal, v1 makes a backup first and keeps the ledger row of the refused save
+s0@single	fetch	sh-list-root-single-ref-web	/save	404 instead of 400
+s0@single	fetch	sh-list-root-single-rn-web	/save	404 instead of 409
 s0@single	fetch	sh-odd-values-single-edit-intsvc	/save	v1 answers 500, Go saves
 s0@single	fetch	sh-odd-values-single-edit-nul	/save	v1 answers 500, Go says why
 s0@single	fetch	sh-odd-values-single-edit-str	/save	v1 answers 500, Go says why
@@ -987,7 +1005,9 @@ s0@single	fetch	shape-dup-top-new	/save	own text for the refusal
 s0@single	fetch	shape-flow-mws-new	/save	layout of the file, same values
 s0@single	fetch	shape-http-str-new	/save	v1 answers 500, Go says why
 s0@single	fetch	shape-keys-edit-123	/save	a name that is a number is found
+s0@single	fetch	shape-keys-edit-True	/save	refused: Route "True" not found
 s0@single	fetch	shape-keys-renm-123	/save	a name that is a number is found
+s0@single	fetch	shape-keys-renm-True	/save	refused: Route "True" not found
 s0@single	fetch	shape-keys-renm-yes	/save	layout of the file, same values
 s0@single	fetch	shape-list-root-new	/save	the same refusal, v1 makes a backup first
 s0@single	fetch	shape-merge-edit-m	/save	layout of the file, same values
@@ -1108,6 +1128,17 @@ s0@single	fetch	tdoc-comments-n-proxy	/save	layout of the file, same values
 s0@single	fetch	tdoc-comments-n-tls	/save	layout of the file, same values
 s0@single	fetch	tdoc-comments-n-to	/save	layout of the file, same values
 s0@single	fetch	tdoc-comments-n-to-clear	/save	layout of the file, same values
+s0@single	fetch	tdoc-flow-root-n-btls	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-flow-root-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-flow-root-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-flow-root-n-mws-absent	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-flow-root-n-proxy	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-flow-root-n-tls	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-flow-root-n-to	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-flow-root-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-flow-root-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-flow-root-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-flow-root-n-udp-detach	/save	refused: Route "fresh" not found
 s0@single	fetch	tdoc-mws-block-n-new	/save	the same refusal, v1 makes a backup first
 s0@single	fetch	tdoc-mws-map-n-new	/save	the same refusal, v1 makes a backup first
 s0@single	fetch	tdoc-mws-str-n-new	/save	the same refusal, v1 makes a backup first
@@ -1145,6 +1176,17 @@ s0@single	fetch	tdoc-router-str-n-to-clear	/save	v1 answers 500, Go says why
 s0@single	fetch	tdoc-router-str-n-udp	/save	v1 answers 500, Go says why
 s0@single	fetch	tdoc-router-str-n-udp-be	/save	v1 answers 500, Go says why
 s0@single	fetch	tdoc-router-str-n-udp-detach	/save	v1 answers 500, Go says why
+s0@single	fetch	tdoc-routers-null-n-btls	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-routers-null-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-routers-null-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-routers-null-n-mws-absent	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-routers-null-n-proxy	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-routers-null-n-tls	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-routers-null-n-to	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-routers-null-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-routers-null-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-routers-null-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-routers-null-n-udp-detach	/save	refused: Route "fresh" not found
 s0@single	fetch	tdoc-services-list-n-btls	/save	v1 answers 500, Go says why
 s0@single	fetch	tdoc-services-list-n-btls-off	/save	v1 answers 500, Go says why
 s0@single	fetch	tdoc-services-list-n-detach	/save	v1 answers 500, Go says why
@@ -1154,10 +1196,35 @@ s0@single	fetch	tdoc-services-list-n-proxy	/save	v1 answers 500, Go says why
 s0@single	fetch	tdoc-services-list-n-tls	/save	v1 answers 500, Go says why
 s0@single	fetch	tdoc-services-list-n-to	/save	v1 answers 500, Go says why
 s0@single	fetch	tdoc-services-list-n-to-clear	/save	v1 answers 500, Go says why
+s0@single	fetch	tdoc-services-list-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-services-list-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-services-list-n-udp-detach	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-svc-lb-null-n-btls	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-svc-lb-null-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-svc-lb-null-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-svc-lb-null-n-mws-absent	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-svc-lb-null-n-proxy	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-svc-lb-null-n-tls	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-svc-lb-null-n-to	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-svc-lb-null-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-svc-lb-null-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-svc-lb-null-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-svc-lb-null-n-udp-detach	/save	refused: Route "fresh" not found
 s0@single	fetch	tdoc-svc-link-int-n-new	/save	the same refusal, v1 makes a backup first
 s0@single	fetch	tdoc-svc-link-other-n-new	/save	the same refusal, v1 makes a backup first
 s0@single	fetch	tdoc-svc-servers-str-n-new	/save	the same refusal, v1 makes a backup first
 s0@single	fetch	tdoc-svc-weighted-n-new	/save	the same refusal, v1 makes a backup first
+s0@single	fetch	tdoc-tcp-null-n-btls	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tcp-null-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tcp-null-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tcp-null-n-mws-absent	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tcp-null-n-proxy	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tcp-null-n-tls	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tcp-null-n-to	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tcp-null-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tcp-null-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tcp-null-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tcp-null-n-udp-detach	/save	refused: Route "fresh" not found
 s0@single	fetch	tdoc-tcp-str-n-btls	/save	v1 answers 500, Go says why
 s0@single	fetch	tdoc-tcp-str-n-btls-off	/save	v1 answers 500, Go says why
 s0@single	fetch	tdoc-tcp-str-n-detach	/save	v1 answers 500, Go says why
@@ -1173,15 +1240,95 @@ s0@single	fetch	tdoc-tcp-str-n-udp-detach	/save	v1 answers 500, Go says why
 s0@single	fetch	tdoc-tcp-str-n-udp-new	/save	v1 answers 500, Go says why
 s0@single	fetch	tdoc-tls-opts-n-new	/save	the same refusal, v1 makes a backup first
 s0@single	fetch	tdoc-tls-str-n-new	/save	the same refusal, v1 makes a backup first
+s0@single	fetch	tdoc-tp-empty-n-btls	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-empty-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-empty-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-empty-n-mws-absent	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-empty-n-proxy	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-empty-n-tls	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-empty-n-to	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-empty-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-empty-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-empty-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-empty-n-udp-detach	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-str-n-btls	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-str-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-str-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-str-n-mws-absent	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-str-n-proxy	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-str-n-tls	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-str-n-to	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-str-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-str-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-str-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-str-n-udp-detach	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-files-n-btls	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-files-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-files-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-files-n-mws-absent	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-files-n-proxy	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-files-n-tls	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-files-n-to	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-files-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-files-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-files-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-files-n-udp-detach	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-str-n-btls	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-str-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-str-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-str-n-mws-absent	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-str-n-proxy	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-str-n-tls	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-str-n-to	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-str-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-str-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-str-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tp-tls-str-n-udp-detach	/save	refused: Route "fresh" not found
 s0@single	fetch	tdoc-tpl-n-new	/save	the same refusal, v1 makes a backup first
 s0@single	fetch	tdoc-tps-list-n-btls	/save	v1 answers 500, Go says why
 s0@single	fetch	tdoc-tps-list-n-btls-off	/save	v1 answers 500, Go says why
+s0@single	fetch	tdoc-tps-list-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tps-list-n-mws-absent	/save	refused: Route "fresh" not found
 s0@single	fetch	tdoc-tps-list-n-proxy	/save	v1 answers 500, Go says why
+s0@single	fetch	tdoc-tps-list-n-tls	/save	refused: Route "fresh" not found
 s0@single	fetch	tdoc-tps-list-n-to	/save	v1 answers 500, Go says why
 s0@single	fetch	tdoc-tps-list-n-to-clear	/save	v1 answers 500, Go says why
+s0@single	fetch	tdoc-tps-list-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tps-list-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tps-list-n-udp-detach	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tps-null-n-btls	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tps-null-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tps-null-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tps-null-n-mws-absent	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tps-null-n-proxy	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tps-null-n-tls	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tps-null-n-to	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tps-null-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tps-null-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tps-null-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tps-null-n-udp-detach	/save	refused: Route "fresh" not found
 s0@single	fetch	tdoc-tps-str-n-btls	/save	v1 answers 500, Go says why
+s0@single	fetch	tdoc-tps-str-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tps-str-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tps-str-n-mws-absent	/save	refused: Route "fresh" not found
 s0@single	fetch	tdoc-tps-str-n-proxy	/save	v1 answers 500, Go says why
+s0@single	fetch	tdoc-tps-str-n-tls	/save	refused: Route "fresh" not found
 s0@single	fetch	tdoc-tps-str-n-to	/save	v1 answers 500, Go says why
+s0@single	fetch	tdoc-tps-str-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tps-str-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tps-str-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-tps-str-n-udp-detach	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-udp-null-n-btls	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-udp-null-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-udp-null-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-udp-null-n-mws-absent	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-udp-null-n-proxy	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-udp-null-n-tls	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-udp-null-n-to	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-udp-null-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-udp-null-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-udp-null-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch	tdoc-udp-null-n-udp-detach	/save	refused: Route "fresh" not found
 s0@single	fetch	tdoc-udp-routers-list-n-btls	/save	v1 answers 500, Go says why
 s0@single	fetch	tdoc-udp-routers-list-n-btls-off	/save	v1 answers 500, Go says why
 s0@single	fetch	tdoc-udp-routers-list-n-detach	/save	v1 answers 500, Go says why
@@ -1854,20 +2001,35 @@ s0@single	fetch-nocsrf	mp-cmp-weights-float-big-new	/save	refused: bad_request
 s0@single	fetch-nocsrf	mp-cmp-weights-nl-new	/save	layout of the file, same values
 s0@single	fetch-nocsrf	mp-doc-comments-tail-edit	/save	layout of the file, same values
 s0@single	fetch-nocsrf	mp-doc-comments-tail-new	/save	layout of the file, same values
-s0@single	fetch-nocsrf	mp-doc-comments-tail-tpl	/save	layout of the file, same values
-s0@single	fetch-nocsrf	mp-doc-list-edit	/save	the same refusal, v1 makes a backup first
+s0@single	fetch-nocsrf	mp-doc-comments-tail-tpl	/save	refused: Route "tpl" not found
+s0@single	fetch-nocsrf	mp-doc-comments-tpl	/save	refused: Route "tpl" not found
+s0@single	fetch-nocsrf	mp-doc-empty-edit	/save	refused: Route "web" not found
+s0@single	fetch-nocsrf	mp-doc-empty-tpl	/save	refused: Route "tpl" not found
+s0@single	fetch-nocsrf	mp-doc-flow-tpl	/save	refused: Route "tpl" not found
+s0@single	fetch-nocsrf	mp-doc-hc-existing-tpl	/save	refused: Route "tpl" not found
+s0@single	fetch-nocsrf	mp-doc-http-null-edit	/save	refused: Route "web" not found
+s0@single	fetch-nocsrf	mp-doc-http-null-tpl	/save	refused: Route "tpl" not found
+s0@single	fetch-nocsrf	mp-doc-lb-null-edit	/save	refused: Route "web" not found
+s0@single	fetch-nocsrf	mp-doc-lb-null-tpl	/save	refused: Route "tpl" not found
+s0@single	fetch-nocsrf	mp-doc-list-edit	/save	404 instead of 409
 s0@single	fetch-nocsrf	mp-doc-list-new	/save	the same refusal, v1 makes a backup first
-s0@single	fetch-nocsrf	mp-doc-list-tpl	/save	the same refusal, v1 makes a backup first
+s0@single	fetch-nocsrf	mp-doc-list-tpl	/save	404 instead of 409
 s0@single	fetch-nocsrf	mp-doc-mws-list-edit	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-doc-mws-list-new	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-doc-mws-list-tpl	/save	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-doc-quoted-tpl	/save	refused: Route "tpl" not found
 s0@single	fetch-nocsrf	mp-doc-router-null-edit	/save	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-doc-router-null-tpl	/save	refused: Route "tpl" not found
 s0@single	fetch-nocsrf	mp-doc-routers-list-edit	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-doc-routers-list-new	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-doc-routers-list-tpl	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-doc-services-str-edit	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-doc-services-str-new	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-doc-services-str-tpl	/save	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-doc-tcp-only-edit	/save	refused: Route "web" not found
+s0@single	fetch-nocsrf	mp-doc-tcp-only-tpl	/save	refused: Route "tpl" not found
+s0@single	fetch-nocsrf	mp-doc-tls-domains-tpl	/save	refused: Route "tpl" not found
+s0@single	fetch-nocsrf	mp-doc-tpl-edit	/save	refused: Route "web" not found
 s0@single	fetch-nocsrf	mp-doc-tps-str-edit	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-doc-tps-str-new	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-doc-tps-str-tpl	/save	v1 answers 500, Go says why
@@ -1883,7 +2045,8 @@ s0@single	fetch-nocsrf	mp-f-huge-rule-s-edit	/save	layout of the file, same valu
 s0@single	fetch-nocsrf	mp-f-huge-rule-s-new	/save	layout of the file, same values
 s0@single	fetch-nocsrf	mp-f-orig-cross-s-edit	/save	the service comes from the route of the same type; the route is edited in the file that has it, v1 writes a second one
 s0@single	fetch-nocsrf	mp-f-orig-cross-s-new	/save	the service comes from the route of the same type; the route is edited in the file that has it, v1 writes a second one
-s0@single	fetch-nocsrf	mp-f-orig-missing-s-edit	/save	the same refusal, v1 makes a backup first
+s0@single	fetch-nocsrf	mp-f-orig-missing-s-edit	/save	404 instead of 409
+s0@single	fetch-nocsrf	mp-f-orig-missing-s-new	/save	refused: Route "ghost" not found
 s0@single	fetch-nocsrf	mp-f-ref-missing-s-edit	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-f-ref-missing-s-new	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-f-rt-bad-s-edit	/save	the same refusal, v1 makes a backup first
@@ -1936,18 +2099,49 @@ s0@single	fetch-nocsrf	mp-fx-1.7.3-single-taken-web	/save	the same refusal, v1 m
 s0@single	fetch-nocsrf	mp-fx-1.8.0-single-taken-web	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-fx-1.9.1-single-taken-web	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-py-105-base	/save	the same refusal, v1 makes a backup first
+s0@single	fetch-nocsrf	mp-py-112-base	/save	refused: Route "redirect-only" not found
 s0@single	fetch-nocsrf	mp-py-113-base	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-py-115-base	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-py-116-base	/save	the same refusal, v1 makes a backup first
-s0@single	fetch-nocsrf	mp-py-121-base	/save	the same refusal, v1 makes a backup first
+s0@single	fetch-nocsrf	mp-py-118-base	/save	refused: Route "jellyfin" not found
+s0@single	fetch-nocsrf	mp-py-121-base	/save	404 instead of 409
+s0@single	fetch-nocsrf	mp-py-122-base	/save	refused: Route "a" not found
+s0@single	fetch-nocsrf	mp-py-123-base	/save	refused: Route "ta" not found
+s0@single	fetch-nocsrf	mp-py-124-base	/save	refused: Route "ua" not found
+s0@single	fetch-nocsrf	mp-py-125-base	/save	refused: Route "a" not found
+s0@single	fetch-nocsrf	mp-py-126-base	/save	refused: Route "ta" not found
+s0@single	fetch-nocsrf	mp-py-127-base	/save	refused: Route "ua" not found
+s0@single	fetch-nocsrf	mp-py-13-base	/save	refused: Route "api" not found
+s0@single	fetch-nocsrf	mp-py-140-base	/save	refused: Route "a" not found
+s0@single	fetch-nocsrf	mp-py-141-base	/save	refused: Route "ta" not found
+s0@single	fetch-nocsrf	mp-py-142-base	/save	refused: Route "ua" not found
+s0@single	fetch-nocsrf	mp-py-146-base	/save	refused: Route "a" not found
+s0@single	fetch-nocsrf	mp-py-147-base	/save	refused: Route "ta" not found
+s0@single	fetch-nocsrf	mp-py-148-base	/save	refused: Route "ua" not found
+s0@single	fetch-nocsrf	mp-py-15-base	/save	refused: Route "api" not found
+s0@single	fetch-nocsrf	mp-py-16-base	/save	refused: Route "api" not found
+s0@single	fetch-nocsrf	mp-py-160-base	/save	refused: Route "a" not found
+s0@single	fetch-nocsrf	mp-py-161-base	/save	refused: Route "a" not found
+s0@single	fetch-nocsrf	mp-py-165-base	/save	refused: Route "b" not found
+s0@single	fetch-nocsrf	mp-py-169-base	/save	refused: Route "nas" not found
+s0@single	fetch-nocsrf	mp-py-17-base	/save	refused: Route "api" not found
+s0@single	fetch-nocsrf	mp-py-170-base	/save	refused: Route "nas" not found
 s0@single	fetch-nocsrf	mp-py-171-base	/save	the same refusal, v1 makes a backup first
+s0@single	fetch-nocsrf	mp-py-176-base	/save	refused: Route "app1" not found
+s0@single	fetch-nocsrf	mp-py-18-base	/save	404 instead of 400
+s0@single	fetch-nocsrf	mp-py-192-base	/save	refused: Route "multi" not found
+s0@single	fetch-nocsrf	mp-py-194-base	/save	refused: Route "lb" not found
 s0@single	fetch-nocsrf	mp-py-203-base	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-py-204-base	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-py-205-base	/save	the same refusal, v1 makes a backup first
-s0@single	fetch-nocsrf	mp-py-206-base	/save	the same refusal, v1 makes a backup first
+s0@single	fetch-nocsrf	mp-py-206-base	/save	404 instead of 400
+s0@single	fetch-nocsrf	mp-py-207-base	/save	refused: Route "app2" not found
 s0@single	fetch-nocsrf	mp-py-209-base	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-py-211-base	/save	the same refusal, v1 makes a backup first
-s0@single	fetch-nocsrf	mp-py-214-base	/save	the same refusal, v1 makes a backup first
+s0@single	fetch-nocsrf	mp-py-214-base	/save	404 instead of 400
+s0@single	fetch-nocsrf	mp-py-217-base	/save	refused: Route "app1" not found
+s0@single	fetch-nocsrf	mp-py-219-base	/save	refused: Route "pool" not found
+s0@single	fetch-nocsrf	mp-py-221-base	/save	refused: Route "pool" not found
 s0@single	fetch-nocsrf	mp-py-238-base	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-py-239-base	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-py-240-base	/save	the same refusal, v1 makes a backup first
@@ -1960,16 +2154,35 @@ s0@single	fetch-nocsrf	mp-py-258-base	/save	the same refusal, v1 makes a backup 
 s0@single	fetch-nocsrf	mp-py-262-base	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-py-269-base	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-py-270-base	/save	the same refusal, v1 makes a backup first
+s0@single	fetch-nocsrf	mp-py-271-base	/save	refused: Route "owncast" not found
+s0@single	fetch-nocsrf	mp-py-272-base	/save	refused: Route "owncast" not found
+s0@single	fetch-nocsrf	mp-py-273-base	/save	refused: Route "app1" not found
+s0@single	fetch-nocsrf	mp-py-274-base	/save	refused: Route "owncast" not found
+s0@single	fetch-nocsrf	mp-py-276-base	/save	refused: Route "svc" not found
+s0@single	fetch-nocsrf	mp-py-277-base	/save	refused: Route "svc" not found
+s0@single	fetch-nocsrf	mp-py-278-base	/save	404 instead of 400
+s0@single	fetch-nocsrf	mp-py-279-base	/save	refused: Route "audit" not found
+s0@single	fetch-nocsrf	mp-py-28-base	/save	refused: Route "hand" not found
+s0@single	fetch-nocsrf	mp-py-280-base	/save	refused: Route "mail" not found
+s0@single	fetch-nocsrf	mp-py-282-base	/save	refused: Route "mail" not found
+s0@single	fetch-nocsrf	mp-py-284-base	/save	refused: Route "mail" not found
+s0@single	fetch-nocsrf	mp-py-286-base	/save	refused: Route "mail" not found
+s0@single	fetch-nocsrf	mp-py-288-base	/save	refused: Route "mail" not found
+s0@single	fetch-nocsrf	mp-py-290-base	/save	refused: Route "mail" not found
+s0@single	fetch-nocsrf	mp-py-292-base	/save	refused: Route "mail" not found
+s0@single	fetch-nocsrf	mp-py-298-base	/save	refused: Route "db" not found
 s0@single	fetch-nocsrf	mp-py-30-base	/save	the same refusal, v1 makes a backup first
-s0@single	fetch-nocsrf	mp-py-302-base	/save	the same refusal, v1 makes a backup first
-s0@single	fetch-nocsrf	mp-py-303-base	/save	the same refusal, v1 makes a backup first
-s0@single	fetch-nocsrf	mp-py-304-base	/save	the same refusal, v1 makes a backup first
-s0@single	fetch-nocsrf	mp-py-305-base	/save	the same refusal, v1 makes a backup first
-s0@single	fetch-nocsrf	mp-py-306-base	/save	the same refusal, v1 makes a backup first
-s0@single	fetch-nocsrf	mp-py-307-base	/save	the same refusal, v1 makes a backup first
-s0@single	fetch-nocsrf	mp-py-308-base	/save	the same refusal, v1 makes a backup first
-s0@single	fetch-nocsrf	mp-py-309-base	/save	the same refusal, v1 makes a backup first
-s0@single	fetch-nocsrf	mp-py-310-base	/save	the same refusal, v1 makes a backup first
+s0@single	fetch-nocsrf	mp-py-300-base	/save	refused: Route "db" not found
+s0@single	fetch-nocsrf	mp-py-302-base	/save	404 instead of 400
+s0@single	fetch-nocsrf	mp-py-303-base	/save	404 instead of 400
+s0@single	fetch-nocsrf	mp-py-304-base	/save	404 instead of 400
+s0@single	fetch-nocsrf	mp-py-305-base	/save	404 instead of 400
+s0@single	fetch-nocsrf	mp-py-306-base	/save	404 instead of 400
+s0@single	fetch-nocsrf	mp-py-307-base	/save	404 instead of 400
+s0@single	fetch-nocsrf	mp-py-308-base	/save	404 instead of 400
+s0@single	fetch-nocsrf	mp-py-309-base	/save	404 instead of 400
+s0@single	fetch-nocsrf	mp-py-310-base	/save	404 instead of 400
+s0@single	fetch-nocsrf	mp-py-32-base	/save	refused: Route "dis1" not found
 s0@single	fetch-nocsrf	mp-py-330-base	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-py-334-base	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-py-338-base	/save	the same refusal, v1 makes a backup first
@@ -1979,6 +2192,11 @@ s0@single	fetch-nocsrf	mp-py-341-base	/save	the same refusal, v1 makes a backup 
 s0@single	fetch-nocsrf	mp-py-342-base	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-py-348-base	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-py-349-base	/save	the same refusal, v1 makes a backup first
+s0@single	fetch-nocsrf	mp-py-352-base	/save	refused: Route "Nextcloud" not found
+s0@single	fetch-nocsrf	mp-py-353-base	/save	refused: Route "Nextcloud" not found
+s0@single	fetch-nocsrf	mp-py-40-base	/save	refused: Route "db" not found
+s0@single	fetch-nocsrf	mp-py-41-base	/save	refused: Route "mail" not found
+s0@single	fetch-nocsrf	mp-py-42-base	/save	refused: Route "dns" not found
 s0@single	fetch-nocsrf	mp-py-53-base	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-sh-broken-single-edit-web	/save	own text for the refusal
 s0@single	fetch-nocsrf	mp-sh-broken-single-new	/save	own text for the refusal
@@ -1993,11 +2211,13 @@ s0@single	fetch-nocsrf	mp-sh-dup-single-edit-web	/save	own text for the refusal
 s0@single	fetch-nocsrf	mp-sh-dup-single-new	/save	own text for the refusal
 s0@single	fetch-nocsrf	mp-sh-dup-single-ref-web	/save	own text for the refusal
 s0@single	fetch-nocsrf	mp-sh-dup-single-rn-web	/save	own text for the refusal
-s0@single	fetch-nocsrf	mp-sh-empty-single-ref-web	/save	the same refusal, v1 makes a backup first
-s0@single	fetch-nocsrf	mp-sh-list-root-single-edit-web	/save	the same refusal, v1 makes a backup first
+s0@single	fetch-nocsrf	mp-sh-empty-single-edit-web	/save	refused: Route "web" not found
+s0@single	fetch-nocsrf	mp-sh-empty-single-ref-web	/save	404 instead of 400
+s0@single	fetch-nocsrf	mp-sh-empty-single-rn-web	/save	refused: Route "web" not found
+s0@single	fetch-nocsrf	mp-sh-list-root-single-edit-web	/save	404 instead of 409
 s0@single	fetch-nocsrf	mp-sh-list-root-single-new	/save	the same refusal, v1 makes a backup first
-s0@single	fetch-nocsrf	mp-sh-list-root-single-ref-web	/save	the same refusal, v1 makes a backup first
-s0@single	fetch-nocsrf	mp-sh-list-root-single-rn-web	/save	the same refusal, v1 makes a backup first and keeps the ledger row of the refused save
+s0@single	fetch-nocsrf	mp-sh-list-root-single-ref-web	/save	404 instead of 400
+s0@single	fetch-nocsrf	mp-sh-list-root-single-rn-web	/save	404 instead of 409
 s0@single	fetch-nocsrf	mp-sh-odd-values-single-edit-intsvc	/save	v1 answers 500, Go saves
 s0@single	fetch-nocsrf	mp-sh-odd-values-single-edit-nul	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-sh-odd-values-single-edit-str	/save	v1 answers 500, Go says why
@@ -2050,7 +2270,9 @@ s0@single	fetch-nocsrf	mp-shape-dup-top-new	/save	own text for the refusal
 s0@single	fetch-nocsrf	mp-shape-flow-mws-new	/save	layout of the file, same values
 s0@single	fetch-nocsrf	mp-shape-http-str-new	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-shape-keys-edit-123	/save	a name that is a number is found
+s0@single	fetch-nocsrf	mp-shape-keys-edit-True	/save	refused: Route "True" not found
 s0@single	fetch-nocsrf	mp-shape-keys-renm-123	/save	a name that is a number is found
+s0@single	fetch-nocsrf	mp-shape-keys-renm-True	/save	refused: Route "True" not found
 s0@single	fetch-nocsrf	mp-shape-keys-renm-yes	/save	layout of the file, same values
 s0@single	fetch-nocsrf	mp-shape-list-root-new	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-shape-merge-edit-m	/save	layout of the file, same values
@@ -2171,6 +2393,17 @@ s0@single	fetch-nocsrf	mp-tdoc-comments-n-proxy	/save	layout of the file, same v
 s0@single	fetch-nocsrf	mp-tdoc-comments-n-tls	/save	layout of the file, same values
 s0@single	fetch-nocsrf	mp-tdoc-comments-n-to	/save	layout of the file, same values
 s0@single	fetch-nocsrf	mp-tdoc-comments-n-to-clear	/save	layout of the file, same values
+s0@single	fetch-nocsrf	mp-tdoc-flow-root-n-btls	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-flow-root-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-flow-root-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-flow-root-n-mws-absent	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-flow-root-n-proxy	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-flow-root-n-tls	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-flow-root-n-to	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-flow-root-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-flow-root-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-flow-root-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-flow-root-n-udp-detach	/save	refused: Route "fresh" not found
 s0@single	fetch-nocsrf	mp-tdoc-mws-block-n-new	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-tdoc-mws-map-n-new	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-tdoc-mws-str-n-new	/save	the same refusal, v1 makes a backup first
@@ -2208,6 +2441,17 @@ s0@single	fetch-nocsrf	mp-tdoc-router-str-n-to-clear	/save	v1 answers 500, Go sa
 s0@single	fetch-nocsrf	mp-tdoc-router-str-n-udp	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-tdoc-router-str-n-udp-be	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-tdoc-router-str-n-udp-detach	/save	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-tdoc-routers-null-n-btls	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-routers-null-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-routers-null-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-routers-null-n-mws-absent	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-routers-null-n-proxy	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-routers-null-n-tls	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-routers-null-n-to	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-routers-null-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-routers-null-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-routers-null-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-routers-null-n-udp-detach	/save	refused: Route "fresh" not found
 s0@single	fetch-nocsrf	mp-tdoc-services-list-n-btls	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-tdoc-services-list-n-btls-off	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-tdoc-services-list-n-detach	/save	v1 answers 500, Go says why
@@ -2217,10 +2461,35 @@ s0@single	fetch-nocsrf	mp-tdoc-services-list-n-proxy	/save	v1 answers 500, Go sa
 s0@single	fetch-nocsrf	mp-tdoc-services-list-n-tls	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-tdoc-services-list-n-to	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-tdoc-services-list-n-to-clear	/save	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-tdoc-services-list-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-services-list-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-services-list-n-udp-detach	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-svc-lb-null-n-btls	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-svc-lb-null-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-svc-lb-null-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-svc-lb-null-n-mws-absent	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-svc-lb-null-n-proxy	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-svc-lb-null-n-tls	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-svc-lb-null-n-to	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-svc-lb-null-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-svc-lb-null-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-svc-lb-null-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-svc-lb-null-n-udp-detach	/save	refused: Route "fresh" not found
 s0@single	fetch-nocsrf	mp-tdoc-svc-link-int-n-new	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-tdoc-svc-link-other-n-new	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-tdoc-svc-servers-str-n-new	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-tdoc-svc-weighted-n-new	/save	the same refusal, v1 makes a backup first
+s0@single	fetch-nocsrf	mp-tdoc-tcp-null-n-btls	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tcp-null-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tcp-null-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tcp-null-n-mws-absent	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tcp-null-n-proxy	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tcp-null-n-tls	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tcp-null-n-to	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tcp-null-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tcp-null-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tcp-null-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tcp-null-n-udp-detach	/save	refused: Route "fresh" not found
 s0@single	fetch-nocsrf	mp-tdoc-tcp-str-n-btls	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-tdoc-tcp-str-n-btls-off	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-tdoc-tcp-str-n-detach	/save	v1 answers 500, Go says why
@@ -2236,15 +2505,95 @@ s0@single	fetch-nocsrf	mp-tdoc-tcp-str-n-udp-detach	/save	v1 answers 500, Go say
 s0@single	fetch-nocsrf	mp-tdoc-tcp-str-n-udp-new	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-tdoc-tls-opts-n-new	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-tdoc-tls-str-n-new	/save	the same refusal, v1 makes a backup first
+s0@single	fetch-nocsrf	mp-tdoc-tp-empty-n-btls	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-empty-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-empty-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-empty-n-mws-absent	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-empty-n-proxy	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-empty-n-tls	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-empty-n-to	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-empty-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-empty-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-empty-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-empty-n-udp-detach	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-str-n-btls	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-str-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-str-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-str-n-mws-absent	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-str-n-proxy	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-str-n-tls	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-str-n-to	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-str-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-str-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-str-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-str-n-udp-detach	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-files-n-btls	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-files-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-files-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-files-n-mws-absent	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-files-n-proxy	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-files-n-tls	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-files-n-to	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-files-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-files-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-files-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-files-n-udp-detach	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-str-n-btls	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-str-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-str-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-str-n-mws-absent	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-str-n-proxy	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-str-n-tls	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-str-n-to	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-str-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-str-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-str-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tp-tls-str-n-udp-detach	/save	refused: Route "fresh" not found
 s0@single	fetch-nocsrf	mp-tdoc-tpl-n-new	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-tdoc-tps-list-n-btls	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-tdoc-tps-list-n-btls-off	/save	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-tdoc-tps-list-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tps-list-n-mws-absent	/save	refused: Route "fresh" not found
 s0@single	fetch-nocsrf	mp-tdoc-tps-list-n-proxy	/save	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-tdoc-tps-list-n-tls	/save	refused: Route "fresh" not found
 s0@single	fetch-nocsrf	mp-tdoc-tps-list-n-to	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-tdoc-tps-list-n-to-clear	/save	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-tdoc-tps-list-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tps-list-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tps-list-n-udp-detach	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tps-null-n-btls	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tps-null-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tps-null-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tps-null-n-mws-absent	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tps-null-n-proxy	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tps-null-n-tls	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tps-null-n-to	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tps-null-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tps-null-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tps-null-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tps-null-n-udp-detach	/save	refused: Route "fresh" not found
 s0@single	fetch-nocsrf	mp-tdoc-tps-str-n-btls	/save	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-tdoc-tps-str-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tps-str-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tps-str-n-mws-absent	/save	refused: Route "fresh" not found
 s0@single	fetch-nocsrf	mp-tdoc-tps-str-n-proxy	/save	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-tdoc-tps-str-n-tls	/save	refused: Route "fresh" not found
 s0@single	fetch-nocsrf	mp-tdoc-tps-str-n-to	/save	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-tdoc-tps-str-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tps-str-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tps-str-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-tps-str-n-udp-detach	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-udp-null-n-btls	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-udp-null-n-btls-off	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-udp-null-n-detach	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-udp-null-n-mws-absent	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-udp-null-n-proxy	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-udp-null-n-tls	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-udp-null-n-to	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-udp-null-n-to-clear	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-udp-null-n-udp	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-udp-null-n-udp-be	/save	refused: Route "fresh" not found
+s0@single	fetch-nocsrf	mp-tdoc-udp-null-n-udp-detach	/save	refused: Route "fresh" not found
 s0@single	fetch-nocsrf	mp-tdoc-udp-routers-list-n-btls	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-tdoc-udp-routers-list-n-btls-off	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-tdoc-udp-routers-list-n-detach	/save	v1 answers 500, Go says why
@@ -2710,6 +3059,17 @@ s131@single	fetch	tdoc-comments-l-proxy	/save	layout of the file, same values
 s131@single	fetch	tdoc-comments-l-tls	/save	layout of the file, same values
 s131@single	fetch	tdoc-comments-l-to	/save	layout of the file, same values
 s131@single	fetch	tdoc-comments-l-to-clear	/save	layout of the file, same values
+s131@single	fetch	tdoc-flow-root-l-btls	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-flow-root-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-flow-root-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-flow-root-l-mws-absent	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-flow-root-l-proxy	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-flow-root-l-tls	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-flow-root-l-to	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-flow-root-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-flow-root-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-flow-root-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-flow-root-l-udp-detach	/save	refused: Route "fresh" not found
 s131@single	fetch	tdoc-mws-block-l-new	/save	the same refusal, v1 makes a backup first
 s131@single	fetch	tdoc-mws-map-l-new	/save	the same refusal, v1 makes a backup first
 s131@single	fetch	tdoc-mws-str-l-new	/save	the same refusal, v1 makes a backup first
@@ -2747,6 +3107,17 @@ s131@single	fetch	tdoc-router-str-l-to-clear	/save	v1 answers 500, Go says why
 s131@single	fetch	tdoc-router-str-l-udp	/save	v1 answers 500, Go says why
 s131@single	fetch	tdoc-router-str-l-udp-be	/save	v1 answers 500, Go says why
 s131@single	fetch	tdoc-router-str-l-udp-detach	/save	v1 answers 500, Go says why
+s131@single	fetch	tdoc-routers-null-l-btls	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-routers-null-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-routers-null-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-routers-null-l-mws-absent	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-routers-null-l-proxy	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-routers-null-l-tls	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-routers-null-l-to	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-routers-null-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-routers-null-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-routers-null-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-routers-null-l-udp-detach	/save	refused: Route "fresh" not found
 s131@single	fetch	tdoc-services-list-l-btls	/save	v1 answers 500, Go says why
 s131@single	fetch	tdoc-services-list-l-btls-off	/save	v1 answers 500, Go says why
 s131@single	fetch	tdoc-services-list-l-detach	/save	v1 answers 500, Go says why
@@ -2756,10 +3127,35 @@ s131@single	fetch	tdoc-services-list-l-proxy	/save	v1 answers 500, Go says why
 s131@single	fetch	tdoc-services-list-l-tls	/save	v1 answers 500, Go says why
 s131@single	fetch	tdoc-services-list-l-to	/save	v1 answers 500, Go says why
 s131@single	fetch	tdoc-services-list-l-to-clear	/save	v1 answers 500, Go says why
+s131@single	fetch	tdoc-services-list-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-services-list-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-services-list-l-udp-detach	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-svc-lb-null-l-btls	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-svc-lb-null-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-svc-lb-null-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-svc-lb-null-l-mws-absent	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-svc-lb-null-l-proxy	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-svc-lb-null-l-tls	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-svc-lb-null-l-to	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-svc-lb-null-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-svc-lb-null-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-svc-lb-null-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-svc-lb-null-l-udp-detach	/save	refused: Route "fresh" not found
 s131@single	fetch	tdoc-svc-link-int-l-new	/save	the same refusal, v1 makes a backup first
 s131@single	fetch	tdoc-svc-link-other-l-new	/save	the same refusal, v1 makes a backup first
 s131@single	fetch	tdoc-svc-servers-str-l-new	/save	the same refusal, v1 makes a backup first
 s131@single	fetch	tdoc-svc-weighted-l-new	/save	the same refusal, v1 makes a backup first
+s131@single	fetch	tdoc-tcp-null-l-btls	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tcp-null-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tcp-null-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tcp-null-l-mws-absent	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tcp-null-l-proxy	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tcp-null-l-tls	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tcp-null-l-to	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tcp-null-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tcp-null-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tcp-null-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tcp-null-l-udp-detach	/save	refused: Route "fresh" not found
 s131@single	fetch	tdoc-tcp-str-l-btls	/save	v1 answers 500, Go says why
 s131@single	fetch	tdoc-tcp-str-l-btls-off	/save	v1 answers 500, Go says why
 s131@single	fetch	tdoc-tcp-str-l-detach	/save	v1 answers 500, Go says why
@@ -2775,15 +3171,95 @@ s131@single	fetch	tdoc-tcp-str-l-udp-detach	/save	v1 answers 500, Go says why
 s131@single	fetch	tdoc-tcp-str-l-udp-new	/save	v1 answers 500, Go says why
 s131@single	fetch	tdoc-tls-opts-l-new	/save	the same refusal, v1 makes a backup first
 s131@single	fetch	tdoc-tls-str-l-new	/save	the same refusal, v1 makes a backup first
+s131@single	fetch	tdoc-tp-empty-l-btls	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-empty-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-empty-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-empty-l-mws-absent	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-empty-l-proxy	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-empty-l-tls	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-empty-l-to	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-empty-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-empty-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-empty-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-empty-l-udp-detach	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-str-l-btls	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-str-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-str-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-str-l-mws-absent	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-str-l-proxy	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-str-l-tls	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-str-l-to	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-str-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-str-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-str-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-str-l-udp-detach	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-files-l-btls	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-files-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-files-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-files-l-mws-absent	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-files-l-proxy	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-files-l-tls	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-files-l-to	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-files-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-files-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-files-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-files-l-udp-detach	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-str-l-btls	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-str-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-str-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-str-l-mws-absent	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-str-l-proxy	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-str-l-tls	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-str-l-to	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-str-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-str-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-str-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tp-tls-str-l-udp-detach	/save	refused: Route "fresh" not found
 s131@single	fetch	tdoc-tpl-l-new	/save	the same refusal, v1 makes a backup first
 s131@single	fetch	tdoc-tps-list-l-btls	/save	v1 answers 500, Go says why
 s131@single	fetch	tdoc-tps-list-l-btls-off	/save	v1 answers 500, Go says why
+s131@single	fetch	tdoc-tps-list-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tps-list-l-mws-absent	/save	refused: Route "fresh" not found
 s131@single	fetch	tdoc-tps-list-l-proxy	/save	v1 answers 500, Go says why
+s131@single	fetch	tdoc-tps-list-l-tls	/save	refused: Route "fresh" not found
 s131@single	fetch	tdoc-tps-list-l-to	/save	v1 answers 500, Go says why
 s131@single	fetch	tdoc-tps-list-l-to-clear	/save	v1 answers 500, Go says why
+s131@single	fetch	tdoc-tps-list-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tps-list-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tps-list-l-udp-detach	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tps-null-l-btls	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tps-null-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tps-null-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tps-null-l-mws-absent	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tps-null-l-proxy	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tps-null-l-tls	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tps-null-l-to	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tps-null-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tps-null-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tps-null-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tps-null-l-udp-detach	/save	refused: Route "fresh" not found
 s131@single	fetch	tdoc-tps-str-l-btls	/save	v1 answers 500, Go says why
+s131@single	fetch	tdoc-tps-str-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tps-str-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tps-str-l-mws-absent	/save	refused: Route "fresh" not found
 s131@single	fetch	tdoc-tps-str-l-proxy	/save	v1 answers 500, Go says why
+s131@single	fetch	tdoc-tps-str-l-tls	/save	refused: Route "fresh" not found
 s131@single	fetch	tdoc-tps-str-l-to	/save	v1 answers 500, Go says why
+s131@single	fetch	tdoc-tps-str-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tps-str-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tps-str-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-tps-str-l-udp-detach	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-udp-null-l-btls	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-udp-null-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-udp-null-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-udp-null-l-mws-absent	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-udp-null-l-proxy	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-udp-null-l-tls	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-udp-null-l-to	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-udp-null-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-udp-null-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-udp-null-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch	tdoc-udp-null-l-udp-detach	/save	refused: Route "fresh" not found
 s131@single	fetch	tdoc-udp-routers-list-l-btls	/save	v1 answers 500, Go says why
 s131@single	fetch	tdoc-udp-routers-list-l-btls-off	/save	v1 answers 500, Go says why
 s131@single	fetch	tdoc-udp-routers-list-l-detach	/save	v1 answers 500, Go says why
@@ -2809,6 +3285,17 @@ s131@single	fetch-nocsrf	mp-tdoc-comments-l-proxy	/save	layout of the file, same
 s131@single	fetch-nocsrf	mp-tdoc-comments-l-tls	/save	layout of the file, same values
 s131@single	fetch-nocsrf	mp-tdoc-comments-l-to	/save	layout of the file, same values
 s131@single	fetch-nocsrf	mp-tdoc-comments-l-to-clear	/save	layout of the file, same values
+s131@single	fetch-nocsrf	mp-tdoc-flow-root-l-btls	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-flow-root-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-flow-root-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-flow-root-l-mws-absent	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-flow-root-l-proxy	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-flow-root-l-tls	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-flow-root-l-to	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-flow-root-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-flow-root-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-flow-root-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-flow-root-l-udp-detach	/save	refused: Route "fresh" not found
 s131@single	fetch-nocsrf	mp-tdoc-mws-block-l-new	/save	the same refusal, v1 makes a backup first
 s131@single	fetch-nocsrf	mp-tdoc-mws-map-l-new	/save	the same refusal, v1 makes a backup first
 s131@single	fetch-nocsrf	mp-tdoc-mws-str-l-new	/save	the same refusal, v1 makes a backup first
@@ -2846,6 +3333,17 @@ s131@single	fetch-nocsrf	mp-tdoc-router-str-l-to-clear	/save	v1 answers 500, Go 
 s131@single	fetch-nocsrf	mp-tdoc-router-str-l-udp	/save	v1 answers 500, Go says why
 s131@single	fetch-nocsrf	mp-tdoc-router-str-l-udp-be	/save	v1 answers 500, Go says why
 s131@single	fetch-nocsrf	mp-tdoc-router-str-l-udp-detach	/save	v1 answers 500, Go says why
+s131@single	fetch-nocsrf	mp-tdoc-routers-null-l-btls	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-routers-null-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-routers-null-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-routers-null-l-mws-absent	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-routers-null-l-proxy	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-routers-null-l-tls	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-routers-null-l-to	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-routers-null-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-routers-null-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-routers-null-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-routers-null-l-udp-detach	/save	refused: Route "fresh" not found
 s131@single	fetch-nocsrf	mp-tdoc-services-list-l-btls	/save	v1 answers 500, Go says why
 s131@single	fetch-nocsrf	mp-tdoc-services-list-l-btls-off	/save	v1 answers 500, Go says why
 s131@single	fetch-nocsrf	mp-tdoc-services-list-l-detach	/save	v1 answers 500, Go says why
@@ -2855,10 +3353,35 @@ s131@single	fetch-nocsrf	mp-tdoc-services-list-l-proxy	/save	v1 answers 500, Go 
 s131@single	fetch-nocsrf	mp-tdoc-services-list-l-tls	/save	v1 answers 500, Go says why
 s131@single	fetch-nocsrf	mp-tdoc-services-list-l-to	/save	v1 answers 500, Go says why
 s131@single	fetch-nocsrf	mp-tdoc-services-list-l-to-clear	/save	v1 answers 500, Go says why
+s131@single	fetch-nocsrf	mp-tdoc-services-list-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-services-list-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-services-list-l-udp-detach	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-svc-lb-null-l-btls	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-svc-lb-null-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-svc-lb-null-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-svc-lb-null-l-mws-absent	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-svc-lb-null-l-proxy	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-svc-lb-null-l-tls	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-svc-lb-null-l-to	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-svc-lb-null-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-svc-lb-null-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-svc-lb-null-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-svc-lb-null-l-udp-detach	/save	refused: Route "fresh" not found
 s131@single	fetch-nocsrf	mp-tdoc-svc-link-int-l-new	/save	the same refusal, v1 makes a backup first
 s131@single	fetch-nocsrf	mp-tdoc-svc-link-other-l-new	/save	the same refusal, v1 makes a backup first
 s131@single	fetch-nocsrf	mp-tdoc-svc-servers-str-l-new	/save	the same refusal, v1 makes a backup first
 s131@single	fetch-nocsrf	mp-tdoc-svc-weighted-l-new	/save	the same refusal, v1 makes a backup first
+s131@single	fetch-nocsrf	mp-tdoc-tcp-null-l-btls	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tcp-null-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tcp-null-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tcp-null-l-mws-absent	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tcp-null-l-proxy	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tcp-null-l-tls	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tcp-null-l-to	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tcp-null-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tcp-null-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tcp-null-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tcp-null-l-udp-detach	/save	refused: Route "fresh" not found
 s131@single	fetch-nocsrf	mp-tdoc-tcp-str-l-btls	/save	v1 answers 500, Go says why
 s131@single	fetch-nocsrf	mp-tdoc-tcp-str-l-btls-off	/save	v1 answers 500, Go says why
 s131@single	fetch-nocsrf	mp-tdoc-tcp-str-l-detach	/save	v1 answers 500, Go says why
@@ -2874,15 +3397,95 @@ s131@single	fetch-nocsrf	mp-tdoc-tcp-str-l-udp-detach	/save	v1 answers 500, Go s
 s131@single	fetch-nocsrf	mp-tdoc-tcp-str-l-udp-new	/save	v1 answers 500, Go says why
 s131@single	fetch-nocsrf	mp-tdoc-tls-opts-l-new	/save	the same refusal, v1 makes a backup first
 s131@single	fetch-nocsrf	mp-tdoc-tls-str-l-new	/save	the same refusal, v1 makes a backup first
+s131@single	fetch-nocsrf	mp-tdoc-tp-empty-l-btls	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-empty-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-empty-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-empty-l-mws-absent	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-empty-l-proxy	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-empty-l-tls	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-empty-l-to	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-empty-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-empty-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-empty-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-empty-l-udp-detach	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-str-l-btls	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-str-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-str-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-str-l-mws-absent	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-str-l-proxy	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-str-l-tls	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-str-l-to	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-str-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-str-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-str-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-str-l-udp-detach	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-files-l-btls	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-files-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-files-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-files-l-mws-absent	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-files-l-proxy	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-files-l-tls	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-files-l-to	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-files-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-files-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-files-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-files-l-udp-detach	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-str-l-btls	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-str-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-str-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-str-l-mws-absent	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-str-l-proxy	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-str-l-tls	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-str-l-to	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-str-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-str-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-str-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tp-tls-str-l-udp-detach	/save	refused: Route "fresh" not found
 s131@single	fetch-nocsrf	mp-tdoc-tpl-l-new	/save	the same refusal, v1 makes a backup first
 s131@single	fetch-nocsrf	mp-tdoc-tps-list-l-btls	/save	v1 answers 500, Go says why
 s131@single	fetch-nocsrf	mp-tdoc-tps-list-l-btls-off	/save	v1 answers 500, Go says why
+s131@single	fetch-nocsrf	mp-tdoc-tps-list-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tps-list-l-mws-absent	/save	refused: Route "fresh" not found
 s131@single	fetch-nocsrf	mp-tdoc-tps-list-l-proxy	/save	v1 answers 500, Go says why
+s131@single	fetch-nocsrf	mp-tdoc-tps-list-l-tls	/save	refused: Route "fresh" not found
 s131@single	fetch-nocsrf	mp-tdoc-tps-list-l-to	/save	v1 answers 500, Go says why
 s131@single	fetch-nocsrf	mp-tdoc-tps-list-l-to-clear	/save	v1 answers 500, Go says why
+s131@single	fetch-nocsrf	mp-tdoc-tps-list-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tps-list-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tps-list-l-udp-detach	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tps-null-l-btls	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tps-null-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tps-null-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tps-null-l-mws-absent	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tps-null-l-proxy	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tps-null-l-tls	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tps-null-l-to	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tps-null-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tps-null-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tps-null-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tps-null-l-udp-detach	/save	refused: Route "fresh" not found
 s131@single	fetch-nocsrf	mp-tdoc-tps-str-l-btls	/save	v1 answers 500, Go says why
+s131@single	fetch-nocsrf	mp-tdoc-tps-str-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tps-str-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tps-str-l-mws-absent	/save	refused: Route "fresh" not found
 s131@single	fetch-nocsrf	mp-tdoc-tps-str-l-proxy	/save	v1 answers 500, Go says why
+s131@single	fetch-nocsrf	mp-tdoc-tps-str-l-tls	/save	refused: Route "fresh" not found
 s131@single	fetch-nocsrf	mp-tdoc-tps-str-l-to	/save	v1 answers 500, Go says why
+s131@single	fetch-nocsrf	mp-tdoc-tps-str-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tps-str-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tps-str-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-tps-str-l-udp-detach	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-udp-null-l-btls	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-udp-null-l-btls-off	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-udp-null-l-detach	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-udp-null-l-mws-absent	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-udp-null-l-proxy	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-udp-null-l-tls	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-udp-null-l-to	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-udp-null-l-to-clear	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-udp-null-l-udp	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-udp-null-l-udp-be	/save	refused: Route "fresh" not found
+s131@single	fetch-nocsrf	mp-tdoc-udp-null-l-udp-detach	/save	refused: Route "fresh" not found
 s131@single	fetch-nocsrf	mp-tdoc-udp-routers-list-l-btls	/save	v1 answers 500, Go says why
 s131@single	fetch-nocsrf	mp-tdoc-udp-routers-list-l-btls-off	/save	v1 answers 500, Go says why
 s131@single	fetch-nocsrf	mp-tdoc-udp-routers-list-l-detach	/save	v1 answers 500, Go says why
@@ -2939,7 +3542,8 @@ s1@multi	fetch	f-cf-own-m-edit	/save	refused: The file manager.yml cannot be use
 s1@multi	fetch	f-cf-trav-m-edit	/save	refused: The file ../manager.yml cannot be used, so nothing was saved
 s1@multi	fetch	f-orig-cross-m-edit	/save	refused: A route named web already exists
 s1@multi	fetch	f-orig-cross-m-new	/save	the route is edited in the file that has it, v1 writes a second one
-s1@multi	fetch	f-orig-missing-m-edit	/save	the same refusal, v1 makes a backup first
+s1@multi	fetch	f-orig-missing-m-edit	/save	404 instead of 409
+s1@multi	fetch	f-orig-missing-m-new	/save	refused: Route "ghost" not found
 s1@multi	fetch	f-ref-missing-m-edit	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch	f-ref-missing-m-new	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch	fx-1.0.4-multi-taken-web	/save	the same refusal, v1 makes a backup first
@@ -2960,8 +3564,8 @@ s1@multi	fetch	fx-1.6.1-multi-taken-web	/save	the same refusal, v1 makes a backu
 s1@multi	fetch	fx-1.7.3-multi-taken-web	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch	fx-1.8.0-multi-taken-web	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch	fx-1.9.1-multi-taken-web	/save	the same refusal, v1 makes a backup first
-s1@multi	fetch	mv-multi-n-blank	/save	refused: A route named web already exists
-s1@multi	fetch	mv-multi-n-blank2	/save	refused: A route named lan already exists
+s1@multi	fetch	mv-multi-n-blank	/save	a route of another type stays as it is
+s1@multi	fetch	mv-multi-n-blank2	/save	a route that v1 does not find is switched off; the route stays when the old and the new file are one file
 s1@multi	fetch	mv-multi-n-cmp	/save	a route of another type stays as it is
 s1@multi	fetch	mv-multi-n-comments	/save	a route of another type stays as it is
 s1@multi	fetch	mv-multi-n-ghost	/save	refused: Route "web" not found
@@ -3020,7 +3624,8 @@ s1@multi	fetch-nocsrf	mp-f-cf-own-m-edit	/save	refused: The file manager.yml can
 s1@multi	fetch-nocsrf	mp-f-cf-trav-m-edit	/save	refused: The file ../manager.yml cannot be used, so nothing was saved
 s1@multi	fetch-nocsrf	mp-f-orig-cross-m-edit	/save	refused: A route named web already exists
 s1@multi	fetch-nocsrf	mp-f-orig-cross-m-new	/save	the route is edited in the file that has it, v1 writes a second one
-s1@multi	fetch-nocsrf	mp-f-orig-missing-m-edit	/save	the same refusal, v1 makes a backup first
+s1@multi	fetch-nocsrf	mp-f-orig-missing-m-edit	/save	404 instead of 409
+s1@multi	fetch-nocsrf	mp-f-orig-missing-m-new	/save	refused: Route "ghost" not found
 s1@multi	fetch-nocsrf	mp-f-ref-missing-m-edit	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-f-ref-missing-m-new	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-fx-1.0.4-multi-taken-web	/save	the same refusal, v1 makes a backup first
@@ -3041,8 +3646,8 @@ s1@multi	fetch-nocsrf	mp-fx-1.6.1-multi-taken-web	/save	the same refusal, v1 mak
 s1@multi	fetch-nocsrf	mp-fx-1.7.3-multi-taken-web	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-fx-1.8.0-multi-taken-web	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-fx-1.9.1-multi-taken-web	/save	the same refusal, v1 makes a backup first
-s1@multi	fetch-nocsrf	mp-mv-multi-n-blank	/save	refused: A route named web already exists
-s1@multi	fetch-nocsrf	mp-mv-multi-n-blank2	/save	refused: A route named lan already exists
+s1@multi	fetch-nocsrf	mp-mv-multi-n-blank	/save	a route of another type stays as it is
+s1@multi	fetch-nocsrf	mp-mv-multi-n-blank2	/save	a route that v1 does not find is switched off; the route stays when the old and the new file are one file
 s1@multi	fetch-nocsrf	mp-mv-multi-n-cmp	/save	a route of another type stays as it is
 s1@multi	fetch-nocsrf	mp-mv-multi-n-comments	/save	a route of another type stays as it is
 s1@multi	fetch-nocsrf	mp-mv-multi-n-ghost	/save	refused: Route "web" not found
@@ -3072,18 +3677,49 @@ s1@multi	fetch-nocsrf	mp-mv-multi-n-tls	/save	a route of another type stays as i
 s1@multi	fetch-nocsrf	mp-mv-multi-n-tpl	/save	a route of another type stays as it is
 s1@multi	fetch-nocsrf	mp-mv-multi-n-trav	/save	refused: Route "web" not found
 s1@multi	fetch-nocsrf	mp-py-105-multi	/save	the same refusal, v1 makes a backup first
+s1@multi	fetch-nocsrf	mp-py-112-multi	/save	refused: Route "redirect-only" not found
 s1@multi	fetch-nocsrf	mp-py-113-multi	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-py-115-multi	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-py-116-multi	/save	the same refusal, v1 makes a backup first
-s1@multi	fetch-nocsrf	mp-py-121-multi	/save	the same refusal, v1 makes a backup first
+s1@multi	fetch-nocsrf	mp-py-118-multi	/save	refused: Route "jellyfin" not found
+s1@multi	fetch-nocsrf	mp-py-121-multi	/save	404 instead of 409
+s1@multi	fetch-nocsrf	mp-py-122-multi	/save	refused: Route "a" not found
+s1@multi	fetch-nocsrf	mp-py-123-multi	/save	refused: Route "ta" not found
+s1@multi	fetch-nocsrf	mp-py-124-multi	/save	refused: Route "ua" not found
+s1@multi	fetch-nocsrf	mp-py-125-multi	/save	refused: Route "a" not found
+s1@multi	fetch-nocsrf	mp-py-126-multi	/save	refused: Route "ta" not found
+s1@multi	fetch-nocsrf	mp-py-127-multi	/save	refused: Route "ua" not found
+s1@multi	fetch-nocsrf	mp-py-13-multi	/save	refused: Route "api" not found
+s1@multi	fetch-nocsrf	mp-py-140-multi	/save	refused: Route "a" not found
+s1@multi	fetch-nocsrf	mp-py-141-multi	/save	refused: Route "ta" not found
+s1@multi	fetch-nocsrf	mp-py-142-multi	/save	refused: Route "ua" not found
+s1@multi	fetch-nocsrf	mp-py-146-multi	/save	refused: Route "a" not found
+s1@multi	fetch-nocsrf	mp-py-147-multi	/save	refused: Route "ta" not found
+s1@multi	fetch-nocsrf	mp-py-148-multi	/save	refused: Route "ua" not found
+s1@multi	fetch-nocsrf	mp-py-15-multi	/save	refused: Route "api" not found
+s1@multi	fetch-nocsrf	mp-py-16-multi	/save	refused: Route "api" not found
+s1@multi	fetch-nocsrf	mp-py-160-multi	/save	refused: Route "a" not found
+s1@multi	fetch-nocsrf	mp-py-161-multi	/save	refused: Route "a" not found
+s1@multi	fetch-nocsrf	mp-py-165-multi	/save	refused: Route "b" not found
+s1@multi	fetch-nocsrf	mp-py-169-multi	/save	refused: Route "nas" not found
+s1@multi	fetch-nocsrf	mp-py-17-multi	/save	refused: Route "api" not found
+s1@multi	fetch-nocsrf	mp-py-170-multi	/save	refused: Route "nas" not found
 s1@multi	fetch-nocsrf	mp-py-171-multi	/save	the same refusal, v1 makes a backup first
+s1@multi	fetch-nocsrf	mp-py-176-multi	/save	refused: Route "app1" not found
+s1@multi	fetch-nocsrf	mp-py-18-multi	/save	404 instead of 400
+s1@multi	fetch-nocsrf	mp-py-192-multi	/save	refused: Route "multi" not found
+s1@multi	fetch-nocsrf	mp-py-194-multi	/save	refused: Route "lb" not found
 s1@multi	fetch-nocsrf	mp-py-203-multi	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-py-204-multi	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-py-205-multi	/save	the same refusal, v1 makes a backup first
-s1@multi	fetch-nocsrf	mp-py-206-multi	/save	the same refusal, v1 makes a backup first
+s1@multi	fetch-nocsrf	mp-py-206-multi	/save	404 instead of 400
+s1@multi	fetch-nocsrf	mp-py-207-multi	/save	refused: Route "app2" not found
 s1@multi	fetch-nocsrf	mp-py-209-multi	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-py-211-multi	/save	the same refusal, v1 makes a backup first
-s1@multi	fetch-nocsrf	mp-py-214-multi	/save	the same refusal, v1 makes a backup first
+s1@multi	fetch-nocsrf	mp-py-214-multi	/save	404 instead of 400
+s1@multi	fetch-nocsrf	mp-py-217-multi	/save	refused: Route "app1" not found
+s1@multi	fetch-nocsrf	mp-py-219-multi	/save	refused: Route "pool" not found
+s1@multi	fetch-nocsrf	mp-py-221-multi	/save	refused: Route "pool" not found
 s1@multi	fetch-nocsrf	mp-py-238-multi	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-py-239-multi	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-py-240-multi	/save	the same refusal, v1 makes a backup first
@@ -3096,16 +3732,35 @@ s1@multi	fetch-nocsrf	mp-py-258-multi	/save	the same refusal, v1 makes a backup 
 s1@multi	fetch-nocsrf	mp-py-262-multi	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-py-269-multi	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-py-270-multi	/save	the same refusal, v1 makes a backup first
+s1@multi	fetch-nocsrf	mp-py-271-multi	/save	refused: Route "owncast" not found
+s1@multi	fetch-nocsrf	mp-py-272-multi	/save	refused: Route "owncast" not found
+s1@multi	fetch-nocsrf	mp-py-273-multi	/save	refused: Route "app1" not found
+s1@multi	fetch-nocsrf	mp-py-274-multi	/save	refused: Route "owncast" not found
+s1@multi	fetch-nocsrf	mp-py-276-multi	/save	refused: Route "svc" not found
+s1@multi	fetch-nocsrf	mp-py-277-multi	/save	refused: Route "svc" not found
+s1@multi	fetch-nocsrf	mp-py-278-multi	/save	404 instead of 400
+s1@multi	fetch-nocsrf	mp-py-279-multi	/save	refused: Route "audit" not found
+s1@multi	fetch-nocsrf	mp-py-28-multi	/save	refused: Route "hand" not found
+s1@multi	fetch-nocsrf	mp-py-280-multi	/save	refused: Route "mail" not found
+s1@multi	fetch-nocsrf	mp-py-282-multi	/save	refused: Route "mail" not found
+s1@multi	fetch-nocsrf	mp-py-284-multi	/save	refused: Route "mail" not found
+s1@multi	fetch-nocsrf	mp-py-286-multi	/save	refused: Route "mail" not found
+s1@multi	fetch-nocsrf	mp-py-288-multi	/save	refused: Route "mail" not found
+s1@multi	fetch-nocsrf	mp-py-290-multi	/save	refused: Route "mail" not found
+s1@multi	fetch-nocsrf	mp-py-292-multi	/save	refused: Route "mail" not found
+s1@multi	fetch-nocsrf	mp-py-298-multi	/save	refused: Route "db" not found
 s1@multi	fetch-nocsrf	mp-py-30-multi	/save	the same refusal, v1 makes a backup first
-s1@multi	fetch-nocsrf	mp-py-302-multi	/save	the same refusal, v1 makes a backup first
-s1@multi	fetch-nocsrf	mp-py-303-multi	/save	the same refusal, v1 makes a backup first
-s1@multi	fetch-nocsrf	mp-py-304-multi	/save	the same refusal, v1 makes a backup first
-s1@multi	fetch-nocsrf	mp-py-305-multi	/save	the same refusal, v1 makes a backup first
-s1@multi	fetch-nocsrf	mp-py-306-multi	/save	the same refusal, v1 makes a backup first
-s1@multi	fetch-nocsrf	mp-py-307-multi	/save	the same refusal, v1 makes a backup first
-s1@multi	fetch-nocsrf	mp-py-308-multi	/save	the same refusal, v1 makes a backup first
-s1@multi	fetch-nocsrf	mp-py-309-multi	/save	the same refusal, v1 makes a backup first
-s1@multi	fetch-nocsrf	mp-py-310-multi	/save	the same refusal, v1 makes a backup first
+s1@multi	fetch-nocsrf	mp-py-300-multi	/save	refused: Route "db" not found
+s1@multi	fetch-nocsrf	mp-py-302-multi	/save	404 instead of 400
+s1@multi	fetch-nocsrf	mp-py-303-multi	/save	404 instead of 400
+s1@multi	fetch-nocsrf	mp-py-304-multi	/save	404 instead of 400
+s1@multi	fetch-nocsrf	mp-py-305-multi	/save	404 instead of 400
+s1@multi	fetch-nocsrf	mp-py-306-multi	/save	404 instead of 400
+s1@multi	fetch-nocsrf	mp-py-307-multi	/save	404 instead of 400
+s1@multi	fetch-nocsrf	mp-py-308-multi	/save	404 instead of 400
+s1@multi	fetch-nocsrf	mp-py-309-multi	/save	404 instead of 400
+s1@multi	fetch-nocsrf	mp-py-310-multi	/save	404 instead of 400
+s1@multi	fetch-nocsrf	mp-py-32-multi	/save	refused: Route "dis1" not found
 s1@multi	fetch-nocsrf	mp-py-330-multi	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-py-334-multi	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-py-338-multi	/save	the same refusal, v1 makes a backup first
@@ -3115,6 +3770,11 @@ s1@multi	fetch-nocsrf	mp-py-341-multi	/save	the same refusal, v1 makes a backup 
 s1@multi	fetch-nocsrf	mp-py-342-multi	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-py-348-multi	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-py-349-multi	/save	the same refusal, v1 makes a backup first
+s1@multi	fetch-nocsrf	mp-py-352-multi	/save	refused: Route "Nextcloud" not found
+s1@multi	fetch-nocsrf	mp-py-353-multi	/save	refused: Route "Nextcloud" not found
+s1@multi	fetch-nocsrf	mp-py-40-multi	/save	refused: Route "db" not found
+s1@multi	fetch-nocsrf	mp-py-41-multi	/save	refused: Route "mail" not found
+s1@multi	fetch-nocsrf	mp-py-42-multi	/save	refused: Route "dns" not found
 s1@multi	fetch-nocsrf	mp-py-53-multi	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-sh-same-name-multi-ref-app	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-sh-svc-other-multi-ref-web	/save	the same refusal, v1 makes a backup first
@@ -3128,6 +3788,18 @@ s1@multi	fetch-nocsrf	mp-x-tls-many-cross-hdr	/save	refused: A route named web a
 s1@multi	fetch-nocsrf	mp-x-tp-foreign-cross-hdr	/save	refused: A route named web already exists
 s21@multi	fetch	x-tp-owned-cross-hdr	/save	refused: A route named web already exists
 s21@multi	fetch-nocsrf	mp-x-tp-owned-cross-hdr	/save	refused: A route named web already exists
+s22@single	fetch	x-hdr-cross-single-hdr	/save	refused: Route "web" not found
+s22@single	fetch	x-hdr-cross-single-plain	/save	refused: Route "web" not found
+s22@single	fetch	x-hdr-cross-single-sni	/save	refused: Route "web" not found
+s22@single	fetch	x-hdr-cross-single-stream	/save	refused: Route "web" not found
+s22@single	fetch	x-hdr-cross-single-tlsmain	/save	refused: Route "web" not found
+s22@single	fetch	x-hdr-cross-single-tlsmain-d	/save	refused: Route "web" not found
+s22@single	fetch-nocsrf	mp-x-hdr-cross-single-hdr	/save	refused: Route "web" not found
+s22@single	fetch-nocsrf	mp-x-hdr-cross-single-plain	/save	refused: Route "web" not found
+s22@single	fetch-nocsrf	mp-x-hdr-cross-single-sni	/save	refused: Route "web" not found
+s22@single	fetch-nocsrf	mp-x-hdr-cross-single-stream	/save	refused: Route "web" not found
+s22@single	fetch-nocsrf	mp-x-hdr-cross-single-tlsmain	/save	refused: Route "web" not found
+s22@single	fetch-nocsrf	mp-x-hdr-cross-single-tlsmain-d	/save	refused: Route "web" not found
 s23@multi	fetch	x-hdr-cross-cross-hdr	/save	the same refusal, v1 makes a backup first
 s23@multi	fetch	x-hdr-cross-multi-hdr	/save	refused: A route named web already exists
 s23@multi	fetch	x-hdr-cross-multi-plain	/save	refused: A route named web already exists
@@ -3155,7 +3827,8 @@ s2@dir	fetch	f-cf-dir-d-edit	/save	refused: The file sub/x.yml cannot be used, s
 s2@dir	fetch	f-cf-trav-d-edit	/save	refused: The file ../manager.yml cannot be used, so nothing was saved
 s2@dir	fetch	f-orig-cross-d-edit	/save	refused: A route named web already exists
 s2@dir	fetch	f-orig-cross-d-new	/save	the route stays when the old and the new file are one file
-s2@dir	fetch	f-orig-missing-d-edit	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch	f-orig-missing-d-edit	/save	404 instead of 409
+s2@dir	fetch	f-orig-missing-d-new	/save	refused: Route "ghost" not found
 s2@dir	fetch	f-ref-missing-d-edit	/save	the same refusal, v1 makes a backup first
 s2@dir	fetch	f-ref-missing-d-new	/save	the same refusal, v1 makes a backup first
 s2@dir	fetch	fs-readonly-dir-err	/save	the same refusal, v1 makes a backup first
@@ -3197,8 +3870,7 @@ s2@dir	fetch	fx-1.8.0-dir-cross-db	/save	the route is edited in the file that ha
 s2@dir	fetch	fx-1.8.0-dir-taken-web	/save	the same refusal, v1 makes a backup first
 s2@dir	fetch	fx-1.9.1-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch	fx-1.9.1-dir-taken-web	/save	the same refusal, v1 makes a backup first
-s2@dir	fetch	mv-dir-n-blank	/save	refused: A route named web already exists
-s2@dir	fetch	mv-dir-n-blank2	/save	refused: A route named lan already exists
+s2@dir	fetch	mv-dir-n-blank	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch	mv-dir-n-cmp	/save	a route of another type stays as it is
 s2@dir	fetch	mv-dir-n-comments	/save	a route of another type stays as it is
 s2@dir	fetch	mv-dir-n-ghost	/save	refused: Route "web" not found
@@ -3238,7 +3910,8 @@ s2@dir	fetch-nocsrf	mp-f-cf-dir-d-edit	/save	refused: The file sub/x.yml cannot 
 s2@dir	fetch-nocsrf	mp-f-cf-trav-d-edit	/save	refused: The file ../manager.yml cannot be used, so nothing was saved
 s2@dir	fetch-nocsrf	mp-f-orig-cross-d-edit	/save	refused: A route named web already exists
 s2@dir	fetch-nocsrf	mp-f-orig-cross-d-new	/save	the route stays when the old and the new file are one file
-s2@dir	fetch-nocsrf	mp-f-orig-missing-d-edit	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch-nocsrf	mp-f-orig-missing-d-edit	/save	404 instead of 409
+s2@dir	fetch-nocsrf	mp-f-orig-missing-d-new	/save	refused: Route "ghost" not found
 s2@dir	fetch-nocsrf	mp-f-ref-missing-d-edit	/save	the same refusal, v1 makes a backup first
 s2@dir	fetch-nocsrf	mp-f-ref-missing-d-new	/save	the same refusal, v1 makes a backup first
 s2@dir	fetch-nocsrf	mp-fs-readonly-dir-err	/save	the same refusal, v1 makes a backup first
@@ -3280,8 +3953,7 @@ s2@dir	fetch-nocsrf	mp-fx-1.8.0-dir-cross-db	/save	the route is edited in the fi
 s2@dir	fetch-nocsrf	mp-fx-1.8.0-dir-taken-web	/save	the same refusal, v1 makes a backup first
 s2@dir	fetch-nocsrf	mp-fx-1.9.1-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch-nocsrf	mp-fx-1.9.1-dir-taken-web	/save	the same refusal, v1 makes a backup first
-s2@dir	fetch-nocsrf	mp-mv-dir-n-blank	/save	refused: A route named web already exists
-s2@dir	fetch-nocsrf	mp-mv-dir-n-blank2	/save	refused: A route named lan already exists
+s2@dir	fetch-nocsrf	mp-mv-dir-n-blank	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch-nocsrf	mp-mv-dir-n-cmp	/save	a route of another type stays as it is
 s2@dir	fetch-nocsrf	mp-mv-dir-n-comments	/save	a route of another type stays as it is
 s2@dir	fetch-nocsrf	mp-mv-dir-n-ghost	/save	refused: Route "web" not found
@@ -3347,13 +4019,43 @@ s37@single	fetch-nocsrf	mp-set-disabled-web-taken	/save	the same refusal, v1 mak
 s38@single	fetch	set-hdr-ledger-taken	/save	the same refusal, v1 makes a backup first
 s38@single	fetch-nocsrf	mp-set-hdr-ledger-taken	/save	the same refusal, v1 makes a backup first
 s3@single	fetch	py-264-own	/save	layout of the file, same values
+s3@single	fetch-nocsrf	mp-py-107-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-109-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-110-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-112-own	/save	refused: Route "redirect-only" not found
 s3@single	fetch-nocsrf	mp-py-113-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-115-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-116-own	/save	the same refusal, v1 makes a backup first
+s3@single	fetch-nocsrf	mp-py-118-own	/save	refused: Route "jellyfin" not found
+s3@single	fetch-nocsrf	mp-py-121-own	/save	refused: Route "api" not found
+s3@single	fetch-nocsrf	mp-py-122-own	/save	refused: Route "a" not found
+s3@single	fetch-nocsrf	mp-py-123-own	/save	refused: Route "ta" not found
+s3@single	fetch-nocsrf	mp-py-124-own	/save	refused: Route "ua" not found
+s3@single	fetch-nocsrf	mp-py-125-own	/save	refused: Route "a" not found
+s3@single	fetch-nocsrf	mp-py-126-own	/save	refused: Route "ta" not found
+s3@single	fetch-nocsrf	mp-py-127-own	/save	refused: Route "ua" not found
+s3@single	fetch-nocsrf	mp-py-13-own	/save	refused: Route "api" not found
+s3@single	fetch-nocsrf	mp-py-140-own	/save	refused: Route "a" not found
+s3@single	fetch-nocsrf	mp-py-141-own	/save	refused: Route "ta" not found
+s3@single	fetch-nocsrf	mp-py-142-own	/save	refused: Route "ua" not found
+s3@single	fetch-nocsrf	mp-py-146-own	/save	refused: Route "a" not found
+s3@single	fetch-nocsrf	mp-py-147-own	/save	refused: Route "ta" not found
+s3@single	fetch-nocsrf	mp-py-148-own	/save	refused: Route "ua" not found
+s3@single	fetch-nocsrf	mp-py-15-own	/save	refused: Route "api" not found
+s3@single	fetch-nocsrf	mp-py-16-own	/save	refused: Route "api" not found
+s3@single	fetch-nocsrf	mp-py-160-own	/save	refused: Route "a" not found
+s3@single	fetch-nocsrf	mp-py-161-own	/save	refused: Route "a" not found
+s3@single	fetch-nocsrf	mp-py-165-own	/save	refused: Route "b" not found
+s3@single	fetch-nocsrf	mp-py-169-own	/save	refused: Route "nas" not found
+s3@single	fetch-nocsrf	mp-py-17-own	/save	refused: Route "api" not found
+s3@single	fetch-nocsrf	mp-py-170-own	/save	refused: Route "nas" not found
 s3@single	fetch-nocsrf	mp-py-171-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-172-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-173-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-175-own	/save	the same refusal, v1 makes a backup first
+s3@single	fetch-nocsrf	mp-py-18-own	/save	404 instead of 400
+s3@single	fetch-nocsrf	mp-py-192-own	/save	refused: Route "multi" not found
+s3@single	fetch-nocsrf	mp-py-194-own	/save	refused: Route "lb" not found
 s3@single	fetch-nocsrf	mp-py-202-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-203-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-204-own	/save	the same refusal, v1 makes a backup first
@@ -3361,6 +4063,13 @@ s3@single	fetch-nocsrf	mp-py-205-own	/save	the same refusal, v1 makes a backup f
 s3@single	fetch-nocsrf	mp-py-209-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-211-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-213-own	/save	the same refusal, v1 makes a backup first
+s3@single	fetch-nocsrf	mp-py-219-own	/save	refused: Route "pool" not found
+s3@single	fetch-nocsrf	mp-py-221-own	/save	refused: Route "pool" not found
+s3@single	fetch-nocsrf	mp-py-224-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-227-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-230-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-233-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-236-own	/save	refused: Route "web" not found
 s3@single	fetch-nocsrf	mp-py-238-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-239-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-240-own	/save	the same refusal, v1 makes a backup first
@@ -3368,9 +4077,27 @@ s3@single	fetch-nocsrf	mp-py-241-own	/save	the same refusal, v1 makes a backup f
 s3@single	fetch-nocsrf	mp-py-243-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-244-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-245-own	/save	the same refusal, v1 makes a backup first
+s3@single	fetch-nocsrf	mp-py-255-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-259-own	/save	refused: Route "web" not found
 s3@single	fetch-nocsrf	mp-py-262-own	/save	the same refusal, v1 makes a backup first
+s3@single	fetch-nocsrf	mp-py-266-own	/save	refused: Route "web" not found
 s3@single	fetch-nocsrf	mp-py-269-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-270-own	/save	the same refusal, v1 makes a backup first
+s3@single	fetch-nocsrf	mp-py-271-own	/save	refused: Route "owncast" not found
+s3@single	fetch-nocsrf	mp-py-272-own	/save	refused: Route "owncast" not found
+s3@single	fetch-nocsrf	mp-py-274-own	/save	refused: Route "owncast" not found
+s3@single	fetch-nocsrf	mp-py-276-own	/save	refused: Route "svc" not found
+s3@single	fetch-nocsrf	mp-py-277-own	/save	refused: Route "svc" not found
+s3@single	fetch-nocsrf	mp-py-278-own	/save	404 instead of 400
+s3@single	fetch-nocsrf	mp-py-279-own	/save	refused: Route "audit" not found
+s3@single	fetch-nocsrf	mp-py-28-own	/save	refused: Route "hand" not found
+s3@single	fetch-nocsrf	mp-py-280-own	/save	refused: Route "mail" not found
+s3@single	fetch-nocsrf	mp-py-282-own	/save	refused: Route "mail" not found
+s3@single	fetch-nocsrf	mp-py-284-own	/save	refused: Route "mail" not found
+s3@single	fetch-nocsrf	mp-py-286-own	/save	refused: Route "mail" not found
+s3@single	fetch-nocsrf	mp-py-288-own	/save	refused: Route "mail" not found
+s3@single	fetch-nocsrf	mp-py-290-own	/save	refused: Route "mail" not found
+s3@single	fetch-nocsrf	mp-py-292-own	/save	refused: Route "mail" not found
 s3@single	fetch-nocsrf	mp-py-30-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-302-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-303-own	/save	the same refusal, v1 makes a backup first
@@ -3381,13 +4108,35 @@ s3@single	fetch-nocsrf	mp-py-307-own	/save	the same refusal, v1 makes a backup f
 s3@single	fetch-nocsrf	mp-py-308-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-309-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-310-own	/save	the same refusal, v1 makes a backup first
+s3@single	fetch-nocsrf	mp-py-32-own	/save	refused: Route "dis1" not found
+s3@single	fetch-nocsrf	mp-py-324-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-326-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-331-own	/save	refused: Route "web" not found
 s3@single	fetch-nocsrf	mp-py-334-own	/save	the same refusal, v1 makes a backup first
+s3@single	fetch-nocsrf	mp-py-336-own	/save	refused: Route "web" not found
 s3@single	fetch-nocsrf	mp-py-338-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-339-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-340-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-341-own	/save	the same refusal, v1 makes a backup first
 s3@single	fetch-nocsrf	mp-py-342-own	/save	the same refusal, v1 makes a backup first
-s3@single	fetch-nocsrf	mp-py-53-own	/save	the same refusal, v1 makes a backup first
+s3@single	fetch-nocsrf	mp-py-352-own	/save	refused: Route "Nextcloud" not found
+s3@single	fetch-nocsrf	mp-py-353-own	/save	refused: Route "Nextcloud" not found
+s3@single	fetch-nocsrf	mp-py-39-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-41-own	/save	refused: Route "mail" not found
+s3@single	fetch-nocsrf	mp-py-42-own	/save	refused: Route "dns" not found
+s3@single	fetch-nocsrf	mp-py-47-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-49-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-51-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-53-own	/save	404 instead of 400
+s3@single	fetch-nocsrf	mp-py-61-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-63-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-65-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-67-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-69-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-71-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-73-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-77-own	/save	refused: Route "web" not found
+s3@single	fetch-nocsrf	mp-py-84-own	/save	refused: Route "web" not found
 s40@single	fetch	cmp-cl-addr-edit	/save	an entry that was not edited stays as it is; the row of a -backend- service that stays is kept
 s40@single	fetch	cmp-cl-addr-float-edit	/save	an entry that was not edited stays as it is; the row of a -backend- service that stays is kept
 s40@single	fetch	cmp-cl-bad-type-edit	/save	an entry that was not edited stays as it is; the row of a -backend- service that stays is kept
@@ -3676,8 +4425,8 @@ s40@single	fetch-nocsrf	mp-cmp-m-weights-unicode-edit	/save	an entry that was no
 s40@single	fetch-nocsrf	mp-cmp-m-zero-edit	/save	an entry that was not edited stays as it is
 s51@single	fetch	cchain-loop-single-2	/save	the same refusal, v1 makes a backup first
 s51@single	fetch-nocsrf	mp-cchain-loop-single-2	/save	the same refusal, v1 makes a backup first
-s52@multi	fetch	mv-multi-l-blank	/save	refused: A route named web already exists
-s52@multi	fetch	mv-multi-l-blank2	/save	refused: A route named lan already exists
+s52@multi	fetch	mv-multi-l-blank	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch	mv-multi-l-blank2	/save	a route that v1 does not find is switched off; the route stays when the old and the new file are one file
 s52@multi	fetch	mv-multi-l-cmp	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch	mv-multi-l-comments	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch	mv-multi-l-ghost	/save	refused: Route "web" not found
@@ -3707,8 +4456,8 @@ s52@multi	fetch	mv-multi-l-tls	/save	a route of another type stays as it is; the
 s52@multi	fetch	mv-multi-l-tpl	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch	mv-multi-l-trav	/save	refused: Route "web" not found
 s52@multi	fetch	mvchain-multi-0	/save	a route of another type stays as it is; the row of a transport that stays is kept
-s52@multi	fetch-nocsrf	mp-mv-multi-l-blank	/save	refused: A route named web already exists
-s52@multi	fetch-nocsrf	mp-mv-multi-l-blank2	/save	refused: A route named lan already exists
+s52@multi	fetch-nocsrf	mp-mv-multi-l-blank	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch-nocsrf	mp-mv-multi-l-blank2	/save	a route that v1 does not find is switched off; the route stays when the old and the new file are one file
 s52@multi	fetch-nocsrf	mp-mv-multi-l-cmp	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch-nocsrf	mp-mv-multi-l-comments	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch-nocsrf	mp-mv-multi-l-ghost	/save	refused: Route "web" not found
@@ -3738,8 +4487,7 @@ s52@multi	fetch-nocsrf	mp-mv-multi-l-tls	/save	a route of another type stays as 
 s52@multi	fetch-nocsrf	mp-mv-multi-l-tpl	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch-nocsrf	mp-mv-multi-l-trav	/save	refused: Route "web" not found
 s52@multi	fetch-nocsrf	mp-mvchain-multi-0	/save	a route of another type stays as it is; the row of a transport that stays is kept
-s56@dir	fetch	mv-dir-l-blank	/save	refused: A route named web already exists
-s56@dir	fetch	mv-dir-l-blank2	/save	refused: A route named lan already exists
+s56@dir	fetch	mv-dir-l-blank	/save	the entry moves; the route is edited in the file that has it, v1 writes a second one; the row of the removed transport goes too
 s56@dir	fetch	mv-dir-l-cmp	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch	mv-dir-l-comments	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch	mv-dir-l-ghost	/save	refused: Route "web" not found
@@ -3769,8 +4517,7 @@ s56@dir	fetch	mv-dir-l-tls	/save	a route of another type stays as it is; the row
 s56@dir	fetch	mv-dir-l-tpl	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch	mv-dir-l-trav	/save	refused: Route "web" not found
 s56@dir	fetch	mvchain-dir-0	/save	a route of another type stays as it is; the row of a transport that stays is kept
-s56@dir	fetch-nocsrf	mp-mv-dir-l-blank	/save	refused: A route named web already exists
-s56@dir	fetch-nocsrf	mp-mv-dir-l-blank2	/save	refused: A route named lan already exists
+s56@dir	fetch-nocsrf	mp-mv-dir-l-blank	/save	the entry moves; the route is edited in the file that has it, v1 writes a second one; the row of the removed transport goes too
 s56@dir	fetch-nocsrf	mp-mv-dir-l-cmp	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch-nocsrf	mp-mv-dir-l-comments	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch-nocsrf	mp-mv-dir-l-ghost	/save	refused: Route "web" not found
@@ -3800,6 +4547,32 @@ s56@dir	fetch-nocsrf	mp-mv-dir-l-tls	/save	a route of another type stays as it i
 s56@dir	fetch-nocsrf	mp-mv-dir-l-tpl	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch-nocsrf	mp-mv-dir-l-trav	/save	refused: Route "web" not found
 s56@dir	fetch-nocsrf	mp-mvchain-dir-0	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s62@single	fetch	cl-single-a-blank-file-edit	/save	refused: Route "web" not found
+s62@single	fetch	cl-single-a-cof-dyn-edit	/save	refused: Route "web" not found
+s62@single	fetch	cl-single-a-cof-edit	/save	refused: Route "web" not found
+s62@single	fetch	cl-single-a-cof-ghost-edit	/save	refused: Route "web" not found
+s62@single	fetch	cl-single-a-dis-edit	/save	refused: Route "web" not found
+s62@single	fetch	cl-single-a-dis-file-edit	/save	refused: Route "web" not found
+s62@single	fetch	cl-single-a-dis-odd-edit	/save	refused: Route "web" not found
+s62@single	fetch	cl-single-a-dis-tcp-edit	/save	refused: Route "web" not found
+s62@single	fetch	cl-single-a-file-edit	/save	refused: Route "web" not found
+s62@single	fetch	cl-single-a-ghost-edit	/save	refused: Route "web" not found
+s62@single	fetch	cl-single-a-missing-edit	/save	refused: Route "web" not found
+s62@single	fetch	cl-single-a-multi-colon-edit	/save	refused: Route "web" not found
+s62@single	fetch	cl-single-a-plain-edit	/save	refused: Route "web" not found
+s62@single	fetch-nocsrf	mp-cl-single-a-blank-file-edit	/save	refused: Route "web" not found
+s62@single	fetch-nocsrf	mp-cl-single-a-cof-dyn-edit	/save	refused: Route "web" not found
+s62@single	fetch-nocsrf	mp-cl-single-a-cof-edit	/save	refused: Route "web" not found
+s62@single	fetch-nocsrf	mp-cl-single-a-cof-ghost-edit	/save	refused: Route "web" not found
+s62@single	fetch-nocsrf	mp-cl-single-a-dis-edit	/save	refused: Route "web" not found
+s62@single	fetch-nocsrf	mp-cl-single-a-dis-file-edit	/save	refused: Route "web" not found
+s62@single	fetch-nocsrf	mp-cl-single-a-dis-odd-edit	/save	refused: Route "web" not found
+s62@single	fetch-nocsrf	mp-cl-single-a-dis-tcp-edit	/save	refused: Route "web" not found
+s62@single	fetch-nocsrf	mp-cl-single-a-file-edit	/save	refused: Route "web" not found
+s62@single	fetch-nocsrf	mp-cl-single-a-ghost-edit	/save	refused: Route "web" not found
+s62@single	fetch-nocsrf	mp-cl-single-a-missing-edit	/save	refused: Route "web" not found
+s62@single	fetch-nocsrf	mp-cl-single-a-multi-colon-edit	/save	refused: Route "web" not found
+s62@single	fetch-nocsrf	mp-cl-single-a-plain-edit	/save	refused: Route "web" not found
 s65@single	fetch	dis-plain-single-t0-taken	/save	the same refusal, v1 makes a backup first
 s65@single	fetch	dis-plain-single-t1-cmp	/save	a transport that this route does not own, or that is still used, stays
 s65@single	fetch	dis-plain-single-t1-ins	/save	a transport that this route does not own, or that is still used, stays
@@ -3920,6 +4693,8 @@ s81@multi	fetch-nocsrf	mp-dis-svc-cf-multi-t1-cmp	/save	a transport that this ro
 s81@multi	fetch-nocsrf	mp-dis-svc-cf-multi-t1-ins	/save	a transport that this route does not own, or that is still used, stays
 s81@multi	fetch-nocsrf	mp-dis-svc-cf-multi-t1-plain	/save	a transport that this route does not own, or that is still used, stays
 s81@multi	fetch-nocsrf	mp-dis-svc-cf-multi-t1-ref-web	/save	a transport that this route does not own, or that is still used, stays
+s82@dir	fetch	dis-svc-cf-dir-plain	/save	! manager.yml: disabled_routes.web.configFile: got dynamic.yml, v1 b.yml
+s82@dir	fetch-nocsrf	mp-dis-svc-cf-dir-plain	/save	! manager.yml: disabled_routes.web.configFile: got dynamic.yml, v1 b.yml
 s83@single	fetch	dis-svc-cf-ghost-single-t0-taken	/save	the same refusal, v1 makes a backup first
 s83@single	fetch	dis-svc-cf-ghost-single-t1-cmp	/save	a transport that this route does not own, or that is still used, stays
 s83@single	fetch	dis-svc-cf-ghost-single-t1-ins	/save	a transport that this route does not own, or that is still used, stays
@@ -3940,6 +4715,8 @@ s84@multi	fetch-nocsrf	mp-dis-svc-cf-ghost-multi-t1-cmp	/save	a transport that t
 s84@multi	fetch-nocsrf	mp-dis-svc-cf-ghost-multi-t1-ins	/save	a transport that this route does not own, or that is still used, stays
 s84@multi	fetch-nocsrf	mp-dis-svc-cf-ghost-multi-t1-plain	/save	a transport that this route does not own, or that is still used, stays
 s84@multi	fetch-nocsrf	mp-dis-svc-cf-ghost-multi-t1-ref-web	/save	a transport that this route does not own, or that is still used, stays
+s85@dir	fetch	dis-svc-cf-ghost-dir-plain	/save	! manager.yml: disabled_routes.web.configFile: got dynamic.yml, v1 b.yml
+s85@dir	fetch-nocsrf	mp-dis-svc-cf-ghost-dir-plain	/save	! manager.yml: disabled_routes.web.configFile: got dynamic.yml, v1 b.yml
 s86@single	fetch	dis-composite-single-t0-taken	/save	the same refusal, v1 makes a backup first
 s86@single	fetch	dis-composite-single-t1-cmp	/save	a transport that this route does not own, or that is still used, stays
 s86@single	fetch	dis-composite-single-t1-ins	/save	a transport that this route does not own, or that is still used, stays

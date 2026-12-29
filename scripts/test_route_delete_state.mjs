@@ -89,7 +89,7 @@ for (const app of apps) {
 const calls = src.match(/fetch\('\/delete\/'/g) || [];
 const named = src.match(/data\.append\('enabled', enabled \? 'true' : 'false'\)/g) || [];
 check(calls.length === 2 && named.length === calls.length, 'every delete names the state', [calls.length, named.length]);
-check((src.match(/onchange="toggleBulkSelect\(\$\{_jsArg\(app\.id\)\},\$\{enabled\}\)"/g) || []).length === 2, 'the checkboxes of both views name the state');
+check((src.match(/onchange="toggleBulkSelect\(\$\{_jsArg\(app\.id\)\},\$\{enabled\},\$\{_jsArg\(proto\)\},\$\{_jsArg\(app\.configFile \|\| ''\)\}\)"/g) || []).length === 2, 'the checkboxes of both views name the state');
 
 if (failed) process.exit(1);
 console.log('ok');

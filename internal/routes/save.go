@@ -133,6 +133,10 @@ type saveRun struct {
 	changing   bool
 	unlisted   bool
 	originPath string
+	from       string
+	sentOrigin string
+	notMine    bool
+	snapped    bool
 	gone       bool
 	reuse      bool
 	service    string
@@ -474,11 +478,12 @@ func (s *saveRun) run() *EditResult {
 	if refPosted && serviceRef == "" {
 		return s.fail(400, er.msg("Select a service to reference, or switch the backend to Manual."))
 	}
+	s.sentOrigin = settings.PyStrip(f.get("originalConfigFile", ""))
 	if file, name := splitID(originalID); settings.PyStrip(file) == "" {
 		originalID = name
 	}
 	if isEdit && originalID != "" && !strings.Contains(originalID, "::") {
-		id, res := s.bareOrigin(originalID, configFileRaw, protocol)
+		id, res := s.bareOrigin(originalID, s.sentOrigin, protocol)
 		if res != nil {
 			return res
 		}
@@ -543,7 +548,7 @@ func (s *saveRun) run() *EditResult {
 	return s.route(saveArgs{protocol: protocol, svcName: svcName, subdomain: subdomain, domain: domain, middlewaresIn: middlewaresIn,
 		isEdit: isEdit, originalID: originalID, httpRule: httpRule, scheme: scheme, passHost: passHost, httpEPs: httpEPs,
 		targetIP: targetIP, targetPort: targetPort, noTLS: noTLS, certResolver: certResolver, targetPath: targetPath,
-		cfgFilename: cfgFilename, serviceRef: serviceRef, refPosted: refPosted, oldDKey: oldDKey, snapshot: snapshot,
+		cfgFilename: cfgFilename, serviceRef: serviceRef, refPosted: refPosted, oldDKey: oldDKey, snapshot: snapshot, sentFile: configFileRaw,
 		tcpRule: settings.PyStrip(f.get("tcpRule", "")), tcpEPs: tcpEPs, useTLS: f.get("useTls", "") == "true",
 		passthrough: f.get("tlsPassthrough", "") == "true", mwsTCP: mwsTCP, tcpCertResolver: tcpCert})
 }
@@ -751,7 +756,14 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 	er.rest = func(found func(*Dict) bool) bool { return s.anywhere(a, found) }
 	plainID, origCF := a.originalID, a.cfgFilename
 	if before, after, found := strings.Cut(a.originalID, "::"); found {
-		origCF, plainID = agentReal(before), after
+		origCF, plainID = before, after
+		if s.agentID != "" {
+			origCF = s.agentFrom(before)
+		}
+	} else if s.from != "" {
+		if origCF = s.from; s.agentID == "" {
+			origCF = er.r.label(s.from)
+		}
 	}
 	if s.agentID == "" && origCF != a.cfgFilename {
 		if old := orText(s.originPath, s.resolveQuietly(origCF)); old != "" && er.r.realpath(old) == er.r.realpath(a.targetPath) {
@@ -765,7 +777,7 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 	renaming := !(a.isEdit && plainID != "") || plainID != routerName
 	moving := a.isEdit && plainID != "" && origCF != a.cfgFilename
 	newID := s.newID(a, routerName)
-	inTheWay := s.origin != "" && a.snapshot != nil && (moving && slices.Contains(typesOf(plainID, config), s.origin) ||
+	inTheWay := s.origin != "" && a.snapshot != nil && (slices.Contains(typesOf(plainID, config), s.origin) ||
 		newID != a.oldDKey && er.disabled.Has(newID)) ||
 		moving && !s.unlisted && (slices.Contains(typesOf(routerName, config), a.protocol) || newID != a.oldDKey && er.savedType(newID) == a.protocol)
 	if inTheWay {

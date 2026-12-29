@@ -58,7 +58,7 @@ function page(replies) {
         + ['function _clearRouteViews(', 'function _configErrorRows(', 'function _renderConfigErrorBanner(', 'async function bulkDelete('].map(h => fn(routes, h)).join('')
         + ['function _gitByAgent(', 'function _gitLeftOut(', 'async function gitPushNow(', 'async function gitRestoreCommit(', 'async function testOidcProvider(', 'async function loadOidcStatus(', 'async function saveOidcConfig(', 'async function oidcToggleEnabled('].map(h => fn(modal, h)).join('')
         + ['function _notice(', 'function _showRouteYamlRefusal(', 'async function _routeYamlRefused(', 'async function _postRouteYaml(', 'async function saveRouteYaml(',
-           'async function openRouteYamlEditor(', 'function closeRouteYamlEditor('].map(h => fn(stat, h)).join('')
+           'function _routeYamlQuery(', 'async function openRouteYamlEditor(', 'function closeRouteYamlEditor('].map(h => fn(stat, h)).join('')
         + 'let _certFileErrors = [];' + fn(certs, 'function _certFileNotice(')
         + fn(map, 'let _rmSaveQueue') + fn(map, 'const _rmSaves ') + fn(map, 'function _rmSavesOf(') + fn(map, 'function rmSaveConfig(') + fn(map, 'async function _rmSaveChange('), ctx);
     return { ctx, seen, el, run: code => vm.runInContext(`(async () => ${code})()`, ctx) };

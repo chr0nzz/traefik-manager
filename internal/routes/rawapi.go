@@ -107,7 +107,11 @@ func (e *RawEnv) fresh() *RawEnv {
 }
 
 func (r *rawRun) listed(cf string) []string {
-	if cf == "" {
+	asked, clash := r.askedFile(cf)
+	if clash {
+		panic(refusal{status: 409, code: "raw_file_unlisted", params: map[string]any{"file": pyBasename(settings.PyStrip(cf))}})
+	}
+	if cf = asked; cf == "" {
 		return r.env.Paths
 	}
 	if r.env.found.asked && len(r.env.found.files) > 0 {
@@ -172,6 +176,9 @@ func RawSave(env *RawEnv, routeID string, in RawSaveInput) *RawSaveResult {
 	env = env.forEditor()
 	env.found = &foundTarget{}
 	env.Protocol = RouteType(in.Protocol)
+	if in.File != "" {
+		env.File = in.File
+	}
 	if len(in.Content) > MaxFileBytes {
 		return &RawSaveResult{Reply: env.refused(refusal{status: 409, code: "raw_text_large"})}
 	}

@@ -283,6 +283,8 @@ type DeleteInput struct {
 	Protocol   string
 	Enabled    *bool
 	KnownAgent func(id string) bool
+	clash      bool
+	shown      func(file string) bool
 }
 
 func (in DeleteInput) wants(enabled bool) bool { return in.Enabled == nil || *in.Enabled == enabled }
@@ -310,10 +312,10 @@ func (in DeleteInput) stored(disabled yamlrt.Map, here func(file string) bool) (
 	exact := in.prefix() + in.RouterID
 	owner := in.foreign()
 	if v, ok := disabled.Get(exact); ok && (owner == "" || in.KnownAgent == nil || !in.KnownAgent(owner)) &&
-		(in.ConfigFile == "" || slices.ContainsFunc(storedFiles(exact, v), here)) {
+		(in.ConfigFile == "" || slices.ContainsFunc(storedFiles(exact, v), here) || in.shown != nil && slices.ContainsFunc(storedFiles(exact, v), in.shown)) {
 		return yamlrt.Map{{Key: exact, Value: v}}, true
 	}
-	if owner != "" {
+	if owner != "" || in.clash {
 		return nil, false
 	}
 	_, plain := splitID(in.RouterID)
@@ -440,7 +442,7 @@ func (er *editRun) deletesFrom(chosen string, search []string) func(file string)
 	}
 }
 
-func (er *editRun) deleteInSeveral(in DeleteInput, live []string, plain string, here func(file string) bool, place func(file string) string) *EditResult {
+func (er *editRun) deleteInSeveral(in DeleteInput, live []string, plain string, here func(file string) bool, place func(file string) string, field string) *EditResult {
 	var places, names []string
 	add := func(at, name string) {
 		if !slices.Contains(places, at) {
@@ -461,7 +463,7 @@ func (er *editRun) deleteInSeveral(in DeleteInput, live []string, plain string, 
 	if len(places) < 2 {
 		return nil
 	}
-	return er.turnedDown(severalFiles(plain, names, "configFile"))
+	return er.turnedDown(severalFiles(plain, names, field))
 }
 
 func (in DeleteInput) types() []string {
@@ -508,11 +510,13 @@ func (er *editRun) deleteRoute(in DeleteInput) *EditResult {
 			search = slices.DeleteFunc(slices.Clone(search), func(a string) bool {
 				return !slices.ContainsFunc(own, func(b string) bool { return er.r.realpath(a) == er.r.realpath(b) })
 			})
+			in.clash = len(search) == 0
 		}
 	case chosen != "":
 		er.quietly(func() { search = er.r.filesNamed(chosen) })
 	}
 	here := er.deletesFrom(chosen, er.storedIn(chosen))
+	in.shown = er.shownAs(chosen)
 	if !in.wants(true) || in.foreign() != "" {
 		search = nil
 	}
@@ -529,7 +533,7 @@ func (er *editRun) deleteRoute(in DeleteInput) *EditResult {
 	if len(live) > 1 {
 		return er.turnedDown(severalFiles(plain, er.r.labels(live), "configFile"))
 	}
-	if res := er.deleteInSeveral(in, er.r.labels(live), plain, here, place); res != nil {
+	if res := er.deleteInSeveral(in, er.r.labels(live), plain, here, place, "configFile"); res != nil {
 		return res
 	}
 	sections := in.sections(in.snapshot(env.Disabled, ""))

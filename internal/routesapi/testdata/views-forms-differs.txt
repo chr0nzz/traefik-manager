@@ -16,6 +16,7 @@ s0@single	browser	file-broken-mw-edit	/save-middleware	the message names the fil
 s0@single	browser	file-broken-mw-new	/save-middleware	the message names the file, the line and the reason, and no file is changed
 s0@single	browser	file-broken-mw-rename	/save-middleware	the message names the file, the line and the reason, and no file is changed
 s0@single	browser	file-broken-new	/save	the message names the file, the line and the reason, and no file is changed
+s0@single	browser	file-empty-edit	/save	refused: Route "web" not found
 s0@single	browser	file-empty-mw-delete	/delete-middleware/unused	a middleware that is not there is named
 s0@single	browser	file-empty-mw-delete-force	/delete-middleware/unused	a middleware that is not there is named
 s0@single	browser	file-list-edit	/save	the same refusal, v1 makes a backup first
@@ -68,6 +69,7 @@ s1@multi	browser	file-broken-mw-edit	/save-middleware	the message names the file
 s1@multi	browser	file-broken-mw-new	/save-middleware	the message names the file, the line and the reason, and no file is changed
 s1@multi	browser	file-broken-mw-rename	/save-middleware	the message names the file, the line and the reason, and no file is changed
 s1@multi	browser	file-broken-new	/save	the message names the file, the line and the reason, and no file is changed
+s1@multi	browser	file-empty-edit	/save	refused: Route "web" not found
 s1@multi	browser	file-empty-mw-delete	/delete-middleware/unused	a middleware that is not there is named
 s1@multi	browser	file-empty-mw-delete-force	/delete-middleware/unused	a middleware that is not there is named
 s1@multi	browser	file-list-edit	/save	the same refusal, v1 makes a backup first
@@ -97,8 +99,10 @@ s2@dir	browser	file-broken-mw-delete	/delete-middleware/unused	the message names
 s2@dir	browser	file-broken-mw-delete-force	/delete-middleware/unused	the message names the file, the line and the reason, and no file is changed
 s2@dir	browser	file-broken-mw-rename	/save-middleware	the message names the file, the line and the reason, and no file is changed
 s2@dir	browser	file-broken-new	/save	the message names the file, the line and the reason, and no file is changed
+s2@dir	browser	file-empty-edit	/save	refused: Route "web" not found
 s2@dir	browser	file-empty-mw-delete	/delete-middleware/unused	a middleware that is not there is named
 s2@dir	browser	file-empty-mw-delete-force	/delete-middleware/unused	a middleware that is not there is named
+s2@dir	browser	file-list-edit	/save	refused: Route "web" not found
 s2@dir	browser	file-list-mw-delete	/delete-middleware/unused	a middleware that is not there is named
 s2@dir	browser	file-list-mw-delete-force	/delete-middleware/unused	a middleware that is not there is named
 s2@dir	browser	file-other-broken-delete	/delete/lone	the message names the file, the line and the reason, and no file is changed

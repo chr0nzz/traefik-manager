@@ -185,6 +185,10 @@ func (r proxyRoute) Serve(c *gate.Call) gate.Reply {
 	if method != http.MethodGet {
 		ctx = context.WithoutCancel(ctx)
 	}
+	if r := a.atFile(ctx, c, st, method); r != nil {
+		a.Limits.GiveBack(slot)
+		return *r
+	}
 	named := st.routeType(c, method)
 	if _, raw := st.target.RawRoute(); raw && method == http.MethodPost {
 		if r := a.guardSave(ctx, c, st, named); r != nil {

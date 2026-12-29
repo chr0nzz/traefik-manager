@@ -13,7 +13,9 @@ func TestTheServedAPIDescriptionNamesTheOriginalProtocol(t *testing.T) {
 	}
 	b := newBench(t, &API{AppDir: root}, nil)
 	code, _, w := b.do("GET", "/openapi.yaml", nil)
-	if code != 200 || !regexp.MustCompile(`(?m)^ +originalProtocol:`).MatchString(w.Body.String()) {
-		t.Fatalf("%d, %d bytes without originalProtocol: the mobile apps look for that line", code, w.Body.Len())
+	for _, field := range []string{"originalProtocol", "originalConfigFile"} {
+		if code != 200 || !regexp.MustCompile(`(?m)^ +`+field+`:`).MatchString(w.Body.String()) {
+			t.Fatalf("%d, %d bytes without %s: the mobile apps look for that line", code, w.Body.Len(), field)
+		}
 	}
 }

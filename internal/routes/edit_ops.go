@@ -75,16 +75,20 @@ func Toggle(env *EditEnv, routeID string, enable bool) (*EditResult, error) {
 	return env.attempt(func(er *editRun) *EditResult {
 		if enable {
 			_, name := splitID(routeID)
-			key, told := er.storedKey("", routeID, func(file, name string) *EditResult {
+			key, told := er.storedKey("", routeID, storedPlace{shown: er.shownAs(er.r.env.File), there: func(file, name string) ([]*Dict, *EditResult) {
 				files := er.r.filesThere(file)
-				for _, path := range files {
-					er.file(path)
+				configs := make([]*Dict, len(files))
+				for i, path := range files {
+					configs[i] = er.file(path).data
 				}
 				if len(files) == 0 {
-					return er.noRoute(name)
+					return nil, er.noRoute(name)
 				}
-				return nil
-			})
+				return configs, nil
+			}, clash: func(own string) bool {
+				_, clash := er.r.askedFile(own)
+				return clash
+			}})
 			if told != nil {
 				return told
 			}
@@ -112,9 +116,13 @@ func (er *editRun) disabledTwin(key, name, proto string) string {
 func (er *editRun) disable(routeID string) *EditResult {
 	cfPrefix, rname := splitID(routeID)
 	search := er.r.env.Paths
-	if cfPrefix != "" {
-		if search = er.r.filesThere(cfPrefix); len(search) == 0 {
-			return er.offAlready("", routeID, rname)
+	file, clash := er.r.askedFile(cfPrefix)
+	if clash {
+		return er.noRoute(rname)
+	}
+	if file != "" {
+		if search = er.r.filesThere(file); len(search) == 0 {
+			return er.offAlready("", routeID, rname, er.keptIn(er.r.env.File))
 		}
 	}
 	var (
@@ -122,12 +130,12 @@ func (er *editRun) disable(routeID string) *EditResult {
 		target *rawFile
 		router removed
 	)
-	types, res := er.switchedOff(routeID, rname, er.readable(search), search)
+	types, res := er.switchedOff(routeID, rname, er.readable(search), search, er.keptIn(er.r.env.File))
 	if res != nil {
 		return res
 	}
 	if live := er.holding(search, rname, types); len(live) > 1 {
-		return er.turnedDown(severalFiles(rname, er.r.labels(live), "route_id"))
+		return er.turnedDown(severalFiles(rname, er.r.labels(live), "configFile"))
 	}
 	for _, p := range search {
 		f := er.file(p)
@@ -145,6 +153,9 @@ func (er *editRun) disable(routeID string) *EditResult {
 	}
 	if proto == "" {
 		er.hiddenIn()
+		if er.r.env.File != "" {
+			return er.offAlready("", routeID, rname, er.keptIn(er.r.env.File))
+		}
 		return er.result()
 	}
 	if msg := er.disabledTwin(routeID, rname, proto); msg != "" {
@@ -416,7 +427,12 @@ func (er *editRun) enable(routeID string) *EditResult {
 	if res := er.liveTwin(rname, proto, texts, hidden); res != nil {
 		return res
 	}
-	targetPath := er.resolveOrFallback(cf)
+	targetPath := ""
+	if place, isText := cf.(string); isText && er.r.env.File != "" && er.shownAs(er.r.env.File)(place) {
+		targetPath = er.r.env.Paths[0]
+	} else {
+		targetPath = er.resolveOrFallback(cf)
+	}
 	target := er.file(targetPath)
 	e := er.editor(target)
 	block, bn := setdefaultMap(e, target.data, e.root(), proto, proto)

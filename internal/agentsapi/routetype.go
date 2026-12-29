@@ -32,8 +32,60 @@ func (st *proxied) routeType(c *gate.Call, method string) string {
 }
 
 type savedBody struct {
-	Content  string
-	Protocol any
+	Content    string
+	Protocol   any
+	ConfigFile any
+}
+
+func (a *API) atFile(ctx context.Context, c *gate.Call, st *proxied, method string) *gate.Reply {
+	const place = "/api/routes/"
+	id, raw := st.target.RawRoute()
+	if !raw || method != http.MethodGet && method != http.MethodPost {
+		return nil
+	}
+	file := c.Request().URL.Query().Get("configFile")
+	if method == http.MethodPost {
+		sent, _ := st.savedBody()
+		file, _ = sent.ConfigFile.(string)
+	}
+	if file = strings.TrimSpace(file); file == "" {
+		return nil
+	}
+	own, _, named := strings.Cut(id, "::")
+	rest, plain := strings.CutPrefix(st.path, place)
+	path := place + file + "::" + strings.TrimPrefix(rest, "::")
+	if named && own != "" {
+		if own != file {
+			return noRoute(c)
+		}
+		path = st.path
+	}
+	if a.takesNoFile(ctx, c, st, file) {
+		if _, bare, own := strings.Cut(rest, "::"); own {
+			rest = bare
+		}
+		path = place + rest
+	}
+	target, ok := agentproxy.Prepare(st.agent.URL, path, c.Request().URL.RawQuery)
+	if !plain || strings.ContainsAny(file, "/\\%?#\r\n") || strings.Contains(file, "::") || !ok || target.LeavesAPI(path) {
+		return noRoute(c)
+	}
+	st.path, st.target = path, target
+	return nil
+}
+
+func (a *API) takesNoFile(ctx context.Context, c *gate.Call, st *proxied, file string) bool {
+	resp, no := a.askAgent(ctx, c, st, "/api/configs", "")
+	if no != nil || resp.Status != http.StatusOK {
+		return false
+	}
+	l, ok := agentcfg.Listed(resp.Body, routes.NewBudget())
+	return ok && len(l.Unseen) == 0 && len(l.Files) == 1 && l.Files[0][0] == file
+}
+
+func noRoute(c *gate.Call) *gate.Reply {
+	r := answer(http.StatusNotFound, map[string]any{"ok": false, "code": "route_not_found", "error": agenterrors.Render("route_not_found", nil, c.T())})
+	return &r
 }
 
 func (st *proxied) savedBody() (sent savedBody, ok bool) {
@@ -62,17 +114,27 @@ func (a *API) guardSave(ctx context.Context, c *gate.Call, st *proxied, named st
 		return no
 	}
 	if named != "" {
-		return a.sameRoute(ctx, c, st, named)
+		if no := a.sameRoute(ctx, c, st, named); no != nil {
+			return no
+		}
 	}
 	if len(types) < 2 {
 		return nil
 	}
-	resp, no := a.shownRoute(ctx, c, st, types[1])
-	if no == nil && resp.Status == http.StatusOK && !otherRoute(resp, types[1]) {
+	other := types[1]
+	if other == named {
+		other = types[0]
+	}
+	resp, no := a.shownRoute(ctx, c, st, other)
+	if no == nil && resp.Status == http.StatusOK && !otherRoute(resp, other) {
 		return nil
 	}
 	if no != nil {
 		return no
+	}
+	if named != "" {
+		r := typeUnsupported(c, st)
+		return &r
 	}
 	return needs(c, "route_type_needed", map[string]any{"name": st.routeName(), "types": strings.ToUpper(strings.Join(types, ", ")), "field": "protocol"})
 }
@@ -106,8 +168,7 @@ func (a *API) oneRoute(ctx context.Context, c *gate.Call, st *proxied, named str
 		if slices.Contains(l.Unseen, file) {
 			return nil, needs(c, "raw_name_unchecked", map[string]any{"file": file, "name": name})
 		}
-		r := answer(http.StatusNotFound, map[string]any{"ok": false, "code": "route_not_found", "error": agenterrors.Render("route_not_found", nil, c.T())})
-		return nil, &r
+		return nil, noRoute(c)
 	}
 	found := map[string][]string{}
 	for _, f := range l.Files {
@@ -136,7 +197,7 @@ func (a *API) oneRoute(ctx context.Context, c *gate.Call, st *proxied, named str
 		meant = types[0]
 	}
 	if files := found[meant]; len(files) > 1 {
-		return nil, needs(c, routes.FileNeeded, second(routes.SeveralFiles(name, files, "route_id")))
+		return nil, needs(c, routes.FileNeeded, second(routes.SeveralFiles(name, files, "configFile")))
 	}
 	return types, nil
 }

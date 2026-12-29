@@ -58,12 +58,16 @@ func (er *editRun) readable(paths []string) []*Dict {
 	return out
 }
 
-func (er *editRun) switchedOff(key, name string, configs []*Dict, paths []string) ([]string, *EditResult) {
+func (er *editRun) switchedOff(key, name string, configs []*Dict, paths []string, here func(file string) bool) ([]string, *EditResult) {
 	if t := er.r.env.Protocol; t != "" {
 		if slices.Contains(typesOf(name, configs...), t) {
 			return []string{t}, nil
 		}
 		if er.savedType(key) == t {
+			if er.r.env.File != "" {
+				scope, _ := snapshotScope(key)
+				return nil, er.offAlready(scope, key, name, here)
+			}
 			return nil, er.result()
 		}
 		er.hiddenIn()
@@ -128,59 +132,82 @@ func (s *saveRun) changesType(a *saveArgs) bool {
 
 type picker func(paths []string, holding func([]string, string, []string) []string) []string
 
-func (s *saveRun) agentOrigin(a *saveArgs, file, name string, own bool, pick picker) (*Dict, *EditResult) {
+func (s *saveRun) storedAt(a *saveArgs, here func(file string) bool) bool {
+	row, ok := s.er.env.Disabled.Get(a.oldDKey)
+	return ok && slices.ContainsFunc(storedFiles(a.oldDKey, row), here)
+}
+
+func (s *saveRun) agentFrom(file string) string {
+	if s.last != nil && s.snapped {
+		return s.last.shown(file)
+	}
+	return s.last.onlyName(file)
+}
+
+func (s *saveRun) agentOrigin(a *saveArgs, file, name string, own bool) (*Dict, *EditResult) {
 	er, all := s.er, s.agentAll()
 	if !s.changesType(a) {
 		s.read = all
 	}
-	if !own {
-		file = a.cfgFilename
-		if a.sentFile == "" {
-			switch live := pick(all.names, all.holding); {
-			case len(live) > 1:
-				return nil, er.turnedDown(severalFiles(name, live, "configFile"))
-			case len(live) == 1:
-				file = live[0]
+	row, stored := er.env.Disabled.Get(a.oldDKey)
+	stored = stored && !s.notMine
+	s.snapped = stored
+	from := s.from
+	if own {
+		from = all.onlyName(file)
+		if s.sentOrigin != "" && all.onlyName(s.sentOrigin) != from {
+			if !stored || !s.storedAt(a, func(f string) bool { return f == s.sentOrigin || all.shown(f) == s.sentOrigin }) {
+				return nil, er.noRoute(name)
 			}
+			from = ""
 		}
 	}
-	if a.sentFile == "" {
-		a.cfgFilename = file
-	}
-	from := all.onlyName(file)
-	if !own && a.sentFile == "" {
-		from = all.realName(file)
-	}
-	if slices.Contains(all.unseen, from) {
+	if from != "" && slices.Contains(all.unseen, from) {
 		return nil, er.nameUnchecked(from, name)
 	}
-	if (own || a.sentFile != "") && all.files[from] == nil && (own || all.files[all.realName(file)] != nil) && er.savedType(a.oldDKey) == "" {
+	if !stored && all.files[from] == nil {
 		return nil, er.noRoute(name)
+	}
+	if a.sentFile == "" {
+		if a.cfgFilename = from; stored && all.files[from] == nil {
+			files := storedFiles(a.oldDKey, row)
+			a.cfgFilename = all.shown(files[len(files)-1])
+		}
 	}
 	return all.data(from), nil
 }
 
 func (s *saveRun) hostOrigin(a *saveArgs, file, name string, own bool, pick picker) (*Dict, *EditResult) {
 	er := s.er
+	row, stored := er.env.Disabled.Get(a.oldDKey)
+	stored = stored && !s.notMine
 	var paths, targets []string
+	clash := false
 	er.quietly(func() {
 		if a.sentFile != "" {
 			targets = er.r.filesNamed(a.sentFile)
 		}
-		switch {
-		case own:
-			paths = er.r.filesThere(file)
-			s.unlisted = len(paths) > 0 && er.r.resolve(file) == ""
-		case a.sentFile != "":
-			paths = targets
-		default:
-			paths = er.r.env.Paths
+		if !own {
+			if s.from != "" {
+				paths = []string{s.from}
+			}
+			return
 		}
+		paths = er.r.filesThere(file)
+		s.unlisted = len(paths) > 0 && er.r.resolve(file) == ""
+		if s.sentOrigin == "" {
+			return
+		}
+		sent := er.r.filesNamed(s.sentOrigin)
+		paths = slices.DeleteFunc(slices.Clone(paths), func(a string) bool {
+			return !slices.ContainsFunc(sent, func(b string) bool { return er.r.realpath(a) == er.r.realpath(b) })
+		})
+		clash = len(paths) == 0 && !(stored && (s.storedAt(a, er.deletesFrom(s.sentOrigin, sent)) || s.storedAt(a, er.shownAs(s.sentOrigin))))
 	})
 	if a.sentFile != "" && len(targets) == 0 && (er.r.env.ActiveDir == "" || er.r.resolveQuietly(a.sentFile) == "") {
 		return nil, er.refused(409, er.msg(fileNoUse, p("file", a.sentFile)))
 	}
-	if own && len(paths) == 0 && er.savedType(a.oldDKey) == "" {
+	if clash || len(paths) == 0 && !stored {
 		return nil, er.noRoute(name)
 	}
 	live := pick(paths, er.holding)
@@ -188,17 +215,20 @@ func (s *saveRun) hostOrigin(a *saveArgs, file, name string, own bool, pick pick
 		live = targets
 	}
 	if len(live) > 1 {
-		return nil, er.turnedDown(severalFiles(name, er.r.labels(live), "configFile"))
+		return nil, er.turnedDown(severalFiles(name, er.r.labels(live), "originalConfigFile"))
 	}
-	if saved, ok := er.env.Disabled.Get(a.oldDKey); ok && len(live) == 0 && len(paths) > 1 {
-		files := storedFiles(a.oldDKey, saved)
-		if kept := er.storedIn(files[len(files)-1]); len(kept) == 1 && slices.Contains(paths, kept[0]) {
+	kept := []string{}
+	if stored {
+		files := storedFiles(a.oldDKey, row)
+		kept = er.storedIn(files[len(files)-1])
+		if len(live) == 0 && len(paths) > 1 && len(kept) == 1 && slices.Contains(paths, kept[0]) {
 			paths = kept
 		}
 	}
-	if len(live) == 1 {
+	switch {
+	case len(live) == 1:
 		s.originPath = live[0]
-	} else if len(paths) > 0 && (own || a.sentFile != "") {
+	case len(paths) > 0:
 		s.originPath = paths[0]
 	}
 	switch {
@@ -209,18 +239,17 @@ func (s *saveRun) hostOrigin(a *saveArgs, file, name string, own bool, pick pick
 		} else if er.multi() {
 			a.cfgFilename = er.r.label(s.originPath)
 		}
+	case a.sentFile == "" && len(kept) == 1:
+		a.targetPath = kept[0]
 	case len(targets) > 1 && slices.Contains(targets, s.originPath):
 		a.targetPath = s.originPath
 	case len(targets) > 1:
 		return nil, er.turnedDown(severalFiles(name, er.r.labels(targets), "configFile"))
 	}
-	switch {
-	case s.originPath != "":
+	if s.originPath != "" {
 		return er.file(s.originPath).data, nil
-	case own:
-		return NewDict(), nil
 	}
-	return er.file(a.targetPath).data, nil
+	return NewDict(), nil
 }
 
 func (s *saveRun) pickOrigin(a *saveArgs) *EditResult {
@@ -243,7 +272,7 @@ func (s *saveRun) pickOrigin(a *saveArgs) *EditResult {
 	var cfg *Dict
 	var res *EditResult
 	if s.agentID != "" {
-		cfg, res = s.agentOrigin(a, file, name, own, pick)
+		cfg, res = s.agentOrigin(a, file, name, own)
 	} else {
 		cfg, res = s.hostOrigin(a, file, name, own, pick)
 	}
@@ -251,6 +280,9 @@ func (s *saveRun) pickOrigin(a *saveArgs) *EditResult {
 		return res
 	}
 	live, saved := typesOf(name, cfg), er.savedType(a.oldDKey)
+	if s.notMine {
+		saved, a.snapshot = "", nil
+	}
 	if saved != "" && !slices.Contains(protos, saved) {
 		return nil
 	}
@@ -266,6 +298,8 @@ func (s *saveRun) pickOrigin(a *saveArgs) *EditResult {
 		s.origin = a.protocol
 	case len(types) > 1:
 		return er.turnedDown(severalTypes(name, types, "originalProtocol"))
+	case s.sentOrigin != "":
+		return er.noRoute(name)
 	default:
 		s.gone = true
 	}
@@ -295,8 +329,11 @@ func (s *saveRun) origins() []string {
 }
 
 func (s *saveRun) newID(a saveArgs, routerName string) string {
+	if _, name := splitID(a.originalID); a.snapshot != nil && name == routerName && s.sentOrigin != "" && s.sentOrigin == settings.PyStrip(a.sentFile) {
+		return a.oldDKey
+	}
 	id := routerName
-	if s.agentID != "" || strings.Contains(a.originalID, "::") {
+	if strings.Contains(a.originalID, "::") {
 		id = a.cfgFilename + "::" + routerName
 	}
 	if s.agentID != "" {

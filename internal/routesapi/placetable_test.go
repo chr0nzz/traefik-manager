@@ -197,6 +197,8 @@ var liveWorlds = []world{
 	{name: "two folders one route", id: "dynamic.yml::web", target: "dynamic.yml", hosts: both[:1], setup: twoFolders, files: map[string]string{"a/dynamic.yml": "", "b/dynamic.yml": sameNames(true, "http"), "other.yml": ""}},
 	{name: "two folders two routes", id: "dynamic.yml::web", target: "dynamic.yml", hosts: both[:1], setup: twoFolders, files: map[string]string{"a/dynamic.yml": sameNames(true, "http"), "b/dynamic.yml": sameNames(true, "http"), "other.yml": ""}},
 	{name: "bare name one", id: "web", hosts: both, files: map[string]string{"dynamic.yml": "", "other.yml": sameNames(true, "http")}},
+	{name: "bare name to move", id: "web", hosts: both, files: map[string]string{"dynamic.yml": sameNames(true, "http"), "other.yml": ""}},
+	{name: "bare name of no route", id: "web", hosts: both, files: map[string]string{"dynamic.yml": "", "other.yml": ""}},
 	{name: "bare name several", id: "web", hosts: both, files: map[string]string{"dynamic.yml": sameNames(true, "http"), "other.yml": sameNames(true, "http")}},
 	{name: "bare name live and stored", id: "web", hosts: both, files: map[string]string{"dynamic.yml": sameNames(true, "http"), "other.yml": ""}, saved: []string{"other.yml::web http"}},
 }
@@ -311,7 +313,7 @@ func each(code string, but map[string]string) map[string]string {
 func TestEveryActionPicksOneLiveRoute(t *testing.T) {
 	gone := each("404", map[string]string{"raw save": "409", "delete elsewhere": "404"})
 	bare := func(code string, but map[string]string) map[string]string {
-		out := each(code, map[string]string{"move": "-", "delete": "-", "on": "200="})
+		out := each(code, map[string]string{"delete": "-", "on": "200="})
 		maps.Copy(out, but)
 		return out
 	}
@@ -326,6 +328,8 @@ func TestEveryActionPicksOneLiveRoute(t *testing.T) {
 		"two folders one route":       each("200", map[string]string{"on": "200="}),
 		"two folders two routes":      each("409", map[string]string{"on": "200="}),
 		"bare name one":               bare("200", nil),
+		"bare name to move":           bare("200", nil),
+		"bare name of no route":       bare("404", map[string]string{"off": "404 200=", "on": "404 200="}),
 		"bare name several":           bare("409", nil),
 		"bare name live and stored":   bare("409", map[string]string{"off": "200", "on": "409", "raw read": "200", "raw save": "200"}),
 	})
@@ -337,20 +341,137 @@ func TestEveryActionPicksOneStoredRoute(t *testing.T) {
 		maps.Copy(out, more)
 		return out
 	}
-	bare := map[string]string{"move": "-", "delete": "-", "off": "404 200=", "raw save": "404"}
+	bare := map[string]string{"delete": "-", "off": "404 200=", "raw save": "404"}
 	runTable(t, storedWorlds, map[string]map[string]string{
 		"file there": with("200", nil),
 		"file gone": with("200", map[string]string{"raw save": "409", "delete elsewhere": "404",
 			"edit": "409 409 200 200", "rename": "409 409 200 200", "type": "409 409 200 200"}),
-		"file gone folder of one":   with("200", map[string]string{"raw save": "409", "delete elsewhere": "404", "move": "-"}),
+		"file gone folder of one":   with("200", map[string]string{"raw save": "409", "move": "-"}),
 		"file listed but not there": with("200", map[string]string{"raw save": "404 409", "delete elsewhere": "404"}),
 		"file unreadable":           with("409", map[string]string{"raw read": "409", "raw save": "409", "off": "200= 409 409 409", "delete elsewhere": "404"}),
 		"one file renamed":          with("200", map[string]string{"move": "-"}),
 		"two folders":               with("200", map[string]string{"raw save": "404"}),
 		"bare name one":             with("200", bare),
 		"bare name several":         with("409", bare),
-		"other server only":         with("404", map[string]string{"edit": "404 200", "rename": "404 200", "type": "404 200", "move": "-", "delete": "-", "off": "404 200=", "on": "404 200=", "raw save": "404"}),
+		"other server only":         with("404", map[string]string{"delete": "-", "off": "404 200=", "on": "404 200=", "raw save": "404"}),
 	})
+}
+
+func withFile(file string) []act {
+	edit := func(proto string, more ...string) func(p *samePlace, w world, typed bool) *httptest.ResponseRecorder {
+		return edits(proto, append(more, "originalConfigFile", file)...)
+	}
+	toggle := func(enable bool) func(p *samePlace, w world, typed bool) *httptest.ResponseRecorder {
+		return func(p *samePlace, w world, typed bool) *httptest.ResponseRecorder {
+			sent := map[string]any{"enable": enable, "configFile": file, "agent_id": strings.TrimSuffix(strings.TrimPrefix(p.prefix, "agent_"), "::")}
+			if typed {
+				sent["protocol"] = "http"
+			}
+			body, _ := json.Marshal(sent)
+			return p.do("POST", "/api/routes/"+w.id+"/toggle", string(body), nil)
+		}
+	}
+	return []act{
+		{"edit", edit("http")},
+		{"rename", edit("http", "serviceName", "fresh")},
+		{"move", func(p *samePlace, w world, typed bool) *httptest.ResponseRecorder {
+			w.target = "third.yml"
+			return edit("http")(p, w, typed)
+		}},
+		{"type", edit("tcp")},
+		{"delete", func(p *samePlace, w world, typed bool) *httptest.ResponseRecorder {
+			return p.drop(w.id, typedAs(typed, "protocol", "configFile", file)...)
+		}},
+		{"off", toggle(false)},
+		{"on", toggle(true)},
+		{"raw read", func(p *samePlace, w world, typed bool) *httptest.ResponseRecorder {
+			return p.do("GET", "/api/routes/"+w.id+"/raw?configFile="+file+map[bool]string{true: "&protocol=http"}[typed], "", nil)
+		}},
+		{"raw save", func(p *samePlace, w world, typed bool) *httptest.ResponseRecorder {
+			return p.do("POST", "/api/routes/"+w.id+"/raw", fmt.Sprintf(freeText, `,"configFile":"`+file+`"`+map[bool]string{true: `,"protocol":"http"`}[typed]), nil)
+		}},
+	}
+}
+
+func threeFiles(p *samePlace) {
+	if p.agent == nil {
+		p.paths("dynamic.yml", "other.yml", "third.yml")
+	}
+}
+
+func TestTheSentFileIsTheFileOfTheRoute(t *testing.T) {
+	twins := map[string]string{"dynamic.yml": sameNames(true, "http"), "other.yml": sameNames(true, "http"), "third.yml": ""}
+	none := map[string]string{"dynamic.yml": "", "other.yml": "", "third.yml": ""}
+	kept := []string{"dynamic.yml::web http", "other.yml::web http"}
+	for _, row := range []struct {
+		name, id, file, code string
+		files                map[string]string
+		saved                []string
+		but                  map[string]string
+	}{
+		{name: "bare name", id: "web", file: "other.yml", code: "200", files: twins, but: map[string]string{"on": "200"}},
+		{name: "named file", id: "other.yml::web", file: "other.yml", code: "200", files: twins, but: map[string]string{"on": "200"}},
+		{name: "another file in the id", id: "dynamic.yml::web", file: "other.yml", code: "404", files: twins, but: map[string]string{"raw save": "409"}},
+		{name: "no route there", id: "web", file: "third.yml", code: "404", files: twins, but: map[string]string{"raw save": "404 409"}},
+		{name: "no such file", id: "web", file: "gone.yml", code: "404", files: twins, but: map[string]string{"raw save": "409"}},
+		{name: "stored bare name", id: "web", file: "other.yml", code: "200", files: none, saved: kept, but: map[string]string{"off": "404", "raw read": "404", "raw save": "404 409"}},
+		{name: "stored named file", id: "other.yml::web", file: "other.yml", code: "200", files: none, saved: kept, but: map[string]string{"off": "200", "raw read": "404", "raw save": "404 409"}},
+		{name: "stored and another file in the id", id: "dynamic.yml::web", file: "other.yml", code: "404", files: none, saved: kept, but: map[string]string{"raw save": "409"}},
+		{name: "stored bare key of another file", id: "web", file: "other.yml", code: "404", files: none, saved: []string{"web http"}, but: map[string]string{"raw save": "404 409"}},
+	} {
+		for _, a := range withFile(row.file) {
+			for _, side := range both {
+				if side == "agent" && strings.HasPrefix(a.name, "raw") {
+					continue
+				}
+				for _, typed := range []bool{true, false} {
+					t.Run(fmt.Sprintf("%s %s %s typed %v", row.name, a.name, side, typed), func(t *testing.T) {
+						onOne(t, side, func(p *samePlace) {
+							w := world{id: row.id, target: "other.yml", files: row.files, saved: row.saved, setup: threeFiles}
+							w.build(t, p)
+							was := p.everything()
+							got := a.run(p, w, typed)
+							now := p.everything()
+							code := row.code
+							if other := strings.Fields(row.but[a.name]); len(other) > 0 {
+								code = other[len(other)-1]
+								if typed {
+									code = other[0]
+								}
+							}
+							if fmt.Sprint(got.Code) != code {
+								t.Fatalf("answer %d, not %s: %s", got.Code, code, got.Body)
+							}
+							if now["dynamic.yml"] != was["dynamic.yml"] {
+								t.Errorf("the route of dynamic.yml changed\n%s", now["dynamic.yml"])
+							}
+							if got.Code != 200 && !maps.Equal(was, now) {
+								t.Errorf("something changed\n%v\nbefore\n%v", now, was)
+							}
+						})
+					})
+				}
+			}
+		}
+	}
+}
+
+func TestAnEditNamesTheFileThatCannotBeRead(t *testing.T) {
+	for _, side := range both {
+		onOne(t, side, func(p *samePlace) {
+			p.write("dynamic.yml", "")
+			if locked(p); p.agent == nil {
+				p.paths("dynamic.yml", "locked.yml")
+			}
+			was := p.everything()
+			for _, more := range [][]string{nil, {"originalProtocol", "http"}} {
+				got := p.save("web", "http", append([]string{"configFile", "dynamic.yml"}, more...)...)
+				if got.Code != 409 || !strings.Contains(got.Body.String(), "locked.yml") || !maps.Equal(was, p.everything()) {
+					t.Errorf("%s: %d %s", side, got.Code, got.Body)
+				}
+			}
+		})
+	}
 }
 
 func TestARouteOfTwoFoldersGoesBackToItsFile(t *testing.T) {

@@ -15,6 +15,7 @@ import (
 )
 
 type RawSaveInput struct {
+	File         string
 	Protocol     string
 	Content      string
 	ApplyRename  bool
@@ -482,7 +483,7 @@ func rawSave(r *rawRun, routeID string, in RawSaveInput) (*RawReply, func() *Raw
 	files, target := r.listed(cf), ""
 	named := env.Protocol != ""
 	r.pickType(files, rname, newData)
-	if files = r.oneFile(cf, rname); cf != "" && len(files) == 1 {
+	if files = r.oneFile(cf, rname); (cf != "" || r.env.File != "") && len(files) == 1 {
 		target = files[0]
 	}
 	if target == "" {

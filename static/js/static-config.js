@@ -582,15 +582,21 @@ function _renderRouteYamlOrigins(origins, ownFile, warnings) {
     box.style.display = 'block';
 }
 
-async function openRouteYamlEditor(id, protocol = '') {
+function _routeYamlQuery(protocol, configFile) {
+    const query = [['protocol', protocol], ['configFile', configFile]].filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+    return query ? '?' + query : '';
+}
+
+async function openRouteYamlEditor(id, protocol = '', configFile = '') {
     _routeYamlId = id;
+    window._routeYamlFile = configFile;
     window._routeYamlProto = protocol;
     _routeYamlFingerprints = {};
     const name = id.includes('::') ? id.slice(id.indexOf('::') + 2) : id;
     const title = document.getElementById('routeYamlPopoutTitle');
     if (title) title.textContent = t('Raw YAML - {name}', { name });
     try {
-        const res  = await agentFetch(`/api/routes/${encodeURIComponent(id)}/raw` + (protocol ? `?protocol=${encodeURIComponent(protocol)}` : ''));
+        const res  = await agentFetch(`/api/routes/${encodeURIComponent(id)}/raw` + _routeYamlQuery(protocol, configFile));
         if (!res.ok) { await _notice(t('Raw YAML - {name}', { name }), await _errText(res, t('Failed to load route YAML'))); return; }
         const data = await res.json();
         if (data.error) { await _notice(t('Raw YAML - {name}', { name }), data.error); return; }
@@ -666,7 +672,7 @@ async function _postRouteYaml(content, flags) {
     return agentFetch(`/api/routes/${encodeURIComponent(_routeYamlId)}/raw`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ..._csrfHeaders() },
-        body: JSON.stringify({ content, protocol: window._routeYamlProto || '', applyShared: flags.applyShared, applyRename: flags.applyRename,
+        body: JSON.stringify({ content, protocol: window._routeYamlProto || '', configFile: window._routeYamlFile || '', applyShared: flags.applyShared, applyRename: flags.applyRename,
                                fingerprints: _routeYamlFingerprints }),
     });
 }

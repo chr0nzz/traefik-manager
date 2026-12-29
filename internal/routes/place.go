@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/chr0nzz/traefik-manager/internal/settings"
+	"github.com/chr0nzz/traefik-manager/internal/yamlrt"
 )
 
 const FileNeeded = "route_file_needed"
@@ -42,6 +43,20 @@ func (r *rawRun) filesNamed(name string) []string {
 		}
 	}
 	return r.distinct(out)
+}
+
+func (r *rawRun) askedFile(own string) (file string, clash bool) {
+	sent := r.env.File
+	if sent == "" || own == "" {
+		return orText(sent, own), false
+	}
+	warn := r.env.Warn
+	r.env.Warn = nil
+	defer func() { r.env.Warn = warn }()
+	mine := r.filesNamed(own)
+	return sent, !slices.ContainsFunc(r.filesNamed(sent), func(a string) bool {
+		return slices.ContainsFunc(mine, func(b string) bool { return r.realpath(a) == r.realpath(b) })
+	})
 }
 
 func (r *rawRun) filesThere(name string) []string {
@@ -108,7 +123,7 @@ func (r *rawRun) oneFile(cf, name string) []string {
 			continue
 		}
 		if all := r.holding(files, name, shown[:1]); len(all) > 1 {
-			panic(severalFiles(name, r.labels(all), "route_id"))
+			panic(severalFiles(name, r.labels(all), "configFile"))
 		}
 		break
 	}
@@ -127,8 +142,29 @@ func (er *editRun) holding(paths []string, name string, types []string) []string
 	return out
 }
 
-func (er *editRun) offAlready(agentID, key, name string) *EditResult {
+func (er *editRun) shownAs(chosen string) func(file string) bool {
+	return func(file string) bool {
+		there := true
+		er.quietly(func() {
+			only := er.r.env.Paths
+			there = chosen == "" || len(only) != 1 || !slices.Contains(er.r.filesNamed(chosen), only[0]) || len(er.r.filesThere(file)) > 0
+		})
+		return !there
+	}
+}
+
+func (er *editRun) keptIn(sent string) func(file string) bool {
+	var here func(file string) bool
+	er.quietly(func() { here = er.deletesFrom(sent, er.r.filesNamed(sent)) })
+	shown := er.shownAs(sent)
+	return func(file string) bool { return here(file) || shown(file) }
+}
+
+func (er *editRun) offAlready(agentID, key, name string, here func(file string) bool) *EditResult {
 	kept := er.savedType(key)
+	if row, ok := er.env.Disabled.Get(key); ok && er.r.env.File != "" && !slices.ContainsFunc(storedFiles(key, row), here) {
+		return er.noRoute(name)
+	}
 	owner, _ := snapshotScope(key)
 	if t := er.r.env.Protocol; owner == agentID && kept != "" && (t == "" || t == kept) {
 		return er.result()
@@ -136,23 +172,64 @@ func (er *editRun) offAlready(agentID, key, name string) *EditResult {
 	return er.noRoute(name)
 }
 
-func (er *editRun) storedKey(agentID, routeID string, there func(file, name string) *EditResult) (string, *EditResult) {
+type storedPlace struct {
+	shown func(file string) bool
+	clash func(own string) bool
+	there func(file, name string) ([]*Dict, *EditResult)
+}
+
+func (er *editRun) onInFile(name, own string, at storedPlace) *EditResult {
+	if own != "" && at.clash(own) {
+		return er.noRoute(name)
+	}
+	configs, told := at.there(er.r.env.File, name)
+	if told != nil {
+		return told
+	}
+	types, t := typesOf(name, configs...), er.r.env.Protocol
+	if len(types) == 0 || t != "" && !slices.Contains(types, t) {
+		return er.noRoute(name)
+	}
+	return er.result()
+}
+
+func (er *editRun) storedKey(agentID, routeID string, at storedPlace) (string, *EditResult) {
 	in := DeleteInput{AgentID: agentID, RouterID: routeID, Protocol: er.r.env.Protocol}
 	key := in.prefix() + routeID
 	file, name := splitID(routeID)
 	if in.foreign() != "" {
 		return key, er.noRoute(name)
 	}
-	if _, ok := er.env.Disabled.Get(key); ok {
-		return key, nil
+	sent := er.r.env.File
+	here := func(file string) bool { return true }
+	switch {
+	case sent == "":
+	case agentID == "":
+		er.quietly(func() { here = er.deletesFrom(sent, er.r.filesNamed(sent)) })
+	default:
+		here = func(file string) bool { return file == sent }
 	}
-	if file != "" {
-		return key, there(file, name)
+	if row, ok := er.env.Disabled.Get(key); ok {
+		if files := storedFiles(key, row); slices.ContainsFunc(files, here) || sent != "" && slices.ContainsFunc(files, at.shown) {
+			return key, nil
+		}
+		if file != "" {
+			return key, er.noRoute(name)
+		}
+	} else if file != "" {
+		if sent != "" {
+			return key, er.onInFile(name, file, at)
+		}
+		_, told := at.there(file, name)
+		return key, told
 	}
-	rows, _ := in.stored(in.named(er.env.Disabled), func(string) bool { return true })
+	rows, _ := in.stored(in.named(slices.DeleteFunc(copyMap(er.env.Disabled), func(it yamlrt.Item) bool { return it.Key == key })), here)
 	if len(rows) < 2 {
 		if len(rows) == 1 {
-			key = rows[0].Key
+			return rows[0].Key, nil
+		}
+		if sent != "" {
+			return key, er.onInFile(name, "", at)
 		}
 		return key, nil
 	}
@@ -166,7 +243,7 @@ func (er *editRun) storedKey(agentID, routeID string, there func(file, name stri
 	if len(types) > 1 {
 		return key, er.turnedDown(severalTypes(name, types, "protocol"))
 	}
-	return key, er.turnedDown(severalFiles(name, files, "route_id"))
+	return key, er.turnedDown(severalFiles(name, files, "configFile"))
 }
 
 func (s *saveRun) bareOrigin(name, file, proto string) (string, *EditResult) {
@@ -175,23 +252,25 @@ func (s *saveRun) bareOrigin(name, file, proto string) (string, *EditResult) {
 	var live func(types []string) []string
 	var here func(string) bool
 	var place func(string) string
+	var search []string
 	if s.agentID != "" {
 		all := s.agentAll()
 		s.read = all
-		names := all.names
-		if file != "" {
-			names, _ = all.filesNamed(file)
+		names, unread := all.filesNamed(file)
+		if unread {
+			return "", er.nameUnchecked(file, name)
 		}
 		live = func(types []string) []string { return all.holding(names, name, types) }
-		place = func(f string) string { return all.onlyName(orText(f, defaultAgentFile)) }
-		here = func(f string) bool { return file == "" || slices.Contains(names, place(f)) }
+		place, in.shown = all.place, all.shownAs(file)
+		here = func(f string) bool { return file == "" || f == file || place(f) == all.onlyName(file) }
 	} else {
 		paths := er.r.env.Paths
 		if file != "" {
-			er.quietly(func() { paths = er.r.filesNamed(file) })
+			er.quietly(func() { paths = er.r.filesThere(file) })
 		}
-		live = func(types []string) []string { return er.r.labels(er.holding(paths, name, types)) }
-		here = er.deletesFrom(file, paths)
+		search = paths
+		live = func(types []string) []string { return er.holding(paths, name, types) }
+		here, in.shown = er.deletesFrom(file, paths), er.shownAs(file)
 		place = func(f string) string {
 			if at := er.storedIn(f); len(at) > 0 {
 				return er.r.realpath(at[0])
@@ -210,21 +289,52 @@ func (s *saveRun) bareOrigin(name, file, proto string) (string, *EditResult) {
 			in.Protocol = types[0]
 		case len(types) > 1:
 			return "", er.turnedDown(severalTypes(name, types, "originalProtocol"))
+		case len(rows) > 0:
+			_, id := snapshotScope(rows[0].Key)
+			return id, nil
 		default:
-			return name, nil
+			return "", s.notThere(name, search)
 		}
 	}
 	files := live([]string{in.Protocol})
-	if res := er.deleteInSeveral(in, files, name, here, place); res != nil {
+	shown := files
+	if s.agentID == "" {
+		shown = er.r.labels(files)
+	}
+	if len(files) > 1 {
+		return "", er.turnedDown(severalFiles(name, shown, "originalConfigFile"))
+	}
+	if res := er.deleteInSeveral(in, shown, name, here, place, "originalConfigFile"); res != nil {
 		return "", res
 	}
-	if len(files) == 0 {
-		if rows, _ = in.stored(in.named(er.env.Disabled), here); len(rows) > 0 {
-			_, id := snapshotScope(rows[0].Key)
-			return id, nil
+	if len(files) == 1 {
+		s.from = files[0]
+		if row, ok := er.env.Disabled.Get(in.prefix() + name); ok && !slices.ContainsFunc(storedFiles(in.prefix()+name, row), here) {
+			s.notMine = true
+		}
+		return name, nil
+	}
+	if rows, _ = in.stored(in.named(er.env.Disabled), here); len(rows) > 0 {
+		_, id := snapshotScope(rows[0].Key)
+		return id, nil
+	}
+	return "", s.notThere(name, search)
+}
+
+func (s *saveRun) notThere(name string, paths []string) *EditResult {
+	for _, path := range paths {
+		s.er.file(path)
+	}
+	if s.agentID != "" && len(s.last.unseen) > 0 {
+		return s.er.nameUnchecked(s.last.unseen[0], name)
+	}
+	if s.agentID == "" {
+		s.er.hiddenIn()
+		for _, path := range s.er.r.env.Paths {
+			s.er.file(path)
 		}
 	}
-	return name, nil
+	return s.er.noRoute(name)
 }
 
 func (as *agentSet) filesNamed(name string) (files []string, unread bool) {
