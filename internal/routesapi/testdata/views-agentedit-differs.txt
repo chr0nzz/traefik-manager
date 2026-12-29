@@ -93,7 +93,7 @@ e248	fetch	twin-two-tcp--False	/delete/routes.yml::twin	refused: route_type_need
 e248	fetch	twin-two-tcp--True	/delete/routes.yml::twin	refused: route_type_needed
 e249	fetch	twin-folder-http-&protocol=http-False	/delete/old.yml::twin	a route of another file or server stays, v1 deletes it; the disabled route with exactly this ID is deleted
 e249	fetch	twin-folder-http--False	/delete/old.yml::twin	a route of another file or server stays, v1 deletes it; the disabled route with exactly this ID is deleted
-e249	session	twin-folder-http-off	/api/routes/old.yml::twin/toggle	refused: twin was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
+e249	session	twin-folder-http-off	/api/routes/old.yml::twin/toggle	a route of another file or server stays, v1 deletes it; manager.yml is not written when no row changes
 e249	session	twin-folder-http-on	/api/routes/old.yml::twin/toggle	refused: route_live
 e249	session	twin-old-http-off	/api/routes/old.yml::twin/toggle	refused: twin was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 e249	session	twin-old-http-on	/api/routes/old.yml::twin/toggle	refused: route_live
@@ -105,6 +105,7 @@ e25	fetch	udp-one-edit-off	/save	the edit of a disabled route is saved
 e250	fetch	twin-folder-tcp-&protocol=http-False	/delete/old.yml::twin	refused: Route "twin" not found
 e250	fetch	twin-old-tcp--False	/delete/old.yml::twin	refused: route_type_needed
 e250	fetch	twin-oldagent-tcp--False	/delete/old.yml::twin	refused: route_type_needed
+e250	session	twin-folder-tcp-off	/api/routes/old.yml::twin/toggle	works, v1 refuses with 409
 e250	session	twin-oldagent-tcp-on	/api/routes/old.yml::twin/toggle	refused: agent_one_file
 e26	fetch	udp-second-edit-off	/save	the edit of a disabled route is saved
 e27	fetch	last-router-dir-edit-off	/save	the edit of a disabled route is saved
@@ -361,6 +362,9 @@ normal	fetch	single-text-default	/save	edits the one file the agent has
 normal	fetch	single-text-new	/save	refused: agent_one_file
 normal	fetch	twin-folder-None-&protocol=http-False	/delete/old.yml::twin	refused: Route "twin" not found
 normal	fetch	twin-folder-None--False	/delete/old.yml::twin	refused: Route "twin" not found
+normal	fetch	twin-folder-edit	/save	refused: Route "twin" not found
+normal	fetch	twin-oldagent-None-&protocol=http-True	/delete/old.yml::twin	works, v1 refuses with 404
+normal	fetch	twin-oldagent-None--True	/delete/old.yml::twin	works, v1 refuses with 404
 normal	fetch	twin-oldagent-clone	/save	refused: agent_one_file
 normal	fetch	twin-oldagent-edit	/save	refused: agent_one_file
 normal	fetch-de	broken-into	/save	own text for the refusal
@@ -370,10 +374,18 @@ normal	session	at-in-template-dir-off	/api/routes/dynamic.yml::web/toggle	the te
 normal	session	at-in-template-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
 normal	session	at-in-template-one-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
 normal	session	at-in-template-second-off	/api/routes/b.yml::web/toggle	the text of the disabled route is kept
+normal	session	braces-dir-off	/api/routes/dynamic.yml::web/toggle	manager.yml is not written when no row changes
+normal	session	braces-off	/api/routes/dynamic.yml::web/toggle	manager.yml is not written when no row changes
+normal	session	braces-one-off	/api/routes/dynamic.yml::web/toggle	manager.yml is not written when no row changes
+normal	session	braces-second-off	/api/routes/b.yml::web/toggle	manager.yml is not written when no row changes
 normal	session	broken-dir-off	/api/routes/dynamic.yml::web/toggle	refused: raw_file_broken
+normal	session	broken-dir-on	/api/routes/dynamic.yml::web/toggle	refused: raw_file_broken
 normal	session	broken-off	/api/routes/dynamic.yml::web/toggle	refused: raw_file_broken
+normal	session	broken-on	/api/routes/dynamic.yml::web/toggle	refused: raw_file_broken
 normal	session	broken-one-off	/api/routes/dynamic.yml::web/toggle	refused: raw_file_broken
+normal	session	broken-one-on	/api/routes/dynamic.yml::web/toggle	refused: raw_file_broken
 normal	session	broken-second-off	/api/routes/b.yml::web/toggle	refused: raw_file_broken
+normal	session	broken-second-on	/api/routes/b.yml::web/toggle	refused: raw_file_broken
 normal	session	comment-template-dir-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
 normal	session	comment-template-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
 normal	session	comment-template-one-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
@@ -391,13 +403,25 @@ normal	session	comments-inside-off	/api/routes/dynamic.yml::web/toggle	layout of
 normal	session	comments-inside-one-off	/api/routes/dynamic.yml::web/toggle	layout of the file, same values; the text of the disabled route is kept
 normal	session	comments-inside-second-off	/api/routes/b.yml::web/toggle	layout of the file, same values; the text of the disabled route is kept
 normal	session	control-dir-off	/api/routes/dynamic.yml::web/toggle	refused: raw_file_broken
+normal	session	control-dir-on	/api/routes/dynamic.yml::web/toggle	refused: raw_file_broken
 normal	session	control-off	/api/routes/dynamic.yml::web/toggle	refused: raw_file_broken
+normal	session	control-on	/api/routes/dynamic.yml::web/toggle	refused: raw_file_broken
 normal	session	control-one-off	/api/routes/dynamic.yml::web/toggle	refused: raw_file_broken
+normal	session	control-one-on	/api/routes/dynamic.yml::web/toggle	refused: raw_file_broken
 normal	session	control-second-off	/api/routes/b.yml::web/toggle	refused: raw_file_broken
+normal	session	control-second-on	/api/routes/b.yml::web/toggle	refused: raw_file_broken
 normal	session	crlf-dir-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
 normal	session	crlf-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
 normal	session	crlf-one-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
 normal	session	crlf-second-off	/api/routes/b.yml::web/toggle	the text of the disabled route is kept
+normal	session	dup-dir-off	/api/routes/dynamic.yml::web/toggle	manager.yml is not written when no row changes
+normal	session	dup-off	/api/routes/dynamic.yml::web/toggle	manager.yml is not written when no row changes
+normal	session	dup-one-off	/api/routes/dynamic.yml::web/toggle	manager.yml is not written when no row changes
+normal	session	dup-second-off	/api/routes/b.yml::web/toggle	manager.yml is not written when no row changes
+normal	session	empty-dir-off	/api/routes/dynamic.yml::web/toggle	manager.yml is not written when no row changes
+normal	session	empty-off	/api/routes/dynamic.yml::web/toggle	manager.yml is not written when no row changes
+normal	session	empty-one-off	/api/routes/dynamic.yml::web/toggle	manager.yml is not written when no row changes
+normal	session	empty-second-off	/api/routes/b.yml::web/toggle	manager.yml is not written when no row changes
 normal	session	flow-dir-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
 normal	session	flow-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
 normal	session	flow-one-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
@@ -414,6 +438,10 @@ normal	session	last-router-dir-off	/api/routes/dynamic.yml::web/toggle	the text 
 normal	session	last-router-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
 normal	session	last-router-one-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
 normal	session	last-router-second-off	/api/routes/b.yml::web/toggle	the text of the disabled route is kept
+normal	session	list-dir-off	/api/routes/dynamic.yml::web/toggle	manager.yml is not written when no row changes
+normal	session	list-off	/api/routes/dynamic.yml::web/toggle	manager.yml is not written when no row changes
+normal	session	list-one-off	/api/routes/dynamic.yml::web/toggle	manager.yml is not written when no row changes
+normal	session	list-second-off	/api/routes/b.yml::web/toggle	manager.yml is not written when no row changes
 normal	session	literal-dir-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
 normal	session	literal-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
 normal	session	literal-one-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
@@ -422,6 +450,10 @@ normal	session	markers-dir-off	/api/routes/dynamic.yml::web/toggle	the text of t
 normal	session	markers-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
 normal	session	markers-one-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
 normal	session	markers-second-off	/api/routes/b.yml::web/toggle	the text of the disabled route is kept
+normal	session	no-router-dir-off	/api/routes/dynamic.yml::web/toggle	manager.yml is not written when no row changes
+normal	session	no-router-off	/api/routes/dynamic.yml::web/toggle	manager.yml is not written when no row changes
+normal	session	no-router-one-off	/api/routes/dynamic.yml::web/toggle	manager.yml is not written when no row changes
+normal	session	no-router-second-off	/api/routes/b.yml::web/toggle	manager.yml is not written when no row changes
 normal	session	null-blocks-dir-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
 normal	session	null-blocks-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
 normal	session	null-blocks-one-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
@@ -645,6 +677,10 @@ normal	session	rnd-96-off	/api/routes/dynamic.yml::web/toggle	the text of the di
 normal	session	rnd-97-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
 normal	session	rnd-98-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
 normal	session	rnd-99-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
+normal	session	scalar-dir-off	/api/routes/dynamic.yml::web/toggle	manager.yml is not written when no row changes
+normal	session	scalar-off	/api/routes/dynamic.yml::web/toggle	manager.yml is not written when no row changes
+normal	session	scalar-one-off	/api/routes/dynamic.yml::web/toggle	manager.yml is not written when no row changes
+normal	session	scalar-second-off	/api/routes/b.yml::web/toggle	manager.yml is not written when no row changes
 normal	session	shared-dir-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
 normal	session	shared-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept
 normal	session	shared-one-off	/api/routes/dynamic.yml::web/toggle	the text of the disabled route is kept

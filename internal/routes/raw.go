@@ -52,7 +52,7 @@ type RawEnv struct {
 }
 
 type foundTarget struct {
-	path  string
+	files []string
 	asked bool
 }
 
@@ -801,11 +801,7 @@ func routersHave(block *Dict, rname string) bool {
 func (r *rawRun) view(routeID string) *RawReply {
 	env := r.env
 	rname, cf := splitRouteID(routeID)
-	scan := env.Paths
-	if t := r.listed(cf); t != "" {
-		scan = []string{t}
-	}
-	for _, p := range scan {
+	for _, p := range r.oneFile(cf, rname) {
 		f := r.load(p)
 		if f.raises {
 			stop("load raises")

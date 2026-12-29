@@ -114,13 +114,6 @@ func (r *rawRun) pickType(scan []string, rname string, sent *Dict) {
 	r.env.Protocol = types[0]
 }
 
-func (r *rawRun) scan(target string) []string {
-	if target == "" {
-		return r.env.Paths
-	}
-	return []string{target}
-}
-
 func (r *rawRun) typesHere() []string {
 	if r.env.Protocol != "" {
 		return []string{r.env.Protocol}
@@ -133,47 +126,132 @@ func (s *saveRun) changesType(a *saveArgs) bool {
 	return sent != "" && sent != a.protocol
 }
 
+type picker func(paths []string, holding func([]string, string, []string) []string) []string
+
+func (s *saveRun) agentOrigin(a *saveArgs, file, name string, own bool, pick picker) (*Dict, *EditResult) {
+	er, all := s.er, s.agentAll()
+	if !s.changesType(a) {
+		s.read = all
+	}
+	if !own {
+		file = a.cfgFilename
+		if a.sentFile == "" {
+			switch live := pick(all.names, all.holding); {
+			case len(live) > 1:
+				return nil, er.turnedDown(severalFiles(name, live, "configFile"))
+			case len(live) == 1:
+				file = live[0]
+			}
+		}
+	}
+	if a.sentFile == "" {
+		a.cfgFilename = file
+	}
+	from := all.realName(file)
+	if slices.Contains(all.unseen, from) {
+		return nil, er.nameUnchecked(from, name)
+	}
+	if own && all.files[from] == nil && er.savedType(a.oldDKey) == "" {
+		return nil, er.noRoute(name)
+	}
+	return all.data(from), nil
+}
+
+func (s *saveRun) hostOrigin(a *saveArgs, file, name string, own bool, pick picker) (*Dict, *EditResult) {
+	er := s.er
+	var paths, targets []string
+	er.quietly(func() {
+		if a.sentFile != "" {
+			targets = er.r.filesNamed(a.sentFile)
+		}
+		switch {
+		case own:
+			paths = er.r.filesThere(file)
+			s.unlisted = len(paths) > 0 && er.r.resolve(file) == ""
+		case a.sentFile != "":
+			paths = targets
+		default:
+			paths = er.r.env.Paths
+		}
+	})
+	if a.sentFile != "" && len(targets) == 0 && (er.r.env.ActiveDir == "" || er.r.resolveQuietly(a.sentFile) == "") {
+		return nil, er.refused(409, er.msg(fileNoUse, p("file", a.sentFile)))
+	}
+	if own && len(paths) == 0 && er.savedType(a.oldDKey) == "" {
+		return nil, er.noRoute(name)
+	}
+	live := pick(paths, er.holding)
+	if len(live) > 1 && len(targets) == 1 && slices.Contains(live, targets[0]) {
+		live = targets
+	}
+	if len(live) > 1 {
+		return nil, er.turnedDown(severalFiles(name, er.r.labels(live), "configFile"))
+	}
+	if saved, ok := er.env.Disabled.Get(a.oldDKey); ok && len(live) == 0 && len(paths) > 1 {
+		files := storedFiles(a.oldDKey, saved)
+		if kept := er.storedIn(files[len(files)-1]); len(kept) == 1 && slices.Contains(paths, kept[0]) {
+			paths = kept
+		}
+	}
+	if len(live) == 1 {
+		s.originPath = live[0]
+	} else if len(paths) > 0 && (own || a.sentFile != "") {
+		s.originPath = paths[0]
+	}
+	switch {
+	case a.sentFile == "" && s.originPath != "":
+		a.targetPath = s.originPath
+		if own {
+			a.cfgFilename = file
+		} else if er.multi() {
+			a.cfgFilename = er.r.label(s.originPath)
+		}
+	case len(targets) > 1 && slices.Contains(targets, s.originPath):
+		a.targetPath = s.originPath
+	case len(targets) > 1:
+		return nil, er.turnedDown(severalFiles(name, er.r.labels(targets), "configFile"))
+	}
+	switch {
+	case s.originPath != "":
+		return er.file(s.originPath).data, nil
+	case own:
+		return NewDict(), nil
+	}
+	return er.file(a.targetPath).data, nil
+}
+
 func (s *saveRun) pickOrigin(a *saveArgs) *EditResult {
 	er := s.er
 	if !a.isEdit || a.originalID == "" {
 		return nil
 	}
 	file, name := splitID(a.originalID)
-	if !strings.Contains(a.originalID, "::") {
-		file = a.cfgFilename
+	own := strings.Contains(a.originalID, "::")
+	sent := RouteType(s.f.get("originalProtocol", ""))
+	pick := func(paths []string, holding func([]string, string, []string) []string) []string {
+		if sent != "" {
+			return holding(paths, name, []string{sent})
+		}
+		if all := holding(paths, name, []string{a.protocol}); len(all) > 0 {
+			return all
+		}
+		return holding(paths, name, protos)
 	}
-	cfg := NewDict()
+	var cfg *Dict
+	var res *EditResult
 	if s.agentID != "" {
-		all := s.agentAll()
-		if !s.changesType(a) {
-			s.read = all
-		}
-		from := all.realName(file)
-		if slices.Contains(all.unseen, from) {
-			return er.nameUnchecked(from, name)
-		}
-		if s.unlisted = all.files[from] == nil && len(all.names)+len(all.unseen) == 1; s.unlisted {
-			from = all.realName(a.cfgFilename)
-		}
-		cfg = all.data(from)
+		cfg, res = s.agentOrigin(a, file, name, own, pick)
 	} else {
-		path := a.targetPath
-		if strings.Contains(a.originalID, "::") {
-			path = s.resolveQuietly(file)
-			if s.unlisted = path == "" && len(er.r.env.Paths) == 1; s.unlisted {
-				path = a.targetPath
-			}
-		}
-		if path != "" {
-			cfg = er.file(path).data
-		}
+		cfg, res = s.hostOrigin(a, file, name, own, pick)
+	}
+	if res != nil {
+		return res
 	}
 	live, saved := typesOf(name, cfg), er.savedType(a.oldDKey)
 	if saved != "" && !slices.Contains(protos, saved) {
 		return nil
 	}
 	types := slices.DeleteFunc(slices.Clone(protos), func(t string) bool { return t != saved && !slices.Contains(live, t) })
-	sent := RouteType(s.f.get("originalProtocol", ""))
 	switch {
 	case sent != "" && !slices.Contains(types, sent):
 		return er.noRoute(name)

@@ -336,6 +336,19 @@ func (er *editRun) agentToggle(load AgentLoad, agentID, routeID string, enable b
 	_, rname := splitID(routeID)
 	storeKey := "agent_" + agentID + "::" + routeID
 	if enable {
+		key, told := er.storedKey(agentID, routeID, func(file, name string) *EditResult {
+			switch files, unread := er.mustLoad(load).filesNamed(file); {
+			case unread:
+				return er.nameUnchecked(file, name)
+			case len(files) == 0:
+				return er.noRoute(name)
+			}
+			return nil
+		})
+		if told != nil {
+			return told
+		}
+		storeKey = key
 		if res := er.switchedOn(storeKey, rname, func() []*Dict { return er.mustLoad(load).configs() }); res != nil {
 			return res
 		}
@@ -345,9 +358,12 @@ func (er *editRun) agentToggle(load AgentLoad, agentID, routeID string, enable b
 	after := copyMap(env.Disabled)
 	all := er.mustLoad(load)
 	cfPrefix, _ := splitID(routeID)
-	names := all.names
-	if all.files[cfPrefix] != nil {
-		names = []string{cfPrefix}
+	names, unread := all.filesNamed(cfPrefix)
+	if unread {
+		return er.nameUnchecked(cfPrefix, rname)
+	}
+	if len(names) == 0 && cfPrefix != "" {
+		return er.offAlready(agentID, storeKey, rname)
 	}
 	configs := make([]*Dict, len(names))
 	for i, name := range names {
@@ -356,6 +372,9 @@ func (er *editRun) agentToggle(load AgentLoad, agentID, routeID string, enable b
 	types, told := er.switchedOff(storeKey, rname, configs, nil)
 	if told != nil {
 		return told
+	}
+	if live := all.holding(names, rname, types); len(live) > 1 {
+		return er.turnedDown(severalFiles(rname, live, "route_id"))
 	}
 	for _, fname := range names {
 		f := all.files[fname]
@@ -389,7 +408,6 @@ func (er *editRun) agentToggle(load AgentLoad, agentID, routeID string, enable b
 			return res
 		}
 	}
-	res.DisabledAfter, res.SaveDisabled = after, true
 	return res
 }
 
@@ -457,9 +475,11 @@ func (er *editRun) agentDelete(load AgentLoad, agentID string, in DeleteInput) *
 	}
 	res := er.result()
 	snapshot := in.snapshot(env.Disabled, "agent_"+agentID+"::")
-	if snapshot == nil && in.ConfigFile != "" && all.singleKnown {
-		in.ConfigFile = all.realName(in.ConfigFile)
+	if snapshot == nil {
+		in.ConfigFile = all.onlyName(in.ConfigFile)
 	}
+	own, _ := splitID(in.RouterID)
+	other := in.ConfigFile != "" && own != "" && all.onlyName(own) != all.onlyName(in.ConfigFile)
 	if in.ConfigFile == "" {
 		in.ConfigFile = all.onlyName(in.chosenFile())
 	}
@@ -468,17 +488,30 @@ func (er *editRun) agentDelete(load AgentLoad, agentID string, in DeleteInput) *
 	}
 	var searched []*Dict
 	for _, fname := range all.names {
-		if in.ConfigFile == "" || fname == in.ConfigFile {
+		if !other && (in.ConfigFile == "" || fname == in.ConfigFile) {
 			searched = append(searched, all.files[fname].data)
 		}
 	}
 	if res := er.deleteUnclear(in, searched, plain, here); res != nil {
 		return res
 	}
+	names := all.names
+	if other {
+		names = nil
+	} else if in.ConfigFile != "" {
+		names = []string{in.ConfigFile}
+		if slices.Contains(all.unseen, in.ConfigFile) {
+			return er.nameUnchecked(in.ConfigFile, plain)
+		}
+	}
+	place := func(file string) string { return all.onlyName(orText(file, defaultAgentFile)) }
+	if res := er.deleteInSeveral(in, all.holding(names, plain, in.types()), plain, here, place); res != nil {
+		return res
+	}
 	sections := in.sections(snapshot)
 	deleted, changed := false, false
 	for _, fname := range all.names {
-		if in.ConfigFile != "" && fname != in.ConfigFile {
+		if other || in.ConfigFile != "" && fname != in.ConfigFile {
 			continue
 		}
 		f := all.files[fname]

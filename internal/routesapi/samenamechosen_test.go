@@ -26,7 +26,7 @@ func (p *samePlace) drop(id string, more ...string) *httptest.ResponseRecorder {
 
 func (p *samePlace) onlyFile(name, text string) {
 	if p.agent != nil {
-		p.agent.names, p.agent.files = []string{name}, map[string]string{name: text}
+		p.agent.names, p.agent.files, p.agent.single = []string{name}, map[string]string{name: text}, true
 		return
 	}
 	p.env["CONFIG_PATHS"] = filepath.Join(p.dir, name)
@@ -60,27 +60,20 @@ func TestASaveFromAFileThatIsGoneReplacesNothing(t *testing.T) {
 		for _, sent := range [][]string{{"originalProtocol", proto}, nil} {
 			onBoth(t, func(t *testing.T, p *samePlace) {
 				p.write("other.yml", sameNames(false, proto))
-				want, text := 409, "A route named web already exists"
-				if sent != nil {
-					want, text = 404, "not found"
-				}
 				for _, id := range []string{"gone.yml::web", "gone::web"} {
-					p.refusesAll(want, func() *httptest.ResponseRecorder {
+					p.refusesAll(404, func() *httptest.ResponseRecorder {
 						return p.save(id, proto, append([]string{"configFile", "other.yml"}, sent...)...)
-					}, text)
+					}, "not found")
 				}
 			})
 		}
 	}
 }
 
-func TestASaveFromAFileThatIsGoneStillWorksForAFreeName(t *testing.T) {
+func TestASaveFromAFileThatIsGoneIsRefusedForAFreeNameToo(t *testing.T) {
 	onBoth(t, func(t *testing.T, p *samePlace) {
 		p.write("other.yml", sameNames(false, "tcp"))
-		p.code(p.save("gone.yml::web", "http", "configFile", "other.yml"), 200)
-		if p.names("other.yml", "http", "routers")[0] != "web" || p.names("other.yml", "tcp", "routers")[0] != "web" {
-			t.Error(p.text("other.yml"))
-		}
+		p.refusesAll(404, func() *httptest.ResponseRecorder { return p.save("gone.yml::web", "http", "configFile", "other.yml") }, "not found")
 	})
 }
 
@@ -108,6 +101,7 @@ func TestAFileTheAgentCannotReadIsNotAnOldName(t *testing.T) {
 					t.Skip("only an agent lists such files")
 				}
 				p.onlyFile("other.yml", sameNames(false, proto))
+				p.agent.single = false
 				p.agent.unreadable = []any{map[string]any{"name": "locked.yml", "code": "file_unreadable", "error": "no", "params": map[string]any{"file": "locked.yml", "detail": "no"}}}
 				p.refusesAll(409, func() *httptest.ResponseRecorder {
 					return p.save("locked.yml::web", proto, append([]string{"configFile", "other.yml"}, sent...)...)
@@ -115,11 +109,7 @@ func TestAFileTheAgentCannotReadIsNotAnOldName(t *testing.T) {
 				p.refusesAll(409, func() *httptest.ResponseRecorder {
 					return p.save("other.yml::web", proto, append([]string{"configFile", "locked.yml"}, sent...)...)
 				}, "locked.yml")
-				want := 409
-				if sent != nil {
-					want = 404
-				}
-				p.refusesAll(want, func() *httptest.ResponseRecorder {
+				p.refusesAll(404, func() *httptest.ResponseRecorder {
 					return p.save("gone.yml::web", proto, append([]string{"configFile", "other.yml"}, sent...)...)
 				})
 			})

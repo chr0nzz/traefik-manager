@@ -128,7 +128,7 @@ func failWith(w http.ResponseWriter, status int, code string, params map[string]
 
 func (s *raw) view(c *call, paths []string, id, protocol string) *routes.RawReply {
 	first := routes.RawGet(s.env(c, paths, protocol), id)
-	if first.Outcome != routes.RawRefused || strings.Contains(id, "::") {
+	if first.Outcome != routes.RawRefused || first.Code == routes.FileNeeded || strings.Contains(id, "::") {
 		return first
 	}
 	for _, path := range paths {

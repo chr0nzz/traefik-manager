@@ -60,9 +60,12 @@ func TestAnEditOfARouteThatIsGoneCleansNothing(t *testing.T) {
 					onBoth(t, func(t *testing.T, p *samePlace) {
 						p.write("dynamic.yml", sameNames(true, types...))
 						was := p.sections("dynamic.yml")
-						if name == "web" {
-							before := p.state()
-							p.refused(p.save(id, types[0], "serviceName", name), 409, before, "already exists")
+						if id == "gone.yml::web" || name == "web" {
+							want, text := 409, "already exists"
+							if id == "gone.yml::web" {
+								want, text = 404, "not found"
+							}
+							p.refused(p.save(id, types[0], "serviceName", name), want, p.state(), text)
 							return
 						}
 						p.code(p.save(id, types[0], "serviceName", name), 200)

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/chr0nzz/traefik-manager/internal/agentcfg"
@@ -52,15 +53,19 @@ func holdsSections(content string) bool {
 }
 
 func (a *API) guardSave(ctx context.Context, c *gate.Call, st *proxied, named string) *gate.Reply {
+	sent, ok := st.savedBody()
+	if len(st.raw) == 0 || ok && (strings.TrimSpace(sent.Content) == "" || named == "" && !holdsSections(sent.Content)) {
+		return nil
+	}
+	types, no := a.oneRoute(ctx, c, st, named, true)
+	if no != nil {
+		return no
+	}
 	if named != "" {
 		return a.sameRoute(ctx, c, st, named)
 	}
-	if sent, ok := st.savedBody(); len(st.raw) == 0 || ok && !holdsSections(sent.Content) {
+	if len(types) < 2 {
 		return nil
-	}
-	types, no := a.typesOnAgent(ctx, c, st)
-	if no != nil || len(types) < 2 {
-		return no
 	}
 	resp, no := a.shownRoute(ctx, c, st, types[1])
 	if no == nil && resp.Status == http.StatusOK && !otherRoute(resp, types[1]) {
@@ -69,49 +74,90 @@ func (a *API) guardSave(ctx context.Context, c *gate.Call, st *proxied, named st
 	if no != nil {
 		return no
 	}
-	params := map[string]any{"name": st.routeName(), "types": strings.ToUpper(strings.Join(types, ", ")), "field": "protocol"}
-	r := answer(http.StatusConflict, map[string]any{"ok": false, "code": "route_type_needed", "params": params,
-		"error": agenterrors.Render("route_type_needed", params, c.T())})
+	return needs(c, "route_type_needed", map[string]any{"name": st.routeName(), "types": strings.ToUpper(strings.Join(types, ", ")), "field": "protocol"})
+}
+
+func needs(c *gate.Call, code string, params map[string]any) *gate.Reply {
+	r := answer(http.StatusConflict, map[string]any{"ok": false, "code": code, "params": params, "error": agenterrors.Render(code, params, c.T())})
 	return &r
 }
 
-func (a *API) typesOnAgent(ctx context.Context, c *gate.Call, st *proxied) ([]string, *gate.Reply) {
+func (a *API) oneRoute(ctx context.Context, c *gate.Call, st *proxied, named string, saves bool) ([]string, *gate.Reply) {
 	id, _ := st.target.RawRoute()
-	file, name, named := strings.Cut(id, "::")
-	if !named {
+	file, name, own := strings.Cut(id, "::")
+	if !own {
 		file, name = "", id
 	}
 	resp, no := a.askAgent(ctx, c, st, "/api/configs", "")
 	if no != nil {
 		return nil, no
 	}
-	budget := routes.NewBudget()
-	files, ok := agentcfg.Texts(resp.Body, budget)
-	if resp.Status != http.StatusOK || !ok {
+	unusable := func() ([]string, *gate.Reply) {
 		r := agentcfg.Unreachable(c, agentcfg.NotUsable)
 		return nil, &r
 	}
-	found := map[string]bool{}
-	for _, f := range files {
-		if file != "" && f[0] != file && len(files) > 1 {
+	budget := routes.NewBudget()
+	l, ok := agentcfg.Listed(resp.Body, budget)
+	if resp.Status != http.StatusOK || !ok {
+		return unusable()
+	}
+	one := l.Known && l.Single
+	if there := slices.ContainsFunc(l.Files, func(f [2]string) bool { return f[0] == file }); file != "" && !there && !one {
+		if slices.Contains(l.Unseen, file) {
+			return nil, needs(c, "raw_name_unchecked", map[string]any{"file": file, "name": name})
+		}
+		r := answer(http.StatusNotFound, map[string]any{"ok": false, "code": "route_not_found", "error": agenterrors.Render("route_not_found", nil, c.T())})
+		return nil, &r
+	}
+	found := map[string][]string{}
+	for _, f := range l.Files {
+		if file != "" && f[0] != file && !one {
 			continue
 		}
 		parsed, err := routes.ParseAgentText(ctx, budget, f[0], f[1])
 		if err != nil {
-			r := agentcfg.Unreachable(c, agentcfg.NotUsable)
-			return nil, &r
+			if saves && named == "" {
+				return unusable()
+			}
+			continue
 		}
 		for _, t := range routes.TypesNamed(parsed, name) {
-			found[t] = true
+			found[t] = append(found[t], f[0])
 		}
 	}
 	var types []string
 	for _, t := range []string{"http", "tcp", "udp"} {
-		if found[t] {
+		if len(found[t]) > 0 {
 			types = append(types, t)
 		}
 	}
+	meant := named
+	if meant == "" && len(types) > 0 && (len(types) == 1 || !saves) {
+		meant = types[0]
+	}
+	if files := found[meant]; len(files) > 1 {
+		return nil, needs(c, routes.FileNeeded, second(routes.SeveralFiles(name, files, "route_id")))
+	}
 	return types, nil
+}
+
+func second(_ string, params map[string]any) map[string]any { return params }
+
+func (a *API) guardRead(ctx context.Context, c *gate.Call, st *proxied, method string, resp *reach.Response) *gate.Reply {
+	id, raw := st.target.RawRoute()
+	if !raw || method != http.MethodGet || resp.Status != http.StatusOK || strings.Contains(id, "::") {
+		return nil
+	}
+	var shown struct{ Proto any }
+	json.Unmarshal(resp.Body, &shown)
+	kind, _ := shown.Proto.(string)
+	if kind = routes.RouteType(kind); kind == "" {
+		return nil
+	}
+	if _, no := a.oneRoute(ctx, c, st, kind, false); no != nil && no.Status == http.StatusConflict {
+		return no
+	}
+	return nil
 }
 
 func (a *API) askAgent(ctx context.Context, c *gate.Call, st *proxied, path, query string) (*reach.Response, *gate.Reply) {

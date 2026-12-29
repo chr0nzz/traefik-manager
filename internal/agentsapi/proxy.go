@@ -212,6 +212,9 @@ func (r proxyRoute) Serve(c *gate.Call) gate.Reply {
 		a.Limits.GiveBack(slot)
 		return answer(502, map[string]any{"ok": false, "error": tr(c, "the agent answered HTTP %(status)s", p("status", int64(resp.Status)))})
 	}
+	if r := a.guardRead(ctx, c, st, method, resp); r != nil {
+		return *r
+	}
 	if named != "" && method == http.MethodGet && otherRoute(resp, named) {
 		return typeUnsupported(c, st)
 	}

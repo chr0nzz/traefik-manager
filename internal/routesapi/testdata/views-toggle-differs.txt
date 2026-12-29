@@ -188,6 +188,8 @@ s0@single	session	ag-get-302-json-off-gone	/api/routes/gone/toggle	v1 answers 50
 s0@single	session	ag-get-302-json-off-lan	/api/routes/lan/toggle	v1 answers 500, Go says why
 s0@single	session	ag-get-302-json-off-nope	/api/routes/nope/toggle	v1 answers 500, Go says why
 s0@single	session	ag-get-302-json-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-302-json-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: agent_unreachable
+s0@single	session	ag-get-302-json-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: agent_unreachable
 s0@single	session	ag-get-302-names-%20a1%20	/api/manager/router-names?server=%20a1%20	v1 answers 500, Go says why
 s0@single	session	ag-get-302-names-a1	/api/manager/router-names?server=a1	v1 answers 500, Go says why
 s0@single	session	ag-get-302-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
@@ -199,6 +201,8 @@ s0@single	session	ag-get-302-off-gone	/api/routes/gone/toggle	v1 answers 500, Go
 s0@single	session	ag-get-302-off-lan	/api/routes/lan/toggle	v1 answers 500, Go says why
 s0@single	session	ag-get-302-off-nope	/api/routes/nope/toggle	v1 answers 500, Go says why
 s0@single	session	ag-get-302-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-302-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: agent_unreachable
+s0@single	session	ag-get-302-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: agent_unreachable
 s0@single	session	ag-get-500-names-%20a1%20	/api/manager/router-names?server=%20a1%20	v1 answers 500, Go says why
 s0@single	session	ag-get-500-names-a1	/api/manager/router-names?server=a1	v1 answers 500, Go says why
 s0@single	session	ag-get-500-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
@@ -210,6 +214,8 @@ s0@single	session	ag-get-500-off-gone	/api/routes/gone/toggle	v1 answers 500, Go
 s0@single	session	ag-get-500-off-lan	/api/routes/lan/toggle	v1 answers 500, Go says why
 s0@single	session	ag-get-500-off-nope	/api/routes/nope/toggle	v1 answers 500, Go says why
 s0@single	session	ag-get-500-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-500-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: agent_unreachable
+s0@single	session	ag-get-500-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: agent_unreachable
 s0@single	session	ag-get-badjson-names-%20a1%20	/api/manager/router-names?server=%20a1%20	v1 answers 500, Go says why
 s0@single	session	ag-get-badjson-names-a1	/api/manager/router-names?server=a1	v1 answers 500, Go says why
 s0@single	session	ag-get-badjson-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
@@ -221,6 +227,8 @@ s0@single	session	ag-get-badjson-off-gone	/api/routes/gone/toggle	v1 answers 500
 s0@single	session	ag-get-badjson-off-lan	/api/routes/lan/toggle	v1 answers 500, Go says why
 s0@single	session	ag-get-badjson-off-nope	/api/routes/nope/toggle	v1 answers 500, Go says why
 s0@single	session	ag-get-badjson-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-badjson-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: agent_unreachable
+s0@single	session	ag-get-badjson-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: agent_unreachable
 s0@single	session	ag-get-broken-yaml-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
 s0@single	session	ag-get-broken-yaml-off-api	/api/routes/api/toggle	refused: raw_file_broken
 s0@single	session	ag-get-broken-yaml-off-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: raw_file_broken
@@ -230,7 +238,13 @@ s0@single	session	ag-get-broken-yaml-off-gone	/api/routes/gone/toggle	refused: r
 s0@single	session	ag-get-broken-yaml-off-lan	/api/routes/lan/toggle	refused: raw_file_broken
 s0@single	session	ag-get-broken-yaml-off-nope	/api/routes/nope/toggle	refused: raw_file_broken
 s0@single	session	ag-get-broken-yaml-off-web	/api/routes/web/toggle	refused: raw_file_broken
+s0@single	session	ag-get-broken-yaml-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: raw_file_broken
+s0@single	session	ag-get-broken-yaml-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: raw_file_broken
 s0@single	session	ag-get-dup-names-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s0@single	session	ag-get-dup-names-off-b.yml::lan	/api/routes/b.yml::lan/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-get-dup-names-off-gone	/api/routes/gone/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-get-dup-names-off-lan	/api/routes/lan/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-get-dup-names-off-nope	/api/routes/nope/toggle	manager.yml is not written when no row changes
 s0@single	session	ag-get-list-names-%20a1%20	/api/manager/router-names?server=%20a1%20	refused: agent_unreachable
 s0@single	session	ag-get-list-names-a1	/api/manager/router-names?server=a1	refused: agent_unreachable
 s0@single	session	ag-get-list-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
@@ -242,8 +256,25 @@ s0@single	session	ag-get-list-off-gone	/api/routes/gone/toggle	refused: agent_un
 s0@single	session	ag-get-list-off-lan	/api/routes/lan/toggle	refused: agent_unreachable
 s0@single	session	ag-get-list-off-nope	/api/routes/nope/toggle	refused: agent_unreachable
 s0@single	session	ag-get-list-off-web	/api/routes/web/toggle	refused: agent_unreachable
+s0@single	session	ag-get-list-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: agent_unreachable
+s0@single	session	ag-get-list-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: agent_unreachable
 s0@single	session	ag-get-nofiles-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s0@single	session	ag-get-nofiles-off-api	/api/routes/api/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-get-nofiles-off-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: Route "lan" not found
+s0@single	session	ag-get-nofiles-off-db	/api/routes/db/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-get-nofiles-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: Route "api" not found
+s0@single	session	ag-get-nofiles-off-gone	/api/routes/gone/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-get-nofiles-off-lan	/api/routes/lan/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-get-nofiles-off-nope	/api/routes/nope/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-get-nofiles-off-web	/api/routes/web/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-get-nofiles-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: Route "lan" not found
+s0@single	session	ag-get-nofiles-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: Route "api" not found
 s0@single	session	ag-get-null-block-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s0@single	session	ag-get-null-block-off-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: Route "lan" not found
+s0@single	session	ag-get-null-block-off-gone	/api/routes/gone/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-get-null-block-off-lan	/api/routes/lan/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-get-null-block-off-nope	/api/routes/nope/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-get-null-block-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: Route "lan" not found
 s0@single	session	ag-get-refused-names-%20a1%20	/api/manager/router-names?server=%20a1%20	v1 answers 500, Go says why
 s0@single	session	ag-get-refused-names-a1	/api/manager/router-names?server=a1	v1 answers 500, Go says why
 s0@single	session	ag-get-refused-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
@@ -255,10 +286,24 @@ s0@single	session	ag-get-refused-off-gone	/api/routes/gone/toggle	v1 answers 500
 s0@single	session	ag-get-refused-off-lan	/api/routes/lan/toggle	v1 answers 500, Go says why
 s0@single	session	ag-get-refused-off-nope	/api/routes/nope/toggle	v1 answers 500, Go says why
 s0@single	session	ag-get-refused-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s0@single	session	ag-get-refused-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: agent_unreachable
+s0@single	session	ag-get-refused-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: agent_unreachable
 s0@single	session	ag-get-unicode-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s0@single	session	ag-get-unicode-off-b.yml::lan	/api/routes/b.yml::lan/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-get-unicode-off-gone	/api/routes/gone/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-get-unicode-off-lan	/api/routes/lan/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-get-unicode-off-nope	/api/routes/nope/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-ok-off-gone	/api/routes/gone/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-ok-off-nope	/api/routes/nope/toggle	manager.yml is not written when no row changes
 s0@single	session	ag-post-302-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s0@single	session	ag-post-302-off-gone	/api/routes/gone/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-post-302-off-nope	/api/routes/nope/toggle	manager.yml is not written when no row changes
 s0@single	session	ag-post-403-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s0@single	session	ag-post-403-off-gone	/api/routes/gone/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-post-403-off-nope	/api/routes/nope/toggle	manager.yml is not written when no row changes
 s0@single	session	ag-post-500-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s0@single	session	ag-post-500-off-gone	/api/routes/gone/toggle	manager.yml is not written when no row changes
+s0@single	session	ag-post-500-off-nope	/api/routes/nope/toggle	manager.yml is not written when no row changes
 s0@single	session	agx-badurl-names	/api/manager/router-names?server=a1	v1 answers 500, Go says why
 s0@single	session	agx-badurl-off	/api/routes/web/toggle	v1 answers 500, Go says why
 s0@single	session	agx-broken-names	/api/manager/router-names?server=a1	agents.yml cannot be read: 409 with the reason, v1 says the agent is not found
@@ -305,7 +350,11 @@ s0@single	session	shape-templates-off-tpl2	/api/routes/tpl2/toggle	the text of t
 s0@single	session	shape-udp-off-bad	/api/routes/bad/toggle	v1 answers 500, Go says why
 s135@single	session	shape-c-next-section-on-r	/api/routes/r/toggle	layout of the file, same values
 s136@multi	session	shape-c-next-section-multi-on-r	/api/routes/r/toggle	layout of the file, same values
+s153@multi	fetch	sh-same-name-multi-deloff-app	/delete/app	refused: route_file_needed
+s153@multi	fetch-nocsrf	mp-sh-same-name-multi-deloff-app	/delete/app	refused: route_file_needed
 s153@multi	session	sh-same-name-multi-on-app	/api/routes/app/toggle	refused: route_live
+s154@dir	fetch	sh-same-name-dir-deloff-app	/delete/app	refused: route_file_needed
+s154@dir	fetch-nocsrf	mp-sh-same-name-dir-deloff-app	/delete/app	refused: route_file_needed
 s154@dir	session	sh-same-name-dir-on-app	/api/routes/app/toggle	refused: route_live
 s155@dir	session	sh-comments-elsewhere-dir-on-web	/api/routes/web/toggle	layout of the file, same values
 s186@single	fetch	own-app1-service-transport-other-tp-del-app1	/delete/app1	an entry that was not edited stays as it is
@@ -375,6 +424,10 @@ s194@single	session	snap-plain-off-single	/api/routes/web/toggle	refused: web wa
 s194@single	session	snap-plain-on-single	/api/routes/web/toggle	refused: route_live
 s195@multi	session	snap-plain-off-multi	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s195@multi	session	snap-plain-on-multi	/api/routes/web/toggle	refused: route_live
+s196@dir	fetch	snap-plain-del-dir	/delete/web	refused: route_file_needed
+s196@dir	fetch	snap-plain-delfull-dir	/delete/web	refused: route_file_needed
+s196@dir	fetch-nocsrf	mp-snap-plain-del-dir	/delete/web	refused: route_file_needed
+s196@dir	fetch-nocsrf	mp-snap-plain-delfull-dir	/delete/web	refused: route_file_needed
 s196@dir	session	fs-readonly-dir-on	/api/routes/web/toggle	v1 answers 500, Go says why
 s196@dir	session	snap-plain-off-dir	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s196@dir	session	snap-plain-on-dir	/api/routes/web/toggle	refused: route_live
@@ -382,6 +435,10 @@ s197@single	session	snap-nocf-off-single	/api/routes/web/toggle	refused: web was
 s197@single	session	snap-nocf-on-single	/api/routes/web/toggle	refused: route_live
 s198@multi	session	snap-nocf-off-multi	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s198@multi	session	snap-nocf-on-multi	/api/routes/web/toggle	refused: route_live
+s199@dir	fetch	snap-nocf-del-dir	/delete/web	refused: route_file_needed
+s199@dir	fetch	snap-nocf-delfull-dir	/delete/web	refused: route_file_needed
+s199@dir	fetch-nocsrf	mp-snap-nocf-del-dir	/delete/web	refused: route_file_needed
+s199@dir	fetch-nocsrf	mp-snap-nocf-delfull-dir	/delete/web	refused: route_file_needed
 s199@dir	session	snap-nocf-off-dir	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
 s199@dir	session	snap-nocf-on-dir	/api/routes/web/toggle	refused: route_live
 s203@single	session	snap-svc-elsewhere-on-single	/api/routes/web3/toggle	layout of the file, same values
@@ -408,15 +465,16 @@ s252@multi	session	snap-dated-on-multi	/api/routes/web17/toggle	layout of the fi
 s253@dir	session	snap-dated-on-dir	/api/routes/web17/toggle	layout of the file, same values
 s254@single	fetch	snap-agent-snap-delfull-single	/delete/agent_a1::web	a route of another file or server stays, v1 deletes it; the disabled route with exactly this ID is deleted
 s254@single	fetch-nocsrf	mp-snap-agent-snap-delfull-single	/delete/agent_a1::web	a route of another file or server stays, v1 deletes it; the disabled route with exactly this ID is deleted
-s254@single	session	snap-agent-snap-off-single	/api/routes/agent_a1::web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
-s254@single	session	snap-agent-snap-on-single	/api/routes/agent_a1::web/toggle	refused: route_live
+s254@single	session	snap-agent-snap-off-single	/api/routes/agent_a1::web/toggle	refused: Route "web" not found
+s254@single	session	snap-agent-snap-on-single	/api/routes/agent_a1::web/toggle	refused: Route "web" not found
 s255@multi	fetch	snap-agent-snap-delfull-multi	/delete/agent_a1::web	a route of another file or server stays, v1 deletes it; the disabled route with exactly this ID is deleted
 s255@multi	fetch-nocsrf	mp-snap-agent-snap-delfull-multi	/delete/agent_a1::web	a route of another file or server stays, v1 deletes it; the disabled route with exactly this ID is deleted
-s255@multi	session	snap-agent-snap-off-multi	/api/routes/agent_a1::web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
-s255@multi	session	snap-agent-snap-on-multi	/api/routes/agent_a1::web/toggle	refused: route_live
+s255@multi	session	snap-agent-snap-off-multi	/api/routes/agent_a1::web/toggle	refused: Route "web" not found
+s255@multi	session	snap-agent-snap-on-multi	/api/routes/agent_a1::web/toggle	refused: Route "web" not found
 s256@dir	fetch	snap-agent-snap-delfull-dir	/delete/agent_a1::web	a route of another file or server stays, v1 deletes it; the disabled route with exactly this ID is deleted
 s256@dir	fetch-nocsrf	mp-snap-agent-snap-delfull-dir	/delete/agent_a1::web	a route of another file or server stays, v1 deletes it; the disabled route with exactly this ID is deleted
-s256@dir	session	snap-agent-snap-on-dir	/api/routes/agent_a1::web/toggle	refused: route_live
+s256@dir	session	snap-agent-snap-off-dir	/api/routes/agent_a1::web/toggle	refused: Route "web" not found
+s256@dir	session	snap-agent-snap-on-dir	/api/routes/agent_a1::web/toggle	refused: Route "web" not found
 s265@single	fetch	ag-get-302-json-snap-del-api	/delete/api	v1 answers 500, Go says why
 s265@single	fetch	ag-get-302-json-snap-del-b.yml::lan	/delete/b.yml::lan	v1 answers 500, Go says why
 s265@single	fetch	ag-get-302-json-snap-del-db	/delete/db	v1 answers 500, Go says why
@@ -542,6 +600,8 @@ s265@single	session	ag-get-302-json-snap-off-gone	/api/routes/gone/toggle	v1 ans
 s265@single	session	ag-get-302-json-snap-off-lan	/api/routes/lan/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-302-json-snap-off-nope	/api/routes/nope/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-302-json-snap-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-json-snap-on-api	/api/routes/api/toggle	refused: agent_unreachable
+s265@single	session	ag-get-302-json-snap-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: agent_unreachable
 s265@single	session	ag-get-302-json-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-302-json-snap-on-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-302-json-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
@@ -556,6 +616,8 @@ s265@single	session	ag-get-302-snap-off-gone	/api/routes/gone/toggle	v1 answers 
 s265@single	session	ag-get-302-snap-off-lan	/api/routes/lan/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-302-snap-off-nope	/api/routes/nope/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-302-snap-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-302-snap-on-api	/api/routes/api/toggle	refused: agent_unreachable
+s265@single	session	ag-get-302-snap-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: agent_unreachable
 s265@single	session	ag-get-302-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-302-snap-on-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-302-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
@@ -570,6 +632,8 @@ s265@single	session	ag-get-500-snap-off-gone	/api/routes/gone/toggle	v1 answers 
 s265@single	session	ag-get-500-snap-off-lan	/api/routes/lan/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-500-snap-off-nope	/api/routes/nope/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-500-snap-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-500-snap-on-api	/api/routes/api/toggle	refused: agent_unreachable
+s265@single	session	ag-get-500-snap-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: agent_unreachable
 s265@single	session	ag-get-500-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-500-snap-on-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-500-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
@@ -584,6 +648,8 @@ s265@single	session	ag-get-badjson-snap-off-gone	/api/routes/gone/toggle	v1 answ
 s265@single	session	ag-get-badjson-snap-off-lan	/api/routes/lan/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-badjson-snap-off-nope	/api/routes/nope/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-badjson-snap-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-badjson-snap-on-api	/api/routes/api/toggle	refused: agent_unreachable
+s265@single	session	ag-get-badjson-snap-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: agent_unreachable
 s265@single	session	ag-get-badjson-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-badjson-snap-on-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-badjson-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
@@ -596,12 +662,19 @@ s265@single	session	ag-get-broken-yaml-snap-off-gone	/api/routes/gone/toggle	ref
 s265@single	session	ag-get-broken-yaml-snap-off-lan	/api/routes/lan/toggle	refused: raw_file_broken
 s265@single	session	ag-get-broken-yaml-snap-off-nope	/api/routes/nope/toggle	refused: raw_file_broken
 s265@single	session	ag-get-broken-yaml-snap-off-web	/api/routes/web/toggle	refused: raw_file_broken
+s265@single	session	ag-get-broken-yaml-snap-on-api	/api/routes/api/toggle	refused: raw_file_broken
+s265@single	session	ag-get-broken-yaml-snap-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: raw_file_broken
 s265@single	session	ag-get-broken-yaml-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	own text for the refusal
 s265@single	session	ag-get-broken-yaml-snap-on-gone	/api/routes/gone/toggle	refused: raw_file_broken
 s265@single	session	ag-get-broken-yaml-snap-on-web	/api/routes/web/toggle	own text for the refusal
 s265@single	session	ag-get-dup-names-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-get-dup-names-snap-off-b.yml::lan	/api/routes/b.yml::lan/toggle	manager.yml is not written when no row changes
 s265@single	session	ag-get-dup-names-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: api was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
+s265@single	session	ag-get-dup-names-snap-off-gone	/api/routes/gone/toggle	manager.yml is not written when no row changes
+s265@single	session	ag-get-dup-names-snap-off-lan	/api/routes/lan/toggle	manager.yml is not written when no row changes
+s265@single	session	ag-get-dup-names-snap-off-nope	/api/routes/nope/toggle	manager.yml is not written when no row changes
 s265@single	session	ag-get-dup-names-snap-off-web	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
+s265@single	session	ag-get-dup-names-snap-on-api	/api/routes/api/toggle	refused: route_live
 s265@single	session	ag-get-dup-names-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: route_live
 s265@single	session	ag-get-dup-names-snap-on-gone	/api/routes/gone/toggle	refused: agent_one_file
 s265@single	session	ag-get-dup-names-snap-on-web	/api/routes/web/toggle	refused: route_live
@@ -616,13 +689,31 @@ s265@single	session	ag-get-list-snap-off-gone	/api/routes/gone/toggle	refused: a
 s265@single	session	ag-get-list-snap-off-lan	/api/routes/lan/toggle	refused: agent_unreachable
 s265@single	session	ag-get-list-snap-off-nope	/api/routes/nope/toggle	refused: agent_unreachable
 s265@single	session	ag-get-list-snap-off-web	/api/routes/web/toggle	refused: agent_unreachable
+s265@single	session	ag-get-list-snap-on-api	/api/routes/api/toggle	refused: agent_unreachable
+s265@single	session	ag-get-list-snap-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: agent_unreachable
 s265@single	session	ag-get-list-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-list-snap-on-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-list-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-nofiles-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-get-nofiles-snap-off-api	/api/routes/api/toggle	manager.yml is not written when no row changes
+s265@single	session	ag-get-nofiles-snap-off-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: Route "lan" not found
+s265@single	session	ag-get-nofiles-snap-off-db	/api/routes/db/toggle	manager.yml is not written when no row changes
+s265@single	session	ag-get-nofiles-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	manager.yml is not written when no row changes
+s265@single	session	ag-get-nofiles-snap-off-gone	/api/routes/gone/toggle	manager.yml is not written when no row changes
+s265@single	session	ag-get-nofiles-snap-off-lan	/api/routes/lan/toggle	manager.yml is not written when no row changes
+s265@single	session	ag-get-nofiles-snap-off-nope	/api/routes/nope/toggle	manager.yml is not written when no row changes
+s265@single	session	ag-get-nofiles-snap-off-web	/api/routes/web/toggle	manager.yml is not written when no row changes
+s265@single	session	ag-get-nofiles-snap-on-api	/api/routes/api/toggle	the disabled route is found by its name
+s265@single	session	ag-get-nofiles-snap-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: Route "lan" not found
 s265@single	session	ag-get-null-block-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-get-null-block-snap-off-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: Route "lan" not found
 s265@single	session	ag-get-null-block-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: api was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
+s265@single	session	ag-get-null-block-snap-off-gone	/api/routes/gone/toggle	manager.yml is not written when no row changes
+s265@single	session	ag-get-null-block-snap-off-lan	/api/routes/lan/toggle	manager.yml is not written when no row changes
+s265@single	session	ag-get-null-block-snap-off-nope	/api/routes/nope/toggle	manager.yml is not written when no row changes
 s265@single	session	ag-get-null-block-snap-off-web	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
+s265@single	session	ag-get-null-block-snap-on-api	/api/routes/api/toggle	refused: route_live
+s265@single	session	ag-get-null-block-snap-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: Route "lan" not found
 s265@single	session	ag-get-null-block-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: route_live
 s265@single	session	ag-get-null-block-snap-on-web	/api/routes/web/toggle	refused: route_live
 s265@single	session	ag-get-refused-snap-names-%20a1%20	/api/manager/router-names?server=%20a1%20	v1 answers 500, Go says why
@@ -636,32 +727,51 @@ s265@single	session	ag-get-refused-snap-off-gone	/api/routes/gone/toggle	v1 answ
 s265@single	session	ag-get-refused-snap-off-lan	/api/routes/lan/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-refused-snap-off-nope	/api/routes/nope/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-refused-snap-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s265@single	session	ag-get-refused-snap-on-api	/api/routes/api/toggle	refused: agent_unreachable
+s265@single	session	ag-get-refused-snap-on-b.yml::lan	/api/routes/b.yml::lan/toggle	refused: agent_unreachable
 s265@single	session	ag-get-refused-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-refused-snap-on-gone	/api/routes/gone/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-refused-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
 s265@single	session	ag-get-unicode-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
+s265@single	session	ag-get-unicode-snap-off-b.yml::lan	/api/routes/b.yml::lan/toggle	manager.yml is not written when no row changes
 s265@single	session	ag-get-unicode-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: api was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
+s265@single	session	ag-get-unicode-snap-off-gone	/api/routes/gone/toggle	manager.yml is not written when no row changes
+s265@single	session	ag-get-unicode-snap-off-lan	/api/routes/lan/toggle	manager.yml is not written when no row changes
+s265@single	session	ag-get-unicode-snap-off-nope	/api/routes/nope/toggle	manager.yml is not written when no row changes
 s265@single	session	ag-get-unicode-snap-off-web	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
+s265@single	session	ag-get-unicode-snap-on-api	/api/routes/api/toggle	refused: route_live
 s265@single	session	ag-get-unicode-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: route_live
 s265@single	session	ag-get-unicode-snap-on-gone	/api/routes/gone/toggle	refused: agent_one_file
 s265@single	session	ag-get-unicode-snap-on-web	/api/routes/web/toggle	refused: route_live
 s265@single	session	ag-ok-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: api was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
+s265@single	session	ag-ok-snap-off-gone	/api/routes/gone/toggle	manager.yml is not written when no row changes
+s265@single	session	ag-ok-snap-off-nope	/api/routes/nope/toggle	manager.yml is not written when no row changes
 s265@single	session	ag-ok-snap-off-web	/api/routes/web/toggle	refused: web was not switched off: a disabled HTTP route with the same id is saved, and this HTTP route would replace it. Delete or rename the disabled one first
+s265@single	session	ag-ok-snap-on-api	/api/routes/api/toggle	refused: route_live
 s265@single	session	ag-ok-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	refused: route_live
 s265@single	session	ag-ok-snap-on-web	/api/routes/web/toggle	refused: route_live
 s265@single	session	ag-post-302-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
 s265@single	session	ag-post-302-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-post-302-snap-off-gone	/api/routes/gone/toggle	manager.yml is not written when no row changes
+s265@single	session	ag-post-302-snap-off-nope	/api/routes/nope/toggle	manager.yml is not written when no row changes
 s265@single	session	ag-post-302-snap-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s265@single	session	ag-post-302-snap-on-api	/api/routes/api/toggle	refused: route_live
 s265@single	session	ag-post-302-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
 s265@single	session	ag-post-302-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
 s265@single	session	ag-post-403-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
 s265@single	session	ag-post-403-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-post-403-snap-off-gone	/api/routes/gone/toggle	manager.yml is not written when no row changes
+s265@single	session	ag-post-403-snap-off-nope	/api/routes/nope/toggle	manager.yml is not written when no row changes
 s265@single	session	ag-post-403-snap-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s265@single	session	ag-post-403-snap-on-api	/api/routes/api/toggle	refused: route_live
 s265@single	session	ag-post-403-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
 s265@single	session	ag-post-403-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
 s265@single	session	ag-post-500-snap-names-a2	/api/manager/router-names?server=a2	v1 answers 500, Go says why
 s265@single	session	ag-post-500-snap-off-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
+s265@single	session	ag-post-500-snap-off-gone	/api/routes/gone/toggle	manager.yml is not written when no row changes
+s265@single	session	ag-post-500-snap-off-nope	/api/routes/nope/toggle	manager.yml is not written when no row changes
 s265@single	session	ag-post-500-snap-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s265@single	session	ag-post-500-snap-on-api	/api/routes/api/toggle	refused: route_live
 s265@single	session	ag-post-500-snap-on-dynamic.yml::api	/api/routes/dynamic.yml::api/toggle	v1 answers 500, Go says why
 s265@single	session	ag-post-500-snap-on-web	/api/routes/web/toggle	v1 answers 500, Go says why
 s267@single	fetch	twin-udp-both-single-	/delete/twin	refused: route_type_needed
@@ -766,6 +876,7 @@ s3@multi	fetch	delbody-cf-trav-m	/delete/web	refused: Route "web" not found
 s3@multi	fetch	delbody-latin-m	/delete/web	refused: Route "web" not found
 s3@multi	fetch	delbody-semicolon-m	/delete/web	refused: Route "web" not found
 s3@multi	fetch	mpodd-empty-body-m	/delete/web	refused: bad_request
+s3@multi	fetch	sh-same-name-multi-del-app	/delete/app	refused: route_file_needed
 s3@multi	fetch	shape-bom-multi-del-a	/delete/a	layout of the file, same values
 s3@multi	fetch	shape-keys-multi-del-123	/delete/123	works, v1 refuses with 404
 s3@multi	fetch	shape-keys-multi-deloff-123	/delete/123	works, v1 refuses with 404
@@ -782,6 +893,7 @@ s3@multi	fetch-nocsrf	mp-delbody-badpct-m	/delete/web	refused: Route "web" not f
 s3@multi	fetch-nocsrf	mp-delbody-cf-nope-m	/delete/web	refused: Route "web" not found
 s3@multi	fetch-nocsrf	mp-delbody-cf-trav-m	/delete/web	refused: Route "web" not found
 s3@multi	fetch-nocsrf	mp-delbody-semicolon-m	/delete/web	refused: Route "web" not found
+s3@multi	fetch-nocsrf	mp-sh-same-name-multi-del-app	/delete/app	refused: route_file_needed
 s3@multi	fetch-nocsrf	mp-shape-bom-multi-del-a	/delete/a	layout of the file, same values
 s3@multi	fetch-nocsrf	mp-shape-keys-multi-del-123	/delete/123	works, v1 refuses with 404
 s3@multi	fetch-nocsrf	mp-shape-keys-multi-deloff-123	/delete/123	works, v1 refuses with 404
@@ -802,6 +914,9 @@ s3@multi	fetch-nocsrf	mpodd-latin1-value-m	/delete/web	refused: Route "web" not 
 s3@multi	fetch-nocsrf	mpodd-nul-in-value-m	/delete/web	refused: Route "web" not found
 s3@multi	fetch-nocsrf	mpodd-parts-1001-m	/delete/web	403 instead of 413
 s3@multi	fetch-nocsrf	mpodd-utf8-value-m	/delete/web	refused: Route "web" not found
+s3@multi	session	path-m	/api/routes/..%2Fmanager.yml::web/toggle	refused: Route "web" not found
+s3@multi	session	path-m	/api/routes/nope::web/toggle	refused: Route "web" not found
+s3@multi	session	sh-same-name-multi-off-app	/api/routes/app/toggle	refused: route_file_needed
 s3@multi	session	sh-svc-other-tmpl-multi-off-web	/api/routes/web/toggle	the text of the disabled route is kept
 s3@multi	session	shape-alias-router-multi-off-a	/api/routes/a/toggle	the text of the disabled route is kept
 s3@multi	session	shape-alias-router-multi-off-b	/api/routes/b/toggle	the text of the disabled route is kept
@@ -823,6 +938,7 @@ s7@dir	fetch	sh-comments-elsewhere-dir-del-db	/delete/db	layout of the file, sam
 s7@dir	fetch	sh-dup-dir-del-web	/delete/web	v1 answers 500, Go says why
 s7@dir	fetch	sh-odd-values-dir-del-lsvc	/delete/lsvc	refused: raw_section_form
 s7@dir	fetch	sh-odd-values-dir-del-str	/delete/str	v1 answers 500, Go says why
+s7@dir	fetch	sh-same-name-dir-del-app	/delete/app	refused: route_file_needed
 s7@dir	fetch	sh-services-list-dir-del-web	/delete/web	v1 answers 500, Go says why
 s7@dir	fetch-nocsrf	mp-fs-readonly-dir-del	/delete/web	v1 answers 500, Go saves
 s7@dir	fetch-nocsrf	mp-sh-broken-dir-del-web	/delete/web	v1 answers 500, Go says why
@@ -830,6 +946,7 @@ s7@dir	fetch-nocsrf	mp-sh-comments-elsewhere-dir-del-db	/delete/db	layout of the
 s7@dir	fetch-nocsrf	mp-sh-dup-dir-del-web	/delete/web	v1 answers 500, Go says why
 s7@dir	fetch-nocsrf	mp-sh-odd-values-dir-del-lsvc	/delete/lsvc	refused: raw_section_form
 s7@dir	fetch-nocsrf	mp-sh-odd-values-dir-del-str	/delete/str	v1 answers 500, Go says why
+s7@dir	fetch-nocsrf	mp-sh-same-name-dir-del-app	/delete/app	refused: route_file_needed
 s7@dir	fetch-nocsrf	mp-sh-services-list-dir-del-web	/delete/web	v1 answers 500, Go says why
 s7@dir	session	fs-readonly-dir-off	/api/routes/web/toggle	v1 answers 500, Go saves
 s7@dir	session	sh-broken-dir-off-web	/api/routes/web/toggle	own text for the refusal
@@ -839,6 +956,7 @@ s7@dir	session	sh-dup-dir-off-web	/api/routes/web/toggle	own text for the refusa
 s7@dir	session	sh-odd-values-dir-off-nul	/api/routes/nul/toggle	v1 answers 500, Go says why
 s7@dir	session	sh-odd-values-dir-off-str	/api/routes/str/toggle	v1 answers 500, Go says why
 s7@dir	session	sh-proto-odd-dir-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
+s7@dir	session	sh-same-name-dir-off-app	/api/routes/app/toggle	refused: route_file_needed
 s7@dir	session	sh-services-list-dir-off-web	/api/routes/web/toggle	v1 answers 500, Go says why
 s7@dir	session	sh-svc-forms-dir-off-a	/api/routes/a/toggle	v1 answers 500, Go says why
 s7@dir	session	sh-svc-forms-dir-off-c	/api/routes/c/toggle	v1 answers 500, Go says why

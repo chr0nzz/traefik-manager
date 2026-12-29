@@ -75,6 +75,20 @@ func Toggle(env *EditEnv, routeID string, enable bool) (*EditResult, error) {
 	return env.attempt(func(er *editRun) *EditResult {
 		if enable {
 			_, name := splitID(routeID)
+			key, told := er.storedKey("", routeID, func(file, name string) *EditResult {
+				files := er.r.filesThere(file)
+				for _, path := range files {
+					er.file(path)
+				}
+				if len(files) == 0 {
+					return er.noRoute(name)
+				}
+				return nil
+			})
+			if told != nil {
+				return told
+			}
+			routeID = key
 			if res := er.switchedOn(routeID, name, func() []*Dict { return er.readable(er.r.env.Paths) }); res != nil {
 				return res
 			}
@@ -99,8 +113,8 @@ func (er *editRun) disable(routeID string) *EditResult {
 	cfPrefix, rname := splitID(routeID)
 	search := er.r.env.Paths
 	if cfPrefix != "" {
-		if p := er.r.resolve(cfPrefix); p != "" {
-			search = []string{p}
+		if search = er.r.filesThere(cfPrefix); len(search) == 0 {
+			return er.offAlready("", routeID, rname)
 		}
 	}
 	var (
@@ -111,6 +125,9 @@ func (er *editRun) disable(routeID string) *EditResult {
 	types, res := er.switchedOff(routeID, rname, er.readable(search), search)
 	if res != nil {
 		return res
+	}
+	if live := er.holding(search, rname, types); len(live) > 1 {
+		return er.turnedDown(severalFiles(rname, er.r.labels(live), "route_id"))
 	}
 	for _, p := range search {
 		f := er.file(p)
@@ -197,11 +214,11 @@ func (er *editRun) disable(routeID string) *EditResult {
 	routerSnap := snapshotValue(rd, target.tmpl)
 	cf := ""
 	if er.multi() {
-		cf = pyBasename(target.path)
+		cf = er.r.label(target.path)
 	}
 	svcCF := cf
 	if svcPath != "" && er.multi() {
-		svcCF = pyBasename(svcPath)
+		svcCF = er.r.label(svcPath)
 	}
 	snap := yamlrt.Map{{Key: "protocol", Value: proto}, {Key: "router", Value: routerSnap}, {Key: "service", Value: svcSnap},
 		{Key: "configFile", Value: cf}, {Key: "serviceConfigFile", Value: svcCF}}

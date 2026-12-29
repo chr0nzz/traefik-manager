@@ -132,6 +132,7 @@ type saveRun struct {
 	origin     string
 	changing   bool
 	unlisted   bool
+	originPath string
 	gone       bool
 	service    string
 	ownKey     string
@@ -225,6 +226,13 @@ func (s *saveRun) resolvePy(name string) string {
 	return s.er.r.resolve(name)
 }
 
+func (s *saveRun) fromPath(name string) string {
+	if s.originPath != "" {
+		return s.originPath
+	}
+	return s.resolvePy(name)
+}
+
 func (s *saveRun) resolveQuietly(name string) string {
 	if name == "" {
 		return s.er.configPath()
@@ -246,7 +254,7 @@ func (s *saveRun) moveOut(a saveArgs, plainID, origCF, serviceRef, serviceName s
 		t = s.trackFile(old)
 		cfg = old.data
 	} else {
-		oldPath = s.resolvePy(origCF)
+		oldPath = s.fromPath(origCF)
 	}
 	if oldPath != "" {
 		old = s.sourceFile(oldPath)
@@ -465,6 +473,16 @@ func (s *saveRun) run() *EditResult {
 	if refPosted && serviceRef == "" {
 		return s.fail(400, er.msg("Select a service to reference, or switch the backend to Manual."))
 	}
+	if file, name := splitID(originalID); settings.PyStrip(file) == "" {
+		originalID = name
+	}
+	if isEdit && originalID != "" && !strings.Contains(originalID, "::") {
+		id, res := s.bareOrigin(originalID, configFileRaw, protocol)
+		if res != nil {
+			return res
+		}
+		originalID = id
+	}
 	oldDKey := originalID
 	if s.agentID != "" {
 		oldDKey = "agent_" + s.agentID + "::" + originalID
@@ -476,11 +494,11 @@ func (s *saveRun) run() *EditResult {
 		}
 	}
 	picked := saveArgs{isEdit: isEdit, originalID: originalID, protocol: protocol, targetPath: targetPath, cfgFilename: cfgFilename,
-		oldDKey: oldDKey, snapshot: snapshot}
+		oldDKey: oldDKey, snapshot: snapshot, sentFile: configFileRaw}
 	if res := s.pickOrigin(&picked); res != nil {
 		return res
 	}
-	snapshot = picked.snapshot
+	snapshot, targetPath, cfgFilename = picked.snapshot, picked.targetPath, picked.cfgFilename
 	compName := settings.PyStrip(f.get("originalName", ""))
 	if compName == "" {
 		compName = svcName
@@ -532,7 +550,7 @@ func (s *saveRun) run() *EditResult {
 type saveArgs struct {
 	protocol, svcName, subdomain, domain, middlewaresIn, originalID, httpRule, scheme string
 	targetIP, targetPort, certResolver, targetPath, cfgFilename, serviceRef           string
-	oldDKey, tcpRule, tcpCertResolver                                                 string
+	oldDKey, tcpRule, tcpCertResolver, sentFile                                       string
 	snapshot                                                                          *Dict
 	isEdit, passHost, noTLS, refPosted, useTLS, passthrough                           bool
 	httpEPs, tcpEPs                                                                   []any
@@ -732,7 +750,7 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 		origCF, plainID = agentReal(before), after
 	}
 	if s.agentID == "" && origCF != a.cfgFilename {
-		if old := s.resolveQuietly(origCF); old != "" && er.r.realpath(old) == er.r.realpath(a.targetPath) {
+		if old := orText(s.originPath, s.resolveQuietly(origCF)); old != "" && er.r.realpath(old) == er.r.realpath(a.targetPath) {
 			origCF = a.cfgFilename
 		}
 	}
@@ -749,10 +767,10 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 	if inTheWay {
 		return er.refused(409, er.msg("A route named %(name)s already exists", p("name", routerName)))
 	}
-	if (renaming || s.changing) && s.routeNameTaken(routerName, a.protocol, skip) {
+	if (renaming || s.changing || s.gone) && s.routeNameTaken(routerName, a.protocol, skip) {
 		return s.fail(409, er.msg("A route named %(name)s already exists", p("name", routerName)))
 	}
-	if (renaming || s.changing) && len(s.unseen) > 0 {
+	if (renaming || s.changing || s.gone) && len(s.unseen) > 0 {
 		return er.nameUnchecked(s.unseen[0], routerName)
 	}
 	var seeded *seedInfo
@@ -785,7 +803,7 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 			prevSrc = NewDict()
 			if s.agentID != "" {
 				prevSrc = s.agentSource(origCF)
-			} else if pp := s.resolvePy(origCF); pp != "" {
+			} else if pp := s.fromPath(origCF); pp != "" {
 				prevSrc = s.sourceFile(pp).data
 			}
 		}
@@ -1270,7 +1288,7 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 		} else {
 			tmpl = file.tmpl
 			if er.multi() {
-				cf = pyBasename(a.targetPath)
+				cf = er.r.label(a.targetPath)
 			}
 		}
 		updated := s.takeDisabled(config, a.snapshot, seeded, a.protocol, routerName, serviceName, cf, s.others(a), tmpl)

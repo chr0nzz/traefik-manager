@@ -479,11 +479,14 @@ func rawSave(r *rawRun, routeID string, in RawSaveInput) (*RawReply, func() *Raw
 	if !ok {
 		return r.invalid("Expected a YAML mapping"), nil
 	}
-	target := r.listed(cf)
+	files, target := r.listed(cf), ""
 	named := env.Protocol != ""
-	r.pickType(r.scan(target), rname, newData)
+	r.pickType(files, rname, newData)
+	if files = r.oneFile(cf, rname); cf != "" && len(files) == 1 {
+		target = files[0]
+	}
 	if target == "" {
-		for _, path := range env.Paths {
+		for _, path := range files {
 			f := r.load(path)
 			if f.raises {
 				stop("load raises")

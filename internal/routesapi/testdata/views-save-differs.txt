@@ -1,3 +1,4 @@
+s0@single	fetch	ag-plain-move-missing	/save	refused: Route "web" not found
 s0@single	fetch	ag-plain-nokey	/save	v1 answers 500, Go says why
 s0@single	fetch	agent-get-500	/save	v1 answers 500, Go says why
 s0@single	fetch	agsc-get-302-clone	/save	v1 answers 500, Go says why
@@ -37,6 +38,10 @@ s0@single	fetch	agsc-get-list-edit-api	/save	v1 answers 500, Go says why
 s0@single	fetch	agsc-get-list-edit-ref	/save	502 instead of 400
 s0@single	fetch	agsc-get-list-move	/save	v1 answers 500, Go says why
 s0@single	fetch	agsc-get-list-new	/save	v1 answers 500, Go says why
+s0@single	fetch	agsc-get-nofiles-edit	/save	refused: Route "web" not found
+s0@single	fetch	agsc-get-nofiles-edit-api	/save	refused: Route "api" not found
+s0@single	fetch	agsc-get-nofiles-edit-ref	/save	404 instead of 400
+s0@single	fetch	agsc-get-nofiles-move	/save	refused: Route "web" not found
 s0@single	fetch	agsc-get-refused-clone	/save	v1 answers 500, Go says why
 s0@single	fetch	agsc-get-refused-edit	/save	v1 answers 500, Go says why
 s0@single	fetch	agsc-get-refused-edit-api	/save	v1 answers 500, Go says why
@@ -237,6 +242,8 @@ s0@single	fetch	f-huge-field-s-edit	/save	layout of the file, same values
 s0@single	fetch	f-huge-field-s-new	/save	layout of the file, same values
 s0@single	fetch	f-huge-rule-s-edit	/save	layout of the file, same values
 s0@single	fetch	f-huge-rule-s-new	/save	layout of the file, same values
+s0@single	fetch	f-orig-cross-s-edit	/save	the service comes from the route of the same type; the route is edited in the file that has it, v1 writes a second one
+s0@single	fetch	f-orig-cross-s-new	/save	the service comes from the route of the same type; the route is edited in the file that has it, v1 writes a second one
 s0@single	fetch	f-orig-missing-s-edit	/save	the same refusal, v1 makes a backup first
 s0@single	fetch	f-ref-missing-s-edit	/save	the same refusal, v1 makes a backup first
 s0@single	fetch	f-ref-missing-s-new	/save	the same refusal, v1 makes a backup first
@@ -927,7 +934,7 @@ s0@single	fetch	sh-empty-single-ref-web	/save	the same refusal, v1 makes a backu
 s0@single	fetch	sh-list-root-single-edit-web	/save	the same refusal, v1 makes a backup first
 s0@single	fetch	sh-list-root-single-new	/save	the same refusal, v1 makes a backup first
 s0@single	fetch	sh-list-root-single-ref-web	/save	the same refusal, v1 makes a backup first
-s0@single	fetch	sh-list-root-single-rn-web	/save	the same refusal, v1 makes a backup first
+s0@single	fetch	sh-list-root-single-rn-web	/save	the same refusal, v1 makes a backup first and keeps the ledger row of the refused save
 s0@single	fetch	sh-odd-values-single-edit-intsvc	/save	v1 answers 500, Go saves
 s0@single	fetch	sh-odd-values-single-edit-nul	/save	v1 answers 500, Go says why
 s0@single	fetch	sh-odd-values-single-edit-str	/save	v1 answers 500, Go says why
@@ -1630,6 +1637,7 @@ s0@single	fetch	udp-n-s-ref-missing-edit-dns	/save	the same refusal, v1 makes a 
 s0@single	fetch	udp-n-s-ref-missing-new	/save	the same refusal, v1 makes a backup first
 s0@single	fetch	udp-n-s-ref-missing-rn-dns	/save	the same refusal, v1 makes a backup first
 s0@single	fetch	udp-n-s-taken-dns	/save	the same refusal, v1 makes a backup first
+s0@single	fetch-nocsrf	mp-ag-plain-move-missing	/save	refused: Route "web" not found
 s0@single	fetch-nocsrf	mp-ag-plain-nokey	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-agent-get-500	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-agsc-get-302-clone	/save	v1 answers 500, Go says why
@@ -1669,6 +1677,10 @@ s0@single	fetch-nocsrf	mp-agsc-get-list-edit-api	/save	v1 answers 500, Go says w
 s0@single	fetch-nocsrf	mp-agsc-get-list-edit-ref	/save	502 instead of 400
 s0@single	fetch-nocsrf	mp-agsc-get-list-move	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-agsc-get-list-new	/save	v1 answers 500, Go says why
+s0@single	fetch-nocsrf	mp-agsc-get-nofiles-edit	/save	refused: Route "web" not found
+s0@single	fetch-nocsrf	mp-agsc-get-nofiles-edit-api	/save	refused: Route "api" not found
+s0@single	fetch-nocsrf	mp-agsc-get-nofiles-edit-ref	/save	404 instead of 400
+s0@single	fetch-nocsrf	mp-agsc-get-nofiles-move	/save	refused: Route "web" not found
 s0@single	fetch-nocsrf	mp-agsc-get-refused-clone	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-agsc-get-refused-edit	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-agsc-get-refused-edit-api	/save	v1 answers 500, Go says why
@@ -1869,6 +1881,8 @@ s0@single	fetch-nocsrf	mp-f-huge-field-s-edit	/save	layout of the file, same val
 s0@single	fetch-nocsrf	mp-f-huge-field-s-new	/save	layout of the file, same values
 s0@single	fetch-nocsrf	mp-f-huge-rule-s-edit	/save	layout of the file, same values
 s0@single	fetch-nocsrf	mp-f-huge-rule-s-new	/save	layout of the file, same values
+s0@single	fetch-nocsrf	mp-f-orig-cross-s-edit	/save	the service comes from the route of the same type; the route is edited in the file that has it, v1 writes a second one
+s0@single	fetch-nocsrf	mp-f-orig-cross-s-new	/save	the service comes from the route of the same type; the route is edited in the file that has it, v1 writes a second one
 s0@single	fetch-nocsrf	mp-f-orig-missing-s-edit	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-f-ref-missing-s-edit	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-f-ref-missing-s-new	/save	the same refusal, v1 makes a backup first
@@ -1983,7 +1997,7 @@ s0@single	fetch-nocsrf	mp-sh-empty-single-ref-web	/save	the same refusal, v1 mak
 s0@single	fetch-nocsrf	mp-sh-list-root-single-edit-web	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-sh-list-root-single-new	/save	the same refusal, v1 makes a backup first
 s0@single	fetch-nocsrf	mp-sh-list-root-single-ref-web	/save	the same refusal, v1 makes a backup first
-s0@single	fetch-nocsrf	mp-sh-list-root-single-rn-web	/save	the same refusal, v1 makes a backup first
+s0@single	fetch-nocsrf	mp-sh-list-root-single-rn-web	/save	the same refusal, v1 makes a backup first and keeps the ledger row of the refused save
 s0@single	fetch-nocsrf	mp-sh-odd-values-single-edit-intsvc	/save	v1 answers 500, Go saves
 s0@single	fetch-nocsrf	mp-sh-odd-values-single-edit-nul	/save	v1 answers 500, Go says why
 s0@single	fetch-nocsrf	mp-sh-odd-values-single-edit-str	/save	v1 answers 500, Go says why
@@ -2465,16 +2479,20 @@ s117@multi	fetch-nocsrf	mp-dis-tp-multi-t1-ins	/save	a transport that this route
 s117@multi	fetch-nocsrf	mp-dis-tp-multi-t1-plain	/save	a transport that this route does not own, or that is still used, stays
 s117@multi	fetch-nocsrf	mp-dis-tp-multi-t1-ref-web	/save	a transport that this route does not own, or that is still used, stays
 s123@single	fetch	ag-ledger-edit-ref	/save	the row of the removed transport goes too
+s123@single	fetch	ag-ledger-move-missing	/save	refused: Route "web" not found
 s123@single	fetch	ag-ledger-nokey	/save	v1 answers 500, Go says why
 s123@single	fetch-nocsrf	mp-ag-ledger-edit-ref	/save	the row of the removed transport goes too
+s123@single	fetch-nocsrf	mp-ag-ledger-move-missing	/save	refused: Route "web" not found
 s123@single	fetch-nocsrf	mp-ag-ledger-nokey	/save	v1 answers 500, Go says why
 s124@single	fetch	ag-dis-edit-gone	/save	the edit of a disabled route is saved
 s124@single	fetch	ag-dis-edit-gone-move	/save	the edit of a disabled route is saved
 s124@single	fetch	ag-dis-edit-gone-rn	/save	a transport that this route does not own, or that is still used, stays; the edit of a disabled route is saved
+s124@single	fetch	ag-dis-move-missing	/save	refused: Route "web" not found
 s124@single	fetch	ag-dis-nokey	/save	v1 answers 500, Go says why
 s124@single	fetch-nocsrf	mp-ag-dis-edit-gone	/save	the edit of a disabled route is saved
 s124@single	fetch-nocsrf	mp-ag-dis-edit-gone-move	/save	the edit of a disabled route is saved
 s124@single	fetch-nocsrf	mp-ag-dis-edit-gone-rn	/save	a transport that this route does not own, or that is still used, stays; the edit of a disabled route is saved
+s124@single	fetch-nocsrf	mp-ag-dis-move-missing	/save	refused: Route "web" not found
 s124@single	fetch-nocsrf	mp-ag-dis-nokey	/save	v1 answers 500, Go says why
 s127@alias	fetch	al-other	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s127@alias	fetch	al-other-rn	/save	a route of another type stays as it is; the row of a transport that stays is kept
@@ -2913,14 +2931,14 @@ s1@multi	fetch	cmp-multi-srv-w2-edit	/save	an entry that was not edited stays as
 s1@multi	fetch	cmp-multi-w-svc-edit	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch	cmp-multi-w-svc-new	/save	an entry that was not edited stays as it is
 s1@multi	fetch	cmp-multi-w2-edit	/save	an entry that was not edited stays as it is
-s1@multi	fetch	f-cf-abs-m-edit	/save	the route stays when the old and the new file are one file
-s1@multi	fetch	f-cf-dir-m-edit	/save	the route stays when the old and the new file are one file
-s1@multi	fetch	f-cf-new-m-edit	/save	the route stays when the old and the new file are one file
-s1@multi	fetch	f-cf-nope-m-edit	/save	the route stays when the old and the new file are one file
-s1@multi	fetch	f-cf-own-m-edit	/save	the route stays when the old and the new file are one file
-s1@multi	fetch	f-cf-trav-m-edit	/save	the route stays when the old and the new file are one file
+s1@multi	fetch	f-cf-abs-m-edit	/save	refused: The file /etc/passwd cannot be used, so nothing was saved
+s1@multi	fetch	f-cf-dir-m-edit	/save	refused: The file sub/x.yml cannot be used, so nothing was saved
+s1@multi	fetch	f-cf-new-m-edit	/save	refused: The file newfile cannot be used, so nothing was saved
+s1@multi	fetch	f-cf-nope-m-edit	/save	refused: The file nope.yml cannot be used, so nothing was saved
+s1@multi	fetch	f-cf-own-m-edit	/save	refused: The file manager.yml cannot be used, so nothing was saved
+s1@multi	fetch	f-cf-trav-m-edit	/save	refused: The file ../manager.yml cannot be used, so nothing was saved
 s1@multi	fetch	f-orig-cross-m-edit	/save	refused: A route named web already exists
-s1@multi	fetch	f-orig-cross-m-new	/save	the route stays when the old and the new file are one file
+s1@multi	fetch	f-orig-cross-m-new	/save	the route is edited in the file that has it, v1 writes a second one
 s1@multi	fetch	f-orig-missing-m-edit	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch	f-ref-missing-m-edit	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch	f-ref-missing-m-new	/save	the same refusal, v1 makes a backup first
@@ -2942,10 +2960,11 @@ s1@multi	fetch	fx-1.6.1-multi-taken-web	/save	the same refusal, v1 makes a backu
 s1@multi	fetch	fx-1.7.3-multi-taken-web	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch	fx-1.8.0-multi-taken-web	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch	fx-1.9.1-multi-taken-web	/save	the same refusal, v1 makes a backup first
-s1@multi	fetch	mv-multi-n-blank	/save	a route of another type stays as it is
-s1@multi	fetch	mv-multi-n-blank2	/save	the route stays when the old and the new file are one file
+s1@multi	fetch	mv-multi-n-blank	/save	refused: A route named web already exists
+s1@multi	fetch	mv-multi-n-blank2	/save	refused: A route named lan already exists
 s1@multi	fetch	mv-multi-n-cmp	/save	a route of another type stays as it is
 s1@multi	fetch	mv-multi-n-comments	/save	a route of another type stays as it is
+s1@multi	fetch	mv-multi-n-ghost	/save	refused: Route "web" not found
 s1@multi	fetch	mv-multi-n-hdr-absent	/save	a route of another type stays as it is
 s1@multi	fetch	mv-multi-n-hdr-on	/save	a route of another type stays as it is
 s1@multi	fetch	mv-multi-n-ins	/save	a route of another type stays as it is
@@ -2961,14 +2980,16 @@ s1@multi	fetch	mv-multi-n-late-rt	/save	the same refusal, v1 makes a backup firs
 s1@multi	fetch	mv-multi-n-late-self	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch	mv-multi-n-late-sni	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch	mv-multi-n-late-tls	/save	the same refusal, v1 makes a backup first
-s1@multi	fetch	mv-multi-n-new	/save	the route stays when the old and the new file are one file; a route of another type stays as it is
+s1@multi	fetch	mv-multi-n-new	/save	refused: The file brand-new cannot be used, so nothing was saved
+s1@multi	fetch	mv-multi-n-noext	/save	refused: Route "web" not found
 s1@multi	fetch	mv-multi-n-plain	/save	a route of another type stays as it is
 s1@multi	fetch	mv-multi-n-ref	/save	a route of another type stays as it is
 s1@multi	fetch	mv-multi-n-rename	/save	a route of another type stays as it is
-s1@multi	fetch	mv-multi-n-same	/save	refused: A route named web already exists
+s1@multi	fetch	mv-multi-n-same	/save	refused: Route "web" not found
 s1@multi	fetch	mv-multi-n-taken	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch	mv-multi-n-tls	/save	a route of another type stays as it is
 s1@multi	fetch	mv-multi-n-tpl	/save	a route of another type stays as it is
+s1@multi	fetch	mv-multi-n-trav	/save	refused: Route "web" not found
 s1@multi	fetch	py-264-multi	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch	sh-same-name-multi-ref-app	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch	sh-svc-other-multi-ref-web	/save	the same refusal, v1 makes a backup first
@@ -2991,14 +3012,14 @@ s1@multi	fetch-nocsrf	mp-cmp-multi-srv-w2-edit	/save	an entry that was not edite
 s1@multi	fetch-nocsrf	mp-cmp-multi-w-svc-edit	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-cmp-multi-w-svc-new	/save	an entry that was not edited stays as it is
 s1@multi	fetch-nocsrf	mp-cmp-multi-w2-edit	/save	an entry that was not edited stays as it is
-s1@multi	fetch-nocsrf	mp-f-cf-abs-m-edit	/save	the route stays when the old and the new file are one file
-s1@multi	fetch-nocsrf	mp-f-cf-dir-m-edit	/save	the route stays when the old and the new file are one file
-s1@multi	fetch-nocsrf	mp-f-cf-new-m-edit	/save	the route stays when the old and the new file are one file
-s1@multi	fetch-nocsrf	mp-f-cf-nope-m-edit	/save	the route stays when the old and the new file are one file
-s1@multi	fetch-nocsrf	mp-f-cf-own-m-edit	/save	the route stays when the old and the new file are one file
-s1@multi	fetch-nocsrf	mp-f-cf-trav-m-edit	/save	the route stays when the old and the new file are one file
+s1@multi	fetch-nocsrf	mp-f-cf-abs-m-edit	/save	refused: The file /etc/passwd cannot be used, so nothing was saved
+s1@multi	fetch-nocsrf	mp-f-cf-dir-m-edit	/save	refused: The file sub/x.yml cannot be used, so nothing was saved
+s1@multi	fetch-nocsrf	mp-f-cf-new-m-edit	/save	refused: The file newfile cannot be used, so nothing was saved
+s1@multi	fetch-nocsrf	mp-f-cf-nope-m-edit	/save	refused: The file nope.yml cannot be used, so nothing was saved
+s1@multi	fetch-nocsrf	mp-f-cf-own-m-edit	/save	refused: The file manager.yml cannot be used, so nothing was saved
+s1@multi	fetch-nocsrf	mp-f-cf-trav-m-edit	/save	refused: The file ../manager.yml cannot be used, so nothing was saved
 s1@multi	fetch-nocsrf	mp-f-orig-cross-m-edit	/save	refused: A route named web already exists
-s1@multi	fetch-nocsrf	mp-f-orig-cross-m-new	/save	the route stays when the old and the new file are one file
+s1@multi	fetch-nocsrf	mp-f-orig-cross-m-new	/save	the route is edited in the file that has it, v1 writes a second one
 s1@multi	fetch-nocsrf	mp-f-orig-missing-m-edit	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-f-ref-missing-m-edit	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-f-ref-missing-m-new	/save	the same refusal, v1 makes a backup first
@@ -3020,10 +3041,11 @@ s1@multi	fetch-nocsrf	mp-fx-1.6.1-multi-taken-web	/save	the same refusal, v1 mak
 s1@multi	fetch-nocsrf	mp-fx-1.7.3-multi-taken-web	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-fx-1.8.0-multi-taken-web	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-fx-1.9.1-multi-taken-web	/save	the same refusal, v1 makes a backup first
-s1@multi	fetch-nocsrf	mp-mv-multi-n-blank	/save	a route of another type stays as it is
-s1@multi	fetch-nocsrf	mp-mv-multi-n-blank2	/save	the route stays when the old and the new file are one file
+s1@multi	fetch-nocsrf	mp-mv-multi-n-blank	/save	refused: A route named web already exists
+s1@multi	fetch-nocsrf	mp-mv-multi-n-blank2	/save	refused: A route named lan already exists
 s1@multi	fetch-nocsrf	mp-mv-multi-n-cmp	/save	a route of another type stays as it is
 s1@multi	fetch-nocsrf	mp-mv-multi-n-comments	/save	a route of another type stays as it is
+s1@multi	fetch-nocsrf	mp-mv-multi-n-ghost	/save	refused: Route "web" not found
 s1@multi	fetch-nocsrf	mp-mv-multi-n-hdr-absent	/save	a route of another type stays as it is
 s1@multi	fetch-nocsrf	mp-mv-multi-n-hdr-on	/save	a route of another type stays as it is
 s1@multi	fetch-nocsrf	mp-mv-multi-n-ins	/save	a route of another type stays as it is
@@ -3039,14 +3061,16 @@ s1@multi	fetch-nocsrf	mp-mv-multi-n-late-rt	/save	the same refusal, v1 makes a b
 s1@multi	fetch-nocsrf	mp-mv-multi-n-late-self	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-mv-multi-n-late-sni	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-mv-multi-n-late-tls	/save	the same refusal, v1 makes a backup first
-s1@multi	fetch-nocsrf	mp-mv-multi-n-new	/save	the route stays when the old and the new file are one file; a route of another type stays as it is
+s1@multi	fetch-nocsrf	mp-mv-multi-n-new	/save	refused: The file brand-new cannot be used, so nothing was saved
+s1@multi	fetch-nocsrf	mp-mv-multi-n-noext	/save	refused: Route "web" not found
 s1@multi	fetch-nocsrf	mp-mv-multi-n-plain	/save	a route of another type stays as it is
 s1@multi	fetch-nocsrf	mp-mv-multi-n-ref	/save	a route of another type stays as it is
 s1@multi	fetch-nocsrf	mp-mv-multi-n-rename	/save	a route of another type stays as it is
-s1@multi	fetch-nocsrf	mp-mv-multi-n-same	/save	refused: A route named web already exists
+s1@multi	fetch-nocsrf	mp-mv-multi-n-same	/save	refused: Route "web" not found
 s1@multi	fetch-nocsrf	mp-mv-multi-n-taken	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-mv-multi-n-tls	/save	a route of another type stays as it is
 s1@multi	fetch-nocsrf	mp-mv-multi-n-tpl	/save	a route of another type stays as it is
+s1@multi	fetch-nocsrf	mp-mv-multi-n-trav	/save	refused: Route "web" not found
 s1@multi	fetch-nocsrf	mp-py-105-multi	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-py-113-multi	/save	the same refusal, v1 makes a backup first
 s1@multi	fetch-nocsrf	mp-py-115-multi	/save	the same refusal, v1 makes a backup first
@@ -3105,7 +3129,19 @@ s1@multi	fetch-nocsrf	mp-x-tp-foreign-cross-hdr	/save	refused: A route named web
 s21@multi	fetch	x-tp-owned-cross-hdr	/save	refused: A route named web already exists
 s21@multi	fetch-nocsrf	mp-x-tp-owned-cross-hdr	/save	refused: A route named web already exists
 s23@multi	fetch	x-hdr-cross-cross-hdr	/save	the same refusal, v1 makes a backup first
+s23@multi	fetch	x-hdr-cross-multi-hdr	/save	refused: A route named web already exists
+s23@multi	fetch	x-hdr-cross-multi-plain	/save	refused: A route named web already exists
+s23@multi	fetch	x-hdr-cross-multi-sni	/save	refused: A route named web already exists
+s23@multi	fetch	x-hdr-cross-multi-stream	/save	refused: A route named web already exists
+s23@multi	fetch	x-hdr-cross-multi-tlsmain	/save	refused: A route named web already exists
+s23@multi	fetch	x-hdr-cross-multi-tlsmain-d	/save	refused: A route named web already exists
 s23@multi	fetch-nocsrf	mp-x-hdr-cross-cross-hdr	/save	the same refusal, v1 makes a backup first
+s23@multi	fetch-nocsrf	mp-x-hdr-cross-multi-hdr	/save	refused: A route named web already exists
+s23@multi	fetch-nocsrf	mp-x-hdr-cross-multi-plain	/save	refused: A route named web already exists
+s23@multi	fetch-nocsrf	mp-x-hdr-cross-multi-sni	/save	refused: A route named web already exists
+s23@multi	fetch-nocsrf	mp-x-hdr-cross-multi-stream	/save	refused: A route named web already exists
+s23@multi	fetch-nocsrf	mp-x-hdr-cross-multi-tlsmain	/save	refused: A route named web already exists
+s23@multi	fetch-nocsrf	mp-x-hdr-cross-multi-tlsmain-d	/save	refused: A route named web already exists
 s26@single	fetch	set-git-taken	/save	the same refusal, v1 makes a backup first
 s26@single	fetch-nocsrf	mp-set-git-taken	/save	the same refusal, v1 makes a backup first
 s27@single	fetch	set-git-manual-taken	/save	the same refusal, v1 makes a backup first
@@ -3114,6 +3150,9 @@ s28@single	fetch	set-keep1-taken	/save	the same refusal, v1 makes a backup first
 s28@single	fetch-nocsrf	mp-set-keep1-taken	/save	the same refusal, v1 makes a backup first
 s29@single	fetch	set-ledger-list-taken	/save	the same refusal, v1 makes a backup first
 s29@single	fetch-nocsrf	mp-set-ledger-list-taken	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch	f-cf-abs-d-edit	/save	refused: The file /etc/passwd cannot be used, so nothing was saved
+s2@dir	fetch	f-cf-dir-d-edit	/save	refused: The file sub/x.yml cannot be used, so nothing was saved
+s2@dir	fetch	f-cf-trav-d-edit	/save	refused: The file ../manager.yml cannot be used, so nothing was saved
 s2@dir	fetch	f-orig-cross-d-edit	/save	refused: A route named web already exists
 s2@dir	fetch	f-orig-cross-d-new	/save	the route stays when the old and the new file are one file
 s2@dir	fetch	f-orig-missing-d-edit	/save	the same refusal, v1 makes a backup first
@@ -3122,27 +3161,47 @@ s2@dir	fetch	f-ref-missing-d-new	/save	the same refusal, v1 makes a backup first
 s2@dir	fetch	fs-readonly-dir-err	/save	the same refusal, v1 makes a backup first
 s2@dir	fetch	fs-readonly-dir-new	/save	v1 answers 500, Go saves
 s2@dir	fetch	fs-readonly-dir-taken	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch	fx-1.0.4-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch	fx-1.0.4-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch	fx-1.1.0-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch	fx-1.1.0-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch	fx-1.10.3-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch	fx-1.10.3-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch	fx-1.11.2-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch	fx-1.11.2-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch	fx-1.12.2-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch	fx-1.12.2-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch	fx-1.13.5-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch	fx-1.13.5-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch	fx-1.14.2-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch	fx-1.14.2-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch	fx-1.15.9-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch	fx-1.15.9-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch	fx-1.16.3-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch	fx-1.16.3-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch	fx-1.17.1-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch	fx-1.17.1-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch	fx-1.2.0-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch	fx-1.2.0-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch	fx-1.3.2-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch	fx-1.3.2-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch	fx-1.4.1-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch	fx-1.4.1-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch	fx-1.5.2-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch	fx-1.5.2-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch	fx-1.6.1-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch	fx-1.6.1-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch	fx-1.7.3-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch	fx-1.7.3-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch	fx-1.8.0-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch	fx-1.8.0-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch	fx-1.9.1-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch	fx-1.9.1-dir-taken-web	/save	the same refusal, v1 makes a backup first
-s2@dir	fetch	mv-dir-n-blank	/save	the route stays when the old and the new file are one file
+s2@dir	fetch	mv-dir-n-blank	/save	refused: A route named web already exists
+s2@dir	fetch	mv-dir-n-blank2	/save	refused: A route named lan already exists
 s2@dir	fetch	mv-dir-n-cmp	/save	a route of another type stays as it is
 s2@dir	fetch	mv-dir-n-comments	/save	a route of another type stays as it is
+s2@dir	fetch	mv-dir-n-ghost	/save	refused: Route "web" not found
 s2@dir	fetch	mv-dir-n-hdr-absent	/save	a route of another type stays as it is
 s2@dir	fetch	mv-dir-n-hdr-on	/save	a route of another type stays as it is
 s2@dir	fetch	mv-dir-n-ins	/save	a route of another type stays as it is
@@ -3167,10 +3226,16 @@ s2@dir	fetch	mv-dir-n-same	/save	the route stays when the old and the new file a
 s2@dir	fetch	mv-dir-n-taken	/save	the same refusal, v1 makes a backup first
 s2@dir	fetch	mv-dir-n-tls	/save	a route of another type stays as it is
 s2@dir	fetch	mv-dir-n-tpl	/save	a route of another type stays as it is
+s2@dir	fetch	mv-dir-n-trav	/save	refused: Route "web" not found
+s2@dir	fetch	nf-bs-move	/save	refused: The file a\b cannot be used, so nothing was saved
 s2@dir	fetch	nf-hidden-taken	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch	nf-sub-move	/save	refused: The file sub/x cannot be used, so nothing was saved
 s2@dir	fetch	tcp-n-d-taken-db	/save	the same refusal, v1 makes a backup first
 s2@dir	fetch	tcp-n-d-taken-lan	/save	the same refusal, v1 makes a backup first
 s2@dir	fetch	udp-n-d-taken-dns	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch-nocsrf	mp-f-cf-abs-d-edit	/save	refused: The file /etc/passwd cannot be used, so nothing was saved
+s2@dir	fetch-nocsrf	mp-f-cf-dir-d-edit	/save	refused: The file sub/x.yml cannot be used, so nothing was saved
+s2@dir	fetch-nocsrf	mp-f-cf-trav-d-edit	/save	refused: The file ../manager.yml cannot be used, so nothing was saved
 s2@dir	fetch-nocsrf	mp-f-orig-cross-d-edit	/save	refused: A route named web already exists
 s2@dir	fetch-nocsrf	mp-f-orig-cross-d-new	/save	the route stays when the old and the new file are one file
 s2@dir	fetch-nocsrf	mp-f-orig-missing-d-edit	/save	the same refusal, v1 makes a backup first
@@ -3179,27 +3244,47 @@ s2@dir	fetch-nocsrf	mp-f-ref-missing-d-new	/save	the same refusal, v1 makes a ba
 s2@dir	fetch-nocsrf	mp-fs-readonly-dir-err	/save	the same refusal, v1 makes a backup first
 s2@dir	fetch-nocsrf	mp-fs-readonly-dir-new	/save	v1 answers 500, Go saves
 s2@dir	fetch-nocsrf	mp-fs-readonly-dir-taken	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch-nocsrf	mp-fx-1.0.4-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch-nocsrf	mp-fx-1.0.4-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch-nocsrf	mp-fx-1.1.0-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch-nocsrf	mp-fx-1.1.0-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch-nocsrf	mp-fx-1.10.3-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch-nocsrf	mp-fx-1.10.3-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch-nocsrf	mp-fx-1.11.2-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch-nocsrf	mp-fx-1.11.2-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch-nocsrf	mp-fx-1.12.2-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch-nocsrf	mp-fx-1.12.2-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch-nocsrf	mp-fx-1.13.5-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch-nocsrf	mp-fx-1.13.5-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch-nocsrf	mp-fx-1.14.2-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch-nocsrf	mp-fx-1.14.2-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch-nocsrf	mp-fx-1.15.9-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch-nocsrf	mp-fx-1.15.9-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch-nocsrf	mp-fx-1.16.3-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch-nocsrf	mp-fx-1.16.3-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch-nocsrf	mp-fx-1.17.1-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch-nocsrf	mp-fx-1.17.1-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch-nocsrf	mp-fx-1.2.0-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch-nocsrf	mp-fx-1.2.0-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch-nocsrf	mp-fx-1.3.2-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch-nocsrf	mp-fx-1.3.2-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch-nocsrf	mp-fx-1.4.1-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch-nocsrf	mp-fx-1.4.1-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch-nocsrf	mp-fx-1.5.2-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch-nocsrf	mp-fx-1.5.2-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch-nocsrf	mp-fx-1.6.1-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch-nocsrf	mp-fx-1.6.1-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch-nocsrf	mp-fx-1.7.3-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch-nocsrf	mp-fx-1.7.3-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch-nocsrf	mp-fx-1.8.0-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch-nocsrf	mp-fx-1.8.0-dir-taken-web	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch-nocsrf	mp-fx-1.9.1-dir-cross-db	/save	the route is edited in the file that has it, v1 writes a second one
 s2@dir	fetch-nocsrf	mp-fx-1.9.1-dir-taken-web	/save	the same refusal, v1 makes a backup first
-s2@dir	fetch-nocsrf	mp-mv-dir-n-blank	/save	the route stays when the old and the new file are one file
+s2@dir	fetch-nocsrf	mp-mv-dir-n-blank	/save	refused: A route named web already exists
+s2@dir	fetch-nocsrf	mp-mv-dir-n-blank2	/save	refused: A route named lan already exists
 s2@dir	fetch-nocsrf	mp-mv-dir-n-cmp	/save	a route of another type stays as it is
 s2@dir	fetch-nocsrf	mp-mv-dir-n-comments	/save	a route of another type stays as it is
+s2@dir	fetch-nocsrf	mp-mv-dir-n-ghost	/save	refused: Route "web" not found
 s2@dir	fetch-nocsrf	mp-mv-dir-n-hdr-absent	/save	a route of another type stays as it is
 s2@dir	fetch-nocsrf	mp-mv-dir-n-hdr-on	/save	a route of another type stays as it is
 s2@dir	fetch-nocsrf	mp-mv-dir-n-ins	/save	a route of another type stays as it is
@@ -3224,7 +3309,10 @@ s2@dir	fetch-nocsrf	mp-mv-dir-n-same	/save	the route stays when the old and the 
 s2@dir	fetch-nocsrf	mp-mv-dir-n-taken	/save	the same refusal, v1 makes a backup first
 s2@dir	fetch-nocsrf	mp-mv-dir-n-tls	/save	a route of another type stays as it is
 s2@dir	fetch-nocsrf	mp-mv-dir-n-tpl	/save	a route of another type stays as it is
+s2@dir	fetch-nocsrf	mp-mv-dir-n-trav	/save	refused: Route "web" not found
+s2@dir	fetch-nocsrf	mp-nf-bs-move	/save	refused: The file a\b cannot be used, so nothing was saved
 s2@dir	fetch-nocsrf	mp-nf-hidden-taken	/save	the same refusal, v1 makes a backup first
+s2@dir	fetch-nocsrf	mp-nf-sub-move	/save	refused: The file sub/x cannot be used, so nothing was saved
 s2@dir	fetch-nocsrf	mp-tcp-n-d-taken-db	/save	the same refusal, v1 makes a backup first
 s2@dir	fetch-nocsrf	mp-tcp-n-d-taken-lan	/save	the same refusal, v1 makes a backup first
 s2@dir	fetch-nocsrf	mp-udp-n-d-taken-dns	/save	the same refusal, v1 makes a backup first
@@ -3588,10 +3676,11 @@ s40@single	fetch-nocsrf	mp-cmp-m-weights-unicode-edit	/save	an entry that was no
 s40@single	fetch-nocsrf	mp-cmp-m-zero-edit	/save	an entry that was not edited stays as it is
 s51@single	fetch	cchain-loop-single-2	/save	the same refusal, v1 makes a backup first
 s51@single	fetch-nocsrf	mp-cchain-loop-single-2	/save	the same refusal, v1 makes a backup first
-s52@multi	fetch	mv-multi-l-blank	/save	a route of another type stays as it is; the row of a transport that stays is kept
-s52@multi	fetch	mv-multi-l-blank2	/save	the route stays when the old and the new file are one file
+s52@multi	fetch	mv-multi-l-blank	/save	refused: A route named web already exists
+s52@multi	fetch	mv-multi-l-blank2	/save	refused: A route named lan already exists
 s52@multi	fetch	mv-multi-l-cmp	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch	mv-multi-l-comments	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch	mv-multi-l-ghost	/save	refused: Route "web" not found
 s52@multi	fetch	mv-multi-l-hdr-absent	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch	mv-multi-l-hdr-on	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch	mv-multi-l-ins	/save	a route of another type stays as it is; the row of a transport that stays is kept
@@ -3607,19 +3696,22 @@ s52@multi	fetch	mv-multi-l-late-rt	/save	the same refusal, v1 makes a backup fir
 s52@multi	fetch	mv-multi-l-late-self	/save	the same refusal, v1 makes a backup first
 s52@multi	fetch	mv-multi-l-late-sni	/save	the same refusal, v1 makes a backup first
 s52@multi	fetch	mv-multi-l-late-tls	/save	the same refusal, v1 makes a backup first
-s52@multi	fetch	mv-multi-l-new	/save	the route stays when the old and the new file are one file; a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch	mv-multi-l-new	/save	refused: The file brand-new cannot be used, so nothing was saved
+s52@multi	fetch	mv-multi-l-noext	/save	refused: Route "web" not found
 s52@multi	fetch	mv-multi-l-plain	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch	mv-multi-l-ref	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch	mv-multi-l-rename	/save	a route of another type stays as it is; the row of a transport that stays is kept
-s52@multi	fetch	mv-multi-l-same	/save	refused: A route named web already exists
+s52@multi	fetch	mv-multi-l-same	/save	refused: Route "web" not found
 s52@multi	fetch	mv-multi-l-taken	/save	the same refusal, v1 makes a backup first
 s52@multi	fetch	mv-multi-l-tls	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch	mv-multi-l-tpl	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch	mv-multi-l-trav	/save	refused: Route "web" not found
 s52@multi	fetch	mvchain-multi-0	/save	a route of another type stays as it is; the row of a transport that stays is kept
-s52@multi	fetch-nocsrf	mp-mv-multi-l-blank	/save	a route of another type stays as it is; the row of a transport that stays is kept
-s52@multi	fetch-nocsrf	mp-mv-multi-l-blank2	/save	the route stays when the old and the new file are one file
+s52@multi	fetch-nocsrf	mp-mv-multi-l-blank	/save	refused: A route named web already exists
+s52@multi	fetch-nocsrf	mp-mv-multi-l-blank2	/save	refused: A route named lan already exists
 s52@multi	fetch-nocsrf	mp-mv-multi-l-cmp	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch-nocsrf	mp-mv-multi-l-comments	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch-nocsrf	mp-mv-multi-l-ghost	/save	refused: Route "web" not found
 s52@multi	fetch-nocsrf	mp-mv-multi-l-hdr-absent	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch-nocsrf	mp-mv-multi-l-hdr-on	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch-nocsrf	mp-mv-multi-l-ins	/save	a route of another type stays as it is; the row of a transport that stays is kept
@@ -3635,18 +3727,22 @@ s52@multi	fetch-nocsrf	mp-mv-multi-l-late-rt	/save	the same refusal, v1 makes a 
 s52@multi	fetch-nocsrf	mp-mv-multi-l-late-self	/save	the same refusal, v1 makes a backup first
 s52@multi	fetch-nocsrf	mp-mv-multi-l-late-sni	/save	the same refusal, v1 makes a backup first
 s52@multi	fetch-nocsrf	mp-mv-multi-l-late-tls	/save	the same refusal, v1 makes a backup first
-s52@multi	fetch-nocsrf	mp-mv-multi-l-new	/save	the route stays when the old and the new file are one file; a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch-nocsrf	mp-mv-multi-l-new	/save	refused: The file brand-new cannot be used, so nothing was saved
+s52@multi	fetch-nocsrf	mp-mv-multi-l-noext	/save	refused: Route "web" not found
 s52@multi	fetch-nocsrf	mp-mv-multi-l-plain	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch-nocsrf	mp-mv-multi-l-ref	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch-nocsrf	mp-mv-multi-l-rename	/save	a route of another type stays as it is; the row of a transport that stays is kept
-s52@multi	fetch-nocsrf	mp-mv-multi-l-same	/save	refused: A route named web already exists
+s52@multi	fetch-nocsrf	mp-mv-multi-l-same	/save	refused: Route "web" not found
 s52@multi	fetch-nocsrf	mp-mv-multi-l-taken	/save	the same refusal, v1 makes a backup first
 s52@multi	fetch-nocsrf	mp-mv-multi-l-tls	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s52@multi	fetch-nocsrf	mp-mv-multi-l-tpl	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s52@multi	fetch-nocsrf	mp-mv-multi-l-trav	/save	refused: Route "web" not found
 s52@multi	fetch-nocsrf	mp-mvchain-multi-0	/save	a route of another type stays as it is; the row of a transport that stays is kept
-s56@dir	fetch	mv-dir-l-blank	/save	the route stays when the old and the new file are one file
+s56@dir	fetch	mv-dir-l-blank	/save	refused: A route named web already exists
+s56@dir	fetch	mv-dir-l-blank2	/save	refused: A route named lan already exists
 s56@dir	fetch	mv-dir-l-cmp	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch	mv-dir-l-comments	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch	mv-dir-l-ghost	/save	refused: Route "web" not found
 s56@dir	fetch	mv-dir-l-hdr-absent	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch	mv-dir-l-hdr-on	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch	mv-dir-l-ins	/save	a route of another type stays as it is; the row of a transport that stays is kept
@@ -3671,10 +3767,13 @@ s56@dir	fetch	mv-dir-l-same	/save	the route stays when the old and the new file 
 s56@dir	fetch	mv-dir-l-taken	/save	the same refusal, v1 makes a backup first
 s56@dir	fetch	mv-dir-l-tls	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch	mv-dir-l-tpl	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch	mv-dir-l-trav	/save	refused: Route "web" not found
 s56@dir	fetch	mvchain-dir-0	/save	a route of another type stays as it is; the row of a transport that stays is kept
-s56@dir	fetch-nocsrf	mp-mv-dir-l-blank	/save	the route stays when the old and the new file are one file
+s56@dir	fetch-nocsrf	mp-mv-dir-l-blank	/save	refused: A route named web already exists
+s56@dir	fetch-nocsrf	mp-mv-dir-l-blank2	/save	refused: A route named lan already exists
 s56@dir	fetch-nocsrf	mp-mv-dir-l-cmp	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch-nocsrf	mp-mv-dir-l-comments	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch-nocsrf	mp-mv-dir-l-ghost	/save	refused: Route "web" not found
 s56@dir	fetch-nocsrf	mp-mv-dir-l-hdr-absent	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch-nocsrf	mp-mv-dir-l-hdr-on	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch-nocsrf	mp-mv-dir-l-ins	/save	a route of another type stays as it is; the row of a transport that stays is kept
@@ -3699,6 +3798,7 @@ s56@dir	fetch-nocsrf	mp-mv-dir-l-same	/save	the route stays when the old and the
 s56@dir	fetch-nocsrf	mp-mv-dir-l-taken	/save	the same refusal, v1 makes a backup first
 s56@dir	fetch-nocsrf	mp-mv-dir-l-tls	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s56@dir	fetch-nocsrf	mp-mv-dir-l-tpl	/save	a route of another type stays as it is; the row of a transport that stays is kept
+s56@dir	fetch-nocsrf	mp-mv-dir-l-trav	/save	refused: Route "web" not found
 s56@dir	fetch-nocsrf	mp-mvchain-dir-0	/save	a route of another type stays as it is; the row of a transport that stays is kept
 s65@single	fetch	dis-plain-single-t0-taken	/save	the same refusal, v1 makes a backup first
 s65@single	fetch	dis-plain-single-t1-cmp	/save	a transport that this route does not own, or that is still used, stays

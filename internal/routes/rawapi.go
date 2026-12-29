@@ -106,12 +106,12 @@ func (e *RawEnv) fresh() *RawEnv {
 	return &env
 }
 
-func (r *rawRun) listed(cf string) string {
+func (r *rawRun) listed(cf string) []string {
 	if cf == "" {
-		return ""
+		return r.env.Paths
 	}
-	if r.env.found.path != "" {
-		return r.env.found.path
+	if r.env.found.asked && len(r.env.found.files) > 0 {
+		return r.env.found.files
 	}
 	s := settings.PyStrip(cf)
 	for path, ref := range r.env.refusals {
@@ -119,16 +119,13 @@ func (r *rawRun) listed(cf string) string {
 			panic(ref)
 		}
 	}
-	if r.env.found.asked {
-		return ""
+	if !r.env.found.asked {
+		r.env.found.files, r.env.found.asked = r.filesThere(cf), true
 	}
-	r.env.found.asked = true
-	path := r.resolve(cf)
-	if path != "" && !containsStr(r.env.Paths, path) {
-		panic(refusal{status: 409, code: "raw_file_unlisted", params: map[string]any{"file": pyBasename(path)}})
+	if len(r.env.found.files) == 0 {
+		panic(refusal{status: 409, code: "raw_file_unlisted", params: map[string]any{"file": pyBasename(s)}})
 	}
-	r.env.found.path = path
-	return path
+	return r.env.found.files
 }
 
 func (r *rawRun) notAStore(f *rawFile) {

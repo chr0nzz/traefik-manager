@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -23,6 +24,7 @@ type outcome struct {
 	files  map[string]string
 	rows   string
 	kept   string
+	reads  int
 }
 
 func backupNames(tree map[string]string) string {
@@ -78,9 +80,9 @@ func listedFiles(c Case) map[string]string {
 
 func outcomes(h *harness, w *httptest.ResponseRecorder, c Case) (got, want, before outcome) {
 	cfg := func(s string) string { return strings.ReplaceAll(s, h.dir, "<CFG>") }
-	got = outcome{w.Code, cfg(w.Body.String()), configFiles(Snapshot(h.dir)), "", backupNames(Snapshot(h.dir))}
-	want = outcome{c.Status, c.RespBody, configFiles(c.AfterTree), "", backupNames(c.AfterTree)}
-	before = outcome{0, "", configFiles(h.before), "", backupNames(h.before)}
+	got = outcome{w.Code, cfg(w.Body.String()), configFiles(Snapshot(h.dir)), "", backupNames(Snapshot(h.dir)), len(h.out.sent) - len(onlyPosts(h.out.sent))}
+	want = outcome{c.Status, c.RespBody, configFiles(c.AfterTree), "", backupNames(c.AfterTree), 0}
+	before = outcome{0, "", configFiles(h.before), "", backupNames(h.before), 0}
 	if c.AfterTree == nil {
 		got.files, before.files = map[string]string{}, map[string]string{}
 	}
@@ -88,6 +90,7 @@ func outcomes(h *harness, w *httptest.ResponseRecorder, c Case) (got, want, befo
 		got.files[k] = v
 	}
 	if c.Sent != nil {
+		want.reads = len(*c.Sent) - len(onlyPosts(*c.Sent))
 		for k, v := range postedFiles(*c.Sent) {
 			want.files[k] = v
 		}
@@ -172,13 +175,15 @@ type edited struct {
 	edit  bool
 	found bool
 	gone  bool
+	on    bool
 	proto string
 }
 
 var protoPart = regexp.MustCompile(`name="protocol"\r?\n\r?\n([a-z]+)`)
 
 func editedBy(c Case) edited {
-	e := edited{names: map[string]bool{}, gone: strings.HasPrefix(c.Path, "/delete/")}
+	e := edited{names: map[string]bool{}, gone: strings.HasPrefix(c.Path, "/delete/") || strings.HasSuffix(c.Path, "/toggle"),
+		on: strings.HasSuffix(c.Path, "/toggle") && c.Body != nil && strings.Contains(*c.Body, `"enable": true`)}
 	add := func(name string) {
 		if i := strings.LastIndex(name, "::"); i >= 0 {
 			name = name[i+2:]
@@ -349,7 +354,7 @@ func whyValue(d valueDiff, was any, by edited) string {
 	case strings.Contains(fmt.Sprint(d.want), "__TM_TEMPLATE_") && !strings.Contains(fmt.Sprint(d.got), "__TM_TEMPLATE_"):
 		return "the template itself, v1 writes a marker"
 	case by.found && d.got == nil:
-		return "a route that v1 does not find is switched off"
+		return notFound
 	case len(d.path) > 2 && d.path[1] == "serversTransports" && d.want == nil:
 		return "a transport that this route does not own, or that is still used, stays"
 	case fmt.Sprint(d.got) == fmt.Sprint(was) && len(d.path) > 2 && !by.names[d.path[2]] && (was != nil || len(d.path) > 3):
@@ -365,9 +370,9 @@ func whyValue(d valueDiff, was any, by edited) string {
 	case len(d.path) > 2 && d.got == nil && by.names[d.path[2]] && (d.path[1] == "options" || d.path[1] == "middlewares"):
 		return "the entry moves"
 	case by.edit && len(d.path) == 3 && d.want == nil && by.names[d.path[2]] && (d.path[1] == "routers" || d.path[1] == "services"):
-		return "the route stays when the old and the new file are one file"
+		return oneFile
 	case len(d.path) == 3 && d.path[1] == "routers" && d.got == nil:
-		return "a route that v1 does not find is switched off"
+		return notFound
 	case len(d.path) == 3 && d.want == nil && strings.Contains(last, "-backend-"):
 		return "a -backend- service that this route does not own stays"
 	case d.want == nil && len(d.path) == 3 && d.path[1] == "serversTransports", d.want == nil && len(d.path) == 2 && last == "serversTransports":
@@ -380,6 +385,8 @@ func whyValue(d valueDiff, was any, by edited) string {
 		return "an empty section stays"
 	case by.gone && len(d.path) == 3 && (d.path[1] == "routers" || d.path[1] == "services") && by.names[d.path[2]] && d.got != nil && d.want == nil && fmt.Sprint(d.got) == fmt.Sprint(was):
 		return otherFile
+	case by.edit && len(d.path) > 2 && by.names[d.path[2]] && (d.got == nil && was == nil || fmt.Sprint(d.want) == fmt.Sprint(was)):
+		return inItsFile
 	}
 	return ""
 }
@@ -419,6 +426,8 @@ func whyEditDiffers(got, want, before outcome, by edited) string {
 			return saysWhy
 		case want.status != got.status:
 			return fmt.Sprintf("%d instead of %d", got.status, want.status)
+		case ga == wa && got.kept == before.kept && want.kept != before.kept && !sameRows(want.rows, before.rows):
+			return sameRefusal + " and keeps the ledger row of the refused save"
 		case ga == wa && got.kept == before.kept && want.kept != before.kept:
 			return sameRefusal
 		}
@@ -439,7 +448,7 @@ func whyEditDiffers(got, want, before outcome, by edited) string {
 	}
 	if off := strings.Contains(got.rows, "disabled_routes") && !strings.Contains(want.rows, "disabled_routes") && got.rows != before.rows; off {
 		by.found = true
-		add("a route that v1 does not find is switched off")
+		add(notFound)
 		want.rows = got.rows
 	}
 	if name := oneAgentFile(got.files, want.files); name != "" {
@@ -465,6 +474,10 @@ func whyEditDiffers(got, want, before outcome, by edited) string {
 			add(otherFile)
 			continue
 		}
+		if by.on && strings.HasPrefix(n, "agent:") && want.files[n] == "" {
+			add(foundByName)
+			continue
+		}
 		if bad := whyFile(n, got.files[n], want.files[n], before.files[n], by, add); bad != "" {
 			return "! " + bad
 		}
@@ -486,6 +499,17 @@ func whyEditDiffers(got, want, before outcome, by edited) string {
 			if d.path[0] == "self_route" && d.want == nil && (d.got == "" || d.got == "traefik-manager") {
 				continue
 			}
+			if by.gone && d.path[0] == "disabled_routes" && len(d.path) > 1 && at(gv, d.path[:2]) != nil && fmt.Sprint(d.got) == fmt.Sprint(at(bv, d.path)) {
+				add(otherFile)
+				continue
+			}
+			if set[foundByName] && d.path[0] != "disabled_routes" {
+				continue
+			}
+			if by.on && d.path[0] == "disabled_routes" && at(gv, d.path[:min(2, len(d.path))]) == nil {
+				add(foundByName)
+				continue
+			}
 			if by.gone && d.path[0] == "disabled_routes" && len(d.path) > 1 && at(gv, d.path[:2]) == nil && at(bv, d.path[:2]) != nil {
 				add("the disabled route with exactly this ID is deleted")
 				continue
@@ -500,8 +524,21 @@ func whyEditDiffers(got, want, before outcome, by edited) string {
 	if len(reasons) == 0 && ga == wa && got.rows == before.rows && maps.Equal(got.files, before.files) && got.kept == before.kept && want.kept != before.kept {
 		return sameRefusal
 	}
+	if len(reasons) == 0 && ga == wa && got.reads > want.reads {
+		return "the files of the agent are read again"
+	}
+	if set[inItsFile] {
+		reasons = slices.DeleteFunc(reasons, func(r string) bool { return r == oneFile || r == notFound })
+	}
 	return strings.Join(reasons, "; ")
 }
+
+const (
+	foundByName = "the disabled route is found by its name"
+	inItsFile   = "the route is edited in the file that has it, v1 writes a second one"
+	oneFile     = "the route stays when the old and the new file are one file"
+	notFound    = "a route that v1 does not find is switched off"
+)
 
 const sameRefusal = "the same refusal, v1 makes a backup first"
 

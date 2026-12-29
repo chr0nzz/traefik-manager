@@ -210,11 +210,7 @@ func (r *rawRun) whereIs(f *rawFile, dep rawDep) {
 
 func (r *rawRun) getText(routeID string) *RawReply {
 	rname, cf := splitRouteID(routeID)
-	scan := r.env.Paths
-	if t := r.listed(cf); t != "" {
-		scan = []string{t}
-	}
-	for _, p := range scan {
+	for _, p := range r.oneFile(cf, rname) {
 		f := r.load(p)
 		if f.refused != nil {
 			panic(*f.refused)
@@ -516,15 +512,18 @@ func (r *rawRun) saveText(routeID string, in RawSaveInput) (*RawReply, func() *R
 	if !foreign && (src.Root == nil || src.Root.Kind != yaml.MappingNode) {
 		return r.invalid("Expected a YAML mapping"), nil
 	}
-	target := r.listed(cf)
+	files, target := r.listed(cf), ""
 	sent := NewDict()
 	if !foreign && r.env.Protocol == "" {
 		caught(func() { sent = r.values(src.Root) })
 	}
 	named := r.env.Protocol != ""
-	r.pickType(r.scan(target), rname, sent)
+	r.pickType(files, rname, sent)
+	if files = r.oneFile(cf, rname); cf != "" && len(files) == 1 {
+		target = files[0]
+	}
 	if target == "" {
-		for _, p := range r.env.Paths {
+		for _, p := range files {
 			f := r.load(p)
 			if f.refused != nil {
 				panic(*f.refused)
