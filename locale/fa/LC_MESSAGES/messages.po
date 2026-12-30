@@ -433,6 +433,9 @@ msgid ""
 "%(name)s is the name of more than one route here (%(types)s), so nothing was "
 "changed. Update the app you are using, or send %(field)s to choose one."
 msgstr ""
+"اینجا %(name)s نام بیش از یک مسیر است (%(types)s)، بنابراین چیزی تغییر نکرد. "
+"برنامه‌ای را که استفاده می‌کنید به‌روزرسانی کنید، یا برای انتخاب یکی %(field)s "
+"را ارسال کنید."
 
 #, python-format
 msgid ""
@@ -7273,7 +7276,7 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "Middleware {name} is not in this list"
-msgstr ""
+msgstr "میان‌افزار {name} در این فهرست نیست"
 
 #. Used in the browser
 msgid "Middlewares"
@@ -10605,7 +10608,7 @@ msgstr "مسیر به خود Traefik Manager"
 #. Used in the browser
 #, python-brace-format
 msgid "Route {name} is not in this list"
-msgstr ""
+msgstr "مسیر {name} در این فهرست نیست"
 
 #. Used in the browser
 msgid "Router"
@@ -11595,12 +11598,12 @@ msgstr "مستندات راه‌اندازی"
 #. Used in the browser
 #, python-brace-format
 msgid "Several middlewares are called {name}. Pick one from the list."
-msgstr ""
+msgstr "چند میان‌افزار با نام {name} وجود دارد. یکی را از فهرست انتخاب کنید."
 
 #. Used in the browser
 #, python-brace-format
 msgid "Several routes are called {name}. Pick one from the list."
-msgstr ""
+msgstr "چند مسیر با نام {name} وجود دارد. یکی را از فهرست انتخاب کنید."
 
 #. Used in the browser
 msgctxt "column"
@@ -13739,6 +13742,8 @@ msgid ""
 "This agent cannot tell apart routes that share the name %(name)s, so nothing "
 "was changed. Update the agent first."
 msgstr ""
+"این ایجنت نمی‌تواند مسیرهایی را که نام مشترک %(name)s دارند از هم تشخیص دهد، "
+"بنابراین چیزی تغییر نکرد. ابتدا ایجنت را به‌روزرسانی کنید."
 
 #, python-format
 msgid ""

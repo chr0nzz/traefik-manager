@@ -390,6 +390,8 @@ msgid ""
 "%(name)s is the name of more than one route here (%(types)s), so nothing was "
 "changed. Update the app you are using, or send %(field)s to choose one."
 msgstr ""
+"此处有多个路由名为 %(name)s（%(types)s），因此未做任何更改。请更新您使用的应"
+"用，或发送 %(field)s 以选择其中一个。"
 
 #, python-format
 msgid ""
@@ -6935,7 +6937,7 @@ msgstr "中间件模板：可作为中间件起点的可复用 YAML"
 #. Used in the browser
 #, python-brace-format
 msgid "Middleware {name} is not in this list"
-msgstr ""
+msgstr "中间件 {name} 不在此列表中"
 
 #. Used in the browser
 msgid "Middlewares"
@@ -10106,7 +10108,7 @@ msgstr "指向 Traefik Manager 自身的路由"
 #. Used in the browser
 #, python-brace-format
 msgid "Route {name} is not in this list"
-msgstr ""
+msgstr "路由 {name} 不在此列表中"
 
 #. Used in the browser
 msgid "Router"
@@ -11062,12 +11064,12 @@ msgstr "设置文档"
 #. Used in the browser
 #, python-brace-format
 msgid "Several middlewares are called {name}. Pick one from the list."
-msgstr ""
+msgstr "有多个中间件名为 {name}。请从列表中选择一个。"
 
 #. Used in the browser
 #, python-brace-format
 msgid "Several routes are called {name}. Pick one from the list."
-msgstr ""
+msgstr "有多个路由名为 {name}。请从列表中选择一个。"
 
 #. Used in the browser
 msgctxt "column"
@@ -13003,6 +13005,7 @@ msgid ""
 "This agent cannot tell apart routes that share the name %(name)s, so nothing "
 "was changed. Update the agent first."
 msgstr ""
+"此 Agent 无法区分同名为 %(name)s 的路由，因此未做任何更改。请先更新 Agent。"
 
 #, python-format
 msgid ""

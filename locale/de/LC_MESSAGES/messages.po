@@ -458,6 +458,9 @@ msgid ""
 "%(name)s is the name of more than one route here (%(types)s), so nothing was "
 "changed. Update the app you are using, or send %(field)s to choose one."
 msgstr ""
+"%(name)s ist hier der Name von mehr als einer Route (%(types)s), daher wurde "
+"nichts geändert. Aktualisiere die App, die du verwendest, oder sende "
+"%(field)s, um eine auszuwählen."
 
 #, python-format
 msgid ""
@@ -7398,7 +7401,7 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "Middleware {name} is not in this list"
-msgstr ""
+msgstr "Middleware {name} ist nicht in dieser Liste"
 
 #. Used in the browser
 msgid "Middlewares"
@@ -10804,7 +10807,7 @@ msgstr "Route zu Traefik Manager selbst"
 #. Used in the browser
 #, python-brace-format
 msgid "Route {name} is not in this list"
-msgstr ""
+msgstr "Route {name} ist nicht in dieser Liste"
 
 #. Used in the browser
 msgid "Router"
@@ -11803,12 +11806,12 @@ msgstr "Einrichtungsdoku"
 #. Used in the browser
 #, python-brace-format
 msgid "Several middlewares are called {name}. Pick one from the list."
-msgstr ""
+msgstr "Mehrere Middlewares heißen {name}. Wähle eine aus der Liste aus."
 
 #. Used in the browser
 #, python-brace-format
 msgid "Several routes are called {name}. Pick one from the list."
-msgstr ""
+msgstr "Mehrere Routen heißen {name}. Wähle eine aus der Liste aus."
 
 #. Used in the browser
 msgctxt "column"
@@ -14026,6 +14029,8 @@ msgid ""
 "This agent cannot tell apart routes that share the name %(name)s, so nothing "
 "was changed. Update the agent first."
 msgstr ""
+"Dieser Agent kann Routen mit demselben Namen %(name)s nicht unterscheiden, "
+"daher wurde nichts geändert. Aktualisiere zuerst den Agent."
 
 #, python-format
 msgid ""

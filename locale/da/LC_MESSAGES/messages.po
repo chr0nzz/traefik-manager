@@ -431,6 +431,8 @@ msgid ""
 "%(name)s is the name of more than one route here (%(types)s), so nothing was "
 "changed. Update the app you are using, or send %(field)s to choose one."
 msgstr ""
+"%(name)s er navnet på mere end én rute her (%(types)s), så intet blev "
+"ændret. Opdater den app, du bruger, eller send %(field)s for at vælge en."
 
 #, python-format
 msgid ""
@@ -7287,7 +7289,7 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "Middleware {name} is not in this list"
-msgstr ""
+msgstr "Middlewaren {name} er ikke på denne liste"
 
 #. Used in the browser
 msgid "Middlewares"
@@ -10636,7 +10638,7 @@ msgstr "Rute til Traefik Manager selv"
 #. Used in the browser
 #, python-brace-format
 msgid "Route {name} is not in this list"
-msgstr ""
+msgstr "Ruten {name} er ikke på denne liste"
 
 #. Used in the browser
 msgid "Router"
@@ -11622,12 +11624,12 @@ msgstr "Opsætningsdokumentation"
 #. Used in the browser
 #, python-brace-format
 msgid "Several middlewares are called {name}. Pick one from the list."
-msgstr ""
+msgstr "Flere middlewares hedder {name}. Vælg en på listen."
 
 #. Used in the browser
 #, python-brace-format
 msgid "Several routes are called {name}. Pick one from the list."
-msgstr ""
+msgstr "Flere ruter hedder {name}. Vælg en på listen."
 
 #. Used in the browser
 msgctxt "column"
@@ -13769,6 +13771,8 @@ msgid ""
 "This agent cannot tell apart routes that share the name %(name)s, so nothing "
 "was changed. Update the agent first."
 msgstr ""
+"Denne agent kan ikke skelne mellem ruter, der deler navnet %(name)s, så "
+"intet blev ændret. Opdater agenten først."
 
 #, python-format
 msgid ""
