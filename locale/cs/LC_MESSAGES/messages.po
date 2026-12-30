@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 15:30-0500\n"
+"POT-Creation-Date: 2026-12-30 17:12-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
@@ -249,6 +249,16 @@ msgid ""
 msgstr ""
 "%(name)s existuje jako HTTP i jako TCP middleware. Odešlete mwProtocol a "
 "jedno z nich vyberte"
+
+#, python-format
+msgid ""
+"%(name)s is also defined in %(files)s. These keep the name and then use the "
+"settings from there: %(users)s. If this one is a sign-in and the other is "
+"not, their routes are open to everyone"
+msgstr ""
+"%(name)s je definován také v %(files)s. Tyto položky si název ponechají a "
+"budou pak používat nastavení odtud: %(users)s. Pokud tento zajišťuje "
+"přihlášení a druhý ne, jejich trasy jsou otevřené všem"
 
 #, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
@@ -13017,6 +13027,17 @@ msgstr ""
 "jen pro čtení. Trasy spravované aplikací traefik-manager se zobrazují na "
 "kartě Trasy."
 
+#, python-format
+msgid "These routes use it through a chain: %(routes)s"
+msgstr "Tyto trasy ho používají přes řetězec: %(routes)s"
+
+msgid ""
+"These routes, and routes that use it through a chain, then work without it. "
+"If it is a sign-in, they are open to everyone"
+msgstr ""
+"Tyto trasy a trasy, které ho používají přes řetězec, pak fungují bez něj. "
+"Pokud zajišťuje přihlášení, jsou otevřené všem"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -13149,6 +13170,14 @@ msgid ""
 msgstr ""
 "Toto rozhraní je veřejně přístupné. Zapněte vestavěné ověřování nebo "
 "nastavte OIDC / SSO. API klíče stále fungují, ale webové rozhraní nechrání."
+
+#, python-format
+msgid ""
+"This is a plugin, or a chain that uses one. If that plugin does the sign-in, "
+"these routes lose it: %(routes)s"
+msgstr ""
+"Toto je plugin nebo řetězec, který nějaký používá. Pokud tento plugin "
+"zajišťuje přihlášení, tyto trasy o něj přijdou: %(routes)s"
 
 msgid ""
 "This is the last step. The password protects the whole interface and is "
@@ -14479,6 +14508,11 @@ msgid ""
 msgstr ""
 "S mTLS se cesty k certifikátům vyhodnocují %(inside_the_agent)s, takže je "
 "připojte i tam. Klientský certifikát nahrazuje API klíč i přihlášení stroje."
+
+#, python-format
+msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
+msgstr ""
+"Bez něj tyto trasy ztratí přihlášení nebo seznam povolených: %(routes)s"
 
 msgctxt "button"
 msgid "Wizard"

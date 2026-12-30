@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 15:30-0500\n"
+"POT-Creation-Date: 2026-12-30 17:12-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -212,6 +212,13 @@ msgstr ""
 msgid ""
 "%(name)s exists as an HTTP and as a TCP middleware. Send mwProtocol to "
 "pick one"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(name)s is also defined in %(files)s. These keep the name and then use "
+"the settings from there: %(users)s. If this one is a sign-in and the "
+"other is not, their routes are open to everyone"
 msgstr ""
 
 #, python-format
@@ -11865,6 +11872,15 @@ msgid ""
 " tab instead."
 msgstr ""
 
+#, python-format
+msgid "These routes use it through a chain: %(routes)s"
+msgstr ""
+
+msgid ""
+"These routes, and routes that use it through a chain, then work without "
+"it. If it is a sign-in, they are open to everyone"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -11970,6 +11986,12 @@ msgstr ""
 msgid ""
 "This interface is publicly accessible. Enable Built-in Authentication or "
 "configure OIDC / SSO. API keys still work but do not protect the web UI."
+msgstr ""
+
+#, python-format
+msgid ""
+"This is a plugin, or a chain that uses one. If that plugin does the sign-"
+"in, these routes lose it: %(routes)s"
 msgstr ""
 
 msgid ""
@@ -13136,6 +13158,10 @@ msgid ""
 "With mTLS, the cert paths are resolved %(inside_the_agent)s, so mount "
 "them there too. A client certificate replaces the API key and machine "
 "login."
+msgstr ""
+
+#, python-format
+msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
 msgstr ""
 
 msgctxt "button"

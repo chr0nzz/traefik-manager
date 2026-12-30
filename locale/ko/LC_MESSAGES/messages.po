@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 15:30-0500\n"
+"POT-Creation-Date: 2026-12-30 17:12-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -248,6 +248,16 @@ msgid ""
 msgstr ""
 "%(name)s 항목이 HTTP 미들웨어와 TCP 미들웨어로 모두 존재합니다. mwProtocol을 "
 "보내 하나를 선택하세요"
+
+#, python-format
+msgid ""
+"%(name)s is also defined in %(files)s. These keep the name and then use the "
+"settings from there: %(users)s. If this one is a sign-in and the other is "
+"not, their routes are open to everyone"
+msgstr ""
+"%(name)s은(는) %(files)s에도 정의되어 있습니다. 다음 항목은 이름을 유지하고 "
+"이후 그곳의 설정을 사용합니다: %(users)s. 이것이 로그인용이고 다른 것이 아니"
+"라면 해당 라우트는 모두에게 열립니다"
 
 #, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
@@ -12670,6 +12680,17 @@ msgstr ""
 "이 라우트는 외부 파일 프로바이더 구성에서 가져오며 여기서는 읽기 전용입니다. "
 "traefik-manager가 관리하는 라우트는 대신 라우트 탭에 표시됩니다."
 
+#, python-format
+msgid "These routes use it through a chain: %(routes)s"
+msgstr "다음 라우트는 체인을 통해 이를 사용합니다: %(routes)s"
+
+msgid ""
+"These routes, and routes that use it through a chain, then work without it. "
+"If it is a sign-in, they are open to everyone"
+msgstr ""
+"이 라우트와 체인을 통해 이를 사용하는 라우트는 이후 이것 없이 작동합니다. 로"
+"그인용이라면 모두에게 열립니다"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -12799,6 +12820,14 @@ msgstr ""
 "이 인터페이스는 공개적으로 접근할 수 있습니다. 기본 제공 인증을 활성화하거나 "
 "OIDC / SSO를 구성하세요. API 키는 계속 작동하지만 웹 UI를 보호하지는 않습니"
 "다."
+
+#, python-format
+msgid ""
+"This is a plugin, or a chain that uses one. If that plugin does the sign-in, "
+"these routes lose it: %(routes)s"
+msgstr ""
+"이 항목은 플러그인이거나 플러그인을 사용하는 체인입니다. 해당 플러그인이 로그"
+"인을 처리한다면 다음 라우트에서 로그인이 사라집니다: %(routes)s"
 
 msgid ""
 "This is the last step. The password protects the whole interface and is "
@@ -14100,6 +14129,12 @@ msgid ""
 msgstr ""
 "mTLS를 사용하면 인증서 경로는 %(inside_the_agent)s 기준으로 해석되므로 그곳에"
 "도 마운트하세요. 클라이언트 인증서가 API 키와 머신 로그인을 대신합니다."
+
+#, python-format
+msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
+msgstr ""
+"이 미들웨어가 없으면 다음 라우트에서 로그인 또는 허용 목록이 사라집니다: "
+"%(routes)s"
 
 msgctxt "button"
 msgid "Wizard"

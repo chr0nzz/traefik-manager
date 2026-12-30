@@ -9578,7 +9578,7 @@ def save_middleware():
             for _unreadable in getattr(_files, 'unreadable', {}).values():
                 raise _unreadable
             _files[_here] = config
-            _users = _middleware_users(_files, original_id, original_proto, agent_id if agent else '') if original_proto != mw_protocol else []
+            _users = _middleware_users(_files, original_id, original_proto, agent_id if agent else '')[0] if original_proto != mw_protocol else []
             if _users:
                 msg = gettext('%(child)s is still used by %(users)s', child=original_id, users=_name_list(_users))
                 if fetch:
@@ -9854,14 +9854,85 @@ def _middleware_lists(config, proto: str):
                 yield mname, chain, True
 
 
-def _middleware_users(files, name: str, proto: str, agent_id: str = '') -> list:
-    lists = [(owner, where if agent_id else _file_label(where), holder)
-             for where, cfg in files.items() for owner, holder, _chain in _middleware_lists(cfg, proto)]
-    lists += [(rname, _stored_files('', snap)[0], snap['router']) for rname, snap in _switched_off_routes((proto,), agent_id)]
-    users = [(owner, where) for owner, where, holder in lists
-             if any(_naming.refers_to(ref, name) for ref in _to_list(holder.get('middlewares')))]
-    names = [owner for owner, _where in users]
-    return sorted(f'{owner} ({where})' if where and names.count(owner) > 1 else owner for owner, where in users)
+_GUARD_TYPES = {'basicauth', 'digestauth', 'forwardauth', 'ipallowlist', 'ipwhitelist'}
+
+
+def _middleware_reach(files, name: str, proto: str):
+    kinds, members = {}, {}
+    for cfg in files.values():
+        for mname, mdata in _definition_section(cfg, proto, 'middlewares').items():
+            kinds.setdefault(mname, set()).update(str(kind).lower() for kind in _cfg.as_dict(mdata))
+        for owner, holder, chain in _middleware_lists(cfg, proto):
+            if chain:
+                members.setdefault(owner, set()).update(_naming.own_name(ref) or str(ref) for ref in _to_list(holder['middlewares']))
+
+    def inside(start):
+        seen, todo = {start}, [start]
+        while todo:
+            new = members.get(todo.pop(), set()) - seen
+            seen |= new
+            todo += new
+        return seen
+
+    chains = {owner for owner in members if owner != name and name in inside(owner)}
+    return chains, set().union(*(kinds.get(member, {'elsewhere'}) for member in inside(name)))
+
+
+def _middleware_users(files, name: str, proto: str, agent_id: str = '', chains=()):
+    lists = [(owner, where if agent_id else _file_label(where), holder, chain)
+             for where, cfg in files.items() for owner, holder, chain in _middleware_lists(cfg, proto)]
+    lists += [(rname, _stored_files('', snap)[0], snap['router'], False) for rname, snap in _switched_off_routes((proto,), agent_id)]
+    direct, through = [], []
+    for owner, where, holder, chain in lists:
+        refs = _to_list(holder.get('middlewares'))
+        if any(_naming.refers_to(ref, name) for ref in refs):
+            direct.append((owner, where, chain))
+        elif not chain and any(_naming.own_name(ref) in chains for ref in refs):
+            through.append((owner, where, chain))
+    names = [owner for owner, _where, _chain in direct + through]
+
+    def shown(users):
+        return sorted(f'{owner} ({where})' if where and names.count(owner) > 1 else owner for owner, where, _chain in users)
+
+    return shown(direct), shown(through), shown(user for user in direct + through if not user[2])
+
+
+def _middleware_delete_question(files, searched, name: str, proto: str, agent=None):
+    chains, kinds = _middleware_reach(files, name, proto)
+    users, through, routes = _middleware_users(files, name, proto, str(agent['id']) if agent else '', chains)
+    external = _live_middleware_users({name}, proto, agent)
+    beyond   = [user for user in _live_middleware_users(chains, proto, agent) if user not in external] if chains else []
+    if not users and not external:
+        return None
+    through, routes = through + beyond, routes + beyond
+    twins = sorted(where if agent else _file_label(where) or os.path.basename(where) for where, cfg in files.items()
+                   if where not in searched and name in _definition_section(cfg, proto, 'middlewares'))
+    if twins:
+        keeping = sorted(set(users + through + external))
+        msg = gettext('%(name)s is also defined in %(files)s. These keep the name and then use the settings from there: %(users)s. '
+                      'If this one is a sign-in and the other is not, their routes are open to everyone',
+                      name=name, files=', '.join(twins), users=', '.join(keeping))
+        return {'message': msg, 'inUseBy': [], 'externalUsers': [], 'needsConfirm': True, 'definedIn': twins, 'keptBy': keeping}
+    body, warnings = {'inUseBy': users + external, 'externalUsers': external}, []
+    if through:
+        body['viaChain'] = through
+        warnings.append(gettext('These routes use it through a chain: %(routes)s', routes=', '.join(through)))
+    if routes and kinds & _GUARD_TYPES:
+        body['opens'] = routes
+        warnings.append(gettext('Without it, these routes lose their sign-in or allow list: %(routes)s', routes=', '.join(routes)))
+    elif routes and kinds & {'plugin', 'elsewhere'}:
+        body['mayOpen'] = routes
+        if 'plugin' in kinds:
+            warnings.append(gettext('This is a plugin, or a chain that uses one. If that plugin does the sign-in, these routes lose it: %(routes)s',
+                                    routes=', '.join(routes)))
+        else:
+            warnings.append(gettext('These routes, and routes that use it through a chain, then work without it. '
+                                    'If it is a sign-in, they are open to everyone'))
+    body['message'] = gettext('%(child)s is still used by %(users)s', child=name, users=_name_list(body['inUseBy']))
+    if warnings:
+        body['warning']  = '. '.join(warnings)
+        body['message'] += '. ' + body['warning']
+    return body
 
 
 def _stored_with_middleware(proto: str, old: str, new: str, agent_id: str = ''):
@@ -9873,9 +9944,9 @@ def _stored_with_middleware(proto: str, old: str, new: str, agent_id: str = ''):
     return after if any(hits) else None
 
 
-def _live_middleware_users(name: str, proto: str, agent=None) -> list:
-    bare = _naming.own_name(name)
-    if not bare:
+def _live_middleware_users(names, proto: str, agent=None) -> list:
+    wanted = {f'{_naming.own_name(name)}@file' for name in names if _naming.own_name(name)}
+    if not wanted:
         return []
     try:
         if agent:
@@ -9889,7 +9960,7 @@ def _live_middleware_users(name: str, proto: str, agent=None) -> list:
         return []
     out = set()
     for mw in (items if isinstance(items, list) else []):
-        if not isinstance(mw, dict) or mw.get('name') != f'{bare}@file':
+        if not isinstance(mw, dict) or mw.get('name') not in wanted:
             continue
         for router in (mw.get('usedBy') or []):
             router = str(router)
@@ -9957,14 +10028,11 @@ def delete_middleware(mw_name):
         proto = _fits[0]
         _last = not any(mw_name in _definition_section(c, proto, 'middlewares')
                         for f, c in _files.items() if f not in _searched)
-        _users = [] if force or not _last else _middleware_users(_files, mw_name, proto, agent_id if agent else '')
-        _external = [] if force or not _last else _live_middleware_users(mw_name, proto, agent)
-        _users = _users + _external
-        if _users and not force:
-            msg = gettext('%(child)s is still used by %(users)s', child=mw_name, users=_name_list(_users))
+        _question = None if force else _middleware_delete_question(_files, _searched, mw_name, proto, agent)
+        if _question:
             if fetch:
-                return jsonify({'ok': False, 'message': msg, 'inUseBy': _users, 'externalUsers': _external}), 409
-            flash(msg, "error")
+                return jsonify({'ok': False, **_question}), 409
+            flash(_question['message'], "error")
             return redirect(url_for('index'))
         _using, _defining = [], []
         for _where, config in _files.items():

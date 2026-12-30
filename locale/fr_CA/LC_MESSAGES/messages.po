@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 15:30-0500\n"
+"POT-Creation-Date: 2026-12-30 17:12-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French (Canada) <https://hosted.weblate.org/projects/traefik-"
@@ -254,6 +254,16 @@ msgid ""
 msgstr ""
 "%(name)s existe à la fois comme middleware HTTP et comme middleware TCP. "
 "Envoyez mwProtocol pour en choisir un"
+
+#, python-format
+msgid ""
+"%(name)s is also defined in %(files)s. These keep the name and then use the "
+"settings from there: %(users)s. If this one is a sign-in and the other is "
+"not, their routes are open to everyone"
+msgstr ""
+"%(name)s est aussi défini dans %(files)s. Ces éléments gardent le nom et "
+"utilisent alors les réglages de ce fichier : %(users)s. Si celui-ci sert à "
+"la connexion et pas l’autre, leurs routes sont ouvertes à tous"
 
 #, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
@@ -13230,6 +13240,17 @@ msgstr ""
 "et sont ici en lecture seule. Les routes gérées par traefik-manager sont "
 "affichées dans l’onglet Routes."
 
+#, python-format
+msgid "These routes use it through a chain: %(routes)s"
+msgstr "Ces routes l’utilisent à travers une chaîne : %(routes)s"
+
+msgid ""
+"These routes, and routes that use it through a chain, then work without it. "
+"If it is a sign-in, they are open to everyone"
+msgstr ""
+"Ces routes, et les routes qui l’utilisent à travers une chaîne, fonctionnent "
+"alors sans lui. S’il sert à la connexion, elles sont ouvertes à tous"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -13368,6 +13389,14 @@ msgstr ""
 "Cette interface est accessible publiquement. Activez l’authentification "
 "intégrée ou configurez OIDC/SSO. Les clés d’API continuent de fonctionner, "
 "mais ne protègent pas l’interface web."
+
+#, python-format
+msgid ""
+"This is a plugin, or a chain that uses one. If that plugin does the sign-in, "
+"these routes lose it: %(routes)s"
+msgstr ""
+"Il s’agit d’un plugin, ou d’une chaîne qui en utilise un. Si ce plugin gère "
+"l’authentification, ces routes la perdent : %(routes)s"
 
 msgid ""
 "This is the last step. The password protects the whole interface and is "
@@ -14727,6 +14756,12 @@ msgstr ""
 "Avec le mTLS, les chemins des certificats sont résolus %(inside_the_agent)s; "
 "montez-les donc également à cet emplacement. Un certificat client remplace "
 "la clé d’API et la connexion de machine."
+
+#, python-format
+msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
+msgstr ""
+"Sans ce middleware, ces routes perdent leur authentification ou leur liste "
+"d’autorisation : %(routes)s"
 
 msgctxt "button"
 msgid "Wizard"

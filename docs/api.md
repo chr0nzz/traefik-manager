@@ -441,6 +441,16 @@ carries `inUseBy` with the router names (routers from other providers keep their
 and `externalUsers` with only those from other providers. Two routers with one name are listed with their file, `web (other.yml)`.
 Send `force` to remove it from the routers and chains in all config files of that server and from switched-off routes, and to delete it.
 Routers from other providers keep the reference and fail until it is removed there. When the Traefik API cannot be reached, only the config files are checked.
+
+A `409` that can be confirmed with `force=true` holds `inUseBy`, `externalUsers` and, when they apply:
+
+| Field | Meaning |
+|---|---|
+| `viaChain` | Routes that use it through a chain. They keep the chain and work without this middleware |
+| `opens` | Routes that lose their sign-in or allow list |
+| `mayOpen` | Routes that may lose it: a plugin, or a chain with a middleware from another provider |
+| `warning` | The same as text. It is also part of `message` |
+| `needsConfirm`, `definedIn`, `keptBy` | Another config file also defines the name. `inUseBy` is empty because no route changes: the ones in `keptBy` then use the definition in `definedIn` |
 While another file still defines the name, no route changes and `force` is not needed.
 
 | Answer | When |

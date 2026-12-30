@@ -169,13 +169,12 @@ def test_routes_with_one_name_are_counted_one_by_one(files):
     assert len(changed(was, files.refs())) == 2
 
 
-@pytest.mark.parametrize('force', [False, True])
-def test_a_second_file_with_the_name_keeps_the_routes_and_is_no_question(files, force):
+def test_a_second_file_with_the_name_keeps_the_routes(files):
     twin = copy.deepcopy(AWAY)
     twin['http']['middlewares']['auth'] = ALLOW
     files.put(b=twin)
     was = files.refs()
-    assert files.delete(force=force).status_code == 200
+    assert files.delete().status_code == 200
     assert files.refs() == was and files.defined('auth') == ['b.yml'] and files.writes == ['a.yml']
 
 

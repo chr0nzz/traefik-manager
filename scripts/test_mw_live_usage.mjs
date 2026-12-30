@@ -170,6 +170,29 @@ for (const reply of ['fail', 502]) {
     check(c.label === 'Remove and delete', 'file only button is unchanged', c.label);
 }
 
+{
+    const { api, state } = harness({ mws: [AUTH] });
+    state.answer = false;
+    state.deleteReplies = [{ status: 409, body: { ok: false, inUseBy: ['web'], externalUsers: [], warning: 'These routes lose it: far, web' } }];
+    await api.del('auth', '', false);
+    const c = state.confirms[0] || {};
+    check(c.msg === '"auth" is still used by web. Remove it from 1 route and delete it? These routes lose it: far, web', 'the warning is shown', c.msg);
+}
+
+for (const answer of [true, false]) {
+    const { api, state } = harness({ mws: [AUTH] });
+    state.answer = answer;
+    state.deleteReplies = [
+        { status: 409, body: { ok: false, inUseBy: [], externalUsers: [], needsConfirm: true, message: 'auth is also defined in b.yml' } },
+        { status: 200, body: { ok: true, message: 'deleted' } },
+    ];
+    await api.del('auth', 'a.yml', false);
+    const c = state.confirms[0] || {};
+    check(c.msg === 'auth is also defined in b.yml. Delete it anyway?' && c.label === 'Delete anyway', 'a second definition is asked about', c);
+    check(state.posts.length === (answer ? 2 : 1), `${answer}: only a confirmed delete goes on`, state.posts);
+    check(!answer || state.posts[1].force === 'true', 'confirming sends force', state.posts);
+}
+
 if (failed) {
     console.error(`${failed} check(s) failed`);
     process.exit(1);

@@ -578,7 +578,14 @@ async function _sendMwDelete(name, configFile, force, proto) {
                 lines.push(t('Delete it anyway?'));
                 msg = lines.join(' ').replace(/([。！？]) /g, '$1');
             }
+            if (json.warning) msg += ' ' + json.warning;
             if (await _confirm(msg, t('Middleware In Use'), ext.length ? t('Delete anyway') : t('Remove and delete'), _confirmWordFor(name))) {
+                await _sendMwDelete(name, configFile, true, proto);
+            }
+            return;
+        }
+        if (res.status === 409 && json && json.needsConfirm && !force) {
+            if (await _confirm(json.message + '. ' + t('Delete it anyway?'), t('Delete Middleware'), t('Delete anyway'), _confirmWordFor(name))) {
                 await _sendMwDelete(name, configFile, true, proto);
             }
             return;

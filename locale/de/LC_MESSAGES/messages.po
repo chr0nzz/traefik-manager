@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 15:30-0500\n"
+"POT-Creation-Date: 2026-12-30 17:12-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/traefik-manager/"
@@ -256,6 +256,16 @@ msgid ""
 msgstr ""
 "%(name)s existiert als HTTP- und als TCP-Middleware. Sende mwProtocol, um "
 "eine davon auszuwählen"
+
+#, python-format
+msgid ""
+"%(name)s is also defined in %(files)s. These keep the name and then use the "
+"settings from there: %(users)s. If this one is a sign-in and the other is "
+"not, their routes are open to everyone"
+msgstr ""
+"%(name)s ist auch in %(files)s definiert. Diese behalten den Namen und "
+"verwenden dann die Einstellungen von dort: %(users)s. Wenn diese hier eine "
+"Anmeldung ist und die andere nicht, sind ihre Routen für alle offen"
 
 #, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
@@ -13090,6 +13100,17 @@ msgstr ""
 "sind hier schreibgeschützt. Von traefik-manager verwaltete Routen werden "
 "stattdessen im Routen-Tab angezeigt."
 
+#, python-format
+msgid "These routes use it through a chain: %(routes)s"
+msgstr "Diese Routen verwenden sie über eine Kette: %(routes)s"
+
+msgid ""
+"These routes, and routes that use it through a chain, then work without it. "
+"If it is a sign-in, they are open to everyone"
+msgstr ""
+"Diese Routen und Routen, die sie über eine Kette verwenden, funktionieren "
+"dann ohne sie. Wenn sie eine Anmeldung ist, sind sie für alle offen"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -13226,6 +13247,14 @@ msgstr ""
 "Diese Oberfläche ist öffentlich erreichbar. Aktiviere die integrierte "
 "Authentifizierung oder konfiguriere OIDC / SSO. API-Schlüssel funktionieren "
 "weiterhin, schützen aber nicht die Web-UI."
+
+#, python-format
+msgid ""
+"This is a plugin, or a chain that uses one. If that plugin does the sign-in, "
+"these routes lose it: %(routes)s"
+msgstr ""
+"Dies ist ein Plugin oder eine Kette, die eines verwendet. Wenn dieses Plugin "
+"die Anmeldung übernimmt, verlieren diese Routen sie: %(routes)s"
 
 msgid ""
 "This is the last step. The password protects the whole interface and is "
@@ -14564,6 +14593,11 @@ msgstr ""
 "Mit mTLS werden die Zertifikatspfade %(inside_the_agent)s aufgelöst, also "
 "binde sie auch dort ein. Ein Client-Zertifikat ersetzt den API-Schlüssel und "
 "den Maschinen-Login."
+
+#, python-format
+msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
+msgstr ""
+"Ohne sie verlieren diese Routen ihre Anmeldung oder Allowlist: %(routes)s"
 
 msgctxt "button"
 msgid "Wizard"

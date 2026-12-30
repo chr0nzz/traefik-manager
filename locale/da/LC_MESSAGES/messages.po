@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 15:30-0500\n"
+"POT-Creation-Date: 2026-12-30 17:12-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -238,6 +238,16 @@ msgid ""
 msgstr ""
 "%(name)s findes både som HTTP- og som TCP-middleware. Send mwProtocol for at "
 "vælge en af dem"
+
+#, python-format
+msgid ""
+"%(name)s is also defined in %(files)s. These keep the name and then use the "
+"settings from there: %(users)s. If this one is a sign-in and the other is "
+"not, their routes are open to everyone"
+msgstr ""
+"%(name)s er også defineret i %(files)s. Disse beholder navnet og bruger "
+"derefter indstillingerne derfra: %(users)s. Hvis denne er et login, og den "
+"anden ikke er, er deres ruter åbne for alle"
 
 #, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
@@ -12884,6 +12894,17 @@ msgstr ""
 "skrivebeskyttede her. Ruter, der administreres af traefik-manager, vises i "
 "stedet under fanen Ruter."
 
+#, python-format
+msgid "These routes use it through a chain: %(routes)s"
+msgstr "Disse ruter bruger den gennem en kæde: %(routes)s"
+
+msgid ""
+"These routes, and routes that use it through a chain, then work without it. "
+"If it is a sign-in, they are open to everyone"
+msgstr ""
+"Disse ruter, og ruter der bruger den gennem en kæde, virker derefter uden "
+"den. Hvis den er et login, er de åbne for alle"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -13016,6 +13037,14 @@ msgstr ""
 "Denne brugerflade er offentligt tilgængelig. Aktivér indbygget godkendelse, "
 "eller konfigurer OIDC / SSO. API-nøgler virker stadig, men beskytter ikke "
 "web-UI'et."
+
+#, python-format
+msgid ""
+"This is a plugin, or a chain that uses one. If that plugin does the sign-in, "
+"these routes lose it: %(routes)s"
+msgstr ""
+"Dette er et plugin eller en kæde, der bruger et. Hvis det plugin står for "
+"login, mister disse ruter det: %(routes)s"
 
 msgid ""
 "This is the last step. The password protects the whole interface and is "
@@ -14332,6 +14361,11 @@ msgid ""
 msgstr ""
 "Med mTLS slås certifikatstierne op %(inside_the_agent)s, så montér dem også "
 "der. Et klientcertifikat erstatter API-nøglen og maskinlogin."
+
+#, python-format
+msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
+msgstr ""
+"Uden den mister disse ruter deres login eller tilladelsesliste: %(routes)s"
 
 msgctxt "button"
 msgid "Wizard"

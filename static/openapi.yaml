@@ -458,6 +458,13 @@ components:
         success: { type: boolean, description: "Older routes use success instead of ok." }
         inUseBy: { type: array, items: { type: string }, description: "Routers still using the object, on a 409." }
         parents: { type: array, items: { type: string }, description: "Composite services still using the service, on a 409." }
+        viaChain: { type: array, items: { type: string }, description: "Middleware delete, on a 409: routes that use it through a chain." }
+        opens: { type: array, items: { type: string }, description: "Middleware delete, on a 409: routes that lose their sign-in or allow list." }
+        mayOpen: { type: array, items: { type: string }, description: "Middleware delete, on a 409: routes that may lose it (a plugin, or a chain with a middleware from another provider)." }
+        warning: { type: string, description: "Middleware delete, on a 409: viaChain, opens and mayOpen as text. Also part of message." }
+        needsConfirm: { type: boolean, description: "Middleware delete, on a 409: another file defines the name too. inUseBy is empty, no route changes." }
+        definedIn: { type: array, items: { type: string }, description: "With needsConfirm: the other files that define the name." }
+        keptBy: { type: array, items: { type: string }, description: "With needsConfirm: the routes and chains that then use the other definition." }
         externalUsers: { type: array, description: "Routers from other providers still using the object, on a 409." }
         latency_ms: { type: [integer, "null"], description: "Reachability checks only." }
 

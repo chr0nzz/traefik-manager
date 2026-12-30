@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 15:30-0500\n"
+"POT-Creation-Date: 2026-12-30 17:12-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -261,6 +261,16 @@ msgid ""
 msgstr ""
 "%(name)s существует и как HTTP middleware, и как TCP middleware. Передайте "
 "mwProtocol, чтобы выбрать один из них"
+
+#, python-format
+msgid ""
+"%(name)s is also defined in %(files)s. These keep the name and then use the "
+"settings from there: %(users)s. If this one is a sign-in and the other is "
+"not, their routes are open to everyone"
+msgstr ""
+"%(name)s также определён в %(files)s. Эти элементы сохраняют имя и затем "
+"используют настройки оттуда: %(users)s. Если этот отвечает за вход, а другой "
+"нет, их маршруты открыты для всех"
 
 #, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
@@ -13127,6 +13137,17 @@ msgstr ""
 "доступны только для чтения. Маршруты, которыми управляет traefik-manager, "
 "показаны на вкладке Маршруты."
 
+#, python-format
+msgid "These routes use it through a chain: %(routes)s"
+msgstr "Эти маршруты используют его через цепочку: %(routes)s"
+
+msgid ""
+"These routes, and routes that use it through a chain, then work without it. "
+"If it is a sign-in, they are open to everyone"
+msgstr ""
+"Эти маршруты и маршруты, которые используют его через цепочку, затем "
+"работают без него. Если он отвечает за вход, они открыты для всех"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -13261,6 +13282,14 @@ msgstr ""
 "Этот интерфейс доступен публично. Включите встроенную аутентификацию или "
 "настройте OIDC / SSO. API-ключи продолжают работать, но не защищают веб-"
 "интерфейс."
+
+#, python-format
+msgid ""
+"This is a plugin, or a chain that uses one. If that plugin does the sign-in, "
+"these routes lose it: %(routes)s"
+msgstr ""
+"Это плагин или цепочка, которая его использует. Если этот плагин отвечает за "
+"вход, эти маршруты его лишатся: %(routes)s"
 
 msgid ""
 "This is the last step. The password protects the whole interface and is "
@@ -14604,6 +14633,12 @@ msgstr ""
 "При mTLS пути к сертификатам разрешаются %(inside_the_agent)s, поэтому "
 "смонтируйте их и туда. Клиентский сертификат заменяет API-ключ и логин "
 "машины."
+
+#, python-format
+msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
+msgstr ""
+"Без него эти маршруты лишатся проверки входа или списка разрешённых: "
+"%(routes)s"
 
 msgctxt "button"
 msgid "Wizard"
