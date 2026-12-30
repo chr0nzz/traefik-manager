@@ -64,6 +64,7 @@ AGENTS = {
 }
 TOLD = ('originalId', 'originalProtocol', 'originalConfigFile', 'protocol', 'configFile', 'serviceName', 'enable', 'enabled')
 LIVE = ['edit', 'rename', 'move', 'type', 'off', 'delete', 'raw', 'bulk off', 'bulk delete']
+WAYS   = ['details', 'dashboard', 'card settings', 'map']
 STORED = ['edit', 'rename', 'move', 'on', 'delete', 'bulk on', 'bulk delete']
 
 
@@ -233,11 +234,11 @@ class World:
         new.write_text(json.dumps({**self.blank, 'disabled_routes': rows, 'managed_middlewares': {}}))
         os.replace(new, self.settings)
 
-    def ask(self, act, rows=(), to=''):
-        self.page.stdin.write(json.dumps({'act': act, 'agent': 'a1' if self.agent else '', 'rows': list(rows), 'to': to}) + '\n')
+    def ask(self, act, rows=(), to='', **more):
+        self.page.stdin.write(json.dumps({'act': act, 'agent': 'a1' if self.agent else '', 'rows': list(rows), 'to': to, **more}) + '\n')
         self.page.stdin.flush()
         out = json.loads(self.page.stdout.readline())
-        assert not out.get('error'), (act, rows, out)
+        assert not out.get('error'), (act, rows, more, out)
         return out
 
     def shown(self):
@@ -354,6 +355,25 @@ def every_action(world, old=False):
     assert not wrong, f'{len(wrong)} of {len(jobs)}\n' + '\n'.join(wrong)
 
 
+def every_way(world):
+    world.reset()
+    apps = world.shown()
+    live = sorted([a['id'], a['protocol'], a.get('configFile') or ''] for a in apps if a['enabled'])
+    nodes = sorted(world.ask('map')['nodes'])
+    wrong = [] if nodes == live else [f'on the map {nodes}, not {live}']
+    for app in apps:
+        for way in WAYS:
+            if way == 'map' and not app['enabled']:
+                continue
+            world.reset()
+            was = world.now()
+            try:
+                check(world, 'edit', [app], was, world.ask('edit', [who(app)], **{'from': way}), '', False)
+            except AssertionError as e:
+                wrong.append(f'{way} {tuple(who(app).values())}: {str(e)[:900]}')
+    assert not wrong, f'{len(wrong)}\n' + '\n'.join(wrong)
+
+
 def open_world(tmp_path, *args, **kwargs):
     world = World.__new__(World)
     world.stop = []
@@ -383,5 +403,55 @@ def test_the_page_changes_only_the_agent_route_it_shows(tmp_path, agent_program,
     world = open_world(tmp_path, kind, files, rows, agent=agent_program if agent == 'this version' else agent, agent_kind=kind, host_files=host_files)
     try:
         every_action(world, old=agent != 'this version')
+    finally:
+        world.close()
+
+
+@pytest.mark.parametrize('name', HOSTS)
+def test_every_way_to_a_route_opens_that_route(tmp_path, name):
+    kind, files, rows = HOSTS[name]
+    world = open_world(tmp_path, kind, files, rows)
+    try:
+        every_way(world)
+    finally:
+        world.close()
+
+
+@pytest.mark.parametrize('name', AGENTS)
+def test_every_way_to_an_agent_route_opens_that_route(tmp_path, agent_program, name):
+    kind, files, rows = AGENTS[name]
+    world = open_world(tmp_path, kind, files, rows, agent=agent_program, agent_kind=kind)
+    try:
+        every_way(world)
+    finally:
+        world.close()
+
+
+@pytest.mark.parametrize('remote', [False, True], ids=['host', 'agent'])
+def test_a_link_that_fits_several_routes_opens_the_list(tmp_path, agent_program, remote):
+    files = {n: json.loads(json.dumps(d)) for n, d in TWO.items()}
+    for data in files.values():
+        for proto, block in data.items():
+            if proto != 'udp':
+                block['routers']['web']['middlewares'] = ['auth']
+    world = open_world(tmp_path, 'folder', files, {}, **({'agent': agent_program, 'agent_kind': 'folder'} if remote else {}))
+    try:
+        world.reset()
+        place = {(a['protocol'], a.get('configFile')): a for a in world.shown() if a['name'] == 'web'}
+
+        def follow(kind, **item):
+            return world.ask('chip', **{'from': kind, 'item': item})
+
+        for proto, file in (('tcp', 'a.yml'), ('udp', 'b.yml')):
+            out = follow('service', name=f'web-{proto}@file', _proto=proto.upper(), usedBy=['web@file'])
+            assert out['opened'] and (out['opened']['protocol'], out['opened']['configFile']) == (proto, file) and out['opened']['id'] == place[proto, file]['id']
+        out = follow('service', name='web-http@file', _proto='HTTP', usedBy=['web@file'])
+        assert out['opened'] is None and out['search'] == 'web' and 'web' in out['said'][0]
+        out = follow('service', name='x@file', _proto='HTTP', usedBy=['nowhere@file'])
+        assert out['opened'] is None and out['search'] == '' and 'nowhere' in out['said'][0]
+        out = follow('middleware', name='auth', type='TCP', yaml='x: 1')
+        assert out['chips'] == 1 and out['opened']['protocol'] == 'tcp'
+        out = follow('middleware', name='auth', type='HTTP', yaml='x: 1')
+        assert out['chips'] == 2 and (out['opened']['protocol'], out['opened']['configFile']) == ('http', 'a.yml')
     finally:
         world.close()
