@@ -339,7 +339,7 @@ The raw calls take the same fields through `/api/agents/proxy/{agent_id}/routes/
 | The file is not there | `404` (`409` `raw_file_unlisted` for a raw save on the Host) |
 | A file of `CONFIG_PATHS` that is not on disk yet | The same. A raw save without `protocol` creates it |
 | The file cannot be read | `409` |
-| The Host has one config file, not a folder, and it got a new name | The old name still works. The same for an agent from 1.17.1 on. An older agent does not say that it has only one file: `404` |
+| The Host has one config file, not a folder, and it got a new name | The old name still works. The same for an agent from 1.17.0 on. An older agent does not say that it has only one file: `404` |
 | Two config files with one name in different folders | The one that has the route. Both have it: `409`. A delete and an edit take the full path as `configFile` |
 | `configFile` of an edit that cannot be used | `409` |
 
@@ -2371,6 +2371,19 @@ Collected from the resolvers already used by that server's routers (via its Trae
 
 ---
 
+### Agents with one config file
+
+An agent from 1.17.0 on says whether it serves one file or a folder. An older one does not, so one listed file counts as its only file, also in a folder. This holds for routes, middlewares, TLS options and plugin middlewares:
+
+| `configFile` | Agent from 1.17.0 on, one file | Older agent, one listed file |
+|---|---|---|
+| The listed file, `dynamic.yml` or none | Saved in the listed file | Saved in the listed file |
+| Another name | Saved in the listed file | `409`, nothing is changed |
+
+A service always goes into the listed file. A git restore writes only the listed file and names the others in `skipped`. A plugin install without `middleware_file` means `plugin-middlewares.yml`, which counts as another name on an older agent.
+
+---
+
 ### `/api/agents/proxy/{id}/{path}`
 
 Proxy a request to the agent's API. TM injects the `X-Api-Key` header, so a browser or the mobile app reaches an agent without ever holding its key.
@@ -2380,6 +2393,8 @@ Accepts `GET`, `POST`, `PUT`, `DELETE` and `PATCH`. Method, query string and bod
 The agent's `keys` endpoints need a session: a valid TM API key gets `403`. Creating an agent key needs a [confirmation](#confirmation).
 
 A successful `POST` to `static` can also carry `warnings`, as for [`POST /api/static/config`](#post-api-static-config).
+
+A `POST` to `configs` replaces a whole file. On an agent with one config file `name` must be that file, `dynamic.yml` included. Else `409`, `code` `single_config_file`, and nothing is sent.
 
 Of the agent's response headers only `X-CS-Stale`, `X-CS-Alert-Limit` and `X-CS-Alert-Capped` are passed back.
 
