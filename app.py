@@ -287,6 +287,7 @@ _agent_parsed_configs        = _agen._agent_parsed_configs
 _agent_write_config          = _agen._agent_write_config
 _agent_config_for_write      = _agen._agent_config_for_write
 _agent_target_name           = _agen._agent_target_name
+_agent_write_target          = _agen._agent_write_target
 _notifications = _noti._notifications
 _notif_lock    = _noti._notif_lock
 
@@ -4512,7 +4513,7 @@ def _plugin_middleware_file(chosen: str, middlewares: dict, agent) -> tuple:
         if name and not name.endswith(('.yml', '.yaml')):
             name += '.yml'
         configs  = _agent_load_configs(agent)
-        target   = _agent_target_name(configs, name, 'plugin-middlewares.yml')
+        target   = _agent_write_target(configs, name, 'plugin-middlewares.yml')
         existing = _agent_config_for_write(configs, target)
     else:
         target = _resolve_config_path(chosen) if chosen else os.path.join(ACTIVE_CONFIG_DIR, 'plugin-middlewares.yml')
@@ -5144,13 +5145,13 @@ def api_git_backup_restore(sha):
             out, _, rc = _git_run(['ls-tree', '-r', sha, 'dynamic/'], cwd=repo_dir)
             if rc != 0:
                 return jsonify({'error': gettext('Commit not found')}), 404
-            restored, refused = 0, None
+            restored, refused, gone, misplaced = 0, None, False, ''
             try:
                 only = _agen._agent_only_file(agent)
             except requests.exceptions.HTTPError as e:
                 if e.response is None or e.response.status_code != 404:
                     raise
-                only = ''
+                only, gone = '', True
             plain    = _git._git_plain_files(out)
             left_out = [os.path.basename(line.split('\t', 1)[1].strip()) for line in out.splitlines()
                         if '\t' in line and line.split('\t', 1)[1].strip() not in plain]
@@ -5167,6 +5168,12 @@ def api_git_backup_restore(sha):
                         continue
                     resp.raise_for_status()
                     restored += 1
+                    if gone:
+                        gone, only = False, _agen._agent_only_file(agent)
+                        misplaced  = os.path.basename(fpath) if only not in ('', os.path.basename(fpath)) else ''
+                    elif misplaced:
+                        left_out.append(misplaced)
+                        restored, misplaced = restored - 1, ''
             if refused is not None and not restored:
                 refused.raise_for_status()
             if only and not restored:
@@ -5649,7 +5656,7 @@ def api_tls_options_save():
     agent = _agent_by_id(server) if server else None
     if agent:
         cfgs = _agent_load_configs(agent)
-        cfg_name = _agent_target_name(cfgs, config_file, next(iter(cfgs), 'dynamic.yml'))
+        cfg_name = _agent_write_target(cfgs, config_file, next(iter(cfgs), 'dynamic.yml'))
         config = _agent_config_for_write(cfgs, cfg_name)
         target_path = None
     else:
@@ -5697,7 +5704,7 @@ def api_tls_options_delete(name):
     agent = _agent_by_id(server) if server else None
     if agent:
         cfgs = _agent_load_configs(agent)
-        cfg_name = _agent_target_name(cfgs, config_file, next(iter(cfgs), 'dynamic.yml'))
+        cfg_name = _agent_write_target(cfgs, config_file, next(iter(cfgs), 'dynamic.yml'))
         config = cfgs.get(cfg_name, {})
         target_path = None
     else:
@@ -8626,11 +8633,7 @@ def save_entry():
         service_name = f"{svc_name}-service"
         if agent:
             _agent_cfgs  = _agent_load_configs(agent)
-            cfg_filename = _agent_target_name(_agent_cfgs, config_file_raw)
-            if getattr(_agent_cfgs, 'single', False) is None and len(_agent_cfgs) == 1 and cfg_filename not in _agent_cfgs:
-                if cfg_filename != 'dynamic.yml':
-                    raise _agen.AgentSingleFile(next(iter(_agent_cfgs)))
-                cfg_filename = next(iter(_agent_cfgs))
+            cfg_filename = _agent_write_target(_agent_cfgs, config_file_raw)
             config = _agent_config_for_write(_agent_cfgs, cfg_filename)
         else:
             config = load_config(target_path)
@@ -9555,7 +9558,7 @@ def save_middleware():
             return redirect(url_for('index'))
         if agent:
             _agent_cfgs  = _agent_load_configs(agent)
-            cfg_filename = _agent_target_name(_agent_cfgs, config_file_raw)
+            cfg_filename = _agent_write_target(_agent_cfgs, config_file_raw)
             config = _agent_config_for_write(_agent_cfgs, cfg_filename)
         else:
             config = load_config(target_path)
@@ -9800,7 +9803,7 @@ def delete_middleware(mw_name):
         force           = str(request.form.get('force', '')).strip().lower() in ('1', 'true', 'yes')
         if agent:
             _files = _agent_load_configs(agent)
-            _target = _agent_target_name(_files, config_file_raw, '')
+            _target = _agent_write_target(_files, config_file_raw, '')
             for _unreadable in getattr(_files, 'unreadable', {}).values():
                 raise _unreadable
         else:
@@ -10959,6 +10962,24 @@ def _raw_save_body(sent):
     return (_route_type(read.get('protocol')), content, read.get('configfile')) if isinstance(content, str) else None
 
 
+def _config_write_refused(agent, sent):
+    try:
+        only = _agen._agent_only_file(agent)
+    except requests.HTTPError as e:
+        if e.response.status_code == 404:
+            return None
+        return jsonify({'ok': False, 'error': gettext('the agent answered HTTP %(status)s', status=e.response.status_code)}), 502
+    if not only:
+        return None
+    try:
+        text = sent.decode('utf-8', 'replace') if isinstance(sent, bytes) else str(sent or '')
+        body = json.JSONDecoder(object_pairs_hook=list).raw_decode(text.lstrip())[0]
+        name = {str(k).lower(): v for k, v in body if v is not None}.get('name', '')
+    except (ValueError, TypeError, RecursionError):
+        return jsonify({'ok': False, 'error': gettext('Invalid request body')}), 400
+    return None if name == only else _raw_refused(409, 'single_config_file', file=only)
+
+
 def _raw_save_file(sent) -> str:
     body = _raw_save_body(sent)
     return body[2].strip() if body and isinstance(body[2], str) else ''
@@ -11115,6 +11136,10 @@ def api_agents_proxy(agent_id, path):
         if raw_route and request.method == 'POST':
             forwarded = json.dumps(kwargs['json']) if kwargs.get('json') is not None else kwargs.get('data')
             refused = _raw_save_refused(agent, agent_path, raw_route, forwarded)
+            if refused:
+                return refused
+        if request.method == 'POST' and _agen.targets_config_files(agent, agent_path):
+            refused = _config_write_refused(agent, json.dumps(kwargs['json']) if kwargs.get('json') is not None else kwargs.get('data'))
             if refused:
                 return refused
         restart_taken = None

@@ -1524,6 +1524,7 @@ paths:
             application/json:
               schema: { type: object, properties: {message: {type: string}, ok: {type: boolean}} }
         "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
         "400": { $ref: "#/components/responses/BadRequest" }
   /delete-middleware/{name}:
     post:
@@ -2350,6 +2351,7 @@ paths:
                 properties:
                   ok: { type: boolean }
         "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
         "400": { $ref: "#/components/responses/BadRequest" }
 
   /api/tls-options/{name}:
@@ -2378,6 +2380,7 @@ paths:
                 properties:
                   ok: { type: boolean }
         "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
         "404": { $ref: "#/components/responses/NotFound" }
 
   # ─── Backups ──────────────────────────────────────────────────────────────
@@ -3446,6 +3449,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: "`configs` with another file than the only one the agent has: `code` `single_config_file`, nothing is sent. Other answers come from the agent", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "502": { $ref: "#/components/responses/BadGateway" }
     put:
       tags: [Agents]
@@ -4481,6 +4485,7 @@ paths:
       responses:
         "401": { $ref: '#/components/responses/Unauthorized' }
         "400": { description: "Invalid YAML, or no plugins block found", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "409": { $ref: "#/components/responses/Conflict" }
         "404": { description: Agent not found, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "200": { description: Installed, content: {application/json: {schema: {type: object, properties: {middleware_file: {type: string}, ok: {type: boolean}, plugins: {type: array, items: {type: string}}, warning: {type: string}}}}} }
         "403": { $ref: "#/components/responses/Forbidden" }
