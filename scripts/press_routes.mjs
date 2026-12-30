@@ -33,7 +33,7 @@ function element(start = {}) {
         innerHTML: '', textContent: '', className: start.class || '', options: [], children: [], childNodes: [], files: [], selectedOptions: [], scrollTop: 0, offsetWidth: 0, offsetHeight: 0,
         classList: { add: (...c) => c.forEach(x => listed.add(x)), remove: (...c) => c.forEach(x => listed.delete(x)), contains: c => listed.has(c), toggle: (c, on) => { const now = on ?? !listed.has(c); listed[now ? 'add' : 'delete'](c); return now; } },
         getAttribute: k => start[k] ?? null, setAttribute: (k, v) => { start[k] = String(v); }, removeAttribute: k => { delete start[k]; }, hasAttribute: k => k in start,
-        getBoundingClientRect: () => ({ left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 }), querySelectorAll: () => [], querySelector: () => null, closest: () => null, contains: () => false, matches: () => false,
+        getBoundingClientRect: () => ({ left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 }), querySelectorAll: () => [], querySelector: () => null, firstElementChild: null, closest: () => null, contains: () => false, matches: () => false,
     };
     return new Proxy(own, { get: (o, k) => k in o || typeof k === 'symbol' ? o[k] : k === 'parentElement' || k === 'parentNode' ? element() : k === 'nextElementSibling' || k === 'firstChild' ? null : () => undefined, set: (o, k, v) => { o[k] = v; return true; } });
 }
@@ -63,12 +63,14 @@ const picks = sel => {
     return cards().map(c => c.el).filter(el => want.every(([k, v]) => el.dataset[k] === v));
 };
 const store = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), key: () => null, get length() { return m.size; } }; };
+const built = [], clicks = [], panel = [];
+byIdOrNew('rmNodeDetailBody').addEventListener = (type, on) => panel.push(on);
 const document = new Proxy({
     documentElement: element(), body: element(), head: element(), title: '', readyState: 'complete', hidden: false, activeElement: null, cookie: '',
     getElementById: id => id === 'i18n-catalog' ? null : byIdOrNew(id),
     querySelector: sel => sel.startsWith('meta[name="csrf-token"]') ? { content: token } : sel.startsWith('.route-card') ? picks(sel)[0] || null : null,
     querySelectorAll: sel => sel.startsWith('.route-card') ? picks(sel) : [],
-    createElement: () => element(), addEventListener() {}, removeEventListener() {},
+    createElement: () => { const el = element(); built.push(el); return el; }, addEventListener(type, on) { if (type === 'click') clicks.push(on); }, removeEventListener() {},
 }, { get: (o, k) => k in o ? o[k] : () => undefined });
 const quiet = { log() {}, info() {}, warn() {}, debug() {}, error: (...a) => { if (process.env.PAGE_DEBUG) console.error(...a); } };
 const world = {
@@ -127,8 +129,99 @@ const menu = async app => {
     await press(card(app), '_openRouteMenu');
     return byIdOrNew('routeActionsMenu').innerHTML;
 };
+class Graph {
+    constructor() { this.v = new Map(); this.e = []; this.label = {}; }
+    setGraph(x) { this.label = x; } graph() { return this.label; } setDefaultEdgeLabel() {}
+    setNode(id, x) { this.v.set(id, x); } hasNode(id) { return this.v.has(id); } node(id) { return this.v.get(id); } nodes() { return [...this.v.keys()]; }
+    setEdge(v, w, x, name) { this.e.push({ v, w, name, x }); } hasEdge(v, w, name) { return this.e.some(e => e.v === v && e.w === w && e.name === name); }
+    edges() { return this.e; } edge(e) { return e.x; }
+}
+world.dagre = { graphlib: { Graph }, layout(g) { Object.assign(g.label, { width: 10, height: 10 }); g.nodes().forEach(id => Object.assign(g.node(id), { x: 0, y: 0 })); } };
+
+const isApp = (x, app) => x && x.id === app.id && (x.protocol || 'http') === (app.protocol || 'http') && (x.configFile || '') === (app.configFile || '') && (x.enabled !== false) === (app.enabled !== false);
+const pressed = (html, has) => {
+    for (const [tag] of html.matchAll(/<button\b(?:[^>"']|"[^"]*"|'[^']*')*>/g)) if (has(attrs(tag))) return element(attrs(tag));
+    throw new Error('no such button');
+};
+const click = (on, button) => on({ target: { closest: sel => sel === '[data-dsk]' || sel === 'button' ? button : null }, preventDefault() {}, stopPropagation() {} });
+
+byId.set('rmMeasure', element({ id: 'rmMeasure' }));
+byId.get('rmMeasure').firstElementChild = element();
+const createElement = document.createElement;
+document.createElement = () => { const el = createElement(); el.querySelector = () => element(); return el; };
+
+async function dashboardRow(app, act) {
+    run('window.rmInvalidateData()');
+    byIdOrNew('dashPodsContainer');
+    byId.set('tab-dashboard', new Proxy(byIdOrNew('tab-dashboard'), { get: (o, k) => k === 'contains' ? () => true : o[k] }));
+    await run('window.refreshDashboardTab()');
+    built.length = 0;
+    run(`window.dashFilterProto(${JSON.stringify(app.protocol || 'http')})`);
+    const rows = built.filter(el => el.className === 'dsk-row' && el.innerHTML.includes('dsk-name">' + app.name + '<') || el.className === 'dsk-row' && el.innerHTML.includes('>' + app.name + '</a>'));
+    const mine = rows.filter(el => (!app.configFile || el.title.split(' \u00b7 ').includes(app.configFile)) && (el.dataset.health === 'idle') === (app.enabled === false));
+    if (mine.length !== 1) throw new Error(`${mine.length} rows on the dashboard for ${app.id}`);
+    const button = pressed(mine[0].innerHTML, at => (at['data-dsk'] || '').includes('act=' + act));
+    clicks.forEach(on => click(on, button));
+}
+
+async function drawMap() {
+    run('window.rmInvalidateData()');
+    const cols = element({ id: 'rmCols' }), shown = [];
+    cols.appendChild = wrap => {
+        const part = element(attrs(/<div\b(?:[^>"']|"[^"]*"|'[^']*')*>/.exec(wrap.innerHTML)[0]));
+        part.on = {};
+        part.addEventListener = (type, on) => { part.on[type] = on; };
+        shown.push(part);
+    };
+    cols.querySelectorAll = sel => shown.filter(x => sel === '[data-routeid]' ? 'routeid' in x.dataset : false);
+    byId.set('rmCols', cols);
+    const body = byIdOrNew('rmNodeDetailBody');
+    body.innerHTML = '';
+    byId.set('tab-routemap', element({ id: 'tab-routemap', class: 'active' }));
+    await run('window.refreshRoutemapTab(true)');
+    return { shown, body, g: run('window._rmLiveApi.graph()') };
+}
+
+async function mapRoutes() {
+    const { g } = await drawMap();
+    return g.nodes().map(id => g.node(id).route).filter(Boolean).map(x => [x.id, x.protocol, x.configFile || '']);
+}
+
+async function mapNode(app) {
+    const { shown, body, g } = await drawMap();
+    const at = g.nodes().findIndex(id => isApp(g.node(id).route, app));
+    if (at < 0) throw new Error(`${app.id} ${app.protocol} ${app.configFile} is not on the map`);
+    const node = shown[at];
+    node.on.click.call(node, { stopPropagation() {} });
+    if (body.innerHTML.includes('data-act="route"')) panel.forEach(on => click(on, pressed(body.innerHTML, x => x['data-act'] === 'route')));
+}
+
+const opened = () => { const x = run('_currentDetailApp'); return x ? { id: x.id, protocol: x.protocol, configFile: x.configFile || '', enabled: x.enabled } : null; };
+const openers = {
+    details: async app => press(card(app), 'openRouteDetailFromCard'),
+    dashboard: async app => dashboardRow(app, 'info'),
+    map: mapNode,
+};
+run('__handleEdit = handleEdit; handleEdit = button => (__editing = __handleEdit(button));');
+async function openForm(app, from) {
+    run('__editing = null');
+    if (!from) return press(card(app), 'handleEdit');
+    if (from === 'card settings') {
+        await dashboardRow(app, 'edit');
+        run('window.rmEditOpenRoute()');
+        return run('__editing');
+    }
+    run('_currentDetailApp = null');
+    await openers[from](app);
+    const shown = opened();
+    if (!shown) throw new Error(`the ${from} opened no route: ${run('__said.slice()')}`);
+    if (!isApp(shown, app)) throw new Error(`the ${from} opened ${JSON.stringify(shown)}, not ${JSON.stringify([app.id, app.protocol, app.configFile, app.enabled])}`);
+    byIdOrNew('detailEditBtn').onclick();
+    await run('__editing');
+}
+let from = '';
 const edit = async (app, change) => {
-    await press(card(app), 'handleEdit');
+    await openForm(app, from);
     const rule = byIdOrNew('httpRule');
     rule.disabled = false;
     rule.value ||= app.rule || '';
@@ -169,6 +262,21 @@ const acts = {
         if (!reply.ok) run('__said').push(await reply.text());
     },
 };
+const chip = async (kind, item) => {
+    run('_currentDetailApp = null');
+    byIdOrNew('searchRoutes').value = '';
+    world.__item = item;
+    const show = {
+        service: ['_allServices = [__item]; openSvcDetail(0)', 'svcDetailBody'],
+        middleware: ['openMwDetail({ getAttribute: () => JSON.stringify(__item) })', 'mwDetailContent'],
+        tls: ['openTlsOptDetail(__item)', 'tlsOptDetailContent'],
+    }[kind];
+    run(show[0]);
+    const html = byIdOrNew(show[1]).innerHTML, button = pressed(html, at => (at.class || '').includes('route-deep-chip'));
+    world.__this = button;
+    run(`(function () { ${button.attributes.onclick} }).call(__this)`);
+    return { opened: opened(), search: byIdOrNew('searchRoutes').value, chips: (html.match(/route-deep-chip/g) || []).length };
+};
 const bulk = async (apps, how) => {
     run('if (!_bulkMode) toggleBulkMode()');
     for (const app of apps) await press(card(app), 'toggleBulkSelect', 'onchange');
@@ -184,7 +292,10 @@ for await (const line of createInterface({ input: process.stdin })) {
     let out = {};
     try {
         const apps = await list(ask.agent);
+        from = ask.from || '';
         if (ask.act === 'list') out.apps = apps;
+        else if (ask.act === 'map') out.nodes = await mapRoutes();
+        else if (ask.act === 'chip') out = { ...out, ...await chip(ask.from, ask.item) };
         else {
             const which = apps.filter(a => ask.rows.some(r => Object.entries(r).every(([k, v]) => (a[k] ?? (k === 'configFile' ? '' : undefined)) === v)));
             if (which.length !== ask.rows.length) throw new Error(`${which.length} of ${ask.rows.length} rows: ${JSON.stringify(ask.rows)} in ${JSON.stringify(apps.map(a => [a.id, a.protocol, a.enabled, a.configFile]))}`);
