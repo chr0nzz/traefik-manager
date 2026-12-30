@@ -438,9 +438,17 @@ Delete a middleware by name. Accepts `application/x-www-form-urlencoded`.
 Refused with `409` while a router, a chain or a switched-off route still references it. That includes routers from other providers
 (Docker labels, Kubernetes and so on) that Traefik lists in the middleware's `usedBy`. The response
 carries `inUseBy` with the router names (routers from other providers keep their `@provider` suffix)
-and `externalUsers` with only those from other providers. Send `force` to remove it from the routers
-and chains in the config files and delete it; switched-off routes and routers from other providers keep
-the reference and fail until it is removed there. When the Traefik API cannot be reached, only the config files are checked.
+and `externalUsers` with only those from other providers. Two routers with one name are listed with their file, `web (other.yml)`.
+Send `force` to remove it from the routers and chains in all config files of that server and from switched-off routes, and to delete it.
+Routers from other providers keep the reference and fail until it is removed there. When the Traefik API cannot be reached, only the config files are checked.
+While another file still defines the name, no route changes and `force` is not needed.
+
+| Answer | When |
+|---|---|
+| `409` | A config file cannot be read, or one that has to change is read-only. The `message` names it, nothing is changed |
+| `500` | A write failed. The files written before are put back; `message` names the file, and any that could not be put back |
+
+Renaming a middleware with `POST /save-middleware` works the same way. Moving a used one between `http` and `tcp` answers `409` with `inUseBy`.
 
 ---
 
