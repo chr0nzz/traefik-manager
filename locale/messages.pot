@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 13:48-0500\n"
+"POT-Creation-Date: 2026-12-30 15:30-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -76,6 +76,10 @@ msgid "%(field)s must be a list of names"
 msgstr ""
 
 #, python-format
+msgid "%(file)s cannot be written here: the file or its folder is read-only."
+msgstr ""
+
+#, python-format
 msgid ""
 "%(file)s changed on disk since this editor opened. Reopen it and make the"
 " change again."
@@ -91,6 +95,18 @@ msgstr ""
 msgid ""
 "%(file)s could not be parsed, so nothing was saved. Fix the file first: "
 "%(error)s"
+msgstr ""
+
+#, python-format
+msgid "%(file)s could not be written, and these could not be put back: %(files)s"
+msgstr ""
+
+#, python-format
+msgid "%(file)s could not be written, so nothing was saved: %(detail)s"
+msgstr ""
+
+#, python-format
+msgid "%(file)s could not be written, so the other files were put back"
 msgstr ""
 
 #, python-format

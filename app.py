@@ -9480,7 +9480,6 @@ def delete_entry(router_id):
 def save_middleware():
     fetch = _is_fetch()
     try:
-        _mw_rename_cascade = None
         mw_name         = request.form.get('middlewareName', '').strip()
         mw_content      = request.form.get('middlewareContent', '').strip()
         is_edit         = request.form.get('isMwEdit') == 'true'
@@ -9569,28 +9568,50 @@ def save_middleware():
                 return jsonify({'ok': False, 'message': msg}), 409
             flash(msg, "error")
             return redirect(url_for('index'))
-        if not agent:
+        _here  = cfg_filename if agent else target_path
+        _steps = []
+        if is_edit and original_id and (original_id != mw_name or original_proto != mw_protocol):
+            _files = _agent_load_configs(agent) if agent else {_p: load_config(_p) for _p in env.CONFIG_PATHS}
+            for _unreadable in getattr(_files, 'unreadable', {}).values():
+                raise _unreadable
+            _files[_here] = config
+            _users = _middleware_users(_files, original_id, original_proto, agent_id if agent else '') if original_proto != mw_protocol else []
+            if _users:
+                msg = gettext('%(child)s is still used by %(users)s', child=original_id, users=_name_list(_users))
+                if fetch:
+                    return jsonify({'ok': False, 'message': msg, 'inUseBy': _users}), 409
+                flash(msg, "error")
+                return redirect(url_for('index'))
+            _before = copy.deepcopy(config)
+        elif not agent:
             create_backup(target_path)
         config.setdefault(mw_protocol, {}).setdefault('middlewares', {})
         if is_edit and original_id and (original_id != mw_name or original_proto != mw_protocol):
-            config.get(original_proto, {}).get('middlewares', {}).pop(original_id, None)
-            if original_id != mw_name:
-                _retarget_middleware(config, original_proto, original_id, mw_name)
-                _mw_rename_cascade = (original_id, mw_name)
+            _old_mw = config.get(original_proto, {}).get('middlewares', {}).pop(original_id, None)
+            _stored = None
+            if original_id != mw_name and original_proto == mw_protocol:
+                _retarget_middleware(config, mw_protocol, original_id, mw_name)
+                for _where, _doc in _files.items():
+                    _was = copy.deepcopy(_doc)
+                    if _doc is not config and _retarget_middleware(_doc, mw_protocol, original_id, mw_name):
+                        _steps.append((_where, _doc, _was))
+                _stored = _stored_with_middleware(mw_protocol, original_id, mw_name, agent_id if agent else '')
+            config[mw_protocol]['middlewares'][mw_name] = parsed_mw
+            if _old_mw is not None and (_steps or _stored is not None):
+                _both = copy.deepcopy(config)
+                _both[mw_protocol]['middlewares'][original_id] = _old_mw
+                _steps = [(_here, _both, _before), *_steps, (_here, config, _both)]
+            else:
+                _steps = [(_here, config, _before), *_steps]
+            _write_in_order(agent, _steps, _stored)
         config[mw_protocol]['middlewares'][mw_name] = parsed_mw
         if agent:
-            _agent_write_config(agent, cfg_filename, config)
-            if _mw_rename_cascade:
-                _o, _n = _mw_rename_cascade
-                _cascade_across_configs(agent, lambda c: _retarget_middleware(c, original_proto, _o, _n),
-                                        already=cfg_filename)
+            if not _steps:
+                _agent_write_config(agent, cfg_filename, config)
             threading.Thread(target=lambda: _git_push_agent_if_enabled(agent, 'middleware save'), daemon=True).start()
         else:
-            save_config(_strip_empty_sections(config), target_path)
-            if _mw_rename_cascade:
-                _o, _n = _mw_rename_cascade
-                _cascade_across_configs(None, lambda c: _retarget_middleware(c, original_proto, _o, _n),
-                                        already=target_path)
+            if not _steps:
+                save_config(_strip_empty_sections(config), target_path)
             _register_config_path(target_path)
             threading.Thread(target=lambda: _git_push_if_enabled('middleware save'), daemon=True).start()
         add_notification('success', _i18n.lazy_gettext('Middleware %(name)s updated', name=mw_name) if is_edit
@@ -9600,6 +9621,10 @@ def save_middleware():
         if fetch:
             return jsonify({'ok': True, 'message': msg})
         flash(msg, "success")
+    except _FilesNotWritten as e:
+        if fetch:
+            return jsonify({'ok': False, 'message': e.message}), e.status
+        flash(_i18n.shown(e.message), "error")
     except _cfg.ConfigUnreadable as e:
         if fetch:
             return jsonify({'ok': False, 'message': e.message}), 409
@@ -9661,6 +9686,90 @@ def _cascade_across_configs(agent, fn, already=''):
             save_config(_strip_empty_sections(cfg), path)
             touched.append(os.path.basename(path))
     return touched
+
+
+class _FilesNotWritten(Exception):
+    def __init__(self, message, status):
+        super().__init__(message)
+        self.message, self.status = message, status
+
+
+def _file_blocked(path) -> bool:
+    folder = os.path.dirname(path) or '.'
+    try:
+        flags = os.statvfs(path if os.path.exists(path) else folder).f_flag
+    except OSError:
+        return True
+    return bool(flags & os.ST_RDONLY) or not os.access(folder, os.W_OK | os.X_OK)
+
+
+def _text_of(path):
+    try:
+        with open(path, newline='') as f:
+            return f.read()
+    except FileNotFoundError:
+        return None
+
+
+def _put_text_back(path, text):
+    if _text_of(path) == text:
+        return
+    if text is None:
+        os.unlink(path)
+    else:
+        _cfg.write_config_text(text, path)
+
+
+def _put_agent_file_back(agent, name, before):
+    if (_agent_load_configs(agent).get(name) or {}) != (before or {}):
+        _agent_write_config(agent, name, before)
+
+
+def _write_in_order(agent, steps, stored=None):
+    name  = lambda where: where if agent else _file_label(where)
+    texts = [(_cfg.dump_config_text if agent else _cfg.render_config)(_strip_empty_sections(after), where) for where, after, _before in steps]
+    if not agent:
+        blocked = next((w for w, _after, _before in steps if _file_blocked(w)), None)
+        if blocked:
+            raise _FilesNotWritten(gettext('%(file)s cannot be written here: the file or its folder is read-only.', file=name(blocked)), 409)
+        for where in dict.fromkeys(w for w, _after, _before in steps):
+            create_backup(where)
+    kept    = copy.deepcopy(load_settings().get('disabled_routes') or {}) if stored is not None else None
+    undo    = []
+    current = ''
+    try:
+        for i, (where, after, before) in enumerate(steps):
+            if stored is not None and i == len(steps) - 1:
+                current = os.path.basename(env.SETTINGS_PATH)
+                undo.append((current, lambda: _save_edit_dicts(disabled_routes=kept)))
+                _save_edit_dicts(disabled_routes=stored)
+            current = name(where)
+            if agent:
+                undo.append((current, lambda w=where, b=before: _put_agent_file_back(agent, w, b)))
+                _agent_write_config(agent, where, after)
+            else:
+                undo.append((current, lambda w=where, t=_text_of(where): _put_text_back(w, t)))
+                _cfg.write_config_text(texts[i], where)
+    except Exception as e:
+        logger.exception(f"Could not write {current}, putting the other files back")
+        changed = len(undo) > 1
+        while undo:
+            try:
+                undo[-1][1]()
+            except Exception:
+                logger.exception(f"Could not put {undo[-1][0]} back")
+                break
+            undo.pop()
+        left = list(dict.fromkeys(n for n, _back in undo))
+        if left:
+            text = gettext('%(file)s could not be written, and these could not be put back: %(files)s', file=current, files=', '.join(left))
+        elif changed:
+            text = gettext('%(file)s could not be written, so the other files were put back', file=current)
+        else:
+            text = gettext('%(file)s could not be written, so nothing was saved: %(detail)s', file=current,
+                           detail=gettext('the agent answered HTTP %(status)s', status=e.response.status_code)
+                           if isinstance(e, requests.HTTPError) and e.response is not None else _i18n.shown_error(e))
+        raise _FilesNotWritten(text, 500) from e
 
 
 def _static_plugins(doc) -> dict:
@@ -9742,11 +9851,23 @@ def _middleware_lists(config, proto: str):
                 yield mname, chain, True
 
 
-def _middleware_users(configs, name: str, proto: str, agent_id: str = '') -> list:
-    lists = [(owner, holder) for cfg in configs for owner, holder, _chain in _middleware_lists(cfg, proto)]
-    lists += [(rname, snap['router']) for rname, snap in _switched_off_routes((proto,), agent_id)]
-    return sorted({owner for owner, holder in lists
-                   if any(_naming.refers_to(ref, name) for ref in _to_list(holder.get('middlewares')))})
+def _middleware_users(files, name: str, proto: str, agent_id: str = '') -> list:
+    lists = [(owner, where if agent_id else _file_label(where), holder)
+             for where, cfg in files.items() for owner, holder, _chain in _middleware_lists(cfg, proto)]
+    lists += [(rname, _stored_files('', snap)[0], snap['router']) for rname, snap in _switched_off_routes((proto,), agent_id)]
+    users = [(owner, where) for owner, where, holder in lists
+             if any(_naming.refers_to(ref, name) for ref in _to_list(holder.get('middlewares')))]
+    names = [owner for owner, _where in users]
+    return sorted(f'{owner} ({where})' if where and names.count(owner) > 1 else owner for owner, where in users)
+
+
+def _stored_with_middleware(proto: str, old: str, new: str, agent_id: str = ''):
+    after  = copy.deepcopy(load_settings().get('disabled_routes') or {})
+    prefix = f'agent_{agent_id}::' if agent_id else ''
+    hits   = [_retarget_middleware({proto: {'routers': {'x': snap['router']}}}, proto, old, new) for key, snap in after.items()
+              if isinstance(snap, dict) and isinstance(snap.get('router'), dict) and snap.get('protocol', 'http') == proto
+              and (key.startswith(prefix) if prefix else not key.startswith('agent_'))]
+    return after if any(hits) else None
 
 
 def _live_middleware_users(name: str, proto: str, agent=None) -> list:
@@ -9817,7 +9938,6 @@ def delete_middleware(mw_name):
                 return redirect(url_for('index'))
             if _target and _target not in _files:
                 _files[_target] = load_config(_target)
-        _all      = list(_files.values())
         _searched = {f: c for f, c in _files.items() if not _target or f == _target}
         _fits     = [p for p in ('http', 'tcp')
                      if any(mw_name in _definition_section(c, p, 'middlewares') for c in _searched.values())]
@@ -9834,8 +9954,8 @@ def delete_middleware(mw_name):
         proto = _fits[0]
         _last = not any(mw_name in _definition_section(c, proto, 'middlewares')
                         for f, c in _files.items() if f not in _searched)
-        _users = [] if force else _middleware_users(_all, mw_name, proto, agent_id)
-        _external = [] if force else _live_middleware_users(mw_name, proto, agent)
+        _users = [] if force or not _last else _middleware_users(_files, mw_name, proto, agent_id if agent else '')
+        _external = [] if force or not _last else _live_middleware_users(mw_name, proto, agent)
         _users = _users + _external
         if _users and not force:
             msg = gettext('%(child)s is still used by %(users)s', child=mw_name, users=_name_list(_users))
@@ -9843,17 +9963,15 @@ def delete_middleware(mw_name):
                 return jsonify({'ok': False, 'message': msg, 'inUseBy': _users, 'externalUsers': _external}), 409
             flash(msg, "error")
             return redirect(url_for('index'))
-        for _where, config in _searched.items():
-            found = mw_name in _definition_section(config, proto, 'middlewares')
-            if found:
+        _using, _defining = [], []
+        for _where, config in _files.items():
+            _before = copy.deepcopy(config)
+            _found  = _where in _searched and mw_name in _definition_section(config, proto, 'middlewares')
+            if _found:
                 del config[proto]['middlewares'][mw_name]
-            if _last and _retarget_middleware(config, proto, mw_name, ''):
-                found = True
-            if found and agent:
-                _agent_write_config(agent, _where, config)
-            elif found:
-                create_backup(_where)
-                save_config(_strip_empty_sections(config), _where)
+            if (_last and _retarget_middleware(config, proto, mw_name, '')) or _found:
+                (_defining if _found else _using).append((_where, config, _before))
+        _write_in_order(agent, _using + _defining, _stored_with_middleware(proto, mw_name, '', agent_id if agent else '') if _last else None)
         if agent:
             threading.Thread(target=lambda: _git_push_agent_if_enabled(agent, 'middleware delete'), daemon=True).start()
         else:
@@ -9863,6 +9981,10 @@ def delete_middleware(mw_name):
         if fetch:
             return jsonify({'ok': True, 'message': msg})
         flash(msg, "success")
+    except _FilesNotWritten as e:
+        if fetch:
+            return jsonify({'ok': False, 'message': e.message}), e.status
+        flash(_i18n.shown(e.message), "error")
     except _cfg.ConfigUnreadable as e:
         if fetch:
             return jsonify({'ok': False, 'message': e.message}), 409

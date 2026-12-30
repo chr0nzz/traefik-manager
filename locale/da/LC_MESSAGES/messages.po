@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 13:48-0500\n"
+"POT-Creation-Date: 2026-12-30 15:30-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -81,6 +81,11 @@ msgid "%(field)s must be a list of names"
 msgstr ""
 
 #, python-format
+msgid "%(file)s cannot be written here: the file or its folder is read-only."
+msgstr ""
+"%(file)s kan ikke skrives her: filen eller dens mappe er skrivebeskyttet."
+
+#, python-format
 msgid ""
 "%(file)s changed on disk since this editor opened. Reopen it and make the "
 "change again."
@@ -101,6 +106,20 @@ msgid ""
 "%(file)s could not be parsed, so nothing was saved. Fix the file first: "
 "%(error)s"
 msgstr ""
+
+#, python-format
+msgid ""
+"%(file)s could not be written, and these could not be put back: %(files)s"
+msgstr ""
+"%(file)s kunne ikke skrives, og disse kunne ikke lægges tilbage: %(files)s"
+
+#, python-format
+msgid "%(file)s could not be written, so nothing was saved: %(detail)s"
+msgstr "%(file)s kunne ikke skrives, så intet blev gemt: %(detail)s"
+
+#, python-format
+msgid "%(file)s could not be written, so the other files were put back"
+msgstr "%(file)s kunne ikke skrives, så de andre filer blev lagt tilbage"
 
 #, python-format
 msgid ""

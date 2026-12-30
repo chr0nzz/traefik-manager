@@ -1525,6 +1525,7 @@ paths:
               schema: { type: object, properties: {message: {type: string}, ok: {type: boolean}} }
         "403": { $ref: "#/components/responses/Forbidden" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "500": { $ref: "#/components/responses/ServerError" }
         "400": { $ref: "#/components/responses/BadRequest" }
   /delete-middleware/{name}:
     post:
@@ -1543,7 +1544,7 @@ paths:
               properties:
                 configFile: { type: string }
                 mwProtocol: { type: string, enum: [http, tcp], description: Which of two middlewares with the same name. Without it such a delete answers 409 }
-                force: { type: string, description: Send `true` to delete it although routes or chains use it }
+                force: { type: string, description: Send `true` to remove it from every route and chain in all config files and from switched-off routes, and to delete it }
       responses:
         "200":
           description: Success
@@ -1555,6 +1556,7 @@ paths:
               schema: { type: object, properties: {message: {type: string}, ok: {type: boolean}} }
         "403": { $ref: "#/components/responses/Forbidden" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "500": { $ref: "#/components/responses/ServerError" }
   /api/dashboard/config:
     get:
       tags: [Dashboard]
