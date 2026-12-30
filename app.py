@@ -613,7 +613,10 @@ def _config_edit(fn):
         refused = _edit_for_unknown_agent()
         if refused:
             return refused
-        with _locks.config_edit_lock(_edit_scope()):
+        scope = _edit_scope()
+        with _locks.config_edit_lock(scope):
+            if scope == 'config:local':
+                env.refresh_config_paths(force=True)
             owner = 'edit_base' not in g
             if owner:
                 current = load_settings()
