@@ -100,6 +100,6 @@ def test_the_card_is_rendered_and_wired():
 
 def test_a_known_router_links_to_its_route():
     js = _read('static', 'js', 'crowdsec.js')
-    assert '_openRouteByName(' in js, 'the evidence should open the route it names'
+    assert 'openRoute({name:' in js, 'the evidence should open the route it names'
     body = _fn('_atkKnownRoute', js)
-    assert "split('@')[0]" in body, 'router names arrive provider qualified'
+    assert "protocol: 'http'" in body, 'the alert is about an HTTP route'

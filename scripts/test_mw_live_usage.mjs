@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { i18nPrelude } from './i18n_test_prelude.mjs';
+import { finderPrelude, i18nPrelude } from './i18n_test_prelude.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -35,6 +35,7 @@ function harness({ live = {}, pool = [], mws = [] } = {}) {
     const api = new Function('window', 'live', 'state', 'mws', `
         ${i18nPrelude()}
         let _activeAgent = null;
+        ${finderPrelude()}
         let _allMiddlewares = mws;
         let _cachedMiddlewares = null;
         const tmList = a => a.join(', ');

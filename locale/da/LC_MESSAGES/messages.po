@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-28 15:49-0500\n"
+"POT-Creation-Date: 2026-12-30 13:48-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1511,6 +1511,7 @@ msgctxt "filter"
 msgid "All"
 msgstr "Alle"
 
+#. Used in the browser
 msgid "All Domains"
 msgstr "Alle domæner"
 
@@ -6846,6 +6847,11 @@ msgstr ""
 "Middleware-skabeloner - genbrugelig YAML, som du kan starte en middleware fra"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Middleware {name} is not in this list"
+msgstr ""
+
+#. Used in the browser
 msgid "Middlewares"
 msgstr "Middlewares"
 
@@ -10067,6 +10073,11 @@ msgid "Route to Traefik Manager itself"
 msgstr "Rute til Traefik Manager selv"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Route {name} is not in this list"
+msgstr ""
+
+#. Used in the browser
 msgid "Router"
 msgstr ""
 
@@ -11027,6 +11038,16 @@ msgstr "Opsætningen er allerede fuldført"
 #. Used in the browser
 msgid "Setup docs"
 msgstr "Opsætningsdokumentation"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several middlewares are called {name}. Pick one from the list."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several routes are called {name}. Pick one from the list."
+msgstr ""
 
 #. Used in the browser
 msgctxt "column"

@@ -205,7 +205,7 @@ def test_a_bulk_route_delete_names_the_routes():
     js = _read('static', 'js', 'routes.js')
     body = js[js.index('async function bulkDelete()'):js.index('async function bulkToggle(')] \
         if 'async function bulkToggle(' in js else js[js.index('async function bulkDelete()'):][:1200]
-    assert '_routeNameList(ids)' in body, \
+    assert '_routeNameList(picked)' in body, \
         'telling someone they are deleting "2 routes" does not let them check it is the right two'
 
 

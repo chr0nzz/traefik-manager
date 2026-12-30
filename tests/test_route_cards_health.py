@@ -2,7 +2,7 @@ import json
 import os
 import subprocess
 
-from js_i18n import i18n_prelude
+from js_i18n import finder_prelude, i18n_prelude
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -24,9 +24,12 @@ const window = globalThis;
 const _esc = s => String(s == null ? '' : s);
 Date.now = () => 1000 * 1000;
 const CARDS = [];
+const APP_DATA = [];
 function card(rid, routekey, protocol) {
+    const app = { id: rid, name: routekey, protocol: protocol || 'http' };
+    APP_DATA.push(app);
     const el = { className: '', title: '' };
-    const c = { dataset: { rid, routekey, protocol: protocol || 'http', domains: 'app.example.com' }, querySelector: () => el, appendChild() {}, dot: el };
+    const c = { dataset: { rid, key: routeKey(app), routekey, protocol: protocol || 'http', domains: 'app.example.com' }, querySelector: () => el, appendChild() {}, dot: el };
     CARDS.push(c); return c;
 }
 const document = { querySelectorAll: () => CARDS, createElement: () => ({ style: {} }), getElementById: () => null };
@@ -34,7 +37,7 @@ const document = { querySelectorAll: () => CARDS, createElement: () => ({ style:
 
 
 def _run(body):
-    stub = i18n_prelude() + HARNESS + _block() + '\n' + body
+    stub = i18n_prelude() + finder_prelude() + HARNESS + _block() + '\n' + body
     out = subprocess.run(['node', '-e', stub], capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
     return json.loads(out.stdout.strip().splitlines()[-1])
@@ -45,7 +48,7 @@ def _apply(setup):
 
 
 def test_a_loaded_router_with_no_check_result_is_not_green():
-    res = _apply("_sdApiStatusMap = { photos: { status: 'enabled', error: [], eps: [] } }; card('photos', 'photos');")
+    res = _apply("_sdApiStatusMap = { 'http:photos': { status: 'enabled', error: [], eps: [] } }; card('photos', 'photos');")
     cls, title = res[0]
     assert 'status-online' not in cls, 'Traefik saying the router loaded is not proof the backend answers'
     assert cls == 'status-dot status-unknown' and 'not checked yet' in title, res
@@ -53,7 +56,7 @@ def test_a_loaded_router_with_no_check_result_is_not_green():
 
 def test_a_wildcard_route_says_why_it_is_not_checked():
     res = _run("""
-_sdApiStatusMap = { wild: { status: 'enabled', error: [], eps: [] } };
+_sdApiStatusMap = { 'http:wild': { status: 'enabled', error: [], eps: [] } };
 const c = card('wild', 'wild'); c.dataset.domains = '*.example.com|{sub}.example.org';
 _sdApplyRouteCards();
 console.log(JSON.stringify([c.dot.className, c.dot.title]));
@@ -64,7 +67,7 @@ console.log(JSON.stringify([c.dot.className, c.dot.title]));
 
 def test_a_dead_backend_paints_the_card_red_from_the_background_check():
     res = _apply("""
-_sdApiStatusMap = { photos: { status: 'enabled', error: [], eps: [] } }; card('photos', 'photos');
+_sdApiStatusMap = { 'http:photos': { status: 'enabled', error: [], eps: [] } }; card('photos', 'photos');
 _rhIngest({ enabled: true, interval: 300, checked_at: 990, routes: { photos: { state: 'down', source: 'ping', status_code: 502, error: 'The proxy answered 502, the backend is not reachable', at: 990 } } });
 """)
     cls, title = res[0]
@@ -73,7 +76,7 @@ _rhIngest({ enabled: true, interval: 300, checked_at: 990, routes: { photos: { s
 
 def test_a_reachable_backend_is_green_with_the_reason():
     res = _apply("""
-_sdApiStatusMap = { photos: { status: 'enabled', error: [], eps: [] } }; card('photos', 'photos');
+_sdApiStatusMap = { 'http:photos': { status: 'enabled', error: [], eps: [] } }; card('photos', 'photos');
 _rhIngest({ enabled: true, routes: { photos: { state: 'up', source: 'traefik', servers: { up: 2, total: 2 }, at: 900 } } });
 """)
     cls, title = res[0]
@@ -82,7 +85,7 @@ _rhIngest({ enabled: true, routes: { photos: { state: 'up', source: 'traefik', s
 
 def test_a_degraded_pool_is_amber_on_the_card_and_names_the_dead_server():
     res = _apply("""
-_sdApiStatusMap = { photos: { status: 'enabled', error: [], eps: [] } }; card('photos', 'photos');
+_sdApiStatusMap = { 'http:photos': { status: 'enabled', error: [], eps: [] } }; card('photos', 'photos');
 _rhIngest({ enabled: true, routes: { photos: { state: 'degraded', source: 'servers', servers: { up: 1, total: 2 }, down_servers: ['http://10.0.0.22:80'], at: 990 } } });
 """)
     cls, title = res[0]
@@ -91,7 +94,7 @@ _rhIngest({ enabled: true, routes: { photos: { state: 'degraded', source: 'serve
 
 def test_a_manual_ping_survives_a_redraw():
     res = _run("""
-_sdApiStatusMap = { photos: { status: 'enabled', error: [], eps: [] } }; card('photos', 'photos');
+_sdApiStatusMap = { 'http:photos': { status: 'enabled', error: [], eps: [] } }; card('photos', 'photos');
 window._rhRemember('photos', { ok: false, error: 'Timeout', latency_ms: null });
 _sdApplyRouteCards();
 const first = CARDS[0].dot.className;
@@ -117,7 +120,7 @@ console.log(JSON.stringify({ keptPing, later: window._rhGet('photos').state }));
 
 def test_checks_switched_off_say_so_instead_of_guessing():
     res = _apply("""
-_sdApiStatusMap = { photos: { status: 'enabled', error: [], eps: [] } }; card('photos', 'photos');
+_sdApiStatusMap = { 'http:photos': { status: 'enabled', error: [], eps: [] } }; card('photos', 'photos');
 _rhIngest({ enabled: false, routes: {} });
 """)
     cls, title = res[0]
@@ -126,11 +129,31 @@ _rhIngest({ enabled: false, routes: {} });
 
 def test_stream_routes_and_broken_routers_keep_their_traefik_colour():
     res = _apply("""
-_sdApiStatusMap = { db: { status: 'enabled', error: [], eps: [] }, bad: { status: 'disabled', error: ['middleware "x@file" does not exist'], eps: [] } };
+_sdApiStatusMap = { 'tcp:db': { status: 'enabled', error: [], eps: [] }, 'http:bad': { status: 'disabled', error: ['middleware "x@file" does not exist'], eps: [] } };
 card('db', 'db', 'tcp'); card('bad', 'bad');
 """)
     assert res[0][0] == 'status-dot status-online' and 'stream' in res[0][1], res
     assert res[1][0] == 'status-dot status-offline' and 'does not exist' in res[1][1], res
+
+
+def test_routes_with_one_id_do_not_share_a_state():
+    res = _apply("""
+_sdApiStatusMap = { 'http:web': { status: 'enabled', error: [], eps: [] }, 'tcp:web': { status: 'disabled', error: ['no service'], eps: [] } };
+card('web', 'web'); card('web', 'web', 'tcp');
+_rhIngest({ enabled: true, interval: 300, checked_at: 990, routes: { web: { state: 'up', source: 'ping', status_code: 200, at: 990 } } });
+""")
+    assert res[0][0] == 'status-dot status-online' and res[1][0] == 'status-dot status-offline' and 'no service' in res[1][1], res
+
+
+def test_a_check_that_fits_two_routes_is_shown_on_none():
+    res = _apply("""
+_sdApiStatusMap = { 'http:web': { status: 'enabled', error: [], eps: [] } };
+card('web', 'web'); APP_DATA[0].configFile = 'a.yml'; CARDS[0].dataset.key = routeKey(APP_DATA[0]);
+card('web', 'web'); APP_DATA[1].configFile = 'b.yml'; CARDS[1].dataset.key = routeKey(APP_DATA[1]);
+_rhIngest({ enabled: true, interval: 300, checked_at: 990, routes: { web: { state: 'down', source: 'ping', status_code: 502, at: 990 } } });
+_rhRemember(CARDS[1].dataset.key, { ok: true, status_code: 200 });
+""")
+    assert res[0][0] == 'status-dot status-unknown' and res[1][0] == 'status-dot status-online', res
 
 
 def test_the_cards_carry_the_route_id_and_pings_are_remembered():
@@ -163,7 +186,7 @@ def _stats_run(body):
     tally = _re.search(r'(function _sdTally\(.*?\n\})', src, _re.S).group(1)
     aria = _re.search(r'(function _sdAria\(.*?\n\})', src, _re.S).group(1)
     meta = _re.search(r'(const SD_CARD_META = \{.*?\n\};)', src, _re.S).group(1)
-    stub = i18n_prelude() + HARNESS + 'const _sdNum = n => String(n);\n' + meta + '\n' + _block() + '\n' + tally + '\n' + aria + '\n' + body
+    stub = i18n_prelude() + finder_prelude() + HARNESS + 'const _sdNum = n => String(n);\n' + meta + '\n' + _block() + '\n' + tally + '\n' + aria + '\n' + body
     out = subprocess.run(['node', '-e', stub], capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
     return json.loads(out.stdout.strip().splitlines()[-1])
