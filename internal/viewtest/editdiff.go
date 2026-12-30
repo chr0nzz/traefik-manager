@@ -569,6 +569,8 @@ func whyRow(d valueDiff, was any, untouched bool) string {
 		d.path[0] == "disabled_routes" && len(d.path) > 3 && d.path[2] == "service" && d.path[3] == "loadBalancer" && d.got != nil && fmt.Sprint(d.got) != fmt.Sprint(was),
 		d.path[0] == "managed_middlewares" && len(d.path) > 1 && strings.Contains(d.path[1], "tp::") && d.want == nil && was == nil:
 		return "the edit of a disabled route is saved"
+	case d.path[0] == "disabled_routes" && len(d.path) == 3 && (last == "configFile" || last == "serviceConfigFile") && d.got != nil && d.want != nil && fmt.Sprint(d.got) == fmt.Sprint(was):
+		return "a disabled route stays in its file, v1 puts it into the first one"
 	}
 	return ""
 }

@@ -4693,8 +4693,8 @@ s81@multi	fetch-nocsrf	mp-dis-svc-cf-multi-t1-cmp	/save	a transport that this ro
 s81@multi	fetch-nocsrf	mp-dis-svc-cf-multi-t1-ins	/save	a transport that this route does not own, or that is still used, stays
 s81@multi	fetch-nocsrf	mp-dis-svc-cf-multi-t1-plain	/save	a transport that this route does not own, or that is still used, stays
 s81@multi	fetch-nocsrf	mp-dis-svc-cf-multi-t1-ref-web	/save	a transport that this route does not own, or that is still used, stays
-s82@dir	fetch	dis-svc-cf-dir-plain	/save	! manager.yml: disabled_routes.web.configFile: got dynamic.yml, v1 b.yml
-s82@dir	fetch-nocsrf	mp-dis-svc-cf-dir-plain	/save	! manager.yml: disabled_routes.web.configFile: got dynamic.yml, v1 b.yml
+s82@dir	fetch	dis-svc-cf-dir-plain	/save	layout of the file, same values; a disabled route stays in its file, v1 puts it into the first one
+s82@dir	fetch-nocsrf	mp-dis-svc-cf-dir-plain	/save	layout of the file, same values; a disabled route stays in its file, v1 puts it into the first one
 s83@single	fetch	dis-svc-cf-ghost-single-t0-taken	/save	the same refusal, v1 makes a backup first
 s83@single	fetch	dis-svc-cf-ghost-single-t1-cmp	/save	a transport that this route does not own, or that is still used, stays
 s83@single	fetch	dis-svc-cf-ghost-single-t1-ins	/save	a transport that this route does not own, or that is still used, stays
@@ -4715,8 +4715,8 @@ s84@multi	fetch-nocsrf	mp-dis-svc-cf-ghost-multi-t1-cmp	/save	a transport that t
 s84@multi	fetch-nocsrf	mp-dis-svc-cf-ghost-multi-t1-ins	/save	a transport that this route does not own, or that is still used, stays
 s84@multi	fetch-nocsrf	mp-dis-svc-cf-ghost-multi-t1-plain	/save	a transport that this route does not own, or that is still used, stays
 s84@multi	fetch-nocsrf	mp-dis-svc-cf-ghost-multi-t1-ref-web	/save	a transport that this route does not own, or that is still used, stays
-s85@dir	fetch	dis-svc-cf-ghost-dir-plain	/save	! manager.yml: disabled_routes.web.configFile: got dynamic.yml, v1 b.yml
-s85@dir	fetch-nocsrf	mp-dis-svc-cf-ghost-dir-plain	/save	! manager.yml: disabled_routes.web.configFile: got dynamic.yml, v1 b.yml
+s85@dir	fetch	dis-svc-cf-ghost-dir-plain	/save	layout of the file, same values; a disabled route stays in its file, v1 puts it into the first one
+s85@dir	fetch-nocsrf	mp-dis-svc-cf-ghost-dir-plain	/save	layout of the file, same values; a disabled route stays in its file, v1 puts it into the first one
 s86@single	fetch	dis-composite-single-t0-taken	/save	the same refusal, v1 makes a backup first
 s86@single	fetch	dis-composite-single-t1-cmp	/save	a transport that this route does not own, or that is still used, stays
 s86@single	fetch	dis-composite-single-t1-ins	/save	a transport that this route does not own, or that is still used, stays
