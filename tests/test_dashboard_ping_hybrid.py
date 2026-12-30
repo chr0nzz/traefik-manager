@@ -29,7 +29,7 @@ function _dskTerse(m) { return m; }
 function _dskRouterState() { return { up: true, err: false, msg: '' }; }
 function _dskSvcState() { return SVC; }
 function _dashLaunchInfo() { return { url: 'https://x.example.com', hosts: 1 }; }
-const window = { _rhGet: rid => HEALTH[rid] || null, get _rhMeta() { return META; } };
+const window = { _rhOf: app => HEALTH[app.id] || null, get _rhMeta() { return META; } };
 Date.now = () => 1000 * 1000;
 '''
 

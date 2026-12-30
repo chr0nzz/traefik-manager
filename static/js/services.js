@@ -422,14 +422,14 @@ function _svcOwnedChildIndex(services, ledgerNames) {
 }
 
 function _svcOwnerName(services, child) {
-    const parent = (services || []).find(p => _svcOwnsChild(p, child));
+    const parent = (services || []).find(p => _protoOf(p) === _protoOf(child) && _svcOwnsChild(p, child));
     return parent ? _svcBareName(parent.name) : '';
 }
 
-function _openServiceByName(name) {
+function _openServiceByName(name, protocol, provider) {
     const bare = String(name || '').split('@')[0];
-    const idx = _allServices.findIndex(x => (x.name || '').split('@')[0] === bare);
-    if (idx >= 0) openSvcDetail(idx);
+    const found = findItems({ name, protocol, provider }, _allServices);
+    if (found.length) openSvcDetail(_allServices.indexOf(found[0]));
     else showToast(t('Service {bare} is not in this list', { bare }), 'error');
 }
 
@@ -507,7 +507,7 @@ function openSvcDetail(idx) {
                 <tr style="border-top:1px solid var(--border)">
                     <td class="px-3 py-2.5 text-xs" style="color:var(--muted)">${_esc(_compositeRoleLabel(c.role))}</td>
                     <td class="px-3 py-2.5">
-                        <button type="button" class="route-deep-chip" onclick="_openServiceByName(${_jsArg(c.name)})" title="${th('Open service')}"><i class="ph-bold ph-stack"></i>${_esc(String(c.name).split('@')[0])}</button>
+                        <button type="button" class="route-deep-chip" onclick="_openServiceByName(${_jsArg(c.name)},${_jsArg(_protoOf(s))},${_jsArg(provider)})" title="${th('Open service')}"><i class="ph-bold ph-stack"></i>${_esc(String(c.name).split('@')[0])}</button>
                     </td>
                     <td class="px-3 py-2.5 font-mono text-xs" style="color:var(--text)">${_esc(c.share)}</td>
                 </tr>`).join('')}
@@ -517,7 +517,7 @@ function openSvcDetail(idx) {
     const usedBy = s.usedBy || [];
     const usedByHtml = usedBy.length > 0
         ? `<div class="flex flex-wrap gap-1.5">${usedBy.map(r =>
-            `<button type="button" class="route-deep-chip" onclick="_openRouteByName(${_jsArg(String(r))})" title="${th('Open route')}"><i class="ph-bold ph-arrows-split"></i>${_esc(String(r).split('@')[0])}</button>`).join('')}</div>`
+            `<button type="button" class="route-deep-chip" onclick="openRoute({name:${_jsArg(String(r))},protocol:${_jsArg(_protoOf(s))}})" title="${th('Open route')}"><i class="ph-bold ph-arrows-split"></i>${_esc(String(r).split('@')[0])}</button>`).join('')}</div>`
         : `<span class="text-xs" style="color:var(--muted)">-</span>`;
 
     const ownerName = _svcOwnerName(_allServices, s);
@@ -529,7 +529,7 @@ function openSvcDetail(idx) {
     ];
     if (ownerName) {
         detailRows.splice(1, 0, [t('Backend of'),
-            `<button type="button" class="route-deep-chip" onclick="_openServiceByName(${_jsArg(ownerName)})" title="${th('Open service')}"><i class="ph-bold ph-stack"></i>${_esc(ownerName)}</button>`,
+            `<button type="button" class="route-deep-chip" onclick="_openServiceByName(${_jsArg(ownerName)},${_jsArg(_protoOf(s))},${_jsArg(provider)})" title="${th('Open service')}"><i class="ph-bold ph-stack"></i>${_esc(ownerName)}</button>`,
             true]);
     }
 
@@ -828,7 +828,7 @@ function _svcChildToRow(entry) {
     const m = String(entry.share).match(/^(\d+)%?$/);
     const weight = m ? m[1] : 1;
     if (!_ownedChildNames.has(name)) return { kind: 'service', name, weight };
-    const child = _allServices.find(x => _svcBareName(x.name) === name);
+    const child = findItems({ name, protocol: 'http' }, _allServices)[0];
     const url = (((child || {}).loadBalancer || {}).servers || [])
         .map(sv => sv.url || sv.address).filter(Boolean)[0] || '';
     return { ..._svcUrlToRow(url), weight };

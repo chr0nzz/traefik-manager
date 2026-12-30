@@ -238,14 +238,14 @@ async function _loadCertManage(srv) {
     return state;
 }
 
-async function _certsForRoutes(ids) {
+async function _certsForRoutes(apps) {
     const srv = _tlsSrv();
-    const wanted = (ids || []).map(String);
+    const wanted = (apps || []).map(app => String(app.id));
     const pool = window._lastRenderedApps || (typeof APP_DATA !== 'undefined' ? APP_DATA : []) || [];
     const named = id => pool.filter(a => String(a.id) === id);
     if (wanted.some(id => named(id).length > wanted.filter(w => w === id).length)) return [];
     const hosts = new Set();
-    wanted.flatMap(named).forEach(app => {
+    (apps || []).forEach(app => {
         if (!(app.tls || app.tlsInherited)) return;
         [...String((app.liveRule || app.rule) || '').matchAll(/Host(?:SNI)?\(`([^`]+)`\)/g)].forEach(m => {
             const h = m[1].trim().toLowerCase();
@@ -660,7 +660,7 @@ function openTlsOptDetail(o) {
     const usedByHtml = renderDetailBlock(t('Used by'), 'ph-arrows-split',
         usedBy.length
             ? `<div class="flex flex-wrap gap-1.5">${usedBy.map(r =>
-                `<button type="button" class="route-deep-chip" onclick="_openRouteByName(${_jsArg(String(r.name))})" title="${th('Open route')}"><i class="ph-bold ph-arrows-split"></i>${_esc(String(r.name).split('@')[0])}</button>`).join('')}</div>`
+                `<button type="button" class="route-deep-chip" onclick="openRoute(${_jsArg(routeKey(r))})" title="${th('Open route')}"><i class="ph-bold ph-arrows-split"></i>${_esc(String(r.name).split('@')[0])}</button>`).join('')}</div>`
             : `<div class="text-xs" style="color:var(--muted)">${th('No routes using this profile.')}</div>`,
         _dCount(usedBy.length));
     const yamlHtml = o.yaml ? renderDetailBlock(t('Raw YAML'), 'ph-code',

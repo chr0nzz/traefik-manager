@@ -661,7 +661,7 @@ function _tmMwUsage(mw) {
     const pool = window._lastRenderedApps || (typeof APP_DATA !== 'undefined' ? APP_DATA : []) || [];
     const bare = String(mw.name).split('@')[0];
     const hit = x => String(x).split('@')[0] === bare;
-    return pool.filter(a => (a.middlewares || []).some(hit) || (a.entrypointMiddlewares || []).some(hit)).length
+    return pool.filter(a => _protoOf(a) === _protoOf(mw) && ((a.middlewares || []).some(hit) || (a.entrypointMiddlewares || []).some(hit))).length
         + _tmMwLiveUsers(mw).length;
 }
 
@@ -669,7 +669,7 @@ function _tmMwChained(mw) {
     const bare = String(mw.name).split('@')[0];
     const esc = bare.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const re = new RegExp('(^|[\\s\\[,\'"])' + esc + '(@[\\w.-]+)?([\\s\\],\'"]|$)', 'm');
-    return (_allMiddlewares || []).some(o => o.name !== mw.name && re.test(o.yaml || ''));
+    return (_allMiddlewares || []).some(o => o.name !== mw.name && _protoOf(o) === _protoOf(mw) && re.test(o.yaml || ''));
 }
 
 function _tmMwCard(mw, showCf) {
@@ -878,36 +878,34 @@ function closeMwDetail() {
     document.body.style.overflow = '';
 }
 
-function _mwOpenRoute(id) {
-    const pool = window._lastRenderedApps || [];
-    const a = pool.find(x => String(x.id) === id);
-    if (!a) return;
+function _mwOpenRoute(key) {
     closeMwDetail();
-    openRouteDetail(a.name, (a.protocol || 'http').toLowerCase(), a);
+    openRoute(key);
 }
 
-function _mwOpenSibling(name) {
-    const sib = (_allMiddlewares || []).find(m => m.name === name);
-    if (!sib) return;
-    const fakeBtn = document.createElement('button');
-    fakeBtn.setAttribute('data-mw', JSON.stringify(sib));
-    openMwDetail(fakeBtn);
-}
-
-function _openMwByName(name) {
-    const bare = String(name).split('@')[0];
-    const hit = (_allMiddlewares || []).find(m => String(m.name).split('@')[0] === bare);
-    if (!hit) return;
-    const fakeBtn = document.createElement('button');
-    fakeBtn.setAttribute('data-mw', JSON.stringify(hit));
-    openMwDetail(fakeBtn);
+function _openMwByName(name, protocol, configFile) {
+    const bare  = String(name).split('@')[0];
+    const found = findItems({ name, protocol, configFile }, _allMiddlewares);
+    if (found.length === 1) {
+        const fakeBtn = document.createElement('button');
+        fakeBtn.setAttribute('data-mw', JSON.stringify(found[0]));
+        openMwDetail(fakeBtn);
+    } else if (found.length) {
+        closeOtherPanels('');
+        switchTab('middlewares');
+        document.getElementById('searchMw').value = bare.toLowerCase();
+        filterMw('all');
+        showToast(t('Several middlewares are called {name}. Pick one from the list.', { name: bare }), 'info', false);
+    } else {
+        showToast(t('Middleware {name} is not in this list', { name: bare }), 'error');
+    }
 }
 
 function _mwRoutesUsing(mw) {
     const pool = window._lastRenderedApps || (typeof APP_DATA !== 'undefined' ? APP_DATA : []) || [];
     const bare = String(mw.name).split('@')[0];
     const hit = x => String(x).split('@')[0] === bare;
-    return pool.filter(a => (a.middlewares || []).some(hit) || (a.entrypointMiddlewares || []).some(hit))
+    return pool.filter(a => _protoOf(a) === _protoOf(mw) && ((a.middlewares || []).some(hit) || (a.entrypointMiddlewares || []).some(hit)))
         .map(a => ({ a, viaEp: !(a.middlewares || []).some(hit) }));
 }
 
@@ -915,7 +913,7 @@ function _mwChainsUsing(mw) {
     const bare = String(mw.name).split('@')[0];
     const esc = bare.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const re = new RegExp('(^|[\\s\\[,\'"])' + esc + '(@[\\w.-]+)?([\\s\\],\'"]|$)', 'm');
-    return (_allMiddlewares || []).filter(o => o.name !== mw.name && re.test(o.yaml || ''));
+    return (_allMiddlewares || []).filter(o => o.name !== mw.name && _protoOf(o) === _protoOf(mw) && re.test(o.yaml || ''));
 }
 
 function renderMwDetailPanel(mw) {
@@ -943,11 +941,11 @@ function renderMwDetailPanel(mw) {
     } else {
         usedHtml += '<div class="flex flex-wrap gap-1.5">'
             + routes.map(({ a, viaEp }) =>
-                `<button type="button" class="route-deep-chip" onclick="_mwOpenRoute(${_jsArg(String(a.id))})" title="${viaEp ? th('Attached via entry point') : th('Open route')}"><i class="ph-bold ${viaEp ? 'ph-arrows-in' : 'ph-arrows-split'}"></i>${_esc(a.name)}</button>`).join('')
+                `<button type="button" class="route-deep-chip" onclick="_mwOpenRoute(${_jsArg(routeKey(a))})" title="${viaEp ? th('Attached via entry point') : th('Open route')}"><i class="ph-bold ${viaEp ? 'ph-arrows-in' : 'ph-arrows-split'}"></i>${_esc(a.name)}</button>`).join('')
             + external.map(r =>
                 `<span class="route-deep-chip" style="cursor:default" title="${th('Managed by {provider} - read only', { provider: r.split('@').pop() })}"><i class="ph-bold ph-cube"></i>${_esc(r)}</span>`).join('')
             + chains.map(c =>
-                `<button type="button" class="route-deep-chip" onclick="_mwOpenSibling(${_jsArg(c.name)})" title="${th('Referenced by this middleware')}"><i class="ph-bold ph-stack"></i>${_esc(c.name.split('@')[0])}</button>`).join('')
+                `<button type="button" class="route-deep-chip" onclick="_openMwByName(${_jsArg(c.name)},${_jsArg(_protoOf(c))},${_jsArg(c.configFile || '')})" title="${th('Referenced by this middleware')}"><i class="ph-bold ph-stack"></i>${_esc(c.name.split('@')[0])}</button>`).join('')
             + '</div>';
     }
     usedHtml = renderDetailBlock(t('Used by'), 'ph-stack', usedHtml);
@@ -1290,9 +1288,9 @@ function _tmPluginUsage(name) {
     return _pluginMwsUsing(name).length;
 }
 
-function _pluginOpenMw(name) {
+function _pluginOpenMw(name, configFile) {
     if (typeof closePluginDetail === 'function') closePluginDetail();
-    _mwOpenSibling(name);
+    _openMwByName(name, 'http', configFile);
 }
 
 
@@ -1407,7 +1405,7 @@ function openPluginDetail(idx) {
     const usedSection = `
         ${renderDetailBlock(t('Used by'), 'ph-stack', mws.length
             ? '<div class="flex flex-wrap gap-1.5">' + mws.map(m =>
-                `<button type="button" class="route-deep-chip" onclick="_pluginOpenMw(${_jsArg(m.name)})" title="${th('Open middleware')}"><i class="ph-bold ph-stack"></i>${_esc(m.name.split('@')[0])}</button>`).join('') + '</div>'
+                `<button type="button" class="route-deep-chip" onclick="_pluginOpenMw(${_jsArg(m.name)},${_jsArg(m.configFile || '')})" title="${th('Open middleware')}"><i class="ph-bold ph-stack"></i>${_esc(m.name.split('@')[0])}</button>`).join('') + '</div>'
             : `<span class="text-xs" style="color:var(--yellow)">${th('No middleware references this plugin')}</span>`)}`;
 
     document.getElementById('pluginDetailBody').innerHTML = `

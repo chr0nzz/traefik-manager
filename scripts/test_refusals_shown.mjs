@@ -48,11 +48,9 @@ function page(replies) {
         async function _confirmWith(o) { seen.asked.push(o); return { ok: seen.answers ? seen.answers.shift() : true, checked: false }; }
         async function _sharedOk() { return true; }
         function _routeCertOption() { return Promise.resolve(null); } function _confirmWordFor() { return ''; } function _routeNameList() { return ''; }
-        function _bulkCard(id) { return cards[id] || null; } function _bulkApp(id) { return apps[id] || null; }
-        const cards = { r1: { dataset: { protocol: 'tcp', configfile: 'a.yml' } } }, apps = { r2: { protocol: 'udp', configFile: 'b.yml' }, r1: { protocol: 'http' } };
         function _rmServerId() { return ''; }
         function toggleBulkMode() {} function clearBulkSelect() {} function _updateBulkBar() {} function exitBulkMode() {}
-        ` + ['const _TM_CONFIRM_CODES', 'const _TM_REFUSAL_CODES', 'const _ERR_TEXT_MAX', 'async function _serverText(', 'async function _errText(', 'function _netErrText(',
+        ` + ['function _protoOf(', 'const _TM_CONFIRM_CODES', 'const _TM_REFUSAL_CODES', 'const _ERR_TEXT_MAX', 'async function _serverText(', 'async function _errText(', 'function _netErrText(',
              'function _esc(', 'function _jsArg(', 'function _toastTime(', 'async function _sayRefused('].map(h => fn(core, h)).join('')
         + core.slice(core.indexOf('let _tmAuthLost = false;'), core.indexOf('\n})();\n', core.indexOf('let _tmAuthLost = false;')) + 7).replace(/const TM_BASE = .*\n/, '')
         + ['function _clearRouteViews(', 'function _configErrorRows(', 'function _renderConfigErrorBanner(', 'async function bulkDelete('].map(h => fn(routes, h)).join('')
@@ -162,7 +160,7 @@ console.log('git');
 console.log('bulk delete');
 {
     const p = page([answer(200, { ok: true })]);
-    await p.run("(_bulkSelected = new Map([['on r1', { id: 'r1', enabled: true }], ['off r2', { id: 'r2', enabled: false }]]), bulkDelete())").catch(() => {});
+    await p.run("(_bulkSelected = new Map([['on r1', { id: 'r1', enabled: true, protocol: 'tcp' }], ['off r2', { id: 'r2', enabled: false, protocol: 'udp' }]]), bulkDelete())").catch(() => {});
     const sent = p.seen.sent.filter(s => String(s[0]).startsWith('/delete/')).map(s => [s[1].body.get('protocol'), s[1].body.get('enabled')].join());
     ok('sends the protocol and the state of each route', JSON.stringify(sent) === '["tcp,true","udp,false"]', JSON.stringify(sent));
 }

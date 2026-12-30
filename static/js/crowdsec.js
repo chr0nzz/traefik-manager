@@ -960,11 +960,7 @@ function _atkCardScenarios(d) {
 }
 
 function _atkKnownRoute(name) {
-    const bare = String(name || '').split('@')[0];
-    if (!bare) return '';
-    const pool = window._lastRenderedApps || (typeof APP_DATA !== 'undefined' ? APP_DATA : []) || [];
-    const hit = pool.find(x => String(x.name || '').split('@')[0] === bare);
-    return hit ? String(hit.name) : '';
+    return name && findRoutes({ name, protocol: 'http' }).length ? String(name) : '';
 }
 
 function _atkCardRoutes(d) {
@@ -1419,7 +1415,7 @@ function _atkAlertOpen(a) {
         const known = a.routers.map(rn => _atkKnownRoute(rn)).filter(Boolean);
         push(tc('label', 'router'), a.routers.map(rn => _atkFlag({ cls: 'd-blue', ic: 'ph-bold ph-arrows-split', n: '', label: String(rn).split('@')[0],
                 go: _atkSpec({ router: rn }), tip: t('Filter the evidence to this router') })).join(' ')
-            + known.map(rn => ` <button type="button" class="route-deep-chip" onclick="_openRouteByName(${_jsArg(rn)})" title="${th('Open this route')}"><i class="ph-bold ph-arrow-square-out"></i>${thc('button', 'open')}</button>`).join(''));
+            + known.map(rn => ` <button type="button" class="route-deep-chip" onclick="openRoute({name:${_jsArg(rn)},protocol:'http'})" title="${th('Open this route')}"><i class="ph-bold ph-arrow-square-out"></i>${thc('button', 'open')}</button>`).join(''));
     }
     if (a.hosts.length) {
         push(tc('label', 'host'), a.hosts.map(h => _atkFlag({ cls: 'd-off', ic: 'ph-bold ph-globe', n: '', label: h,

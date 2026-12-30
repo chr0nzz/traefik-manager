@@ -1137,10 +1137,10 @@ async function saveRouteAjax(event) {
     }
 }
 
-async function _routeCertOption(ids) {
+async function _routeCertOption(apps) {
     if (typeof _certsForRoutes !== 'function') return null;
     try {
-        const certs = await _certsForRoutes(ids);
+        const certs = await _certsForRoutes(apps);
         if (!certs.length) return null;
         const names = certs.map(c => c.main);
         return { certs, label: names.length === 1
@@ -1152,7 +1152,7 @@ async function _routeCertOption(ids) {
 
 async function deleteRoute(id, configFile, protocol, enabled) {
     const shown = String(id).includes('::') ? String(id).split('::').slice(1).join('::') : String(id);
-    const pending = _routeCertOption([id]);
+    const pending = _routeCertOption(findRoutes({ id, protocol, configFile, enabled }));
     const answer = await _confirmWith({
         message: configFile
             ? t('Delete route "{shown}" from {file}? This removes it from the config file and stops serving it.', { shown, file: configFile })
@@ -1297,7 +1297,7 @@ async function pingAllRoutes() {
         const target   = card.dataset.target || '';
         const servers  = (card.dataset.servers || '').split('|').filter(Boolean);
         const scheme   = card.dataset.tls === '1' ? 'https' : 'http';
-        const rid      = card.dataset.rid || card.dataset.routekey;
+        const rid      = card.dataset.key;
         const statusEl = card.querySelector('.status-dot');
         if (statusEl) { statusEl.className = 'status-dot status-checking'; statusEl.title = tc('tooltip', 'Pinging…'); }
         try {
@@ -1307,7 +1307,7 @@ async function pingAllRoutes() {
             const data = await fetch(params).then(r => r.json());
             if (typeof window._rhRemember === 'function') window._rhRemember(rid, data);
             if (statusEl && typeof window._rhDot === 'function') {
-                const dot = window._rhDot(window._rhGet(rid));
+                const dot = window._rhDot(window._rhOf(rid));
                 statusEl.className = 'status-dot ' + dot.cls;
                 statusEl.title = dot.title;
             }
@@ -1399,7 +1399,7 @@ function _tmRouteCard(app, i, opts) {
     const allDomains = [...servedRule.matchAll(/Host\(`([^`]+)`\)/g)].map(m => m[1]);
     const domain0    = allDomains[0] || '';
     const openUrl    = (proto === 'http' && simpleHost && domain0 && !domain0.includes('{') && !domain0.includes('*') && !domain0.includes('HostRegexp')) ? 'https://' + domain0 : '';
-    const bulkSel    = _bulkMode && _bulkSelected.has(_bulkKey(app.id, app.enabled !== false, proto, app.configFile));
+    const bulkSel    = _bulkMode && _bulkSelected.has(routeKey(app));
 
     const glyphs = [
         app.provider && app.provider !== 'file'
@@ -1447,10 +1447,10 @@ function _tmRouteCard(app, i, opts) {
     const rail = `<span class="tm-rail" onclick="event.stopPropagation()">${openUrl ? '<i class="ph-bold ph-arrow-up-right tm-hint"></i>' : ''}<button type="button" class="tm-btn" title="${thc('tooltip', 'More')}" data-app='${appJson}' data-openurl="${_esc(openUrl)}" onclick="event.stopPropagation();_openRouteMenu(event,this)"><i class="ph-bold ph-dots-three"></i></button><button type="button" class="tm-btn" title="${thc('tooltip', 'Edit')}" data-app='${appJson}' onclick="event.stopPropagation();handleEdit(this)"><i class="ph-bold ph-pencil-simple"></i></button>${isFile ? `<span role="switch" tabindex="0" aria-checked="${enabled}" class="toggle-switch toggle-sm${enabled ? ' on' : ''}" title="${enabled ? th('Disable route') : th('Enable route')}" onclick="event.stopPropagation();toggleRoute(${_jsArg(app.id)},${enabled},false,${_jsArg(proto)},${_jsArg(app.configFile || '')})" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();event.stopPropagation();toggleRoute(${_jsArg(app.id)},${enabled},false,${_jsArg(proto)},${_jsArg(app.configFile || '')});}"><span class="toggle-knob"></span></span>` : ''}</span>`;
 
     const bulkCheckbox = _bulkMode
-        ? `<input type="checkbox" class="bulk-check" onclick="event.stopPropagation()" ${bulkSel ? 'checked' : ''} onchange="toggleBulkSelect(${_jsArg(app.id)},${enabled},${_jsArg(proto)},${_jsArg(app.configFile || '')})" style="width:15px;height:15px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;margin-top:6px">`
+        ? `<input type="checkbox" class="bulk-check" onclick="event.stopPropagation()" ${bulkSel ? 'checked' : ''} onchange="toggleBulkSelect(${_jsArg(routeKey(app))})" style="width:15px;height:15px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;margin-top:6px">`
         : '';
 
-    const dataAttrs = `data-protocol="${_esc(proto)}" data-name="${_esc(app.name.toLowerCase())}" data-routekey="${_esc(app.name)}" data-idx="${i}" data-rid="${_esc(app.id)}" data-enabled="${enabled}" data-domains="${allDomains.map(d => _esc(d)).join('|')}" data-target="${_esc(app.target)}" data-configfile="${_esc(app.configFile || '')}" data-eps="${(app.entryPoints || []).map(e => _esc(e)).join('|')}" data-servers="${(app.servers || []).map(sv => _esc(sv)).join('|')}" data-tls="${_routeTlsOn(app) ? '1' : ''}"`;
+    const dataAttrs = `data-protocol="${_esc(proto)}" data-name="${_esc(app.name.toLowerCase())}" data-routekey="${_esc(app.name)}" data-idx="${i}" data-rid="${_esc(app.id)}" data-key="${_esc(routeKey(app))}" data-enabled="${enabled}" data-domains="${allDomains.map(d => _esc(d)).join('|')}" data-target="${_esc(app.target)}" data-configfile="${_esc(app.configFile || '')}" data-eps="${(app.entryPoints || []).map(e => _esc(e)).join('|')}" data-servers="${(app.servers || []).map(sv => _esc(sv)).join('|')}" data-tls="${_routeTlsOn(app) ? '1' : ''}"`;
 
     return `<div class="tm-card route-card${bulkSel ? ' tm-sel' : ''}" ${dataAttrs} style="--tm-accent:var(--blue)" onclick="openRouteDetailFromCard(this)">
         <div class="tm-head">${bulkCheckbox}${head}
@@ -1464,7 +1464,7 @@ function _tmRouteCard(app, i, opts) {
 }
 
 function renderRouteGrid(apps) {
-    window._lastRenderedApps = apps;
+    window._lastRenderedApps = tagRoutes(apps);
     if (window._showRouteIcons && !window._routeIconCfgLoaded) {
         _ensureRouteIconConfig().then(() => {
             renderRouteGrid(window._lastRenderedApps || apps);
@@ -1537,10 +1537,10 @@ function renderRouteGrid(apps) {
         const httpBody = `<div class="rounded-md p-2.5" style="background:var(--input-bg);border:1px solid var(--border)"><div class="text-xs font-semibold uppercase tracking-wider mb-1" style="color:var(--muted)">${ruleLabel}</div>${domainDisplay}</div><div class="rounded-md p-2.5" style="background:var(--input-bg);border:1px solid var(--border)"><div class="text-xs font-semibold uppercase tracking-wider mb-1" style="color:var(--muted)">${thc('label', 'Target')}</div><div style="display:flex;align-items:center;gap:4px"><div class="text-xs font-mono truncate" style="color:var(--green)">${_esc(app.target)}</div>${(app.servers||[]).length>1 ? `<span class="badge badge-muted" style="font-size:9px" title="${thn('{n} backend', '{n} backends', (app.servers||[]).length)}">+${(app.servers||[]).length-1}</span>` : ''}<button onclick="event.stopPropagation();_copyToClipboard(${_jsArg(app.target)})" title="${thc('tooltip', 'Copy')}" style="background:none;border:none;cursor:pointer;padding:2px;color:var(--muted);flex-shrink:0;line-height:1;border-radius:3px" onmouseover="this.style.color='var(--green)'" onmouseout="this.style.color='var(--muted)'"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 256 256" fill="currentColor"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32Zm-56,176H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg></button></div></div>`; const tcpBody = `${app.rule ? `<div class="rounded-md p-2.5" style="background:var(--input-bg);border:1px solid var(--border)"><div class="text-xs font-semibold uppercase tracking-wider mb-1" style="color:var(--muted)">${thc('label', 'Rule')}</div><div class="text-xs font-mono truncate" style="color:var(--accent)">${_esc(app.rule)}</div></div>` : ''}<div class="rounded-md p-2.5" style="background:var(--input-bg);border:1px solid var(--border)"><div class="text-xs font-semibold uppercase tracking-wider mb-1" style="color:var(--muted)">${thc('label', 'Target')}</div><div style="display:flex;align-items:center;gap:4px"><div class="text-xs font-mono truncate" style="color:var(--green)">${_esc(app.target)}</div>${(app.servers||[]).length>1 ? `<span class="badge badge-muted" style="font-size:9px" title="${thn('{n} backend', '{n} backends', (app.servers||[]).length)}">+${(app.servers||[]).length-1}</span>` : ''}<button onclick="event.stopPropagation();_copyToClipboard(${_jsArg(app.target)})" title="${thc('tooltip', 'Copy')}" style="background:none;border:none;cursor:pointer;padding:2px;color:var(--muted);flex-shrink:0;line-height:1;border-radius:3px" onmouseover="this.style.color='var(--green)'" onmouseout="this.style.color='var(--muted)'"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 256 256" fill="currentColor"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32Zm-56,176H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg></button></div></div>`;
         const cfArg = `,${_jsArg(app.configFile || '')}`;
         const cfBadge = (epBadges || mwBadges || epMwBadges || app.configFile) ? `<div class="flex flex-wrap items-center gap-1 mt-2">${epBadges}${mwBadges}${epMwBadges}${app.configFile ? `<span class="badge badge-muted" style="font-size:9px;margin-inline-start:auto">${_esc(app.configFile)}</span>` : ''}</div>` : '';
-        const dataAttrs = `data-protocol="${_esc(proto)}" data-name="${_esc(app.name.toLowerCase())}" data-routekey="${_esc(app.name)}" data-idx="${i}" data-rid="${_esc(app.id)}" data-enabled="${enabled}" data-domains="${allDomains.map(d => _esc(d)).join('|')}" data-target="${_esc(app.target)}" data-configfile="${_esc(app.configFile||'')}" data-eps="${(app.entryPoints||[]).map(e => _esc(e)).join('|')}" data-servers="${(app.servers || []).map(sv => _esc(sv)).join('|')}" data-tls="${_routeTlsOn(app) ? '1' : ''}"`;
-        const isBulkSelected = _bulkMode && _bulkSelected.has(_bulkKey(app.id, app.enabled !== false, proto, app.configFile));
+        const dataAttrs = `data-protocol="${_esc(proto)}" data-name="${_esc(app.name.toLowerCase())}" data-routekey="${_esc(app.name)}" data-idx="${i}" data-rid="${_esc(app.id)}" data-key="${_esc(routeKey(app))}" data-enabled="${enabled}" data-domains="${allDomains.map(d => _esc(d)).join('|')}" data-target="${_esc(app.target)}" data-configfile="${_esc(app.configFile||'')}" data-eps="${(app.entryPoints||[]).map(e => _esc(e)).join('|')}" data-servers="${(app.servers || []).map(sv => _esc(sv)).join('|')}" data-tls="${_routeTlsOn(app) ? '1' : ''}"`;
+        const isBulkSelected = _bulkMode && _bulkSelected.has(routeKey(app));
         const bulkOutline = isBulkSelected ? 'outline:2px solid var(--accent);outline-offset:-2px;' : '';
-        const bulkCheckbox = _bulkMode ? `<input type="checkbox" class="bulk-check" onclick="event.stopPropagation()" ${isBulkSelected ? 'checked' : ''} onchange="toggleBulkSelect(${_jsArg(app.id)},${enabled},${_jsArg(proto)},${_jsArg(app.configFile || '')})" style="width:15px;height:15px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;border-radius:3px;margin-inline-end:2px">` : '';
+        const bulkCheckbox = _bulkMode ? `<input type="checkbox" class="bulk-check" onclick="event.stopPropagation()" ${isBulkSelected ? 'checked' : ''} onchange="toggleBulkSelect(${_jsArg(routeKey(app))})" style="width:15px;height:15px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;border-radius:3px;margin-inline-end:2px">` : '';
         const listDomainDisplay = allDomains.length > 1
             ? `<div style="display:flex;flex-direction:column;gap:1px">${allDomains.map(d => `<div style="display:flex;align-items:center;gap:4px"><span class="text-xs font-mono truncate" style="color:var(--accent)">${_esc(d)}</span>${_copyBtn(d,'blue')}</div>`).join('')}</div>`
             : isComplexRule
@@ -2689,14 +2689,6 @@ let _routeViewMode = tmPref('routeViewMode');
 let _bulkMode = false;
 let _bulkSelected = new Map();
 
-function _bulkKey(id, enabled, protocol, file) {
-    return protocol + (enabled ? ' on ' : ' off ') + (file || '') + ' ' + id;
-}
-
-function _bulkFile(id, enabled, protocol) {
-    return _bulkApp(id, enabled, protocol)?.configFile || '';
-}
-
 function toggleBulkMode() {
     _bulkMode = !_bulkMode;
     if (!_bulkMode) _bulkSelected.clear();
@@ -2707,17 +2699,13 @@ function toggleBulkMode() {
     if (apps.length) { renderRouteGrid(apps); loadOverviewStats(); }
 }
 
-function _bulkType(id, enabled) {
-    const card = window.event?.target?.closest?.('.route-card');
-    return card?.dataset.protocol || _bulkApp(id, enabled)?.protocol || 'http';
-}
-
-function toggleBulkSelect(id, enabled, protocol = _bulkType(id, enabled), file = _bulkFile(id, enabled, protocol)) {
-    const key = _bulkKey(id, enabled, protocol, file);
+function toggleBulkSelect(key) {
+    const app = findRoute(key);
+    if (!app) return;
     if (_bulkSelected.has(key)) _bulkSelected.delete(key);
-    else _bulkSelected.set(key, { id, enabled, protocol, file });
+    else _bulkSelected.set(key, app);
     updateBulkBar();
-    const card = _bulkCard(id, enabled, protocol, file);
+    const card = document.querySelector(`.route-card[data-key="${CSS.escape(key)}"]`);
     const on   = _bulkSelected.has(key);
     if (card) {
         const cb = card.querySelector('.bulk-check');
@@ -2736,26 +2724,14 @@ function updateBulkBar() {
     if (count) count.textContent = t('{size} selected', { size: _bulkSelected.size });
 }
 
-function _bulkCard(id, enabled, protocol, file) {
-    const type = protocol ? `[data-protocol="${CSS.escape(protocol)}"]` : '';
-    const place = file ? `[data-configfile="${CSS.escape(file)}"]` : '';
-    return document.querySelector(`.route-card[data-rid="${CSS.escape(String(id))}"][data-enabled="${enabled}"]${type}${place}`);
-}
-
-function _bulkApp(id, enabled, protocol, file) {
-    const pool = window._lastRenderedApps || (typeof APP_DATA !== 'undefined' ? APP_DATA : []) || [];
-    return pool.find(a => String(a.id) === String(id) && (a.enabled !== false) === enabled && (!protocol || (a.protocol || 'http') === protocol) && (!file || (a.configFile || '') === file)) || null;
-}
-
 async function _bulkSetEnabled(enable) {
     const picked = [..._bulkSelected.values()];
     if (!picked.length) return;
     let changed = 0, skipped = 0, failed = 0, firstErr = '';
-    for (const { id, enabled, protocol, file } of picked) {
-        const app = _bulkApp(id, enabled, protocol, file);
-        if (!app || (app.provider && app.provider !== 'file')) { skipped++; continue; }
+    for (const app of picked) {
+        if (app.provider && app.provider !== 'file') { skipped++; continue; }
         if ((app.enabled !== false) === enable) continue;
-        const result = await toggleRoute(id, !enable, true, protocol, file || app.configFile || '');
+        const result = await toggleRoute(app.id, !enable, true, _protoOf(app), app.configFile || '');
         if (result && result.ok) changed++;
         else { failed++; if (!firstErr && result) firstErr = result.error || ''; }
     }
@@ -2784,9 +2760,8 @@ async function bulkDisable() {
     await _bulkSetEnabled(false);
 }
 
-function _routeNameList(ids, limit = 6) {
-    const pool  = window._lastRenderedApps || (typeof APP_DATA !== 'undefined' ? APP_DATA : []) || [];
-    const names = ids.map(id => (pool.find(a => String(a.id) === String(id)) || {}).name || id);
+function _routeNameList(apps, limit = 6) {
+    const names = apps.map(app => app.name || app.id);
     if (names.length <= limit) return names.join(', ');
     return t('{items} and {count} more', { items: names.slice(0, limit).join(', '), count: names.length - limit });
 }
@@ -2795,11 +2770,11 @@ async function bulkDelete() {
     const picked = [..._bulkSelected.values()];
     const ids    = picked.map(p => p.id);
     if (!ids.length) return;
-    const pending = _routeCertOption(ids);
+    const pending = _routeCertOption(picked);
     const answer  = await _confirmWith({
         message: tn('Delete {n} route: {names}? This removes them from the config files and stops serving them.',
                     'Delete {n} routes: {names}? This removes them from the config files and stops serving them.',
-                    ids.length, { names: _routeNameList(ids) }),
+                    ids.length, { names: _routeNameList(picked) }),
         title: t('Bulk Delete'), okLabel: tc('button', 'Delete'),
         typeWord: _confirmWordFor(ids.map(i => String(i).includes('::') ? String(i).split('::').slice(1).join('::') : String(i))),
         checkboxAsync: pending.then(c => c ? { label: c.label, checked: false } : null),
@@ -2809,16 +2784,15 @@ async function bulkDelete() {
     const alsoCerts = answer.checked && certOpt ? certOpt.certs : null;
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
     let failed = 0, firstErr = '';
-    for (const { id, enabled, protocol, file } of picked) {
-        const cf   = file || _bulkCard(id, enabled, protocol)?.dataset.configfile || _bulkApp(id, enabled, protocol)?.configFile || '';
+    for (const app of picked) {
         const data = new FormData();
         data.append('csrf_token', csrf);
-        if (cf) data.append('configFile', cf);
-        data.append('protocol', protocol || _bulkCard(id, enabled)?.dataset.protocol || _bulkApp(id, enabled)?.protocol || '');
-        data.append('enabled', enabled ? 'true' : 'false');
+        if (app.configFile) data.append('configFile', app.configFile);
+        data.append('protocol', _protoOf(app));
+        data.append('enabled', app.enabled === false ? 'false' : 'true');
         if (_activeAgent) data.append('agent_id', _activeAgent.id);
         try {
-            const res  = await fetch('/delete/' + encodeURIComponent(id), { method:'POST', headers:{'X-Requested-With':'fetch'}, body: data });
+            const res  = await fetch('/delete/' + encodeURIComponent(app.id), { method:'POST', headers:{'X-Requested-With':'fetch'}, body: data });
             if (!res.ok) {
                 failed++;
                 if (!firstErr) firstErr = await _errText(res, t('Route could not be deleted'));
@@ -2849,21 +2823,7 @@ function toggleRouteView() {
 
 
 function openRouteDetailFromCard(card) {
-    const routeKey = card.getAttribute('data-routekey');
-    if (!routeKey) return;
-    const pool = window._lastRenderedApps || APP_DATA || [];
-    const appData = pool.find(a => a.name === routeKey && (a.protocol || 'http') === card.getAttribute('data-protocol'))
-        || pool.find(a => a.name === routeKey) || pool.find(a => a.id === routeKey);
-    if (!appData) return;
-    openRouteDetail(appData.name, appData.protocol, appData);
-}
-function _openRouteByName(name) {
-    const bare = String(name).split('@')[0];
-    const pool = window._lastRenderedApps || APP_DATA || [];
-    const a = pool.find(x => x.name === name)
-        || pool.find(x => String(x.name).split('@')[0] === bare);
-    if (!a) return;
-    openRouteDetail(a.name, (a.protocol || 'http').toLowerCase(), a);
+    openRoute(card.getAttribute('data-key') || '');
 }
 
 let _liveRoutersCache = null;
@@ -2937,17 +2897,12 @@ async function openRouteDetail(name, protocol, appData) {
                 ...(routersRes.value.udp  || []),
             ];
             apiState.fileRouters = allRouters.filter(r => (r.provider || '') === 'file' || String(r.name || '').endsWith('@file')).length;
-            liveRouter = allRouters.find(r => r.name && r.name.split('@')[0] === name);
+            liveRouter = findItems({ name: appData.liveName || name, provider: appData.liveName ? '' : appData.provider || 'file' }, routersRes.value[protocol])[0] || null;
         }
 
         if (servicesRes.status === 'fulfilled') {
-            const allServices = [
-                ...(servicesRes.value.http || []),
-                ...(servicesRes.value.tcp  || []),
-                ...(servicesRes.value.udp  || []),
-            ];
             const svcName = appData.service_name || (name + '-service');
-            liveService = allServices.find(s => s.name && s.name.split('@')[0] === svcName);
+            liveService = findItems({ name: svcName, provider: appData.liveName ? appData.liveName.split('@')[1] : appData.provider || 'file' }, servicesRes.value[protocol])[0] || null;
         }
 
         if (entrypointsRes.status === 'fulfilled') {
@@ -3082,7 +3037,7 @@ function renderDetailPanel(app, protocol, liveRouter, liveService, entrypoints, 
     if (protocol !== 'udp') {
         const mwBody = mws.length > 0
             ? `<div class="flex flex-wrap gap-1.5">${mws.map(m =>
-                `<button type="button" class="route-deep-chip" onclick="_openMwByName(${_jsArg(String(m))})" title="${th('Open middleware')}"><i class="ph-bold ph-plugs-connected"></i>${_esc(String(m).split('@')[0])}</button>`).join('')}</div>`
+                `<button type="button" class="route-deep-chip" onclick="_openMwByName(${_jsArg(String(m))},${_jsArg(protocol)})" title="${th('Open middleware')}"><i class="ph-bold ph-plugs-connected"></i>${_esc(String(m).split('@')[0])}</button>`).join('')}</div>`
             : `<div class="text-center py-3" style="color:var(--muted)">
                     <i class="ph-light ph-stack text-2xl block mb-1 opacity-30"></i>
                     <p class="text-xs">${th('No middlewares configured')}</p>
@@ -3101,8 +3056,8 @@ function renderDetailPanel(app, protocol, liveRouter, liveService, entrypoints, 
     const svcUp = svcServerStatus ? Object.values(svcServerStatus).filter(v => String(v).toUpperCase() === 'UP').length : 0;
     const svcTotal = svcServerStatus ? Object.keys(svcServerStatus).length : 0;
 
-    const tmCheck = svcChecked || typeof window._rhGet !== 'function' ? null
-        : (window._rhGet(app.id) || window._rhByName(app.name));
+    const tmCheck = svcChecked || typeof window._rhOf !== 'function' ? null
+        : window._rhOf(app);
     const tmChecked = !!(tmCheck && ['up', 'down', 'degraded'].includes(tmCheck.state) && !tmCheck.self);
     const tmServerUp = url => {
         if (!tmChecked) return undefined;
