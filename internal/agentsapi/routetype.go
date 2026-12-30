@@ -83,6 +83,26 @@ func (a *API) takesNoFile(ctx context.Context, c *gate.Call, st *proxied, file s
 	return ok && len(l.Unseen) == 0 && len(l.Files) == 1 && l.Files[0][0] == file
 }
 
+func (a *API) guardFile(ctx context.Context, c *gate.Call, st *proxied) *gate.Reply {
+	resp, no := a.askAgent(ctx, c, st, "/api/configs", "")
+	if no != nil || resp.Status == http.StatusNotFound {
+		return no
+	}
+	l, ok := agentcfg.Listed(resp.Body, routes.NewBudget())
+	if resp.Status != http.StatusOK || !ok {
+		r := agentcfg.Unreachable(c, agentcfg.NotUsable)
+		return &r
+	}
+	if len(l.Files) == 0 || l.Known && !l.Single || !l.Known && len(l.Files) > 1 {
+		return nil
+	}
+	var sent struct{ Name string }
+	if json.NewDecoder(bytes.NewReader(st.raw)).Decode(&sent) != nil || sent.Name == l.Files[0][0] {
+		return nil
+	}
+	return needs(c, "single_config_file", map[string]any{"file": l.Files[0][0]})
+}
+
 func noRoute(c *gate.Call) *gate.Reply {
 	r := answer(http.StatusNotFound, map[string]any{"ok": false, "code": "route_not_found", "error": agenterrors.Render("route_not_found", nil, c.T())})
 	return &r

@@ -2,6 +2,7 @@ package agentsapi
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -212,5 +213,46 @@ func TestTheSentFileChoosesTheRouteOnTheAgent(t *testing.T) {
 				t.Errorf("asked %v", asked)
 			}
 		})
+	}
+}
+
+func TestAConfigWriteNamesTheOnlyFileOfTheAgent(t *testing.T) {
+	const list = `{"files": [%s]%s}`
+	one, two := `{"name": "a.yml", "content": "http: {}"}`, `{"name": "a.yml", "content": ""}, {"name": "b.yml", "content": ""}`
+	for _, c := range []struct {
+		name, files, single, body string
+		listed, want, posts       int
+	}{
+		{"another name", one, "", `{"name": "b.yml", "content": "x: 1"}`, 200, 409, 0},
+		{"the default name", one, "", `{"name": "dynamic.yml", "content": "x: 1"}`, 200, 409, 0},
+		{"no name", one, "", `{"content": "x: 1"}`, 200, 409, 0},
+		{"another spelling", one, "", `{"name": "a.yml", "NAME": "b.yml", "content": "x: 1"}`, 200, 409, 0},
+		{"an agent that says it", one, `, "single": true`, `{"name": "b.yml", "content": "x: 1"}`, 200, 409, 0},
+		{"the real name", one, "", `{"name": "a.yml", "content": "x: 1"}`, 200, 200, 1},
+		{"a folder with one file", one, `, "single": false`, `{"name": "b.yml", "content": "x: 1"}`, 200, 200, 1},
+		{"several files", two, "", `{"name": "c.yml", "content": "x: 1"}`, 200, 200, 1},
+		{"no file yet", "", "", `{"name": "b.yml", "content": "x: 1"}`, 200, 200, 1},
+		{"no path yet", "", "", `{"name": "b.yml", "content": "x: 1"}`, 404, 200, 1},
+		{"a list that failed", "", "", `{"name": "b.yml", "content": "x: 1"}`, 500, 502, 0},
+	} {
+		for _, path := range []string{"configs", "configs/", "%63onfigs"} {
+			t.Run(c.name+" "+path, func(t *testing.T) {
+				posts := 0
+				r := newRig(t, echoAgent(t, func(w http.ResponseWriter, q *http.Request) {
+					w.Header().Set("Content-Type", "application/json")
+					if q.Method == "POST" {
+						posts++
+						w.Write([]byte(`{"ok": true}`))
+						return
+					}
+					w.WriteHeader(c.listed)
+					fmt.Fprintf(w, list, c.files, c.single)
+				}))
+				got := r.do("POST", "/api/agents/proxy/a1/"+path, c.body)
+				if got.Code != c.want || posts != c.posts || c.want == 409 && !strings.Contains(got.Body.String(), "single_config_file") {
+					t.Errorf("%d, %d writes: %s", got.Code, posts, got.Body)
+				}
+			})
+		}
 	}
 }

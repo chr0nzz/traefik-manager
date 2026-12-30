@@ -195,6 +195,12 @@ func (r proxyRoute) Serve(c *gate.Call) gate.Reply {
 			return *r
 		}
 	}
+	if method == http.MethodPost && st.target.ConfigFiles() {
+		if r := a.guardFile(ctx, c, st); r != nil {
+			a.Limits.GiveBack(slot)
+			return *r
+		}
+	}
 	req := st.agent.Request(method, "", st.raw)
 	req.URL, req.MaxBody = st.target.URL, maxProxyAnswer
 	if method != http.MethodGet {

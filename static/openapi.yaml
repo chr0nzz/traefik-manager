@@ -3734,6 +3734,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: "`configs` with another file than the only one the agent has: `code` `single_config_file`, nothing is sent. Other answers come from the agent", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "502": { $ref: "#/components/responses/BadGateway" }
     put:
       tags: [Agents]
