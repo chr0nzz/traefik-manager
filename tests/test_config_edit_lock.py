@@ -85,7 +85,7 @@ def test_config_writers_hold_the_edit_lock():
     funcs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
     writes = {'save_config', '_agent_write_config', '_save_edit_dicts', '_save_disabled_routes'}
     helpers = {'_toggle_route', '_toggle_route_agent', '_cascade_across_configs', '_save_disabled_routes',
-               '_save_edit_dicts'}
+               '_save_edit_dicts', '_write_in_order', '_put_agent_file_back'}
 
     def calls(fn):
         return {getattr(c.func, 'id', None) or getattr(c.func, 'attr', None)
