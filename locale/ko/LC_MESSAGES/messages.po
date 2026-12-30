@@ -247,6 +247,9 @@ msgid ""
 "%(name)s is the name of more than one route here (%(types)s), so nothing was "
 "changed. Update the app you are using, or send %(field)s to choose one."
 msgstr ""
+"여기에 %(name)s 이름을 쓰는 라우트가 둘 이상 있어(%(types)s) 아무것도 변경하"
+"지 않았습니다. 사용 중인 앱을 업데이트하거나 %(field)s 필드를 보내 하나를 선"
+"택하세요."
 
 #, python-format
 msgid ""
@@ -6732,7 +6735,7 @@ msgstr "미들웨어 템플릿 - 미들웨어를 시작할 때 쓸 수 있는 �
 #. Used in the browser
 #, python-brace-format
 msgid "Middleware {name} is not in this list"
-msgstr ""
+msgstr "{name} 미들웨어가 이 목록에 없습니다"
 
 #. Used in the browser
 msgid "Middlewares"
@@ -9902,7 +9905,7 @@ msgstr "Traefik Manager 자체로 가는 라우트"
 #. Used in the browser
 #, python-brace-format
 msgid "Route {name} is not in this list"
-msgstr ""
+msgstr "{name} 라우트가 이 목록에 없습니다"
 
 #. Used in the browser
 msgid "Router"
@@ -10868,11 +10871,13 @@ msgstr "설정 문서"
 #, python-brace-format
 msgid "Several middlewares are called {name}. Pick one from the list."
 msgstr ""
+"{name} 이름을 쓰는 미들웨어가 여러 개 있습니다. 목록에서 하나를 선택하세요."
 
 #. Used in the browser
 #, python-brace-format
 msgid "Several routes are called {name}. Pick one from the list."
 msgstr ""
+"{name} 이름을 쓰는 라우트가 여러 개 있습니다. 목록에서 하나를 선택하세요."
 
 #. Used in the browser
 msgctxt "column"
@@ -12709,6 +12714,8 @@ msgid ""
 "This agent cannot tell apart routes that share the name %(name)s, so nothing "
 "was changed. Update the agent first."
 msgstr ""
+"이 에이전트는 %(name)s 이름을 함께 쓰는 라우트를 구분할 수 없어 아무것도 변경"
+"하지 않았습니다. 먼저 에이전트를 업데이트하세요."
 
 #. Used in the browser
 msgid ""

@@ -254,6 +254,9 @@ msgid ""
 "%(name)s is the name of more than one route here (%(types)s), so nothing was "
 "changed. Update the app you are using, or send %(field)s to choose one."
 msgstr ""
+"Здесь несколько маршрутов с именем %(name)s (%(types)s), поэтому ничего не "
+"изменено. Обновите приложение, которым вы пользуетесь, или отправьте "
+"%(field)s, чтобы выбрать один из них."
 
 #, python-format
 msgid ""
@@ -6983,7 +6986,7 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "Middleware {name} is not in this list"
-msgstr ""
+msgstr "Middleware {name} отсутствует в этом списке"
 
 #. Used in the browser
 msgid "Middlewares"
@@ -10244,7 +10247,7 @@ msgstr "Маршрут к самому Traefik Manager"
 #. Used in the browser
 #, python-brace-format
 msgid "Route {name} is not in this list"
-msgstr ""
+msgstr "Маршрут {name} отсутствует в этом списке"
 
 #. Used in the browser
 msgid "Router"
@@ -11223,12 +11226,12 @@ msgstr "Документация по настройке"
 #. Used in the browser
 #, python-brace-format
 msgid "Several middlewares are called {name}. Pick one from the list."
-msgstr ""
+msgstr "Есть несколько middleware с именем {name}. Выберите один из списка."
 
 #. Used in the browser
 #, python-brace-format
 msgid "Several routes are called {name}. Pick one from the list."
-msgstr ""
+msgstr "Есть несколько маршрутов с именем {name}. Выберите один из списка."
 
 #. Used in the browser
 msgctxt "column"
@@ -13163,6 +13166,8 @@ msgid ""
 "This agent cannot tell apart routes that share the name %(name)s, so nothing "
 "was changed. Update the agent first."
 msgstr ""
+"Этот агент не различает маршруты с одинаковым именем %(name)s, поэтому "
+"ничего не изменено. Сначала обновите агент."
 
 #. Used in the browser
 msgid ""
