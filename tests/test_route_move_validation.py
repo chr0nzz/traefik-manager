@@ -88,7 +88,7 @@ def box(request, client, monkeypatch, tmp_path):
         monkeypatch.setattr(env, 'CONFIG_PATHS', paths)
         monkeypatch.setattr(env, 'CONFIG_PATH', paths[0])
         monkeypatch.setattr(env, 'MULTI_CONFIG', True)
-        monkeypatch.setattr(env, 'refresh_config_paths', lambda: None)
+        monkeypatch.setattr(env, 'refresh_config_paths', lambda force=False: None)
         if mode == 'dir':
             monkeypatch.setattr(env, 'ACTIVE_CONFIG_DIR', str(tmp_path))
             monkeypatch.setattr(A, 'ACTIVE_CONFIG_DIR', str(tmp_path))

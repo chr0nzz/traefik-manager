@@ -48,7 +48,7 @@ COMMENTS = """http:
 def _files(monkeypatch):
     monkeypatch.setattr(env, 'CONFIG_PATHS', [str(DYNAMIC_PATH), str(OTHER)])
     monkeypatch.setattr(env, 'MULTI_CONFIG', True)
-    monkeypatch.setattr(env, 'refresh_config_paths', lambda: None)
+    monkeypatch.setattr(env, 'refresh_config_paths', lambda force=False: None)
     OTHER.write_text('http: {}\n')
     settings_mod.update_settings(managed_middlewares={}, disabled_routes={})
     yield
