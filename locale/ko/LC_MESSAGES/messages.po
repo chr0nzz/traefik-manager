@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-31 03:29-0500\n"
+"POT-Creation-Date: 2026-12-31 06:00-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -397,6 +397,12 @@ msgstr ""
 "합니다"
 
 #, python-format
+msgid ""
+"%(name)s can also answer for %(host)s, the address of Traefik Manager. That "
+"can close the way to Traefik Manager"
+msgstr "%(name)s도 Traefik Manager의 주소인 %(host)s에 응답할 수 있습니다. 그러면 Traefik Manager로 가는 경로가 닫힐 수 있습니다"
+
+#, python-format
 msgid "%(name)s cannot use itself as a backend"
 msgstr "%(name)s 항목은 자기 자신을 백엔드로 사용할 수 없습니다"
 
@@ -415,6 +421,12 @@ msgid ""
 msgstr ""
 "%(name)s 항목이 HTTP 미들웨어와 TCP 미들웨어로 모두 존재합니다. mwProtocol을 "
 "보내 하나를 선택하세요"
+
+#, python-format
+msgid ""
+"%(name)s has no fixed host name and can also answer for %(host)s. With a "
+"profile for only one of them, Traefik would refuse requests"
+msgstr "%(name)s에 고정된 호스트 이름이 없어 %(host)s에도 응답할 수 있습니다. 둘 중 하나에만 프로필이 있으면 Traefik이 요청을 거부합니다"
 
 #, python-format
 msgid ""
@@ -471,6 +483,25 @@ msgid "%(name)s is defined in several files: %(files)s. Pick one of them"
 msgstr ""
 "%(name)s 항목이 여러 파일에 정의되어 있습니다: %(files)s. 그중 하나를 선택하"
 "세요"
+
+#, python-format
+msgid ""
+"%(name)s is on %(host)s, the address of Traefik Manager, and Traefik Manager "
+"cannot add the profile %(open)s to it. Add it by hand"
+msgstr "%(name)s이(가) Traefik Manager의 주소인 %(host)s에 있는데 Traefik Manager가 프로필 %(open)s을(를) 추가할 수 없습니다. 직접 추가하세요"
+
+#, python-format
+msgid ""
+"%(name)s is on %(host)s, the address of Traefik Manager, and gets its TLS "
+"settings from the entry point. Add tls with the certificate resolver to the "
+"route, so that it can use the profile %(open)s"
+msgstr "%(name)s이(가) Traefik Manager의 주소인 %(host)s에 있으며 엔트리포인트에서 TLS 설정을 가져옵니다. 프로필 %(open)s을(를) 사용할 수 있도록 라우트에 인증서 리졸버와 함께 tls를 추가하세요"
+
+#, python-format
+msgid ""
+"%(name)s is on %(host)s, the address of Traefik Manager, but does not use "
+"the profile %(open)s. The way to Traefik Manager may be closed"
+msgstr "%(name)s이(가) Traefik Manager의 주소인 %(host)s에 있지만 프로필 %(open)s을(를) 사용하지 않습니다. Traefik Manager로 가는 경로가 닫혀 있을 수 있습니다"
 
 #, python-format
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
@@ -531,6 +562,13 @@ msgstr ""
 
 #, python-format
 msgid ""
+"%(name)s uses the TLS profile %(profile)s on %(host)s, the address of "
+"Traefik Manager. Traefik would then use the profile default for both, and "
+"the way to Traefik Manager would close. Use no profile or %(open)s"
+msgstr "%(name)s이(가) Traefik Manager의 주소인 %(host)s에서 TLS 프로필 %(profile)s을(를) 사용합니다. 그러면 Traefik이 둘 다 default 프로필을 사용하여 Traefik Manager로 가는 경로가 닫힙니다. 프로필을 사용하지 않거나 %(open)s을(를) 사용하세요"
+
+#, python-format
+msgid ""
 "%(name)s was not found, and %(file)s could not be read to look for it. Fix "
 "that file first."
 msgstr ""
@@ -561,6 +599,12 @@ msgstr ""
 msgid "%(names)s and %(num)d more"
 msgid_plural "%(names)s and %(num)d more"
 msgstr[0] "%(names)s 외 %(num)d개"
+
+#, python-format
+msgid ""
+"%(names)s got the TLS profile %(open)s, because %(host)s is the address of "
+"Traefik Manager. Without it the way to Traefik Manager would close"
+msgstr "%(host)s이(가) Traefik Manager의 주소이므로 %(names)s에 TLS 프로필 %(open)s이(가) 지정되었습니다. 없으면 Traefik Manager로 가는 경로가 닫힙니다"
 
 #, python-format
 msgid ""
@@ -1931,6 +1975,10 @@ msgstr "모든 인증서 정상"
 msgid "All clean"
 msgstr "모두 문제 없음"
 
+#, python-format
+msgid "All devices are allowed again in %(file)s"
+msgstr "%(file)s에서 모든 기기가 다시 허용됨"
+
 #. Used in the browser
 msgid "All domains"
 msgstr "모든 도메인"
@@ -1951,6 +1999,10 @@ msgstr ""
 #. Used in the browser
 msgid "All plugins current"
 msgstr "모든 플러그인 최신"
+
+#. Used in the browser
+msgid "Allow all devices again"
+msgstr "모든 기기 다시 허용"
 
 msgid "Allow any authenticated account"
 msgstr "인증된 모든 계정 허용"
@@ -2055,10 +2107,6 @@ msgid ""
 msgstr ""
 "에이전트는 원격 호스트에서 Traefik과 함께 실행되어 이 인스턴스가 해당 Traefik"
 "을 관리할 수 있게 합니다. 설치 방법을 선택하세요."
-
-#. Used in the browser
-msgid "An earlier change was only half saved or half taken back."
-msgstr "이전 변경이 절반만 저장되었거나 절반만 되돌려졌습니다."
 
 #, python-format
 msgid "An entry point named %(name)s already exists"
@@ -2304,18 +2352,6 @@ msgstr "현재 선택 범위가 아닌, 가져온 전체 기간의 평균 요청
 msgctxt "button"
 msgid "Back"
 msgstr "뒤로"
-
-#, python-format
-msgid "Back to post-quantum preferred in %(file)s"
-msgstr "%(file)s에서 양자 내성 우선으로 되돌림"
-
-#. Used in the browser
-msgid "Back to preferred"
-msgstr "우선 사용으로 되돌리기"
-
-#. Used in the browser
-msgid "Back to preferred changes this:"
-msgstr "우선 사용으로 되돌리면 다음이 변경됩니다:"
 
 #. Used in the browser
 msgid "Back to the alert stream, the primary view"
@@ -3113,6 +3149,10 @@ msgstr "클래식"
 #. Used in the browser
 msgid "Classic only"
 msgstr "클래식만"
+
+#. Used in the browser
+msgid "Clean up"
+msgstr "정리"
 
 #. Used in the browser
 msgctxt "button"
@@ -4635,6 +4675,13 @@ msgstr "이 카드를 클릭할 수 없게 설정"
 
 msgid "Do not show it anywhere"
 msgstr "어디에도 표시하지 않음"
+
+#. Used in the browser
+msgid ""
+"Do you sign in through another app first, for example Authentik or Authelia? "
+"That app is not kept open. Older devices can no longer sign in there if it "
+"is behind this Traefik."
+msgstr "Authentik이나 Authelia 같은 다른 앱에서 먼저 로그인하나요? 그 앱은 열어 두지 않습니다. 이 Traefik 뒤에 있다면 이전 기기는 더 이상 그곳에서 로그인할 수 없습니다."
 
 #. Used in the browser
 msgid "Docker / Podman / Unraid:"
@@ -6422,12 +6469,12 @@ msgid "I am a teapot"
 msgstr "저는 찻주전자입니다"
 
 #. Used in the browser
-msgid "I can get back in without this page."
-msgstr "이 페이지 없이도 다시 들어갈 수 있습니다."
-
-#. Used in the browser
 msgid "I have looked at the change."
 msgstr "변경 사항을 확인했습니다."
+
+#. Used in the browser
+msgid "I know how to undo this on the server."
+msgstr "서버에서 이것을 되돌리는 방법을 알고 있습니다."
 
 #. Used in the browser
 msgid "I understand"
@@ -6782,6 +6829,11 @@ msgid ""
 "It is also removed from {names}, which is deleted if nothing is left in it."
 msgstr "{names}에서도 제거되며, 남은 것이 없으면 해당 항목도 삭제됩니다."
 
+msgid ""
+"It is not certain that you can still reach Traefik Manager afterwards. "
+"Confirm that you know the way back"
+msgstr "이후에도 Traefik Manager에 접속할 수 있는지 확실하지 않습니다. 되돌리는 방법을 알고 있는지 확인하세요"
+
 msgid "It will not be shown again."
 msgstr "다시 표시되지 않습니다."
 
@@ -6806,6 +6858,10 @@ msgstr "유지(기본값)"
 msgid "Keep - allow aliased headers"
 msgstr "유지 - 별칭 헤더 허용"
 
+#. Used in the browser
+msgid "Keep Traefik Manager reachable (recommended)"
+msgstr "Traefik Manager 접속 유지(권장)"
+
 msgid "Keep last N backups per file"
 msgstr "파일별로 최근 백업 N개 보관"
 
@@ -6822,13 +6878,8 @@ msgid "Keep the name to %(max)d characters or fewer"
 msgstr "이름은 %(max)d자 이하로 입력하세요"
 
 #. Used in the browser
-#, python-brace-format
-msgid ""
-"Keep the way to Traefik Manager open for every device. For {routes} the "
-"profile {name} is made, with the settings the profile default has today."
-msgstr ""
-"Traefik Manager로 가는 경로를 모든 기기에 열어 둡니다. {routes}에 대해 현재 "
-"default 프로필의 설정으로 {name} 프로필을 만듭니다."
+msgid "Keep these reachable too"
+msgstr "이 라우트도 접속 유지"
 
 msgid "Keep-alive interval"
 msgstr "Keep-alive 간격"
@@ -7252,6 +7303,10 @@ msgstr "로그"
 msgctxt "setting"
 msgid "Logs"
 msgstr "로그"
+
+#. Used in the browser
+msgid "Look again"
+msgstr "다시 보기"
 
 msgid "Look at the change first, then confirm it"
 msgstr "먼저 변경 사항을 본 다음 확인하세요"
@@ -8397,8 +8452,8 @@ msgid "Not accepted"
 msgstr "허용되지 않음"
 
 #. Used in the browser
-msgid "Not affected, Traefik passes the encryption through"
-msgstr "영향 없음, Traefik이 암호화를 그대로 통과시킴"
+msgid "Not affected, encrypted by the app itself"
+msgstr "영향 없음, 앱이 직접 암호화함"
 
 #. Used in the browser
 msgid "Not affected, they have a profile of their own"
@@ -8730,8 +8785,19 @@ msgstr ""
 "모두에 적용됩니다."
 
 #. Used in the browser
+msgid "Older devices are refused."
+msgstr "이전 기기는 거부됩니다."
+
+#. Used in the browser
 msgid "Older lines were not read."
 msgstr "더 오래된 줄은 읽지 않았습니다."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Older phones, TVs and browsers would no longer reach {hosts}. To prevent "
+"that, {routes} gets a TLS profile of its own with the settings of today."
+msgstr "이전 휴대폰, TV, 브라우저는 더 이상 {hosts}에 접속하지 못하게 됩니다. 이를 막기 위해 {routes}에 현재 설정을 담은 전용 TLS 프로필을 지정합니다."
 
 #. Used in the browser
 msgid ""
@@ -8759,6 +8825,13 @@ msgstr ""
 msgctxt "colour"
 msgid "Olive"
 msgstr "올리브"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"On the server, open {file} {folder}. Remove {one} and {two} from the profile "
+"{name} and save. Traefik takes that without a restart."
+msgstr "서버에서 {folder} {file}을(를) 여세요. {name} 프로필에서 {one} 및 {two}을(를) 제거하고 저장하세요. Traefik은 재시작 없이 적용합니다."
 
 msgid ""
 "One command on the remote host. It asks whether you want Docker, Docker with "
@@ -8904,6 +8977,12 @@ msgid "Only needed if the Traefik dashboard is protected by basic auth."
 msgstr "Traefik 대시보드가 Basic 인증으로 보호되는 경우에만 필요합니다."
 
 #. Used in the browser
+msgid ""
+"Only post-quantum encryption is allowed here. Refused clients are not in the "
+"log."
+msgstr "여기서는 양자 내성 암호화만 허용됩니다. 거부된 클라이언트는 로그에 없습니다."
+
+#. Used in the browser
 #, python-brace-format
 msgid ""
 "Only the JSON access log records the key exchange. Set "
@@ -9015,16 +9094,6 @@ msgstr "그곳에서 사용하는 모든 기기로 한 번씩 열어 보세요."
 msgid "Open this route"
 msgstr "이 라우트 열기"
 
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"Open {file} on the server and remove the lines {one} and {two} of the "
-"profile {name}. Traefik takes that without a restart. Write this down before "
-"you switch."
-msgstr ""
-"서버에서 {file}을(를) 열고 {name} 프로필의 {one} 및 {two} 줄을 제거하세요. "
-"Traefik은 재시작 없이 적용합니다. 전환하기 전에 적어 두세요."
-
 msgid "Opens the interactive API reference."
 msgstr "대화형 API 참조를 엽니다."
 
@@ -9134,6 +9203,14 @@ msgstr "PROXY 프로토콜 버전은 1 또는 2여야 합니다. 받은 값: %(v
 #. Used in the browser
 msgid "PUT or DELETE present"
 msgstr "PUT 또는 DELETE 있음"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Pages of Traefik Manager that are open now may lose contact for {time}, also "
+"in other tabs. They come back by themselves. Your other sites are not "
+"affected."
+msgstr "지금 열려 있는 Traefik Manager 페이지는 다른 탭을 포함해 {time} 동안 연결이 끊길 수 있습니다. 저절로 돌아옵니다. 다른 사이트에는 영향이 없습니다."
 
 #. Used in the browser
 msgid ""
@@ -10143,6 +10220,12 @@ msgstr "디스크에서 다시 불러오기"
 msgid "Reload now"
 msgstr "지금 다시 불러오기"
 
+#. Used in the browser
+msgid ""
+"Reloading or opening other pages of Traefik Manager in the meantime makes it "
+"take longer."
+msgstr "그동안 새로 고치거나 Traefik Manager의 다른 페이지를 열면 더 오래 걸립니다."
+
 msgid "Remember me for 7 days"
 msgstr "7일 동안 로그인 유지"
 
@@ -10274,6 +10357,14 @@ msgid "Remove plugin \"{name}\"?"
 msgstr "\"{name}\" 플러그인을 제거하시겠습니까?"
 
 #. Used in the browser
+msgid "Remove the note"
+msgstr "메모 제거"
+
+#. Used in the browser
+msgid "Remove the profile again"
+msgstr "프로필 다시 제거"
+
+#. Used in the browser
 msgid "Remove the saved CrowdSec LAPI URL and API key?"
 msgstr "저장된 CrowdSec LAPI URL과 API 키를 제거하시겠습니까?"
 
@@ -10288,10 +10379,6 @@ msgid ""
 msgstr ""
 "이 조치를 제거합니다. DELETE /v1/decisions에는 머신 토큰이 필요하며 바운서 키"
 "는 거부됩니다"
-
-#. Used in the browser
-msgid "Remove what is left of it"
-msgstr "남은 부분 제거"
 
 #. Used in the browser
 #, python-brace-format
@@ -11336,20 +11423,24 @@ msgstr ""
 "가 없으면 영어를 사용합니다. 탐색 모음의 언어 버튼으로도 설정할 수 있습니다."
 
 #. Used in the browser
+msgid "Saved, but not checked. Open one of your sites to test it."
+msgstr "저장했지만 확인하지 못했습니다. 사이트 중 하나를 열어 시험해 보세요."
+
+#. Used in the browser
 msgid "Saved. Looking whether Traefik takes the change…"
 msgstr "저장했습니다. Traefik이 변경을 적용하는지 확인 중…"
 
 #. Used in the browser
-msgid "Saved. Traefik is still running the previous config."
-msgstr "저장했습니다. Traefik은 아직 이전 구성으로 실행 중입니다."
+msgid "Saved. The way to Traefik Manager has a profile of its own now."
+msgstr "저장했습니다. 이제 Traefik Manager로 가는 경로에 전용 프로필이 있습니다."
 
 #. Used in the browser
-msgid ""
-"Saved. Traefik reports no error, but whether it took the change could not be "
-"tested from here."
-msgstr ""
-"저장했습니다. Traefik이 오류를 보고하지 않지만 변경을 적용했는지는 여기서 시"
-"험할 수 없었습니다."
+msgid "Saved. The way to Traefik Manager uses the profile default again."
+msgstr "저장했습니다. Traefik Manager로 가는 경로가 다시 default 프로필을 사용합니다."
+
+#. Used in the browser
+msgid "Saved. Traefik is still running the previous config."
+msgstr "저장했습니다. Traefik은 아직 이전 구성으로 실행 중입니다."
 
 #, python-format
 msgid ""
@@ -12253,6 +12344,10 @@ msgid "Skip backend TLS verification {insecure}"
 msgstr "백엔드 TLS 확인 건너뛰기 {insecure}"
 
 #. Used in the browser
+msgid "Skip step 1. I know how to undo this on the server."
+msgstr "1단계를 건너뜁니다. 서버에서 이것을 되돌리는 방법을 알고 있습니다."
+
+#. Used in the browser
 #, python-brace-format
 msgid "Skipped {n} invalid entry:"
 msgid_plural "Skipped {n} invalid entries:"
@@ -12294,8 +12389,8 @@ msgid "Something has to change first:"
 msgstr "먼저 변경해야 할 사항이 있습니다:"
 
 #. Used in the browser
-msgid "Something is wrong since the change. Go back to preferred."
-msgstr "변경 후 문제가 생겼습니다. 우선 사용으로 되돌리세요."
+msgid "Something is wrong since the change. Allow all devices again."
+msgstr "변경 후 문제가 생겼습니다. 모든 기기를 다시 허용하세요."
 
 #. Used in the browser
 msgid "Something is wrong since the change. Look at the routes below."
@@ -12440,9 +12535,17 @@ msgid ""
 "Step 1 - Paste the static config snippet from the %(traefik_plugin_page)s"
 msgstr "1단계: %(traefik_plugin_page)s에서 정적 구성 스니펫을 붙여 넣으세요"
 
+#. Used in the browser
+msgid "Step 1: Keep Traefik Manager reachable"
+msgstr "1단계: Traefik Manager 접속 유지"
+
 msgid ""
 "Step 2 - Paste the middleware snippet and edit the settings for your needs"
 msgstr "2단계: 미들웨어 스니펫을 붙여 넣고 필요에 맞게 설정을 편집하세요"
+
+#. Used in the browser
+msgid "Step 2: Switch"
+msgstr "2단계: 전환"
 
 msgid "Step 3 - Choose which config file the middleware is written to"
 msgstr "3단계: 미들웨어를 기록할 구성 파일을 선택하세요"
@@ -12831,10 +12934,6 @@ msgctxt "heading"
 msgid "Tabs"
 msgstr "탭"
 
-#. Used in the browser
-msgid "Take only post-quantum afterwards"
-msgstr "이후 양자 내성만 허용"
-
 msgid ""
 "Taken automatically before Traefik Manager removes a certificate from "
 "acme.json. Retention is one setting for both kinds of backup, change it "
@@ -12930,6 +13029,10 @@ msgctxt "label"
 msgid "Test"
 msgstr "테스트"
 
+#. Used in the browser
+msgid "Test again"
+msgstr "다시 시험"
+
 msgid "Test connection"
 msgstr "연결 테스트"
 
@@ -12951,6 +13054,10 @@ msgstr "테스트 메시지를 전달했습니다"
 
 msgid "Test repository"
 msgstr "리포지토리 테스트"
+
+#. Used in the browser
+msgid "Testing the way like an older device would…"
+msgstr "이전 기기가 하는 방식으로 경로를 시험하는 중…"
 
 #. Used in the browser
 msgctxt "label"
@@ -13068,6 +13175,13 @@ msgstr ""
 "%(name)s TLS 옵션이 어디에도 정의되어 있지 않습니다. 먼저 생성하거나 이름을 "
 "수정하세요."
 
+#, python-format
+msgid ""
+"The TLS profile %(name)s keeps the way to Traefik Manager open for every "
+"device. It cannot be renamed, removed or limited to post-quantum encryption "
+"while it does"
+msgstr "TLS 프로필 %(name)s이(가) Traefik Manager로 가는 경로를 모든 기기에 열어 둡니다. 그동안에는 이름을 바꾸거나 제거하거나 양자 내성 암호화로 제한할 수 없습니다"
+
 msgid "The TLS profile could not be deleted. See the server log for details."
 msgstr ""
 "TLS 프로필을 삭제하지 못했습니다. 자세한 내용은 서버 로그를 확인하세요."
@@ -13125,6 +13239,10 @@ msgid "The access log cannot be read, so nobody knows which clients connect"
 msgstr "액세스 로그를 읽을 수 없어 어떤 클라이언트가 접속하는지 알 수 없습니다"
 
 #. Used in the browser
+msgid "The access log cannot be read."
+msgstr "액세스 로그를 읽을 수 없습니다."
+
+#. Used in the browser
 msgid "The access log cannot be read. Check its permissions."
 msgstr "액세스 로그를 읽을 수 없습니다. 권한을 확인하세요."
 
@@ -13133,6 +13251,10 @@ msgstr "액세스 로그를 집계하지 못했습니다"
 
 msgid "The access log does not contain the key exchange"
 msgstr "액세스 로그에 키 교환이 없습니다"
+
+#. Used in the browser
+msgid "The access log does not contain the key exchange."
+msgstr "액세스 로그에 키 교환이 없습니다."
 
 msgid "The access log does not contain the names of the routes"
 msgstr "액세스 로그에 라우트 이름이 없습니다"
@@ -13144,6 +13266,10 @@ msgid ""
 msgstr ""
 "액세스 로그에 암호화된 요청이 있는 날이 %(days)s일 미만입니다. 드물게 접속하"
 "는 기기는 아직 없습니다"
+
+#. Used in the browser
+msgid "The access log is not JSON."
+msgstr "액세스 로그가 JSON이 아닙니다."
 
 msgid ""
 "The access log is not JSON. Only then does Traefik write the key exchange"
@@ -13631,6 +13757,13 @@ msgstr ""
 "default 프로필은 이미 양자 내성 전용입니다. Traefik Manager가 작성한 것이 아"
 "닙니다."
 
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"The profile {name} is no longer needed when no server takes only post-"
+"quantum encryption. It does no harm if it stays."
+msgstr "양자 내성 암호화만 허용하는 서버가 없으면 프로필 {name}은(는) 더 이상 필요하지 않습니다. 남겨 두어도 문제없습니다."
+
 #, python-format
 msgid ""
 "The provider URL must match the issuer in the discovery document: %(issuer)s"
@@ -13756,6 +13889,10 @@ msgstr ""
 msgid "The request is too large"
 msgstr "요청이 너무 큽니다"
 
+#. Used in the browser
+msgid "The request of this browser is not in the access log."
+msgstr "이 브라우저의 요청이 액세스 로그에 없습니다."
+
 msgid "The request was cut off before it was complete. Try again."
 msgstr "요청이 완료되기 전에 끊겼습니다. 다시 시도하세요."
 
@@ -13791,6 +13928,16 @@ msgid ""
 msgstr ""
 "현재 선택된 요청에는 {requesthost} 값이 없습니다. 전체 범위의 순위를 보려면 "
 "필터를 지우세요."
+
+msgid ""
+"The restored files no longer keep the way to Traefik Manager open for every "
+"device. Look at Post-quantum only in TLS Options"
+msgstr "복원된 파일은 더 이상 Traefik Manager로 가는 경로를 모든 기기에 열어 두지 않습니다. TLS 옵션의 양자 내성 전용을 확인하세요"
+
+msgid ""
+"The restored files switch this server to post-quantum only. Older devices "
+"are refused now"
+msgstr "복원된 파일이 이 서버를 양자 내성 전용으로 전환합니다. 이제 이전 기기가 거부됩니다"
 
 #. Used in the browser
 msgid ""
@@ -13987,8 +14134,18 @@ msgid "The way back without this page:"
 msgstr "이 페이지 없이 되돌리는 방법:"
 
 #. Used in the browser
+msgid "The way to Traefik Manager"
+msgstr "Traefik Manager로 가는 경로"
+
+#. Used in the browser
 msgid "The way to Traefik Manager cannot be kept open here."
 msgstr "Traefik Manager로 가는 경로를 여기서 열어 둘 수 없습니다."
+
+msgid "The way to Traefik Manager is kept open for every device"
+msgstr "Traefik Manager로 가는 경로가 모든 기기에 열려 있음"
+
+msgid "The way to Traefik Manager is no longer kept open"
+msgstr "Traefik Manager로 가는 경로를 더 이상 열어 두지 않음"
 
 #. Used in the browser
 #, python-brace-format
@@ -14025,14 +14182,6 @@ msgstr ""
 "같은 SSH 버킷은 HTTP 키를 전혀 공유하지 않으므로, 이 카드는 빈 목록을 표시하"
 "지 않고 숨겨집니다."
 
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"Then you reach {hosts} only with a browser that can do post-quantum "
-"encryption."
-msgstr ""
-"그러면 양자 내성 암호화를 지원하는 브라우저로만 {hosts}에 접속할 수 있습니다."
-
 #, python-format
 msgid "There are fewer than %(requests)s encrypted requests, too few to judge"
 msgstr "암호화된 요청이 %(requests)s개 미만이라 판단하기에 부족합니다"
@@ -14043,6 +14192,12 @@ msgid ""
 msgstr ""
 "%(name)s이라는 TLS 프로필이 이미 있습니다. 먼저 이름을 바꾸거나 삭제하세요"
 
+#. Used in the browser
+msgid ""
+"There is a proxy in front of Traefik, for example Cloudflare. Traefik only "
+"sees the proxy, not your browser."
+msgstr "Traefik 앞에 Cloudflare 같은 프록시가 있습니다. Traefik은 브라우저가 아니라 프록시만 봅니다."
+
 msgid "There is no config file to write to"
 msgstr "기록할 구성 파일이 없습니다"
 
@@ -14051,6 +14206,9 @@ msgstr "액세스 로그에 아직 암호화된 요청이 없습니다"
 
 msgid "There is no request in the access log yet"
 msgstr "액세스 로그에 아직 요청이 없습니다"
+
+msgid "There is no route to give the profile to"
+msgstr "프로필을 지정할 라우트가 없습니다"
 
 #. Used in the browser
 msgid ""
@@ -14263,6 +14421,10 @@ msgstr ""
 "다음 라우트는 자체 TLS 프로필이 없어 %(name)s 프로필을 사용합니다: %(routes)s"
 
 #. Used in the browser
+msgid "These routes will refuse older devices"
+msgstr "이 라우트는 이전 기기를 거부하게 됩니다"
+
+#. Used in the browser
 #, python-brace-format
 msgid ""
 "These rows are what {traefik_yml} declares. The Plugins tab installs and "
@@ -14323,13 +14485,10 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid ""
-"This Traefik has no route to {host}, the address you use now. If you also "
-"open Traefik Manager through this Traefik under another name, that way takes "
-"only post-quantum encryption afterwards."
-msgstr ""
-"이 Traefik에는 현재 사용 중인 주소 {host}로 가는 라우트가 없습니다. 다른 이름"
-"으로 이 Traefik을 통해 Traefik Manager를 열기도 한다면 그 경로는 이후 양자 내"
-"성 암호화만 허용합니다."
+"This Traefik has no route to {host}, the address you use now, so this way "
+"stays. If you also open Traefik Manager through this Traefik under another "
+"name, that way takes only post-quantum encryption afterwards."
+msgstr "이 Traefik에는 현재 사용 중인 주소 {host}로 가는 라우트가 없으므로 이 경로는 유지됩니다. 다른 이름으로 이 Traefik을 통해 Traefik Manager를 열기도 한다면 그 경로는 이후 양자 내성 암호화만 허용합니다."
 
 #. Used in the browser
 msgid "This Traefik version needs a maximum TLS version too"
@@ -14396,6 +14555,29 @@ msgstr ""
 
 msgid "This backup is not valid JSON, nothing was restored"
 msgstr "이 백업은 유효한 JSON이 아니므로 아무것도 복원되지 않았습니다"
+
+#. Used in the browser
+msgid "This browser can do post-quantum encryption."
+msgstr "이 브라우저는 양자 내성 암호화를 지원합니다."
+
+#. Used in the browser
+msgid ""
+"This browser cannot do post-quantum encryption. After the switch it no "
+"longer reaches Traefik Manager."
+msgstr "이 브라우저는 양자 내성 암호화를 지원하지 않습니다. 전환 후에는 Traefik Manager에 접속할 수 없습니다."
+
+#. Used in the browser
+msgid ""
+"This browser cannot do post-quantum encryption. It only still works because "
+"its connection is from before. After a restart of the browser you are locked "
+"out. Go back now, or be sure that another device gets in."
+msgstr "이 브라우저는 양자 내성 암호화를 지원하지 않습니다. 이전에 맺은 연결 덕분에 아직 작동할 뿐입니다. 브라우저를 다시 시작하면 접속할 수 없습니다. 지금 되돌리거나 다른 기기로 들어갈 수 있는지 확인하세요."
+
+#. Used in the browser
+msgid ""
+"This browser cannot do post-quantum encryption. It still reaches Traefik "
+"Manager, but not the routes that change."
+msgstr "이 브라우저는 양자 내성 암호화를 지원하지 않습니다. Traefik Manager에는 계속 접속할 수 있지만 변경되는 라우트에는 접속할 수 없습니다."
 
 #. Used in the browser
 msgid "This browser does not support desktop notifications."
@@ -14485,12 +14667,14 @@ msgstr ""
 "저장하려면 확인하세요."
 
 #. Used in the browser
+msgid "This page has lost contact for a moment"
+msgstr "이 페이지의 연결이 잠시 끊겼습니다"
+
+#. Used in the browser
 msgid ""
 "This page no longer reaches Traefik Manager. Your browser may be refused "
-"now. Use the way back below, or a newer browser."
-msgstr ""
-"이 페이지가 더 이상 Traefik Manager에 연결되지 않습니다. 브라우저가 거부되고 "
-"있을 수 있습니다. 아래의 되돌리는 방법이나 최신 브라우저를 사용하세요."
+"now. Use a newer browser, or go back on the server:"
+msgstr "이 페이지가 더 이상 Traefik Manager에 연결되지 않습니다. 브라우저가 거부되고 있을 수 있습니다. 최신 브라우저를 사용하거나 서버에서 되돌리세요:"
 
 msgid "This page will reconnect automatically."
 msgstr "이 페이지는 자동으로 다시 연결됩니다."
@@ -14544,9 +14728,10 @@ msgstr ""
 "필드로 만든 규칙으로 대체됩니다. 그대로 유지하려면 고급 규칙으로 다시 전환하"
 "세요."
 
-#. Used in the browser
-msgid "This server takes only post-quantum encryption."
-msgstr "이 서버는 양자 내성 암호화만 허용합니다."
+msgid ""
+"This server takes only post-quantum encryption. Without the profile the way "
+"to Traefik Manager does too. Confirm that you know the way back"
+msgstr "이 서버는 양자 내성 암호화만 허용합니다. 프로필이 없으면 Traefik Manager로 가는 경로도 마찬가지입니다. 되돌리는 방법을 알고 있는지 확인하세요"
 
 #. Used in the browser
 msgid ""
@@ -14930,6 +15115,12 @@ msgstr ""
 "Traefik Manager가 manager.yml을 읽을 수 없어 파일을 수정하거나 백업에서 복원"
 "할 때까지 아무것도 표시되거나 변경되지 않습니다: %(reason)s"
 
+#, python-format
+msgid ""
+"Traefik Manager cannot see what the TLS profile %(profile)s of %(name)s "
+"allows"
+msgstr "Traefik Manager가 %(name)s의 TLS 프로필 %(profile)s이(가) 무엇을 허용하는지 볼 수 없습니다"
+
 msgid ""
 "Traefik Manager cannot write to its own config folder, so nothing was saved. "
 "Check the permissions of that folder"
@@ -14958,6 +15149,23 @@ msgid ""
 "{names}"
 msgstr ""
 "Traefik Manager가 모르는 키 교환이라 어느 쪽으로도 집계하지 않습니다: {names}"
+
+#. Used in the browser
+msgid ""
+"Traefik Manager has a note that this server takes only post-quantum "
+"encryption, but the file says otherwise. You took the change back by hand, "
+"or it never arrived."
+msgstr "Traefik Manager에는 이 서버가 양자 내성 암호화만 허용한다는 메모가 있지만 파일 내용은 다릅니다. 직접 변경을 되돌렸거나 변경이 도착하지 않았습니다."
+
+#. Used in the browser
+msgid ""
+"Traefik Manager has no note that it made all of this. I have looked at it."
+msgstr "Traefik Manager에 이 모든 것을 만들었다는 메모가 없습니다. 내용을 확인했습니다."
+
+msgid ""
+"Traefik Manager has no note that it made all of this. Look at it before you "
+"remove it"
+msgstr "Traefik Manager에 이 모든 것을 만들었다는 메모가 없습니다. 제거하기 전에 확인하세요"
 
 #. Used in the browser
 msgid "Traefik Manager installed as app!"
@@ -15994,6 +16202,10 @@ msgid "Welcome to Traefik Manager"
 msgstr "Traefik Manager에 오신 것을 환영합니다"
 
 #. Used in the browser
+msgid "What is written"
+msgstr "기록되는 내용"
+
+#. Used in the browser
 msgid "What this does not prove:"
 msgstr "이 결과가 증명하지 않는 것:"
 
@@ -16044,6 +16256,10 @@ msgstr ""
 "이 컨테이너가 Traefik API에 접속하는 주소입니다. 같은 Docker 네트워크에서는 "
 "보통 %(http_traefik_8080)s입니다. %(localhost)s가 아니라 서비스 이름을 사용합"
 "니다. 정적 구성에 %(api)s가 필요합니다."
+
+#. Used in the browser
+msgid "Whether this browser can do post-quantum encryption is not known."
+msgstr "이 브라우저가 양자 내성 암호화를 지원하는지 알 수 없습니다."
 
 #. Used in the browser
 msgid "Which apps and devices can do it"
@@ -16174,7 +16390,9 @@ msgid ""
 "You can sign in through {host}, which is behind this Traefik too and takes "
 "only post-quantum encryption afterwards. Make sure that you can also sign in "
 "with the password."
-msgstr "{host}을(를) 통해 로그인할 수 있습니다. 이 주소도 이 Traefik 뒤에 있어 이후 양자 내성 암호화만 허용합니다. 비밀번호로도 로그인할 수 있는지 확인하세요."
+msgstr ""
+"{host}을(를) 통해 로그인할 수 있습니다. 이 주소도 이 Traefik 뒤에 있어 이후 "
+"양자 내성 암호화만 허용합니다. 비밀번호로도 로그인할 수 있는지 확인하세요."
 
 msgid "You have stated that an external provider protects this instance."
 msgstr "외부 프로바이더가 이 인스턴스를 보호한다고 지정했습니다."
@@ -16185,14 +16403,6 @@ msgstr "저장하지 않은 변경 사항이 있습니다. 버리고 다시 불�
 
 msgid "You probably do not need this."
 msgstr "대부분 필요하지 않습니다."
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"You would reach {hosts} only with a browser that can do post-quantum "
-"encryption."
-msgstr ""
-"양자 내성 암호화를 지원하는 브라우저로만 {hosts}에 접속할 수 있게 됩니다."
 
 msgid "You're using a temporary password. Set a permanent one to continue."
 msgstr "임시 비밀번호를 사용 중입니다. 계속하려면 영구 비밀번호를 설정하세요."
@@ -16218,16 +16428,17 @@ msgstr ""
 msgid "Your account is not authorized to access this application."
 msgstr "이 계정은 이 애플리케이션에 접근할 권한이 없습니다."
 
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Your browser still holds a connection from before the change, and Traefik "
+"refuses it. Close this browser completely and open it again, or leave this "
+"page alone for {time}. It comes back by itself."
+msgstr "브라우저가 변경 전의 연결을 아직 유지하고 있어 Traefik이 거부합니다. 브라우저를 완전히 닫고 다시 열거나 이 페이지를 {time} 동안 그대로 두세요. 저절로 돌아옵니다."
+
 #, python-format
 msgid "Your own proxies / LAN %(one_cidr_or)s"
 msgstr "자체 프록시 / LAN %(one_cidr_or)s"
-
-msgid ""
-"Your own way to Traefik Manager would take only post-quantum encryption. "
-"Confirm that you know the way back"
-msgstr ""
-"Traefik Manager로 가는 본인의 경로가 양자 내성 암호화만 허용하게 됩니다. 되돌"
-"리는 방법을 알고 있는지 확인하세요"
 
 msgid "Your password"
 msgstr "비밀번호"
@@ -16297,6 +16508,12 @@ msgid ""
 "worked out"
 msgstr ""
 "라우터가 정규식으로 호스트를 매칭하므로 해당 인증서를 판단할 수 없습니다"
+
+#. Used in the browser
+#, python-brace-format
+msgid "about {n} minute"
+msgid_plural "about {n} minutes"
+msgstr[0] "약 {n}분"
 
 #. Used in the browser
 msgid "access log off"
@@ -17225,6 +17442,15 @@ msgstr "유휴 연결 (90s)"
 #, python-brace-format
 msgid "idle {timeout}"
 msgstr "유휴 {timeout}"
+
+#. Used in the browser
+msgid "in the config folder of the agent"
+msgstr "(에이전트의 구성 폴더)"
+
+#. Used in the browser
+#, python-brace-format
+msgid "in the folder {folder}, as Traefik Manager sees it"
+msgstr "(Traefik Manager에서 보이는 폴더 {folder})"
 
 #. Used in the browser
 msgid "in use"
@@ -19849,6 +20075,33 @@ msgstr "{hiddenCount}개 숨김"
 
 #. Used in the browser
 #, python-brace-format
+msgid "{host}: Traefik refuses the request (421). The way is closed."
+msgstr "{host}: Traefik이 요청을 거부합니다(421). 경로가 닫혀 있습니다."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"{host}: an older device gets through. Something in front of Traefik Manager "
+"answered, for example a sign-in page."
+msgstr "{host}: 이전 기기가 통과합니다. 로그인 페이지처럼 Traefik Manager 앞에 있는 무언가가 응답했습니다."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{host}: an older device is refused. The way is closed."
+msgstr "{host}: 이전 기기가 거부됩니다. 경로가 닫혀 있습니다."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{host}: an older device reaches Traefik Manager."
+msgstr "{host}: 이전 기기가 Traefik Manager에 접속합니다."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{host}: could not be tested from here."
+msgstr "{host}: 여기서는 시험할 수 없었습니다."
+
+#. Used in the browser
+#, python-brace-format
 msgid "{h}h ago"
 msgstr "{h}h 전"
 
@@ -20989,11 +21242,18 @@ msgstr[0] ""
 #. Used in the browser
 #, python-brace-format
 msgid ""
-"{routes} does not use the profile default, so the way to Traefik Manager at "
-"{hosts} stays as it is."
-msgstr ""
-"{routes}은(는) default 프로필을 사용하지 않으므로 {hosts}의 Traefik Manager "
-"경로는 그대로 유지됩니다."
+"{routes} has a TLS profile of its own. {hosts} stays open for every device."
+msgstr "{routes}에 전용 TLS 프로필이 있습니다. {hosts}은(는) 모든 기기에 열려 있습니다."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{routes} leads to Traefik Manager too and cannot be kept open:"
+msgstr "{routes}도 Traefik Manager로 연결되며 열어 둘 수 없습니다:"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{routes} leads to Traefik Manager too and has no such profile yet."
+msgstr "{routes}도 Traefik Manager로 연결되며 아직 그런 프로필이 없습니다."
 
 #. Used in the browser
 #, python-brace-format
