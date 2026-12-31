@@ -119,4 +119,35 @@ The server counts, not the browser, and keeps no copy: no addresses, paths or he
 | The log cannot be found or read | Check the path in **Settings - File Paths** and the permissions |
 | No request, or no TLS request | Nothing to do. It is never shown as 0% or 100% |
 
+## Ready for post-quantum only?
+
+Post-quantum only means: Traefik refuses every client that cannot do it. The visitor sees a connection error, not a page. The check at the end of the [TLS Options](tab-tls-options.md) tab tells you beforehand who that would be. It reads only and changes nothing.
+
+There is one block per server, for the Host and for every agent. Press **Check**, or follow the link on the **Post-quantum** card of the Dashboard or the Logs tab.
+
+| Result | Meaning |
+|---|---|
+| Ready | At least 7 days, at least 1,000 encrypted requests, the newest at most two days old, every one post-quantum, and at least 20 on every encrypted route |
+| Not ready | Something is known to break: requests without post-quantum encryption, two TLS profiles on one host, or a Traefik that is too old. The routes are named |
+| Cannot tell | Nothing bad was found, but not enough is known. The reasons are listed |
+
+**Ready is no guarantee.** Clients that were refused are not in the access log. Neither is a device that connects once a month, or one you buy next week. TVs, old phones and monitoring services are the usual surprises.
+
+| Part | Shows |
+|---|---|
+| Traefik | The version and what it can do |
+| Routes with clients that would be locked out | How many requests, and when the last one came |
+| Hosts with two TLS profiles | Traefik then uses `default` for all of them, so a strict profile has no effect |
+| TLS profiles and their routes | Routes of every provider, also Docker labels |
+| Routes the check cannot see | Routes with almost no requests, TCP routes, routes left out of the access log, TLS passthrough |
+| Connections to your backends | The servers transports. The check is about visitors, these stay as they are |
+| Which apps and devices can do it | A list with the date of the last look |
+
+| Good to know | |
+|---|---|
+| The log is not JSON, or Traefik does not write `TLSCurve` | Always **Cannot tell**, see [How it counts](#how-it-counts) |
+| `accessLog.filters` in the static config | **Cannot tell**, requests are missing from the log. Filters set on Traefik's command line are not seen by TM |
+| Agents before 2.0.0-beta.4 | Never **Ready**, they send only their last lines |
+| An agent that does not answer | Only its own block says so |
+
 Traefik documentation: [TLS Algorithms](https://doc.traefik.io/traefik/v3.8/security/tls-algorithms/)

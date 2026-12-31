@@ -792,6 +792,46 @@ Counts the key exchanges in the access log. Same access and same log file as [`G
 
 ---
 
+### `GET /api/readiness`
+
+Says whether a server could accept only post-quantum encryption without locking anybody out. Reads only. Same access as `GET /api/tls-options`.
+
+| Query param | Description |
+|---|---|
+| `server` | Agent id. Omit it for the Host |
+
+```json
+{ "ok": true, "result": "not_ready",
+  "reasons": [ { "code": "classic", "stops": true, "text": "3 requests came without post-quantum encryption. ...", "routers": { "list": ["tv@docker"], "all": 1 } } ],
+  "version": { "version": "3.8.3", "known": true, "default": true, "strict": ["X25519MLKEM768"], "logsCurve": true },
+  "period": { "from": "...", "to": "...", "days": 10, "requests": 4000, "pq": 3997, "classic": 3, "source": "log" },
+  "profiles": [ { "name": "default", "file": "", "state": "default", "routes": { "list": ["web@file"], "all": 1 }, "clientCerts": false, "own": false } ],
+  "conflicts": [ { "host": "a.example.com", "entryPoint": "websecure", "routes": [ { "router": "a@file", "profile": "default" } ] } ],
+  "classic": [ { "router": "tv@docker", "entryPoint": "websecure", "classic": 3, "requests": 9, "lastClassic": "..." } ],
+  "quiet": { "list": [], "all": 0 },
+  "hidden": { "tcp": { "list": [], "all": 0 }, "unlogged": { "list": [], "all": 0 }, "passthrough": { "list": [], "all": 0 } },
+  "backends": [ { "name": "nas", "kind": "http", "file": "a.yml", "state": "classic" } ],
+  "clients": { "checked": "2026-12-30", "list": [ { "name": "curl", "since": "...", "source": "..." } ] },
+  "limits": { "days": 7, "requests": 1000, "perRoute": 20 } }
+```
+
+| Field | Description |
+|---|---|
+| `result` | `ready`, `not_ready` or `cannot_tell`. Treat every other value as `cannot_tell` |
+| `reasons` | Why it is not ready. `stops`: something is known to break, else something is not known. `text` is in the language of the caller |
+| `state` | `strict`, `preferred`, `classic`, `default`, `refused` (this Traefik does not accept it) or `unknown` (not in the config files) |
+| `quiet` | Encrypted routes with fewer than `limits.perRoute` requests in the log |
+| Lists of names | At most 50 names, `all` is the real number |
+
+| `code` | Result |
+|---|---|
+| `traefik_old`, `classic`, `conflict` | `not_ready` |
+| `version`, `routers`, `config`, `count`, `count_<reason of GET /api/logs/pq>`, `old_agent`, `filtered`, `short`, `stale`, `few`, `without`, `other`, `quiet`, `hidden` | `cannot_tell` |
+
+`404` for an unknown agent, `502` for one that does not answer.
+
+---
+
 ### `GET /api/diagnostics/client-ip`
 
 Read-only diagnostic for the current request: the client Traefik Manager sees behind its trusted proxies, the raw socket peer, the forwarding headers as received, the trusted proxy hop count (`PROXY_FIX_HOPS`), whether the peer is in [`TRUSTED_PROXIES`](env-vars.md#trusted-proxies), and a scope class (`public`, `private`, `cgnat`, `loopback`, `link-local` or `unknown`) per observed IP.
