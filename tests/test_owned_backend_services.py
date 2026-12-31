@@ -3,6 +3,8 @@ import os
 import re
 import subprocess
 
+from js_i18n import finder_prelude
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JS = os.path.join(ROOT, 'static', 'js', 'services.js')
 
@@ -22,7 +24,7 @@ def _preamble():
         m = re.search(r'(function ' + name + r'\(.*?\n\})', src, re.S)
         assert m, 'the %s helper moved' % name
         out.append(m.group(1))
-    return '\n'.join(out) + '\n'
+    return finder_prelude() + '\n'.join(out) + '\n'
 
 
 def _node(tail, services):

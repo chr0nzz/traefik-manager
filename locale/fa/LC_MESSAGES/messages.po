@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 12:49-0500\n"
+"POT-Creation-Date: 2026-12-30 17:12-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -84,6 +84,10 @@ msgid "%(field)s must be a list of names"
 msgstr ""
 
 #, python-format
+msgid "%(file)s cannot be written here: the file or its folder is read-only."
+msgstr "نوشتن %(file)s در اینجا ممکن نیست: فایل یا پوشه آن فقط‌خواندنی است."
+
+#, python-format
 msgid ""
 "%(file)s changed on disk since this editor opened. Reopen it and make the "
 "change again."
@@ -104,6 +108,19 @@ msgid ""
 "%(file)s could not be parsed, so nothing was saved. Fix the file first: "
 "%(error)s"
 msgstr ""
+
+#, python-format
+msgid ""
+"%(file)s could not be written, and these could not be put back: %(files)s"
+msgstr "نوشتن %(file)s ممکن نبود، و این فایل‌ها برگردانده نشدند: %(files)s"
+
+#, python-format
+msgid "%(file)s could not be written, so nothing was saved: %(detail)s"
+msgstr "نوشتن %(file)s ممکن نبود، بنابراین چیزی ذخیره نشد: %(detail)s"
+
+#, python-format
+msgid "%(file)s could not be written, so the other files were put back"
+msgstr "نوشتن %(file)s ممکن نبود، بنابراین فایل‌های دیگر برگردانده شدند"
 
 #, python-format
 msgid ""
@@ -224,6 +241,16 @@ msgstr ""
 "برای انتخاب یکی، mwProtocol را ارسال کنید"
 
 #, python-format
+msgid ""
+"%(name)s is also defined in %(files)s. These keep the name and then use the "
+"settings from there: %(users)s. If this one is a sign-in and the other is "
+"not, their routes are open to everyone"
+msgstr ""
+"%(name)s در %(files)s هم تعریف شده است. این موارد نام را نگه می‌دارند و از آن "
+"پس از تنظیمات آنجا استفاده می‌کنند: %(users)s. اگر این یکی برای ورود باشد و "
+"دیگری نباشد، مسیرهای آن‌ها برای همه باز است"
+
+#, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
 msgstr "%(name)s در %(file)s تعریف شده است که اینجا فقط‌خواندنی است."
 
@@ -232,6 +259,15 @@ msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr ""
 "%(name)s همچنان توسط %(users)s استفاده می‌شود. ابتدا آن میان‌افزارها را حذف "
 "کنید"
+
+#, python-format
+msgid ""
+"%(name)s is the name of more than one route here (%(types)s), so nothing was "
+"changed. Update the app you are using, or send %(field)s to choose one."
+msgstr ""
+"اینجا %(name)s نام بیش از یک مسیر است (%(types)s)، بنابراین چیزی تغییر نکرد. "
+"برنامه‌ای را که استفاده می‌کنید به‌روزرسانی کنید، یا برای انتخاب یکی %(field)s "
+"را ارسال کنید."
 
 #, python-format
 msgid ""
@@ -1514,6 +1550,7 @@ msgctxt "filter"
 msgid "All"
 msgstr "همه"
 
+#. Used in the browser
 msgid "All Domains"
 msgstr "همه دامنه‌ها"
 
@@ -6827,6 +6864,11 @@ msgstr ""
 "شروع کنید"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Middleware {name} is not in this list"
+msgstr "میان‌افزار {name} در این فهرست نیست"
+
+#. Used in the browser
 msgid "Middlewares"
 msgstr "میان‌افزارها"
 
@@ -10031,6 +10073,11 @@ msgid "Route to Traefik Manager itself"
 msgstr "مسیر به خود Traefik Manager"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Route {name} is not in this list"
+msgstr "مسیر {name} در این فهرست نیست"
+
+#. Used in the browser
 msgid "Router"
 msgstr ""
 
@@ -10995,6 +11042,16 @@ msgstr "راه‌اندازی قبلاً کامل شده است"
 #. Used in the browser
 msgid "Setup docs"
 msgstr "مستندات راه‌اندازی"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several middlewares are called {name}. Pick one from the list."
+msgstr "چند میان‌افزار با نام {name} وجود دارد. یکی را از فهرست انتخاب کنید."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several routes are called {name}. Pick one from the list."
+msgstr "چند مسیر با نام {name} وجود دارد. یکی را از فهرست انتخاب کنید."
 
 #. Used in the browser
 msgctxt "column"
@@ -12130,7 +12187,9 @@ msgstr ""
 msgid ""
 "The clocks of this server and your device differ. Correct the time and enter "
 "a new code."
-msgstr "ساعت این سرور با ساعت دستگاه شما یکسان نیست. زمان را اصلاح کنید و کد جدیدی وارد کنید."
+msgstr ""
+"ساعت این سرور با ساعت دستگاه شما یکسان نیست. زمان را اصلاح کنید و کد جدیدی "
+"وارد کنید."
 
 msgid "The commit holds no config files for this agent"
 msgstr "این commit هیچ فایل پیکربندی برای این ایجنت ندارد"
@@ -12811,6 +12870,17 @@ msgstr ""
 "هستند. مسیرهایی که traefik-manager مدیریت می‌کند در زبانه مسیرها نمایش داده "
 "می‌شوند."
 
+#, python-format
+msgid "These routes use it through a chain: %(routes)s"
+msgstr "این مسیرها از طریق یک زنجیره از آن استفاده می‌کنند: %(routes)s"
+
+msgid ""
+"These routes, and routes that use it through a chain, then work without it. "
+"If it is a sign-in, they are open to everyone"
+msgstr ""
+"این مسیرها، و مسیرهایی که از طریق یک زنجیره از آن استفاده می‌کنند، از آن پس "
+"بدون آن کار می‌کنند. اگر برای ورود باشد، برای همه باز هستند"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -12869,6 +12939,14 @@ msgid ""
 msgstr ""
 "این ایجنت می‌تواند با متغیرهای محیطی %(git_backup)s خودش نیز به‌طور مستقل push "
 "کند."
+
+#, python-format
+msgid ""
+"This agent cannot tell apart routes that share the name %(name)s, so nothing "
+"was changed. Update the agent first."
+msgstr ""
+"این ایجنت نمی‌تواند مسیرهایی را که نام مشترک %(name)s دارند از هم تشخیص دهد، "
+"بنابراین چیزی تغییر نکرد. ابتدا ایجنت را به‌روزرسانی کنید."
 
 #. Used in the browser
 msgid ""
@@ -12936,6 +13014,14 @@ msgstr ""
 "این رابط به‌صورت عمومی در دسترس است. احراز هویت داخلی را فعال کنید یا OIDC / "
 "SSO را پیکربندی کنید. کلیدهای API همچنان کار می‌کنند اما از رابط وب محافظت "
 "نمی‌کنند."
+
+#, python-format
+msgid ""
+"This is a plugin, or a chain that uses one. If that plugin does the sign-in, "
+"these routes lose it: %(routes)s"
+msgstr ""
+"این یک افزونه است، یا زنجیره‌ای که از یک افزونه استفاده می‌کند. اگر آن افزونه "
+"کار ورود را انجام می‌دهد، این مسیرها آن را از دست می‌دهند: %(routes)s"
 
 msgid ""
 "This is the last step. The password protects the whole interface and is "
@@ -13028,7 +13114,8 @@ msgstr ""
 "استفاده می‌کنند فقط‌خواندنی هستند."
 
 msgid "This setup is no longer valid. Start again to get a new QR code."
-msgstr "این راه‌اندازی دیگر معتبر نیست. برای دریافت کد QR جدید دوباره شروع کنید."
+msgstr ""
+"این راه‌اندازی دیگر معتبر نیست. برای دریافت کد QR جدید دوباره شروع کنید."
 
 #. Used in the browser
 msgid ""
@@ -14249,6 +14336,11 @@ msgid ""
 msgstr ""
 "با mTLS، مسیرهای فایل گواهی %(inside_the_agent)s خوانده می‌شوند، پس آن‌ها را "
 "آنجا هم mount کنید. گواهی کلاینت جایگزین کلید API و ورود ماشین می‌شود."
+
+#, python-format
+msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
+msgstr ""
+"بدون آن، این مسیرها ورود یا فهرست مجاز خود را از دست می‌دهند: %(routes)s"
 
 msgctxt "button"
 msgid "Wizard"

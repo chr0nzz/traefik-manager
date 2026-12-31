@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 12:49-0500\n"
+"POT-Creation-Date: 2026-12-30 17:12-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -81,6 +81,11 @@ msgid "%(field)s must be a list of names"
 msgstr ""
 
 #, python-format
+msgid "%(file)s cannot be written here: the file or its folder is read-only."
+msgstr ""
+"%(file)s kan ikke skrives her: filen eller dens mappe er skrivebeskyttet."
+
+#, python-format
 msgid ""
 "%(file)s changed on disk since this editor opened. Reopen it and make the "
 "change again."
@@ -101,6 +106,20 @@ msgid ""
 "%(file)s could not be parsed, so nothing was saved. Fix the file first: "
 "%(error)s"
 msgstr ""
+
+#, python-format
+msgid ""
+"%(file)s could not be written, and these could not be put back: %(files)s"
+msgstr ""
+"%(file)s kunne ikke skrives, og disse kunne ikke lægges tilbage: %(files)s"
+
+#, python-format
+msgid "%(file)s could not be written, so nothing was saved: %(detail)s"
+msgstr "%(file)s kunne ikke skrives, så intet blev gemt: %(detail)s"
+
+#, python-format
+msgid "%(file)s could not be written, so the other files were put back"
+msgstr "%(file)s kunne ikke skrives, så de andre filer blev lagt tilbage"
 
 #, python-format
 msgid ""
@@ -221,12 +240,30 @@ msgstr ""
 "vælge en af dem"
 
 #, python-format
+msgid ""
+"%(name)s is also defined in %(files)s. These keep the name and then use the "
+"settings from there: %(users)s. If this one is a sign-in and the other is "
+"not, their routes are open to everyone"
+msgstr ""
+"%(name)s er også defineret i %(files)s. Disse beholder navnet og bruger "
+"derefter indstillingerne derfra: %(users)s. Hvis denne er et login, og den "
+"anden ikke er, er deres ruter åbne for alle"
+
+#, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
 msgstr "%(name)s er defineret i %(file)s, som er skrivebeskyttet her."
 
 #, python-format
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr "%(name)s bruges stadig af %(users)s. Slet de middlewares først"
+
+#, python-format
+msgid ""
+"%(name)s is the name of more than one route here (%(types)s), so nothing was "
+"changed. Update the app you are using, or send %(field)s to choose one."
+msgstr ""
+"%(name)s er navnet på mere end én rute her (%(types)s), så intet blev "
+"ændret. Opdater den app, du bruger, eller send %(field)s for at vælge en."
 
 #, python-format
 msgid ""
@@ -1505,6 +1542,7 @@ msgctxt "filter"
 msgid "All"
 msgstr "Alle"
 
+#. Used in the browser
 msgid "All Domains"
 msgstr "Alle domæner"
 
@@ -6840,6 +6878,11 @@ msgstr ""
 "Middleware-skabeloner - genbrugelig YAML, som du kan starte en middleware fra"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Middleware {name} is not in this list"
+msgstr "Middlewaren {name} er ikke på denne liste"
+
+#. Used in the browser
 msgid "Middlewares"
 msgstr "Middlewares"
 
@@ -10061,6 +10104,11 @@ msgid "Route to Traefik Manager itself"
 msgstr "Rute til Traefik Manager selv"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Route {name} is not in this list"
+msgstr "Ruten {name} er ikke på denne liste"
+
+#. Used in the browser
 msgid "Router"
 msgstr ""
 
@@ -11021,6 +11069,16 @@ msgstr "Opsætningen er allerede fuldført"
 #. Used in the browser
 msgid "Setup docs"
 msgstr "Opsætningsdokumentation"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several middlewares are called {name}. Pick one from the list."
+msgstr "Flere middlewares hedder {name}. Vælg en på listen."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several routes are called {name}. Pick one from the list."
+msgstr "Flere ruter hedder {name}. Vælg en på listen."
 
 #. Used in the browser
 msgctxt "column"
@@ -12148,7 +12206,9 @@ msgstr ""
 msgid ""
 "The clocks of this server and your device differ. Correct the time and enter "
 "a new code."
-msgstr "Urene på denne server og din enhed går forskelligt. Ret tiden, og indtast en ny kode."
+msgstr ""
+"Urene på denne server og din enhed går forskelligt. Ret tiden, og indtast en "
+"ny kode."
 
 msgid "The commit holds no config files for this agent"
 msgstr "Committet indeholder ingen konfigurationsfiler for denne agent"
@@ -12834,6 +12894,17 @@ msgstr ""
 "skrivebeskyttede her. Ruter, der administreres af traefik-manager, vises i "
 "stedet under fanen Ruter."
 
+#, python-format
+msgid "These routes use it through a chain: %(routes)s"
+msgstr "Disse ruter bruger den gennem en kæde: %(routes)s"
+
+msgid ""
+"These routes, and routes that use it through a chain, then work without it. "
+"If it is a sign-in, they are open to everyone"
+msgstr ""
+"Disse ruter, og ruter der bruger den gennem en kæde, virker derefter uden "
+"den. Hvis den er et login, er de åbne for alle"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -12891,6 +12962,14 @@ msgid ""
 msgstr ""
 "Denne agent kan også pushe selvstændigt med sine egne %(git_backup)s-"
 "miljøvariabler."
+
+#, python-format
+msgid ""
+"This agent cannot tell apart routes that share the name %(name)s, so nothing "
+"was changed. Update the agent first."
+msgstr ""
+"Denne agent kan ikke skelne mellem ruter, der deler navnet %(name)s, så "
+"intet blev ændret. Opdater agenten først."
 
 #. Used in the browser
 msgid ""
@@ -12958,6 +13037,14 @@ msgstr ""
 "Denne brugerflade er offentligt tilgængelig. Aktivér indbygget godkendelse, "
 "eller konfigurer OIDC / SSO. API-nøgler virker stadig, men beskytter ikke "
 "web-UI'et."
+
+#, python-format
+msgid ""
+"This is a plugin, or a chain that uses one. If that plugin does the sign-in, "
+"these routes lose it: %(routes)s"
+msgstr ""
+"Dette er et plugin eller en kæde, der bruger et. Hvis det plugin står for "
+"login, mister disse ruter det: %(routes)s"
 
 msgid ""
 "This is the last step. The password protects the whole interface and is "
@@ -13051,7 +13138,8 @@ msgstr ""
 "den, er skrivebeskyttede."
 
 msgid "This setup is no longer valid. Start again to get a new QR code."
-msgstr "Denne opsætning er ikke længere gyldig. Start forfra for at få en ny QR-kode."
+msgstr ""
+"Denne opsætning er ikke længere gyldig. Start forfra for at få en ny QR-kode."
 
 #. Used in the browser
 msgid ""
@@ -14273,6 +14361,11 @@ msgid ""
 msgstr ""
 "Med mTLS slås certifikatstierne op %(inside_the_agent)s, så montér dem også "
 "der. Et klientcertifikat erstatter API-nøglen og maskinlogin."
+
+#, python-format
+msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
+msgstr ""
+"Uden den mister disse ruter deres login eller tilladelsesliste: %(routes)s"
 
 msgctxt "button"
 msgid "Wizard"

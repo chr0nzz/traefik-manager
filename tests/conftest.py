@@ -1,6 +1,7 @@
 import atexit
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -179,3 +180,9 @@ def post_json(client, path, payload):
     body.setdefault("csrf_token", "testtoken")
     return client.post(path, data=json.dumps(body), content_type="application/json",
                        headers={"X-CSRF-Token": "testtoken", "X-Requested-With": "fetch"})
+
+
+def start_page_host(tmp, port, env):
+    code = f"import app; app.app.run('127.0.0.1', {port}, threaded=True)"
+    with open(tmp / 'host.log', 'w') as log:
+        return subprocess.Popen([sys.executable, '-c', code], cwd=ROOT, env={**env, 'PYTHONPATH': str(ROOT)}, stdout=log, stderr=log)

@@ -146,6 +146,7 @@ async function openDockerRouteDetail(idx) {
     const svcRaw  = r.service || '';
     const appData = {
         id:             (r.name || '').split('@')[0],
+        liveName:             r.name || '',
         name:           (r.name || '').split('@')[0],
         rule:           r.rule || '',
         service_name:   svcRaw.split('@')[0],

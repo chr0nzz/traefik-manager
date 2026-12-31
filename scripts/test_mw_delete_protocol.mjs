@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { serverPrelude } from './i18n_test_prelude.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = readFileSync(join(root, 'static', 'js', 'middlewares.js'), 'utf8');
@@ -21,7 +22,7 @@ const fetch = async (url, options) => {
 const text = s => s;
 const run = new Function('fetch', '_confirm', '_confirmWordFor', 't', 'tn', 'tc', 'tmList', '_activeAgent', 'document',
     'showToast', 'refreshRoutes', 'fetchNotifications', 'window', '_cachedMiddlewares',
-    src.slice(from, to) + '\nreturn deleteMw;')(
+    serverPrelude() + src.slice(from, to) + '\nreturn deleteMw;')(
     fetch, async () => true, () => '', text, text, (c, s) => s, a => a.join(', '), null, { querySelector: () => null },
     () => {}, () => {}, () => {}, {}, null);
 

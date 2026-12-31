@@ -181,7 +181,7 @@ def two_files(request, client, monkeypatch, tmp_path):
         paths = [str(tmp_path / n) for n in names]
         monkeypatch.setattr(env, 'CONFIG_PATHS', paths)
         monkeypatch.setattr(env, 'CONFIG_PATH', paths[0])
-        monkeypatch.setattr(env, 'refresh_config_paths', lambda: None)
+        monkeypatch.setattr(env, 'refresh_config_paths', lambda force=False: None)
 
         def put(name, cfg):
             (tmp_path / name).write_text(json.dumps(cfg))

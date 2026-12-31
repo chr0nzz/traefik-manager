@@ -26,8 +26,9 @@ const core = {
             const prov = r.provider || 'file';
             const name = String(r.name);
             const bare = name.split('@')[0];
-            [name, bare + '@' + prov, bare, String(r.id || '')].forEach(k => {
-                if (k && !idx.has(k)) idx.set(k, r);
+            if (_protoOf(r) !== 'http' || r.enabled === false) return;
+            new Set([name, bare + '@' + prov, bare, String(r.id || '')]).forEach(k => {
+                if (k) idx.set(k, idx.has(k) ? null : r);
             });
         });
         return idx;
@@ -66,8 +67,8 @@ const core = {
         if (ep) out.push('ep:' + ep);
         if (!route || kind === 'unmatched') return out;
         const grp = groupOf ? groupOf(route) : '';
-        out.push(grp ? 'group:' + grp : 'route:' + route.id);
-        const mws = grp ? [] : (route.middlewares || []);
+        out.push(grp ? 'group:' + grp : 'route:' + routeKey(route));
+        const mws = grp ? [] : window.rmParts.mws(route);
         if (kind === 'blocked') {
             const cs = mws.find(core.isCrowdsecMw);
             if (cs) out.push('mw:' + cs);
@@ -79,7 +80,7 @@ const core = {
             return out;
         }
         if (mws.length) out.push('mw:' + mws[0]);
-        if (route.service_name) out.push('svc:' + route.service_name);
+        if (route.service_name) out.push('svc:' + window.rmParts.svc(route));
         return out;
     },
 
@@ -170,7 +171,7 @@ function groupOf(route) {
     const a = api();
     const g = a && a.graph();
     if (!g || !route) return '';
-    if (g.hasNode && g.hasNode('route:' + route.id)) return '';
+    if (g.hasNode && g.hasNode('route:' + routeKey(route))) return '';
     const prov = route.provider || 'file';
     return g.hasNode && g.hasNode('group:' + prov) ? prov : '';
 }
@@ -461,12 +462,12 @@ function renderPanel() {
     const { type, id } = st.sel;
     const all = a ? a.allRoutes() : [];
     const kinds = { client: t('Client'), ep: t('Entry point'), route: t('Router'), mw: t('Middleware'), svc: t('Service') };
-    let title = String(id).split('@')[0];
+    let title = window.rmParts.name(id);
     let desc = '';
     let facts = '';
     let actions = '';
-    const using = type === 'mw' ? all.filter(r => (r.middlewares || []).includes(id))
-               : type === 'svc' ? all.filter(r => r.service_name === id)
+    const using = type === 'mw' ? all.filter(r => window.rmParts.mws(r).includes(id))
+               : type === 'svc' ? all.filter(r => window.rmParts.svc(r) === id)
                : type === 'ep' ? all.filter(r => core.epOf(null, r) === id || (Array.isArray(r.entryPoints) && r.entryPoints.includes(id)))
                : [];
     if (type === 'client') {
@@ -477,7 +478,7 @@ function renderPanel() {
         facts += row(t('Address'), ep.address || '');
         facts += row(t('Routers'), using.length);
     } else if (type === 'route') {
-        const r = all.find(x => x.id === id) || {};
+        const r = findRoute(id, all) || {};
         title = r.name || title;
         const doms = [...String(r.liveRule || r.rule || '').matchAll(/Host\(`([^`]+)`\)/g)].map(m => m[1]);
         facts += row(t('Domain'), doms.join(', '));
@@ -487,7 +488,7 @@ function renderPanel() {
         facts += row(t('Backend'), r.target && r.target !== 'N/A' ? r.target : '');
         if (r.tls) facts += row(t('TLS'), r.certResolver || t('on'));
         if (r.provider && r.provider !== 'file') facts += row(t('Provider'), r.provider);
-        if (typeof openRouteDetail === 'function' && r.name) actions += `<button type="button" class="rm-side-btn" data-act="route">${_esc(t('Open route'))}</button>`;
+        if (r.name) actions += `<button type="button" class="rm-side-btn" data-act="route">${_esc(t('Open route'))}</button>`;
     } else if (type === 'mw') {
         facts += row(t('Used by'), tn('{n} router', '{n} routers', using.length, { n: using.length }));
         if (core.isCrowdsecMw(id)) {
@@ -586,8 +587,9 @@ function onPanelClick(e) {
     }
     const act = b.dataset.act;
     if (act === 'route') {
-        const r = (a ? a.allRoutes() : []).find(x => x.id === st.sel.id);
-        if (r) { closePanel(); openRouteDetail(r.name, r.protocol, r); }
+        const key = st.sel.id;
+        closePanel();
+        openRoute(key, a ? a.allRoutes() : []);
     } else if (act === 'crowdsec' && typeof switchTab === 'function') {
         closePanel();
         switchTab('crowdsec');

@@ -21,7 +21,7 @@ def place(request, tmp_path, monkeypatch, app_module):
     monkeypatch.setattr(app_module, 'ACTIVE_CONFIG_DIR', str(folder))
     monkeypatch.setattr(env, 'ACTIVE_CONFIG_DIR', str(folder))
     monkeypatch.setattr(env, 'CONFIG_PATHS', [str(folder / 'a.yml')])
-    monkeypatch.setattr(env, 'refresh_config_paths', lambda: None)
+    monkeypatch.setattr(env, 'refresh_config_paths', lambda force=False: None)
     monkeypatch.setattr(cfg_mod, 'is_safe_path', lambda p: True)
     writes, body = [], {}
     if request.param == 'agent':

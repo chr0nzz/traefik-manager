@@ -138,15 +138,22 @@ window.rmDeleteCustomGroup = async function(i) {
 };
 
 let _rmEditRouteId   = null;
+let _rmEditRouteKey  = '';
+
+function _rmEditedRoute() {
+    const pool = typeof _rmAllRoutes !== 'undefined' ? _rmAllRoutes : [];
+    return findRoute(_rmEditRouteKey || { id: _rmEditRouteId }, pool);
+}
+
 let _rmEditIconType  = 'auto';
 
-window.rmOpenEditModal = function(routeId) {
+window.rmOpenEditModal = function(routeId, key) {
     closeOtherPanels('rmEditModal');
     _rmEditRouteId = routeId;
+    _rmEditRouteKey = key || '';
     const ov = (_rmConfig.route_overrides || {})[routeId] || {};
 
-    const route = (typeof _rmAllRoutes !== 'undefined' ? _rmAllRoutes : [])
-        .find(r => r.id === routeId);
+    const route = _rmEditedRoute();
     const title = document.getElementById('rmEditModalTitle');
     if (title) {
         const shown = ov.display_name || (route && route.name)
@@ -190,7 +197,7 @@ window.rmOpenEditModal = function(routeId) {
 };
 
 window.rmEditOpenRoute = function() {
-    const route = (typeof _rmAllRoutes !== 'undefined' ? _rmAllRoutes : []).find(r => r.id === _rmEditRouteId);
+    const route = _rmEditedRoute();
     if (!route) return;
     rmCloseEditModal();
     const btn = document.createElement('button');
@@ -226,8 +233,7 @@ window.rmEditPreviewIcon = function() {
     } else if (_rmEditIconType === 'url') {
         url = document.getElementById('rmEditIconUrl').value.trim();
     } else if (_rmEditRouteId) {
-        const route = (typeof _rmAllRoutes !== 'undefined' ? _rmAllRoutes : [])
-            .find(r => r.id === _rmEditRouteId);
+        const route = _rmEditedRoute();
         autoSlug = route
             ? window.rmIconSlug(route)
             : _rmEditRouteId.split('@')[0].replace(/:\d+$/, '')
@@ -483,7 +489,7 @@ function _dskState(r) {
     const ov  = (_rmConfig.route_overrides || {})[r.id] || {};
     const st  = _dskRouterState(r);
     const svc = _dskSvcState(r);
-    const chk = (typeof window._rhGet === 'function') ? window._rhGet(r.id) : null;
+    const chk = (typeof window._rhOf === 'function') ? window._rhOf(r) : null;
     const lnk = _dashLaunchInfo(r, ov);
     const s = {
         ov: ov, url: lnk.url, hosts: lnk.hosts || 0,
@@ -636,7 +642,7 @@ function dashBuildRouteRow(r, s) {
     if (s.health === 'down' || s.health === 'warn') row.tabIndex = -1;
     row.title = _dskRowTitle(r, s, name);
 
-    row.innerHTML = `${_dskPlate(r, name, s)}<span class="dsk-id">${proto !== 'HTTP' ? '<span class="d-proto">' + _esc(proto) + '</span>' : ''}${s.url ? '<a class="dsk-name" href="' + _esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + _esc(name) + '</a>' : '<span class="dsk-name">' + _esc(name) + '</span>'}${host ? '<span class="dsk-host">' + _esc(host) + '</span>' : ''}</span>${s.note ? '<span class="dsk-note"><i class="' + s.noteIc + ' ' + s.noteCls + '"></i><span class="dsk-note-t">' + s.note + '</span></span>' : ''}<span class="dsk-rail"><button type="button" class="dsk-btn" data-dsk="${_esc(_dskSpec({ act: 'info', id: r.id }))}" title="${th('Route details')}" aria-label="${th('Details for {name}', { name })}"><i class="ph-bold ph-info"></i></button><button type="button" class="dsk-btn" data-dsk="${_esc(_dskSpec({ act: 'edit', id: r.id }))}" title="${th('Card settings')}" aria-label="${th('Card settings for {name}', { name })}"><i class="ph-bold ph-pencil-simple"></i></button></span>`;
+    row.innerHTML = `${_dskPlate(r, name, s)}<span class="dsk-id">${proto !== 'HTTP' ? '<span class="d-proto">' + _esc(proto) + '</span>' : ''}${s.url ? '<a class="dsk-name" href="' + _esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + _esc(name) + '</a>' : '<span class="dsk-name">' + _esc(name) + '</span>'}${host ? '<span class="dsk-host">' + _esc(host) + '</span>' : ''}</span>${s.note ? '<span class="dsk-note"><i class="' + s.noteIc + ' ' + s.noteCls + '"></i><span class="dsk-note-t">' + s.note + '</span></span>' : ''}<span class="dsk-rail"><button type="button" class="dsk-btn" data-dsk="${_esc(_dskSpec({ act: 'info', key: routeKey(r) }))}" title="${th('Route details')}" aria-label="${th('Details for {name}', { name })}"><i class="ph-bold ph-info"></i></button><button type="button" class="dsk-btn" data-dsk="${_esc(_dskSpec({ act: 'edit', id: r.id, key: routeKey(r) }))}" title="${th('Card settings')}" aria-label="${th('Card settings for {name}', { name })}"><i class="ph-bold ph-pencil-simple"></i></button></span>`;
     return row;
 }
 
@@ -658,7 +664,7 @@ function dashBuildIconTile(r, s) {
     tile.innerHTML = `${_dskPlate(r, name, s)
         + (s.url
             ? '<a class="dsk-tile-lk dsk-tile-name" href="' + _esc(s.url) + '" target="_blank" rel="noopener noreferrer" title="' + tip + '">' + _esc(name) + '</a>'
-            : '<span class="dsk-tile-name" title="' + tip + '">' + _esc(name) + '</span>')}<button type="button" class="dsk-tile-btn dsk-tile-btn-l" data-dsk="${_esc(_dskSpec({ act: 'info', id: r.id }))}" title="${th('Route details')}" aria-label="${th('Details for {name}', { name })}"><i class="ph-bold ph-info"></i></button><button type="button" class="dsk-tile-btn" data-dsk="${_esc(_dskSpec({ act: 'edit', id: r.id }))}" title="${th('Card settings')}" aria-label="${th('Card settings for {name}', { name })}"><i class="ph-bold ph-pencil-simple"></i></button>`;
+            : '<span class="dsk-tile-name" title="' + tip + '">' + _esc(name) + '</span>')}<button type="button" class="dsk-tile-btn dsk-tile-btn-l" data-dsk="${_esc(_dskSpec({ act: 'info', key: routeKey(r) }))}" title="${th('Route details')}" aria-label="${th('Details for {name}', { name })}"><i class="ph-bold ph-info"></i></button><button type="button" class="dsk-tile-btn" data-dsk="${_esc(_dskSpec({ act: 'edit', id: r.id, key: routeKey(r) }))}" title="${th('Card settings')}" aria-label="${th('Card settings for {name}', { name })}"><i class="ph-bold ph-pencil-simple"></i></button>`;
     return tile;
 }
 
@@ -960,8 +966,8 @@ function dashRender() {
 }
 
 function _dskGo(p) {
-    if (p.act === 'info')  { window.rmOpenRouteInfo(p.id); return; }
-    if (p.act === 'edit')  { window.rmOpenEditModal(p.id); return; }
+    if (p.act === 'info')  { window.rmOpenRouteInfo(p.key); return; }
+    if (p.act === 'edit')  { window.rmOpenEditModal(p.id, p.key); return; }
     if (p.act === 'unhide') { window.rmUnhideRoute(p.id); return; }
     if (p.act === 'more')  { _dskTogglePod(p.pod, null);   return; }
     if (p.act === 'alarm') { _dskTogglePod(p.pod, true, p.sev); return; }
@@ -1000,9 +1006,8 @@ function _dskBind() {
     });
 }
 
-window.rmOpenRouteInfo = function(routeId) {
-    const r = _rmAllRoutes.find(x => x.id === routeId);
-    if (r) openRouteDetail(r.name, r.protocol, r);
+window.rmOpenRouteInfo = function(key) {
+    openRoute(key, _rmAllRoutes);
 };
 
 window.refreshDashboardTab = async function() {

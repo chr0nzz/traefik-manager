@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 12:49-0500\n"
+"POT-Creation-Date: 2026-12-30 17:12-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
@@ -83,6 +83,12 @@ msgid "%(field)s must be a list of names"
 msgstr ""
 
 #, python-format
+msgid "%(file)s cannot be written here: the file or its folder is read-only."
+msgstr ""
+"Do souboru %(file)s zde nelze zapisovat: soubor nebo jeho složka je jen pro "
+"čtení."
+
+#, python-format
 msgid ""
 "%(file)s changed on disk since this editor opened. Reopen it and make the "
 "change again."
@@ -103,6 +109,24 @@ msgid ""
 "%(file)s could not be parsed, so nothing was saved. Fix the file first: "
 "%(error)s"
 msgstr ""
+
+#, python-format
+msgid ""
+"%(file)s could not be written, and these could not be put back: %(files)s"
+msgstr ""
+"Soubor %(file)s se nepodařilo zapsat a tyto soubory se nepodařilo vrátit do "
+"původního stavu: %(files)s"
+
+#, python-format
+msgid "%(file)s could not be written, so nothing was saved: %(detail)s"
+msgstr ""
+"Soubor %(file)s se nepodařilo zapsat, takže se nic neuložilo: %(detail)s"
+
+#, python-format
+msgid "%(file)s could not be written, so the other files were put back"
+msgstr ""
+"Soubor %(file)s se nepodařilo zapsat, takže ostatní soubory byly vráceny do "
+"původního stavu"
 
 #, python-format
 msgid ""
@@ -227,12 +251,31 @@ msgstr ""
 "jedno z nich vyberte"
 
 #, python-format
+msgid ""
+"%(name)s is also defined in %(files)s. These keep the name and then use the "
+"settings from there: %(users)s. If this one is a sign-in and the other is "
+"not, their routes are open to everyone"
+msgstr ""
+"%(name)s je definován také v %(files)s. Tyto položky si název ponechají a "
+"budou pak používat nastavení odtud: %(users)s. Pokud tento zajišťuje "
+"přihlášení a druhý ne, jejich trasy jsou otevřené všem"
+
+#, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
 msgstr "%(name)s je definováno v %(file)s, který je zde jen pro čtení."
 
 #, python-format
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr "%(name)s stále používá %(users)s. Nejprve smažte tato middleware"
+
+#, python-format
+msgid ""
+"%(name)s is the name of more than one route here (%(types)s), so nothing was "
+"changed. Update the app you are using, or send %(field)s to choose one."
+msgstr ""
+"%(name)s je zde název více než jedné trasy (%(types)s), takže se nic "
+"nezměnilo. Aktualizujte aplikaci, kterou používáte, nebo odešlete %(field)s "
+"a vyberte tak jednu z nich."
 
 #, python-format
 msgid ""
@@ -1527,6 +1570,7 @@ msgctxt "filter"
 msgid "All"
 msgstr "Vše"
 
+#. Used in the browser
 msgid "All Domains"
 msgstr "Všechny domény"
 
@@ -6897,6 +6941,11 @@ msgstr ""
 "vytvořit"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Middleware {name} is not in this list"
+msgstr "Middleware {name} není v tomto seznamu"
+
+#. Used in the browser
 msgid "Middlewares"
 msgstr "Middleware"
 
@@ -10139,6 +10188,11 @@ msgid "Route to Traefik Manager itself"
 msgstr "Trasa na samotný Traefik Manager"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Route {name} is not in this list"
+msgstr "Trasa {name} není v tomto seznamu"
+
+#. Used in the browser
 msgid "Router"
 msgstr ""
 
@@ -11099,6 +11153,16 @@ msgstr "Nastavení už bylo dokončeno"
 #. Used in the browser
 msgid "Setup docs"
 msgstr "Dokumentace k nastavení"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several middlewares are called {name}. Pick one from the list."
+msgstr "Název {name} má více middleware. Vyberte jedno ze seznamu."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several routes are called {name}. Pick one from the list."
+msgstr "Název {name} má více tras. Vyberte jednu ze seznamu."
 
 #. Used in the browser
 msgctxt "column"
@@ -12249,7 +12313,9 @@ msgstr ""
 msgid ""
 "The clocks of this server and your device differ. Correct the time and enter "
 "a new code."
-msgstr "Hodiny tohoto serveru a vašeho zařízení se liší. Opravte čas a zadejte nový kód."
+msgstr ""
+"Hodiny tohoto serveru a vašeho zařízení se liší. Opravte čas a zadejte nový "
+"kód."
 
 msgid "The commit holds no config files for this agent"
 msgstr "Commit neobsahuje žádné konfigurační soubory pro tohoto agenta"
@@ -12961,6 +13027,17 @@ msgstr ""
 "jen pro čtení. Trasy spravované aplikací traefik-manager se zobrazují na "
 "kartě Trasy."
 
+#, python-format
+msgid "These routes use it through a chain: %(routes)s"
+msgstr "Tyto trasy ho používají přes řetězec: %(routes)s"
+
+msgid ""
+"These routes, and routes that use it through a chain, then work without it. "
+"If it is a sign-in, they are open to everyone"
+msgstr ""
+"Tyto trasy a trasy, které ho používají přes řetězec, pak fungují bez něj. "
+"Pokud zajišťuje přihlášení, jsou otevřené všem"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -13019,6 +13096,14 @@ msgid ""
 msgstr ""
 "Tento agent může také odesílat samostatně pomocí vlastních proměnných "
 "prostředí %(git_backup)s."
+
+#, python-format
+msgid ""
+"This agent cannot tell apart routes that share the name %(name)s, so nothing "
+"was changed. Update the agent first."
+msgstr ""
+"Tento agent nedokáže rozlišit trasy se stejným názvem %(name)s, takže se nic "
+"nezměnilo. Nejprve aktualizujte agenta."
 
 #. Used in the browser
 msgid ""
@@ -13085,6 +13170,14 @@ msgid ""
 msgstr ""
 "Toto rozhraní je veřejně přístupné. Zapněte vestavěné ověřování nebo "
 "nastavte OIDC / SSO. API klíče stále fungují, ale webové rozhraní nechrání."
+
+#, python-format
+msgid ""
+"This is a plugin, or a chain that uses one. If that plugin does the sign-in, "
+"these routes lose it: %(routes)s"
+msgstr ""
+"Toto je plugin nebo řetězec, který nějaký používá. Pokud tento plugin "
+"zajišťuje přihlášení, tyto trasy o něj přijdou: %(routes)s"
 
 msgid ""
 "This is the last step. The password protects the whole interface and is "
@@ -13183,7 +13276,8 @@ msgstr ""
 "jsou jen pro čtení."
 
 msgid "This setup is no longer valid. Start again to get a new QR code."
-msgstr "Toto nastavení už není platné. Začněte znovu, abyste získali nový QR kód."
+msgstr ""
+"Toto nastavení už není platné. Začněte znovu, abyste získali nový QR kód."
 
 #. Used in the browser
 msgid ""
@@ -14414,6 +14508,11 @@ msgid ""
 msgstr ""
 "S mTLS se cesty k certifikátům vyhodnocují %(inside_the_agent)s, takže je "
 "připojte i tam. Klientský certifikát nahrazuje API klíč i přihlášení stroje."
+
+#, python-format
+msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
+msgstr ""
+"Bez něj tyto trasy ztratí přihlášení nebo seznam povolených: %(routes)s"
 
 msgctxt "button"
 msgid "Wizard"

@@ -66,6 +66,7 @@ async function refreshLiveView() {
     const container = document.getElementById('liveContent');
     container.innerHTML = `<div class="text-center py-16" style="color:var(--muted)"><i class="ph-light ph-spinner-gap text-4xl block mb-3 animate-spin opacity-40"></i><p>${th('Loading services…')}</p></div>`;
 
+    const server = _serverNow();
     try {
         const r = await fetch(_svcApiPath('/api/traefik/services'), { headers: _csrfHeaders() });
         if (!r.ok) {
@@ -74,6 +75,7 @@ async function refreshLiveView() {
             return;
         }
         const res = await r.json();
+        if (server !== _serverNow()) return;
         if (res.error) {
             container.innerHTML = `<div class="text-center py-16 rounded-xl" style="color:var(--muted);border:1px solid var(--border)"><i class="ph-light ph-cloud-slash text-5xl block mb-3 opacity-30"></i><p class="font-medium">${th('Traefik API not reachable')}</p><p class="text-sm mt-2 font-mono px-4" style="color:var(--text-secondary);word-break:break-all">${_esc(res.error)}</p></div>`;
             return;
@@ -422,14 +424,14 @@ function _svcOwnedChildIndex(services, ledgerNames) {
 }
 
 function _svcOwnerName(services, child) {
-    const parent = (services || []).find(p => _svcOwnsChild(p, child));
+    const parent = (services || []).find(p => _protoOf(p) === _protoOf(child) && _svcOwnsChild(p, child));
     return parent ? _svcBareName(parent.name) : '';
 }
 
-function _openServiceByName(name) {
+function _openServiceByName(name, protocol, provider) {
     const bare = String(name || '').split('@')[0];
-    const idx = _allServices.findIndex(x => (x.name || '').split('@')[0] === bare);
-    if (idx >= 0) openSvcDetail(idx);
+    const found = findItems({ name, protocol, provider }, _allServices);
+    if (found.length) openSvcDetail(_allServices.indexOf(found[0]));
     else showToast(t('Service {bare} is not in this list', { bare }), 'error');
 }
 
@@ -507,7 +509,7 @@ function openSvcDetail(idx) {
                 <tr style="border-top:1px solid var(--border)">
                     <td class="px-3 py-2.5 text-xs" style="color:var(--muted)">${_esc(_compositeRoleLabel(c.role))}</td>
                     <td class="px-3 py-2.5">
-                        <button type="button" class="route-deep-chip" onclick="_openServiceByName(${_jsArg(c.name)})" title="${th('Open service')}"><i class="ph-bold ph-stack"></i>${_esc(String(c.name).split('@')[0])}</button>
+                        <button type="button" class="route-deep-chip" onclick="_openServiceByName(${_jsArg(c.name)},${_jsArg(_protoOf(s))},${_jsArg(provider)})" title="${th('Open service')}"><i class="ph-bold ph-stack"></i>${_esc(String(c.name).split('@')[0])}</button>
                     </td>
                     <td class="px-3 py-2.5 font-mono text-xs" style="color:var(--text)">${_esc(c.share)}</td>
                 </tr>`).join('')}
@@ -517,7 +519,7 @@ function openSvcDetail(idx) {
     const usedBy = s.usedBy || [];
     const usedByHtml = usedBy.length > 0
         ? `<div class="flex flex-wrap gap-1.5">${usedBy.map(r =>
-            `<button type="button" class="route-deep-chip" onclick="_openRouteByName(${_jsArg(String(r))})" title="${th('Open route')}"><i class="ph-bold ph-arrows-split"></i>${_esc(String(r).split('@')[0])}</button>`).join('')}</div>`
+            `<button type="button" class="route-deep-chip" onclick="openRoute({name:${_jsArg(String(r))},protocol:${_jsArg(_protoOf(s))}})" title="${th('Open route')}"><i class="ph-bold ph-arrows-split"></i>${_esc(String(r).split('@')[0])}</button>`).join('')}</div>`
         : `<span class="text-xs" style="color:var(--muted)">-</span>`;
 
     const ownerName = _svcOwnerName(_allServices, s);
@@ -529,7 +531,7 @@ function openSvcDetail(idx) {
     ];
     if (ownerName) {
         detailRows.splice(1, 0, [t('Backend of'),
-            `<button type="button" class="route-deep-chip" onclick="_openServiceByName(${_jsArg(ownerName)})" title="${th('Open service')}"><i class="ph-bold ph-stack"></i>${_esc(ownerName)}</button>`,
+            `<button type="button" class="route-deep-chip" onclick="_openServiceByName(${_jsArg(ownerName)},${_jsArg(_protoOf(s))},${_jsArg(provider)})" title="${th('Open service')}"><i class="ph-bold ph-stack"></i>${_esc(ownerName)}</button>`,
             true]);
     }
 
@@ -771,6 +773,7 @@ function _collectServiceRows() {
 
 async function openServiceModal(existing) {
     closeOtherPanels('serviceModal');
+    _openedHere('service');
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
     set('svcOriginalName', existing ? _svcBareName(existing.name) : '');
     set('svcName', existing ? _svcBareName(existing.name) : '');
@@ -828,7 +831,7 @@ function _svcChildToRow(entry) {
     const m = String(entry.share).match(/^(\d+)%?$/);
     const weight = m ? m[1] : 1;
     if (!_ownedChildNames.has(name)) return { kind: 'service', name, weight };
-    const child = _allServices.find(x => _svcBareName(x.name) === name);
+    const child = findItems({ name, protocol: 'http' }, _allServices)[0];
     const url = (((child || {}).loadBalancer || {}).servers || [])
         .map(sv => sv.url || sv.address).filter(Boolean)[0] || '';
     return { ..._svcUrlToRow(url), weight };
@@ -863,6 +866,7 @@ function closeServiceModal() {
 }
 
 async function saveServiceModal() {
+    if (!_stillHere('service')) return;
     const err = document.getElementById('svcError');
     const show = (msg) => { if (err) { err.textContent = msg; err.style.display = ''; } };
     const name = (document.getElementById('svcName')?.value || '').trim();
@@ -904,18 +908,20 @@ async function saveServiceModal() {
 
 async function deleteServiceFromModal() {
     const name = (document.getElementById('svcOriginalName')?.value || '').trim();
-    if (!name) return;
+    if (!name || !_stillHere('service')) return;
     if (!await _confirm(t('Delete the service {name}? Its own backends are removed with it.', { name }), t('Delete Service'), tc('button', 'Delete'), _confirmWordFor(name))) return;
     await _sendServiceDelete(name, false);
 }
 
 async function _sendServiceDelete(name, force) {
+    const server = _serverNow();
     const err = document.getElementById('svcError');
     try {
         const res = await fetch(_svcApiPath('/api/services/' + encodeURIComponent(name)) + (force ? (_activeAgent ? '&' : '?') + 'force=1' : ''), {
             method: 'DELETE', headers: { 'X-Requested-With': 'fetch', ..._csrfHeaders() },
         });
         const body = await res.json().catch(() => null);
+        if (res.status === 409 && !_sameServer(server)) return;
         if (res.status === 409 && body && ((body.inUseBy || []).length || (body.parents || []).length)) {
             const routes = body.inUseBy || [], parents = body.parents || [];
             const show = a => a.length > 5 ? t('{items} and {count} more', { items: a.slice(0, 5).join(', '), count: a.length - 5 }) : a.join(', ');
@@ -928,7 +934,7 @@ async function _sendServiceDelete(name, force) {
             lines.push(t('Delete all of it?'));
             if (await _confirm(lines.join(' ').replace(/([。！？]) /g, '$1'),
                                t('Service In Use'), t('Delete all of it'), _confirmWordFor(name))) {
-                await _sendServiceDelete(name, true);
+                if (_sameServer(server)) await _sendServiceDelete(name, true);
             }
             return;
         }

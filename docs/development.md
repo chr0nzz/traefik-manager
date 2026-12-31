@@ -94,6 +94,8 @@ make agent-test     # go build, vet and test
 make docs-dev       # this site, live
 ```
 
+`tests/test_route_page_actions.py` starts the Host and an agent, loads the real page code (`scripts/press_routes.mjs`), presses the buttons of every route and checks that only that route changed. It needs Node and Go. `TM_PAGE_AGENTS=/path/agent-1.17.2,/path/agent-1.15.0` adds agents of older releases.
+
 The suite runs against a temporary config directory and never touches a real Traefik or your own config. It runs on every pull request, along with ruff and the Go agent's build, vet and test; the coverage table lands in the workflow's job summary.
 
 ### What is covered

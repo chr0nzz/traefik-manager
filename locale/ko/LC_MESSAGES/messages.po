@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 12:49-0500\n"
+"POT-Creation-Date: 2026-12-30 17:12-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -86,6 +86,11 @@ msgid "%(field)s must be a list of names"
 msgstr ""
 
 #, python-format
+msgid "%(file)s cannot be written here: the file or its folder is read-only."
+msgstr ""
+"여기서 %(file)s 파일에 쓸 수 없습니다: 파일 또는 해당 폴더가 읽기 전용입니다."
+
+#, python-format
 msgid ""
 "%(file)s changed on disk since this editor opened. Reopen it and make the "
 "change again."
@@ -106,6 +111,20 @@ msgid ""
 "%(file)s could not be parsed, so nothing was saved. Fix the file first: "
 "%(error)s"
 msgstr ""
+
+#, python-format
+msgid ""
+"%(file)s could not be written, and these could not be put back: %(files)s"
+msgstr ""
+"%(file)s 파일에 쓸 수 없으며 다음 파일은 되돌리지 못했습니다: %(files)s"
+
+#, python-format
+msgid "%(file)s could not be written, so nothing was saved: %(detail)s"
+msgstr "%(file)s 파일에 쓸 수 없어 아무것도 저장하지 않았습니다: %(detail)s"
+
+#, python-format
+msgid "%(file)s could not be written, so the other files were put back"
+msgstr "%(file)s 파일에 쓸 수 없어 다른 파일을 되돌렸습니다"
 
 #, python-format
 msgid ""
@@ -231,6 +250,16 @@ msgstr ""
 "보내 하나를 선택하세요"
 
 #, python-format
+msgid ""
+"%(name)s is also defined in %(files)s. These keep the name and then use the "
+"settings from there: %(users)s. If this one is a sign-in and the other is "
+"not, their routes are open to everyone"
+msgstr ""
+"%(name)s은(는) %(files)s에도 정의되어 있습니다. 다음 항목은 이름을 유지하고 "
+"이후 그곳의 설정을 사용합니다: %(users)s. 이것이 로그인용이고 다른 것이 아니"
+"라면 해당 라우트는 모두에게 열립니다"
+
+#, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
 msgstr ""
 "%(name)s 항목은 %(file)s 파일에 정의되어 있으며, 이 파일은 여기서 읽기 전용입"
@@ -241,6 +270,15 @@ msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr ""
 "%(name)s 항목을 아직 %(users)s에서 사용 중입니다. 해당 미들웨어를 먼저 삭제하"
 "세요"
+
+#, python-format
+msgid ""
+"%(name)s is the name of more than one route here (%(types)s), so nothing was "
+"changed. Update the app you are using, or send %(field)s to choose one."
+msgstr ""
+"여기에 %(name)s 이름을 쓰는 라우트가 둘 이상 있어(%(types)s) 아무것도 변경하"
+"지 않았습니다. 사용 중인 앱을 업데이트하거나 %(field)s 필드를 보내 하나를 선"
+"택하세요."
 
 #, python-format
 msgid ""
@@ -1484,6 +1522,7 @@ msgctxt "filter"
 msgid "All"
 msgstr "전체"
 
+#. Used in the browser
 msgid "All Domains"
 msgstr "모든 도메인"
 
@@ -6723,6 +6762,11 @@ msgid "Middleware templates - reusable YAML you can start a middleware from"
 msgstr "미들웨어 템플릿 - 미들웨어를 시작할 때 쓸 수 있는 재사용 YAML"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Middleware {name} is not in this list"
+msgstr "{name} 미들웨어가 이 목록에 없습니다"
+
+#. Used in the browser
 msgid "Middlewares"
 msgstr "미들웨어"
 
@@ -9888,6 +9932,11 @@ msgid "Route to Traefik Manager itself"
 msgstr "Traefik Manager 자체로 가는 라우트"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Route {name} is not in this list"
+msgstr "{name} 라우트가 이 목록에 없습니다"
+
+#. Used in the browser
 msgid "Router"
 msgstr ""
 
@@ -10846,6 +10895,18 @@ msgstr "설정이 이미 완료되었습니다"
 #. Used in the browser
 msgid "Setup docs"
 msgstr "설정 문서"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several middlewares are called {name}. Pick one from the list."
+msgstr ""
+"{name} 이름을 쓰는 미들웨어가 여러 개 있습니다. 목록에서 하나를 선택하세요."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several routes are called {name}. Pick one from the list."
+msgstr ""
+"{name} 이름을 쓰는 라우트가 여러 개 있습니다. 목록에서 하나를 선택하세요."
 
 #. Used in the browser
 msgctxt "column"
@@ -11959,7 +12020,8 @@ msgstr ""
 msgid ""
 "The clocks of this server and your device differ. Correct the time and enter "
 "a new code."
-msgstr "이 서버와 기기의 시계가 서로 다릅니다. 시간을 맞춘 후 새 코드를 입력하세요."
+msgstr ""
+"이 서버와 기기의 시계가 서로 다릅니다. 시간을 맞춘 후 새 코드를 입력하세요."
 
 msgid "The commit holds no config files for this agent"
 msgstr "이 커밋에는 이 에이전트의 구성 파일이 없습니다"
@@ -12618,6 +12680,17 @@ msgstr ""
 "이 라우트는 외부 파일 프로바이더 구성에서 가져오며 여기서는 읽기 전용입니다. "
 "traefik-manager가 관리하는 라우트는 대신 라우트 탭에 표시됩니다."
 
+#, python-format
+msgid "These routes use it through a chain: %(routes)s"
+msgstr "다음 라우트는 체인을 통해 이를 사용합니다: %(routes)s"
+
+msgid ""
+"These routes, and routes that use it through a chain, then work without it. "
+"If it is a sign-in, they are open to everyone"
+msgstr ""
+"이 라우트와 체인을 통해 이를 사용하는 라우트는 이후 이것 없이 작동합니다. 로"
+"그인용이라면 모두에게 열립니다"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -12675,6 +12748,14 @@ msgid ""
 msgstr ""
 "이 에이전트는 자체 %(git_backup)s 환경 변수를 사용해 독립적으로 푸시할 수도 "
 "있습니다."
+
+#, python-format
+msgid ""
+"This agent cannot tell apart routes that share the name %(name)s, so nothing "
+"was changed. Update the agent first."
+msgstr ""
+"이 에이전트는 %(name)s 이름을 함께 쓰는 라우트를 구분할 수 없어 아무것도 변경"
+"하지 않았습니다. 먼저 에이전트를 업데이트하세요."
 
 #. Used in the browser
 msgid ""
@@ -12739,6 +12820,14 @@ msgstr ""
 "이 인터페이스는 공개적으로 접근할 수 있습니다. 기본 제공 인증을 활성화하거나 "
 "OIDC / SSO를 구성하세요. API 키는 계속 작동하지만 웹 UI를 보호하지는 않습니"
 "다."
+
+#, python-format
+msgid ""
+"This is a plugin, or a chain that uses one. If that plugin does the sign-in, "
+"these routes lose it: %(routes)s"
+msgstr ""
+"이 항목은 플러그인이거나 플러그인을 사용하는 체인입니다. 해당 플러그인이 로그"
+"인을 처리한다면 다음 라우트에서 로그인이 사라집니다: %(routes)s"
 
 msgid ""
 "This is the last step. The password protects the whole interface and is "
@@ -12828,7 +12917,8 @@ msgstr ""
 "는 읽기 전용입니다."
 
 msgid "This setup is no longer valid. Start again to get a new QR code."
-msgstr "이 설정은 더 이상 유효하지 않습니다. 새 QR 코드를 받으려면 다시 시작하세요."
+msgstr ""
+"이 설정은 더 이상 유효하지 않습니다. 새 QR 코드를 받으려면 다시 시작하세요."
 
 #. Used in the browser
 msgid ""
@@ -14039,6 +14129,12 @@ msgid ""
 msgstr ""
 "mTLS를 사용하면 인증서 경로는 %(inside_the_agent)s 기준으로 해석되므로 그곳에"
 "도 마운트하세요. 클라이언트 인증서가 API 키와 머신 로그인을 대신합니다."
+
+#, python-format
+msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
+msgstr ""
+"이 미들웨어가 없으면 다음 라우트에서 로그인 또는 허용 목록이 사라집니다: "
+"%(routes)s"
 
 msgctxt "button"
 msgid "Wizard"
