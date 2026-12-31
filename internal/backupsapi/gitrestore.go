@@ -190,6 +190,7 @@ func (a *API) restoreHost(c *gate.Call, p *place, sha string) gate.Reply {
 		}
 	}
 	body := map[string]any{"ok": true}
+	was := hostTexts(p.list.Paths)
 	private := a.privateFiles(p)
 	for _, w := range writes {
 		if err := fileio.WriteThroughIf(w.path, w.data, func(real string) bool { return private(real) != notPrivate || notConfig(w.path, real) }, c.Info()); err != nil {
@@ -204,6 +205,9 @@ func (a *API) restoreHost(c *gate.Call, p *place, sha string) gate.Reply {
 			addWarning(body, tr(c, problem))
 		}
 	}
+	for _, note := range routes.WayAfterRestore(c.Request().Context(), c.T(), was, hostTexts(p.list.Paths)) {
+		addWarning(body, note)
+	}
 	if left := nameList(append(skipped, notWritten(files, writes)...)); len(left) > 0 {
 		body["skipped"] = left
 		notice := spec("These files were not restored from git commit %(sha)s, because Traefik Manager does not use them or they are empty: %(files)s",
@@ -211,6 +215,15 @@ func (a *API) restoreHost(c *gate.Call, p *place, sha string) gate.Reply {
 		addWarning(body, tr(c, notice))
 	}
 	return answer(200, body)
+}
+
+func hostTexts(paths []string) (out [][2]string) {
+	for _, path := range paths {
+		if raw, err := fileio.ReadRegular(path, maxParsed); err == nil {
+			out = append(out, [2]string{path, string(raw)})
+		}
+	}
+	return out
 }
 
 func agentFile(path string) (string, bool) {
@@ -303,10 +316,16 @@ func (a *API) restoreAgent(c *gate.Call, info *routesapi.AgentInfo, sha string) 
 	a.note("warning", &i18n.Spec{ID: "Restored %(agent)s from git commit %(sha)s (%(num)d file)", Plural: &many, N: int64(restored),
 		Params: []i18n.Param{param("agent", info.Name), param("sha", short(sha))}})
 	body := map[string]any{"ok": true}
+	if after, ok := client.List(ctx, routes.NewBudget()); ok {
+		for _, note := range routes.WayAfterRestore(ctx, c.T(), now.Files, after.Files) {
+			addWarning(body, note)
+		}
+	}
 	if len(skipped) > 0 {
 		list := nameList(skipped)
 		notice := spec("These files were not restored from git commit %(sha)s, because the agent does not have them or they are empty: %(files)s", param("sha", short(sha)), param("files", joined(list)))
-		body["skipped"], body["warning"] = list, tr(c, notice)
+		body["skipped"] = list
+		addWarning(body, tr(c, notice))
 		a.note("warning", notice)
 	}
 	return answer(200, body)

@@ -36,3 +36,13 @@ func kindOf(curve string) kind {
 	}
 	return unknownKind
 }
+
+func KindName(curve string) string {
+	switch kindOf(curve) {
+	case postQuantum:
+		return "pq"
+	case classic:
+		return "classic"
+	}
+	return ""
+}

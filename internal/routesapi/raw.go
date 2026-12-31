@@ -101,6 +101,7 @@ type rawState struct {
 	result *routes.RawSaveResult
 	pushes bool
 	warned string
+	notes  []string
 }
 
 type rawHandler struct {
@@ -135,6 +136,11 @@ func (h rawHandler) Serve(c *gate.Call) gate.Reply {
 	}
 	if st.warned != "" && st.pushes {
 		routes.AddWarning(r.Body, st.warned)
+	}
+	for _, note := range st.notes {
+		if st.pushes {
+			routes.AddWarning(r.Body, note)
+		}
 	}
 	reply, ok := jsonReply(r.Status, r.Body)
 	if !ok {
@@ -288,6 +294,10 @@ func (a *API) rawSave(c *gate.Call) (st *rawState, decided bool) {
 		return &rawState{held: held, reply: mustJSON(400, v.Body(c.T()))}, true
 	} else if v != nil {
 		st.warned = v.Text(c.T())
+	}
+	if no := a.guardRaw(c, st, env); no != nil {
+		release()
+		return &rawState{held: held, reply: *no}, true
 	}
 	c.OnDone(func() {
 		if st.pushes {

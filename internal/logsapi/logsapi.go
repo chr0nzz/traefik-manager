@@ -189,6 +189,19 @@ func (a *API) PqCount(c *gate.Call) []byte {
 	return body
 }
 
+func (a *API) LastLines(c *gate.Call, n int64) ([]string, bool) {
+	s, ok := a.settings()
+	if !ok {
+		return nil, false
+	}
+	p, ok := a.accessLog(c, s)
+	if !ok || p.real == "" {
+		return nil, false
+	}
+	lines, err := readLog(p.real, n)
+	return lines, err == nil
+}
+
 func (a *API) logs(c *gate.Call) (gate.Reply, bool) {
 	lines, valid := askedLines(c, defaultLines)
 	if !valid {

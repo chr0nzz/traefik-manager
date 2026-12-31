@@ -38,27 +38,32 @@ const (
 	pqRouteFile2  = "http: {routers: {tm2: {rule: r, service: s, tls: {}}}}\n"
 )
 
-func TestTheOpenRouteIsWrittenBeforeTheStrictProfile(t *testing.T) {
+func pqRun(t *testing.T, env *EditEnv, in PQOnlyInput) *PQOnlyPlan {
+	t.Helper()
+	res, plan, err := PQOnly(env, in)
+	if err != nil || res.Status != 200 {
+		t.Fatalf("%s: %v %+v", in.Do, err, res)
+	}
+	if err := res.Apply(); err != nil {
+		t.Fatal(err)
+	}
+	if res.SaveLedger {
+		env.Ledger = res.LedgerAfter
+	}
+	return plan
+}
+
+func TestFourStepsAndNothingInBetween(t *testing.T) {
 	env, paths := pqTestEnv(t, pqDefaultFile, pqRouteFile, pqRouteFile2)
-	res, plan, err := PQOnly(env, PQOnlyInput{Names: []string{"X25519MLKEM768"}, Keep: []string{"c", "tm", "tm2"}})
-	if err != nil || res.Status != 200 || len(res.writes) != 3 {
-		t.Fatalf("%v %+v", err, res)
-	}
-	first, last := res.writes[0], res.writes[2]
-	if last.path != paths[0] || !strings.Contains(string(last.data), "VersionTLS13") || !strings.Contains(string(first.data), "tm-compatible:") || !strings.Contains(string(first.data), "options: tm-compatible") {
-		t.Errorf("order: %s\n%s\n%s", first.path, first.data, last.data)
-	}
-	for _, w := range res.writes[:2] {
-		if strings.Contains(string(w.data), "VersionTLS13") {
-			t.Errorf("%s is strict before the end", w.path)
-		}
-	}
 	before := readAll(paths)
+	keep := PQOnlyInput{Do: PQKeep, Keep: []string{"c", "tm", "tm2"}}
+	strict := PQOnlyInput{Do: PQStrict, Names: []string{"X25519MLKEM768"}}
+	res, _, err := PQOnly(env, keep)
+	if err != nil || len(res.writes) != 3 || !strings.Contains(string(res.writes[0].data), "tm-compatible:") || !strings.Contains(string(res.writes[0].data), "options: tm-compatible") {
+		t.Fatalf("the profile comes with its first route: %v %+v", err, res)
+	}
 	for i := range res.writes {
-		res, _, err := PQOnly(env, PQOnlyInput{Names: []string{"X25519MLKEM768"}, Keep: []string{"c", "tm", "tm2"}})
-		if err != nil {
-			t.Fatal(err)
-		}
+		res, _, _ := PQOnly(env, keep)
 		held := res.writes[i].path
 		os.Rename(held, held+".old")
 		os.Mkdir(held, 0o755)
@@ -71,36 +76,122 @@ func TestTheOpenRouteIsWrittenBeforeTheStrictProfile(t *testing.T) {
 			t.Errorf("write %d failed and left\n%s", i, now)
 		}
 	}
-	res, _, _ = PQOnly(env, PQOnlyInput{Names: []string{"X25519MLKEM768"}, Keep: []string{"c", "tm", "tm2"}})
-	if err := res.Apply(); err != nil {
-		t.Fatal(err)
+	pqRun(t, env, keep)
+	kept := readAll(paths)
+	if strings.Contains(kept, "VersionTLS13") || strings.Count(kept, "options: tm-compatible") != 3 {
+		t.Fatalf("step 1: %s", kept)
 	}
+	res, _, _ = PQOnly(env, strict)
+	if len(res.writes) != 1 || res.writes[0].path != paths[0] {
+		t.Errorf("the switch writes one file: %+v", res.writes)
+	}
+	pqRun(t, env, strict)
+	on := readAll(paths)
+	if strings.Count(on, "options: tm-compatible") != 3 || !strings.Contains(on, "VersionTLS13") {
+		t.Fatalf("step 2: %s", on)
+	}
+	pqRun(t, env, PQOnlyInput{Do: PQPreferred})
+	if now := readAll(paths); strings.Join(strings.Fields(now), " ") != strings.Join(strings.Fields(kept), " ") || pqRow(env.Ledger, "") == nil {
+		t.Errorf("going back touches the routes or forgets them:\n%s", now)
+	}
+	pqRun(t, env, PQOnlyInput{Do: PQUnkeep})
+	if now := readAll(paths); strings.Contains(now, "tm-compatible") || len(env.Ledger) != 0 {
+		t.Errorf("clean-up: %s", now)
+	}
+}
+
+func TestStoppedBetweenTwoFiles(t *testing.T) {
+	env, paths := pqTestEnv(t, pqDefaultFile, pqRouteFile, pqRouteFile2)
+	keep := PQOnlyInput{Do: PQKeep, Keep: []string{"c", "tm", "tm2"}}
+	res, _, _ := PQOnly(env, keep)
 	env.Ledger = res.LedgerAfter
-	back, plan, err := PQOnly(env, PQOnlyInput{Undo: true})
-	if err != nil || back.Status != 200 || back.writes[0].path != paths[0] || strings.Contains(string(back.writes[0].data), "VersionTLS13") || len(plan.Left) != 0 {
-		t.Fatalf("%v %+v", err, back)
+	os.WriteFile(res.writes[0].path, res.writes[0].data, 0o644)
+	if text := readAll(paths); strings.Count(text, "options: tm-compatible") != 1 || strings.Count(text, "tm-compatible:") != 1 {
+		t.Fatalf("%s", text)
 	}
-	if last := back.writes[len(back.writes)-1]; strings.Contains(string(last.data), "tm-compatible") {
-		t.Errorf("%s", last.data)
+	pqRun(t, env, keep)
+	if text := readAll(paths); strings.Count(text, "options: tm-compatible") != 3 || strings.Count(text, "tm-compatible:") != 1 {
+		t.Errorf("a second try finishes it:\n%s", text)
 	}
-	if err := back.Apply(); err != nil || strings.Contains(readAll(paths), "tm-compatible") || strings.Contains(readAll(paths), "VersionTLS13") || len(back.LedgerAfter) != 0 {
-		t.Errorf("%v %s", err, readAll(paths))
+	pqRun(t, env, PQOnlyInput{Do: PQUnkeep})
+	if text := readAll(paths); strings.Contains(text, "tm-compatible") {
+		t.Errorf("%s", text)
+	}
+}
+
+func TestKeysInAnotherCase(t *testing.T) {
+	env, paths := pqTestEnv(t, "tls:\n  options:\n    default:\n      minversion: VersionTLS12\n      CurvePreferences: [X25519]\n")
+	pqRun(t, env, PQOnlyInput{Do: PQStrict, Names: []string{"X25519MLKEM768"}})
+	if text := readAll(paths); !strings.Contains(text, "minversion: VersionTLS13") || strings.Contains(text, "minVersion") || strings.Contains(text, "curvePreferences") || strings.Contains(text, "- X25519\n") {
+		t.Fatalf("%s", text)
+	}
+	pqRun(t, env, PQOnlyInput{Do: PQPreferred})
+	if text := readAll(paths); !strings.Contains(text, "minversion: VersionTLS12") || !strings.Contains(text, "X25519") || strings.Contains(text, "MLKEM") {
+		t.Errorf("%s", text)
+	}
+	for _, text := range []string{"tls: {options: {default: {minversion: a, minVersion: b}}}\n", "TLS: {options: {default: {}}}\n", "tls: {Options: {default: {}}}\n"} {
+		env, paths := pqTestEnv(t, text)
+		if res, _, err := PQOnly(env, PQOnlyInput{Do: PQStrict, Names: []string{"X25519MLKEM768"}}); err == nil && res.Status == 200 || readAll(paths) != "a.yml\n"+text {
+			t.Errorf("%s: %+v", text, res)
+		}
+	}
+}
+
+func TestWithoutTheNote(t *testing.T) {
+	env, paths := pqTestEnv(t, pqDefaultFile, pqRouteFile)
+	pqRun(t, env, PQOnlyInput{Do: PQKeep, Keep: []string{"tm"}})
+	pqRun(t, env, PQOnlyInput{Do: PQStrict, Names: []string{"X25519MLKEM768"}})
+	env.Ledger = yamlrt.Map{}
+	for _, do := range []string{PQPreferred, PQUnkeep} {
+		if res, _, err := PQOnly(env, PQOnlyInput{Do: do}); err != nil || res.Status != 409 || res.Body["code"] != PQNeedsForm {
+			t.Errorf("%s does not ask: %v %+v", do, err, res)
+		}
+		pqRun(t, env, PQOnlyInput{Do: do, Force: true})
+	}
+	if text := readAll(paths); strings.Contains(text, "VersionTLS13") || strings.Contains(text, "tm-compatible") || !strings.Contains(text, "sniStrict: true") {
+		t.Errorf("something stays: %s", text)
+	}
+}
+
+func TestTheOpenProfileMadeLateIsStillOpen(t *testing.T) {
+	env, paths := pqTestEnv(t, "tls: {options: {default: {minVersion: VersionTLS12, clientAuth: {clientAuthType: RequireAnyClientCert}}}}\n", pqRouteFile)
+	pqRun(t, env, PQOnlyInput{Do: PQStrict, Names: []string{"X25519MLKEM768"}})
+	pqRun(t, env, PQOnlyInput{Do: PQKeep, Keep: []string{"tm"}})
+	text := readAll(paths)
+	open := text[strings.Index(text, "tm-compatible:"):]
+	if strings.Contains(open, "MLKEM") || !strings.Contains(open, "VersionTLS12") || !strings.Contains(open, "RequireAnyClientCert") {
+		t.Errorf("%s", text)
 	}
 }
 
 func TestARefusedChangeCarriesNoWrites(t *testing.T) {
 	for _, text := range []string{"tls:\n  options:\n    default: &o {minVersion: VersionTLS12}\n    x: *o\n", "tls: {options: {default: x}}\n"} {
 		env, paths := pqTestEnv(t, text, pqRouteFile)
-		res, _, err := PQOnly(env, PQOnlyInput{Names: []string{"X25519MLKEM768"}, Keep: []string{"tm"}})
+		res, _, err := PQOnly(env, PQOnlyInput{Do: PQStrict, Names: []string{"X25519MLKEM768"}})
 		if err == nil && (res.Status == 200 || res.Writes()) {
 			t.Errorf("%s: %+v", text, res)
 		}
 		if err == nil {
 			res.Apply()
 		}
-		if got := readAll(paths); !strings.Contains(got, text) || strings.Contains(got, "tm-compatible") {
+		if got := readAll(paths); !strings.Contains(got, text) {
 			t.Errorf("written: %s", got)
 		}
+	}
+}
+
+func TestCommentsStay(t *testing.T) {
+	env, paths := pqTestEnv(t, "tls:\n  options:\n    default:\n      sniStrict: true  # one\n", "http:\n  routers:\n    tm:\n      rule: r  # two\n      service: s\n      tls: {}  # three\n")
+	before := readAll(paths)
+	pqRun(t, env, PQOnlyInput{Do: PQKeep, Keep: []string{"tm"}})
+	if text := readAll(paths); !strings.Contains(text, "# two") || !strings.Contains(text, "# three") {
+		t.Errorf("%s", text)
+	}
+	pqRun(t, env, PQOnlyInput{Do: PQStrict, Names: []string{"X25519MLKEM768"}})
+	pqRun(t, env, PQOnlyInput{Do: PQPreferred})
+	pqRun(t, env, PQOnlyInput{Do: PQUnkeep})
+	if text := readAll(paths); strings.Join(strings.Fields(text), " ") != strings.Join(strings.Fields(before), " ") {
+		t.Errorf("%s", text)
 	}
 }
 

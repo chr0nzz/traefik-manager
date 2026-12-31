@@ -29,6 +29,8 @@ type API struct {
 	Agents    *agentstore.Store
 	Pushed    func(agentID, action string)
 	PqCount   func(c *gate.Call, server string) []byte
+	LogLines  func(c *gate.Call, n int64) ([]string, bool)
+	marks     wayMarks
 	storeOnce sync.Once
 	scans     configpaths.ScanCache
 }

@@ -122,6 +122,24 @@ func selfRouter(in SelfRoute) *Dict {
 	return r
 }
 
+func (er *editRun) keepOpen(path string, in SelfRoute, router *Dict, whole bool, data *Dict) {
+	text, there := readRegularFile(path)
+	if !there {
+		return
+	}
+	old, err := ParseTextContext(er.r.env.Ctx, NewBudget(), path, text)
+	if err != nil || old.Unusable() {
+		return
+	}
+	tls := asDict(asDict(sectionOf(old.Display, "http", "routers").M[in.RouterName]).GetOr("tls", nil))
+	if ref := (svcRef{in: tls, key: "options"}); ref.names(OpenProfile) {
+		asDict(router.GetOr("tls", nil)).Set("options", OpenProfile)
+	}
+	if section, isMap := old.Display.GetOr("tls", nil).(*Dict); whole && isMap && section.Len() > 0 {
+		put(data, "tls", copyOf(section))
+	}
+}
+
 func selfService(in SelfRoute) *Dict {
 	server := NewDict()
 	server.Set("url", in.ServiceURL)
@@ -160,7 +178,9 @@ func WriteSelfRouteFile(env *EditEnv, path string, in SelfRoute) (res *EditResul
 	er.r.files[path] = f
 	t := er.track(f)
 	routers := NewDict()
-	routers.Set(in.RouterName, selfRouter(in))
+	router := selfRouter(in)
+	er.keepOpen(path, in, router, true, f.data)
+	routers.Set(in.RouterName, router)
 	services := NewDict()
 	services.Set(in.RouterName, selfService(in))
 	http := NewDict()
@@ -190,7 +210,9 @@ func (er *editRun) selfRouteInto(path string, in SelfRoute) *EditResult {
 	}
 	t := er.track(f)
 	http := setdefaultDict(f.data, "http")
-	put(setdefaultDict(http, "routers"), in.RouterName, selfRouter(in))
+	router := selfRouter(in)
+	er.keepOpen(path, in, router, false, nil)
+	put(setdefaultDict(http, "routers"), in.RouterName, router)
 	put(setdefaultDict(http, "services"), in.RouterName, selfService(in))
 	t.finish()
 	er.saveWith(f, false)

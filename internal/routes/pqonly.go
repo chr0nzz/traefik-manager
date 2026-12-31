@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"maps"
 	"slices"
 	"strings"
 
@@ -17,6 +18,11 @@ const (
 	OpenProfile   = "tm-compatible"
 	strictVersion = "VersionTLS13"
 
+	PQKeep      = "keep"
+	PQStrict    = "on"
+	PQPreferred = "off"
+	PQUnkeep    = "unkeep"
+
 	PQOff       = "off"
 	PQOn        = "on"
 	PQChanged   = "changed"
@@ -28,8 +34,11 @@ const (
 	PQNeedsForm = "needs_confirm"
 )
 
+var rowStrict = []string{"strict", "file", "made", "names", "minVersion", "curvePreferences"}
+
 type PQOnlyInput struct {
-	Undo, Force  bool
+	Do           string
+	Force        bool
 	File         string
 	Names        []string
 	Keep         []string
@@ -47,9 +56,10 @@ type PQOnlyPlan struct {
 	Files   []string
 	Now     map[string]any
 	Made    bool
-	Remains bool
+	Undone  bool
 	Kept    []string
 	Left    []string
+	Unsure  bool
 	Changes []PQFileChange
 }
 
@@ -64,10 +74,6 @@ func pqLedgerKey(agentID string) string {
 		return "agent_" + agentID + "::pq::" + defaultProfile
 	}
 	return "pq::" + defaultProfile
-}
-
-func PQOnlyKept(ledger yamlrt.Map, agentID string) []string {
-	return profileTexts(asPlainList(pqRow(ledger, agentID), "keep"))
 }
 
 func pqRow(ledger yamlrt.Map, agentID string) yamlrt.Map {
@@ -85,15 +91,51 @@ func rowText(row yamlrt.Map, key string) string {
 	return s
 }
 
+func WayKept(ledger yamlrt.Map, agentID string) bool {
+	return len(profileTexts(asPlainList(pqRow(ledger, agentID), "keep"))) > 0
+}
+
+func rowWith(row yamlrt.Map, more map[string]any) yamlrt.Map {
+	out := copyMap(row)
+	out = setItem(out, "kind", PQOnlyKind)
+	for _, k := range slices.Sorted(maps.Keys(more)) {
+		out = setItem(out, k, more[k])
+	}
+	return out
+}
+
+func rowWithout(row yamlrt.Map, keys ...string) yamlrt.Map {
+	out := yamlrt.Map{}
+	for _, it := range row {
+		if !slices.Contains(keys, it.Key) {
+			out = append(out, it)
+		}
+	}
+	return out
+}
+
+func strictRow(row yamlrt.Map) bool {
+	v, _ := row.Get("strict")
+	return v == true
+}
+
 func PQOnly(env *EditEnv, in PQOnlyInput) (*EditResult, *PQOnlyPlan, error) {
 	var plan *PQOnlyPlan
 	res, err := env.attempt(func(er *editRun) *EditResult {
 		plan = &PQOnlyPlan{State: PQOff}
 		s := &pqEdit{er: er, in: in, plan: plan}
-		if in.Undo {
+		if res := s.open(); res != nil {
+			return res
+		}
+		switch in.Do {
+		case PQKeep:
+			return s.keep()
+		case PQStrict:
+			return s.on()
+		case PQPreferred:
 			return s.off()
 		}
-		return s.on()
+		return s.unkeep()
 	})
 	return res, plan, err
 }
@@ -105,6 +147,7 @@ type pqEdit struct {
 	s    *entityFiles
 	row  yamlrt.Map
 	home *rawFile
+	def  *Dict
 }
 
 func (e *pqEdit) no(code, msg string) *EditResult {
@@ -144,7 +187,47 @@ func (e *pqEdit) open() *EditResult {
 		e.home = holding[0]
 		e.plan.File = e.label(e.home)
 	}
+	def, isMap := e.profile()
+	if !isMap || e.oddKeys(def) {
+		return e.no(PQNotSafe, er.msg(pqByHand, p("file", e.plan.File)))
+	}
+	e.def = def
+	e.plan.State = e.state(def)
+	e.plan.Undone = e.plan.State == PQOff && strictRow(e.row)
 	return nil
+}
+
+func anyCase(d *Dict, name string) (key string, times int) {
+	key = name
+	for _, k := range d.keys() {
+		if strings.EqualFold(k, name) {
+			key, times = k, times+1
+		}
+	}
+	return key, times
+}
+
+func (e *pqEdit) oddKeys(def *Dict) bool {
+	for _, f := range e.s.list {
+		key, times := anyCase(f.data, "tls")
+		if times > 1 || times == 1 && key != "tls" {
+			return true
+		}
+		if key, times = anyCase(sectionOf(f.data, "tls"), "options"); times > 1 || times == 1 && key != "options" {
+			return true
+		}
+	}
+	for _, name := range []string{"minVersion", "curvePreferences"} {
+		if _, times := anyCase(def, name); times > 1 {
+			return true
+		}
+	}
+	return false
+}
+
+func field(d *Dict, name string) any {
+	key, _ := anyCase(d, name)
+	return d.GetOr(key, nil)
 }
 
 func copyOf(v *Dict) *Dict {
@@ -182,13 +265,13 @@ func (e *pqEdit) profile() (*Dict, bool) {
 }
 
 func (e *pqEdit) state(def *Dict) string {
-	minimum, curves := shownText(def.GetOr("minVersion", nil)), profileTexts(def.GetOr("curvePreferences", nil))
+	minimum, curves := shownText(field(def, "minVersion")), profileTexts(field(def, "curvePreferences"))
 	e.plan.Now = map[string]any{"minVersion": minimum, "curvePreferences": anyList(curves)}
-	pq := len(curves) > 0 && !slices.ContainsFunc(curves, tlsnames.Classic)
+	pq, ours := len(curves) > 0 && !slices.ContainsFunc(curves, tlsnames.Classic), strictRow(e.row)
 	switch {
-	case e.row == nil && pq:
+	case !ours && pq:
 		return PQForeign
-	case e.row == nil:
+	case !ours:
 		return PQOff
 	case minimum == strictVersion && slices.Equal(curves, profileTexts(asPlainList(e.row, "names"))) && rowText(e.row, "file") == e.plan.File:
 		return PQOn
@@ -234,7 +317,7 @@ func (e *pqEdit) routesToKeep() (kept []keptRoute, res *EditResult) {
 			return nil, e.no(PQOwnRoute, er.msg("The route %(name)s is not in the config files Traefik Manager edits, or is there twice", p("name", name)))
 		case found[0].tls == nil:
 			return nil, e.no(PQOwnRoute, er.msg("The route %(name)s gets its TLS settings from its entry point. Add tls with the certificate resolver to the route first", p("name", name)))
-		case refText(orBlank(found[0].tls.GetOr("options", nil))) == OpenProfile && slices.Contains(e.keptBefore(), name):
+		case slices.Contains(e.keptBefore(), name):
 			continue
 		case !isDefaultProfile(found[0].tls.GetOr("options", nil)):
 			return nil, e.no(PQOwnRoute, er.msg("The route %(name)s has a TLS profile of its own", p("name", name)))
@@ -244,75 +327,46 @@ func (e *pqEdit) routesToKeep() (kept []keptRoute, res *EditResult) {
 	return kept, nil
 }
 
+func (e *pqEdit) target() (*rawFile, *EditResult) {
+	er := e.er
+	if len(e.s.list) == 0 {
+		return nil, e.no(PQNoFile, er.msg("There is no config file to write to"))
+	}
+	if e.home != nil {
+		return e.home, nil
+	}
+	target := e.s.list[0]
+	if e.in.File != "" {
+		i := slices.Index(e.plan.Files, e.in.File)
+		if i < 0 {
+			return nil, e.no(PQNoFile, er.msg(fileNoUse, p("file", e.in.File)))
+		}
+		target = e.s.list[i]
+	}
+	e.plan.File = e.label(target)
+	return target, nil
+}
+
 func (e *pqEdit) on() *EditResult {
 	er := e.er
-	if res := e.open(); res != nil {
-		return res
-	}
-	def, isMap := e.profile()
-	if !isMap {
-		return e.no(PQNotSafe, er.msg(pqByHand, p("file", e.plan.File)))
-	}
-	if e.plan.State = e.state(def); e.plan.State != PQOff {
+	if e.plan.State != PQOff {
 		return er.result()
 	}
-	e.plan.Remains = e.row != nil
-	if len(e.s.list) == 0 {
-		return e.no(PQNoFile, er.msg("There is no config file to write to"))
-	}
-	target := e.home
-	if target == nil {
-		target = e.s.list[0]
-		if e.in.File != "" {
-			i := slices.Index(e.plan.Files, e.in.File)
-			if i < 0 {
-				return e.no(PQNoFile, er.msg(fileNoUse, p("file", e.in.File)))
-			}
-			target = e.s.list[i]
-		}
-		e.plan.File, e.plan.Made = e.label(target), true
-	}
-	if holdsMark(def) {
-		return e.no(PQNotSafe, er.msg(pqByHand, p("file", e.plan.File)))
-	}
-	kept, res := e.routesToKeep()
+	target, res := e.target()
 	if res != nil {
 		return res
+	}
+	e.plan.Made = e.home == nil
+	if holdsMark(e.def) {
+		return e.no(PQNotSafe, er.msg(pqByHand, p("file", e.plan.File)))
 	}
 	checked, body, bad := e.body(strictVersion, anyList(e.in.Names))
 	if bad != nil {
 		return er.tlsRefused(bad)
 	}
-	before := copyOf(def)
-	if _, bad := editedProfile(def, body, checked); bad != nil {
+	before := copyOf(e.def)
+	if _, bad := editedProfile(e.def, body, checked); bad != nil {
 		return er.tlsRefused(bad)
-	}
-	at, print := e.s.holding(OpenProfile, "tls", "options"), ""
-	ours := e.oursStill(at)
-	if ours {
-		e.plan.Kept, print = e.keptBefore(), rowText(e.row, "keepPrint")
-	}
-	if len(kept) > 0 {
-		if len(at) > 0 && !ours {
-			return e.no(PQOwnRoute, er.msg("There is a TLS profile named %(name)s already. Rename or delete it first", p("name", OpenProfile)))
-		}
-		slices.SortStableFunc(kept, func(a, b keptRoute) int { return boolRank(a.file == target) - boolRank(b.file == target) })
-		open := copyOf(before)
-		if open.Len() == 0 {
-			open.Set("minVersion", "VersionTLS12")
-		}
-		if !ours {
-			print = dictPrint(open)
-		}
-		for i, k := range kept {
-			e.s.changed(k.file)
-			if i == 0 && !ours {
-				put(treeSection(treeSection(k.file.data, "tls"), "options"), OpenProfile, open)
-			}
-			put(k.tls, "options", OpenProfile)
-			e.plan.Kept = append(e.plan.Kept, k.name)
-		}
-		e.s.out = slices.DeleteFunc(e.s.out, func(f *rawFile) bool { return f == target })
 	}
 	e.s.changed(target)
 	options := treeSection(treeSection(target.data, "tls"), "options")
@@ -320,28 +374,96 @@ func (e *pqEdit) on() *EditResult {
 		put(options, defaultProfile, NewDict())
 	}
 	setFields(options.M[defaultProfile].(*Dict), strictVersion, e.in.Names)
+	return e.done(rowWith(e.row, map[string]any{"strict": true, "file": e.plan.File, "made": e.plan.Made, "names": anyList(e.in.Names),
+		"minVersion": shownText(field(before, "minVersion")), "curvePreferences": anyList(profileTexts(field(before, "curvePreferences")))}), true)
+}
+
+func (e *pqEdit) done(row yamlrt.Map, first bool) *EditResult {
 	out := e.s.finishWith(false)
 	if !e.onlyAllowed(out) {
-		return e.no(PQNotSafe, er.msg(pqByHand, p("file", e.plan.File)))
+		return e.no(PQNotSafe, e.er.msg(pqByHand, p("file", e.plan.File)))
 	}
-	row := yamlrt.Map{{Key: "kind", Value: PQOnlyKind}, {Key: "file", Value: e.plan.File}, {Key: "made", Value: e.plan.Made},
-		{Key: "names", Value: anyList(e.in.Names)}, {Key: "minVersion", Value: shownText(before.GetOr("minVersion", nil))},
-		{Key: "curvePreferences", Value: anyList(profileTexts(before.GetOr("curvePreferences", nil)))}, {Key: "keep", Value: anyList(e.plan.Kept)}, {Key: "keepPrint", Value: print}}
-	out.LedgerAfter, out.SaveLedger, out.LedgerFirst = setItem(copyMap(er.env.Ledger), pqLedgerKey(e.s.agentID), row), true, true
-	out.Saved = defaultProfile
+	key, after := pqLedgerKey(e.s.agentID), copyMap(e.er.env.Ledger)
+	switch {
+	case len(row) > 0:
+		after = setItem(after, key, row)
+	case e.row != nil:
+		after = delItem(after, key)
+	default:
+		return out
+	}
+	out.LedgerAfter, out.SaveLedger, out.LedgerFirst = after, true, first
 	return out
 }
 
+func (e *pqEdit) keep() *EditResult {
+	er := e.er
+	kept, res := e.routesToKeep()
+	if res != nil {
+		return res
+	}
+	e.plan.Kept = e.keptBefore()
+	if len(kept) == 0 {
+		return er.result()
+	}
+	if holdsMark(e.def) {
+		return e.no(PQNotSafe, er.msg(pqByHand, p("file", e.plan.File)))
+	}
+	at, print := e.s.holding(OpenProfile, "tls", "options"), rowText(e.row, "keepPrint")
+	if len(at) > 1 || len(at) == 1 && !e.stillOpen(at[0]) {
+		return e.no(PQOwnRoute, er.msg("There is a TLS profile named %(name)s already. Rename or delete it first", p("name", OpenProfile)))
+	}
+	open := e.openCopy()
+	if len(at) == 0 {
+		print = dictPrint(open)
+	}
+	for i, k := range kept {
+		e.s.changed(k.file)
+		if i == 0 && len(at) == 0 {
+			put(treeSection(treeSection(k.file.data, "tls"), "options"), OpenProfile, open)
+		}
+		put(k.tls, "options", OpenProfile)
+		if !slices.Contains(e.plan.Kept, k.name) {
+			e.plan.Kept = append(e.plan.Kept, k.name)
+		}
+	}
+	return e.done(rowWith(e.row, map[string]any{"keep": anyList(e.plan.Kept), "keepPrint": print}), true)
+}
+
+func (e *pqEdit) stillOpen(f *rawFile) bool {
+	open := asDict(sectionOf(f.data, "tls", "options").M[OpenProfile])
+	curves := profileTexts(field(open, "curvePreferences"))
+	return len(curves) == 0 || slices.ContainsFunc(curves, tlsnames.Classic)
+}
+
+func (e *pqEdit) openCopy() *Dict {
+	open := copyOf(e.def)
+	minimum, curves := shownText(field(open, "minVersion")), profileTexts(field(open, "curvePreferences"))
+	switch e.plan.State {
+	case PQOn, PQChanged:
+		minimum, curves = rowText(e.row, "minVersion"), profileTexts(asPlainList(e.row, "curvePreferences"))
+	case PQForeign:
+		minimum, curves = "", nil
+	}
+	setFields(open, minimum, curves)
+	if open.Len() == 0 {
+		open.Set("minVersion", "VersionTLS12")
+	}
+	return open
+}
+
 func setFields(profile *Dict, minimum string, curves []string) {
+	lowest, _ := anyCase(profile, "minVersion")
+	list, _ := anyCase(profile, "curvePreferences")
 	if minimum == "" {
-		popKey(profile, "minVersion")
-	} else if shownText(profile.GetOr("minVersion", nil)) != minimum {
-		put(profile, "minVersion", minimum)
+		popKey(profile, lowest)
+	} else if shownText(profile.GetOr(lowest, nil)) != minimum {
+		put(profile, lowest, minimum)
 	}
 	if len(curves) == 0 {
-		popKey(profile, "curvePreferences")
-	} else if !slices.Equal(profileTexts(profile.GetOr("curvePreferences", nil)), curves) {
-		put(profile, "curvePreferences", anyList(curves))
+		popKey(profile, list)
+	} else if !slices.Equal(profileTexts(profile.GetOr(list, nil)), curves) {
+		put(profile, list, anyList(curves))
 	}
 }
 
@@ -386,60 +508,47 @@ func holdsMark(v any) bool {
 
 func (e *pqEdit) off() *EditResult {
 	er := e.er
-	if res := e.open(); res != nil {
-		return res
-	}
-	def, isMap := e.profile()
-	if !isMap {
-		return e.no(PQNotSafe, er.msg(pqByHand, p("file", e.plan.File)))
-	}
-	e.plan.State = e.state(def)
-	if e.plan.State == PQOff && e.row == nil {
+	if e.plan.State == PQOff && !strictRow(e.row) {
 		return er.result()
 	}
 	if (e.plan.State == PQChanged || e.plan.State == PQForeign) && !e.in.Force {
 		return e.no(PQNeedsForm, er.msg("The TLS profile default is not what Traefik Manager wrote. Look at it before you go back"))
 	}
-	if holdsMark(def) {
+	if holdsMark(e.def) {
 		return e.no(PQNotSafe, er.msg(pqByHand, p("file", e.plan.File)))
 	}
 	if e.plan.State != PQOff {
-		e.reopen(def)
+		e.reopen()
 	}
-	e.closeKept()
-	out := e.s.finishWith(false)
-	if !e.onlyAllowed(out) {
-		return e.no(PQNotSafe, er.msg(pqByHand, p("file", e.plan.File)))
+	row := rowWithout(e.row, rowStrict...)
+	if len(profileTexts(asPlainList(row, "keep"))) == 0 {
+		row = nil
 	}
-	if e.row != nil {
-		out.LedgerAfter, out.SaveLedger = delItem(copyMap(er.env.Ledger), pqLedgerKey(e.s.agentID)), true
-	}
-	out.Deleted = defaultProfile
-	return out
+	return e.done(row, false)
 }
 
-func (e *pqEdit) reopen(def *Dict) {
+func (e *pqEdit) reopen() {
 	made, _ := e.row.Get("made")
 	e.s.changed(e.home)
-	if e.row != nil {
-		setFields(def, rowText(e.row, "minVersion"), profileTexts(asPlainList(e.row, "curvePreferences")))
+	if strictRow(e.row) {
+		setFields(e.def, rowText(e.row, "minVersion"), profileTexts(asPlainList(e.row, "curvePreferences")))
 	} else {
-		popKey(def, "curvePreferences")
+		minimum := shownText(field(e.def, "minVersion"))
+		if minimum == strictVersion {
+			minimum = ""
+		}
+		setFields(e.def, minimum, nil)
+		made = true
 	}
-	if made == true && def.Len() == 0 {
+	if made == true && e.def.Len() == 0 {
 		e.dropEmpty(e.home, defaultProfile)
 	}
-}
-
-func (e *pqEdit) oursStill(at []*rawFile) bool {
-	return len(profileTexts(asPlainList(e.row, "keep"))) > 0 && len(at) == 1 &&
-		dictPrint(asDict(sectionOf(at[0].data, "tls", "options").M[OpenProfile])) == rowText(e.row, "keepPrint")
 }
 
 func (e *pqEdit) keptBefore() (names []string) {
 	for _, f := range e.s.list {
 		for _, ref := range tlsRefs(f.data) {
-			if ref.names(OpenProfile) && slices.Contains(profileTexts(asPlainList(e.row, "keep")), ref.owner) && !slices.Contains(names, ref.owner) {
+			if ref.names(OpenProfile) && sectionOf(f.data, "http", "routers").Has(ref.owner) && !slices.Contains(names, ref.owner) {
 				names = append(names, ref.owner)
 			}
 		}
@@ -447,33 +556,49 @@ func (e *pqEdit) keptBefore() (names []string) {
 	return names
 }
 
-func (e *pqEdit) closeKept() {
+func (e *pqEdit) unkeep() *EditResult {
 	var routes []keptRoute
-	names := profileTexts(asPlainList(e.row, "keep"))
+	noted := profileTexts(asPlainList(e.row, "keep"))
 	for _, f := range e.s.list {
 		for _, ref := range tlsRefs(f.data) {
-			if ref.names(OpenProfile) && slices.Contains(names, ref.owner) && sectionOf(f.data, "http", "routers").Has(ref.owner) {
+			if ref.names(OpenProfile) && sectionOf(f.data, "http", "routers").Has(ref.owner) {
+				if !slices.Contains(noted, ref.owner) {
+					e.plan.Unsure = true
+				}
 				routes = append(routes, keptRoute{f, ref.owner, ref.in})
 			}
 		}
 	}
 	at := e.s.holding(OpenProfile, "tls", "options")
-	ours := e.oursStill(at)
-	if ours {
+	if len(routes) == 0 && len(at) == 0 && len(noted) == 0 {
+		return e.er.result()
+	}
+	for _, r := range routes {
+		e.plan.Kept = append(e.plan.Kept, r.name)
+	}
+	ours := len(at) == 1 && dictPrint(asDict(sectionOf(at[0].data, "tls", "options").M[OpenProfile])) == rowText(e.row, "keepPrint")
+	e.plan.Unsure = e.plan.Unsure || len(at) > 0 && !ours
+	if e.plan.Unsure && !e.in.Force {
+		return e.no(PQNeedsForm, e.er.msg("Traefik Manager has no note that it made all of this. Look at it before you remove it"))
+	}
+	if len(at) == 1 {
 		slices.SortStableFunc(routes, func(a, b keptRoute) int { return boolRank(a.file == at[0]) - boolRank(b.file == at[0]) })
 	}
 	for _, r := range routes {
 		e.s.changed(r.file)
 		popKey(r.tls, "options")
 	}
-	if !ours || e.openUsed() || at[0] == e.home && slices.ContainsFunc(routes, func(r keptRoute) bool { return r.file != e.home }) {
-		if len(at) > 0 && len(names) > 0 {
-			e.plan.Left = append(e.plan.Left, OpenProfile)
-		}
-		return
+	if len(at) == 1 && !e.openUsed() {
+		e.s.changed(at[0])
+		e.dropEmpty(at[0], OpenProfile)
+	} else if len(at) > 0 {
+		e.plan.Left = append(e.plan.Left, OpenProfile)
 	}
-	e.s.changed(at[0])
-	e.dropEmpty(at[0], OpenProfile)
+	row := rowWithout(e.row, "keep", "keepPrint")
+	if !strictRow(row) {
+		row = nil
+	}
+	return e.done(row, false)
 }
 
 func (e *pqEdit) openUsed() bool {
@@ -518,7 +643,7 @@ func (e *pqEdit) onlyAllowed(res *EditResult) bool {
 func pqMayChange(path []string) bool {
 	switch {
 	case len(path) == 4 && path[0] == "tls" && path[1] == "options" && path[2] == defaultProfile:
-		return path[3] == "minVersion" || path[3] == "curvePreferences"
+		return strings.EqualFold(path[3], "minVersion") || strings.EqualFold(path[3], "curvePreferences")
 	case len(path) == 3 && path[0] == "tls" && path[1] == "options":
 		return path[2] == OpenProfile
 	case len(path) == 5 && path[0] == "http" && path[1] == "routers" && path[3] == "tls":

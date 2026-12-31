@@ -183,6 +183,7 @@ func goHandlers(c *Config, logger *log.Logger) goParts {
 		Paths:    configpaths.Env{Lookup: os.LookupEnv, AppDir: c.AppDir},
 		AutoPush: backups.AutoPushAgent, StaticWarnings: staticedit.Warnings,
 		RemoveClone: func(ctx context.Context, id string) error { return backups.Git.Reset(ctx, gitbackup.AgentRepo(id)) }}
+	routesAPI.LogLines = logs.LastLines
 	routesAPI.PqCount = func(c *gate.Call, server string) []byte {
 		if server == "" {
 			return logs.PqCount(c)

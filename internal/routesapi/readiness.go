@@ -158,6 +158,12 @@ func routerOf(proto string, m map[string]any) readiness.Router {
 		r.TLS, r.Options = true, word(tls, "options")
 		r.Passthrough = tls["passthrough"] == true
 	}
+	switch n := m["priority"].(type) {
+	case int64:
+		r.Priority = n
+	case float64:
+		r.Priority = int64(n)
+	}
 	if list, _ := m["error"].([]any); len(list) > 0 {
 		r.Problem, _ = list[0].(string)
 	}

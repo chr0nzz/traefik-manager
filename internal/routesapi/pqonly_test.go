@@ -93,47 +93,63 @@ func pqGate(t *testing.T, a, b string) (*entityGate, *pqTraefik) {
 	return h, tr
 }
 
-type pqAnswer struct {
-	State, Seen, File, Result, Code, Message, Yaml string
-	Offer                                          bool
-	Reasons                                        []struct{ Code, Text string }
-	Files, Kept, Left                              []string
-	Covered, Apart, Passthrough                    readiness.Names
-	Own                                            struct {
-		State, Why, Label string
-		Routes, Hosts     []string
-		LocksOut          bool
-		SignIn            string
-	}
-	Changes []struct {
+type pqStepShown struct {
+	Offer, Unsure bool
+	Seen, File    string
+	Reasons       []struct{ Code, Text string }
+	Left          []string
+	Changes       []struct {
 		File  string
 		Lines []struct{ Kind, Text string }
 	}
-	Link   map[string]any
-	Errors []struct{ Router, Error string }
-	Taken  string
+}
+
+type pqOwnShown struct {
+	State, Why, Label     string
+	Routes, Hosts, Points []string
+}
+
+type pqAnswer struct {
+	State, File, Folder, Result, Code, Message, Yaml, Did, SignIn string
+	Undone, Here                                                  bool
+	Idle                                                          int
+	Files, Kept, Left                                             []string
+	Covered, Apart, Passthrough                                   readiness.Names
+	Own                                                           pqOwnShown
+	Also                                                          []pqOwnShown
+	Keep, On, Off, Unkeep                                         pqStepShown
+	Link                                                          map[string]any
+	Way                                                           []wayTest
+	Mark, Browser, Reason                                         string
 }
 
 func (h *entityGate) pq(method, query string, body map[string]any) (int, pqAnswer, string) {
 	h.t.Helper()
 	w := h.call(method, "/api/post-quantum-only"+query, body)
 	var out pqAnswer
-	if err := json.Unmarshal(w.Body.Bytes(), &out); err != nil {
+	if err := json.Unmarshal(w.Body.Bytes(), &out); err != nil && w.Code == 200 {
 		h.t.Fatalf("%d %s", w.Code, w.Body)
 	}
 	return w.Code, out, w.Body.String()
 }
 
-func (h *entityGate) switchOn(more ...any) (int, pqAnswer, string) {
+func (h *entityGate) do4(do string, more ...any) (int, pqAnswer, string) {
 	h.t.Helper()
-	_, seen, raw := h.pq("GET", "", nil)
-	if !seen.Offer || seen.State != "off" {
-		h.t.Fatalf("not offered: %s", raw)
+	server := ""
+	for i := 0; i+1 < len(more); i += 2 {
+		if more[i] == "server" {
+			server = more[i+1].(string)
+		}
 	}
-	return h.pq("POST", "", with(map[string]any{"on": true, "seen": seen.Seen, "accept": seen.Result}, more...))
+	_, seen, raw := h.pq("GET", "?server="+server, nil)
+	step := map[string]pqStepShown{"keep": seen.Keep, "on": seen.On, "off": seen.Off, "unkeep": seen.Unkeep}[do]
+	if !step.Offer {
+		h.t.Fatalf("%s is not offered: %s", do, raw)
+	}
+	return h.pq("POST", "", with(map[string]any{"do": do, "seen": step.Seen, "accept": seen.Result, "lockout": true}, more...))
 }
 
-func diffOf(p pqAnswer) string {
+func diffOf(p pqStepShown) string {
 	var b strings.Builder
 	for _, c := range p.Changes {
 		b.WriteString(c.File + "\n")
@@ -144,106 +160,76 @@ func diffOf(p pqAnswer) string {
 	return b.String()
 }
 
-func TestStrictSwitchOnAndBack(t *testing.T) {
-	h, _ := pqGate(t, pqFileA, pqFileB)
+func (h *entityGate) must(do string, more ...any) {
+	h.t.Helper()
+	if code, _, raw := h.do4(do, more...); code != 200 {
+		h.t.Fatalf("%s: %d %s", do, code, raw)
+	}
+}
+
+func (tr *pqTraefik) kept() {
+	for _, item := range tr.routers["http"] {
+		if m := item.(map[string]any); m["name"] == "tm@file" {
+			m["tls"] = map[string]any{"options": "tm-compatible@file"}
+		}
+	}
+}
+
+func TestFourStepsOnTheHost(t *testing.T) {
+	h, tr := pqGate(t, pqFileA, pqFileB)
 	before := h.files()
 	code, seen, raw := h.pq("GET", "", nil)
-	if code != 200 || !seen.Offer || seen.State != "off" || seen.File != "b.yml" || h.files() != before {
+	if code != 200 || !seen.Keep.Offer || !seen.On.Offer || seen.Off.Offer || seen.Unkeep.Offer || seen.State != "off" || seen.File != "b.yml" || seen.Folder != h.dir || h.files() != before || seen.Idle != 180 {
 		t.Fatalf("%d %s", code, raw)
 	}
-	if strings.Join(seen.Covered.List, " ") != "app@docker db@file" || strings.Join(seen.Apart.List, " ") != "mtls@file tm@file" || strings.Join(seen.Passthrough.List, " ") != "vault@file" || seen.Own.State != "keep" || seen.Own.Routes[0] != "tm@file" {
+	if strings.Join(seen.Covered.List, " ") != "app@docker db@file tm@file" || strings.Join(seen.Apart.List, " ") != "mtls@file" || strings.Join(seen.Passthrough.List, " ") != "vault@file" || seen.Own.State != "keep" || seen.Own.Routes[0] != "tm@file" {
 		t.Errorf("reach: %s", raw)
 	}
-	diff := diffOf(seen)
-	for _, line := range []string{"+      minVersion: VersionTLS13", "-      minVersion: VersionTLS12", "+        - X25519MLKEM768", "+    tm-compatible:", "+      sniStrict: true"} {
-		if !strings.Contains(diff, line+"\n") {
-			t.Errorf("the change does not show %q:\n%s", line, diff)
-		}
+	keep, on := diffOf(seen.Keep), diffOf(seen.On)
+	if !strings.Contains(keep, "+    tm-compatible:\n") || strings.Contains(keep, "VersionTLS13") || strings.Contains(on, "tm-compatible") || !strings.Contains(on, "+      minVersion: VersionTLS13\n") || strings.Contains(keep+on, "RequireAnyClientCert") {
+		t.Errorf("the steps are mixed:\n%s\n%s", keep, on)
 	}
-	if strings.Contains(diff, "RequireAnyClientCert") {
-		t.Errorf("the change shows lines it does not touch:\n%s", diff)
+	h.must("keep")
+	tr.kept()
+	first := h.files()
+	if first[1] != before[1] || !strings.Contains(first[0], "options: tm-compatible") || !strings.Contains(first[0], "VerifyClientCertIfGiven") || strings.Contains(first[0], "VersionTLS13") {
+		t.Fatalf("step 1: %s\n%s", first[0], first[1])
 	}
-	code, done, raw := h.pq("POST", "", map[string]any{"on": true, "seen": seen.Seen, "accept": "not_ready"})
-	if code != 200 || done.State != "on" || done.Kept[0] != "tm" {
+	h.must("on")
+	if now := h.files(); now[0] != first[0] || !strings.Contains(now[1], "VersionTLS13") || !strings.Contains(now[1], "sniStrict: true  # keep") || !strings.Contains(now[1], "alpnProtocols: [h2]") {
+		t.Fatalf("step 2 touches the routes or loses something:\n%s\n%s", now[0], now[1])
+	}
+	if _, on, raw := h.pq("GET", "", nil); on.State != "on" || !on.Off.Offer || on.On.Offer || strings.Contains(diffOf(on.Off), "tm-compatible") {
+		t.Errorf("%s", raw)
+	}
+	os.WriteFile(h.b, []byte(strings.Replace(h.files()[1], "# careful", "# careful, edited later", 1)), 0o644)
+	if code, back, raw := h.pq("POST", "", map[string]any{"do": "off"}); code != 200 || back.Did != "off" {
 		t.Fatalf("%d %s", code, raw)
 	}
-	now := h.files()
-	for _, kept := range []string{"# careful", "sniStrict: true  # keep", "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256", "VerifyClientCertIfGiven", "alpnProtocols: [h2]", "minVersion: VersionTLS13", "- X25519MLKEM768", "- MLKEM1024"} {
-		if !strings.Contains(now[1], kept) {
-			t.Errorf("%q is gone:\n%s", kept, now[1])
-		}
+	if now := h.files(); now[0] != first[0] || !strings.Contains(now[1], "edited later") || strings.Contains(now[1], "curvePreferences") || !strings.Contains(h.manager(), "post-quantum-only") {
+		t.Errorf("back: %s\n%s", now[0], now[1])
 	}
-	for _, kept := range []string{"# mine", "certResolver: le", "options: tm-compatible", "# me", "minVersion: VersionTLS12", "VerifyClientCertIfGiven", "options: clients"} {
-		if !strings.Contains(now[0], kept) {
-			t.Errorf("%q is missing:\n%s", kept, now[0])
-		}
-	}
-	if !strings.Contains(h.manager(), "post-quantum-only") {
-		t.Errorf("not remembered: %s", h.manager())
-	}
-	if _, on, raw := h.pq("GET", "", nil); on.State != "on" || !on.Offer || !strings.Contains(diffOf(on), "-      minVersion: VersionTLS13") {
-		t.Errorf("the way back is not shown: %s", raw)
-	}
-	os.WriteFile(h.b, []byte(strings.Replace(now[1], "# careful", "# careful, edited later", 1)+"    later: {minVersion: VersionTLS12}\n"), 0o644)
-	if code, back, raw := h.pq("POST", "", map[string]any{"on": false}); code != 200 || back.State != "off" || len(back.Left) != 0 {
-		t.Fatalf("%d %s", code, raw)
-	}
-	after := h.files()
-	if squeezed(after[0]) != squeezed(before[0]) {
-		t.Errorf("the file of the route is not as before:\n%s", after[0])
-	}
-	if !strings.Contains(after[1], "edited later") || !strings.Contains(after[1], "later: {minVersion: VersionTLS12}") || strings.Contains(after[1], "curvePreferences") || !strings.Contains(after[1], "minVersion: VersionTLS12\n") {
-		t.Errorf("%s", after[1])
-	}
-	if strings.Contains(h.manager(), "post-quantum-only") {
-		t.Error("the record stays")
+	h.must("unkeep")
+	if now := h.files(); squeezed(now[0]) != squeezed(before[0]) || strings.Contains(h.manager(), "post-quantum-only") {
+		t.Errorf("clean-up: %s", now[0])
 	}
 }
 
-func TestStrictSwitchWithoutADefaultProfile(t *testing.T) {
-	h, _ := pqGate(t, "http:\n  routers:\n    tm: {rule: a, service: s, tls: {}}\n", "http: {}\n")
-	before := h.files()
-	_, seen, raw := h.pq("GET", "?file=b.yml", nil)
-	if !seen.Offer || seen.File != "b.yml" || len(seen.Files) != 2 {
-		t.Fatalf("%s", raw)
-	}
-	if code, _, raw := h.pq("POST", "", map[string]any{"on": true, "file": "b.yml", "seen": seen.Seen, "accept": seen.Result}); code != 200 {
-		t.Fatalf("%d %s", code, raw)
-	}
-	now := h.files()
-	if !strings.Contains(now[1], "default:") || !strings.Contains(now[0], "tm-compatible:") || !strings.Contains(now[0], "minVersion: VersionTLS12") || strings.Contains(now[1], "tm-compatible") {
-		t.Fatalf("%s\n%s", now[0], now[1])
-	}
-	if code, _, raw := h.pq("POST", "", map[string]any{"on": false}); code != 200 {
-		t.Fatalf("%d %s", code, raw)
-	}
-	if after := h.files(); after != before {
-		t.Errorf("not as before:\n%s\n%s", after[0], after[1])
-	}
-}
-
-func TestStrictSwitchNeedsEveryConfirmation(t *testing.T) {
-	h, _ := pqGate(t, pqFileA, pqFileB)
+func TestEveryConfirmationIsNeeded(t *testing.T) {
+	h, tr := pqGate(t, pqFileA, pqFileB)
 	before := h.files()
 	_, seen, _ := h.pq("GET", "", nil)
-	_, open, _ := h.pq("GET", "?keep=0", nil)
-	if !open.Own.LocksOut || seen.Own.LocksOut || open.Seen == seen.Seen {
-		t.Errorf("without the tick: %+v", open.Own)
-	}
 	for want, body := range map[string]map[string]any{
-		"not_seen":      {"on": true, "accept": "not_ready"},
-		"needs_accept":  {"on": true, "seen": seen.Seen},
-		"changed_since": {"on": true, "seen": "0123", "accept": "not_ready"},
-		"needs_lockout": {"on": true, "seen": open.Seen, "accept": "not_ready", "keep": false},
+		"not_seen":      {"do": "on", "accept": "not_ready"},
+		"needs_accept":  {"do": "on", "seen": seen.On.Seen},
+		"changed_since": {"do": "on", "seen": "0123", "accept": "not_ready", "lockout": true},
+		"needs_lockout": {"do": "on", "seen": seen.On.Seen, "accept": "not_ready"},
 	} {
 		if code, got, raw := h.pq("POST", "", body); code != 409 || got.Code != want || got.Message == "" {
 			t.Errorf("%s: %d %s", want, code, raw)
 		}
 	}
-	if code, _, raw := h.pq("POST", "", map[string]any{"on": true, "accept": "ready", "seen": seen.Seen}); code != 409 {
-		t.Errorf("another verdict: %d %s", code, raw)
-	}
-	for _, body := range []map[string]any{{}, {"on": "yes"}, {"on": 1}, {"on": true, "server": []any{"a"}}, {"on": true, "file": 1}} {
+	for _, body := range []map[string]any{{}, {"do": "strict"}, {"do": true}, {"on": true}, {"do": "on", "server": []any{"a"}}, {"do": "keep", "file": 1}} {
 		if w := h.call("POST", "/api/post-quantum-only", body); w.Code != 400 {
 			t.Errorf("%v: %d %s", body, w.Code, w.Body)
 		}
@@ -251,8 +237,11 @@ func TestStrictSwitchNeedsEveryConfirmation(t *testing.T) {
 	if h.files() != before || strings.Contains(h.manager(), "post-quantum-only") {
 		t.Error("a refused call wrote something")
 	}
-	if code, done, raw := h.pq("POST", "", map[string]any{"on": true, "seen": open.Seen, "accept": "not_ready", "keep": false, "lockout": true}); code != 200 || len(done.Kept) != 0 || strings.Contains(h.files()[0], "tm-compatible") {
-		t.Errorf("%d %s", code, raw)
+	h.must("keep")
+	tr.kept()
+	_, seen, _ = h.pq("GET", "", nil)
+	if code, got, raw := h.pq("POST", "", map[string]any{"do": "on", "seen": seen.On.Seen, "accept": "not_ready"}); code != 409 || got.Code != "needs_lockout" {
+		t.Errorf("a way nobody could test needs the confirmation: %d %s", code, raw)
 	}
 }
 
@@ -271,10 +260,10 @@ func TestStrictSwitchIsNotOffered(t *testing.T) {
 		"a broken file":         {pqFileA, pqFileB + "  x: [", "unreadable", nil},
 		"a list instead of map": {pqFileA, "- a\n", "unreadable", nil},
 		"default is text":       {pqFileA, "tls: {options: {default: strict}}\n", "not_safe", nil},
+		"two cases of a key":    {pqFileA, "tls: {options: {default: {minversion: a, minVersion: b}}}\n", "not_safe", nil},
 		"default is an anchor":  {pqFileA, "tls:\n  options:\n    default: &o {minVersion: VersionTLS12}\n    other: *o\n", "raw_anchor_used", nil},
 		"default is a template": {pqFileA, "tls:\n  options:\n    default: {minVersion: '{{ env \"V\" }}'}\n", "not_safe", nil},
 		"maximum too low":       {pqFileA, "tls: {options: {default: {maxVersion: VersionTLS12}}}\n", "", nil},
-		"profile name is taken": {pqFileA, "tls: {options: {tm-compatible: {minVersion: VersionTLS12}}}\n", "own_route", nil},
 		"read-only": {pqFileA, pqFileB, "raw_read_only", func(h *entityGate, _ *pqTraefik) {
 			dir := h.dir + "/locked"
 			os.Mkdir(dir, 0o755)
@@ -292,10 +281,10 @@ func TestStrictSwitchIsNotOffered(t *testing.T) {
 		}
 		before := h.files()
 		code, seen, raw := h.pq("GET", "", nil)
-		if code != 200 || seen.Offer || len(seen.Reasons) == 0 || seen.Reasons[0].Code != tc.code || seen.Reasons[0].Text == "" || !strings.Contains(seen.Yaml, "minVersion: VersionTLS13") && tc.code != "version" && tc.code != "traefik_old" {
+		if code != 200 || seen.On.Offer || len(seen.On.Reasons) == 0 || seen.On.Reasons[0].Code != tc.code || seen.On.Reasons[0].Text == "" {
 			t.Errorf("%s: %d %s", name, code, raw)
 		}
-		if code, _, raw := h.pq("POST", "", map[string]any{"on": true, "seen": seen.Seen, "accept": seen.Result, "lockout": true}); code < 400 || h.files() != before {
+		if code, _, raw := h.pq("POST", "", map[string]any{"do": "on", "seen": seen.On.Seen, "accept": seen.Result, "lockout": true}); code < 400 || h.files() != before {
 			t.Errorf("%s: saved anyway: %d %s", name, code, raw)
 		}
 	}
@@ -303,76 +292,57 @@ func TestStrictSwitchIsNotOffered(t *testing.T) {
 
 func TestStrictSwitchLeavesAnchorsOfOthersAlone(t *testing.T) {
 	h, _ := pqGate(t, "http:\n  routers:\n    tm: {rule: a, service: s, tls: {}}\n", "x-base: &b {sniStrict: true}\ntls:\n  options:\n    other:\n      <<: *b\n    default:\n      <<: *b\n      cipherSuites: [TLS_AES_128_GCM_SHA256]\n")
-	if code, _, raw := h.switchOn(); code != 200 {
-		t.Fatalf("%d %s", code, raw)
-	}
+	h.must("on")
 	if now := h.files()[1]; strings.Count(now, "<<: *b") != 2 || !strings.Contains(now, "x-base: &b {sniStrict: true}") {
 		t.Errorf("%s", now)
 	}
 }
 
-func TestStrictSwitchOnAnAliasLeavesTheOtherProfile(t *testing.T) {
-	h, _ := pqGate(t, pqFileA, "tls:\n  options:\n    other: &o {minVersion: VersionTLS12}\n    default: *o\n")
-	if code, _, raw := h.switchOn(); code != 200 || !strings.Contains(h.files()[1], "other: &o {minVersion: VersionTLS12}") || !strings.Contains(h.files()[1], "minVersion: VersionTLS13") {
-		t.Fatalf("%d %s\n%s", code, raw, h.files()[1])
-	}
-	if code, _, raw := h.pq("POST", "", map[string]any{"on": false}); code != 200 || strings.Contains(h.files()[1], "VersionTLS13") || strings.Count(h.files()[1], "VersionTLS12") != 2 {
-		t.Errorf("%d %s\n%s", code, raw, h.files()[1])
-	}
-}
-
 func TestBackAsksWhenSomebodyChangedTheProfile(t *testing.T) {
 	h, _ := pqGate(t, pqFileA, pqFileB)
-	if code, _, raw := h.switchOn(); code != 200 {
-		t.Fatalf("%d %s", code, raw)
-	}
+	h.must("on")
 	os.WriteFile(h.b, []byte(strings.Replace(h.files()[1], "        - MLKEM1024\n", "", 1)), 0o644)
 	changed := h.files()
-	_, seen, raw := h.pq("GET", "", nil)
-	if seen.State != "changed" || len(seen.Changes) == 0 {
+	if _, seen, raw := h.pq("GET", "", nil); seen.State != "changed" || !seen.Off.Offer {
 		t.Fatalf("%s", raw)
 	}
-	if code, got, raw := h.pq("POST", "", map[string]any{"on": false}); code != 409 || got.Code != "needs_confirm" || h.files() != changed {
+	if code, got, raw := h.pq("POST", "", map[string]any{"do": "off"}); code != 409 || got.Code != "needs_confirm" || h.files() != changed {
 		t.Errorf("%d %s", code, raw)
 	}
-	if code, _, raw := h.pq("POST", "", map[string]any{"on": false, "force": true}); code != 200 || strings.Contains(h.files()[1], "curvePreferences") || !strings.Contains(h.files()[1], "sniStrict") {
+	if code, _, raw := h.pq("POST", "", map[string]any{"do": "off", "force": true}); code != 200 || strings.Contains(h.files()[1], "curvePreferences") || !strings.Contains(h.files()[1], "sniStrict") {
 		t.Errorf("%d %s\n%s", code, raw, h.files()[1])
 	}
-
 	h, _ = pqGate(t, pqFileA, "tls: {options: {default: {minVersion: VersionTLS13, curvePreferences: [X25519MLKEM768], sniStrict: true}}}\n")
-	_, seen, _ = h.pq("GET", "", nil)
-	if code, _, _ := h.pq("POST", "", map[string]any{"on": false}); seen.State != "by_hand" || code != 409 {
-		t.Errorf("a profile somebody else made: %+v %d", seen, code)
+	if _, seen, _ := h.pq("GET", "", nil); seen.State != "by_hand" {
+		t.Errorf("%+v", seen)
 	}
-	if code, _, raw := h.pq("POST", "", map[string]any{"on": false, "force": true}); code != 200 || !strings.Contains(h.files()[1], "minVersion: VersionTLS13") || strings.Contains(h.files()[1], "curvePreferences") {
+	if code, _, raw := h.pq("POST", "", map[string]any{"do": "off", "force": true}); code != 200 || strings.Contains(h.files()[1], "VersionTLS13") || !strings.Contains(h.files()[1], "sniStrict") {
 		t.Errorf("%d %s\n%s", code, raw, h.files()[1])
 	}
 }
 
-func TestBackKeepsWhatOthersUseNow(t *testing.T) {
+func TestTakenBackByHand(t *testing.T) {
 	h, _ := pqGate(t, pqFileA, pqFileB)
-	h.switchOn()
-	os.WriteFile(h.cfg, []byte(strings.Replace(h.files()[0], "options: clients}", "options: tm-compatible}", 1)), 0o644)
-	if code, back, raw := h.pq("POST", "", map[string]any{"on": false}); code != 200 || len(back.Left) != 1 || !strings.Contains(h.files()[0], "tm-compatible:") {
-		t.Errorf("%d %s\n%s", code, raw, h.files()[0])
+	h.must("on")
+	os.WriteFile(h.b, []byte(pqFileB), 0o644)
+	_, seen, raw := h.pq("GET", "", nil)
+	if !seen.Undone || seen.State != "off" || !seen.Off.Offer || !seen.On.Offer {
+		t.Fatalf("%s", raw)
 	}
-	h, _ = pqGate(t, pqFileA, pqFileB)
-	h.switchOn()
-	os.WriteFile(h.b, []byte("http: {}\n"), 0o644)
-	if code, _, raw := h.pq("POST", "", map[string]any{"on": false}); code != 200 || strings.Contains(h.files()[0], "tm-compatible") || strings.Contains(h.manager(), "post-quantum-only") {
-		t.Errorf("default is gone already: %d %s\n%s", code, raw, h.files()[0])
+	if code, _, raw := h.pq("POST", "", map[string]any{"do": "off"}); code != 200 || h.files()[1] != pqFileB || strings.Contains(h.manager(), "post-quantum-only") {
+		t.Errorf("%d %s", code, raw)
 	}
 }
-
-func squeezed(s string) string { return strings.Join(strings.Fields(s), " ") }
 
 func TestASignInBehindTheSameTraefikIsSaid(t *testing.T) {
 	for address, want := range map[string]string{"https://app.test/realm": "app.test", "https://else.test": "", "https://m.test": "", "": ""} {
 		h, _ := pqGate(t, pqFileA, pqFileB)
 		raw, _ := os.ReadFile(h.settings)
 		os.WriteFile(h.settings, append(raw, []byte("oidc_enabled: true\noidc_provider_url: '"+address+"'\n")...), 0o600)
-		if _, seen, raw := h.pq("GET", "", nil); seen.Own.SignIn != want {
-			t.Errorf("%s: %q %s", address, seen.Own.SignIn, raw)
+		if _, seen, raw := h.pq("GET", "", nil); seen.SignIn != want {
+			t.Errorf("%s: %q %s", address, seen.SignIn, raw)
 		}
 	}
 }
+
+func squeezed(s string) string { return strings.Join(strings.Fields(s), " ") }

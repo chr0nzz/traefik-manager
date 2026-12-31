@@ -1,8 +1,10 @@
 package routesapi
 
 import (
+	"context"
 	"errors"
 	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/chr0nzz/traefik-manager/internal/agentcfg"
@@ -159,12 +161,47 @@ func (a *API) commit(c *gate.Call, st *editState) error {
 	st.res.SaveLedger = false
 	err := a.commitFiles(c, st)
 	var partial *agentcfg.PartialError
+	if err != nil && !errors.As(err, &partial) && len(st.writes) > 0 {
+		switch a.arrived(c, st) {
+		case arrivedAll:
+			st.pushes = st.res.Status == 200
+			return nil
+		case arrivedSome:
+			return err
+		}
+	}
 	if err != nil && !errors.As(err, &partial) {
 		if back := a.saveLedger(st.res.LedgerAfter, st.ledger); back != nil {
 			c.Error().Printf("The record of the TLS profile could not be put back: %s", back)
 		}
 	}
 	return err
+}
+
+const (
+	arrivedNone = iota
+	arrivedSome
+	arrivedAll
+)
+
+func (a *API) arrived(c *gate.Call, st *editState) int {
+	l, ok := a.agentClient(st.agent).List(context.WithoutCancel(c.Request().Context()), st.budget)
+	if !ok {
+		return arrivedSome
+	}
+	there := 0
+	for _, w := range st.writes {
+		if slices.Contains(l.Files, [2]string{w.Name, w.Content}) {
+			there++
+		}
+	}
+	switch there {
+	case 0:
+		return arrivedNone
+	case len(st.writes):
+		return arrivedAll
+	}
+	return arrivedSome
 }
 
 func (a *API) commitFiles(c *gate.Call, st *editState) error {
@@ -202,6 +239,7 @@ type editInput struct {
 	scope   string
 	action  string
 	curves  []string
+	way     bool
 }
 
 func (a *API) lockedEdit(c *gate.Call, in editInput, run func(s yamlrt.Map, env *routes.EditEnv, ag *agentcfg.Agent, held *heldLog) (*editState, bool)) (*editState, bool) {
@@ -285,6 +323,11 @@ func (a *API) lockedEdit(c *gate.Call, in editInput, run func(s yamlrt.Map, env 
 			return answered(mustJSON(400, v.Body(c.T())))
 		} else if v != nil {
 			routes.AddWarning(st.res.Body, v.Text(c.T()))
+		}
+	}
+	if st.res != nil && st.res.Status == 200 && !in.way {
+		if no := a.guardWay(c, st, env, ag, ledger); no != nil {
+			return answered(*no)
 		}
 	}
 	target := in.agentID

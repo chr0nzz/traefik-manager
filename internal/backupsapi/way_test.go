@@ -1,0 +1,27 @@
+package backupsapi
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestARestoredBackupSaysWhatHappenedToTheWay(t *testing.T) {
+	const kept = "http: {routers: {tm: {rule: \"Host(`tm.test`)\", service: s, tls: {options: tm-compatible}}}}\ntls: {options: {tm-compatible: {minVersion: VersionTLS12}}}\n"
+	const open = "http: {routers: {tm: {rule: \"Host(`tm.test`)\", service: s, tls: {}}}}\n"
+	const strict = "tls: {options: {default: {minVersion: VersionTLS13, curvePreferences: [X25519MLKEM768]}}}\n"
+	for name, tc := range map[string]struct{ now, back, says string }{
+		"from before the way was kept": {kept, open, "no longer keep the way"},
+		"from the strict time":         {open, open + strict, "Older devices are refused now"},
+		"profile gone":                 {kept, strings.Split(kept, "tls: {options: {tm")[0], "no longer keep the way"},
+		"the same":                     {kept, kept, ""},
+		"nothing about it":             {open, "http: {}\n", ""},
+	} {
+		r := newRig(t, "", nil)
+		r.write("dynamic.yml", tc.now)
+		r.write("backups/dynamic.yml"+stamp, tc.back)
+		code, _, body := r.do("POST", "/api/restore/dynamic.yml"+stamp, "")
+		if code != 200 || r.read("dynamic.yml") != tc.back || strings.Contains(body, "warning") != (tc.says != "") || !strings.Contains(body, tc.says) {
+			t.Errorf("%s: %d %s", name, code, body)
+		}
+	}
+}

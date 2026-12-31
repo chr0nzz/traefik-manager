@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 
@@ -290,6 +291,19 @@ func (a *API) selfRoutePost(c *gate.Call, b flaskjson.Body) (*selfRouteState, bo
 		}
 		if no := st.res.Preflight(); no != nil {
 			return refuse(mustJSON(no.Status, no.Body))
+		}
+		before, after := st.res.HostTexts(list.Paths)
+		if g := routes.GuardWay(c.Request().Context(), c.T(), before, after, nil, true); g != nil && g.Refused != nil {
+			return refuse(WayRefused(c, g.Refused))
+		} else if g != nil {
+			st.res.UseTexts(g.Texts)
+		}
+	}
+	if st.remove != "" {
+		before, _ := (&routes.EditResult{}).HostTexts(list.Paths)
+		after := slices.DeleteFunc(slices.Clone(before), func(f [2]string) bool { return f[0] == st.remove })
+		if g := routes.GuardWay(c.Request().Context(), c.T(), before, after, nil, false); g != nil && g.Refused != nil {
+			return refuse(WayRefused(c, g.Refused))
 		}
 	}
 	kept = true

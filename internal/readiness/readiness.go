@@ -34,6 +34,7 @@ type Router struct {
 	TLS, Passthrough, Unlogged           bool
 	Options, Problem                     string
 	Conflicted                           bool
+	Priority                             int64
 }
 
 type Profile struct {
