@@ -1119,13 +1119,75 @@ function _tmHandleAuthLoss() {
     window.location.href = tmUrl('/login') + '?next=' + encodeURIComponent(here);
 }
 
+const _tmWay = { lost: false, timer: null, ask: null, talk: typeof BroadcastChannel === 'function' ? new BroadcastChannel('tm-way') : null, waiting: [] };
+
+function _tmWayIdle() {
+    const kept = Number(localStorage.getItem('tmWayIdle'));
+    return kept >= 10 && kept <= 3600 ? kept : 180;
+}
+
+function _tmWayMinutes() {
+    const n = Math.max(1, Math.ceil(_tmWayIdle() / 60));
+    return tn('about {n} minute', 'about {n} minutes', n, { n: tmNumber(n) });
+}
+
+function _tmWayPaint(on) {
+    let box = document.getElementById('tmWayLost');
+    if (!on) { box?.remove(); return; }
+    if (box) return;
+    box = document.createElement('div');
+    box.id = 'tmWayLost';
+    box.setAttribute('role', 'alertdialog');
+    box.setAttribute('aria-labelledby', 'tmWayTitle');
+    box.setAttribute('aria-describedby', 'tmWayText');
+    box.innerHTML = `<div class="way-card" tabindex="-1"><h2 id="tmWayTitle"><i class="ph-bold ph-plugs" aria-hidden="true"></i> ${th('This page has lost contact for a moment')}</h2>`
+        + `<p id="tmWayText">${th('Your browser still holds a connection from before the change, and Traefik refuses it. Close this browser completely and open it again, or leave this page alone for {time}. It comes back by itself.', { time: _tmWayMinutes() })}</p>`
+        + `<p>${th('Reloading or opening other pages of Traefik Manager in the meantime makes it take longer.')}</p></div>`;
+    document.body.appendChild(box);
+    box.firstElementChild.focus();
+}
+
+function _tmWayQuiet(tell) {
+    if (_tmWay.lost) return;
+    _tmWay.lost = true;
+    if (tell) _tmWay.talk?.postMessage('lost');
+    _tmWayPaint(true);
+    clearTimeout(_tmWay.timer);
+    _tmWay.timer = setTimeout(_tmWayTry, (_tmWayIdle() + 8) * 1000);
+}
+
+function _tmWayBack(tell) {
+    if (!_tmWay.lost) return;
+    _tmWay.lost = false;
+    clearTimeout(_tmWay.timer);
+    if (tell) _tmWay.talk?.postMessage('back');
+    _tmWayPaint(false);
+    _tmWay.waiting.splice(0).forEach(done => done());
+}
+
+async function _tmWayTry() {
+    let status = 0;
+    try { status = (await _tmWay.ask(tmUrl('/api/post-quantum-only?way=1'), { cache: 'no-store' })).status; } catch (e) {}
+    if (status && status !== 421) { _tmWayBack(true); return; }
+    _tmWay.timer = setTimeout(_tmWayTry, (_tmWayIdle() + 8) * 1000);
+}
+
+function _tmWayAgain() {
+    return _tmWay.lost ? new Promise(done => _tmWay.waiting.push(done)) : Promise.resolve();
+}
+
+if (_tmWay.talk) _tmWay.talk.onmessage = e => { if (e.data === 'lost') _tmWayQuiet(false); else if (e.data === 'back') _tmWayBack(false); };
+
 (function () {
     const orig = window.fetch;
+    _tmWay.ask = (input, init) => orig.call(window, input, init);
     window.fetch = function (input, init) {
+        if (_tmWay.lost) return Promise.reject(new TypeError('waiting for a new connection'));
         if (typeof input === 'string') input = tmUrl(input);
         const send = () => _tmCounted(() => orig.call(window, input, init)).then(res => (res.status === 503 && typeof input === 'string'
             ? _afterUnavailable(res, send, String((init && init.method) || 'GET').toUpperCase()) : res));
         return send().then(res => {
+            if (res.status === 421) _tmWayQuiet(true);
             if (_tmLockedShown && res.ok && typeof input === 'string' && _tmAppPath(input).startsWith('/api/routes')) {
                 _tmLockedShown = false;
                 refreshStorageBanner();
@@ -1537,11 +1599,24 @@ function _tlsOptionNames() {
         entry.inflight = fetch('/api/tls-options' + (server ? '?server=' + encodeURIComponent(server) : ''))
             .then(r => r.json()).then(opts => {
                 entry.list = (Array.isArray(opts) ? opts : []).map(o => o.name).filter(Boolean);
+                const own = (Array.isArray(opts) ? opts : []).find(o => o.name === 'default');
+                entry.strict = !!own && pqClass(own.minVersion, own.curvePreferences) === 'strict';
                 return entry.list;
             });
         entry.inflight.catch(() => {}).then(() => { entry.inflight = null; });
     }
     return entry.inflight;
+}
+
+function pqDefaultStrict(ready) {
+    const server = (typeof _activeAgent !== 'undefined' && _activeAgent) ? _activeAgent.id : '';
+    if (_tlsOptionsCache.server === server && _tlsOptionsCache.list) return !!_tlsOptionsCache.strict;
+    if (!_tlsOptionsCache.tried || _tlsOptionsCache.server !== server) {
+        const wait = _tlsOptionNames();
+        _tlsOptionsCache.tried = true;
+        wait.then(ready).catch(() => {});
+    }
+    return false;
 }
 
 async function _populateTlsOptionsSelect() {

@@ -20,6 +20,16 @@ cases:
   - name: look afterwards
     method: GET
     path: /api/post-quantum-only?after=1
+  - name: test the way
+    method: GET
+    path: /api/post-quantum-only?test=1
+  - name: a mark nobody gave out
+    method: GET
+    path: /api/post-quantum-only?mark=0123
+    status: 404
+  - name: the curve of a mark nobody used
+    method: GET
+    path: /api/post-quantum-only?curve=0123
   - name: look unknown server
     method: GET
     path: /api/post-quantum-only?server=nope
@@ -28,15 +38,15 @@ cases:
     method: POST
     path: /api/post-quantum-only
     as: badkey
-    json: { "on": true }
+    json: { do: "on" }
     status: 403
   - name: switch without csrf refused
     method: POST
     path: /api/post-quantum-only
-    json: { "on": true }
+    json: { do: "on" }
     csrf: false
     status: 403
-  - name: switch without on
+  - name: switch without do
     method: POST
     path: /api/post-quantum-only
     json: {}
@@ -44,14 +54,14 @@ cases:
   - name: switch without looking
     method: POST
     path: /api/post-quantum-only
-    json: { "on": true }
+    json: { do: "on" }
     status: 409
   - name: back when it is off
     method: POST
     path: /api/post-quantum-only
-    json: { "on": false }
+    json: { do: "off" }
   - name: switch unknown server
     method: POST
     path: /api/post-quantum-only
-    json: { server: nope, "on": true }
+    json: { server: nope, do: keep }
     status: 404

@@ -13,88 +13,116 @@ const nodes = new Map();
 const node = (kind, id) => { const key = kind + id; if (!nodes.has(key)) nodes.set(key, { innerHTML: '', textContent: '', setAttribute() {}, focus() {}, querySelector: () => null, getAttribute: () => id }); return nodes.get(key); };
 const box = { innerHTML: '', scrollIntoView() {}, querySelectorAll: q => ['', 'a1'].map(id => node(q, id)) };
 const calls = [];
-let answers = [], redraws = 0;
+let answers = [], redraws = 0, lost = false, comeBack = () => {};
 const c = vm.createContext({
-    Map, Set, Number, String, Array, Promise, JSON, URLSearchParams, setTimeout, window: { TM_LOCALE: 'de' }, location: { hostname: 'tm.test' },
+    Map, Set, Number, String, Array, Promise, JSON, URLSearchParams, setTimeout, window: { TM_LOCALE: 'de' }, location: { hostname: 'tm.test', port: '' },
     document: { activeElement: null, getElementById: id => (id === 'pqReady' ? box : null), querySelector: () => ({ content: 'tok' }) }, _agentList: [{ id: 'a1', name: '<b>edge</b>' }],
     t: (s, v) => fill(s, v, String), th: (s, v) => fill(s, v, esc), tc: (_c, s) => s, thc: (_c, s) => s, tn: (a, b, n, v) => fill(n === 1 ? a : b, v, String), thn: (a, b, n, v) => fill(n === 1 ? a : b, v, esc), tmHtml: html => ({ html }),
+    localStorage: { setItem() {} }, _tmWayMinutes: () => 'about 3 minutes', _tmWayAgain: () => (lost ? new Promise(done => { comeBack = done; }) : Promise.resolve()),
     tmNumber: String, tmDate: String, pctText: () => '', _esc: esc, _tlsSrv: () => '', switchTab() {}, refreshTlsOptionsTab: async () => { redraws++; }, _errText: async r => r.text, _netErrText: (_e, s) => s, showToast() {},
     fetch: async (url, init) => { calls.push({ url, ...(init || {}) }); const next = answers.shift(); if (next === undefined) throw new Error('nobody'); if (next.fail) return { ok: false, text: next.fail }; return { ok: true, json: async () => next }; },
 });
-vm.runInContext(src.slice(src.indexOf('const _pqr = {')) + '\n_pqs.wait = 0; globalThis.pq = { _pqr, _pqs, _pqsHtml, _pqsReady, _pqsAct, _pqsSet, _pqsLook, _pqsSave, _pqsAfter, pqReadyReset };', c);
+vm.runInContext(src.slice(src.indexOf('const _pqr = {')) + '\n_pqs.wait = 0; globalThis.pq = { _pqr, _pqs, _pqsHtml, _pqsSet, _pqsLook, _pqsSave, _pqsAfter, pqReadyReset };', c);
 const { pq } = c;
 const names = (...list) => ({ list, all: list.length });
-const plan = (more = {}) => ({ ok: true, state: 'off', offer: true, reasons: [], version: '3.8.3', names: ['X25519MLKEM768'], file: 'tls.yml', files: ['tls.yml', 'b.yml'], made: false, remains: false, seen: 'abc', yaml: 'tls: x', result: 'ready', classic: 0, period: {}, conflicts: [],
-    changes: [{ file: 'tls.yml', lines: [{ kind: ' ', text: 'tls:' }, { kind: 'gap', text: '' }, { kind: '+', text: '  minVersion: VersionTLS13' }, { kind: '-', text: '  a: <img src=x>' }] }], covered: names('app@file'), apart: names(), passthrough: names(), link: null, errors: [],
-    own: { state: 'keep', hosts: ['tm.test'], routes: ['tm@file'], label: '', why: '', locksOut: false }, ...more });
-const html = (p, now = {}) => pq._pqsHtml('', { plan: p, choice: { keep: true, file: '' }, ticks: {}, ...now });
-const off = text => /data-pqs="on" aria-disabled="true"/.test(text);
+const step = (more = {}) => ({ offer: true, reasons: [], changes: [{ file: 'tls.yml', lines: [{ kind: ' ', text: 'tls:' }, { kind: 'gap', text: '' }, { kind: '+', text: '  minVersion: VersionTLS13' }, { kind: '-', text: '  a: <img src=x>' }] }], seen: 'abc', unsure: false, ...more });
+const nothing = { offer: false, reasons: [], changes: [], seen: 'x', unsure: false };
+const own = (state, more = {}) => ({ state, hosts: ['tm.test'], routes: ['tm@file'], points: ['websecure'], label: '', why: '', ...more });
+const plan = (more = {}) => ({ ok: true, state: 'off', undone: false, version: '3.8.3', names: ['X25519MLKEM768'], file: 'tls.yml', folder: '/app/config', files: ['tls.yml', 'b.yml'], made: false, yaml: 'tls: x', result: 'ready', classic: 0, period: {}, conflicts: [],
+    covered: names('app@file'), apart: names(), passthrough: names(), link: null, errors: [], own: own('open'), also: [], here: true, signIn: '', kept: ['tm'], idle: 180, keep: nothing, on: step(), off: nothing, unkeep: nothing, ...more });
+const good = [{ host: 'tm.test', entryPoint: 'websecure', result: 'ok', status: 401 }];
+const html = (p, now = {}) => pq._pqsHtml('', { plan: p, choice: { file: '' }, ticks: {}, way: good, browser: { browser: 'pq' }, ...now });
+const off = (text, what = 'on') => new RegExp(`data-pqs="${what}" aria-disabled="true"`).test(text);
+const live = (text, what) => new RegExp(`data-pqs="${what}" aria-disabled="false"`).test(text);
 
 const run = async () => {
     check(pq._pqsHtml('', {}).includes('data-pqs="look"') && !pq._pqsHtml('', {}).includes('data-pqs="on"'), 'nothing can be switched before looking', '');
     const ready = html(plan());
-    check(!off(ready) && ready.includes('data-pqs="on"') && !ready.includes('data-pqs-set="accept"'), 'ready needs no extra step', ready);
-    check(ready.includes('<code dir="ltr">tls.yml</code>') && ready.includes('<code>minVersion</code>') && ready.includes('<code>curvePreferences</code>'), 'the way back names the file and the two lines', ready);
+    check(live(ready, 'on') && !ready.includes('data-pqs-set='), 'an open and tested way and a ready check need no extra step', ready);
+    check(ready.includes('<code dir="ltr">tls.yml</code>') && ready.includes('<code dir="ltr">/app/config</code>') && ready.includes('<code>minVersion</code>') && ready.includes('<code>curvePreferences</code>'), 'the way back names the folder, the file and the two lines', ready);
     check(ready.includes('pqs-add">+   minVersion') && ready.includes('&lt;img') && !ready.includes('<img') && ready.includes('dir="ltr"'), 'the change is shown as text', ready);
-    check(/data-pqs-set="keep" checked/.test(ready), 'the own route is ticked', ready);
-    for (const result of ['not_ready', 'cannot_tell', 'unused_routes']) {
-        const p = plan({ result });
-        check(off(html(p)) && html(p).includes('data-pqs-set="accept"') && !off(html(p, { ticks: { accept: true } })), `${result} needs the tick`, result);
+    check(ready.includes('Authentik') && !html(plan({ own: own('none') })).includes('Authentik'), 'an app in front of the sign-in is always mentioned', '');
+    for (const [label, now] of [['not tested yet', { way: null }], ['421', { way: [{ host: 'tm.test', result: 'misdirected' }] }], ['one of two unknown', { way: [...good, { host: 'b.test', result: 'unknown' }] }], ['nothing tested', { way: [] }]]) {
+        check(off(html(plan(), now)) && html(plan(), now).includes('data-pqs-set="lockout"') && live(html(plan(), { ...now, ticks: { lockout: true } }), 'on'), `${label}: the switch needs the confirmation`, html(plan(), now));
     }
-    const out = plan({ own: { ...plan().own, state: 'blocked', locksOut: true, why: 'It is <i>docker</i>', label: 'traefik.x=1' } });
-    check(off(html(out)) && html(out).includes('traefik.x=1') && html(out).includes('&lt;i&gt;') && !/data-pqs-set="keep"/.test(html(out)) && !off(html(out, { ticks: { lockout: true } })), 'no tick for the own route where it cannot work, but one more confirmation', html(out));
-    const none = html(plan({ own: { state: 'none', hosts: [], routes: [], label: '', why: '', locksOut: false } }));
-    check(none.includes('no route to tm.test') && !none.includes('data-pqs-set="keep"'), 'no own route is said', none);
-    check(html(plan({ own: { ...plan().own, signIn: 'id.test' } })).includes('sign in through id.test') && !ready.includes('sign in through'), 'a sign-in behind the same Traefik', '');
-    const no = html(plan({ offer: false, reasons: [{ code: 'two_files', text: 'In two <files>' }], changes: [] }));
+    check(live(html(plan(), { way: [{ host: 'tm.test', result: 'front' }] }), 'on'), 'a sign-in page in front lets the device through', '');
+    const first = html(plan({ own: own('keep'), keep: step(), kept: [] }));
+    check(live(first, 'keep') && off(first) && first.includes('Skip step 1') && first.includes('may lose contact for about 3 minutes') && first.includes('Step 1'), 'step 1 comes first and says what happens', first);
+    const direct = html(plan({ own: own('keep'), keep: step(), here: false }));
+    check(!direct.includes('may lose contact'), 'pages that are not affected are not warned', direct);
+    for (const result of ['not_ready', 'cannot_tell', 'unused_routes']) check(off(html(plan({ result }))) && live(html(plan({ result }), { ticks: { accept: true } }), 'on'), `${result} needs the tick`, result);
+    const blocked = html(plan({ own: own('blocked', { why: 'It is <i>docker</i>', label: 'traefik.x=1' }) }));
+    check(off(blocked) && blocked.includes('traefik.x=1') && blocked.includes('&lt;i&gt;') && !blocked.includes('data-pqs="keep"'), 'a way that cannot be kept open', blocked);
+    check(html(plan({ own: own('none') })).includes('no route to tm.test') && live(html(plan({ own: own('none') })), 'on'), 'no way through this Traefik', '');
+    const also = html(plan({ also: [own('keep', { routes: ['two@file'] }), own('blocked', { routes: ['three@docker'], why: 'docker' })], keep: step() }));
+    check(also.includes('two@file') && also.includes('three@docker') && live(also, 'keep'), 'other routes to Traefik Manager are named', also);
+    const no = html(plan({ on: { ...nothing, reasons: [{ code: 'two_files', text: 'In two <files>' }] } }));
     check(!no.includes('data-pqs="on"') && no.includes('In two &lt;files&gt;') && no.includes('data-pqs="copy"') && no.includes('two of them can stop every route'), 'not offered: the reason and the YAML', no);
     check(html(plan({ made: true })).includes('data-pqs-set="file"') && !ready.includes('data-pqs-set="file"'), 'the file can be chosen for a new profile only', '');
-    for (const state of ['changed', 'by_hand']) {
-        const p = plan({ state });
-        check(/data-pqs="off" aria-disabled="true"/.test(html(p)) && /data-pqs="off" aria-disabled="false"/.test(html(p, { ticks: { force: true } })), `${state} asks first`, html(p));
-    }
-    check(/data-pqs="off" aria-disabled="false"/.test(html(plan({ state: 'on' }))) && !html(plan({ state: 'on' })).includes('data-pqs="on"'), 'on offers the way back', '');
-    check(html(plan({ remains: true })).includes('half saved'), 'leftovers are said', '');
+    const on = html(plan({ state: 'on', off: step() }));
+    check(live(on, 'off') && on.includes('Allow all devices again') && !on.includes('data-pqs="on"'), 'on offers the way back', on);
+    for (const state of ['changed', 'by_hand']) check(off(html(plan({ state, off: step() })), 'off') && live(html(plan({ state, off: step() }), { ticks: { force: true } }), 'off'), `${state} asks first`, state);
+    const undone = html(plan({ undone: true, off: { ...nothing, offer: true } }));
+    check(undone.includes('by hand') && live(undone, 'off') && undone.includes('Remove the note'), 'taken back by hand is said', undone);
+    const clean = html(plan({ unkeep: step() })), unsure = html(plan({ unkeep: step({ unsure: true }) }));
+    check(live(clean, 'unkeep') && off(unsure, 'unkeep') && off(html(plan({ state: 'on', off: step(), unkeep: step() })), 'unkeep') === false, 'cleaning up is a step of its own', clean);
+    const old = { browser: { browser: 'classic', reason: '' } };
+    check(html(plan({ own: own('blocked', { why: 'x' }) }), old).includes('no longer reaches Traefik Manager'), 'an old browser is told before', '');
+    const late = html(plan({ state: 'on', off: step(), own: own('blocked', { why: 'x' }) }), old);
+    check(late.includes('After a restart of the browser you are locked out') && live(late, 'off'), 'and after, with the way back next to it', late);
+    check(html(plan({ state: 'on', off: step(), own: own('blocked', { why: 'x' }) }), { browser: { browser: 'unknown', reason: 'proxy' } }).includes('Cloudflare'), 'what cannot be known is said', '');
     check(html(plan({ link: { host: 'edge.test', pq: 'refused' } })).includes('may lose this agent') && html(plan({ link: { host: 'edge.test', pq: 'accepted' } })).includes('1.17'), 'the address of the agent', '');
-    check(pq._pqsHtml('a1', { plan: plan(), choice: { keep: true }, ticks: {} }).includes('&lt;b&gt;edge&lt;/b&gt;'), 'names of servers are text', '');
+    check(html(plan({ signIn: 'id.test' })).includes('sign in through id.test') && !ready.includes('sign in through id'), 'a sign-in behind the same Traefik', '');
+    check(pq._pqsHtml('a1', { plan: plan(), choice: {}, ticks: {} }).includes('&lt;b&gt;edge&lt;/b&gt;'), 'names of servers are text', '');
+    const gone = html(plan(), { after: { state: 'lost', what: 'on', file: 'tls.yml', folder: '/app/config', errors: [] } });
+    check(!gone.includes('data-pqs=') && gone.includes('minVersion') && gone.includes('/app/config'), 'a lost page shows only the way back', gone);
 
-    const seen = (more = {}) => ({ ok: true, after: { known: true, errors: [], taken: 'unknown', classic: 'unknown', pq: 'unknown', ...more } });
-    const after = async (on, list, p = plan()) => { answers = list; return (await pq._pqsAfter('', on, p, pq._pqr.seq)).state; };
+    const seen = (more = {}) => ({ ok: true, after: { known: true, errors: [], classic: 'unknown', pq: 'unknown', ...more } });
+    const after = async (what, list, p = plan()) => { answers = list; return (await pq._pqsAfter('', what, p, pq._pqr.seq)).state; };
     const six = x => Array(6).fill(x);
-    for (const [label, on, list, want] of [
-        ['own route took its profile', true, [seen({ taken: 'yes' })], 'taken'], ['classic refused', true, [seen({ classic: 'refused', pq: 'accepted' })], 'taken'], ['late', true, [seen({ taken: 'no' }), seen({ taken: 'yes' })], 'taken'],
-        ['still classic', true, six(seen({ classic: 'accepted', pq: 'accepted' })), 'not_taken'], ['own route without its profile', true, six(seen({ taken: 'no', classic: 'refused' })), 'not_taken'],
-        ['nobody is served', true, six(seen({ classic: 'refused', pq: 'refused' })), 'broken'], ['a route with an error', true, six(seen({ taken: 'yes', errors: [{ router: 'x', error: 'bad' }] })), 'broken'],
-        ['nothing to test', true, six(seen()), 'unknown'], ['Traefik is silent', true, six(seen({ known: false, taken: 'yes' })), 'unknown'], ['the page is out', true, [], 'lost'], ['back', false, [seen({ classic: 'accepted' })], 'taken'], ['back, still refused', false, six(seen({ classic: 'refused' })), 'not_taken'],
-    ]) check(await after(on, list) === want, label, want);
-    check(await after(true, six(seen({ taken: 'yes', errors: [{ router: 'x', error: 'old' }] })), plan({ errors: [{ router: 'x', error: 'old' }] })) === 'taken', 'an error from before is not blamed on the change', '');
-    check(pq._pqsHtml('', { plan: plan(), choice: { keep: true }, after: { state: 'lost', on: true, file: 'tls.yml', errors: [] } }).split('The way back without this page').length === 3, 'a lost page says the way back at the top', '');
+    for (const [label, what, list, want] of [['classic refused', 'on', [seen({ classic: 'refused', pq: 'accepted' })], 'taken'], ['late', 'on', [seen({ classic: 'accepted' }), seen({ classic: 'refused' })], 'taken'], ['still classic', 'on', six(seen({ classic: 'accepted', pq: 'accepted' })), 'not_taken'],
+        ['nobody is served', 'on', six(seen({ classic: 'refused', pq: 'refused' })), 'broken'], ['a route with an error', 'on', six(seen({ classic: 'refused', errors: [{ router: 'x', error: 'bad' }] })), 'broken'], ['nothing to test', 'on', six(seen()), 'unknown'],
+        ['Traefik is silent', 'on', six(seen({ known: false })), 'unknown'], ['the page is out', 'on', [], 'lost'], ['back', 'off', [seen({ classic: 'accepted' })], 'taken'], ['back, still refused', 'off', six(seen({ classic: 'refused' })), 'not_taken']]) check(await after(what, list) === want, label, want);
+    check(await after('on', six(seen({ classic: 'refused', errors: [{ router: 'x', error: 'old' }] })), plan({ errors: [{ router: 'x', error: 'old' }] })) === 'taken', 'an error from before is not blamed on the change', '');
 
     pq._pqr.servers.set('', { data: {} });
     pq._pqs.set('', {});
     calls.length = 0;
-    answers = [plan({ result: 'not_ready' })];
+    const mark = 'a'.repeat(32);
+    answers = [plan({ result: 'not_ready' }), { way: good }, { ok: true, mark }, { ok: true }, { ok: true, browser: 'classic', reason: '' }];
     await pq._pqsLook('', {});
-    check(calls[0].url.includes('hostname=tm.test') && calls[0].url.includes('keep=1') && !calls[0].url.includes('server='), 'looking', calls);
-    await pq._pqsSave('', true);
-    check(calls.length === 1, 'without the tick nothing is sent', calls.length);
+    check(calls[0].url.includes('hostname=tm.test') && calls[0].url.includes('port=') && calls[1].url.includes('test=1') && calls[2].url.includes('mark=new') && calls[3].url.endsWith('mark=' + mark) && calls[4].url.includes('curve=' + mark) && pq._pqs.get('').browser.browser === 'classic', 'looking tests the way and this browser', calls);
+    await pq._pqsSave('', 'on');
+    check(calls.length === 5, 'without the tick nothing is sent', calls.length);
     pq._pqsSet('', 'accept', true);
-    answers = [{ ok: true }, seen({ taken: 'yes' }), plan({ state: 'on' })];
-    await pq._pqsSave('', true);
-    const sent = JSON.parse(calls[1].body);
-    check(sent.on === true && sent.seen === 'abc' && sent.accept === 'not_ready' && sent.keep === true && sent.server === '' && calls[1].headers['X-CSRF-Token'] === 'tok' && redraws === 1, 'one server, with what was seen', sent);
+    answers = [{ ok: true }, seen({ classic: 'refused' }), plan({ state: 'on', off: step(), here: false }), { way: good }];
+    await pq._pqsSave('', 'on');
+    const sent = JSON.parse(calls[5].body);
+    check(sent.do === 'on' && sent.seen === 'abc' && sent.accept === 'not_ready' && sent.server === '' && calls[5].headers['X-CSRF-Token'] === 'tok' && redraws === 1, 'one server, with what was seen', sent);
     check(pq._pqs.get('').plan.state === 'on' && pq._pqs.get('').after.state === 'taken', 'and says how it went', pq._pqs.get(''));
+    answers = [{ ok: true }];
+    pq._pqs.set('', { plan: plan({ own: own('keep'), keep: step() }), choice: {}, ticks: {} });
+    calls.length = 0;
+    lost = true;
+    const saving = pq._pqsSave('', 'keep');
+    await new Promise(r => setTimeout(r, 30));
+    check(JSON.parse(calls[0].body).do === 'keep' && calls.length === 2 && pq._pqs.get('').after.state === 'waiting', 'step 1 asks once and waits for the page to come back', calls.length);
+    answers = [plan({ here: false }), { way: good }];
+    lost = false;
+    comeBack();
+    await saving;
+    check(pq._pqs.get('').after.state === 'done' && pq._pqs.get('').way[0].result === 'ok', 'then it tests the way', pq._pqs.get(''));
     answers = [{ fail: 'No <way>' }];
-    pq._pqs.set('', { plan: plan(), choice: { keep: true }, ticks: {} });
-    await pq._pqsSave('', true);
-    check(node('[data-pqs-body]', '').innerHTML.includes('No &lt;way&gt;'), 'a refusal is shown', node('[data-pqs-body]', '').innerHTML);
+    pq._pqs.set('', { plan: plan(), choice: {}, ticks: {}, way: good });
+    await pq._pqsSave('', 'on');
+    check(node('[data-pqs-body]', '').innerHTML.includes('No &lt;way&gt;') && node('[data-pqs-body]', '').innerHTML.includes('Look again'), 'a refusal is shown with a way on', node('[data-pqs-body]', '').innerHTML);
     let give;
     c.fetch = () => new Promise(r => { give = r; });
     pq._pqs.set('a1', {});
-    const late = pq._pqsLook('a1', {});
+    const slow = pq._pqsLook('a1', {});
     pq.pqReadyReset();
     give({ ok: true, json: async () => plan() });
-    await late;
+    await slow;
     check(pq._pqs.size === 0, 'a server switch clears it, a late answer is dropped', pq._pqs.size);
     if (fails) process.exit(1);
     console.log('post-quantum only switch: all checks passed');

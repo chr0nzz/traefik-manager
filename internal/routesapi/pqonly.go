@@ -173,7 +173,8 @@ func (a *API) pqShow(c *gate.Call) (*editState, bool) {
 		return said(orReply(no), ok)
 	}
 	if word("test") == "1" {
-		return said(jsonReply(200, map[string]any{"ok": true, "way": a.testWay(c, ask, p)}))
+		raw, err := json.Marshal(map[string]any{"ok": true, "way": a.testWay(c, ask, p)})
+		return said(gate.Reply{Status: 200, Ctype: "application/json", Body: raw}, err == nil)
 	}
 	return a.pqPlans(c, ask, p)
 }
@@ -393,7 +394,7 @@ func (a *API) pqShown(c *gate.Call, ask pqAsk, p *pqSetting, st *editState, step
 		"file": on.File, "folder": a.folderOf(on, p), "files": list(on.Files), "made": on.Made, "now": on.Now, "yaml": routes.PQOnlyText(p.support.Strict()),
 		"result": p.result.Result, "classic": p.result.Period.Classic, "period": p.result.Period, "conflicts": p.result.Conflict,
 		"covered": covered, "apart": apart, "passthrough": passed, "own": ownShown(p.own, t), "also": alsoShown(p.also, t), "here": p.here, "signIn": p.signIn,
-		"kept": list(steps[routes.PQKeep].plan.Kept), "idle": a.idleSeconds(c, p.data.ag), "link": a.pqLink(c, p), "errors": pqErrors(p.data.in.Routers),
+		"kept": list(steps[routes.PQKeep].plan.Kept), "idle": a.idleSeconds(c, p.data.ag, p.own.Points), "link": a.pqLink(c, p), "errors": pqErrors(p.data.in.Routers),
 		"keep": shown(routes.PQKeep), "on": shown(routes.PQStrict), "off": shown(routes.PQPreferred), "unkeep": shown(routes.PQUnkeep)}
 	raw, err := json.Marshal(body)
 	st.reply = gate.Reply{Status: 200, Ctype: "application/json", Body: raw}

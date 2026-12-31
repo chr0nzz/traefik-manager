@@ -1635,6 +1635,17 @@ html.tm-nav-collapsed .drawer-srv-head:hover .drawer-srv-mark { color: var(--tex
 .pqs-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .pqs [aria-disabled=true] { opacity: .5; cursor: not-allowed; }
 .pqs-select { width: auto; max-width: 100%; margin-inline-start: 6px; }
+.sig-pq-strict { margin: 4px 0 0; font-size: 12px; color: var(--yellow, #d4a017); }
+.pqs-step { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
+.pqs-step h5 { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: var(--text); }
+.pqs-good { color: var(--green); vertical-align: -1px; }
+.pqs-bad li { color: var(--red); }
+#tmWayLost { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 16px; background: color-mix(in srgb, var(--bg) 82%, transparent); }
+.way-card { max-width: 480px; padding: 20px 22px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--text); font-size: 13.5px; line-height: 1.6; }
+.way-card:focus { outline: none; }
+.way-card h2 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+.way-card p { margin: 8px 0 0; }
+.pqs-done, .pqs-taken { border-color: var(--green); }
 .pqs-after { margin: 10px 0; padding: 8px 12px; border-inline-start: 3px solid var(--green); }
 .pqs-not_taken, .pqs-broken, .pqs-lost { border-color: var(--red); }
 .pqs-unknown { border-color: var(--yellow, #d4a017); }

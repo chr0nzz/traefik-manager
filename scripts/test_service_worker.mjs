@@ -59,6 +59,9 @@ for (const base of ['', '/tm', '/a/static']) {
     ok(await offline.ask(at('/static/app.js')) === 'old ' + at('/static/app.js'), 'the stored file is used without a network');
     ok(await offline.ask(at('/static/none.js')) === 'failed', 'a file that is not stored fails');
 
+    const moved = worker(base, async () => ({ status: 421 }), { [NAME]: [at('/static/app.js')] });
+    ok(await moved.ask(at('/static/app.js')) === 'old ' + at('/static/app.js') && (await moved.ask(at('/static/none.js'))).status === 421 && moved.stored().length === 1, 'the stored file is used while Traefik refuses the old connection');
+
     for (const odd of [{ status: 404 }, { status: 503 }, { status: 206 }, { status: 200, redirected: true }]) {
         const bad = worker(base, async () => ({ redirected: false, clone() { return this; }, ...odd }));
         await bad.ask(at('/static/app.js'));

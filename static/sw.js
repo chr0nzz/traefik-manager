@@ -18,6 +18,7 @@ async function keepOnlyStaticFiles() {
 async function networkFirst(request) {
     try {
         const response = await fetch(request);
+        if (response.status === 421) return (await caches.match(request)) || response;
         if (response.status === 200 && !response.redirected) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});

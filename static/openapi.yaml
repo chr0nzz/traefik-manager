@@ -2682,9 +2682,12 @@ paths:
       parameters:
         - { name: server, in: query, schema: { type: string }, description: Agent id. Omit it for the Host. }
         - { name: hostname, in: query, schema: { type: string }, description: Name under which you open Traefik Manager. The host of the request is always used. }
+        - { name: port, in: query, schema: { type: string }, description: Port under which you open Traefik Manager. }
         - { name: file, in: query, schema: { type: string }, description: File for a new profile. Ignored when the profile default exists. }
-        - { name: keep, in: query, schema: { type: string, enum: ["0", "1"] }, description: "`0` does not keep the way to Traefik Manager open" }
-        - { name: after, in: query, schema: { type: string, enum: ["1"] }, description: "`1` only asks Traefik whether it took the last change" }
+        - { name: test, in: query, schema: { type: string, enum: ["1"] }, description: "`1` tests the way to Traefik Manager over new connections" }
+        - { name: after, in: query, schema: { type: string, enum: ["1"] }, description: "`1` only asks Traefik about the last change" }
+        - { name: mark, in: query, schema: { type: string }, description: "`new` gives a mark, a mark is used up by asking with it" }
+        - { name: curve, in: query, schema: { type: string }, description: What the access log says about the request with this mark }
         - { name: lang, in: query, schema: { type: string }, description: Language of the texts, for example `de` }
       responses:
         "200":
@@ -2696,25 +2699,98 @@ paths:
                 properties:
                   ok: { type: boolean }
                   state: { type: string, enum: ["off", "on", changed, by_hand] }
-                  offer: { type: boolean }
-                  reasons:
-                    type: array
-                    items: { type: object, properties: { code: { type: string }, text: { type: string } } }
+                  undone: { type: boolean, description: A note says it is on, the file says otherwise. }
                   version: { type: string }
                   names: { type: array, items: { type: string } }
                   file: { type: string }
                   files: { type: array, items: { type: string } }
                   made: { type: boolean, description: The profile default would be new. }
-                  remains: { type: boolean, description: A change was only half saved or half taken back. }
                   now: { type: object, nullable: true, properties: { minVersion: { type: string }, curvePreferences: { type: array, items: { type: string } } } }
-                  changes:
+                  keep:
+                    type: object
+                    description: "Step 1: keep Traefik Manager reachable"
+                    properties:
+                      offer: { type: boolean }
+                      reasons: { type: array, items: { type: object, properties: { code: { type: string }, text: { type: string } } } }
+                      changes:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            file: { type: string }
+                            lines: { type: array, items: { type: object, properties: { kind: { type: string, enum: ["+", "-", " ", gap] }, text: { type: string } } } }
+                      seen: { type: string, description: Send it back to confirm exactly this change. }
+                      file: { type: string }
+                      left: { type: array, items: { type: string } }
+                      unsure: { type: boolean }
+                  "on":
+                    type: object
+                    description: "Step 2: the switch"
+                    properties:
+                      offer: { type: boolean }
+                      reasons: { type: array, items: { type: object, properties: { code: { type: string }, text: { type: string } } } }
+                      changes:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            file: { type: string }
+                            lines: { type: array, items: { type: object, properties: { kind: { type: string, enum: ["+", "-", " ", gap] }, text: { type: string } } } }
+                      seen: { type: string, description: Send it back to confirm exactly this change. }
+                      file: { type: string }
+                      left: { type: array, items: { type: string } }
+                      unsure: { type: boolean }
+                  "off":
+                    type: object
+                    description: "Allow all devices again"
+                    properties:
+                      offer: { type: boolean }
+                      reasons: { type: array, items: { type: object, properties: { code: { type: string }, text: { type: string } } } }
+                      changes:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            file: { type: string }
+                            lines: { type: array, items: { type: object, properties: { kind: { type: string, enum: ["+", "-", " ", gap] }, text: { type: string } } } }
+                      seen: { type: string, description: Send it back to confirm exactly this change. }
+                      file: { type: string }
+                      left: { type: array, items: { type: string } }
+                      unsure: { type: boolean }
+                  unkeep:
+                    type: object
+                    description: "Clean-up of step 1"
+                    properties:
+                      offer: { type: boolean }
+                      reasons: { type: array, items: { type: object, properties: { code: { type: string }, text: { type: string } } } }
+                      changes:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            file: { type: string }
+                            lines: { type: array, items: { type: object, properties: { kind: { type: string, enum: ["+", "-", " ", gap] }, text: { type: string } } } }
+                      seen: { type: string, description: Send it back to confirm exactly this change. }
+                      file: { type: string }
+                      left: { type: array, items: { type: string } }
+                      unsure: { type: boolean }
+                  folder: { type: string }
+                  here: { type: boolean, description: The address in use is served by this Traefik. }
+                  signIn: { type: string, description: Host of the sign-in provider when its route would change too. }
+                  kept: { type: array, items: { type: string } }
+                  idle: { type: integer, description: Seconds until Traefik ends a silent connection. }
+                  mark: { type: string }
+                  browser: { type: string, enum: [pq, classic, unknown] }
+                  reason: { type: string }
+                  way:
                     type: array
                     items:
                       type: object
                       properties:
-                        file: { type: string }
-                        lines: { type: array, items: { type: object, properties: { kind: { type: string, enum: ["+", "-", " ", gap] }, text: { type: string } } } }
-                  seen: { type: string, description: Send it back to confirm exactly this change. }
+                        host: { type: string }
+                        entryPoint: { type: string }
+                        result: { type: string, enum: [ok, front, misdirected, refused, unknown] }
+                        status: { type: integer }
                   yaml: { type: string, description: The lines to copy by hand. }
                   result: { type: string, description: The result of `GET /api/readiness`. }
                   classic: { type: integer }
@@ -2727,13 +2803,24 @@ paths:
                     type: object
                     description: The way to Traefik Manager through this Traefik.
                     properties:
-                      state: { type: string, enum: [none, keep, open, blocked] }
+                      state: { type: string, enum: [none, open, keep, blocked] }
                       hosts: { type: array, items: { type: string } }
                       routes: { type: array, items: { type: string } }
+                      points: { type: array, items: { type: string } }
                       label: { type: string }
                       why: { type: string }
-                      locksOut: { type: boolean }
-                      signIn: { type: string, description: Host of the sign-in provider when its route would change too. }
+                  also:
+                    type: array
+                    description: Other routes that lead to Traefik Manager.
+                    items:
+                      type: object
+                      properties:
+                        state: { type: string, enum: [none, open, keep, blocked] }
+                        hosts: { type: array, items: { type: string } }
+                        routes: { type: array, items: { type: string } }
+                        points: { type: array, items: { type: string } }
+                        label: { type: string }
+                        why: { type: string }
                   link: { type: object, nullable: true, description: The agent is reached through the Traefik that would change. }
                   errors: { type: array, items: { type: object, properties: { router: { type: string }, error: { type: string } } } }
                   after:
@@ -2742,7 +2829,6 @@ paths:
                     properties:
                       known: { type: boolean, description: Traefik answered. }
                       errors: { type: array, items: { type: object, properties: { router: { type: string }, error: { type: string } } } }
-                      taken: { type: string, enum: ["yes", "no", unknown], description: Whether the route kept open uses its profile. }
                       classic: { type: string, enum: [accepted, refused, unknown], description: A handshake without post-quantum encryption. Host only. }
                       pq: { type: string, enum: [accepted, refused, unknown] }
         "401": { $ref: "#/components/responses/Unauthorized" }
@@ -2751,24 +2837,24 @@ paths:
         "503": { $ref: "#/components/responses/Unavailable" }
     post:
       tags: [TLS Options]
-      summary: Switch one server to post-quantum only, or back
-      description: "Writes `minVersion` and `curvePreferences` of the TLS profile `default`, nothing else in it. `409` with a `code` when it is not possible or not confirmed: nothing was changed then. The way back removes them, or the profile when Traefik Manager made it."
+      summary: Do one step on one server
+      description: "`keep` gives the way to Traefik Manager a TLS profile of its own, `on` switches the profile `default` to post-quantum only, `off` takes exactly that back, `unkeep` removes the profile of `keep`. `409` with a `code` when it is not possible or not confirmed: nothing was changed then."
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: ["on"]
+              required: [do]
               properties:
                 server: { type: string, description: Agent id. Empty for the Host. }
-                "on": { type: boolean }
+                do: { type: string, enum: [keep, "on", "off", unkeep] }
+                port: { type: string }
                 hostname: { type: string }
                 file: { type: string }
-                keep: { type: boolean, default: true, description: Keep the way to Traefik Manager open. }
-                seen: { type: string, description: From `GET /api/post-quantum-only`. Needed to switch on. }
+                seen: { type: string, description: From `GET /api/post-quantum-only`. From the same step. Not needed for off. }
                 accept: { type: string, description: "The result of the check, needed unless it is `ready`" }
-                lockout: { type: boolean, description: "Needed when `own.locksOut` is true" }
+                lockout: { type: boolean, description: The way to Traefik Manager is not open and tested, and that is accepted. }
                 force: { type: boolean, description: Go back although the profile was changed by somebody else. }
       responses:
         "200":
@@ -2779,7 +2865,7 @@ paths:
                 type: object
                 properties:
                   ok: { type: boolean }
-                  state: { type: string, enum: ["off", "on"] }
+                  did: { type: string }
                   file: { type: string }
                   kept: { type: array, items: { type: string } }
                   left: { type: array, items: { type: string }, description: Profiles that stay because others use them. }

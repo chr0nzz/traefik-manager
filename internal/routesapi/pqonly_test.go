@@ -16,6 +16,9 @@ type pqTraefik struct {
 	version   string
 	providers []string
 	routers   map[string][]any
+	services  []any
+	address   string
+	points    string
 	srv       *httptest.Server
 }
 
@@ -53,6 +56,16 @@ func (tr *pqTraefik) serve(w http.ResponseWriter, r *http.Request) {
 		out = tr.routers["tcp"]
 	case "/api/routers":
 		out = map[string]any{"http": tr.routers["http"], "tcp": tr.routers["tcp"], "udp": []any{}}
+	}
+	if path == "/api/http/services" {
+		out = tr.services
+	}
+	if path == "/api/entrypoints" && tr.points != "" {
+		w.Write([]byte(tr.points))
+		return
+	}
+	if path == "/api/entrypoints" && tr.address != "" {
+		out = []any{map[string]any{"name": "websecure", "address": tr.address}}
 	}
 	json.NewEncoder(w).Encode(out)
 }

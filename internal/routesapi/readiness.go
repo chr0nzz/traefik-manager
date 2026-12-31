@@ -62,7 +62,7 @@ func (a *API) readinessData(c *gate.Call, server string) (d *readinessData, no *
 		return nil, nil, false
 	}
 	d.files = files
-	in := readiness.Input{Now: time.Now(), Version: a.traefikVersion(c, d.ag), ConfigKnown: true}
+	in := readiness.Input{Open: routes.OpenProfile, Now: time.Now(), Version: a.traefikVersion(c, d.ag), ConfigKnown: true}
 	if a.Now != nil {
 		in.Now = a.Now()
 	}

@@ -807,6 +807,7 @@ function _sdPqHtml() {
          + (s.tls ? th('{pq} of {tls} TLS requests used a post-quantum key exchange', { pq: tmHtml('<b>' + _sdNum(s.pq) + '</b>'), tls: _sdNum(s.tls) })
              : pqReason(d))
          + '</span><span class="sig-sub-tail" title="' + _esc(pqPeriodTip(d)) + '">' + SD_SEP + _esc(pqPeriod(d)) + '</span></div>'
+         + (pqDefaultStrict(_sdPqPaint) ? '<p class="sig-pq-strict">' + th('Only post-quantum encryption is allowed here. Refused clients are not in the log.') + '</p>' : '')
          + _sdPqStepsHtml()
          + (typeof _tabVisible === 'function' && _tabVisible('tls') ? '<button type="button" class="sig-explore pqr-link" data-sd="ready=1">' + _esc(t('Who would be locked out by post-quantum only?')) + ' <i class="ph-bold ph-arrow-right" aria-hidden="true"></i></button>' : '')
          + '</article>';

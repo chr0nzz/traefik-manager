@@ -33,53 +33,11 @@
     "status": 200,
     "type": "application/json",
     "json": {
+      "also": [],
       "apart": {
         "all": 0,
         "list": []
       },
-      "changes": [
-        {
-          "file": "dynamic.yml",
-          "lines": [
-            {
-              "kind": " ",
-              "text": "tls:"
-            },
-            {
-              "kind": " ",
-              "text": "  options:"
-            },
-            {
-              "kind": "gap",
-              "text": ""
-            },
-            {
-              "kind": "+",
-              "text": "    default:"
-            },
-            {
-              "kind": "+",
-              "text": "      minVersion: VersionTLS13"
-            },
-            {
-              "kind": "+",
-              "text": "      curvePreferences:"
-            },
-            {
-              "kind": "+",
-              "text": "        - X25519MLKEM768"
-            },
-            {
-              "kind": "+",
-              "text": "        - SecP256r1MLKEM768"
-            },
-            {
-              "kind": "+",
-              "text": "        - SecP384r1MLKEM1024"
-            }
-          ]
-        }
-      ],
       "classic": 0,
       "conflicts": [],
       "covered": {
@@ -95,6 +53,19 @@
       "files": [
         "dynamic.yml"
       ],
+      "folder": "{{TMP}}/config",
+      "here": false,
+      "idle": 180,
+      "keep": {
+        "changes": [],
+        "file": "",
+        "left": [],
+        "offer": false,
+        "reasons": [],
+        "seen": "a11282a303bc138726a5a86d",
+        "unsure": false
+      },
+      "kept": [],
       "link": null,
       "made": true,
       "names": [
@@ -106,14 +77,72 @@
         "curvePreferences": [],
         "minVersion": ""
       },
-      "offer": true,
+      "off": {
+        "changes": [],
+        "file": "",
+        "left": [],
+        "offer": false,
+        "reasons": [],
+        "seen": "a11282a303bc138726a5a86d",
+        "unsure": false
+      },
       "ok": true,
+      "on": {
+        "changes": [
+          {
+            "file": "dynamic.yml",
+            "lines": [
+              {
+                "kind": " ",
+                "text": "tls:"
+              },
+              {
+                "kind": " ",
+                "text": "  options:"
+              },
+              {
+                "kind": "gap",
+                "text": ""
+              },
+              {
+                "kind": "+",
+                "text": "    default:"
+              },
+              {
+                "kind": "+",
+                "text": "      minVersion: VersionTLS13"
+              },
+              {
+                "kind": "+",
+                "text": "      curvePreferences:"
+              },
+              {
+                "kind": "+",
+                "text": "        - X25519MLKEM768"
+              },
+              {
+                "kind": "+",
+                "text": "        - SecP256r1MLKEM768"
+              },
+              {
+                "kind": "+",
+                "text": "        - SecP384r1MLKEM1024"
+              }
+            ]
+          }
+        ],
+        "file": "dynamic.yml",
+        "left": [],
+        "offer": true,
+        "reasons": [],
+        "seen": "3b585d5185e98c8954d904e5",
+        "unsure": false
+      },
       "own": {
         "hosts": [],
         "label": "",
-        "locksOut": false,
+        "points": [],
         "routes": [],
-        "signIn": "",
         "state": "none",
         "why": ""
       },
@@ -132,11 +161,19 @@
         "source": "log",
         "to": ""
       },
-      "reasons": [],
-      "remains": false,
       "result": "cannot_tell",
-      "seen": "3b585d5185e98c8954d904e5",
+      "signIn": "",
       "state": "off",
+      "undone": false,
+      "unkeep": {
+        "changes": [],
+        "file": "",
+        "left": [],
+        "offer": false,
+        "reasons": [],
+        "seen": "a11282a303bc138726a5a86d",
+        "unsure": false
+      },
       "version": "3.8.0",
       "yaml": "tls:\n  options:\n    default:\n      minVersion: VersionTLS13\n      curvePreferences:\n        - X25519MLKEM768\n        - SecP256r1MLKEM768\n        - SecP384r1MLKEM1024\n"
     }
@@ -149,53 +186,11 @@
     "status": 200,
     "type": "application/json",
     "json": {
+      "also": [],
       "apart": {
         "all": 0,
         "list": []
       },
-      "changes": [
-        {
-          "file": "dynamic.yml",
-          "lines": [
-            {
-              "kind": " ",
-              "text": "tls:"
-            },
-            {
-              "kind": " ",
-              "text": "  options:"
-            },
-            {
-              "kind": "gap",
-              "text": ""
-            },
-            {
-              "kind": "+",
-              "text": "    default:"
-            },
-            {
-              "kind": "+",
-              "text": "      minVersion: VersionTLS13"
-            },
-            {
-              "kind": "+",
-              "text": "      curvePreferences:"
-            },
-            {
-              "kind": "+",
-              "text": "        - X25519MLKEM768"
-            },
-            {
-              "kind": "+",
-              "text": "        - SecP256r1MLKEM768"
-            },
-            {
-              "kind": "+",
-              "text": "        - SecP384r1MLKEM1024"
-            }
-          ]
-        }
-      ],
       "classic": 0,
       "conflicts": [],
       "covered": {
@@ -211,6 +206,19 @@
       "files": [
         "dynamic.yml"
       ],
+      "folder": "{{TMP}}/config",
+      "here": false,
+      "idle": 180,
+      "keep": {
+        "changes": [],
+        "file": "",
+        "left": [],
+        "offer": false,
+        "reasons": [],
+        "seen": "a11282a303bc138726a5a86d",
+        "unsure": false
+      },
+      "kept": [],
       "link": null,
       "made": true,
       "names": [
@@ -222,14 +230,72 @@
         "curvePreferences": [],
         "minVersion": ""
       },
-      "offer": true,
+      "off": {
+        "changes": [],
+        "file": "",
+        "left": [],
+        "offer": false,
+        "reasons": [],
+        "seen": "a11282a303bc138726a5a86d",
+        "unsure": false
+      },
       "ok": true,
+      "on": {
+        "changes": [
+          {
+            "file": "dynamic.yml",
+            "lines": [
+              {
+                "kind": " ",
+                "text": "tls:"
+              },
+              {
+                "kind": " ",
+                "text": "  options:"
+              },
+              {
+                "kind": "gap",
+                "text": ""
+              },
+              {
+                "kind": "+",
+                "text": "    default:"
+              },
+              {
+                "kind": "+",
+                "text": "      minVersion: VersionTLS13"
+              },
+              {
+                "kind": "+",
+                "text": "      curvePreferences:"
+              },
+              {
+                "kind": "+",
+                "text": "        - X25519MLKEM768"
+              },
+              {
+                "kind": "+",
+                "text": "        - SecP256r1MLKEM768"
+              },
+              {
+                "kind": "+",
+                "text": "        - SecP384r1MLKEM1024"
+              }
+            ]
+          }
+        ],
+        "file": "dynamic.yml",
+        "left": [],
+        "offer": true,
+        "reasons": [],
+        "seen": "3b585d5185e98c8954d904e5",
+        "unsure": false
+      },
       "own": {
         "hosts": [],
         "label": "",
-        "locksOut": false,
+        "points": [],
         "routes": [],
-        "signIn": "",
         "state": "none",
         "why": ""
       },
@@ -248,11 +314,19 @@
         "source": "log",
         "to": ""
       },
-      "reasons": [],
-      "remains": false,
       "result": "cannot_tell",
-      "seen": "3b585d5185e98c8954d904e5",
+      "signIn": "",
       "state": "off",
+      "undone": false,
+      "unkeep": {
+        "changes": [],
+        "file": "",
+        "left": [],
+        "offer": false,
+        "reasons": [],
+        "seen": "a11282a303bc138726a5a86d",
+        "unsure": false
+      },
       "version": "3.8.0",
       "yaml": "tls:\n  options:\n    default:\n      minVersion: VersionTLS13\n      curvePreferences:\n        - X25519MLKEM768\n        - SecP256r1MLKEM768\n        - SecP384r1MLKEM1024\n"
     }
@@ -269,10 +343,46 @@
         "classic": "unknown",
         "errors": [],
         "known": true,
-        "pq": "unknown",
-        "taken": "unknown"
+        "pq": "unknown"
       },
       "ok": true
+    }
+  },
+  {
+    "name": "test the way",
+    "method": "GET",
+    "path": "/api/post-quantum-only?test=1",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true,
+      "way": []
+    }
+  },
+  {
+    "name": "a mark nobody gave out",
+    "method": "GET",
+    "path": "/api/post-quantum-only?mark=0123",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "unknown mark",
+      "ok": false
+    }
+  },
+  {
+    "name": "the curve of a mark nobody used",
+    "method": "GET",
+    "path": "/api/post-quantum-only?curve=0123",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "browser": "unknown",
+      "ok": true,
+      "reason": "not_seen"
     }
   },
   {
@@ -312,7 +422,7 @@
     }
   },
   {
-    "name": "switch without on",
+    "name": "switch without do",
     "method": "POST",
     "path": "/api/post-quantum-only",
     "as": "session",
@@ -345,11 +455,11 @@
     "status": 200,
     "type": "application/json",
     "json": {
+      "did": "off",
       "file": "",
       "kept": [],
       "left": [],
-      "ok": true,
-      "state": "off"
+      "ok": true
     }
   },
   {

@@ -232,7 +232,7 @@ func answersAsTM(ctx context.Context, u *url.URL, base string) bool {
 	return result == wayOK
 }
 
-func (a *API) idleSeconds(c *gate.Call, ag *agentcfg.Agent) int {
+func (a *API) idleSeconds(c *gate.Call, ag *agentcfg.Agent, points []string) int {
 	var list []any
 	if ag != nil {
 		if body, status := a.agentRaw(c, ag, "/api/traefik/entrypoints"); status == http.StatusOK {
@@ -244,6 +244,9 @@ func (a *API) idleSeconds(c *gate.Call, ag *agentcfg.Agent) int {
 	most := 0
 	for _, item := range list {
 		m, _ := item.(yamlrt.Map)
+		if name, _ := m.Get("name"); len(points) > 0 && !slices.Contains(points, settings.PyStr(name)) {
+			continue
+		}
 		for _, k := range []string{"transport", "respondingTimeouts"} {
 			v, _ := m.Get(k)
 			m, _ = v.(yamlrt.Map)
