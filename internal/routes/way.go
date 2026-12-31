@@ -33,6 +33,7 @@ type Way struct {
 type WayLive struct {
 	Kept    []string
 	Unread  bool
+	AtRoot  bool
 	Routers []readiness.Router
 	Points  []EntryPoint
 	Support tlsnames.Support

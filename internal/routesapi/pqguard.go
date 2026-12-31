@@ -36,8 +36,18 @@ func (a *API) keptWay(c *gate.Call, ledger yamlrt.Map, agentID string) (live rou
 	}
 	routers, known := a.liveRoutersOf(c, ag, routes.NewBudget())
 	live.Kept, live.Routers, live.Unread = routes.WayRoutes(ledger, agentID), routers, !known
+	live.AtRoot = agentID == "" && c.BasePath() == ""
 	live.Points = pointsOf(a.liveEntryPoints(c, ag))
 	return live, hosts
+}
+
+func (a *API) NoteKept(c *gate.Call, agentID string, names []string) {
+	s, ok := a.readableSettings()
+	if ledger, _ := dictSetting(s, "managed_middlewares"); ok && len(names) > 0 && len(routes.WayHosts(ledger, agentID)) > 0 {
+		if err := a.saveLedger(ledger, routes.NoteRoutes(ledger, agentID, names)); err != nil {
+			c.Error().Printf("The record of the TLS profile could not be updated: %s", err)
+		}
+	}
 }
 
 func (a *API) guardWay(c *gate.Call, st *editState, env *routes.EditEnv, ag *agentcfg.Agent, ledger yamlrt.Map) *gate.Reply {
@@ -57,6 +67,12 @@ func (a *API) guardWay(c *gate.Call, st *editState, env *routes.EditEnv, ag *age
 			return &r
 		}
 		before, after = l.Files, TextsAfter(l.Files, st.writes)
+	}
+	if names := routes.KeptAfter(c.Request().Context(), before, after, live); names != nil {
+		if !st.res.SaveLedger {
+			st.res.LedgerAfter, st.res.SaveLedger = ledger, true
+		}
+		st.res.LedgerAfter = routes.NoteRoutes(st.res.LedgerAfter, id, names)
 	}
 	g := routes.GuardWay(c.Request().Context(), c.T(), before, after, live, hosts, true)
 	if g == nil {
@@ -100,6 +116,7 @@ func (a *API) guardRaw(c *gate.Call, st *rawState, env *routes.RawEnv) *gate.Rep
 		return nil
 	}
 	before, after := st.result.HostTexts(env.Paths)
+	st.keep = routes.KeptAfter(c.Request().Context(), before, after, live)
 	g := routes.GuardWay(c.Request().Context(), c.T(), before, after, live, hosts, true)
 	if g == nil {
 		return nil

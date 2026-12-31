@@ -124,3 +124,40 @@ func TestWritesThroughTheProxyKeepTheWayOpen(t *testing.T) {
 		}
 	}
 }
+
+func TestARenameThroughTheProxyIsNoted(t *testing.T) {
+	const tm = "http:\n  routers:\n    %s: {rule: \"Host(`tm.test`)\", entryPoints: [websecure], service: s, tls: {options: tm-compatible}}\ntls: {options: {tm-compatible: {minVersion: VersionTLS12}}}\n"
+	file := func(name string) string { return strings.Replace(tm, "%s", name, 1) }
+	for name, tc := range map[string]struct {
+		path, content string
+		broken        bool
+		want          string
+	}{
+		"the raw editor":       {"routes/b.yml::tm/raw", file("tmx"), false, "tmx"},
+		"a whole file":         {"configs", file("tmx"), false, "tmx"},
+		"nothing renamed":      {"configs", file("tm") + "# x\n", false, ""},
+		"the agent refuses":    {"configs", file("tmx"), true, ""},
+		"the raw editor fails": {"routes/b.yml::tm/raw", file("tmx"), true, ""},
+	} {
+		g := &wayAgent{files: map[string]string{"b.yml": file("tm")}, lists: 9}
+		agent := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if tc.broken && r.Method == "POST" {
+				w.WriteHeader(500)
+				w.Write([]byte(`{"error": "disk full"}`))
+				return
+			}
+			g.serve(w, r)
+		}))
+		r, noted := newRig(t, agent.URL), ""
+		r.api.Way = func(*gate.Call, string) (routes.WayLive, []string) {
+			return routes.WayLive{Kept: []string{"tm"}}, []string{"tm.test"}
+		}
+		r.api.NoteKept = func(_ *gate.Call, id string, names []string) { noted = strings.Join(names, " ") }
+		body, _ := json.Marshal(map[string]any{"name": "b.yml", "content": tc.content})
+		w := r.do("POST", "/api/agents/proxy/a1/"+tc.path, string(body))
+		agent.Close()
+		if noted != tc.want || (w.Code == 200) == tc.broken {
+			t.Errorf("%s: %d %s, noted %q", name, w.Code, w.Body, noted)
+		}
+	}
+}

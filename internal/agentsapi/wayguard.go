@@ -21,6 +21,7 @@ type keptWay struct {
 	hosts []string
 	files [][2]string
 	lost  bool
+	keep  []string
 }
 
 func (a *API) keptWay(ctx context.Context, c *gate.Call, st *proxied, method string) *keptWay {
@@ -49,7 +50,9 @@ func (a *API) guardWrite(ctx context.Context, c *gate.Call, st *proxied, way *ke
 	if !hasText {
 		return nil, nil
 	}
-	g := routes.GuardWay(ctx, c.T(), way.files, routesapi.TextsAfter(way.files, []routes.AgentWrite{{Name: name, Content: content}}), way.live, way.hosts, true)
+	after := routesapi.TextsAfter(way.files, []routes.AgentWrite{{Name: name, Content: content}})
+	way.keep = routes.KeptAfter(ctx, way.files, after, way.live)
+	g := routes.GuardWay(ctx, c.T(), way.files, after, way.live, way.hosts, true)
 	if g == nil {
 		return nil, nil
 	}
@@ -86,6 +89,7 @@ func (a *API) guardWritten(ctx context.Context, c *gate.Call, st *proxied, way *
 		a.addNotes(resp, []string{unread(c)})
 		return nil
 	}
+	way.keep = routes.KeptAfter(ctx, way.files, l.Files, way.live)
 	if strings.HasPrefix(st.path, "/api/restore") || strings.HasPrefix(st.path, "/api/backup") {
 		a.addNotes(resp, routes.WayAfterRestore(ctx, c.T(), way.files, l.Files, way.live, way.hosts))
 		return nil

@@ -45,7 +45,7 @@ func (a *API) Handlers() map[string]gate.Handler {
 		"api_routes":               decided{decide: a.routesList(false)},
 		"api_routes_all":           decided{decide: a.routesList(true)},
 		"api_route_raw_get":        rawHandler{decide: a.rawGet},
-		"api_route_raw_save":       rawHandler{decide: a.rawSave, notify: a.Notify},
+		"api_route_raw_save":       rawHandler{decide: a.rawSave, notify: a.Notify, kept: a.NoteKept},
 		"api_toggle_route":         editHandler{decide: a.toggle, a: a},
 		"delete_entry":             editHandler{decide: a.deleteRoute, a: a},
 		"save_entry":               saveHandler{a: a},

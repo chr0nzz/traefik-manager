@@ -181,7 +181,7 @@ func goHandlers(c *Config, logger *log.Logger) goParts {
 	}
 	agentsAPI := &agentsapi.API{Settings: store, Agents: agents, Reach: api.Reach, Random: api.Random, Confirm: api, Limits: limits,
 		Paths:    configpaths.Env{Lookup: os.LookupEnv, AppDir: c.AppDir},
-		AutoPush: backups.AutoPushAgent, Way: routesAPI.KeptWay, StaticWarnings: staticedit.Warnings,
+		AutoPush: backups.AutoPushAgent, Way: routesAPI.KeptWay, NoteKept: routesAPI.NoteKept, StaticWarnings: staticedit.Warnings,
 		RemoveClone: func(ctx context.Context, id string) error { return backups.Git.Reset(ctx, gitbackup.AgentRepo(id)) }}
 	routesAPI.LogLines = logs.LastLines
 	routesAPI.PqCount = func(c *gate.Call, server string) []byte {

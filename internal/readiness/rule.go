@@ -10,9 +10,12 @@ type Reach struct {
 	Hosts    []string
 	Patterns []string
 	Any      bool
+	Part     bool
 }
 
 var plainHost = regexp.MustCompile(`^[a-z0-9._-]+$`)
+
+var below = regexp.MustCompile(`^/[A-Za-z0-9._~-][A-Za-z0-9._~/-]*$`)
 
 var oldTemplate = regexp.MustCompile(`\{\s*[A-Za-z]`)
 
@@ -36,7 +39,7 @@ func (p *ruleRead) either() Reach {
 	for p.next() == "||" {
 		p.at++
 		more := p.both()
-		out = Reach{Hosts: joined(out.Hosts, more.Hosts), Patterns: append(out.Patterns, more.Patterns...), Any: out.Any || more.Any}
+		out = Reach{Hosts: joined(out.Hosts, more.Hosts), Patterns: append(out.Patterns, more.Patterns...), Any: out.Any || more.Any, Part: out.Part && more.Part}
 	}
 	return out
 }
@@ -49,7 +52,7 @@ func (p *ruleRead) both() Reach {
 		if !out.Plain() && (more.Plain() || out.Any) {
 			tight = more
 		}
-		out = Reach{Hosts: joined(out.Hosts, more.Hosts), Patterns: tight.Patterns, Any: tight.Any}
+		out = Reach{Hosts: joined(out.Hosts, more.Hosts), Patterns: tight.Patterns, Any: tight.Any, Part: out.Part || more.Part}
 	}
 	return out
 }
@@ -90,6 +93,8 @@ func (p *ruleRead) one() Reach {
 			}
 		}
 		return out
+	case "path", "pathprefix":
+		return Reach{Any: true, Part: len(values) > 0 && !slices.ContainsFunc(values, func(v string) bool { return !below.MatchString(v) })}
 	case "hostregexp", "hostsniregexp":
 		for _, v := range values {
 			if _, err := regexp.Compile(v); err != nil || oldTemplate.MatchString(v) {

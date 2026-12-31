@@ -102,6 +102,7 @@ func findInFile(data *Dict, hostname string) *FoundSelfRoute {
 }
 
 type SelfRoute struct {
+	Was                                                      string
 	Domain, ServiceURL, CertResolver, RouterName, EntryPoint string
 }
 
@@ -131,7 +132,12 @@ func (er *editRun) keepOpen(path string, in SelfRoute, router *Dict, whole bool,
 	if err != nil || old.Unusable() {
 		return
 	}
-	tls := asDict(asDict(sectionOf(old.Display, "http", "routers").M[in.RouterName]).GetOr("tls", nil))
+	routers := sectionOf(old.Display, "http", "routers")
+	before := in.RouterName
+	if !routers.Has(before) {
+		before = in.Was
+	}
+	tls := asDict(asDict(routers.M[before]).GetOr("tls", nil))
 	if ref := (svcRef{in: tls, key: "options"}); ref.names(OpenProfile) {
 		asDict(router.GetOr("tls", nil)).Set("options", OpenProfile)
 	}

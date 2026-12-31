@@ -110,6 +110,7 @@ type selfRouteState struct {
 	remove   string
 	removeOK bool
 	notes    []string
+	keep     []string
 }
 
 type selfRouteHandler struct{ a *API }
@@ -164,6 +165,7 @@ func (h selfRouteHandler) Serve(c *gate.Call) gate.Reply {
 	if err := h.a.Settings.Update(settings.Changes{{Key: "self_route", Value: st.sr}}); err != nil {
 		return flaskjson.ServerError(c)
 	}
+	h.a.NoteKept(c, "", st.keep)
 	body := map[string]any{"ok": true}
 	for _, note := range st.notes {
 		routes.AddWarning(body, note)
@@ -200,7 +202,7 @@ func (a *API) selfRoutePost(c *gate.Call, b flaskjson.Body) (*selfRouteState, bo
 	if ep == "" {
 		ep = a.bestEntrypoint(c)
 	}
-	s, _, ok := a.selfRouteSetting()
+	s, saved, ok := a.selfRouteSetting()
 	if !ok {
 		return nil, false
 	}
@@ -241,6 +243,7 @@ func (a *API) selfRoutePost(c *gate.Call, b flaskjson.Body) (*selfRouteState, bo
 	env := &routes.EditEnv{Raw: raw, Disabled: yamlrt.Map{}, Ledger: yamlrt.Map{}}
 	st := &selfRouteState{held: held}
 	in := routes.SelfRoute{Domain: domain, ServiceURL: svcURL, CertResolver: resolver, RouterName: router, EntryPoint: ep}
+	in.Was, _ = saved["router_name"].(string)
 	switch {
 	case list.DirSet && domain != "":
 		path := filepath.Join(list.Dir, routes.SelfRouteFile)
@@ -299,6 +302,9 @@ func (a *API) selfRoutePost(c *gate.Call, b flaskjson.Body) (*selfRouteState, bo
 			return refuse(mustJSON(no.Status, no.Body))
 		}
 		before, after := st.res.HostTexts(list.Paths)
+		if domain != "" {
+			st.keep = routes.KeptAfter(c.Request().Context(), before, after, live, router)
+		}
 		if g := routes.GuardWay(c.Request().Context(), c.T(), before, after, live, hosts, true); g != nil && g.Refused != nil {
 			return refuse(WayRefused(c, g.Refused))
 		} else if g != nil {

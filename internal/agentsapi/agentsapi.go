@@ -41,6 +41,7 @@ type API struct {
 	RemoveClone func(ctx context.Context, agentID string) error
 	AutoPush    func(agentID, action string)
 	Way         func(c *gate.Call, agentID string) (live routes.WayLive, hosts []string)
+	NoteKept    func(c *gate.Call, agentID string, names []string)
 
 	old  oldCounts
 	logs logGate

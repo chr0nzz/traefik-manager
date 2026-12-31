@@ -102,11 +102,13 @@ type rawState struct {
 	pushes bool
 	warned string
 	notes  []string
+	keep   []string
 }
 
 type rawHandler struct {
 	decide func(c *gate.Call) (*rawState, bool)
 	notify *notify.Store
+	kept   func(c *gate.Call, agentID string, names []string)
 }
 
 func (h rawHandler) Prepare(c *gate.Call) bool         { return true }
@@ -128,7 +130,9 @@ func (h rawHandler) Serve(c *gate.Call) gate.Reply {
 		return st.reply
 	}
 	r := st.result.Commit()
-	st.pushes = r.Status == 200
+	if st.pushes = r.Status == 200; st.pushes && len(st.keep) > 0 {
+		h.kept(c, "", st.keep)
+	}
 	st.held.replay(c)
 	if r.Saved != "" && h.notify != nil {
 		h.notify.Add("success", notify.Translated(&i18n.Spec{ID: "Route '%(name)s' updated",

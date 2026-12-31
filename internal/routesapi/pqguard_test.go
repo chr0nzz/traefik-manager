@@ -1,11 +1,17 @@
 package routesapi
 
 import (
+	"context"
+	"fmt"
+	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/chr0nzz/traefik-manager/internal/i18n"
+	"github.com/chr0nzz/traefik-manager/internal/routes"
 )
 
 const guardFile = `http:
@@ -142,6 +148,121 @@ func TestTheGuardFollowsTheRouteToItsNewAddress(t *testing.T) {
 	}
 	if w := h.do("POST", "/save", guardForm("tm2.test", "").Encode(), formHeaders); w.Code != 200 || strings.Count(h.files()[0], "options: tm-compatible") != 2 || !strings.Contains(w.Body.String(), "got the TLS profile") {
 		t.Errorf("no profile at the new address: %d %s\n%s", w.Code, w.Body, h.files()[0])
+	}
+}
+
+func (h *entityGate) keeps() string {
+	var row string
+	if _, after, found := strings.Cut(h.manager(), "pq::default"); found {
+		_, row, _ = strings.Cut(after, "keep:")
+		row, _, _ = strings.Cut(row, "keepPrint")
+		row, _, _ = strings.Cut(row, "hosts")
+	}
+	return squeezed(strings.NewReplacer("[", " ", "]", " ", ",", " ", "- ", "", "kind: post-quantum-only", "").Replace(row))
+}
+
+func rename(form url.Values, from, to string) url.Values {
+	for k, v := range map[string]string{"isEdit": "true", "originalId": from, "routerName": to, "serviceName": to, "serviceRef": "s"} {
+		form.Set(k, v)
+	}
+	return form
+}
+
+const rawTM = "http:\n  routers:\n    %s:\n      rule: Host(`tm.test`)\n      entryPoints: [websecure]\n      service: s\n      tls: {options: tm-compatible}\n"
+
+func TestTheGuardKnowsARenamedRoute(t *testing.T) {
+	for how, do := range map[string]func(h *entityGate) *httptest.ResponseRecorder{
+		"form": func(h *entityGate) *httptest.ResponseRecorder {
+			return h.do("POST", "/save", rename(guardForm("tm.test", "tm-compatible"), "tm", "tmx").Encode(), formHeaders)
+		},
+		"raw editor": func(h *entityGate) *httptest.ResponseRecorder {
+			return h.call("POST", "/api/routes/tm/raw", map[string]any{"content": fmt.Sprintf(rawTM, "tmx")})
+		},
+		"self route": func(h *entityGate) *httptest.ResponseRecorder {
+			return h.call("POST", "/api/settings/self-route", map[string]any{"domain": "tm.test", "service_url": "http://10.0.0.1", "router_name": "tmx", "entry_point": "websecure"})
+		},
+		"form and moved": func(h *entityGate) *httptest.ResponseRecorder {
+			return h.do("POST", "/save", rename(guardForm("new.test", "tm-compatible"), "tm", "tmx").Encode(), formHeaders)
+		},
+	} {
+		h := newEntityGate(t, guardFile, "http: {}\n", guardNote)
+		if w := do(h); w.Code != 200 || !strings.Contains(h.keeps(), "tmx") || how != "self route" && h.keeps() != "tmx" {
+			t.Fatalf("%s: %d %s, kept %q\n%s", how, w.Code, w.Body, h.keeps(), h.files()[0])
+		}
+		if w := h.do("POST", "/save", rename(guardForm("new.test", "tm-compatible"), "tmx", "tmx").Encode(), formHeaders); w.Code != 200 {
+			t.Fatalf("%s, moved: %d %s", how, w.Code, w.Body)
+		}
+		before := h.files()
+		if w := h.do("POST", "/save", guardForm("new.test", "mtls").Encode(), formHeaders); w.Code != 409 || h.files() != before {
+			t.Errorf("%s: another profile at the new address: %d %s", how, w.Code, w.Body)
+		}
+		if w := h.do("POST", "/save", guardForm("new.test", "").Encode(), formHeaders); w.Code != 200 || !strings.Contains(w.Body.String(), "got the TLS profile") {
+			t.Errorf("%s: a route at the new address: %d %s", how, w.Code, w.Body)
+		}
+	}
+}
+
+func TestARenameThatFailsKeepsTheOldName(t *testing.T) {
+	for how, do := range map[string]func(h *entityGate) *httptest.ResponseRecorder{
+		"form": func(h *entityGate) *httptest.ResponseRecorder {
+			return h.do("POST", "/save", rename(guardForm("tm.test", "tm-compatible"), "tm", "tmx").Encode(), formHeaders)
+		},
+		"raw editor": func(h *entityGate) *httptest.ResponseRecorder {
+			return h.call("POST", "/api/routes/tm/raw", map[string]any{"content": fmt.Sprintf(rawTM, "tmx")})
+		},
+	} {
+		h, tr := newEntityGate(t, guardFile, "http: {}\n", guardNote), newPQTraefik(t)
+		tr.routers = map[string][]any{}
+		tr.srv.Config.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			os.WriteFile(h.cfg, []byte(guardFile+"# somebody was faster\n"), 0o644)
+			tr.serve(w, r)
+		})
+		withTraefik(h, tr)
+		if w := do(h); w.Code == 200 || h.keeps() != "tm" || strings.Contains(h.files()[0], "tmx") {
+			t.Errorf("%s: %d %s, kept %q\n%s", how, w.Code, w.Body, h.keeps(), h.files()[0])
+		}
+		tr.srv.Config.Handler = http.HandlerFunc(tr.serve)
+		if w := h.do("POST", "/save", rename(guardForm("tm.test", "mtls"), "tm", "tmx").Encode(), formHeaders); w.Code == 200 && h.keeps() != "tmx" || w.Code != 200 && h.keeps() != "tm" {
+			t.Errorf("%s: %d %s, kept %q", how, w.Code, w.Body, h.keeps())
+		}
+	}
+}
+
+func TestANeighbourThatLeavesIsNotGuarded(t *testing.T) {
+	for name, tc := range map[string]struct {
+		rule, base string
+		tm         bool
+		code       int
+	}{
+		"a part of the host":           {" && PathPrefix(`/x`)", "", true, 200},
+		"the whole host":               {"", "", true, 409},
+		"a base path, it could be TM":  {" && PathPrefix(`/x`)", "/x", true, 409},
+		"the only route in the record": {" && PathPrefix(`/x`)", "", false, 409},
+	} {
+		side := "    side: {rule: \"Host(`n.test`)" + tc.rule + "\", entryPoints: [websecure], service: s, tls: {options: tm-compatible}}\n  services:\n"
+		note := strings.Replace(guardNote, "keep: [tm]", "keep: [side, tm]", 1)
+		if !tc.tm {
+			note = strings.Replace(guardNote, "keep: [tm]", "keep: [side]", 1)
+		}
+		h := newEntityGate(t, strings.Replace(guardFile, "  services:\n", side, 1), "http: {}\n", note)
+		live, hosts := routes.WayLive{Kept: []string{"side", "tm"}, AtRoot: tc.base == ""}, []string{"tm.test"}
+		if !tc.tm {
+			live.Kept = []string{"side"}
+		}
+		before := [][2]string{{"a.yml", h.files()[0]}}
+		after := [][2]string{before[0], {"b.yml", "http: {routers: {new: {rule: \"Host(`n.test`)\", entryPoints: [websecure], service: s, tls: {options: mtls}}}}\n"}}
+		g := routes.GuardWay(context.Background(), i18n.Null, before, after, live, hosts, true)
+		if g == nil || (g.Refused != nil) != (tc.code == 409) {
+			t.Errorf("%s: %+v", name, g)
+		}
+		if tc.base == "" {
+			if w := h.do("POST", "/save", guardForm("n.test", "mtls").Encode(), formHeaders); w.Code != tc.code {
+				t.Errorf("%s: %d %s", name, w.Code, w.Body)
+			}
+		}
+		if w := h.do("POST", "/save", guardForm("tm.test", "mtls").Encode(), formHeaders); w.Code != 409 {
+			t.Errorf("%s: the route of TM is not guarded: %d %s", name, w.Code, w.Body)
+		}
 	}
 }
 

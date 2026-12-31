@@ -34,8 +34,10 @@ func (w *WayFiles) judgeAll(places []wayPlace) Way {
 
 func GuardWay(ctx context.Context, t *i18n.Translations, before, after [][2]string, live WayLive, hosts []string, fix bool) *WayGuard {
 	was := NewWay(WayTexts(ctx, before), live, nil)
-	for _, r := range was.routes {
-		if r.file != "" && r.proto == "http" && slices.Contains(live.Kept, r.name) {
+	kept := was.named(live.Kept)
+	whole := slices.ContainsFunc(kept, func(r wayRoute) bool { return !r.reach.Part })
+	for _, r := range kept {
+		if !live.AtRoot || !whole || !r.reach.Part {
 			hosts = sortedSet(append(slices.Clone(hosts), r.reach.Hosts...))
 		}
 	}
@@ -62,15 +64,13 @@ func GuardWay(ctx context.Context, t *i18n.Translations, before, after [][2]stri
 			continue
 		}
 		for _, r := range was.leading(at) {
-			moved := now.find(r.proto, r.name)
-			for _, point := range now.points {
-				if moved == nil {
-					break
-				}
-				if _, on := moved.on(point); on {
-					there = true
-					for _, h := range moved.reach.Hosts {
-						places = append(places, wayPlace{h, point})
+			for _, moved := range now.successors(was, r) {
+				for _, point := range now.points {
+					if _, on := moved.on(point); on {
+						there = true
+						for _, h := range moved.reach.Hosts {
+							places = append(places, wayPlace{h, point})
+						}
 					}
 				}
 			}
@@ -89,6 +89,58 @@ func GuardWay(ctx context.Context, t *i18n.Translations, before, after [][2]stri
 		out.Refused = out.closing(was, then)
 	}
 	return out
+}
+
+func (w *WayFiles) named(names []string) (out []wayRoute) {
+	for _, r := range w.routes {
+		if r.file != "" && r.proto == "http" && slices.Contains(names, r.name) {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+func (w *WayFiles) successors(was *WayFiles, r wayRoute) (out []wayRoute) {
+	if same := w.find(r.proto, r.name); same != nil {
+		return []wayRoute{*same}
+	}
+	for _, like := range []func(o wayRoute) bool{
+		func(o wayRoute) bool { return o.rule == r.rule },
+		func(o wayRoute) bool {
+			return slices.ContainsFunc(o.reach.Hosts, func(h string) bool { return slices.Contains(r.reach.Hosts, h) })
+		},
+		func(o wayRoute) bool { return o.options == r.options && o.options != defaultProfile },
+	} {
+		for _, o := range w.routes {
+			if r.file != "" && o.file != "" && o.proto == r.proto && was.find(o.proto, o.name) == nil && like(o) {
+				out = append(out, o)
+			}
+		}
+		if len(out) > 0 {
+			return out
+		}
+	}
+	return nil
+}
+
+func KeptAfter(ctx context.Context, before, after [][2]string, live WayLive, also ...string) []string {
+	was, now, names := NewWay(WayTexts(ctx, before), WayLive{}, nil), NewWay(WayTexts(ctx, after), WayLive{}, nil), slices.Clone(also)
+	for _, name := range live.Kept {
+		var next []wayRoute
+		for _, r := range was.named([]string{name}) {
+			next = append(next, now.successors(was, r)...)
+		}
+		if len(next) == 0 {
+			names = append(names, name)
+		}
+		for _, r := range next {
+			names = append(names, r.name)
+		}
+	}
+	if names = sortedSet(names); slices.Equal(names, sortedSet(slices.Clone(live.Kept))) {
+		return nil
+	}
+	return names
 }
 
 func (g *WayGuard) closing(was *WayFiles, then Way) *i18n.Spec {

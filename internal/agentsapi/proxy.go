@@ -273,6 +273,9 @@ func (r proxyRoute) Serve(c *gate.Call) gate.Reply {
 			return *r
 		}
 	}
+	if way != nil && resp.Status < 400 && a.NoteKept != nil {
+		a.NoteKept(c, st.agent.ID, way.keep)
+	}
 	a.countRestart(c, method, scope, slot, certs, resp)
 	if a.AutoPush != nil && resp.Status < 400 && method != http.MethodGet && method != http.MethodPatch && pushes(st.path) {
 		st.after = func() { a.AutoPush(st.agent.ID, "config change") }

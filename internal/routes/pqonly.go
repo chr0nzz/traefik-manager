@@ -100,6 +100,10 @@ func WayRoutes(ledger yamlrt.Map, agentID string) []string {
 	return profileTexts(asPlainList(pqRow(ledger, agentID), "keep"))
 }
 
+func NoteRoutes(ledger yamlrt.Map, agentID string, names []string) yamlrt.Map {
+	return setItem(copyMap(ledger), pqLedgerKey(agentID), rowWith(pqRow(ledger, agentID), map[string]any{"keep": anyList(names)}))
+}
+
 func rowWith(row yamlrt.Map, more map[string]any) yamlrt.Map {
 	out := copyMap(row)
 	out = setItem(out, "kind", PQOnlyKind)

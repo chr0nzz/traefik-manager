@@ -5,6 +5,18 @@ import (
 	"testing"
 )
 
+func TestARuleForOnePartOfAHost(t *testing.T) {
+	for rule, want := range map[string]bool{
+		"Host(`a.test`) && PathPrefix(`/x`)": true, "Path(`/x/y`) && Host(`a.test`)": true, "Host(`a.test`) && (PathPrefix(`/x`) || Path(`/y`))": true, "Host(`a.test`) && PathPrefix(`/x`, `/y`)": true,
+		"Host(`a.test`)": false, "Host(`a.test`) && PathPrefix(`/`)": false, "Host(`a.test`) && PathPrefix(`/x`, `/`)": false, "Host(`a.test`) && !PathPrefix(`/x`)": false, "Host(`a.test`) && (PathPrefix(`/x`) || Path(`/`))": false,
+		"Host(`a.test`) && PathPrefix(`/{x:.*}`)": false, "Host(`a.test`) && PathPrefix(`//`)": false, "Host(`a.test`) && PathRegexp(`^/x`)": false, "Host(`a.test`) && PathPrefix(`/x`": false,
+	} {
+		if got := ReachOf(rule).Part; got != want {
+			t.Errorf("%s: %v", rule, got)
+		}
+	}
+}
+
 func TestWhatARuleReaches(t *testing.T) {
 	for rule, tc := range map[string]struct {
 		hosts    []string

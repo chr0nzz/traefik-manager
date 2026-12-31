@@ -132,3 +132,29 @@ func TestAnAgentWithoutTraefikIsNotAnAgentWithoutRoutes(t *testing.T) {
 		}
 	}
 }
+
+func TestARenameOnAnAgentIsNoted(t *testing.T) {
+	h, f := pqAgentGate(t)
+	raw, _ := os.ReadFile(h.settings)
+	os.WriteFile(h.settings, append(raw, []byte(guardNote)...), 0o600)
+	f.files["a.yml"], f.files["b.yml"] = guardFile, "http: {}\n"
+	noted := func() string {
+		_, row, _ := strings.Cut(h.manager(), "agent_a1::pq::default")
+		return row
+	}
+	form := rename(guardForm("tm.test", "tm-compatible"), "tm", "tmx")
+	form.Set("agent_id", "a1")
+	form.Set("configFile", "a.yml")
+	f.refuse = "a.yml"
+	if w := h.do("POST", "/save", form.Encode(), formHeaders); w.Code == 200 || strings.Contains(noted(), "tmx") {
+		t.Fatalf("the write failed: %d %s\n%s", w.Code, w.Body, noted())
+	}
+	f.refuse = ""
+	if w := h.do("POST", "/save", form.Encode(), formHeaders); w.Code != 200 || !strings.Contains(noted(), "tmx") {
+		t.Fatalf("%d %s\n%s", w.Code, w.Body, noted())
+	}
+	host, _, _ := strings.Cut(h.manager(), "agent_a1::pq::default")
+	if strings.Contains(host, "tmx") {
+		t.Errorf("the note of the Host was changed: %s", host)
+	}
+}
