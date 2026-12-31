@@ -215,7 +215,16 @@ func (r proxyRoute) Serve(c *gate.Call) gate.Reply {
 			return *r
 		}
 	}
-	before, watched := a.wayFiles(ctx, st, method)
+	way := a.keptWay(ctx, c, st, method)
+	var notes []string
+	whole := way != nil && method == http.MethodPost && st.target.ConfigFiles()
+	if whole {
+		var no *gate.Reply
+		if notes, no = a.guardWrite(ctx, c, st, way); no != nil {
+			a.Limits.GiveBack(slot)
+			return *no
+		}
+	}
 	req := st.agent.Request(method, "", st.raw)
 	req.URL, req.MaxBody = st.target.URL, maxProxyAnswer
 	if method != http.MethodGet {
@@ -257,8 +266,10 @@ func (r proxyRoute) Serve(c *gate.Call) gate.Reply {
 	if named != "" && method == http.MethodGet && otherRoute(resp, named) {
 		return typeUnsupported(c, st)
 	}
-	if watched {
-		if r := a.guardWay(ctx, c, st, before, resp); r != nil {
+	if whole && resp.Status < 400 {
+		a.addNotes(resp, notes)
+	} else if way != nil && !whole {
+		if r := a.guardWritten(ctx, c, st, way, resp); r != nil {
 			return *r
 		}
 	}

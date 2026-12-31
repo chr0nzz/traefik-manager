@@ -7,43 +7,57 @@ import (
 
 func TestWhatARuleReaches(t *testing.T) {
 	for rule, tc := range map[string]struct {
-		hosts        []string
-		fixed, whole bool
-		may, not     []string
+		hosts    []string
+		plain    bool
+		may, not []string
 	}{
-		"Host(`A.test.`)":                                    {[]string{"a.test"}, true, true, []string{"a.test"}, []string{"b.test"}},
-		"Host(`a.test`) || Host(`b.test`)":                   {[]string{"a.test", "b.test"}, true, true, []string{"b.test"}, []string{"c.test"}},
-		"Host(`a.test`) && PathPrefix(`/x`)":                 {[]string{"a.test"}, true, false, []string{"a.test"}, []string{"b.test"}},
-		"(Host(`a.test`) || Host(`b.test`)) && !Path(`/x)`)": {[]string{"a.test", "b.test"}, true, false, nil, []string{"c.test"}},
-		"Host(`a.test`) || PathPrefix(`/x`)":                 {[]string{"a.test"}, false, false, []string{"a.test", "c.test"}, nil},
-		"PathPrefix(`/`)":                                    {nil, false, false, []string{"a.test", ""}, nil},
-		"ClientIP(`10.0.0.0/8`)":                             {nil, false, false, []string{"a.test"}, nil},
-		"Header(`X`, `Host(`)":                               {nil, false, false, []string{"a.test"}, nil},
-		"!Host(`a.test`)":                                    {nil, false, false, []string{"b.test", "a.test"}, nil},
-		"HostRegexp(`^.+\\.test$`)":                          {nil, false, false, []string{"a.test"}, []string{"a.org"}},
-		"HostRegexp ( `^.+\\.test$` )":                       {nil, false, false, []string{"a.test"}, []string{"a.org"}},
-		"HostRegexp(`(`)":                                    {nil, false, false, []string{"a.org"}, nil},
-		"Host(`*.test`)":                                     {nil, false, false, []string{"a.test"}, []string{"a.org"}},
-		"HostSNI(`*`)":                                       {nil, false, false, []string{"a.org"}, nil},
-		"HostSNI(`a.test`)":                                  {[]string{"a.test"}, true, true, nil, []string{"b.test"}},
-		"HostSNIRegexp(`^a`)":                                {nil, false, false, []string{"a.test"}, []string{"b.test"}},
-		"Host(`a.test`) &&":                                  {[]string{"a.test"}, false, false, []string{"b.test"}, nil},
-		"Host(a.test)":                                       {nil, false, false, []string{"a.test"}, nil},
-		"":                                                   {nil, false, false, []string{"a.test"}, nil},
-		"what is this":                                       {nil, false, false, []string{"a.test"}, nil},
+		"Host(`A.test.`)":                                    {[]string{"a.test"}, true, []string{"a.test"}, []string{"b.test"}},
+		"Host(\"a.test\")":                                   {[]string{"a.test"}, true, []string{"a.test"}, []string{"b.test"}},
+		"Host(`a.test`) || Host(`b.test`)":                   {[]string{"a.test", "b.test"}, true, []string{"b.test"}, []string{"c.test"}},
+		"Host(`a.test`, `b.test`)":                           {[]string{"a.test", "b.test"}, true, []string{"b.test"}, []string{"c.test"}},
+		"Host(`a.test`) && PathPrefix(`/x`)":                 {[]string{"a.test"}, true, []string{"a.test"}, []string{"b.test"}},
+		"PathPrefix(`/x`) && Host(`a.test`)":                 {[]string{"a.test"}, true, []string{"a.test"}, []string{"b.test"}},
+		"HostRegexp(`^.*$`) && Host(`a.test`)":               {[]string{"a.test"}, true, []string{"a.test"}, []string{"b.test"}},
+		"(Host(`a.test`) || Host(`b.test`)) && !Path(`/x)`)": {[]string{"a.test", "b.test"}, true, nil, []string{"c.test"}},
+		"Host(`a.test`) && !Host(`b.test`)":                  {[]string{"a.test", "b.test"}, true, []string{"a.test"}, []string{"c.test"}},
+		"Host(`a.test`) || PathPrefix(`/x`)":                 {[]string{"a.test"}, false, []string{"a.test", "c.test"}, nil},
+		"HostRegexp(`^nope$`) || PathPrefix(`/`)":            {nil, false, []string{"a.test"}, nil},
+		"Host(`*.nope.test`) || ClientIP(`0.0.0.0/0`)":       {nil, false, []string{"a.test"}, nil},
+		"HostRegexp(`{sub:[a-z]+}.test`)":                    {nil, false, []string{"a.test"}, nil},
+		"HostRegexp(`{sub}.test`)":                           {nil, false, []string{"a.test"}, nil},
+		"Host(`{sub:[a-z]+}.test`)":                          {nil, false, []string{"a.test"}, nil},
+		"HostRegexp(`^a[a-z]{1,3}\\.test$`)":                 {nil, false, []string{"abc.test"}, []string{"b.test"}},
+		"HostRegexp(`^nope$`) && PathPrefix(`/`)":            {nil, false, []string{"nope"}, []string{"a.test"}},
+		"PathPrefix(`/`) && HostRegexp(`^nope$`)":            {nil, false, []string{"nope"}, []string{"a.test"}},
+		"HostRegexp(`(`)":                                    {nil, false, []string{"a.test"}, nil},
+		"PathPrefix(`/`)":                                    {nil, false, []string{"a.test", ""}, nil},
+		"ClientIP(`10.0.0.0/8`)":                             {nil, false, []string{"a.test"}, nil},
+		"Header(`X`, `Host(`)":                               {nil, false, []string{"a.test"}, nil},
+		"HostHeader(`a.test`)":                               {nil, false, []string{"b.test"}, nil},
+		"!Host(`a.test`)":                                    {[]string{"a.test"}, false, []string{"b.test", "a.test"}, nil},
+		"!(Host(`a.test`) && Path(`/`))":                     {[]string{"a.test"}, false, []string{"b.test"}, nil},
+		"HostRegexp(`^.+\\.a\\.test$`)":                      {nil, false, []string{"x.a.test"}, []string{"a.test", "b.test"}},
+		"Host(`*.a.test`)":                                   {nil, false, []string{"x.a.test"}, []string{"a.test", "b.test"}},
+		"HostSNI(`*`)":                                       {nil, false, []string{"a.test"}, nil},
+		"Host(``)":                                           {nil, false, []string{"a.test"}, nil},
+		"Host(`bücher.test`)":                                {nil, false, []string{"xn--bcher-kva.test"}, nil},
+		"Host(`a.test`) &&":                                  {[]string{"a.test"}, false, []string{"b.test"}, nil},
+		"Host(`a.test`":                                      {nil, false, []string{"b.test"}, nil},
+		"Host(`a.test`)) || (Path(`/`)":                      {[]string{"a.test"}, false, []string{"b.test"}, nil},
+		"":                                                   {nil, false, []string{"b.test"}, nil},
 	} {
-		r := ReachOf(rule)
-		if !slices.Equal(r.Hosts, tc.hosts) || r.Fixed != tc.fixed || r.Whole != tc.whole {
-			t.Errorf("%s: %+v", rule, r)
+		got := ReachOf(rule)
+		if !slices.Equal(got.Hosts, tc.hosts) || got.Plain() != tc.plain {
+			t.Errorf("%s: %+v plain %v", rule, got, got.Plain())
 		}
 		for _, h := range tc.may {
-			if !r.May(h) {
-				t.Errorf("%s may reach %q", rule, h)
+			if !got.May(h) {
+				t.Errorf("%s cannot reach %q", rule, h)
 			}
 		}
 		for _, h := range tc.not {
-			if r.May(h) {
-				t.Errorf("%s never reaches %q", rule, h)
+			if got.May(h) {
+				t.Errorf("%s reaches %q", rule, h)
 			}
 		}
 	}

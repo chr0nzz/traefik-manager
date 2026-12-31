@@ -32,6 +32,11 @@ func says(status int, body string) http.HandlerFunc {
 	}
 }
 
+func thisTM(w http.ResponseWriter, r *http.Request) {
+	token, _ := strings.CutPrefix(r.URL.Path, wayPath)
+	json.NewEncoder(w).Encode(map[string]any{"way": wayAnswer(token)})
+}
+
 func TestTheWayIsTestedWithARealRequest(t *testing.T) {
 	const tm = `{"ok": false, "auth_required": true, "error": "Not authenticated"}`
 	for name, tc := range map[string]struct {
@@ -39,10 +44,12 @@ func TestTheWayIsTestedWithARealRequest(t *testing.T) {
 		answer http.HandlerFunc
 		want   string
 	}{
-		"Traefik Manager":          {nil, says(401, tm), wayOK},
-		"without sign-in":          {nil, says(200, `{"ok": true}`), wayOK},
+		"Traefik Manager":          {nil, thisTM, wayOK},
+		"another Traefik Manager":  {nil, says(401, tm), wayFront},
+		"a service that says ok":   {nil, says(200, `{"ok": true, "way": true}`), wayFront},
+		"an answer kept from once": {nil, says(200, `{"way": "`+wayAnswer("0123")+`"}`), wayFront},
 		"a handshake, but 421":     {nil, says(421, "Misdirected Request"), wayMoved},
-		"only post-quantum":        {[]tls.CurveID{tls.X25519MLKEM768}, says(401, tm), wayNo},
+		"only post-quantum":        {[]tls.CurveID{tls.X25519MLKEM768}, thisTM, wayNo},
 		"a sign-in page in front":  {nil, says(302, ""), wayFront},
 		"another 401":              {nil, says(401, "no"), wayFront},
 		"nothing behind the route": {nil, says(502, ""), wayUnknown},
@@ -58,12 +65,14 @@ func TestTheWayIsTestedWithARealRequest(t *testing.T) {
 }
 
 func TestAnOpenAndTestedWayNeedsNoConfirmation(t *testing.T) {
-	status := 401
+	status := 200
 	at := tlsServer(t, nil, func(w http.ResponseWriter, r *http.Request) {
 		if r.Host != "tm.test" {
 			t.Errorf("asked %s", r.Host)
 		}
-		says(status, `{"ok": false, "auth_required": true}`)(w, r)
+		if w.WriteHeader(status); status == 200 {
+			thisTM(w, r)
+		}
 	})
 	_, port, _ := net.SplitHostPort(at)
 	h, tr := pqGate(t, pqFileA, pqFileB)
@@ -78,18 +87,18 @@ func TestAnOpenAndTestedWayNeedsNoConfirmation(t *testing.T) {
 	if code, got, raw := h.pq("POST", "", map[string]any{"do": "on", "seen": seen.On.Seen, "accept": "not_ready"}); code != 409 || got.Code != "needs_lockout" {
 		t.Errorf("421: %d %s", code, raw)
 	}
-	status = 401
+	status = 200
 	if code, _, raw := h.pq("POST", "", map[string]any{"do": "on", "seen": seen.On.Seen, "accept": "not_ready"}); code != 200 {
 		t.Errorf("%d %s", code, raw)
 	}
 }
 
 func TestRoutesThatLeadHereAreFoundByAsking(t *testing.T) {
-	tm := httptest.NewServer(says(401, `{"ok": false, "auth_required": true}`))
-	other := httptest.NewServer(says(401, `{"ok": false}`))
+	tm := httptest.NewServer(http.HandlerFunc(thisTM))
+	other := httptest.NewServer(says(200, `{"ok": true}`))
 	defer tm.Close()
 	defer other.Close()
-	h, tr := pqGate(t, strings.Replace(pqFileA, "    mtls:", "    two: {rule: a, service: s, tls: {}}\n    mtls:", 1), pqFileB)
+	h, tr := pqGate(t, strings.Replace(pqFileA, "    mtls:", "    two: {rule: \"Host(`two.test`)\", service: s, tls: {}}\n    mtls:", 1), pqFileB)
 	tr.routers["http"] = append(tr.routers["http"], liveRouter("two@file", "Host(`two.test`)", "", "service", "tm"), liveRouter("no@file", "Host(`no.test`)", "", "service", "other"))
 	service := func(name, url string) map[string]any {
 		return map[string]any{"name": name, "loadBalancer": map[string]any{"servers": []any{map[string]any{"url": url}}}}
@@ -175,7 +184,7 @@ func TestTheIdleTimeOfTheWay(t *testing.T) {
 }
 
 func TestTheRouteIsNamedFromTheDirectPort(t *testing.T) {
-	tm := httptest.NewServer(says(401, `{"ok": false, "auth_required": true}`))
+	tm := httptest.NewServer(http.HandlerFunc(thisTM))
 	defer tm.Close()
 	h, tr := pqGate(t, pqFileA, pqFileB)
 	raw, _ := os.ReadFile(h.settings)
@@ -185,7 +194,41 @@ func TestTheRouteIsNamedFromTheDirectPort(t *testing.T) {
 	if seen.Own.State != "keep" || !slices.Contains(seen.Own.Routes, "tm@file") || seen.Here || !seen.Keep.Offer {
 		t.Errorf("%s", answer)
 	}
-	if isOwn(context.Background(), "nobody.invalid", ownNames(), map[string]bool{}) || !isOwn(context.Background(), "localhost", map[string]bool{"127.0.0.1": true, "::1": true}, map[string]bool{}) {
-		t.Error("names are not compared by address")
+}
+
+func TestTheSmallAnswerOfTheTest(t *testing.T) {
+	h, tr := pqGate(t, pqFileA, pqFileB)
+	asked := 0
+	tr.srv.Config.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { asked++; tr.serve(w, r) })
+	token := strings.Repeat("0a", 16)
+	if w := h.do("GET", wayPath+token, "", nil); w.Code != 200 || !isThisTM(w.Body.Bytes(), token) || isThisTM(w.Body.Bytes(), strings.Repeat("0b", 16)) || w.Body.Len() > 100 {
+		t.Errorf("%d %s", w.Code, w.Body)
+	}
+	for _, bad := range []string{"x", "", strings.Repeat("0a", 17), strings.Repeat("zz", 16)} {
+		if w := h.do("GET", wayPath+bad, "", nil); w.Code != 404 {
+			t.Errorf("%q: %d %s", bad, w.Code, w.Body)
+		}
+	}
+	if asked > 0 {
+		t.Errorf("the answer asked Traefik %d times", asked)
+	}
+}
+
+func TestSilentServicesAreNamedInAFewSeconds(t *testing.T) {
+	quiet, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer quiet.Close()
+	h, tr := pqGate(t, pqFileA, pqFileB)
+	for i := range 40 {
+		name := fmt.Sprintf("s%d", i)
+		tr.routers["http"] = append(tr.routers["http"], liveRouter(name+"@docker", "Host(`"+name+".test`)", "", "service", name))
+		tr.services = append(tr.services, map[string]any{"name": name + "@docker", "loadBalancer": map[string]any{"servers": []any{map[string]any{"url": fmt.Sprintf("http://%s/%d", quiet.Addr(), i)}}}})
+	}
+	start := time.Now()
+	_, seen, raw := h.pq("GET", "", nil)
+	if took := time.Since(start); took > leadWait+2*time.Second || len(seen.Silent) != 40 || seen.Own.State != "keep" {
+		t.Errorf("%s %d %s", took, len(seen.Silent), raw)
 	}
 }

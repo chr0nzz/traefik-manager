@@ -19,7 +19,7 @@ tls:
     mtls: {clientAuth: {clientAuthType: RequireAnyClientCert}}
 `
 
-const guardNote = `managed_middlewares: {"agent_a1::pq::default": {kind: post-quantum-only, keep: [tm]}}
+const guardNote = `managed_middlewares: {"pq::default": {kind: post-quantum-only, keep: [tm], hosts: [tm.test]}, "agent_a1::pq::default": {kind: post-quantum-only, keep: [tm], hosts: [tm.test]}}
 `
 
 func guardForm(host, options string) url.Values {
@@ -35,15 +35,18 @@ func TestARouteOnTheHostOfTMGetsItsProfile(t *testing.T) {
 		content, want string
 		code          int
 	}{
-		"another host":       {raw("b.test", "{}"), "", 200},
-		"no profile":         {raw("tm.test", "{}"), "options: tm-compatible", 200},
-		"with a resolver":    {raw("tm.test", "{certResolver: le}"), "options: tm-compatible", 200},
-		"the profile itself": {raw("tm.test", "{options: tm-compatible}"), "options: tm-compatible", 200},
-		"another profile":    {raw("tm.test", "{options: mtls}"), "", 409},
-		"a pattern":          {strings.Replace(raw("tm.test", "{}"), "Host(`tm.test`)", "HostRegexp(`^tm`)", 1), "", 200},
-		"another point":      {strings.Replace(raw("tm.test", "{}"), "websecure", "other", 1), "", 200},
+		"another host":            {raw("b.test", "{}"), "", 200},
+		"no profile":              {raw("tm.test", "{}"), "options: tm-compatible", 200},
+		"with a resolver":         {raw("tm.test", "{certResolver: le}"), "options: tm-compatible", 200},
+		"the profile itself":      {raw("tm.test", "{options: tm-compatible}"), "options: tm-compatible", 200},
+		"another profile":         {raw("tm.test", "{options: mtls}"), "", 409},
+		"a pattern":               {strings.Replace(raw("tm.test", "{}"), "Host(`tm.test`)", "HostRegexp(`^tm`)", 1), "", 409},
+		"a pattern for others":    {strings.Replace(raw("tm.test", "{}"), "Host(`tm.test`)", "HostRegexp(`^nope$`)", 1), "", 200},
+		"a pattern or everything": {strings.Replace(raw("tm.test", "{}"), "Host(`tm.test`)", "HostRegexp(`^nope$`) || PathPrefix(`/`)", 1), "", 409},
+		"a second host":           {strings.Replace(raw("tm.test", "{}"), "Host(`tm.test`)", "Host(`tm.test`) || Host(`b.test`)", 1), "options: tm-compatible", 200},
+		"another point":           {strings.Replace(raw("tm.test", "{}"), "websecure", "other", 1), "", 200},
 	} {
-		h := newEntityGate(t, guardFile, "http: {}\n", "")
+		h := newEntityGate(t, guardFile, "http: {}\n", guardNote)
 		before := h.files()[0]
 		w := h.call("POST", "/api/routes/app/raw", map[string]any{"content": tc.content})
 		after := h.files()[0]
@@ -52,15 +55,15 @@ func TestARouteOnTheHostOfTMGetsItsProfile(t *testing.T) {
 		if w.Code != tc.code || tc.code != 200 && (after != before || !strings.Contains(w.Body.String(), `"code":"way_closed"`)) || strings.Contains(app, "options: tm-compatible") != (tc.want != "") {
 			t.Errorf("%s: %d %s\n%s", name, w.Code, w.Body, app)
 		}
-		told := strings.Contains(w.Body.String(), "address of Traefik Manager")
-		if want := name == "no profile" || name == "with a resolver" || name == "another profile" || name == "a pattern"; told != want {
+		told := strings.Contains(w.Body.String(), "way to Traefik Manager")
+		if want := name == "no profile" || name == "with a resolver" || name == "a second host" || tc.code != 200; told != want {
 			t.Errorf("%s says %s", name, w.Body)
 		}
 	}
 }
 
 func TestEveryWayToSaveIsGuarded(t *testing.T) {
-	h := newEntityGate(t, guardFile, "http: {}\n", "disabled_routes: {\"old\": {\"protocol\": \"http\", \"router\": {\"rule\": \"Host(`tm.test`) && Path(`/x`)\", \"service\": \"s\", \"tls\": {}}, \"service\": {}, \"configFile\": \"\"}, \"bad\": {\"protocol\": \"http\", \"router\": {\"rule\": \"Host(`tm.test`)\", \"service\": \"s\", \"tls\": {\"options\": \"mtls\"}}, \"service\": {}}}\n")
+	h := newEntityGate(t, guardFile, "http: {}\n", guardNote+"disabled_routes: {\"old\": {\"protocol\": \"http\", \"router\": {\"rule\": \"Host(`tm.test`) && Path(`/x`)\", \"service\": \"s\", \"tls\": {}}, \"service\": {}, \"configFile\": \"\"}, \"bad\": {\"protocol\": \"http\", \"router\": {\"rule\": \"Host(`tm.test`)\", \"service\": \"s\", \"tls\": {\"options\": \"mtls\"}}, \"service\": {}}}\n")
 	if w := h.do("POST", "/save", guardForm("tm.test", "").Encode(), formHeaders); w.Code != 200 || strings.Count(h.files()[0], "options: tm-compatible") != 2 || !strings.Contains(w.Body.String(), "got the TLS profile") {
 		t.Errorf("form: %d %s\n%s", w.Code, w.Body, h.files()[0])
 	}
@@ -74,20 +77,92 @@ func TestEveryWayToSaveIsGuarded(t *testing.T) {
 	for what, body := range map[string]map[string]any{
 		"rename": {"name": "other", "originalName": "tm-compatible"},
 		"strict": {"name": "tm-compatible", "originalName": "tm-compatible", "minVersion": "VersionTLS13", "curvePreferences": "X25519MLKEM768"},
+		"change": {"name": "tm-compatible", "originalName": "tm-compatible", "minVersion": "VersionTLS13"},
 	} {
 		if w := h.saveTLS(body); w.Code != 409 || h.files() != before {
 			t.Errorf("%s of the profile: %d %s", what, w.Code, w.Body)
 		}
 	}
-	if w := h.saveTLS(map[string]any{"name": "tm-compatible", "originalName": "tm-compatible", "minVersion": "VersionTLS13"}); w.Code != 200 {
-		t.Errorf("a harmless change of the profile: %d %s", w.Code, w.Body)
+	if w := h.saveTLS(map[string]any{"name": "mtls", "originalName": "mtls", "minVersion": "VersionTLS13"}); w.Code != 200 {
+		t.Errorf("a change of another profile: %d %s", w.Code, w.Body)
 	}
 }
 
-func TestWithoutAKeptWayNothingIsGuarded(t *testing.T) {
-	h := newEntityGate(t, strings.NewReplacer("{options: tm-compatible}", "{}", "    tm-compatible: {minVersion: VersionTLS12}\n", "").Replace(guardFile), "http: {}\n", "")
-	if w := h.do("POST", "/save", guardForm("tm.test", "").Encode(), formHeaders); w.Code != 200 || strings.Contains(h.files()[0], "tm-compatible") || strings.Contains(w.Body.String(), "warnings") {
-		t.Errorf("%d %s", w.Code, w.Body)
+func TestWithoutARecordNothingIsGuarded(t *testing.T) {
+	h := newEntityGate(t, guardFile, "http: {}\n", "")
+	if w := h.do("POST", "/save", guardForm("tm.test", "mtls").Encode(), formHeaders); w.Code != 200 || strings.Contains(w.Body.String(), "way to Traefik Manager") {
+		t.Errorf("a profile of the user with the same name: %d %s", w.Code, w.Body)
+	}
+}
+
+func withTraefik(h *entityGate, tr *pqTraefik) {
+	raw, _ := os.ReadFile(h.settings)
+	os.WriteFile(h.settings, []byte(strings.Replace(string(raw), "http://127.0.0.1:1", tr.srv.URL, 1)), 0o600)
+}
+
+func TestASecondHostClosesTheWayToo(t *testing.T) {
+	two := strings.Replace(guardFile, "  services:\n", "    y: {rule: \"Host(`y.test`)\", entryPoints: [websecure], service: s, tls: {}}\n  services:\n", 1)
+	h := newEntityGate(t, two, "http: {}\n", guardNote)
+	before := h.files()
+	form := guardForm("tm.test", "")
+	form.Set("subdomain", "")
+	form["domains"] = []string{"tm.test", "y.test"}
+	if w := h.do("POST", "/save", form.Encode(), formHeaders); w.Code != 409 || h.files() != before {
+		t.Errorf("a route on the host of Traefik Manager and y, y stays on default: %d %s\n%s", w.Code, w.Body, h.files()[0])
+	}
+	edit := guardForm("y.test", "")
+	for k, v := range map[string]string{"isEdit": "true", "originalId": "tm", "routerName": "tm", "serviceName": "tm", "serviceRef": "s", "subdomain": "y"} {
+		edit.Set(k, v)
+	}
+	edit.Del("tlsOptionsProfile")
+	if w := h.do("POST", "/save", edit.Encode(), formHeaders); w.Code != 409 || h.files() != before {
+		t.Errorf("the route moved to a host on default: %d %s\n%s", w.Code, w.Body, h.files()[0])
+	}
+}
+
+func TestARouteKeepsTheProfileNobodyMentioned(t *testing.T) {
+	for name, change := range map[string]func(f url.Values){
+		"another host":        func(f url.Values) { f.Set("subdomain", "new") },
+		"another entry point": func(f url.Values) { f.Set("entryPoints", "other") },
+		"another name":        func(f url.Values) { f.Set("routerName", "tm2"); f.Set("serviceName", "tm2") },
+	} {
+		for _, note := range []string{"", guardNote} {
+			h := newEntityGate(t, guardFile, "http: {}\n", note)
+			form := guardForm("tm.test", "")
+			for k, v := range map[string]string{"isEdit": "true", "originalId": "tm", "routerName": "tm", "serviceName": "tm"} {
+				form.Set(k, v)
+			}
+			form.Del("tlsOptionsProfile")
+			change(form)
+			if w := h.do("POST", "/save", form.Encode(), formHeaders); w.Code != 200 || strings.Count(h.files()[0], "options: tm-compatible") != 1 {
+				t.Errorf("%s: %d %s\n%s", name, w.Code, w.Body, h.files()[0])
+			}
+		}
+	}
+	h := newEntityGate(t, guardFile, "http: {}\n", "")
+	form := guardForm("tm.test", "mtls")
+	for k, v := range map[string]string{"isEdit": "true", "originalId": "tm", "routerName": "tm", "serviceName": "tm"} {
+		form.Set(k, v)
+	}
+	if w := h.do("POST", "/save", form.Encode(), formHeaders); w.Code != 200 || strings.Contains(h.files()[0], "options: tm-compatible") {
+		t.Errorf("another value was sent: %d %s\n%s", w.Code, w.Body, h.files()[0])
+	}
+}
+
+func TestARouteFromDockerIsGuarded(t *testing.T) {
+	bare := strings.Replace(guardFile, "    tm: {rule: \"Host(`tm.test`)\", entryPoints: [websecure], service: s, tls: {options: tm-compatible}}\n", "", 1)
+	h, tr := newEntityGate(t, bare, "http: {}\n", strings.ReplaceAll(guardNote, "keep: [tm], ", "strict: true, ")), newPQTraefik(t)
+	tr.routers["http"] = []any{liveRouter("tm@docker", "Host(`tm.test`)", "tm-compatible@file")}
+	withTraefik(h, tr)
+	before := h.files()
+	if w := h.do("DELETE", "/api/tls-options/tm-compatible", "", nil); w.Code == 200 || h.files() != before {
+		t.Errorf("the profile was deleted: %d %s", w.Code, w.Body)
+	}
+	if w := h.do("POST", "/save", guardForm("tm.test", "mtls").Encode(), formHeaders); w.Code != 409 || h.files() != before {
+		t.Errorf("another profile: %d %s", w.Code, w.Body)
+	}
+	if w := h.do("POST", "/save", guardForm("tm.test", "").Encode(), formHeaders); w.Code != 200 || strings.Count(h.files()[0], "options: tm-compatible") != 1 {
+		t.Errorf("no profile: %d %s\n%s", w.Code, w.Body, h.files()[0])
 	}
 }
 
@@ -109,7 +184,7 @@ func TestAnAgentIsGuardedToo(t *testing.T) {
 }
 
 func TestTheSelfRouteKeepsItsProfile(t *testing.T) {
-	h := newEntityGate(t, guardFile, "http: {}\n", "")
+	h := newEntityGate(t, guardFile, "http: {}\n", guardNote)
 	w := h.call("POST", "/api/settings/self-route", map[string]any{"domain": "new.test", "service_url": "http://10.0.0.1", "router_name": "tm", "entry_point": "websecure"})
 	if text := h.files()[0]; w.Code != 200 || !strings.Contains(text, "new.test") || strings.Count(text, "options: tm-compatible") != 1 || !strings.Contains(text, "    tm-compatible:") {
 		t.Errorf("%d %s\n%s", w.Code, w.Body, text)

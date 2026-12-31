@@ -19,6 +19,7 @@ import (
 	"github.com/chr0nzz/traefik-manager/internal/notify"
 	"github.com/chr0nzz/traefik-manager/internal/ratelimit"
 	"github.com/chr0nzz/traefik-manager/internal/reach"
+	"github.com/chr0nzz/traefik-manager/internal/routes"
 	"github.com/chr0nzz/traefik-manager/internal/routesapi"
 	"github.com/chr0nzz/traefik-manager/internal/settings"
 	"github.com/chr0nzz/traefik-manager/internal/traefikctl"
@@ -56,6 +57,7 @@ type API struct {
 	Control   Restarter
 	Limits    *traefikctl.Limits
 	Now       func() time.Time
+	Way       func(c *gate.Call, agentID string) (live routes.WayLive, hosts []string)
 	pushes    gitbackup.Worker
 	scans     configpaths.ScanCache
 }
@@ -299,4 +301,11 @@ func lastSegment(c *gate.Call, prefix string) (string, bool) {
 func query(c *gate.Call, name string) string {
 	v, _ := c.Query(name)
 	return settings.PyStrip(v)
+}
+
+func (a *API) keptWay(c *gate.Call, agentID string) (live routes.WayLive, hosts []string) {
+	if a.Way == nil {
+		return live, nil
+	}
+	return a.Way(c, agentID)
 }

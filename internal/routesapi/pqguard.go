@@ -15,22 +15,49 @@ func WayRefused(c *gate.Call, spec *i18n.Spec) gate.Reply {
 	return mustJSON(409, map[string]any{"ok": false, "code": wayClosed, "message": msg, "error": msg})
 }
 
-func (a *API) guardWay(c *gate.Call, st *editState, env *routes.EditEnv, ag *agentcfg.Agent, ledger yamlrt.Map) *gate.Reply {
-	var before, after [][2]string
-	if ag == nil {
-		before, after = st.res.HostTexts(env.Raw.Paths)
-	} else {
-		if !routes.WayKept(ledger, ag.ID) || len(st.writes) == 0 {
-			return nil
+func (a *API) KeptWay(c *gate.Call, agentID string) (live routes.WayLive, hosts []string) {
+	s, ok := a.readableSettings()
+	if !ok {
+		return live, nil
+	}
+	ledger, _ := dictSetting(s, "managed_middlewares")
+	return a.keptWay(c, ledger, agentID)
+}
+
+func (a *API) keptWay(c *gate.Call, ledger yamlrt.Map, agentID string) (live routes.WayLive, hosts []string) {
+	if hosts = routes.WayHosts(ledger, agentID); len(hosts) == 0 {
+		return live, nil
+	}
+	var ag *agentcfg.Agent
+	if agentID != "" {
+		if ag, _ = a.agentByID(c, agentID); ag == nil {
+			return live, nil
 		}
+	}
+	live.Routers, _ = a.liveRoutersOf(c, ag, routes.NewBudget())
+	live.Points = pointsOf(a.liveEntryPoints(c, ag))
+	return live, hosts
+}
+
+func (a *API) guardWay(c *gate.Call, st *editState, env *routes.EditEnv, ag *agentcfg.Agent, ledger yamlrt.Map) *gate.Reply {
+	id := ""
+	if ag != nil {
+		id = ag.ID
+	}
+	live, hosts := a.keptWay(c, ledger, id)
+	if len(hosts) == 0 || ag != nil && len(st.writes) == 0 {
+		return nil
+	}
+	before, after := st.res.HostTexts(env.Raw.Paths)
+	if ag != nil {
 		l, ok := a.agentClient(ag).List(c.Request().Context(), env.Raw.Budget)
 		if !ok {
 			r := agentcfg.Unreachable(c, l.Why)
 			return &r
 		}
-		before, after = l.Files, textsAfter(l.Files, st.writes)
+		before, after = l.Files, TextsAfter(l.Files, st.writes)
 	}
-	g := routes.GuardWay(c.Request().Context(), c.T(), before, after, env.EntryPoints, true)
+	g := routes.GuardWay(c.Request().Context(), c.T(), before, after, live, hosts, true)
 	if g == nil {
 		return nil
 	}
@@ -50,7 +77,7 @@ func (a *API) guardWay(c *gate.Call, st *editState, env *routes.EditEnv, ag *age
 	return nil
 }
 
-func textsAfter(files [][2]string, writes []routes.AgentWrite) [][2]string {
+func TextsAfter(files [][2]string, writes []routes.AgentWrite) [][2]string {
 	out := append([][2]string{}, files...)
 	for _, w := range writes {
 		known := false
@@ -67,8 +94,12 @@ func textsAfter(files [][2]string, writes []routes.AgentWrite) [][2]string {
 }
 
 func (a *API) guardRaw(c *gate.Call, st *rawState, env *routes.RawEnv) *gate.Reply {
+	live, hosts := a.KeptWay(c, "")
+	if len(hosts) == 0 {
+		return nil
+	}
 	before, after := st.result.HostTexts(env.Paths)
-	g := routes.GuardWay(c.Request().Context(), c.T(), before, after, env.EntryPoints, true)
+	g := routes.GuardWay(c.Request().Context(), c.T(), before, after, live, hosts, true)
 	if g == nil {
 		return nil
 	}

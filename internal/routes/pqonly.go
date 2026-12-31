@@ -41,7 +41,7 @@ type PQOnlyInput struct {
 	Force        bool
 	File         string
 	Names        []string
-	Keep         []string
+	Keep, Hosts  []string
 	Agent        *SaveAgent
 	UnknownAgent bool
 }
@@ -91,8 +91,8 @@ func rowText(row yamlrt.Map, key string) string {
 	return s
 }
 
-func WayKept(ledger yamlrt.Map, agentID string) bool {
-	return len(profileTexts(asPlainList(pqRow(ledger, agentID), "keep"))) > 0
+func WayHosts(ledger yamlrt.Map, agentID string) []string {
+	return profileTexts(asPlainList(pqRow(ledger, agentID), "hosts"))
 }
 
 func rowWith(row yamlrt.Map, more map[string]any) yamlrt.Map {
@@ -374,7 +374,7 @@ func (e *pqEdit) on() *EditResult {
 		put(options, defaultProfile, NewDict())
 	}
 	setFields(options.M[defaultProfile].(*Dict), strictVersion, e.in.Names)
-	return e.done(rowWith(e.row, map[string]any{"strict": true, "file": e.plan.File, "made": e.plan.Made, "names": anyList(e.in.Names),
+	return e.done(rowWith(e.noted(), map[string]any{"strict": true, "file": e.plan.File, "made": e.plan.Made, "names": anyList(e.in.Names),
 		"minVersion": shownText(field(before, "minVersion")), "curvePreferences": anyList(profileTexts(field(before, "curvePreferences")))}), true)
 }
 
@@ -427,7 +427,14 @@ func (e *pqEdit) keep() *EditResult {
 			e.plan.Kept = append(e.plan.Kept, k.name)
 		}
 	}
-	return e.done(rowWith(e.row, map[string]any{"keep": anyList(e.plan.Kept), "keepPrint": print}), true)
+	return e.done(rowWith(e.noted(), map[string]any{"keep": anyList(e.plan.Kept), "keepPrint": print}), true)
+}
+
+func (e *pqEdit) noted() yamlrt.Map {
+	if len(e.in.Hosts) == 0 {
+		return e.row
+	}
+	return rowWith(e.row, map[string]any{"hosts": anyList(sortedSet(append(WayHosts(e.er.env.Ledger, e.s.agentID), e.in.Hosts...)))})
 }
 
 func (e *pqEdit) stillOpen(f *rawFile) bool {
@@ -594,7 +601,7 @@ func (e *pqEdit) unkeep() *EditResult {
 	} else if len(at) > 0 {
 		e.plan.Left = append(e.plan.Left, OpenProfile)
 	}
-	row := rowWithout(e.row, "keep", "keepPrint")
+	row := rowWithout(e.row, "keep", "keepPrint", "hosts")
 	if !strictRow(row) {
 		row = nil
 	}

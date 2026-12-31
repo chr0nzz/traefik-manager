@@ -33,8 +33,7 @@ type Router struct {
 	EntryPoints                          []string
 	TLS, Passthrough, Unlogged           bool
 	Options, Problem                     string
-	Conflicted                           bool
-	Priority                             int64
+	Conflicted, Down                     bool
 }
 
 type Profile struct {
@@ -110,7 +109,6 @@ type Input struct {
 	StaticKnown  bool
 	Filtered     bool
 	Internals    bool
-	Open         string
 }
 
 type Names struct {
@@ -387,7 +385,7 @@ func (in Input) traffic() (classic []classicRow, quiet Names, hidden hiddenRow) 
 func (in Input) openRoutes() map[string]bool {
 	out := map[string]bool{}
 	for _, r := range in.Routers {
-		if in.Open != "" && r.TLS && !r.Conflicted && ProfileOf(r) == in.Open {
+		if r.TLS && !r.Conflicted && ProfileOf(r) != "default" {
 			out[r.Name] = true
 		}
 	}

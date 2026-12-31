@@ -191,6 +191,7 @@ func (a *API) restoreHost(c *gate.Call, p *place, sha string) gate.Reply {
 	}
 	body := map[string]any{"ok": true}
 	was := hostTexts(p.list.Paths)
+	live, hosts := a.keptWay(c, "")
 	private := a.privateFiles(p)
 	for _, w := range writes {
 		if err := fileio.WriteThroughIf(w.path, w.data, func(real string) bool { return private(real) != notPrivate || notConfig(w.path, real) }, c.Info()); err != nil {
@@ -205,7 +206,7 @@ func (a *API) restoreHost(c *gate.Call, p *place, sha string) gate.Reply {
 			addWarning(body, tr(c, problem))
 		}
 	}
-	for _, note := range routes.WayAfterRestore(c.Request().Context(), c.T(), was, hostTexts(p.list.Paths)) {
+	for _, note := range routes.WayAfterRestore(c.Request().Context(), c.T(), was, hostTexts(p.list.Paths), live, hosts) {
 		addWarning(body, note)
 	}
 	if left := nameList(append(skipped, notWritten(files, writes)...)); len(left) > 0 {
@@ -270,6 +271,7 @@ func (a *API) restoreAgent(c *gate.Call, info *routesapi.AgentInfo, sha string) 
 		return a.restoreFailed(c, 500, spec("Could not read agent configs: %(error)s", param("error", "the agent URL cannot be used")))
 	}
 	client := agentcfg.Client{Reach: a.Reach, Agent: &agentcfg.Agent{ID: info.ID, Name: info.Name, URL: info.URL, APIKey: info.APIKey}}
+	live, hosts := a.keptWay(c, info.ID)
 	now, ok := client.List(c.Request().Context(), routes.NewBudget())
 	if !ok && now.Gone {
 		now.Single, now.Known = true, true
@@ -317,7 +319,7 @@ func (a *API) restoreAgent(c *gate.Call, info *routesapi.AgentInfo, sha string) 
 		Params: []i18n.Param{param("agent", info.Name), param("sha", short(sha))}})
 	body := map[string]any{"ok": true}
 	if after, ok := client.List(ctx, routes.NewBudget()); ok {
-		for _, note := range routes.WayAfterRestore(ctx, c.T(), now.Files, after.Files) {
+		for _, note := range routes.WayAfterRestore(ctx, c.T(), now.Files, after.Files, live, hosts) {
 			addWarning(body, note)
 		}
 	}

@@ -136,7 +136,7 @@ func goHandlers(c *Config, logger *log.Logger) goParts {
 	if err := templates.Convert(); err != nil {
 		warn.Printf("Could not store %s as JSON: %v", templates.Path, err)
 	}
-	backups := &backupsapi.API{Settings: store, Paths: paths, Reach: api.Reach, Lookup: os.LookupEnv, AppDir: c.AppDir, Notify: api.Notify, Agents: routesAPI}
+	backups := &backupsapi.API{Settings: store, Paths: paths, Reach: api.Reach, Lookup: os.LookupEnv, AppDir: c.AppDir, Notify: api.Notify, Agents: routesAPI, Way: routesAPI.KeptWay}
 	backups.Git = backups.NewRunner(nil)
 	routesAPI.Pushed = func(agentID, action string) {
 		if agentID == "" {
@@ -181,7 +181,7 @@ func goHandlers(c *Config, logger *log.Logger) goParts {
 	}
 	agentsAPI := &agentsapi.API{Settings: store, Agents: agents, Reach: api.Reach, Random: api.Random, Confirm: api, Limits: limits,
 		Paths:    configpaths.Env{Lookup: os.LookupEnv, AppDir: c.AppDir},
-		AutoPush: backups.AutoPushAgent, StaticWarnings: staticedit.Warnings,
+		AutoPush: backups.AutoPushAgent, Way: routesAPI.KeptWay, StaticWarnings: staticedit.Warnings,
 		RemoveClone: func(ctx context.Context, id string) error { return backups.Git.Reset(ctx, gitbackup.AgentRepo(id)) }}
 	routesAPI.LogLines = logs.LastLines
 	routesAPI.PqCount = func(c *gate.Call, server string) []byte {

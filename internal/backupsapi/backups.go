@@ -394,6 +394,7 @@ func (a *API) restore(c *gate.Call) (serve, bool) {
 			return fail(err)
 		}
 		was := hostTexts(plan.place.list.Paths)
+		live, hosts := a.keptWay(c, "")
 		if err := fileio.WriteThroughIf(plan.target, data, refused, c.Info()); err != nil {
 			return fail(err)
 		}
@@ -405,7 +406,7 @@ func (a *API) restore(c *gate.Call) (serve, bool) {
 			a.note("warning", problem)
 			body["warning"] = tr(c, problem)
 		}
-		for _, note := range routes.WayAfterRestore(c.Request().Context(), c.T(), was, hostTexts(plan.place.list.Paths)) {
+		for _, note := range routes.WayAfterRestore(c.Request().Context(), c.T(), was, hostTexts(plan.place.list.Paths), live, hosts) {
 			addWarning(body, note)
 		}
 		return answer(200, body)

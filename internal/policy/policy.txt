@@ -135,6 +135,7 @@ GET	/api/traefik/routers	api_routers	login	-
 GET	/api/traefik/runtime	api_traefik_runtime	login	-
 GET	/api/traefik/services	api_services	login	-
 GET	/api/traefik/version	api_version	login	-
+GET	/api/way/<token>	api_way	public	pwchange-exempt
 GET	/auth/oidc/callback	oidc_callback	public	pwchange-exempt
 GET	/auth/oidc/login	oidc_login	public,limit:rate(10 per minute)	pwchange-exempt
 POST	/delete-middleware/<mw_name>	delete_middleware	csrf,login	-

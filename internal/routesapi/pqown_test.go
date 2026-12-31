@@ -1,14 +1,18 @@
 package routesapi
 
 import (
+	"cmp"
 	"context"
 	"crypto/tls"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/chr0nzz/traefik-manager/internal/readiness"
+	"github.com/chr0nzz/traefik-manager/internal/routes"
 )
 
 func route(name, rule, options string, points ...string) readiness.Router {
@@ -18,14 +22,30 @@ func route(name, rule, options string, points ...string) readiness.Router {
 	return readiness.Router{Name: name, Rule: rule, Proto: "http", TLS: true, Options: options, EntryPoints: points}
 }
 
+func wayOf(live []readiness.Router, unread ...string) *routes.WayFiles {
+	sections := map[string]map[string]any{"http": {}, "tcp": {}}
+	for _, r := range live {
+		if name, is := strings.CutSuffix(strings.TrimPrefix(r.Name, "websecure-"), "@file"); is && r.TLS && !slices.Contains(unread, name) && !strings.HasPrefix(name, "conflicted-") {
+			tls := map[string]any{"passthrough": r.Passthrough}
+			if r.Options != "" {
+				tls["options"] = r.Options
+			}
+			sections[r.Proto][name] = map[string]any{"rule": r.Rule, "entryPoints": r.EntryPoints, "service": "s", "tls": tls}
+		}
+	}
+	profiles := map[string]any{"tm-compatible": map[string]any{"minVersion": "VersionTLS12"}, "open": map[string]any{"sniStrict": true}, "hard": map[string]any{"curvePreferences": []string{"X25519MLKEM768"}}}
+	text, _ := json.Marshal(map[string]any{"http": map[string]any{"routers": sections["http"]}, "tcp": map[string]any{"routers": sections["tcp"]}, "tls": map[string]any{"options": profiles}})
+	return routes.NewWay(routes.WayTexts(context.Background(), [][2]string{{"/c/a.yml", string(text)}}), routes.WayLive{Routers: live}, nil)
+}
+
 func TestJudgingTheWay(t *testing.T) {
-	on := func(r readiness.Router, priority int64) readiness.Router { r.Priority = priority; return r }
+	down := func(r readiness.Router) readiness.Router { r.Down = true; return r }
 	tcp := func(rule string, through bool, points ...string) readiness.Router {
 		r := route("t@file", rule, "", points...)
 		r.Proto, r.Passthrough = "tcp", through
 		return r
 	}
-	tm := route("tm@file", "Host(`tm.test`)", "")
+	tm, kept := route("tm@file", "Host(`tm.test`)", ""), route("tm@file", "Host(`tm.test`)", "tm-compatible@file")
 	for name, tc := range map[string]struct {
 		hosts       string
 		routers     []readiness.Router
@@ -43,56 +63,54 @@ func TestJudgingTheWay(t *testing.T) {
 		"wildcard host":                   {"", []readiness.Router{route("x@file", "Host(`*.test`)", "")}, "blocked", ""},
 		"pattern with a space":            {"", []readiness.Router{route("x@file", "HostRegexp( `^tm` )", "")}, "blocked", ""},
 		"pattern for others":              {"", []readiness.Router{route("x@file", "HostRegexp(`^shop`)", "")}, "none", ""},
+		"a pattern or everything":         {"", []readiness.Router{route("x@file", "HostRegexp(`^nope$`) || PathPrefix(`/`)", "")}, "blocked", ""},
+		"a wildcard or everybody":         {"", []readiness.Router{route("x@file", "Host(`*.nope.test`) || ClientIP(`0.0.0.0/0`)", "")}, "blocked", ""},
+		"an old pattern":                  {"", []readiness.Router{route("x@file", "HostRegexp(`{sub:[a-z]+}.test`)", "")}, "blocked", ""},
 		"TCP for every name":              {"", []readiness.Router{tcp("HostSNI(`*`)", false)}, "blocked", ""},
 		"TCP by pattern":                  {"", []readiness.Router{tcp("HostSNIRegexp(`^tm`)", false)}, "blocked", ""},
-		"TCP for every name beside it":    {"", []readiness.Router{tcp("HostSNI(`*`)", false), tm}, "keep", "tm"},
+		"TCP for every name beside it":    {"", []readiness.Router{tcp("HostSNI(`*`)", false), tm}, "blocked", ""},
 		"TCP for the name":                {"", []readiness.Router{tcp("HostSNI(`tm.test`)", false)}, "blocked", ""},
 		"passthrough":                     {"", []readiness.Router{tcp("HostSNI(`tm.test`)", true)}, "open", ""},
+		"passthrough and a route":         {"", []readiness.Router{tcp("HostSNI(`tm.test`)", true), tm}, "blocked", ""},
 		"passthrough elsewhere":           {"", []readiness.Router{tcp("HostSNI(`tm.test`)", true, "a"), tm}, "keep", "tm"},
 		"open profile elsewhere":          {"", []readiness.Router{route("a@file", "Host(`tm.test`)", "open@file", "a"), tm}, "keep", "tm"},
 		"strict elsewhere":                {"", []readiness.Router{route("a@file", "Host(`tm.test`)", "hard@file", "a"), tm}, "blocked", ""},
 		"two routes on the host":          {"", []readiness.Router{tm, route("api@file", "Host(`tm.test`) && Path(`/x`)", "")}, "keep", "api tm"},
 		"a second host brings another":    {"", []readiness.Router{route("tm@file", "Host(`tm.test`) || Host(`b.test`)", ""), route("b@file", "Host(`b.test`)", "")}, "keep", "b tm"},
 		"the second host has a profile":   {"", []readiness.Router{route("tm@file", "Host(`tm.test`) || Host(`b.test`)", ""), route("b@file", "Host(`b.test`)", "open@file")}, "blocked", ""},
+		"kept, a second host is not":      {"", []readiness.Router{kept, route("both@file", "Host(`tm.test`) || Host(`b.test`)", "tm-compatible"), route("b@file", "Host(`b.test`)", "")}, "keep", "b"},
+		"kept, a second host is Docker's": {"", []readiness.Router{route("tm@file", "Host(`tm.test`) || Host(`b.test`)", "tm-compatible"), route("b@docker", "Host(`b.test`)", "")}, "blocked", ""},
 		"the other has a profile":         {"", []readiness.Router{tm, route("x@file", "Host(`tm.test`) && Path(`/x`)", "open@file")}, "blocked", ""},
 		"the other is kept already":       {"", []readiness.Router{tm, route("x@file", "Host(`tm.test`) && Path(`/x`)", "tm-compatible@file")}, "keep", "tm"},
 		"conflict already":                {"", []readiness.Router{route("websecure-conflicted-tm@file", "Host(`tm.test`)", "a@file")}, "blocked", ""},
-		"kept":                            {"", []readiness.Router{route("tm@file", "Host(`tm.test`)", "tm-compatible@file")}, "open", ""},
+		"kept":                            {"", []readiness.Router{kept}, "open", ""},
 		"a profile of its own":            {"", []readiness.Router{route("tm@file", "Host(`tm.test`)", "open@file")}, "open", ""},
 		"its own profile is strict":       {"", []readiness.Router{route("tm@file", "Host(`tm.test`)", "hard@file")}, "blocked", ""},
 		"a profile nobody can read":       {"", []readiness.Router{route("tm@file", "Host(`tm.test`)", "x@kubernetescrd")}, "blocked", ""},
 		"docker":                          {"", []readiness.Router{route("tm@docker", "Host(`tm.test`)", "")}, "blocked", ""},
+		"docker with the label":           {"", []readiness.Router{route("tm@docker", "Host(`tm.test`)", "tm-compatible@file")}, "open", ""},
 		"in a file nobody edits":          {"", []readiness.Router{route("far@file", "Host(`tm.test`)", "")}, "blocked", ""},
 		"named by its entry point":        {"", []readiness.Router{route("websecure-tm@file", "Host(`tm.test`)", "")}, "keep", "tm"},
-		"a pattern above it":              {"", []readiness.Router{on(tm, 15), on(route("all@file", "HostRegexp(`^.+\\.test$`)", ""), 26)}, "blocked", ""},
-		"a pattern below it":              {"", []readiness.Router{on(tm, 15), on(route("all@file", "PathPrefix(`/`)", ""), 1)}, "keep", "tm"},
-		"a pattern below half of it":      {"", []readiness.Router{on(route("tm@file", "Host(`tm.test`) && Path(`/x`)", ""), 30), on(route("all@file", "PathPrefix(`/`)", ""), 1)}, "blocked", ""},
-		"a pattern of unknown weight":     {"", []readiness.Router{tm, route("all@file", "PathPrefix(`/`)", "")}, "blocked", ""},
-		"kept, but a pattern above it":    {"", []readiness.Router{on(route("tm@file", "Host(`tm.test`)", "tm-compatible@file"), 15), on(route("all@file", "HostRegexp(`.+`)", ""), 26)}, "blocked", ""},
+		"a pattern beside it":             {"", []readiness.Router{tm, route("all@file", "PathPrefix(`/`)", "")}, "blocked", ""},
+		"kept, but a pattern beside it":   {"", []readiness.Router{kept, route("all@file", "HostRegexp(`.+`)", "")}, "blocked", ""},
+		"Traefik reports an error":        {"", []readiness.Router{down(kept)}, "blocked", ""},
 		"without TLS":                     {"", []readiness.Router{{Name: "tm@file", Rule: "Host(`tm.test`)", Proto: "http", EntryPoints: []string{"web"}}}, "none", ""},
 	} {
-		j := newWayJudge(tc.routers, map[string]bool{"tm": true, "api": true, "b": true, "x": true, "all": true, "a": true}, func(p string) string {
-			return map[string]string{"hard": "strict", "open": "classic", "tm-compatible": "default"}[p]
-		})
-		hosts := "tm.test"
-		if tc.hosts != "" {
-			hosts = tc.hosts
-		}
-		own, _ := j.find(ownInput{used: cleanHosts(hosts)})
-		if own.State != tc.state || strings.Join(own.Names, " ") != tc.keep || (own.State == ownBlocked) != (own.Why != nil) {
+		own, _ := findOwn(wayOf(tc.routers, "far"), cleanHosts(cmp.Or(tc.hosts, "tm.test")), nil)
+		if own.State != tc.state || strings.Join(own.Names, " ") != tc.keep || (own.State == routes.WayBlocked) != (own.Why != nil) {
 			t.Errorf("%s: %+v", name, own)
 		}
 	}
 }
 
 func TestOtherRoutesThatLeadHere(t *testing.T) {
-	j := newWayJudge([]readiness.Router{route("tm@file", "Host(`tm.test`)", ""), route("two@file", "Host(`two.test`)", ""), route("three@docker", "Host(`three.test`)", "")}, map[string]bool{"tm": true, "two": true}, func(string) string { return "" })
-	own, also := j.find(ownInput{used: []string{"tm.test"}, leading: []string{"tm.test", "two.test", "three.test"}})
-	if own.State != ownKeep || len(also) != 2 || also[0].Names[0] != "two" || also[1].State != ownBlocked {
+	way := wayOf([]readiness.Router{route("tm@file", "Host(`tm.test`)", ""), route("two@file", "Host(`two.test`)", ""), route("three@docker", "Host(`three.test`)", "")})
+	own, also := findOwn(way, []string{"tm.test"}, []string{"tm.test", "two.test", "three.test"})
+	if own.State != routes.WayKeep || len(also) != 2 || also[0].Names[0] != "two" || also[1].State != routes.WayBlocked || also[1].Label != "traefik.http.routers.three.tls.options=tm-compatible@file" {
 		t.Errorf("%+v %+v", own, also)
 	}
-	own, also = j.find(ownInput{leading: []string{"three.test", "tm.test"}})
-	if own.State != ownKeep || own.Routes[0] != "tm@file" || len(also) != 1 {
+	own, also = findOwn(way, nil, []string{"three.test", "tm.test"})
+	if own.State != routes.WayKeep || own.Routes[0] != "tm@file" || len(also) != 1 {
 		t.Errorf("from the direct port: %+v %+v", own, also)
 	}
 }

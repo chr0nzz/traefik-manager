@@ -135,6 +135,7 @@ GET /api/traefik/routers
 GET /api/traefik/runtime
 GET /api/traefik/services
 GET /api/traefik/version
+GET /api/way/<token>
 GET /auth/oidc/callback
 GET /auth/oidc/login
 POST /delete-middleware/<mw_name>

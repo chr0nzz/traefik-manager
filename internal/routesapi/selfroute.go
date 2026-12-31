@@ -283,6 +283,7 @@ func (a *API) selfRoutePost(c *gate.Call, b flaskjson.Body) (*selfRouteState, bo
 	} else {
 		st.sr = yamlrt.Map{{Key: "domain", Value: ""}, {Key: "service_url", Value: ""}}
 	}
+	live, hosts := a.KeptWay(c, "")
 	if st.res != nil {
 		if st.res.Status != 200 {
 			st.reply = mustJSON(st.res.Status, st.res.Body)
@@ -293,7 +294,7 @@ func (a *API) selfRoutePost(c *gate.Call, b flaskjson.Body) (*selfRouteState, bo
 			return refuse(mustJSON(no.Status, no.Body))
 		}
 		before, after := st.res.HostTexts(list.Paths)
-		if g := routes.GuardWay(c.Request().Context(), c.T(), before, after, nil, true); g != nil && g.Refused != nil {
+		if g := routes.GuardWay(c.Request().Context(), c.T(), before, after, live, hosts, true); g != nil && g.Refused != nil {
 			return refuse(WayRefused(c, g.Refused))
 		} else if g != nil {
 			st.res.UseTexts(g.Texts)
@@ -302,7 +303,7 @@ func (a *API) selfRoutePost(c *gate.Call, b flaskjson.Body) (*selfRouteState, bo
 	if st.remove != "" {
 		before, _ := (&routes.EditResult{}).HostTexts(list.Paths)
 		after := slices.DeleteFunc(slices.Clone(before), func(f [2]string) bool { return f[0] == st.remove })
-		if g := routes.GuardWay(c.Request().Context(), c.T(), before, after, nil, false); g != nil && g.Refused != nil {
+		if g := routes.GuardWay(c.Request().Context(), c.T(), before, after, live, hosts, false); g != nil && g.Refused != nil {
 			return refuse(WayRefused(c, g.Refused))
 		}
 	}

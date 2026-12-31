@@ -1,8 +1,11 @@
 package routesapi
 
 import (
+	"cmp"
 	"context"
+	"crypto/hmac"
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/tls"
 	"encoding/hex"
 	"encoding/json"
@@ -29,18 +32,17 @@ import (
 )
 
 const (
-	pqOnlyPath = "/api/post-quantum-only"
-
 	wayOK      = "ok"
 	wayFront   = "front"
 	wayMoved   = "misdirected"
 	wayNo      = "refused"
 	wayUnknown = "unknown"
 
+	wayPath    = "/api/way/"
 	wayWait    = 4 * time.Second
 	wayTests   = 6
-	leadTests  = 12
-	wayLookups = 40
+	leadWait   = 3 * time.Second
+	leadAtOnce = 32
 	marksKept  = 100
 	marksAge   = 10 * time.Minute
 	markLines  = 400
@@ -57,12 +59,46 @@ func wayPassed(tests []wayTest) bool {
 	return len(tests) > 0 && !slices.ContainsFunc(tests, func(t wayTest) bool { return t.Result != wayOK && t.Result != wayFront })
 }
 
-func isTM(status int, body []byte) bool {
-	var said struct {
-		OK   *bool `json:"ok"`
-		Auth bool  `json:"auth_required"`
+var wayKey = randomHex()
+
+func randomHex() string {
+	raw := make([]byte, 16)
+	rand.Read(raw)
+	return hex.EncodeToString(raw)
+}
+
+func wayAnswer(token string) string {
+	h := hmac.New(sha256.New, []byte(wayKey))
+	h.Write([]byte(token))
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+func answerWay(c *gate.Call) (gate.Reply, bool) {
+	token := strings.TrimPrefix(c.Path(), wayPath)
+	if _, err := hex.DecodeString(token); err != nil || len(token) != 32 {
+		return jsonReply(http.StatusNotFound, map[string]any{"ok": false})
 	}
-	return json.Unmarshal(body, &said) == nil && said.OK != nil && (status == http.StatusUnauthorized && said.Auth || status == http.StatusOK && *said.OK)
+	return jsonReply(http.StatusOK, map[string]any{"way": wayAnswer(token)})
+}
+
+func isThisTM(body []byte, token string) bool {
+	var said struct {
+		Way string `json:"way"`
+	}
+	return json.Unmarshal(body, &said) == nil && hmac.Equal([]byte(said.Way), []byte(wayAnswer(token)))
+}
+
+func together(n int, do func(i int)) {
+	var all sync.WaitGroup
+	slots := make(chan struct{}, leadAtOnce)
+	for i := range n {
+		slots <- struct{}{}
+		all.Go(func() {
+			defer func() { <-slots }()
+			do(i)
+		})
+	}
+	all.Wait()
 }
 
 func wayRequest(ctx context.Context, scheme, dial, host, base string) (result string, status int) {
@@ -74,7 +110,8 @@ func wayRequest(ctx context.Context, scheme, dial, host, base string) (result st
 		},
 		TLSClientConfig: &tls.Config{ServerName: host, InsecureSkipVerify: true, MinVersion: tls.VersionTLS12, CurvePreferences: []tls.CurveID{tls.X25519, tls.CurveP256, tls.CurveP384}}}
 	defer tr.CloseIdleConnections()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, scheme+"://"+host+base+pqOnlyPath+"?way=1", nil)
+	token := randomHex()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, scheme+"://"+host+base+wayPath+token, nil)
 	if err != nil {
 		return wayUnknown, 0
 	}
@@ -88,11 +125,11 @@ func wayRequest(ctx context.Context, scheme, dial, host, base string) (result st
 		return wayUnknown, 0
 	}
 	defer resp.Body.Close()
-	body, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<10))
 	switch {
 	case resp.StatusCode == http.StatusMisdirectedRequest:
 		return wayMoved, resp.StatusCode
-	case isTM(resp.StatusCode, body):
+	case resp.StatusCode == http.StatusOK && isThisTM(body, token):
 		return wayOK, resp.StatusCode
 	case resp.StatusCode == http.StatusNotFound || resp.StatusCode >= 500:
 		return wayUnknown, resp.StatusCode
@@ -102,52 +139,46 @@ func wayRequest(ctx context.Context, scheme, dial, host, base string) (result st
 
 func (a *API) testWay(c *gate.Call, ask pqAsk, p *pqSetting) []wayTest {
 	out := []wayTest{}
-	if p.own.State != ownOpen {
+	if p.own.State != routes.WayOpen {
 		return out
+	}
+	for _, point := range p.own.Points {
+		for _, host := range p.own.Hosts {
+			if len(out) < wayTests {
+				out = append(out, wayTest{Host: host, Point: point, Result: wayUnknown})
+			}
+		}
 	}
 	port := ask.port
 	if n, err := strconv.Atoi(port); err != nil || n < 1 || n > 65535 {
 		port = "443"
 	}
-	agentHost := ""
+	agentHost, agentPort := "", "443"
 	if p.data.ag != nil {
-		agentHost = readiness.CleanHost(hostOfURL(p.data.ag.URL))
-	}
-	for _, point := range p.own.Points {
-		address := a.probeAddress(c, p.settings, p.data.ag, point)
-		for _, host := range p.own.Hosts {
-			if len(out) >= wayTests {
-				return out
-			}
-			t := wayTest{Host: host, Point: point, Result: wayUnknown}
-			if address != "" {
-				t.Result, t.Status = wayRequest(c.Request().Context(), "https", address, host, c.BasePath())
-			}
-			if t.Result == wayUnknown && t.Status == 0 {
-				at := port
-				if host == agentHost {
-					if u, err := url.Parse(strings.TrimSpace(p.data.ag.URL)); err == nil {
-						at = "443"
-						if u.Port() != "" {
-							at = u.Port()
-						}
-					}
-				}
-				t.Result, t.Status = wayRequest(c.Request().Context(), "https", net.JoinHostPort(host, at), host, c.BasePath())
-				if host == agentHost && t.Status == http.StatusNotFound || host == agentHost && t.Result == wayFront {
-					t.Result = wayFront
-				}
-			}
-			out = append(out, t)
+		if u, err := url.Parse(strings.TrimSpace(p.data.ag.URL)); err == nil {
+			agentHost, agentPort = readiness.CleanHost(hostOfURL(p.data.ag.URL)), cmp.Or(u.Port(), agentPort)
 		}
 	}
+	ctx := c.Request().Context()
+	together(len(out), func(i int) {
+		t, at := &out[i], port
+		if t.Host == agentHost {
+			at = agentPort
+		}
+		if address := a.probeAddress(p, t.Point); address != "" {
+			t.Result, t.Status = wayRequest(ctx, "https", address, t.Host, c.BasePath())
+		}
+		if t.Result == wayUnknown && t.Status == 0 {
+			t.Result, t.Status = wayRequest(ctx, "https", net.JoinHostPort(t.Host, at), t.Host, c.BasePath())
+		}
+		if t.Host == agentHost && t.Status == http.StatusNotFound {
+			t.Result = wayFront
+		}
+	})
 	return out
 }
 
-func (a *API) leadingHere(c *gate.Call, d *readinessData, used []string) []string {
-	if d.ag != nil {
-		return nil
-	}
+func (a *API) servicesHere(c *gate.Call) map[string][]string {
 	list, _ := a.client(c).GetAll(c.Request().Context(), "/api/http/services", nil).Value.([]any)
 	urls := map[string][]string{}
 	for _, item := range list {
@@ -164,59 +195,73 @@ func (a *API) leadingHere(c *gate.Call, d *readinessData, used []string) []strin
 			}
 		}
 	}
-	serviceOf := func(r readiness.Router) []string {
+	return urls
+}
+
+type lead struct {
+	url          *url.URL
+	hosts        []string
+	mine         bool
+	here, silent bool
+}
+
+func (a *API) leadingHere(c *gate.Call, d *readinessData, used []string) (here, silent []string) {
+	if d.ag != nil {
+		return nil, nil
+	}
+	services, at, leads := a.servicesHere(c), map[string]int{}, []*lead{}
+	for _, r := range readiness.RealNames(d.in.Routers) {
 		name := r.Service
-		if !strings.Contains(name, "@") {
-			_, provider, _ := strings.Cut(r.Name, "@")
+		if _, provider, _ := strings.Cut(r.Name, "@"); !strings.Contains(name, "@") {
 			name += "@" + provider
 		}
-		return urls[name]
-	}
-	mine := map[string]bool{}
-	for _, r := range d.in.Routers {
-		if slices.ContainsFunc(cleanHosts(readiness.ReachOf(r.Rule).Hosts...), func(h string) bool { return slices.Contains(used, h) }) {
-			for _, u := range serviceOf(r) {
-				mine[u] = true
+		hosts := cleanHosts(readiness.ReachOf(r.Rule).Hosts...)
+		if r.Proto != "http" || !r.TLS || len(hosts) == 0 {
+			continue
+		}
+		for _, address := range services[name] {
+			i, known := at[address]
+			if !known {
+				u, err := url.Parse(address)
+				if err != nil || u.Scheme != "http" && u.Scheme != "https" {
+					continue
+				}
+				i = len(leads)
+				at[address], leads = i, append(leads, &lead{url: u, mine: strings.Contains(address, "traefik-manager") || u.Port() == "5000"})
 			}
+			leads[i].hosts = union(leads[i].hosts, hosts)
+			leads[i].mine = leads[i].mine || slices.ContainsFunc(hosts, func(h string) bool { return slices.Contains(used, h) })
 		}
 	}
 	own := ownNames()
-	answers, looked := map[string]bool{}, map[string]bool{}
-	var hosts []string
-	for _, r := range readiness.RealNames(d.in.Routers) {
-		if r.Proto != "http" || !r.TLS {
-			continue
-		}
-		for _, u := range serviceOf(r) {
-			parsed, err := url.Parse(u)
-			if err != nil || !mine[u] && !strings.Contains(u, "traefik-manager") && parsed.Port() != "5000" && !isOwn(c.Request().Context(), parsed.Hostname(), own, looked) {
-				continue
-			}
-			yes, asked := answers[u]
-			if !asked && len(answers) < leadTests {
-				yes = answersAsTM(c.Request().Context(), parsed, c.BasePath())
-				answers[u] = yes
-			}
-			if yes {
-				hosts = union(hosts, readiness.ReachOf(r.Rule).Hosts)
-			}
+	ctx, cancel := context.WithTimeout(c.Request().Context(), leadWait)
+	defer cancel()
+	together(len(leads), func(i int) { leads[i].ask(ctx, own, c.BasePath()) })
+	for _, l := range leads {
+		if l.here {
+			here = union(here, l.hosts)
+		} else if l.silent {
+			silent = union(silent, l.hosts)
 		}
 	}
-	return cleanHosts(hosts...)
+	return here, slices.DeleteFunc(silent, func(h string) bool { return slices.Contains(here, h) || slices.Contains(used, h) })
 }
 
-func isOwn(ctx context.Context, host string, own, looked map[string]bool) bool {
-	if own[host] {
-		return true
+func (l *lead) ask(ctx context.Context, own map[string]bool, base string) {
+	host := l.url.Hostname()
+	if !l.mine && !own[host] {
+		if net.ParseIP(host) != nil {
+			return
+		}
+		list, err := net.DefaultResolver.LookupHost(ctx, host)
+		if !slices.ContainsFunc(list, func(ip string) bool { return own[ip] }) {
+			l.silent = err != nil && ctx.Err() != nil
+			return
+		}
 	}
-	if known, done := looked[host]; done || len(looked) >= wayLookups || net.ParseIP(host) != nil {
-		return known
-	}
-	ctx, cancel := context.WithTimeout(ctx, time.Second)
-	defer cancel()
-	list, _ := net.DefaultResolver.LookupHost(ctx, host)
-	looked[host] = slices.ContainsFunc(list, func(ip string) bool { return own[ip] })
-	return looked[host]
+	port := cmp.Or(l.url.Port(), map[string]string{"https": "443", "http": "80"}[l.url.Scheme])
+	result, status := wayRequest(ctx, l.url.Scheme, net.JoinHostPort(host, port), host, base)
+	l.here, l.silent = result == wayOK, result == wayUnknown && status == 0
 }
 
 func ownNames() map[string]bool {
@@ -233,58 +278,51 @@ func ownNames() map[string]bool {
 	return out
 }
 
-func answersAsTM(ctx context.Context, u *url.URL, base string) bool {
-	port := u.Port()
-	if port == "" {
-		port = map[string]string{"https": "443"}[u.Scheme]
-		if port == "" {
-			port = "80"
+func (a *API) liveEntryPoints(c *gate.Call, ag *agentcfg.Agent) (list []yamlrt.Map) {
+	var all []any
+	if ag == nil {
+		all, _ = a.client(c).GetAll(c.Request().Context(), "/api/entrypoints", nil).Value.([]any)
+	} else if resp, err := a.agentClient(ag).Reach.Send(c.Request().Context(), ag.Request("GET", "/api/traefik/entrypoints", nil)); err == nil && resp.Status == http.StatusOK && len(resp.Body) <= maxLiveAnswerSize {
+		v, _ := agentcfg.DecodeJSON(resp.Body)
+		all, _ = v.([]any)
+	}
+	for _, item := range all {
+		if m, isMap := item.(yamlrt.Map); isMap {
+			list = append(list, m)
 		}
 	}
-	if u.Scheme != "http" && u.Scheme != "https" {
-		return false
-	}
-	result, _ := wayRequest(ctx, u.Scheme, net.JoinHostPort(u.Hostname(), port), u.Hostname(), base)
-	return result == wayOK
+	return list
 }
 
-func (a *API) idleSeconds(c *gate.Call, ag *agentcfg.Agent, points []string) int {
-	var list []any
-	if ag != nil {
-		if body, status := a.agentRaw(c, ag, "/api/traefik/entrypoints"); status == http.StatusOK {
-			list, _ = body.([]any)
-		}
-	} else {
-		list, _ = a.client(c).GetAll(c.Request().Context(), "/api/entrypoints", nil).Value.([]any)
+func inside(m yamlrt.Map, keys ...string) (v any) {
+	v = m
+	for _, k := range keys {
+		block, _ := v.(yamlrt.Map)
+		v, _ = block.Get(k)
 	}
+	return v
+}
+
+func pointsOf(list []yamlrt.Map) (out []routes.EntryPoint) {
+	for _, m := range list {
+		tls, has := inside(m, "http", "tls").(yamlrt.Map)
+		options, _ := inside(tls, "options").(string)
+		out = append(out, routes.EntryPoint{Name: settings.PyStr(inside(m, "name")), TLS: has, Options: options})
+	}
+	return out
+}
+
+func idleSeconds(list []yamlrt.Map, points []string) int {
 	most := 0
-	for _, item := range list {
-		m, _ := item.(yamlrt.Map)
-		if name, _ := m.Get("name"); len(points) > 0 && !slices.Contains(points, settings.PyStr(name)) {
+	for _, m := range list {
+		if len(points) > 0 && !slices.Contains(points, settings.PyStr(inside(m, "name"))) {
 			continue
 		}
-		for _, k := range []string{"transport", "respondingTimeouts"} {
-			v, _ := m.Get(k)
-			m, _ = v.(yamlrt.Map)
-		}
-		v, _ := m.Get("idleTimeout")
-		if d, err := time.ParseDuration(settings.PyStr(v)); err == nil {
+		if d, err := time.ParseDuration(settings.PyStr(inside(m, "transport", "respondingTimeouts", "idleTimeout"))); err == nil {
 			most = max(most, int(d.Seconds()))
 		}
 	}
-	if most == 0 {
-		return idleDefault
-	}
-	return most
-}
-
-func (a *API) agentRaw(c *gate.Call, ag *agentcfg.Agent, path string) (any, int) {
-	resp, err := a.agentClient(ag).Reach.Send(c.Request().Context(), ag.Request("GET", path, nil))
-	if err != nil || len(resp.Body) > maxLiveAnswerSize {
-		return nil, 0
-	}
-	v, _ := agentcfg.DecodeJSON(resp.Body)
-	return v, resp.Status
+	return cmp.Or(most, idleDefault)
 }
 
 type wayMark struct {
@@ -299,9 +337,7 @@ type wayMarks struct {
 }
 
 func (m *wayMarks) make(now time.Time) string {
-	raw := make([]byte, 16)
-	rand.Read(raw)
-	mark := hex.EncodeToString(raw)
+	mark := randomHex()
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.list == nil {

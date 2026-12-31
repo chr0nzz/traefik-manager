@@ -7,7 +7,7 @@ import (
 )
 
 type entry struct {
-	router, entryPoint, curve, version, cipher, scheme, status, path, at []byte
+	router, entryPoint, curve, version, cipher, scheme, status, at []byte
 }
 
 func (e *entry) set(key, value []byte) {
@@ -24,8 +24,6 @@ func (e *entry) set(key, value []byte) {
 		e.cipher = value
 	case "DownstreamStatus":
 		e.status = value
-	case "RequestPath":
-		e.path = value
 	case "RequestScheme":
 		e.scheme = value
 	case "StartUTC":

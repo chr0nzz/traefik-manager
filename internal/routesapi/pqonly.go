@@ -38,8 +38,10 @@ type pqSetting struct {
 	settings yamlrt.Map
 	result   *readiness.Result
 	support  tlsnames.Support
-	own      ownRoute
-	also     []ownRoute
+	own      routes.Way
+	also     []routes.Way
+	silent   []string
+	points   []yamlrt.Map
 	here     bool
 	why      *i18n.Spec
 	whyCode  string
@@ -56,26 +58,13 @@ func (a *API) pqSetting(c *gate.Call, ask pqAsk) (p *pqSetting, no *gate.Reply, 
 		return nil, nil, false
 	}
 	p = &pqSetting{data: d, settings: s, result: readiness.Check(d.in, c.T()), support: tlsnames.SupportOf(d.in.Version)}
-	inFiles, holds := map[string]bool{}, false
-	for _, f := range d.files {
-		for _, name := range routes.HTTPRouterNames(f) {
-			inFiles[name] = true
-		}
-	}
-	for _, x := range d.in.Profiles {
-		holds = holds || x.Name == "default"
-	}
-	judge := newWayJudge(d.in.Routers, inFiles, func(profile string) string {
-		name, provider, _ := strings.Cut(profile, "@")
-		for _, r := range p.result.Profiles {
-			if r.Name == profile || r.Name == name && (provider == "" || provider == "file") {
-				return r.State
-			}
-		}
-		return "unknown"
-	})
+	holds := slices.ContainsFunc(d.in.Profiles, func(x readiness.Profile) bool { return x.Name == "default" })
+	p.points = a.liveEntryPoints(c, d.ag)
+	way := routes.NewWay(d.files, routes.WayLive{Routers: d.in.Routers, Points: pointsOf(p.points), Support: p.support}, nil)
 	used := a.ownHosts(c, s, d.ag, ask)
-	p.own, p.also = judge.find(ownInput{used: used, leading: a.leadingHere(c, d, used)})
+	leading, silent := a.leadingHere(c, d, used)
+	p.own, p.also = findOwn(way, used, leading)
+	p.silent = silent
 	for _, h := range cleanHosts(c.HostName(), ask.hostname) {
 		p.here = p.here || slices.Contains(p.own.Hosts, h)
 	}
@@ -224,7 +213,7 @@ func (a *API) pqSave(c *gate.Call) (*editState, bool) {
 		}
 	case p.why != nil:
 		return refuse(p.whyCode, p.why)
-	case ask.do == routes.PQKeep && p.own.State != ownKeep && len(p.keepable()) == 0:
+	case ask.do == routes.PQKeep && p.own.State != routes.WayKeep && len(p.keepable()) == 0:
 		return refuse("nothing_to_keep", why("There is no route to give the profile to"))
 	case ask.do == routes.PQStrict && p.result.Result != readiness.Ready && ask.accept != p.result.Result:
 		return refuse("needs_accept", why("The check did not say Ready. Confirm that you have read what it found"), "result", p.result.Result)
@@ -240,21 +229,30 @@ func (a *API) strictNow(p *pqSetting) bool {
 
 func (p *pqSetting) wayIsOpen(test func() []wayTest) bool {
 	switch p.own.State {
-	case ownNone:
+	case routes.WayNone:
 		return true
-	case ownOpen:
+	case routes.WayOpen:
 		return wayPassed(test())
 	}
 	return false
 }
 
 func (p *pqSetting) keepable() (names []string) {
-	for _, o := range append([]ownRoute{p.own}, p.also...) {
-		if o.State == ownKeep {
+	for _, o := range append([]routes.Way{p.own}, p.also...) {
+		if o.State == routes.WayKeep {
 			names = union(names, o.Names)
 		}
 	}
 	return names
+}
+
+func (p *pqSetting) hosts(states ...string) (hosts []string) {
+	for _, o := range append([]routes.Way{p.own}, p.also...) {
+		if slices.Contains(states, o.State) {
+			hosts = union(hosts, o.Hosts)
+		}
+	}
+	return hosts
 }
 
 func (a *API) pqInput(ask pqAsk, p *pqSetting, do string) routes.PQOnlyInput {
@@ -262,8 +260,9 @@ func (a *API) pqInput(ask pqAsk, p *pqSetting, do string) routes.PQOnlyInput {
 	switch {
 	case p == nil:
 	case do == routes.PQKeep:
-		in.Keep = p.keepable()
+		in.Keep, in.Hosts = p.keepable(), p.hosts(routes.WayKeep, routes.WayOpen)
 	case do == routes.PQStrict:
+		in.Hosts = p.hosts(routes.WayOpen)
 		if in.Names = p.support.Strict(); len(in.Names) == 0 {
 			in.Names = []string{"X25519MLKEM768"}
 		}
@@ -394,7 +393,7 @@ func (a *API) pqShown(c *gate.Call, ask pqAsk, p *pqSetting, st *editState, step
 		"file": on.File, "folder": a.folderOf(on, p), "files": list(on.Files), "made": on.Made, "now": on.Now, "yaml": routes.PQOnlyText(p.support.Strict()),
 		"result": p.result.Result, "classic": p.result.Period.Classic, "period": p.result.Period, "conflicts": p.result.Conflict,
 		"covered": covered, "apart": apart, "passthrough": passed, "own": ownShown(p.own, t), "also": alsoShown(p.also, t), "here": p.here, "signIn": p.signIn,
-		"kept": list(steps[routes.PQKeep].plan.Kept), "idle": a.idleSeconds(c, p.data.ag, p.own.Points), "link": a.pqLink(c, p), "errors": pqErrors(p.data.in.Routers),
+		"kept": list(steps[routes.PQKeep].plan.Kept), "silent": list(p.silent), "idle": idleSeconds(p.points, p.own.Points), "link": a.pqLink(c, p), "errors": pqErrors(p.data.in.Routers),
 		"keep": shown(routes.PQKeep), "on": shown(routes.PQStrict), "off": shown(routes.PQPreferred), "unkeep": shown(routes.PQUnkeep)}
 	raw, err := json.Marshal(body)
 	st.reply = gate.Reply{Status: 200, Ctype: "application/json", Body: raw}
@@ -413,7 +412,7 @@ func (a *API) folderOf(plan *routes.PQOnlyPlan, p *pqSetting) string {
 	return ""
 }
 
-func ownShown(o ownRoute, t *i18n.Translations) map[string]any {
+func ownShown(o routes.Way, t *i18n.Translations) map[string]any {
 	out := map[string]any{"state": o.State, "hosts": list(o.Hosts), "routes": list(o.Routes), "points": list(o.Points), "label": o.Label, "why": ""}
 	if o.Why != nil {
 		out["why"] = i18n.Render(o.Why, t)
@@ -421,7 +420,7 @@ func ownShown(o ownRoute, t *i18n.Translations) map[string]any {
 	return out
 }
 
-func alsoShown(also []ownRoute, t *i18n.Translations) []any {
+func alsoShown(also []routes.Way, t *i18n.Translations) []any {
 	out := []any{}
 	for _, o := range also {
 		out = append(out, ownShown(o, t))
@@ -462,7 +461,7 @@ func (a *API) pqLink(c *gate.Call, p *pqSetting) any {
 		return nil
 	}
 	host := readiness.CleanHost(hostOfURL(p.data.ag.URL))
-	if host == "" || !slices.Contains(p.own.Hosts, host) || p.own.State == ownOpen {
+	if host == "" || !slices.Contains(p.own.Hosts, host) || p.own.State == routes.WayOpen {
 		return nil
 	}
 	port := "443"
@@ -494,30 +493,25 @@ func (a *API) pqAfter(c *gate.Call, ask pqAsk) (gate.Reply, bool) {
 	}
 	classic, quantum := probeUnknown, probeUnknown
 	if host != "" {
-		if address := a.probeAddress(c, s, ag, points[0]); address != "" {
+		if address := a.probeAddress(&pqSetting{data: &readinessData{ag: ag}, settings: s, points: a.liveEntryPoints(c, ag)}, points[0]); address != "" {
 			classic, quantum = classicHandshake(c.Request().Context(), address, host), quantumHandshake(c.Request().Context(), address, host)
 		}
 	}
 	return jsonReply(200, map[string]any{"ok": true, "after": map[string]any{"known": known, "errors": pqErrors(live), "classic": classic, "pq": quantum}})
 }
 
-func (a *API) probeAddress(c *gate.Call, s yamlrt.Map, ag *agentcfg.Agent, point string) string {
-	if ag != nil || point == "" {
+func (a *API) probeAddress(p *pqSetting, point string) string {
+	if p.data.ag != nil || point == "" {
 		return ""
 	}
-	v, _ := setting(s, "traefik_api_url")
+	v, _ := setting(p.settings, "traefik_api_url")
 	u, err := url.Parse(settings.PyStrip(settings.PyStr(v)))
 	if err != nil || u.Hostname() == "" {
 		return ""
 	}
-	eps, _ := a.client(c).GetAll(c.Request().Context(), "/api/entrypoints", nil).Value.([]any)
-	for _, e := range eps {
-		ep, _ := e.(yamlrt.Map)
-		name, _ := ep.Get("name")
-		address, _ := ep.Get("address")
-		text, _ := address.(string)
-		text, _, _ = strings.Cut(text, "/")
-		if name == point {
+	for _, m := range p.points {
+		if settings.PyStr(inside(m, "name")) == point {
+			text, _, _ := strings.Cut(settings.PyStr(inside(m, "address")), "/")
 			if _, port, err := net.SplitHostPort(text); err == nil {
 				return net.JoinHostPort(u.Hostname(), port)
 			}

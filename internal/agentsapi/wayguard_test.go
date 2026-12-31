@@ -2,71 +2,112 @@ package agentsapi
 
 import (
 	"encoding/json"
+	"maps"
 	"net/http"
 	"net/http/httptest"
-	"os"
-	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
+
+	"github.com/chr0nzz/traefik-manager/internal/gate"
+	"github.com/chr0nzz/traefik-manager/internal/routes"
 )
+
+type wayAgent struct {
+	files   map[string]string
+	wrote   int
+	lists   int
+	late    func(f map[string]string)
+	refuse  bool
+	between func(f map[string]string)
+}
+
+func (g *wayAgent) serve(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	var in struct{ Name, Content string }
+	json.NewDecoder(r.Body).Decode(&in)
+	switch {
+	case r.Method == "POST" && r.URL.Path == "/api/configs":
+		g.wrote++
+		if g.refuse {
+			w.WriteHeader(500)
+			return
+		}
+		g.files[in.Name] = in.Content
+		w.Write([]byte(`{"ok": true}`))
+	case r.Method == "POST":
+		g.files["b.yml"], g.lists = in.Content, 0
+		if g.between != nil {
+			g.between(g.files)
+		}
+		w.Write([]byte(`{"ok": true}`))
+	case r.URL.Path == "/api/configs":
+		if g.lists++; g.lists == 2 && g.late != nil {
+			g.late(g.files)
+		}
+		list := []any{}
+		for _, n := range slices.Sorted(maps.Keys(g.files)) {
+			list = append(list, map[string]any{"name": n, "content": g.files[n]})
+		}
+		json.NewEncoder(w).Encode(map[string]any{"files": list, "single": false})
+	default:
+		w.Write([]byte(`{}`))
+	}
+}
 
 func TestWritesThroughTheProxyKeepTheWayOpen(t *testing.T) {
 	const kept = "http:\n  routers:\n    tm: {rule: \"Host(`tm.test`)\", entryPoints: [websecure], service: s, tls: {options: tm-compatible}}\ntls: {options: {tm-compatible: {minVersion: VersionTLS12}, mtls: {}}}\n"
-	files, wrote := map[string]string{}, 0
-	agent := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		var in struct{ Name, Content string }
-		json.NewDecoder(r.Body).Decode(&in)
-		switch {
-		case r.Method == "POST" && r.URL.Path == "/api/configs":
-			files[in.Name], wrote = in.Content, wrote+1
-			w.Write([]byte(`{"ok": true}`))
-		case r.Method == "POST":
-			files["b.yml"] = in.Content
-			w.Write([]byte(`{"ok": true}`))
-		case r.URL.Path == "/api/configs":
-			list := []any{}
-			for _, n := range []string{"a.yml", "b.yml"} {
-				list = append(list, map[string]any{"name": n, "content": files[n]})
-			}
-			json.NewEncoder(w).Encode(map[string]any{"files": list, "single": false})
-		default:
-			w.Write([]byte(`{}`))
-		}
-	}))
-	defer agent.Close()
-	r := newRig(t, agent.URL)
-	note := func(on bool) {
-		path := filepath.Join(r.dir, "manager.yml")
-		raw, _ := os.ReadFile(path)
-		text, _, _ := strings.Cut(string(raw), "managed_middlewares:")
-		if on {
-			text += "managed_middlewares: {\"agent_a1::pq::default\": {kind: post-quantum-only, keep: [tm]}}\n"
-		}
-		os.WriteFile(path, []byte(text), 0o600)
-	}
 	route := func(tls string) string {
 		return "http:\n  routers:\n    new: {rule: \"Host(`tm.test`)\", entryPoints: [websecure], service: s, tls: " + tls + "}\n"
 	}
+	const someone, old = "http: {} # someone else\n", "http: {routers: {new: {rule: \"Host(`n.test`)\", service: s}}}\n"
 	for name, tc := range map[string]struct {
-		path, content, after string
-		on                   bool
-		code                 int
-		told                 string
+		path, file, content, after string
+		off, refuse                bool
+		between, late              func(f map[string]string)
+		code, writes               int
+		told                       string
 	}{
-		"a file with a new route":   {"configs", route("{}"), "options: tm-compatible", true, 200, "got the TLS profile"},
-		"the raw editor":            {"routes/new/raw", route("{}"), "options: tm-compatible", true, 200, "got the TLS profile"},
-		"another profile":           {"configs", route("{options: mtls}"), "http: {}\n", true, 409, "way_closed"},
-		"a backup is only warned":   {"restore/x.bak", route("{options: mtls}"), "options: mtls", true, 200, "warnings"},
-		"no way is kept":            {"configs", route("{options: mtls}"), "options: mtls", false, 200, ""},
-		"something else is changed": {"configs", "http: {services: {}}\n", "services", true, 200, ""},
+		"a file with a new route":           {path: "configs", content: route("{}"), after: "options: tm-compatible", code: 200, writes: 1, told: "got the TLS profile"},
+		"a new file with a new route":       {path: "configs", file: "new.yml", content: route("{}"), after: "options: tm-compatible", code: 200, writes: 1, told: "got the TLS profile"},
+		"a new file that closes the way":    {path: "configs", file: "new.yml", content: route("{options: mtls}"), after: "", code: 409, told: "way_closed"},
+		"another profile":                   {path: "configs", content: route("{options: mtls}"), after: old, code: 409, told: "way_closed"},
+		"the raw editor":                    {path: "routes/new/raw", content: route("{}"), after: "options: tm-compatible", code: 200, writes: 1, told: "got the TLS profile"},
+		"the raw editor, another profile":   {path: "routes/new/raw", content: route("{options: mtls}"), after: old, code: 409, writes: 1, told: "way_closed"},
+		"the raw editor, edited since":      {path: "routes/new/raw", content: route("{options: mtls}"), after: "# later", late: func(f map[string]string) { f["b.yml"] += "# later\n" }, code: 200, told: "could not put it right"},
+		"the correction fails":              {path: "routes/new/raw", content: route("{}"), after: "tls: {}", refuse: true, code: 200, writes: 1, told: "could not put it right"},
+		"the way back fails":                {path: "routes/new/raw", content: route("{options: mtls}"), after: "options: mtls", refuse: true, code: 200, writes: 1, told: "could not put it right"},
+		"a backup is only warned":           {path: "restore/x.bak", content: route("{options: mtls}"), after: "options: mtls", code: 200, told: "warnings"},
+		"no way is kept":                    {path: "configs", content: route("{options: mtls}"), after: "options: mtls", off: true, code: 200, writes: 1},
+		"something else is changed":         {path: "configs", content: "http: {services: {}}\n", after: "services", code: 200, writes: 1},
+		"someone else edits another file":   {path: "routes/new/raw", content: route("{options: mtls}"), after: old, between: func(f map[string]string) { f["c.yml"] = someone + "x: 1\n" }, code: 409, writes: 1, told: "way_closed"},
+		"someone else adds a file meantime": {path: "routes/new/raw", content: route("{options: mtls}"), after: old, between: func(f map[string]string) { f["d.yml"] = someone }, code: 409, writes: 1, told: "way_closed"},
 	} {
-		note(tc.on)
-		files["a.yml"], files["b.yml"] = kept, "http: {}\n"
-		body, _ := json.Marshal(map[string]any{"name": "b.yml", "content": tc.content})
+		g := &wayAgent{files: map[string]string{"a.yml": kept, "b.yml": old, "c.yml": someone}, refuse: tc.refuse, between: tc.between, late: tc.late}
+		agent := httptest.NewServer(http.HandlerFunc(g.serve))
+		r := newRig(t, agent.URL)
+		r.api.Way = func(_ *gate.Call, id string) (live routes.WayLive, hosts []string) {
+			if tc.off || id != "a1" {
+				return live, nil
+			}
+			return live, []string{"tm.test"}
+		}
+		file := "b.yml"
+		if tc.file != "" {
+			file = tc.file
+		}
+		if tc.file != "" {
+			tc.content = strings.Replace(tc.content, "new:", "fresh:", 1)
+		}
+		body, _ := json.Marshal(map[string]any{"name": file, "content": tc.content})
 		w := r.do("POST", "/api/agents/proxy/a1/"+tc.path, string(body))
-		if w.Code != tc.code || !strings.Contains(files["b.yml"], tc.after) || files["a.yml"] != kept || tc.told != "" && !strings.Contains(w.Body.String(), tc.told) || tc.told == "" && strings.Contains(w.Body.String(), "warnings") {
-			t.Errorf("%s: %d %s\n%s", name, w.Code, w.Body, files["b.yml"])
+		agent.Close()
+		if w.Code != tc.code || !strings.Contains(g.files[file], tc.after) || tc.after == "" && g.files[file] != "" || g.files["a.yml"] != kept || !strings.HasPrefix(g.files["c.yml"], someone) || g.wrote != tc.writes ||
+			tc.told != "" && !strings.Contains(w.Body.String(), tc.told) || tc.told == "" && strings.Contains(w.Body.String(), "warnings") || tc.refuse && strings.Contains(w.Body.String(), "got the TLS profile") {
+			t.Errorf("%s: %d %s, %d writes\n%s", name, w.Code, w.Body, g.wrote, g.files)
+		}
+		if name == "someone else edits another file" && !strings.Contains(g.files["c.yml"], "x: 1") {
+			t.Errorf("the edit of someone else is gone: %s", g.files["c.yml"])
 		}
 	}
 }

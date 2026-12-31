@@ -65,3 +65,8 @@ cases:
     path: /api/post-quantum-only
     json: { server: nope, do: keep }
     status: 404
+  - name: the small answer needs a token
+    method: GET
+    path: /api/way/0123
+    as: anon
+    status: 404

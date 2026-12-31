@@ -126,7 +126,7 @@ type pqAnswer struct {
 	State, File, Folder, Result, Code, Message, Yaml, Did, SignIn string
 	Undone, Here                                                  bool
 	Idle                                                          int
-	Files, Kept, Left                                             []string
+	Files, Kept, Left, Silent                                     []string
 	Covered, Apart, Passthrough                                   readiness.Names
 	Own                                                           pqOwnShown
 	Also                                                          []pqOwnShown

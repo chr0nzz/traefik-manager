@@ -263,9 +263,8 @@ func TestAFurtherEntryPointNobodyUsedIsNamed(t *testing.T) {
 	}
 }
 
-func TestTheRouteKeptOpenDoesNotDecide(t *testing.T) {
+func TestOnlyRoutesOnTheProfileDefaultDecide(t *testing.T) {
 	in := good()
-	in.Open = "tm-compatible"
 	in.Routers = append(in.Routers, Router{Name: "tm@file", Proto: "http", EntryPoints: []string{"websecure"}, TLS: true, Options: "tm-compatible@file"})
 	in.Count.Classic = 4
 	in.Count.Routers = append(in.Count.Routers, Seen{Router: "tm@file", EntryPoint: "websecure", Classic: 4})
@@ -277,8 +276,8 @@ func TestTheRouteKeptOpenDoesNotDecide(t *testing.T) {
 	if r := Check(in, i18n.Null); r.Result != NotReady || r.Period.Classic != 1 || len(r.Classic) != 1 {
 		t.Errorf("%s %+v", r.Result, r.Period)
 	}
-	in.Routers[len(in.Routers)-1].Options = "other@file"
+	in.Routers[len(in.Routers)-1].Options = "default"
 	if r := Check(in, i18n.Null); r.Period.Classic != 5 {
-		t.Errorf("only the profile made for it: %+v", r.Period)
+		t.Errorf("a route on default counts: %+v", r.Period)
 	}
 }
