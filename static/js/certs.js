@@ -859,7 +859,13 @@ function _pqrBox() {
         tab.appendChild(box);
         box.addEventListener('click', e => {
             const btn = e.target.closest('[data-pqr]');
-            if (btn) pqReadyCheck(btn.dataset.pqr);
+            if (btn) { pqReadyCheck(btn.dataset.pqr); return; }
+            const act = e.target.closest('[data-pqs]');
+            if (act && act.getAttribute('aria-disabled') !== 'true') _pqsAct(act.closest('[data-pqs-body]').dataset.pqsBody, act.dataset.pqs);
+        });
+        box.addEventListener('change', e => {
+            const field = e.target.closest('[data-pqs-set]');
+            if (field) _pqsSet(field.closest('[data-pqs-body]').dataset.pqsBody, field.dataset.pqsSet, field.type === 'checkbox' ? field.checked : field.value);
         });
     }
     return box;
@@ -868,6 +874,7 @@ function _pqrBox() {
 function pqReadyReset() {
     _pqr.seq++;
     _pqr.servers.clear();
+    _pqs.clear();
     pqReadyDraw();
 }
 
@@ -878,7 +885,7 @@ function pqReadyDraw() {
     box.innerHTML = `<h2 class="pqr-title" id="pqReadyTitle"><i class="ph-bold ph-shield-check" aria-hidden="true"></i> ${th('Post-quantum only: who would be locked out?')}</h2>`
         + `<p class="pqr-text">${th('Checks who would be locked out if a server accepted only post-quantum encryption. The check changes nothing.')}</p>`
         + _pqrServers().map((s, i) => `<div class="pqr-server" role="group" aria-labelledby="pqrName${i}"><div class="pqr-head"><h3 id="pqrName${i}">${_esc(s.name)}</h3>`
-            + `<button type="button" class="btn-secondary text-xs" data-pqr="${_esc(s.id)}" aria-describedby="pqrName${i}"></button></div><div class="pqr-body" role="status" aria-live="polite" data-pqr-body="${_esc(s.id)}"></div></div>`).join('');
+            + `<button type="button" class="btn-secondary text-xs" data-pqr="${_esc(s.id)}" aria-describedby="pqrName${i}"></button></div><div class="pqr-body" role="status" aria-live="polite" data-pqr-body="${_esc(s.id)}"></div><div class="pqs" data-pqs-body="${_esc(s.id)}"></div></div>`).join('');
     _pqrServers().forEach(s => _pqrPaint(s.id));
     if (held !== undefined) _pqrFind('data-pqr', held)?.focus({ preventScroll: true });
 }
@@ -897,6 +904,7 @@ function _pqrPaint(id) {
     body.innerHTML = now.busy ? `<p class="pqr-text"><i class="ph-light ph-spinner-gap animate-spin" aria-hidden="true"></i> ${th('Checking…')}</p>`
         : now.error ? `<p class="pqr-text pqr-bad"><i class="ph-bold ph-warning" aria-hidden="true"></i> ${_esc(now.error)}</p>`
         : now.data ? _pqrHtml(now.data) : '';
+    _pqsPaint(id);
 }
 
 async function pqReadyCheck(id) {
@@ -990,4 +998,198 @@ function _pqrHtml(d) {
         + why(d.reasons.filter(r => r.stops || kind !== 'not_ready')) + (kind === 'not_ready' && open.length ? `<p class="pqr-text">${th('Not known yet either:')}</p>` + why(open) : '') + share + notes
         + `<p class="pqr-text"><b>${th('What this does not prove:')}</b> ${th('a client that was refused is not in the log, and neither is a device that connects rarely. A TV, an old phone or a monitoring service can still be locked out.')}</p></div>`
         + parts.join('');
+}
+
+const _pqs = new Map();
+
+function _pqsName(id) {
+    return (_pqrServers().find(s => s.id === id) || {}).name || id;
+}
+
+function _pqsPaint(id, focus) {
+    const body = _pqrFind('data-pqs-body', id), ready = _pqr.servers.get(id) || {}, now = _pqs.get(id) || {};
+    if (!body) return;
+    body.innerHTML = ready.data && !ready.busy ? _pqsHtml(id, now) : '';
+    if (focus) body.querySelector(focus)?.focus();
+}
+
+function _pqsPut(id, more, focus) {
+    _pqs.set(id, { ...(_pqs.get(id) || {}), ...more });
+    _pqsPaint(id, focus);
+}
+
+function _pqsSet(id, key, value) {
+    const now = _pqs.get(id) || {};
+    if (key === 'keep' || key === 'file') { _pqsLook(id, { [key]: value }, `[data-pqs-set="${key}"]`); return; }
+    _pqsPut(id, { ticks: { ...now.ticks, [key]: value } }, `[data-pqs-set="${key}"]`);
+}
+
+function _pqsAct(id, what) {
+    const now = _pqs.get(id) || {};
+    if (what === 'look') _pqsLook(id, {}, '.pqs-title');
+    else if (what === 'close') { _pqs.delete(id); _pqsPaint(id, '[data-pqs=look]'); }
+    else if (what === 'copy') _writeClipboard(now.plan.yaml).then(() => showToast(tc('label', 'Copied'), 'success')).catch(_copyFailed);
+    else if (what === 'on' || what === 'off') _pqsSave(id, what === 'on');
+}
+
+async function _pqsLook(id, more, focus) {
+    const seq = _pqr.seq, was = _pqs.get(id) || {}, choice = { keep: true, file: '', ...was.choice, ...more };
+    _pqsPut(id, { choice, busy: true, error: '' });
+    let next;
+    try {
+        const res = await fetch('/api/post-quantum-only?' + new URLSearchParams({ lang: window.TM_LOCALE || 'en', hostname: location.hostname, keep: choice.keep ? '1' : '0', ...(choice.file ? { file: choice.file } : {}), ...(id ? { server: id } : {}) }));
+        const data = res.ok ? await res.json() : null;
+        next = data && data.ok && data.own ? { plan: data, ticks: {} } : { error: res.ok ? t('The change could not be loaded') : await _errText(res, t('The change could not be loaded')) };
+    } catch (e) {
+        next = { error: _netErrText(e, t('The change could not be loaded')) };
+    }
+    if (seq === _pqr.seq && _pqs.has(id)) _pqsPut(id, { ...next, busy: false }, focus);
+}
+
+function _pqsReady(now) {
+    const p = now.plan, ticks = now.ticks || {};
+    if (p.state === 'changed' || p.state === 'by_hand') return !!ticks.force;
+    if (p.state !== 'off') return true;
+    return (p.result === 'ready' || !!ticks.accept) && (!p.own.locksOut || !!ticks.lockout);
+}
+
+async function _pqsSave(id, on) {
+    const now = _pqs.get(id) || {}, p = now.plan, seq = _pqr.seq;
+    if (!p || now.busy || !(on ? _pqsReady(now) : p.remains || _pqsReady(now))) return;
+    _pqsPut(id, { busy: true, error: '' });
+    const body = { server: id, hostname: location.hostname, on, lang: window.TM_LOCALE || 'en',
+        ...(on ? { seen: p.seen, accept: p.result, keep: !!now.choice.keep, lockout: !!(now.ticks || {}).lockout, file: now.choice.file || '' } : { force: !!(now.ticks || {}).force }) };
+    let failed = '';
+    try {
+        const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        const res = await fetch('/api/post-quantum-only?' + new URLSearchParams({ lang: body.lang }), { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'fetch', 'X-CSRF-Token': token }, body: JSON.stringify(body) });
+        if (!res.ok) failed = await _errText(res, t('Nothing was changed'));
+    } catch (e) {
+        failed = _netErrText(e, t('No answer. Look at the change again to see whether it was saved'));
+    }
+    if (seq !== _pqr.seq) return;
+    if (failed) { _pqsPut(id, { busy: false, error: failed }, '.pqs-error'); return; }
+    _pqsPut(id, { after: { on, state: 'waiting', file: p.file } });
+    if (typeof _dropTlsOptionsCache === 'function') _dropTlsOptionsCache();
+    const after = await _pqsAfter(id, on, p, seq);
+    if (seq !== _pqr.seq) return;
+    _pqsPut(id, { after });
+    if (after.state === 'lost') { _pqsPut(id, { busy: false }, '.pqs-after'); return; }
+    if (on || after.state !== 'taken') await _pqsLook(id, { keep: true });
+    else _pqsPut(id, { busy: false, plan: null });
+    if (id === _tlsSrv()) await refreshTlsOptionsTab();
+    if (seq === _pqr.seq) _pqsPaint(id, '.pqs-after');
+}
+
+async function _pqsAfter(id, on, plan, seq) {
+    const before = new Set(plan.errors.map(e => e.router + ' ' + e.error)), out = { on, file: plan.file, errors: [] };
+    let lost = 0, seen = null;
+    for (let i = 0; i < 6 && seq === _pqr.seq; i++) {
+        await new Promise(r => setTimeout(r, _pqs.wait ?? 2500));
+        try {
+            const res = await fetch('/api/post-quantum-only?' + new URLSearchParams({ after: '1', ...(id ? { server: id } : {}) }), { cache: 'no-store' });
+            if (!res.ok) continue;
+            seen = (await res.json()).after || null;
+            lost = 0;
+            if (!seen) continue;
+        } catch (e) {
+            if (++lost === 3) return { ...out, state: 'lost' };
+            continue;
+        }
+        out.errors = seen.errors.filter(e => !before.has(e.router + ' ' + e.error));
+        if (!seen.known || out.errors.length || on && seen.pq === 'refused') continue;
+        if (on && (seen.taken === 'no' || seen.classic === 'accepted') || !on && seen.classic === 'refused') continue;
+        const proof = on ? seen.taken === 'yes' || seen.classic === 'refused' : seen.classic === 'accepted';
+        if (proof) return { ...out, state: 'taken' };
+    }
+    if (!seen || !seen.known) return { ...out, state: 'unknown' };
+    if (out.errors.length || on && seen.pq === 'refused') return { ...out, state: 'broken' };
+    if (on && (seen.taken === 'no' || seen.classic === 'accepted') || !on && seen.classic === 'refused') return { ...out, state: 'not_taken' };
+    return { ...out, state: 'unknown' };
+}
+
+function _pqsDiff(changes) {
+    return changes.map(c => `<p class="pqs-file">${_esc(c.file)}</p><pre class="pqs-diff" dir="ltr" tabindex="0" aria-label="${_esc(t('Change in {file}', { file: c.file }))}">${c.lines.map(l => l.kind === 'gap' ? '<span class="pqs-gap">...</span>'
+        : `<span class="${l.kind === '+' ? 'pqs-add' : l.kind === '-' ? 'pqs-del' : ''}">${_esc((l.kind === ' ' ? '  ' : l.kind + ' ') + l.text)}</span>`).join('\n')}</pre>`).join('');
+}
+
+function _pqsTick(key, on, label) {
+    return `<label class="pqs-tick"><input type="checkbox" data-pqs-set="${key}"${on ? ' checked' : ''}> <span>${label}</span></label>`;
+}
+
+function _pqsWarn(html) {
+    return `<p class="pqs-warn"><i class="ph-bold ph-warning" aria-hidden="true"></i> <span>${html}</span></p>`;
+}
+
+function _pqsOwn(p, now) {
+    const own = p.own, names = _pqrNames({ list: own.routes, all: own.routes.length }), hosts = own.hosts.join(', ');
+    if (own.state === 'keep') {
+        return _pqsTick('keep', now.choice.keep, th('Keep the way to Traefik Manager open for every device. For {routes} the profile {name} is made, with the settings the profile default has today.', { routes: tmHtml(names), name: tmHtml('<code>tm-compatible</code>') }))
+            + (now.choice.keep ? '' : _pqsWarn(th('Then you reach {hosts} only with a browser that can do post-quantum encryption.', { hosts })));
+    }
+    if (own.state === 'open') return `<p class="pqr-text">${th('{routes} does not use the profile default, so the way to Traefik Manager at {hosts} stays as it is.', { routes: tmHtml(names), hosts })}</p>`;
+    if (own.state === 'blocked') {
+        return _pqsWarn(`${th('The way to Traefik Manager cannot be kept open here.')} ${_esc(own.why)}. ${th('You would reach {hosts} only with a browser that can do post-quantum encryption.', { hosts })}`)
+            + (own.label ? `<p class="pqr-text">${th('To keep it open, first add a TLS profile named {name}, then this label to the container:', { name: tmHtml('<code>tm-compatible</code>') })} <code dir="ltr">${_esc(own.label)}</code></p>` : '');
+    }
+    return `<p class="pqr-text">${th('This Traefik has no route to {host}, the address you use now. If you also open Traefik Manager through this Traefik under another name, that way takes only post-quantum encryption afterwards.', { host: location.hostname })}</p>`;
+}
+
+function _pqsByHand(p) {
+    return `<p class="pqr-text"><b>${th('The way back without this page:')}</b> ${th('Open {file} on the server and remove the lines {one} and {two} of the profile {name}. Traefik takes that without a restart. Write this down before you switch.', { file: tmHtml(`<code dir="ltr">${_esc(p.file)}</code>`), one: tmHtml('<code>minVersion</code>'), two: tmHtml('<code>curvePreferences</code>'), name: tmHtml('<code>tls.options.default</code>') })}</p>`;
+}
+
+function _pqsAfterHtml(a) {
+    if (!a) return '';
+    if (a.state === 'waiting') return `<p class="pqr-text"><i class="ph-light ph-spinner-gap animate-spin" aria-hidden="true"></i> ${th('Saved. Looking whether Traefik takes the change…')}</p>`;
+    const text = { taken: a.on ? th('Traefik took the change. It now takes only post-quantum encryption.') : th('Traefik took the change. Every client can connect again.'),
+        not_taken: th('Traefik did not take the change. Check whether it reads this file and watches it for changes.'),
+        broken: a.on ? th('Something is wrong since the change. Go back to preferred.') : th('Something is wrong since the change. Look at the routes below.'),
+        lost: th('This page no longer reaches Traefik Manager. Your browser may be refused now. Use the way back below, or a newer browser.'),
+        unknown: th('Saved. Traefik reports no error, but whether it took the change could not be tested from here.') }[a.state];
+    const errors = (a.errors || []).map(e => `<li><code>${_esc(e.router)}</code> ${_esc(e.error)}</li>`).join('');
+    return `<div class="pqs-after pqs-${_esc(a.state)}" tabindex="-1" role="status"><p class="pqr-text"><b>${text}</b></p>${errors ? `<ul class="pqr-list">${errors}</ul>` : ''}${a.state === 'lost' ? _pqsByHand(a) : ''}</div>`;
+}
+
+function _pqsRoutes(title, names) {
+    const all = names ? Number(names.all) || 0 : 0;
+    return all ? `<li>${_esc(title)} (${_esc(tmNumber(all))}): ${_pqrNames(names)}</li>` : '';
+}
+
+function _pqsHtml(id, now) {
+    const after = _pqsAfterHtml(now.after), button = (what, label, kind, off) => `<button type="button" class="${kind} text-xs" data-pqs="${what}" aria-disabled="${!!off}">${_esc(label)}</button>`;
+    const error = now.error ? `<p class="pqr-text pqr-bad pqs-error" role="alert" tabindex="-1"><i class="ph-bold ph-warning" aria-hidden="true"></i> ${_esc(now.error)}</p>` : '';
+    if (now.busy && !now.plan) return `<p class="pqr-text"><i class="ph-light ph-spinner-gap animate-spin" aria-hidden="true"></i> ${th('Checking…')}</p>`;
+    const p = now.plan;
+    if (!p) return `${after}${error}${button('look', t('Show what post-quantum only would change'), 'btn-secondary')}`;
+    const head = text => `<h4 class="pqs-title" tabindex="-1">${_esc(text)}</h4>`, close = button('close', tc('button', 'Close'), 'btn-secondary', now.busy);
+    if (p.state !== 'off') {
+        const asks = p.state !== 'on', words = { on: t('This server takes only post-quantum encryption.'), changed: t('Somebody changed the profile default after Traefik Manager wrote it.'), by_hand: t('The profile default is post-quantum only already. Traefik Manager did not write it.') }[p.state];
+        return after + head(t('{name}: post-quantum only is on', { name: _pqsName(id) })) + `<p class="pqr-text">${_esc(words)}</p>`
+            + (p.changes.length ? `<p class="pqr-text">${th('Back to preferred changes this:')}</p>${_pqsDiff(p.changes)}` : _pqsBlocked(p))
+            + (asks && p.changes.length ? _pqsTick('force', (now.ticks || {}).force, th('I have looked at the change.')) : '') + error
+            + `<div class="pqs-row">${p.changes.length ? button('off', t('Back to preferred'), 'btn-primary', now.busy || !_pqsReady(now)) : ''}${close}</div>`;
+    }
+    const rest = p.remains ? _pqsWarn(th('An earlier change was only half saved or half taken back.')) + `<div class="pqs-row">${button('off', t('Remove what is left of it'), 'btn-secondary', now.busy)}</div>` : '';
+    if (!p.offer) return after + head(t('{name}: post-quantum only cannot be switched on here', { name: _pqsName(id) })) + _pqsBlocked(p) + rest + error + `<div class="pqs-row">${close}</div>`;
+    const conflicts = p.conflicts.map(c => c.host), verdict = { unused_routes: t('Some routes were not used yet'), not_ready: t('Not ready'), cannot_tell: t('Cannot tell') }[p.result] || t('Cannot tell');
+    return after + head(t('Switch {name} to post-quantum only', { name: _pqsName(id) }))
+        + `<p class="pqr-text">${th('Every client that cannot do it is refused. It sees a connection error, not a page.')}</p>`
+        + (p.made && p.files.length > 1 ? `<label class="pqr-text">${th('Write to')} <select class="form-input pqs-select" data-pqs-set="file">${p.files.map(f => `<option${f === p.file ? ' selected' : ''}>${_esc(f)}</option>`).join('')}</select></label>` : '')
+        + _pqsDiff(p.changes)
+        + `<ul class="pqr-list">${_pqsRoutes(t('Take only post-quantum afterwards'), p.covered)}${_pqsRoutes(t('Not affected, they have a profile of their own'), p.apart)}${_pqsRoutes(t('Not affected, Traefik passes the encryption through'), p.passthrough)}`
+        + (conflicts.length ? `<li>${th('Routes with different profiles on one host use the profile default, so they are affected too: {hosts}', { hosts: conflicts.join(', ') })}</li>` : '')
+        + (p.classic ? `<li>${thn('{n} request came without post-quantum encryption', '{n} requests came without post-quantum encryption', p.classic, { n: tmNumber(p.classic) })}${p.period.from ? ' (' + th('since {date}', { date: _pqrDate(p.period.from) }) + ')' : ''}</li>` : '') + '</ul>'
+        + _pqsOwn(p, now)
+        + (p.link ? _pqsWarn(p.link.pq === 'accepted' ? th('Traefik Manager reaches this agent through the same Traefik, at {host}. Its own connection can do post-quantum encryption. Another Traefik Manager that uses this agent, for example version 1.17, may no longer reach it.', { host: p.link.host })
+            : th('Traefik Manager reaches this agent through the same Traefik, at {host}, and could not show that its own connection can do post-quantum encryption. It may lose this agent, and with it the way back from this page.', { host: p.link.host })) : '')
+        + _pqsByHand(p) + rest
+        + (p.result === 'ready' ? '' : _pqsTick('accept', (now.ticks || {}).accept, th('The check says: {result}. I have read what it found and switch anyway.', { result: verdict })))
+        + (p.own.locksOut ? _pqsTick('lockout', (now.ticks || {}).lockout, th('I can get back in without this page.')) : '') + error
+        + `<div class="pqs-row">${button('on', t('Switch to post-quantum only'), 'btn-primary btn-red', now.busy || !_pqsReady(now))}${close}</div>`;
+}
+
+function _pqsBlocked(p) {
+    return `<ul class="pqr-list">${p.reasons.map(r => `<li>${_esc(r.text)}</li>`).join('')}</ul>`
+        + (p.names.length ? `<p class="pqr-text">${th('To do it by hand, put this into a file Traefik reads:')}</p><pre class="pqs-diff" dir="ltr" tabindex="0">${_esc(p.yaml)}</pre><div class="pqs-row"><button type="button" class="btn-secondary text-xs" data-pqs="copy">${thc('button', 'Copy')}</button></div>` : '');
 }

@@ -1,0 +1,365 @@
+[
+  {
+    "name": "look anon refused",
+    "method": "GET",
+    "path": "/api/post-quantum-only",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "look badkey refused",
+    "method": "GET",
+    "path": "/api/post-quantum-only",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "look",
+    "method": "GET",
+    "path": "/api/post-quantum-only",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "apart": {
+        "all": 0,
+        "list": []
+      },
+      "changes": [
+        {
+          "file": "dynamic.yml",
+          "lines": [
+            {
+              "kind": " ",
+              "text": "tls:"
+            },
+            {
+              "kind": " ",
+              "text": "  options:"
+            },
+            {
+              "kind": "gap",
+              "text": ""
+            },
+            {
+              "kind": "+",
+              "text": "    default:"
+            },
+            {
+              "kind": "+",
+              "text": "      minVersion: VersionTLS13"
+            },
+            {
+              "kind": "+",
+              "text": "      curvePreferences:"
+            },
+            {
+              "kind": "+",
+              "text": "        - X25519MLKEM768"
+            },
+            {
+              "kind": "+",
+              "text": "        - SecP256r1MLKEM768"
+            },
+            {
+              "kind": "+",
+              "text": "        - SecP384r1MLKEM1024"
+            }
+          ]
+        }
+      ],
+      "classic": 0,
+      "conflicts": [],
+      "covered": {
+        "all": 3,
+        "list": [
+          "api@file",
+          "app@file",
+          "whoami@docker"
+        ]
+      },
+      "errors": [],
+      "file": "dynamic.yml",
+      "files": [
+        "dynamic.yml"
+      ],
+      "link": null,
+      "made": true,
+      "names": [
+        "X25519MLKEM768",
+        "SecP256r1MLKEM768",
+        "SecP384r1MLKEM1024"
+      ],
+      "now": {
+        "curvePreferences": [],
+        "minVersion": ""
+      },
+      "offer": true,
+      "ok": true,
+      "own": {
+        "hosts": [],
+        "label": "",
+        "locksOut": false,
+        "routes": [],
+        "state": "none",
+        "why": ""
+      },
+      "passthrough": {
+        "all": 1,
+        "list": [
+          "db@file"
+        ]
+      },
+      "period": {
+        "classic": 0,
+        "days": 0,
+        "from": "",
+        "pq": 0,
+        "requests": 0,
+        "source": "log",
+        "to": ""
+      },
+      "reasons": [],
+      "remains": false,
+      "result": "cannot_tell",
+      "seen": "3b585d5185e98c8954d904e5",
+      "state": "off",
+      "version": "3.8.0",
+      "yaml": "tls:\n  options:\n    default:\n      minVersion: VersionTLS13\n      curvePreferences:\n        - X25519MLKEM768\n        - SecP256r1MLKEM768\n        - SecP384r1MLKEM1024\n"
+    }
+  },
+  {
+    "name": "look via apikey",
+    "method": "GET",
+    "path": "/api/post-quantum-only",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "apart": {
+        "all": 0,
+        "list": []
+      },
+      "changes": [
+        {
+          "file": "dynamic.yml",
+          "lines": [
+            {
+              "kind": " ",
+              "text": "tls:"
+            },
+            {
+              "kind": " ",
+              "text": "  options:"
+            },
+            {
+              "kind": "gap",
+              "text": ""
+            },
+            {
+              "kind": "+",
+              "text": "    default:"
+            },
+            {
+              "kind": "+",
+              "text": "      minVersion: VersionTLS13"
+            },
+            {
+              "kind": "+",
+              "text": "      curvePreferences:"
+            },
+            {
+              "kind": "+",
+              "text": "        - X25519MLKEM768"
+            },
+            {
+              "kind": "+",
+              "text": "        - SecP256r1MLKEM768"
+            },
+            {
+              "kind": "+",
+              "text": "        - SecP384r1MLKEM1024"
+            }
+          ]
+        }
+      ],
+      "classic": 0,
+      "conflicts": [],
+      "covered": {
+        "all": 3,
+        "list": [
+          "api@file",
+          "app@file",
+          "whoami@docker"
+        ]
+      },
+      "errors": [],
+      "file": "dynamic.yml",
+      "files": [
+        "dynamic.yml"
+      ],
+      "link": null,
+      "made": true,
+      "names": [
+        "X25519MLKEM768",
+        "SecP256r1MLKEM768",
+        "SecP384r1MLKEM1024"
+      ],
+      "now": {
+        "curvePreferences": [],
+        "minVersion": ""
+      },
+      "offer": true,
+      "ok": true,
+      "own": {
+        "hosts": [],
+        "label": "",
+        "locksOut": false,
+        "routes": [],
+        "state": "none",
+        "why": ""
+      },
+      "passthrough": {
+        "all": 1,
+        "list": [
+          "db@file"
+        ]
+      },
+      "period": {
+        "classic": 0,
+        "days": 0,
+        "from": "",
+        "pq": 0,
+        "requests": 0,
+        "source": "log",
+        "to": ""
+      },
+      "reasons": [],
+      "remains": false,
+      "result": "cannot_tell",
+      "seen": "3b585d5185e98c8954d904e5",
+      "state": "off",
+      "version": "3.8.0",
+      "yaml": "tls:\n  options:\n    default:\n      minVersion: VersionTLS13\n      curvePreferences:\n        - X25519MLKEM768\n        - SecP256r1MLKEM768\n        - SecP384r1MLKEM1024\n"
+    }
+  },
+  {
+    "name": "look afterwards",
+    "method": "GET",
+    "path": "/api/post-quantum-only?after=1",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "after": {
+        "classic": "unknown",
+        "errors": [],
+        "known": true,
+        "pq": "unknown",
+        "taken": "unknown"
+      },
+      "ok": true
+    }
+  },
+  {
+    "name": "look unknown server",
+    "method": "GET",
+    "path": "/api/post-quantum-only?server=nope",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "message": "Agent not found",
+      "ok": false
+    }
+  },
+  {
+    "name": "switch badkey refused",
+    "method": "POST",
+    "path": "/api/post-quantum-only",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "switch without csrf refused",
+    "method": "POST",
+    "path": "/api/post-quantum-only",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "switch without on",
+    "method": "POST",
+    "path": "/api/post-quantum-only",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid request body",
+      "ok": false
+    }
+  },
+  {
+    "name": "switch without looking",
+    "method": "POST",
+    "path": "/api/post-quantum-only",
+    "as": "session",
+    "status": 409,
+    "type": "application/json",
+    "json": {
+      "code": "not_seen",
+      "error": "Look at the change first, then confirm it",
+      "message": "Look at the change first, then confirm it",
+      "ok": false
+    }
+  },
+  {
+    "name": "back when it is off",
+    "method": "POST",
+    "path": "/api/post-quantum-only",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "file": "",
+      "kept": [],
+      "left": [],
+      "ok": true,
+      "state": "off"
+    }
+  },
+  {
+    "name": "switch unknown server",
+    "method": "POST",
+    "path": "/api/post-quantum-only",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "message": "Agent not found",
+      "ok": false
+    }
+  }
+]

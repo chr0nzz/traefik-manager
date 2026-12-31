@@ -2674,6 +2674,122 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
 
+  /api/post-quantum-only:
+    get:
+      tags: [TLS Options]
+      summary: Look at the switch to post-quantum only
+      description: Shows what the switch would change on one server, or the way back when it is on. Changes nothing.
+      parameters:
+        - { name: server, in: query, schema: { type: string }, description: Agent id. Omit it for the Host. }
+        - { name: hostname, in: query, schema: { type: string }, description: Name under which you open Traefik Manager. The host of the request is always used. }
+        - { name: file, in: query, schema: { type: string }, description: File for a new profile. Ignored when the profile default exists. }
+        - { name: keep, in: query, schema: { type: string, enum: ["0", "1"] }, description: "`0` does not keep the way to Traefik Manager open" }
+        - { name: after, in: query, schema: { type: string, enum: ["1"] }, description: "`1` only asks Traefik whether it took the last change" }
+        - { name: lang, in: query, schema: { type: string }, description: Language of the texts, for example `de` }
+      responses:
+        "200":
+          description: The change, or with `after=1` what Traefik says
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  state: { type: string, enum: ["off", "on", changed, by_hand] }
+                  offer: { type: boolean }
+                  reasons:
+                    type: array
+                    items: { type: object, properties: { code: { type: string }, text: { type: string } } }
+                  version: { type: string }
+                  names: { type: array, items: { type: string } }
+                  file: { type: string }
+                  files: { type: array, items: { type: string } }
+                  made: { type: boolean, description: The profile default would be new. }
+                  remains: { type: boolean, description: A change was only half saved or half taken back. }
+                  now: { type: object, nullable: true, properties: { minVersion: { type: string }, curvePreferences: { type: array, items: { type: string } } } }
+                  changes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        file: { type: string }
+                        lines: { type: array, items: { type: object, properties: { kind: { type: string, enum: ["+", "-", " ", gap] }, text: { type: string } } } }
+                  seen: { type: string, description: Send it back to confirm exactly this change. }
+                  yaml: { type: string, description: The lines to copy by hand. }
+                  result: { type: string, description: The result of `GET /api/readiness`. }
+                  classic: { type: integer }
+                  period: { type: object }
+                  conflicts: { type: array, items: { type: object } }
+                  covered: { $ref: "#/components/schemas/NameList" }
+                  apart: { $ref: "#/components/schemas/NameList" }
+                  passthrough: { $ref: "#/components/schemas/NameList" }
+                  own:
+                    type: object
+                    description: The way to Traefik Manager through this Traefik.
+                    properties:
+                      state: { type: string, enum: [none, keep, open, blocked] }
+                      hosts: { type: array, items: { type: string } }
+                      routes: { type: array, items: { type: string } }
+                      label: { type: string }
+                      why: { type: string }
+                      locksOut: { type: boolean }
+                  link: { type: object, nullable: true, description: The agent is reached through the Traefik that would change. }
+                  errors: { type: array, items: { type: object, properties: { router: { type: string }, error: { type: string } } } }
+                  after:
+                    type: object
+                    description: Only with `after=1`.
+                    properties:
+                      known: { type: boolean, description: Traefik answered. }
+                      errors: { type: array, items: { type: object, properties: { router: { type: string }, error: { type: string } } } }
+                      taken: { type: string, enum: ["yes", "no", unknown], description: Whether the route kept open uses its profile. }
+                      classic: { type: string, enum: [accepted, refused, unknown], description: A handshake without post-quantum encryption. Host only. }
+                      pq: { type: string, enum: [accepted, refused, unknown] }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "502": { $ref: "#/components/responses/BadGateway" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+    post:
+      tags: [TLS Options]
+      summary: Switch one server to post-quantum only, or back
+      description: "Writes `minVersion` and `curvePreferences` of the TLS profile `default`, nothing else in it. `409` with a `code` when it is not possible or not confirmed: nothing was changed then. The way back removes them, or the profile when Traefik Manager made it."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: ["on"]
+              properties:
+                server: { type: string, description: Agent id. Empty for the Host. }
+                "on": { type: boolean }
+                hostname: { type: string }
+                file: { type: string }
+                keep: { type: boolean, default: true, description: Keep the way to Traefik Manager open. }
+                seen: { type: string, description: From `GET /api/post-quantum-only`. Needed to switch on. }
+                accept: { type: string, description: "The result of the check, needed unless it is `ready`" }
+                lockout: { type: boolean, description: "Needed when `own.locksOut` is true" }
+                force: { type: boolean, description: Go back although the profile was changed by somebody else. }
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  state: { type: string, enum: ["off", "on"] }
+                  file: { type: string }
+                  kept: { type: array, items: { type: string } }
+                  left: { type: array, items: { type: string }, description: Profiles that stay because others use them. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "500": { $ref: "#/components/responses/ServerError" }
+        "502": { $ref: "#/components/responses/BadGateway" }
+        "503": { $ref: "#/components/responses/Unavailable" }
   /api/readiness:
     get:
       tags: [TLS Options]

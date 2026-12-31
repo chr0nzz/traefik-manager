@@ -36,6 +36,8 @@ for rule in app.app.url_map.iter_rules():
 lines.add("GET /api/traefik/curves")
 lines.add("GET /api/logs/pq")
 lines.add("GET /api/readiness")
+lines.add("GET /api/post-quantum-only")
+lines.add("POST /api/post-quantum-only")
 out = root / "contract" / "routes.txt"
 out.write_text("".join(f"{line}\n" for line in sorted(lines, key=lambda s: (s.split()[1], s.split()[0]))))
 print(f"{len(lines)} method routes written to {out.relative_to(root)}")

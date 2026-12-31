@@ -1,0 +1,57 @@
+v2_only: version 1 has no switch to post-quantum only
+cases:
+  - name: look anon refused
+    method: GET
+    path: /api/post-quantum-only
+    as: anon
+    status: 401
+  - name: look badkey refused
+    method: GET
+    path: /api/post-quantum-only
+    as: badkey
+    status: 401
+  - name: look
+    method: GET
+    path: /api/post-quantum-only
+  - name: look via apikey
+    method: GET
+    path: /api/post-quantum-only
+    as: apikey
+  - name: look afterwards
+    method: GET
+    path: /api/post-quantum-only?after=1
+  - name: look unknown server
+    method: GET
+    path: /api/post-quantum-only?server=nope
+    status: 404
+  - name: switch badkey refused
+    method: POST
+    path: /api/post-quantum-only
+    as: badkey
+    json: { "on": true }
+    status: 403
+  - name: switch without csrf refused
+    method: POST
+    path: /api/post-quantum-only
+    json: { "on": true }
+    csrf: false
+    status: 403
+  - name: switch without on
+    method: POST
+    path: /api/post-quantum-only
+    json: {}
+    status: 400
+  - name: switch without looking
+    method: POST
+    path: /api/post-quantum-only
+    json: { "on": true }
+    status: 409
+  - name: back when it is off
+    method: POST
+    path: /api/post-quantum-only
+    json: { "on": false }
+  - name: switch unknown server
+    method: POST
+    path: /api/post-quantum-only
+    json: { server: nope, "on": true }
+    status: 404

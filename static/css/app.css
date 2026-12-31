@@ -1616,6 +1616,28 @@ html.tm-nav-collapsed .drawer-srv-head:hover .drawer-srv-mark { color: var(--tex
 .pqr-clients dt { color: var(--text); }
 .pqr-clients dd { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
 .pqr-clients small { display: block; font-size: 11px; opacity: .8; }
+.pqs { margin-top: 10px; }
+.pqs:empty { display: none; }
+.pqs-title { margin: 12px 0 4px; font-size: 13px; font-weight: 600; color: var(--text); }
+.pqs-title:focus, .pqs-after:focus, .pqs-error:focus { outline: none; }
+.pqs-file { margin: 8px 0 4px; font: 500 11.5px/1.4 'JetBrains Mono', monospace; color: var(--muted); overflow-wrap: anywhere; }
+.pqs-diff { margin: 0 0 8px; padding: 8px 10px; max-height: 320px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--input-bg); font: 400 11.5px/1.55 'JetBrains Mono', monospace; color: var(--text); text-align: left; }
+.pqs-diff:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pqs-add { color: var(--green); }
+.pqs-del { color: var(--red); }
+.pqs-gap { color: var(--muted); }
+.pqs-tick, .pqs label { text-transform: none; letter-spacing: normal; font-weight: 400; }
+.pqs-tick { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; font-size: 12.5px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
+.pqs-tick > span, .pqs-warn > span { min-width: 0; }
+.pqs-tick input { flex: none; margin-top: 3px; }
+.pqs-warn { display: flex; gap: 8px; margin: 8px 0; padding: 8px 10px; border-inline-start: 3px solid var(--yellow, #d4a017); background: color-mix(in srgb, var(--yellow, #d4a017) 8%, transparent); font-size: 12.5px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
+.pqs-warn > i { flex: none; margin-top: 2px; color: var(--yellow, #d4a017); }
+.pqs-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.pqs [aria-disabled=true] { opacity: .5; cursor: not-allowed; }
+.pqs-select { width: auto; max-width: 100%; margin-inline-start: 6px; }
+.pqs-after { margin: 10px 0; padding: 8px 12px; border-inline-start: 3px solid var(--green); }
+.pqs-not_taken, .pqs-broken, .pqs-lost { border-color: var(--red); }
+.pqs-unknown { border-color: var(--yellow, #d4a017); }
 .sig-root .pqr-link { margin-top: 8px; padding: 0; text-align: start; white-space: normal; }
 @media (max-width: 640px) { .pqr-clients { grid-template-columns: minmax(0, 1fr); gap: 2px; } .pqr-clients dd { margin-bottom: 8px; } }
 .pq-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }

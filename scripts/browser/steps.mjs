@@ -105,6 +105,10 @@ export async function* steps(page, agent) {
         for (let i = 0; i < 100 && document.querySelector('#pqReady [data-pqr][aria-disabled=true]'); i++) await new Promise(r => setTimeout(r, 200));
         if (!document.querySelector('#pqReady .pqr-result')) console.error('the check shows no result');
         document.querySelectorAll('#pqReady details').forEach(d => d.open = true)`);
+    yield await step('switch to post-quantum only, look', `document.querySelectorAll('#pqReady [data-pqs=look]').forEach(b => b.click());
+        for (let i = 0; i < 100 && !document.querySelector('#pqReady .pqs-title, #pqReady .pqs-error'); i++) await new Promise(r => setTimeout(r, 200));
+        if (!document.querySelector('#pqReady .pqs-title')) console.error('the switch shows nothing');
+        document.querySelector('#pqReady [data-pqs-set=keep]')?.click()`);
     yield await step('plugin', "switchTab('plugins'); await new Promise(r => setTimeout(r, 400)); openPluginDetail(0)");
     yield await step('add a plugin', 'closePluginDetail(); openPluginForm()');
     yield await step('edit a plugin', 'closePluginForm(); openPluginForm(0)');

@@ -79,6 +79,8 @@ POST /api/notifications/update
 GET /api/ping
 GET /api/plugins/catalog
 POST /api/plugins/install
+GET /api/post-quantum-only
+POST /api/post-quantum-only
 GET /api/readiness
 POST /api/restore/<filename>
 GET /api/routes

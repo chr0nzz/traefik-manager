@@ -380,7 +380,7 @@ func (a *API) pqAfter(c *gate.Call, ask pqAsk) (gate.Reply, bool) {
 	if address := a.probeAddress(c, s, ag, points); address != "" && host != "" {
 		classic, quantum = classicHandshake(c.Request().Context(), address, host), quantumHandshake(c.Request().Context(), address, host)
 	}
-	return jsonReply(200, map[string]any{"ok": true, "known": known, "errors": pqErrors(live), "taken": taken, "classic": classic, "pq": quantum})
+	return jsonReply(200, map[string]any{"ok": true, "after": map[string]any{"known": known, "errors": pqErrors(live), "taken": taken, "classic": classic, "pq": quantum}})
 }
 
 func (a *API) probeAddress(c *gate.Call, s yamlrt.Map, ag *agentcfg.Agent, points []string) string {

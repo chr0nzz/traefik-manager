@@ -56,9 +56,11 @@
         "pq": 0,
         "without": 0
       },
+      "rotated": false,
       "routers": [],
       "size": 1395,
       "source": "log",
+      "start": "2026-01-01T00:00:01Z",
       "stopped": "",
       "stray": {
         "classic": 0,
@@ -104,9 +106,11 @@
         "pq": 0,
         "without": 0
       },
+      "rotated": false,
       "routers": [],
       "size": 1395,
       "source": "log",
+      "start": "2026-01-01T00:00:01Z",
       "stopped": "",
       "stray": {
         "classic": 0,
@@ -152,9 +156,11 @@
         "pq": 0,
         "without": 0
       },
+      "rotated": false,
       "routers": [],
       "size": 1395,
       "source": "log",
+      "start": "2026-01-01T00:00:03Z",
       "stopped": "",
       "stray": {
         "classic": 0,
@@ -200,9 +206,11 @@
         "pq": 0,
         "without": 0
       },
+      "rotated": false,
       "routers": [],
       "size": 1395,
       "source": "log",
+      "start": "2026-01-01T00:00:01Z",
       "stopped": "",
       "stray": {
         "classic": 0,
