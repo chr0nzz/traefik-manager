@@ -197,6 +197,8 @@ def intern(text):
 
 COOKIES = {}
 lines = [line.split("\t") for line in (ROOT / "internal" / "policy" / "policy.txt").read_text().splitlines()]
+in_v1 = {(method, rule.rule) for rule in tm.app.url_map.iter_rules() for method in rule.methods}
+lines = [line for line in lines if (line[0], line[1]) in in_v1]
 cases = []
 for setting, spec in SETTINGS.items():
     (CFG / "manager.yml").write_text(spec["yaml"])
