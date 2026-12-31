@@ -1065,7 +1065,7 @@ async function _pqsTest(id) {
     if (p.own.state === 'open') {
         if (still()) _pqsPut(id, { way: null, testing: true });
         let way = [];
-        for (let i = 0; i < (_pqsFresh(id) ? 3 : 1); i++) {
+        for (let i = 0; i < (_pqsFresh(_pqs.get(id)) ? 3 : 1); i++) {
             if (i) await new Promise(r => setTimeout(r, _pqs.wait ?? 3000));
             try { way = (await (await fetch(_pqsAsk(id, { test: '1' }))).json()).way || []; } catch (e) {}
             if (!still()) return;
@@ -1077,9 +1077,8 @@ async function _pqsTest(id) {
     if (still()) _pqsPut(id, { browser });
 }
 
-function _pqsFresh(id) {
-    const after = (_pqs.get(id) || {}).after;
-    return !!after && after.what === 'keep' && after.state === 'done';
+function _pqsFresh(now) {
+    return !!now.after && now.after.what === 'keep' && now.after.state === 'done';
 }
 
 function _pqsClosed(way) {
@@ -1220,7 +1219,7 @@ function _pqsOwn(id, p, now) {
         out += _pqsText(thn('Older phones, TVs and browsers would no longer reach {hosts}. To prevent that, {routes} gets a TLS profile of its own with the settings of today.', 'Older phones, TVs and browsers would no longer reach {hosts}. To prevent that, {routes} get a TLS profile of their own with the settings of today.', all.length, { hosts, routes: tmHtml(names(all)) })) + _pqsPause(p) + _pqsLines(p.keep.changes)
             + (p.keep.offer ? `<div class="pqs-row">${_pqsButton('keep', t('Keep Traefik Manager reachable (recommended)'), 'btn-primary', now.busy)}</div>` : _pqsReasons(p.keep));
     } else if (own.state === 'open') {
-        out += _pqsText(`<i class="ph-fill ph-check-circle pqs-good" aria-hidden="true"></i> ${thn('{routes} has a TLS profile of its own. {hosts} stays open for every device.', '{routes} have a TLS profile of their own. {hosts} stays open for every device.', own.routes.length, { routes: tmHtml(names(own.routes)), hosts })}`) + _pqsWay(id, p, now);
+        out += (_pqsClosed(now.way) ? '' : _pqsText(`<i class="ph-fill ph-check-circle pqs-good" aria-hidden="true"></i> ${thn('{routes} has a TLS profile of its own. {hosts} stays open for every device.', '{routes} have a TLS profile of their own. {hosts} stays open for every device.', own.routes.length, { routes: tmHtml(names(own.routes)), hosts })}`)) + _pqsWay(p, now);
         const rest = [...new Set(more.flatMap(o => o.routes))];
         if (more.length) out += _pqsWarn(thn('{routes} leads to Traefik Manager too and has no such profile yet.', '{routes} lead to Traefik Manager too and have no such profile yet.', rest.length, { routes: tmHtml(names(rest)) })) + _pqsPause(p) + (p.keep.offer ? `<div class="pqs-row">${_pqsButton('keep', t('Keep these reachable too'), 'btn-secondary', now.busy)}</div>` : '');
     } else if (own.state === 'blocked') {
@@ -1240,11 +1239,11 @@ function _pqsOwn(id, p, now) {
     return out;
 }
 
-function _pqsWay(id, p, now) {
+function _pqsWay(p, now) {
     if (now.testing || !Array.isArray(now.way)) return _pqsText(`<i class="ph-light ph-spinner-gap animate-spin" aria-hidden="true"></i> ${th('Testing the way like an older device would…')}`);
     const row = w => ({ ok: th('{host}: an older device reaches Traefik Manager.', { host: w.host }), front: th('{host}: an older device gets through. Something in front of Traefik Manager answered, for example a sign-in page.', { host: w.host }),
         misdirected: th('{host}: Traefik refuses the request (421). The way is closed.', { host: w.host }), refused: th('{host}: an older device is refused. The way is closed.', { host: w.host }) }[w.result] || th('{host}: could not be tested from here.', { host: w.host }));
-    const bad = _pqsClosed(now.way), back = bad && _pqsFresh(id) && p.state === 'off' && p.unkeep.offer && !p.unkeep.unsure;
+    const bad = _pqsClosed(now.way), back = bad && _pqsFresh(now) && p.state === 'off' && p.unkeep.offer && !p.unkeep.unsure;
     const list = `<ul class="pqr-list">${now.way.map(w => `<li>${row(w)}</li>`).join('')}</ul>`;
     return (bad ? `<div class="pqs-bad">${list}</div>` : list) + (back ? _pqsWarn(th('Step 1 did not work here. Take it back, then everything is as before.')) : '') + (_pqsWaySure(now) ? '' : `<div class="pqs-row">${back ? _pqsButton('unkeep', t('Take step 1 back'), 'btn-primary', now.busy) : ''}${_pqsButton('test', t('Test again'), 'btn-secondary', now.busy)}</div>`);
 }

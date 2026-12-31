@@ -10,7 +10,7 @@ const check = (ok, label, got) => { if (!ok) { fails++; console.error('FAIL', la
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fill = (s, v, f) => String(s).replace(/\{(\w+)\}/g, (_m, k) => { const x = (v || {})[k]; return x && x.html ? x.html : f(x); });
 const nodes = new Map();
-const node = (kind, id) => { const key = kind + id; if (!nodes.has(key)) nodes.set(key, { innerHTML: '', textContent: '', setAttribute() {}, focus() {}, querySelector: () => null, getAttribute: () => id }); return nodes.get(key); };
+const node = (kind, id) => { const key = kind + id; if (!nodes.has(key)) nodes.set(key, { innerHTML: '', textContent: '', setAttribute() {}, focus() {}, querySelector: () => null, querySelectorAll: () => [], contains: () => false, getAttribute: () => id }); return nodes.get(key); };
 const box = { innerHTML: '', scrollIntoView() {}, querySelectorAll: q => ['', 'a1'].map(id => node(q, id)) };
 const calls = [];
 let answers = [], redraws = 0, lost = false, comeBack = () => {};
@@ -47,15 +47,21 @@ const run = async () => {
     }
     check(live(html(plan(), { way: [{ host: 'tm.test', result: 'front' }] }), 'on'), 'a sign-in page in front lets the device through', '');
     const first = html(plan({ own: own('keep'), keep: step(), kept: [] }));
-    check(live(first, 'keep') && off(first) && first.includes('Skip step 1') && first.includes('may lose contact for about 3 minutes') && first.includes('Step 1'), 'step 1 comes first and says what happens', first);
+    check(live(first, 'keep') && off(first) && first.includes('Skip step 1') && first.includes('may lose contact for about 3 minutes') && first.includes('Step 1') && first.includes('wildcard certificate'), 'step 1 comes first and says what happens', first);
     const direct = html(plan({ own: own('keep'), keep: step(), here: false }));
-    check(!direct.includes('may lose contact'), 'pages that are not affected are not warned', direct);
+    check(!direct.includes('may lose contact') && !direct.includes('wildcard'), 'pages that are not affected are not warned', direct);
     for (const result of ['not_ready', 'cannot_tell', 'unused_routes']) check(off(html(plan({ result }))) && live(html(plan({ result }), { ticks: { accept: true } }), 'on'), `${result} needs the tick`, result);
     const blocked = html(plan({ own: own('blocked', { why: 'It is <i>docker</i>', label: 'traefik.x=1' }) }));
     check(off(blocked) && blocked.includes('traefik.x=1') && blocked.includes('&lt;i&gt;') && !blocked.includes('data-pqs="keep"'), 'a way that cannot be kept open', blocked);
     check(html(plan({ own: own('none') })).includes('no route to tm.test') && live(html(plan({ own: own('none') })), 'on'), 'no way through this Traefik', '');
     const also = html(plan({ also: [own('keep', { routes: ['two@file'] }), own('blocked', { routes: ['three@docker'], why: 'docker' })], keep: step() }));
     check(also.includes('two@file') && also.includes('three@docker') && live(also, 'keep'), 'other routes to Traefik Manager are named', also);
+    const two = html(plan({ own: own('keep', { routes: ['a@file', 'b@file'] }), keep: step(), silent: Array.from({ length: 12 }, (_, i) => `<s${i}>.test`) }));
+    check(first.includes('gets a TLS profile of its own') && two.includes('get a TLS profile of their own') && two.includes('did not answer in time') && two.includes('&lt;s9&gt;') && !two.includes('s10') && two.includes('(+2)'), 'several routes, and addresses that did not answer', two);
+    const closed = [{ host: 'tm.test', result: 'misdirected' }], justKept = { after: { what: 'keep', state: 'done' }, way: closed };
+    const failed = html(plan({ unkeep: step() }), justKept);
+    check(live(failed, 'unkeep') && failed.includes('Take step 1 back') && failed.includes('Step 1 did not work here') && !failed.includes('stays open for every device'), 'step 1 failed: it can be taken back at once', failed);
+    check(!html(plan({ unkeep: step() }), { way: closed }).includes('Take step 1 back') && !html(plan({ unkeep: step() }), { ...justKept, way: good }).includes('Take step 1 back') && !html(plan({ unkeep: step({ unsure: true }) }), justKept).includes('Take step 1 back'), 'and only then', '');
     const no = html(plan({ on: { ...nothing, reasons: [{ code: 'two_files', text: 'In two <files>' }] } }));
     check(!no.includes('data-pqs="on"') && no.includes('In two &lt;files&gt;') && no.includes('data-pqs="copy"') && no.includes('two of them can stop every route'), 'not offered: the reason and the YAML', no);
     check(html(plan({ made: true })).includes('data-pqs-set="file"') && !ready.includes('data-pqs-set="file"'), 'the file can be chosen for a new profile only', '');
@@ -69,7 +75,7 @@ const run = async () => {
     const old = { browser: { browser: 'classic', reason: '' } };
     check(html(plan({ own: own('blocked', { why: 'x' }) }), old).includes('no longer reaches Traefik Manager'), 'an old browser is told before', '');
     const late = html(plan({ state: 'on', off: step(), own: own('blocked', { why: 'x' }) }), old);
-    check(late.includes('After a restart of the browser you are locked out') && live(late, 'off'), 'and after, with the way back next to it', late);
+    check(late.includes('It works only until you close it') && live(late, 'off'), 'and after, with the way back next to it', late);
     check(html(plan({ state: 'on', off: step(), own: own('blocked', { why: 'x' }) }), { browser: { browser: 'unknown', reason: 'proxy' } }).includes('Cloudflare'), 'what cannot be known is said', '');
     check(html(plan({ link: { host: 'edge.test', pq: 'refused' } })).includes('may lose this agent') && html(plan({ link: { host: 'edge.test', pq: 'accepted' } })).includes('1.17'), 'the address of the agent', '');
     check(html(plan({ signIn: 'id.test' })).includes('sign in through id.test') && !ready.includes('sign in through id'), 'a sign-in behind the same Traefik', '');
@@ -106,12 +112,12 @@ const run = async () => {
     lost = true;
     const saving = pq._pqsSave('', 'keep');
     await new Promise(r => setTimeout(r, 30));
-    check(JSON.parse(calls[0].body).do === 'keep' && calls.length === 2 && pq._pqs.get('').after.state === 'waiting', 'step 1 asks once and waits for the page to come back', calls.length);
-    answers = [plan({ here: false }), { way: good }];
+    check(JSON.parse(calls[0].body).do === 'keep' && calls.length === 2 && calls[1].url === '/api/way/' + '0'.repeat(32) && pq._pqs.get('').after.state === 'waiting', 'step 1 asks once and waits for the page to come back', calls.length);
+    answers = [plan({ here: false }), { way: closed }, { way: closed }, { way: good }];
     lost = false;
     comeBack();
     await saving;
-    check(pq._pqs.get('').after.state === 'done' && pq._pqs.get('').way[0].result === 'ok', 'then it tests the way', pq._pqs.get(''));
+    check(pq._pqs.get('').after.state === 'done' && pq._pqs.get('').way[0].result === 'ok', 'then it tests the way, up to three times while Traefik still reloads', pq._pqs.get(''));
     answers = [{ fail: 'No <way>' }];
     pq._pqs.set('', { plan: plan(), choice: {}, ticks: {}, way: good });
     await pq._pqsSave('', 'on');
