@@ -209,7 +209,7 @@ func TestThePageGetsTheTable(t *testing.T) {
 	onTraefik(t, "3.7.21", curveBase, func(r *curveRig) {
 		code, body := ask(r)
 		strict, _ := body["strict"].([]any)
-		if code != 200 || body["known"] != true || body["version"] != "3.7.21" || body["default"] != true || body["warns"] != false || !slices.Equal(strict, []any{"X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024"}) ||
+		if code != 200 || body["known"] != true || body["version"] != "3.7.21" || body["default"] != true || body["warns"] != false || !slices.Equal(strict, []any{"X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024", "MLKEM1024"}) ||
 			len(body["accepted"].([]any)) != 4 || !slices.Contains(body["classic"].([]any), any("secp256r1")) {
 			r.t.Errorf("%d %v", code, body)
 		}
