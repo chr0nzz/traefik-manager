@@ -1119,7 +1119,7 @@ function _tmHandleAuthLoss() {
     window.location.href = tmUrl('/login') + '?next=' + encodeURIComponent(here);
 }
 
-const _tmWay = { lost: false, timer: null, ask: null, talk: typeof BroadcastChannel === 'function' ? new BroadcastChannel('tm-way') : null, waiting: [] };
+const _tmWay = { lost: false, timer: null, ask: null, talk: typeof BroadcastChannel === 'function' ? new BroadcastChannel('tm-way') : null, waiting: [], second: null };
 
 function _tmWayIdle() {
     const kept = Number(localStorage.getItem('tmWayIdle'));
@@ -1138,14 +1138,25 @@ function _tmWayPaint(on) {
     box = document.createElement('div');
     box.id = 'tmWayLost';
     box.setAttribute('role', 'alertdialog');
+    box.setAttribute('aria-modal', 'true');
     box.setAttribute('aria-labelledby', 'tmWayTitle');
     box.setAttribute('aria-describedby', 'tmWayText');
-    box.innerHTML = `<div class="way-card" tabindex="-1"><h2 id="tmWayTitle"><i class="ph-bold ph-plugs" aria-hidden="true"></i> ${th('This page has lost contact for a moment')}</h2>`
-        + `<p id="tmWayText">${th('Your browser still holds a connection from before the change, and Traefik refuses it. Close this browser completely and open it again, or leave this page alone for {time}. It comes back by itself.', { time: _tmWayMinutes() })}</p>`
-        + `<p>${th('Reloading or opening other pages of Traefik Manager in the meantime makes it take longer.')}</p></div>`;
+    box.innerHTML = `<div class="way-card" tabindex="-1"><h2 id="tmWayTitle"><i class="ph-bold ph-plugs" aria-hidden="true"></i> ${th('Waiting for a new connection')}</h2>`
+        + `<p id="tmWayText">${th('Your browser still uses an old connection. Close this browser completely and open it again, or leave this page alone for {time}. It comes back by itself.', { time: _tmWayMinutes() })}</p>`
+        + `<p>${th('Does it take longer? Then close the tabs of other sites behind this Traefik too. With a wildcard certificate they can share the old connection.')}</p>`
+        + `<p>${th('Until then a reload or a new tab shows only a white page with {text}.', { text: tmHtml('<b dir="ltr">Misdirected Request</b>') })}</p></div>`;
     document.body.appendChild(box);
     box.firstElementChild.focus();
 }
+
+function _tmWayHold(e) {
+    const card = document.getElementById('tmWayLost')?.firstElementChild;
+    if (!card || e.type === 'keydown' && e.key !== 'Tab' || e.type === 'focusin' && card.contains(e.target)) return;
+    if (e.type === 'keydown') e.preventDefault();
+    card.focus();
+}
+document.addEventListener('keydown', _tmWayHold, true);
+document.addEventListener('focusin', _tmWayHold);
 
 function _tmWayQuiet(tell) {
     if (_tmWay.lost) return;
@@ -1165,10 +1176,20 @@ function _tmWayBack(tell) {
     _tmWay.waiting.splice(0).forEach(done => done());
 }
 
+async function _tmWayOpen() {
+    try { return (await _tmWay.ask(tmUrl('/api/way/' + '0'.repeat(32)), { cache: 'no-store' })).status !== 421; } catch (e) { return false; }
+}
+
+function _tmWaySecond() {
+    return _tmWay.second ||= new Promise(done => setTimeout(done, _tmWay.wait ?? 3000)).then(_tmWayOpen).then(open => {
+        _tmWay.second = null;
+        if (!open) _tmWayQuiet(true);
+        return open;
+    });
+}
+
 async function _tmWayTry() {
-    let status = 0;
-    try { status = (await _tmWay.ask(tmUrl('/api/post-quantum-only?way=1'), { cache: 'no-store' })).status; } catch (e) {}
-    if (status && status !== 421) { _tmWayBack(true); return; }
+    if (await _tmWayOpen()) { _tmWayBack(true); return; }
     _tmWay.timer = setTimeout(_tmWayTry, (_tmWayIdle() + 8) * 1000);
 }
 
@@ -1186,8 +1207,8 @@ if (_tmWay.talk) _tmWay.talk.onmessage = e => { if (e.data === 'lost') _tmWayQui
         if (typeof input === 'string') input = tmUrl(input);
         const send = () => _tmCounted(() => orig.call(window, input, init)).then(res => (res.status === 503 && typeof input === 'string'
             ? _afterUnavailable(res, send, String((init && init.method) || 'GET').toUpperCase()) : res));
-        return send().then(res => {
-            if (res.status === 421) _tmWayQuiet(true);
+        const twice = res => res.status !== 421 ? res : _tmWaySecond().then(open => open ? send().then(again => { if (again.status === 421) _tmWayQuiet(true); return again; }) : res);
+        return send().then(twice).then(res => {
             if (_tmLockedShown && res.ok && typeof input === 'string' && _tmAppPath(input).startsWith('/api/routes')) {
                 _tmLockedShown = false;
                 refreshStorageBanner();

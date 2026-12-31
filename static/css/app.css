@@ -1634,6 +1634,8 @@ html.tm-nav-collapsed .drawer-srv-head:hover .drawer-srv-mark { color: var(--tex
 .pqs-warn > i { flex: none; margin-top: 2px; color: var(--yellow, #d4a017); }
 .pqs-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .pqs [aria-disabled=true] { opacity: .5; cursor: not-allowed; }
+.pqs .btn-primary:not(.btn-red) { background: var(--accent); border-color: var(--accent); color: var(--card); }
+.pqs .btn-primary:not(.btn-red):hover { background: color-mix(in srgb, var(--accent) 85%, var(--text)); }
 .pqs-select { width: auto; max-width: 100%; margin-inline-start: 6px; }
 .sig-pq-strict { margin: 4px 0 0; font-size: 12px; color: var(--yellow, #d4a017); }
 .pqs-step { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
