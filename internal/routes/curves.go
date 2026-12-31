@@ -12,7 +12,18 @@ import (
 	"github.com/chr0nzz/traefik-manager/internal/tlsnames"
 )
 
-const curveField = "curvePreferences"
+const (
+	curveField = "curvePreferences"
+	anyName    = "*"
+)
+
+var curvePlaces = [][]string{
+	{"tls", "options", anyName, curveField},
+	{"http", "serversTransports", anyName, curveField},
+	{"tcp", "serversTransports", anyName, "tls", curveField},
+	{"serversTransport", curveField},
+	{"tcpServersTransport", "tls", curveField},
+}
 
 var (
 	curveFieldText = regexp.MustCompile(`(?i)` + curveField)
@@ -34,23 +45,22 @@ func (n curveCount) add(v any) {
 	}
 }
 
-func (n curveCount) walk(v any) {
-	entry := func(key string, v any) {
-		if strings.EqualFold(key, curveField) {
-			n.add(v)
-			return
-		}
-		n.walk(v)
+func (n curveCount) at(v any, place []string) {
+	if len(place) == 0 {
+		n.add(v)
+		return
 	}
-	switch x := v.(type) {
-	case *Dict:
-		for _, k := range x.keys() {
-			entry(k, x.M[k])
+	d, _ := v.(*Dict)
+	for _, k := range d.keys() {
+		if place[0] == anyName || strings.EqualFold(k, place[0]) {
+			n.at(d.M[k], place[1:])
 		}
-	case []any:
-		for _, e := range x {
-			n.walk(e)
-		}
+	}
+}
+
+func (n curveCount) read(file *Dict) {
+	for _, place := range curvePlaces {
+		n.at(file, place)
 	}
 }
 
@@ -60,7 +70,7 @@ func (n curveCount) text(text string, before bool) {
 	}
 	parsed, err := ParseText("", text)
 	if err == nil && !parsed.Unusable() {
-		n.walk(parsed.Display)
+		n.read(parsed.Display)
 		return
 	}
 	if before {

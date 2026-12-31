@@ -11,7 +11,7 @@ import (
 )
 
 func TestSavesThroughTheProxyCheckCurves(t *testing.T) {
-	const has, wants = "x: {curvePreferences: [SecP256r1MLKEM768]}\n", "x: {curvePreferences: [SecP256r1MLKEM768, MLKEM1024]}\n"
+	const has, wants = "tls: {options: {x: {curvePreferences: [SecP256r1MLKEM768]}}}\n", "tls: {options: {x: {curvePreferences: [SecP256r1MLKEM768, MLKEM1024]}}}\n"
 	version, posts := "3.5.6", 0
 	agent := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
