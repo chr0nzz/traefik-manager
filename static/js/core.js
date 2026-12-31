@@ -2417,6 +2417,73 @@ function pqPeriodTip(d) {
     return d.whole ? read + ' ' + t('Rotated files are not counted.') : read + ' ' + t('Older lines were not read.');
 }
 
+function pqReasonShort(d) {
+    switch (d && d.reason) {
+        case 'no_path': return t('no access log was found');
+        case 'unreadable': return t('the access log cannot be read');
+        case 'not_json': return t('the access log is not JSON');
+        case 'too_old': return t('Traefik {version} does not log it', { version: String(d.version || '') });
+        case 'no_field': return t('the log lines do not carry it');
+    }
+    return t('no TLS request in this period');
+}
+
+const PQ_SUMS = ['pq', 'classic', 'other', 'without', 'conflicted'];
+
+function pqSum(rows) {
+    const sum = Object.fromEntries(PQ_SUMS.map(k => [k, 0]));
+    rows.forEach(r => PQ_SUMS.forEach(k => { sum[k] += Number(r[k]) || 0; }));
+    return sum;
+}
+
+function pqRowName(row, pool) {
+    const name = String(row.router || ''), entryPoint = String(row.entryPoint || '');
+    if (!entryPoint || !name.startsWith(entryPoint + '-') || findItems({ name, protocol: 'http' }, pool).length) return name;
+    return name.slice(entryPoint.length + 1);
+}
+
+function pqOfRoute(d, app, pool = routePool()) {
+    const own = String(app.liveName || app.name || '');
+    const ref = { name: own.includes('@') ? own : own + '@' + (app.provider || 'file') };
+    const named = d.routers.map(row => ({ name: pqRowName(row, pool), row }));
+    const rows = findItems(ref, named).map(x => x.row);
+    return { counts: pqSum(rows), twins: findItems({ ...ref, protocol: 'http', enabled: true }, pool).length > 1 };
+}
+
+function pqOfEntryPoint(d, name) {
+    return { counts: pqSum(d.routers.filter(r => r.entryPoint === name)), twins: false };
+}
+
+function pqSeen(d, found) {
+    const s = pqShareOf(found.counts), rest = pqShareOf(d.rest || {});
+    const unknown = (why, long) => ({ state: 'unknown', label: t('Seen: unknown'), why, long: long || '', notes: [] });
+    if (found.twins) return unknown(t('several routes have this name'), t('Several routes have this name and provider. The log cannot tell them apart.'));
+    if (!s.tls) {
+        if (s.without) return unknown(d.reason === 'too_old' ? pqReasonShort(d) : t('the log lines do not carry it'));
+        if (d.known && rest.tls + rest.without) return unknown(t('the log names too many routers'), t('The log names more routers than are counted one by one.'));
+        return unknown(d.known ? t('no TLS request in this period') : pqReasonShort(d));
+    }
+    const notes = [];
+    if (s.without) notes.push(tn('{n} more request without a logged key exchange', '{n} more requests without a logged key exchange', s.without, { n: tmNumber(s.without) }));
+    if (s.other) notes.push(tn('{n} request with a key exchange Traefik Manager does not know', '{n} requests with a key exchange Traefik Manager does not know', s.other, { n: tmNumber(s.other) }));
+    if (s.other === s.tls) return { ...unknown(t('key exchange not recognized')), share: s, notes };
+    const [state, label] = s.pq === s.tls ? ['pq', t('Seen: post-quantum')]
+        : s.classic === s.tls ? ['classic', t('Seen: classic')]
+        : ['mixed', t('Seen: mixed, {share} post-quantum', { share: s.text })];
+    return { state, label, why: '', long: '', share: s, notes, conflicted: found.counts.conflicted };
+}
+
+function pqSeenBadge(seen) {
+    const meter = seen.state === 'unknown' ? '<i class="ph-bold ph-question" aria-hidden="true"></i>'
+        : `<span class="pq-meter" aria-hidden="true"><i style="width:${Number(seen.share.pct) || 0}%"></i></span>`;
+    return `<span class="pq-seen pq-seen-${_esc(seen.state)}">${meter}${_esc(seen.label)}</span>`;
+}
+
+function pqSeenCount(d, seen) {
+    const n = seen.share ? seen.share.tls : 0;
+    return tn('{n} TLS request', '{n} TLS requests', n, { n: tmNumber(n) }) + ' \u00b7 ' + pqPeriod(d);
+}
+
 function pqOtherTip(d) {
     const names = d.curves.filter(c => c && !c.known).map(c => String(c.name));
     return t('Traefik Manager does not know these key exchanges, so they count as neither: {names}', { names: tmList(names) });

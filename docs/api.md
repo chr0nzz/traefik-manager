@@ -778,7 +778,7 @@ Counts the key exchanges in the access log. Same access and same log file as [`G
 | `stopped` | `size` or `time`: the limit that kept older lines out. Else empty |
 | `behind` | More new lines than one call reads. The next call goes on |
 | `source` | `log`, or `lines` when an older agent sent its last lines |
-| `routers` | Up to 500 routers per entry point, most classic requests first. What does not fit is in `rest` |
+| `routers` | Up to 500 rows, one per router and entry point, most classic requests first. What does not fit is in `rest` |
 | `conflicted` | Requests Traefik logged as `<entry point>-conflicted-<router>`, because two routes of one host use different TLS profiles |
 | `curves` | Up to 32 names as Traefik writes them |
 

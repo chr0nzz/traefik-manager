@@ -2832,6 +2832,40 @@ let _liveServicesCache = null;
 let _liveEntrypointsCache = null;
 let _currentDetailApp = null;
 
+function _routeSeenPlain(app, protocol, liveRouter, found) {
+    const tls = (liveRouter && liveRouter.tls) || (app.tls && typeof app.tls === 'object' ? app.tls : null);
+    if (app.enabled === false) return t('Switched off, so Traefik does not serve it.');
+    if (protocol === 'udp') return t('UDP has no TLS.');
+    if (protocol === 'tcp' && tls && tls.passthrough) return t('Traefik passes the encryption through. The app behind it decides.');
+    if (protocol === 'tcp') return tls || app.tls ? t('TCP routes are not in the access log.') : t('No TLS on this route.');
+    const c = found ? found.counts : null;
+    return tls || _routeTlsOn(app) || (c && c.pq + c.classic + c.other + c.without) ? '' : t('No TLS on this route.');
+}
+
+function _routeSeenHtml(app, protocol, liveRouter, d, done) {
+    const found = d ? pqOfRoute(d, app) : null;
+    const note = text => `<p class="pq-seen-note">${_esc(text)}</p>`;
+    const plain = _routeSeenPlain(app, protocol, liveRouter, found);
+    if (plain) return note(plain);
+    if (!d) return note(done ? t('The count could not be loaded.') : t('Counting the access log…'));
+    const seen = pqSeen(d, found);
+    const lines = seen.state === 'unknown'
+        ? (seen.long ? note(seen.long) : d.known ? note(t('No TLS request for this route in this period.')) : `<p class="pq-seen-note">${pqReason(d)}</p>`) + note(pqPeriod(d))
+        : note(pqSeenCount(d, seen));
+    const conflict = seen.conflicted ? `<p class="pq-seen-note pq-seen-warn"><i class="ph-bold ph-warning" aria-hidden="true"></i> ${_esc(tn('{n} request in a TLS profile conflict', '{n} requests in a TLS profile conflict', seen.conflicted, { n: tmNumber(seen.conflicted) }))}</p>`
+        + note(t('Another router on the same host uses another TLS profile, so Traefik uses the default profile for both.')) : '';
+    return pqSeenBadge(seen) + `<div title="${_esc(pqPeriodTip(d))}">${lines}</div>` + seen.notes.map(note).join('') + conflict;
+}
+
+function _routeSeenLoad(app, protocol, liveRouter) {
+    const paint = (d, done) => {
+        const el = document.getElementById('detailPqSeen');
+        if (el && _currentDetailApp === app) el.innerHTML = _routeSeenHtml(app, protocol, liveRouter, d, done);
+    };
+    if (_routeSeenPlain(app, protocol, liveRouter, null) && protocol !== 'http' || app.enabled === false) return;
+    pqLogLoad(0).then(d => paint(d, true));
+}
+
 function _routeTlsOn(app) {
     return !!(app && (app.tls || app.tlsInherited));
 }
@@ -2911,9 +2945,11 @@ async function openRouteDetail(name, protocol, appData) {
         }
 
         content.innerHTML = renderDetailPanel(appData, protocol, liveRouter, liveService, entrypoints, apiState);
+        _routeSeenLoad(appData, protocol, liveRouter);
 
     } catch(e) {
         content.innerHTML = renderDetailPanel(appData, protocol, null, null, [], { reachable: false, fileRouters: 0 });
+        _routeSeenLoad(appData, protocol, null);
     }
 }
 
@@ -3032,7 +3068,9 @@ function renderDetailPanel(app, protocol, liveRouter, liveService, entrypoints, 
         tlsSection = renderSection(tc('label', 'TLS'), 'ph-shield', tlsRows);
     }
 
-    
+    const seenSection = renderDetailBlock(t('Key exchange seen in traffic'), 'ph-pulse',
+        `<div id="detailPqSeen" class="pq-seen-box" aria-live="polite">${_routeSeenHtml(app, protocol, liveRouter, pqLogged(0), false)}</div>`);
+
     const mws = (liveRouter ? liveRouter.middlewares : app.middlewares) || [];
     let mwSection = '';
     if (protocol !== 'udp') {
@@ -3124,6 +3162,7 @@ function renderDetailPanel(app, protocol, liveRouter, liveService, entrypoints, 
     ${flowHtml}
     ${renderSection(t('Router Details'), 'ph-info', routerRows)}
     ${tlsSection}
+    ${seenSection}
     ${mwSection}
     ${renderSection(tc('label', 'Service'), 'ph-lightning', svcRows)}
     ${labelsSection}

@@ -9,7 +9,7 @@ The **Routes** tab is the main management interface. It lists every route define
 - Entry points and attached middlewares
 - A status dot: red or yellow when Traefik reports a router error or warning, otherwise the result of the background reachability check (green up, yellow degraded or unconfirmed, red down, grey not checked yet). Hover for the reason and when it was checked
 - Hosts and targets, each with a copy button
-- A detail panel with the traffic flow, router, TLS, middleware and service data
+- A detail panel with the traffic flow, router, TLS, middleware and service data, and [which key exchange clients used](post-quantum.md#what-the-traffic-used)
 
 ## Empty state
 

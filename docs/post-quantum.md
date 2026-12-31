@@ -61,13 +61,38 @@ The presets only fill the form. Nothing is written until you save. A preset the 
 
 TLS profile cards and their detail panel show the badge. The preset row in each form shows the badge for the current values.
 
+## What the traffic used
+
+The badges above say what a profile **allows**. These say what clients **really used**, counted from the access log. They always start with **Seen** and name the number of requests and the period.
+
+| Badge | Meaning |
+|---|---|
+| Seen: post-quantum | Every TLS request with a logged key exchange was post-quantum |
+| Seen: mixed, with the share | Some were |
+| Seen: classic | None was |
+| Seen: unknown | Nothing can be said. The reason is next to it, never shown as classic |
+
+| Where | |
+|---|---|
+| Route details, **Key exchange seen in traffic** | The numbers of this route, by its name and provider |
+| Dashboard, **Entry Points** | All routes on that entry point together |
+
+| No badge | Why |
+|---|---|
+| TCP routes | They are not in the access log |
+| TLS passthrough | The app behind Traefik decides |
+| UDP, plain HTTP | No TLS |
+| Switched-off routes | Traefik does not serve them |
+
+Two routes with the same name and provider, for example in two config files, show **unknown**: the log cannot tell them apart. When routes on one host use different TLS profiles, the badge names the conflict: Traefik then uses the `default` profile for all of them.
+
 ## Post-quantum share
 
 Traefik 3.7.23 and 3.8.3+ write the key exchange of each TLS request as `TLSCurve` in the JSON access log.
 
 | Where | Shows |
 |---|---|
-| [Logs](tab-logs.md) | **Post-quantum** card: share of TLS requests with a post-quantum key exchange, the most used key exchange, and the routers that still saw classic ones. Counts the whole log. While a filter is set it counts the selected lines instead |
+| [Logs](tab-logs.md) | **Post-quantum** card: share of TLS requests with a post-quantum key exchange, the most used key exchange, and the routers that still saw classic ones. Counts the whole log. While a filter is set it counts the selected lines instead. The list below holds only the loaded lines, so a click can find fewer than the number says, or none |
 | [Dashboard](overview.md#stat-panel) | **Post-quantum** card under the stat cards. **All** counts the whole log and is where it starts. The four [line counts](tab-logs.md#line-count-buttons) count only the last lines. The choice is saved on the server. Shown once the log has `TLSCurve`. Hide it with **Settings - Interface - Dashboard - Show post-quantum card** |
 | [Route Map](tab-routemap.md#node-details) | Post-quantum share of the selected node, below its live stats |
 

@@ -647,7 +647,10 @@ function _sdEpFacts(ep, info) {
     const rt   = (ep.transport && ep.transport.respondingTimeouts) || {};
     const pp   = _sdList(ep.proxyProtocol && ep.proxyProtocol.trustedIPs);
     const fh   = _sdList(ep.forwardedHeaders && ep.forwardedHeaders.trustedIPs);
-    const f = [];
+    const f = [], proto = _sdEpProto(ep, info);
+    if (proto.key === 'udp') f.push(t('UDP, no TLS'));
+    else if (proto.key === 'tcp') f.push(t('TCP is not in the access log'));
+    else if (proto.tag === 'HTTP' && info.n > 0) f.push(t('plain HTTP, no TLS'));
     if (ep.asDefault) f.push('asDefault');
     if (tls) f.push(tls.certResolver ? t('TLS resolver {certResolver}', { certResolver: tls.certResolver }) : t('TLS, no certResolver'));
     if (tls && tls.options) f.push(t('TLS options {options}', { options: tls.options }));
@@ -659,7 +662,7 @@ function _sdEpFacts(ep, info) {
     if (mws.length) f.push(mws.join(', '));
     if (pp.length) f.push('proxyProtocol ' + pp.join(' '));
     if (fh.length) f.push('forwardedHeaders ' + fh.join(' '));
-    if (ep.udp && ep.udp.timeout && _sdEpProto(ep, info).key === 'udp') f.push(t('udp timeout {timeout}', { timeout: ep.udp.timeout }));
+    if (ep.udp && ep.udp.timeout && proto.key === 'udp') f.push(t('udp timeout {timeout}', { timeout: ep.udp.timeout }));
     if (rt.idleTimeout && rt.idleTimeout !== '0s') f.push(t('idle {timeout}', { timeout: rt.idleTimeout }));
     if (rt.readTimeout && rt.readTimeout !== '0s') f.push(t('read {timeout}', { timeout: rt.readTimeout }));
     if (ep.allowACMEByPass) f.push(t('ACME bypass allowed'));
@@ -681,6 +684,30 @@ function _sdEpKind(ep, info) {
     if (info.internalOnly) return t('Traefik dashboard and API');
     if (p.tag === 'HTTPS') return (http.tls && http.tls.certResolver ? t('HTTPS front door, TLS via {resolver}', { resolver: http.tls.certResolver }) : t('HTTPS front door'));
     return t('plain HTTP entry point');
+}
+
+function _sdEpSeenHtml(name, key, tag) {
+    const d = key === 'http' && typeof pqLogged === 'function' ? pqLogged(0) : null;
+    if (!d) return '';
+    const found = pqOfEntryPoint(d, name), seen = pqSeen(d, found);
+    if (tag === 'HTTP' && !seen.share && !found.counts.without) return '';
+    const text = seen.state === 'unknown' ? [seen.why, pqPeriod(d)] : [pqSeenCount(d, seen)];
+    if (seen.conflicted) text.push(tn('{n} request in a TLS profile conflict', '{n} requests in a TLS profile conflict', seen.conflicted, { n: _sdNum(seen.conflicted) }));
+    return pqSeenBadge(seen) + '<span class="sig-ep-pqn" title="' + _esc([pqPeriodTip(d), ...seen.notes].join(' ')) + '">' + text.map(_esc).join(SD_SEP) + '</span>';
+}
+
+function _sdEpSeenPaint() {
+    document.querySelectorAll('#overviewSection .sig-ep-pq').forEach(el => {
+        const html = _sdEpSeenHtml(el.dataset.ep, el.dataset.key, el.dataset.tag);
+        if (el.dataset.drawn === html) return;
+        el.dataset.drawn = html;
+        el.innerHTML = html;
+    });
+}
+
+function _sdEpSeenLoad() {
+    if (typeof pqLogLoad !== 'function' || !document.querySelector('#overviewSection .sig-ep-pq')) return;
+    pqLogLoad(0).then(_sdEpSeenPaint);
 }
 
 function _sdEpRow(ep, info) {
@@ -715,7 +742,7 @@ function _sdEpRow(ep, info) {
                  degraded: tn('{count} degraded', '{count} degraded', degradedN, { count: _sdNum(degradedN) }),
                  warnings: tn('{count} warning', '{count} warnings', warnN, { count: _sdNum(warnN) }) })
         : tn('{count} router on {name}, live', '{count} routers on {name}, all live', info.n, { count: _sdNum(info.n), name: ep.name });
-    return `<div class="sig-ep-row" data-health="${health}" tabindex="0" role="button" data-sd="${_esc(go)}"><span class="sig-ep-id"><span class="d-proto ${p.cls} sig-proto">${p.tag}</span><span class="sig-ep-name">${_esc(ep.name)}</span>${_sdEpGlyphs(ep, info)}</span><span class="sig-ep-addr">${_esc(ep.address || '')}</span><span class="sig-ep-strip">${_sdStrip(info.cells, aria, 'sig-strip-xs')}</span><span class="sig-ep-n${info.blind || info.n === 0 ? ' sig-ep-n0' : ''}" title="${info.blind ? th('Router list unavailable') : th('Routers bound, counted from router.using[]')}">${info.blind ? '-' : _sdNum(info.n)}</span><span class="sig-ep-flags">${flagHtml}</span><span class="sig-ep-sub">${facts.length ? facts.map(_esc).join(SD_SEP) : th('no extra configuration')}</span><span class="sig-ep-kind">${_esc(_sdEpKind(ep, info))}</span></div>`;
+    return `<div class="sig-ep-row" data-health="${health}" tabindex="0" role="button" data-sd="${_esc(go)}"><span class="sig-ep-id"><span class="d-proto ${p.cls} sig-proto">${p.tag}</span><span class="sig-ep-name">${_esc(ep.name)}</span>${_sdEpGlyphs(ep, info)}</span><span class="sig-ep-addr">${_esc(ep.address || '')}</span><span class="sig-ep-strip">${_sdStrip(info.cells, aria, 'sig-strip-xs')}</span><span class="sig-ep-n${info.blind || info.n === 0 ? ' sig-ep-n0' : ''}" title="${info.blind ? th('Router list unavailable') : th('Routers bound, counted from router.using[]')}">${info.blind ? '-' : _sdNum(info.n)}</span><span class="sig-ep-flags">${flagHtml}</span><span class="sig-ep-sub">${facts.length ? facts.map(_esc).join(SD_SEP) : th('no extra configuration')}</span><span class="sig-ep-kind">${_esc(_sdEpKind(ep, info))}</span><span class="sig-ep-pq" data-ep="${_esc(ep.name)}" data-key="${_esc(p.key)}" data-tag="${_esc(p.tag)}">${_sdEpSeenHtml(ep.name, p.key, p.tag)}</span></div>`;
 }
 
 function _sdPqSteps() {
@@ -1270,6 +1297,7 @@ function _sdRender(model) {
                 idleN ? tn('{n} idle', '{n} idle', idleN, { n: _sdNum(idleN) }) : '',
             ].filter(Boolean).join(' · ');
             barEl.innerHTML = `<div class="sig-ep-head"><i class="ph-fill ph-door-open sig-ep-headic"></i><span class="sc-sec-label">${th('Entry Points')}</span><span class="d-n">${tmDigits(eps.length)}</span><span class="sc-sec-rule"></span><span class="sig-ep-tot">${_esc(summary)}</span></div><div class="sig-ep-rows" id="entrypointsList">${eps.map(ep => _sdEpRow(ep, info.get(ep.name))).join('')}</div>`;
+            _sdEpSeenLoad();
         } else {
             barEl.innerHTML = '';
         }
