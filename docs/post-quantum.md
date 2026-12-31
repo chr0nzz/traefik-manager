@@ -158,6 +158,7 @@ With a wildcard certificate, browsers also share new connections between TM and 
 | Firefox 162, HTTP/2 | Recovers every time |
 | Firefox 157 and 162, HTTP/3 | On its own, Firefox sometimes shows the white page `Misdirected Request` when you open TM while other sites of this Traefik are open: 34 of 126 page loads. A reload helps. In Firefox, TM's service worker therefore asks once more: 0 of 231 page loads |
 | Firefox, the very first visit | The service worker is not there yet, so the white page can still appear once |
+| Firefox, after going back to an older TM | Firefox keeps the service worker. No harm was seen |
 | Chrome 119, which cannot do post-quantum encryption | Reaches TM. Does not reach the other sites after the switch, also not over the connection of TM |
 | Separate certificates | Nothing is shared |
 
