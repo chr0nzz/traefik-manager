@@ -1253,7 +1253,7 @@ function _lgPqRank(d) {
 function _lgPqLoad() {
     if (typeof pqLogLoad !== 'function') return;
     const before = pqLogged(0);
-    pqLogLoad(0).then(d => { 
+    pqLogLoad(0).then(d => {
         if (!d || d === before || !_allLogLines.length) return;
         const top = (_lgScrollEl() || {}).scrollTop || 0;
         renderLogs();
