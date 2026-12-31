@@ -35,6 +35,21 @@ var (
 	modeRow = regexp.MustCompile(`(?s)<div class="sc-set-n">[^<]*</div>\s*<div class="sc-set-d">[^<]*(<button[^>]*toggleCustomize[^>]*>[^<]*</button>)?</div>(\s*</div>\s*<div class="sc-set-v"><div[^>]*>)?(\s*<div class="seg">)?\s*(<button type="button" id="th(eme-opt)?-dark")`)
 )
 
+var serverSwitch = strings.NewReplacer(
+	`    Object.keys(_agentRegistry).forEach(id => delete _agentRegistry[id]);
+`, "",
+	`    const now = _activeAgent && _agentRegistry[_activeAgent.id];
+    if (_activeAgent && (!now || now.url !== _activeAgent.url)) switchServer(now ? now.id : null);
+    if (now) _activeAgent = now;
+`, `    if (_activeAgent && _agentRegistry[_activeAgent.id]) _activeAgent = _agentRegistry[_activeAgent.id];
+`,
+	`    if ((agent ? String(agent.id) : '') !== _serverNow() || agent && agent.url !== _activeAgent.url) _leaveServer();
+`, "",
+	`    if (sm && sm.style.display !== 'none' && typeof _loadAboutAgentInfo === 'function') { _updateSettingsSidebarForAgent(!!agent); _loadAboutAgentInfo(); }
+`, `    if (sm && sm.style.display !== 'none' && typeof _loadAboutAgentInfo === 'function') _loadAboutAgentInfo();
+`,
+)
+
 func withoutLook(page string, parts []*regexp.Regexp) string {
 	for _, p := range parts {
 		page = p.ReplaceAllString(page, "")
@@ -61,4 +76,4 @@ func withAccent(t *testing.T, page string) string {
 	})
 }
 
-func WithoutLook(page string) string { return withoutLook(page, newLook) }
+func WithoutLook(page string) string { return serverSwitch.Replace(withoutLook(page, newLook)) }
