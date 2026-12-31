@@ -2721,17 +2721,29 @@ function updateBulkBar() {
     if (count) count.textContent = t('{size} selected', { size: _bulkSelected.size });
 }
 
+function _bulkPicked() {
+    const other = [..._bulkSelected.keys()].find(key => decodeURIComponent(key.split(',')[0]) !== _serverNow());
+    if (other === undefined) return [..._bulkSelected.values()];
+    _bulkSelected.clear();
+    updateBulkBar();
+    _sameServer(decodeURIComponent(other.split(',')[0]));
+    return [];
+}
+
 async function _bulkSetEnabled(enable) {
-    const picked = [..._bulkSelected.values()];
+    const server = _serverNow();
+    const picked = _bulkPicked();
     if (!picked.length) return;
     let changed = 0, skipped = 0, failed = 0, firstErr = '';
     for (const app of picked) {
+        if (!_sameServer(server)) return;
         if (app.provider && app.provider !== 'file') { skipped++; continue; }
         if ((app.enabled !== false) === enable) continue;
         const result = await toggleRoute(app.id, !enable, true, _protoOf(app), app.configFile || '');
         if (result && result.ok) changed++;
         else { failed++; if (!firstErr && result) firstErr = result.error || ''; }
     }
+    if (!_sameServer(server)) return;
     if (failed) {
         showToast((enable
             ? tn('{failed} of {n} route could not be enabled.', '{failed} of {n} routes could not be enabled.', picked.length, { failed })
@@ -2764,7 +2776,8 @@ function _routeNameList(apps, limit = 6) {
 }
 
 async function bulkDelete() {
-    const picked = [..._bulkSelected.values()];
+    const server = _serverNow();
+    const picked = _bulkPicked();
     const ids    = picked.map(p => p.id);
     if (!ids.length) return;
     const pending = _routeCertOption(picked);
@@ -2782,6 +2795,7 @@ async function bulkDelete() {
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
     let failed = 0, firstErr = '';
     for (const app of picked) {
+        if (!_sameServer(server)) return;
         const data = new FormData();
         data.append('csrf_token', csrf);
         if (app.configFile) data.append('configFile', app.configFile);
@@ -2802,6 +2816,7 @@ async function bulkDelete() {
             }
         } catch(e) { failed++; if (!firstErr) firstErr = _netErrText(e, t('Route could not be deleted')); }
     }
+    if (!_sameServer(server)) return;
     if (failed) showToast(tn('{failed} of {n} route could not be deleted.', '{failed} of {n} routes could not be deleted.', ids.length, { failed }) + (firstErr ? ' ' + firstErr : ''), 'error');
     else showToast(tn('Deleted {n} route.', 'Deleted {n} routes.', ids.length), 'success');
     _bulkSelected.clear(); updateBulkBar(); refreshRoutes(); fetchNotifications();
