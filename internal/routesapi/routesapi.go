@@ -107,6 +107,12 @@ func (a *API) paths() configpaths.Env {
 	return configpaths.Env{Lookup: a.Lookup, AppDir: a.AppDir, Cache: &a.scans}
 }
 
+func (a *API) pathsNow() configpaths.Env {
+	env := a.paths()
+	env.Fresh = true
+	return env
+}
+
 func (a *API) configs(c *gate.Call) (gate.Reply, bool) {
 	list, ok := configpaths.Current(a.paths())
 	if !ok {

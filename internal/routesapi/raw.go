@@ -70,7 +70,7 @@ func (h *heldLog) replay(c *gate.Call) {
 }
 
 func (a *API) rawEnv(c *gate.Call, held *heldLog) (*routes.RawEnv, bool) {
-	list, ok := configpaths.Current(a.paths())
+	list, ok := configpaths.Current(a.pathsNow())
 	if !ok {
 		return nil, false
 	}

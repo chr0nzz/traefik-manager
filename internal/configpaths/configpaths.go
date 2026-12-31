@@ -17,6 +17,7 @@ type Env struct {
 	Lookup func(string) (string, bool)
 	AppDir string
 	Cache  *ScanCache
+	Fresh  bool
 }
 
 type ScanCache struct {
@@ -44,7 +45,7 @@ func dirMtime(dir string) int64 {
 	return st.ModTime().UnixNano()
 }
 
-func (c *ScanCache) scan(dir string, pe settings.PathEnv) ([]string, bool) {
+func (c *ScanCache) scan(dir string, pe settings.PathEnv, fresh bool) ([]string, bool) {
 	if c == nil {
 		return scan(dir, pe)
 	}
@@ -52,7 +53,7 @@ func (c *ScanCache) scan(dir string, pe settings.PathEnv) ([]string, bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	now := c.now()
-	if c.dir == dir && c.mtime == mtime && now.Sub(c.at) < scanTTL {
+	if !fresh && c.dir == dir && c.mtime == mtime && now.Sub(c.at) < scanTTL {
 		return append([]string(nil), c.found...), c.ok
 	}
 	found, ok := scan(dir, pe)
@@ -88,7 +89,7 @@ func (e Env) pathEnv() settings.PathEnv {
 
 func Current(e Env) (List, bool) {
 	if dir := settings.PyStrip(e.get("CONFIG_DIR")); dir != "" {
-		found, whole := e.Cache.scan(dir, e.pathEnv())
+		found, whole := e.Cache.scan(dir, e.pathEnv(), e.Fresh)
 		if len(found) == 0 {
 			found = []string{join(dir, "dynamic.yml")}
 		}
