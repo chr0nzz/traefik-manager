@@ -45,7 +45,7 @@ const hostile = html({ result: 'not_ready', reasons: [{ text: evil, routers: { l
 check(!hostile.includes('<img'), 'hostile names stay text', hostile.match(/.{40}<img.{20}/));
 
 const almost = html({ result: 'unused_routes', reasons: [{ code: 'quiet', text: 'Nobody used these', routers: { list: ['new@file'], all: 1 } }] });
-check(almost.includes('pqr-unused_routes') && almost.includes('Nothing speaks against it, except:') && almost.includes('new@file') && !almost.includes('pqr-ready') && !almost.includes('Every encrypted'), 'routes nobody used are a result of their own', almost);
+check(almost.includes('Open them once with every device') && almost.includes('pqr-unused_routes') && almost.includes('Nothing speaks against it, except:') && almost.includes('new@file') && !almost.includes('pqr-ready') && !almost.includes('Every encrypted'), 'routes nobody used are a result of their own', almost);
 const noted = html({ notes: [{ code: 'part', text: 'Only a part <x>', since: '2027-01-05T00:00:00Z' }, { code: 'static', text: 'Not known' }], stray: { requests: 12, classic: 9 } });
 check(noted.includes('Only a part &lt;x&gt; (since D2027-01-05)') && noted.includes('Not known</p>') && noted.includes('12 requests matched no route, 9 of them') && !ready.includes('pqr-note'), 'what the result does not cover is said', noted);
 check(!html({ period: { from: '', requests: 5, pq: 5 } }).includes('Counted:'), 'no share without a date', '');

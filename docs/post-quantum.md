@@ -128,7 +128,7 @@ There is one block per server, for the Host and for every agent. Press **Check**
 | Result | Meaning |
 |---|---|
 | Ready | Encrypted requests to your routes on at least 7 different days, at least 200 in all, the newest at most two days old, every one post-quantum, and at least 20 on every encrypted route |
-| Nothing speaks against it, except | The same, but some routes had fewer than 20 requests. They are named. Open them once with every device you use there |
+| Nothing speaks against it, except | The same, but some routes had fewer than 20 requests. They are named. Open them once with every device you use there. When it is more than half of the encrypted routes, the result is **Cannot tell** |
 | Not ready | Something is known to break: requests without post-quantum encryption, two TLS profiles on one host, a post-quantum method this Traefik would refuse, or a Traefik that is too old. The routes are named |
 | Cannot tell | Nothing bad was found, but not enough is known. The reasons are listed |
 
@@ -151,6 +151,7 @@ There is one block per server, for the Host and for every agent. Press **Check**
 | Such lines later on, broken lines, lines that do not say whether the request was encrypted | **Cannot tell**, with their number |
 | TLS 1.2 with an RSA key exchange | Counts as without post-quantum encryption, although Traefik writes no `TLSCurve` |
 | Requests that matched no route (404 or 421) | Shown on their own, mostly bots. They do not decide |
+| Rotated logs | Only the current file is read. When it is rotated before 7 days are reached, the result says so. Rotate less often, for example every 14 days |
 | Large logs | When older parts were not read, the result says so and is only about the part since the date shown |
 
 | Good to know | |

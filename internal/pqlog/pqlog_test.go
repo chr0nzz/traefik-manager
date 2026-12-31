@@ -444,3 +444,17 @@ func TestTheDaysStayFew(t *testing.T) {
 		t.Errorf("%d days, %d shown, %v, %d", len(c.days), len(shown), last, c.classic)
 	}
 }
+
+func TestRotatedFilesNextToTheLog(t *testing.T) {
+	for name, want := range map[string]bool{"access.log.1": true, "access.log.2.gz": true, "access.log-20270101": true, "access.log-2027-01-01.gz": true, "access.log.bak": false, "access.log.": false, "access.logs1": false, "traefik.log.1": false, "other": false} {
+		dir := t.TempDir()
+		for _, n := range []string{"access.log", name} {
+			if err := os.WriteFile(filepath.Join(dir, n), nil, 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if got := New().Answer(context.Background(), filepath.Join(dir, "access.log"), 0, func() string { return "" })["rotated"]; got != want {
+			t.Errorf("%s: %v", name, got)
+		}
+	}
+}

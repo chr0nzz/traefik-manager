@@ -965,7 +965,7 @@ function _pqrHtml(d) {
     const notes = (d.notes || []).map(n => `<p class="pqr-text pqr-note"><i class="ph-bold ph-info" aria-hidden="true"></i> ${_esc(n.text)}${n.since ? ' (' + _esc(t('since {date}', { date: _pqrDate(n.since) })) + ')' : ''}</p>`).join('')
         + (Number(stray.requests) ? `<p class="pqr-text pqr-note"><i class="ph-bold ph-info" aria-hidden="true"></i> ${thn('{n} request matched no route, {classic} of them without post-quantum encryption. Probably bots, so they do not decide.', '{n} requests matched no route, {classic} of them without post-quantum encryption. Probably bots, so they do not decide.', Number(stray.requests), { n: tmNumber(stray.requests), classic: tmNumber(stray.classic) })}</p>` : '');
     const open = d.reasons.filter(r => !r.stops);
-    const why = list => (list.length ? `<ul class="pqr-reasons">${list.map(r => `<li>${_esc(r.text)}${r.routers && all(r.routers) ? ': ' + _pqrNames(r.routers) : ''}</li>`).join('')}</ul>` : '');
+    const why = list => (list.length ? `<ul class="pqr-reasons">${list.map(r => `<li>${_esc(r.text)}${r.routers && all(r.routers) ? ': ' + _pqrNames(r.routers) : ''}${r.code === 'quiet' ? '. ' + th('Open them once with every device you use there.') : ''}</li>`).join('')}</ul>` : '');
     const parts = [_pqrPart('Traefik', '', _pqrList(_pqrTraefik(d.version)))];
     if (d.classic.length) {
         parts.push(_pqrPart(t('Routes with clients that would be locked out'), d.classic.length, _pqrList(d.classic.map(r => `<code>${_esc(r.router)}</code> ${thn('{classic} of {n} request without post-quantum encryption', '{classic} of {n} requests without post-quantum encryption', Number(r.requests) || 0, { classic: tmNumber(r.classic), n: tmNumber(r.requests) })}`

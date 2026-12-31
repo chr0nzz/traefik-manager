@@ -78,6 +78,8 @@ type Curve struct {
 
 type Count struct {
 	Behind  bool    `json:"behind"`
+	Rotated bool    `json:"rotated"`
+	Start   string  `json:"start"`
 	Broken  int64   `json:"broken"`
 	Unclear int64   `json:"unclear"`
 	Older   int64   `json:"older"`
@@ -460,7 +462,9 @@ func (in Input) reasons(s tlsnames.Support, r *Result) (out []Reason) {
 	if !slices.ContainsFunc(c.Routers, func(x Seen) bool { return x.Router != "" }) {
 		doubt("no_names", text("The access log does not contain the names of the routes"), nil)
 	}
-	if r.Period.Days < FewestDays {
+	if r.Period.Days < FewestDays && in.rotatedTooSoon() {
+		doubt("rotated", &i18n.Spec{ID: "The access log is rotated before %(days)s days are reached, and older files are not read. Rotate it less often, for example every 14 days", Params: []i18n.Param{param("days", int64(FewestDays))}}, nil)
+	} else if r.Period.Days < FewestDays {
 		doubt("short", &i18n.Spec{ID: "The access log has encrypted requests on fewer than %(days)s different days. Devices that connect rarely are not in it yet", Params: []i18n.Param{param("days", int64(FewestDays))}}, nil)
 	}
 	if to, err := time.Parse(time.RFC3339, r.Period.To); err != nil || in.Now.Sub(to) > OldestDays*24*time.Hour {
@@ -488,6 +492,45 @@ func (in Input) reasons(s tlsnames.Support, r *Result) (out []Reason) {
 		doubt("hidden", &i18n.Spec{ID: "%(num)d route is never in the access log, but would change too", Plural: &many, N: int64(all)}, &list)
 	}
 	return out
+}
+
+func (in Input) rotatedTooSoon() bool {
+	c := in.Count
+	start, err := time.Parse(time.RFC3339, c.Start)
+	return c.Rotated && c.Whole && err == nil && in.Now.Sub(start) < FewestDays*24*time.Hour
+}
+
+func (in Input) mostUnused(quiet names) bool {
+	encrypted := 0
+	for _, r := range in.Routers {
+		if r.TLS && !r.Passthrough && r.Proto == "http" {
+			encrypted++
+		}
+	}
+	return quiet.All*2 > encrypted
+}
+
+func (in Input) unusedEntryPoints() names {
+	seen, used := map[[2]string]bool{}, map[string]int64{}
+	for _, s := range in.Count.Routers {
+		if s.all() > 0 {
+			seen[[2]string{s.Router, s.EntryPoint}] = true
+			used[s.Router] += s.all()
+		}
+	}
+	var out []string
+	for _, r := range in.Routers {
+		if !r.TLS || r.Passthrough || r.Proto != "http" || r.Unlogged || used[r.Name] < FewestPerRoute ||
+			!slices.ContainsFunc(r.EntryPoints, func(ep string) bool { return seen[[2]string{r.Name, ep}] }) {
+			continue
+		}
+		for _, ep := range r.EntryPoints {
+			if !seen[[2]string{r.Name, ep}] {
+				out = append(out, r.Name+" ("+ep+")")
+			}
+		}
+	}
+	return few(out)
 }
 
 func whyNot(reason string) *i18n.Spec {
@@ -575,6 +618,9 @@ func (in Input) notes(r *Result) (out []Note) {
 	if c == nil || !c.Known {
 		return out
 	}
+	if rest := in.unusedEntryPoints(); rest.All > 0 {
+		note("entrypoints", &i18n.Spec{ID: "Nobody used these routes on a further entry point yet: %(names)s", Params: []i18n.Param{param("names", rest.shown())}}, "")
+	}
 	if !c.Whole && c.Source != "lines" {
 		note("part", text("The access log is too large, only its newest part was read. Requests in the older part may have come without post-quantum encryption"), r.Period.From)
 	}
@@ -610,7 +656,7 @@ func Check(in Input, t *i18n.Translations) *Result {
 		switch {
 		case reason.Stops:
 			r.Result = NotReady
-		case r.Result != NotReady && reason.Code != "quiet":
+		case r.Result != NotReady && (reason.Code != "quiet" || in.mostUnused(r.Quiet)):
 			r.Result = CannotTell
 		case r.Result == Ready:
 			r.Result = Unused

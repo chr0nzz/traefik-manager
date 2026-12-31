@@ -136,7 +136,7 @@ func (r *Report) Body() map[string]any {
 	}
 	from, to := t.period()
 	for k, v := range map[string]any{"ok": true, "known": r.Known(), "reason": r.Reason, "version": r.Version, "source": r.Source, "whole": r.Whole, "stopped": r.Stopped, "behind": r.Behind,
-		"read": r.Read, "size": r.Size, "lines": t.lines, "broken": t.broken, "notJson": t.clf, "plain": t.plain, "unclear": t.unclear, "from": moment(from), "to": moment(to), "older": t.order.older, "later": t.order.later, "stray": t.stray.body(), "days": t.shownDays(),
+		"read": r.Read, "size": r.Size, "lines": t.lines, "broken": t.broken, "notJson": t.clf, "plain": t.plain, "unclear": t.unclear, "from": moment(from), "to": moment(to), "start": moment(t.from), "older": t.order.older, "later": t.order.later, "stray": t.stray.body(), "days": t.shownDays(),
 		"routers": rows, "rest": t.rest.body(), "curves": curves} {
 		out[k] = v
 	}

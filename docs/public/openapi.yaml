@@ -1455,6 +1455,8 @@ paths:
                       source: { type: string, enum: [log, lines], description: lines when an older agent sent its last lines. }
                       whole: { type: boolean, description: The file was read from its start. }
                       stopped: { type: string, enum: ["", size, time], description: The limit that kept older lines out. }
+                      rotated: { type: boolean, description: Older files of this log lie next to it. They are not read. }
+                      start: { type: string, nullable: true, description: Time of the first line read, of any kind. }
                       behind: { type: boolean, description: More new lines than one call reads. }
                       read: { type: integer, description: Bytes counted. }
                       size: { type: integer, description: Bytes of the file. }
@@ -2706,7 +2708,7 @@ paths:
                     items:
                       type: object
                       properties:
-                        code: { type: string, enum: [static, strict, part, older] }
+                        code: { type: string, enum: [static, strict, entrypoints, part, older] }
                         text: { type: string }
                         since: { type: string }
                   stray:

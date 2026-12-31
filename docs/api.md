@@ -777,6 +777,7 @@ Counts the key exchanges in the access log. Same access and same log file as [`G
 | `older`, `later` | Lines without a key exchange before and after the first one that has it. Requests to no route and without TLS are left out |
 | `stray` | Requests that matched no route: no `RouterName`, status 404 or 421. They are part of the other numbers |
 | `days` | The newest 90 days with requests to a route that have a key exchange, in UTC. `first` and `last` are `null` on days with only stray requests |
+| `rotated`, `start` | Older files such as `access.log.1` lie next to the log, they are not read. Time of the first line read, of any kind |
 | `whole` | The file was read from its start |
 | `stopped` | `size` or `time`: the limit that kept older lines out. Else empty |
 | `behind` | More new lines than one call reads. The next call goes on |
@@ -825,7 +826,7 @@ Says whether a server could accept only post-quantum encryption without locking 
 | `result` | `ready`, `unused_routes` (nothing speaks against it, but the routes in `quiet` were hardly used), `not_ready` or `cannot_tell`. Treat every other value as `cannot_tell` |
 | `reasons` | Why it is not ready. `stops`: something is known to break, else something is not known. `text` is in the language of the caller |
 | `state` | `strict`, `preferred`, `classic`, `default`, `refused` (this Traefik does not accept it) or `unknown` (not in the config files) |
-| `notes` | What the result does not cover. `static`: the static config is not known. `part`: older parts of the log were not read. `older`: older lines have no key exchange. `strict`: routes that are post-quantum only already. They do not change the result |
+| `notes` | What the result does not cover. `static`: the static config is not known. `part`: older parts of the log were not read. `older`: older lines have no key exchange. `strict`: routes that are post-quantum only already. `entrypoints`: used routes with an entry point nobody used. They do not change the result |
 | `period` | `days` counts different days with at least 2 encrypted requests to routes, `from` and `to` are the first and last of them |
 | `stray` | Requests that matched no route |
 | `quiet` | Encrypted routes with fewer than `limits.perRoute` requests in the log |
@@ -834,8 +835,8 @@ Says whether a server could accept only post-quantum encryption without locking 
 | `code` | Result |
 |---|---|
 | `traefik_old`, `classic`, `curve`, `conflict` | `not_ready` |
-| `quiet`, when it is the only one | `unused_routes` |
-| `version`, `routers`, `no_routes`, `no_names`, `config`, `count`, `count_<reason of GET /api/logs/pq>`, `old_agent`, `filtered`, `behind`, `broken`, `unclear`, `short`, `stale`, `few`, `without`, `other`, `hidden` | `cannot_tell` |
+| `quiet`, when it is the only one | `unused_routes`, or `cannot_tell` when it is more than half of the encrypted routes |
+| `version`, `routers`, `no_routes`, `no_names`, `config`, `count`, `count_<reason of GET /api/logs/pq>`, `old_agent`, `filtered`, `behind`, `broken`, `unclear`, `short`, `rotated`, `stale`, `few`, `without`, `other`, `hidden` | `cannot_tell` |
 
 `404` for an unknown agent, `502` for one that does not answer.
 

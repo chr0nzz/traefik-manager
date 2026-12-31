@@ -70,7 +70,7 @@ func TestOnlyCompleteEvidenceIsReady(t *testing.T) {
 		{"version", CannotTell, func(in *Input) { in.Version = "" }},
 		{"routers", CannotTell, func(in *Input) { in.Routers, in.RoutersKnown = nil, false }},
 		{"config", CannotTell, func(in *Input) { in.ConfigKnown = false }},
-		{"quiet", Unused, func(in *Input) { in.Count.Routers[0].PQ = 19 }},
+		{"quiet", CannotTell, func(in *Input) { in.Count.Routers[0].PQ = 19 }},
 		{"quiet", Unused, func(in *Input) {
 			in.Routers = append(in.Routers, Router{Name: "new@docker", Proto: "http", TLS: true, EntryPoints: []string{"websecure"}})
 		}},
@@ -202,5 +202,63 @@ func TestTheClientTableHasDatesAndSources(t *testing.T) {
 			t.Errorf("%+v", c)
 		}
 		names[c.name(i18n.Null)] = true
+	}
+}
+
+func TestMostRoutesUnusedIsNoResult(t *testing.T) {
+	for _, tc := range []struct {
+		used, unused int
+		want         string
+	}{{2, 0, Ready}, {2, 1, Unused}, {1, 1, Unused}, {1, 2, CannotTell}, {0, 1, CannotTell}, {3, 4, CannotTell}, {4, 4, Unused}} {
+		in := good()
+		in.Routers, in.Count.Routers = nil, []Seen{{Router: "gone@file", PQ: 1}}
+		for i := range tc.used + tc.unused {
+			name := fmt.Sprintf("r%d@file", i)
+			in.Routers = append(in.Routers, Router{Name: name, Proto: "http", EntryPoints: []string{"websecure"}, TLS: true})
+			if i < tc.used {
+				in.Count.Routers = append(in.Count.Routers, Seen{Router: name, EntryPoint: "websecure", PQ: 50})
+			}
+		}
+		if r := Check(in, i18n.Null); r.Result != tc.want {
+			t.Errorf("%d used, %d unused: %s", tc.used, tc.unused, r.Result)
+		}
+	}
+}
+
+func TestARotatedLogIsSaid(t *testing.T) {
+	for name, tc := range map[string]struct {
+		change func(c *Count)
+		want   string
+	}{
+		"rotated yesterday":      {func(c *Count) { c.Rotated, c.Start = true, "2027-01-19T00:00:00Z" }, "rotated"},
+		"new log":                {func(c *Count) { c.Start = "2027-01-19T00:00:00Z" }, "short"},
+		"long log, little HTTPS": {func(c *Count) { c.Rotated, c.Start = true, "2027-01-01T00:00:00Z" }, "short"},
+		"large log, part read":   {func(c *Count) { c.Rotated, c.Whole, c.Start = true, false, "2027-01-19T00:00:00Z" }, "short"},
+		"no date":                {func(c *Count) { c.Rotated = true }, "short"},
+	} {
+		in := good()
+		in.Count.Days = days(0, 1, 500)
+		tc.change(in.Count)
+		if r := Check(in, i18n.Null); r.Result != CannotTell || codes(r)[0] != tc.want {
+			t.Errorf("%s: %v", name, codes(r))
+		}
+	}
+	in := good()
+	in.Count.Rotated, in.Count.Start = true, "2027-01-19T00:00:00Z"
+	if r := Check(in, i18n.Null); r.Result != Ready {
+		t.Error("rotation alone changes the result")
+	}
+}
+
+func TestAFurtherEntryPointNobodyUsedIsNamed(t *testing.T) {
+	in := good()
+	in.Routers[0].EntryPoints = []string{"websecure", "internal"}
+	r := Check(in, i18n.Null)
+	if r.Result != Ready || len(r.Notes) != 1 || r.Notes[0].Code != "entrypoints" || !strings.Contains(r.Notes[0].Text, "web@file (internal)") {
+		t.Errorf("%s %+v", r.Result, r.Notes)
+	}
+	in.Count.Routers = append(in.Count.Routers, Seen{Router: "web@file", EntryPoint: "internal", PQ: 1})
+	if r := Check(in, i18n.Null); len(r.Notes) != 0 {
+		t.Errorf("%+v", r.Notes)
 	}
 }

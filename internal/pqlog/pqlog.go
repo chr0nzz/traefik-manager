@@ -8,6 +8,9 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path/filepath"
+	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -22,6 +25,7 @@ const (
 	lineBytes  = 64 << 20
 	lineTime   = time.Second
 	printBytes = 512
+	mostNames  = 5000
 
 	StoppedBySize = "size"
 	StoppedByTime = "time"
@@ -82,7 +86,22 @@ func (c *Counter) Answer(ctx context.Context, path string, lines int64, version 
 	case err != nil:
 		rep = Unknown(Unreadable)
 	}
-	return rep.Judge(version).Body()
+	out := rep.Judge(version).Body()
+	out["rotated"] = rotated(path)
+	return out
+}
+
+func rotated(path string) bool {
+	dir, err := os.Open(filepath.Dir(path))
+	if err != nil {
+		return false
+	}
+	defer dir.Close()
+	names, _ := dir.Readdirnames(mostNames)
+	return slices.ContainsFunc(names, func(name string) bool {
+		rest, older := strings.CutPrefix(name, filepath.Base(path))
+		return older && len(rest) > 1 && strings.ContainsRune(".-_", rune(rest[0])) && rest[1] >= '0' && rest[1] <= '9'
+	})
 }
 
 type run struct {
