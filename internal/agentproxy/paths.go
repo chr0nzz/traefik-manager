@@ -336,10 +336,11 @@ func (t Target) LeavesAPI(agentPath string) bool {
 	return t.matches(dotSegment)
 }
 
-func (t Target) AgentKeys() bool   { return t.matches(names("api", "keys")) }
-func (t Target) Restart() bool     { return t.matches(names("api", "static", "restart")) }
-func (t Target) ConfigFiles() bool { return t.matches(names("api", "configs")) }
-func (t Target) CertChange() bool  { return t.matches(namesCertChange) }
+func (t Target) AgentKeys() bool      { return t.matches(names("api", "keys")) }
+func (t Target) Restart() bool        { return t.matches(names("api", "static", "restart")) }
+func (t Target) ConfigFiles() bool    { return t.matches(names("api", "configs")) }
+func (t Target) PostQuantumLog() bool { return t.matches(names("api", "logs", "pq")) }
+func (t Target) CertChange() bool     { return t.matches(namesCertChange) }
 
 var configAreas = [][]string{{"api", "configs"}, {"api", "routes"}, {"api", "middlewares"}, {"api", "services"}, {"api", "tls-options"},
 	{"api", "static"}, {"api", "restore"}, {"api", "backup"}}

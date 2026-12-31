@@ -56,6 +56,7 @@ POST	/api/geoip/lookup	api_geoip_lookup	csrf,login	-
 GET	/api/geoip/status	api_geoip_status	login	-
 POST	/api/geoip/update	api_geoip_update	csrf,login,limit:rate(6 per hour)	-
 GET	/api/health	api_health	public	pwchange-exempt
+GET	/api/logs/pq	api_logs_pq	login	-
 GET	/api/manager/router-names	api_manager_router_names	login	-
 GET	/api/manager/version	api_manager_version	login	-
 GET	/api/mw/templates	api_mw_templates_list	login	-

@@ -238,6 +238,9 @@ func (r proxyRoute) Serve(c *gate.Call) gate.Reply {
 	if r := a.guardRead(ctx, c, st, method, resp); r != nil {
 		return *r
 	}
+	if r := a.countForOldAgent(ctx, c, st, method, resp); r != nil {
+		return *r
+	}
 	if named != "" && method == http.MethodGet && otherRoute(resp, named) {
 		return typeUnsupported(c, st)
 	}

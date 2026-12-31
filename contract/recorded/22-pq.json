@@ -1,0 +1,169 @@
+[
+  {
+    "name": "count anon refused",
+    "method": "GET",
+    "path": "/api/logs/pq",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "count badkey refused",
+    "method": "GET",
+    "path": "/api/logs/pq",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "count of a log without key exchanges",
+    "method": "GET",
+    "path": "/api/logs/pq",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "behind": false,
+      "broken": 0,
+      "classic": 0,
+      "curves": [],
+      "from": "2026-01-01T00:00:01Z",
+      "known": false,
+      "lines": 4,
+      "notJson": 0,
+      "ok": true,
+      "other": 0,
+      "plain": 0,
+      "pq": 0,
+      "read": 1395,
+      "reason": "too_old",
+      "rest": {
+        "classic": 0,
+        "other": 0,
+        "pq": 0,
+        "without": 0
+      },
+      "routers": [],
+      "size": 1395,
+      "source": "log",
+      "stopped": "",
+      "to": "2026-01-01T00:00:05Z",
+      "unclear": 4,
+      "version": "3.8.0",
+      "whole": true,
+      "without": 0
+    }
+  },
+  {
+    "name": "count via apikey",
+    "method": "GET",
+    "path": "/api/logs/pq",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "behind": false,
+      "broken": 0,
+      "classic": 0,
+      "curves": [],
+      "from": "2026-01-01T00:00:01Z",
+      "known": false,
+      "lines": 4,
+      "notJson": 0,
+      "ok": true,
+      "other": 0,
+      "plain": 0,
+      "pq": 0,
+      "read": 1395,
+      "reason": "too_old",
+      "rest": {
+        "classic": 0,
+        "other": 0,
+        "pq": 0,
+        "without": 0
+      },
+      "routers": [],
+      "size": 1395,
+      "source": "log",
+      "stopped": "",
+      "to": "2026-01-01T00:00:05Z",
+      "unclear": 4,
+      "version": "3.8.0",
+      "whole": true,
+      "without": 0
+    }
+  },
+  {
+    "name": "count of two lines",
+    "method": "GET",
+    "path": "/api/logs/pq?lines=2",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "behind": false,
+      "broken": 0,
+      "classic": 0,
+      "curves": [],
+      "from": "2026-01-01T00:00:03Z",
+      "known": false,
+      "lines": 2,
+      "notJson": 0,
+      "ok": true,
+      "other": 0,
+      "plain": 0,
+      "pq": 0,
+      "read": 699,
+      "reason": "too_old",
+      "rest": {
+        "classic": 0,
+        "other": 0,
+        "pq": 0,
+        "without": 0
+      },
+      "routers": [],
+      "size": 1395,
+      "source": "log",
+      "stopped": "",
+      "to": "2026-01-01T00:00:05Z",
+      "unclear": 2,
+      "version": "3.8.0",
+      "whole": false,
+      "without": 0
+    }
+  },
+  {
+    "name": "count zero lines",
+    "method": "GET",
+    "path": "/api/logs/pq?lines=0",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid lines parameter",
+      "ok": false
+    }
+  },
+  {
+    "name": "count not a number",
+    "method": "GET",
+    "path": "/api/logs/pq?lines=abc",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid lines parameter",
+      "ok": false
+    }
+  }
+]

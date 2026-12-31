@@ -54,6 +54,7 @@ func (a *App) table() []route {
 		{method: "GET", path: "/api/traefik/services", serve: a.traefik.services},
 		{method: "GET", path: "/api/traefik/middlewares", serve: a.traefik.middlewares},
 		{method: "GET", path: "/api/traefik/logs", serve: a.logs.read},
+		{method: "GET", path: "/api/logs/pq", serve: a.logs.postQuantum},
 
 		{method: "GET", path: "/api/static/status", serve: a.restart.status},
 		{method: "POST", path: "/api/static/restart", serve: a.restart.now},

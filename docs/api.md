@@ -744,6 +744,52 @@ Tail Traefik access logs. Requires an access log path, from `ACCESS_LOG_PATH` or
 
 ---
 
+### `GET /api/logs/pq`
+
+Counts the key exchanges in the access log. Same access and same log file as [`GET /api/traefik/logs`](#get-api-traefik-logs). The answer holds no addresses, paths or headers.
+
+| Query param | Description |
+|---|---|
+| `lines` | Count only the last lines. Same limits as `GET /api/traefik/logs`. Omit it for the whole log |
+
+```json
+{ "ok": true, "known": true, "reason": "", "version": "", "source": "log",
+  "whole": true, "stopped": "", "behind": false, "read": 857000, "size": 857000,
+  "from": "2026-12-30T08:00:00Z", "to": "2026-12-30T21:14:03Z",
+  "lines": 1000, "broken": 0, "notJson": 0, "plain": 120, "unclear": 0,
+  "pq": 700, "classic": 180, "other": 0, "without": 0,
+  "routers": [ { "router": "web@file", "entryPoint": "websecure", "pq": 700, "classic": 180, "other": 0, "without": 0,
+                 "conflicted": 0, "first": "2026-12-30T08:00:00Z", "last": "2026-12-30T21:14:03Z", "lastClassic": "2026-12-30T20:01:44Z" } ],
+  "rest": { "pq": 0, "classic": 0, "other": 0, "without": 0 },
+  "curves": [ { "name": "X25519MLKEM768", "n": 700, "pq": true, "known": true } ] }
+```
+
+| Field | Description |
+|---|---|
+| `known` | `false` when no request with a key exchange was found. `reason` then says why. Do not show a share |
+| `pq`, `classic` | TLS requests by key exchange |
+| `other` | TLS requests with a key exchange TM does not know |
+| `without` | TLS requests without one: written by an older Traefik, a dropped field, or TLS 1.2 without a key exchange group |
+| `plain`, `notJson`, `unclear`, `broken` | Requests without TLS, lines that are not JSON, JSON lines without the TLS fields, lines nobody can read |
+| `from`, `to` | Time of the first and last request read, or `null` |
+| `whole` | The file was read from its start |
+| `stopped` | `size` or `time`: the limit that kept older lines out. Else empty |
+| `behind` | More new lines than one call reads. The next call goes on |
+| `source` | `log`, or `lines` when an older agent sent its last lines |
+| `routers` | Up to 500 routers per entry point, most classic requests first. What does not fit is in `rest` |
+| `conflicted` | Requests Traefik logged as `<entry point>-conflicted-<router>`, because two routes of one host use different TLS profiles |
+| `curves` | Up to 32 names as Traefik writes them |
+
+| `reason` | |
+|---|---|
+| `no_path`, `unreadable` | No access log, or it cannot be read |
+| `not_json` | The log is not JSON |
+| `too_old` | The Traefik in `version` does not log the key exchange |
+| `no_field` | TLS requests, but the field is missing |
+| `no_requests`, `no_tls` | Nothing to count |
+
+---
+
 ### `GET /api/diagnostics/client-ip`
 
 Read-only diagnostic for the current request: the client Traefik Manager sees behind its trusted proxies, the raw socket peer, the forwarding headers as received, the trusted proxy hop count (`PROXY_FIX_HOPS`), whether the peer is in [`TRUSTED_PROXIES`](env-vars.md#trusted-proxies), and a scope class (`public`, `private`, `cgnat`, `loopback`, `link-local` or `unknown`) per observed IP.
@@ -978,11 +1024,11 @@ Update one or more preferences. Keys not sent keep their current value. A bare o
 
 | Key | Values |
 |---|---|
-| `showStatCards`, `compactStatCards`, `showEntrypoints`, `showPqCard`, `showDocsLink`, `showApiLink`, `showShortcutsBtn`, `showIpDiagBtn`, `showTraefikBadge`, `showTmBadge`, `showRouteIcons`, `logsAutoRefresh` | boolean |
+| `showStatCards`, `compactStatCards`, `showEntrypoints`, `showPqCard`, `pqWhole`, `showDocsLink`, `showApiLink`, `showShortcutsBtn`, `showIpDiagBtn`, `showTraefikBadge`, `showTmBadge`, `showRouteIcons`, `logsAutoRefresh` | boolean |
 | `routeViewMode`, `mwViewMode`, `svcViewMode` | `grid` or `list` |
 | `statBarScope` | `all` (stat cards on every tab) or `dashboard` |
 | `logLines` | Lines the Logs tab loads: one of the four line count buttons |
-| `pqLines` | Lines the Dashboard Post-quantum card reads: one of the four line count buttons |
+| `pqLines` | Lines the Dashboard Post-quantum card reads: one of the four line count buttons. Not used while `pqWhole` is `true`, or when it is not set |
 | `layoutMode` | `fluid` or `fixed` (`modern`/`classic` still accepted as aliases) |
 | `dashPodDensity` | `list` or `icons` |
 | `staticPlacement` | `off`, `settings` or `tab` - where the Static Config editor appears |

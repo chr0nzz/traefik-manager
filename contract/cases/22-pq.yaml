@@ -1,0 +1,30 @@
+v2_only: version 1 has no count of the key exchanges
+cases:
+  - name: count anon refused
+    method: GET
+    path: /api/logs/pq
+    as: anon
+    status: 401
+  - name: count badkey refused
+    method: GET
+    path: /api/logs/pq
+    as: badkey
+    status: 401
+  - name: count of a log without key exchanges
+    method: GET
+    path: /api/logs/pq
+  - name: count via apikey
+    method: GET
+    path: /api/logs/pq
+    as: apikey
+  - name: count of two lines
+    method: GET
+    path: /api/logs/pq?lines=2
+  - name: count zero lines
+    method: GET
+    path: /api/logs/pq?lines=0
+    status: 400
+  - name: count not a number
+    method: GET
+    path: /api/logs/pq?lines=abc
+    status: 400

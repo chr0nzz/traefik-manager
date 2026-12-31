@@ -201,6 +201,14 @@ components:
         message: { type: string, example: "Something went wrong" }
         error: { type: string }
 
+    PqCounts:
+      type: object
+      properties:
+        pq: { type: integer, description: Requests with a post-quantum key exchange. }
+        classic: { type: integer }
+        other: { type: integer, description: Requests with a key exchange TM does not know. }
+        without: { type: integer, description: TLS requests without a key exchange in the log. }
+
     RouteOverride:
       type: object
       description: |
@@ -431,6 +439,7 @@ components:
         layoutMode: { type: string, enum: [fluid, fixed], default: fluid }
         logLines: { type: integer, description: "One of log_line_steps." }
         pqLines: { type: integer, description: "One of log_line_steps." }
+        pqWhole: { type: boolean, description: The Post-quantum card counts the whole log. }
         statBarScope: { type: string, enum: [all, dashboard], default: all }
         dashPodDensity: { type: string, enum: [list, icons], default: list }
         staticPlacement: { type: string, enum: ["off", settings, tab] }
@@ -1409,6 +1418,72 @@ paths:
                 properties:
                   lines: { type: array, items: { type: string } }
                   error: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /api/logs/pq:
+    get:
+      tags: [Traefik]
+      summary: Count of the key exchanges
+      description: Counts post-quantum and classic key exchanges in the access log. Holds no addresses, paths or headers. The first call reads up to 1 GiB or 3 seconds from the end of the file, later calls only new lines.
+      parameters:
+        - name: lines
+          in: query
+          description: Count only the last lines. Omit it for the whole log.
+          schema: { type: integer, minimum: 1, maximum: 50000 }
+      responses:
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "200":
+          description: The count
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PqCounts"
+                  - type: object
+                    properties:
+                      ok: { type: boolean }
+                      known: { type: boolean, description: False when no request with a key exchange was found. }
+                      reason: { type: string, enum: ["", no_path, unreadable, not_json, too_old, no_field, no_requests, no_tls] }
+                      version: { type: string, description: The version of Traefik, with too_old and no_field when it is known. }
+                      source: { type: string, enum: [log, lines], description: lines when an older agent sent its last lines. }
+                      whole: { type: boolean, description: The file was read from its start. }
+                      stopped: { type: string, enum: ["", size, time], description: The limit that kept older lines out. }
+                      behind: { type: boolean, description: More new lines than one call reads. }
+                      read: { type: integer, description: Bytes counted. }
+                      size: { type: integer, description: Bytes of the file. }
+                      from: { type: [string, "null"], format: date-time }
+                      to: { type: [string, "null"], format: date-time }
+                      lines: { type: integer }
+                      broken: { type: integer }
+                      notJson: { type: integer }
+                      plain: { type: integer, description: Requests without TLS. }
+                      unclear: { type: integer, description: JSON lines without the TLS fields. }
+                      rest: { $ref: "#/components/schemas/PqCounts" }
+                      routers:
+                        type: array
+                        maxItems: 500
+                        items:
+                          allOf:
+                            - $ref: "#/components/schemas/PqCounts"
+                            - type: object
+                              properties:
+                                router: { type: string }
+                                entryPoint: { type: string }
+                                conflicted: { type: integer, description: Requests logged under the name Traefik gives a router whose host has two TLS profiles. }
+                                first: { type: [string, "null"], format: date-time }
+                                last: { type: [string, "null"], format: date-time }
+                                lastClassic: { type: [string, "null"], format: date-time }
+                      curves:
+                        type: array
+                        maxItems: 32
+                        items:
+                          type: object
+                          properties:
+                            name: { type: string }
+                            n: { type: integer }
+                            pq: { type: boolean }
+                            known: { type: boolean }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "400": { $ref: "#/components/responses/BadRequest" }
 

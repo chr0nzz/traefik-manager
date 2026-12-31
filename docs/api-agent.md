@@ -34,6 +34,7 @@ TM handles authentication automatically when proxying calls through `/api/agents
 | GET | `/api/traefik/entrypoints` | Entrypoints |
 | GET | `/api/traefik/version` | Traefik version |
 | GET | `/api/traefik/logs` | Last N access log lines (requires `ACCESS_LOG_PATH`) - `?lines=100`, a positive whole number capped at 50000. Line data stops at 20 MB |
+| GET | `/api/logs/pq` | Count of the key exchanges in the access log, since 2.0.0-beta.4. Same answer as [the Host's](api.md#get-api-logs-pq) - `?lines=100` counts only the last lines |
 | GET | `/api/traefik/certs/status` | Whether this agent can remove certificates: `available`, `writable`, `restart_method`, `reason`, `paths` |
 | POST | `/api/traefik/certs/delete` | Remove entries from `acme.json` and restart Traefik - body: `{"certs": [{"resolver": "...", "main": "..."}]}`. Refused unless the mount is writable and `RESTART_METHOD` is set. Counts toward the restart limit (`429`) |
 | GET | `/api/traefik/certs` | Certificates from acme.json (requires `ACME_JSON_PATH`) |

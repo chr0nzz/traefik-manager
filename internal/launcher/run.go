@@ -175,7 +175,7 @@ func goHandlers(c *Config, logger *log.Logger) goParts {
 	for k, h := range (&crowdsecapi.API{Settings: store, Client: lapi, Notify: api.Notify}).Handlers() {
 		handlers[k] = h
 	}
-	logs := &logsapi.API{Settings: store, Paths: paths, Configs: rule.Configs, Notify: api.Notify, Reach: api.Reach}
+	logs := &logsapi.API{Settings: store, Paths: paths, Configs: rule.Configs, Notify: api.Notify, Reach: api.Reach, Traefik: routesAPI.HostTraefik}
 	for k, h := range logs.Handlers() {
 		handlers[k] = h
 	}

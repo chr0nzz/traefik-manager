@@ -8,6 +8,7 @@ import (
 
 	"github.com/chr0nzz/traefik-manager/internal/fileio"
 	"github.com/chr0nzz/traefik-manager/internal/logtail"
+	"github.com/chr0nzz/traefik-manager/internal/pqlog"
 )
 
 const (
@@ -17,11 +18,15 @@ const (
 
 type logsArea interface {
 	read(http.ResponseWriter, *call)
+	postQuantum(http.ResponseWriter, *call)
 }
 
-type logs struct{ *App }
+type logs struct {
+	*App
+	counter pqlog.Counter
+}
 
-func newLogs(a *App) logsArea { return &logs{a} }
+func newLogs(a *App) logsArea { return &logs{App: a} }
 
 func tailLog(path string, limit int) ([]string, error) {
 	f, st, err := fileio.OpenRegular(path)
@@ -42,15 +47,30 @@ func tailLog(path string, limit int) ([]string, error) {
 	return lines, nil
 }
 
-func (s *logs) read(w http.ResponseWriter, c *call) {
-	limit := defaultLogLines
+func askedLines(w http.ResponseWriter, c *call, limit int) (int, bool) {
 	if values, given := c.URL.Query()["lines"]; given {
 		n, err := strconv.Atoi(strings.TrimSpace(values[0]))
 		if err != nil || n < 1 {
 			fail(w, http.StatusBadRequest, "invalid_lines", nil, "Invalid lines parameter")
-			return
+			return 0, false
 		}
 		limit = min(n, maxLogLines)
+	}
+	return limit, true
+}
+
+func (s *logs) postQuantum(w http.ResponseWriter, c *call) {
+	lines, ok := askedLines(w, c, 0)
+	if !ok {
+		return
+	}
+	reply(w, s.counter.Answer(c.Context(), s.cfg.AccessLogPath, int64(lines), func() string { return s.traefik.running(c.Context()) }))
+}
+
+func (s *logs) read(w http.ResponseWriter, c *call) {
+	limit, ok := askedLines(w, c, defaultLogLines)
+	if !ok {
+		return
 	}
 	path := s.cfg.AccessLogPath
 	if path == "" {
