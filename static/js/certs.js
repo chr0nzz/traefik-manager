@@ -1181,6 +1181,7 @@ function _pqsHtml(id, now) {
         + (conflicts.length ? `<li>${th('Routes with different profiles on one host use the profile default, so they are affected too: {hosts}', { hosts: conflicts.join(', ') })}</li>` : '')
         + (p.classic ? `<li>${thn('{n} request came without post-quantum encryption', '{n} requests came without post-quantum encryption', p.classic, { n: tmNumber(p.classic) })}${p.period.from ? ' (' + th('since {date}', { date: _pqrDate(p.period.from) }) + ')' : ''}</li>` : '') + '</ul>'
         + _pqsOwn(p, now)
+        + (p.own.signIn ? _pqsWarn(th('You can sign in through {host}, which is behind this Traefik too and takes only post-quantum encryption afterwards. Make sure that you can also sign in with the password.', { host: p.own.signIn })) : '')
         + (p.link ? _pqsWarn(p.link.pq === 'accepted' ? th('Traefik Manager reaches this agent through the same Traefik, at {host}. Its own connection can do post-quantum encryption. Another Traefik Manager that uses this agent, for example version 1.17, may no longer reach it.', { host: p.link.host })
             : th('Traefik Manager reaches this agent through the same Traefik, at {host}, and could not show that its own connection can do post-quantum encryption. It may lose this agent, and with it the way back from this page.', { host: p.link.host })) : '')
         + _pqsByHand(p) + rest

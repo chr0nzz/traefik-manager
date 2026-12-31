@@ -146,6 +146,7 @@ At the end of the check, per server. Nothing is switched by an install or an upd
 | Docker label or another provider | Cannot be kept open by TM. Add a profile `tm-compatible`, then the label TM shows |
 | Another route on that host has another profile | Cannot be kept open: Traefik uses `default` for both |
 | `HostRegexp` or no host in the rule | Cannot be kept open |
+| You sign in through a provider behind the same Traefik | TM warns when it is the provider in **Settings**. A forward auth in front of TM is not seen, check it yourself |
 | No route found | You use an address this Traefik does not serve, for example port 5000. That way stays |
 
 ### Back in without the page

@@ -103,6 +103,7 @@ type pqAnswer struct {
 		State, Why, Label string
 		Routes, Hosts     []string
 		LocksOut          bool
+		SignIn            string
 	}
 	Changes []struct {
 		File  string
@@ -364,3 +365,14 @@ func TestBackKeepsWhatOthersUseNow(t *testing.T) {
 }
 
 func squeezed(s string) string { return strings.Join(strings.Fields(s), " ") }
+
+func TestASignInBehindTheSameTraefikIsSaid(t *testing.T) {
+	for address, want := range map[string]string{"https://app.test/realm": "app.test", "https://else.test": "", "https://m.test": "", "": ""} {
+		h, _ := pqGate(t, pqFileA, pqFileB)
+		raw, _ := os.ReadFile(h.settings)
+		os.WriteFile(h.settings, append(raw, []byte("oidc_enabled: true\noidc_provider_url: '"+address+"'\n")...), 0o600)
+		if _, seen, raw := h.pq("GET", "", nil); seen.Own.SignIn != want {
+			t.Errorf("%s: %q %s", address, seen.Own.SignIn, raw)
+		}
+	}
+}

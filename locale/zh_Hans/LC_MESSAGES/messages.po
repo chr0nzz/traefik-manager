@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-31 03:26-0500\n"
+"POT-Creation-Date: 2026-12-31 03:29-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -14012,7 +14012,9 @@ msgid ""
 "To do it by hand, add these lines to the profile default Traefik already "
 "uses. Make a new one only if there is none anywhere, two of them can stop "
 "every route:"
-msgstr "要手动操作，请将这些行添加到 Traefik 已在使用的 default 配置文件中。只有在任何地方都没有时才新建，两个同名配置文件可能导致所有路由停止："
+msgstr ""
+"要手动操作，请将这些行添加到 Traefik 已在使用的 default 配置文件中。只有在任"
+"何地方都没有时才新建，两个同名配置文件可能导致所有路由停止："
 
 #. Used in the browser
 #, python-brace-format
@@ -15472,6 +15474,14 @@ msgstr "Yaegi v2（实验性）"
 msgctxt "label"
 msgid "Yes"
 msgstr "是"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"You can sign in through {host}, which is behind this Traefik too and takes "
+"only post-quantum encryption afterwards. Make sure that you can also sign in "
+"with the password."
+msgstr "您可以通过 {host} 登录，它也在此 Traefik 后面，之后只接受后量子加密。请确保您也可以使用密码登录。"
 
 msgid "You have stated that an external provider protects this instance."
 msgstr "您已声明此实例由外部提供者保护。"

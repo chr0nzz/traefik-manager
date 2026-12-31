@@ -2733,6 +2733,7 @@ paths:
                       label: { type: string }
                       why: { type: string }
                       locksOut: { type: boolean }
+                      signIn: { type: string, description: Host of the sign-in provider when its route would change too. }
                   link: { type: object, nullable: true, description: The agent is reached through the Traefik that would change. }
                   errors: { type: array, items: { type: object, properties: { router: { type: string }, error: { type: string } } } }
                   after:

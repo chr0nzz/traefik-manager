@@ -38,7 +38,7 @@ type pqSetting struct {
 	own     ownRoute
 	why     *i18n.Spec
 	whyCode string
-	home    bool
+	signIn  string
 }
 
 func (a *API) pqSetting(c *gate.Call, ask pqAsk) (p *pqSetting, no *gate.Reply, ok bool) {
@@ -63,6 +63,7 @@ func (a *API) pqSetting(c *gate.Call, ask pqAsk) (p *pqSetting, no *gate.Reply, 
 	p.own = findOwn(d.in.Routers, a.ownHosts(c, s, d.ag, ask), inFiles, func(profile string) bool {
 		return slices.ContainsFunc(p.result.Profiles, func(r readiness.ProfileRow) bool { return r.Name == profile && r.State == "strict" })
 	})
+	p.signIn = signInHost(s, d.in.Routers)
 	p.whyCode, p.why = a.pqRefusal(c, d, p.support, holds)
 	return p, nil, true
 }
@@ -79,6 +80,20 @@ func (a *API) ownHosts(c *gate.Call, s yamlrt.Map, ag *agentcfg.Agent, ask pqAsk
 		names = append(names, hostOfURL(ag.URL))
 	}
 	return cleanHosts(names...)
+}
+
+func signInHost(s yamlrt.Map, live []readiness.Router) string {
+	if on, _ := setting(s, "oidc_enabled"); !settings.Truthy(on) {
+		return ""
+	}
+	v, _ := setting(s, "oidc_provider_url")
+	host := cleanHosts(hostOfURL(settings.PyStr(v)))
+	for _, r := range readiness.RealNames(live) {
+		if r.TLS && !r.Passthrough && (r.Conflicted || readiness.ProfileOf(r) == "default") && len(host) > 0 && slices.Contains(ruleHosts(r), host[0]) {
+			return host[0]
+		}
+	}
+	return ""
 }
 
 func (a *API) pqRefusal(c *gate.Call, d *readinessData, s tlsnames.Support, holds bool) (string, *i18n.Spec) {
@@ -282,7 +297,7 @@ func (a *API) pqShown(c *gate.Call, ask pqAsk, p *pqSetting, st *editState, plan
 		changes = append(changes, map[string]any{"file": f.File, "lines": routes.LineDiff(f.Before, f.After, diffLines)})
 	}
 	covered, apart, passed := pqReach(p.data.in.Routers, p.own, ask.keep)
-	own := map[string]any{"state": p.own.State, "hosts": list(p.own.Hosts), "routes": list(p.own.Routes), "label": p.own.Label, "why": "", "locksOut": a.pqLocksOut(p.own, ask.keep)}
+	own := map[string]any{"state": p.own.State, "hosts": list(p.own.Hosts), "routes": list(p.own.Routes), "label": p.own.Label, "why": "", "locksOut": a.pqLocksOut(p.own, ask.keep), "signIn": p.signIn}
 	if p.own.Why != nil {
 		own["why"] = i18n.Render(p.own.Why, t)
 	}

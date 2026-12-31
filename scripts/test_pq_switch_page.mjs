@@ -45,6 +45,7 @@ const run = async () => {
     check(off(html(out)) && html(out).includes('traefik.x=1') && html(out).includes('&lt;i&gt;') && !/data-pqs-set="keep"/.test(html(out)) && !off(html(out, { ticks: { lockout: true } })), 'no tick for the own route where it cannot work, but one more confirmation', html(out));
     const none = html(plan({ own: { state: 'none', hosts: [], routes: [], label: '', why: '', locksOut: false } }));
     check(none.includes('no route to tm.test') && !none.includes('data-pqs-set="keep"'), 'no own route is said', none);
+    check(html(plan({ own: { ...plan().own, signIn: 'id.test' } })).includes('sign in through id.test') && !ready.includes('sign in through'), 'a sign-in behind the same Traefik', '');
     const no = html(plan({ offer: false, reasons: [{ code: 'two_files', text: 'In two <files>' }], changes: [] }));
     check(!no.includes('data-pqs="on"') && no.includes('In two &lt;files&gt;') && no.includes('data-pqs="copy"') && no.includes('two of them can stop every route'), 'not offered: the reason and the YAML', no);
     check(html(plan({ made: true })).includes('data-pqs-set="file"') && !ready.includes('data-pqs-set="file"'), 'the file can be chosen for a new profile only', '');

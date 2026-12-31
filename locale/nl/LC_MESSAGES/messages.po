@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-31 03:26-0500\n"
+"POT-Creation-Date: 2026-12-31 03:29-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/traefik-manager/"
@@ -15084,7 +15084,10 @@ msgid ""
 "To do it by hand, add these lines to the profile default Traefik already "
 "uses. Make a new one only if there is none anywhere, two of them can stop "
 "every route:"
-msgstr "Om het met de hand te doen, voeg je deze regels toe aan het profiel default dat Traefik al gebruikt. Maak alleen een nieuw profiel als er nergens een is, want twee ervan kunnen elke route stoppen:"
+msgstr ""
+"Om het met de hand te doen, voeg je deze regels toe aan het profiel default "
+"dat Traefik al gebruikt. Maak alleen een nieuw profiel als er nergens een "
+"is, want twee ervan kunnen elke route stoppen:"
 
 #. Used in the browser
 #, python-brace-format
@@ -16666,6 +16669,14 @@ msgstr "Yaegi v2 (experimenteel)"
 msgctxt "label"
 msgid "Yes"
 msgstr "Ja"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"You can sign in through {host}, which is behind this Traefik too and takes "
+"only post-quantum encryption afterwards. Make sure that you can also sign in "
+"with the password."
+msgstr "Je kunt inloggen via {host}, dat ook achter deze Traefik staat en daarna alleen post-kwantumversleuteling accepteert. Zorg dat je ook met het wachtwoord kunt inloggen."
 
 msgid "You have stated that an external provider protects this instance."
 msgstr "Je hebt aangegeven dat een externe provider deze instantie beschermt."

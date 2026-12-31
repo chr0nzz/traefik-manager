@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-31 03:26-0500\n"
+"POT-Creation-Date: 2026-12-31 03:29-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -14618,7 +14618,10 @@ msgid ""
 "To do it by hand, add these lines to the profile default Traefik already "
 "uses. Make a new one only if there is none anywhere, two of them can stop "
 "every route:"
-msgstr "직접 하려면 Traefik이 이미 사용하는 default 프로필에 이 줄을 추가하세요. 어디에도 없을 때만 새로 만드세요. 두 개가 있으면 모든 라우트가 중단될 수 있습니다:"
+msgstr ""
+"직접 하려면 Traefik이 이미 사용하는 default 프로필에 이 줄을 추가하세요. 어디"
+"에도 없을 때만 새로 만드세요. 두 개가 있으면 모든 라우트가 중단될 수 있습니"
+"다:"
 
 #. Used in the browser
 #, python-brace-format
@@ -16164,6 +16167,14 @@ msgstr "Yaegi v2(실험적)"
 msgctxt "label"
 msgid "Yes"
 msgstr "예"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"You can sign in through {host}, which is behind this Traefik too and takes "
+"only post-quantum encryption afterwards. Make sure that you can also sign in "
+"with the password."
+msgstr "{host}을(를) 통해 로그인할 수 있습니다. 이 주소도 이 Traefik 뒤에 있어 이후 양자 내성 암호화만 허용합니다. 비밀번호로도 로그인할 수 있는지 확인하세요."
 
 msgid "You have stated that an external provider protects this instance."
 msgstr "외부 프로바이더가 이 인스턴스를 보호한다고 지정했습니다."

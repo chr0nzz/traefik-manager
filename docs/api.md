@@ -861,7 +861,7 @@ What the switch to post-quantum only would change on one server, or the way back
 | `changes` | The lines that change, per file |
 | `seen` | Send it back to confirm exactly this change |
 | `covered`, `apart`, `passthrough` | Routes that take only post-quantum afterwards, routes with a profile of their own, routes Traefik passes through |
-| `own` | The way to TM: `keep`, `open` (not affected), `blocked` (cannot be kept open, see `why`) or `none`. `locksOut`: it would take only post-quantum |
+| `own` | The way to TM: `keep`, `open` (not affected), `blocked` (cannot be kept open, see `why`) or `none`. `locksOut`: it would take only post-quantum. `signIn`: the sign-in provider is behind this Traefik too |
 | `link` | The agent is reached through this Traefik. `pq`: whether TM's own connection can do it |
 | `remains` | A change was only half saved or half taken back |
 

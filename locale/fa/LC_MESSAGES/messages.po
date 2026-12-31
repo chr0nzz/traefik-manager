@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-31 03:26-0500\n"
+"POT-Creation-Date: 2026-12-31 03:29-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -14849,7 +14849,10 @@ msgid ""
 "To do it by hand, add these lines to the profile default Traefik already "
 "uses. Make a new one only if there is none anywhere, two of them can stop "
 "every route:"
-msgstr "برای انجام دستی، این خطوط را به پروفایل default که Traefik همین حالا استفاده می‌کند اضافه کنید. فقط اگر هیچ‌جا وجود ندارد یکی جدید بسازید، چون دو تا از آن می‌تواند همه مسیرها را از کار بیندازد:"
+msgstr ""
+"برای انجام دستی، این خطوط را به پروفایل default که Traefik همین حالا استفاده "
+"می‌کند اضافه کنید. فقط اگر هیچ‌جا وجود ندارد یکی جدید بسازید، چون دو تا از آن "
+"می‌تواند همه مسیرها را از کار بیندازد:"
 
 #. Used in the browser
 #, python-brace-format
@@ -16408,6 +16411,14 @@ msgstr "Yaegi v2 (آزمایشی)"
 msgctxt "label"
 msgid "Yes"
 msgstr "بله"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"You can sign in through {host}, which is behind this Traefik too and takes "
+"only post-quantum encryption afterwards. Make sure that you can also sign in "
+"with the password."
+msgstr "شما می‌توانید از طریق {host} وارد شوید که آن هم پشت همین Traefik است و پس از این فقط رمزنگاری پساکوانتومی را می‌پذیرد. مطمئن شوید که با گذرواژه هم می‌توانید وارد شوید."
 
 msgid "You have stated that an external provider protects this instance."
 msgstr "شما اعلام کرده‌اید که یک ارائه‌دهنده خارجی از این نمونه محافظت می‌کند."
