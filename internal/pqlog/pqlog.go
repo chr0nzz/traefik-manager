@@ -236,7 +236,10 @@ func (m *memory) back(r *run, size, lines int64) error {
 }
 
 func (m *memory) forward(r *run, size int64) error {
-	for m.end < size {
+	for first := true; m.end < size; first = false {
+		if !first && r.stop() != "" {
+			return nil
+		}
 		to := min(size, m.end+r.window())
 		b, err := r.read(m.end, to)
 		if err != nil {
@@ -263,9 +266,6 @@ func (m *memory) forward(r *run, size int64) error {
 		}
 		m.tally.read(b[:nl+1])
 		m.end += int64(nl) + 1
-		if r.stop() != "" {
-			return nil
-		}
 	}
 	return nil
 }

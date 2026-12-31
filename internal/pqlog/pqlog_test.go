@@ -326,3 +326,25 @@ func BenchmarkCount(b *testing.B) {
 		}
 	}
 }
+
+func TestTheTimeLimitHoldsInsideALongLine(t *testing.T) {
+	good := jsonLine(0, "web@file", "websecure", pqCurve) + "\n"
+	r := newRig(t, good)
+	r.c.window = 1024
+	r.wants("first", 1, 0, 0)
+	r.add(strings.Repeat("x", 300_000))
+	r.c.time = 0
+	was := r.c.seen.end
+	r.count(0)
+	if read := r.c.seen.end - was; read > 4096 || !r.c.seen.skipping {
+		t.Errorf("%d bytes read past the limit", read)
+	}
+	r.c.time = time.Minute
+	r.add("\n" + good)
+	r.wants("then it goes on", 2, 0, 0)
+	r = newRig(t, good+strings.Repeat("x", 300_000))
+	r.c.window, r.c.time = 1024, 0
+	if rep := r.count(0); rep.Stopped != StoppedByTime {
+		t.Errorf("from the end: %+v", rep.Body())
+	}
+}
