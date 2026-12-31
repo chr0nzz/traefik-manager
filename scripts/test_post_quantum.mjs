@@ -37,16 +37,16 @@ let curvesAnswer = null, curvesAsked = '';
 const ctx = {
     document: { getElementById: id => fields[id] || null, querySelectorAll: () => [bar] },
     Event: class { constructor(type) { this.type = type; } },
-    t: (s, v) => s.replace(/\{(\w+)\}/g, (_m, k) => (v || {})[k]), th: s => s, tmList: l => l.join(', '), pqRefreshAll: () => pq.pqRefresh(bar), _activeAgent: null, encodeURIComponent,
+    t: (s, v) => s.replace(/\{(\w+)\}/g, (_m, k) => (v || {})[k]), th: s => s, tmList: l => l.join(', '), tmDigits: String, pqRefreshAll: () => pq.pqRefresh(bar), _activeAgent: null, encodeURIComponent,
     fetch: async url => { curvesAsked = url; if (!curvesAnswer) throw new Error('x'); return { ok: true, json: async () => curvesAnswer }; }, tc: (_c, s) => s, thc: (_c, s) => s,
     _esc: s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'),
     _confirm: async () => { asked++; return answer; },
 };
 vm.createContext(ctx);
 const head = ["let _pqSupport", "function _pqServer(", "function pqSupport(", "async function pqLoad(", "function _pqNames(", "function pqNotAccepted(", "function tlsCurveIsPq(",
-    "function pqShare(", "function pqShareOf(", "function pqClass(", "function _pqDefaultText(", "function pqBadge(", "function _pqNote(", "function _pqField(", "function pqRefresh(", "function _pqTouch(", "function _pqSetSelect(", "async function pqPreset("];
+    "function pqShare(", "function pqShareOf(", "function pctOf(", "function pctLessThanOne(", "function pctText(", "function pctShort(", "function pqClass(", "function _pqDefaultText(", "function pqBadge(", "function _pqNote(", "function _pqField(", "function pqRefresh(", "function _pqTouch(", "function _pqSetSelect(", "async function pqPreset("];
 for (const h of head) vm.runInContext(grab('core.js', h, h.startsWith('let') ? ';\n' : '\n}\n'), ctx);
-vm.runInContext('this.api = { tlsCurveIsPq, pqShare, pqShareOf, pqClass, pqBadge, pqPreset, pqRefresh, pqLoad, pqNotAccepted };', ctx);
+vm.runInContext('this.api = { tlsCurveIsPq, pqShare, pqShareOf, pctShort, pqClass, pqBadge, pqPreset, pqRefresh, pqLoad, pqNotAccepted };', ctx);
 const pq = ctx.api;
 
 check(pq.pqClass('', []) === 'default', 'no curves is the Traefik default', pq.pqClass('', []));
@@ -58,7 +58,10 @@ check(pq.pqClass('', 'x25519mlkem768') === 'strict', 'lower case names count', '
 
 const share = pq.pqShare([{ tlsCurve: 'X25519MLKEM768' }, { tlsCurve: 'X25519' }, { tlsCurve: '' }, {}, { tlsCurve: 'SecP384r1MLKEM1024' }]);
 check(share.tls === 3 && share.pq === 2 && share.classic === 1 && share.pct === 67, 'share counts only TLS requests', share);
-check(pq.pqShareOf({ pq: 9999, classic: 1 }).pct === 99 && pq.pqShareOf({ pq: 1, classic: 9999 }).pct === 1 && pq.pqShareOf({ pq: 5 }).pct === 100, 'one request is never rounded away', pq.pqShareOf({ pq: 9999, classic: 1 }));
+const shareText = (pqN, classic) => pq.pqShareOf({ pq: pqN, classic }).text;
+check(shareText(9999, 1) === '99%' && shareText(1, 999) === 'less than 1%' && shareText(1, 99) === '1%' && shareText(5, 0) === '100%' && shareText(0, 5) === '0%' && shareText(0, 0) === '', 'one request is never rounded away',
+    [shareText(9999, 1), shareText(1, 999), shareText(1, 99), shareText(5, 0), shareText(0, 5), shareText(0, 0)]);
+check(pq.pctShort(1, 1000) === '<1' && pq.pctShort(0, 10) === '0' && pq.pctShort(999, 1000) === '99' && pq.pctShort(10, 10) === '100', 'rows of a list too', pq.pctShort(1, 1000));
 check(pq.pqShareOf({ pq: 5, other: 1 }).pct === 83, 'an unknown key exchange is not post-quantum', pq.pqShareOf({ pq: 5, other: 1 }));
 check(pq.pqShare([]).pct === null, 'no TLS requests gives no percentage', pq.pqShare([]));
 

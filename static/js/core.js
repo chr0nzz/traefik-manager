@@ -2362,8 +2362,24 @@ function pqShareOf(counts) {
     const n = key => Math.max(0, Number(counts && counts[key]) || 0);
     const pq = n('pq'), classic = n('classic'), other = n('other'), without = n('without');
     const tls = pq + classic + other;
-    const pct = !tls ? null : pq === tls ? 100 : Math.min(99, Math.max(pq ? 1 : 0, Math.round((pq / tls) * 100)));
-    return { tls, pq, classic, other, without, pct };
+    return { tls, pq, classic, other, without, pct: pctOf(pq, tls), text: tls ? pctText(pq, tls) : '' };
+}
+
+function pctOf(n, total) {
+    if (!total) return null;
+    return n === total ? 100 : Math.min(99, Math.round((n / total) * 100));
+}
+
+function pctLessThanOne(n, total) {
+    return n > 0 && n / total < 0.01;
+}
+
+function pctText(n, total) {
+    return pctLessThanOne(n, total) ? t('less than 1%') : tmDigits(pctOf(n, total)) + '%';
+}
+
+function pctShort(n, total) {
+    return pctLessThanOne(n, total) ? '<1' : String(pctOf(n, total) || 0);
 }
 
 const PQ_LOG_TTL = 60000;

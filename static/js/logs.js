@@ -638,7 +638,7 @@ function _lgRow(r) {
         + (r.kind ? '<span class="lg-kind">' + _esc(r.kind) + '</span>' : '') + '</span>'
         + (r.bad || '<span class="lg-bad"></span>')
         + '<span class="lg-n">' + _sdNum(r.n) + '</span>'
-        + '<span class="lg-pct">' + tmDigits(r.pct) + '%</span></div>';
+        + '<span class="lg-pct">' + _esc(tmDigits(r.pct)) + '%</span></div>';
 }
 
 function _lgStrip(groups, aria, extraCls) {
@@ -718,7 +718,7 @@ function _lgRankBody(list, opts) {
     const total = opts.total || 1;
     const shown = list.slice(0, LG_ROW_CAP);
     const rows = shown.map(o => {
-        const pct = Math.round((o.n / total) * 100);
+        const pct = pctShort(o.n, total);
         const bad = o.err ? _lgFlag({
             tag: 'span', extra: 'lg-bad',
             cls: o.e5 ? 'd-bad' : 'd-warn',
@@ -1310,7 +1310,7 @@ function _lgPqCard(rows, isJson) {
         health: share.classic ? 'warn' : 'up',
         go: share.classic ? _lgSpec({ pq: 'classic' }) : _lgSpec({ pq: 'pq' }), goLabel: share.classic ? t('Classic') : t('Show'),
         goTip: share.classic ? t('Filter the log list to requests with a classic key exchange') : t('Filter the log list to post-quantum requests'),
-        total: share.pct + '%', flags: flags.join(''), sub: sub,
+        total: _esc(share.text), flags: flags.join(''), sub: sub,
         body: built.body, tail: built.tail
     });
 }

@@ -483,7 +483,7 @@ function pqTile(type, id) {
     const tip = tn('{pq} of {n} TLS request used a post-quantum key exchange', '{pq} of {n} TLS requests used a post-quantum key exchange', share.tls, { pq: share.pq, n: share.tls })
         + (counts.conflicted ? '. ' + t('Another router on the same host uses another TLS profile, so Traefik uses the default profile for both.') : '');
     return `<div class="rm-side-k" title="${_esc(pqPeriodTip(data))}">${_esc(t('Access log, {period}', { period: pqPeriod(data) }))}</div>`
-        + `<div class="rm-side-stats"><div title="${_esc(tip)}"><b>${share.pct}%</b><span>${_esc(t('post-quantum'))}</span></div></div>`;
+        + `<div class="rm-side-stats"><div title="${_esc(tip)}"><b>${_esc(share.text)}</b><span>${_esc(t('post-quantum'))}</span></div></div>`;
 }
 
 function renderPanel() {

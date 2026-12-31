@@ -58,7 +58,8 @@ function harness(steps) {
         agentFetch: async () => ({ ok: true, json: async () => ({ lines: [] }) }),
         _errText: async () => '', _netErrText: () => '', _emptyMountState: () => '',
         tlsCurveIsPq: c => /mlkem/i.test(String(c || '')),
-        pqShare: rows => { const tls = rows.filter(e => e.tlsCurve).length; const pq = rows.filter(e => /mlkem/i.test(String(e.tlsCurve || ''))).length; return { tls, pq, classic: tls - pq, pct: tls ? Math.round((pq / tls) * 100) : null }; },
+        pctShort: (n, total) => String(Math.round((n / total) * 100)),
+        pqShare: rows => { const tls = rows.filter(e => e.tlsCurve).length; const pq = rows.filter(e => /mlkem/i.test(String(e.tlsCurve || ''))).length; return { text: tls ? '50%' : '', tls, pq, classic: tls - pq, pct: tls ? Math.round((pq / tls) * 100) : null }; },
         closeOtherPanels: () => {}, switchTab: () => {}, getComputedStyle: () => ({}),
         setInterval: () => 0, clearInterval: () => {}, setTimeout: () => 0, clearTimeout: () => {},
     };

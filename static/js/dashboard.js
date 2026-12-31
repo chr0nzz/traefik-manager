@@ -775,7 +775,7 @@ function _sdPqHtml() {
          + '<div class="sig-head"><span class="sig-ic"><i class="ph-fill ph-shield-check"></i></span>'
          + '<span class="sig-title">' + _esc(t('Post-quantum')) + '</span>'
          + '<button type="button" class="sig-explore" data-sd="tab=logs">' + _esc(tc('button', 'Explore')) + ' <i class="ph-bold ph-arrow-right"></i></button></div>'
-         + '<div class="sig-metric"><span class="sig-total">' + (s.tls ? _sdNum(s.pct) + '%' : '-') + '</span><span class="sig-flags">' + flags + '</span></div>'
+         + '<div class="sig-metric"><span class="sig-total">' + (s.tls ? _esc(s.text) : '-') + '</span><span class="sig-flags">' + flags + '</span></div>'
          + '<div class="sig-sub"><span class="sig-sub-main">'
          + (s.tls ? th('{pq} of {tls} TLS requests used a post-quantum key exchange', { pq: tmHtml('<b>' + _sdNum(s.pq) + '</b>'), tls: _sdNum(s.tls) })
              : pqReason(d))
