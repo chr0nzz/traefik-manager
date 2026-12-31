@@ -536,6 +536,10 @@ func pyCanon(t *testing.T, raw []byte) string {
 
 var uncheckedCurves = regexp.MustCompile(`,"warnings":\["The Traefik version of this server is not known, so it was not checked whether it accepts [^"]*"\]`)
 
+var curveName = regexp.MustCompile(`(?i)mlkem`)
+
+func namesCurve(c Case) bool { return c.Body != nil && curveName.MatchString(*c.Body) }
+
 var SameBody = func(body string, _ time.Time) string { return body }
 
 var CutLogs = regexp.MustCompile(`^(Docker restart failed|Signal file write failed): .*`)
@@ -675,7 +679,9 @@ func RunCases(t *testing.T, m Meta, cases []Case, handlers func(Deps) map[string
 				c.Logs[i][1] = strings.ReplaceAll(c.Logs[i][1], "<TMP>/config", "<CFG>")
 			}
 		}
-		got = uncheckedCurves.ReplaceAll(got, nil)
+		if namesCurve(c) {
+			got = uncheckedCurves.ReplaceAll(got, nil)
+		}
 		got = []byte(SameBody(string(got), time.Unix(int64(m.Now), 0).UTC()))
 		sameBody := string(got) == c.RespBody || (c.Unordered && unorderedEqual(t, string(got), c.RespBody))
 		if same := pageCheck(page, i); same != nil {
