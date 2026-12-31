@@ -5,6 +5,9 @@ const base = process.argv[2];
 const jar = new Map();
 const sent = [];
 
+const fakes = [];
+let after = null;
+
 async function send(url, init = {}) {
     const headers = { ...(init.headers || {}), Cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; ') };
     const path = String(url).startsWith('http') ? String(url).replace(base, '') : String(url);
@@ -16,9 +19,11 @@ async function send(url, init = {}) {
     }
     if (init.method && init.method !== 'GET') sent.push({ method: init.method, path, body: body instanceof URLSearchParams ? Object.fromEntries(body) : JSON.parse(body || 'null') });
     else if (/\/raw(\?|$)/.test(path)) sent.push({ method: 'GET', path });
-    const reply = await fetch(base + path, { method: init.method || 'GET', headers, body, redirect: 'manual' });
+    const fake = fakes.find(f => path.startsWith(f.path) && (init.method || 'GET') === (f.method || 'GET'));
+    const reply = fake ? new Response(JSON.stringify(fake.body), { status: fake.status || 200 }) : await fetch(base + path, { method: init.method || 'GET', headers, body, redirect: 'manual' });
     for (const line of reply.headers.getSetCookie()) { const [k, ...v] = line.split(';')[0].split('='); jar.set(k, v.join('=')); }
     if (sent.length && !sent.at(-1).status && sent.at(-1).path === path) sent.at(-1).status = reply.status;
+    if (after && path.startsWith(after.path)) { const { how } = after; after = null; run(how); }
     return reply;
 }
 
@@ -62,6 +67,7 @@ const picks = sel => {
     const want = [...sel.matchAll(/\[data-([a-z]+)="((?:[^"\\]|\\.)*)"\]/g)].map(m => [m[1], m[2].replace(/\\(.)/g, '$1')]);
     return cards().map(c => c.el).filter(el => want.every(([k, v]) => el.dataset[k] === v));
 };
+const panels = [...page.matchAll(/<div\b(?:[^>"']|"[^"]*"|'[^']*')*>/g)].map(m => attrs(m[0])).filter(at => at.id && /(^| )(detail-panel|modal-overlay)( |$)/.test(at.class || '')).map(at => at.id);
 const store = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), key: () => null, get length() { return m.size; } }; };
 const built = [], clicks = [], panel = [];
 byIdOrNew('rmNodeDetailBody').addEventListener = (type, on) => panel.push(on);
@@ -69,7 +75,7 @@ const document = new Proxy({
     documentElement: element(), body: element(), head: element(), title: '', readyState: 'complete', hidden: false, activeElement: null, cookie: '',
     getElementById: id => id === 'i18n-catalog' ? null : byIdOrNew(id),
     querySelector: sel => sel.startsWith('meta[name="csrf-token"]') ? { content: token } : sel.startsWith('.route-card') ? picks(sel)[0] || null : null,
-    querySelectorAll: sel => sel.startsWith('.route-card') ? picks(sel) : [],
+    querySelectorAll: sel => sel.startsWith('.route-card') ? picks(sel) : sel.includes('.detail-panel') ? panels.map(byIdOrNew).filter(el => !sel.includes('.open') || el.classList.contains('open')) : [],
     createElement: () => { const el = element(); built.push(el); return el; }, addEventListener(type, on) { if (type === 'click') clicks.push(on); }, removeEventListener() {},
 }, { get: (o, k) => k in o ? o[k] : () => undefined });
 const quiet = { log() {}, info() {}, warn() {}, debug() {}, error: (...a) => { if (process.env.PAGE_DEBUG) console.error(...a); } };
@@ -98,10 +104,11 @@ for (const m of page.matchAll(/<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)
 for (const name of ['handleEdit', 'saveRouteAjax', 'renderRouteGrid', '_openRouteMenu', 'toggleBulkMode', 'bulkDelete', 'bulkEnable', 'bulkDisable', 'onRouteConfigFileChange', 'setProtocol', 'openRouteYamlEditor', '_postRouteYaml']) {
     if (run(`typeof ${name}`) !== 'function') { console.error('the page has no ' + name); process.exit(1); }
 }
+run('__confirmWith = _confirmWith; __refreshRoutes = refreshRoutes;');
 run(`_confirmWith = async () => ({ ok: true, checked: false }); _notice = async text => { __said.push(String(text)); }; showToast = text => { __said.push(String(text)); }; refreshRoutes = () => {}; fetchNotifications = () => {}; _syncPopoutOpen = () => {}; __said = [];`);
 
-async function list(agent) {
-    run(`_activeAgent = ${agent ? JSON.stringify({ id: agent, name: agent }) : 'null'}`);
+async function list(agent, switched) {
+    if (!switched) run(`_activeAgent = ${agent ? JSON.stringify({ id: agent, name: agent }) : 'null'}`);
     const reply = await (await send(agent ? `/api/agents/${agent}/routes` : '/api/routes')).json();
     world.__apps = (reply.apps || []).filter(a => !a.provider || a.provider === 'file');
     run('renderRouteGrid(__apps)');
@@ -173,7 +180,7 @@ async function drawMap() {
         part.addEventListener = (type, on) => { part.on[type] = on; };
         shown.push(part);
     };
-    cols.querySelectorAll = sel => shown.filter(x => sel === '[data-routeid]' ? 'routeid' in x.dataset : false);
+    cols.querySelectorAll = sel => shown.filter(x => sel === '[data-routeid]' ? 'routeid' in x.dataset : sel.split(',').some(c => x.classList.contains(c.trim().slice(1))));
     byId.set('rmCols', cols);
     const body = byIdOrNew('rmNodeDetailBody');
     body.innerHTML = '';
@@ -283,6 +290,128 @@ const bulk = async (apps, how) => {
     await run(`${how}()`);
     run('if (_bulkMode) toggleBulkMode()');
 };
+const HOST = 'switchServer(null)';
+const formEvent = '{ preventDefault() {}, target: __form }';
+const opens = {
+    'bulk on': async apps => { run('if (!_bulkMode) toggleBulkMode()'); for (const app of apps) await press(card(app), 'toggleBulkSelect', 'onchange'); },
+    'route form': async ([app]) => openForm(app, ''),
+    'raw editor': async ([app]) => { run('_renderRouteYamlOrigins = () => {}; _initRouteYamlMonaco = text => { _routeYamlContent = text; }'); await press(await menu(app), 'openRouteYamlEditor'); },
+    'raw editor that loads': async ([app]) => { run('_renderRouteYamlOrigins = () => {}; _initRouteYamlMonaco = text => { _routeYamlContent = text; }'); after = { path: '/api/agents/proxy/a1/routes/', how: HOST }; await press(await menu(app), 'openRouteYamlEditor'); },
+    'route delete': async () => {},
+    'middleware form': async () => run(`openMwModal(); setMwMode('yaml'); for (const [id, v] of [['middlewareName', 'fresh'], ['middlewareContent', 'compress: {}'], ['mwConfigFile', 'a.yml'], ['mwCurrentMode', 'yaml']]) document.getElementById(id).value = v`),
+    'middleware delete': async () => {},
+    'service form': async () => run(`_collectServiceRows = () => [{ kind: 'manual', address: '10.0.0.1:80', scheme: 'http' }]; openServiceModal({ name: 'web-http@file', loadBalancer: { servers: [{ url: 'http://10.0.0.1:80' }] } })`),
+    'service delete': async () => {},
+    'TLS profile form': async () => run(`openTlsOptionModal({ name: 'strict', minVersion: 'VersionTLS12' })`),
+    'TLS profile delete': async () => {},
+    'plugin form': async () => run(`_allPlugins = [{ name: 'p', moduleName: 'github.com/a/b', version: 'v1' }]; openPluginForm(0)`),
+    'plugin removal': async () => run('_allMiddlewares = []'),
+    'static config': async () => { fakes.push({ path: '/api/agents/proxy/a1/static', body: { content: 'agent: true' } }); await run('openStaticYamlPopoutFromShortcut()'); run('_staticMonaco = null'); },
+    'static section': async () => { fakes.push({ path: '/api/agents/proxy/a1/static', body: { content: 'agent: true' } }); await run('openStaticYamlPopoutFromShortcut()'); run('_staticMonaco = null'); },
+    'ban': async () => run(`openCsBanModal('10.1.1.1')`),
+    'unban': async () => run(`_csPaintedKey = _tabCacheKey('crowdsec')`),
+};
+opens['bulk off'] = opens['bulk delete'] = opens['bulk delete, asked'] = opens['bulk on'];
+const asks = `switchServer(null); return { ok: ++_asked < 4, checked: false };`;
+const acting = {
+    'bulk on': () => run('bulkEnable()'), 'bulk off': () => run('bulkDisable()'), 'bulk delete': () => run('bulkDelete()'),
+    'bulk delete, asked': () => run(`_confirmWith = async () => { ${asks} }; bulkDelete()`),
+    'route form': () => run(`saveRouteAjax(${formEvent})`), 'raw editor': () => run('saveRouteYaml()'), 'raw editor that loads': () => run('saveRouteYaml()'),
+    'route delete': ([app]) => run(`_confirmWith = async () => { ${asks} }; deleteRoute(${JSON.stringify(app.id)}, ${JSON.stringify(app.configFile || '')}, 'http', true)`),
+    'middleware form': () => run(`saveMwAjax(${formEvent})`),
+    'middleware delete': () => { fakes.push({ path: '/delete-middleware/auth', method: 'POST', status: 409, body: { ok: false, inUseBy: ['web'] } }); return run(`_confirmWith = async () => { if (++_asked === 2) switchServer(null); return { ok: _asked < 4 }; }; deleteMw('auth', 'a.yml', 'http')`); },
+    'service form': () => run('saveServiceModal()'),
+    'service delete': () => { fakes.push({ path: '/api/services/web', method: 'DELETE', status: 409, body: { ok: false, inUseBy: ['web'] } }); return run(`_confirmWith = async () => { ${asks} }; _sendServiceDelete('web', false)`); },
+    'TLS profile form': () => run('saveTlsOption()'),
+    'TLS profile delete': () => { fakes.push({ path: '/api/tls-options/strict', method: 'DELETE', status: 409, body: { ok: false, needsConfirm: true, message: 'used' } }); return run(`confirm = () => true; _confirmWith = async () => { ${asks} }; deleteTlsOption('strict', 'a.yml')`); },
+    'plugin form': () => run('savePlugin()'),
+    'plugin removal': () => { fakes.push({ path: '/api/agents/proxy/a1/static', body: { content: 'agent: true' } }); after = { path: '/api/agents/proxy/a1/static', how: HOST }; return run(`deletePlugin('p')`); },
+    'static config': () => run('saveStaticConfig()'),
+    'static section': () => run(`removeStaticItem('entrypoints', 'web')`),
+    'ban': () => run('submitCsBan()'),
+    'unban': () => run(`_confirmWith = async () => { ${asks} }; csUnban(7)`),
+};
+const during = ['bulk delete, asked', 'route delete', 'raw editor that loads', 'middleware delete', 'service delete', 'TLS profile delete', 'plugin removal', 'unban'];
+const agents = names => run(`_updateServerSwitcherList(${JSON.stringify(names.map(([id, name]) => ({ id, name, url: 'http://' + id })))})`);
+async function onAgent() {
+    agents([['a1', 'edge']]);
+    run(`_updateServerSwitcherList(_agentList); switchServer('a1')`);
+    return list('a1', true);
+}
+async function switched(ask) {
+    run(`__leave = window.__leave || (typeof _leaveServer === 'function' ? _leaveServer : () => {}); _leaveServer = __leave; __ask = window.__ask || _confirmWith`);
+    fakes.length = 0;
+    run('_asked = 0');
+    let apps = await onAgent();
+    const which = apps.filter(a => ask.rows.some(r => r.name === a.name && r.protocol === a.protocol));
+    world.__form = Object.assign(byIdOrNew(ask.what === 'route form' ? 'routeForm' : 'mwForm'), { action: ask.what === 'route form' ? '/save' : '/save-middleware' });
+    world.__form.querySelector = () => element();
+    if (ask.how === 'action') run('_leaveServer = () => {}');
+    try {
+        await opens[ask.what](which);
+        if (ask.what.startsWith('bulk') && run('_bulkSelected.size') !== which.length) throw new Error('nothing was selected');
+        sent.length = 0;
+        if (!during.includes(ask.what)) run(ask.leave || HOST);
+        const left = { size: run('_bulkSelected.size'), bar: byIdOrNew('bulkBar').style.display, server: run('_serverNow()') };
+        await acting[ask.what](which);
+        return { left, server: run('_serverNow()'), open: Object.fromEntries(['appModal', 'mwModal', 'serviceModal', 'tlsOptionsModal', 'pluginForm', 'csBanModal'].map(id => [id, byIdOrNew(id).classList.contains('open')])), raw: byIdOrNew('routeYamlPopout').style.display, text: run('_staticRawContent') };
+    } finally {
+        fakes.length = 0;
+        after = null;
+        run('_leaveServer = __leave; _confirmWith = __ask; _bulkSelected.clear(); if (_bulkMode) toggleBulkMode()');
+    }
+}
+async function pageTurns(ask) {
+    if (ask.what === 'question') {
+        await onAgent();
+        world.__answer = null;
+        run(`__confirmWith({ message: 'sure?', okLabel: 'Delete' }).then(r => { __answer = r; }); ${HOST}`);
+        await new Promise(r => setTimeout(r, 5));
+        return { answer: world.__answer };
+    }
+    if (ask.what === 'late list') {
+        await onAgent();
+        world._lastRenderedApps = [];
+        after = { path: '/api/agents/a1/routes', how: HOST };
+        await run('__refreshRoutes()');
+        return { shown: (world._lastRenderedApps || []).map(a => a.name) };
+    }
+    if (ask.what === 'late map') {
+        await onAgent();
+        after = { path: '/api/agents/a1/routes', how: HOST };
+        await run('window.rmInvalidateData(); window.rmEnsureData(true)');
+        return { shown: run('_rmAllRoutes.map(r => r.name)') };
+    }
+    if (ask.what === 'agents') {
+        const apps = await onAgent();
+        await opens['bulk on'](apps.slice(0, 1));
+        agents(ask.names);
+        const out = { size: run('_bulkSelected.size'), server: run('_serverNow()') };
+        run('_bulkSelected.clear(); if (_bulkMode) toggleBulkMode()');
+        return out;
+    }
+    if (ask.what === 'tooltip') {
+        built.length = 0;
+        const { shown } = await drawMap();
+        const names = {};
+        for (const node of shown) {
+            if (!node.on.mouseenter) continue;
+            node.on.mouseenter.call(node);
+            const tip = built.find(el => el.className === 'rm-tooltip');
+            const name = /rm-tooltip-name">([^<]*)</.exec(tip && tip.innerHTML || '');
+            if (name) names[node.dataset.rmid] = name[1];
+        }
+        return { names };
+    }
+    world.__routes = ask.routes;
+    world.__checks = { routes: ask.checks };
+    run('_allFileExternalRoutes = __routes; _rhIngest(__checks)');
+    const live = [{ name: 'web@file', provider: 'file', status: 'enabled', loadBalancer: { servers: [{ url: 'http://10.0.0.1:80' }] } }];
+    fakes.push({ path: '/api/agents/proxy/a1/traefik/services', body: { http: live, tcp: live } }, { path: '/api/agents/proxy/a1/traefik/entrypoints', body: [] });
+    await run('openFileExternalRouteDetail(0)');
+    fakes.length = 0;
+    return { html: byIdOrNew('detailContent').innerHTML };
+}
 const bulks = { 'bulk off': 'bulkDisable', 'bulk on': 'bulkEnable', 'bulk delete': 'bulkDelete' };
 
 for await (const line of createInterface({ input: process.stdin })) {
@@ -292,9 +421,12 @@ for await (const line of createInterface({ input: process.stdin })) {
     let out = {};
     try {
         const apps = await list(ask.agent);
+        sent.length = 0;
         from = ask.from || '';
         if (ask.act === 'list') out.apps = apps;
         else if (ask.act === 'map') out.nodes = await mapRoutes();
+        else if (ask.act === 'switch') out.now = await switched(ask);
+        else if (ask.act === 'turn') out.now = await pageTurns(ask);
         else if (ask.act === 'chip') out = { ...out, ...await chip(ask.from, ask.item) };
         else {
             const which = apps.filter(a => ask.rows.some(r => Object.entries(r).every(([k, v]) => (a[k] ?? (k === 'configFile' ? '' : undefined)) === v)));

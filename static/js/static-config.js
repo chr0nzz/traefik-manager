@@ -217,11 +217,14 @@ function openStaticYamlPopout() {
 
 async function openStaticYamlPopoutFromShortcut() {
     if (!_staticRawContent) {
+        const server = _serverNow();
         try {
             const res  = await agentFetch(_activeAgent ? '/api/static' : '/api/static/config');
             const data = await res.json();
             const raw  = _activeAgent ? data.content : data.raw;
+            if (server !== _serverNow()) return;
             if (raw) {
+                _openedHere('static');
                 _staticRawContent = raw;
                 _staticOriginalContent = raw;
             }
@@ -368,7 +371,28 @@ async function discardStaticChanges() {
     await _loadStaticFromDisk();
 }
 
+function _forgetStatic() {
+    closeStaticYamlPopout();
+    closeRouteYamlEditor();
+    closeGitDiffPopout();
+    if (_staticMonaco) { _staticMonaco.dispose(); _staticMonaco = null; }
+    if (_providerMonaco) { _providerMonaco.dispose(); _providerMonaco = null; }
+    _staticRawContent = '';
+    _staticOriginalContent = '';
+    _staticParsedData = {};
+    _staticSectionEdits = false;
+    _staticPendingChanges = false;
+    _staticSaved = false;
+    _tipData = null;
+    _clearStaticPending();
+    _hideStaticRestartBanner();
+    ['staticSettingsContent', 'staticYamlPopoutEditor'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
+    const banner = document.getElementById('pluginRestartBanner');
+    if (banner) banner.style.display = 'none';
+}
+
 async function saveStaticConfig() {
+    if (!_stillHere('static')) return;
     const content = _staticMonaco ? _staticMonaco.getValue() : _staticRawContent;
     const server = _staticServerKey();
     try {
@@ -378,7 +402,10 @@ async function saveStaticConfig() {
         const res  = await fetchFn();
         if (!res.ok) { showToast(await _errText(res, t('Save failed')), 'error'); return; }
         const data = await res.json();
-        if (data.ok) {
+        if (data.ok && server !== _staticServerKey()) {
+            _staticSaveWarnings[server] = Array.isArray(data.warnings) ? data.warnings.map(String) : [];
+            showToast(t('Static config saved'), 'success');
+        } else if (data.ok) {
             _staticRawContent = content;
             _staticOriginalContent = content;
             _staticSaved = true;
@@ -588,6 +615,8 @@ function _routeYamlQuery(protocol, configFile) {
 }
 
 async function openRouteYamlEditor(id, protocol = '', configFile = '') {
+    const server = _serverNow();
+    _openedHere('routeYaml');
     _routeYamlId = id;
     window._routeYamlFile = configFile;
     window._routeYamlProto = protocol;
@@ -601,6 +630,7 @@ async function openRouteYamlEditor(id, protocol = '', configFile = '') {
         const data = await res.json();
         if (data.error) { await _notice(t('Raw YAML - {name}', { name }), data.error); return; }
         _showRouteYamlRefusal(null);
+        if (!_sameServer(server)) return;
         const overlay = document.getElementById('routeYamlPopout');
         if (overlay) overlay.style.display = 'flex';
         _syncPopoutOpen();
@@ -700,6 +730,7 @@ async function saveRouteYaml() {
     _showRouteYamlRefusal(null);
     try {
         for (let attempt = 0; attempt < 3; attempt++) {
+            if (!_stillHere('routeYaml')) return;
             const res = await _postRouteYaml(content, flags);
             if (res.status === 409) {
                 const data = await res.clone().json();
@@ -1210,6 +1241,7 @@ function onStaticChallengeChange() {
 }
 
 async function _applyStaticSectionChange(body) {
+    if (!_stillHere('static')) return false;
     const res  = await fetch('/api/static/section', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ..._csrfHeaders() },
@@ -1217,6 +1249,7 @@ async function _applyStaticSectionChange(body) {
     });
     if (!res.ok) { showToast(await _errText(res, t('Could not update the static config')), 'error'); return false; }
     const data = await res.json();
+    if (!_stillHere('static')) return false;
     if (!data.ok) { showToast(data.error || data.message || t('Could not update the static config'), 'error'); return false; }
     _staticParsedData = data.parsed || {};
     _staticRawContent = data.raw || '';
@@ -2835,6 +2868,7 @@ function _renderDockerProxyNotice() {
 async function _loadStaticFromDisk() {
     const wrapper = document.getElementById('staticSettingsContent');
     if (!wrapper) return;
+    const server = _serverNow();
     try {
         const cfgUrl = _activeAgent
             ? '/api/static/config?server=' + encodeURIComponent(_activeAgent.id)
@@ -2847,6 +2881,7 @@ async function _loadStaticFromDisk() {
             fetches.push(fetch('/api/traefik/runtime').then(r => r.json()).catch(() => null));
         }
         const results = await Promise.all(fetches);
+        if (server !== _serverNow()) return;
         const res = results[0];
         if (_activeAgent) {
             const st = results[1];
@@ -2857,6 +2892,7 @@ async function _loadStaticFromDisk() {
             _traefikRuntime = results[1];
         }
         const data = await res.json();
+        if (server !== _serverNow()) return;
         if (data.error) {
             _staticLoadedFor = null;
             const bar = document.getElementById('staticStateBar');
@@ -2884,6 +2920,7 @@ async function _loadStaticFromDisk() {
         if (acts) acts.style.display = '';
         if (_staticMonaco) { _staticMonaco.dispose(); _staticMonaco = null; }
         if (_providerMonaco) { _providerMonaco.dispose(); _providerMonaco = null; }
+        _openedHere('static');
         _staticRawContent = data.raw || '';
         _staticOriginalContent = _staticRawContent;
         _staticSectionEdits = false;
@@ -2894,6 +2931,7 @@ async function _loadStaticFromDisk() {
         if (hdrAddBtn) hdrAddBtn.style.display = '';
         window._staticConfigPath = data.path || '';
         _scCounts = await _scLoadCounts();
+        if (server !== _serverNow()) return;
         wrapper.innerHTML = _buildStaticTabHTML();
         initStaticDirtyTracking();
         _renderStaticSections(data.parsed || {});
@@ -3179,7 +3217,7 @@ function _tipRenderPreview(d) {
 
 async function tipApply() {
     const d = _tipData && _tipData.preview;
-    if (!d || !d.raw) return;
+    if (!d || !d.raw || !_stillHere('static')) return;
     _staticRawContent = d.raw;
     if (_staticMonaco) _staticMonaco.setValue(d.raw);
     closeTrustedIpsModal();

@@ -129,6 +129,7 @@ window.rmEnsureData = async function(force, opts) {
     const wantSvc = !!(opts && opts.services);
     if (_rmDataLoaded && !force && (Date.now() - _rmLoadedAt) < RM_DATA_TTL && (!wantSvc || _rmSvcLoaded)) return true;
     _rmLoadErr = '';
+    const srv = _rmServerId();
     try {
         const routeUrl = _activeAgent
             ? '/api/agents/' + _activeAgent.id + '/routes'
@@ -146,6 +147,7 @@ window.rmEnsureData = async function(force, opts) {
             throw new Error(_rmLoadErr);
         }
         const routeData = await routeRes.json();
+        if (srv !== _rmServerId()) return window.rmEnsureData(false, opts);
         _rmAllRoutes = (routeData.apps || []).map(r => ({
             ...r,
             middlewares: [...new Set([...(r.middlewares || []), ...(r.entrypointMiddlewares || [])])]
@@ -191,6 +193,7 @@ window.rmEnsureData = async function(force, opts) {
             }
         } catch(_) {}
     } catch(e) {
+        if (srv !== _rmServerId()) return window.rmEnsureData(false, opts);
         if (!_rmLoadErr) _rmLoadErr = _netErrText(e, t('Could not load route map data'));
         _rmAllRoutes    = [];
         _rmAllEps       = {};
@@ -200,6 +203,7 @@ window.rmEnsureData = async function(force, opts) {
         _rmStatusBlind  = true;
         return false;
     }
+    if (srv !== _rmServerId()) return window.rmEnsureData(true, opts);
     tagRoutes(_rmAllRoutes);
     _rmDataLoaded = true;
     _rmLoadedAt   = Date.now();
@@ -1245,7 +1249,7 @@ function rmShowNodeTooltip(anchorEl, type, nodeId, routes) {
         ? connected.map(r => `<span class="rm-shield-pill">${_esc(r.name)}</span>`).join('')
         : `<span style="color:var(--muted);font-size:10px">${thc('label', 'none')}</span>`;
     _rmTipEl.innerHTML = `
-        <div class="rm-tooltip-name">${_esc(nodeId.split('@')[0])}</div>
+        <div class="rm-tooltip-name">${_esc(type === 'ep' ? nodeId : rmPartName(nodeId))}</div>
         <div class="rm-tooltip-row"><span class="rm-tooltip-label">${_esc(label)}</span></div>
         <div class="rm-tooltip-row"><span class="rm-tooltip-label">${th('Used by')}</span><div class="rm-mw-pills">${routeList}</div></div>
         <div style="margin-top:6px;font-size:10px;color:var(--muted);opacity:0.7">${th('Click to inspect')}</div>

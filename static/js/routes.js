@@ -1022,6 +1022,7 @@ async function openModal() {
 }
 
 function _openRoutePanel() {
+    _openedHere('route');
     document.getElementById('appModal').classList.add('open');
     document.getElementById('appModalBackdrop').classList.add('open');
     if (!setDetailDockOpen(true)) document.body.style.overflow = 'hidden';
@@ -1087,6 +1088,7 @@ function _httpRouteMissingDomain() {
 
 async function saveRouteAjax(event) {
     event.preventDefault();
+    if (!_stillHere('route')) return;
     const form = event.target;
     const fn = document.getElementById('newRouteFileName');
     if (fn && fn.style.display !== 'none' && fn.value && !/\.ya?ml$/.test(fn.value)) {
@@ -1153,6 +1155,7 @@ async function _routeCertOption(apps) {
 
 async function deleteRoute(id, configFile, protocol, enabled) {
     const shown = String(id).includes('::') ? String(id).split('::').slice(1).join('::') : String(id);
+    const server = _serverNow();
     const pending = _routeCertOption(findRoutes({ id, protocol, configFile, enabled }));
     const answer = await _confirmWith({
         message: configFile
@@ -1164,6 +1167,7 @@ async function deleteRoute(id, configFile, protocol, enabled) {
     if (!answer.ok) return;
     const certOpt   = await pending;
     const alsoCerts = answer.checked && certOpt ? certOpt.certs : null;
+    if (!_sameServer(server)) return;
     const data = new FormData();
     data.append('csrf_token', document.querySelector('meta[name="csrf-token"]')?.content || '');
     if (configFile) data.append('configFile', configFile);
@@ -1240,6 +1244,7 @@ function _paintRoutes(data) {
 
 async function refreshRoutes() {
     if (typeof _dropConfigFilesCache === 'function') _dropConfigFilesCache();
+    const server = _serverNow();
     tabCacheHydrate('routes', _paintRoutes);
     try {
         let res;
@@ -1249,15 +1254,18 @@ async function refreshRoutes() {
             res = await fetch('/api/routes');
         }
         if (!res.ok) {
-            _clearRouteViews(await _errText(res, t('Could not load routes')));
+            const why = await _errText(res, t('Could not load routes'));
+            if (server === _serverNow()) _clearRouteViews(why);
             return;
         }
         const data = await res.json();
+        if (server !== _serverNow()) return;
         _paintRoutes(data);
         if (typeof refreshMwLiveUsage === 'function') refreshMwLiveUsage();
         tabCachePut('routes', { apps: data.apps || [], middlewares: data.middlewares || [],
                                 services: data.services || null, configErrors: data.configErrors || [] });
     } catch(e) {
+        if (server !== _serverNow()) return;
         console.error('refreshRoutes failed:', e);
         _clearRouteViews(_netErrText(e, t('Could not load routes')));
     }
@@ -2725,17 +2733,29 @@ function updateBulkBar() {
     if (count) count.textContent = t('{size} selected', { size: _bulkSelected.size });
 }
 
+function _bulkPicked() {
+    const other = [..._bulkSelected.keys()].find(key => decodeURIComponent(key.split(',')[0]) !== _serverNow());
+    if (other === undefined) return [..._bulkSelected.values()];
+    _bulkSelected.clear();
+    updateBulkBar();
+    _sameServer(decodeURIComponent(other.split(',')[0]));
+    return [];
+}
+
 async function _bulkSetEnabled(enable) {
-    const picked = [..._bulkSelected.values()];
+    const server = _serverNow();
+    const picked = _bulkPicked();
     if (!picked.length) return;
     let changed = 0, skipped = 0, failed = 0, firstErr = '';
     for (const app of picked) {
+        if (!_sameServer(server)) return;
         if (app.provider && app.provider !== 'file') { skipped++; continue; }
         if ((app.enabled !== false) === enable) continue;
         const result = await toggleRoute(app.id, !enable, true, _protoOf(app), app.configFile || '');
         if (result && result.ok) changed++;
         else { failed++; if (!firstErr && result) firstErr = result.error || ''; }
     }
+    if (!_sameServer(server)) return;
     if (failed) {
         showToast((enable
             ? tn('{failed} of {n} route could not be enabled.', '{failed} of {n} routes could not be enabled.', picked.length, { failed })
@@ -2768,7 +2788,8 @@ function _routeNameList(apps, limit = 6) {
 }
 
 async function bulkDelete() {
-    const picked = [..._bulkSelected.values()];
+    const server = _serverNow();
+    const picked = _bulkPicked();
     const ids    = picked.map(p => p.id);
     if (!ids.length) return;
     const pending = _routeCertOption(picked);
@@ -2786,6 +2807,7 @@ async function bulkDelete() {
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
     let failed = 0, firstErr = '';
     for (const app of picked) {
+        if (!_sameServer(server)) return;
         const data = new FormData();
         data.append('csrf_token', csrf);
         if (app.configFile) data.append('configFile', app.configFile);
@@ -2806,6 +2828,7 @@ async function bulkDelete() {
             }
         } catch(e) { failed++; if (!firstErr) firstErr = _netErrText(e, t('Route could not be deleted')); }
     }
+    if (!_sameServer(server)) return;
     if (failed) showToast(tn('{failed} of {n} route could not be deleted.', '{failed} of {n} routes could not be deleted.', ids.length, { failed }) + (firstErr ? ' ' + firstErr : ''), 'error');
     else showToast(tn('Deleted {n} route.', 'Deleted {n} routes.', ids.length), 'success');
     _bulkSelected.clear(); updateBulkBar(); refreshRoutes(); fetchNotifications();

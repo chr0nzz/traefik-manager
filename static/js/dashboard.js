@@ -1341,6 +1341,7 @@ window._rhByName = function(name) {
 window._rhOf = function(ref) {
     const app = typeof ref === 'string' ? findRoute(ref) : ref;
     if (!app || _protoOf(app) !== 'http') return null;
+    if (String(app.liveName || '').endsWith('@file')) return window._rhByName(app.name);
     const own = _rhMap[routeKey(app)], shared = _rhMap[app.id];
     const pool = typeof _rmAllRoutes !== 'undefined' && _rmAllRoutes.includes(app) ? _rmAllRoutes : routePool();
     const alone = findRoutes({ id: app.id, protocol: 'http', enabled: true }, pool).length < 2;
