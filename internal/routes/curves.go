@@ -10,7 +10,6 @@ import (
 	"github.com/chr0nzz/traefik-manager/internal/fileio"
 	"github.com/chr0nzz/traefik-manager/internal/i18n"
 	"github.com/chr0nzz/traefik-manager/internal/tlsnames"
-	"github.com/chr0nzz/traefik-manager/internal/yamlrt"
 )
 
 const curveField = "curvePreferences"
@@ -47,10 +46,6 @@ func (n curveCount) walk(v any) {
 	case *Dict:
 		for _, k := range x.keys() {
 			entry(k, x.M[k])
-		}
-	case yamlrt.Map:
-		for _, it := range x {
-			entry(it.Key, it.Value)
 		}
 	case []any:
 		for _, e := range x {
@@ -106,7 +101,7 @@ func (c curveChange) files(writes []rawWrite) {
 	}
 }
 
-func (e *EditResult) NewCurves(disabled yamlrt.Map, writes []AgentWrite) []string {
+func (e *EditResult) NewCurves(writes []AgentWrite) []string {
 	c := curveChange{curveCount{}, curveCount{}}
 	c.files(e.writes)
 	for _, w := range writes {
@@ -114,10 +109,6 @@ func (e *EditResult) NewCurves(disabled yamlrt.Map, writes []AgentWrite) []strin
 		if w.Base != nil {
 			c.before.text(*w.Base, true)
 		}
-	}
-	if e.SaveDisabled {
-		c.before.walk(disabled)
-		c.after.walk(e.DisabledAfter)
 	}
 	return c.added()
 }
