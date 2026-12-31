@@ -539,13 +539,10 @@ func (in Input) period() (p periodRow) {
 	oldest := in.Now.UTC().AddDate(0, 0, -LongestAgo).Format(time.DateOnly)
 	for _, d := range c.Days {
 		first, err1 := time.Parse(time.RFC3339, d.First)
-		last, err2 := time.Parse(time.RFC3339, d.Last)
+		_, err2 := time.Parse(time.RFC3339, d.Last)
 		n := d.PQ + d.Classic + d.Other
 		if err1 != nil || err2 != nil || first.After(in.Now) || n < FewestPerDay || counted[d.Day] || d.Day != first.UTC().Format(time.DateOnly) || d.Day > today || d.Day < oldest {
 			continue
-		}
-		if last.After(in.Now) {
-			d.Last = d.First
 		}
 		counted[d.Day], p.onDays = true, p.onDays+n
 		if p.From == "" || d.First < p.From {

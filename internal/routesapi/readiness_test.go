@@ -97,6 +97,17 @@ func TestReadinessOnHostAndAgent(t *testing.T) {
 	if w := host.do("GET", "/api/readiness", "", nil); w.Code != 200 || !strings.Contains(w.Body.String(), `"code":"count"`) {
 		t.Errorf("without a count: %d %s", w.Code, w.Body)
 	}
+	for path, unknown := range map[string]bool{"/traefik.yml": false, "/empty.yml": true, "/none.yml": true, "/traefik.toml": false, "/broken.yml": true, "": true} {
+		os.WriteFile(host.dir+"/empty.yml", []byte("\n"), 0o644)
+		os.WriteFile(host.dir+"/traefik.toml", []byte("[accessLog.filters]\nstatusCodes = [\"500\"]\n"), 0o644)
+		os.WriteFile(host.dir+"/broken.yml", []byte("accessLog: ["), 0o644)
+		if host.env["STATIC_CONFIG_PATH"] = ""; path != "" {
+			host.env["STATIC_CONFIG_PATH"] = host.dir + path
+		}
+		if w := host.do("GET", "/api/readiness", "", nil); w.Code != 200 || strings.Contains(w.Body.String(), `"code":"static"`) != unknown {
+			t.Errorf("static config %q: %d %s", path, w.Code, w.Body)
+		}
+	}
 	for _, key := range []string{"", "wrong"} {
 		if mine, theirs := host.do("GET", "/api/readiness", "", map[string]string{"X-Api-Key": key}), host.do("GET", "/api/tls-options", "", map[string]string{"X-Api-Key": key}); mine.Code != theirs.Code || mine.Code == 200 {
 			t.Errorf("key %q: %d, profiles answer %d", key, mine.Code, theirs.Code)
