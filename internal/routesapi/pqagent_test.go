@@ -21,6 +21,7 @@ type pqAgent struct {
 	posts  []string
 	refuse string
 	silent string
+	down   bool
 	tr     *pqTraefik
 	srv    *httptest.Server
 }
@@ -50,6 +51,9 @@ func (f *pqAgent) serve(w http.ResponseWriter, r *http.Request) {
 			panic(http.ErrAbortHandler)
 		}
 		w.Write([]byte(`{"ok": true}`))
+	case f.down && strings.HasPrefix(r.URL.Path, "/api/traefik/"):
+		w.WriteHeader(502)
+		w.Write([]byte(`{"error": "traefik unavailable"}`))
 	case r.URL.Path == "/api/static":
 		w.WriteHeader(404)
 	default:
@@ -106,6 +110,25 @@ func TestStrictSwitchOnAnAgentNobodyReaches(t *testing.T) {
 			if w := h.call("POST", "/api/post-quantum-only", map[string]any{"server": server, "do": do, "seen": "x"}); w.Code != want {
 				t.Errorf("%s %s: %d %s", server, do, w.Code, w.Body)
 			}
+		}
+	}
+}
+
+func TestAnAgentWithoutTraefikIsNotAnAgentWithoutRoutes(t *testing.T) {
+	h, f := pqAgentGate(t)
+	raw, _ := os.ReadFile(h.settings)
+	os.WriteFile(h.settings, append(raw, []byte(guardNote)...), 0o600)
+	f.files["a.yml"], f.files["b.yml"] = guardFile, "http: {}\n"
+	for _, down := range []bool{true, false} {
+		f.down = down
+		form := guardForm("b.test", "")
+		form.Set("agent_id", "a1")
+		w := h.do("POST", "/save", form.Encode(), formHeaders)
+		if w.Code != 200 || strings.Contains(w.Body.String(), "did not say which routes") != down {
+			t.Errorf("down %v: %d %s", down, w.Code, w.Body)
+		}
+		if w := h.call("GET", "/api/readiness?server=a1", nil); strings.Contains(w.Body.String(), `"code":"routers"`) != down {
+			t.Errorf("the check, down %v: %s", down, w.Body)
 		}
 	}
 }

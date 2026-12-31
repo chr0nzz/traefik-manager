@@ -109,6 +109,7 @@ type selfRouteState struct {
 	after    string
 	remove   string
 	removeOK bool
+	notes    []string
 }
 
 type selfRouteHandler struct{ a *API }
@@ -163,7 +164,11 @@ func (h selfRouteHandler) Serve(c *gate.Call) gate.Reply {
 	if err := h.a.Settings.Update(settings.Changes{{Key: "self_route", Value: st.sr}}); err != nil {
 		return flaskjson.ServerError(c)
 	}
-	return mustJSON(200, map[string]any{"ok": true})
+	body := map[string]any{"ok": true}
+	for _, note := range st.notes {
+		routes.AddWarning(body, note)
+	}
+	return mustJSON(200, body)
 }
 
 func dirWritable(dir string) bool {
@@ -298,6 +303,7 @@ func (a *API) selfRoutePost(c *gate.Call, b flaskjson.Body) (*selfRouteState, bo
 			return refuse(WayRefused(c, g.Refused))
 		} else if g != nil {
 			st.res.UseTexts(g.Texts)
+			st.notes = g.Notes(c.T())
 		}
 	}
 	if st.remove != "" {
@@ -305,6 +311,8 @@ func (a *API) selfRoutePost(c *gate.Call, b flaskjson.Body) (*selfRouteState, bo
 		after := slices.DeleteFunc(slices.Clone(before), func(f [2]string) bool { return f[0] == st.remove })
 		if g := routes.GuardWay(c.Request().Context(), c.T(), before, after, live, hosts, false); g != nil && g.Refused != nil {
 			return refuse(WayRefused(c, g.Refused))
+		} else if g != nil {
+			st.notes = g.Notes(c.T())
 		}
 	}
 	kept = true

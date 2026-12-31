@@ -20,6 +20,7 @@ type keptWay struct {
 	live  routes.WayLive
 	hosts []string
 	files [][2]string
+	lost  bool
 }
 
 func (a *API) keptWay(ctx context.Context, c *gate.Call, st *proxied, method string) *keptWay {
@@ -31,10 +32,7 @@ func (a *API) keptWay(ctx context.Context, c *gate.Call, st *proxied, method str
 		return nil
 	}
 	l, ok := agentcfg.Client{Reach: a.Reach, Agent: st.agent}.List(ctx, routes.NewBudget())
-	if !ok {
-		return nil
-	}
-	w.files = l.Files
+	w.files, w.lost = l.Files, !ok
 	return w
 }
 
@@ -44,6 +42,9 @@ func (a *API) guardWrite(ctx context.Context, c *gate.Call, st *proxied, way *ke
 	name, _ := yamlText(sent, "name")
 	if !slices.ContainsFunc(way.files, func(f [2]string) bool { return f[0] == name }) && len(way.files) == 1 && name == "" {
 		name = way.files[0][0]
+	}
+	if way.lost {
+		return []string{unread(c)}, nil
 	}
 	if !hasText {
 		return nil, nil
@@ -58,21 +59,31 @@ func (a *API) guardWrite(ctx context.Context, c *gate.Call, st *proxied, way *ke
 	}
 	if text, changed := g.Texts[name]; changed {
 		var body map[string]any
-		if json.Unmarshal(st.raw, &body) == nil && body != nil {
-			body["content"] = text
-			if raw, err := json.Marshal(body); err == nil {
-				st.raw = raw
-				return g.Notes(c.T()), nil
-			}
+		if json.Unmarshal(st.raw, &body) != nil || body == nil {
+			return nil, nil
 		}
+		body["content"] = text
+		raw, err := json.Marshal(body)
+		if err != nil {
+			return nil, nil
+		}
+		st.raw = raw
 	}
-	return nil, nil
+	return g.Notes(c.T()), nil
+}
+
+func unread(c *gate.Call) string {
+	return i18n.Render(&i18n.Spec{ID: "The files of this agent could not be read, so it is not certain that the way to Traefik Manager stays open. Look at Post-quantum only in TLS Options"}, c.T())
 }
 
 func (a *API) guardWritten(ctx context.Context, c *gate.Call, st *proxied, way *keptWay, resp *reach.Response) *gate.Reply {
 	client := agentcfg.Client{Reach: a.Reach, Agent: st.agent}
 	l, ok := client.List(ctx, routes.NewBudget())
-	if !ok || resp.Status >= 400 {
+	if resp.Status >= 400 {
+		return nil
+	}
+	if !ok || way.lost {
+		a.addNotes(resp, []string{unread(c)})
 		return nil
 	}
 	if strings.HasPrefix(st.path, "/api/restore") || strings.HasPrefix(st.path, "/api/backup") {
@@ -80,7 +91,11 @@ func (a *API) guardWritten(ctx context.Context, c *gate.Call, st *proxied, way *
 		return nil
 	}
 	g := routes.GuardWay(ctx, c.T(), way.files, l.Files, way.live, way.hosts, true)
-	if g == nil || g.Refused == nil && len(g.Texts) == 0 {
+	if g == nil {
+		return nil
+	}
+	if g.Refused == nil && len(g.Texts) == 0 {
+		a.addNotes(resp, g.Notes(c.T()))
 		return nil
 	}
 	put := func(name, written, text string) bool {
@@ -95,6 +110,9 @@ func (a *API) guardWritten(ctx context.Context, c *gate.Call, st *proxied, way *
 		return err == nil
 	}
 	route, _ := st.target.RawRoute()
+	if _, bare, named := strings.Cut(route, "::"); named {
+		route = bare
+	}
 	var mine [][3]string
 	for _, f := range l.Files {
 		if i := slices.IndexFunc(way.files, func(o [2]string) bool { return o[0] == f[0] }); i >= 0 && way.files[i][1] != f[1] && (routes.HoldsRoute(ctx, f, route) || routes.HoldsRoute(ctx, way.files[i], route)) {

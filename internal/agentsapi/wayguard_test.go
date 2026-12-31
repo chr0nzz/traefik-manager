@@ -19,6 +19,7 @@ type wayAgent struct {
 	lists   int
 	late    func(f map[string]string)
 	refuse  bool
+	hidden  func(lists int) bool
 	between func(f map[string]string)
 }
 
@@ -45,6 +46,10 @@ func (g *wayAgent) serve(w http.ResponseWriter, r *http.Request) {
 		if g.lists++; g.lists == 2 && g.late != nil {
 			g.late(g.files)
 		}
+		if g.hidden != nil && g.hidden(g.lists) {
+			w.WriteHeader(500)
+			return
+		}
 		list := []any{}
 		for _, n := range slices.Sorted(maps.Keys(g.files)) {
 			list = append(list, map[string]any{"name": n, "content": g.files[n]})
@@ -63,7 +68,8 @@ func TestWritesThroughTheProxyKeepTheWayOpen(t *testing.T) {
 	const someone, old = "http: {} # someone else\n", "http: {routers: {new: {rule: \"Host(`n.test`)\", service: s}}}\n"
 	for name, tc := range map[string]struct {
 		path, file, content, after string
-		off, refuse                bool
+		off, refuse, silent        bool
+		hidden                     func(lists int) bool
 		between, late              func(f map[string]string)
 		code, writes               int
 		told                       string
@@ -77,19 +83,26 @@ func TestWritesThroughTheProxyKeepTheWayOpen(t *testing.T) {
 		"the raw editor, edited since":      {path: "routes/new/raw", content: route("{options: mtls}"), after: "# later", late: func(f map[string]string) { f["b.yml"] += "# later\n" }, code: 200, told: "could not put it right"},
 		"the correction fails":              {path: "routes/new/raw", content: route("{}"), after: "tls: {}", refuse: true, code: 200, writes: 1, told: "could not put it right"},
 		"the way back fails":                {path: "routes/new/raw", content: route("{options: mtls}"), after: "options: mtls", refuse: true, code: 200, writes: 1, told: "could not put it right"},
+		"the raw editor names the file":     {path: "routes/b.yml::new/raw", content: route("{}"), after: "options: tm-compatible", code: 200, writes: 1, told: "got the TLS profile"},
+		"the file and another profile":      {path: "routes/b.yml::new/raw", content: route("{options: mtls}"), after: old, code: 409, writes: 1, told: "way_closed"},
+		"Traefik is silent, a file":         {path: "configs", content: "http: {services: {}}\n", after: "services", silent: true, code: 200, writes: 1, told: "did not say which routes"},
+		"Traefik is silent, a route":        {path: "routes/new/raw", content: old, after: old, silent: true, code: 200, told: "did not say which routes"},
+		"the files are hidden before":       {path: "configs", content: route("{}"), after: "tls: {}", hidden: func(n int) bool { return n == 11 }, code: 200, writes: 1, told: "files of this agent could not be read"},
+		"the files are hidden afterwards":   {path: "routes/new/raw", content: route("{}"), after: "tls: {}", hidden: func(n int) bool { return n == 1 }, code: 200, told: "files of this agent could not be read"},
 		"a backup is only warned":           {path: "restore/x.bak", content: route("{options: mtls}"), after: "options: mtls", code: 200, told: "warnings"},
 		"no way is kept":                    {path: "configs", content: route("{options: mtls}"), after: "options: mtls", off: true, code: 200, writes: 1},
 		"something else is changed":         {path: "configs", content: "http: {services: {}}\n", after: "services", code: 200, writes: 1},
 		"someone else edits another file":   {path: "routes/new/raw", content: route("{options: mtls}"), after: old, between: func(f map[string]string) { f["c.yml"] = someone + "x: 1\n" }, code: 409, writes: 1, told: "way_closed"},
 		"someone else adds a file meantime": {path: "routes/new/raw", content: route("{options: mtls}"), after: old, between: func(f map[string]string) { f["d.yml"] = someone }, code: 409, writes: 1, told: "way_closed"},
 	} {
-		g := &wayAgent{files: map[string]string{"a.yml": kept, "b.yml": old, "c.yml": someone}, refuse: tc.refuse, between: tc.between, late: tc.late}
+		g := &wayAgent{files: map[string]string{"a.yml": kept, "b.yml": old, "c.yml": someone}, refuse: tc.refuse, between: tc.between, late: tc.late, hidden: tc.hidden, lists: 9}
 		agent := httptest.NewServer(http.HandlerFunc(g.serve))
 		r := newRig(t, agent.URL)
 		r.api.Way = func(_ *gate.Call, id string) (live routes.WayLive, hosts []string) {
 			if tc.off || id != "a1" {
 				return live, nil
 			}
+			live.Unread = tc.silent
 			return live, []string{"tm.test"}
 		}
 		file := "b.yml"

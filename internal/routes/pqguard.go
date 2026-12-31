@@ -14,6 +14,7 @@ type WayGuard struct {
 	Texts   map[string]string
 	added   []string
 	profile string
+	unread  bool
 }
 
 type wayPlace struct {
@@ -33,6 +34,11 @@ func (w *WayFiles) judgeAll(places []wayPlace) Way {
 
 func GuardWay(ctx context.Context, t *i18n.Translations, before, after [][2]string, live WayLive, hosts []string, fix bool) *WayGuard {
 	was := NewWay(WayTexts(ctx, before), live, nil)
+	for _, r := range was.routes {
+		if r.file != "" && r.proto == "http" && slices.Contains(live.Kept, r.name) {
+			hosts = sortedSet(append(slices.Clone(hosts), r.reach.Hosts...))
+		}
+	}
 	var places []wayPlace
 	var leads []wayRoute
 	for _, h := range hosts {
@@ -42,11 +48,14 @@ func GuardWay(ctx context.Context, t *i18n.Translations, before, after [][2]stri
 			}
 		}
 	}
+	if len(places) == 0 && live.Unread {
+		return &WayGuard{unread: true}
+	}
 	if len(places) == 0 {
 		return nil
 	}
 	now := NewWay(WayTexts(ctx, after), live, was)
-	out, there := &WayGuard{Texts: map[string]string{}, profile: leads[0].options}, false
+	out, there := &WayGuard{Texts: map[string]string{}, profile: leads[0].options, unread: live.Unread}, false
 	for _, at := range slices.Clone(places) {
 		if len(now.leading(at)) > 0 {
 			there = true
@@ -68,18 +77,46 @@ func GuardWay(ctx context.Context, t *i18n.Translations, before, after [][2]stri
 		}
 	}
 	if there && slices.ContainsFunc(leads, func(r wayRoute) bool { return r.options == OpenProfile }) && !was.sameProfile(now, OpenProfile) {
-		out.Refused = saying("The TLS profile %(name)s keeps the way to Traefik Manager open for every device. It cannot be changed, renamed or removed while it does", p("name", OpenProfile))
+		out.Refused = saying("The TLS profile %(name)s keeps the way to Traefik Manager open for every device. It cannot be changed, renamed or removed while it does. If you no longer need it, first use %(off)s, then %(unkeep)s", p("name", OpenProfile),
+			p("off", &i18n.Spec{ID: "Allow all devices again"}), p("unkeep", &i18n.Spec{ID: "Remove the profile again"}))
 		return out
 	}
 	then := now.judgeAll(places)
-	if then.State != WayBlocked || fix && out.fix(ctx, t, was, now, then, places, after) {
-		return out
+	if then.State == WayBlocked && fix {
+		then = out.fix(ctx, t, was, now, then, places, after)
 	}
-	out.Refused = saying("This would close the way to Traefik Manager. %(why)s", p("why", then.Why))
-	if then.split {
-		out.Refused = saying("This would close the way to Traefik Manager. Choose no profile or %(open)s", p("open", out.profile))
+	if then.State == WayBlocked {
+		out.Refused = out.closing(was, then)
 	}
 	return out
+}
+
+func (g *WayGuard) closing(was *WayFiles, then Way) *i18n.Spec {
+	if !then.split {
+		return saying("This would close the way to Traefik Manager. %(why)s", p("why", then.Why))
+	}
+	var fits, odd []wayRoute
+	for _, r := range then.group {
+		if options, _ := r.on(then.point); options == g.profile {
+			fits = append(fits, r)
+		} else if odd = append(odd, r); !was.holds(r) {
+			return saying("This would close the way to Traefik Manager. Choose no profile or %(open)s", p("open", g.profile))
+		}
+	}
+	for _, r := range odd {
+		for _, h := range r.reach.Hosts {
+			if slices.ContainsFunc(fits, func(o wayRoute) bool { return slices.Contains(o.reach.Hosts, h) }) {
+				return saying("This would close the way to Traefik Manager. On %(host)s, %(name)s uses another TLS profile. Give it the profile %(open)s first, or leave out that host", p("host", h), p("name", r.shown()), p("open", g.profile))
+			}
+		}
+	}
+	return saying("This would close the way to Traefik Manager. %(why)s", p("why", then.Why))
+}
+
+func (w *WayFiles) holds(r wayRoute) bool {
+	return slices.ContainsFunc(w.routes, func(o wayRoute) bool {
+		return o.file == r.file && o.name == r.name && o.proto == r.proto && o.rule == r.rule && o.options == r.options && o.block == r.block && (slices.Equal(o.points, r.points) || o.free && r.free)
+	})
 }
 
 func (w *WayFiles) leading(at wayPlace) (out []wayRoute) {
@@ -96,14 +133,17 @@ func (w *WayFiles) sameProfile(o *WayFiles, name string) bool {
 	return len(a) == len(b) && len(a) == 1 && dictPrint(a[0]) == dictPrint(b[0])
 }
 
-func (g *WayGuard) fix(ctx context.Context, t *i18n.Translations, was, now *WayFiles, then Way, places []wayPlace, after [][2]string) bool {
-	kept, names, why, _ := now.keeping(then.Routes, g.profile, func(r wayRoute) bool {
-		return !slices.ContainsFunc(was.routes, func(o wayRoute) bool {
-			return o.file == r.file && o.name == r.name && o.proto == r.proto && o.rule == r.rule && o.options == r.options && o.block == r.block && (slices.Equal(o.points, r.points) || o.free && r.free)
-		})
-	})
-	if why != nil || len(names) == 0 || kept.judgeAll(places).State != WayOpen {
-		return false
+func (g *WayGuard) fix(ctx context.Context, t *i18n.Translations, was, now *WayFiles, then Way, places []wayPlace, after [][2]string) Way {
+	kept, names, why, _ := now.keeping(then.Routes, g.profile, func(r wayRoute) bool { return !was.holds(r) })
+	if why != nil && then.split {
+		then.Why, then.split = why, false
+	}
+	if why != nil || len(names) == 0 {
+		return then
+	}
+	fixed := kept.judgeAll(places)
+	if fixed.State != WayOpen {
+		return fixed
 	}
 	budget := NewBudget()
 	env := &EditEnv{Raw: &RawEnv{Ctx: ctx, T: t, Budget: budget}, Disabled: yamlrt.Map{}, Ledger: yamlrt.Map{}}
@@ -137,20 +177,23 @@ func (g *WayGuard) fix(ctx context.Context, t *i18n.Translations, was, now *WayF
 		return s.finishWith(false)
 	})
 	if err != nil || res.Status != 200 || len(res.AgentWrites) != len(wanted) {
-		return false
+		return then
 	}
 	for _, w := range res.AgentWrites {
 		g.Texts[w.Name] = w.Content
 	}
 	g.added = names
-	return true
+	return fixed
 }
 
-func (g *WayGuard) Notes(t *i18n.Translations) []string {
-	if len(g.added) == 0 {
-		return nil
+func (g *WayGuard) Notes(t *i18n.Translations) (out []string) {
+	if g.unread {
+		out = append(out, i18n.Render(saying("Traefik did not say which routes it serves, so it is not certain that the way to Traefik Manager stays open. Look at Post-quantum only in TLS Options"), t))
 	}
-	return []string{i18n.Render(saying("%(names)s got the TLS profile %(open)s. Without it the way to Traefik Manager would close", p("names", nameList(g.added)), p("open", g.profile)), t)}
+	if len(g.added) == 0 {
+		return out
+	}
+	return append(out, i18n.Render(saying("%(names)s got the TLS profile %(open)s. Without it the way to Traefik Manager would close", p("names", nameList(g.added)), p("open", g.profile)), t))
 }
 
 func (e *EditResult) HostTexts(paths []string) (before, after [][2]string) {
@@ -239,7 +282,11 @@ func (w *WayFiles) strictDefault() bool {
 }
 
 func WayAfterRestore(ctx context.Context, t *i18n.Translations, before, after [][2]string, live WayLive, hosts []string) (out []string) {
-	if g := GuardWay(ctx, t, before, after, live, hosts, false); g != nil && g.Refused != nil {
+	g := GuardWay(ctx, t, before, after, live, hosts, false)
+	if g != nil {
+		out = g.Notes(t)
+	}
+	if g != nil && g.Refused != nil {
 		out = append(out, i18n.Render(saying("The restored files no longer keep the way to Traefik Manager open for every device. Look at Post-quantum only in TLS Options"), t))
 	}
 	if NewWay(WayTexts(ctx, after), live, nil).strictDefault() && !NewWay(WayTexts(ctx, before), live, nil).strictDefault() {

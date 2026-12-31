@@ -26,9 +26,13 @@ type Way struct {
 	Hosts, Routes, Names, Points []string
 	Why                          *i18n.Spec
 	split                        bool
+	group                        []wayRoute
+	point                        EntryPoint
 }
 
 type WayLive struct {
+	Kept    []string
+	Unread  bool
 	Routers []readiness.Router
 	Points  []EntryPoint
 	Support tlsnames.Support
@@ -230,7 +234,7 @@ func (w *WayFiles) At(host string, point EntryPoint) (out Way) {
 	profile, _ := group[0].on(point)
 	for _, r := range group {
 		if other, _ := r.on(point); other != profile {
-			out.split = true
+			out.split, out.group, out.point = true, group, point
 			return block(saying("Several routes on %(host)s use different TLS profiles, so Traefik uses the profile default for all of them. A profile of its own would not work", p("host", host)))
 		}
 	}
@@ -300,6 +304,8 @@ func (w *WayFiles) keeping(shown []string, profile string, may func(wayRoute) bo
 		}
 		name := p("name", r.shown())
 		switch {
+		case !may(r):
+			continue
 		case r.provider != ownFiles:
 			if r.provider == "docker" || r.provider == "swarm" {
 				label = "traefik.http.routers." + r.name + ".tls.options=" + OpenProfile + "@" + ownFiles
@@ -309,8 +315,6 @@ func (w *WayFiles) keeping(shown []string, profile string, may func(wayRoute) bo
 			why = saying("The route %(name)s is not in the config files Traefik Manager edits, or is there twice", p("name", r.name))
 		case !r.block:
 			why = saying("The route %(name)s gets its TLS settings from its entry point. Add tls with the certificate resolver to the route first", p("name", r.name))
-		case !may(r):
-			continue
 		default:
 			names = append(names, r.name)
 		}

@@ -1,6 +1,7 @@
 package routesapi
 
 import (
+	"net/http/httptest"
 	"net/url"
 	"os"
 	"strings"
@@ -46,7 +47,9 @@ func TestARouteOnTheHostOfTMGetsItsProfile(t *testing.T) {
 		"a second host":           {strings.Replace(raw("tm.test", "{}"), "Host(`tm.test`)", "Host(`tm.test`) || Host(`b.test`)", 1), "options: tm-compatible", 200},
 		"another point":           {strings.Replace(raw("tm.test", "{}"), "websecure", "other", 1), "", 200},
 	} {
-		h := newEntityGate(t, guardFile, "http: {}\n", guardNote)
+		h, tr := newEntityGate(t, guardFile, "http: {}\n", guardNote), newPQTraefik(t)
+		tr.routers = map[string][]any{}
+		withTraefik(h, tr)
 		before := h.files()[0]
 		w := h.call("POST", "/api/routes/app/raw", map[string]any{"content": tc.content})
 		after := h.files()[0]
@@ -117,6 +120,83 @@ func TestASecondHostClosesTheWayToo(t *testing.T) {
 	edit.Del("tlsOptionsProfile")
 	if w := h.do("POST", "/save", edit.Encode(), formHeaders); w.Code != 409 || h.files() != before {
 		t.Errorf("the route moved to a host on default: %d %s\n%s", w.Code, w.Body, h.files()[0])
+	}
+}
+
+func editTM(h *entityGate, subdomain, options string) *httptest.ResponseRecorder {
+	form := guardForm(subdomain+".test", options)
+	for k, v := range map[string]string{"isEdit": "true", "originalId": "tm", "routerName": "tm", "serviceName": "tm", "serviceRef": "s"} {
+		form.Set(k, v)
+	}
+	return h.do("POST", "/save", form.Encode(), formHeaders)
+}
+
+func TestTheGuardFollowsTheRouteToItsNewAddress(t *testing.T) {
+	h := newEntityGate(t, guardFile, "http: {}\n", guardNote)
+	if w := editTM(h, "tm2", "tm-compatible"); w.Code != 200 || !strings.Contains(h.files()[0], "tm2.test") {
+		t.Fatalf("%d %s\n%s", w.Code, w.Body, h.files()[0])
+	}
+	before := h.files()
+	if w := h.do("POST", "/save", guardForm("tm2.test", "mtls").Encode(), formHeaders); w.Code != 409 || h.files() != before {
+		t.Errorf("another profile at the new address: %d %s", w.Code, w.Body)
+	}
+	if w := h.do("POST", "/save", guardForm("tm2.test", "").Encode(), formHeaders); w.Code != 200 || strings.Count(h.files()[0], "options: tm-compatible") != 2 || !strings.Contains(w.Body.String(), "got the TLS profile") {
+		t.Errorf("no profile at the new address: %d %s\n%s", w.Code, w.Body, h.files()[0])
+	}
+}
+
+func TestARefusalNamesTheWayOut(t *testing.T) {
+	two := strings.Replace(guardFile, "  services:\n", "    y: {rule: \"Host(`y.test`)\", entryPoints: [websecure], service: s, tls: {}}\n  services:\n", 1)
+	const other = "On y.test, y@file uses another TLS profile. Give it the profile tm-compatible first, or leave out that host"
+	h := newEntityGate(t, two, "http: {}\n", guardNote)
+	form := func(options string) string {
+		f := guardForm("tm.test", options)
+		f.Set("subdomain", "")
+		f["domains"] = []string{"tm.test", "y.test"}
+		return f.Encode()
+	}
+	for name, tc := range map[string]struct {
+		w    *httptest.ResponseRecorder
+		want string
+	}{
+		"no profile, a second host":    {h.do("POST", "/save", form(""), formHeaders), other},
+		"its profile, a second host":   {h.do("POST", "/save", form("tm-compatible"), formHeaders), other},
+		"moved to a host with another": {editTM(h, "y", "tm-compatible"), other},
+		"another profile on the host":  {h.do("POST", "/save", guardForm("tm.test", "mtls").Encode(), formHeaders), "Choose no profile or tm-compatible"},
+		"another profile, two hosts":   {h.do("POST", "/save", form("mtls"), formHeaders), "Choose no profile or tm-compatible"},
+		"a change of the profile":      {h.saveTLS(map[string]any{"name": "tm-compatible", "originalName": "tm-compatible", "minVersion": "VersionTLS13"}), "first use Allow all devices again, then Remove the profile again"},
+	} {
+		if tc.w.Code != 409 || !strings.Contains(tc.w.Body.String(), tc.want) {
+			t.Errorf("%s: %d %s", name, tc.w.Code, tc.w.Body)
+		}
+	}
+	form2 := map[string]any{"content": "http:\n  routers:\n    y:\n      rule: Host(`y.test`)\n      entryPoints: [websecure]\n      service: s\n      tls: {options: tm-compatible}\n"}
+	if w := h.call("POST", "/api/routes/y/raw", form2); w.Code != 200 {
+		t.Fatalf("%d %s", w.Code, w.Body)
+	}
+	if w := h.do("POST", "/save", form(""), formHeaders); w.Code != 200 {
+		t.Errorf("the advice does not help: %d %s", w.Code, w.Body)
+	}
+}
+
+func TestASaveSaysWhenTraefikWasSilent(t *testing.T) {
+	const said = "Traefik did not say which routes it serves"
+	for _, silent := range []bool{true, false} {
+		for _, file := range []string{guardFile, "http: {routers: {app: {rule: \"Host(`app.test`)\", service: s, tls: {}}}, services: {s: {loadBalancer: {servers: [{url: \"http://10.0.0.1\"}]}}}}\n"} {
+			h, tr := newEntityGate(t, file, "http: {}\n", guardNote), newPQTraefik(t)
+			if !silent {
+				withTraefik(h, tr)
+			}
+			for what, w := range map[string]*httptest.ResponseRecorder{
+				"form":       h.do("POST", "/save", guardForm("b.test", "").Encode(), formHeaders),
+				"raw":        h.call("POST", "/api/routes/app/raw", map[string]any{"content": "http:\n  routers:\n    app:\n      rule: Host(`c.test`)\n      service: s\n      tls: {}\n"}),
+				"self route": h.call("POST", "/api/settings/self-route", map[string]any{"domain": "own.test", "service_url": "http://10.0.0.1"}),
+			} {
+				if w.Code != 200 || strings.Contains(w.Body.String(), said) != silent {
+					t.Errorf("%s, silent %v: %d %s", what, silent, w.Code, w.Body)
+				}
+			}
+		}
 	}
 }
 

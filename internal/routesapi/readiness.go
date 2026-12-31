@@ -127,6 +127,9 @@ func (a *API) liveRoutersOf(c *gate.Call, ag *agentcfg.Agent, budget *routes.Bud
 	var all map[string]any
 	if ag != nil {
 		body, _ := a.agentAnswer(c, ag, liveRouters, budget)
+		if body == nil {
+			return nil, false
+		}
 		all, _ = traefikapi.Plain(body).(map[string]any)
 	} else {
 		all, _ = a.protoPayload(c, "routers")
