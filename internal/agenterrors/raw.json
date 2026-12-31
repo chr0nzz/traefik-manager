@@ -1,4 +1,25 @@
 {
+ "curve_none_accepted": {
+  "id": "Traefik %(version)s does not accept %(names)s as a curve preference, so nothing was saved. Everything that uses it would stop answering. This version accepts no post-quantum names",
+  "params": {
+   "names": "names",
+   "version": "version"
+  }
+ },
+ "curve_not_accepted": {
+  "id": "Traefik %(version)s does not accept %(names)s as a curve preference, so nothing was saved. Everything that uses it would stop answering. Of the post-quantum names it accepts: %(accepted)s",
+  "params": {
+   "accepted": "accepted",
+   "names": "names",
+   "version": "version"
+  }
+ },
+ "curve_unchecked": {
+  "id": "The Traefik version of this server is not known, so it was not checked whether it accepts %(names)s as a curve preference. If it does not, everything that uses it stops answering",
+  "params": {
+   "names": "names"
+  }
+ },
  "link_owner": {
   "id": "%(file)s was not used: the link %(link)s belongs to another user (id %(uid)s) and leads out of the config folder. Give the link to root or to the user the agent runs as, for example with chown -h.",
   "params": {

@@ -46,6 +46,7 @@ func (a *API) Handlers() map[string]gate.Handler {
 		"api_toggle_route":         editHandler{decide: a.toggle, a: a},
 		"delete_entry":             editHandler{decide: a.deleteRoute, a: a},
 		"save_entry":               saveHandler{a: a},
+		"api_traefik_curves":       decided{decide: a.traefikCurves},
 		"save_middleware":          entityHandler{editHandler{decide: a.saveMiddleware, a: a}, "Middleware save error", "Error saving middleware", ""},
 		"delete_middleware":        entityHandler{editHandler{decide: a.deleteMiddleware, a: a}, "Middleware delete error", "Error deleting middleware", ""},
 		"api_services":             servicesView{a},

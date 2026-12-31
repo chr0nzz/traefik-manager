@@ -25,6 +25,7 @@ import (
 	"github.com/chr0nzz/traefik-manager/internal/i18n"
 	"github.com/chr0nzz/traefik-manager/internal/notify"
 	"github.com/chr0nzz/traefik-manager/internal/pypath"
+	"github.com/chr0nzz/traefik-manager/internal/routes"
 	"github.com/chr0nzz/traefik-manager/internal/routesapi"
 	"github.com/chr0nzz/traefik-manager/internal/settings"
 	"github.com/chr0nzz/traefik-manager/internal/staticedit"
@@ -351,6 +352,7 @@ type save struct {
 	before   string
 	content  string
 	warnings []*i18n.Spec
+	curves   *routes.CurveVerdict
 	refs     *routesapi.PluginRefs
 	backup   *backupsapi.Backup
 }
@@ -480,6 +482,12 @@ func (a *API) plan(c *gate.Call, req yamlrt.Map, s *save) bool {
 		return s.done(gate.JSONReply(409, map[string]any{"error": msg, "inUseBy": users}))
 	}
 	s.warnings = checked.Warnings
+	if names := routes.NewCurves(before, content); len(names) > 0 {
+		s.curves = routes.JudgeCurves(a.Routes.HostTraefik(c), names)
+	}
+	if s.curves != nil && s.curves.Refused {
+		return s.done(gate.JSONReply(400, s.curves.Body(c.T())))
+	}
 	if s.backup, ok = a.Backups.BeforeWrite(s.target); !ok {
 		return s.done(noBackup(c, s.target))
 	}
@@ -548,6 +556,9 @@ func (h saver) Serve(c *gate.Call) gate.Reply {
 			list[i] = i18n.Render(w, c.T())
 		}
 		body["warnings"] = list
+	}
+	if s.curves != nil {
+		routes.AddWarning(body, s.curves.Text(c.T()))
 	}
 	return gate.JSONReply(200, body)
 }

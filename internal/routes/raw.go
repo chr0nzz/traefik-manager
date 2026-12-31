@@ -104,6 +104,7 @@ type rawRun struct {
 	hider  *yamlrt.TextHider
 	cmp    *yamlrt.Comparer
 	where  map[string]any
+	plan   *rawPlan
 }
 
 type rawFind struct {

@@ -87,7 +87,11 @@ func (s *static) write(w http.ResponseWriter, c *call) {
 				"error": name + " is still used by " + list + ". Delete those middlewares first", "inUseBy": users})
 			return
 		}
-		s.saved(w, s.cfg.StaticConfigPath, body.Content)
+		old, _ := s.readFile(s.cfg.StaticConfigPath)
+		warning, allowed := s.curvesAllowed(w, c, routes.NewCurves(string(old), body.Content))
+		if allowed {
+			s.savedWith(w, s.cfg.StaticConfigPath, body.Content, warning)
+		}
 	})
 }
 

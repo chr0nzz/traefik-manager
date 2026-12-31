@@ -538,6 +538,7 @@ func (r *rawRun) ready(plan *rawPlan) []string {
 
 func (r *rawRun) commit(plan *rawPlan, bases []string, rname, target string) func() *RawReply {
 	env := r.env
+	r.plan = plan
 	return func() *RawReply {
 		if ref := r.write(plan, bases); ref != nil {
 			return env.refused(*ref)

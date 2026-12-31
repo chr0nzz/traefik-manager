@@ -36,6 +36,7 @@ type traefikArea interface {
 	services(http.ResponseWriter, *call)
 	middlewares(http.ResponseWriter, *call)
 	list(ctx context.Context, path string) (json.RawMessage, error)
+	running(ctx context.Context) string
 }
 
 type traefik struct {
@@ -214,6 +215,16 @@ func (s *traefik) pass(w http.ResponseWriter, c *call, path string) {
 }
 
 func (s *traefik) overview(w http.ResponseWriter, c *call) { s.pass(w, c, "/api/overview") }
+
+func (s *traefik) running(ctx context.Context) string {
+	resp, err := s.ask(ctx, "/api/version")
+	if err != nil {
+		return ""
+	}
+	var body struct{ Version string }
+	json.Unmarshal(resp.Body, &body)
+	return body.Version
+}
 
 func (s *traefik) version(w http.ResponseWriter, c *call) { s.pass(w, c, "/api/version") }
 

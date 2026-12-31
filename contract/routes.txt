@@ -119,6 +119,7 @@ DELETE /api/tls-options/<name>
 POST /api/tools/digestauth
 POST /api/tools/htpasswd
 GET /api/traefik/certs
+GET /api/traefik/curves
 GET /api/traefik/entrypoints
 GET /api/traefik/logs
 GET /api/traefik/middlewares

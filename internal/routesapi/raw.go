@@ -100,6 +100,7 @@ type rawState struct {
 	reply  gate.Reply
 	result *routes.RawSaveResult
 	pushes bool
+	warned string
 }
 
 type rawHandler struct {
@@ -131,6 +132,9 @@ func (h rawHandler) Serve(c *gate.Call) gate.Reply {
 	if r.Saved != "" && h.notify != nil {
 		h.notify.Add("success", notify.Translated(&i18n.Spec{ID: "Route '%(name)s' updated",
 			Params: []i18n.Param{{Key: "name", Value: r.Saved}}}), "config", true)
+	}
+	if st.warned != "" && st.pushes {
+		routes.AddWarning(r.Body, st.warned)
 	}
 	reply, ok := jsonReply(r.Status, r.Body)
 	if !ok {
@@ -274,6 +278,12 @@ func (a *API) rawSave(c *gate.Call) (st *rawState, decided bool) {
 		st.reply = reply
 		release()
 		return st, true
+	}
+	if v := a.judgeCurves(c, nil, nil, res.NewCurves()); v != nil && v.Refused {
+		release()
+		return &rawState{held: held, reply: mustJSON(400, v.Body(c.T()))}, true
+	} else if v != nil {
+		st.warned = v.Text(c.T())
 	}
 	c.OnDone(func() {
 		if st.pushes {

@@ -197,7 +197,14 @@ func (s *raw) commitLocked(w http.ResponseWriter, c *call, in routes.RawSaveInpu
 	if file := s.elsewhere(c, paths, res.Reply, in.Protocol); file != "" {
 		res = routes.RawSave(s.env(c, paths, ""), file+"::"+c.Arg, in)
 	}
+	warning, allowed := s.curvesAllowed(w, c, res.NewCurves())
+	if !allowed {
+		return false
+	}
 	r := res.Commit()
+	if warning != "" && r.Outcome == routes.RawSaved {
+		routes.AddWarning(r.Body, warning)
+	}
 	switch r.Code {
 	case "raw_backup_folder":
 		s.failed("backup", "pre-write backup for route %q failed: %s", c.Arg, r.Reason())

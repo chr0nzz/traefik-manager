@@ -183,8 +183,8 @@ func RawSave(env *RawEnv, routeID string, in RawSaveInput) *RawSaveResult {
 		return &RawSaveResult{Reply: env.refused(refusal{status: 409, code: "raw_text_large"})}
 	}
 	res := &RawSaveResult{}
-	if ref := env.attempt(func(r *rawRun) { res.Reply, res.commit = rawSave(r, routeID, in) },
-		func(r *rawRun) { res.Reply, res.commit = r.saveText(routeID, in) }); ref != nil {
+	if ref := env.attempt(func(r *rawRun) { res.Reply, res.commit = rawSave(r, routeID, in); res.plan = r.plan },
+		func(r *rawRun) { res.Reply, res.commit = r.saveText(routeID, in); res.plan = r.plan }); ref != nil {
 		return &RawSaveResult{Reply: ref}
 	}
 	return res

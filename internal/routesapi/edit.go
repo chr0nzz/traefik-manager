@@ -254,6 +254,13 @@ func (a *API) lockedEdit(c *gate.Call, in editInput, run func(s yamlrt.Map, env 
 		st.pushes = st.res.Status == 200
 		st.res = nil
 	}
+	if st.res != nil && st.res.Status == 200 {
+		if v := a.judgeCurves(c, ag, raw.Budget, st.res.NewCurves(disabled, st.writes)); v != nil && v.Refused {
+			return answered(mustJSON(400, v.Body(c.T())))
+		} else if v != nil {
+			routes.AddWarning(st.res.Body, v.Text(c.T()))
+		}
+	}
 	target := in.agentID
 	if ag == nil {
 		target = ""

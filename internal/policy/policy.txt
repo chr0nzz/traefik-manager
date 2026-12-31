@@ -119,6 +119,7 @@ DELETE	/api/tls-options/<name>	api_tls_options_delete	csrf,login	-
 POST	/api/tools/digestauth	api_digestauth	csrf,login	-
 POST	/api/tools/htpasswd	api_htpasswd	csrf,login	-
 GET	/api/traefik/certs	api_certs	login	-
+GET	/api/traefik/curves	api_traefik_curves	login	-
 GET	/api/traefik/entrypoints	api_entrypoints	login	-
 GET	/api/traefik/logs	api_logs	login	-
 GET	/api/traefik/middlewares	api_middlewares	login	-
