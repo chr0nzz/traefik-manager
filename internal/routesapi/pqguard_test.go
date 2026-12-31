@@ -120,6 +120,19 @@ func TestASecondHostClosesTheWayToo(t *testing.T) {
 	}
 }
 
+func TestEveryEntryPointIsGuardedOnItsOwn(t *testing.T) {
+	h := newEntityGate(t, strings.Replace(guardFile, "  services:\n", "    inside: {rule: \"Host(`tm.test`)\", entryPoints: [internal], service: s, tls: {}}\n  services:\n", 1), "http: {}\n", guardNote)
+	before := h.files()
+	if w := h.do("POST", "/save", guardForm("tm.test", "mtls").Encode(), formHeaders); w.Code != 409 || h.files() != before {
+		t.Errorf("the open entry point was closed, the other one never was open: %d %s", w.Code, w.Body)
+	}
+	form := guardForm("tm.test", "mtls")
+	form.Set("entryPoints", "internal")
+	if w := h.do("POST", "/save", form.Encode(), formHeaders); w.Code != 200 {
+		t.Errorf("an entry point that was not open: %d %s", w.Code, w.Body)
+	}
+}
+
 func TestARouteKeepsTheProfileNobodyMentioned(t *testing.T) {
 	for name, change := range map[string]func(f url.Values){
 		"another host":        func(f url.Values) { f.Set("subdomain", "new") },

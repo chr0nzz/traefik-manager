@@ -228,7 +228,7 @@ func TestSilentServicesAreNamedInAFewSeconds(t *testing.T) {
 	}
 	start := time.Now()
 	_, seen, raw := h.pq("GET", "", nil)
-	if took := time.Since(start); took > leadWait+2*time.Second || len(seen.Silent) != 40 || seen.Own.State != "keep" {
+	if took := time.Since(start); took > 6*time.Second || len(seen.Silent) != 40 || seen.Own.State != "keep" {
 		t.Errorf("%s %d %s", took, len(seen.Silent), raw)
 	}
 }
