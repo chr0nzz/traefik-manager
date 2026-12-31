@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 13:39-0500\n"
+"POT-Creation-Date: 2026-12-30 20:48-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese <https://hosted.weblate.org/projects/traefik-"
@@ -418,6 +418,13 @@ msgid ""
 msgstr ""
 "%(name)s em manager.yml não é um mapeamento de entradas. Corrigir em "
 "manager.yml"
+
+#, python-format
+msgid ""
+"%(name)s is also defined in %(files)s. These keep the name and then use the "
+"settings from there: %(users)s. If this one is a sign-in and the other is "
+"not, their routes are open to everyone"
+msgstr "%(name)s também está definido em %(files)s. Estes mantêm o nome e passam a usar as definições de lá: %(users)s. Se este for um início de sessão e o outro não, as suas rotas ficam abertas a todos"
 
 #, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
@@ -8119,9 +8126,13 @@ msgid "No plugins match your search"
 msgstr "Nenhum plugin corresponde à pesquisa"
 
 #. Used in the browser
-msgid "No post-quantum key exchange. Traefik 3.8.1+ logs a warning for it."
-msgstr ""
-"Sem troca de chaves pós-quântica. O Traefik 3.8.1+ regista um aviso por isso."
+msgid "No post-quantum key exchange."
+msgstr "Sem troca de chaves pós-quântica."
+
+#. Used in the browser
+#, python-brace-format
+msgid "No post-quantum key exchange. Traefik {version} logs a warning for it."
+msgstr "Sem troca de chaves pós-quântica. O Traefik {version} regista um aviso por isso."
 
 msgid "No provider URL"
 msgstr "Sem URL do fornecedor"
@@ -8283,6 +8294,10 @@ msgstr "Não implementado"
 #. Used in the browser
 msgid "Not Modified"
 msgstr "Não modificado"
+
+#. Used in the browser
+msgid "Not accepted"
+msgstr "Não aceite"
 
 #. Used in the browser
 msgid "Not allowed. Your session may have expired."
@@ -9399,6 +9414,11 @@ msgid "Post-quantum key exchange first, classic curves still accepted."
 msgstr ""
 "Troca de chaves pós-quântica primeiro, as curvas clássicas continuam a ser "
 "aceites."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Post-quantum names Traefik {version} accepts: {names}"
+msgstr "Nomes pós-quânticos que o Traefik {version} aceita: {names}"
 
 #. Used in the browser
 msgid "Post-quantum only"
@@ -12487,11 +12507,8 @@ msgstr "TLS"
 
 #. Used in the browser
 msgid ""
-"TLS 1.3 and post-quantum key exchanges only. Clears the Traefik warning but "
-"refuses anything without them."
-msgstr ""
-"Apenas TLS 1.3 e trocas de chaves pós-quânticas. Elimina o aviso do Traefik, "
-"mas recusa tudo o que não as suporte."
+"TLS 1.3 and post-quantum key exchanges only. Refuses anything without them."
+msgstr "Apenas TLS 1.3 e trocas de chaves pós-quânticas. Recusa tudo o que não as suporte."
 
 #. Used in the browser
 msgid "TLS Challenge"
@@ -12876,6 +12893,19 @@ msgid ""
 msgstr ""
 "O entrypoint do Traefik ao qual associar o router, tal como está nomeado na "
 "configuração estática - normalmente %(websecure)s ou %(https)s."
+
+#. Used in the browser
+msgid ""
+"The Traefik version of this server is not known, so \"Post-quantum only\" is "
+"not offered. A name Traefik does not accept stops everything that uses it."
+msgstr "A versão do Traefik deste servidor não é conhecida, por isso «Apenas pós-quântica» não está disponível. Um nome que o Traefik não aceita faz parar tudo o que o usa."
+
+#, python-format
+msgid ""
+"The Traefik version of this server is not known, so it was not checked "
+"whether it accepts %(names)s as a curve preference. If it does not, "
+"everything that uses it stops answering"
+msgstr "A versão do Traefik deste servidor não é conhecida, por isso não foi verificado se aceita %(names)s como preferência de curva. Se não aceitar, tudo o que a usa deixa de responder"
 
 msgid "The agent API key is incorrect."
 msgstr "A chave de API do agente está incorreta."
@@ -13770,10 +13800,10 @@ msgstr ""
 
 #. Used in the browser
 #, python-brace-format
-msgid "These lines carry no {tlscurve}. Traefik writes it from 3.8.3 on."
-msgstr ""
-"Estas linhas não têm {tlscurve}. O Traefik escreve-o a partir da versão "
-"3.8.3."
+msgid ""
+"These lines carry no {tlscurve}. Traefik writes it from 3.7.23 and from "
+"3.8.3 on."
+msgstr "Estas linhas não têm {tlscurve}. O Traefik escreve-o a partir da versão 3.7.23 e a partir da versão 3.8.3."
 
 #. Used in the browser
 #, python-brace-format
@@ -14024,6 +14054,12 @@ msgid ""
 msgstr ""
 "Este cartão indica a falha de leitura em vez do zero que de outra forma "
 "inventaria. {decErr}"
+
+#, python-format
+msgid ""
+"This chain uses a middleware that is not in the config files. If that one "
+"does the sign-in, these routes lose it: %(routes)s"
+msgstr "Esta cadeia usa um middleware que não está nos ficheiros de configuração. Se for esse a tratar do início de sessão, estas rotas perdem-no: %(routes)s"
 
 #. Used in the browser
 msgid "This config"
@@ -14294,6 +14330,20 @@ msgstr "Rastreio {otlp}"
 msgctxt "notification category"
 msgid "Traefik"
 msgstr "Traefik"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not accept %(names)s as a curve preference, so "
+"nothing was saved. Everything that uses it would stop answering. Of the post-"
+"quantum names it accepts: %(accepted)s"
+msgstr "O Traefik %(version)s não aceita %(names)s como preferência de curva, por isso nada foi guardado. Tudo o que a usa deixaria de responder. Dos nomes pós-quânticos, aceita: %(accepted)s"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not accept %(names)s as a curve preference, so "
+"nothing was saved. Everything that uses it would stop answering. This "
+"version accepts no post-quantum names"
+msgstr "O Traefik %(version)s não aceita %(names)s como preferência de curva, por isso nada foi guardado. Tudo o que a usa deixaria de responder. Esta versão não aceita nomes pós-quânticos"
 
 msgid ""
 "Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
@@ -14692,11 +14742,9 @@ msgstr ""
 
 #. Used in the browser
 msgid ""
-"Traefik picks the key exchanges. Traefik 3.8.1+ offers post-quantum ones by "
-"default."
-msgstr ""
-"O Traefik escolhe as trocas de chaves. O Traefik 3.8.1+ oferece trocas pós-"
-"quânticas por predefinição."
+"Traefik picks the key exchanges. Its version is not known, so it is not "
+"known whether it offers post-quantum ones."
+msgstr "O Traefik escolhe as trocas de chaves. A versão não é conhecida, por isso não se sabe se oferece trocas pós-quânticas."
 
 msgid "Traefik plugin page"
 msgstr "Página do plugin do Traefik"
@@ -14806,6 +14854,42 @@ msgid ""
 msgstr ""
 "O Traefik foi reiniciado várias vezes seguidas. Tentar novamente dentro de "
 "%(seconds)s s."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} accepts no post-quantum names here, so \"Post-quantum "
+"only\" is not offered. It already offers post-quantum key exchanges by "
+"default."
+msgstr "O Traefik {version} não aceita nomes pós-quânticos aqui, por isso «Apenas pós-quântica» não está disponível. Já oferece trocas de chaves pós-quânticas por predefinição."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} does not accept {names} as a curve preference. Everything "
+"that uses it stops answering."
+msgstr "O Traefik {version} não aceita {names} como preferência de curva. Tudo o que a usa deixa de responder."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} has no post-quantum key exchanges, so the presets are not "
+"offered. A newer Traefik has them."
+msgstr "O Traefik {version} não tem trocas de chaves pós-quânticas, por isso as predefinições não estão disponíveis. Um Traefik mais recente tem-nas."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} picks the key exchanges and offers no post-quantum ones by "
+"default."
+msgstr "O Traefik {version} escolhe as trocas de chaves e não oferece trocas pós-quânticas por predefinição."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} picks the key exchanges and offers post-quantum ones by "
+"default."
+msgstr "O Traefik {version} escolhe as trocas de chaves e oferece trocas pós-quânticas por predefinição."
 
 #. Used in the browser
 #, python-brace-format

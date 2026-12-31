@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 13:39-0500\n"
+"POT-Creation-Date: 2026-12-30 20:48-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -413,6 +413,13 @@ msgid ""
 "%(name)s in manager.yml is not a map of entries. Correct it in manager.yml"
 msgstr ""
 "manager.yml의 %(name)s 항목이 매핑이 아닙니다. manager.yml에서 수정하세요"
+
+#, python-format
+msgid ""
+"%(name)s is also defined in %(files)s. These keep the name and then use the "
+"settings from there: %(users)s. If this one is a sign-in and the other is "
+"not, their routes are open to everyone"
+msgstr "%(name)s은(는) %(files)s에도 정의되어 있습니다. 다음 항목은 이름을 유지하고 이후 그곳의 설정을 사용합니다: %(users)s. 이것이 로그인용이고 다른 것이 아니라면 해당 라우트는 모두에게 열립니다"
 
 #, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
@@ -7894,10 +7901,13 @@ msgid "No plugins match your search"
 msgstr "검색과 일치하는 플러그인이 없습니다"
 
 #. Used in the browser
-msgid "No post-quantum key exchange. Traefik 3.8.1+ logs a warning for it."
-msgstr ""
-"양자 내성 키 교환이 없습니다. Traefik 3.8.1+에서는 이에 대한 주의 메시지를 로"
-"그에 기록합니다."
+msgid "No post-quantum key exchange."
+msgstr "양자 내성 키 교환이 없습니다."
+
+#. Used in the browser
+#, python-brace-format
+msgid "No post-quantum key exchange. Traefik {version} logs a warning for it."
+msgstr "양자 내성 키 교환이 없습니다. Traefik {version}은(는) 이에 대한 주의 메시지를 로그에 기록합니다."
 
 msgid "No provider URL"
 msgstr "프로바이더 URL 없음"
@@ -8059,6 +8069,10 @@ msgstr "구현되지 않음"
 #. Used in the browser
 msgid "Not Modified"
 msgstr "수정되지 않음"
+
+#. Used in the browser
+msgid "Not accepted"
+msgstr "허용되지 않음"
 
 #. Used in the browser
 msgid "Not allowed. Your session may have expired."
@@ -9144,6 +9158,11 @@ msgstr "양자 내성(호환)"
 #. Used in the browser
 msgid "Post-quantum key exchange first, classic curves still accepted."
 msgstr "양자 내성 키 교환을 우선하며 클래식 곡선도 계속 허용합니다."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Post-quantum names Traefik {version} accepts: {names}"
+msgstr "Traefik {version}에서 허용하는 양자 내성 이름: {names}"
 
 #. Used in the browser
 msgid "Post-quantum only"
@@ -12141,11 +12160,8 @@ msgstr "TLS"
 
 #. Used in the browser
 msgid ""
-"TLS 1.3 and post-quantum key exchanges only. Clears the Traefik warning but "
-"refuses anything without them."
-msgstr ""
-"TLS 1.3 및 양자 내성 키 교환만 허용합니다. Traefik 주의 메시지는 사라지지만 "
-"이를 지원하지 않는 모든 연결을 거부합니다."
+"TLS 1.3 and post-quantum key exchanges only. Refuses anything without them."
+msgstr "TLS 1.3 및 양자 내성 키 교환만 허용합니다. 이를 지원하지 않는 모든 연결을 거부합니다."
 
 #. Used in the browser
 msgid "TLS Challenge"
@@ -12524,6 +12540,19 @@ msgid ""
 msgstr ""
 "라우터를 연결할 Traefik 엔트리포인트로, 정적 구성에 정의된 이름입니다. 일반적"
 "으로 %(websecure)s 또는 %(https)s입니다."
+
+#. Used in the browser
+msgid ""
+"The Traefik version of this server is not known, so \"Post-quantum only\" is "
+"not offered. A name Traefik does not accept stops everything that uses it."
+msgstr "이 서버의 Traefik 버전을 알 수 없어 \"양자 내성만\"을(를) 제공하지 않습니다. Traefik이 허용하지 않는 이름은 이를 사용하는 모든 항목을 중단시킵니다."
+
+#, python-format
+msgid ""
+"The Traefik version of this server is not known, so it was not checked "
+"whether it accepts %(names)s as a curve preference. If it does not, "
+"everything that uses it stops answering"
+msgstr "이 서버의 Traefik 버전을 알 수 없어 %(names)s을(를) 곡선 우선순위로 허용하는지 확인하지 못했습니다. 허용하지 않으면 이를 사용하는 모든 항목이 응답하지 않습니다"
 
 msgid "The agent API key is incorrect."
 msgstr "에이전트 API 키가 올바르지 않습니다."
@@ -13360,9 +13389,10 @@ msgstr ""
 
 #. Used in the browser
 #, python-brace-format
-msgid "These lines carry no {tlscurve}. Traefik writes it from 3.8.3 on."
-msgstr ""
-"이 줄에는 {tlscurve} 값이 없습니다. Traefik은 3.8.3부터 이 값을 기록합니다."
+msgid ""
+"These lines carry no {tlscurve}. Traefik writes it from 3.7.23 and from "
+"3.8.3 on."
+msgstr "이 줄에는 {tlscurve} 값이 없습니다. Traefik은 3.7.23부터, 그리고 3.8.3부터 이 값을 기록합니다."
 
 #. Used in the browser
 #, python-brace-format
@@ -13603,6 +13633,12 @@ msgid ""
 "This card reports the read failure instead of the zero it would otherwise "
 "invent. {decErr}"
 msgstr "이 카드는 0을 임의로 표시하는 대신 읽기 실패를 보고합니다. {decErr}"
+
+#, python-format
+msgid ""
+"This chain uses a middleware that is not in the config files. If that one "
+"does the sign-in, these routes lose it: %(routes)s"
+msgstr "이 체인은 구성 파일에 없는 미들웨어를 사용합니다. 해당 미들웨어가 로그인을 처리한다면 다음 라우트에서 로그인이 사라집니다: %(routes)s"
 
 #. Used in the browser
 msgid "This config"
@@ -13859,6 +13895,20 @@ msgstr "트레이싱 {otlp}"
 msgctxt "notification category"
 msgid "Traefik"
 msgstr "Traefik"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not accept %(names)s as a curve preference, so "
+"nothing was saved. Everything that uses it would stop answering. Of the post-"
+"quantum names it accepts: %(accepted)s"
+msgstr "Traefik %(version)s은(는) %(names)s을(를) 곡선 우선순위로 허용하지 않아 아무것도 저장하지 않았습니다. 이를 사용하는 모든 항목이 응답하지 않게 됩니다. 허용하는 양자 내성 이름: %(accepted)s"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not accept %(names)s as a curve preference, so "
+"nothing was saved. Everything that uses it would stop answering. This "
+"version accepts no post-quantum names"
+msgstr "Traefik %(version)s은(는) %(names)s을(를) 곡선 우선순위로 허용하지 않아 아무것도 저장하지 않았습니다. 이를 사용하는 모든 항목이 응답하지 않게 됩니다. 이 버전은 양자 내성 이름을 허용하지 않습니다"
 
 msgid ""
 "Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
@@ -14238,11 +14288,9 @@ msgstr ""
 
 #. Used in the browser
 msgid ""
-"Traefik picks the key exchanges. Traefik 3.8.1+ offers post-quantum ones by "
-"default."
-msgstr ""
-"Traefik이 키 교환을 선택합니다. Traefik 3.8.1+에서는 기본적으로 양자 내성 키 "
-"교환을 제안합니다."
+"Traefik picks the key exchanges. Its version is not known, so it is not "
+"known whether it offers post-quantum ones."
+msgstr "Traefik이 키 교환을 선택합니다. 버전을 알 수 없어 양자 내성 키 교환을 제안하는지 알 수 없습니다."
 
 msgid "Traefik plugin page"
 msgstr "Traefik 플러그인 페이지"
@@ -14349,6 +14397,42 @@ msgid ""
 msgstr ""
 "Traefik이 연달아 여러 번 다시 시작되었습니다. %(seconds)s s 후에 다시 시도하"
 "세요."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} accepts no post-quantum names here, so \"Post-quantum "
+"only\" is not offered. It already offers post-quantum key exchanges by "
+"default."
+msgstr "Traefik {version}은(는) 여기서 양자 내성 이름을 허용하지 않으므로 \"양자 내성만\"을(를) 제공하지 않습니다. 이미 기본적으로 양자 내성 키 교환을 제안합니다."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} does not accept {names} as a curve preference. Everything "
+"that uses it stops answering."
+msgstr "Traefik {version}은(는) {names}을(를) 곡선 우선순위로 허용하지 않습니다. 이를 사용하는 모든 항목이 응답하지 않습니다."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} has no post-quantum key exchanges, so the presets are not "
+"offered. A newer Traefik has them."
+msgstr "Traefik {version}에는 양자 내성 키 교환이 없어 프리셋을 제공하지 않습니다. 더 새로운 Traefik에는 있습니다."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} picks the key exchanges and offers no post-quantum ones by "
+"default."
+msgstr "Traefik {version}이(가) 키 교환을 선택하며 기본적으로 양자 내성 키 교환을 제안하지 않습니다."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} picks the key exchanges and offers post-quantum ones by "
+"default."
+msgstr "Traefik {version}이(가) 키 교환을 선택하며 기본적으로 양자 내성 키 교환을 제안합니다."
 
 #. Used in the browser
 #, python-brace-format
