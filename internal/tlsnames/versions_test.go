@@ -38,7 +38,7 @@ func TestCurvesPerTraefikVersion(t *testing.T) {
 		if newer := slices.Contains([]string{"2.11.68", "3.4.6", "3.5.7", "3.6.26", "3.7.40", "3.9.0", "4.0.0"}, tc.version); s.Newer != newer || s.Accepts("nonsense") {
 			t.Errorf("%s is newer than the table: %v, accepts a name nobody knows: %v", tc.version, s.Newer, s.Accepts("nonsense"))
 		}
-		if !s.Accepts("X25519") || !s.Accepts("secp256r1") || slices.Contains(s.Strict(), pure) {
+		if !s.Accepts("X25519") || !s.Accepts("secp256r1") || !slices.Equal(s.Strict(), tc.curves) || s.StrictTakes(pure) != slices.Contains(tc.curves, pure) || s.StrictTakes("CurveID(514)") != s.StrictTakes(pure) || s.StrictTakes("X25519") || s.StrictTakes("X25519Kyber768Draft00") {
 			t.Errorf("%s: %+v", tc.version, s)
 		}
 	}

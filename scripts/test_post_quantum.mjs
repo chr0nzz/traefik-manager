@@ -31,7 +31,7 @@ const bar = {
 };
 const HYBRIDS = ['X25519MLKEM768', 'SecP256r1MLKEM768', 'SecP384r1MLKEM1024'];
 const CLASSIC = ['X25519', 'x25519', 'CurveP256', 'secp256r1'];
-const server = (version, accepted, more = {}) => ({ ok: true, version, known: true, accepted, strict: accepted.filter(c => c !== 'MLKEM1024'), classic: CLASSIC,
+const server = (version, accepted, more = {}) => ({ ok: true, version, known: true, accepted, strict: accepted, classic: CLASSIC,
     default: true, warns: false, logsCurve: false, newer: false, ...more });
 let curvesAnswer = null, curvesAsked = '';
 const ctx = {
@@ -118,7 +118,7 @@ const run = async () => {
     await pq.pqPreset(btn, 'strict');
     check(fields.min.value === 'VersionTLS13', 'strict sets TLS 1.3', fields.min.value);
     check(fields.max.value === '', 'strict clears a maximum below TLS 1.3', fields.max.value);
-    check(fields.curves.value === HYBRIDS.join('\n'), 'strict lists the hybrids', fields.curves.value);
+    check(fields.curves.value === [...HYBRIDS, 'MLKEM1024'].join('\n'), 'strict lists every post-quantum name of this Traefik', fields.curves.value);
     check(fields.curves.events.includes('input'), 'strict fires input so warnings update', fields.curves.events);
 
     await pq.pqPreset(btn, 'compatible');

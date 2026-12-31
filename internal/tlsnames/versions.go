@@ -103,8 +103,15 @@ func (s Support) Accepts(name string) bool {
 	return !s.Known || Classic(name) || listed(s.Curves, name)
 }
 
-func (s Support) Strict() []string {
-	return slices.DeleteFunc(slices.Clone(s.Curves), func(c string) bool { return c == pureMLKEM })
+func (s Support) Strict() []string { return slices.Clone(s.Curves) }
+
+var numbered = map[string]string{"curveid(514)": pureMLKEM, "curveid(4587)": p256Hybrid, "curveid(4588)": x25519Hybrid, "curveid(4589)": p384Hybrid}
+
+func (s Support) StrictTakes(logged string) bool {
+	if name, known := numbered[strings.ToLower(logged)]; known {
+		logged = name
+	}
+	return slices.ContainsFunc(s.Curves, func(c string) bool { return strings.EqualFold(c, logged) })
 }
 
 func (s Support) Refused(names []string) []string {
