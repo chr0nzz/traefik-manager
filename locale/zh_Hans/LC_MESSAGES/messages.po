@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-31 06:00-0500\n"
+"POT-Creation-Date: 2026-12-31 11:23-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -128,6 +128,12 @@ msgid ""
 "%(file)s cannot be edited here: the template that starts on line %(line)s "
 "goes over more than one line."
 msgstr "无法在此处编辑 %(file)s：从第 %(line)s 行开始的模板跨越了多行。"
+
+#, python-format
+msgid ""
+"%(file)s cannot be read, so Traefik Manager cannot tell which routes are in "
+"it"
+msgstr "无法读取 %(file)s，因此 Traefik Manager 不知道其中有哪些路由"
 
 #, python-format
 msgid ""
@@ -340,18 +346,6 @@ msgid "%(n8)s Password"
 msgstr "%(n8)s 密码"
 
 #, python-format
-msgid ""
-"%(name)s already uses the profile %(profile)s, which takes only post-quantum "
-"encryption"
-msgstr "%(name)s 已在使用配置文件 %(profile)s，它只接受后量子加密"
-
-#, python-format
-msgid ""
-"%(name)s can also answer for %(host)s, the address of Traefik Manager. That "
-"can close the way to Traefik Manager"
-msgstr "%(name)s 也可能响应 %(host)s，即 Traefik Manager 的地址。这可能会关闭通往 Traefik Manager 的路径"
-
-#, python-format
 msgid "%(name)s cannot use itself as a backend"
 msgstr "%(name)s 不能将自身用作后端"
 
@@ -375,7 +369,9 @@ msgstr ""
 msgid ""
 "%(name)s has no fixed host name and can also answer for %(host)s. With a "
 "profile for only one of them, Traefik would refuse requests"
-msgstr "%(name)s 没有固定的主机名，也可能响应 %(host)s。如果只有其中一个使用配置文件，Traefik 会拒绝请求"
+msgstr ""
+"%(name)s 没有固定的主机名，也可能响应 %(host)s。如果只有其中一个使用配置文"
+"件，Traefik 会拒绝请求"
 
 #, python-format
 msgid ""
@@ -428,25 +424,6 @@ msgid "%(name)s is defined in several files: %(files)s. Pick one of them"
 msgstr "%(name)s 定义在多个文件中：%(files)s。请选择其中一个"
 
 #, python-format
-msgid ""
-"%(name)s is on %(host)s, the address of Traefik Manager, and Traefik Manager "
-"cannot add the profile %(open)s to it. Add it by hand"
-msgstr "%(name)s 位于 %(host)s，即 Traefik Manager 的地址，而 Traefik Manager 无法为其添加配置文件 %(open)s。请手动添加"
-
-#, python-format
-msgid ""
-"%(name)s is on %(host)s, the address of Traefik Manager, and gets its TLS "
-"settings from the entry point. Add tls with the certificate resolver to the "
-"route, so that it can use the profile %(open)s"
-msgstr "%(name)s 位于 %(host)s，即 Traefik Manager 的地址，其 TLS 设置来自入口点。请为该路由添加带证书解析器的 tls，以便它可以使用配置文件 %(open)s"
-
-#, python-format
-msgid ""
-"%(name)s is on %(host)s, the address of Traefik Manager, but does not use "
-"the profile %(open)s. The way to Traefik Manager may be closed"
-msgstr "%(name)s 位于 %(host)s，即 Traefik Manager 的地址，但未使用配置文件 %(open)s。通往 Traefik Manager 的路径可能已关闭"
-
-#, python-format
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr "%(name)s 仍被 %(users)s 使用。先删除这些中间件"
 
@@ -497,11 +474,8 @@ msgstr ""
 "请改写为缩进的条目列表，或直接编辑该文件。"
 
 #, python-format
-msgid ""
-"%(name)s uses the TLS profile %(profile)s on %(host)s, the address of "
-"Traefik Manager. Traefik would then use the profile default for both, and "
-"the way to Traefik Manager would close. Use no profile or %(open)s"
-msgstr "%(name)s 在 %(host)s（Traefik Manager 的地址）上使用 TLS 配置文件 %(profile)s。这样 Traefik 会对两者都使用 default 配置文件，通往 Traefik Manager 的路径将关闭。请不使用配置文件，或使用 %(open)s"
+msgid "%(name)s uses the TLS profile default"
+msgstr "%(name)s 使用 TLS 配置文件 default"
 
 #, python-format
 msgid ""
@@ -534,9 +508,11 @@ msgstr[0] "%(names)s 等另外 %(num)d 个"
 
 #, python-format
 msgid ""
-"%(names)s got the TLS profile %(open)s, because %(host)s is the address of "
-"Traefik Manager. Without it the way to Traefik Manager would close"
-msgstr "%(names)s 已设置 TLS 配置文件 %(open)s，因为 %(host)s 是 Traefik Manager 的地址。没有它，通往 Traefik Manager 的路径会关闭"
+"%(names)s got the TLS profile %(open)s. Without it the way to Traefik "
+"Manager would close"
+msgstr ""
+"已为 %(names)s 添加 TLS 配置文件 %(open)s。没有它，通往 Traefik Manager 的路"
+"径会关闭"
 
 #, python-format
 msgid ""
@@ -4484,10 +4460,21 @@ msgstr "不在任何位置显示"
 
 #. Used in the browser
 msgid ""
+"Do other sites behind this Traefik use the same wildcard certificate? Then "
+"close their tabs first, or the whole browser afterwards. Otherwise they can "
+"keep the old connection busy, and this page stays without contact."
+msgstr ""
+"此 Traefik 后面的其他网站是否使用同一张通配符证书？如果是，请先关闭它们的标签"
+"页，或之后关闭整个浏览器。否则它们可能一直占用旧连接，此页面会保持失联。"
+
+#. Used in the browser
+msgid ""
 "Do you sign in through another app first, for example Authentik or Authelia? "
 "That app is not kept open. Older devices can no longer sign in there if it "
 "is behind this Traefik."
-msgstr "您是否先通过其他应用登录，例如 Authentik 或 Authelia？该应用不会保持开放。如果它在此 Traefik 后面，较旧的设备将无法再在那里登录。"
+msgstr ""
+"您是否先通过其他应用登录，例如 Authentik 或 Authelia？该应用不会保持开放。如"
+"果它在此 Traefik 后面，较旧的设备将无法再在那里登录。"
 
 #. Used in the browser
 msgid "Docker / Podman / Unraid:"
@@ -4524,6 +4511,14 @@ msgstr "文档"
 msgctxt "tooltip"
 msgid "Documentation"
 msgstr "文档"
+
+#. Used in the browser
+msgid ""
+"Does it take longer? Then close the tabs of other sites behind this Traefik "
+"too. With a wildcard certificate they can share the old connection."
+msgstr ""
+"等待时间更长？请同时关闭此 Traefik 后面其他网站的标签页。使用通配符证书时，它"
+"们可能共用旧连接。"
 
 #. Used in the browser
 msgid "Domain"
@@ -8509,7 +8504,12 @@ msgstr "未读取更早的日志行。"
 msgid ""
 "Older phones, TVs and browsers would no longer reach {hosts}. To prevent "
 "that, {routes} gets a TLS profile of its own with the settings of today."
-msgstr "较旧的手机、电视和浏览器将无法再访问 {hosts}。为避免这种情况，{routes} 会获得单独的 TLS 配置文件，设置与当前相同。"
+msgid_plural ""
+"Older phones, TVs and browsers would no longer reach {hosts}. To prevent "
+"that, {routes} get a TLS profile of their own with the settings of today."
+msgstr[0] ""
+"较旧的手机、电视和浏览器将无法再访问 {hosts}。为避免这种情况，{routes} 会获得"
+"单独的 TLS 配置文件，设置与当前相同。"
 
 #. Used in the browser
 msgid ""
@@ -8540,7 +8540,9 @@ msgstr "橄榄绿"
 msgid ""
 "On the server, open {file} {folder}. Remove {one} and {two} from the profile "
 "{name} and save. Traefik takes that without a restart."
-msgstr "在服务器上打开 {file}（{folder}）。从配置文件 {name} 中删除 {one} 和 {two} 并保存。Traefik 无需重启即可生效。"
+msgstr ""
+"在服务器上打开 {file}（{folder}）。从配置文件 {name} 中删除 {one} 和 {two} 并"
+"保存。Traefik 无需重启即可生效。"
 
 msgid ""
 "One command on the remote host. It asks whether you want Docker, Docker with "
@@ -8899,7 +8901,9 @@ msgid ""
 "Pages of Traefik Manager that are open now may lose contact for {time}, also "
 "in other tabs. They come back by themselves. Your other sites are not "
 "affected."
-msgstr "当前打开的 Traefik Manager 页面可能会失去连接 {time}，其他标签页也是如此。它们会自动恢复。您的其他网站不受影响。"
+msgstr ""
+"当前打开的 Traefik Manager 页面可能会失去连接 {time}，其他标签页也是如此。它"
+"们会自动恢复。您的其他网站不受影响。"
 
 #. Used in the browser
 msgid ""
@@ -9869,12 +9873,6 @@ msgstr "从磁盘重新加载"
 
 msgid "Reload now"
 msgstr "立即重新加载"
-
-#. Used in the browser
-msgid ""
-"Reloading or opening other pages of Traefik Manager in the meantime makes it "
-"take longer."
-msgstr "在此期间重新加载或打开 Traefik Manager 的其他页面会延长等待时间。"
 
 msgid "Remember me for 7 days"
 msgstr "7 天内记住我"
@@ -12116,6 +12114,10 @@ msgid ""
 msgstr "第 1 步：粘贴来自 %(traefik_plugin_page)s 的静态配置片段"
 
 #. Used in the browser
+msgid "Step 1 did not work here. Take it back, then everything is as before."
+msgstr "第 1 步在这里没有生效。撤销它，一切就会恢复原状。"
+
+#. Used in the browser
 msgid "Step 1: Keep Traefik Manager reachable"
 msgstr "第 1 步：保持 Traefik Manager 可访问"
 
@@ -12503,6 +12505,10 @@ msgctxt "heading"
 msgid "Tabs"
 msgstr "标签页"
 
+#. Used in the browser
+msgid "Take step 1 back"
+msgstr "撤销第 1 步"
+
 msgid ""
 "Taken automatically before Traefik Manager removes a certificate from "
 "acme.json. Retention is one setting for both kinds of backup, change it "
@@ -12738,9 +12744,14 @@ msgstr "TLS 选项 %(name)s 未在任何位置定义。先创建它，或更正�
 #, python-format
 msgid ""
 "The TLS profile %(name)s keeps the way to Traefik Manager open for every "
-"device. It cannot be renamed, removed or limited to post-quantum encryption "
-"while it does"
-msgstr "TLS 配置文件 %(name)s 为所有设备保持通往 Traefik Manager 的路径开放。在此期间，它不能被重命名、删除或限制为后量子加密"
+"device. It cannot be changed, renamed or removed while it does"
+msgstr ""
+"TLS 配置文件 %(name)s 为所有设备保持通往 Traefik Manager 的路径开放。在此期"
+"间，它不能被更改、重命名或删除"
+
+#, python-format
+msgid "The TLS profile %(profile)s takes only post-quantum encryption"
+msgstr "TLS 配置文件 %(profile)s 只接受后量子加密"
 
 msgid "The TLS profile could not be deleted. See the server log for details."
 msgstr "无法删除 TLS 配置档。详情请查看服务器日志。"
@@ -13264,7 +13275,8 @@ msgstr "default 配置文件已经是仅后量子。它不是由 Traefik Manager
 msgid ""
 "The profile {name} is no longer needed when no server takes only post-"
 "quantum encryption. It does no harm if it stays."
-msgstr "当没有服务器只接受后量子加密时，不再需要配置文件 {name}。保留它也没有影响。"
+msgstr ""
+"当没有服务器只接受后量子加密时，不再需要配置文件 {name}。保留它也没有影响。"
 
 #, python-format
 msgid ""
@@ -13408,7 +13420,9 @@ msgstr "当前选中的请求不含 {requesthost}。清除筛选条件以对整�
 msgid ""
 "The restored files no longer keep the way to Traefik Manager open for every "
 "device. Look at Post-quantum only in TLS Options"
-msgstr "恢复的文件不再为所有设备保持通往 Traefik Manager 的路径开放。请查看 TLS 选项中的仅后量子"
+msgstr ""
+"恢复的文件不再为所有设备保持通往 Traefik Manager 的路径开放。请查看 TLS 选项"
+"中的仅后量子"
 
 msgid ""
 "The restored files switch this server to post-quantum only. Older devices "
@@ -13648,7 +13662,8 @@ msgstr "已存在名为 %(name)s 的 TLS 配置文件。请先重命名或删除
 msgid ""
 "There is a proxy in front of Traefik, for example Cloudflare. Traefik only "
 "sees the proxy, not your browser."
-msgstr "Traefik 前面有代理，例如 Cloudflare。Traefik 只能看到代理，看不到您的浏览器。"
+msgstr ""
+"Traefik 前面有代理，例如 Cloudflare。Traefik 只能看到代理，看不到您的浏览器。"
 
 msgid "There is no config file to write to"
 msgstr "没有可写入的配置文件"
@@ -13661,6 +13676,14 @@ msgstr "访问日志中还没有请求"
 
 msgid "There is no route to give the profile to"
 msgstr "没有可以设置该配置文件的路由"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"These addresses did not answer in time, so Traefik Manager does not know "
+"whether they lead here too: {hosts}"
+msgstr ""
+"这些地址没有及时响应，因此 Traefik Manager 不知道它们是否也通往这里：{hosts}"
 
 #. Used in the browser
 msgid ""
@@ -13910,7 +13933,10 @@ msgid ""
 "This Traefik has no route to {host}, the address you use now, so this way "
 "stays. If you also open Traefik Manager through this Traefik under another "
 "name, that way takes only post-quantum encryption afterwards."
-msgstr "此 Traefik 没有通往 {host}（您当前使用的地址）的路由，因此该路径保持不变。如果您也通过此 Traefik 以其他名称打开 Traefik Manager，那条路径之后将只接受后量子加密。"
+msgstr ""
+"此 Traefik 没有通往 {host}（您当前使用的地址）的路由，因此该路径保持不变。如"
+"果您也通过此 Traefik 以其他名称打开 Traefik Manager，那条路径之后将只接受后量"
+"子加密。"
 
 #. Used in the browser
 msgid "This Traefik version needs a maximum TLS version too"
@@ -13983,16 +14009,20 @@ msgstr "此浏览器不支持后量子加密。切换后它将无法再访问 Tr
 
 #. Used in the browser
 msgid ""
-"This browser cannot do post-quantum encryption. It only still works because "
-"its connection is from before. After a restart of the browser you are locked "
-"out. Go back now, or be sure that another device gets in."
-msgstr "此浏览器不支持后量子加密。它目前仍能工作，只是因为连接是之前建立的。重启浏览器后您将无法访问。请立即恢复，或确保其他设备可以进入。"
+"This browser cannot do post-quantum encryption. It still reaches Traefik "
+"Manager, but not the routes that change."
+msgstr ""
+"此浏览器不支持后量子加密。它仍可访问 Traefik Manager，但无法访问发生更改的路"
+"由。"
 
 #. Used in the browser
 msgid ""
-"This browser cannot do post-quantum encryption. It still reaches Traefik "
-"Manager, but not the routes that change."
-msgstr "此浏览器不支持后量子加密。它仍可访问 Traefik Manager，但无法访问发生更改的路由。"
+"This browser cannot do post-quantum encryption. It works only until you "
+"close it. Then you are locked out. Go back now, or be sure that another "
+"device gets in."
+msgstr ""
+"此浏览器不支持后量子加密。它只能工作到您关闭它为止，之后您将无法访问。请立即"
+"恢复，或确保其他设备可以进入。"
 
 #. Used in the browser
 msgid "This browser does not support desktop notifications."
@@ -14075,14 +14105,12 @@ msgstr ""
 "这会创建名为 %(to)s 的副本，并将 %(from)s 保留在 %(file)s 中。请确认以保存。"
 
 #. Used in the browser
-msgid "This page has lost contact for a moment"
-msgstr "此页面暂时失去连接"
-
-#. Used in the browser
 msgid ""
 "This page no longer reaches Traefik Manager. Your browser may be refused "
 "now. Use a newer browser, or go back on the server:"
-msgstr "此页面无法再连接到 Traefik Manager。您的浏览器现在可能被拒绝。请使用更新的浏览器，或在服务器上恢复："
+msgstr ""
+"此页面无法再连接到 Traefik Manager。您的浏览器现在可能被拒绝。请使用更新的浏"
+"览器，或在服务器上恢复："
 
 msgid "This page will reconnect automatically."
 msgstr "此页面将自动重新连接。"
@@ -14135,7 +14163,9 @@ msgstr ""
 msgid ""
 "This server takes only post-quantum encryption. Without the profile the way "
 "to Traefik Manager does too. Confirm that you know the way back"
-msgstr "此服务器只接受后量子加密。没有该配置文件，通往 Traefik Manager 的路径也是如此。请确认您知道如何恢复"
+msgstr ""
+"此服务器只接受后量子加密。没有该配置文件，通往 Traefik Manager 的路径也是如"
+"此。请确认您知道如何恢复"
 
 #. Used in the browser
 msgid ""
@@ -14170,6 +14200,14 @@ msgstr ""
 "此传输还包含在 Traefik Manager 之外设置的客户端证书、CA 文件或 SPIFFE。它们会"
 "被保留。"
 
+msgid ""
+"This was saved, but it closes the way to Traefik Manager on this server, and "
+"Traefik Manager could not put it right. Look at Post-quantum only in TLS "
+"Options"
+msgstr ""
+"已保存，但这会关闭此服务器上通往 Traefik Manager 的路径，而 Traefik Manager "
+"无法更正。请查看 TLS 选项中的仅后量子"
+
 #. Used in the browser
 msgid ""
 "This will delete the local git repository clone. TM will re-initialize it on "
@@ -14180,6 +14218,16 @@ msgstr ""
 "这将删除本地 git 仓库克隆。TM 会在下次推送时重新初始化它。\n"
 "\n"
 "这不会影响您的远程仓库或任何提交。"
+
+#, python-format
+msgid "This would close the way to Traefik Manager. %(why)s"
+msgstr "这会关闭通往 Traefik Manager 的路径。%(why)s"
+
+#, python-format
+msgid ""
+"This would close the way to Traefik Manager. Choose no profile or %(open)s"
+msgstr ""
+"这会关闭通往 Traefik Manager 的路径。请不要选择配置文件，或选择 %(open)s"
 
 #. Used in the browser
 msgid "Time left"
@@ -14498,10 +14546,8 @@ msgstr ""
 "显示或更改任何内容：%(reason)s"
 
 #, python-format
-msgid ""
-"Traefik Manager cannot see what the TLS profile %(profile)s of %(name)s "
-"allows"
-msgstr "Traefik Manager 无法查看 %(name)s 的 TLS 配置文件 %(profile)s 允许什么"
+msgid "Traefik Manager cannot see what the TLS profile %(profile)s allows"
+msgstr "Traefik Manager 无法看到 TLS 配置文件 %(profile)s 允许什么"
 
 msgid ""
 "Traefik Manager cannot write to its own config folder, so nothing was saved. "
@@ -14535,7 +14581,9 @@ msgid ""
 "Traefik Manager has a note that this server takes only post-quantum "
 "encryption, but the file says otherwise. You took the change back by hand, "
 "or it never arrived."
-msgstr "Traefik Manager 有记录表明此服务器只接受后量子加密，但文件内容不同。您已手动撤销更改，或更改从未送达。"
+msgstr ""
+"Traefik Manager 有记录表明此服务器只接受后量子加密，但文件内容不同。您已手动"
+"撤销更改，或更改从未送达。"
 
 #. Used in the browser
 msgid ""
@@ -14795,6 +14843,10 @@ msgstr "Traefik 拒绝了此路由器"
 #, python-brace-format
 msgid "Traefik rejected this router - {message}"
 msgstr "Traefik 拒绝了此路由器：{message}"
+
+#, python-format
+msgid "Traefik reports an error on %(name)s"
+msgstr "Traefik 报告 %(name)s 出错"
 
 #. Used in the browser
 msgid "Traefik reports no file provider routes"
@@ -15227,6 +15279,11 @@ msgid ""
 "streams"
 msgstr "对并发 HTTP/2 流共享的粘性 round tripper 的写入未同步"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Until then a reload or a new tab shows only a white page with {text}."
+msgstr "在此之前，刷新或打开新标签页只会显示带有 {text} 的白色页面。"
+
 msgctxt "button"
 msgid "Unused"
 msgstr "未使用"
@@ -15453,6 +15510,10 @@ msgid ""
 "WASM plugin mounts follow symbolic links and give the plugin access to the "
 "host filesystem"
 msgstr "WASM 插件挂载会跟随符号链接，使插件可以访问主机文件系统"
+
+#. Used in the browser
+msgid "Waiting for a new connection"
+msgstr "正在等待新连接"
 
 #. Used in the browser
 msgid "Warning"
@@ -15740,10 +15801,11 @@ msgstr "您的账户无权访问此应用。"
 #. Used in the browser
 #, python-brace-format
 msgid ""
-"Your browser still holds a connection from before the change, and Traefik "
-"refuses it. Close this browser completely and open it again, or leave this "
-"page alone for {time}. It comes back by itself."
-msgstr "您的浏览器仍保持着更改之前的连接，而 Traefik 拒绝该连接。请完全关闭此浏览器后重新打开，或让此页面静置 {time}。它会自动恢复。"
+"Your browser still uses an old connection. Close this browser completely and "
+"open it again, or leave this page alone for {time}. It comes back by itself."
+msgstr ""
+"您的浏览器仍在使用旧连接。请完全关闭此浏览器后重新打开，或让此页面静置 "
+"{time}。它会自动恢复。"
 
 #, python-format
 msgid "Your own proxies / LAN %(one_cidr_or)s"
@@ -19339,7 +19401,9 @@ msgstr "{host}：Traefik 拒绝请求 (421)。路径已关闭。"
 msgid ""
 "{host}: an older device gets through. Something in front of Traefik Manager "
 "answered, for example a sign-in page."
-msgstr "{host}：较旧的设备可以通过。Traefik Manager 前面的某个服务作出了响应，例如登录页面。"
+msgstr ""
+"{host}：较旧的设备可以通过。Traefik Manager 前面的某个服务作出了响应，例如登"
+"录页面。"
 
 #. Used in the browser
 #, python-brace-format
@@ -20461,17 +20525,23 @@ msgstr[0] "{retries} 次上游重试。客户端没有看到这些，但有后�
 #, python-brace-format
 msgid ""
 "{routes} has a TLS profile of its own. {hosts} stays open for every device."
-msgstr "{routes} 有单独的 TLS 配置文件。{hosts} 对所有设备保持开放。"
+msgid_plural ""
+"{routes} have a TLS profile of their own. {hosts} stays open for every "
+"device."
+msgstr[0] "{routes} 有单独的 TLS 配置文件。{hosts} 对所有设备保持开放。"
 
 #. Used in the browser
 #, python-brace-format
 msgid "{routes} leads to Traefik Manager too and cannot be kept open:"
-msgstr "{routes} 也通往 Traefik Manager，且无法保持开放："
+msgid_plural "{routes} lead to Traefik Manager too and cannot be kept open:"
+msgstr[0] "{routes} 也通往 Traefik Manager，且无法保持开放："
 
 #. Used in the browser
 #, python-brace-format
 msgid "{routes} leads to Traefik Manager too and has no such profile yet."
-msgstr "{routes} 也通往 Traefik Manager，但还没有这样的配置文件。"
+msgid_plural ""
+"{routes} lead to Traefik Manager too and have no such profile yet."
+msgstr[0] "{routes} 也通往 Traefik Manager，但还没有这样的配置文件。"
 
 #. Used in the browser
 #, python-brace-format
