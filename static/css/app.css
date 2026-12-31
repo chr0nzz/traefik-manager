@@ -1621,7 +1621,7 @@ html.tm-nav-collapsed .drawer-srv-head:hover .drawer-srv-mark { color: var(--tex
 .pqs-title { margin: 12px 0 4px; font-size: 13px; font-weight: 600; color: var(--text); }
 .pqs-title:focus, .pqs-after:focus, .pqs-error:focus { outline: none; }
 .pqs-file { margin: 8px 0 4px; font: 500 11.5px/1.4 'JetBrains Mono', monospace; color: var(--muted); overflow-wrap: anywhere; }
-.pqs-diff { margin: 0 0 8px; padding: 8px 10px; max-height: 320px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--input-bg); font: 400 11.5px/1.55 'JetBrains Mono', monospace; color: var(--text); text-align: left; }
+.pqs-diff { margin: 0 0 8px; padding: 8px 10px; max-height: 320px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--input-bg); font: 400 11.5px/1.55 'JetBrains Mono', monospace; color: var(--text); text-align: start; }
 .pqs-diff:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .pqs-add { color: var(--green); }
 .pqs-del { color: var(--red); }
