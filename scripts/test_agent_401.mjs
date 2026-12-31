@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import vm from 'node:vm';
+import { serverPrelude } from './i18n_test_prelude.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const core = readFileSync(join(root, 'static', 'js', 'core.js'), 'utf8');
@@ -33,6 +34,7 @@ async function run(url, status, body, call) {
     ctx.window = ctx;
     ctx.fetch = async () => response(status, body);
     vm.createContext(ctx);
+    vm.runInContext(serverPrelude() + `let _csPaintedKey = 'here'; const _tabCacheKey = () => 'here';`, ctx);
     vm.runInContext(between(core, 'let _tmAuthLost = false;', '\n})();\n'), ctx);
     vm.runInContext(between(core, 'async function _errText(', '\n}\n'), ctx);
     vm.runInContext(between(crowdsec, 'async function submitCsBan(', '\n}\n') + between(crowdsec, 'async function csUnban(', '\n}\n'), ctx);

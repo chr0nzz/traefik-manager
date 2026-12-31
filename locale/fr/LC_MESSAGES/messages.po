@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 12:49-0500\n"
+"POT-Creation-Date: 2026-12-30 17:12-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/traefik-manager/"
@@ -87,6 +87,12 @@ msgid "%(field)s must be a list of names"
 msgstr ""
 
 #, python-format
+msgid "%(file)s cannot be written here: the file or its folder is read-only."
+msgstr ""
+"Impossible d’écrire %(file)s ici : le fichier ou son dossier est en lecture "
+"seule."
+
+#, python-format
 msgid ""
 "%(file)s changed on disk since this editor opened. Reopen it and make the "
 "change again."
@@ -107,6 +113,23 @@ msgid ""
 "%(file)s could not be parsed, so nothing was saved. Fix the file first: "
 "%(error)s"
 msgstr ""
+
+#, python-format
+msgid ""
+"%(file)s could not be written, and these could not be put back: %(files)s"
+msgstr ""
+"%(file)s n’a pas pu être écrit, et ceux-ci n’ont pas pu être restaurés : "
+"%(files)s"
+
+#, python-format
+msgid "%(file)s could not be written, so nothing was saved: %(detail)s"
+msgstr ""
+"%(file)s n’a pas pu être écrit, donc rien n’a été enregistré : %(detail)s"
+
+#, python-format
+msgid "%(file)s could not be written, so the other files were put back"
+msgstr ""
+"%(file)s n’a pas pu être écrit, donc les autres fichiers ont été restaurés"
 
 #, python-format
 msgid ""
@@ -233,6 +256,16 @@ msgstr ""
 "Envoyez mwProtocol pour en choisir un"
 
 #, python-format
+msgid ""
+"%(name)s is also defined in %(files)s. These keep the name and then use the "
+"settings from there: %(users)s. If this one is a sign-in and the other is "
+"not, their routes are open to everyone"
+msgstr ""
+"%(name)s est aussi défini dans %(files)s. Ces éléments gardent le nom et "
+"utilisent alors les réglages de ce fichier : %(users)s. Si celui-ci sert à "
+"la connexion et pas l’autre, leurs routes sont ouvertes à tous"
+
+#, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
 msgstr "%(name)s est défini dans %(file)s, qui est en lecture seule."
 
@@ -241,6 +274,15 @@ msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr ""
 "%(name)s est toujours utilisé par %(users)s. Supprimez ces middlewares "
 "d’abord"
+
+#, python-format
+msgid ""
+"%(name)s is the name of more than one route here (%(types)s), so nothing was "
+"changed. Update the app you are using, or send %(field)s to choose one."
+msgstr ""
+"%(name)s est ici le nom de plusieurs routes (%(types)s), donc rien n’a été "
+"modifié. Mettez à jour l’application que vous utilisez, ou envoyez %(field)s "
+"pour en choisir une."
 
 #, python-format
 msgid ""
@@ -1540,6 +1582,7 @@ msgctxt "filter"
 msgid "All"
 msgstr "Tous"
 
+#. Used in the browser
 msgid "All Domains"
 msgstr "Tous les domaines"
 
@@ -6988,6 +7031,11 @@ msgstr ""
 "middleware"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Middleware {name} is not in this list"
+msgstr "Le middleware {name} ne figure pas dans cette liste"
+
+#. Used in the browser
 msgid "Middlewares"
 msgstr "Middlewares"
 
@@ -10293,6 +10341,11 @@ msgid "Route to Traefik Manager itself"
 msgstr "Route vers Traefik Manager lui-même"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Route {name} is not in this list"
+msgstr "La route {name} ne figure pas dans cette liste"
+
+#. Used in the browser
 msgid "Router"
 msgstr ""
 
@@ -11286,6 +11339,17 @@ msgstr "Configuration déjà terminée"
 #. Used in the browser
 msgid "Setup docs"
 msgstr "Documentation de configuration"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several middlewares are called {name}. Pick one from the list."
+msgstr ""
+"Plusieurs middlewares s’appellent {name}. Choisissez-en un dans la liste."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several routes are called {name}. Pick one from the list."
+msgstr "Plusieurs routes s’appellent {name}. Choisissez-en une dans la liste."
 
 #. Used in the browser
 msgctxt "column"
@@ -12461,7 +12525,9 @@ msgstr ""
 msgid ""
 "The clocks of this server and your device differ. Correct the time and enter "
 "a new code."
-msgstr "Les horloges de ce serveur et de votre appareil diffèrent. Corrigez l’heure et saisissez un nouveau code."
+msgstr ""
+"Les horloges de ce serveur et de votre appareil diffèrent. Corrigez l’heure "
+"et saisissez un nouveau code."
 
 msgid "The commit holds no config files for this agent"
 msgstr "Le commit ne contient aucun fichier de configuration pour cet agent"
@@ -12548,7 +12614,8 @@ msgstr ""
 
 #, python-format
 msgid "The file %(file)s cannot be used, so nothing was saved"
-msgstr "Le fichier %(file)s ne peut pas être utilisé, donc rien n’a été enregistré"
+msgstr ""
+"Le fichier %(file)s ne peut pas être utilisé, donc rien n’a été enregistré"
 
 msgid "The file is not a map of sections, so nothing in it is shown"
 msgstr ""
@@ -13173,6 +13240,17 @@ msgstr ""
 "et sont ici en lecture seule. Les routes gérées par traefik-manager sont "
 "affichées dans l’onglet Routes."
 
+#, python-format
+msgid "These routes use it through a chain: %(routes)s"
+msgstr "Ces routes l’utilisent à travers une chaîne : %(routes)s"
+
+msgid ""
+"These routes, and routes that use it through a chain, then work without it. "
+"If it is a sign-in, they are open to everyone"
+msgstr ""
+"Ces routes, et les routes qui l’utilisent à travers une chaîne, fonctionnent "
+"alors sans lui. S’il sert à la connexion, elles sont ouvertes à tous"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -13233,6 +13311,14 @@ msgid ""
 msgstr ""
 "Cet agent peut également effectuer des envois de manière autonome à l’aide "
 "de ses propres variables d’environnement %(git_backup)s."
+
+#, python-format
+msgid ""
+"This agent cannot tell apart routes that share the name %(name)s, so nothing "
+"was changed. Update the agent first."
+msgstr ""
+"Cet agent ne peut pas distinguer les routes qui partagent le nom %(name)s, "
+"donc rien n’a été modifié. Mettez d’abord l’agent à jour."
 
 #. Used in the browser
 msgid ""
@@ -13303,6 +13389,14 @@ msgstr ""
 "Cette interface est accessible publiquement. Activez l’authentification "
 "intégrée ou configurez OIDC/SSO. Les clés API continuent de fonctionner, "
 "mais ne protègent pas l’interface web."
+
+#, python-format
+msgid ""
+"This is a plugin, or a chain that uses one. If that plugin does the sign-in, "
+"these routes lose it: %(routes)s"
+msgstr ""
+"Il s’agit d’un plugin, ou d’une chaîne qui en utilise un. Si ce plugin gère "
+"l’authentification, ces routes la perdent : %(routes)s"
 
 msgid ""
 "This is the last step. The password protects the whole interface and is "
@@ -13402,7 +13496,9 @@ msgstr ""
 "sont donc en lecture seule."
 
 msgid "This setup is no longer valid. Start again to get a new QR code."
-msgstr "Cette configuration n’est plus valide. Recommencez pour obtenir un nouveau code QR."
+msgstr ""
+"Cette configuration n’est plus valide. Recommencez pour obtenir un nouveau "
+"code QR."
 
 #. Used in the browser
 msgid ""
@@ -14658,6 +14754,12 @@ msgstr ""
 "Avec le mTLS, les chemins des certificats sont résolus "
 "%(inside_the_agent)s ; montez-les donc également à cet emplacement. Un "
 "certificat client remplace la clé API et la connexion de la machine."
+
+#, python-format
+msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
+msgstr ""
+"Sans ce middleware, ces routes perdent leur authentification ou leur liste "
+"d’autorisation : %(routes)s"
 
 msgctxt "button"
 msgid "Wizard"

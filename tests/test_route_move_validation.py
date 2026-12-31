@@ -88,7 +88,7 @@ def box(request, client, monkeypatch, tmp_path):
         monkeypatch.setattr(env, 'CONFIG_PATHS', paths)
         monkeypatch.setattr(env, 'CONFIG_PATH', paths[0])
         monkeypatch.setattr(env, 'MULTI_CONFIG', True)
-        monkeypatch.setattr(env, 'refresh_config_paths', lambda: None)
+        monkeypatch.setattr(env, 'refresh_config_paths', lambda force=False: None)
         if mode == 'dir':
             monkeypatch.setattr(env, 'ACTIVE_CONFIG_DIR', str(tmp_path))
             monkeypatch.setattr(A, 'ACTIVE_CONFIG_DIR', str(tmp_path))
@@ -181,18 +181,16 @@ SAME_NAME = '''http:
 '''
 
 
-def test_a_move_onto_a_same_named_route_frees_the_service_only_it_used(box):
+def test_a_move_onto_a_same_named_route_is_refused(box):
     put, get = box[5], box[6]
     put('a.yml', 'http:\n  routers:\n    web:\n      rule: Host(`web.example.com`)\n      service: common\n')
     put('b.yml', SAME_NAME)
     settings_mod.update_settings(managed_middlewares={})
+    before = get('a.yml'), get('b.yml')
     r = _move(box, serviceRef='keep-service', headersPresetPresent='', headersPresetEnabled='',
               insecureSkipVerify='', scheme='http', targetPort=['80', '', ''])
-    assert r.status_code < 400, r.get_data(as_text=True)[:300]
-    services = get('b.yml')['http']['services']
-    assert 'common' not in services and 'keep-service' in services, services
-    assert get('b.yml')['http']['routers']['web']['service'] == 'keep-service'
-    assert not (get('a.yml').get('http') or {}).get('routers')
+    assert r.status_code == 409 and 'web' in r.get_json()['message'], r.get_data(as_text=True)[:300]
+    assert (get('a.yml'), get('b.yml')) == before and box[3] == []
 
 
 def test_a_failed_target_write_keeps_the_source_file(box, monkeypatch):

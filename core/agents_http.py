@@ -51,6 +51,10 @@ def _names_restart(path: str) -> bool:
                for segments in _path_readings(path))
 
 
+def _names_config_files(path: str) -> bool:
+    return any(('api', 'configs') in zip(segments, segments[1:]) for segments in _path_readings(path))
+
+
 _CONFIG_SUFFIXES = ('.yml', '.yaml', '.toml')
 
 
@@ -74,6 +78,10 @@ def _names_cert_change(path: str) -> bool:
 
 def targets_cert_change(agent: dict, path: str) -> bool:
     return _sent_path_matches(agent, path, _names_cert_change)
+
+
+def targets_config_files(agent: dict, path: str) -> bool:
+    return _sent_path_matches(agent, path, _names_config_files)
 
 
 def _has_dot_segment(path: str) -> bool:
@@ -112,6 +120,24 @@ def targets_agent_keys(agent: dict, path: str) -> bool:
 
 def targets_restart(agent: dict, path: str) -> bool:
     return _sent_path_matches(agent, path, _names_restart)
+
+
+def raw_route_id(agent: dict, path: str) -> str:
+    base = str(agent.get('url', '')).rstrip('/')
+    try:
+        sent = urlsplit(requests.Request('GET', base + '/' + path.lstrip('/')).prepare().url).path
+        prefix = urlsplit(base).path.rstrip('/')
+    except (ValueError, requests.exceptions.RequestException):
+        return ''
+    for _ in range(_DECODE_ROUNDS):
+        decoded = unquote(sent)
+        found = re.fullmatch(r'/+api/routes/(.*)/raw', decoded.removeprefix(prefix), re.S)
+        if found:
+            return found.group(1)
+        if decoded == sent:
+            break
+        sent = decoded
+    return ''
 
 
 def _sent_path_matches(agent: dict, path: str, names) -> bool:
@@ -180,10 +206,14 @@ def _agent_listing(agent: dict) -> dict:
     return body if isinstance(body, dict) else {}
 
 
+def _only_listed(names, single) -> str:
+    names = list(names)
+    return str(names[0] or '') if names and (single is True or single is not False and len(names) == 1) else ''
+
+
 def _agent_only_file(agent: dict) -> str:
     listing = _agent_listing(agent)
-    files = [f for f in listing.get('files') or [] if isinstance(f, dict)]
-    return str(files[0].get('name') or '') if listing.get('single') is True and files else ''
+    return _only_listed([f.get('name') for f in listing.get('files') or [] if isinstance(f, dict)], listing.get('single'))
 
 
 def _agent_load_configs(agent: dict) -> dict:
@@ -199,6 +229,11 @@ def _agent_load_configs(agent: dict) -> dict:
         except config.ConfigUnreadable as e:
             result[name] = {}
             result.unreadable[name] = e
+    missed = listing.get('unreadable')
+    for f in missed if isinstance(missed, list) else []:
+        name = str(f.get('name') or '') if isinstance(f, dict) else ''
+        if name and name not in result:
+            result.unreadable[name] = config.ConfigUnreadable(name, str(f.get('error') or ''))
     return result
 
 
@@ -207,6 +242,15 @@ def _agent_target_name(configs: dict, name: str, default: str = 'dynamic.yml') -
     if configs and (single is True or (single is None and not name and len(configs) == 1)):
         return next(iter(configs))
     return name or default
+
+
+def _agent_write_target(configs: dict, name: str, default: str = 'dynamic.yml') -> str:
+    only = _only_listed(configs, getattr(configs, 'single', False))
+    if not only or getattr(configs, 'single', False) is True:
+        return _agent_target_name(configs, name, default)
+    if name not in ('', 'dynamic.yml', only):
+        raise AgentSingleFile(only)
+    return only
 
 
 def _agent_config_for_write(configs: dict, name: str) -> dict:
@@ -220,11 +264,10 @@ def _agent_require_writable(agent: dict, filename: str):
     listing = _agent_listing(agent)
     files = [f for f in listing.get('files') or [] if isinstance(f, dict)]
     named = [f for f in files if f.get('name') == filename]
-    if not named and files and listing.get('single') is True:
+    only  = _only_listed([f.get('name') for f in files], listing.get('single'))
+    if not named and only:
         config.load_config_text(files[0].get('content'), filename)
-        raise AgentSingleFile(files[0].get('name'))
-    if not named and len(files) == 1 and listing.get('single') is not False:
-        named = files
+        raise AgentSingleFile(only)
     for f in named:
         config.load_config_text(f.get('content'), filename)
 

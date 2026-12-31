@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 12:49-0500\n"
+"POT-Creation-Date: 2026-12-30 17:12-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -76,6 +76,10 @@ msgid "%(field)s must be a list of names"
 msgstr ""
 
 #, python-format
+msgid "%(file)s cannot be written here: the file or its folder is read-only."
+msgstr "无法在此处写入 %(file)s：该文件或其所在文件夹为只读。"
+
+#, python-format
 msgid ""
 "%(file)s changed on disk since this editor opened. Reopen it and make the "
 "change again."
@@ -94,6 +98,19 @@ msgid ""
 "%(file)s could not be parsed, so nothing was saved. Fix the file first: "
 "%(error)s"
 msgstr ""
+
+#, python-format
+msgid ""
+"%(file)s could not be written, and these could not be put back: %(files)s"
+msgstr "无法写入 %(file)s，且以下文件无法还原：%(files)s"
+
+#, python-format
+msgid "%(file)s could not be written, so nothing was saved: %(detail)s"
+msgstr "无法写入 %(file)s，因此未保存任何内容：%(detail)s"
+
+#, python-format
+msgid "%(file)s could not be written, so the other files were put back"
+msgstr "无法写入 %(file)s，因此已还原其他文件"
 
 #, python-format
 msgid ""
@@ -207,12 +224,29 @@ msgstr ""
 "一个"
 
 #, python-format
+msgid ""
+"%(name)s is also defined in %(files)s. These keep the name and then use the "
+"settings from there: %(users)s. If this one is a sign-in and the other is "
+"not, their routes are open to everyone"
+msgstr ""
+"%(name)s 也在 %(files)s 中定义。以下各项会保留该名称，之后使用那里的设置："
+"%(users)s。如果这一个用于登录而另一个不是，它们的路由将对所有人开放"
+
+#, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
 msgstr "%(name)s 定义在 %(file)s 中，该文件在此处为只读。"
 
 #, python-format
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr "%(name)s 仍被 %(users)s 使用。先删除这些中间件"
+
+#, python-format
+msgid ""
+"%(name)s is the name of more than one route here (%(types)s), so nothing was "
+"changed. Update the app you are using, or send %(field)s to choose one."
+msgstr ""
+"此处有多个路由名为 %(name)s（%(types)s），因此未做任何更改。请更新您使用的应"
+"用，或发送 %(field)s 以选择其中一个。"
 
 #, python-format
 msgid ""
@@ -1418,6 +1452,7 @@ msgctxt "filter"
 msgid "All"
 msgstr "全部"
 
+#. Used in the browser
 msgid "All Domains"
 msgstr "所有域名"
 
@@ -6534,6 +6569,11 @@ msgid "Middleware templates - reusable YAML you can start a middleware from"
 msgstr "中间件模板：可作为中间件起点的可复用 YAML"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Middleware {name} is not in this list"
+msgstr "中间件 {name} 不在此列表中"
+
+#. Used in the browser
 msgid "Middlewares"
 msgstr "中间件"
 
@@ -9582,6 +9622,11 @@ msgid "Route to Traefik Manager itself"
 msgstr "指向 Traefik Manager 自身的路由"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Route {name} is not in this list"
+msgstr "路由 {name} 不在此列表中"
+
+#. Used in the browser
 msgid "Router"
 msgstr ""
 
@@ -10513,6 +10558,16 @@ msgstr "设置已完成"
 #. Used in the browser
 msgid "Setup docs"
 msgstr "设置文档"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several middlewares are called {name}. Pick one from the list."
+msgstr "有多个中间件名为 {name}。请从列表中选择一个。"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several routes are called {name}. Pick one from the list."
+msgstr "有多个路由名为 {name}。请从列表中选择一个。"
 
 #. Used in the browser
 msgctxt "column"
@@ -12166,6 +12221,17 @@ msgstr ""
 "这些路由来自外部文件提供者配置，在此处为只读。由 traefik-manager 管理的路由显"
 "示在路由标签页中。"
 
+#, python-format
+msgid "These routes use it through a chain: %(routes)s"
+msgstr "以下路由通过链使用它：%(routes)s"
+
+msgid ""
+"These routes, and routes that use it through a chain, then work without it. "
+"If it is a sign-in, they are open to everyone"
+msgstr ""
+"这些路由以及通过链使用它的路由之后将在没有它的情况下工作。如果它用于登录，它"
+"们将对所有人开放"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -12217,6 +12283,13 @@ msgid ""
 "This agent can also push independently using its own %(git_backup)s "
 "environment variables."
 msgstr "此 Agent 也可以使用自己的 %(git_backup)s 环境变量独立推送。"
+
+#, python-format
+msgid ""
+"This agent cannot tell apart routes that share the name %(name)s, so nothing "
+"was changed. Update the agent first."
+msgstr ""
+"此 Agent 无法区分同名为 %(name)s 的路由，因此未做任何更改。请先更新 Agent。"
 
 #. Used in the browser
 msgid ""
@@ -12276,6 +12349,14 @@ msgid ""
 msgstr ""
 "此界面可公开访问。启用内置身份验证或配置 OIDC / SSO。API 密钥仍然可用，但无法"
 "保护 Web 界面。"
+
+#, python-format
+msgid ""
+"This is a plugin, or a chain that uses one. If that plugin does the sign-in, "
+"these routes lose it: %(routes)s"
+msgstr ""
+"这是一个插件，或使用了插件的链。如果由该插件负责登录，以下路由将失去登录保"
+"护：%(routes)s"
 
 msgid ""
 "This is the last step. The password protects the whole interface and is "
@@ -13512,6 +13593,10 @@ msgid ""
 msgstr ""
 "使用 mTLS 时，证书路径在 %(inside_the_agent)s解析，因此也需要将证书挂载到那"
 "里。客户端证书将取代 API 密钥和机器登录。"
+
+#, python-format
+msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
+msgstr "没有它，以下路由将失去登录或允许列表保护：%(routes)s"
 
 msgctxt "button"
 msgid "Wizard"

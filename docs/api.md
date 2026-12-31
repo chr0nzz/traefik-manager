@@ -252,6 +252,8 @@ shape. The key only takes effect when present, so older clients cannot flatten a
 | `agent_id` | string | Write to this agent instead of the Host |
 | `isEdit` | boolean | `true` when updating an existing route |
 | `originalId` | string | Original route ID when renaming. A new or renamed route whose name another route of the same protocol already uses on that server gets `409` |
+| `originalProtocol` | string | `http`, `tcp` or `udp`: the type the edited route has now. Send it on every edit, see [Routes that share a name](#routes-that-share-a-name) |
+| `originalConfigFile` | string | The file the edited route is in now, as `configFile` in the route list. `configFile` is the file to save it in. Send both on every edit |
 | `cloneOf` | string | ID of the route a new one is cloned from, on the same server. Copies the TLS settings the form does not show: the other `tls.domains` entries on HTTP, `tls.domains` and `tls.options` on TCP. Ignored on an edit |
 | `cloneOfFile` | string | Config file of the `cloneOf` route, used when its ID has no `file::` prefix. Without either, the target file is searched first, then the others |
 
@@ -291,15 +293,58 @@ The same protection covers shared services: an edit that omits `serviceRef` on a
 
 ---
 
+### Routes that share a name
+
+Routes of different types, and routes in different files, can have the same ID. These fields name the one that is meant. Take both values from the route list: `protocol` and `configFile`. Leave `configFile` out when the list has none.
+
+| Call | Type | File |
+|---|---|---|
+| `POST /save` with `isEdit` | `originalProtocol` (form) | `originalConfigFile` (form) |
+| `POST /delete/{route_id}` | `protocol` (form) | `configFile` (form) |
+| `POST /api/routes/{route_id}/toggle` | `protocol` (JSON) | `configFile` (JSON) |
+| `GET /api/routes/{route_id}/raw` | `protocol` (query) | `configFile` (query) |
+| `POST /api/routes/{route_id}/raw` | `protocol` (JSON) | `configFile` (JSON) |
+
+The raw calls take the same fields through `/api/agents/proxy/{agent_id}/routes/{route_id}/raw`. A type that is not `http`, `tcp` or `udp` counts as not sent. A server that knows the file fields names `originalConfigFile` in `/openapi.yaml`.
+
+| Answer | When |
+|---|---|
+| `404` | The type is sent and no route with this ID has it |
+| `409`, `code` `route_type_needed` | The type is not sent and several routes have this ID, live or disabled. A delete and switching off always need it then. Three calls still work: an edit whose `protocol` is the type of one of them, a raw read, which shows the first, and a raw save that keeps that first route under its name. The order is `http`, `tcp`, `udp`. A raw save through an agent that does not know the field yet always needs it |
+| `409`, `code` `route_type_unsupported` | The raw YAML of a name with several types on an agent that does not know the type field yet. Update the agent. Every other action works |
+| `409` `A service named 'x' already exists` | `POST /save` moves the route to a file, or an older app changes its type, and another route there already uses a service with that name |
+
+`POST /save` also answers `409` when the route would move into a file that already has another route with that name and type, live or disabled.
+
+| Which file | Rule for every route call, on the Host and on agents |
+|---|---|
+| ID with a file (`other.yml::web`) | Only that file, never another one |
+| File sent | Only that file. `404` when the route is not there, or when the ID names another file |
+| No file sent, ID without a file | The one file that has the route. None has it: `404`. A `configFile` in `POST /save` is only the file to save in |
+| Several files have it | `409`, `code` `route_file_needed`. Send the file field above, or the file in the ID |
+| The file is not there | `404` |
+| A file of `CONFIG_PATHS` that is not on disk yet | The same. A raw save without `protocol` creates it |
+| The file cannot be read | `409` |
+| The Host has one config file, not a folder, and it got a new name | The old name still works. The same for an agent from 1.17.0 on. An older agent does not say that it has only one file: `404` |
+| Two config files with one name in different folders | The one that has the route. Both have it: `409`. A delete and an edit take the full path as `configFile` |
+| `configFile` of an edit that cannot be used | `409` |
+
+Switching a disabled route on when its own file is gone: a folder gets the file back with this route. With `CONFIG_PATHS` the route goes into the first config file. `409` when a live route has its name and type. When only one config file is left, the list shows that file for such a route, and sending it switches the route on in it.
+
+With `originalProtocol`, another `protocol` changes the type: the old route goes and the new one appears. `409` when a route of the new type already has the name.
+
+---
+
 ### `POST /delete/{route_id}`
 
-Delete a route by ID. Accepts `application/x-www-form-urlencoded`. Removes the router and, unless another router still uses it, its service. `404` when no config file and no disabled-route record holds that router.
+Delete a route by ID. Accepts `application/x-www-form-urlencoded`. Removes the router and, unless another router still uses it, its service. `404` when no config file and no disabled-route record holds that router. A disabled route is only deleted on its own server. One with a type that is not `http`, `tcp` or `udp` counts as another type: delete it with `enabled=false`.
 
 | Param | Description |
 |---|---|
 | `route_id` | Route ID (path) |
-| `configFile` | Config file basename (body, multi-config only) |
+| `configFile` | Config file basename (body, multi-config only). Without it the file in `route_id` counts. Only this file and its disabled routes are looked at |
 | `agent_id` | Delete on this agent instead of the Host (body) |
+| `protocol` | `http`, `tcp` or `udp`: deletes only the route of that type (body). `404` when that one does not exist. Needed when several routes have this ID, else the delete answers `409` and nothing is deleted |
 | `enabled` | `true` deletes only the live route, `false` only the saved copy of a disabled route (body). `404` when that one does not exist. Without it, the live route is deleted when there is one, else the disabled one |
 
 ---
@@ -309,7 +354,7 @@ Delete a route by ID. Accepts `application/x-www-form-urlencoded`. Removes the r
 Enable or disable a route without deleting it. Config is preserved in `manager.yml`. Pass `agent_id` to toggle a route on an agent.
 
 ```json
-{ "enable": true, "agent_id": "" }
+{ "enable": true, "agent_id": "", "protocol": "http" }
 ```
 
 `409` when the name is taken: by a live route when switching on, or by another switched-off route when switching off. Nothing is changed then.
@@ -393,9 +438,27 @@ Delete a middleware by name. Accepts `application/x-www-form-urlencoded`.
 Refused with `409` while a router, a chain or a switched-off route still references it. That includes routers from other providers
 (Docker labels, Kubernetes and so on) that Traefik lists in the middleware's `usedBy`. The response
 carries `inUseBy` with the router names (routers from other providers keep their `@provider` suffix)
-and `externalUsers` with only those from other providers. Send `force` to remove it from the routers
-and chains in the config files and delete it; switched-off routes and routers from other providers keep
-the reference and fail until it is removed there. When the Traefik API cannot be reached, only the config files are checked.
+and `externalUsers` with only those from other providers. Two routers with one name are listed with their file, `web (other.yml)`.
+Send `force` to remove it from the routers and chains in all config files of that server and from switched-off routes, and to delete it.
+Routers from other providers keep the reference and fail until it is removed there. When the Traefik API cannot be reached, only the config files are checked.
+
+A `409` that can be confirmed with `force=true` holds `inUseBy`, `externalUsers` and, when they apply:
+
+| Field | Meaning |
+|---|---|
+| `viaChain` | Routes that use it through a chain. They keep the chain and work without this middleware |
+| `opens` | Routes that lose their sign-in or allow list |
+| `mayOpen` | Routes that may lose it: a plugin, or a chain with a middleware from another provider |
+| `warning` | The same as text. It is also part of `message` |
+| `needsConfirm`, `definedIn`, `keptBy` | Another config file also defines the name. `inUseBy` is empty because no route changes: the ones in `keptBy` then use the definition in `definedIn` |
+While another file still defines the name, no route changes and `force` is not needed.
+
+| Answer | When |
+|---|---|
+| `409` | A config file cannot be read, or one that has to change is read-only. The `message` names it, nothing is changed |
+| `500` | A write failed. The files written before are put back; `message` names the file, and any that could not be put back |
+
+Renaming a middleware with `POST /save-middleware` works the same way. Moving a used one between `http` and `tcp` answers `409` with `inUseBy`.
 
 ---
 
@@ -2239,6 +2302,19 @@ Collected from the resolvers already used by that server's routers (via its Trae
 
 ---
 
+### Agents with one config file
+
+An agent from 1.17.0 on says whether it serves one file or a folder. An older one does not, so one listed file counts as its only file, also in a folder. This holds for routes, middlewares, TLS options and plugin middlewares:
+
+| `configFile` | Agent from 1.17.0 on, one file | Older agent, one listed file |
+|---|---|---|
+| The listed file, `dynamic.yml` or none | Saved in the listed file | Saved in the listed file |
+| Another name | Saved in the listed file | `409`, nothing is changed |
+
+A service always goes into the listed file. A git restore writes only the listed file and names the others in `skipped`.
+
+---
+
 ### `/api/agents/proxy/{id}/{path}`
 
 Proxy a request to the agent's API. TM injects the `X-Api-Key` header, so a browser or the mobile app reaches an agent without ever holding its key.
@@ -2248,6 +2324,8 @@ Accepts `GET`, `POST`, `PUT`, `DELETE` and `PATCH`. Method, query string and bod
 The agent's `keys` endpoints need a session: a valid TM API key gets `403`. Creating an agent key needs a [confirmation](#confirmation).
 
 A successful `POST` to `static` can also carry `warnings`, as for [`POST /api/static/config`](#post-api-static-config).
+
+A `POST` to `configs` replaces a whole file. On an agent with one config file `name` must be that file, `dynamic.yml` included. Else `409`, `code` `single_config_file`, and nothing is sent.
 
 Of the agent's response headers only `X-CS-Stale`, `X-CS-Alert-Limit` and `X-CS-Alert-Capped` are passed back.
 

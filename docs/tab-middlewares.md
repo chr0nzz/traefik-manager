@@ -84,7 +84,15 @@ Renaming one moves every route that uses it to the new name, including routes in
 
 ## Deleting a middleware
 
-Deleting one a route still uses is refused, and the message names the routes. Confirm and Traefik Manager removes it from those routes and deletes it.
+Deleting one a route still uses is refused, and the message names the routes. Confirm and Traefik Manager removes it from those routes, in all config files and also from switched-off ones, and deletes it. If a file cannot be written, nothing is changed.
+
+The prompt also warns about:
+
+| Case | What happens |
+|---|---|
+| Routes that use it through a chain | They are listed. They keep the chain and work without this middleware |
+| It is a sign-in or an allow list | The routes that lose it are named. They are then open to everyone |
+| Another config file also defines the name | No route changes. The routes then use the settings from the other file, so check that it is a sign-in too |
 
 Routers from other providers count too. Traefik Manager cannot edit Docker labels or other providers, so when one of them still uses the middleware the prompt says so and offers **Delete anyway**. Those routers keep the reference and stop working until you remove it there.
 

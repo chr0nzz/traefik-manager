@@ -219,10 +219,14 @@ def test_other_files_stay_writable(client, agent, bad):
     r = post_form(client, '/save', **_route(configFile='plain.yml'))
     assert r.status_code in (200, 302), r.get_data(as_text=True)[:400]
     assert 'extra:' in agent.files['plain.yml']
-    r = post_form(client, '/save-middleware', agent_id='a1', middlewareName='renamed', isMwEdit='true',
-                  originalMwId='auth', mwProtocol='http', originalMwProtocol='http', configFile='plain.yml',
-                  middlewareContent="basicAuth:\n  users: ['u:x']\n")
+    was, edit = agent.files['plain.yml'], dict(agent_id='a1', isMwEdit='true', originalMwId='auth', mwProtocol='http', originalMwProtocol='http',
+                                               configFile='plain.yml', middlewareContent="basicAuth:\n  users: ['u:x']\n")
+    r = post_form(client, '/save-middleware', middlewareName='renamed', **edit)
+    assert r.status_code == 409 and 'bad.yml' in r.get_json()['message'], r.get_json()
+    assert agent.files['plain.yml'] == was
+    r = post_form(client, '/save-middleware', middlewareName='auth', **edit)
     assert r.status_code in (200, 302), r.get_data(as_text=True)[:400]
+    assert 'u:x' in agent.files['plain.yml']
     r = post_form(client, '/delete/plain.yml::plain', agent_id='a1', configFile='plain.yml')
     assert r.status_code in (200, 302), r.get_data(as_text=True)[:400]
     assert 'plain:' not in agent.files['plain.yml']

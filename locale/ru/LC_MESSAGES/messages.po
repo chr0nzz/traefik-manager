@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-27 12:49-0500\n"
+"POT-Creation-Date: 2026-12-30 17:12-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -91,6 +91,12 @@ msgid "%(field)s must be a list of names"
 msgstr ""
 
 #, python-format
+msgid "%(file)s cannot be written here: the file or its folder is read-only."
+msgstr ""
+"Файл %(file)s нельзя записать здесь: файл или его папка доступны только для "
+"чтения."
+
+#, python-format
 msgid ""
 "%(file)s changed on disk since this editor opened. Reopen it and make the "
 "change again."
@@ -111,6 +117,24 @@ msgid ""
 "%(file)s could not be parsed, so nothing was saved. Fix the file first: "
 "%(error)s"
 msgstr ""
+
+#, python-format
+msgid ""
+"%(file)s could not be written, and these could not be put back: %(files)s"
+msgstr ""
+"Не удалось записать файл %(file)s, а эти файлы не удалось вернуть в прежнее "
+"состояние: %(files)s"
+
+#, python-format
+msgid "%(file)s could not be written, so nothing was saved: %(detail)s"
+msgstr ""
+"Не удалось записать файл %(file)s, поэтому ничего не сохранено: %(detail)s"
+
+#, python-format
+msgid "%(file)s could not be written, so the other files were put back"
+msgstr ""
+"Не удалось записать файл %(file)s, поэтому остальные файлы возвращены в "
+"прежнее состояние"
 
 #, python-format
 msgid ""
@@ -239,6 +263,16 @@ msgstr ""
 "mwProtocol, чтобы выбрать один из них"
 
 #, python-format
+msgid ""
+"%(name)s is also defined in %(files)s. These keep the name and then use the "
+"settings from there: %(users)s. If this one is a sign-in and the other is "
+"not, their routes are open to everyone"
+msgstr ""
+"%(name)s также определён в %(files)s. Эти элементы сохраняют имя и затем "
+"используют настройки оттуда: %(users)s. Если этот отвечает за вход, а другой "
+"нет, их маршруты открыты для всех"
+
+#, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
 msgstr ""
 "%(name)s: определение находится в файле %(file)s, который здесь доступен "
@@ -248,6 +282,15 @@ msgstr ""
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr ""
 "%(name)s всё ещё используется в %(users)s. Сначала удалите эти middleware"
+
+#, python-format
+msgid ""
+"%(name)s is the name of more than one route here (%(types)s), so nothing was "
+"changed. Update the app you are using, or send %(field)s to choose one."
+msgstr ""
+"Здесь несколько маршрутов с именем %(name)s (%(types)s), поэтому ничего не "
+"изменено. Обновите приложение, которым вы пользуетесь, или отправьте "
+"%(field)s, чтобы выбрать один из них."
 
 #, python-format
 msgid ""
@@ -1554,6 +1597,7 @@ msgctxt "filter"
 msgid "All"
 msgstr "Все"
 
+#. Used in the browser
 msgid "All Domains"
 msgstr "Все домены"
 
@@ -6974,6 +7018,11 @@ msgstr ""
 "middleware"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Middleware {name} is not in this list"
+msgstr "Middleware {name} отсутствует в этом списке"
+
+#. Used in the browser
 msgid "Middlewares"
 msgstr "Middleware"
 
@@ -10230,6 +10279,11 @@ msgid "Route to Traefik Manager itself"
 msgstr "Маршрут к самому Traefik Manager"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Route {name} is not in this list"
+msgstr "Маршрут {name} отсутствует в этом списке"
+
+#. Used in the browser
 msgid "Router"
 msgstr ""
 
@@ -11202,6 +11256,16 @@ msgstr "Настройка уже завершена"
 #. Used in the browser
 msgid "Setup docs"
 msgstr "Документация по настройке"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several middlewares are called {name}. Pick one from the list."
+msgstr "Есть несколько middleware с именем {name}. Выберите один из списка."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several routes are called {name}. Pick one from the list."
+msgstr "Есть несколько маршрутов с именем {name}. Выберите один из списка."
 
 #. Used in the browser
 msgctxt "column"
@@ -12359,7 +12423,9 @@ msgstr ""
 msgid ""
 "The clocks of this server and your device differ. Correct the time and enter "
 "a new code."
-msgstr "Часы этого сервера и вашего устройства расходятся. Исправьте время и введите новый код."
+msgstr ""
+"Часы этого сервера и вашего устройства расходятся. Исправьте время и введите "
+"новый код."
 
 msgid "The commit holds no config files for this agent"
 msgstr "В коммите нет файлов конфигурации для этого агента"
@@ -13071,6 +13137,17 @@ msgstr ""
 "доступны только для чтения. Маршруты, которыми управляет traefik-manager, "
 "показаны на вкладке Маршруты."
 
+#, python-format
+msgid "These routes use it through a chain: %(routes)s"
+msgstr "Эти маршруты используют его через цепочку: %(routes)s"
+
+msgid ""
+"These routes, and routes that use it through a chain, then work without it. "
+"If it is a sign-in, they are open to everyone"
+msgstr ""
+"Эти маршруты и маршруты, которые используют его через цепочку, затем "
+"работают без него. Если он отвечает за вход, они открыты для всех"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -13128,6 +13205,14 @@ msgid ""
 msgstr ""
 "Этот агент также может выполнять push самостоятельно, используя свои "
 "переменные окружения %(git_backup)s."
+
+#, python-format
+msgid ""
+"This agent cannot tell apart routes that share the name %(name)s, so nothing "
+"was changed. Update the agent first."
+msgstr ""
+"Этот агент не различает маршруты с одинаковым именем %(name)s, поэтому "
+"ничего не изменено. Сначала обновите агент."
 
 #. Used in the browser
 msgid ""
@@ -13197,6 +13282,14 @@ msgstr ""
 "Этот интерфейс доступен публично. Включите встроенную аутентификацию или "
 "настройте OIDC / SSO. API-ключи продолжают работать, но не защищают веб-"
 "интерфейс."
+
+#, python-format
+msgid ""
+"This is a plugin, or a chain that uses one. If that plugin does the sign-in, "
+"these routes lose it: %(routes)s"
+msgstr ""
+"Это плагин или цепочка, которая его использует. Если этот плагин отвечает за "
+"вход, эти маршруты его лишатся: %(routes)s"
 
 msgid ""
 "This is the last step. The password protects the whole interface and is "
@@ -13297,7 +13390,9 @@ msgstr ""
 "используют, доступны только для чтения."
 
 msgid "This setup is no longer valid. Start again to get a new QR code."
-msgstr "Эта настройка больше не действительна. Начните заново, чтобы получить новый QR-код."
+msgstr ""
+"Эта настройка больше не действительна. Начните заново, чтобы получить новый "
+"QR-код."
 
 #. Used in the browser
 msgid ""
@@ -14538,6 +14633,12 @@ msgstr ""
 "При mTLS пути к сертификатам разрешаются %(inside_the_agent)s, поэтому "
 "смонтируйте их и туда. Клиентский сертификат заменяет API-ключ и логин "
 "машины."
+
+#, python-format
+msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
+msgstr ""
+"Без него эти маршруты лишатся проверки входа или списка разрешённых: "
+"%(routes)s"
 
 msgctxt "button"
 msgid "Wizard"

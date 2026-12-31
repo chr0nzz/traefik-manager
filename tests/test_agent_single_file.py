@@ -1,3 +1,4 @@
+import json
 import os
 import shutil
 import subprocess
@@ -6,6 +7,7 @@ from pathlib import Path
 import pytest
 import requests
 from conftest import post_form, post_json
+from ruamel.yaml import YAML
 
 import core.agents_store as store
 import core.settings as settings_mod
@@ -40,6 +42,8 @@ class _Resp:
     def __init__(self, status=200, body=None):
         self.status_code = status
         self._body = body if body is not None else {}
+        self.content = json.dumps(self._body).encode()
+        self.headers = {'content-type': 'application/json'}
 
     @property
     def ok(self):
@@ -249,6 +253,106 @@ def test_an_older_agent_with_one_file_gets_saves_without_a_name_in_that_file(cli
     _kept(agent, 'extra.example.com')
 
 
+def _names(text):
+    data = YAML(typ='safe').load(text) or {}
+    return {name for block in data.values() for part in block.values() for name in part}
+
+
+def _tls(name, original):
+    return lambda c, f: post_json(c, '/api/tls-options', {'name': name, 'originalName': original, 'minVersion': 'VersionTLS13', 'configFile': f, 'server': 'a1'})
+
+
+def _middleware(name, **more):
+    return lambda c, f: post_form(c, '/save-middleware', agent_id='a1', mwProtocol='http', middlewareName=name, configFile=f,
+                                  middlewareContent='stripPrefix:\n  prefixes: [/x]', **more)
+
+
+def _service(name, original=''):
+    child = {'kind': 'manual', 'scheme': 'http', 'weight': 1, 'percent': 0}
+    return lambda c, f: post_json(c, '/api/services', {'name': name, 'type': 'weighted', 'agent_id': 'a1', 'configFile': f, 'originalName': original,
+                                                       'children': [{**child, 'address': '10.0.0.1:80'}, {**child, 'address': '10.0.0.2:80'}]})
+
+
+def _plugin(c, f):
+    return post_json(c, '/api/plugins/install', {'server': 'a1', 'middleware_file': f,
+        'static_yaml': 'experimental: {plugins: {p: {moduleName: github.com/a/b, version: v1.0.0}}}',
+        'middleware_yaml': 'http: {middlewares: {fresh: {plugin: {p: {a: b}}}}}'})
+
+
+EDIT  = {'isMwEdit': 'true', 'originalMwId': 'auth', 'originalMwProtocol': 'http'}
+SAVES = {
+    'middleware create': (_middleware('fresh'), {'fresh'}, set()),
+    'middleware edit':   (_middleware('auth', **EDIT), set(), set()),
+    'middleware rename': (_middleware('fresh', **EDIT), {'fresh'}, {'auth'}),
+    'middleware delete': (lambda c, f: post_form(c, '/delete-middleware/auth', agent_id='a1', configFile=f), set(), {'auth'}),
+    'tls create':        (_tls('fresh', ''), {'fresh'}, set()),
+    'tls edit':          (_tls('strict', 'strict'), set(), set()),
+    'tls rename':        (_tls('fresh', 'strict'), {'fresh'}, {'strict'}),
+    'tls delete':        (lambda c, f: c.delete('/api/tls-options/strict', query_string={'server': 'a1', 'configFile': f}, headers={'X-CSRF-Token': 'testtoken'}), set(), {'strict'}),
+    'plugin install':    (_plugin, {'fresh'}, set()),
+}
+
+
+@pytest.fixture
+def older(agent):
+    agent.single, agent.files = None, {'routes.yml': ROUTES}
+    return agent
+
+
+@pytest.mark.parametrize('name, saved', [('new.yml', False), ('dynamic.yml', True), ('', True), ('routes.yml', True)])
+@pytest.mark.parametrize('kind', SAVES)
+def test_no_save_replaces_the_only_file_of_an_older_agent(client, older, kind, name, saved):
+    save, added, removed = SAVES[kind]
+    was, static = dict(older.files), older.static
+    reply = save(client, name)
+    assert set(older.files) == {'routes.yml'}
+    if saved:
+        assert reply.status_code == 200, reply.get_json()
+        assert _names(older.files['routes.yml']) >= ({'keep', 'keep-service', 'auth', 'strict'} | added) - removed
+        assert not removed & _names(older.files['routes.yml'])
+    else:
+        assert reply.status_code == 409, reply.get_json()
+        body = reply.get_json()
+        assert 'routes.yml' in (body.get('message') or body.get('error'))
+        assert older.files == was and older.static == static and older.sent == []
+
+
+@pytest.mark.parametrize('name', ['new.yml', 'dynamic.yml', '', 'routes.yml'])
+def test_a_service_save_stays_in_the_only_file_of_an_older_agent(client, older, name):
+    assert _service('pool')(client, name).status_code == 200
+    assert _service('fresh', 'pool')(client, name).status_code == 200
+    assert _names(older.files['routes.yml']) >= {'keep', 'keep-service', 'auth', 'strict', 'fresh'}
+    reply = client.delete('/api/services/fresh', query_string={'server': 'a1', 'agent_id': 'a1'}, headers={'X-CSRF-Token': 'testtoken'})
+    assert reply.status_code == 200, reply.get_json()
+    assert 'fresh' not in _names(older.files['routes.yml']) and set(older.files) == {'routes.yml'}
+
+
+@pytest.mark.parametrize('single', [None, True])
+@pytest.mark.parametrize('name', ['new.yml', 'dynamic.yml', '', None])
+@pytest.mark.parametrize('path', ['configs', 'configs/', '%2563onfigs'])
+def test_a_proxied_config_write_names_the_only_file(client, older, single, name, path):
+    older.single, was = single, dict(older.files)
+    reply = post_json(client, f'/api/agents/proxy/a1/{path}', {'content': 'http: {}', **({} if name is None else {'name': name})})
+    assert reply.status_code == 409, reply.get_json()
+    assert reply.get_json()['code'] == 'single_config_file' and reply.get_json()['params'] == {'file': 'routes.yml'}
+    assert older.files == was and older.sent == []
+
+
+def test_a_proxied_config_write_reads_the_name_like_the_agent(client, older):
+    was = dict(older.files)
+    for body, status in (('{"name": "routes.yml", "NAME": "new.yml", "content": "http: {}"}', 409), ('nothing', 400)):
+        reply = client.post('/api/agents/proxy/a1/configs', data=body, content_type='text/plain', headers={'X-CSRF-Token': 'testtoken'})
+        assert reply.status_code == status, reply.get_json()
+        assert older.files == was and older.sent == []
+
+
+def test_a_proxied_config_write_still_reaches_the_right_file(client, older):
+    assert post_json(client, '/api/agents/proxy/a1/configs', {'name': 'routes.yml', 'content': 'http: {}'}).status_code == 200
+    older.single = False
+    assert post_json(client, '/api/agents/proxy/a1/configs', {'name': 'new.yml', 'content': 'http: {}'}).status_code == 200
+    assert older.files == {'routes.yml': 'http: {}', 'new.yml': 'http: {}'}
+
+
 @pytest.fixture
 def commit(tmp_path, monkeypatch):
     import app as A
@@ -303,6 +407,17 @@ def test_git_restore_brings_a_deleted_file_back(client, agent, commit):
     r = post_json(client, f'/api/backup/git/restore/{sha}?agent_id=a1', {})
     assert r.status_code == 200, r.get_json()
     assert agent.files == {'routes.yml': OLDER.strip()}
+
+
+@pytest.mark.parametrize('missing', [False, True])
+def test_git_restore_keeps_the_only_file_of_an_older_agent(client, older, commit, missing):
+    older.missing = missing
+    older.files = {} if missing else older.files
+    sha = commit({'a.yml': 'a: 1\n', 'routes.yml': OLDER, 'z.yml': 'z: 1\n'})
+    r = post_json(client, f'/api/backup/git/restore/{sha}?agent_id=a1', {})
+    assert r.status_code == 200, r.get_json()
+    assert older.files == {'routes.yml': OLDER.strip()}
+    assert r.get_json()['skipped'] == ['a.yml', 'z.yml']
 
 
 def test_git_restore_still_fills_a_folder(client, agent, commit):
