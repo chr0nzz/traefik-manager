@@ -844,48 +844,52 @@ Says whether a server could accept only post-quantum encryption without locking 
 
 ### `GET /api/post-quantum-only`
 
-What the switch to post-quantum only would change on one server, or the way back when it is on. Changes nothing.
+What each step would change on one server. Changes nothing.
 
 | Query param | Description |
 |---|---|
 | `server` | Agent id. Omit it for the Host |
-| `hostname` | A name under which you open TM. The host of the request is always used |
-| `keep` | `0` does not keep the way to TM open |
+| `hostname`, `port` | The name and port under which you open TM. The host of the request is always used |
 | `file` | File for a new profile `default` |
-| `after` | `1` only asks Traefik whether it took the last change |
+| `test` | `1`: tests the way to TM over new connections without post-quantum encryption. Answers with `way` |
+| `after` | `1`: only asks Traefik about errors and tries two handshakes. Answers with `after` |
+| `mark` | `new` gives a mark. Ask again with that mark from the browser to test |
+| `curve` | A used mark: what the access log says about that request. `browser` is `pq`, `classic` or `unknown` with a `reason` |
 
 | Field | Description |
 |---|---|
 | `state` | `off`, `on`, `changed` (somebody changed what TM wrote) or `by_hand` (strict, but not by TM) |
-| `offer`, `reasons` | Whether it can be switched, and why not. `yaml` has the lines to copy |
-| `changes` | The lines that change, per file |
-| `seen` | Send it back to confirm exactly this change |
+| `undone` | TM has a note that it is on, but the file says otherwise |
+| `keep`, `on`, `off`, `unkeep` | The four steps, each with `offer`, `reasons`, `changes` (lines per file) and `seen` |
+| `own` | The way to TM: `open`, `keep` (step 1 can keep it open), `blocked` (it cannot, see `why`) or `none` |
+| `also` | Other routes that lead to TM |
+| `idle` | Seconds until Traefik ends a silent connection |
 | `covered`, `apart`, `passthrough` | Routes that take only post-quantum afterwards, routes with a profile of their own, routes Traefik passes through |
-| `own` | The way to TM: `keep`, `open` (not affected), `blocked` (cannot be kept open, see `why`) or `none`. `locksOut`: it would take only post-quantum. `signIn`: the sign-in provider is behind this Traefik too |
-| `link` | The agent is reached through this Traefik. `pq`: whether TM's own connection can do it |
-| `remains` | A change was only half saved or half taken back |
+| `way[].result` | `ok`, `front` (something in front of TM answered), `misdirected` (421), `refused` or `unknown` |
 
 ### `POST /api/post-quantum-only`
 
 Session with CSRF token, or an API key.
 
 ```json
-{ "server": "", "on": true, "seen": "3b585d5185e98c8954d904e5", "accept": "cannot_tell", "keep": true }
+{ "server": "", "do": "keep", "seen": "3b585d5185e98c8954d904e5" }
 ```
 
 | Field | Description |
 |---|---|
-| `on` | `true` or `false`, required |
-| `seen` | From the `GET` call with the same `keep` and `file`. Needed to switch on |
-| `accept` | The result of the check, needed unless it is `ready` |
-| `lockout` | `true` when `own.locksOut` is true |
-| `force` | `true` to go back from `changed` or `by_hand` |
+| `do` | `keep` (step 1), `on` (step 2), `off` (allow all devices again) or `unkeep` (clean-up), required |
+| `seen` | From the same step of the `GET` call. Not needed for `off` |
+| `accept` | For `on`: the result of the check, needed unless it is `ready` |
+| `lockout` | `true`: for `on` when the way to TM is not open and tested, for `unkeep` while it is on |
+| `force` | `true`: for `off` from `changed` or `by_hand`, for `unkeep` when TM has no note about it |
 
 | `409` code | |
 |---|---|
 | `not_seen`, `changed_since` | Look first, or look again |
 | `needs_accept`, `needs_lockout`, `needs_confirm` | A confirmation is missing |
-| `version`, `traefik_old`, `routers`, `providers`, `no_file_provider`, `other_provider`, `two_files`, `unreadable`, `no_file`, `not_safe`, `own_route`, `raw_...` | Not possible, nothing was changed |
+| `version`, `traefik_old`, `routers`, `providers`, `no_file_provider`, `other_provider`, `two_files`, `unreadable`, `no_file`, `not_safe`, `own_route`, `nothing_to_keep`, `raw_...` | Not possible, nothing was changed |
+
+Every call that saves a route can answer `409` with `way_closed` when the route would close the way to TM, or carry a text in `warnings` when TM added the profile `tm-compatible`.
 
 ---
 
