@@ -627,7 +627,7 @@ What the Traefik of a server accepts in `curvePreferences`. The table is in [Pos
 | `default` | Offers post-quantum without `curvePreferences` |
 | `warns` | Logs a warning for profiles that are not post-quantum only |
 | `logsCurve` | Writes `TLSCurve` to the JSON access log |
-| `newer` | Newer than the last version TM knows. Names TM does not know are not refused |
+| `newer` | Newer than the last version TM knows. Names that are not in the lists only warn |
 
 `404` for an unknown agent, `502` when the agent address cannot be used.
 

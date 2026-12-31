@@ -140,13 +140,18 @@ func JudgeCurves(version string, names []string) *CurveVerdict {
 	for i, name := range names {
 		shown[i] = trunc80(name)
 	}
-	out := &CurveVerdict{Refused: support.Known, Code: "curve_unchecked", Params: map[string]any{"names": nameList(shown)}}
-	if support.Known {
-		out.Params["version"] = strings.TrimPrefix(strings.TrimSpace(version), "v")
+	out := &CurveVerdict{Refused: support.Known && !support.Newer, Code: "curve_unchecked", Params: map[string]any{"names": nameList(shown)}}
+	if !support.Known {
+		return out
+	}
+	out.Params["version"] = strings.TrimPrefix(strings.TrimSpace(version), "v")
+	switch {
+	case support.Newer:
+		out.Code = "curve_newer"
+	case len(support.Curves) > 0:
+		out.Code, out.Params["accepted"] = "curve_not_accepted", strings.Join(support.Curves, ", ")
+	default:
 		out.Code = "curve_none_accepted"
-		if len(support.Curves) > 0 {
-			out.Code, out.Params["accepted"] = "curve_not_accepted", strings.Join(support.Curves, ", ")
-		}
 	}
 	return out
 }

@@ -54,7 +54,7 @@ var lines = []line{
 	{release{3, 8, 3}, Support{Default: true, Curves: fourCurves, Warns: true, LogsCurve: true}},
 }
 
-var lastTested = []release{{2, 11, 67}, {3, 7, 23}, {3, 8, 3}}
+var lastTested = []release{{2, 11, 67}, {3, 0, 4}, {3, 1, 7}, {3, 2, 5}, {3, 3, 7}, {3, 4, 5}, {3, 5, 6}, {3, 6, 25}, {3, 7, 23}, {3, 8, 3}}
 
 func (r release) after(o release) bool { return slices.Compare(r[:], o[:]) > 0 }
 
@@ -100,10 +100,7 @@ func ClassicNames() []string {
 }
 
 func (s Support) Accepts(name string) bool {
-	if !s.Known || Classic(name) || listed(s.Curves, name) {
-		return true
-	}
-	return s.Newer && !listed(fourCurves, name)
+	return !s.Known || Classic(name) || listed(s.Curves, name)
 }
 
 func (s Support) Strict() []string {

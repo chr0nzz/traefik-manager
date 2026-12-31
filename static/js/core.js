@@ -2334,9 +2334,9 @@ function _pqNames(curves) {
 
 function pqNotAccepted(curves) {
     const s = pqSupport();
-    if (!s || !s.known) return [];
+    if (!s || !s.known || s.newer) return [];
     const ok = new Set([...s.classic, ...s.accepted, ...s.accepted.map(c => c.toLowerCase())]);
-    return _pqNames(curves).filter(c => !ok.has(c) && !(s.newer && !tlsCurveIsPq(c)));
+    return _pqNames(curves).filter(c => !ok.has(c));
 }
 
 function saveWarnings(json) {

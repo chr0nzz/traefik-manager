@@ -22,6 +22,7 @@ func TestCurvesPerTraefikVersion(t *testing.T) {
 		{"3.7.23", []string{x, p256, p384, pure}, true, true, true}, {"3.7.40", []string{x, p256, p384, pure}, true, true, true},
 		{"3.8.0", []string{x, p256, p384}, true, false, false}, {"3.8.1", []string{x, p256, p384, pure}, true, false, false},
 		{"3.8.2", []string{x, p256, p384, pure}, true, true, false}, {"3.8.3", []string{x, p256, p384, pure}, true, true, true},
+		{"3.6.26", []string{x}, true, false, false}, {"3.5.7", []string{x}, true, false, false}, {"3.4.6", nil, true, false, false}, {"2.11.68", []string{x, p256, p384, pure}, true, true, false},
 		{"3.9.0", []string{x, p256, p384, pure}, true, true, true}, {"4.0.0", []string{x, p256, p384, pure}, true, true, true},
 	} {
 		s := SupportOf(tc.version)
@@ -34,8 +35,8 @@ func TestCurvesPerTraefikVersion(t *testing.T) {
 				t.Errorf("%s accepts %s: %v", tc.version, name, !want)
 			}
 		}
-		if newer := tc.version == "3.7.40" || tc.version == "3.9.0" || tc.version == "4.0.0"; s.Accepts("nonsense") != newer {
-			t.Errorf("%s accepts a name nobody knows: %v", tc.version, !newer)
+		if newer := slices.Contains([]string{"2.11.68", "3.4.6", "3.5.7", "3.6.26", "3.7.40", "3.9.0", "4.0.0"}, tc.version); s.Newer != newer || s.Accepts("nonsense") {
+			t.Errorf("%s is newer than the table: %v, accepts a name nobody knows: %v", tc.version, s.Newer, s.Accepts("nonsense"))
 		}
 		if !s.Accepts("X25519") || !s.Accepts("secp256r1") || slices.Contains(s.Strict(), pure) {
 			t.Errorf("%s: %+v", tc.version, s)

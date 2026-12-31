@@ -32,10 +32,10 @@ func TestNewCurvesCountsNamesNotPlaces(t *testing.T) {
 func TestCurveVerdicts(t *testing.T) {
 	for _, tc := range []struct{ version, name, code string }{
 		{"3.8.3", "MLKEM1024", ""}, {"3.8.0", "MLKEM1024", "curve_not_accepted"}, {"v3.3.7", "X25519MLKEM768", "curve_none_accepted"},
-		{"3.8.3", "nonsense", "curve_not_accepted"}, {"3.9.1", "nonsense", ""}, {"", "MLKEM1024", "curve_unchecked"}, {"3.9.0-rc.1", "MLKEM1024", "curve_unchecked"},
+		{"3.8.3", "nonsense", "curve_not_accepted"}, {"3.9.1", "nonsense", "curve_newer"}, {"3.6.26", "MLKEM1024", "curve_newer"}, {"2.11.68", "nonsense", "curve_newer"}, {"3.6.26", "X25519MLKEM768", ""}, {"3.6.25", "MLKEM1024", "curve_not_accepted"}, {"", "MLKEM1024", "curve_unchecked"}, {"3.9.0-rc.1", "MLKEM1024", "curve_unchecked"},
 	} {
 		v := JudgeCurves(tc.version, []string{tc.name})
-		if (v == nil) != (tc.code == "") || v != nil && (v.Code != tc.code || v.Refused == (tc.code == "curve_unchecked") || strings.Contains(v.Text(nil), "%(")) {
+		if (v == nil) != (tc.code == "") || v != nil && (v.Code != tc.code || v.Refused == (tc.code == "curve_unchecked" || tc.code == "curve_newer") || strings.Contains(v.Text(nil), "%(")) {
 			t.Errorf("%s %s: %+v", tc.version, tc.name, v)
 		}
 	}

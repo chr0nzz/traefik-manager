@@ -1,4 +1,11 @@
 {
+ "curve_newer": {
+  "id": "Traefik %(version)s is newer than the versions Traefik Manager knows, so it was not checked whether it accepts %(names)s as a curve preference. If it does not, everything that uses it stops answering",
+  "params": {
+   "names": "names",
+   "version": "version"
+  }
+ },
  "curve_none_accepted": {
   "id": "Traefik %(version)s does not accept %(names)s as a curve preference, so nothing was saved. Everything that uses it would stop answering. This version accepts no post-quantum names",
   "params": {

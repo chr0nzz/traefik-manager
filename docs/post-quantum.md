@@ -26,7 +26,8 @@ One unknown name in a TLS profile stops every route that uses the profile, for a
 | Traefik version of the server | Saving a name it does not accept |
 |---|---|
 | Known | Refused, nothing is written. The message lists the names it accepts |
-| Not known, for example Traefik is not running | Saved, with a warning |
+| Not known, for example Traefik is not running or does not answer within 2 seconds | Saved, with a warning |
+| Newer than the last release of its line TM knows | Saved, with a warning for names that are not in the table |
 
 This covers TLS profiles, the backend TLS of HTTP and TCP routes, the route YAML editor and the static config, on the Host and on agents. Only names that are added count: a file that already has such a name can be opened, edited and repaired. Restoring a backup is not checked.
 
