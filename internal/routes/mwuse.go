@@ -20,6 +20,9 @@ type MiddlewareUsers struct {
 	Opens    []string
 	Unsure   []string
 	Points   []string
+	Through  []string
+
+	Elsewhere bool
 }
 
 func (u *MiddlewareUsers) Any() bool { return len(u.Routes)+len(u.Chains)+len(u.Points) > 0 }
@@ -156,16 +159,18 @@ func retarget(list []any, name, next string) ([]any, bool) {
 type mwGraph struct {
 	guards  map[string]bool
 	plugins map[string]bool
+	defined map[string]bool
 	within  map[string][]string
 	members map[string][]string
 }
 
 func newGraph(configs []*Dict, proto string) *mwGraph {
-	g := &mwGraph{guards: map[string]bool{}, plugins: map[string]bool{}, within: map[string][]string{}, members: map[string][]string{}}
+	g := &mwGraph{guards: map[string]bool{}, plugins: map[string]bool{}, defined: map[string]bool{}, within: map[string][]string{}, members: map[string][]string{}}
 	for _, cfg := range configs {
 		defs := middlewareDefs(cfg, proto)
 		for _, name := range defs.keys() {
 			def := asDict(defs.M[name])
+			g.defined[name+ownProvider] = true
 			for _, kind := range guardTypes {
 				if _, ok := foldKey(def, kind); ok {
 					g.guards[name+ownProvider] = true
@@ -211,6 +216,15 @@ func (g *mwGraph) without(name string, kind map[string]bool) map[string]bool {
 	return nil
 }
 
+func (g *mwGraph) elsewhere(name string) map[string]bool {
+	for m := range reach(g.members, name) {
+		if !g.defined[m] {
+			return reach(g.within, name)
+		}
+	}
+	return nil
+}
+
 func usersOf(configs []*Dict, disabled *Dict, agentID, proto, name string) *MiddlewareUsers {
 	return labeledUsers(configs, func(_ int, name string) string { return name }, disabled, agentID, proto, name)
 }
@@ -225,9 +239,16 @@ func labeledUsers(configs []*Dict, shown func(i int, name string) string, disabl
 	u := &MiddlewareUsers{}
 	g := newGraph(configs, proto)
 	opens, unsure := g.without(name+ownProvider, g.guards), g.without(name+ownProvider, g.plugins)
+	if opens == nil && unsure == nil {
+		unsure = g.elsewhere(name + ownProvider)
+		u.Elsewhere = unsure != nil
+	}
+	within := reach(g.within, name+ownProvider)
 	router := func(ref mwRef, label string) (uses bool) {
+		through := false
 		for _, m := range ref.list {
 			uses = uses || refersTo(m, name)
+			through = through || within[qualified(refText(m))]
 			if opens[qualified(refText(m))] {
 				u.Opens = append(u.Opens, label)
 			} else if unsure[qualified(refText(m))] {
@@ -236,6 +257,8 @@ func labeledUsers(configs []*Dict, shown func(i int, name string) string, disabl
 		}
 		if uses {
 			u.Routes = append(u.Routes, label)
+		} else if through {
+			u.Through = append(u.Through, label)
 		}
 		return uses
 	}
@@ -255,7 +278,7 @@ func labeledUsers(configs []*Dict, shown func(i int, name string) string, disabl
 			u.Disabled = append(u.Disabled, ref.owner)
 		}
 	}
-	for _, l := range []*[]string{&u.Routes, &u.Disabled, &u.Chains, &u.Opens, &u.Unsure} {
+	for _, l := range []*[]string{&u.Routes, &u.Disabled, &u.Chains, &u.Opens, &u.Unsure, &u.Through} {
 		sort.Strings(*l)
 		*l = slices.Compact(*l)
 	}

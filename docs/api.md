@@ -457,7 +457,7 @@ Create or update a middleware. Config is provided as raw YAML. Accepts `applicat
 |---|---|
 | `400` | No name, a name with forbidden characters, content that is not a middleware, or a `configFile` that cannot be used |
 | `404` | Unknown `agent_id` |
-| `409` | The name is taken, a config file cannot be parsed, or the protocol changes while something still uses the middleware |
+| `409` | The name is taken, a config file cannot be parsed, the agent cannot read the chosen file, or the protocol changes while something still uses the middleware |
 
 A rename changes the routes, chains and disabled routes that use the middleware, in every file. References to a middleware of another provider (`auth@docker`) stay as they are.
 
@@ -482,7 +482,9 @@ and `externalUsers` with only those from other providers. Send `force` to remove
 in the config files and delete it; routers from other providers keep the reference and fail until it
 is removed there. When the Traefik API cannot be reached, only the config files are checked.
 
-When routes would lose their sign-in or allow list, the `409` names them under `opens`, with the same as a sentence in `warning`. `mayOpen` names routes that would lose a plugin, which may be their sign-in. `entryPoints` names entry points of the static config that use the middleware: take it out there first, with `force` their routes stop working. With `force`, a chain that had only this middleware stays with an empty list (`chain: {middlewares: []}`), and its routes run without it. `404` when no middleware has that name.
+When `configFile` is sent and another file defines the name too, no route changes: they use the other definition afterwards. The `409` then has `needsConfirm`, `definedIn` with those files, `keptBy` with the routes, chains and entry points that keep the name, and an empty `inUseBy`. Send `force` to delete this one definition.
+
+When routes would lose their sign-in or allow list, the `409` names them under `opens`, with the same as a sentence in `warning`. `mayOpen` names routes that may lose it: the middleware is a plugin, or a chain with a plugin or with a middleware that is not in the config files, for example one of another provider. `entryPoints` names entry points of the static config that use the middleware: take it out there first, with `force` their routes stop working. With `force`, a chain that had only this middleware stays with an empty list (`chain: {middlewares: []}`), and its routes run without it. `404` when no middleware has that name.
 
 ---
 

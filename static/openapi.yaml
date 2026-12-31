@@ -509,6 +509,9 @@ components:
         parents: { type: array, items: { type: string }, description: "Composite services still using the service, on a 409." }
         externalUsers: { type: array, description: "Routers from other providers still using the object, on a 409." }
         opens: { type: array, items: { type: string }, description: "Routes that lose their sign-in or allow list when the middleware is deleted, on a 409." }
+        mayOpen: { type: array, items: { type: string }, description: "Routes that may lose their sign-in when the middleware is deleted, on a 409: a plugin, or a chain with a middleware that is not in the config files." }
+        definedIn: { type: array, items: { type: string }, description: "Other config files that define the same middleware, on a 409 with needsConfirm." }
+        keptBy: { type: array, items: { type: string }, description: "Routes, chains and entry points that use the other definition afterwards, on a 409 with needsConfirm." }
         warning: { type: string, description: "The same as a sentence." }
         latency_ms: { type: [integer, "null"], description: "Reachability checks only." }
 
