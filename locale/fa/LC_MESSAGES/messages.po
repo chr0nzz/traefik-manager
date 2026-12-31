@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-31 00:19-0500\n"
+"POT-Creation-Date: 2026-12-31 01:28-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -555,10 +555,34 @@ msgstr[0] "%(num)d ساعت"
 msgstr[1] "%(num)d ساعت"
 
 #, python-format
+msgid "%(num)d line of the access log cannot be read"
+msgid_plural "%(num)d lines of the access log cannot be read"
+msgstr[0] "%(num)d خط از لاگ دسترسی خوانده نمی‌شود"
+msgstr[1] "%(num)d خط از لاگ دسترسی خوانده نمی‌شوند"
+
+#, python-format
+msgid ""
+"%(num)d line of the access log does not say whether the request was encrypted"
+msgid_plural ""
+"%(num)d lines of the access log do not say whether the request was encrypted"
+msgstr[0] "%(num)d خط از لاگ دسترسی نمی‌گوید که درخواست رمزنگاری شده بود یا نه"
+msgstr[1] "%(num)d خط از لاگ دسترسی نمی‌گویند که درخواست رمزنگاری شده بود یا نه"
+
+#, python-format
 msgid "%(num)d minute"
 msgid_plural "%(num)d minutes"
 msgstr[0] "%(num)d دقیقه"
 msgstr[1] "%(num)d دقیقه"
+
+#, python-format
+msgid ""
+"%(num)d older line has no key exchange, from before Traefik wrote it. Only "
+"the time after it is judged"
+msgid_plural ""
+"%(num)d older lines have no key exchange, from before Traefik wrote it. Only "
+"the time after them is judged"
+msgstr[0] "%(num)d خط قدیمی‌تر تبادل کلید ندارد و مربوط به پیش از نوشتن آن توسط Traefik است. فقط زمان پس از آن سنجیده می‌شود"
+msgstr[1] "%(num)d خط قدیمی‌تر تبادل کلید ندارند و مربوط به پیش از نوشتن آن توسط Traefik هستند. فقط زمان پس از آن‌ها سنجیده می‌شود"
 
 #, python-format
 msgid ""
@@ -568,7 +592,8 @@ msgid_plural ""
 "%(num)d requests came without post-quantum encryption. Those clients would "
 "be refused"
 msgstr[0] "%(num)d درخواست بدون رمزنگاری پساکوانتومی آمد. آن کلاینت رد می‌شد"
-msgstr[1] "%(num)d درخواست بدون رمزنگاری پساکوانتومی آمدند. آن کلاینت‌ها رد می‌شدند"
+msgstr[1] ""
+"%(num)d درخواست بدون رمزنگاری پساکوانتومی آمدند. آن کلاینت‌ها رد می‌شدند"
 
 #, python-format
 msgid "%(num)d request has no key exchange in the log"
@@ -577,24 +602,39 @@ msgstr[0] "%(num)d درخواست در لاگ تبادل کلید ندارد"
 msgstr[1] "%(num)d درخواست در لاگ تبادل کلید ندارند"
 
 #, python-format
+msgid ""
+"%(num)d request used %(names)s, which this Traefik refuses when it only "
+"takes post-quantum encryption"
+msgid_plural ""
+"%(num)d requests used %(names)s, which this Traefik refuses when it only "
+"takes post-quantum encryption"
+msgstr[0] "%(num)d درخواست از %(names)s استفاده کرد که این Traefik وقتی فقط رمزنگاری پساکوانتومی را بپذیرد آن را رد می‌کند"
+msgstr[1] "%(num)d درخواست از %(names)s استفاده کردند که این Traefik وقتی فقط رمزنگاری پساکوانتومی را بپذیرد آن را رد می‌کند"
+
+#, python-format
 msgid "%(num)d request used a key exchange Traefik Manager does not know"
 msgid_plural ""
 "%(num)d requests used a key exchange Traefik Manager does not know"
-msgstr[0] "%(num)d درخواست از تبادل کلیدی استفاده کرد که Traefik Manager نمی‌شناسد"
-msgstr[1] "%(num)d درخواست از تبادل کلیدی استفاده کردند که Traefik Manager نمی‌شناسد"
+msgstr[0] ""
+"%(num)d درخواست از تبادل کلیدی استفاده کرد که Traefik Manager نمی‌شناسد"
+msgstr[1] ""
+"%(num)d درخواست از تبادل کلیدی استفاده کردند که Traefik Manager نمی‌شناسد"
+
+#, python-format
+msgid ""
+"%(num)d route already takes only post-quantum encryption. Clients refused "
+"there are not in the log"
+msgid_plural ""
+"%(num)d routes already take only post-quantum encryption. Clients refused "
+"there are not in the log"
+msgstr[0] "%(num)d مسیر همین حالا هم فقط رمزنگاری پساکوانتومی را می‌پذیرد. کلاینت‌های ردشده در آنجا در لاگ نیستند"
+msgstr[1] "%(num)d مسیر همین حالا هم فقط رمزنگاری پساکوانتومی را می‌پذیرند. کلاینت‌های ردشده در آنجا در لاگ نیستند"
 
 #, python-format
 msgid "%(num)d route backend is degraded: %(names)s"
 msgid_plural "%(num)d route backends are degraded: %(names)s"
 msgstr[0] "%(num)d بک‌اند مسیر کاهش‌یافته است: %(names)s"
 msgstr[1] "%(num)d بک‌اند مسیر کاهش‌یافته است: %(names)s"
-
-#, python-format
-msgid "%(num)d route had almost no requests, so nobody knows who uses it"
-msgid_plural ""
-"%(num)d routes had almost no requests, so nobody knows who uses them"
-msgstr[0] "%(num)d مسیر تقریباً درخواستی نداشت، بنابراین کسی نمی‌داند چه کسی از آن استفاده می‌کند"
-msgstr[1] "%(num)d مسیر تقریباً درخواستی نداشتند، بنابراین کسی نمی‌داند چه کسی از آن‌ها استفاده می‌کند"
 
 #, python-format
 msgid "%(num)d route is never in the access log, but would change too"
@@ -3037,7 +3077,9 @@ msgstr "در حال بررسی…"
 msgid ""
 "Checks who would be locked out if a server accepted only post-quantum "
 "encryption. The check changes nothing."
-msgstr "بررسی می‌کند اگر سرور فقط رمزنگاری پساکوانتومی را بپذیرد، چه کسانی دسترسی خود را از دست می‌دهند. این بررسی چیزی را تغییر نمی‌دهد."
+msgstr ""
+"بررسی می‌کند اگر سرور فقط رمزنگاری پساکوانتومی را بپذیرد، چه کسانی دسترسی خود "
+"را از دست می‌دهند. این بررسی چیزی را تغییر نمی‌دهد."
 
 msgid "Choose a domain, or write a rule"
 msgstr "یک دامنه انتخاب کنید، یا قانونی بنویسید"
@@ -3052,8 +3094,8 @@ msgstr "Load Balancer، Weighted، Mirroring یا Failover را انتخاب ک�
 msgid "Choose your views"
 msgstr "نماهای خود را انتخاب کنید"
 
-msgid "Chrome and Edge"
-msgstr "Chrome و Edge"
+msgid "Chrome and Edge on computers and Android"
+msgstr "Chrome و Edge در رایانه و Android"
 
 #. Used in the browser
 msgid "Cipher Suites"
@@ -3734,7 +3776,8 @@ msgstr "نوشتن acme.json ممکن نشد: %(error)s"
 #, python-brace-format
 msgid ""
 "Counted: {n} encrypted requests since {date}, {share} of them post-quantum."
-msgstr "شمرده‌شده: {n} درخواست رمزنگاری‌شده از {date}، که {share} آن‌ها پساکوانتومی بود."
+msgstr ""
+"شمرده‌شده: {n} درخواست رمزنگاری‌شده از {date}، که {share} آن‌ها پساکوانتومی بود."
 
 #. Used in the browser
 msgid "Counting the access log…"
@@ -5197,6 +5240,11 @@ msgstr ""
 msgid "Every ban still in force was subscribed rather than earned."
 msgstr "همه مسدودیت‌های هنوز فعال، اشتراکی بودند نه کسب‌شده."
 
+msgid ""
+"Every browser and app on iPhone and iPad, also Chrome, Edge and Firefox. "
+"Safari on Mac"
+msgstr "همه مرورگرها و برنامه‌ها در iPhone و iPad، از جمله Chrome، Edge و Firefox. Safari در Mac"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -5265,11 +5313,14 @@ msgstr ""
 
 #. Used in the browser
 #, python-brace-format
-msgid "Every encrypted request of {n} day used post-quantum encryption."
+msgid ""
+"Every encrypted request to a route used post-quantum encryption, on {n} day "
+"with traffic."
 msgid_plural ""
-"Every encrypted request of {n} days used post-quantum encryption."
-msgstr[0] "همه درخواست‌های رمزنگاری‌شده در {n} روز از رمزنگاری پساکوانتومی استفاده کردند."
-msgstr[1] "همه درخواست‌های رمزنگاری‌شده در {n} روز از رمزنگاری پساکوانتومی استفاده کردند."
+"Every encrypted request to a route used post-quantum encryption, on {n} "
+"different days."
+msgstr[0] "همه درخواست‌های رمزنگاری‌شده به مسیرها از رمزنگاری پساکوانتومی استفاده کردند، در {n} روز دارای ترافیک."
+msgstr[1] "همه درخواست‌های رمزنگاری‌شده به مسیرها از رمزنگاری پساکوانتومی استفاده کردند، در {n} روز مختلف."
 
 #. Used in the browser
 msgid "Every file provider route is managed here"
@@ -5758,8 +5809,8 @@ msgctxt "button"
 msgid "Finish setup"
 msgstr "پایان راه‌اندازی"
 
-msgid "Firefox"
-msgstr "Firefox"
+msgid "Firefox on computers and Android"
+msgstr "Firefox در رایانه و Android"
 
 msgid "Fit to screen"
 msgstr "متناسب با صفحه"
@@ -8324,6 +8375,9 @@ msgstr "NoClientCert"
 msgid "Nobody can say yet who would be locked out:"
 msgstr "هنوز کسی نمی‌تواند بگوید چه کسانی دسترسی خود را از دست می‌دهند:"
 
+msgid "Nobody, or hardly anybody, used these routes yet"
+msgstr "هنوز هیچ‌کس، یا تقریباً هیچ‌کس، از این مسیرها استفاده نکرده است"
+
 msgctxt "button"
 msgid "None"
 msgstr "هیچ‌کدام"
@@ -8505,6 +8559,10 @@ msgstr ""
 #. Used in the browser
 msgid "Nothing on this row was ever stopped"
 msgstr "هیچ چیز در این ردیف تاکنون متوقف نشده"
+
+#. Used in the browser
+msgid "Nothing speaks against it, except:"
+msgstr "مانعی وجود ندارد، به‌جز:"
 
 #. Used in the browser
 msgid "Nothing to flag"
@@ -8890,7 +8948,9 @@ msgstr ""
 msgid ""
 "Only visitors are checked here. The connections from Traefik to your apps "
 "have settings of their own and stay as they are."
-msgstr "در اینجا فقط بازدیدکنندگان بررسی می‌شوند. اتصال‌های Traefik به برنامه‌های شما تنظیمات خود را دارند و همان‌طور که هستند می‌مانند."
+msgstr ""
+"در اینجا فقط بازدیدکنندگان بررسی می‌شوند. اتصال‌های Traefik به برنامه‌های شما "
+"تنظیمات خود را دارند و همان‌طور که هستند می‌مانند."
 
 msgid ""
 "Only weighted, mirroring, failover and highestRandomWeight services can be "
@@ -9514,6 +9574,10 @@ msgid "Post-quantum only"
 msgstr "فقط پساکوانتومی"
 
 #. Used in the browser
+msgid "Post-quantum only: who would be locked out?"
+msgstr "فقط پساکوانتومی: چه کسانی دسترسی خود را از دست می‌دهند؟"
+
+#. Used in the browser
 msgid "Post-quantum preferred"
 msgstr "ترجیح پساکوانتومی"
 
@@ -9952,10 +10016,6 @@ msgstr "آماده"
 #, python-brace-format
 msgid "Ready - {date}"
 msgstr "آماده - {date}"
-
-#. Used in the browser
-msgid "Ready for post-quantum only?"
-msgstr "آماده برای فقط پساکوانتومی؟"
 
 #, python-format
 msgid "Realm %(optional)s"
@@ -11028,7 +11088,10 @@ msgstr "مسیرها به تفکیک دسته با آیکون برنامه و و
 msgid ""
 "Routes on one host use different TLS profiles, so Traefik uses the profile "
 "default for all of them: %(hosts)s. Give them the same profile first"
-msgstr "مسیرهای یک میزبان از پروفایل‌های TLS متفاوتی استفاده می‌کنند، بنابراین Traefik برای همه آن‌ها از پروفایل default استفاده می‌کند: %(hosts)s. ابتدا به آن‌ها یک پروفایل یکسان بدهید"
+msgstr ""
+"مسیرهای یک میزبان از پروفایل‌های TLS متفاوتی استفاده می‌کنند، بنابراین Traefik "
+"برای همه آن‌ها از پروفایل default استفاده می‌کند: %(hosts)s. ابتدا به آن‌ها یک "
+"پروفایل یکسان بدهید"
 
 #. Used in the browser
 msgid "Routes sourced from an HTTP endpoint will appear here"
@@ -11174,9 +11237,6 @@ msgstr "تغییر مسیر SSL (اجبار HTTPS)"
 
 msgid "STATIC_CONFIG_PATH not configured"
 msgstr "STATIC_CONFIG_PATH پیکربندی نشده است"
-
-msgid "Safari and apps on iPhone, iPad and Mac"
-msgstr "Safari و برنامه‌ها در iPhone، iPad و Mac"
 
 #. Used in the browser
 #, python-brace-format
@@ -13035,7 +13095,8 @@ msgid "The access log cannot be found. Check its path in the settings."
 msgstr "لاگ دسترسی پیدا نشد. مسیر آن را در تنظیمات بررسی کنید."
 
 msgid "The access log cannot be read, so nobody knows which clients connect"
-msgstr "لاگ دسترسی خوانده نمی‌شود، بنابراین کسی نمی‌داند کدام کلاینت‌ها وصل می‌شوند"
+msgstr ""
+"لاگ دسترسی خوانده نمی‌شود، بنابراین کسی نمی‌داند کدام کلاینت‌ها وصل می‌شوند"
 
 #. Used in the browser
 msgid "The access log cannot be read. Check its permissions."
@@ -13044,18 +13105,29 @@ msgstr "لاگ دسترسی خوانده نمی‌شود. مجوزهای آن ر
 msgid "The access log could not be counted"
 msgstr "لاگ دسترسی شمرده نشد"
 
-#, python-format
-msgid ""
-"The access log covers less than %(days)s days. Devices that connect rarely "
-"are not in it yet"
-msgstr "لاگ دسترسی کمتر از %(days)s روز را پوشش می‌دهد. دستگاه‌هایی که به‌ندرت وصل می‌شوند هنوز در آن نیستند"
-
 msgid "The access log does not contain the key exchange"
 msgstr "لاگ دسترسی تبادل کلید را ندارد"
+
+msgid "The access log does not contain the names of the routes"
+msgstr "لاگ دسترسی نام مسیرها را ندارد"
+
+#, python-format
+msgid ""
+"The access log has encrypted requests on fewer than %(days)s different days. "
+"Devices that connect rarely are not in it yet"
+msgstr "لاگ دسترسی در کمتر از %(days)s روز مختلف درخواست رمزنگاری‌شده دارد. دستگاه‌هایی که به‌ندرت وصل می‌شوند هنوز در آن نیستند"
 
 msgid ""
 "The access log is not JSON. Only then does Traefik write the key exchange"
 msgstr "لاگ دسترسی JSON نیست. فقط در آن صورت Traefik تبادل کلید را می‌نویسد"
+
+msgid "The access log is still being read. Check again in a moment"
+msgstr "لاگ دسترسی هنوز در حال خوانده شدن است. کمی بعد دوباره بررسی کنید"
+
+msgid ""
+"The access log is too large, only its newest part was read. Requests in the "
+"older part may have come without post-quantum encryption"
+msgstr "لاگ دسترسی بیش از حد بزرگ است و فقط جدیدترین بخش آن خوانده شد. در بخش قدیمی‌تر ممکن است درخواست‌هایی بدون رمزنگاری پساکوانتومی باشد"
 
 msgid "The agent API key is incorrect."
 msgstr "کلید API ایجنت نادرست است."
@@ -13369,8 +13441,8 @@ msgstr "کلید از طریق محیط ارسال می‌شود، بنابرا�
 msgid "The key still works, it could not be deleted: %(detail)s"
 msgstr "کلید همچنان کار می‌کند، حذف آن ممکن نبود: %(detail)s"
 
-msgid "The last request in the access log is more than two days old"
-msgstr "آخرین درخواست در لاگ دسترسی بیش از دو روز قدمت دارد"
+msgid "The last encrypted request in the access log is more than two days old"
+msgstr "آخرین درخواست رمزنگاری‌شده در لاگ دسترسی بیش از دو روز قدمت دارد"
 
 msgid ""
 "The list of backends in this request cannot be read, so nothing was saved"
@@ -13810,7 +13882,9 @@ msgstr ""
 "می‌افتند"
 
 msgid "The static config filters the access log, so some requests are missing"
-msgstr "پیکربندی استاتیک لاگ دسترسی را فیلتر می‌کند، بنابراین برخی درخواست‌ها در آن نیستند"
+msgstr ""
+"پیکربندی استاتیک لاگ دسترسی را فیلتر می‌کند، بنابراین برخی درخواست‌ها در آن "
+"نیستند"
 
 msgid ""
 "The static config of the agent changed or could not be read again, so "
@@ -13867,8 +13941,8 @@ msgstr ""
 "به‌جای نمایش یک فهرست خالی کنار می‌ماند."
 
 #, python-format
-msgid "There are fewer than %(requests)s requests, too few to judge"
-msgstr "کمتر از %(requests)s درخواست وجود دارد که برای قضاوت کم است"
+msgid "There are fewer than %(requests)s encrypted requests, too few to judge"
+msgstr "کمتر از %(requests)s درخواست رمزنگاری‌شده وجود دارد که برای قضاوت کم است"
 
 msgid "There is no encrypted request in the access log yet"
 msgstr "هنوز درخواست رمزنگاری‌شده‌ای در لاگ دسترسی نیست"
@@ -14142,7 +14216,9 @@ msgstr ""
 msgid ""
 "This Traefik does not write the key exchange to the access log. Traefik "
 "3.7.23, 3.8.3 and newer do"
-msgstr "این Traefik تبادل کلید را در لاگ دسترسی نمی‌نویسد. Traefik 3.7.23، 3.8.3 و جدیدتر می‌نویسند"
+msgstr ""
+"این Traefik تبادل کلید را در لاگ دسترسی نمی‌نویسد. Traefik 3.7.23، 3.8.3 و "
+"جدیدتر می‌نویسند"
 
 #. Used in the browser
 msgid "This Traefik version needs a maximum TLS version too"
@@ -14504,7 +14580,9 @@ msgstr "Traefik"
 msgid ""
 "Traefik %(version)s cannot require post-quantum encryption. Update to "
 "3.7.23, 3.8.3 or newer"
-msgstr "Traefik %(version)s نمی‌تواند رمزنگاری پساکوانتومی را الزامی کند. به 3.7.23، 3.8.3 یا جدیدتر به‌روزرسانی کنید"
+msgstr ""
+"Traefik %(version)s نمی‌تواند رمزنگاری پساکوانتومی را الزامی کند. به 3.7.23، "
+"3.8.3 یا جدیدتر به‌روزرسانی کنید"
 
 #, python-format
 msgid ""
@@ -14741,6 +14819,11 @@ msgstr ""
 msgid "Traefik Manager documentation."
 msgstr "مستندات Traefik Manager."
 
+msgid ""
+"Traefik Manager does not know the static config of this server. A filter "
+"there can keep requests out of the access log"
+msgstr "Traefik Manager پیکربندی استاتیک این سرور را نمی‌شناسد. فیلتری در آن می‌تواند درخواست‌ها را از لاگ دسترسی کنار بگذارد"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -14938,7 +15021,9 @@ msgstr ""
 msgid ""
 "Traefik passes the encryption through, the app behind it decides. Nothing "
 "changes for them"
-msgstr "Traefik رمزنگاری را عبور می‌دهد و برنامه پشت آن تصمیم می‌گیرد. برای آن‌ها چیزی تغییر نمی‌کند"
+msgstr ""
+"Traefik رمزنگاری را عبور می‌دهد و برنامه پشت آن تصمیم می‌گیرد. برای آن‌ها چیزی "
+"تغییر نمی‌کند"
 
 #. Used in the browser
 msgid "Traefik passes the encryption through. The app behind it decides."
@@ -15025,6 +15110,9 @@ msgstr ""
 #, python-brace-format
 msgid "Traefik sends traffic to {address}"
 msgstr "Traefik ترافیک را به {address} می‌فرستد"
+
+msgid "Traefik serves no route with TLS"
+msgstr "Traefik هیچ مسیری با TLS ارائه نمی‌کند"
 
 #. Used in the browser
 msgid "Traefik serves these itself. The dashboard, API and ping live here"
@@ -15181,6 +15269,10 @@ msgstr "ترافیک بر اساس وزن بین بک‌اندها تقسیم م
 #. Used in the browser
 msgid "Traffic is split by weight."
 msgstr "ترافیک بر اساس وزن تقسیم می‌شود."
+
+#, python-format
+msgid "Tried by Traefik Manager in containers, %(date)s"
+msgstr "آزمایش‌شده توسط Traefik Manager در کانتینرها، %(date)s"
 
 #. Used in the browser
 msgid ""
@@ -15600,11 +15692,14 @@ msgstr "نسخه"
 msgid "Version 1"
 msgstr "نسخه 1"
 
-msgid "Version 131 and newer work"
-msgstr "نسخه 131 و جدیدتر کار می‌کنند"
+msgid "Version 131 on computers, 133 on Android and newer work"
+msgstr "نسخه 131 در رایانه، 133 در Android و جدیدتر کار می‌کنند"
 
 msgid "Version 132 on the desktop, 145 on Android and newer work"
 msgstr "نسخه 132 در دسکتاپ، 145 در Android و جدیدتر کار می‌کنند"
+
+msgid "Version 133 and newer work"
+msgstr "نسخه 133 و جدیدتر کار می‌کنند"
 
 msgid "Version 2"
 msgstr "نسخه 2"
@@ -15703,6 +15798,9 @@ msgstr "اخطارها و خطاها"
 msgctxt "label"
 msgid "Watch"
 msgstr "نظارت"
+
+msgid "Web pages inside Android apps (WebView)"
+msgstr "صفحه‌های وب درون برنامه‌های Android (WebView)"
 
 #. Used in the browser
 msgid "Webhook URL"
@@ -15987,7 +16085,10 @@ msgid ""
 "a client that was refused is not in the log, and neither is a device that "
 "connects rarely. A TV, an old phone or a monitoring service can still be "
 "locked out."
-msgstr "کلاینتی که رد شده در لاگ نیست، و دستگاهی که به‌ندرت وصل می‌شود هم همین‌طور. یک تلویزیون، یک گوشی قدیمی یا یک سرویس پایش همچنان ممکن است دسترسی خود را از دست بدهد."
+msgstr ""
+"کلاینتی که رد شده در لاگ نیست، و دستگاهی که به‌ندرت وصل می‌شود هم همین‌طور. یک "
+"تلویزیون، یک گوشی قدیمی یا یک سرویس پایش همچنان ممکن است دسترسی خود را از "
+"دست بدهد."
 
 msgid "a config file could not be read, so nothing is called unused"
 msgstr "یک فایل پیکربندی خوانده نشد، پس هیچ چیز بلااستفاده شمرده نمی‌شود"
@@ -20479,6 +20580,17 @@ msgid "{n} request in a TLS profile conflict"
 msgid_plural "{n} requests in a TLS profile conflict"
 msgstr[0] "{n} درخواست در تداخل پروفایل TLS"
 msgstr[1] "{n} درخواست در تداخل پروفایل TLS"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"{n} request matched no route, {classic} of them without post-quantum "
+"encryption. Probably bots, so they do not decide."
+msgid_plural ""
+"{n} requests matched no route, {classic} of them without post-quantum "
+"encryption. Probably bots, so they do not decide."
+msgstr[0] "{n} درخواست با هیچ مسیری مطابقت نداشت، {classic} مورد از آن‌ها بدون رمزنگاری پساکوانتومی. احتمالاً ربات هستند، بنابراین تعیین‌کننده نیستند."
+msgstr[1] "{n} درخواست با هیچ مسیری مطابقت نداشتند، {classic} مورد از آن‌ها بدون رمزنگاری پساکوانتومی. احتمالاً ربات هستند، بنابراین تعیین‌کننده نیستند."
 
 #. Used in the browser
 #, python-brace-format

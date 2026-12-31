@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-31 00:19-0500\n"
+"POT-Creation-Date: 2026-12-31 01:28-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -463,8 +463,34 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid "%(num)d line of the access log cannot be read"
+msgid_plural "%(num)d lines of the access log cannot be read"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid ""
+"%(num)d line of the access log does not say whether the request was "
+"encrypted"
+msgid_plural ""
+"%(num)d lines of the access log do not say whether the request was "
+"encrypted"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "%(num)d minute"
 msgid_plural "%(num)d minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid ""
+"%(num)d older line has no key exchange, from before Traefik wrote it. "
+"Only the time after it is judged"
+msgid_plural ""
+"%(num)d older lines have no key exchange, from before Traefik wrote it. "
+"Only the time after them is judged"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -485,20 +511,34 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid ""
+"%(num)d request used %(names)s, which this Traefik refuses when it only "
+"takes post-quantum encryption"
+msgid_plural ""
+"%(num)d requests used %(names)s, which this Traefik refuses when it only "
+"takes post-quantum encryption"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "%(num)d request used a key exchange Traefik Manager does not know"
 msgid_plural "%(num)d requests used a key exchange Traefik Manager does not know"
 msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
-msgid "%(num)d route backend is degraded: %(names)s"
-msgid_plural "%(num)d route backends are degraded: %(names)s"
+msgid ""
+"%(num)d route already takes only post-quantum encryption. Clients refused"
+" there are not in the log"
+msgid_plural ""
+"%(num)d routes already take only post-quantum encryption. Clients refused"
+" there are not in the log"
 msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
-msgid "%(num)d route had almost no requests, so nobody knows who uses it"
-msgid_plural "%(num)d routes had almost no requests, so nobody knows who uses them"
+msgid "%(num)d route backend is degraded: %(names)s"
+msgid_plural "%(num)d route backends are degraded: %(names)s"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -2790,7 +2830,7 @@ msgstr ""
 msgid "Choose your views"
 msgstr ""
 
-msgid "Chrome and Edge"
+msgid "Chrome and Edge on computers and Android"
 msgstr ""
 
 #. Used in the browser
@@ -4797,6 +4837,11 @@ msgstr ""
 msgid "Every ban still in force was subscribed rather than earned."
 msgstr ""
 
+msgid ""
+"Every browser and app on iPhone and iPad, also Chrome, Edge and Firefox. "
+"Safari on Mac"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -4846,8 +4891,12 @@ msgstr ""
 
 #. Used in the browser
 #, python-brace-format
-msgid "Every encrypted request of {n} day used post-quantum encryption."
-msgid_plural "Every encrypted request of {n} days used post-quantum encryption."
+msgid ""
+"Every encrypted request to a route used post-quantum encryption, on {n} "
+"day with traffic."
+msgid_plural ""
+"Every encrypted request to a route used post-quantum encryption, on {n} "
+"different days."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -5320,7 +5369,7 @@ msgctxt "button"
 msgid "Finish setup"
 msgstr ""
 
-msgid "Firefox"
+msgid "Firefox on computers and Android"
 msgstr ""
 
 msgid "Fit to screen"
@@ -7736,6 +7785,9 @@ msgstr ""
 msgid "Nobody can say yet who would be locked out:"
 msgstr ""
 
+msgid "Nobody, or hardly anybody, used these routes yet"
+msgstr ""
+
 msgctxt "button"
 msgid "None"
 msgstr ""
@@ -7905,6 +7957,10 @@ msgstr ""
 
 #. Used in the browser
 msgid "Nothing on this row was ever stopped"
+msgstr ""
+
+#. Used in the browser
+msgid "Nothing speaks against it, except:"
 msgstr ""
 
 #. Used in the browser
@@ -8807,6 +8863,10 @@ msgid "Post-quantum only"
 msgstr ""
 
 #. Used in the browser
+msgid "Post-quantum only: who would be locked out?"
+msgstr ""
+
+#. Used in the browser
 msgid "Post-quantum preferred"
 msgstr ""
 
@@ -9205,10 +9265,6 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "Ready - {date}"
-msgstr ""
-
-#. Used in the browser
-msgid "Ready for post-quantum only?"
 msgstr ""
 
 #, python-format
@@ -10340,9 +10396,6 @@ msgid "SSL Redirect (force HTTPS)"
 msgstr ""
 
 msgid "STATIC_CONFIG_PATH not configured"
-msgstr ""
-
-msgid "Safari and apps on iPhone, iPad and Mac"
 msgstr ""
 
 #. Used in the browser
@@ -12082,16 +12135,27 @@ msgstr ""
 msgid "The access log could not be counted"
 msgstr ""
 
-#, python-format
-msgid ""
-"The access log covers less than %(days)s days. Devices that connect "
-"rarely are not in it yet"
-msgstr ""
-
 msgid "The access log does not contain the key exchange"
 msgstr ""
 
+msgid "The access log does not contain the names of the routes"
+msgstr ""
+
+#, python-format
+msgid ""
+"The access log has encrypted requests on fewer than %(days)s different "
+"days. Devices that connect rarely are not in it yet"
+msgstr ""
+
 msgid "The access log is not JSON. Only then does Traefik write the key exchange"
+msgstr ""
+
+msgid "The access log is still being read. Check again in a moment"
+msgstr ""
+
+msgid ""
+"The access log is too large, only its newest part was read. Requests in "
+"the older part may have come without post-quantum encryption"
 msgstr ""
 
 msgid "The agent API key is incorrect."
@@ -12348,7 +12412,7 @@ msgstr ""
 msgid "The key still works, it could not be deleted: %(detail)s"
 msgstr ""
 
-msgid "The last request in the access log is more than two days old"
+msgid "The last encrypted request in the access log is more than two days old"
 msgstr ""
 
 msgid "The list of backends in this request cannot be read, so nothing was saved"
@@ -12758,7 +12822,7 @@ msgid ""
 msgstr ""
 
 #, python-format
-msgid "There are fewer than %(requests)s requests, too few to judge"
+msgid "There are fewer than %(requests)s encrypted requests, too few to judge"
 msgstr ""
 
 msgid "There is no encrypted request in the access log yet"
@@ -13440,6 +13504,11 @@ msgstr ""
 msgid "Traefik Manager documentation."
 msgstr ""
 
+msgid ""
+"Traefik Manager does not know the static config of this server. A filter "
+"there can keep requests out of the access log"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -13683,6 +13752,9 @@ msgstr ""
 msgid "Traefik sends traffic to {address}"
 msgstr ""
 
+msgid "Traefik serves no route with TLS"
+msgstr ""
+
 #. Used in the browser
 msgid "Traefik serves these itself. The dashboard, API and ping live here"
 msgstr ""
@@ -13814,6 +13886,10 @@ msgstr ""
 
 #. Used in the browser
 msgid "Traffic is split by weight."
+msgstr ""
+
+#, python-format
+msgid "Tried by Traefik Manager in containers, %(date)s"
 msgstr ""
 
 #. Used in the browser
@@ -14202,10 +14278,13 @@ msgstr ""
 msgid "Version 1"
 msgstr ""
 
-msgid "Version 131 and newer work"
+msgid "Version 131 on computers, 133 on Android and newer work"
 msgstr ""
 
 msgid "Version 132 on the desktop, 145 on Android and newer work"
+msgstr ""
+
+msgid "Version 133 and newer work"
 msgstr ""
 
 msgid "Version 2"
@@ -14298,6 +14377,9 @@ msgstr ""
 #. Used in the browser
 msgctxt "label"
 msgid "Watch"
+msgstr ""
+
+msgid "Web pages inside Android apps (WebView)"
 msgstr ""
 
 #. Used in the browser
@@ -18886,6 +18968,17 @@ msgstr[1] ""
 #, python-brace-format
 msgid "{n} request in a TLS profile conflict"
 msgid_plural "{n} requests in a TLS profile conflict"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"{n} request matched no route, {classic} of them without post-quantum "
+"encryption. Probably bots, so they do not decide."
+msgid_plural ""
+"{n} requests matched no route, {classic} of them without post-quantum "
+"encryption. Probably bots, so they do not decide."
 msgstr[0] ""
 msgstr[1] ""
 
