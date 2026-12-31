@@ -5,7 +5,7 @@ import subprocess
 import pytest
 
 
-@pytest.mark.parametrize('script', ['test_post_quantum.mjs', 'test_server_switch_clears.mjs'])
+@pytest.mark.parametrize('script', ['test_post_quantum.mjs', 'test_server_switch_clears.mjs', 'test_readiness_page.mjs'])
 def test_post_quantum_page_and_server_switch(script):
     node = shutil.which('node')
     if not node:

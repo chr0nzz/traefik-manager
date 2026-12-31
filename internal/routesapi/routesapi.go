@@ -28,6 +28,7 @@ type API struct {
 	PingClock func() float64
 	Agents    *agentstore.Store
 	Pushed    func(agentID, action string)
+	PqCount   func(c *gate.Call, server string) []byte
 	storeOnce sync.Once
 	scans     configpaths.ScanCache
 }
@@ -46,6 +47,7 @@ func (a *API) Handlers() map[string]gate.Handler {
 		"api_toggle_route":         editHandler{decide: a.toggle, a: a},
 		"delete_entry":             editHandler{decide: a.deleteRoute, a: a},
 		"save_entry":               saveHandler{a: a},
+		"api_pq_readiness":         decided{decide: a.readiness},
 		"api_traefik_curves":       decided{decide: a.traefikCurves},
 		"save_middleware":          entityHandler{editHandler{decide: a.saveMiddleware, a: a}, "Middleware save error", "Error saving middleware", ""},
 		"delete_middleware":        entityHandler{editHandler{decide: a.deleteMiddleware, a: a}, "Middleware delete error", "Error deleting middleware", ""},

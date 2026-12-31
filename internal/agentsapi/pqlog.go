@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/chr0nzz/traefik-manager/internal/agentproxy"
 	"github.com/chr0nzz/traefik-manager/internal/gate"
 	"github.com/chr0nzz/traefik-manager/internal/pqlog"
 	"github.com/chr0nzz/traefik-manager/internal/reach"
@@ -153,4 +154,28 @@ func (a *API) mostLines() int64 {
 func value(m yamlrt.Map, key string) any {
 	v, _ := m.Get(key)
 	return v
+}
+
+func (a *API) PqCount(c *gate.Call, id string) []byte {
+	const path = "/api/logs/pq"
+	st := &proxied{agent: a.find(id), path: path}
+	if st.agent == nil {
+		return nil
+	}
+	var ok bool
+	if st.target, ok = agentproxy.Prepare(st.agent.URL, path, ""); !ok {
+		return nil
+	}
+	ctx := c.Request().Context()
+	resp, no := a.askAgent(ctx, c, st, path, "")
+	if no != nil {
+		return nil
+	}
+	if r := a.countForOldAgent(ctx, c, st, http.MethodGet, resp); r != nil {
+		resp = &reach.Response{Status: r.Status, Body: r.Body}
+	}
+	if resp.Status != http.StatusOK {
+		return nil
+	}
+	return resp.Body
 }

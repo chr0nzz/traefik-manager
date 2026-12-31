@@ -79,6 +79,7 @@ POST /api/notifications/update
 GET /api/ping
 GET /api/plugins/catalog
 POST /api/plugins/install
+GET /api/readiness
 POST /api/restore/<filename>
 GET /api/routes
 GET /api/routes/<path:route_id>/raw

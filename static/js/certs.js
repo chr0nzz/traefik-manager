@@ -212,6 +212,7 @@ async function bulkRemoveCerts() {
 }
 
 function _certServerChanged() {
+    pqReadyReset();
     _certLoadSeq++;
     _allCerts = [];
     _certFileErrors = [];
@@ -539,6 +540,7 @@ function _tlsSrv() {
 }
 
 async function refreshTlsOptionsTab() {
+    pqReadyDraw();
     const el = document.getElementById('tlsOptsContent');
     if (!el) return;
     el.innerHTML = `<div class="text-center py-16" style="color:var(--muted)"><i class="ph-light ph-spinner-gap text-4xl block mb-3 animate-spin opacity-40"></i><p>${th('Loading TLS profiles…')}</p></div>`;
@@ -837,4 +839,150 @@ async function deleteTlsOption(name, configFile, force) {
             showToast(json.error || json.message || t('Delete failed'), 'error');
         }
     } catch(e) { showToast(_netErrText(e, t('Delete failed')), 'error'); }
+}
+
+const _pqr = { seq: 0, servers: new Map() };
+
+function _pqrServers() {
+    const agents = typeof _agentList !== 'undefined' && Array.isArray(_agentList) ? _agentList : [];
+    return [{ id: '', name: tc('button', 'Host') }, ...agents.map(a => ({ id: String(a.id), name: String(a.name) }))];
+}
+
+function _pqrBox() {
+    let box = document.getElementById('pqReady');
+    const tab = document.getElementById('tab-tls');
+    if (!box && tab) {
+        box = document.createElement('section');
+        box.id = 'pqReady';
+        box.className = 'pqr';
+        box.setAttribute('aria-labelledby', 'pqReadyTitle');
+        tab.appendChild(box);
+        box.addEventListener('click', e => {
+            const btn = e.target.closest('[data-pqr]');
+            if (btn) pqReadyCheck(btn.dataset.pqr);
+        });
+    }
+    return box;
+}
+
+function pqReadyReset() {
+    _pqr.seq++;
+    _pqr.servers.clear();
+    pqReadyDraw();
+}
+
+function pqReadyDraw() {
+    const box = _pqrBox();
+    if (!box) return;
+    box.innerHTML = `<h2 class="pqr-title" id="pqReadyTitle"><i class="ph-bold ph-shield-check" aria-hidden="true"></i> ${th('Ready for post-quantum only?')}</h2>`
+        + `<p class="pqr-text">${th('Checks who would be locked out if a server accepted only post-quantum encryption. The check changes nothing.')}</p>`
+        + _pqrServers().map((s, i) => `<div class="pqr-server" role="group" aria-labelledby="pqrName${i}"><div class="pqr-head"><h3 id="pqrName${i}">${_esc(s.name)}</h3>`
+            + `<button type="button" class="btn-secondary text-xs" data-pqr="${_esc(s.id)}" aria-describedby="pqrName${i}"></button></div><div class="pqr-body" role="status" aria-live="polite" data-pqr-body="${_esc(s.id)}"></div></div>`).join('');
+    _pqrServers().forEach(s => _pqrPaint(s.id));
+}
+
+function _pqrFind(attribute, id) {
+    return [...(_pqrBox()?.querySelectorAll(`[${attribute}]`) || [])].find(e => e.getAttribute(attribute) === id) || null;
+}
+
+function _pqrPaint(id) {
+    const now = _pqr.servers.get(id) || {}, body = _pqrFind('data-pqr-body', id), btn = _pqrFind('data-pqr', id);
+    if (btn) {
+        btn.disabled = !!now.busy;
+        btn.textContent = now.data || now.error ? t('Check again') : t('Check');
+    }
+    if (!body) return;
+    body.innerHTML = now.busy ? `<p class="pqr-text"><i class="ph-light ph-spinner-gap animate-spin" aria-hidden="true"></i> ${th('Checking…')}</p>`
+        : now.error ? `<p class="pqr-text pqr-bad"><i class="ph-bold ph-warning" aria-hidden="true"></i> ${_esc(now.error)}</p>`
+        : now.data ? _pqrHtml(now.data) : '';
+}
+
+async function pqReadyCheck(id) {
+    if ((_pqr.servers.get(id) || {}).busy) return;
+    const seq = _pqr.seq, done = now => { if (seq === _pqr.seq) { _pqr.servers.set(id, now); _pqrPaint(id); } };
+    done({ busy: true });
+    try {
+        const res = await fetch('/api/readiness?' + new URLSearchParams({ lang: window.TM_LOCALE || 'en', ...(id ? { server: id } : {}) }));
+        if (!res.ok) { done({ error: await _errText(res, t('The check failed')) }); return; }
+        const data = await res.json();
+        done(data && data.ok && Array.isArray(data.reasons) ? { data } : { error: t('The check failed') });
+    } catch (e) {
+        done({ error: _netErrText(e, t('The check failed')) });
+    }
+}
+
+function pqReadyOpen() {
+    switchTab('tls');
+    const id = _tlsSrv();
+    pqReadyDraw();
+    _pqrBox()?.scrollIntoView({ block: 'start' });
+    pqReadyCheck(id);
+}
+
+function _pqrDate(value) {
+    return tmDate(value, { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+function _pqrNames(names) {
+    const list = names && Array.isArray(names.list) ? names.list : [], more = (names ? Number(names.all) || 0 : 0) - list.length;
+    return list.map(n => `<code>${_esc(n)}</code>`).join(' ') + (more > 0 ? ' ' + thn('and {n} more', 'and {n} more', more, { n: tmNumber(more) }) : '');
+}
+
+function _pqrPart(title, count, html) {
+    return `<details class="pqr-part"><summary>${_esc(title)}${count === '' ? '' : ` <span class="d-n">${_esc(tmNumber(count))}</span>`}</summary><div class="pqr-in">${html}</div></details>`;
+}
+
+function _pqrList(rows) {
+    return `<ul class="pqr-list">${rows.map(r => `<li>${r}</li>`).join('')}</ul>`;
+}
+
+function _pqrTraefik(v) {
+    const version = String(v.version || '');
+    if (!v.known) return [th('The version of Traefik is not known')];
+    return [
+        v.strict.length ? th('Traefik {version} can require post-quantum encryption.', { version }) : th('Traefik {version} cannot require post-quantum encryption.', { version }),
+        v.default ? th('It already offers it to every client by default.') : th('It does not offer it to clients.'),
+        v.logsCurve ? th('It writes the key exchange to the access log.') : th('It does not write the key exchange to the access log.'),
+    ];
+}
+
+function _pqrState(state) {
+    const label = { strict: t('Post-quantum only'), preferred: t('Post-quantum preferred'), classic: t('Classic only'), default: t('Traefik default'), refused: t('Not accepted') }[state] || t('Not in the config files');
+    return `<span class="tm-pq tm-pq-${_esc(state === 'unknown' ? 'default' : state)}">${_esc(label)}</span>`;
+}
+
+function _pqrHtml(d) {
+    const p = d.period || {}, hidden = d.hidden || {}, all = names => (names ? Number(names.all) || 0 : 0);
+    const [icon, title, lead] = {
+        ready: ['ph-check-circle', t('Ready'), tn('Every encrypted request of {n} day used post-quantum encryption.', 'Every encrypted request of {n} days used post-quantum encryption.', Number(p.days) || 0, { n: tmNumber(p.days) })],
+        not_ready: ['ph-x-circle', t('Not ready'), t('Something has to change first:')],
+    }[d.result] || ['ph-question', t('Cannot tell'), t('Nobody can say yet who would be locked out:')];
+    const kind = d.result === 'ready' || d.result === 'not_ready' ? d.result : 'cannot_tell';
+    const share = p.requests ? `<p class="pqr-text">${th('Counted: {n} encrypted requests since {date}, {share} of them post-quantum.', { n: tmNumber(p.requests), date: _pqrDate(p.from), share: pctText(Number(p.pq) || 0, Number(p.requests)) })}</p>` : '';
+    const open = d.reasons.filter(r => !r.stops);
+    const why = list => (list.length ? `<ul class="pqr-reasons">${list.map(r => `<li>${_esc(r.text)}${r.routers && all(r.routers) ? ': ' + _pqrNames(r.routers) : ''}</li>`).join('')}</ul>` : '');
+    const parts = [_pqrPart('Traefik', '', _pqrList(_pqrTraefik(d.version)))];
+    if (d.classic.length) {
+        parts.push(_pqrPart(t('Routes with clients that would be locked out'), d.classic.length, _pqrList(d.classic.map(r => `<code>${_esc(r.router)}</code> ${thn('{classic} of {n} request without post-quantum encryption', '{classic} of {n} requests without post-quantum encryption', Number(r.requests) || 0, { classic: tmNumber(r.classic), n: tmNumber(r.requests) })}`
+            + (r.lastClassic ? ' · ' + th('Last seen {date}.', { date: _pqrDate(r.lastClassic) }) : '')))));
+    }
+    if (d.conflicts.length) {
+        parts.push(_pqrPart(t('Hosts with two TLS profiles'), d.conflicts.length, _pqrList(d.conflicts.map(c => `<code>${_esc(c.host)}</code> ` + c.routes.map(r => `<code>${_esc(r.router)}</code> ${_esc(r.profile)}`).join(' · ')))
+            + `<p class="pqr-text">${th('Traefik then uses the profile {name} for all of them.', { name: tmHtml('<code>default</code>') })}</p>`));
+    }
+    parts.push(_pqrPart(t('TLS profiles and their routes'), d.profiles.length, _pqrList(d.profiles.map(o => `<code>${_esc(o.name)}</code> ${_pqrState(o.state)} ` + (all(o.routes) ? _pqrNames(o.routes) : th('used by no route'))
+        + (o.clientCerts ? ' ' + th('Asks for client certificates.') : '')))));
+    const unseen = [[d.quiet, tn('Fewer than {n} request in the log', 'Fewer than {n} requests in the log', d.limits.perRoute, { n: tmNumber(d.limits.perRoute) })], [hidden.tcp, t('TCP routes, never in the access log')], [hidden.unlogged, t('Not written to the access log')],
+        [hidden.passthrough, t('Traefik passes the encryption through, the app behind it decides. Nothing changes for them')]].filter(([names]) => all(names));
+    if (unseen.length) parts.push(_pqrPart(t('Routes the check cannot see'), unseen.reduce((n, [names]) => n + all(names), 0), _pqrList(unseen.map(([names, why]) => `${_esc(why)}: ${_pqrNames(names)}`))));
+    if (d.backends.length) {
+        parts.push(_pqrPart(t('Connections to your backends'), d.backends.length, `<p class="pqr-text">${th('Only visitors are checked here. The connections from Traefik to your apps have settings of their own and stay as they are.')}</p>`
+            + _pqrList(d.backends.map(b => (b.name ? `<code>${_esc(b.name)}</code>` : th('Static Config')) + ` ${_esc(String(b.kind).toUpperCase())} ${_pqrState(b.state)}`))));
+    }
+    parts.push(_pqrPart(t('Which apps and devices can do it'), '', `<p class="pqr-text">${th('Checked on {date}. This list is not complete.', { date: tmDate(d.clients.checked + 'T12:00:00Z', { dateStyle: 'medium' }) })}</p>`
+        + `<dl class="pqr-clients">${d.clients.list.map(c => `<dt>${_esc(c.name)}</dt><dd>${_esc(c.since)}${c.source ? `<small>${_esc(c.source)}</small>` : ''}</dd>`).join('')}</dl>`));
+    return `<div class="pqr-result pqr-${_esc(kind)}"><p class="pqr-verdict"><i class="ph-fill ${icon}" aria-hidden="true"></i> <b>${_esc(title)}</b> ${_esc(lead)}</p>`
+        + why(d.reasons.filter(r => r.stops || kind !== 'not_ready')) + (kind === 'not_ready' && open.length ? `<p class="pqr-text">${th('Not known yet either:')}</p>` + why(open) : '') + share
+        + `<p class="pqr-text"><b>${th('What this does not prove:')}</b> ${th('a client that was refused is not in the log, and neither is a device that connects rarely. A TV, an old phone or a monitoring service can still be locked out.')}</p></div>`
+        + parts.join('');
 }

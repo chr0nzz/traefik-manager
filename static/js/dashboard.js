@@ -808,6 +808,7 @@ function _sdPqHtml() {
              : pqReason(d))
          + '</span><span class="sig-sub-tail" title="' + _esc(pqPeriodTip(d)) + '">' + SD_SEP + _esc(pqPeriod(d)) + '</span></div>'
          + _sdPqStepsHtml()
+         + (typeof _tabVisible === 'function' && _tabVisible('tls') ? '<button type="button" class="sig-explore pqr-link" data-sd="ready=1">' + _esc(t('Who would be locked out by post-quantum only?')) + ' <i class="ph-bold ph-arrow-right" aria-hidden="true"></i></button>' : '')
          + '</article>';
 }
 
@@ -850,6 +851,7 @@ function _sdGo(spec) {
         if (_sdModel) _sdRender(_sdModel);
         return;
     }
+    if (p.ready) { pqReadyOpen(); return; }
     if (p.pqlines) { _sdPqSetLines(p.pqlines); return; }
     if (p.pq && typeof _logFacet !== 'undefined') _logFacet.pq = p.pq === 'classic' ? 'classic' : 'pq';
     if (p.tab && typeof switchTab === 'function') switchTab(p.tab);

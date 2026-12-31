@@ -183,6 +183,12 @@ func goHandlers(c *Config, logger *log.Logger) goParts {
 		Paths:    configpaths.Env{Lookup: os.LookupEnv, AppDir: c.AppDir},
 		AutoPush: backups.AutoPushAgent, StaticWarnings: staticedit.Warnings,
 		RemoveClone: func(ctx context.Context, id string) error { return backups.Git.Reset(ctx, gitbackup.AgentRepo(id)) }}
+	routesAPI.PqCount = func(c *gate.Call, server string) []byte {
+		if server == "" {
+			return logs.PqCount(c)
+		}
+		return agentsAPI.PqCount(c, server)
+	}
 	certs := &certsapi.API{Settings: store, Paths: paths, Routes: routesAPI, Control: control, Limits: limits, Notify: api.Notify, AgentUsage: agentsAPI.CertUsage}
 	backups.Control, backups.Limits, backups.Certs = control, limits, certs.BackupStores
 	for k, h := range certs.Handlers() {

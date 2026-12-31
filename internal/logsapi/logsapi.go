@@ -1,6 +1,7 @@
 package logsapi
 
 import (
+	"encoding/json"
 	"errors"
 	"log"
 	"os"
@@ -163,12 +164,29 @@ func (a *API) postQuantum(c *gate.Call) (gate.Reply, bool) {
 	if !ok {
 		return gate.Reply{}, false
 	}
-	return reply(200, a.counter.Answer(c.Request().Context(), p.real, last, func() string {
+	return reply(200, a.countLog(c, p.real, last))
+}
+
+func (a *API) countLog(c *gate.Call, path string, last int64) map[string]any {
+	return a.counter.Answer(c.Request().Context(), path, last, func() string {
 		if a.Traefik == nil {
 			return ""
 		}
 		return a.Traefik(c)
-	}))
+	})
+}
+
+func (a *API) PqCount(c *gate.Call) []byte {
+	s, ok := a.settings()
+	if !ok {
+		return nil
+	}
+	p, ok := a.accessLog(c, s)
+	if !ok {
+		return nil
+	}
+	body, _ := json.Marshal(a.countLog(c, p.real, 0))
+	return body
 }
 
 func (a *API) logs(c *gate.Call) (gate.Reply, bool) {

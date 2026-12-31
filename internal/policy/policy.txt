@@ -79,6 +79,7 @@ POST	/api/notifications/update	api_notifications_update	csrf,login	-
 GET	/api/ping	api_route_ping	login	-
 GET	/api/plugins/catalog	api_plugin_catalog	login	-
 POST	/api/plugins/install	api_plugins_install	csrf,login	-
+GET	/api/readiness	api_pq_readiness	login	-
 POST	/api/restore/<filename>	api_restore	limit:rate(10 per minute),csrf,login	-
 GET	/api/routes	api_routes	login	-
 GET	/api/routes/<path:route_id>/raw	api_route_raw_get	login	-

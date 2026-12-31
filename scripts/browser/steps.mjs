@@ -100,7 +100,12 @@ export async function* steps(page, agent) {
     yield await step('certificates, select', "switchTab('certs'); await new Promise(r => setTimeout(r, 400)); if (_certCanDelete()) { toggleCertBulkMode(); toggleCertBulkMode(); }");
     yield await step('TLS profile', "switchTab('tls'); await new Promise(r => setTimeout(r, 400)); openTlsOptDetail(_tlsOptions[0])");
     yield await step('edit a TLS profile', 'closeTlsOptDetail(); openTlsOptionModal(_tlsOptions[0])');
-    yield await step('plugin', "closeTlsOptionModal(); switchTab('plugins'); await new Promise(r => setTimeout(r, 400)); openPluginDetail(0)");
+    yield await step('ready for post-quantum only', `closeTlsOptionModal(); pqReadyOpen(); await new Promise(r => setTimeout(r, 300));
+        document.querySelectorAll('#pqReady [data-pqr]').forEach(b => b.click());
+        for (let i = 0; i < 100 && document.querySelector('#pqReady [data-pqr]:disabled'); i++) await new Promise(r => setTimeout(r, 200));
+        if (!document.querySelector('#pqReady .pqr-result')) console.error('the check shows no result');
+        document.querySelectorAll('#pqReady details').forEach(d => d.open = true)`);
+    yield await step('plugin', "switchTab('plugins'); await new Promise(r => setTimeout(r, 400)); openPluginDetail(0)");
     yield await step('add a plugin', 'closePluginDetail(); openPluginForm()');
     yield await step('edit a plugin', 'closePluginForm(); openPluginForm(0)');
     await js('closePluginForm()');

@@ -201,6 +201,12 @@ components:
         message: { type: string, example: "Something went wrong" }
         error: { type: string }
 
+    NameList:
+      type: object
+      properties:
+        list: { type: array, maxItems: 50, items: { type: string } }
+        all: { type: integer, description: How many there are. }
+
     PqCounts:
       type: object
       properties:
@@ -2650,6 +2656,107 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
+
+  /api/readiness:
+    get:
+      tags: [TLS Options]
+      summary: Check for post-quantum only
+      description: Says whether a server could accept only post-quantum encryption without locking anybody out. Changes nothing.
+      parameters:
+        - { name: server, in: query, schema: { type: string }, description: Agent id. Omit it for the Host. }
+        - { name: lang, in: query, schema: { type: string }, description: Language of the texts, for example `de` }
+      responses:
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "200":
+          description: The result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  result: { type: string, enum: [ready, not_ready, cannot_tell] }
+                  reasons:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code: { type: string }
+                        text: { type: string }
+                        stops: { type: boolean, description: Something is known to break. }
+                        routers: { $ref: "#/components/schemas/NameList" }
+                  version:
+                    type: object
+                    properties:
+                      version: { type: string }
+                      known: { type: boolean }
+                      default: { type: boolean }
+                      strict: { type: array, items: { type: string } }
+                      logsCurve: { type: boolean }
+                  period:
+                    type: object
+                    properties:
+                      from: { type: string }
+                      to: { type: string }
+                      days: { type: integer }
+                      requests: { type: integer }
+                      pq: { type: integer }
+                      classic: { type: integer }
+                      source: { type: string }
+                  profiles:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string }
+                        file: { type: string }
+                        state: { type: string, enum: [strict, preferred, classic, default, refused, unknown] }
+                        routes: { $ref: "#/components/schemas/NameList" }
+                        clientCerts: { type: boolean }
+                        own: { type: boolean, description: Defined in the config files. }
+                  conflicts:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        host: { type: string }
+                        entryPoint: { type: string }
+                        routes: { type: array, items: { type: object, properties: { router: { type: string }, profile: { type: string } } } }
+                  classic:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        router: { type: string }
+                        entryPoint: { type: string }
+                        classic: { type: integer }
+                        requests: { type: integer }
+                        lastClassic: { type: string }
+                  quiet: { $ref: "#/components/schemas/NameList" }
+                  hidden:
+                    type: object
+                    properties:
+                      tcp: { $ref: "#/components/schemas/NameList" }
+                      unlogged: { $ref: "#/components/schemas/NameList" }
+                      passthrough: { $ref: "#/components/schemas/NameList" }
+                  backends:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string, description: Empty for the default transport of the static config. }
+                        kind: { type: string, enum: [http, tcp] }
+                        file: { type: string }
+                        state: { type: string }
+                  clients:
+                    type: object
+                    properties:
+                      checked: { type: string, format: date }
+                      list: { type: array, items: { type: object, properties: { name: { type: string }, since: { type: string }, source: { type: string } } } }
+                  limits: { type: object, properties: { days: { type: integer }, requests: { type: integer }, perRoute: { type: integer } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "502": { $ref: "#/components/responses/BadGateway" }
 
   /api/tls-options/{name}:
     delete:

@@ -1,0 +1,26 @@
+v2_only: version 1 has no check for post-quantum only
+cases:
+  - name: readiness anon refused
+    method: GET
+    path: /api/readiness
+    as: anon
+    status: 401
+  - name: readiness badkey refused
+    method: GET
+    path: /api/readiness
+    as: badkey
+    status: 401
+  - name: readiness
+    method: GET
+    path: /api/readiness
+  - name: readiness via apikey
+    method: GET
+    path: /api/readiness
+    as: apikey
+  - name: readiness unknown server
+    method: GET
+    path: /api/readiness?server=nope
+    status: 404
+  - name: readiness in the language of the page
+    method: GET
+    path: /api/readiness?lang=de

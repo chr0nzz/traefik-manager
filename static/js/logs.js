@@ -493,6 +493,7 @@ function _lgGo(spec) {
         _lgRevealList();
         return;
     }
+    if (p.ready) { pqReadyOpen(); return; }
     if (p.cfg) { switchTab('static'); return; }
     if (p.lines) {
         const n = Number(p.lines);
@@ -1343,7 +1344,8 @@ function _lgPqCard(rows, isJson) {
         go: share.classic ? _lgSpec({ pq: 'classic' }) : _lgSpec({ pq: 'pq' }), goLabel: share.classic ? t('Classic') : t('Show'),
         goTip: share.classic ? t('Filter the log list to requests with a classic key exchange') : t('Filter the log list to post-quantum requests'),
         total: _esc(share.text), flags: flags.join(''), sub: sub,
-        body: built.body, tail: built.tail
+        body: built.body, tail: built.tail,
+        foot: whole && _tabVisible('tls') ? _lgProv({ ic: 'ph-bold ph-shield-check', label: t('Who would be locked out by post-quantum only?'), n: '', go: 'ready=1', tip: t('Open the check in the TLS Options tab') }) : ''
     });
 }
 
