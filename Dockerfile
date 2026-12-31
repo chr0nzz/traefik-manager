@@ -88,7 +88,8 @@ LABEL org.opencontainers.image.title="Traefik Manager" \
       org.opencontainers.image.source="https://github.com/chr0nzz/traefik-manager" \
       org.opencontainers.image.licenses="GPL-3.0"
 
-RUN apk add --no-cache git ca-certificates curl tzdata su-exec \
+RUN apk upgrade --no-cache && apk add --no-cache git ca-certificates curl tzdata su-exec \
+    && rm -f /etc/group- /etc/passwd- /etc/shadow- \
     && mkdir -p /app/config /app/backups \
     && for name in flask gunicorn python python3; do ln -s traefik-manager "/usr/local/bin/$name"; done
 
