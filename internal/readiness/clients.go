@@ -17,13 +17,15 @@ const (
 	technet = "Microsoft Tech Community, Browsers and Post-Quantum Cryptography, 2026-12"
 	android = "developer.android.com, Securing Android's network connections for the quantum era, 2026-12-29"
 	apple   = "support.apple.com/en-us/122756"
-	ran     = "Tried by Traefik Manager in containers, 2026-12-30"
+	chrome  = "Chromium, net/base/features.cc, 132 and 133, 2026-12-31"
+	ran     = "2026-12-30"
 )
 
 var clients = []Client{
-	{"", text("Chrome and Edge"), text("Version 131 and newer work"), technet},
-	{"", text("Firefox"), text("Version 132 on the desktop, 145 on Android and newer work"), technet},
-	{"", text("Safari and apps on iPhone, iPad and Mac"), text("iOS, iPadOS and macOS 26 and newer work"), apple},
+	{"", text("Chrome and Edge on computers and Android"), text("Version 131 on computers, 133 on Android and newer work"), chrome},
+	{"", text("Firefox on computers and Android"), text("Version 132 on the desktop, 145 on Android and newer work"), technet},
+	{"", text("Every browser and app on iPhone and iPad, also Chrome, Edge and Firefox. Safari on Mac"), text("iOS, iPadOS and macOS 26 and newer work"), apple},
+	{"", text("Web pages inside Android apps (WebView)"), text("Version 133 and newer work"), chrome},
 	{"", text("Apps on Android, also the Traefik Manager app"), text("Not yet. Planned for January 2027 on Android 12 and newer"), android},
 	{"", text("Windows programs that use the encryption of Windows"), text("Only after it is switched on by hand"), technet},
 	{"curl", nil, text("With OpenSSL 3.5: Debian 13, Ubuntu 26.04, Alpine 3.22 and newer"), ran},
@@ -34,6 +36,13 @@ var clients = []Client{
 	{"Node.js", nil, text("22.24, 24.22, 26.10 and newer"), ran},
 	{"", text("TVs, media players and streaming sticks"), text("Not known. Expect them to be refused"), ""},
 	{"", text("Monitoring services"), text("Not known. Expect them to be refused"), ""},
+}
+
+func (c Client) source(t *i18n.Translations) string {
+	if c.Source != ran {
+		return c.Source
+	}
+	return i18n.Render(&i18n.Spec{ID: "Tried by Traefik Manager in containers, %(date)s", Params: []i18n.Param{param("date", ran)}}, t)
 }
 
 func (c Client) name(t *i18n.Translations) string {

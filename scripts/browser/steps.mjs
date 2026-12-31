@@ -102,7 +102,7 @@ export async function* steps(page, agent) {
     yield await step('edit a TLS profile', 'closeTlsOptDetail(); openTlsOptionModal(_tlsOptions[0])');
     yield await step('ready for post-quantum only', `closeTlsOptionModal(); pqReadyOpen(); await new Promise(r => setTimeout(r, 300));
         document.querySelectorAll('#pqReady [data-pqr]').forEach(b => b.click());
-        for (let i = 0; i < 100 && document.querySelector('#pqReady [data-pqr]:disabled'); i++) await new Promise(r => setTimeout(r, 200));
+        for (let i = 0; i < 100 && document.querySelector('#pqReady [data-pqr][aria-disabled=true]'); i++) await new Promise(r => setTimeout(r, 200));
         if (!document.querySelector('#pqReady .pqr-result')) console.error('the check shows no result');
         document.querySelectorAll('#pqReady details').forEach(d => d.open = true)`);
     yield await step('plugin', "switchTab('plugins'); await new Promise(r => setTimeout(r, 400)); openPluginDetail(0)");

@@ -1465,6 +1465,21 @@ paths:
                       notJson: { type: integer }
                       plain: { type: integer, description: Requests without TLS. }
                       unclear: { type: integer, description: JSON lines without the TLS fields. }
+                      older: { type: integer, description: Lines without a key exchange before the first one that has it. }
+                      later: { type: integer, description: Lines without a key exchange after the first one that has it. }
+                      stray: { $ref: "#/components/schemas/PqCounts" }
+                      days:
+                        type: array
+                        description: The newest 90 days with requests that have a key exchange, in UTC, without requests to no route.
+                        items:
+                          type: object
+                          properties:
+                            day: { type: string }
+                            pq: { type: integer }
+                            classic: { type: integer }
+                            other: { type: integer }
+                            first: { type: string, nullable: true }
+                            last: { type: string, nullable: true }
                       rest: { $ref: "#/components/schemas/PqCounts" }
                       routers:
                         type: array
@@ -2675,7 +2690,7 @@ paths:
                 type: object
                 properties:
                   ok: { type: boolean }
-                  result: { type: string, enum: [ready, not_ready, cannot_tell] }
+                  result: { type: string, enum: [ready, unused_routes, not_ready, cannot_tell] }
                   reasons:
                     type: array
                     items:
@@ -2685,6 +2700,21 @@ paths:
                         text: { type: string }
                         stops: { type: boolean, description: Something is known to break. }
                         routers: { $ref: "#/components/schemas/NameList" }
+                  notes:
+                    type: array
+                    description: What the result does not cover. They do not change it.
+                    items:
+                      type: object
+                      properties:
+                        code: { type: string, enum: [static, strict, part, older] }
+                        text: { type: string }
+                        since: { type: string }
+                  stray:
+                    type: object
+                    description: Requests that matched no route. They do not decide.
+                    properties:
+                      requests: { type: integer }
+                      classic: { type: integer }
                   version:
                     type: object
                     properties:

@@ -39,19 +39,24 @@
         "checked": "2026-12-30",
         "list": [
           {
-            "name": "Chrome and Edge",
-            "since": "Version 131 and newer work",
-            "source": "Microsoft Tech Community, Browsers and Post-Quantum Cryptography, 2026-12"
+            "name": "Chrome and Edge on computers and Android",
+            "since": "Version 131 on computers, 133 on Android and newer work",
+            "source": "Chromium, net/base/features.cc, 132 and 133, 2026-12-31"
           },
           {
-            "name": "Firefox",
+            "name": "Firefox on computers and Android",
             "since": "Version 132 on the desktop, 145 on Android and newer work",
             "source": "Microsoft Tech Community, Browsers and Post-Quantum Cryptography, 2026-12"
           },
           {
-            "name": "Safari and apps on iPhone, iPad and Mac",
+            "name": "Every browser and app on iPhone and iPad, also Chrome, Edge and Firefox. Safari on Mac",
             "since": "iOS, iPadOS and macOS 26 and newer work",
             "source": "support.apple.com/en-us/122756"
+          },
+          {
+            "name": "Web pages inside Android apps (WebView)",
+            "since": "Version 133 and newer work",
+            "source": "Chromium, net/base/features.cc, 132 and 133, 2026-12-31"
           },
           {
             "name": "Apps on Android, also the Traefik Manager app",
@@ -125,17 +130,18 @@
       "limits": {
         "days": 7,
         "perRoute": 20,
-        "requests": 1000
+        "requests": 200
       },
+      "notes": [],
       "ok": true,
       "period": {
         "classic": 0,
         "days": 0,
-        "from": "2026-01-01T00:00:01Z",
+        "from": "",
         "pq": 0,
         "requests": 0,
         "source": "log",
-        "to": "2026-01-01T00:00:05Z"
+        "to": ""
       },
       "profiles": [
         {
@@ -181,6 +187,10 @@
         }
       ],
       "result": "cannot_tell",
+      "stray": {
+        "classic": 0,
+        "requests": 0
+      },
       "version": {
         "default": true,
         "known": true,
@@ -208,19 +218,24 @@
         "checked": "2026-12-30",
         "list": [
           {
-            "name": "Chrome and Edge",
-            "since": "Version 131 and newer work",
-            "source": "Microsoft Tech Community, Browsers and Post-Quantum Cryptography, 2026-12"
+            "name": "Chrome and Edge on computers and Android",
+            "since": "Version 131 on computers, 133 on Android and newer work",
+            "source": "Chromium, net/base/features.cc, 132 and 133, 2026-12-31"
           },
           {
-            "name": "Firefox",
+            "name": "Firefox on computers and Android",
             "since": "Version 132 on the desktop, 145 on Android and newer work",
             "source": "Microsoft Tech Community, Browsers and Post-Quantum Cryptography, 2026-12"
           },
           {
-            "name": "Safari and apps on iPhone, iPad and Mac",
+            "name": "Every browser and app on iPhone and iPad, also Chrome, Edge and Firefox. Safari on Mac",
             "since": "iOS, iPadOS and macOS 26 and newer work",
             "source": "support.apple.com/en-us/122756"
+          },
+          {
+            "name": "Web pages inside Android apps (WebView)",
+            "since": "Version 133 and newer work",
+            "source": "Chromium, net/base/features.cc, 132 and 133, 2026-12-31"
           },
           {
             "name": "Apps on Android, also the Traefik Manager app",
@@ -294,17 +309,18 @@
       "limits": {
         "days": 7,
         "perRoute": 20,
-        "requests": 1000
+        "requests": 200
       },
+      "notes": [],
       "ok": true,
       "period": {
         "classic": 0,
         "days": 0,
-        "from": "2026-01-01T00:00:01Z",
+        "from": "",
         "pq": 0,
         "requests": 0,
         "source": "log",
-        "to": "2026-01-01T00:00:05Z"
+        "to": ""
       },
       "profiles": [
         {
@@ -350,6 +366,10 @@
         }
       ],
       "result": "cannot_tell",
+      "stray": {
+        "classic": 0,
+        "requests": 0
+      },
       "version": {
         "default": true,
         "known": true,
@@ -390,19 +410,24 @@
         "checked": "2026-12-30",
         "list": [
           {
-            "name": "Chrome und Edge",
-            "since": "Version 131 und neuer können es",
-            "source": "Microsoft Tech Community, Browsers and Post-Quantum Cryptography, 2026-12"
+            "name": "Chrome und Edge auf Computern und Android",
+            "since": "Version 131 auf Computern, 133 auf Android und neuer können es",
+            "source": "Chromium, net/base/features.cc, 132 and 133, 2026-12-31"
           },
           {
-            "name": "Firefox",
+            "name": "Firefox auf Computern und Android",
             "since": "Version 132 auf dem Desktop, 145 auf Android und neuer können es",
             "source": "Microsoft Tech Community, Browsers and Post-Quantum Cryptography, 2026-12"
           },
           {
-            "name": "Safari und Apps auf iPhone, iPad und Mac",
+            "name": "Jeder Browser und jede App auf iPhone und iPad, auch Chrome, Edge und Firefox. Safari auf dem Mac",
             "since": "iOS, iPadOS und macOS 26 und neuer können es",
             "source": "support.apple.com/en-us/122756"
+          },
+          {
+            "name": "Webseiten in Android-Apps (WebView)",
+            "since": "Version 133 und neuer können es",
+            "source": "Chromium, net/base/features.cc, 132 and 133, 2026-12-31"
           },
           {
             "name": "Apps auf Android, auch die Traefik-Manager-App",
@@ -417,32 +442,32 @@
           {
             "name": "curl",
             "since": "Mit OpenSSL 3.5: Debian 13, Ubuntu 26.04, Alpine 3.22 und neuer",
-            "source": "Tried by Traefik Manager in containers, 2026-12-30"
+            "source": "Von Traefik Manager in Containern ausprobiert, 2026-12-30"
           },
           {
             "name": "wget",
             "since": "Alpine 3.22 kann es, Debian und Ubuntu nicht",
-            "source": "Tried by Traefik Manager in containers, 2026-12-30"
+            "source": "Von Traefik Manager in Containern ausprobiert, 2026-12-30"
           },
           {
             "name": "In Go geschriebene Programme",
             "since": "Mit Go 1.24 und neuer gebaut",
-            "source": "Tried by Traefik Manager in containers, 2026-12-30"
+            "source": "Von Traefik Manager in Containern ausprobiert, 2026-12-30"
           },
           {
             "name": "Java",
             "since": "25.0.5, 27 und neuer",
-            "source": "Tried by Traefik Manager in containers, 2026-12-30"
+            "source": "Von Traefik Manager in Containern ausprobiert, 2026-12-30"
           },
           {
             "name": "Python",
             "since": "Mit OpenSSL 3.5 und neuer",
-            "source": "Tried by Traefik Manager in containers, 2026-12-30"
+            "source": "Von Traefik Manager in Containern ausprobiert, 2026-12-30"
           },
           {
             "name": "Node.js",
             "since": "22.24, 24.22, 26.10 und neuer",
-            "source": "Tried by Traefik Manager in containers, 2026-12-30"
+            "source": "Von Traefik Manager in Containern ausprobiert, 2026-12-30"
           },
           {
             "name": "Fernseher, Mediaplayer und Streaming-Sticks",
@@ -476,17 +501,18 @@
       "limits": {
         "days": 7,
         "perRoute": 20,
-        "requests": 1000
+        "requests": 200
       },
+      "notes": [],
       "ok": true,
       "period": {
         "classic": 0,
         "days": 0,
-        "from": "2026-01-01T00:00:01Z",
+        "from": "",
         "pq": 0,
         "requests": 0,
         "source": "log",
-        "to": "2026-01-01T00:00:05Z"
+        "to": ""
       },
       "profiles": [
         {
@@ -532,6 +558,10 @@
         }
       ],
       "result": "cannot_tell",
+      "stray": {
+        "classic": 0,
+        "requests": 0
+      },
       "version": {
         "default": true,
         "known": true,

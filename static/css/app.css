@@ -1598,6 +1598,10 @@ html.tm-nav-collapsed .drawer-srv-head:hover .drawer-srv-mark { color: var(--tex
 .pqr-head h3 { min-width: 0; margin: 0; font-size: 13.5px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .pqr-result { margin: 10px 0; padding: 10px 12px; border-inline-start: 3px solid var(--pqr-c); background: color-mix(in srgb, var(--pqr-c) 8%, transparent); }
 .pqr-ready { --pqr-c: var(--green); }
+.pqr-unused_routes { --pqr-c: var(--blue, #3b82f6); }
+.pqr-note { margin-top: 4px; }
+.pqr-note > i { vertical-align: -1px; }
+.pqr-head [aria-disabled=true] { opacity: .5; cursor: default; }
 .pqr-not_ready { --pqr-c: var(--red); }
 .pqr-cannot_tell { --pqr-c: var(--yellow, #d4a017); }
 .pqr-verdict { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text); }

@@ -874,11 +874,13 @@ function pqReadyReset() {
 function pqReadyDraw() {
     const box = _pqrBox();
     if (!box) return;
-    box.innerHTML = `<h2 class="pqr-title" id="pqReadyTitle"><i class="ph-bold ph-shield-check" aria-hidden="true"></i> ${th('Ready for post-quantum only?')}</h2>`
+    const held = document.activeElement?.closest?.('#pqReady [data-pqr]')?.dataset.pqr;
+    box.innerHTML = `<h2 class="pqr-title" id="pqReadyTitle"><i class="ph-bold ph-shield-check" aria-hidden="true"></i> ${th('Post-quantum only: who would be locked out?')}</h2>`
         + `<p class="pqr-text">${th('Checks who would be locked out if a server accepted only post-quantum encryption. The check changes nothing.')}</p>`
         + _pqrServers().map((s, i) => `<div class="pqr-server" role="group" aria-labelledby="pqrName${i}"><div class="pqr-head"><h3 id="pqrName${i}">${_esc(s.name)}</h3>`
             + `<button type="button" class="btn-secondary text-xs" data-pqr="${_esc(s.id)}" aria-describedby="pqrName${i}"></button></div><div class="pqr-body" role="status" aria-live="polite" data-pqr-body="${_esc(s.id)}"></div></div>`).join('');
     _pqrServers().forEach(s => _pqrPaint(s.id));
+    if (held !== undefined) _pqrFind('data-pqr', held)?.focus({ preventScroll: true });
 }
 
 function _pqrFind(attribute, id) {
@@ -888,7 +890,7 @@ function _pqrFind(attribute, id) {
 function _pqrPaint(id) {
     const now = _pqr.servers.get(id) || {}, body = _pqrFind('data-pqr-body', id), btn = _pqrFind('data-pqr', id);
     if (btn) {
-        btn.disabled = !!now.busy;
+        btn.setAttribute('aria-disabled', String(!!now.busy));
         btn.textContent = now.data || now.error ? t('Check again') : t('Check');
     }
     if (!body) return;
@@ -954,11 +956,14 @@ function _pqrState(state) {
 function _pqrHtml(d) {
     const p = d.period || {}, hidden = d.hidden || {}, all = names => (names ? Number(names.all) || 0 : 0);
     const [icon, title, lead] = {
-        ready: ['ph-check-circle', t('Ready'), tn('Every encrypted request of {n} day used post-quantum encryption.', 'Every encrypted request of {n} days used post-quantum encryption.', Number(p.days) || 0, { n: tmNumber(p.days) })],
+        unused_routes: ['ph-circle-dashed', t('Nothing speaks against it, except:'), ''],
+        ready: ['ph-check-circle', t('Ready'), tn('Every encrypted request to a route used post-quantum encryption, on {n} day with traffic.', 'Every encrypted request to a route used post-quantum encryption, on {n} different days.', Number(p.days) || 0, { n: tmNumber(p.days) })],
         not_ready: ['ph-x-circle', t('Not ready'), t('Something has to change first:')],
     }[d.result] || ['ph-question', t('Cannot tell'), t('Nobody can say yet who would be locked out:')];
-    const kind = d.result === 'ready' || d.result === 'not_ready' ? d.result : 'cannot_tell';
-    const share = p.requests ? `<p class="pqr-text">${th('Counted: {n} encrypted requests since {date}, {share} of them post-quantum.', { n: tmNumber(p.requests), date: _pqrDate(p.from), share: pctText(Number(p.pq) || 0, Number(p.requests)) })}</p>` : '';
+    const kind = ['ready', 'not_ready', 'unused_routes'].includes(d.result) ? d.result : 'cannot_tell', stray = d.stray || {};
+    const share = p.requests && p.from ? `<p class="pqr-text">${th('Counted: {n} encrypted requests since {date}, {share} of them post-quantum.', { n: tmNumber(p.requests), date: _pqrDate(p.from), share: pctText(Number(p.pq) || 0, Number(p.requests)) })}</p>` : '';
+    const notes = (d.notes || []).map(n => `<p class="pqr-text pqr-note"><i class="ph-bold ph-info" aria-hidden="true"></i> ${_esc(n.text)}${n.since ? ' (' + _esc(t('since {date}', { date: _pqrDate(n.since) })) + ')' : ''}</p>`).join('')
+        + (Number(stray.requests) ? `<p class="pqr-text pqr-note"><i class="ph-bold ph-info" aria-hidden="true"></i> ${thn('{n} request matched no route, {classic} of them without post-quantum encryption. Probably bots, so they do not decide.', '{n} requests matched no route, {classic} of them without post-quantum encryption. Probably bots, so they do not decide.', Number(stray.requests), { n: tmNumber(stray.requests), classic: tmNumber(stray.classic) })}</p>` : '');
     const open = d.reasons.filter(r => !r.stops);
     const why = list => (list.length ? `<ul class="pqr-reasons">${list.map(r => `<li>${_esc(r.text)}${r.routers && all(r.routers) ? ': ' + _pqrNames(r.routers) : ''}</li>`).join('')}</ul>` : '');
     const parts = [_pqrPart('Traefik', '', _pqrList(_pqrTraefik(d.version)))];
@@ -982,7 +987,7 @@ function _pqrHtml(d) {
     parts.push(_pqrPart(t('Which apps and devices can do it'), '', `<p class="pqr-text">${th('Checked on {date}. This list is not complete.', { date: tmDate(d.clients.checked + 'T12:00:00Z', { dateStyle: 'medium' }) })}</p>`
         + `<dl class="pqr-clients">${d.clients.list.map(c => `<dt>${_esc(c.name)}</dt><dd>${_esc(c.since)}${c.source ? `<small>${_esc(c.source)}</small>` : ''}</dd>`).join('')}</dl>`));
     return `<div class="pqr-result pqr-${_esc(kind)}"><p class="pqr-verdict"><i class="ph-fill ${icon}" aria-hidden="true"></i> <b>${_esc(title)}</b> ${_esc(lead)}</p>`
-        + why(d.reasons.filter(r => r.stops || kind !== 'not_ready')) + (kind === 'not_ready' && open.length ? `<p class="pqr-text">${th('Not known yet either:')}</p>` + why(open) : '') + share
+        + why(d.reasons.filter(r => r.stops || kind !== 'not_ready')) + (kind === 'not_ready' && open.length ? `<p class="pqr-text">${th('Not known yet either:')}</p>` + why(open) : '') + share + notes
         + `<p class="pqr-text"><b>${th('What this does not prove:')}</b> ${th('a client that was refused is not in the log, and neither is a device that connects rarely. A TV, an old phone or a monitoring service can still be locked out.')}</p></div>`
         + parts.join('');
 }

@@ -2,6 +2,7 @@ package routesapi
 
 import (
 	"encoding/json"
+	"strings"
 	"time"
 
 	"github.com/chr0nzz/traefik-manager/internal/agentcfg"
@@ -51,7 +52,8 @@ func (a *API) readiness(c *gate.Call) (gate.Reply, bool) {
 	budget := routes.NewBudget()
 	in.Routers, in.RoutersKnown = a.liveRoutersOf(c, ag, budget)
 	if text, known := a.staticText(c, s, ag, budget); known {
-		notes, _ := routes.StaticNotesOf(text)
+		notes, read := routes.StaticNotesOf(text)
+		in.StaticKnown = read && strings.TrimSpace(text) != ""
 		in.Filtered, in.Internals = notes.Filtered, notes.Internals
 		for kind, st := range map[string]*routes.StaticTransport{"http": notes.HTTP, "tcp": notes.TCP} {
 			if st != nil {

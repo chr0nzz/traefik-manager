@@ -13,13 +13,16 @@ import (
 
 const (
 	Ready      = "ready"
+	Unused     = "unused_routes"
 	NotReady   = "not_ready"
 	CannotTell = "cannot_tell"
 
 	FewestDays     = 7
-	FewestRequests = 1000
+	FewestRequests = 200
 	FewestPerRoute = 20
+	FewestPerDay   = 2
 	OldestDays     = 2
+	LongestAgo     = 60
 
 	shownNames = 50
 	bothNames  = 5
@@ -57,20 +60,39 @@ type Seen struct {
 
 func (s Seen) all() int64 { return s.PQ + s.Classic + s.Other + s.Without }
 
-type Count struct {
-	Known   bool   `json:"known"`
-	Reason  string `json:"reason"`
-	Source  string `json:"source"`
-	From    string `json:"from"`
-	To      string `json:"to"`
-	Lines   int64  `json:"lines"`
-	Whole   bool   `json:"whole"`
+type Day struct {
+	Day     string `json:"day"`
+	First   string `json:"first"`
+	Last    string `json:"last"`
 	PQ      int64  `json:"pq"`
 	Classic int64  `json:"classic"`
 	Other   int64  `json:"other"`
-	Without int64  `json:"without"`
-	Rest    Seen   `json:"rest"`
-	Routers []Seen `json:"routers"`
+}
+
+type Curve struct {
+	Name  string `json:"name"`
+	N     int64  `json:"n"`
+	Stray int64  `json:"stray"`
+	PQ    bool   `json:"pq"`
+}
+
+type Count struct {
+	Behind  bool    `json:"behind"`
+	Broken  int64   `json:"broken"`
+	Unclear int64   `json:"unclear"`
+	Older   int64   `json:"older"`
+	Later   int64   `json:"later"`
+	Stray   Seen    `json:"stray"`
+	Days    []Day   `json:"days"`
+	Curves  []Curve `json:"curves"`
+	Known   bool    `json:"known"`
+	Reason  string  `json:"reason"`
+	Source  string  `json:"source"`
+	Whole   bool    `json:"whole"`
+	PQ      int64   `json:"pq"`
+	Classic int64   `json:"classic"`
+	Other   int64   `json:"other"`
+	Routers []Seen  `json:"routers"`
 }
 
 type Input struct {
@@ -82,6 +104,7 @@ type Input struct {
 	Profiles     []Profile
 	Backends     []Backend
 	ConfigKnown  bool
+	StaticKnown  bool
 	Filtered     bool
 	Internals    bool
 }
@@ -103,6 +126,13 @@ type Reason struct {
 	Routers *names `json:"routers,omitempty"`
 	Stops   bool   `json:"stops"`
 	spec    *i18n.Spec
+}
+
+type Note struct {
+	Code  string `json:"code"`
+	Text  string `json:"text"`
+	Since string `json:"since,omitempty"`
+	spec  *i18n.Spec
 }
 
 type profileRow struct {
@@ -150,6 +180,8 @@ type Result struct {
 	OK       bool          `json:"ok"`
 	Result   string        `json:"result"`
 	Reasons  []Reason      `json:"reasons"`
+	Notes    []Note        `json:"notes"`
+	Stray    strayRow      `json:"stray"`
 	Version  versionRow    `json:"version"`
 	Period   periodRow     `json:"period"`
 	Profiles []profileRow  `json:"profiles"`
@@ -178,6 +210,12 @@ type periodRow struct {
 	PQ       int64  `json:"pq"`
 	Classic  int64  `json:"classic"`
 	Source   string `json:"source"`
+	onDays   int64
+}
+
+type strayRow struct {
+	Requests int64 `json:"requests"`
+	Classic  int64 `json:"classic"`
 }
 
 type hiddenRow struct {
@@ -288,13 +326,6 @@ func b2i(b bool) int {
 	return 0
 }
 
-func baseName(r Router) string {
-	if len(r.EntryPoints) == 1 {
-		return strings.TrimPrefix(r.Name, r.EntryPoints[0]+"-")
-	}
-	return r.Name
-}
-
 func realNames(routers []Router) []Router {
 	out := slices.Clone(routers)
 	for i, r := range out {
@@ -306,12 +337,18 @@ func realNames(routers []Router) []Router {
 }
 
 func (in Input) traffic() (classic []classicRow, quiet names, hidden hiddenRow) {
-	seen := map[string]int64{}
+	seen, renamed, taken := map[string]int64{}, map[[2]string]int64{}, map[string]bool{}
+	for _, r := range in.Routers {
+		taken[r.Name] = true
+	}
 	classic = []classicRow{}
 	if in.Count != nil {
 		for _, s := range in.Count.Routers {
 			seen[s.Router] += s.all()
-			if s.Classic > 0 {
+			if s.Conflicted > 0 {
+				renamed[[2]string{s.EntryPoint, s.Router}] += s.Conflicted
+			}
+			if s.Classic > 0 && s.Router != "" {
 				classic = append(classic, classicRow{Router: s.Router, EntryPoint: s.EntryPoint, Classic: s.Classic, Requests: s.all(), LastClassic: s.LastClassic})
 			}
 		}
@@ -322,8 +359,10 @@ func (in Input) traffic() (classic []classicRow, quiet names, hidden hiddenRow) 
 	var silent, tcp, unlogged, passed []string
 	for _, r := range in.Routers {
 		n := seen[r.Name]
-		if real := baseName(r); real != r.Name {
-			n += seen[real]
+		if len(r.EntryPoints) == 1 {
+			if real, is := strings.CutPrefix(r.Name, r.EntryPoints[0]+"-"); is && !taken[real] {
+				n += renamed[[2]string{r.EntryPoints[0], real}]
+			}
 		}
 		switch {
 		case !r.TLS || r.Proto == "udp":
@@ -361,15 +400,19 @@ func (in Input) reasons(s tlsnames.Support, r *Result) (out []Reason) {
 	if s.Known && len(s.Strict()) == 0 {
 		stop("traefik_old", &i18n.Spec{ID: "Traefik %(version)s cannot require post-quantum encryption. Update to 3.7.23, 3.8.3 or newer", Params: []i18n.Param{param("version", r.Version.Version)}}, nil)
 	}
-	if len(r.Classic) > 0 || c != nil && c.Classic > 0 {
+	if r.Period.Classic > 0 {
 		var routers []string
 		for _, x := range r.Classic {
 			routers = append(routers, x.Router)
 		}
 		list := few(routers)
-		n := c.Classic
 		many := "%(num)d requests came without post-quantum encryption. Those clients would be refused"
-		stop("classic", &i18n.Spec{ID: "%(num)d request came without post-quantum encryption. That client would be refused", Plural: &many, N: n}, &list)
+		stop("classic", &i18n.Spec{ID: "%(num)d request came without post-quantum encryption. That client would be refused", Plural: &many, N: r.Period.Classic}, &list)
+	}
+	refused, unnamed, which := in.refusedCurves(s)
+	if refused > 0 {
+		many := "%(num)d requests used %(names)s, which this Traefik refuses when it only takes post-quantum encryption"
+		stop("curve", &i18n.Spec{ID: "%(num)d request used %(names)s, which this Traefik refuses when it only takes post-quantum encryption", Plural: &many, N: refused, Params: []i18n.Param{param("names", which.shown())}}, nil)
 	}
 	if len(r.Conflict) > 0 {
 		var hosts []string
@@ -384,6 +427,9 @@ func (in Input) reasons(s tlsnames.Support, r *Result) (out []Reason) {
 	}
 	if !in.RoutersKnown {
 		doubt("routers", text("Traefik did not say which routes it serves"), nil)
+	}
+	if in.RoutersKnown && !slices.ContainsFunc(in.Routers, func(x Router) bool { return x.TLS && !x.Passthrough && x.Proto != "udp" }) {
+		doubt("no_routes", text("Traefik serves no route with TLS"), nil)
 	}
 	if !in.ConfigKnown {
 		doubt("config", text("The config files cannot be read"), nil)
@@ -400,26 +446,39 @@ func (in Input) reasons(s tlsnames.Support, r *Result) (out []Reason) {
 	if in.Filtered {
 		doubt("filtered", text("The static config filters the access log, so some requests are missing"), nil)
 	}
+	if c.Behind {
+		doubt("behind", text("The access log is still being read. Check again in a moment"), nil)
+	}
+	if c.Broken > 0 {
+		many := "%(num)d lines of the access log cannot be read"
+		doubt("broken", &i18n.Spec{ID: "%(num)d line of the access log cannot be read", Plural: &many, N: c.Broken}, nil)
+	}
+	if c.Unclear > 0 {
+		many := "%(num)d lines of the access log do not say whether the request was encrypted"
+		doubt("unclear", &i18n.Spec{ID: "%(num)d line of the access log does not say whether the request was encrypted", Plural: &many, N: c.Unclear}, nil)
+	}
+	if !slices.ContainsFunc(c.Routers, func(x Seen) bool { return x.Router != "" }) {
+		doubt("no_names", text("The access log does not contain the names of the routes"), nil)
+	}
 	if r.Period.Days < FewestDays {
-		doubt("short", &i18n.Spec{ID: "The access log covers less than %(days)s days. Devices that connect rarely are not in it yet", Params: []i18n.Param{param("days", int64(FewestDays))}}, nil)
+		doubt("short", &i18n.Spec{ID: "The access log has encrypted requests on fewer than %(days)s different days. Devices that connect rarely are not in it yet", Params: []i18n.Param{param("days", int64(FewestDays))}}, nil)
 	}
-	if to, err := time.Parse(time.RFC3339, c.To); err != nil || in.Now.Sub(to) > OldestDays*24*time.Hour {
-		doubt("stale", text("The last request in the access log is more than two days old"), nil)
+	if to, err := time.Parse(time.RFC3339, r.Period.To); err != nil || in.Now.Sub(to) > OldestDays*24*time.Hour {
+		doubt("stale", text("The last encrypted request in the access log is more than two days old"), nil)
 	}
-	if r.Period.Requests < FewestRequests {
-		doubt("few", &i18n.Spec{ID: "There are fewer than %(requests)s requests, too few to judge", Params: []i18n.Param{param("requests", int64(FewestRequests))}}, nil)
+	if r.Period.onDays < FewestRequests {
+		doubt("few", &i18n.Spec{ID: "There are fewer than %(requests)s encrypted requests, too few to judge", Params: []i18n.Param{param("requests", int64(FewestRequests))}}, nil)
 	}
-	if c.Without > 0 {
+	if c.Later > 0 {
 		many := "%(num)d requests have no key exchange in the log"
-		doubt("without", &i18n.Spec{ID: "%(num)d request has no key exchange in the log", Plural: &many, N: c.Without}, nil)
+		doubt("without", &i18n.Spec{ID: "%(num)d request has no key exchange in the log", Plural: &many, N: c.Later}, nil)
 	}
-	if c.Other > 0 {
+	if strange := c.Other - c.Stray.Other + unnamed; strange > 0 {
 		many := "%(num)d requests used a key exchange Traefik Manager does not know"
-		doubt("other", &i18n.Spec{ID: "%(num)d request used a key exchange Traefik Manager does not know", Plural: &many, N: c.Other}, nil)
+		doubt("other", &i18n.Spec{ID: "%(num)d request used a key exchange Traefik Manager does not know", Plural: &many, N: strange}, nil)
 	}
 	if r.Quiet.All > 0 {
-		many := "%(num)d routes had almost no requests, so nobody knows who uses them"
-		doubt("quiet", &i18n.Spec{ID: "%(num)d route had almost no requests, so nobody knows who uses it", Plural: &many, N: int64(r.Quiet.All)}, &r.Quiet)
+		doubt("quiet", text("Nobody, or hardly anybody, used these routes yet"), &r.Quiet)
 	}
 	unseen := append(slices.Clone(r.Hidden.TCP.List), r.Hidden.Unlogged.List...)
 	if all := r.Hidden.TCP.All + r.Hidden.Unlogged.All; all > 0 {
@@ -449,13 +508,84 @@ func whyNot(reason string) *i18n.Spec {
 	return text("There is no encrypted request in the access log yet")
 }
 
-func days(from, to string) int {
-	a, err1 := time.Parse(time.RFC3339, from)
-	b, err2 := time.Parse(time.RFC3339, to)
-	if err1 != nil || err2 != nil || b.Before(a) {
-		return 0
+func (in Input) refusedCurves(s tlsnames.Support) (refused, unnamed int64, which names) {
+	c := in.Count
+	if c == nil {
+		return 0, 0, names{}
 	}
-	return int(b.Sub(a) / (24 * time.Hour))
+	unnamed = c.PQ - c.Stray.PQ
+	var list []string
+	for _, x := range c.Curves {
+		n := x.N - x.Stray
+		if !x.PQ || n <= 0 {
+			continue
+		}
+		unnamed -= n
+		if s.Known && len(s.Strict()) > 0 && !s.StrictTakes(x.Name) {
+			refused, list = refused+n, append(list, x.Name)
+		}
+	}
+	return refused, max(0, unnamed), few(list)
+}
+
+func (in Input) period() (p periodRow) {
+	c := in.Count
+	if c == nil {
+		return p
+	}
+	p.PQ, p.Classic, p.Source = c.PQ-c.Stray.PQ, c.Classic-c.Stray.Classic, c.Source
+	p.Requests = p.PQ + p.Classic + c.Other - c.Stray.Other
+	counted, today := map[string]bool{}, in.Now.UTC().Format(time.DateOnly)
+	oldest := in.Now.UTC().AddDate(0, 0, -LongestAgo).Format(time.DateOnly)
+	for _, d := range c.Days {
+		first, err1 := time.Parse(time.RFC3339, d.First)
+		last, err2 := time.Parse(time.RFC3339, d.Last)
+		n := d.PQ + d.Classic + d.Other
+		if err1 != nil || err2 != nil || first.After(in.Now) || n < FewestPerDay || counted[d.Day] || d.Day != first.UTC().Format(time.DateOnly) || d.Day > today || d.Day < oldest {
+			continue
+		}
+		if last.After(in.Now) {
+			d.Last = d.First
+		}
+		counted[d.Day], p.onDays = true, p.onDays+n
+		if p.From == "" || d.First < p.From {
+			p.From = d.First
+		}
+		p.To = max(p.To, d.Last)
+	}
+	p.Days = len(counted)
+	return p
+}
+
+func (in Input) notes(r *Result) (out []Note) {
+	note := func(code string, spec *i18n.Spec, since string) {
+		out = append(out, Note{Code: code, spec: spec, Since: since})
+	}
+	if !in.StaticKnown {
+		note("static", text("Traefik Manager does not know the static config of this server. A filter there can keep requests out of the access log"), "")
+	}
+	strict := 0
+	for _, p := range r.Profiles {
+		if p.State == "strict" {
+			strict += p.Routes.All
+		}
+	}
+	if strict > 0 {
+		many := "%(num)d routes already take only post-quantum encryption. Clients refused there are not in the log"
+		note("strict", &i18n.Spec{ID: "%(num)d route already takes only post-quantum encryption. Clients refused there are not in the log", Plural: &many, N: int64(strict)}, "")
+	}
+	c := in.Count
+	if c == nil || !c.Known {
+		return out
+	}
+	if !c.Whole && c.Source != "lines" {
+		note("part", text("The access log is too large, only its newest part was read. Requests in the older part may have come without post-quantum encryption"), r.Period.From)
+	}
+	if c.Older > 0 {
+		many := "%(num)d older lines have no key exchange, from before Traefik wrote it. Only the time after them is judged"
+		note("older", &i18n.Spec{ID: "%(num)d older line has no key exchange, from before Traefik wrote it. Only the time after it is judged", Plural: &many, N: c.Older}, r.Period.From)
+	}
+	return out
 }
 
 func Check(in Input, t *i18n.Translations) *Result {
@@ -464,8 +594,9 @@ func Check(in Input, t *i18n.Translations) *Result {
 	r := &Result{OK: true, Version: versionRow{Version: strings.TrimPrefix(in.Version, "v"), Known: s.Known, Default: s.Default, Strict: append([]string{}, s.Strict()...), LogsItem: s.LogsCurve},
 		Profiles: in.profiles(s), Conflict: in.conflicts(), Backends: []backendRow{}, Reasons: []Reason{},
 		Limits: limits{FewestDays, FewestRequests, FewestPerRoute}, Clients: clientTable{Checked: ClientsChecked}}
+	r.Period = in.period()
 	if c := in.Count; c != nil {
-		r.Period = periodRow{From: c.From, To: c.To, Days: days(c.From, c.To), Requests: c.PQ + c.Classic + c.Other + c.Without, PQ: c.PQ, Classic: c.Classic, Source: c.Source}
+		r.Stray = strayRow{c.Stray.all(), c.Stray.Classic}
 	}
 	r.Classic, r.Quiet, r.Hidden = in.traffic()
 	for _, b := range in.Backends {
@@ -473,17 +604,24 @@ func Check(in Input, t *i18n.Translations) *Result {
 	}
 	r.Backends = r.Backends[:min(len(r.Backends), shownNames)]
 	for _, c := range clients {
-		r.Clients.List = append(r.Clients.List, clientRow{c.name(t), i18n.Render(c.Since, t), c.Source})
+		r.Clients.List = append(r.Clients.List, clientRow{c.name(t), i18n.Render(c.Since, t), c.source(t)})
 	}
 	r.Reasons = append(r.Reasons, in.reasons(s, r)...)
 	r.Result = Ready
 	for i, reason := range r.Reasons {
 		r.Reasons[i].Text = i18n.Render(reason.spec, t)
-		if reason.Stops {
+		switch {
+		case reason.Stops:
 			r.Result = NotReady
-		} else if r.Result == Ready {
+		case r.Result != NotReady && reason.Code != "quiet":
 			r.Result = CannotTell
+		case r.Result == Ready:
+			r.Result = Unused
 		}
+	}
+	r.Notes = append([]Note{}, in.notes(r)...)
+	for i, n := range r.Notes {
+		r.Notes[i].Text = i18n.Render(n.spec, t)
 	}
 	r.Classic = r.Classic[:min(len(r.Classic), shownNames)]
 	return r

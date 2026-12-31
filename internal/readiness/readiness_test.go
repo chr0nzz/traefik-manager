@@ -14,9 +14,17 @@ import (
 
 var now = time.Date(2027, 1, 20, 12, 0, 0, 0, time.UTC)
 
+func days(from, to, each int) (out []Day) {
+	for i := from; i <= to; i++ {
+		at := now.AddDate(0, 0, -i)
+		out = append(out, Day{Day: at.Format(time.DateOnly), First: at.Add(-2 * time.Hour).Format(time.RFC3339), Last: at.Add(-time.Hour).Format(time.RFC3339), PQ: int64(each)})
+	}
+	return out
+}
+
 func good() Input {
-	return Input{Now: now, Version: "3.8.3", RoutersKnown: true, ConfigKnown: true,
-		Count:    &Count{Known: true, Source: "log", From: "2027-01-10T12:00:00Z", To: "2027-01-20T11:00:00Z", PQ: 5000, Routers: []Seen{{Router: "web@file", EntryPoint: "websecure", PQ: 5000}}},
+	return Input{Now: now, Version: "3.8.3", RoutersKnown: true, ConfigKnown: true, StaticKnown: true,
+		Count:    &Count{Known: true, Source: "log", Whole: true, Days: days(0, 9, 500), PQ: 5000, Curves: []Curve{{Name: "X25519MLKEM768", N: 5000, PQ: true}}, Routers: []Seen{{Router: "web@file", EntryPoint: "websecure", PQ: 5000}}},
 		Routers:  []Router{{Name: "web@file", Rule: "Host(`w.test`)", Proto: "http", EntryPoints: []string{"websecure"}, TLS: true}, {Name: "plain@file", Rule: "Host(`w.test`)", Proto: "http", EntryPoints: []string{"web"}}, {Name: "dns@file", Proto: "udp"}},
 		Profiles: []Profile{{Name: "unused", File: "a.yml", MinVersion: "VersionTLS12"}}}
 }
@@ -41,18 +49,29 @@ func TestOnlyCompleteEvidenceIsReady(t *testing.T) {
 		{"count_no_requests", CannotTell, func(in *Input) { in.Count = &Count{Reason: "no_requests"} }},
 		{"count_no_tls", CannotTell, func(in *Input) { in.Count = &Count{} }},
 		{"old_agent", CannotTell, func(in *Input) { in.Count.Source = "lines" }},
-		{"short", CannotTell, func(in *Input) { in.Count.From = "2027-01-13T12:00:00Z" }},
-		{"short", CannotTell, func(in *Input) { in.Count.From = "" }},
-		{"stale", CannotTell, func(in *Input) { in.Count.To = "2027-01-18T11:00:00Z" }},
-		{"few", CannotTell, func(in *Input) { in.Count.PQ = 999 }},
-		{"without", CannotTell, func(in *Input) { in.Count.Without = 1 }},
+		{"short", CannotTell, func(in *Input) { in.Count.Days = days(0, 5, 500) }},
+		{"short", CannotTell, func(in *Input) { in.Count.Days = nil }},
+		{"stale", CannotTell, func(in *Input) { in.Count.Days = days(2, 9, 500) }},
+		{"few", CannotTell, func(in *Input) { in.Count.Days = days(0, 9, 19) }},
+		{"without", CannotTell, func(in *Input) { in.Count.Later = 1 }},
 		{"other", CannotTell, func(in *Input) { in.Count.Other = 1 }},
+		{"behind", CannotTell, func(in *Input) { in.Count.Behind = true }},
+		{"broken", CannotTell, func(in *Input) { in.Count.Broken = 1 }},
+		{"unclear", CannotTell, func(in *Input) { in.Count.Unclear = 1 }},
+		{"no_names", CannotTell, func(in *Input) { in.Count.Routers[0].Router = "" }},
+		{"no_routes", CannotTell, func(in *Input) { in.Routers = in.Routers[1:] }},
+		{"other", CannotTell, func(in *Input) { in.Count.Curves[0].N = 4999 }},
+		{"curve", NotReady, func(in *Input) {
+			in.Count.PQ, in.Count.Curves = 5001, append(in.Count.Curves, Curve{Name: "X25519Kyber768Draft00", N: 1, PQ: true})
+		}},
+		{"quiet", CannotTell, func(in *Input) { in.Count.Routers[0].PQ, in.Count.Broken = 19, 1 }},
+		{"quiet", NotReady, func(in *Input) { in.Count.Routers[0].PQ, in.Count.Classic = 19, 1 }},
 		{"filtered", CannotTell, func(in *Input) { in.Filtered = true }},
 		{"version", CannotTell, func(in *Input) { in.Version = "" }},
 		{"routers", CannotTell, func(in *Input) { in.Routers, in.RoutersKnown = nil, false }},
 		{"config", CannotTell, func(in *Input) { in.ConfigKnown = false }},
-		{"quiet", CannotTell, func(in *Input) { in.Count.Routers[0].PQ = 19 }},
-		{"quiet", CannotTell, func(in *Input) {
+		{"quiet", Unused, func(in *Input) { in.Count.Routers[0].PQ = 19 }},
+		{"quiet", Unused, func(in *Input) {
 			in.Routers = append(in.Routers, Router{Name: "new@docker", Proto: "http", TLS: true, EntryPoints: []string{"websecure"}})
 		}},
 		{"hidden", CannotTell, func(in *Input) { in.Routers = append(in.Routers, Router{Name: "db@file", Proto: "tcp", TLS: true}) }},
@@ -116,10 +135,25 @@ func TestClassicRoutersComeWithTheirNumbers(t *testing.T) {
 		t.Errorf("%+v %+v", r.Classic, r.Reasons)
 	}
 	in.Routers[0].Name = "websecure-web@file"
-	in.Count.Routers = []Seen{{Router: "web@file", PQ: 500, Conflicted: 500}}
 	in.Count.Classic = 0
-	if r := Check(in, i18n.Null); r.Quiet.All != 0 {
-		t.Errorf("the name Traefik gives a route with several entry points: %+v", r.Quiet)
+	for name, tc := range map[string]struct {
+		seen  Seen
+		other string
+		quiet int
+	}{
+		"renamed for a conflict": {Seen{Router: "web@file", EntryPoint: "websecure", PQ: 500, Conflicted: 500}, "", 0},
+		"no conflict in the log": {Seen{Router: "web@file", EntryPoint: "websecure", PQ: 500}, "", 1},
+		"another route has it":   {Seen{Router: "web@file", EntryPoint: "websecure", PQ: 500, Conflicted: 500}, "web@file", 1},
+		"another entry point":    {Seen{Router: "web@file", EntryPoint: "internal", PQ: 500, Conflicted: 500}, "", 1},
+	} {
+		own := in
+		own.Routers = slices.Clone(in.Routers)
+		if own.Count.Routers = []Seen{tc.seen}; tc.other != "" {
+			own.Routers = append(own.Routers, Router{Name: tc.other, Proto: "http", EntryPoints: []string{"websecure"}, TLS: true})
+		}
+		if r := Check(own, i18n.Null); r.Quiet.All != tc.quiet || tc.quiet == 1 && r.Quiet.List[0] != "websecure-web@file" {
+			t.Errorf("%s: %+v", name, r.Quiet)
+		}
 	}
 }
 

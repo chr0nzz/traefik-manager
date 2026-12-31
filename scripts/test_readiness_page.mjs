@@ -10,14 +10,14 @@ const check = (ok, label, got) => { if (!ok) { fails++; console.error('FAIL', la
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fill = (s, v, f) => String(s).replace(/\{(\w+)\}/g, (_m, k) => { const x = (v || {})[k]; return x && x.html ? x.html : f(x); });
 
-const nodes = new Map();
-const node = (kind, id) => { const key = kind + id; if (!nodes.has(key)) nodes.set(key, { innerHTML: '', textContent: '', disabled: false, getAttribute: () => id }); return nodes.get(key); };
+const nodes = new Map(), focused = [];
+const node = (kind, id) => { const key = kind + id; if (!nodes.has(key)) nodes.set(key, { innerHTML: '', textContent: '', get disabled() { return this.aria === 'true'; }, setAttribute(_k, v) { this.aria = v; }, focus() { focused.push(id); }, getAttribute: () => id }); return nodes.get(key); };
 let ids = [''];
 const box = { innerHTML: '', scrollIntoView() {}, querySelectorAll: q => ids.map(id => node(q, id)) };
 const asked = [];
 let tab = '';
 const c = vm.createContext({
-    Map, Number, String, Array, URLSearchParams, window: { TM_LOCALE: 'de' }, document: { getElementById: id => (id === 'pqReady' ? box : null) }, _agentList: [], _activeAgent: null,
+    Map, Number, String, Array, URLSearchParams, window: { TM_LOCALE: 'de' }, document: { activeElement: null, getElementById: id => (id === 'pqReady' ? box : null) }, _agentList: [], _activeAgent: null,
     t: (s, v) => fill(s, v, String), th: (s, v) => fill(s, v, esc), tc: (_c, s) => s, thc: (_c, s) => s, tn: (a, b, n, v) => fill(n === 1 ? a : b, v, String), thn: (a, b, n, v) => fill(n === 1 ? a : b, v, esc), tmHtml: html => ({ html }),
     tmNumber: String, tmDate: d => 'D' + String(d).slice(0, 10), pctText: (n, all) => Math.round(n / all * 100) + '%', _esc: esc, _tlsSrv: () => '', switchTab: x => { tab = x; }, _errText: async r => r.text, _netErrText: () => 'lost',
     fetch: url => new Promise((ok, no) => asked.push({ url, ok, no })),
@@ -27,12 +27,12 @@ const tick = () => new Promise(r => setTimeout(r, 2));
 const none = { list: [], all: 0 };
 const answer = (more = {}) => ({ ok: true, result: 'ready', reasons: [], version: { version: '3.8.3', known: true, default: true, strict: ['X25519MLKEM768'], logsCurve: true }, period: { from: '2027-01-01', to: '2027-01-11', days: 10, requests: 4000, pq: 4000, classic: 0 },
     profiles: [{ name: 'default', state: 'default', routes: { list: ['web@file'], all: 1 } }], conflicts: [], classic: [], quiet: none, hidden: { tcp: none, unlogged: none, passthrough: none }, backends: [], clients: { checked: '2026-12-30', list: [{ name: 'curl', since: 'x', source: 'y' }] },
-    limits: { days: 7, requests: 1000, perRoute: 20 }, ...more });
+    limits: { days: 7, requests: 200, perRoute: 20 }, ...more });
 const html = more => c._pqrHtml(answer(more));
 
 const ready = html();
-check(ready.includes('pqr-ready') && ready.includes('of 10 days') && ready.includes('4000 encrypted requests since D2027-01-01, 100%'), 'ready names its days and requests', ready);
-for (const result of ['ready', 'not_ready', 'cannot_tell']) check(html({ result }).includes('What this does not prove:') && html({ result }).includes('can still be locked out'), `${result} says what it does not prove`, result);
+check(ready.includes('pqr-ready') && ready.includes('on 10 different days') && ready.includes('4000 encrypted requests since D2027-01-01, 100%'), 'ready names its days and requests', ready);
+for (const result of ['ready', 'unused_routes', 'not_ready', 'cannot_tell']) check(html({ result }).includes('What this does not prove:') && html({ result }).includes('can still be locked out'), `${result} says what it does not prove`, result);
 check(html({ result: 'anything' }).includes('pqr-cannot_tell') && html({ result: undefined }).includes('Cannot tell'), 'an unknown result is never ready', '');
 const bad = html({ result: 'not_ready', reasons: [{ code: 'few', stops: false, text: 'too few' }, { code: 'classic', stops: true, text: '3 requests <b>', routers: { list: ['tv@docker'], all: 60 } }], classic: [{ router: 'tv@docker', classic: 3, requests: 9, lastClassic: '2027-01-10' }],
     conflicts: [{ host: 'w.test', entryPoint: 'websecure', routes: [{ router: 'a@file', profile: 'default' }, { router: 'b@file', profile: 'strict' }] }], quiet: { list: ['q@file'], all: 1 }, hidden: { tcp: { list: ['db@file'], all: 1 }, unlogged: none, passthrough: none }, backends: [{ name: 'old', kind: 'http', state: 'classic' }] });
@@ -44,11 +44,22 @@ const hostile = html({ result: 'not_ready', reasons: [{ text: evil, routers: { l
     backends: [{ name: evil, kind: evil, state: evil }], clients: { checked: evil, list: [{ name: evil, since: evil, source: evil }] }, version: { version: evil, known: true, strict: [] }, quiet: { list: [evil], all: 1 } });
 check(!hostile.includes('<img'), 'hostile names stay text', hostile.match(/.{40}<img.{20}/));
 
+const almost = html({ result: 'unused_routes', reasons: [{ code: 'quiet', text: 'Nobody used these', routers: { list: ['new@file'], all: 1 } }] });
+check(almost.includes('pqr-unused_routes') && almost.includes('Nothing speaks against it, except:') && almost.includes('new@file') && !almost.includes('pqr-ready') && !almost.includes('Every encrypted'), 'routes nobody used are a result of their own', almost);
+const noted = html({ notes: [{ code: 'part', text: 'Only a part <x>', since: '2027-01-05T00:00:00Z' }, { code: 'static', text: 'Not known' }], stray: { requests: 12, classic: 9 } });
+check(noted.includes('Only a part &lt;x&gt; (since D2027-01-05)') && noted.includes('Not known</p>') && noted.includes('12 requests matched no route, 9 of them') && !ready.includes('pqr-note'), 'what the result does not cover is said', noted);
+check(!html({ period: { from: '', requests: 5, pq: 5 } }).includes('Counted:'), 'no share without a date', '');
+
 const run = async () => {
     c._agentList = [{ id: 'a1', name: 'edge' }, { id: 'a2', name: 'dead' }];
     ids = ['', 'a1', 'a2'];
     c.pqReadyDraw();
     check((box.innerHTML.match(/pqr-server/g) || []).length === 3 && box.innerHTML.includes('>edge<') && asked.length === 0, 'one block per server, nothing is asked by itself', asked);
+    c.document.activeElement = { closest: () => ({ dataset: { pqr: 'a1' } }) };
+    c.pqReadyDraw();
+    c.document.activeElement = null;
+    c.pqReadyDraw();
+    check(focused.join() === 'a1', 'a redraw keeps the focus on the button', focused);
     const body = id => node('[data-pqr-body]', id).innerHTML, button = id => node('[data-pqr]', id);
     c.pqReadyCheck('a2');
     c.pqReadyCheck('a2');
