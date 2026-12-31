@@ -235,8 +235,20 @@ func (r *Request) readAll(body io.Reader, limit int64) ([]byte, error) {
 	if !r.Large() {
 		return nil, ErrBusy
 	}
-	rest, err := io.ReadAll(io.LimitReader(body, limit-smallBody))
-	return append(b, rest...), err
+	parts, left := [][]byte{b}, limit-smallBody
+	for left > 0 && err == nil {
+		part, n := make([]byte, min(left, smallBody)), 0
+		for n < len(part) && err == nil {
+			var got int
+			got, err = body.Read(part[n:])
+			n += got
+		}
+		parts, left = append(parts, part[:n]), left-int64(n)
+	}
+	if err == io.EOF {
+		err = nil
+	}
+	return bytes.Join(parts, nil), err
 }
 
 func (g *HTTPGetter) Send(ctx context.Context, r *Request) (*Response, error) {

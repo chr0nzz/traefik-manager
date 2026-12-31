@@ -11,7 +11,7 @@ import (
 const (
 	logsPerAgent  = 3
 	largePerAgent = 2
-	largeLogs     = 4
+	largeLogs     = 3
 	logWait       = 20 * time.Second
 	largeWait     = 10 * time.Second
 )
