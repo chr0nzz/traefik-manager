@@ -728,6 +728,7 @@ function openTlsOptionModal(opt) {
     document.getElementById('tlsOptConfigFile').value = isEdit ? (opt.configFile || '') : '';
     const pqBar = document.getElementById('tlsOptPqBar');
     if (pqBar) {
+        pqBar.style.display = '';
         pqRefresh(pqBar);
         pqLoad();
     }
