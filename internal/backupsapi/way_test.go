@@ -3,6 +3,9 @@ package backupsapi
 import (
 	"strings"
 	"testing"
+
+	"github.com/chr0nzz/traefik-manager/internal/gate"
+	"github.com/chr0nzz/traefik-manager/internal/routes"
 )
 
 func TestARestoredBackupSaysWhatHappenedToTheWay(t *testing.T) {
@@ -14,9 +17,16 @@ func TestARestoredBackupSaysWhatHappenedToTheWay(t *testing.T) {
 		"from the strict time":         {open, open + strict, "Older devices are refused now"},
 		"profile gone":                 {kept, strings.Split(kept, "tls: {options: {tm")[0], "no longer keep the way"},
 		"the same":                     {kept, kept, ""},
+		"no way is kept here":          {kept, "http: {}\ntls: {}\n", ""},
 		"nothing about it":             {open, "http: {}\n", ""},
 	} {
 		r := newRig(t, "", nil)
+		r.api.Way = func(*gate.Call, string) (live routes.WayLive, hosts []string) {
+			if name == "no way is kept here" {
+				return live, nil
+			}
+			return live, []string{"tm.test"}
+		}
 		r.write("dynamic.yml", tc.now)
 		r.write("backups/dynamic.yml"+stamp, tc.back)
 		code, _, body := r.do("POST", "/api/restore/dynamic.yml"+stamp, "")

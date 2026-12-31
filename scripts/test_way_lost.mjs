@@ -16,7 +16,7 @@ function tab(status) {
     const c = vm.createContext({
         Promise, TypeError, Number, Math, String, URL, clearTimeout: () => { timers.length = 0; }, setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
         BroadcastChannel: class { constructor() { channels.push(this); } postMessage(data) { channels.filter(o => o !== this).forEach(o => o.onmessage?.({ data })); } },
-        localStorage: { getItem: () => '20' }, document: { getElementById: id => nodes.get(id) || null, addEventListener: (kind, fn) => { heard[kind] = fn; }, createElement: () => ({ attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, firstElementChild: { focus() { focused.push(1); }, contains: x => x === 'inside' }, remove() { nodes.delete(this.id); } }), body: { appendChild: n => nodes.set(n.id, n) } },
+        localStorage: { getItem: () => '20' }, document: { getElementById: id => nodes.get(id) || null, addEventListener: (kind, fn) => { heard[kind] = fn; }, removeEventListener: kind => { delete heard[kind]; }, createElement: () => ({ attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, firstElementChild: { focus() { focused.push(1); }, contains: x => x === 'inside' }, remove() { nodes.delete(this.id); } }), body: { appendChild: n => nodes.set(n.id, n) } },
         tmHtml: html => ({ html }), t: s => s, th: (s, v) => s.replace('{time}', (v || {}).time).replace('{text}', (v || {}).text?.html), tn: (a, b, n) => (n === 1 ? a : b).replace('{n}', n), tmNumber: String, tmUrl: u => u, _tmCounted: f => f(), _afterUnavailable() {}, _tmLockedShown: false, _tmAppPath: p => p, _tmHandleAuthLoss() {},
         window: { fetch: async (url, init) => { const s = status(url); asked.push(url); sent.push(init); return { status: s, ok: s === 200 }; }, location: { origin: 'https://tm.test', pathname: '/' } },
     });
@@ -59,8 +59,7 @@ check(one.nodes.has('tmWayLost') && !back && one.asked.length === before[0] + 1,
 now = 401;
 await one.timers.at(-1).fn();
 await Promise.resolve();
-one.heard.keydown({ type: 'keydown', key: 'Tab', preventDefault() { held++; } });
-check(held === 1, 'afterwards Tab works as before', held);
+check(!Object.keys(one.heard).length, 'afterwards Tab works as before', Object.keys(one.heard));
 check(!one.nodes.size && !two.nodes.size && back, 'the page comes back by itself, in every tab', [...one.nodes.keys(), ...two.nodes.keys(), back]);
 now = 200;
 check(await two.get('/api/c') === 200, 'and asks again', '');

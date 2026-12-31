@@ -1133,7 +1133,12 @@ function _tmWayMinutes() {
 
 function _tmWayPaint(on) {
     let box = document.getElementById('tmWayLost');
-    if (!on) { box?.remove(); return; }
+    if (!on) {
+        box?.remove();
+        document.removeEventListener('keydown', _tmWayHold, true);
+        document.removeEventListener('focusin', _tmWayHold);
+        return;
+    }
     if (box) return;
     box = document.createElement('div');
     box.id = 'tmWayLost';
@@ -1146,6 +1151,8 @@ function _tmWayPaint(on) {
         + `<p>${th('Does it take longer? Then close the tabs of other sites behind this Traefik too. With a wildcard certificate they can share the old connection.')}</p>`
         + `<p>${th('Until then a reload or a new tab shows only a white page with {text}.', { text: tmHtml('<b dir="ltr">Misdirected Request</b>') })}</p></div>`;
     document.body.appendChild(box);
+    document.addEventListener('keydown', _tmWayHold, true);
+    document.addEventListener('focusin', _tmWayHold);
     box.firstElementChild.focus();
 }
 
@@ -1155,9 +1162,6 @@ function _tmWayHold(e) {
     if (e.type === 'keydown') e.preventDefault();
     card.focus();
 }
-document.addEventListener('keydown', _tmWayHold, true);
-document.addEventListener('focusin', _tmWayHold);
-
 function _tmWayQuiet(tell) {
     if (_tmWay.lost) return;
     _tmWay.lost = true;
