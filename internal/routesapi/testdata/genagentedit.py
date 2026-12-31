@@ -257,6 +257,8 @@ if problems := harness.mark(cases, HERE, "views-agentedit", True):
     sys.exit("\n".join(problems[:20]))
 for c in cases:
     c["sent_any_order"] = False
+    if harness.v2_reads_the_agent_files_before_a_switch(c):
+        c["sent_posts"] = True
     if c["request"].endswith("-names"):
         c["unordered"] = True
         if c["status"] == 200:
