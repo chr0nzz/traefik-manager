@@ -67,6 +67,7 @@ func (s *static) write(w http.ResponseWriter, c *call) {
 		fail(w, http.StatusBadRequest, "content_required", nil, "no content provided")
 		return
 	}
+	version := s.versionFor(c, body.Content)
 	s.withFiles(w, func(w http.ResponseWriter) {
 		budget := staticedit.NewBudget()
 		var after any
@@ -88,7 +89,7 @@ func (s *static) write(w http.ResponseWriter, c *call) {
 			return
 		}
 		old, _ := s.readFile(s.cfg.StaticConfigPath)
-		warning, allowed := s.curvesAllowed(w, c, routes.NewCurves(string(old), body.Content))
+		warning, allowed := s.curvesAllowed(w, version, routes.NewCurves(string(old), body.Content))
 		if allowed {
 			s.savedWith(w, s.cfg.StaticConfigPath, body.Content, warning)
 		}

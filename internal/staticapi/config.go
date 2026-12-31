@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -415,6 +416,10 @@ func (s *save) done(r gate.Reply) bool {
 }
 
 func (a *API) plan(c *gate.Call, req yamlrt.Map, s *save) bool {
+	version := sync.OnceValue(func() string { return a.Routes.HostTraefik(c) })
+	if sent, isText := contentOf(req); isText && len(routes.NewCurves("", sent)) > 0 {
+		version()
+	}
 	unlock, err := a.Routes.EditLock(c.Request().Context(), "config:local")
 	if err != nil {
 		return s.done(routesapi.Busy(c, err))
@@ -483,7 +488,7 @@ func (a *API) plan(c *gate.Call, req yamlrt.Map, s *save) bool {
 	}
 	s.warnings = checked.Warnings
 	if names := routes.NewCurves(before, content); len(names) > 0 {
-		s.curves = routes.JudgeCurves(a.Routes.HostTraefik(c), names)
+		s.curves = routes.JudgeCurves(version(), names)
 	}
 	if s.curves != nil && s.curves.Refused {
 		return s.done(gate.JSONReply(400, s.curves.Body(c.T())))

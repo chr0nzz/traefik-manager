@@ -26,6 +26,7 @@ type fileAgent struct {
 
 	unreadable []any
 	version    string
+	stuck      *stuck
 }
 
 func newFileAgent(t *testing.T, single any, files ...string) *fileAgent {
@@ -41,6 +42,10 @@ func newFileAgent(t *testing.T, single any, files ...string) *fileAgent {
 }
 
 func (f *fileAgent) serve(w http.ResponseWriter, r *http.Request) {
+	if f.stuck != nil && r.URL.Path == "/api/traefik/version" {
+		f.stuck.hang(w, r)
+		return
+	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	w.Header().Set("Content-Type", "application/json")

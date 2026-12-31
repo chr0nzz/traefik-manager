@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/chr0nzz/traefik-manager/internal/agenterrors"
 	"github.com/chr0nzz/traefik-manager/internal/fileio"
@@ -13,8 +14,9 @@ import (
 )
 
 const (
-	curveField = "curvePreferences"
-	anyName    = "*"
+	curveField  = "curvePreferences"
+	VersionWait = 2 * time.Second
+	anyName     = "*"
 )
 
 var curvePlaces = [][]string{
@@ -164,6 +166,10 @@ func JudgeCurves(version string, names []string) *CurveVerdict {
 		out.Code = "curve_none_accepted"
 	}
 	return out
+}
+
+func MayNeedVersion(names []string) bool {
+	return slices.ContainsFunc(names, func(n string) bool { return n != "" && !tlsnames.Classic(n) })
 }
 
 func (v *CurveVerdict) Text(t *i18n.Translations) string {

@@ -2,6 +2,9 @@ package routesapi
 
 import (
 	"context"
+	"strings"
+	"sync"
+	"unicode"
 
 	"github.com/chr0nzz/traefik-manager/internal/agentcfg"
 	"github.com/chr0nzz/traefik-manager/internal/gate"
@@ -20,23 +23,43 @@ func VersionOf(answer any) string {
 	return text
 }
 
-func (a *API) traefikVersion(c *gate.Call, ag *agentcfg.Agent, budget *routes.Budget) string {
-	if ag != nil {
-		body, _ := a.agentAnswer(c, ag, liveVersion, budget)
-		return VersionOf(body)
+func (a *API) traefikVersion(c *gate.Call, ag *agentcfg.Agent) string {
+	if ag == nil {
+		return a.HostTraefik(c)
 	}
-	return a.HostTraefik(c)
+	ctx, cancel := context.WithTimeout(c.Request().Context(), routes.VersionWait)
+	defer cancel()
+	resp, err := a.agentClient(ag).Reach.Send(ctx, ag.Request("GET", liveVersion, nil))
+	if err != nil || resp.Status != 200 || len(resp.Body) > maxLiveAnswerSize {
+		return ""
+	}
+	v, _ := agentcfg.DecodeJSON(resp.Body)
+	return VersionOf(v)
 }
 
 func (a *API) HostTraefik(c *gate.Call) string {
-	return VersionOf(a.client(c).Get(context.WithoutCancel(c.Request().Context()), "/api/version").Value)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(c.Request().Context()), routes.VersionWait)
+	defer cancel()
+	return VersionOf(a.client(c).Get(ctx, "/api/version").Value)
 }
 
-func (a *API) judgeCurves(c *gate.Call, ag *agentcfg.Agent, budget *routes.Budget, names []string) *routes.CurveVerdict {
+func (a *API) versionOnce(c *gate.Call, agentID string) func() string {
+	return sync.OnceValue(func() string {
+		if agentID == "" {
+			return a.HostTraefik(c)
+		}
+		if ag, ok := a.findAgent(agentID); ok && ag != nil {
+			return a.traefikVersion(c, agentcfg.From(ag))
+		}
+		return ""
+	})
+}
+
+func judgeCurves(version func() string, names []string) *routes.CurveVerdict {
 	if len(names) == 0 {
 		return nil
 	}
-	return routes.JudgeCurves(a.traefikVersion(c, ag, budget), names)
+	return routes.JudgeCurves(version(), names)
 }
 
 func (a *API) traefikCurves(c *gate.Call) (gate.Reply, bool) {
@@ -55,7 +78,7 @@ func (a *API) traefikCurves(c *gate.Call) (gate.Reply, bool) {
 		}
 		ag = found
 	}
-	version := a.traefikVersion(c, ag, routes.NewBudget())
+	version := a.traefikVersion(c, ag)
 	s := tlsnames.SupportOf(version)
 	return jsonReply(200, map[string]any{"ok": true, "version": version, "known": s.Known, "accepted": list(s.Curves), "strict": list(s.Strict()),
 		"default": s.Default, "warns": s.Warns, "logsCurve": s.LogsCurve, "newer": s.Newer, "classic": list(tlsnames.ClassicNames())})
@@ -67,4 +90,8 @@ func list(names []string) []any {
 		out[i] = n
 	}
 	return out
+}
+
+func curveWords(text string) []string {
+	return strings.FieldsFunc(text, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) })
 }

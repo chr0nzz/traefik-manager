@@ -550,8 +550,9 @@ async function refreshTlsOptionsTab() {
             return;
         }
         _tlsOptions = await res.json();
-        await pqLoad();
         renderTlsOptions(_tlsOptions);
+        const shown = _tlsOptions;
+        pqLoad().then(() => { if (shown === _tlsOptions) filterTlsOptions(); });
     } catch(e) {
         el.innerHTML = `<div class="text-center py-16" style="color:var(--muted)"><i class="ph-bold ph-warning text-3xl block mb-2"></i><p>${_esc(_netErrText(e, t('Failed to load TLS profiles')))}</p></div>`;
     }

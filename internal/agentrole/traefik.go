@@ -17,6 +17,7 @@ import (
 	"github.com/chr0nzz/traefik-manager/internal/i18n"
 	"github.com/chr0nzz/traefik-manager/internal/pyurl"
 	"github.com/chr0nzz/traefik-manager/internal/reach"
+	"github.com/chr0nzz/traefik-manager/internal/routes"
 	"github.com/chr0nzz/traefik-manager/internal/version"
 )
 
@@ -217,6 +218,8 @@ func (s *traefik) pass(w http.ResponseWriter, c *call, path string) {
 func (s *traefik) overview(w http.ResponseWriter, c *call) { s.pass(w, c, "/api/overview") }
 
 func (s *traefik) running(ctx context.Context) string {
+	ctx, cancel := context.WithTimeout(ctx, routes.VersionWait)
+	defer cancel()
 	resp, err := s.ask(ctx, "/api/version")
 	if err != nil {
 		return ""

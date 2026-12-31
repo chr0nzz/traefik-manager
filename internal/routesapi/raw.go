@@ -238,6 +238,10 @@ func (a *API) rawSave(c *gate.Call) (st *rawState, decided bool) {
 	if !ok {
 		return nil, false
 	}
+	version := a.versionOnce(c, "")
+	if len(routes.NewCurves("", in.Content)) > 0 {
+		version()
+	}
 	release, err := a.editTurn(c.Request().Context(), false, "config:local")
 	if err != nil {
 		return &rawState{held: &heldLog{}, reply: Busy(c, err)}, true
@@ -279,7 +283,7 @@ func (a *API) rawSave(c *gate.Call) (st *rawState, decided bool) {
 		release()
 		return st, true
 	}
-	if v := a.judgeCurves(c, nil, nil, res.NewCurves()); v != nil && v.Refused {
+	if v := judgeCurves(version, res.NewCurves()); v != nil && v.Refused {
 		release()
 		return &rawState{held: held, reply: mustJSON(400, v.Body(c.T()))}, true
 	} else if v != nil {

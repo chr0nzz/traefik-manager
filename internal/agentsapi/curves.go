@@ -3,6 +3,7 @@ package agentsapi
 import (
 	"context"
 	"net/http"
+	"sync"
 
 	"github.com/chr0nzz/traefik-manager/internal/agentcfg"
 	"github.com/chr0nzz/traefik-manager/internal/gate"
@@ -12,21 +13,17 @@ import (
 )
 
 func (a *API) guardCurves(ctx context.Context, c *gate.Call, st *proxied) *gate.Reply {
-	_, raw := st.target.RawRoute()
-	if !raw && !st.target.ConfigFiles() && st.path != "/api/static" {
+	if len(st.sentCurves()) == 0 {
 		return nil
 	}
 	sent, _ := st.value.(yamlrt.Map)
-	content, isText := yamlText(sent, "content")
-	if !isText || len(routes.NewCurves("", content)) == 0 {
-		return nil
-	}
+	content, _ := yamlText(sent, "content")
 	name, _ := yamlText(sent, "name")
 	names := routes.NewCurves(a.contentNow(ctx, c, st, name), content)
 	if len(names) == 0 {
 		return nil
 	}
-	verdict := routes.JudgeCurves(a.agentTraefik(ctx, c, st), names)
+	verdict := routes.JudgeCurves(st.version(), names)
 	if verdict == nil {
 		return nil
 	}
@@ -63,7 +60,23 @@ func (a *API) contentNow(ctx context.Context, c *gate.Call, st *proxied, name st
 	return content
 }
 
-func (a *API) agentTraefik(ctx context.Context, c *gate.Call, st *proxied) string {
+func (st *proxied) sentCurves() []string {
+	_, raw := st.target.RawRoute()
+	if !raw && !st.target.ConfigFiles() && st.path != "/api/static" {
+		return nil
+	}
+	sent, _ := st.value.(yamlrt.Map)
+	content, _ := yamlText(sent, "content")
+	return routes.NewCurves("", content)
+}
+
+func (a *API) versionOnce(c *gate.Call, st *proxied) func() string {
+	return sync.OnceValue(func() string { return a.agentTraefik(c, st) })
+}
+
+func (a *API) agentTraefik(c *gate.Call, st *proxied) string {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(c.Request().Context()), routes.VersionWait)
+	defer cancel()
 	resp, no := a.askAgent(ctx, c, st, "/api/traefik/version", "")
 	if no != nil || resp.Status != http.StatusOK {
 		return ""

@@ -52,6 +52,7 @@ type proxied struct {
 	warned []*i18n.Spec
 
 	unchecked string
+	version   func() string
 }
 
 func (r proxyRoute) SignedInBodyLimit() int { return maxProxyBody }
@@ -137,7 +138,11 @@ func (r proxyRoute) Decide(c *gate.Call) bool {
 			st.after()
 		}
 	})
+	st.version = r.a.versionOnce(c, st)
 	if st.target.ChangesConfig() && !st.target.Restart() {
+		if method == http.MethodPost && len(st.sentCurves()) > 0 {
+			st.version()
+		}
 		unlock, err := fileio.EditLockWithin(c.Request().Context(), r.a.Settings.Path, "config:agent:"+st.agent.ID, routesapi.EditWait)
 		if err != nil {
 			return c.RefuseWith(routesapi.Busy(c, err))

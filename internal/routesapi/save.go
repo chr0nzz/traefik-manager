@@ -76,7 +76,7 @@ func (a *API) saveRoute(c *gate.Call) (*editState, bool) {
 	if agentID != "" {
 		scope = "config:agent:" + agentID
 	}
-	return a.lockedEdit(c, editInput{agentID: agentID, scope: scope, action: "route save"}, func(s yamlrt.Map, env *routes.EditEnv, ag *agentcfg.Agent, held *heldLog) (*editState, bool) {
+	return a.lockedEdit(c, editInput{agentID: agentID, scope: scope, action: "route save", curves: curveWords(form.Get("stCurvePreferences") + " " + form.Get("tcpStCurvePreferences"))}, func(s yamlrt.Map, env *routes.EditEnv, ag *agentcfg.Agent, held *heldLog) (*editState, bool) {
 		if ag == nil && agentID != "" {
 			return a.agentMissing(c, agentID)
 		}
