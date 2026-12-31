@@ -4,13 +4,17 @@ import (
 	"context"
 	"crypto/tls"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"slices"
 	"strings"
+	"sync"
+	"syscall"
 	"testing"
 	"time"
 
@@ -76,6 +80,54 @@ func TestAClientCertificateIsNotARefusal(t *testing.T) {
 				t.Errorf("%s, %s: %s", tls.VersionName(version), kind, got)
 			}
 		}
+	}
+}
+
+func TestTheErrorAfterAClientCertificateNeverMatters(t *testing.T) {
+	was := wayDial
+	defer func() { wayDial = was }()
+	for name, broken := range map[string]error{"closed": io.EOF, "reset": syscall.ECONNRESET, "timed out": os.ErrDeadlineExceeded} {
+		srv := httptest.NewUnstartedServer(http.HandlerFunc(thisTM))
+		srv.TLS = &tls.Config{ClientAuth: tls.RequireAnyClientCert, MinVersion: tls.VersionTLS13}
+		srv.StartTLS()
+		wayDial = func(ctx context.Context, network, address string) (net.Conn, error) {
+			c, err := (&net.Dialer{}).DialContext(ctx, network, srv.Listener.Addr().String())
+			return &cutConn{Conn: c, err: broken}, err
+		}
+		if got, _ := wayRequest(context.Background(), "https", "x", "tm.invalid", ""); got != wayCert {
+			t.Errorf("%s: %s", name, got)
+		}
+		srv.Close()
+	}
+}
+
+type cutConn struct {
+	net.Conn
+	reads int
+	err   error
+}
+
+func (c *cutConn) Read(b []byte) (int, error) {
+	n, err := c.Conn.Read(b)
+	if c.reads += n; err == nil && n > 0 && n < 200 && c.reads > n && b[0] != 22 {
+		return 0, c.err
+	}
+	return n, err
+}
+
+func TestTheNameIsLookedUpWithoutASearchDomain(t *testing.T) {
+	was, asked := wayDial, []string{}
+	defer func() { wayDial = was }()
+	var mu sync.Mutex
+	wayDial = func(_ context.Context, _, address string) (net.Conn, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		asked = append(asked, address)
+		return nil, errors.New("not here")
+	}
+	h, _ := pqGate(t, strings.Replace(pqFileA, "tls: {certResolver: le}", "tls: {options: tm-compatible}", 1)+"    tm-compatible: {minVersion: VersionTLS12}\n", pqFileB)
+	if _, got, raw := h.pq("GET", "?test=1&port=8443", nil); len(got.Way) != 1 || got.Way[0].Result != wayUnknown || len(asked) == 0 || asked[len(asked)-1] != "tm.test.:8443" {
+		t.Errorf("%v %s", asked, raw)
 	}
 }
 

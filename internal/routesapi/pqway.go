@@ -103,13 +103,15 @@ func together(n int, do func(i int)) {
 	all.Wait()
 }
 
+var wayDial = (&net.Dialer{}).DialContext
+
 func wayRequest(ctx context.Context, scheme, dial, host, base string) (result string, status int) {
 	ctx, cancel := context.WithTimeout(ctx, wayWait)
 	defer cancel()
 	var asked atomic.Bool
 	tr := &http.Transport{DisableKeepAlives: true, ForceAttemptHTTP2: true, TLSHandshakeTimeout: wayWait,
 		DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
-			return (&net.Dialer{}).DialContext(ctx, network, dial)
+			return wayDial(ctx, network, dial)
 		},
 		TLSClientConfig: &tls.Config{ServerName: host, InsecureSkipVerify: true, MinVersion: tls.VersionTLS12, CurvePreferences: []tls.CurveID{tls.X25519, tls.CurveP256, tls.CurveP384},
 			GetClientCertificate: func(*tls.CertificateRequestInfo) (*tls.Certificate, error) {
@@ -124,12 +126,12 @@ func wayRequest(ctx context.Context, scheme, dial, host, base string) (result st
 	}
 	req.Header.Set("User-Agent", version.UserAgent())
 	resp, err := tr.RoundTrip(req)
+	if err != nil && asked.Load() {
+		return wayCert, 0
+	}
 	if err != nil {
 		var alert tls.AlertError
 		if errors.As(err, &alert) || strings.Contains(err.Error(), "remote error: tls:") {
-			if asked.Load() {
-				return wayCert, 0
-			}
 			return wayNo, 0
 		}
 		return wayUnknown, 0
@@ -171,15 +173,15 @@ func (a *API) testWay(c *gate.Call, ask pqAsk, p *pqSetting) []wayTest {
 	}
 	ctx := c.Request().Context()
 	together(len(out), func(i int) {
-		t, at := &out[i], port
+		t, at, name := &out[i], port, out[i].Host+"."
 		if t.Host == agentHost {
-			at = agentPort
+			at, name = agentPort, t.Host
 		}
 		if address := a.probeAddress(p, t.Point); address != "" {
 			t.Result, t.Status = wayRequest(ctx, "https", address, t.Host, c.BasePath())
 		}
 		if t.Result == wayUnknown && t.Status == 0 {
-			t.Result, t.Status = wayRequest(ctx, "https", net.JoinHostPort(t.Host, at), t.Host, c.BasePath())
+			t.Result, t.Status = wayRequest(ctx, "https", net.JoinHostPort(name, at), t.Host, c.BasePath())
 		}
 		if t.Host == agentHost && t.Status == http.StatusNotFound {
 			t.Result = wayFront
