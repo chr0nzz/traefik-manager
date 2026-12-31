@@ -2855,6 +2855,11 @@ let _liveServicesCache = null;
 let _liveEntrypointsCache = null;
 let _currentDetailApp = null;
 
+function _conflictedRouter(app, routers) {
+    const own = String(app.liveName || app.name || ''), name = own.includes('@') ? own : own + '@' + (app.provider || 'file');
+    return (routers || []).find(r => (r.entryPoints || []).some(ep => r.name === ep + '-conflicted-' + name)) || null;
+}
+
 function _routeSeenPlain(app, protocol, liveRouter, found) {
     const tls = (liveRouter && liveRouter.tls) || (app.tls && typeof app.tls === 'object' ? app.tls : null);
     if (app.enabled === false) return t('Switched off, so Traefik does not serve it.');
@@ -2956,7 +2961,8 @@ async function openRouteDetail(name, protocol, appData) {
                 ...(routersRes.value.udp  || []),
             ];
             apiState.fileRouters = allRouters.filter(r => (r.provider || '') === 'file' || String(r.name || '').endsWith('@file')).length;
-            liveRouter = findItems({ name: appData.liveName || name, provider: appData.liveName ? '' : appData.provider || 'file' }, routersRes.value[protocol])[0] || null;
+            liveRouter = findItems({ name: appData.liveName || name, provider: appData.liveName ? '' : appData.provider || 'file' }, routersRes.value[protocol])[0]
+                || _conflictedRouter(appData, routersRes.value[protocol]);
         }
 
         if (servicesRes.status === 'fulfilled') {

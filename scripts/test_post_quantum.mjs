@@ -276,6 +276,10 @@ const run = async () => {
     check(!seen(route('"><img src=x onerror=1>'), count([row('"><img src=x onerror=1>@file', '<b>', { pq: 2 })])).includes('<img'), 'hostile names stay out', '');
     check(seen(pool[1], null, 'http', null, false).includes('Counting') && seen(pool[1], null).includes('could not be loaded'), 'before and without a count', '');
 
+    vm.runInContext(grab('routes.js', 'function _conflictedRouter('), c);
+    const live = [{ name: 'websecure-conflicted-all@file', entryPoints: ['websecure'] }, { name: 'web-conflicted-old@docker', entryPoints: ['web'] }];
+    check(c._conflictedRouter(pool[1], live) === live[0] && c._conflictedRouter(pool[2], live) === null && c._conflictedRouter(pool[1], undefined) === null, 'a route Traefik renamed for a conflict is found', '');
+
     answer = d;
     c._currentDetailApp = pool[1];
     c._routeSeenLoad(pool[1], 'http', null);
