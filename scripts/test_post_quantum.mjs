@@ -280,6 +280,17 @@ const run = async () => {
     const live = [{ name: 'websecure-conflicted-all@file', entryPoints: ['websecure'] }, { name: 'web-conflicted-old@docker', entryPoints: ['web'] }];
     check(c._conflictedRouter(pool[1], live) === live[0] && c._conflictedRouter(pool[2], live) === null && c._conflictedRouter(pool[1], undefined) === null, 'a route Traefik renamed for a conflict is found', '');
 
+    const shown = [], element = () => ({ style: {}, classList: { add() {}, remove() {} } }), elements = {};
+    const page = vm.createContext({
+        Promise, String, JSON, document: { getElementById: id => (elements[id] ||= element()), body: { style: {} }, createElement: element }, closeOtherPanels() {}, setDetailDockOpen: () => true, t: x => x, th: x => x, tc: (_c, x) => x,
+        agentFetch: async url => ({ json: async () => (url.endsWith('/routers') ? { http: live } : url.endsWith('/services') ? { http: [] } : []) }), findItems: () => [], _routeSeenLoad() {},
+        renderDetailPanel: (_app, _protocol, router) => { shown.push(router); return ''; },
+    });
+    vm.runInContext('let _currentDetailApp = null;' + grab('routes.js', 'function _conflictedRouter(') + grab('routes.js', 'async function openRouteDetail('), page);
+    await page.openRouteDetail('all', 'http', pool[1]);
+    await page.openRouteDetail('new', 'http', pool[2]);
+    check(shown.length === 2 && shown[0] === live[0] && shown[1] === null, 'route details show the router Traefik renamed', shown);
+
     answer = d;
     c._currentDetailApp = pool[1];
     c._routeSeenLoad(pool[1], 'http', null);
