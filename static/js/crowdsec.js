@@ -662,9 +662,12 @@ async function _csRefreshInner(manual) {
         _csRender();
         return;
     }
+    const moved = () => _tabCacheKey('crowdsec') !== key;
+    if (moved()) return;
     if (res.status === 404 && _activeAgent) { _csSetConfigured(false); return; }
     let sum = null;
     try { sum = await res.json(); } catch (_) { sum = null; }
+    if (moved()) return;
     if (!res.ok || !sum || typeof sum !== 'object') {
         const why = (sum && sum.error) || (t('CrowdSec summary failed (HTTP {status})', { status: res.status }));
         if (painted) { showToast(why, 'error'); return; }
@@ -681,6 +684,7 @@ async function _csRefreshInner(manual) {
         return;
     }
     await _csApplySummary(sum);
+    if (moved()) return;
     _csFetched = Date.now();
     tabCachePut('crowdsec', Object.assign({ at: _csFetched }, sum));
     if (!painted) { _atkPage = 1; _atkOpen = ''; }
@@ -1620,6 +1624,7 @@ function _csRender() {
 
 function openCsBanModal(prefill) {
     closeOtherPanels('csBanModal');
+    _openedHere('ban');
     document.getElementById('csBanIp').value       = typeof prefill === 'string' ? prefill : '';
     document.getElementById('csBanReason').value   = '';
     document.getElementById('csBanDuration').value = '24h';
@@ -1669,6 +1674,7 @@ function _setCsBanType(type, btn) {
 }
 
 async function submitCsBan() {
+    if (!_stillHere('ban')) return;
     const ip = (document.getElementById('csBanIp')?.value || '').trim();
     const errEl   = document.getElementById('csBanError');
     const errMsg  = document.getElementById('csBanErrorMsg');
@@ -1707,12 +1713,14 @@ async function submitCsBan() {
 }
 
 async function csUnban(id) {
-    if (!id) return;
+    if (!id || _csPaintedKey !== _tabCacheKey('crowdsec') && !_sameServer(null)) return;
+    const server = _serverNow();
     const ok = (typeof _confirm === 'function')
         ? await _confirm(t('Delete decision {id}? The address is unbanned immediately.', { id }), t('Remove decision'), tc('button', 'Delete'))
         : true;
     if (!ok) return;
     try {
+        if (!_sameServer(server)) return;
         const res = await agentFetch('/api/crowdsec/decisions/' + id, { method: 'DELETE' });
         let data = {};
         try { data = await res.json() || {}; } catch (_) {}

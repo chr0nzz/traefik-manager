@@ -78,19 +78,22 @@ function toggleGitHostAgent() {
 }
 
 async function saveGitHostAgent() {
-    if (!_activeAgent) return;
+    const agent = _activeAgent;
+    if (!agent) return;
+    const on = _gitHostAgentOn;
     const branch = (document.getElementById('gitHostAgentBranch')?.value || '').trim();
     try {
-        const res  = await fetch('/api/agents/' + _activeAgent.id, {
+        const res  = await fetch('/api/agents/' + agent.id, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json', ..._csrfHeaders() },
-            body: JSON.stringify({ git_host_backup: _gitHostAgentOn, git_host_branch: branch }),
+            body: JSON.stringify({ git_host_backup: on, git_host_branch: branch }),
         });
         if (!res.ok) { showToast(await _errText(res, t('Save failed')), 'error'); return; }
         const data = await res.json();
         if (data.error) { showToast(data.error, 'error'); return; }
-        _activeAgent.git_host_backup = _gitHostAgentOn;
-        _activeAgent.git_host_branch = branch;
+        agent.git_host_backup = on;
+        agent.git_host_branch = branch;
+        if (agent !== _activeAgent) return;
         showToast(t('Git settings saved'), 'success');
         loadGitTab();
     } catch (e) {
@@ -160,6 +163,7 @@ async function loadGitCommits() {
     const list = document.getElementById('gitCommitsList');
     if (!list) return;
     list.innerHTML = `<div class="text-center py-4" style="color:var(--muted)"><i class="ph-light ph-spinner-gap animate-spin text-xl block mb-1"></i></div>`;
+    const server = _serverNow();
     try {
         const res     = await _gitFetch('/api/backup/git/commits');
         if (!res.ok) {
@@ -167,6 +171,7 @@ async function loadGitCommits() {
             return;
         }
         const commits = await res.json();
+        if (server !== _serverNow()) return;
         if (!commits.length) {
             list.innerHTML = `<div class="text-center py-6" style="color:var(--muted)"><i class="ph-light ph-git-commit text-3xl block mb-2 opacity-30"></i><p class="text-xs">${th('No commits yet')}</p></div>`;
             return;
@@ -1626,6 +1631,7 @@ async function loadBackups() {
     if (routesList) routesList.innerHTML = spinner;
     if (staticList) staticList.innerHTML = spinner;
     if (certList)   certList.innerHTML   = spinner;
+    const server = _serverNow();
     try {
         const res  = await _backupFetch('/api/backups');
         if (!res.ok) {
@@ -1636,6 +1642,7 @@ async function loadBackups() {
             return;
         }
         const raw     = await res.json();
+        if (server !== _serverNow()) return;
         const rawArr  = Array.isArray(raw) ? raw : (raw.backups || []);
         const oldAgent = isAgent && rawArr.length > 0 && !rawArr.some(b => b.kind);
         const kindOf  = b => b.kind || (/^traefik\.ya?ml\.\d{8}_\d{6}\.bak$/.test(b.name) ? 'static' : 'routes');
@@ -2514,6 +2521,7 @@ async function deleteAgentKey(agentId, keyId, keyName) {
 
 async function loadActiveAgentKeys() {
     if (!_activeAgent) return;
+    const server = _serverNow();
     const sub = document.getElementById('agentKeysSubtitle');
     if (sub) sub.textContent = _activeAgent.name;
     hideActiveAgentAddKeyForm();
@@ -2527,6 +2535,7 @@ async function loadActiveAgentKeys() {
             return;
         }
         const data = await res.json();
+        if (server !== _serverNow()) return;
         const keys = data.keys || [];
         if (!keys.length) {
             list.innerHTML = `<div class="text-center py-6 text-xs" style="color:var(--muted)">${th('No API keys yet.{line_break}Add one to let external clients like the mobile app connect directly to this agent.', { line_break: tmHtml(`<br>`) })}</div>`;

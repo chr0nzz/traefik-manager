@@ -621,7 +621,7 @@ function _updateServerSwitcherList(agents) {
     agents.forEach(a => _agentRegistry[a.id] = a);
     _agentList = agents;
     const now = _activeAgent && _agentRegistry[_activeAgent.id];
-    if (_activeAgent && (!now || now.url !== _activeAgent.url)) return switchServer(now ? now.id : null);
+    if (_activeAgent && (!now || now.url !== _activeAgent.url)) switchServer(now ? now.id : null);
     if (now) _activeAgent = now;
     _renderServerSwitcherList(true);
 }
@@ -693,7 +693,7 @@ function switchServer(agentId) {
     loadOverviewStats();
     if (typeof updateTmVersionBadge === 'function') updateTmVersionBadge();
     const sm = document.getElementById('settingsModal');
-    if (sm && sm.style.display !== 'none' && typeof _loadAboutAgentInfo === 'function') _loadAboutAgentInfo();
+    if (sm && sm.style.display !== 'none' && typeof _loadAboutAgentInfo === 'function') { _updateSettingsSidebarForAgent(!!agent); _loadAboutAgentInfo(); }
 }
 
 

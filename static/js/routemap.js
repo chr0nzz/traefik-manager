@@ -80,6 +80,7 @@ window.rmEnsureData = async function(force, opts) {
     const wantSvc = !!(opts && opts.services);
     if (_rmDataLoaded && !force && (Date.now() - _rmLoadedAt) < RM_DATA_TTL && (!wantSvc || _rmSvcLoaded)) return true;
     _rmLoadErr = '';
+    const srv = _rmServerId();
     try {
         const routeUrl = _activeAgent
             ? '/api/agents/' + _activeAgent.id + '/routes'
@@ -96,6 +97,7 @@ window.rmEnsureData = async function(force, opts) {
             throw new Error(_rmLoadErr);
         }
         const routeData = await routeRes.json();
+        if (srv !== _rmServerId()) return window.rmEnsureData(false, opts);
         _rmAllRoutes = (routeData.apps || []).map(r => ({
             ...r,
             middlewares: [...new Set([...(r.middlewares || []), ...(r.entrypointMiddlewares || [])])]
@@ -141,6 +143,7 @@ window.rmEnsureData = async function(force, opts) {
             }
         } catch(_) {}
     } catch(e) {
+        if (srv !== _rmServerId()) return window.rmEnsureData(false, opts);
         if (!_rmLoadErr) _rmLoadErr = _netErrText(e, t('Could not load route map data'));
         _rmAllRoutes    = [];
         _rmAllEps       = {};
@@ -150,6 +153,7 @@ window.rmEnsureData = async function(force, opts) {
         _rmStatusBlind  = true;
         return false;
     }
+    if (srv !== _rmServerId()) return window.rmEnsureData(true, opts);
     tagRoutes(_rmAllRoutes);
     _rmDataLoaded = true;
     _rmLoadedAt   = Date.now();

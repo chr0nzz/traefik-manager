@@ -47,6 +47,7 @@ function openMwModal() {
 }
 
 function _openMwPanel() {
+    _openedHere('middleware');
     _syncMw38();
     document.getElementById('mwModal').classList.add('open');
     document.getElementById('mwBackdrop').classList.add('open');
@@ -493,6 +494,7 @@ function onMwConfigFileChange(sel) {
 
 async function saveMwAjax(event) {
     event.preventDefault();
+    if (!_stillHere('middleware')) return;
     const _mwCfWrap = document.getElementById('mwConfigFileSelectWrap');
     const _mwCfSel  = document.getElementById('mwConfigFileSelect');
     if (_mwCfWrap && _mwCfWrap.style.display !== 'none' && _mwCfSel && !_mwCfSel.value
@@ -553,6 +555,7 @@ async function deleteMw(name, configFile, proto) {
 }
 
 async function _sendMwDelete(name, configFile, force, proto) {
+    const server = _serverNow();
     const data = new FormData();
     data.append('csrf_token', document.querySelector('meta[name="csrf-token"]')?.content || '');
     if (configFile) data.append('configFile', configFile);
@@ -562,6 +565,7 @@ async function _sendMwDelete(name, configFile, force, proto) {
     try {
         const res = await fetch('/delete-middleware/' + encodeURIComponent(name), { method:'POST', headers:{'X-Requested-With':'fetch'}, body: data });
         const json = await res.json().catch(() => null);
+        if (res.status === 409 && !_sameServer(server)) return;
         if (res.status === 409 && json && (json.inUseBy || []).length) {
             const routes = json.inUseBy;
             const list = a => a.length > 5 ? t('{items} and {count} more', { items: a.slice(0, 5).join(', '), count: a.length - 5 }) : tmList(a);
@@ -580,13 +584,13 @@ async function _sendMwDelete(name, configFile, force, proto) {
             }
             if (json.warning) msg += ' ' + json.warning;
             if (await _confirm(msg, t('Middleware In Use'), ext.length ? t('Delete anyway') : t('Remove and delete'), _confirmWordFor(name))) {
-                await _sendMwDelete(name, configFile, true, proto);
+                if (_sameServer(server)) await _sendMwDelete(name, configFile, true, proto);
             }
             return;
         }
         if (res.status === 409 && json && json.needsConfirm && !force) {
             if (await _confirm(json.message + '. ' + t('Delete it anyway?'), t('Delete Middleware'), t('Delete anyway'), _confirmWordFor(name))) {
-                await _sendMwDelete(name, configFile, true, proto);
+                if (_sameServer(server)) await _sendMwDelete(name, configFile, true, proto);
             }
             return;
         }
@@ -982,6 +986,7 @@ async function refreshPluginsTab() {
     if (!tabCacheHydrate('plugins', _pluginsHydrate)) {
         container.innerHTML = `<div class="text-center py-16" style="color:var(--muted)"><i class="ph-light ph-spinner-gap text-4xl block mb-3 animate-spin opacity-40"></i><p>${th('Loading plugins…')}</p></div>`;
     }
+    const server = _serverNow();
     try {
         const availP = _activeAgent
             ? agentFetch('/api/static/status').then(r => r.json()).then(d => ({ available: d.configured === true })).catch(() => ({ available: false }))
@@ -990,6 +995,7 @@ async function refreshPluginsTab() {
             agentFetch('/api/traefik/plugins'),
             availP,
         ]);
+        if (server !== _serverNow()) return;
         if (!pluginsRes.ok) {
             const why = await _errText(pluginsRes, t('Could not load plugin data'));
             container.innerHTML = `<div class="text-center py-16 rounded-xl" style="color:var(--muted);border:1px solid var(--border)"><i class="ph-light ph-cloud-slash text-5xl block mb-3 opacity-30"></i><p>${_esc(why)}</p></div>`;
@@ -1153,6 +1159,7 @@ function openPluginForm(idx = -1) {
 }
 
 function _openPluginPanel() {
+    _openedHere('plugin');
     document.getElementById('pluginForm').classList.add('open');
     document.getElementById('pluginFormBackdrop').classList.add('open');
     if (!setDetailDockOpen(true)) document.body.style.overflow = 'hidden';
@@ -1167,6 +1174,7 @@ function closePluginForm() {
 }
 
 async function savePlugin() {
+    if (!_stillHere('plugin')) return;
     if (_pluginEditName) {
         const name       = document.getElementById('pluginFormName').value.trim();
         const moduleName = document.getElementById('pluginFormModule').value.trim();
@@ -1224,6 +1232,7 @@ function _pluginMwFileChoice() {
 }
 
 async function _pluginSectionWrite(body) {
+    const server = _serverNow();
     if (_activeAgent) {
         let cur = null;
         try {
@@ -1237,6 +1246,7 @@ async function _pluginSectionWrite(body) {
         if (!cur || cur.content === undefined) { showToast(t('Cannot read the agent static config'), 'error'); return null; }
         body.current_raw = cur.content;
     }
+    if (!_sameServer(server)) return null;
     const r1 = await fetch('/api/static/section', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ..._csrfHeaders() },
@@ -1245,6 +1255,7 @@ async function _pluginSectionWrite(body) {
     if (!r1.ok) { showToast(await _errText(r1, t('Could not update the static config')), 'error'); return null; }
     const d1 = await r1.json();
     if (!d1.ok) { showToast(d1.error || d1.message || t('Could not update the static config'), 'error'); return null; }
+    if (!_sameServer(server)) return null;
     const r2 = _activeAgent
         ? await agentFetch('/api/static', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: d1.raw }) })
         : await fetch('/api/static/config', { method: 'POST', headers: { 'Content-Type': 'application/json', ..._csrfHeaders() }, body: JSON.stringify({ content: d1.raw }) });
