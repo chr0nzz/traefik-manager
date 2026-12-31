@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { i18nPrelude } from './i18n_test_prelude.mjs';
+import { i18nPrelude, serverPrelude } from './i18n_test_prelude.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -23,11 +23,13 @@ function harness(answers, agree) {
     const state = { asked: [], sent: [], toasts: [], answers: [...answers], agree };
     const api = new Function('state', `
         ${i18nPrelude()}
+        ${serverPrelude()}
         const fields = { tlsOptName: 'strict', tlsOptEditName: 'default' };
         const document = {
             querySelector: () => ({ content: 'tok' }),
             getElementById: id => id === 'tlsOptConfigFileSelect' ? null : { value: fields[id] || '', checked: false },
         };
+        const _activeAgent = { id: 'a1' };
         const _tlsSrv = () => 'a1';
         const confirm = msg => { state.asked.push({ first: msg }); return true; };
         const _confirm = async (msg, title, label) => { state.asked.push({ msg, title, label }); return state.agree; };

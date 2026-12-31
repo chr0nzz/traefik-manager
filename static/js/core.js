@@ -196,6 +196,8 @@ const MODAL_CLOSERS = {
     logDetailPanel:    'closeLogDetail',
     tlsOptDetailPanel: 'closeTlsOptDetail',
     mwTplPanel:        'closeTemplatesPanel',
+    serviceModal:      'closeServiceModal',
+    pluginForm:        'closePluginForm',
 };
 
 function closeOtherPanels(keepId) {
@@ -342,9 +344,31 @@ function _sameServer(server) {
     return false;
 }
 
+const _openedOn = {};
+
+function _openedHere(what) {
+    _openedOn[what] = _serverNow();
+}
+
+function _stillHere(what) {
+    return _sameServer(_openedOn[what] === undefined ? _serverNow() : _openedOn[what]);
+}
+
 function _leaveServer() {
     _bulkSelected.clear();
     updateBulkBar();
+    ['customConfirm', 'tmConfirm'].forEach(ask => {
+        if (document.getElementById(ask + 'Overlay')?.style.display === 'flex') document.getElementById(ask + 'Cancel')?.onclick?.();
+    });
+    const agentsOpen = document.getElementById('mpanel-agents')?.classList.contains('active');
+    closeOtherPanels(agentsOpen ? 'settingsModal' : '');
+    _closeRouteMenu();
+    _currentDetailApp = null;
+    ['sm-backups-list', 'sm-static-backups-list', 'sm-cert-backups-list', 'gitCommitsList', 'activeAgentKeysList'].forEach(id => {
+        const list = document.getElementById(id);
+        if (list) list.innerHTML = '';
+    });
+    try { _forgetStatic(); } catch (e) {}
 }
 
 function _protoOf(item) {

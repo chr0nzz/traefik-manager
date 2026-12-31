@@ -542,6 +542,7 @@ async function refreshTlsOptionsTab() {
     const el = document.getElementById('tlsOptsContent');
     if (!el) return;
     el.innerHTML = `<div class="text-center py-16" style="color:var(--muted)"><i class="ph-light ph-spinner-gap text-4xl block mb-3 animate-spin opacity-40"></i><p>${th('Loading TLS profiles…')}</p></div>`;
+    const server = _tlsSrv();
     try {
         const res = await fetch('/api/tls-options' + (_tlsSrv() ? '?server=' + encodeURIComponent(_tlsSrv()) : ''));
         if (!res.ok) {
@@ -549,7 +550,9 @@ async function refreshTlsOptionsTab() {
             el.innerHTML = `<div class="text-center py-16" style="color:var(--muted)"><i class="ph-bold ph-warning text-3xl block mb-2"></i><p>${_esc(msg)}</p></div>`;
             return;
         }
-        _tlsOptions = await res.json();
+        const options = await res.json();
+        if (server !== _tlsSrv()) return;
+        _tlsOptions = options;
         renderTlsOptions(_tlsOptions);
     } catch(e) {
         el.innerHTML = `<div class="text-center py-16" style="color:var(--muted)"><i class="ph-bold ph-warning text-3xl block mb-2"></i><p>${_esc(_netErrText(e, t('Failed to load TLS profiles')))}</p></div>`;
@@ -703,6 +706,7 @@ function toggleTlsClientAuthCAs(val) {
 
 function openTlsOptionModal(opt) {
     closeOtherPanels('tlsOptionsModal');
+    _openedHere('tlsProfile');
     const modal = document.getElementById('tlsOptionsModal');
     const isEdit = !!opt;
     document.getElementById('tlsOptionsModalTitle').textContent = isEdit ? t('Edit TLS Profile') : t('Add TLS Profile');
@@ -750,6 +754,7 @@ async function _tlsDefaultQuestion(res) {
 }
 
 async function saveTlsOption(force) {
+    if (!_stillHere('tlsProfile')) return;
     const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
     const name = document.getElementById('tlsOptName').value.trim();
     if (!name) { showToast(t('Profile name is required'), 'error'); return; }
@@ -784,6 +789,7 @@ async function saveTlsOption(force) {
         });
         const question = force === true ? null : await _tlsDefaultQuestion(res);
         if (question) {
+            if (!_stillHere('tlsProfile')) return;
             if (await _confirm(question, original, tc('button', 'Save'), original)) await saveTlsOption(true);
             return;
         }
@@ -813,7 +819,8 @@ async function deleteTlsOption(name, configFile, force) {
         });
         const question = force ? null : await _tlsDefaultQuestion(res);
         if (question) {
-            if (await _confirm(`${question}. ${t('Delete it anyway?')}`, name, t('Delete anyway'), name)) await deleteTlsOption(name, configFile, true);
+            if (!_sameServer(_sv)) return;
+            if (await _confirm(`${question}. ${t('Delete it anyway?')}`, name, t('Delete anyway'), name) && _sameServer(_sv)) await deleteTlsOption(name, configFile, true);
             return;
         }
         if (!res.ok) { showToast(await _errText(res, t('Delete failed')), 'error'); return; }

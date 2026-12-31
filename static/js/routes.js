@@ -1021,6 +1021,7 @@ async function openModal() {
 }
 
 function _openRoutePanel() {
+    _openedHere('route');
     document.getElementById('appModal').classList.add('open');
     document.getElementById('appModalBackdrop').classList.add('open');
     if (!setDetailDockOpen(true)) document.body.style.overflow = 'hidden';
@@ -1086,6 +1087,7 @@ function _httpRouteMissingDomain() {
 
 async function saveRouteAjax(event) {
     event.preventDefault();
+    if (!_stillHere('route')) return;
     const form = event.target;
     const fn = document.getElementById('newRouteFileName');
     if (fn && fn.style.display !== 'none' && fn.value && !/\.ya?ml$/.test(fn.value)) {
@@ -1152,6 +1154,7 @@ async function _routeCertOption(apps) {
 
 async function deleteRoute(id, configFile, protocol, enabled) {
     const shown = String(id).includes('::') ? String(id).split('::').slice(1).join('::') : String(id);
+    const server = _serverNow();
     const pending = _routeCertOption(findRoutes({ id, protocol, configFile, enabled }));
     const answer = await _confirmWith({
         message: configFile
@@ -1163,6 +1166,7 @@ async function deleteRoute(id, configFile, protocol, enabled) {
     if (!answer.ok) return;
     const certOpt   = await pending;
     const alsoCerts = answer.checked && certOpt ? certOpt.certs : null;
+    if (!_sameServer(server)) return;
     const data = new FormData();
     data.append('csrf_token', document.querySelector('meta[name="csrf-token"]')?.content || '');
     if (configFile) data.append('configFile', configFile);
@@ -1239,6 +1243,7 @@ function _paintRoutes(data) {
 
 async function refreshRoutes() {
     if (typeof _dropConfigFilesCache === 'function') _dropConfigFilesCache();
+    const server = _serverNow();
     tabCacheHydrate('routes', _paintRoutes);
     try {
         let res;
@@ -1248,15 +1253,18 @@ async function refreshRoutes() {
             res = await fetch('/api/routes');
         }
         if (!res.ok) {
-            _clearRouteViews(await _errText(res, t('Could not load routes')));
+            const why = await _errText(res, t('Could not load routes'));
+            if (server === _serverNow()) _clearRouteViews(why);
             return;
         }
         const data = await res.json();
+        if (server !== _serverNow()) return;
         _paintRoutes(data);
         if (typeof refreshMwLiveUsage === 'function') refreshMwLiveUsage();
         tabCachePut('routes', { apps: data.apps || [], middlewares: data.middlewares || [],
                                 services: data.services || null, configErrors: data.configErrors || [] });
     } catch(e) {
+        if (server !== _serverNow()) return;
         console.error('refreshRoutes failed:', e);
         _clearRouteViews(_netErrText(e, t('Could not load routes')));
     }
