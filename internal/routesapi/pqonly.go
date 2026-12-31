@@ -118,7 +118,8 @@ func (a *API) pqRefusal(c *gate.Call, d *readinessData, s tlsnames.Support, hold
 		return "no_file_provider", why("This Traefik has no file provider, so it does not read the config files Traefik Manager writes")
 	}
 	other := slices.DeleteFunc(slices.Clone(providers), func(n string) bool { return slices.Contains(quietProviders, n) })
-	if len(other) > 0 && !holds {
+	dropped := slices.ContainsFunc(d.in.Routers, func(r readiness.Router) bool { return strings.Contains(r.Problem, "unknown TLS options: default") })
+	if len(other) > 0 && (!holds || dropped) {
 		return "other_provider", why("Traefik also reads its config from %(providers)s. If a TLS profile named default is there too, Traefik drops both and every route stops", i18n.Param{Key: "providers", Value: strings.Join(other, ", ")})
 	}
 	return "", nil
@@ -197,7 +198,7 @@ func (a *API) pqSave(c *gate.Call) (*editState, bool) {
 		return &editState{held: &heldLog{}, reply: mustJSON(409, body)}, true
 	}
 	if ask.do == routes.PQPreferred {
-		return a.pqEdit(c, ask, nil)
+		return a.pqEdit(c, ask, &pqSetting{support: tlsnames.SupportOf(a.versionOnce(c, ask.server)())})
 	}
 	if ask.seen == "" {
 		return refuse("not_seen", why("Look at the change first, then confirm it"))
@@ -256,12 +257,11 @@ func (p *pqSetting) hosts(states ...string) (hosts []string) {
 }
 
 func (a *API) pqInput(ask pqAsk, p *pqSetting, do string) routes.PQOnlyInput {
-	in := routes.PQOnlyInput{Do: do, Force: ask.force, File: ask.file}
-	switch {
-	case p == nil:
-	case do == routes.PQKeep:
+	in := routes.PQOnlyInput{Do: do, Force: ask.force, File: ask.file, Support: p.support}
+	switch do {
+	case routes.PQKeep:
 		in.Keep, in.Hosts = p.keepable(), p.hosts(routes.WayKeep, routes.WayOpen)
-	case do == routes.PQStrict:
+	case routes.PQStrict:
 		in.Hosts = p.hosts(routes.WayOpen)
 		if in.Names = p.support.Strict(); len(in.Names) == 0 {
 			in.Names = []string{"X25519MLKEM768"}

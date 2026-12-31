@@ -44,6 +44,7 @@ type PQOnlyInput struct {
 	Keep, Hosts  []string
 	Agent        *SaveAgent
 	UnknownAgent bool
+	Support      tlsnames.Support
 }
 
 type PQFileChange struct {
@@ -115,8 +116,10 @@ func rowWithout(row yamlrt.Map, keys ...string) yamlrt.Map {
 }
 
 func strictRow(row yamlrt.Map) bool {
-	v, _ := row.Get("strict")
-	return v == true
+	if v, noted := row.Get("strict"); noted {
+		return v == true
+	}
+	return len(profileTexts(asPlainList(row, "names"))) > 0
 }
 
 func PQOnly(env *EditEnv, in PQOnlyInput) (*EditResult, *PQOnlyPlan, error) {
@@ -437,6 +440,15 @@ func (e *pqEdit) noted() yamlrt.Map {
 	return rowWith(e.row, map[string]any{"hosts": anyList(sortedSet(append(WayHosts(e.er.env.Ledger, e.s.agentID), e.in.Hosts...)))})
 }
 
+func (e *pqEdit) before() (minimum string, curves []string) {
+	curves = profileTexts(asPlainList(e.row, "curvePreferences"))
+	if s := e.in.Support; s.Known && !s.Newer {
+		refused := s.Refused(curves)
+		curves = slices.DeleteFunc(curves, func(c string) bool { return slices.Contains(refused, c) })
+	}
+	return rowText(e.row, "minVersion"), curves
+}
+
 func (e *pqEdit) stillOpen(f *rawFile) bool {
 	open := asDict(sectionOf(f.data, "tls", "options").M[OpenProfile])
 	curves := profileTexts(field(open, "curvePreferences"))
@@ -448,7 +460,7 @@ func (e *pqEdit) openCopy() *Dict {
 	minimum, curves := shownText(field(open, "minVersion")), profileTexts(field(open, "curvePreferences"))
 	switch e.plan.State {
 	case PQOn, PQChanged:
-		minimum, curves = rowText(e.row, "minVersion"), profileTexts(asPlainList(e.row, "curvePreferences"))
+		minimum, curves = e.before()
 	case PQForeign:
 		minimum, curves = "", nil
 	}
@@ -538,7 +550,8 @@ func (e *pqEdit) reopen() {
 	made, _ := e.row.Get("made")
 	e.s.changed(e.home)
 	if strictRow(e.row) {
-		setFields(e.def, rowText(e.row, "minVersion"), profileTexts(asPlainList(e.row, "curvePreferences")))
+		minimum, curves := e.before()
+		setFields(e.def, minimum, curves)
 	} else {
 		minimum := shownText(field(e.def, "minVersion"))
 		if minimum == strictVersion {

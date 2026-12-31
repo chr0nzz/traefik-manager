@@ -264,11 +264,15 @@ func TestStrictSwitchIsNotOffered(t *testing.T) {
 		a, b, code string
 		change     func(h *entityGate, tr *pqTraefik)
 	}{
-		"unknown version":       {pqFileA, pqFileB, "version", func(_ *entityGate, tr *pqTraefik) { tr.version = "dev" }},
-		"old Traefik":           {pqFileA, pqFileB, "traefik_old", func(_ *entityGate, tr *pqTraefik) { tr.version = "3.4.5" }},
-		"no file provider":      {pqFileA, pqFileB, "no_file_provider", func(_ *entityGate, tr *pqTraefik) { tr.providers = []string{"Docker"} }},
-		"no list of providers":  {pqFileA, pqFileB, "providers", func(_ *entityGate, tr *pqTraefik) { tr.providers = nil }},
-		"another provider":      {pqFileA, none, "other_provider", func(_ *entityGate, tr *pqTraefik) { tr.providers = []string{"File", "Redis"} }},
+		"unknown version":      {pqFileA, pqFileB, "version", func(_ *entityGate, tr *pqTraefik) { tr.version = "dev" }},
+		"old Traefik":          {pqFileA, pqFileB, "traefik_old", func(_ *entityGate, tr *pqTraefik) { tr.version = "3.4.5" }},
+		"no file provider":     {pqFileA, pqFileB, "no_file_provider", func(_ *entityGate, tr *pqTraefik) { tr.providers = []string{"Docker"} }},
+		"no list of providers": {pqFileA, pqFileB, "providers", func(_ *entityGate, tr *pqTraefik) { tr.providers = nil }},
+		"another provider":     {pqFileA, none, "other_provider", func(_ *entityGate, tr *pqTraefik) { tr.providers = []string{"File", "Redis"} }},
+		"default there too": {pqFileA, pqFileB, "other_provider", func(_ *entityGate, tr *pqTraefik) {
+			tr.providers = []string{"File", "Redis"}
+			tr.routers["http"][0].(map[string]any)["error"] = []any{"building router handler: unknown TLS options: default"}
+		}},
 		"default in two files":  {pqFileA + "    default: {}\n", pqFileB, "two_files", nil},
 		"a broken file":         {pqFileA, pqFileB + "  x: [", "unreadable", nil},
 		"a list instead of map": {pqFileA, "- a\n", "unreadable", nil},
@@ -359,3 +363,21 @@ func TestASignInBehindTheSameTraefikIsSaid(t *testing.T) {
 }
 
 func squeezed(s string) string { return strings.Join(strings.Fields(s), " ") }
+
+func TestOldAndOddNotesCanBeUndone(t *testing.T) {
+	const strict = "tls: {options: {default: {minVersion: VersionTLS13, curvePreferences: [X25519MLKEM768], sniStrict: true}}}\n"
+	for note, want := range map[string]string{
+		`{kind: post-quantum-only, file: b.yml, made: false, names: [X25519MLKEM768], minVersion: "", curvePreferences: [X25519, CurveP256], keep: [], keepPrint: ""}`: "X25519, CurveP256",
+		`{kind: post-quantum-only, strict: true, file: b.yml, made: false, names: [X25519MLKEM768], minVersion: VersionTLS12, curvePreferences: [Brainpool, X25519]}`:  "[X25519]",
+	} {
+		h, _ := pqGate(t, pqFileA, strict)
+		raw, _ := os.ReadFile(h.settings)
+		os.WriteFile(h.settings, append(raw, []byte("managed_middlewares: {\"pq::default\": "+note+"}\n")...), 0o600)
+		if _, seen, raw := h.pq("GET", "", nil); seen.State != "on" {
+			t.Errorf("%s", raw)
+		}
+		if code, _, raw := h.pq("POST", "", map[string]any{"do": "off"}); code != 200 || !strings.Contains(h.files()[1], want) || strings.Contains(h.files()[1], "Brainpool") || strings.Contains(h.manager(), "post-quantum-only") {
+			t.Errorf("%d %s\n%s", code, raw, h.files()[1])
+		}
+	}
+}
