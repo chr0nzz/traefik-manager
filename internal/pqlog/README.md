@@ -1,6 +1,6 @@
 # pqlog
 
-Counts post-quantum and classic key exchanges in Traefik's JSON access log. The host (`internal/logsapi`) and the agent (`internal/agentrole`) use the same counter, and the host uses `OfLines` for agents that cannot count.
+Counts post-quantum and classic key exchanges in Traefik's JSON access log. The host (`internal/logsapi`) and the agent (`internal/agentrole`) use the same counter, and the host uses `Lines` for agents that cannot count.
 
 | File | |
 |---|---|
@@ -15,7 +15,7 @@ Counts post-quantum and classic key exchanges in Traefik's JSON access log. The 
 | Rotated, replaced, emptied, emptied and longer again | Another file, a smaller size or another hash of the last 512 bytes before the place: count again |
 | Half a last line | Waits for its end |
 | A line longer than a window | Skipped, counts as broken |
-| Two callers | One after the other, the second reads nothing twice |
+| Two callers | One after the other, the second reads nothing twice. Counts of the last lines have their own turn and stop at 64 MiB or 1 s |
 | Memory | One window and the counts. Nothing is written to disk |
 
 `go test -bench Count ./internal/pqlog`: about 950 MB/s.

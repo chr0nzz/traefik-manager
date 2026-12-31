@@ -373,3 +373,11 @@ func TestTheTimeLimitHoldsInsideALongLine(t *testing.T) {
 		t.Errorf("from the end: %+v", rep.Body())
 	}
 }
+
+func TestAskedLines(t *testing.T) {
+	for raw, want := range map[string]int64{"5": 5, " 7 ": 7, "+5": 5, "50000": 50000, "50001": 50000, "99999999999999999999": 50000, "0": 0, "-1": 0, "x": 0, "": 0, "1.5": 0, "-99999999999999999999": 0} {
+		if got, ok := AskedLines(raw, 50000); got != want || ok != (want > 0) {
+			t.Errorf("%q: %d %v", raw, got, ok)
+		}
+	}
+}

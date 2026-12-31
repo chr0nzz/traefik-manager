@@ -40,6 +40,8 @@ type API struct {
 	RemoveClone func(ctx context.Context, agentID string) error
 	AutoPush    func(agentID, action string)
 
+	old oldCounts
+
 	StaticWarnings func(content string) (warnings []*i18n.Spec, readable bool)
 }
 

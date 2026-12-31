@@ -736,7 +736,7 @@ Tail Traefik access logs. Requires an access log path, from `ACCESS_LOG_PATH` or
 |---|---|---|
 | `lines` | `100` | Largest `log_line_steps` value, at least `1000`, at most `50000` |
 
-`lines` must be a positive whole number, otherwise the request answers `400`. A larger value is lowered to the max. Line data stops at 20 MB; older lines past it are left out.
+`lines` must be a positive whole number, otherwise the request answers `400`. A larger value is lowered to the max. Line data stops at 20 MB; older lines past it are left out. Logs of agents pass through three at a time, a further request waits up to 20 seconds and then answers `503`.
 
 ```json
 { "lines": ["..."] }
@@ -750,7 +750,9 @@ Counts the key exchanges in the access log. Same access and same log file as [`G
 
 | Query param | Description |
 |---|---|
-| `lines` | Count only the last lines. Same limits as `GET /api/traefik/logs`. Omit it for the whole log |
+| `lines` | Count only the last lines, at most the same number as `GET /api/traefik/logs`. A larger number is lowered. Reads up to 64 MiB or 1 second, then `stopped` says so. Omit it for the whole log |
+
+`400` with `invalid_lines` when `lines` is not a positive whole number. For an agent that cannot count, the host reads its last lines, one request at a time, and keeps the answer for 10 seconds.
 
 ```json
 { "ok": true, "known": true, "reason": "", "version": "", "source": "log",

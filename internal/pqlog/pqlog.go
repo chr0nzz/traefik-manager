@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/chr0nzz/traefik-manager/internal/fileio"
+	"github.com/chr0nzz/traefik-manager/internal/settings"
 )
 
 const (
@@ -318,10 +319,13 @@ func (l *Lines) Report() *Report {
 	return rep
 }
 
-func OfLines(lines []string) *Report {
-	all := NewLines()
-	for _, l := range lines {
-		all.Add([]byte(l))
+func AskedLines(raw string, most int64) (int64, bool) {
+	n, err := settings.PyIntCall(raw)
+	if err != nil || settings.IntCmp(n, 1) < 0 {
+		return 0, false
 	}
-	return all.Report()
+	if settings.IntCmp(n, most) < 0 {
+		return n.(int64), true
+	}
+	return most, true
 }

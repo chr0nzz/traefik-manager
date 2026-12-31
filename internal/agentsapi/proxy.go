@@ -222,7 +222,14 @@ func (r proxyRoute) Serve(c *gate.Call) gate.Reply {
 	if !st.json {
 		delete(req.Header, "Content-Type")
 	}
+	release, free := st.logTurn(ctx, c, method)
+	if !free {
+		return routesapi.Busy(c, context.DeadlineExceeded)
+	}
 	resp, err := a.Reach.Send(ctx, req)
+	if err != nil || len(resp.Body) < smallLog {
+		release()
+	}
 	if err != nil {
 		a.Limits.GiveBack(slot)
 		return sendFailed(c, st.agent, err, tr(c, "Cannot reach agent - check URL and network"))
