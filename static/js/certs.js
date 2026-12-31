@@ -1191,5 +1191,5 @@ function _pqsHtml(id, now) {
 
 function _pqsBlocked(p) {
     return `<ul class="pqr-list">${p.reasons.map(r => `<li>${_esc(r.text)}</li>`).join('')}</ul>`
-        + (p.names.length ? `<p class="pqr-text">${th('To do it by hand, put this into a file Traefik reads:')}</p><pre class="pqs-diff" dir="ltr" tabindex="0">${_esc(p.yaml)}</pre><div class="pqs-row"><button type="button" class="btn-secondary text-xs" data-pqs="copy">${thc('button', 'Copy')}</button></div>` : '');
+        + (p.names.length ? `<p class="pqr-text">${th('To do it by hand, add these lines to the profile default Traefik already uses. Make a new one only if there is none anywhere, two of them can stop every route:')}</p><pre class="pqs-diff" dir="ltr" tabindex="0">${_esc(p.yaml)}</pre><div class="pqs-row"><button type="button" class="btn-secondary text-xs" data-pqs="copy">${thc('button', 'Copy')}</button></div>` : '');
 }

@@ -46,7 +46,7 @@ const run = async () => {
     const none = html(plan({ own: { state: 'none', hosts: [], routes: [], label: '', why: '', locksOut: false } }));
     check(none.includes('no route to tm.test') && !none.includes('data-pqs-set="keep"'), 'no own route is said', none);
     const no = html(plan({ offer: false, reasons: [{ code: 'two_files', text: 'In two <files>' }], changes: [] }));
-    check(!no.includes('data-pqs="on"') && no.includes('In two &lt;files&gt;') && no.includes('data-pqs="copy"'), 'not offered: the reason and the YAML', no);
+    check(!no.includes('data-pqs="on"') && no.includes('In two &lt;files&gt;') && no.includes('data-pqs="copy"') && no.includes('two of them can stop every route'), 'not offered: the reason and the YAML', no);
     check(html(plan({ made: true })).includes('data-pqs-set="file"') && !ready.includes('data-pqs-set="file"'), 'the file can be chosen for a new profile only', '');
     for (const state of ['changed', 'by_hand']) {
         const p = plan({ state });

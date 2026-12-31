@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-31 03:17-0500\n"
+"POT-Creation-Date: 2026-12-31 03:26-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -97,7 +97,9 @@ msgstr "%(field)s: нужен список имён"
 msgid ""
 "%(file)s cannot be changed safely here, for example because of a YAML anchor "
 "or a template. Copy the lines below into it yourself"
-msgstr "%(file)s нельзя безопасно изменить здесь, например из-за якоря YAML или шаблона. Скопируйте строки ниже в него сами"
+msgstr ""
+"%(file)s нельзя безопасно изменить здесь, например из-за якоря YAML или "
+"шаблона. Скопируйте строки ниже в него сами"
 
 #, python-format
 msgid ""
@@ -407,7 +409,9 @@ msgstr "%(n8)s Пароль"
 msgid ""
 "%(name)s already uses the profile %(profile)s, which takes only post-quantum "
 "encryption"
-msgstr "%(name)s уже использует профиль %(profile)s, который принимает только постквантовое шифрование"
+msgstr ""
+"%(name)s уже использует профиль %(profile)s, который принимает только "
+"постквантовое шифрование"
 
 #, python-format
 msgid "%(name)s cannot use itself as a backend"
@@ -417,7 +421,9 @@ msgstr "Сервис %(name)s не может использовать себя 
 msgid ""
 "%(name)s does not come from a config file, so Traefik Manager cannot give it "
 "a TLS profile of its own"
-msgstr "%(name)s не из файла конфигурации, поэтому Traefik Manager не может дать ему собственный профиль TLS"
+msgstr ""
+"%(name)s не из файла конфигурации, поэтому Traefik Manager не может дать ему "
+"собственный профиль TLS"
 
 #, python-format
 msgid ""
@@ -5505,7 +5511,9 @@ msgstr "Все карточки ограничены провайдером {sdS
 msgid ""
 "Every client that cannot do it is refused. It sees a connection error, not a "
 "page."
-msgstr "Каждый клиент, который этого не умеет, получит отказ. Он увидит ошибку подключения, а не страницу."
+msgstr ""
+"Каждый клиент, который этого не умеет, получит отказ. Он увидит ошибку "
+"подключения, а не страницу."
 
 #. Used in the browser
 msgid "Every client that reaches Traefik"
@@ -7127,7 +7135,10 @@ msgstr "Имя должно быть не длиннее %(max)d символо�
 msgid ""
 "Keep the way to Traefik Manager open for every device. For {routes} the "
 "profile {name} is made, with the settings the profile default has today."
-msgstr "Оставить путь к Traefik Manager открытым для всех устройств. Для {routes} создаётся профиль {name} с настройками, которые сейчас есть у профиля default."
+msgstr ""
+"Оставить путь к Traefik Manager открытым для всех устройств. Для {routes} "
+"создаётся профиль {name} с настройками, которые сейчас есть у профиля "
+"default."
 
 msgid "Keep-alive interval"
 msgstr "Интервал keep-alive"
@@ -8305,7 +8316,8 @@ msgstr "Агенты не настроены"
 
 #. Used in the browser
 msgid "No answer. Look at the change again to see whether it was saved"
-msgstr "Нет ответа. Посмотрите изменение ещё раз, чтобы узнать, сохранилось ли оно"
+msgstr ""
+"Нет ответа. Посмотрите изменение ещё раз, чтобы узнать, сохранилось ли оно"
 
 msgid "No authentication is active"
 msgstr "Аутентификация не включена"
@@ -8675,7 +8687,8 @@ msgstr "Пока нельзя сказать, кто потерял бы дос�
 
 #, python-format
 msgid "Nobody used these routes on a further entry point yet: %(names)s"
-msgstr "Этими маршрутами ещё никто не пользовался на другой точке входа: %(names)s"
+msgstr ""
+"Этими маршрутами ещё никто не пользовался на другой точке входа: %(names)s"
 
 msgid "Nobody, or hardly anybody, used these routes yet"
 msgstr "Этими маршрутами пока никто или почти никто не пользовался"
@@ -9362,7 +9375,9 @@ msgid ""
 "Open {file} on the server and remove the lines {one} and {two} of the "
 "profile {name}. Traefik takes that without a restart. Write this down before "
 "you switch."
-msgstr "Откройте {file} на сервере и удалите строки {one} и {two} профиля {name}. Traefik применит это без перезапуска. Запишите это перед переключением."
+msgstr ""
+"Откройте {file} на сервере и удалите строки {one} и {two} профиля {name}. "
+"Traefik применит это без перезапуска. Запишите это перед переключением."
 
 msgid "Opens the interactive API reference."
 msgstr "Открывает интерактивный справочник API."
@@ -11514,7 +11529,9 @@ msgstr "Маршруты с клиентами, которые потеряли 
 msgid ""
 "Routes with different profiles on one host use the profile default, so they "
 "are affected too: {hosts}"
-msgstr "Маршруты с разными профилями на одном хосте используют профиль default, поэтому они тоже затронуты: {hosts}"
+msgstr ""
+"Маршруты с разными профилями на одном хосте используют профиль default, "
+"поэтому они тоже затронуты: {hosts}"
 
 msgid "Routes, middlewares, services"
 msgstr "Маршруты, middleware, сервисы"
@@ -11761,7 +11778,9 @@ msgstr "Сохранено. Traefik всё ещё работает с преды
 msgid ""
 "Saved. Traefik reports no error, but whether it took the change could not be "
 "tested from here."
-msgstr "Сохранено. Traefik не сообщает об ошибках, но проверить отсюда, применил ли он изменение, не удалось."
+msgstr ""
+"Сохранено. Traefik не сообщает об ошибках, но проверить отсюда, применил ли "
+"он изменение, не удалось."
 
 #, python-format
 msgid ""
@@ -12373,7 +12392,9 @@ msgstr ""
 msgid ""
 "Several routes on %(host)s use different TLS profiles, so Traefik uses the "
 "profile default for all of them. A profile of its own would not work"
-msgstr "Несколько маршрутов на %(host)s используют разные профили TLS, поэтому Traefik применяет ко всем профиль default. Собственный профиль не сработает"
+msgstr ""
+"Несколько маршрутов на %(host)s используют разные профили TLS, поэтому "
+"Traefik применяет ко всем профиль default. Собственный профиль не сработает"
 
 #. Used in the browser
 msgctxt "column"
@@ -12735,7 +12756,8 @@ msgstr "Некоторыми маршрутами ещё не пользовал
 
 #. Used in the browser
 msgid "Somebody changed the profile default after Traefik Manager wrote it."
-msgstr "Кто-то изменил профиль default после того, как Traefik Manager его записал."
+msgstr ""
+"Кто-то изменил профиль default после того, как Traefik Manager его записал."
 
 #. Used in the browser
 msgid "Something has to change first:"
@@ -13536,12 +13558,16 @@ msgstr "Не удалось сохранить TLS-профиль. Подроб�
 msgid ""
 "The TLS profile default is in more than one file, and Traefik uses only one "
 "of them: %(files)s. Remove one of them first"
-msgstr "Профиль TLS default есть в нескольких файлах, а Traefik использует только один из них: %(files)s. Сначала удалите один"
+msgstr ""
+"Профиль TLS default есть в нескольких файлах, а Traefik использует только "
+"один из них: %(files)s. Сначала удалите один"
 
 msgid ""
 "The TLS profile default is not what Traefik Manager wrote. Look at it before "
 "you go back"
-msgstr "Профиль TLS default не такой, каким его записал Traefik Manager. Посмотрите на него, прежде чем возвращаться"
+msgstr ""
+"Профиль TLS default не такой, каким его записал Traefik Manager. Посмотрите "
+"на него, прежде чем возвращаться"
 
 #, python-format
 msgid ""
@@ -13610,7 +13636,9 @@ msgstr ""
 msgid ""
 "The access log is rotated before %(days)s days are reached, and older files "
 "are not read. Rotate it less often, for example every 14 days"
-msgstr "Журнал доступа ротируется раньше, чем набирается %(days)s дней, а старые файлы не читаются. Ротируйте его реже, например раз в 14 дней"
+msgstr ""
+"Журнал доступа ротируется раньше, чем набирается %(days)s дней, а старые "
+"файлы не читаются. Ротируйте его реже, например раз в 14 дней"
 
 msgid "The access log is still being read. Check again in a moment"
 msgstr "Журнал доступа ещё читается. Проверьте снова чуть позже"
@@ -13728,7 +13756,8 @@ msgid "The change could not be loaded"
 msgstr "Не удалось загрузить изменение"
 
 msgid "The check did not say Ready. Confirm that you have read what it found"
-msgstr "Проверка не сообщила «Готово». Подтвердите, что прочитали, что она нашла"
+msgstr ""
+"Проверка не сообщила «Готово». Подтвердите, что прочитали, что она нашла"
 
 #. Used in the browser
 msgid "The check failed"
@@ -13737,7 +13766,9 @@ msgstr "Проверка не удалась"
 #. Used in the browser
 #, python-brace-format
 msgid "The check says: {result}. I have read what it found and switch anyway."
-msgstr "Результат проверки: {result}. Я прочитал(а), что она нашла, и всё равно переключаю."
+msgstr ""
+"Результат проверки: {result}. Я прочитал(а), что она нашла, и всё равно "
+"переключаю."
 
 msgid ""
 "The classic \"behind Cloudflare\" case. Hardcoded and refreshed on release - "
@@ -13801,12 +13832,15 @@ msgstr ""
 "узнать нельзя."
 
 msgid "The config changed since you looked. Look at the change again"
-msgstr "Конфигурация изменилась с момента просмотра. Посмотрите изменение ещё раз"
+msgstr ""
+"Конфигурация изменилась с момента просмотра. Посмотрите изменение ещё раз"
 
 msgid ""
 "The config files cannot be changed safely here. Copy the lines below into "
 "one of them yourself"
-msgstr "Файлы конфигурации нельзя безопасно изменить здесь. Скопируйте строки ниже в один из них сами"
+msgstr ""
+"Файлы конфигурации нельзя безопасно изменить здесь. Скопируйте строки ниже в "
+"один из них сами"
 
 msgid "The config files cannot be read"
 msgstr "Не удаётся прочитать файлы конфигурации"
@@ -14096,7 +14130,9 @@ msgstr "Основное представление"
 msgid ""
 "The profile default is post-quantum only already. Traefik Manager did not "
 "write it."
-msgstr "Профиль default уже принимает только постквантовое. Traefik Manager его не записывал."
+msgstr ""
+"Профиль default уже принимает только постквантовое. Traefik Manager его не "
+"записывал."
 
 #, python-format
 msgid ""
@@ -14292,7 +14328,9 @@ msgstr[2] ""
 msgid ""
 "The route %(name)s gets its TLS settings from its entry point. Add tls with "
 "the certificate resolver to the route first"
-msgstr "Маршрут %(name)s берёт настройки TLS из точки входа. Сначала добавьте маршруту tls с резолвером сертификатов"
+msgstr ""
+"Маршрут %(name)s берёт настройки TLS из точки входа. Сначала добавьте "
+"маршруту tls с резолвером сертификатов"
 
 #, python-format
 msgid "The route %(name)s has a TLS profile of its own"
@@ -14302,7 +14340,9 @@ msgstr "У маршрута %(name)s собственный профиль TLS"
 msgid ""
 "The route %(name)s is not in the config files Traefik Manager edits, or is "
 "there twice"
-msgstr "Маршрута %(name)s нет в файлах конфигурации, которые редактирует Traefik Manager, или он там дважды"
+msgstr ""
+"Маршрута %(name)s нет в файлах конфигурации, которые редактирует Traefik "
+"Manager, или он там дважды"
 
 msgid ""
 "The route list could not be read. Names, icons and launch links all come "
@@ -14325,7 +14365,9 @@ msgstr ""
 msgid ""
 "The rule of %(name)s has no fixed host name, so Traefik cannot give it a TLS "
 "profile of its own"
-msgstr "В правиле %(name)s нет постоянного имени хоста, поэтому Traefik не может дать ему собственный профиль TLS"
+msgstr ""
+"В правиле %(name)s нет постоянного имени хоста, поэтому Traefik не может "
+"дать ему собственный профиль TLS"
 
 #, python-format
 msgid ""
@@ -14528,7 +14570,8 @@ msgstr ""
 msgid ""
 "Then you reach {hosts} only with a browser that can do post-quantum "
 "encryption."
-msgstr "Тогда {hosts} будет доступен только из браузера с постквантовым шифрованием."
+msgstr ""
+"Тогда {hosts} будет доступен только из браузера с постквантовым шифрованием."
 
 #, python-format
 msgid "There are fewer than %(requests)s encrypted requests, too few to judge"
@@ -14537,7 +14580,8 @@ msgstr "Зашифрованных запросов меньше %(requests)s, �
 #, python-format
 msgid ""
 "There is a TLS profile named %(name)s already. Rename or delete it first"
-msgstr "Профиль TLS с именем %(name)s уже есть. Сначала переименуйте или удалите его"
+msgstr ""
+"Профиль TLS с именем %(name)s уже есть. Сначала переименуйте или удалите его"
 
 msgid "There is no config file to write to"
 msgstr "Нет файла конфигурации, в который можно записать"
@@ -14826,7 +14870,9 @@ msgstr ""
 msgid ""
 "This Traefik has no file provider, so it does not read the config files "
 "Traefik Manager writes"
-msgstr "У этого Traefik нет провайдера file, поэтому он не читает файлы конфигурации, которые пишет Traefik Manager"
+msgstr ""
+"У этого Traefik нет провайдера file, поэтому он не читает файлы "
+"конфигурации, которые пишет Traefik Manager"
 
 #. Used in the browser
 #, python-brace-format
@@ -14834,7 +14880,11 @@ msgid ""
 "This Traefik has no route to {host}, the address you use now. If you also "
 "open Traefik Manager through this Traefik under another name, that way takes "
 "only post-quantum encryption afterwards."
-msgstr "У этого Traefik нет маршрута к {host}, адресу, которым вы сейчас пользуетесь. Если вы открываете Traefik Manager через этот Traefik и под другим именем, этот путь затем будет принимать только постквантовое шифрование."
+msgstr ""
+"У этого Traefik нет маршрута к {host}, адресу, которым вы сейчас "
+"пользуетесь. Если вы открываете Traefik Manager через этот Traefik и под "
+"другим именем, этот путь затем будет принимать только постквантовое "
+"шифрование."
 
 #. Used in the browser
 msgid "This Traefik version needs a maximum TLS version too"
@@ -15001,7 +15051,10 @@ msgstr ""
 msgid ""
 "This page no longer reaches Traefik Manager. Your browser may be refused "
 "now. Use the way back below, or a newer browser."
-msgstr "Эта страница больше не может связаться с Traefik Manager. Возможно, ваш браузер теперь получает отказ. Воспользуйтесь путём назад ниже или более новым браузером."
+msgstr ""
+"Эта страница больше не может связаться с Traefik Manager. Возможно, ваш "
+"браузер теперь получает отказ. Воспользуйтесь путём назад ниже или более "
+"новым браузером."
 
 msgid "This page will reconnect automatically."
 msgstr "Страница переподключится автоматически."
@@ -15139,15 +15192,20 @@ msgid "Timeouts"
 msgstr "Тайм-ауты"
 
 #. Used in the browser
-msgid "To do it by hand, put this into a file Traefik reads:"
-msgstr "Чтобы сделать это вручную, вставьте это в файл, который читает Traefik:"
+msgid ""
+"To do it by hand, add these lines to the profile default Traefik already "
+"uses. Make a new one only if there is none anywhere, two of them can stop "
+"every route:"
+msgstr "Чтобы сделать это вручную, добавьте эти строки в профиль default, который Traefik уже использует. Создавайте новый, только если его нигде нет: два таких профиля могут остановить все маршруты:"
 
 #. Used in the browser
 #, python-brace-format
 msgid ""
 "To keep it open, first add a TLS profile named {name}, then this label to "
 "the container:"
-msgstr "Чтобы оставить его открытым, сначала добавьте профиль TLS с именем {name}, затем эту метку контейнеру:"
+msgstr ""
+"Чтобы оставить его открытым, сначала добавьте профиль TLS с именем {name}, "
+"затем эту метку контейнеру:"
 
 #. Used in the browser
 #, python-brace-format
@@ -15526,7 +15584,11 @@ msgid ""
 "Traefik Manager reaches this agent through the same Traefik, at {host}, and "
 "could not show that its own connection can do post-quantum encryption. It "
 "may lose this agent, and with it the way back from this page."
-msgstr "Traefik Manager связывается с этим агентом через тот же Traefik по адресу {host}, и не удалось показать, что его собственное подключение поддерживает постквантовое шифрование. Он может потерять этого агента, а с ним и путь назад с этой страницы."
+msgstr ""
+"Traefik Manager связывается с этим агентом через тот же Traefik по адресу "
+"{host}, и не удалось показать, что его собственное подключение поддерживает "
+"постквантовое шифрование. Он может потерять этого агента, а с ним и путь "
+"назад с этой страницы."
 
 #. Used in the browser
 #, python-brace-format
@@ -15534,7 +15596,11 @@ msgid ""
 "Traefik Manager reaches this agent through the same Traefik, at {host}. Its "
 "own connection can do post-quantum encryption. Another Traefik Manager that "
 "uses this agent, for example version 1.17, may no longer reach it."
-msgstr "Traefik Manager связывается с этим агентом через тот же Traefik по адресу {host}. Его собственное подключение поддерживает постквантовое шифрование. Другой Traefik Manager с этим агентом, например версии 1.17, возможно, больше не сможет с ним связаться."
+msgstr ""
+"Traefik Manager связывается с этим агентом через тот же Traefik по адресу "
+"{host}. Его собственное подключение поддерживает постквантовое шифрование. "
+"Другой Traefik Manager с этим агентом, например версии 1.17, возможно, "
+"больше не сможет с ним связаться."
 
 msgid ""
 "Traefik Manager reads everything through the Traefik API. This is the one "
@@ -15599,7 +15665,10 @@ msgstr "Traefik Manager: предупреждение"
 msgid ""
 "Traefik also reads its config from %(providers)s. If a TLS profile named "
 "default is there too, Traefik drops both and every route stops"
-msgstr "Traefik также читает конфигурацию из %(providers)s. Если там тоже есть профиль TLS с именем default, Traefik отбросит оба и все маршруты перестанут работать"
+msgstr ""
+"Traefik также читает конфигурацию из %(providers)s. Если там тоже есть "
+"профиль TLS с именем default, Traefik отбросит оба и все маршруты перестанут "
+"работать"
 
 #. Used in the browser
 #, python-brace-format
@@ -15631,7 +15700,9 @@ msgstr "Traefik не сообщил, какие маршруты обслужи�
 msgid ""
 "Traefik did not take the change. Check whether it reads this file and "
 "watches it for changes."
-msgstr "Traefik не применил изменение. Проверьте, читает ли он этот файл и следит ли за его изменениями."
+msgstr ""
+"Traefik не применил изменение. Проверьте, читает ли он этот файл и следит ли "
+"за его изменениями."
 
 msgid ""
 "Traefik discovers routes from providers other than your dynamic config file "
@@ -15834,7 +15905,9 @@ msgstr "Traefik применил изменение. Все клиенты сн�
 
 #. Used in the browser
 msgid "Traefik took the change. It now takes only post-quantum encryption."
-msgstr "Traefik применил изменение. Теперь он принимает только постквантовое шифрование."
+msgstr ""
+"Traefik применил изменение. Теперь он принимает только постквантовое "
+"шифрование."
 
 #, python-format
 msgid "Traefik unavailable at %(url)s: %(detail)s"
@@ -16724,7 +16797,8 @@ msgstr "Скорее всего, вам это не нужно."
 msgid ""
 "You would reach {hosts} only with a browser that can do post-quantum "
 "encryption."
-msgstr "{hosts} был бы доступен только из браузера с постквантовым шифрованием."
+msgstr ""
+"{hosts} был бы доступен только из браузера с постквантовым шифрованием."
 
 msgid "You're using a temporary password. Set a permanent one to continue."
 msgstr "Вы используете временный пароль. Задайте постоянный, чтобы продолжить."
@@ -16756,7 +16830,9 @@ msgstr "Ваши собственные прокси / LAN %(one_cidr_or)s"
 msgid ""
 "Your own way to Traefik Manager would take only post-quantum encryption. "
 "Confirm that you know the way back"
-msgstr "Ваш собственный путь к Traefik Manager принимал бы только постквантовое шифрование. Подтвердите, что знаете путь назад"
+msgstr ""
+"Ваш собственный путь к Traefik Manager принимал бы только постквантовое "
+"шифрование. Подтвердите, что знаете путь назад"
 
 msgid "Your password"
 msgstr "Ваш пароль"
@@ -22220,7 +22296,9 @@ msgstr[2] ""
 msgid ""
 "{routes} does not use the profile default, so the way to Traefik Manager at "
 "{hosts} stays as it is."
-msgstr "{routes} не использует профиль default, поэтому путь к Traefik Manager по адресу {hosts} остаётся как есть."
+msgstr ""
+"{routes} не использует профиль default, поэтому путь к Traefik Manager по "
+"адресу {hosts} остаётся как есть."
 
 #. Used in the browser
 #, python-brace-format

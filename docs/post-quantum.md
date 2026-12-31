@@ -164,7 +164,7 @@ Other ways: a browser from the list in the check, or TM's own port without Traef
 | `default` is in two files, or a file cannot be read or written | Fix it first |
 | No file provider | Traefik does not read TM's files |
 | Traefik also reads Redis, Consul, etcd, ZooKeeper, HTTP or Kubernetes CRDs, and TM's files have no `default` | A second `default` there would make Traefik drop both, and every route stops |
-| Template or YAML anchor in the profile | TM shows the lines to copy |
+| Template or YAML anchor in the profile | TM shows the lines to copy. Add them to the `default` Traefik already uses, never make a second one |
 
 The record of the switch is in `manager.yml` under `managed_middlewares`. Older versions of TM keep it and do not use it.
 
