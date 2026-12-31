@@ -9,6 +9,7 @@
 | `..`, `.`, double slashes in the path | Resolved first. A result outside `static/` is a `404` |
 | Encoded once | Decoded by the server, then checked like the rest. Encoded twice: a file name with `%`, `404` |
 | Backslash, NUL, folders, pipes, missing files | `404` |
+| `sw.js` | Carries `Service-Worker-Allowed` with the base path, so that the worker may cover page loads. Only Firefox uses it |
 | Links | Followed inside `static/`. A link to a place outside is a `404`. The image has no links there |
 
 | Odd request | Answer |

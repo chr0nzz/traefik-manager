@@ -851,7 +851,7 @@ func pageCheck(page func(int) SamePage, i int) SamePage {
 	return page(i)
 }
 
-var otherChecks = map[string]bool{"Set-Cookie": true, "Vary": true, "Date": true, "Content-Type": true}
+var otherChecks = map[string]bool{"Service-Worker-Allowed": true, "Set-Cookie": true, "Vary": true, "Date": true, "Content-Type": true}
 
 func CheckPolicy(t *testing.T, id string, got http.Header) {
 	t.Helper()

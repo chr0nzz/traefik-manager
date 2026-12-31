@@ -48,6 +48,7 @@ def test_the_login_redirect_goes_through_tm_url():
 def test_the_service_worker_registers_under_the_prefix():
     js = _read('static', 'js', 'init.js')
     assert "tmUrl('/static/sw.js')" in js
+    assert "scope: / Firefox\\//.test(navigator.userAgent) ? tmUrl('/') : tmUrl('/static/')" in js
 
 
 def test_both_page_templates_publish_the_base_path():

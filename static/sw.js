@@ -1,6 +1,6 @@
 const CACHE_NAME = 'traefik-manager-v2.0.0-beta.3';
 
-const HOME = new URL(self.registration.scope).pathname;
+const HOME = new URL('.', self.location).pathname;
 
 function isStaticFile(request) {
     const url = new URL(request.url);
@@ -31,6 +31,11 @@ async function networkFirst(request) {
     }
 }
 
+async function pageTwice(request) {
+    const response = await fetch(request);
+    return response.status === 421 ? fetch(request) : response;
+}
+
 self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('activate', event => {
@@ -39,4 +44,5 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
     if (isStaticFile(event.request)) event.respondWith(networkFirst(event.request));
+    else if (event.request.mode === 'navigate' && event.request.method === 'GET') event.respondWith(pageTwice(event.request));
 });

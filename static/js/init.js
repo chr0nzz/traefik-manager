@@ -80,7 +80,7 @@ else _initAutofillGuard();
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register(tmUrl('/static/sw.js'), { scope: tmUrl('/static/') })
+        navigator.serviceWorker.register(tmUrl('/static/sw.js'), { scope: / Firefox\//.test(navigator.userAgent) ? tmUrl('/') : tmUrl('/static/') })
             .then(reg => console.log('SW registered:', reg.scope))
             .catch(err => console.warn('SW registration failed:', err));
     });
