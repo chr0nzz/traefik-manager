@@ -126,7 +126,7 @@ At the end of the check, per server. Nothing is switched by an install or an upd
 | Step | |
 |---|---|
 | **1. Keep Traefik Manager reachable** | TM's own route gets the TLS profile `tm-compatible`, a copy of today's `default`. Nothing becomes strict |
-| Test | TM asks its own address over a new connection, like an older device would |
+| Test | Right after step 1, TM asks its own address over a new connection, like an older device would. If that fails, the page offers **Take step 1 back** |
 | **2. Switch** | Writes `minVersion` and `curvePreferences` of `tls.options.default`. Everything else in it stays: client certificates, cipher suites, `sniStrict`, ALPN, comments |
 | Afterwards | TM asks Traefik for errors. On the Host it also tries one connection without post-quantum encryption |
 | **Allow all devices again** | Takes back exactly step 2, also after a restart, from another browser and after other edits. If somebody changed the lines, TM shows them and asks |
@@ -142,8 +142,25 @@ Traefik remembers for each open connection which TLS profile it began with, and 
 |---|---|
 | Who | Browsers that have TM open through this Traefik. Other sites are not affected |
 | How long | Until the old connection ends: 3 minutes without a request, or `idleTimeout` of the entry point |
-| What TM does | Every open page stops asking and comes back by itself |
+| What TM does | One refused request is sent again after 3 seconds. If that fails too, every open page stops asking and comes back by itself |
+| A reload or a new tab until then | A white page with `Misdirected Request` |
 | Faster | Close the browser completely and open it again. A reload makes it take longer |
+| Wildcard certificate | The browser can use one connection for TM and other sites. Close the tabs of the other sites behind this Traefik too, or they keep the old connection busy |
+| Agents behind the same Traefik | TM drops the refused connection and asks once more on a new one |
+
+### Shared connections afterwards
+
+With a wildcard certificate, browsers also share new connections between TM and other sites. After step 1 the two have different profiles, so Traefik answers `421` when a request comes over the connection of the other. The browser then opens a connection of its own and sends the request again.
+
+| Measured with Traefik 3.8.3, before and after the switch | Result |
+|---|---|
+| Chrome 159, HTTP/2 and HTTP/3 | Recovers every time, pages never see the `421` |
+| Firefox 162, HTTP/2 | Recovers every time |
+| Firefox 162, HTTP/3 | Recovers. In some runs one of 20 requests sent at the same moment failed once, on the site opened second. Nothing stays broken |
+| Chrome 119, which cannot do post-quantum encryption | Reaches TM. Does not reach the other sites after the switch, also not over the connection of TM |
+| Separate certificates | Nothing is shared |
+
+Both orders, new and kept connections, parallel requests, `POST` and WebSocket, HTTP/3 through `Alt-Svc` and through DNS records.
 
 ### The way to Traefik Manager
 
@@ -151,10 +168,10 @@ Traefik remembers for each open connection which TLS profile it began with, and 
 |---|---|
 | The address you use now | The name in your browser |
 | Self route | The domain in **Settings** |
-| Asking | On the Host, routes whose service answers as Traefik Manager |
+| Asking | On the Host, TM sends a random value to services that could be TM, and only this TM knows the answer. That takes 3 seconds at most. Addresses that did not answer are named |
 | Agents | The `https://` address of the agent |
 
-Each entry point is judged on its own, the worst one decides.
+Each entry point is judged on its own, the worst one decides. TM says **open** only when it is certain. In every other case it names the reason and asks for the confirmation.
 
 | The route | What happens |
 |---|---|
@@ -162,7 +179,9 @@ Each entry point is judged on its own, the worst one decides.
 | Has a TLS profile of its own that is not strict | Stays open |
 | Docker label or another provider | Cannot be kept open by TM. Add a profile `tm-compatible`, then the label TM shows |
 | Another route on that host has another profile | Cannot be kept open: Traefik uses `default` for both |
-| No fixed host in the rule (`PathPrefix`, `ClientIP`, `HostRegexp`, a wildcard), or such a route can answer before TM's | Cannot be kept open |
+| No fixed host in the rule (`PathPrefix`, `ClientIP`, `HostRegexp`, a wildcard) | Cannot be kept open |
+| Another route without a fixed host could answer for TM's host on that entry point, whatever its priority | Cannot be kept open |
+| A rule TM cannot read fully | Cannot be kept open |
 | No route found | You use an address this Traefik does not serve, for example port 5000. That way stays |
 
 | Also check | |
@@ -170,13 +189,17 @@ Each entry point is judged on its own, the worst one decides.
 | Sign-in through another app (Authentik, Authelia, another forward auth) | That app is not kept open. TM warns only about the provider in **Settings** |
 | This browser | TM reads from the access log whether it can do post-quantum encryption. It needs the JSON format and no proxy in front |
 
-While the way is kept open, TM guards it:
+After step 1, or after step 2 with a way that was open already, TM guards it. It looks at the files as they would be after the save, together with the routes of other providers such as Docker labels, and acts only when this save would close the way:
 
 | Later change through TM | |
 |---|---|
-| A route without a TLS profile on TM's host | Gets `tm-compatible`, and the answer says so |
-| A route with another profile on TM's host | Refused |
-| Renaming, deleting or limiting `tm-compatible` | Refused |
+| A route without a TLS profile on TM's host | Gets the profile of TM's route, and the answer says so |
+| A route with another profile on TM's host, also through a second host both share | Refused |
+| A new route without a fixed host that could answer for TM's host | Refused |
+| TM's route moves to a host with another profile | Refused |
+| Changing, renaming or deleting `tm-compatible` | Refused |
+| Saving a route without naming a profile | It keeps `tm-compatible`, also with a new host or entry point. This does not need step 1 |
+| A write an agent already took | Only the file of this request is put back, and only when nobody changed it since. If that fails, the answer says so |
 | Restoring a backup | Restored, with a warning |
 
 Changes outside TM are not guarded: files edited by hand, Docker labels.
@@ -196,7 +219,7 @@ Other ways: a browser from the list in the check, or TM's own port without Traef
 | Version not known, or it accepts no post-quantum names | See the table at the top |
 | `default` is in two files, or a file cannot be read or written | Fix it first |
 | No file provider | Traefik does not read TM's files |
-| Traefik also reads Redis, Consul, etcd, ZooKeeper, HTTP or Kubernetes CRDs, and TM's files have no `default` | A second `default` there would make Traefik drop both, and every route stops |
+| Traefik also reads Redis, Consul, etcd, ZooKeeper, HTTP or Kubernetes CRDs, and TM's files have no `default`, or Traefik reports two | A second `default` there makes Traefik drop both, and every route stops |
 | Template or YAML anchor in the profile | TM shows the lines to copy. Add them to the `default` Traefik already uses, never make a second one |
 
 The record of the switch is in `manager.yml` under `managed_middlewares`. Older versions of TM keep it and do not use it.
@@ -233,7 +256,7 @@ There is one block per server, for the Host and for every agent. Press **Check**
 | Such lines later on, broken lines, lines that do not say whether the request was encrypted | **Cannot tell**, with their number |
 | TLS 1.2 with an RSA key exchange | Counts as without post-quantum encryption, although Traefik writes no `TLSCurve` |
 | Requests that matched no route (404 or 421) | Shown on their own, mostly bots. They do not decide |
-| Requests to the route kept open with `tm-compatible`, and TM's own test | Do not decide |
+| Requests to routes with a TLS profile of their own | Do not decide, the switch does not change them |
 | Rotated logs | Only the current file is read. When it is rotated before 7 days are reached, the result says so. Rotate less often, for example every 14 days |
 | Large logs | When older parts were not read, the result says so and is only about the part since the date shown |
 

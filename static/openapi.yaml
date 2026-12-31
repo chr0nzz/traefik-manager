@@ -2674,6 +2674,21 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
 
+  /api/way/{token}:
+    get:
+      tags: [TLS Options]
+      summary: Answer the test of the way
+      description: Traefik Manager uses it to test its own address. The value can only be computed by the Traefik Manager that gave the token.
+      security: []
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{32}$" } }
+      responses:
+        "200":
+          description: The answer for this token
+          content:
+            application/json:
+              schema: { type: object, properties: { way: { type: string } } }
+        "404": { $ref: "#/components/responses/NotFound" }
   /api/post-quantum-only:
     get:
       tags: [TLS Options]
@@ -2821,6 +2836,7 @@ paths:
                         points: { type: array, items: { type: string } }
                         label: { type: string }
                         why: { type: string }
+                  silent: { type: array, items: { type: string }, description: Hosts whose service did not answer in time. }
                   link: { type: object, nullable: true, description: The agent is reached through the Traefik that would change. }
                   errors: { type: array, items: { type: object, properties: { router: { type: string }, error: { type: string } } } }
                   after:

@@ -11,7 +11,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const fill = (s, v, f) => String(s).replace(/\{(\w+)\}/g, (_m, k) => { const x = (v || {})[k]; return x && x.html ? x.html : f(x); });
 
 const nodes = new Map(), focused = [];
-const node = (kind, id) => { const key = kind + id; if (!nodes.has(key)) nodes.set(key, { innerHTML: '', textContent: '', get disabled() { return this.aria === 'true'; }, setAttribute(_k, v) { this.aria = v; }, focus() { focused.push(id); }, getAttribute: () => id }); return nodes.get(key); };
+const node = (kind, id) => { const key = kind + id; if (!nodes.has(key)) nodes.set(key, { innerHTML: '', querySelector: () => null, querySelectorAll: () => [], contains: () => false, textContent: '', get disabled() { return this.aria === 'true'; }, setAttribute(_k, v) { this.aria = v; }, focus() { focused.push(id); }, getAttribute: () => id }); return nodes.get(key); };
 let ids = [''];
 const box = { innerHTML: '', scrollIntoView() {}, querySelectorAll: q => ids.map(id => node(q, id)) };
 const asked = [];

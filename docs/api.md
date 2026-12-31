@@ -20,7 +20,7 @@ X-Api-Key: your-api-key
 
 ### When authentication fails
 
-Every `/api/` endpoint except `GET /api/health` answers an unauthenticated or expired request with **`401`** and a JSON body. It never redirects.
+Every `/api/` endpoint except `GET /api/health` and `GET /api/way/{token}` answers an unauthenticated or expired request with **`401`** and a JSON body. It never redirects.
 
 ```json
 { "ok": false, "error": "Not authenticated", "auth_required": true }
@@ -258,7 +258,7 @@ Create or update a route. Accepts `application/x-www-form-urlencoded`.
 | `useTls` / `tlsPassthrough` | boolean | TCP only. `tlsPassthrough` wins and writes `tls: {passthrough: true}`. Editing a route with `useTls` keeps its `tls.domains` and `tls.options` |
 | `tlsWildcardMain` | string | Main domain for `tls.domains` (e.g. `example.com`). Use with DNS challenge resolvers for wildcard certs. On an edit it replaces the first entry and keeps the others; leaving it empty removes `tls.domains` |
 | `tlsWildcardSans` | string | Newline-separated SANs for `tls.domains` (e.g. `*.example.com`) |
-| `tlsOptionsProfile` | string | `tls.options` profile name to attach to the router. HTTP only |
+| `tlsOptionsProfile` | string | `tls.options` profile name to attach to the router. HTTP only. Empty removes it. When it is not sent, a route keeps the profile `tm-compatible` |
 | `configFile` | string | Target config file (multi-config only) |
 | `agent_id` | string | Write to this agent instead of the Host. An unknown id is a `404`, nothing is written |
 | `isEdit` | boolean | `true` when updating an existing route |
@@ -863,6 +863,7 @@ What each step would change on one server. Changes nothing.
 | `keep`, `on`, `off`, `unkeep` | The four steps, each with `offer`, `reasons`, `changes` (lines per file) and `seen` |
 | `own` | The way to TM: `open`, `keep` (step 1 can keep it open), `blocked` (it cannot, see `why`) or `none` |
 | `also` | Other routes that lead to TM |
+| `silent` | Hosts whose service did not answer in time, so TM does not know whether they lead here too |
 | `idle` | Seconds until Traefik ends a silent connection |
 | `covered`, `apart`, `passthrough` | Routes that take only post-quantum afterwards, routes with a profile of their own, routes Traefik passes through |
 | `way[].result` | `ok`, `front` (something in front of TM answered), `misdirected` (421), `refused` or `unknown` |
@@ -889,7 +890,11 @@ Session with CSRF token, or an API key.
 | `needs_accept`, `needs_lockout`, `needs_confirm` | A confirmation is missing |
 | `version`, `traefik_old`, `routers`, `providers`, `no_file_provider`, `other_provider`, `two_files`, `unreadable`, `no_file`, `not_safe`, `own_route`, `nothing_to_keep`, `raw_...` | Not possible, nothing was changed |
 
-Every call that saves a route can answer `409` with `way_closed` when the route would close the way to TM, or carry a text in `warnings` when TM added the profile `tm-compatible`.
+While the way to TM is kept open, every call that saves a route or a TLS profile can answer `409` with `way_closed` when the save would close it. It carries a text in `warnings` when TM added the profile, or when an agent saved it and TM could not put it right.
+
+### `GET /api/way/{token}`
+
+No authentication. Used by TM to test its own address: `{"way": "..."}` with a value only this TM can compute for the token. The token has 32 hex characters, anything else gets `404`.
 
 ---
 
