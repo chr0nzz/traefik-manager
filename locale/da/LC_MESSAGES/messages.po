@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-31 11:23-0500\n"
+"POT-Creation-Date: 2026-12-31 14:30-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -13409,10 +13409,12 @@ msgstr ""
 #, python-format
 msgid ""
 "The TLS profile %(name)s keeps the way to Traefik Manager open for every "
-"device. It cannot be changed, renamed or removed while it does"
+"device. It cannot be changed, renamed or removed while it does. If you no "
+"longer need it, first use %(off)s, then %(unkeep)s"
 msgstr ""
 "TLS-profilen %(name)s holder vejen til Traefik Manager åben for alle "
-"enheder. Så længe kan den ikke ændres, omdøbes eller fjernes"
+"enheder. Så længe kan den ikke ændres, omdøbes eller fjernes. Hvis du ikke "
+"længere har brug for den, så brug først “%(off)s”, derefter “%(unkeep)s”"
 
 #, python-format
 msgid "The TLS profile %(profile)s takes only post-quantum encryption"
@@ -13812,6 +13814,14 @@ msgid ""
 msgstr ""
 "File-provideren slår godkendelse med klientcertifikat fra, når en CA-fil "
 "ikke kan læses"
+
+msgid ""
+"The files of this agent could not be read, so it is not certain that the way "
+"to Traefik Manager stays open. Look at Post-quantum only in TLS Options"
+msgstr ""
+"Filerne på denne agent kunne ikke læses, så det er ikke sikkert, at vejen "
+"til Traefik Manager forbliver åben. Se under Kun post-kvante i TLS-"
+"indstillinger"
 
 #. Used in the browser
 msgid ""
@@ -15112,6 +15122,15 @@ msgid ""
 msgstr ""
 "Det ville lukke vejen til Traefik Manager. Vælg ingen profil eller %(open)s"
 
+#, python-format
+msgid ""
+"This would close the way to Traefik Manager. On %(host)s, %(name)s uses "
+"another TLS profile. Give it the profile %(open)s first, or leave out that "
+"host"
+msgstr ""
+"Det ville lukke vejen til Traefik Manager. På %(host)s bruger %(name)s en "
+"anden TLS-profil. Giv den først profilen %(open)s, eller udelad den host"
+
 #. Used in the browser
 msgid "Time left"
 msgstr "Tid tilbage"
@@ -15651,6 +15670,14 @@ msgstr "Traefik oplyste ikke, hvilke providers den bruger"
 
 msgid "Traefik did not say which routes it serves"
 msgstr "Traefik oplyste ikke, hvilke ruter den betjener"
+
+msgid ""
+"Traefik did not say which routes it serves, so it is not certain that the "
+"way to Traefik Manager stays open. Look at Post-quantum only in TLS Options"
+msgstr ""
+"Traefik oplyste ikke, hvilke ruter den betjener, så det er ikke sikkert, at "
+"vejen til Traefik Manager forbliver åben. Se under Kun post-kvante i TLS-"
+"indstillinger"
 
 #. Used in the browser
 msgid ""
@@ -20614,6 +20641,12 @@ msgstr "{host}: en ældre enhed bliver afvist. Vejen er lukket."
 #, python-brace-format
 msgid "{host}: an older device reaches Traefik Manager."
 msgstr "{host}: en ældre enhed når Traefik Manager."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"{host}: cannot be tested, because Traefik asks for a client certificate."
+msgstr "{host}: kan ikke testes, fordi Traefik beder om et klientcertifikat."
 
 #. Used in the browser
 #, python-brace-format

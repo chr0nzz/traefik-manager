@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-31 11:23-0500\n"
+"POT-Creation-Date: 2026-12-31 14:30-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -12368,7 +12368,8 @@ msgstr ""
 #, python-format
 msgid ""
 "The TLS profile %(name)s keeps the way to Traefik Manager open for every "
-"device. It cannot be changed, renamed or removed while it does"
+"device. It cannot be changed, renamed or removed while it does. If you no"
+" longer need it, first use %(off)s, then %(unkeep)s"
 msgstr ""
 
 #, python-format
@@ -12692,6 +12693,12 @@ msgstr ""
 msgid ""
 "The file provider turns off client certificate authentication when a CA "
 "file cannot be read"
+msgstr ""
+
+msgid ""
+"The files of this agent could not be read, so it is not certain that the "
+"way to Traefik Manager stays open. Look at Post-quantum only in TLS "
+"Options"
 msgstr ""
 
 #. Used in the browser
@@ -13716,6 +13723,13 @@ msgstr ""
 msgid "This would close the way to Traefik Manager. Choose no profile or %(open)s"
 msgstr ""
 
+#, python-format
+msgid ""
+"This would close the way to Traefik Manager. On %(host)s, %(name)s uses "
+"another TLS profile. Give it the profile %(open)s first, or leave out "
+"that host"
+msgstr ""
+
 #. Used in the browser
 msgid "Time left"
 msgstr ""
@@ -14150,6 +14164,12 @@ msgid "Traefik did not say which providers it uses"
 msgstr ""
 
 msgid "Traefik did not say which routes it serves"
+msgstr ""
+
+msgid ""
+"Traefik did not say which routes it serves, so it is not certain that the"
+" way to Traefik Manager stays open. Look at Post-quantum only in TLS "
+"Options"
 msgstr ""
 
 #. Used in the browser
@@ -18875,6 +18895,11 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "{host}: an older device reaches Traefik Manager."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "{host}: cannot be tested, because Traefik asks for a client certificate."
 msgstr ""
 
 #. Used in the browser

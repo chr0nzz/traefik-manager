@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-31 11:23-0500\n"
+"POT-Creation-Date: 2026-12-31 14:30-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -13191,10 +13191,12 @@ msgstr ""
 #, python-format
 msgid ""
 "The TLS profile %(name)s keeps the way to Traefik Manager open for every "
-"device. It cannot be changed, renamed or removed while it does"
+"device. It cannot be changed, renamed or removed while it does. If you no "
+"longer need it, first use %(off)s, then %(unkeep)s"
 msgstr ""
 "TLS 프로필 %(name)s이(가) Traefik Manager로 가는 경로를 모든 기기에 열어 둡니"
-"다. 그동안에는 변경하거나 이름을 바꾸거나 제거할 수 없습니다"
+"다. 그동안에는 변경하거나 이름을 바꾸거나 제거할 수 없습니다. 더 이상 필요하"
+"지 않으면 먼저 “%(off)s”, 그다음 “%(unkeep)s”을(를) 사용하세요"
 
 #, python-format
 msgid "The TLS profile %(profile)s takes only post-quantum encryption"
@@ -13585,6 +13587,13 @@ msgid ""
 "cannot be read"
 msgstr ""
 "CA 파일을 읽을 수 없으면 파일 프로바이더가 클라이언트 인증서 인증을 끕니다"
+
+msgid ""
+"The files of this agent could not be read, so it is not certain that the way "
+"to Traefik Manager stays open. Look at Post-quantum only in TLS Options"
+msgstr ""
+"이 에이전트의 파일을 읽을 수 없어 Traefik Manager로 가는 경로가 계속 열려 있"
+"을지 확실하지 않습니다. TLS 옵션의 양자 내성 전용을 확인하세요"
 
 #. Used in the browser
 msgid ""
@@ -14846,6 +14855,16 @@ msgstr ""
 "이렇게 하면 Traefik Manager로 가는 경로가 닫힙니다. 프로필을 선택하지 않거나 "
 "%(open)s을(를) 선택하세요"
 
+#, python-format
+msgid ""
+"This would close the way to Traefik Manager. On %(host)s, %(name)s uses "
+"another TLS profile. Give it the profile %(open)s first, or leave out that "
+"host"
+msgstr ""
+"이렇게 하면 Traefik Manager로 가는 경로가 닫힙니다. %(host)s에서 %(name)s이"
+"(가) 다른 TLS 프로필을 사용합니다. 먼저 프로필 %(open)s을(를) 지정하거나 그 "
+"호스트를 빼세요"
+
 #. Used in the browser
 msgid "Time left"
 msgstr "남은 시간"
@@ -15373,6 +15392,13 @@ msgstr "Traefik이 어떤 프로바이더를 사용하는지 알려 주지 않�
 
 msgid "Traefik did not say which routes it serves"
 msgstr "Traefik이 어떤 라우트를 제공하는지 알려 주지 않았습니다"
+
+msgid ""
+"Traefik did not say which routes it serves, so it is not certain that the "
+"way to Traefik Manager stays open. Look at Post-quantum only in TLS Options"
+msgstr ""
+"Traefik이 어떤 라우트를 제공하는지 알려 주지 않아 Traefik Manager로 가는 경로"
+"가 계속 열려 있을지 확실하지 않습니다. TLS 옵션의 양자 내성 전용을 확인하세요"
 
 #. Used in the browser
 msgid ""
@@ -20180,6 +20206,12 @@ msgstr "{host}: 이전 기기가 거부됩니다. 경로가 닫혀 있습니다.
 #, python-brace-format
 msgid "{host}: an older device reaches Traefik Manager."
 msgstr "{host}: 이전 기기가 Traefik Manager에 접속합니다."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"{host}: cannot be tested, because Traefik asks for a client certificate."
+msgstr "{host}: Traefik이 클라이언트 인증서를 요구하므로 테스트할 수 없습니다."
 
 #. Used in the browser
 #, python-brace-format

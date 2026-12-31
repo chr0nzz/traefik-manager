@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-31 11:23-0500\n"
+"POT-Creation-Date: 2026-12-31 14:30-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -12744,10 +12744,12 @@ msgstr "TLS 选项 %(name)s 未在任何位置定义。先创建它，或更正�
 #, python-format
 msgid ""
 "The TLS profile %(name)s keeps the way to Traefik Manager open for every "
-"device. It cannot be changed, renamed or removed while it does"
+"device. It cannot be changed, renamed or removed while it does. If you no "
+"longer need it, first use %(off)s, then %(unkeep)s"
 msgstr ""
 "TLS 配置文件 %(name)s 为所有设备保持通往 Traefik Manager 的路径开放。在此期"
-"间，它不能被更改、重命名或删除"
+"间，它不能被更改、重命名或删除。如果不再需要它，请先使用“%(off)s”，再使"
+"用“%(unkeep)s”"
 
 #, python-format
 msgid "The TLS profile %(profile)s takes only post-quantum encryption"
@@ -13104,6 +13106,13 @@ msgid ""
 "The file provider turns off client certificate authentication when a CA file "
 "cannot be read"
 msgstr "当 CA 文件无法读取时，文件提供者会关闭客户端证书认证"
+
+msgid ""
+"The files of this agent could not be read, so it is not certain that the way "
+"to Traefik Manager stays open. Look at Post-quantum only in TLS Options"
+msgstr ""
+"无法读取此 Agent 的文件，因此不能确定通往 Traefik Manager 的路径会保持开放。"
+"请查看 TLS 选项中的仅后量子"
 
 #. Used in the browser
 msgid ""
@@ -14229,6 +14238,15 @@ msgid ""
 msgstr ""
 "这会关闭通往 Traefik Manager 的路径。请不要选择配置文件，或选择 %(open)s"
 
+#, python-format
+msgid ""
+"This would close the way to Traefik Manager. On %(host)s, %(name)s uses "
+"another TLS profile. Give it the profile %(open)s first, or leave out that "
+"host"
+msgstr ""
+"这会关闭通往 Traefik Manager 的路径。在 %(host)s 上，%(name)s 使用另一个 TLS "
+"配置文件。请先为它设置配置文件 %(open)s，或不要包含该主机"
+
 #. Used in the browser
 msgid "Time left"
 msgstr "剩余时间"
@@ -14722,6 +14740,13 @@ msgstr "Traefik 未告知它使用哪些提供程序"
 
 msgid "Traefik did not say which routes it serves"
 msgstr "Traefik 未告知它提供哪些路由"
+
+msgid ""
+"Traefik did not say which routes it serves, so it is not certain that the "
+"way to Traefik Manager stays open. Look at Post-quantum only in TLS Options"
+msgstr ""
+"Traefik 没有说明它提供哪些路由，因此不能确定通往 Traefik Manager 的路径会保持"
+"开放。请查看 TLS 选项中的仅后量子"
 
 #. Used in the browser
 msgid ""
@@ -19414,6 +19439,12 @@ msgstr "{host}：较旧的设备被拒绝。路径已关闭。"
 #, python-brace-format
 msgid "{host}: an older device reaches Traefik Manager."
 msgstr "{host}：较旧的设备可以访问 Traefik Manager。"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"{host}: cannot be tested, because Traefik asks for a client certificate."
+msgstr "{host}：无法测试，因为 Traefik 要求客户端证书。"
 
 #. Used in the browser
 #, python-brace-format

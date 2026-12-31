@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-31 11:23-0500\n"
+"POT-Creation-Date: 2026-12-31 14:30-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -13602,11 +13602,12 @@ msgstr ""
 #, python-format
 msgid ""
 "The TLS profile %(name)s keeps the way to Traefik Manager open for every "
-"device. It cannot be changed, renamed or removed while it does"
+"device. It cannot be changed, renamed or removed while it does. If you no "
+"longer need it, first use %(off)s, then %(unkeep)s"
 msgstr ""
 "El perfil TLS %(name)s mantiene abierto el camino a Traefik Manager para "
 "todos los dispositivos. Mientras lo haga, no se puede cambiar, renombrar ni "
-"quitar"
+"quitar. Si ya no lo necesitas, usa primero «%(off)s» y después «%(unkeep)s»"
 
 #, python-format
 msgid "The TLS profile %(profile)s takes only post-quantum encryption"
@@ -14027,6 +14028,14 @@ msgid ""
 msgstr ""
 "El proveedor de archivos desactiva la autenticación con certificado de "
 "cliente cuando no se puede leer un archivo de CA"
+
+msgid ""
+"The files of this agent could not be read, so it is not certain that the way "
+"to Traefik Manager stays open. Look at Post-quantum only in TLS Options"
+msgstr ""
+"No se han podido leer los archivos de este agente, así que no es seguro que "
+"el camino a Traefik Manager siga abierto. Mira Solo poscuántico en Opciones "
+"TLS"
 
 #. Used in the browser
 msgid ""
@@ -15362,6 +15371,15 @@ msgstr ""
 "Esto cerraría el camino a Traefik Manager. No elijas ningún perfil o elige "
 "%(open)s"
 
+#, python-format
+msgid ""
+"This would close the way to Traefik Manager. On %(host)s, %(name)s uses "
+"another TLS profile. Give it the profile %(open)s first, or leave out that "
+"host"
+msgstr ""
+"Esto cerraría el camino a Traefik Manager. En %(host)s, %(name)s usa otro "
+"perfil TLS. Dale primero el perfil %(open)s o deja fuera ese host"
+
 #. Used in the browser
 msgid "Time left"
 msgstr "Tiempo restante"
@@ -15913,6 +15931,13 @@ msgstr "Traefik no indicó qué proveedores usa"
 
 msgid "Traefik did not say which routes it serves"
 msgstr "Traefik no indicó qué rutas sirve"
+
+msgid ""
+"Traefik did not say which routes it serves, so it is not certain that the "
+"way to Traefik Manager stays open. Look at Post-quantum only in TLS Options"
+msgstr ""
+"Traefik no ha dicho qué rutas sirve, así que no es seguro que el camino a "
+"Traefik Manager siga abierto. Mira Solo poscuántico en Opciones TLS"
 
 #. Used in the browser
 msgid ""
@@ -20923,6 +20948,13 @@ msgstr "{host}: un dispositivo antiguo es rechazado. El camino está cerrado."
 #, python-brace-format
 msgid "{host}: an older device reaches Traefik Manager."
 msgstr "{host}: un dispositivo antiguo llega a Traefik Manager."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"{host}: cannot be tested, because Traefik asks for a client certificate."
+msgstr ""
+"{host}: no se puede probar, porque Traefik pide un certificado de cliente."
 
 #. Used in the browser
 #, python-brace-format
