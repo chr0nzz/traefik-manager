@@ -63,18 +63,18 @@ TLS profile cards and their detail panel show the badge. The preset row in each 
 
 ## What the traffic used
 
-The badges above say what a profile **allows**. These say what clients **really used**, counted from the access log. They always start with **Seen** and name the number of requests and the period.
+The badges above say what a profile **allows**. These say what clients **really used**, counted from the access log. They always start with **Seen in traffic** and name the number of requests and the period. Below 20 requests they add **few requests so far**.
 
 | Badge | Meaning |
 |---|---|
-| Seen: post-quantum | Every TLS request with a logged key exchange was post-quantum |
-| Seen: mixed, with the share | Some were |
-| Seen: classic | None was |
-| Seen: unknown | Nothing can be said. The reason is next to it, never shown as classic |
+| Seen in traffic: post-quantum | Every TLS request with a logged key exchange was post-quantum |
+| Seen in traffic: 75% post-quantum | Some were |
+| Seen in traffic: no post-quantum | None was |
+| Seen in traffic: unknown | Nothing can be said. The reason is next to it, never shown as "no post-quantum" |
 
 | Where | |
 |---|---|
-| Route details, **Key exchange seen in traffic** | The numbers of this route, by its name and provider |
+| Route details, **Key exchange** | The numbers of this route, by its name and provider |
 | Dashboard, **Entry Points** | All routes on that entry point together |
 
 | No badge | Why |

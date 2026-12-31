@@ -2477,6 +2477,8 @@ function pqReasonShort(d) {
     return t('no TLS request in this period');
 }
 
+const PQ_FEW = 20;
+
 const PQ_SUMS = ['pq', 'classic', 'other', 'without', 'conflicted'];
 
 function pqSum(rows) {
@@ -2505,7 +2507,7 @@ function pqOfEntryPoint(d, name) {
 
 function pqSeen(d, found) {
     const s = pqShareOf(found.counts), rest = pqShareOf(d.rest || {});
-    const unknown = (why, long) => ({ state: 'unknown', label: t('Seen: unknown'), why, long: long || '', notes: [] });
+    const unknown = (why, long) => ({ state: 'unknown', label: t('Seen in traffic: unknown'), why, long: long || '', notes: [] });
     if (found.twins) return unknown(t('several routes have this name'), t('Several routes have this name and provider. The log cannot tell them apart.'));
     if (!s.tls) {
         if (s.without) return unknown(d.reason === 'too_old' ? pqReasonShort(d) : t('the log lines do not carry it'));
@@ -2516,9 +2518,9 @@ function pqSeen(d, found) {
     if (s.without) notes.push(tn('{n} more request without a logged key exchange', '{n} more requests without a logged key exchange', s.without, { n: tmNumber(s.without) }));
     if (s.other) notes.push(tn('{n} request with a key exchange Traefik Manager does not know', '{n} requests with a key exchange Traefik Manager does not know', s.other, { n: tmNumber(s.other) }));
     if (s.other === s.tls) return { ...unknown(t('key exchange not recognized')), share: s, notes };
-    const [state, label] = s.pq === s.tls ? ['pq', t('Seen: post-quantum')]
-        : s.classic === s.tls ? ['classic', t('Seen: classic')]
-        : ['mixed', t('Seen: mixed, {share} post-quantum', { share: s.text })];
+    const [state, label] = s.pq === s.tls ? ['pq', t('Seen in traffic: post-quantum')]
+        : s.classic === s.tls ? ['classic', t('Seen in traffic: no post-quantum')]
+        : ['mixed', t('Seen in traffic: {share} post-quantum', { share: s.text })];
     return { state, label, why: '', long: '', share: s, notes, conflicted: found.counts.conflicted };
 }
 
@@ -2530,7 +2532,7 @@ function pqSeenBadge(seen) {
 
 function pqSeenCount(d, seen) {
     const n = seen.share ? seen.share.tls : 0;
-    return tn('{n} TLS request', '{n} TLS requests', n, { n: tmNumber(n) }) + ' \u00b7 ' + pqPeriod(d);
+    return [tn('{n} TLS request', '{n} TLS requests', n, { n: tmNumber(n) }), pqPeriod(d), n < PQ_FEW ? t('few requests so far') : ''].filter(Boolean).join(' \u00b7 ');
 }
 
 function pqOtherTip(d) {

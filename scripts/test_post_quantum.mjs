@@ -251,10 +251,11 @@ const run = async () => {
     const d = count([row('all@file', 'websecure', { pq: 7 }), row('old@file', 'websecure', { classic: 1 }), row('mix@file', 'websecure', { pq: 1, classic: 999, conflicted: 4 }), row('mix@file', 'other', { without: 2 }), row('web@file', 'websecure', { pq: 3 }),
         row('web@docker', 'websecure', { classic: 5 }), row('twin@file', 'websecure', { pq: 1 }), row('websecure-x@file', 'websecure', { classic: 2 }), row('new@file', 'websecure', { other: 3 }), row('dropped@file', 'websecure', { without: 6 })]);
 
-    check(seen(pool[1], d).includes('pq-seen-pq') && seen(pool[1], d).includes('Seen: post-quantum') && seen(pool[1], d).includes('7 TLS requests \u00b7 since DF'), 'all post-quantum, with number and period', seen(pool[1], d));
-    check(seen(pool[2], d).includes('pq-seen-classic') && seen(pool[2], d).includes('1 TLS request \u00b7 since DF'), 'classic', seen(pool[2], d));
+    const mixFew = seen(pool[3], d).includes('few requests');
+    check(seen(pool[1], d).includes('pq-seen-pq') && seen(pool[1], d).includes('Seen in traffic: post-quantum') && seen(pool[1], d).includes('7 TLS requests \u00b7 since DF'), 'all post-quantum, with number and period', seen(pool[1], d));
+    check(seen(pool[2], d).includes('pq-seen-classic') && seen(pool[2], d).includes('1 TLS request \u00b7 since DF \u00b7 few requests so far') && seen(pool[2], d).includes('no post-quantum') && !mixFew, 'classic', seen(pool[2], d));
     const mix = seen(pool[3], d);
-    check(mix.includes('pq-seen-mixed') && mix.includes('Seen: mixed, less than 1% post-quantum') && mix.includes('1000 TLS requests') && mix.includes('2 more requests without') && mix.includes('4 requests in a TLS profile conflict'), 'mixed, with conflict and unlogged ones', mix);
+    check(mix.includes('pq-seen-mixed') && mix.includes('Seen in traffic: less than 1% post-quantum') && mix.includes('1000 TLS requests') && mix.includes('2 more requests without') && mix.includes('4 requests in a TLS profile conflict'), 'mixed, with conflict and unlogged ones', mix);
     check(seen(pool[0], d).includes('3 TLS requests') && seen(pool[7], d).includes('5 TLS requests') && seen(pool[7], d).includes('pq-seen-classic'), 'the same name at two providers', [seen(pool[0], d), seen(pool[7], d)]);
     check(seen(pool[4], d).includes('pq-seen-unknown') && seen(pool[4], d).includes('cannot tell them apart'), 'two files with one name get no wrong number', seen(pool[4], d));
     check(seen(pool[8], d).includes('2 TLS requests') && seen(pool[9], d).includes('pq-seen-unknown'), 'a route that is really called websecure-x keeps its own', [seen(pool[8], d), seen(pool[9], d)]);
@@ -270,7 +271,7 @@ const run = async () => {
     for (const [text, app, protocol, live] of [['UDP has no TLS', route('u'), 'udp', null], ['The app behind it decides', route('p'), 'tcp', { tls: { passthrough: true } }], ['not in the access log', route('t'), 'tcp', { tls: {} }], ['No TLS on this route', route('t', { tls: false }), 'tcp', {}],
         ['No TLS on this route', route('h', { tls: false }), 'http', {}], ['Switched off', route('all', { enabled: false }), 'http', null]]) {
         const html = seen(app, d, protocol, live);
-        check(html.includes(text) && !html.includes('pq-seen-pq') && !html.includes('Seen:'), `${text}: says it and shows no badge`, html);
+        check(html.includes(text) && !html.includes('pq-seen-pq') && !html.includes('Seen in'), `${text}: says it and shows no badge`, html);
     }
     check(!seen(route('"><img src=x onerror=1>'), count([row('"><img src=x onerror=1>@file', '<b>', { pq: 2 })])).includes('<img'), 'hostile names stay out', '');
     check(seen(pool[1], null, 'http', null, false).includes('Counting') && seen(pool[1], null).includes('could not be loaded'), 'before and without a count', '');
@@ -282,7 +283,7 @@ const run = async () => {
     await new Promise(r => setTimeout(r, 5));
     check(asked === 1 && el.innerHTML.includes('7 TLS requests'), 'one request for every route, and the open one is painted', [asked, el.innerHTML]);
     const ep = (...a) => c._sdEpSeenHtml(...a);
-    check(ep('websecure', 'http', 'HTTPS').includes('Seen: mixed, 1% post-quantum') && ep('websecure', 'http', 'HTTPS').includes('since DF') && ep('websecure', 'http', 'HTTPS').includes('4 requests in a TLS profile conflict'), 'an entry point', ep('websecure', 'http', 'HTTPS'));
+    check(ep('websecure', 'http', 'HTTPS').includes('Seen in traffic: 1% post-quantum') && ep('websecure', 'http', 'HTTPS').includes('since DF') && ep('websecure', 'http', 'HTTPS').includes('4 requests in a TLS profile conflict'), 'an entry point', ep('websecure', 'http', 'HTTPS'));
     check(ep('web', 'http', 'HTTP') === '' && ep('dns', 'udp', 'UDP') === '' && ep('db', 'tcp', 'TCP') === '', 'plain HTTP, UDP and TCP get no badge', [ep('web', 'http', 'HTTP')]);
     vm.runInContext("const _sdList = v => (Array.isArray(v) ? v : []), SD_UDP = { tag: 'UDP', key: 'udp' }, SD_TCP = { tag: 'TCP', key: 'tcp' };" + grab('dashboard.js', 'function _sdEpProto(') + grab('dashboard.js', 'function _sdEpFacts('), c);
     const fact = (address, info, more) => c._sdEpFacts({ name: 'x', address, ...more }, info)[0];
@@ -293,7 +294,7 @@ const run = async () => {
     check(c._lgPqBeyond() === 'The number covers the whole log, the list only the last 100 lines. None of them matches.', 'a click that finds nothing in the loaded lines says why', c._lgPqBeyond());
     d.classic = 0;
     check(c._lgPqBeyond() === '', 'and says nothing when the log has none', c._lgPqBeyond());
-    check(ep('idle', 'http', 'HTTPS').includes('Seen: unknown') && ep('idle', 'http', 'HTTPS').includes('no TLS request in this period'), 'an entry point nobody used', ep('idle', 'http', 'HTTPS'));
+    check(ep('idle', 'http', 'HTTPS').includes('Seen in traffic: unknown') && ep('idle', 'http', 'HTTPS').includes('no TLS request in this period'), 'an entry point nobody used', ep('idle', 'http', 'HTTPS'));
     check(!/Seen/.test(pq.pqBadge('strict') + pq.pqBadge('classic') + pq.pqBadge('default')) && !mix.includes('tm-pq'), 'the badge of a profile has other words and another look', '');
 }
 

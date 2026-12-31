@@ -3092,7 +3092,7 @@ function renderDetailPanel(app, protocol, liveRouter, liveService, entrypoints, 
         tlsSection = renderSection(tc('label', 'TLS'), 'ph-shield', tlsRows);
     }
 
-    const seenSection = renderDetailBlock(t('Key exchange seen in traffic'), 'ph-pulse',
+    const seenSection = renderDetailBlock(t('Key exchange'), 'ph-pulse',
         `<div id="detailPqSeen" class="pq-seen-box" aria-live="polite">${_routeSeenHtml(app, protocol, liveRouter, pqLogged(0), false)}</div>`);
 
     const mws = (liveRouter ? liveRouter.middlewares : app.middlewares) || [];
