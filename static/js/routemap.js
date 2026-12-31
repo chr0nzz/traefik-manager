@@ -1249,7 +1249,7 @@ function rmShowNodeTooltip(anchorEl, type, nodeId, routes) {
         ? connected.map(r => `<span class="rm-shield-pill">${_esc(r.name)}</span>`).join('')
         : `<span style="color:var(--muted);font-size:10px">${thc('label', 'none')}</span>`;
     _rmTipEl.innerHTML = `
-        <div class="rm-tooltip-name">${_esc(nodeId.split('@')[0])}</div>
+        <div class="rm-tooltip-name">${_esc(type === 'ep' ? nodeId : rmPartName(nodeId))}</div>
         <div class="rm-tooltip-row"><span class="rm-tooltip-label">${_esc(label)}</span></div>
         <div class="rm-tooltip-row"><span class="rm-tooltip-label">${th('Used by')}</span><div class="rm-mw-pills">${routeList}</div></div>
         <div style="margin-top:6px;font-size:10px;color:var(--muted);opacity:0.7">${th('Click to inspect')}</div>
