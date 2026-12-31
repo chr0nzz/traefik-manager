@@ -18,6 +18,8 @@ const (
 	window     = 2 << 20
 	mostBytes  = 1 << 30
 	mostTime   = 3 * time.Second
+	lineBytes  = 64 << 20
+	lineTime   = time.Second
 	printBytes = 512
 
 	StoppedBySize = "size"
@@ -31,9 +33,21 @@ type Counter struct {
 	turn chan struct{}
 	seen *memory
 
-	window int64
-	bytes  int64
-	time   time.Duration
+	lineTurn chan struct{}
+	last     *lastLines
+
+	window, bytes, lineBytes int64
+	time, lineTime           time.Duration
+}
+
+type lastLines struct {
+	file  os.FileInfo
+	lines int64
+	rep   Report
+}
+
+func (l *lastLines) still(st os.FileInfo, lines int64) bool {
+	return l != nil && l.lines == lines && os.SameFile(l.file, st) && l.file.Size() == st.Size() && l.file.ModTime().Equal(st.ModTime())
 }
 
 type memory struct {
@@ -52,7 +66,8 @@ func New() *Counter {
 }
 
 func (c *Counter) ready() {
-	c.turn, c.window, c.bytes, c.time = make(chan struct{}, 1), window, mostBytes, mostTime
+	c.turn, c.lineTurn = make(chan struct{}, 1), make(chan struct{}, 1)
+	c.window, c.bytes, c.time, c.lineBytes, c.lineTime = window, mostBytes, mostTime, lineBytes, lineTime
 }
 
 func (c *Counter) Answer(ctx context.Context, path string, lines int64, version func() string) map[string]any {
@@ -103,21 +118,46 @@ func (r *run) stop() string {
 
 func (c *Counter) Count(ctx context.Context, path string, lines int64) (*Report, error) {
 	c.once.Do(c.ready)
+	turn, count := c.turn, c.count
+	if lines > 0 {
+		turn, count = c.lineTurn, func(path string) (*Report, error) { return c.countLines(path, lines) }
+	}
 	select {
-	case c.turn <- struct{}{}:
-		defer func() { <-c.turn }()
+	case turn <- struct{}{}:
+		defer func() { <-turn }()
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	}
 	for try := 0; ; try++ {
-		rep, err := c.count(path, lines)
+		rep, err := count(path)
 		if !errors.Is(err, errChanged) || try == 2 {
 			return rep, err
 		}
 	}
 }
 
-func (c *Counter) count(path string, lines int64) (*Report, error) {
+func (c *Counter) countLines(path string, lines int64) (*Report, error) {
+	f, st, err := fileio.OpenRegular(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	if !c.last.still(st, lines) {
+		m := &memory{file: st, tally: newTally()}
+		if err := m.back(c.start(f, st, c.lineBytes, c.lineTime), st.Size(), lines); err != nil {
+			return nil, err
+		}
+		c.last = &lastLines{file: st, lines: lines, rep: *m.report(st.Size())}
+	}
+	rep := c.last.rep
+	return &rep, nil
+}
+
+func (c *Counter) start(f io.ReaderAt, st os.FileInfo, most int64, wait time.Duration) *run {
+	return &run{f: f, buf: make([]byte, min(c.window, max(st.Size(), printBytes))), left: most, until: time.Now().Add(wait)}
+}
+
+func (c *Counter) count(path string) (*Report, error) {
 	f, st, err := fileio.OpenRegular(path)
 	if err != nil {
 		if !errors.Is(err, fs.ErrPermission) {
@@ -126,14 +166,7 @@ func (c *Counter) count(path string, lines int64) (*Report, error) {
 		return nil, err
 	}
 	defer f.Close()
-	r := &run{f: f, buf: make([]byte, min(c.window, max(st.Size(), printBytes))), left: c.bytes, until: time.Now().Add(c.time)}
-	if lines > 0 {
-		m := &memory{file: st, tally: newTally()}
-		if err := m.back(r, st.Size(), lines); err != nil {
-			return nil, err
-		}
-		return m.report(st.Size()), nil
-	}
+	r := c.start(f, st, c.bytes, c.time)
 	m := c.seen
 	if m != nil && !m.follows(r, st, c.bytes) {
 		m = nil
@@ -270,13 +303,25 @@ func (m *memory) forward(r *run, size int64) error {
 	return nil
 }
 
-func OfLines(lines []string) *Report {
-	m := &memory{tally: newTally()}
-	for _, l := range lines {
-		m.line([]byte(l))
-		m.end += int64(len(l)) + 1
-	}
-	rep := m.report(m.end)
+type Lines struct{ m *memory }
+
+func NewLines() *Lines { return &Lines{&memory{tally: newTally()}} }
+
+func (l *Lines) Add(line []byte) {
+	l.m.line(line)
+	l.m.end += int64(len(line)) + 1
+}
+
+func (l *Lines) Report() *Report {
+	rep := l.m.report(l.m.end)
 	rep.Source, rep.Whole = "lines", false
 	return rep
+}
+
+func OfLines(lines []string) *Report {
+	all := NewLines()
+	for _, l := range lines {
+		all.Add([]byte(l))
+	}
+	return all.Report()
 }

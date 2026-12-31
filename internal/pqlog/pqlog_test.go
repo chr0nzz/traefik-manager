@@ -327,6 +327,31 @@ func BenchmarkCount(b *testing.B) {
 	}
 }
 
+func TestTheLastLinesDoNotHoldTheWholeCount(t *testing.T) {
+	r := newRig(t, jsonLine(0, "web@file", "websecure", pqCurve)+"\n"+strings.Repeat("x", 400_000)+"\n"+strings.Repeat(jsonLine(1, "web@file", "websecure", "X25519")+"\n", 5))
+	r.c.ready()
+	r.c.lineTurn <- struct{}{}
+	r.wants("while lines are read", 1, 5, 0)
+	<-r.c.lineTurn
+	r.c.turn <- struct{}{}
+	if rep := r.count(3); rep.t.classic != 3 {
+		t.Errorf("while the whole log is read: %+v", rep.t.counts)
+	}
+	<-r.c.turn
+	kept := r.c.last
+	if r.count(3); r.c.last != kept {
+		t.Error("the same lines were read again")
+	}
+	r.add(jsonLine(2, "web@file", "websecure", pqCurve) + "\n")
+	if rep := r.count(3); rep.t.pq != 1 || rep.t.classic != 2 {
+		t.Errorf("after a new line: %+v", rep.t.counts)
+	}
+	r.c.window, r.c.lineBytes = 4096, 100_000
+	if rep := r.count(1000); rep.Stopped != StoppedBySize || rep.Read > 120_000 || rep.t.classic != 5 {
+		t.Errorf("long lines: %+v", rep.Body())
+	}
+}
+
 func TestTheTimeLimitHoldsInsideALongLine(t *testing.T) {
 	good := jsonLine(0, "web@file", "websecure", pqCurve) + "\n"
 	r := newRig(t, good)
