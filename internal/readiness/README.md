@@ -9,6 +9,8 @@ Judges whether a server could accept only post-quantum encryption. Pure: `Check(
 | `not_ready` | A reason with `stops`: something is known to break |
 | `cannot_tell` | Every other reason |
 
+The switch itself is `internal/routes/pqonly.go` (what is written) and `internal/routesapi/pqonly.go`, `pqown.go`, `pqprobe.go` (what is offered, TM's own route, the look afterwards).
+
 `clients.go` is the list of apps and devices, with source and date. `scripts/check-latest.py` asks for a new look after 60 days: check the sources, correct the rows, set `ClientsChecked`.
 
 | Evidence | |

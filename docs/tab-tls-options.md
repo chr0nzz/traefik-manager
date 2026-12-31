@@ -58,7 +58,7 @@ The profile `default` covers every route with TLS and no profile of its own. Bef
 
 ## Ready for post-quantum only?
 
-Below the profiles, one block per server checks who would be locked out if it accepted only post-quantum encryption. See [Post-quantum TLS](post-quantum.md#ready-for-post-quantum-only).
+Below the profiles, one block per server checks who would be locked out if it accepted only post-quantum encryption. See [Post-quantum TLS](post-quantum.md#ready-for-post-quantum-only). After the check you can [switch the server](post-quantum.md#switch-to-post-quantum-only) and back.
 
 ## Assigning a profile to a router
 

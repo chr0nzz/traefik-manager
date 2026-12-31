@@ -842,6 +842,53 @@ Says whether a server could accept only post-quantum encryption without locking 
 
 ---
 
+### `GET /api/post-quantum-only`
+
+What the switch to post-quantum only would change on one server, or the way back when it is on. Changes nothing.
+
+| Query param | Description |
+|---|---|
+| `server` | Agent id. Omit it for the Host |
+| `hostname` | A name under which you open TM. The host of the request is always used |
+| `keep` | `0` does not keep the way to TM open |
+| `file` | File for a new profile `default` |
+| `after` | `1` only asks Traefik whether it took the last change |
+
+| Field | Description |
+|---|---|
+| `state` | `off`, `on`, `changed` (somebody changed what TM wrote) or `by_hand` (strict, but not by TM) |
+| `offer`, `reasons` | Whether it can be switched, and why not. `yaml` has the lines to copy |
+| `changes` | The lines that change, per file |
+| `seen` | Send it back to confirm exactly this change |
+| `covered`, `apart`, `passthrough` | Routes that take only post-quantum afterwards, routes with a profile of their own, routes Traefik passes through |
+| `own` | The way to TM: `keep`, `open` (not affected), `blocked` (cannot be kept open, see `why`) or `none`. `locksOut`: it would take only post-quantum |
+| `link` | The agent is reached through this Traefik. `pq`: whether TM's own connection can do it |
+| `remains` | A change was only half saved or half taken back |
+
+### `POST /api/post-quantum-only`
+
+Session with CSRF token, or an API key.
+
+```json
+{ "server": "", "on": true, "seen": "3b585d5185e98c8954d904e5", "accept": "cannot_tell", "keep": true }
+```
+
+| Field | Description |
+|---|---|
+| `on` | `true` or `false`, required |
+| `seen` | From the `GET` call with the same `keep` and `file`. Needed to switch on |
+| `accept` | The result of the check, needed unless it is `ready` |
+| `lockout` | `true` when `own.locksOut` is true |
+| `force` | `true` to go back from `changed` or `by_hand` |
+
+| `409` code | |
+|---|---|
+| `not_seen`, `changed_since` | Look first, or look again |
+| `needs_accept`, `needs_lockout`, `needs_confirm` | A confirmation is missing |
+| `version`, `traefik_old`, `routers`, `providers`, `no_file_provider`, `other_provider`, `two_files`, `unreadable`, `no_file`, `not_safe`, `own_route`, `raw_...` | Not possible, nothing was changed |
+
+---
+
 ### `GET /api/diagnostics/client-ip`
 
 Read-only diagnostic for the current request: the client Traefik Manager sees behind its trusted proxies, the raw socket peer, the forwarding headers as received, the trusted proxy hop count (`PROXY_FIX_HOPS`), whether the peer is in [`TRUSTED_PROXIES`](env-vars.md#trusted-proxies), and a scope class (`public`, `private`, `cgnat`, `loopback`, `link-local` or `unknown`) per observed IP.

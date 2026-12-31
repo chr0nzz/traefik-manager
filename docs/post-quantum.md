@@ -119,6 +119,55 @@ The server counts, not the browser, and keeps no copy: no addresses, paths or he
 | The log cannot be found or read | Check the path in **Settings - File Paths** and the permissions |
 | No request, or no TLS request | Nothing to do. It is never shown as 0% or 100% |
 
+## Switch to post-quantum only
+
+At the end of the check, per server. Nothing is switched by an install or an update, and never for several servers at once.
+
+| Step | |
+|---|---|
+| Look | **Show what post-quantum only would change** shows the exact lines, the routes affected, the clients seen without post-quantum encryption, and the way back by hand |
+| Confirm | When the check does not say **Ready**, one more tick is needed. Another one when your own way to TM would close |
+| Written | `minVersion` and `curvePreferences` of `tls.options.default`. Everything else in the profile stays: client certificates, cipher suites, `sniStrict`, ALPN, comments |
+| Afterwards | TM asks Traefik for errors. On the Host it also tries one connection without post-quantum encryption |
+| **Back to preferred** | Takes back exactly these lines, also after a restart, from another browser and after other edits. If somebody changed them, TM shows the profile and asks |
+
+### The way to Traefik Manager
+
+| TM finds its own route by | |
+|---|---|
+| The address you use now | The name in your browser |
+| Self route | The domain in **Settings** |
+| Agents | The `https://` address of the agent |
+
+| The route | What happens |
+|---|---|
+| Comes from a config file and uses `default` | Ticked by default: it gets the profile `tm-compatible`, a copy of today's `default`. Every route on the same host gets it too, or Traefik would use `default` for all of them |
+| Has a TLS profile of its own | Nothing changes |
+| Docker label or another provider | Cannot be kept open by TM. Add a profile `tm-compatible`, then the label TM shows |
+| Another route on that host has another profile | Cannot be kept open: Traefik uses `default` for both |
+| `HostRegexp` or no host in the rule | Cannot be kept open |
+| No route found | You use an address this Traefik does not serve, for example port 5000. That way stays |
+
+### Back in without the page
+
+1. Open the file TM named, on the server.
+2. In `tls.options.default`, remove `minVersion` and `curvePreferences`.
+3. Save. Traefik reads it without a restart, unless `providers.file.watch` is `false`.
+
+Other ways: a browser from the list in the check, or TM's own port without Traefik.
+
+### Not offered
+
+| Reason | |
+|---|---|
+| Version not known, or it accepts no post-quantum names | See the table at the top |
+| `default` is in two files, or a file cannot be read or written | Fix it first |
+| No file provider | Traefik does not read TM's files |
+| Traefik also reads Redis, Consul, etcd, ZooKeeper, HTTP or Kubernetes CRDs, and TM's files have no `default` | A second `default` there would make Traefik drop both, and every route stops |
+| Template or YAML anchor in the profile | TM shows the lines to copy |
+
+The record of the switch is in `manager.yml` under `managed_middlewares`. Older versions of TM keep it and do not use it.
+
 ## Ready for post-quantum only?
 
 Post-quantum only means: Traefik refuses every client that cannot do it. The visitor sees a connection error, not a page. The check at the end of the [TLS Options](tab-tls-options.md) tab tells you beforehand who that would be. It reads only and changes nothing.
