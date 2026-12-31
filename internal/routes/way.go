@@ -42,7 +42,6 @@ type wayRoute struct {
 }
 
 type WayFiles struct {
-	files    []*Parsed
 	routes   []wayRoute
 	points   []EntryPoint
 	profiles map[string][]*Dict
@@ -51,7 +50,7 @@ type WayFiles struct {
 }
 
 func NewWay(files []*Parsed, live WayLive, gone *WayFiles) *WayFiles {
-	w := &WayFiles{files: files, points: slices.Clone(live.Points), profiles: map[string][]*Dict{}, support: live.Support}
+	w := &WayFiles{points: slices.Clone(live.Points), profiles: map[string][]*Dict{}, support: live.Support}
 	for _, f := range files {
 		if f.Unusable() {
 			w.lost = f.Path

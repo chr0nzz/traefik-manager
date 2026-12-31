@@ -155,7 +155,7 @@ func TestARouteFromDockerIsGuarded(t *testing.T) {
 	tr.routers["http"] = []any{liveRouter("tm@docker", "Host(`tm.test`)", "tm-compatible@file")}
 	withTraefik(h, tr)
 	before := h.files()
-	if w := h.do("DELETE", "/api/tls-options/tm-compatible", "", nil); w.Code == 200 || h.files() != before {
+	if w := h.do("DELETE", "/api/tls-options/tm-compatible?configFile=dynamic.yml", "", nil); w.Code != 409 || h.files() != before {
 		t.Errorf("the profile was deleted: %d %s", w.Code, w.Body)
 	}
 	if w := h.do("POST", "/save", guardForm("tm.test", "mtls").Encode(), formHeaders); w.Code != 409 || h.files() != before {
