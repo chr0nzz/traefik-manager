@@ -126,7 +126,7 @@ At the end of the check, per server. Nothing is switched by an install or an upd
 | Step | |
 |---|---|
 | **1. Keep Traefik Manager reachable** | TM's own route gets the TLS profile `tm-compatible`, a copy of today's `default`. Nothing becomes strict |
-| Test | Right after step 1, TM asks its own address over a new connection, like an older device would. If that fails, the page offers **Take step 1 back** |
+| Test | Right after step 1, TM asks its own address over a new connection, like an older device would. If that fails, the page offers **Take step 1 back**. It cannot be tested when Traefik asks for a client certificate |
 | **2. Switch** | Writes `minVersion` and `curvePreferences` of `tls.options.default`. Everything else in it stays: client certificates, cipher suites, `sniStrict`, ALPN, comments |
 | Afterwards | TM asks Traefik for errors. On the Host it also tries one connection without post-quantum encryption |
 | **Allow all devices again** | Takes back exactly step 2, also after a restart, from another browser and after other edits. If somebody changed the lines, TM shows them and asks |
@@ -197,8 +197,10 @@ After step 1, or after step 2 with a way that was open already, TM guards it. It
 | A route with another profile on TM's host, also through a second host both share | Refused |
 | A new route without a fixed host that could answer for TM's host | Refused |
 | TM's route moves to a host with another profile | Refused |
-| Changing, renaming or deleting `tm-compatible` | Refused |
+| TM's route moves to a new host | The guard follows it, also to its next address |
+| Changing, renaming or deleting `tm-compatible` | Refused. If you no longer need it: **Allow all devices again**, then **Remove the profile again** |
 | Saving a route without naming a profile | It keeps `tm-compatible`, also with a new host or entry point. This does not need step 1 |
+| Traefik's routes or the files of the agent could not be read | Saved, with a warning that the way was not checked fully |
 | A write an agent already took | Only the file of this request is put back, and only when nobody changed it since. If that fails, the answer says so |
 | Restoring a backup | Restored, with a warning |
 

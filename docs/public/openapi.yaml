@@ -2804,7 +2804,7 @@ paths:
                       properties:
                         host: { type: string }
                         entryPoint: { type: string }
-                        result: { type: string, enum: [ok, front, misdirected, refused, unknown] }
+                        result: { type: string, enum: [ok, front, misdirected, refused, certificate, unknown] }
                         status: { type: integer }
                   yaml: { type: string, description: The lines to copy by hand. }
                   result: { type: string, description: The result of `GET /api/readiness`. }

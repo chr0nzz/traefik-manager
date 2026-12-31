@@ -866,7 +866,7 @@ What each step would change on one server. Changes nothing.
 | `silent` | Hosts whose service did not answer in time, so TM does not know whether they lead here too |
 | `idle` | Seconds until Traefik ends a silent connection |
 | `covered`, `apart`, `passthrough` | Routes that take only post-quantum afterwards, routes with a profile of their own, routes Traefik passes through |
-| `way[].result` | `ok`, `front` (something in front of TM answered), `misdirected` (421), `refused` or `unknown` |
+| `way[].result` | `ok`, `front` (something in front of TM answered), `misdirected` (421), `refused`, `certificate` (Traefik asks for a client certificate, so it cannot be tested) or `unknown` |
 
 ### `POST /api/post-quantum-only`
 
@@ -890,7 +890,7 @@ Session with CSRF token, or an API key.
 | `needs_accept`, `needs_lockout`, `needs_confirm` | A confirmation is missing |
 | `version`, `traefik_old`, `routers`, `providers`, `no_file_provider`, `other_provider`, `two_files`, `unreadable`, `no_file`, `not_safe`, `own_route`, `nothing_to_keep`, `raw_...` | Not possible, nothing was changed |
 
-While the way to TM is kept open, every call that saves a route or a TLS profile can answer `409` with `way_closed` when the save would close it. It carries a text in `warnings` when TM added the profile, or when an agent saved it and TM could not put it right.
+While the way to TM is kept open, every call that saves a route or a TLS profile can answer `409` with `way_closed` when the save would close it. It carries a text in `warnings` when TM added the profile, when an agent saved it and TM could not put it right, or when the routes of Traefik or the files of the agent could not be read.
 
 ### `GET /api/way/{token}`
 
