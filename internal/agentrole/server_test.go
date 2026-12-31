@@ -56,7 +56,7 @@ func TestTheTableHoldsEveryRouteOnce(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n := strings.Count(string(src), "&& m == http.Method"); n != len(seen)-1 || !seen["GET /api/logs/pq"] {
+	if n := strings.Count(string(src), "&& m == http.Method"); n != len(seen)-1 || !seen[newInV2] {
 		t.Errorf("the v1 agent has %d routes, the table %d, one is new", n, len(seen))
 	}
 }
