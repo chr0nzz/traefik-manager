@@ -1033,7 +1033,7 @@ function _pqsAct(id, what) {
     if (what === 'look') _pqsLook(id, {}, '.pqs-title');
     else if (what === 'close') { _pqs.delete(id); _pqsPaint(id, '[data-pqs=look]'); }
     else if (what === 'copy') _writeClipboard(now.plan.yaml).then(() => showToast(tc('label', 'Copied'), 'success')).catch(_copyFailed);
-    else if (what === 'test') _pqsTest(id);
+    else if (what === 'test') _pqsLook(id, {}, '[data-pqs="test"]');
     else _pqsSave(id, what);
 }
 
@@ -1041,7 +1041,7 @@ function _pqsAsk(id, more) {
     return '/api/post-quantum-only?' + new URLSearchParams({ lang: window.TM_LOCALE || 'en', hostname: location.hostname, port: location.port || '443', ...(id ? { server: id } : {}), ...more });
 }
 
-async function _pqsLook(id, more, focus) {
+async function _pqsLook(id, more, focus, again) {
     const seq = _pqr.seq, was = _pqs.get(id) || {}, choice = { file: '', ...was.choice, ...more };
     _pqsPut(id, { choice, busy: true, error: '', again: false });
     let next;
@@ -1055,10 +1055,10 @@ async function _pqsLook(id, more, focus) {
     if (seq !== _pqr.seq || !_pqs.has(id)) return;
     if (next.plan) localStorage.setItem('tmWayIdle', String(next.plan.idle));
     _pqsPut(id, { ...next, busy: false }, focus);
-    if (next.plan) await _pqsTest(id);
+    if (next.plan) await _pqsTest(id, again);
 }
 
-async function _pqsTest(id) {
+async function _pqsTest(id, again) {
     const seq = _pqr.seq, p = (_pqs.get(id) || {}).plan;
     if (!p) return;
     const still = () => seq === _pqr.seq && _pqs.has(id) && _pqs.get(id).plan === p;
@@ -1067,11 +1067,17 @@ async function _pqsTest(id) {
         let way = [];
         for (let i = 0; i < (_pqsFresh(_pqs.get(id)) ? 3 : 1); i++) {
             if (i) await new Promise(r => setTimeout(r, _pqs.wait ?? 3000));
+            await _tmWayAgain();
             try { way = (await (await fetch(_pqsAsk(id, { test: '1' }))).json()).way || []; } catch (e) {}
             if (!still()) return;
-            if (!_pqsClosed(way)) break;
+            if (_pqsWaySure({ plan: p, way })) break;
         }
         _pqsPut(id, { way, testing: false });
+        if (!way.length && !again) {
+            await _tmWayAgain();
+            if (still()) await _pqsLook(id, {}, undefined, true);
+            return;
+        }
     }
     const browser = p.here ? await _pqsBrowser(id) : { browser: '', reason: '' };
     if (still()) _pqsPut(id, { browser });
@@ -1219,12 +1225,13 @@ function _pqsOwn(id, p, now) {
         out += _pqsText(thn('Older phones, TVs and browsers would no longer reach {hosts}. To prevent that, {routes} gets a TLS profile of its own with the settings of today.', 'Older phones, TVs and browsers would no longer reach {hosts}. To prevent that, {routes} get a TLS profile of their own with the settings of today.', all.length, { hosts, routes: tmHtml(names(all)) })) + _pqsPause(p) + _pqsLines(p.keep.changes)
             + (p.keep.offer ? `<div class="pqs-row">${_pqsButton('keep', t('Keep Traefik Manager reachable (recommended)'), 'btn-primary', now.busy)}</div>` : _pqsReasons(p.keep));
     } else if (own.state === 'open') {
-        out += (_pqsClosed(now.way) ? '' : _pqsText(`<i class="ph-fill ph-check-circle pqs-good" aria-hidden="true"></i> ${thn('{routes} has a TLS profile of its own. {hosts} stays open for every device.', '{routes} have a TLS profile of their own. {hosts} stays open for every device.', own.routes.length, { routes: tmHtml(names(own.routes)), hosts })}`)) + _pqsWay(p, now);
+        out += (!_pqsWaySure(now) ? '' : _pqsText(`<i class="ph-fill ph-check-circle pqs-good" aria-hidden="true"></i> ${thn('{routes} has a TLS profile of its own. {hosts} stays open for every device.', '{routes} have a TLS profile of their own. {hosts} stays open for every device.', own.routes.length, { routes: tmHtml(names(own.routes)), hosts })}`)) + _pqsWay(p, now);
         const rest = [...new Set(more.flatMap(o => o.routes))];
         if (more.length) out += _pqsWarn(thn('{routes} leads to Traefik Manager too and has no such profile yet.', '{routes} lead to Traefik Manager too and have no such profile yet.', rest.length, { routes: tmHtml(names(rest)) })) + _pqsPause(p) + (p.keep.offer ? `<div class="pqs-row">${_pqsButton('keep', t('Keep these reachable too'), 'btn-secondary', now.busy)}</div>` : '');
     } else if (own.state === 'blocked') {
         out += _pqsWarn(`${th('The way to Traefik Manager cannot be kept open here.')} ${_esc(own.why)}.`)
-            + (own.label ? _pqsText(`${th('To keep it open, first add a TLS profile named {name}, then this label to the container:', { name: tmHtml('<code>tm-compatible</code>') })} <code dir="ltr">${_esc(own.label)}</code>`) : '');
+            + (own.label ? _pqsText(`${th('To keep it open, first add a TLS profile named {name}, then this label to the container:', { name: tmHtml('<code>tm-compatible</code>') })} <code dir="ltr">${_esc(own.label)}</code>`) : '')
+            + (_pqsFresh(now) ? _pqsBack(p, now) : '');
     } else {
         out += _pqsText(th('This Traefik has no route to {host}, the address you use now, so this way stays. If you also open Traefik Manager through this Traefik under another name, that way takes only post-quantum encryption afterwards.', { host: location.hostname }));
     }
@@ -1239,14 +1246,26 @@ function _pqsOwn(id, p, now) {
     return out;
 }
 
+function _pqsKept(now) {
+    if (now.after.state !== 'done' || now.after.what !== 'keep') return now.after;
+    const own = now.plan ? now.plan.own.state : '', state = own && _pqsWaySure(now) ? 'done' : now.busy || own === 'open' && !Array.isArray(now.way) ? 'testing' : own === 'open' && !_pqsClosed(now.way) ? 'untested' : 'closed';
+    return { ...now.after, state };
+}
+
+function _pqsBack(p, now) {
+    const back = _pqsFresh(now) && p.state === 'off' && p.unkeep.offer && !p.unkeep.unsure, failed = p.own.state !== 'open' || _pqsClosed(now.way);
+    return (back && failed ? _pqsWarn(th('Step 1 did not work here. Take it back, then everything is as before.')) : '')
+        + `<div class="pqs-row">${back ? _pqsButton('unkeep', t('Take step 1 back'), failed ? 'btn-primary' : 'btn-secondary', now.busy) : ''}${_pqsButton('test', t('Test again'), 'btn-secondary', now.busy)}</div>`;
+}
+
 function _pqsWay(p, now) {
     if (now.testing || !Array.isArray(now.way)) return _pqsText(`<i class="ph-light ph-spinner-gap animate-spin" aria-hidden="true"></i> ${th('Testing the way like an older device would…')}`);
     const row = w => ({ ok: th('{host}: an older device reaches Traefik Manager.', { host: w.host }), front: th('{host}: an older device gets through. Something in front of Traefik Manager answered, for example a sign-in page.', { host: w.host }),
         certificate: th('{host}: cannot be tested, because Traefik asks for a client certificate.', { host: w.host }),
-        misdirected: th('{host}: Traefik refuses the request (421). The way is closed.', { host: w.host }), refused: th('{host}: an older device is refused. The way is closed.', { host: w.host }) }[w.result] || th('{host}: could not be tested from here.', { host: w.host }));
-    const bad = _pqsClosed(now.way), back = bad && _pqsFresh(now) && p.state === 'off' && p.unkeep.offer && !p.unkeep.unsure;
-    const list = `<ul class="pqr-list">${now.way.map(w => `<li>${row(w)}</li>`).join('')}</ul>`;
-    return (bad ? `<div class="pqs-bad">${list}</div>` : list) + (back ? _pqsWarn(th('Step 1 did not work here. Take it back, then everything is as before.')) : '') + (_pqsWaySure(now) ? '' : `<div class="pqs-row">${back ? _pqsButton('unkeep', t('Take step 1 back'), 'btn-primary', now.busy) : ''}${_pqsButton('test', t('Test again'), 'btn-secondary', now.busy)}</div>`);
+        misdirected: th('{host}: Traefik refuses the request (421). The way is closed.', { host: w.host }), refused: th('{host}: an older device is refused. The way is closed.', { host: w.host }) }[w.result] || (w.status ? th('{host}: could not be tested, the answer was HTTP {status}.', { host: w.host, status: w.status }) : th('{host}: could not be tested, Traefik Manager got no connection to this address.', { host: w.host })));
+    const bad = _pqsClosed(now.way);
+    const list = now.way.length ? `<ul class="pqr-list">${now.way.map(w => `<li>${row(w)}</li>`).join('')}</ul>` : _pqsWarn(th('The way to Traefik Manager could not be tested. There was no result.'));
+    return (bad ? `<div class="pqs-bad">${list}</div>` : list) + (_pqsWaySure(now) ? '' : _pqsBack(p, now));
 }
 
 function _pqsMine(p, now, switched) {
@@ -1270,7 +1289,8 @@ function _pqsByHand(p) {
 function _pqsAfterHtml(a) {
     if (!a) return '';
     if (a.state === 'waiting') return _pqsText(`<i class="ph-light ph-spinner-gap animate-spin" aria-hidden="true"></i> ${th('Saved. Looking whether Traefik takes the change…')}`);
-    const on = a.what === 'on', text = { done: a.what === 'keep' ? th('Saved. The way to Traefik Manager has a profile of its own now.') : th('Saved. The way to Traefik Manager uses the profile default again.'),
+    const on = a.what === 'on', text = { testing: th('Saved. Testing the way like an older device would…'), untested: th('Saved, but the way to Traefik Manager could not be tested.'), closed: th('Saved, but the way to Traefik Manager is not open for every device.'),
+        done: a.what === 'keep' ? th('Saved. The way to Traefik Manager has a profile of its own now.') : th('Saved. The way to Traefik Manager uses the profile default again.'),
         taken: on ? th('Traefik took the change. It now takes only post-quantum encryption.') : th('Traefik took the change. Every client can connect again.'),
         not_taken: th('Traefik did not take the change. Check whether it reads this file and watches it for changes.'),
         broken: on ? th('Something is wrong since the change. Allow all devices again.') : th('Something is wrong since the change. Look at the routes below.'),
@@ -1286,7 +1306,7 @@ function _pqsRoutes(title, names) {
 }
 
 function _pqsHtml(id, now) {
-    const after = _pqsAfterHtml(now.after);
+    const after = _pqsAfterHtml(now.after && _pqsKept(now));
     if (now.after && now.after.state === 'lost') return after;
     const error = now.error ? `<p class="pqr-text pqr-bad pqs-error" role="alert" tabindex="-1"><i class="ph-bold ph-warning" aria-hidden="true"></i> ${_esc(now.error)}</p>${now.again ? `<div class="pqs-row">${_pqsButton('look', t('Look again'), 'btn-secondary')}</div>` : ''}` : '';
     if (now.busy && !now.plan) return _pqsText(`<i class="ph-light ph-spinner-gap animate-spin" aria-hidden="true"></i> ${th('Checking…')}`);

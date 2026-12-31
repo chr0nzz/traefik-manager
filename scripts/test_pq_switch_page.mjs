@@ -22,7 +22,7 @@ const c = vm.createContext({
     tmNumber: String, tmDate: String, pctText: () => '', _esc: esc, _tlsSrv: () => '', switchTab() {}, refreshTlsOptionsTab: async () => { redraws++; }, _errText: async r => r.text, _netErrText: (_e, s) => s, showToast() {},
     fetch: async (url, init) => { calls.push({ url, ...(init || {}) }); const next = answers.shift(); if (next === undefined) throw new Error('nobody'); if (next.fail) return { ok: false, text: next.fail }; return { ok: true, json: async () => next }; },
 });
-vm.runInContext(src.slice(src.indexOf('const _pqr = {')) + '\n_pqs.wait = 0; globalThis.pq = { _pqr, _pqs, _pqsHtml, _pqsSet, _pqsLook, _pqsSave, _pqsAfter, pqReadyReset };', c);
+vm.runInContext(src.slice(src.indexOf('const _pqr = {')) + '\n_pqs.wait = 0; globalThis.pq = { _pqr, _pqs, _pqsHtml, _pqsSet, _pqsLook, _pqsSave, _pqsAfter, _pqsTest, _pqsAct, pqReadyReset };', c);
 const { pq } = c;
 const names = (...list) => ({ list, all: list.length });
 const step = (more = {}) => ({ offer: true, reasons: [], changes: [{ file: 'tls.yml', lines: [{ kind: ' ', text: 'tls:' }, { kind: 'gap', text: '' }, { kind: '+', text: '  minVersion: VersionTLS13' }, { kind: '-', text: '  a: <img src=x>' }] }], seen: 'abc', unsure: false, ...more });
@@ -46,7 +46,7 @@ const run = async () => {
         check(off(html(plan(), now)) && html(plan(), now).includes('data-pqs-set="lockout"') && live(html(plan(), { ...now, ticks: { lockout: true } }), 'on'), `${label}: the switch needs the confirmation`, html(plan(), now));
     }
     const certs = html(plan({ unkeep: step() }), { after: { what: 'keep', state: 'done' }, way: [{ host: 'tm.test', result: 'certificate' }] });
-    check(certs.includes('asks for a client certificate') && !certs.includes('Take step 1 back') && off(certs), 'a client certificate: not tested, but not failed either', certs);
+    check(certs.includes('asks for a client certificate') && !certs.includes('did not work here') && certs.includes('pqs-untested') && !certs.includes('pqs-good\" aria-hidden=\"true\"></i> <code>') && off(certs), 'a client certificate: not tested, but not failed either', certs);
     check(live(html(plan(), { way: [{ host: 'tm.test', result: 'front' }] }), 'on'), 'a sign-in page in front lets the device through', '');
     const first = html(plan({ own: own('keep'), keep: step(), kept: [] }));
     check(live(first, 'keep') && off(first) && first.includes('Skip step 1') && first.includes('may lose contact for about 3 minutes') && first.includes('Step 1') && first.includes('wildcard certificate'), 'step 1 comes first and says what happens', first);
@@ -64,6 +64,16 @@ const run = async () => {
     const failed = html(plan({ unkeep: step() }), justKept);
     check(live(failed, 'unkeep') && failed.includes('Take step 1 back') && failed.includes('Step 1 did not work here') && !failed.includes('stays open for every device'), 'step 1 failed: it can be taken back at once', failed);
     check(!html(plan({ unkeep: step() }), { way: closed }).includes('Take step 1 back') && !html(plan({ unkeep: step() }), { ...justKept, way: good }).includes('Take step 1 back') && !html(plan({ unkeep: step({ unsure: true }) }), justKept).includes('Take step 1 back'), 'and only then', '');
+    const tick = 'stays open for every device', kept = { after: { what: 'keep', state: 'done' } };
+    for (const [label, p, now, box, says] of [['no result', {}, { way: [] }, 'untested', 'There was no result'], ['no connection', {}, { way: [{ host: 'tm.test', result: 'unknown', status: 0 }] }, 'untested', 'got no connection'],
+        ['another answer', {}, { way: [{ host: 'tm.test', result: 'unknown', status: 502 }] }, 'untested', 'HTTP 502'], ['421', {}, { way: closed }, 'closed', '421'],
+        ['blocked', { own: own('blocked', { why: 'Another <b>profile</b>' }) }, { way: null }, 'closed', 'Another &lt;b&gt;profile']]) {
+        const text = html(plan({ unkeep: step(), ...p }), { ...kept, ...now });
+        check(!text.includes(tick) && !text.includes('pqs-done') && text.includes('pqs-after pqs-' + box) && text.includes(says) && live(text, 'unkeep') && text.includes('Take step 1 back') && live(text, 'test'), `${label}: no green, the reason and both buttons`, text);
+    }
+    const running = html(plan(), { ...kept, way: null, testing: true }), passed = html(plan({ unkeep: step() }), kept);
+    check(!running.includes(tick) && running.includes('pqs-testing') && passed.includes(tick) && passed.includes('pqs-done') && !passed.includes('Take step 1 back'), 'green only after the test passed', running);
+    check(!html(plan({ own: own('blocked', { why: 'x' }), unkeep: step() })).includes('Take step 1 back'), 'a way that was blocked before is no failed step 1', '');
     const no = html(plan({ on: { ...nothing, reasons: [{ code: 'two_files', text: 'In two <files>' }] } }));
     check(!no.includes('data-pqs="on"') && no.includes('In two &lt;files&gt;') && no.includes('data-pqs="copy"') && no.includes('two of them can stop every route'), 'not offered: the reason and the YAML', no);
     check(html(plan({ made: true })).includes('data-pqs-set="file"') && !ready.includes('data-pqs-set="file"'), 'the file can be chosen for a new profile only', '');
@@ -120,6 +130,33 @@ const run = async () => {
     comeBack();
     await saving;
     check(pq._pqs.get('').after.state === 'done' && pq._pqs.get('').way[0].result === 'ok', 'then it tests the way, up to three times while Traefik still reloads', pq._pqs.get(''));
+    answers = [{ way: [] }, { way: [] }, { way: [] }, plan({ here: false, own: own('blocked', { why: 'by hand' }), unkeep: step() })];
+    pq._pqs.set('', { plan: plan({ here: false }), choice: {}, ticks: {}, after: { what: 'keep', state: 'done' } });
+    calls.length = 0;
+    await pq._pqsTest('');
+    check(calls.length === 4 && !calls[3].url.includes('test=1') && pq._pqs.get('').plan.own.state === 'blocked' && node('[data-pqs-body]', '').innerHTML.includes('by hand') && node('[data-pqs-body]', '').innerHTML.includes('Take step 1 back'), 'a route that appears during the test: the page looks again and names it', calls);
+    answers = [{ way: [] }, plan({ here: false, own: own('blocked', { why: 'by hand' }), unkeep: step() })];
+    pq._pqs.set('', { plan: plan({ here: false }), choice: {}, ticks: {}, after: { what: 'keep', state: 'done' } });
+    calls.length = 0;
+    lost = true;
+    const meanwhile = pq._pqsTest('');
+    await new Promise(r => setTimeout(r, 30));
+    check(calls.length === 0, 'while contact is lost the test waits', calls.length);
+    answers.unshift({ way: [] }, { way: [] });
+    lost = false;
+    comeBack();
+    await meanwhile;
+    check(!pq._pqs.get('').testing && pq._pqs.get('').plan.own.state === 'blocked' && !node('[data-pqs-body]', '').innerHTML.includes('animate-spin'), 'and ends with an answer', pq._pqs.get(''));
+    answers = [{ way: [] }];
+    pq._pqs.set('', { plan: plan({ here: false }), choice: {}, ticks: {} });
+    await pq._pqsTest('');
+    check(!pq._pqs.get('').testing && pq._pqs.get('').error && !node('[data-pqs-body]', '').innerHTML.includes('animate-spin'), 'a look that fails ends the test too', pq._pqs.get(''));
+    answers = [plan({ here: false }), { way: [] }, plan({ here: false }), { way: [] }];
+    pq._pqs.set('', { plan: plan({ here: false }), choice: {}, ticks: {} });
+    calls.length = 0;
+    pq._pqsAct('', 'test');
+    await new Promise(r => setTimeout(r, 60));
+    check(calls.length === 4 && !answers.length && !pq._pqs.get('').testing && !node('[data-pqs-body]', '').innerHTML.includes('stays open for every device'), 'Test again looks at the routes too, and stops when there is no result', calls);
     answers = [{ fail: 'No <way>' }];
     pq._pqs.set('', { plan: plan(), choice: {}, ticks: {}, way: good });
     await pq._pqsSave('', 'on');

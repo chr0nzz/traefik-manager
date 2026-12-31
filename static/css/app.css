@@ -1649,8 +1649,9 @@ html.tm-nav-collapsed .drawer-srv-head:hover .drawer-srv-mark { color: var(--tex
 .way-card p { margin: 8px 0 0; }
 .pqs-done, .pqs-taken { border-color: var(--green); }
 .pqs-after { margin: 10px 0; padding: 8px 12px; border-inline-start: 3px solid var(--green); }
-.pqs-not_taken, .pqs-broken, .pqs-lost { border-color: var(--red); }
-.pqs-unknown { border-color: var(--yellow, #d4a017); }
+.pqs-not_taken, .pqs-broken, .pqs-lost, .pqs-closed { border-color: var(--red); }
+.pqs-unknown, .pqs-untested { border-color: var(--yellow, #d4a017); }
+.pqs-testing { border-color: var(--border); }
 .sig-root .pqr-link { margin-top: 8px; padding: 0; text-align: start; white-space: normal; }
 @media (max-width: 640px) { .pqr-clients { grid-template-columns: minmax(0, 1fr); gap: 2px; } .pqr-clients dd { margin-bottom: 8px; } }
 .pq-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
