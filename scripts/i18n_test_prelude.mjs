@@ -10,6 +10,11 @@ export function finderPrelude() {
     return core.slice(core.indexOf('function _serverNow('), core.indexOf('function showRoutesNamed('));
 }
 
+export function serverPrelude() {
+    const core = readFileSync(join(root, 'static', 'js', 'core.js'), 'utf8');
+    return core.slice(core.indexOf('function _serverNow('), core.indexOf('function _protoOf('));
+}
+
 export function i18nPrelude() {
     return `const __tmI18n = {};
 (function (window, document) {

@@ -336,6 +336,17 @@ function _serverNow() {
     return typeof _activeAgent !== 'undefined' && _activeAgent ? String(_activeAgent.id) : '';
 }
 
+function _sameServer(server) {
+    if (String(server) === _serverNow()) return true;
+    showToast(t('The server changed, reload the list and select again'), 'error');
+    return false;
+}
+
+function _leaveServer() {
+    _bulkSelected.clear();
+    updateBulkBar();
+}
+
 function _protoOf(item) {
     return String(item.protocol || item._proto || item.type || 'http').toLowerCase();
 }

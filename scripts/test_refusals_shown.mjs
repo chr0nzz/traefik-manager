@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import vm from 'node:vm';
-import { i18nPrelude } from './i18n_test_prelude.mjs';
+import { i18nPrelude, serverPrelude } from './i18n_test_prelude.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => readFileSync(join(root, 'static', 'js', f), 'utf8');
@@ -33,7 +33,7 @@ function page(replies) {
     });
     ctx.window = ctx;
     ctx.fetch = async (url, init) => { seen.sent.push([url, init]); const r = replies.length > 1 ? replies.shift() : replies[0]; return typeof r === 'function' ? r(url) : r.clone(); };
-    vm.runInContext(i18nPrelude() + `
+    vm.runInContext(i18nPrelude() + serverPrelude() + `
         let _activeAgent = null, _bulkSelected = new Map(), _routeYamlMonaco = null, _routeYamlId = 'r', _routeYamlFingerprints = {}, _routeYamlContent = 'x: 1', _rmConfig = {};
         const TM_BASE = '';
         const agentFetch = fetchLater, _gitFetch = fetchLater;
@@ -53,7 +53,7 @@ function page(replies) {
         ` + ['function _protoOf(', 'const _TM_CONFIRM_CODES', 'const _TM_REFUSAL_CODES', 'const _ERR_TEXT_MAX', 'async function _serverText(', 'async function _errText(', 'function _netErrText(',
              'function _esc(', 'function _jsArg(', 'function _toastTime(', 'async function _sayRefused('].map(h => fn(core, h)).join('')
         + core.slice(core.indexOf('let _tmAuthLost = false;'), core.indexOf('\n})();\n', core.indexOf('let _tmAuthLost = false;')) + 7).replace(/const TM_BASE = .*\n/, '')
-        + ['function _clearRouteViews(', 'function _configErrorRows(', 'function _renderConfigErrorBanner(', 'async function bulkDelete('].map(h => fn(routes, h)).join('')
+        + ['function _clearRouteViews(', 'function _configErrorRows(', 'function _renderConfigErrorBanner(', 'function _bulkPicked(', 'async function bulkDelete('].map(h => fn(routes, h)).join('')
         + ['function _gitByAgent(', 'function _gitLeftOut(', 'async function gitPushNow(', 'async function gitRestoreCommit(', 'async function testOidcProvider(', 'async function loadOidcStatus(', 'async function saveOidcConfig(', 'async function oidcToggleEnabled('].map(h => fn(modal, h)).join('')
         + ['function _notice(', 'function _showRouteYamlRefusal(', 'async function _routeYamlRefused(', 'async function _postRouteYaml(', 'async function saveRouteYaml(',
            'function _routeYamlQuery(', 'async function openRouteYamlEditor(', 'function closeRouteYamlEditor('].map(h => fn(stat, h)).join('')
@@ -160,7 +160,7 @@ console.log('git');
 console.log('bulk delete');
 {
     const p = page([answer(200, { ok: true })]);
-    await p.run("(_bulkSelected = new Map([['on r1', { id: 'r1', enabled: true, protocol: 'tcp' }], ['off r2', { id: 'r2', enabled: false, protocol: 'udp' }]]), bulkDelete())").catch(() => {});
+    await p.run("(_bulkSelected = new Map([[',tcp,on,,r1,', { id: 'r1', enabled: true, protocol: 'tcp' }], [',udp,off,,r2,', { id: 'r2', enabled: false, protocol: 'udp' }]]), bulkDelete())").catch(() => {});
     const sent = p.seen.sent.filter(s => String(s[0]).startsWith('/delete/')).map(s => [s[1].body.get('protocol'), s[1].body.get('enabled')].join());
     ok('sends the protocol and the state of each route', JSON.stringify(sent) === '["tcp,true","udp,false"]', JSON.stringify(sent));
 }
