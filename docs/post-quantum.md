@@ -126,7 +126,7 @@ At the end of the check, per server. Nothing is switched by an install or an upd
 | Step | |
 |---|---|
 | **1. Keep Traefik Manager reachable** | TM's own route gets the TLS profile `tm-compatible`, a copy of today's `default`. Nothing becomes strict |
-| Test | Right after step 1, TM asks its own address over a new connection, like an older device would. If that fails, the page offers **Take step 1 back**. It cannot be tested when Traefik asks for a client certificate |
+| Test | Right after step 1, TM asks its own address over a new connection, like an older device would. If that fails or gives no result, the page names the reason and offers **Take step 1 back** and **Test again**. It cannot be tested when Traefik asks for a client certificate |
 | **2. Switch** | Writes `minVersion` and `curvePreferences` of `tls.options.default`. Everything else in it stays: client certificates, cipher suites, `sniStrict`, ALPN, comments |
 | Afterwards | TM asks Traefik for errors. On the Host it also tries one connection without post-quantum encryption |
 | **Allow all devices again** | Takes back exactly step 2, also after a restart, from another browser and after other edits. If somebody changed the lines, TM shows them and asks |
@@ -154,9 +154,10 @@ With a wildcard certificate, browsers also share new connections between TM and 
 
 | Measured with Traefik 3.8.3, before and after the switch | Result |
 |---|---|
-| Chrome 159, HTTP/2 and HTTP/3 | Recovers every time, pages never see the `421` |
+| Chrome 159, HTTP/2 and HTTP/3 | Recovers every time, pages never see the `421`. Over HTTP/3 it can send requests to the other sites twice while TM is open: the refused one never reaches the site |
 | Firefox 162, HTTP/2 | Recovers every time |
-| Firefox 162, HTTP/3 | Recovers. In some runs one of 20 requests sent at the same moment failed once, on the site opened second. Nothing stays broken |
+| Firefox 157 and 162, HTTP/3 | On its own, Firefox sometimes shows the white page `Misdirected Request` when you open TM while other sites of this Traefik are open: 34 of 126 page loads. A reload helps. In Firefox, TM's service worker therefore asks once more: 0 of 231 page loads |
+| Firefox, the very first visit | The service worker is not there yet, so the white page can still appear once |
 | Chrome 119, which cannot do post-quantum encryption | Reaches TM. Does not reach the other sites after the switch, also not over the connection of TM |
 | Separate certificates | Nothing is shared |
 
