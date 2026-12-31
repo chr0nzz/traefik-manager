@@ -36,12 +36,13 @@ const (
 	wayNo      = "refused"
 	wayUnknown = "unknown"
 
-	wayWait   = 4 * time.Second
-	wayTests  = 6
-	leadTests = 12
-	marksKept = 100
-	marksAge  = 10 * time.Minute
-	markLines = 400
+	wayWait    = 4 * time.Second
+	wayTests   = 6
+	leadTests  = 12
+	wayLookups = 40
+	marksKept  = 100
+	marksAge   = 10 * time.Minute
+	markLines  = 400
 )
 
 type wayTest struct {
@@ -179,7 +180,7 @@ func (a *API) leadingHere(c *gate.Call, d *readinessData, used []string) []strin
 		}
 	}
 	own := ownNames()
-	answers := map[string]bool{}
+	answers, looked := map[string]bool{}, map[string]bool{}
 	var hosts []string
 	for _, r := range readiness.RealNames(d.in.Routers) {
 		if r.Proto != "http" || !r.TLS {
@@ -187,7 +188,7 @@ func (a *API) leadingHere(c *gate.Call, d *readinessData, used []string) []strin
 		}
 		for _, u := range serviceOf(r) {
 			parsed, err := url.Parse(u)
-			if err != nil || !mine[u] && !own[parsed.Hostname()] && !strings.Contains(u, "traefik-manager") {
+			if err != nil || !mine[u] && !strings.Contains(u, "traefik-manager") && parsed.Port() != "5000" && !isOwn(c.Request().Context(), parsed.Hostname(), own, looked) {
 				continue
 			}
 			yes, asked := answers[u]
@@ -201,6 +202,20 @@ func (a *API) leadingHere(c *gate.Call, d *readinessData, used []string) []strin
 		}
 	}
 	return cleanHosts(hosts...)
+}
+
+func isOwn(ctx context.Context, host string, own, looked map[string]bool) bool {
+	if own[host] {
+		return true
+	}
+	if known, done := looked[host]; done || len(looked) >= wayLookups || net.ParseIP(host) != nil {
+		return known
+	}
+	ctx, cancel := context.WithTimeout(ctx, time.Second)
+	defer cancel()
+	list, _ := net.DefaultResolver.LookupHost(ctx, host)
+	looked[host] = slices.ContainsFunc(list, func(ip string) bool { return own[ip] })
+	return looked[host]
 }
 
 func ownNames() map[string]bool {

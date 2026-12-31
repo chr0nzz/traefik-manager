@@ -8,6 +8,8 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -169,5 +171,21 @@ func TestTheIdleTimeOfTheWay(t *testing.T) {
 	var list []any
 	if json.Unmarshal([]byte(tr.points), &list) != nil {
 		t.Fatal("points")
+	}
+}
+
+func TestTheRouteIsNamedFromTheDirectPort(t *testing.T) {
+	tm := httptest.NewServer(says(401, `{"ok": false, "auth_required": true}`))
+	defer tm.Close()
+	h, tr := pqGate(t, pqFileA, pqFileB)
+	raw, _ := os.ReadFile(h.settings)
+	os.WriteFile(h.settings, []byte(strings.Replace(string(raw), pqSettings, "", 1)), 0o600)
+	tr.services = []any{map[string]any{"name": "s@file", "loadBalancer": map[string]any{"servers": []any{map[string]any{"url": strings.Replace(tm.URL, "127.0.0.1", "localhost", 1)}}}}}
+	_, seen, answer := h.pq("GET", "?hostname=192.168.1.5", nil)
+	if seen.Own.State != "keep" || !slices.Contains(seen.Own.Routes, "tm@file") || seen.Here || !seen.Keep.Offer {
+		t.Errorf("%s", answer)
+	}
+	if isOwn(context.Background(), "nobody.invalid", ownNames(), map[string]bool{}) || !isOwn(context.Background(), "localhost", map[string]bool{"127.0.0.1": true, "::1": true}, map[string]bool{}) {
+		t.Error("names are not compared by address")
 	}
 }
