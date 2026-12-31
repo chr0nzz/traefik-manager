@@ -174,6 +174,8 @@ const run = async () => {
     const core = readFileSync(join(root, 'static', 'js', 'core.js'), 'utf8'), src = readFileSync(join(root, 'static', 'js', 'dashboard.js'), 'utf8');
     vm.runInContext(core.slice(core.indexOf('function pqShare('), core.indexOf('function pqClass(')), c);
     vm.runInContext(src.slice(src.indexOf('function _sdPqSteps('), src.indexOf('function _sdGo(')), c);
+    let strictNow = false;
+    c.pqDefaultStrict = () => strictNow;
     const reads = more => { reply = async () => ({ ok: true, json: async () => count(more) }); };
     const again = async next => { next(); vm.runInContext('_pqLog.forEach(k => { k.at = 1; })', c); await vm.runInContext('_sdPqLoad()', c); return grid.card; };
 
@@ -183,6 +185,10 @@ const run = async () => {
     check(asked.every(u => u === '/api/logs/pq'), 'the whole log is asked for', asked);
     await vm.runInContext('_sdPqLoad(); _sdPqLoad()', c);
     check(asked.length === 2, 'a fresh count is not asked for again', asked);
+    strictNow = true;
+    check((await again(() => reads({ pq: 3, classic: 0 }))).includes('Refused clients are not in the log'), 'a server that takes only post-quantum says what its numbers leave out', grid.card);
+    strictNow = false;
+    check(!(await again(() => reads({ pq: 3, classic: 1 }))).includes('Refused clients'), 'and only then', grid.card);
     for (const [reason, text] of [['no_tls', 'No TLS request in this window.'], ['no_requests', 'No request in the access log yet.'], ['not_json', '<code>accessLog.format: json</code>'], ['too_old', 'Traefik 3.7.16 does not log'],
         ['no_field', '<code>accessLog.fields</code>'], ['no_path', 'cannot be found'], ['unreadable', 'cannot be read']]) {
         const card = await again(() => reads({ known: false, reason, version: '3.7.16' }));

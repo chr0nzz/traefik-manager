@@ -1203,6 +1203,7 @@ async function toggleRoute(id, currentlyEnabled, silent = false, protocol = '', 
         }
         const json = await res.json();
         if (json.ok) {
+            saveWarnings(json);
             if (!silent) { showToast(currentlyEnabled ? t('Route disabled.') : t('Route enabled.'), 'success'); refreshRoutes(); }
             if (typeof window.rmInvalidateData === 'function') window.rmInvalidateData();
             return { ok: true };

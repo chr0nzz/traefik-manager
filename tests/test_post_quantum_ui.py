@@ -14,3 +14,11 @@ def test_post_quantum_page_and_server_switch(script):
     proc = subprocess.run([node, os.path.join(root, 'scripts', script)],
                           capture_output=True, text=True, timeout=60)
     assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+def test_every_way_to_save_a_route_shows_what_was_added():
+    root = os.path.join(os.path.dirname(__file__), '..', 'static', 'js')
+    for name, start in (('routes.js', 'async function toggleRoute('), ('routes.js', 'if (json.ok) { saveWarnings(json); closeModal()'), ('static-config.js', 'saveWarnings(body)')):
+        with open(os.path.join(root, name), encoding='utf-8') as f:
+            text = f.read()
+        assert start in text and 'saveWarnings(' in text[text.index(start):][:1800], name + ' ' + start

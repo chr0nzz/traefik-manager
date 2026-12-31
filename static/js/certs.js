@@ -1177,6 +1177,14 @@ function _pqsWarn(html) {
     return `<p class="pqs-warn"><i class="ph-bold ph-warning" aria-hidden="true"></i> <span>${html}</span></p>`;
 }
 
+function _pqsButton(what, label, kind, off) {
+    return `<button type="button" class="${_esc(kind)} text-xs" data-pqs="${_esc(what)}" aria-disabled="${!!off}">${_esc(label)}</button>`;
+}
+
+function _pqsStep(title, html) {
+    return `<section class="pqs-step"><h5>${_esc(title)}</h5>${html}</section>`;
+}
+
 function _pqsText(html) {
     return `<p class="pqr-text">${html}</p>`;
 }
@@ -1185,17 +1193,17 @@ function _pqsPause(p) {
     return p.here ? _pqsText(th('Pages of Traefik Manager that are open now may lose contact for {time}, also in other tabs. They come back by themselves. Your other sites are not affected.', { time: _tmWayMinutes() })) : '';
 }
 
-function _pqsOwn(id, p, now, button) {
+function _pqsOwn(id, p, now) {
     const own = p.own, names = list => _pqrNames({ list, all: list.length }), hosts = own.hosts.join(', ');
     const more = p.also.filter(o => o.state === 'keep'), closed = p.also.filter(o => o.state === 'blocked');
     let out = '';
     if (own.state === 'keep') {
         const all = [...new Set([...own.routes, ...more.flatMap(o => o.routes)])];
         out += _pqsText(th('Older phones, TVs and browsers would no longer reach {hosts}. To prevent that, {routes} gets a TLS profile of its own with the settings of today.', { hosts, routes: tmHtml(names(all)) })) + _pqsPause(p) + _pqsLines(p.keep.changes)
-            + (p.keep.offer ? `<div class="pqs-row">${button('keep', t('Keep Traefik Manager reachable (recommended)'), 'btn-primary', now.busy)}</div>` : _pqsReasons(p.keep));
+            + (p.keep.offer ? `<div class="pqs-row">${_pqsButton('keep', t('Keep Traefik Manager reachable (recommended)'), 'btn-primary', now.busy)}</div>` : _pqsReasons(p.keep));
     } else if (own.state === 'open') {
-        out += _pqsText(`<i class="ph-fill ph-check-circle pqs-good" aria-hidden="true"></i> ${th('{routes} has a TLS profile of its own. {hosts} stays open for every device.', { routes: tmHtml(names(own.routes)), hosts })}`) + _pqsWay(id, p, now, button);
-        if (more.length) out += _pqsWarn(th('{routes} leads to Traefik Manager too and has no such profile yet.', { routes: tmHtml(names(more.flatMap(o => o.routes))) })) + _pqsPause(p) + (p.keep.offer ? `<div class="pqs-row">${button('keep', t('Keep these reachable too'), 'btn-secondary', now.busy)}</div>` : '');
+        out += _pqsText(`<i class="ph-fill ph-check-circle pqs-good" aria-hidden="true"></i> ${th('{routes} has a TLS profile of its own. {hosts} stays open for every device.', { routes: tmHtml(names(own.routes)), hosts })}`) + _pqsWay(now);
+        if (more.length) out += _pqsWarn(th('{routes} leads to Traefik Manager too and has no such profile yet.', { routes: tmHtml(names(more.flatMap(o => o.routes))) })) + _pqsPause(p) + (p.keep.offer ? `<div class="pqs-row">${_pqsButton('keep', t('Keep these reachable too'), 'btn-secondary', now.busy)}</div>` : '');
     } else if (own.state === 'blocked') {
         out += _pqsWarn(`${th('The way to Traefik Manager cannot be kept open here.')} ${_esc(own.why)}.`)
             + (own.label ? _pqsText(`${th('To keep it open, first add a TLS profile named {name}, then this label to the container:', { name: tmHtml('<code>tm-compatible</code>') })} <code dir="ltr">${_esc(own.label)}</code>`) : '');
@@ -1212,13 +1220,13 @@ function _pqsOwn(id, p, now, button) {
     return out;
 }
 
-function _pqsWay(id, p, now, button) {
+function _pqsWay(now) {
     if (now.testing || !Array.isArray(now.way)) return _pqsText(`<i class="ph-light ph-spinner-gap animate-spin" aria-hidden="true"></i> ${th('Testing the way like an older device would…')}`);
     const row = w => ({ ok: th('{host}: an older device reaches Traefik Manager.', { host: w.host }), front: th('{host}: an older device gets through. Something in front of Traefik Manager answered, for example a sign-in page.', { host: w.host }),
         misdirected: th('{host}: Traefik refuses the request (421). The way is closed.', { host: w.host }), refused: th('{host}: an older device is refused. The way is closed.', { host: w.host }) }[w.result] || th('{host}: could not be tested from here.', { host: w.host }));
     const bad = now.way.some(w => w.result === 'misdirected' || w.result === 'refused');
     const list = `<ul class="pqr-list">${now.way.map(w => `<li>${row(w)}</li>`).join('')}</ul>`;
-    return (bad ? `<div class="pqs-bad">${list}</div>` : list) + (_pqsWaySure(now) ? '' : `<div class="pqs-row">${button('test', t('Test again'), 'btn-secondary', now.busy)}</div>`);
+    return (bad ? `<div class="pqs-bad">${list}</div>` : list) + (_pqsWaySure(now) ? '' : `<div class="pqs-row">${_pqsButton('test', t('Test again'), 'btn-secondary', now.busy)}</div>`);
 }
 
 function _pqsMine(p, now, switched) {
@@ -1230,7 +1238,8 @@ function _pqsMine(p, now, switched) {
             : _pqsWarn(`<b>${switched ? th('This browser cannot do post-quantum encryption. It only still works because its connection is from before. After a restart of the browser you are locked out. Go back now, or be sure that another device gets in.') : th('This browser cannot do post-quantum encryption. After the switch it no longer reaches Traefik Manager.')}</b>`);
     }
     const reason = { proxy: t('There is a proxy in front of Traefik, for example Cloudflare. Traefik only sees the proxy, not your browser.'), not_json: t('The access log is not JSON.'), no_field: t('The access log does not contain the key exchange.'), no_log: t('The access log cannot be read.') }[b.reason] || t('The request of this browser is not in the access log.');
-    return (switched && p.own.state !== 'open' ? _pqsWarn : _pqsText)(`${th('Whether this browser can do post-quantum encryption is not known.')} ${_esc(reason)}`);
+    const unknown = `${th('Whether this browser can do post-quantum encryption is not known.')} ${_esc(reason)}`;
+    return switched && p.own.state !== 'open' ? _pqsWarn(unknown) : _pqsText(unknown);
 }
 
 function _pqsByHand(p) {
@@ -1257,36 +1266,36 @@ function _pqsRoutes(title, names) {
 }
 
 function _pqsHtml(id, now) {
-    const after = _pqsAfterHtml(now.after), button = (what, label, kind, off) => `<button type="button" class="${kind} text-xs" data-pqs="${what}" aria-disabled="${!!off}">${_esc(label)}</button>`;
+    const after = _pqsAfterHtml(now.after);
     if (now.after && now.after.state === 'lost') return after;
-    const error = now.error ? `<p class="pqr-text pqr-bad pqs-error" role="alert" tabindex="-1"><i class="ph-bold ph-warning" aria-hidden="true"></i> ${_esc(now.error)}</p>${now.again ? `<div class="pqs-row">${button('look', t('Look again'), 'btn-secondary')}</div>` : ''}` : '';
+    const error = now.error ? `<p class="pqr-text pqr-bad pqs-error" role="alert" tabindex="-1"><i class="ph-bold ph-warning" aria-hidden="true"></i> ${_esc(now.error)}</p>${now.again ? `<div class="pqs-row">${_pqsButton('look', t('Look again'), 'btn-secondary')}</div>` : ''}` : '';
     if (now.busy && !now.plan) return _pqsText(`<i class="ph-light ph-spinner-gap animate-spin" aria-hidden="true"></i> ${th('Checking…')}`);
     const p = now.plan;
-    if (!p) return `${after}${error}${button('look', t('Show what post-quantum only would change'), 'btn-secondary')}`;
-    const ticks = now.ticks || {}, name = _pqsName(id), step = (title, html) => `<section class="pqs-step"><h5>${_esc(title)}</h5>${html}</section>`;
-    const close = `<div class="pqs-row">${button('close', tc('button', 'Close'), 'btn-secondary', now.busy)}</div>`, head = text => `<h4 class="pqs-title" tabindex="-1">${_esc(text)}</h4>`;
-    const clean = p.unkeep.changes.length || p.unkeep.reasons.length ? step(t('Clean up'), _pqsText(th('The profile {name} is no longer needed when no server takes only post-quantum encryption. It does no harm if it stays.', { name: tmHtml('<code>tm-compatible</code>') })) + _pqsPause(p) + _pqsLines(p.unkeep.changes)
+    if (!p) return `${after}${error}${_pqsButton('look', t('Show what post-quantum only would change'), 'btn-secondary')}`;
+    const ticks = now.ticks || {}, name = _pqsName(id);
+    const close = `<div class="pqs-row">${_pqsButton('close', tc('button', 'Close'), 'btn-secondary', now.busy)}</div>`, head = text => `<h4 class="pqs-title" tabindex="-1">${_esc(text)}</h4>`;
+    const clean = p.unkeep.changes.length || p.unkeep.reasons.length ? _pqsStep(t('Clean up'), _pqsText(th('The profile {name} is no longer needed when no server takes only post-quantum encryption. It does no harm if it stays.', { name: tmHtml('<code>tm-compatible</code>') })) + _pqsPause(p) + _pqsLines(p.unkeep.changes)
         + (p.unkeep.unsure ? _pqsTick('unsure', ticks.unsure, th('Traefik Manager has no note that it made all of this. I have looked at it.')) : '')
-        + `<div class="pqs-row">${button('unkeep', t('Remove the profile again'), 'btn-secondary', now.busy || !_pqsReady(now, 'unkeep'))}</div>`) : '';
-    const undone = p.undone ? _pqsWarn(th('Traefik Manager has a note that this server takes only post-quantum encryption, but the file says otherwise. You took the change back by hand, or it never arrived.')) + `<div class="pqs-row">${button('off', t('Remove the note'), 'btn-secondary', now.busy)}</div>` : '';
+        + `<div class="pqs-row">${_pqsButton('unkeep', t('Remove the profile again'), 'btn-secondary', now.busy || !_pqsReady(now, 'unkeep'))}</div>`) : '';
+    const undone = p.undone ? _pqsWarn(th('Traefik Manager has a note that this server takes only post-quantum encryption, but the file says otherwise. You took the change back by hand, or it never arrived.')) + `<div class="pqs-row">${_pqsButton('off', t('Remove the note'), 'btn-secondary', now.busy)}</div>` : '';
     if (p.state !== 'off') {
         const words = { on: t('Older devices are refused.'), changed: t('Somebody changed the profile default after Traefik Manager wrote it.'), by_hand: t('The profile default is post-quantum only already. Traefik Manager did not write it.') }[p.state];
         return after + head(t('{name}: post-quantum only is on', { name })) + _pqsText(_esc(words)) + _pqsMine(p, now, true)
-            + (p.off.offer ? (p.state === 'on' ? '' : _pqsDiff(p.off.changes) + _pqsTick('force', ticks.force, th('I have looked at the change.'))) + error + `<div class="pqs-row">${button('off', t('Allow all devices again'), 'btn-primary', now.busy || !_pqsReady(now, 'off'))}</div>` + (p.state === 'on' ? _pqsLines(p.off.changes) : '') : _pqsReasons(p.off) + error)
-            + step(t('The way to Traefik Manager'), _pqsOwn(id, p, now, button)) + close;
+            + (p.off.offer ? (p.state === 'on' ? '' : _pqsDiff(p.off.changes) + _pqsTick('force', ticks.force, th('I have looked at the change.'))) + error + `<div class="pqs-row">${_pqsButton('off', t('Allow all devices again'), 'btn-primary', now.busy || !_pqsReady(now, 'off'))}</div>` + (p.state === 'on' ? _pqsLines(p.off.changes) : '') : _pqsReasons(p.off) + error)
+            + _pqsStep(t('The way to Traefik Manager'), _pqsOwn(id, p, now)) + close;
     }
     if (!p.on.offer) return after + head(t('{name}: post-quantum only cannot be switched on here', { name })) + _pqsReasons(p.on) + _pqsManual(p) + undone + error + clean + close;
     const conflicts = p.conflicts.map(c => c.host), verdict = { unused_routes: t('Some routes were not used yet'), not_ready: t('Not ready') }[p.result] || t('Cannot tell');
     return after + head(t('Switch {name} to post-quantum only', { name })) + _pqsText(th('Every client that cannot do it is refused. It sees a connection error, not a page.')) + undone
-        + step(t('Step 1: Keep Traefik Manager reachable'), _pqsOwn(id, p, now, button))
-        + step(t('Step 2: Switch'), (p.made && p.files.length > 1 ? `<label class="pqr-text">${th('Write to')} <select class="form-input pqs-select" data-pqs-set="file">${p.files.map(f => `<option${f === p.file ? ' selected' : ''}>${_esc(f)}</option>`).join('')}</select></label>` : '')
+        + _pqsStep(t('Step 1: Keep Traefik Manager reachable'), _pqsOwn(id, p, now))
+        + _pqsStep(t('Step 2: Switch'), (p.made && p.files.length > 1 ? `<label class="pqr-text">${th('Write to')} <select class="form-input pqs-select" data-pqs-set="file">${p.files.map(f => `<option${f === p.file ? ' selected' : ''}>${_esc(f)}</option>`).join('')}</select></label>` : '')
             + `<ul class="pqr-list">${_pqsRoutes(t('These routes will refuse older devices'), p.covered)}${_pqsRoutes(t('Not affected, they have a profile of their own'), p.apart)}${_pqsRoutes(t('Not affected, encrypted by the app itself'), p.passthrough)}`
             + (conflicts.length ? `<li>${th('Routes with different profiles on one host use the profile default, so they are affected too: {hosts}', { hosts: conflicts.join(', ') })}</li>` : '')
             + (p.classic ? `<li>${thn('{n} request came without post-quantum encryption', '{n} requests came without post-quantum encryption', p.classic, { n: tmNumber(p.classic) })}${p.period.from ? ' (' + th('since {date}', { date: _pqrDate(p.period.from) }) + ')' : ''}</li>` : '') + '</ul>'
             + _pqsLines(p.on.changes) + _pqsMine(p, now, false) + _pqsByHand(p)
             + (p.result === 'ready' ? '' : _pqsTick('accept', ticks.accept, th('The check says: {result}. I have read what it found and switch anyway.', { result: verdict })))
             + (_pqsWaySure(now) ? '' : _pqsTick('lockout', ticks.lockout, p.own.state === 'keep' ? th('Skip step 1. I know how to undo this on the server.') : th('I know how to undo this on the server.'))) + error
-            + `<div class="pqs-row">${button('on', t('Switch to post-quantum only'), 'btn-primary btn-red', now.busy || !_pqsReady(now, 'on'))}</div>`) + clean + close;
+            + `<div class="pqs-row">${_pqsButton('on', t('Switch to post-quantum only'), 'btn-primary btn-red', now.busy || !_pqsReady(now, 'on'))}</div>`) + clean + close;
 }
 
 function _pqsReasons(step) {
