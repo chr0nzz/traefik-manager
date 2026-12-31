@@ -198,7 +198,8 @@ After step 1, or after step 2 with a way that was open already, TM guards it. It
 | A route with another profile on TM's host, also through a second host both share | Refused |
 | A new route without a fixed host that could answer for TM's host | Refused |
 | TM's route moves to a host with another profile | Refused |
-| TM's route moves to a new host | The guard follows it, also to its next address |
+| TM's route moves to a new host, or gets a new name | The guard follows it, also to its next address |
+| A route for only a part of TM's host, for example ``PathPrefix(`/x`)``, moves to another host | No longer guarded. With `BASE_PATH`, or on an agent, it could be TM and stays guarded |
 | Changing, renaming or deleting `tm-compatible` | Refused. If you no longer need it: **Allow all devices again**, then **Remove the profile again** |
 | Saving a route without naming a profile | It keeps `tm-compatible`, also with a new host or entry point. This does not need step 1 |
 | Traefik's routes or the files of the agent could not be read | Saved, with a warning that the way was not checked fully |
