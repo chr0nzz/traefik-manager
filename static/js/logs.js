@@ -121,7 +121,23 @@ function _lgHydrate(c) {
     renderLogs();
 }
 
+window._lgServerChanged = function() {
+    _allLogLines = [];
+    _logParsed = [];
+    _lgLoadError = '';
+    _lgStamp = 0;
+    _logCountryFilter = '';
+    Object.keys(_logFacet).forEach(k => { _logFacet[k] = ''; });
+    const search = document.getElementById('logSearch');
+    if (search) search.value = '';
+    ['logStats', 'logsContent'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = '';
+    });
+};
+
 async function refreshLogs(silent) {
+    const server = _serverNow();
     const container = document.getElementById('logsContent');
     const stats = document.getElementById('logStats');
     if (!silent && tabCacheHydrate('logs', _lgHydrate)) silent = true;
@@ -129,6 +145,7 @@ async function refreshLogs(silent) {
     if (!silent) container.innerHTML = `<div class="text-center py-16" style="color:var(--muted)"><i class="ph-light ph-spinner-gap text-4xl block mb-3 animate-spin opacity-40"></i><p>${th('Loading logs…')}</p></div>`;
     try {
         const logRes = await agentFetch(`/api/traefik/logs?lines=${_currentLogLines}`);
+        if (server !== _serverNow()) return;
         if (!logRes.ok) {
             if (stats) stats.style.display = 'none';
             _lgLoadError = await _errText(logRes, t('Failed to load logs'));
@@ -141,6 +158,7 @@ async function refreshLogs(silent) {
             return;
         }
         const res = await logRes.json();
+        if (server !== _serverNow()) return;
         if (res.error) {
             if (stats) stats.style.display = 'none';
             container.innerHTML = _emptyMountState({
@@ -166,6 +184,7 @@ async function refreshLogs(silent) {
         if (_geoEnabled && _geoAvailable) {
             await geoLookup(_logParsed.map(o => o.e && o.e.ip).filter(Boolean));
         }
+        if (server !== _serverNow()) return;
         _lgBind();
         renderLogs();
         _lgPqLoad();
@@ -175,6 +194,7 @@ async function refreshLogs(silent) {
             if (sc) sc.scrollTop = keepScroll;
         }
     } catch (err) {
+        if (server !== _serverNow()) return;
         if (stats) stats.style.display = 'none';
         _lgLoadError = _netErrText(err, t('Log request failed'));
         container.innerHTML = `<div class="text-center py-16" style="color:var(--muted)">

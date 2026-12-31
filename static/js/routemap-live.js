@@ -243,10 +243,12 @@ async function poll() {
     if (!a || !a.graph()) return;
     st.busy = true;
     st.lastPoll = nowMs();
+    const server = _serverNow();
     try {
         const res = await agentFetch('/api/traefik/logs?lines=' + RML_LINES);
         let data = {};
         try { data = await res.json() || {}; } catch (_) {}
+        if (server !== _serverNow()) return;
         if (!res.ok || data.error) {
             st.logErr = data.error || t('Could not read the access log');
             setHint(t('Live traffic needs the access log. Set it up on the Logs tab.'));
@@ -263,6 +265,7 @@ async function poll() {
         const parsed = raw.map(l => parseLogLine(l)).filter(Boolean);
         const suspects = [...new Set(parsed.filter(e => e.status === 403 || e.status === 429).map(e => e.ip).filter(Boolean))];
         await csLookup(suspects);
+        if (server !== _serverNow()) return;
         st.idx = core.routeIndex(a.allRoutes());
         if (typeof pqLogLoad === 'function') pqLogLoad(0).then(() => { if (st.sel) renderPanel(); });
         const fresh = parsed.map(entry => {
@@ -278,6 +281,7 @@ async function poll() {
         if (!first && !st.reduce) spawn(fresh);
         if (st.sel) renderPanel();
     } catch (e) {
+        if (server !== _serverNow()) return;
         st.logErr = (typeof _netErrText === 'function') ? _netErrText(e, t('Could not read the access log')) : String(e);
     } finally {
         st.busy = false;

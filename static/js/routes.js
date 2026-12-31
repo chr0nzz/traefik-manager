@@ -2942,6 +2942,7 @@ async function openRouteDetail(name, protocol, appData) {
             agentFetch('/api/traefik/services').then(r => r.json()),
             agentFetch('/api/traefik/entrypoints').then(r => r.json()),
         ]);
+        if (_currentDetailApp !== appData) return;
 
         let liveRouter = null, liveService = null, entrypoints = [];
         const apiState = { reachable: false, fileRouters: 0 };

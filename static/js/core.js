@@ -338,6 +338,11 @@ function _serverNow() {
     return typeof _activeAgent !== 'undefined' && _activeAgent ? String(_activeAgent.id) : '';
 }
 
+function _serverOffline() {
+    const id = _serverNow(), health = id && typeof _agentHealthInfo !== 'undefined' ? _agentHealthInfo[id] : null;
+    return !!health && health.ok === false;
+}
+
 function _sameServer(server) {
     if (String(server) === _serverNow()) return true;
     showToast(t('The server changed, reload the list and select again'), 'error');
@@ -955,7 +960,7 @@ function tabCachePut(name, data) {
 
 function tabCacheHydrate(name, paint) {
     const key = _tabCacheKey(name);
-    if (_tabCacheHydrated.has(key)) return false;
+    if (_serverOffline() || _tabCacheHydrated.has(key)) return false;
     const data = tabCacheGet(name);
     if (data === null) return false;
     _tabCacheHydrated.add(key);
@@ -2425,6 +2430,11 @@ function pqLogged(lines) {
     return kept ? kept.data : null;
 }
 
+function pqLogGone(lines) {
+    const kept = _pqLog.get(_pqServer() + '|' + (lines || 0));
+    return !!(kept && kept.gone);
+}
+
 async function pqLogLoad(lines, again) {
     const key = _pqServer() + '|' + (lines || 0);
     const kept = _pqLog.get(key) || { at: 0, data: null, wait: null };
@@ -2432,8 +2442,12 @@ async function pqLogLoad(lines, again) {
     if (!again && Date.now() - kept.at < PQ_LOG_TTL) return kept.data;
     _pqLog.set(key, kept);
     kept.wait = agentFetch('/api/logs/pq' + (lines ? '?lines=' + lines : ''))
-        .then(r => (r.ok ? r.json() : null))
-        .then(d => { if (d && d.ok && Array.isArray(d.routers) && Array.isArray(d.curves)) kept.data = d; })
+        .then(async r => {
+            const d = await r.json();
+            kept.gone = !r.ok && d.code === 'agent_unreachable';
+            if (kept.gone) kept.data = null;
+            if (r.ok && d.ok && Array.isArray(d.routers) && Array.isArray(d.curves)) kept.data = d;
+        })
         .catch(() => {})
         .then(() => { kept.at = Date.now(); kept.wait = null; return kept.data; });
     return kept.wait;

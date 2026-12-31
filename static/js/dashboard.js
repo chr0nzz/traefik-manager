@@ -782,7 +782,7 @@ function _sdPqKept() {
 
 function _sdPqShown() {
     const lines = _sdPqLines(), kept = _sdPqKept();
-    const data = pqLogged(lines) || (kept && kept.picked === lines ? kept.data : null);
+    const data = pqLogged(lines) || (kept && kept.picked === lines && !_serverOffline() && !pqLogGone(lines) ? kept.data : null);
     if (!data) return null;
     const share = pqShareOf(data);
     return { data, share, seen: share.tls > 0 || !!(kept && kept.seen) };
@@ -829,7 +829,11 @@ async function _sdPqLoad() {
     if (typeof pqLogLoad !== 'function') return;
     const lines = _sdPqLines(), server = _pqServer(), before = _sdPqKept();
     const data = await pqLogLoad(lines);
-    if (!data || server !== _pqServer() || lines !== _sdPqLines()) return;
+    if (server !== _pqServer() || lines !== _sdPqLines()) return;
+    if (!data) {
+        _sdPqPaint();
+        return;
+    }
     const seen = pqShareOf(data).tls > 0 || !!(before && before.seen);
     if (typeof tabCachePut === 'function') tabCachePut('pq', { data: { ...data, routers: [] }, picked: lines, seen });
     _sdPqPaint();
@@ -1029,9 +1033,14 @@ window._sdServerChanged = function() {
     _sdApiStatusMap = null;
     _sdModel = null;
     _sdScope = null;
+    _sdShowSkeleton();
+    ['sigRuntime', 'entrypointsBar'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = '';
+    });
+    document.querySelector('#statsGrid .sig-pq-card')?.remove();
     const cached = tabCacheGet('stats');
-    if (cached && cached.overview !== undefined) _sdApplyPayloads(cached);
-    else _sdShowSkeleton();
+    if (cached && cached.overview !== undefined && !_serverOffline()) _sdApplyPayloads(cached);
 };
 
 function _sdRender(model) {

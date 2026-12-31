@@ -45,6 +45,8 @@ var serverSwitch = strings.NewReplacer(
 `,
 	`    if ((agent ? String(agent.id) : '') !== _serverNow() || agent && agent.url !== _activeAgent.url) _leaveServer();
 `, "",
+	`    if (typeof window._lgServerChanged === 'function') window._lgServerChanged();
+`, "",
 	`    if (sm && sm.style.display !== 'none' && typeof _loadAboutAgentInfo === 'function') { _updateSettingsSidebarForAgent(!!agent); _loadAboutAgentInfo(); }
 `, `    if (sm && sm.style.display !== 'none' && typeof _loadAboutAgentInfo === 'function') _loadAboutAgentInfo();
 `,

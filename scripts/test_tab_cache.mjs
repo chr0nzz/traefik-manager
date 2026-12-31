@@ -34,7 +34,7 @@ return { tabCacheGet, tabCachePut, tabCacheDrop, tabCacheClear, tabCacheHydrate,
          setAgent(a) { _activeAgent = a; } };
 `;
     const window = { _tmAssetVersion: '1.14.0-abc' };
-    return new Function('sessionStorage', 'window', '_activeAgent', 'console', code)(storage, window, agent, console);
+    return new Function('_serverOffline', 'sessionStorage', 'window', '_activeAgent', 'console', code)(() => false, storage, window, agent, console);
 }
 
 let fails = 0;

@@ -158,7 +158,7 @@ const run = async () => {
 {
     const grid = { card: '', querySelector: () => (grid.card ? { remove() { grid.card = ''; } } : null), insertAdjacentHTML(_at, html) { grid.card = html; } };
     const store = {}, prefs = {}, asked = [];
-    let reply = null, agent = null;
+    let reply = null, agent = null, offline = false;
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const count = (more = {}) => ({ ok: true, known: true, reason: '', source: 'log', whole: true, from: '2027-01-15T08:00:00Z', to: '2027-01-15T09:00:00Z', lines: 10, broken: 0, pq: 0, classic: 0, other: 0, without: 0, routers: [], curves: [], ...more });
     const say = (s, v) => String(s).replace(/\{(\w+)\}/g, (_m, k) => (v || {})[k]);
@@ -169,7 +169,7 @@ const run = async () => {
         _esc: esc, _sdNum: String, _sdFlag: f => `[${f.n} ${f.label}|${esc(f.tip)}]`, SD_SEP: ' ', tlsCurveIsPq: pq.tlsCurveIsPq,
         tmPref: k => prefs[k], tmSetPref: (k, v) => { prefs[k] = v; }, LG_LINE_STEPS: [100, 1000],
         tabCacheGet: k => store[k + agent] || null, tabCachePut: (k, v) => { store[k + agent] = JSON.parse(JSON.stringify(v)); },
-        _pqServer: () => agent || '', agentFetch: url => { asked.push(url); return reply(); },
+        _serverOffline: () => offline, _pqServer: () => agent || '', agentFetch: url => { asked.push(url); return reply(); },
     });
     const core = readFileSync(join(root, 'static', 'js', 'core.js'), 'utf8'), src = readFileSync(join(root, 'static', 'js', 'dashboard.js'), 'utf8');
     vm.runInContext(core.slice(core.indexOf('function pqShare('), core.indexOf('function pqClass(')), c);
@@ -201,6 +201,13 @@ const run = async () => {
         await vm.runInContext('_sdPqPaint()', c);
         check(grid.card.includes('100%'), `and when it is drawn again after ${what}`, grid.card);
     }
+    check((await again(() => { reply = async () => ({ ok: false, json: async () => ({ code: 'agent_unreachable', error: 'x' }) }); })) === '', 'an agent that is gone takes its card with it', grid.card);
+    await again(() => reads({ pq: 1 }));
+    vm.runInContext('_pqLog.clear()', c);
+    offline = true;
+    vm.runInContext('_sdPqPaint()', c);
+    check(grid.card === '', 'an agent known to be offline shows no kept count', grid.card);
+    offline = false;
     await again(() => reads({ known: false, reason: 'no_tls' }));
     grid.card = '';
     vm.runInContext('_pqLog.clear(); _sdPqPaint()', c);
