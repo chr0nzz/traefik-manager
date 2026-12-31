@@ -7,7 +7,7 @@ import (
 )
 
 type entry struct {
-	router, entryPoint, curve, version, scheme, at []byte
+	router, entryPoint, curve, version, cipher, scheme, status, at []byte
 }
 
 func (e *entry) set(key, value []byte) {
@@ -20,6 +20,10 @@ func (e *entry) set(key, value []byte) {
 		e.curve = value
 	case "TLSVersion":
 		e.version = value
+	case "TLSCipher":
+		e.cipher = value
+	case "DownstreamStatus":
+		e.status = value
 	case "RequestScheme":
 		e.scheme = value
 	case "StartUTC":
@@ -127,8 +131,12 @@ func scan(line []byte, e *entry) bool {
 			}
 			i++
 		default:
+			from := i
 			if i = plainEnd(line, i); i < 0 {
 				return false
+			}
+			if string(key) == "DownstreamStatus" {
+				e.set(key, line[from:i])
 			}
 		}
 		if i = skipSpace(line, i); i >= len(line) {

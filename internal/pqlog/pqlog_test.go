@@ -381,3 +381,66 @@ func TestAskedLines(t *testing.T) {
 		}
 	}
 }
+
+func TestTheOrderOfTheLinesSurvivesTheWindows(t *testing.T) {
+	line := map[byte]string{
+		'c': `{"RouterName":"a@file","RequestScheme":"https","TLSVersion":"1.3","TLSCurve":"X25519MLKEM768","StartUTC":"2027-01-15T08:00:00Z"}`,
+		'w': `{"RouterName":"a@file","RequestScheme":"https","TLSVersion":"1.3","StartUTC":"2027-01-15T08:00:00Z"}`,
+		'f': `1.2.3.4 - - [15/Jan/2027:08:00:00 +0000] "GET / HTTP/1.1" 200 1 "-" "-" 1 "a@file" "-" 1ms`,
+		'p': `{"RouterName":"a@file","RequestScheme":"http","StartUTC":"2027-01-15T08:00:00Z"}`,
+		's': `{"RequestScheme":"https","TLSVersion":"1.3","DownstreamStatus":404,"StartUTC":"2027-01-15T08:00:00Z"}`,
+	}
+	rnd := rand.New(rand.NewPCG(7, 7))
+	for range 300 {
+		order := ""
+		for range 1 + rnd.IntN(30) {
+			order += string("cwfps"[rnd.IntN(5)])
+		}
+		older, later, seen := int64(0), int64(0), false
+		var text strings.Builder
+		all := NewLines()
+		for _, k := range []byte(order) {
+			text.WriteString(line[k] + "\n")
+			all.Add([]byte(line[k]))
+			switch {
+			case k == 'c':
+				seen = true
+			case (k == 'w' || k == 'f') && seen:
+				later++
+			case k == 'w' || k == 'f':
+				older++
+			}
+		}
+		path := filepath.Join(t.TempDir(), "access.log")
+		if err := os.WriteFile(path, []byte(text.String()), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		c := New()
+		c.window = 300
+		rep, err := c.Count(context.Background(), path, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for name, b := range map[string]map[string]any{"windows": rep.Body(), "lines": all.Report().Body()} {
+			if b["older"] != older || b["later"] != later || b["known"] != seen {
+				t.Fatalf("%s %s: %v older, %v later, want %d and %d", name, order, b["older"], b["later"], older, later)
+			}
+		}
+	}
+}
+
+func TestTheDaysStayFew(t *testing.T) {
+	c := newTally()
+	for i := range 5000 {
+		at := time.Unix(int64(i)*aDay+5, 0).UTC().Format(time.RFC3339)
+		for range 2 {
+			c.line([]byte(`{"RouterName":"a","TLSCurve":"X25519","StartUTC":"` + at + `"}`))
+		}
+	}
+	c.line([]byte(`{"RouterName":"a","TLSCurve":"X25519","StartUTC":"1970-01-02T00:00:00Z"}`))
+	shown := c.shownDays()
+	last := shown[len(shown)-1].(map[string]any)
+	if len(c.days) != maxDays || len(shown) != shownDays || last["day"] != "1983-09-09" || last["classic"] != int64(2) || c.classic != 10001 {
+		t.Errorf("%d days, %d shown, %v, %d", len(c.days), len(shown), last, c.classic)
+	}
+}

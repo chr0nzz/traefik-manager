@@ -248,12 +248,12 @@ func (m *memory) back(r *run, size, lines int64) error {
 					cut := bytes.IndexByte(b, '\n') + 1
 					b, from = b[cut:], from+int64(cut)
 				}
-				m.tally.read(b)
+				m.tally.readOlder(b)
 				m.start = from
 				return nil
 			}
 		}
-		m.tally.read(b)
+		m.tally.readOlder(b)
 		to = from
 		if to > 0 {
 			m.stopped = r.stop()

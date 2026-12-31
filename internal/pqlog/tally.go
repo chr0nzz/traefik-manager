@@ -2,6 +2,7 @@ package pqlog
 
 import (
 	"bytes"
+	"maps"
 	"slices"
 	"strings"
 	"time"
@@ -12,6 +13,9 @@ const (
 	maxName  = 253
 	maxCurve = 32
 	maxLabel = 64
+	maxDays  = 800
+	fewADay  = 2
+	aDay     = 24 * 60 * 60
 	conflict = "-conflicted-"
 )
 
@@ -38,9 +42,36 @@ type row struct {
 }
 
 type curve struct {
-	name string
-	kind kind
-	n    int64
+	name     string
+	kind     kind
+	n, stray int64
+}
+
+type day struct {
+	counts
+	first, last       int64
+	all, since, until int64
+}
+
+type order struct {
+	seen         bool
+	older, later int64
+}
+
+func (o *order) blank() {
+	if o.seen {
+		o.later++
+	} else {
+		o.older++
+	}
+}
+
+func (o order) then(next order) order {
+	if !o.seen {
+		next.older += o.older
+		return next
+	}
+	return order{true, o.older, o.later + next.older + next.later}
 }
 
 type tally struct {
@@ -49,13 +80,24 @@ type tally struct {
 	from, to                           int64
 	rows                               map[string]*row
 	curves                             map[string]*curve
-	rest                               counts
+	rest, stray                        counts
+	days                               map[int64]*day
+	order                              order
 	key                                []byte
 	second                             []byte
 	secondAt                           int64
 }
 
-func newTally() *tally { return &tally{rows: map[string]*row{}, curves: map[string]*curve{}} }
+func newTally() *tally {
+	return &tally{rows: map[string]*row{}, curves: map[string]*curve{}, days: map[int64]*day{}}
+}
+
+func (t *tally) readOlder(lines []byte) {
+	later := t.order
+	t.order = order{}
+	t.read(lines)
+	t.order = t.order.then(later)
+}
 
 func (t *tally) read(lines []byte) {
 	for len(lines) > 0 {
@@ -76,6 +118,7 @@ func (t *tally) line(line []byte) {
 		if t.clfLine(line) {
 			t.lines++
 			t.clf++
+			t.order.blank()
 		} else {
 			t.broken++
 		}
@@ -99,18 +142,75 @@ func (t *tally) line(line []byte) {
 		t.unclear++
 		return
 	}
-	k := t.curveKind(e.curve)
-	t.add(k, len(e.curve) > 0)
+	named, stray := len(e.curve) > 0, e.stray()
+	k := t.curveKind(e.curve, stray)
+	if !named && bytes.HasPrefix(e.cipher, []byte("TLS_RSA_WITH_")) {
+		k, named = classic, true
+	}
+	t.add(k, named)
+	if stray {
+		t.stray.add(k, named)
+	}
+	switch {
+	case named:
+		t.order.seen = t.order.seen || len(e.curve) > 0
+		t.dayOf(at, k, stray)
+	case !stray:
+		t.order.blank()
+	}
 	r := t.rowOf(&e)
 	if r == nil {
-		t.rest.add(k, len(e.curve) > 0)
+		t.rest.add(k, named)
 		return
 	}
-	r.add(k, len(e.curve) > 0)
+	r.add(k, named)
 	spread(&r.first, &r.last, at)
 	if k == classic {
 		r.lastClassicAtSec = max(r.lastClassicAtSec, at)
 	}
+}
+
+func (e *entry) stray() bool {
+	return len(e.router) == 0 && (string(e.status) == "404" || string(e.status) == "421")
+}
+
+func (t *tally) dayOf(at int64, k kind, stray bool) {
+	if at <= 0 {
+		return
+	}
+	d := t.days[at/aDay]
+	if d == nil {
+		if len(t.days) >= maxDays {
+			oldest := slices.Min(slices.Collect(maps.Keys(t.days)))
+			if at/aDay < oldest {
+				return
+			}
+			delete(t.days, oldest)
+		}
+		d = &day{}
+		t.days[at/aDay] = d
+	}
+	d.all++
+	spread(&d.since, &d.until, at)
+	if !stray {
+		d.add(k, true)
+		spread(&d.first, &d.last, at)
+	}
+}
+
+func (t *tally) period() (from, to int64) {
+	for _, few := range []int64{fewADay, 1} {
+		for _, d := range t.days {
+			if d.all >= few {
+				spread(&from, &to, d.since)
+				spread(&from, &to, d.until)
+			}
+		}
+		if from != 0 {
+			return from, to
+		}
+	}
+	return t.from, t.to
 }
 
 func (t *tally) clfLine(line []byte) bool {
@@ -152,18 +252,22 @@ func (t *tally) seconds(raw []byte) int64 {
 	return at.Unix()
 }
 
-func (t *tally) curveKind(raw []byte) kind {
+func (t *tally) curveKind(raw []byte, stray bool) kind {
+	more := int64(0)
+	if stray {
+		more = 1
+	}
 	if len(raw) == 0 {
 		return unknownKind
 	}
 	if c := t.curves[string(raw)]; c != nil {
-		c.n++
+		c.n, c.stray = c.n+1, c.stray+more
 		return c.kind
 	}
 	name := unquoted(raw)
 	k := kindOf(name)
 	if len(raw) <= maxLabel && len(t.curves) < maxCurve {
-		t.curves[string(raw)] = &curve{name: name, kind: k, n: 1}
+		t.curves[string(raw)] = &curve{name: name, kind: k, n: 1, stray: more}
 	}
 	return k
 }

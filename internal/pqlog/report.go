@@ -1,6 +1,7 @@
 package pqlog
 
 import (
+	"maps"
 	"slices"
 	"strings"
 	"time"
@@ -16,6 +17,8 @@ const (
 	NotJSON    = "not_json"
 	TooOld     = "too_old"
 	NoField    = "no_field"
+
+	shownDays = 90
 )
 
 type Report struct {
@@ -42,7 +45,11 @@ func (m *memory) report(size int64) *Report {
 
 func (t *tally) copy() *tally {
 	out := *t
-	out.rows, out.curves = make(map[string]*row, len(t.rows)), make(map[string]*curve, len(t.curves))
+	out.rows, out.curves, out.days = make(map[string]*row, len(t.rows)), make(map[string]*curve, len(t.curves)), make(map[int64]*day, len(t.days))
+	for k, d := range t.days {
+		own := *d
+		out.days[k] = &own
+	}
 	for k, r := range t.rows {
 		own := *r
 		out.rows[k] = &own
@@ -54,7 +61,7 @@ func (t *tally) copy() *tally {
 	return &out
 }
 
-func (r *Report) Known() bool { return r.t.pq+r.t.classic+r.t.other > 0 }
+func (r *Report) Known() bool { return r.t.order.seen }
 
 func (r *Report) Judge(version func() string) *Report {
 	switch t := r.t; {
@@ -90,6 +97,19 @@ func (n counts) body() map[string]any {
 	return map[string]any{"pq": n.pq, "classic": n.classic, "other": n.other, "without": n.without}
 }
 
+func (t *tally) shownDays() []any {
+	out := []any{}
+	keys := slices.Sorted(maps.Keys(t.days))
+	for _, k := range keys[max(0, len(keys)-shownDays):] {
+		d := t.days[k]
+		b := d.body()
+		delete(b, "without")
+		b["day"], b["first"], b["last"] = time.Unix(k*aDay, 0).UTC().Format(time.DateOnly), moment(d.first), moment(d.last)
+		out = append(out, b)
+	}
+	return out
+}
+
 func (r *Report) Body() map[string]any {
 	t := r.t
 	out := t.counts.body()
@@ -112,10 +132,11 @@ func (r *Report) Body() map[string]any {
 	})
 	curves := []any{}
 	for _, c := range found {
-		curves = append(curves, map[string]any{"name": c.name, "n": c.n, "pq": c.kind == postQuantum, "known": c.kind != unknownKind})
+		curves = append(curves, map[string]any{"name": c.name, "n": c.n, "pq": c.kind == postQuantum, "known": c.kind != unknownKind, "stray": c.stray})
 	}
+	from, to := t.period()
 	for k, v := range map[string]any{"ok": true, "known": r.Known(), "reason": r.Reason, "version": r.Version, "source": r.Source, "whole": r.Whole, "stopped": r.Stopped, "behind": r.Behind,
-		"read": r.Read, "size": r.Size, "lines": t.lines, "broken": t.broken, "notJson": t.clf, "plain": t.plain, "unclear": t.unclear, "from": moment(t.from), "to": moment(t.to),
+		"read": r.Read, "size": r.Size, "lines": t.lines, "broken": t.broken, "notJson": t.clf, "plain": t.plain, "unclear": t.unclear, "from": moment(from), "to": moment(to), "older": t.order.older, "later": t.order.later, "stray": t.stray.body(), "days": t.shownDays(),
 		"routers": rows, "rest": t.rest.body(), "curves": curves} {
 		out[k] = v
 	}
