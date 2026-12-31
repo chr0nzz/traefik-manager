@@ -17,6 +17,7 @@ const (
 	fewADay  = 2
 	aDay     = 24 * 60 * 60
 	conflict = "-conflicted-"
+	ownTest  = "/api/post-quantum-only?way="
 )
 
 type counts struct{ pq, classic, other, without int64 }
@@ -127,6 +128,9 @@ func (t *tally) line(line []byte) {
 	var e entry
 	if !scan(line, &e) {
 		t.broken++
+		return
+	}
+	if bytes.Contains(e.path, []byte(ownTest)) {
 		return
 	}
 	t.lines++

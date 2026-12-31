@@ -120,6 +120,7 @@ func TestVerdictsFromRealLogLines(t *testing.T) {
 		{"one classic request with a wrong date", NotReady, "classic", "", append(slices.Clone(week), one(old, "web@file", `"TLSVersion":"1.3","TLSCurve":"X25519"`)...), nil},
 		{"one RSA request, which has no curve", NotReady, "classic", "", append(one(now.AddDate(0, 0, -8), "web@file", `"TLSVersion":"1.2","TLSCipher":"TLS_RSA_WITH_AES_128_CBC_SHA"`), week...), nil},
 		{"one classic request to a route that is gone", NotReady, "classic", "", append(slices.Clone(week), one(yesterday, "tv@docker", `"TLSVersion":"1.2","TLSCurve":"CurveP256"`)...), nil},
+		{"Traefik Manager testing its own way", Ready, "", "", append(slices.Clone(week), strings.Replace(logged(yesterday, "web@file", `"TLSVersion":"1.3","TLSCurve":"X25519"`), "{", `{"RequestPath":"/api/post-quantum-only?way=1",`, 1)), nil},
 		{"classic requests to no route", Ready, "", "", slices.Clone(week).on(5, 0, 30, bot), nil},
 		{"only requests to no route", CannotTell, "no_names short stale few quiet", "", lines{}.on(8, 0, 50, bot), nil},
 		{"classic request without a route name that was answered", NotReady, "classic", "", append(slices.Clone(week), one(yesterday, "", `"TLSVersion":"1.3","TLSCurve":"X25519"`)...), nil},

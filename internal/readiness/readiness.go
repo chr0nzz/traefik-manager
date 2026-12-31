@@ -110,6 +110,7 @@ type Input struct {
 	StaticKnown  bool
 	Filtered     bool
 	Internals    bool
+	Open         string
 }
 
 type Names struct {
@@ -340,6 +341,7 @@ func RealNames(routers []Router) []Router {
 }
 
 func (in Input) traffic() (classic []classicRow, quiet Names, hidden hiddenRow) {
+	open := in.openRoutes()
 	seen, renamed, taken := map[string]int64{}, map[[2]string]int64{}, map[string]bool{}
 	for _, r := range in.Routers {
 		taken[r.Name] = true
@@ -351,7 +353,7 @@ func (in Input) traffic() (classic []classicRow, quiet Names, hidden hiddenRow) 
 			if s.Conflicted > 0 {
 				renamed[[2]string{s.EntryPoint, s.Router}] += s.Conflicted
 			}
-			if s.Classic > 0 && s.Router != "" {
+			if s.Classic > 0 && s.Router != "" && !open[s.Router] {
 				classic = append(classic, classicRow{Router: s.Router, EntryPoint: s.EntryPoint, Classic: s.Classic, Requests: s.all(), LastClassic: s.LastClassic})
 			}
 		}
@@ -375,11 +377,21 @@ func (in Input) traffic() (classic []classicRow, quiet Names, hidden hiddenRow) 
 			tcp = append(tcp, r.Name)
 		case r.Unlogged, strings.HasSuffix(r.Service, "@internal") && !in.Internals && n == 0:
 			unlogged = append(unlogged, r.Name)
-		case n < FewestPerRoute:
+		case n < FewestPerRoute && !open[r.Name]:
 			silent = append(silent, r.Name)
 		}
 	}
 	return classic, Few(silent), hiddenRow{TCP: Few(tcp), Unlogged: Few(unlogged), Passthrough: Few(passed)}
+}
+
+func (in Input) openRoutes() map[string]bool {
+	out := map[string]bool{}
+	for _, r := range in.Routers {
+		if in.Open != "" && r.TLS && !r.Conflicted && ProfileOf(r) == in.Open {
+			out[r.Name] = true
+		}
+	}
+	return out
 }
 
 func param(k string, v any) i18n.Param { return i18n.Param{Key: k, Value: v} }
@@ -578,6 +590,12 @@ func (in Input) period() (p periodRow) {
 		return p
 	}
 	p.PQ, p.Classic, p.Source = c.PQ-c.Stray.PQ, c.Classic-c.Stray.Classic, c.Source
+	open := in.openRoutes()
+	for _, s := range c.Routers {
+		if open[s.Router] {
+			p.Classic -= s.Classic
+		}
+	}
 	p.Requests = p.PQ + p.Classic + c.Other - c.Stray.Other
 	counted, today := map[string]bool{}, in.Now.UTC().Format(time.DateOnly)
 	oldest := in.Now.UTC().AddDate(0, 0, -LongestAgo).Format(time.DateOnly)
