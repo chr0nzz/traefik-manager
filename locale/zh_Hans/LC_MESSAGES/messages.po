@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 22:04-0500\n"
+"POT-Creation-Date: 2026-12-30 23:13-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -1851,7 +1851,9 @@ msgstr "正在保存另一项更改，因此未更改任何内容。请重试"
 msgid ""
 "Another router on the same host uses another TLS profile, so Traefik uses "
 "the default profile for both."
-msgstr "同一主机上的另一个路由器使用了不同的 TLS 配置文件，因此 Traefik 对两者都使用默认配置文件。"
+msgstr ""
+"同一主机上的另一个路由器使用了不同的 TLS 配置文件，因此 Traefik 对两者都使用"
+"默认配置文件。"
 
 msgid ""
 "Any HTTPS git remote: GitHub, GitLab, Gitea, Forgejo, or self-hosted. Use a "
@@ -3429,6 +3431,10 @@ msgstr "无法更新静态配置"
 #, python-format
 msgid "Could not write acme.json: %(error)s"
 msgstr "无法写入 acme.json：%(error)s"
+
+#. Used in the browser
+msgid "Counting the access log…"
+msgstr "正在统计访问日志…"
 
 #. Used in the browser
 msgid ""
@@ -6352,6 +6358,10 @@ msgstr "密钥已复制。"
 msgid "Key exchange"
 msgstr "密钥交换"
 
+#. Used in the browser
+msgid "Key exchange seen in traffic"
+msgstr "流量中实际出现的密钥交换"
+
 msgid "Key not found"
 msgstr "未找到密钥"
 
@@ -7412,8 +7422,16 @@ msgid "No TLS"
 msgstr "无 TLS"
 
 #. Used in the browser
+msgid "No TLS on this route."
+msgstr "此路由没有 TLS。"
+
+#. Used in the browser
 msgid "No TLS profiles defined."
 msgstr "未定义 TLS 配置档。"
+
+#. Used in the browser
+msgid "No TLS request for this route in this period."
+msgstr "此时间段内没有针对此路由的 TLS 请求。"
 
 #. Used in the browser
 msgid "No TLS request in this window."
@@ -7809,6 +7827,10 @@ msgstr "无（默认）"
 #. Used in the browser
 msgid "None (external / custom cert)"
 msgstr "无（外部 / 自定义证书）"
+
+#. Used in the browser
+msgid "None of them matches."
+msgstr "其中没有匹配的行。"
 
 msgctxt "contrast"
 msgid "Normal"
@@ -10719,6 +10741,23 @@ msgid ""
 msgstr "仅出现过一次。大多是扫描整个地址空间的机会型扫描器"
 
 #. Used in the browser
+msgid "Seen: classic"
+msgstr "实际：传统"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Seen: mixed, {share} post-quantum"
+msgstr "实际：混合，{share} 为后量子"
+
+#. Used in the browser
+msgid "Seen: post-quantum"
+msgstr "实际：后量子"
+
+#. Used in the browser
+msgid "Seen: unknown"
+msgstr "实际：未知"
+
+#. Used in the browser
 msgid "Select a config file for this middleware"
 msgstr "为此中间件选择配置文件"
 
@@ -11116,6 +11155,11 @@ msgstr "有多个中间件名为 {name}。请从列表中选择一个。"
 #, python-brace-format
 msgid "Several routes are called {name}. Pick one from the list."
 msgstr "有多个路由名为 {name}。请从列表中选择一个。"
+
+#. Used in the browser
+msgid ""
+"Several routes have this name and provider. The log cannot tell them apart."
+msgstr "多个路由使用此名称和提供者，日志无法区分它们。"
 
 #. Used in the browser
 msgctxt "column"
@@ -11715,6 +11759,10 @@ msgstr "防线稳固"
 msgid "Switch server"
 msgstr "切换服务器"
 
+#. Used in the browser
+msgid "Switched off, so Traefik does not serve it."
+msgstr "已关闭，因此 Traefik 不提供此路由。"
+
 msgid ""
 "Switched on for every provider Traefik is reporting right now. Turn any of "
 "them off if you would rather not see it."
@@ -11755,6 +11803,10 @@ msgstr "系统监控"
 msgid "TCP / UDP Routers"
 msgstr "TCP / UDP 路由器"
 
+#. Used in the browser
+msgid "TCP is not in the access log"
+msgstr "TCP 不在访问日志中"
+
 msgid "TCP middlewares support only ipAllowList and inFlightConn"
 msgstr "TCP 中间件仅支持 ipAllowList 和 inFlightConn"
 
@@ -11764,6 +11816,10 @@ msgid ""
 "clients can hold connections open"
 msgstr ""
 "终止 TLS 的 TCP 路由器没有握手超时，因此未认证的客户端可以使连接一直保持打开"
+
+#. Used in the browser
+msgid "TCP routes are not in the access log."
+msgstr "TCP 路由不在访问日志中。"
 
 #. Used in the browser
 msgid "TCP servers transport defaults"
@@ -12314,6 +12370,10 @@ msgid ""
 msgstr "通用日志格式只写入整毫秒，因此无法得知亚毫秒级的耗时。"
 
 #. Used in the browser
+msgid "The count could not be loaded."
+msgstr "无法加载统计结果。"
+
+#. Used in the browser
 msgid ""
 "The crowdsecurity/geoip-enrich parser on the reporting machine fills "
 "source.cn, source.as_name and the coordinates. The LAPI never computes them, "
@@ -12439,6 +12499,10 @@ msgid ""
 "The list of backends in this request cannot be read, so nothing was saved"
 msgstr "无法读取此请求中的后端列表，因此未保存任何内容"
 
+#. Used in the browser
+msgid "The log names more routers than are counted one by one."
+msgstr "日志中的路由器数量超过逐个统计的上限。"
+
 msgid ""
 "The login page silently tries OIDC first (prompt=none) and signs you in with "
 "zero clicks when your provider already has a session. Falls back to the "
@@ -12507,6 +12571,13 @@ msgid ""
 msgstr ""
 "Traefik 作为 SNI 发送并用于校验后端证书的名称。当后端为不同于目标地址的名称提"
 "供证书时使用。通过命名的 serversTransport 添加 serverName。"
+
+#. Used in the browser
+#, python-brace-format
+msgid "The number covers the whole log, the list only the last {n} line."
+msgid_plural ""
+"The number covers the whole log, the list only the last {n} lines."
+msgstr[0] "该数字涵盖整个日志，列表仅包含最近 {n} 行。"
 
 msgid "The password or two-factor code is incorrect."
 msgstr "密码或双重验证码不正确。"
@@ -12914,7 +12985,9 @@ msgstr ""
 msgid ""
 "These lines carry no {tlscurve}. Either {accesslog_fields} leaves it out, or "
 "Traefik was too old when it wrote them."
-msgstr "这些日志行不含 {tlscurve}。可能是 {accesslog_fields} 将其排除，或者写入时 Traefik 版本过旧。"
+msgstr ""
+"这些日志行不含 {tlscurve}。可能是 {accesslog_fields} 将其排除，或者写入时 "
+"Traefik 版本过旧。"
 
 #. Used in the browser
 #, python-brace-format
@@ -13407,7 +13480,9 @@ msgid ""
 "Traefik %(version)s is newer than the versions Traefik Manager knows, so it "
 "was not checked whether it accepts %(names)s as a curve preference. If it "
 "does not, everything that uses it stops answering"
-msgstr "Traefik %(version)s 比 Traefik Manager 已知的版本更新，因此未检查它是否接受 %(names)s 作为曲线偏好。如果不接受，所有使用它的内容都会停止响应"
+msgstr ""
+"Traefik %(version)s 比 Traefik Manager 已知的版本更新，因此未检查它是否接受 "
+"%(names)s 作为曲线偏好。如果不接受，所有使用它的内容都会停止响应"
 
 msgid ""
 "Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
@@ -13767,6 +13842,10 @@ msgid ""
 msgstr "Traefik 与后端建立 TLS 连接。通过命名的 serversTransport 添加 tls。"
 
 #. Used in the browser
+msgid "Traefik passes the encryption through. The app behind it decides."
+msgstr "Traefik 直接透传加密，由后端应用决定。"
+
+#. Used in the browser
 msgid ""
 "Traefik picks the key exchanges. Its version is not known, so it is not "
 "known whether it offers post-quantum ones."
@@ -13893,10 +13972,17 @@ msgstr ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "Traefik {version} does not log it"
+msgstr "Traefik {version} 不记录该信息"
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "Traefik {version} does not log the key exchange. Traefik 3.7.23, 3.8.3 and "
 "newer do."
-msgstr "Traefik {version} 不会在日志中记录密钥交换。Traefik 3.7.23、3.8.3 及更新版本会记录。"
+msgstr ""
+"Traefik {version} 不会在日志中记录密钥交换。Traefik 3.7.23、3.8.3 及更新版本"
+"会记录。"
 
 #. Used in the browser
 #, python-brace-format
@@ -14061,8 +14147,16 @@ msgstr "再输入一次，以免输错导致无法登录。"
 msgid "Type the full URL, or leave the masked one unchanged"
 msgstr "输入完整的 URL，或保持掩码 URL 不变"
 
+#. Used in the browser
+msgid "UDP has no TLS."
+msgstr "UDP 没有 TLS。"
+
 msgid "UDP routers don't support rules. Traffic is routed by entry point only."
 msgstr "UDP 路由器不支持规则。流量仅按入口点路由。"
+
+#. Used in the browser
+msgid "UDP, no TLS"
+msgstr "UDP，无 TLS"
 
 #. Used in the browser
 msgctxt "status"
@@ -15679,6 +15773,10 @@ msgstr "k8s/{providerLabel}"
 msgid "keep-alive, e.g. 15s"
 msgstr "keep-alive，例如 15s"
 
+#. Used in the browser
+msgid "key exchange not recognized"
+msgstr "无法识别的密钥交换"
+
 #, python-format
 msgid "kind must be one of: %(channel_kinds)s"
 msgstr "kind 必须是以下之一：%(channel_kinds)s"
@@ -15726,6 +15824,10 @@ msgstr "留空以保留现有值"
 
 msgid "leave empty for Traefik's default"
 msgstr "留空以使用 Traefik 默认值"
+
+#. Used in the browser
+msgid "less than 1%"
+msgstr "不到 1%"
 
 #. Used in the browser
 msgid "link disabled for this route"
@@ -15953,6 +16055,14 @@ msgstr "无 SSH meta"
 #. Used in the browser
 msgid "no ServiceName on these lines"
 msgstr "这些行中没有 ServiceName"
+
+#. Used in the browser
+msgid "no TLS request in this period"
+msgstr "此时间段内没有 TLS 请求"
+
+#. Used in the browser
+msgid "no access log was found"
+msgstr "未找到访问日志"
 
 #. Used in the browser
 msgid "no access log, the Logs tab has nothing to read"
@@ -16480,6 +16590,10 @@ msgid "plain HTTP entry point"
 msgstr "纯 HTTP 入口点"
 
 #. Used in the browser
+msgid "plain HTTP, no TLS"
+msgstr "普通 HTTP，无 TLS"
+
+#. Used in the browser
 msgctxt "label"
 msgid "plaintext"
 msgstr "明文"
@@ -16794,6 +16908,10 @@ msgid "settings"
 msgstr "设置"
 
 #. Used in the browser
+msgid "several routes have this name"
+msgstr "多个路由使用此名称"
+
+#. Used in the browser
 msgid "share of TLS requests with a post-quantum key exchange"
 msgstr "使用后量子密钥交换的 TLS 请求占比"
 
@@ -16928,6 +17046,10 @@ msgid ""
 msgstr "Docker 套接字代理拒绝了重启，请在其上设置 ALLOW_RESTARTS=1 和 POST=1"
 
 #. Used in the browser
+msgid "the access log cannot be read"
+msgstr "无法读取访问日志"
+
+#. Used in the browser
 msgid "the access log carries no user agent"
 msgstr "访问日志不包含用户代理"
 
@@ -16936,6 +17058,10 @@ msgid ""
 "the access log is empty, Traefik has not served a request since it was last "
 "rotated"
 msgstr "访问日志为空，自上次轮转以来 Traefik 未处理过任何请求"
+
+#. Used in the browser
+msgid "the access log is not JSON"
+msgstr "访问日志不是 JSON"
 
 #, python-format
 msgid "the agent answered HTTP %(status)s"
@@ -16964,6 +17090,14 @@ msgstr "无法写入该文件或备份文件夹"
 #, python-brace-format
 msgid "the link override is not an http or https URL. {fix_it_in}"
 msgstr "链接覆盖不是 http 或 https URL。{fix_it_in}"
+
+#. Used in the browser
+msgid "the log lines do not carry it"
+msgstr "日志行中没有该信息"
+
+#. Used in the browser
+msgid "the log names too many routers"
+msgstr "日志中的路由器过多"
 
 msgid "the password is too long"
 msgstr "密码过长"
@@ -18451,6 +18585,12 @@ msgstr[0] "{n} 个 TCP 路由"
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} TLS request"
+msgid_plural "{n} TLS requests"
+msgstr[0] "{n} 个 TLS 请求"
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} TLS request used a classic key exchange. Click to filter to them."
 msgid_plural ""
 "{n} TLS requests used a classic key exchange. Click to filter to them."
@@ -18675,6 +18815,12 @@ msgstr[0] "另有 {n} 个对象未单独绘制"
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} more request without a logged key exchange"
+msgid_plural "{n} more requests without a logged key exchange"
+msgstr[0] "另有 {n} 个请求未记录密钥交换"
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} new notification"
 msgid_plural "{n} new notifications"
 msgstr[0] "{n} 条新通知"
@@ -18795,11 +18941,23 @@ msgstr[0] "{n} 个请求由 {p} 提供者处理。点击以筛选日志列表。
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} request in a TLS profile conflict"
+msgid_plural "{n} requests in a TLS profile conflict"
+msgstr[0] "{n} 个请求存在 TLS 配置文件冲突"
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "{n} request returned {code} {lgStatusName}. Click to filter the log list."
 msgid_plural ""
 "{n} requests returned {code} {lgStatusName}. Click to filter the log list."
 msgstr[0] "{n} 个请求返回 {code} {lgStatusName}。点击以筛选日志列表。"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} request with a key exchange Traefik Manager does not know"
+msgid_plural "{n} requests with a key exchange Traefik Manager does not know"
+msgstr[0] "{n} 个请求使用了 Traefik Manager 不认识的密钥交换"
 
 #. Used in the browser
 #, python-brace-format

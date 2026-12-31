@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 22:04-0500\n"
+"POT-Creation-Date: 2026-12-30 23:13-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3349,6 +3349,10 @@ msgid "Could not write acme.json: %(error)s"
 msgstr ""
 
 #. Used in the browser
+msgid "Counting the access log…"
+msgstr ""
+
+#. Used in the browser
 msgid ""
 "Countries below come straight from the alert, resolved by CrowdSec. No "
 "address is sent to the host GeoIP database"
@@ -6179,6 +6183,10 @@ msgstr ""
 msgid "Key exchange"
 msgstr ""
 
+#. Used in the browser
+msgid "Key exchange seen in traffic"
+msgstr ""
+
 msgid "Key not found"
 msgstr ""
 
@@ -7204,7 +7212,15 @@ msgid "No TLS"
 msgstr ""
 
 #. Used in the browser
+msgid "No TLS on this route."
+msgstr ""
+
+#. Used in the browser
 msgid "No TLS profiles defined."
+msgstr ""
+
+#. Used in the browser
+msgid "No TLS request for this route in this period."
 msgstr ""
 
 #. Used in the browser
@@ -7592,6 +7608,10 @@ msgstr ""
 
 #. Used in the browser
 msgid "None (external / custom cert)"
+msgstr ""
+
+#. Used in the browser
+msgid "None of them matches."
 msgstr ""
 
 msgctxt "contrast"
@@ -10397,6 +10417,23 @@ msgid ""
 msgstr ""
 
 #. Used in the browser
+msgid "Seen: classic"
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "Seen: mixed, {share} post-quantum"
+msgstr ""
+
+#. Used in the browser
+msgid "Seen: post-quantum"
+msgstr ""
+
+#. Used in the browser
+msgid "Seen: unknown"
+msgstr ""
+
+#. Used in the browser
 msgid "Select a config file for this middleware"
 msgstr ""
 
@@ -10778,6 +10815,12 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "Several routes are called {name}. Pick one from the list."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Several routes have this name and provider. The log cannot tell them "
+"apart."
 msgstr ""
 
 #. Used in the browser
@@ -11373,6 +11416,10 @@ msgstr ""
 msgid "Switch server"
 msgstr ""
 
+#. Used in the browser
+msgid "Switched off, so Traefik does not serve it."
+msgstr ""
+
 msgid ""
 "Switched on for every provider Traefik is reporting right now. Turn any "
 "of them off if you would rather not see it."
@@ -11412,6 +11459,10 @@ msgstr ""
 msgid "TCP / UDP Routers"
 msgstr ""
 
+#. Used in the browser
+msgid "TCP is not in the access log"
+msgstr ""
+
 msgid "TCP middlewares support only ipAllowList and inFlightConn"
 msgstr ""
 
@@ -11419,6 +11470,10 @@ msgstr ""
 msgid ""
 "TCP routers that terminate TLS have no handshake timeout, so "
 "unauthenticated clients can hold connections open"
+msgstr ""
+
+#. Used in the browser
+msgid "TCP routes are not in the access log."
 msgstr ""
 
 #. Used in the browser
@@ -11927,6 +11982,10 @@ msgid ""
 msgstr ""
 
 #. Used in the browser
+msgid "The count could not be loaded."
+msgstr ""
+
+#. Used in the browser
 msgid ""
 "The crowdsecurity/geoip-enrich parser on the reporting machine fills "
 "source.cn, source.as_name and the coordinates. The LAPI never computes "
@@ -12050,6 +12109,10 @@ msgstr ""
 msgid "The list of backends in this request cannot be read, so nothing was saved"
 msgstr ""
 
+#. Used in the browser
+msgid "The log names more routers than are counted one by one."
+msgstr ""
+
 msgid ""
 "The login page silently tries OIDC first (prompt=none) and signs you in "
 "with zero clicks when your provider already has a session. Falls back to "
@@ -12109,6 +12172,13 @@ msgid ""
 " Use it when the backend serves its certificate for a different name than"
 " the target address. Adds serverName via a named serversTransport."
 msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "The number covers the whole log, the list only the last {n} line."
+msgid_plural "The number covers the whole log, the list only the last {n} lines."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "The password or two-factor code is incorrect."
 msgstr ""
@@ -13257,6 +13327,10 @@ msgid ""
 msgstr ""
 
 #. Used in the browser
+msgid "Traefik passes the encryption through. The app behind it decides."
+msgstr ""
+
+#. Used in the browser
 msgid ""
 "Traefik picks the key exchanges. Its version is not known, so it is not "
 "known whether it offers post-quantum ones."
@@ -13366,6 +13440,11 @@ msgstr ""
 msgid ""
 "Traefik {version} does not accept {names} as a curve preference. "
 "Everything that uses it stops answering."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik {version} does not log it"
 msgstr ""
 
 #. Used in the browser
@@ -13524,7 +13603,15 @@ msgstr ""
 msgid "Type the full URL, or leave the masked one unchanged"
 msgstr ""
 
+#. Used in the browser
+msgid "UDP has no TLS."
+msgstr ""
+
 msgid "UDP routers don't support rules. Traffic is routed by entry point only."
+msgstr ""
+
+#. Used in the browser
+msgid "UDP, no TLS"
 msgstr ""
 
 #. Used in the browser
@@ -15126,6 +15213,10 @@ msgstr ""
 msgid "keep-alive, e.g. 15s"
 msgstr ""
 
+#. Used in the browser
+msgid "key exchange not recognized"
+msgstr ""
+
 #, python-format
 msgid "kind must be one of: %(channel_kinds)s"
 msgstr ""
@@ -15175,6 +15266,10 @@ msgid "leave blank to keep existing"
 msgstr ""
 
 msgid "leave empty for Traefik's default"
+msgstr ""
+
+#. Used in the browser
+msgid "less than 1%"
 msgstr ""
 
 #. Used in the browser
@@ -15403,6 +15498,14 @@ msgstr ""
 
 #. Used in the browser
 msgid "no ServiceName on these lines"
+msgstr ""
+
+#. Used in the browser
+msgid "no TLS request in this period"
+msgstr ""
+
+#. Used in the browser
+msgid "no access log was found"
 msgstr ""
 
 #. Used in the browser
@@ -15934,6 +16037,10 @@ msgid "plain HTTP entry point"
 msgstr ""
 
 #. Used in the browser
+msgid "plain HTTP, no TLS"
+msgstr ""
+
+#. Used in the browser
 msgctxt "label"
 msgid "plaintext"
 msgstr ""
@@ -16248,6 +16355,10 @@ msgid "settings"
 msgstr ""
 
 #. Used in the browser
+msgid "several routes have this name"
+msgstr ""
+
+#. Used in the browser
 msgid "share of TLS requests with a post-quantum key exchange"
 msgstr ""
 
@@ -16382,6 +16493,10 @@ msgid ""
 msgstr ""
 
 #. Used in the browser
+msgid "the access log cannot be read"
+msgstr ""
+
+#. Used in the browser
 msgid "the access log carries no user agent"
 msgstr ""
 
@@ -16389,6 +16504,10 @@ msgstr ""
 msgid ""
 "the access log is empty, Traefik has not served a request since it was "
 "last rotated"
+msgstr ""
+
+#. Used in the browser
+msgid "the access log is not JSON"
 msgstr ""
 
 #, python-format
@@ -16417,6 +16536,14 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "the link override is not an http or https URL. {fix_it_in}"
+msgstr ""
+
+#. Used in the browser
+msgid "the log lines do not carry it"
+msgstr ""
+
+#. Used in the browser
+msgid "the log names too many routers"
 msgstr ""
 
 msgid "the password is too long"
@@ -17994,6 +18121,13 @@ msgstr[1] ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} TLS request"
+msgid_plural "{n} TLS requests"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} TLS request used a classic key exchange. Click to filter to them."
 msgid_plural "{n} TLS requests used a classic key exchange. Click to filter to them."
 msgstr[0] ""
@@ -18254,6 +18388,13 @@ msgstr[1] ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} more request without a logged key exchange"
+msgid_plural "{n} more requests without a logged key exchange"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} new notification"
 msgid_plural "{n} new notifications"
 msgstr[0] ""
@@ -18384,8 +18525,22 @@ msgstr[1] ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} request in a TLS profile conflict"
+msgid_plural "{n} requests in a TLS profile conflict"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} request returned {code} {lgStatusName}. Click to filter the log list."
 msgid_plural "{n} requests returned {code} {lgStatusName}. Click to filter the log list."
+msgstr[0] ""
+msgstr[1] ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} request with a key exchange Traefik Manager does not know"
+msgid_plural "{n} requests with a key exchange Traefik Manager does not know"
 msgstr[0] ""
 msgstr[1] ""
 

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 22:04-0500\n"
+"POT-Creation-Date: 2026-12-30 23:13-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2045,7 +2045,9 @@ msgstr ""
 msgid ""
 "Another router on the same host uses another TLS profile, so Traefik uses "
 "the default profile for both."
-msgstr "Un autre routeur du même hôte utilise un autre profil TLS, donc Traefik utilise le profil par défaut pour les deux."
+msgstr ""
+"Un autre routeur du même hôte utilise un autre profil TLS, donc Traefik "
+"utilise le profil par défaut pour les deux."
 
 msgid ""
 "Any HTTPS git remote: GitHub, GitLab, Gitea, Forgejo, or self-hosted. Use a "
@@ -3738,6 +3740,10 @@ msgstr "Impossible de mettre à jour la configuration statique"
 #, python-format
 msgid "Could not write acme.json: %(error)s"
 msgstr "Impossible d’écrire dans acme.json : %(error)s"
+
+#. Used in the browser
+msgid "Counting the access log…"
+msgstr "Comptage du journal d’accès…"
 
 #. Used in the browser
 msgid ""
@@ -6867,6 +6873,10 @@ msgstr "Clé copiée."
 msgid "Key exchange"
 msgstr "Échange de clés"
 
+#. Used in the browser
+msgid "Key exchange seen in traffic"
+msgstr "Échange de clés vu dans le trafic"
+
 msgid "Key not found"
 msgstr "Clé introuvable"
 
@@ -7971,8 +7981,16 @@ msgid "No TLS"
 msgstr "Aucun TLS"
 
 #. Used in the browser
+msgid "No TLS on this route."
+msgstr "Pas de TLS sur cette route."
+
+#. Used in the browser
 msgid "No TLS profiles defined."
 msgstr "Aucun profil TLS défini."
+
+#. Used in the browser
+msgid "No TLS request for this route in this period."
+msgstr "Aucune requête TLS pour cette route sur cette période."
 
 #. Used in the browser
 msgid "No TLS request in this window."
@@ -8403,6 +8421,10 @@ msgstr "Aucun (par défaut)"
 #. Used in the browser
 msgid "None (external / custom cert)"
 msgstr "Aucun (certificat externe ou personnalisé)"
+
+#. Used in the browser
+msgid "None of them matches."
+msgstr "Aucune ne correspond."
 
 msgctxt "contrast"
 msgid "Normal"
@@ -11568,6 +11590,23 @@ msgstr ""
 "opportunistes parcourant tout l’espace d’adressage"
 
 #. Used in the browser
+msgid "Seen: classic"
+msgstr "Vu : classique"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Seen: mixed, {share} post-quantum"
+msgstr "Vu : mixte, {share} post-quantique"
+
+#. Used in the browser
+msgid "Seen: post-quantum"
+msgstr "Vu : post-quantique"
+
+#. Used in the browser
+msgid "Seen: unknown"
+msgstr "Vu : inconnu"
+
+#. Used in the browser
 msgid "Select a config file for this middleware"
 msgstr "Sélectionnez un fichier de configuration pour ce middleware"
 
@@ -11989,6 +12028,11 @@ msgstr ""
 #, python-brace-format
 msgid "Several routes are called {name}. Pick one from the list."
 msgstr "Plusieurs routes s’appellent {name}. Choisissez-en une dans la liste."
+
+#. Used in the browser
+msgid ""
+"Several routes have this name and provider. The log cannot tell them apart."
+msgstr "Plusieurs routes ont ce nom et ce fournisseur. Le journal ne peut pas les distinguer."
 
 #. Used in the browser
 msgctxt "column"
@@ -12655,6 +12699,10 @@ msgstr "Surface d’attaque intacte"
 msgid "Switch server"
 msgstr "Changer de serveur"
 
+#. Used in the browser
+msgid "Switched off, so Traefik does not serve it."
+msgstr "Désactivée, donc Traefik ne la sert pas."
+
 msgid ""
 "Switched on for every provider Traefik is reporting right now. Turn any of "
 "them off if you would rather not see it."
@@ -12696,6 +12744,10 @@ msgstr "Supervision du système"
 msgid "TCP / UDP Routers"
 msgstr "Routeurs TCP / UDP"
 
+#. Used in the browser
+msgid "TCP is not in the access log"
+msgstr "TCP n’est pas dans le journal d’accès"
+
 msgid "TCP middlewares support only ipAllowList and inFlightConn"
 msgstr ""
 "Les middlewares TCP ne prennent en charge que ipAllowList et inFlightConn"
@@ -12708,6 +12760,10 @@ msgstr ""
 "Les routeurs TCP qui terminent le TLS n’ont pas de délai de négociation, si "
 "bien que des clients non authentifiés peuvent maintenir des connexions "
 "ouvertes"
+
+#. Used in the browser
+msgid "TCP routes are not in the access log."
+msgstr "Les routes TCP ne sont pas dans le journal d’accès."
 
 #. Used in the browser
 msgid "TCP servers transport defaults"
@@ -13136,7 +13192,8 @@ msgstr ""
 
 #. Used in the browser
 msgid "The access log cannot be found. Check its path in the settings."
-msgstr "Le journal d’accès est introuvable. Vérifiez son chemin dans les paramètres."
+msgstr ""
+"Le journal d’accès est introuvable. Vérifiez son chemin dans les paramètres."
 
 #. Used in the browser
 msgid "The access log cannot be read. Check its permissions."
@@ -13312,6 +13369,10 @@ msgstr ""
 "inférieures à une milliseconde ne peuvent donc pas être déterminées."
 
 #. Used in the browser
+msgid "The count could not be loaded."
+msgstr "Le comptage n’a pas pu être chargé."
+
+#. Used in the browser
 msgid ""
 "The crowdsecurity/geoip-enrich parser on the reporting machine fills "
 "source.cn, source.as_name and the coordinates. The LAPI never computes them, "
@@ -13473,6 +13534,10 @@ msgstr ""
 "La liste des backends de cette requête ne peut pas être lue, donc rien n’a "
 "été enregistré"
 
+#. Used in the browser
+msgid "The log names more routers than are counted one by one."
+msgstr "Le journal nomme plus de routeurs qu’il n’en est compté un par un."
+
 msgid ""
 "The login page silently tries OIDC first (prompt=none) and signs you in with "
 "zero clicks when your provider already has a session. Falls back to the "
@@ -13558,6 +13623,14 @@ msgstr ""
 "backend. Utilisez-le lorsque le backend présente son certificat pour un "
 "autre nom que l’adresse cible. Ajoute serverName via un serversTransport "
 "nommé."
+
+#. Used in the browser
+#, python-brace-format
+msgid "The number covers the whole log, the list only the last {n} line."
+msgid_plural ""
+"The number covers the whole log, the list only the last {n} lines."
+msgstr[0] "Le nombre porte sur tout le journal, la liste seulement sur la dernière {n} ligne."
+msgstr[1] "Le nombre porte sur tout le journal, la liste seulement sur les {n} dernières lignes."
 
 msgid "The password or two-factor code is incorrect."
 msgstr "Le mot de passe ou le code à deux facteurs est incorrect."
@@ -14057,7 +14130,9 @@ msgstr ""
 msgid ""
 "These lines carry no {tlscurve}. Either {accesslog_fields} leaves it out, or "
 "Traefik was too old when it wrote them."
-msgstr "Ces lignes ne contiennent pas {tlscurve}. Soit {accesslog_fields} l’omet, soit Traefik était trop ancien quand il les a écrites."
+msgstr ""
+"Ces lignes ne contiennent pas {tlscurve}. Soit {accesslog_fields} l’omet, "
+"soit Traefik était trop ancien quand il les a écrites."
 
 #. Used in the browser
 #, python-brace-format
@@ -14635,7 +14710,10 @@ msgid ""
 "Traefik %(version)s is newer than the versions Traefik Manager knows, so it "
 "was not checked whether it accepts %(names)s as a curve preference. If it "
 "does not, everything that uses it stops answering"
-msgstr "Traefik %(version)s est plus récent que les versions que Traefik Manager connaît, il n’a donc pas été vérifié s’il accepte %(names)s comme préférence de courbe. Si ce n’est pas le cas, tout ce qui l’utilise cesse de répondre"
+msgstr ""
+"Traefik %(version)s est plus récent que les versions que Traefik Manager "
+"connaît, il n’a donc pas été vérifié s’il accepte %(names)s comme préférence "
+"de courbe. Si ce n’est pas le cas, tout ce qui l’utilise cesse de répondre"
 
 msgid ""
 "Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
@@ -14850,7 +14928,9 @@ msgstr "Documentation de Traefik Manager."
 msgid ""
 "Traefik Manager does not know these key exchanges, so they count as neither: "
 "{names}"
-msgstr "Traefik Manager ne connaît pas ces échanges de clés, ils ne comptent donc dans aucune des deux catégories : {names}"
+msgstr ""
+"Traefik Manager ne connaît pas ces échanges de clés, ils ne comptent donc "
+"dans aucune des deux catégories : {names}"
 
 #. Used in the browser
 msgid "Traefik Manager installed as app!"
@@ -15039,6 +15119,10 @@ msgstr ""
 "serversTransport nommé."
 
 #. Used in the browser
+msgid "Traefik passes the encryption through. The app behind it decides."
+msgstr "Traefik laisse passer le chiffrement. C’est l’application derrière qui décide."
+
+#. Used in the browser
 msgid ""
 "Traefik picks the key exchanges. Its version is not known, so it is not "
 "known whether it offers post-quantum ones."
@@ -15182,10 +15266,17 @@ msgstr ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "Traefik {version} does not log it"
+msgstr "Traefik {version} ne le journalise pas"
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "Traefik {version} does not log the key exchange. Traefik 3.7.23, 3.8.3 and "
 "newer do."
-msgstr "Traefik {version} ne journalise pas l’échange de clés. Traefik 3.7.23, 3.8.3 et les versions plus récentes le font."
+msgstr ""
+"Traefik {version} ne journalise pas l’échange de clés. Traefik 3.7.23, 3.8.3 "
+"et les versions plus récentes le font."
 
 #. Used in the browser
 #, python-brace-format
@@ -15365,10 +15456,18 @@ msgstr ""
 msgid "Type the full URL, or leave the masked one unchanged"
 msgstr "Saisissez l’URL complète, ou laissez l’URL masquée inchangée"
 
+#. Used in the browser
+msgid "UDP has no TLS."
+msgstr "UDP n’a pas de TLS."
+
 msgid "UDP routers don't support rules. Traffic is routed by entry point only."
 msgstr ""
 "Les routeurs UDP ne prennent pas en charge les règles. Le trafic est "
 "acheminé uniquement selon le point d’entrée."
+
+#. Used in the browser
+msgid "UDP, no TLS"
+msgstr "UDP, pas de TLS"
 
 #. Used in the browser
 msgctxt "status"
@@ -17073,6 +17172,10 @@ msgstr "k8s/{providerLabel}"
 msgid "keep-alive, e.g. 15s"
 msgstr "keep-alive, ex. 15s"
 
+#. Used in the browser
+msgid "key exchange not recognized"
+msgstr "échange de clés non reconnu"
+
 #, python-format
 msgid "kind must be one of: %(channel_kinds)s"
 msgstr "kind doit être l’une des valeurs suivantes : %(channel_kinds)s"
@@ -17123,6 +17226,10 @@ msgstr "laisser vide pour conserver la valeur actuelle"
 
 msgid "leave empty for Traefik's default"
 msgstr "laisser vide pour la valeur par défaut de Traefik"
+
+#. Used in the browser
+msgid "less than 1%"
+msgstr "moins de 1 %"
 
 #. Used in the browser
 msgid "link disabled for this route"
@@ -17353,6 +17460,14 @@ msgstr "aucune métadonnée SSH"
 #. Used in the browser
 msgid "no ServiceName on these lines"
 msgstr "aucun ServiceName dans ces lignes"
+
+#. Used in the browser
+msgid "no TLS request in this period"
+msgstr "aucune requête TLS sur cette période"
+
+#. Used in the browser
+msgid "no access log was found"
+msgstr "aucun journal d’accès trouvé"
 
 #. Used in the browser
 msgid "no access log, the Logs tab has nothing to read"
@@ -17893,6 +18008,10 @@ msgid "plain HTTP entry point"
 msgstr "point d’entrée HTTP en clair"
 
 #. Used in the browser
+msgid "plain HTTP, no TLS"
+msgstr "HTTP simple, pas de TLS"
+
+#. Used in the browser
 msgctxt "label"
 msgid "plaintext"
 msgstr "en clair"
@@ -18214,6 +18333,10 @@ msgid "settings"
 msgstr "paramètres"
 
 #. Used in the browser
+msgid "several routes have this name"
+msgstr "plusieurs routes ont ce nom"
+
+#. Used in the browser
 msgid "share of TLS requests with a post-quantum key exchange"
 msgstr "part des requêtes TLS avec un échange de clés post-quantique"
 
@@ -18352,6 +18475,10 @@ msgstr ""
 "ALLOW_RESTARTS=1 et POST=1"
 
 #. Used in the browser
+msgid "the access log cannot be read"
+msgstr "le journal d’accès ne peut pas être lu"
+
+#. Used in the browser
 msgid "the access log carries no user agent"
 msgstr "le journal d’accès ne contient aucun agent utilisateur"
 
@@ -18362,6 +18489,10 @@ msgid ""
 msgstr ""
 "le journal d’accès est vide, Traefik n’a servi aucune requête depuis sa "
 "dernière rotation"
+
+#. Used in the browser
+msgid "the access log is not JSON"
+msgstr "le journal d’accès n’est pas en JSON"
 
 #, python-format
 msgid "the agent answered HTTP %(status)s"
@@ -18392,6 +18523,14 @@ msgstr "impossible d’écrire dans le fichier ou le dossier de sauvegarde"
 #, python-brace-format
 msgid "the link override is not an http or https URL. {fix_it_in}"
 msgstr "le lien de remplacement n’est pas une URL http ou https. {fix_it_in}"
+
+#. Used in the browser
+msgid "the log lines do not carry it"
+msgstr "les lignes du journal ne le contiennent pas"
+
+#. Used in the browser
+msgid "the log names too many routers"
+msgstr "le journal nomme trop de routeurs"
 
 msgid "the password is too long"
 msgstr "le mot de passe est trop long"
@@ -20042,8 +20181,11 @@ msgstr[1] "{name}, défini dans {file}, utilisé par {count} routes : {routes}"
 #, python-brace-format
 msgid "{name}: {count} of {n} TLS request used a classic key exchange."
 msgid_plural "{name}: {count} of {n} TLS requests used a classic key exchange."
-msgstr[0] "{name} : {count} requête TLS sur {n} a utilisé un échange de clés classique."
-msgstr[1] "{name} : {count} requêtes TLS sur {n} ont utilisé un échange de clés classique."
+msgstr[0] ""
+"{name} : {count} requête TLS sur {n} a utilisé un échange de clés classique."
+msgstr[1] ""
+"{name} : {count} requêtes TLS sur {n} ont utilisé un échange de clés "
+"classique."
 
 #. Used in the browser
 #, python-brace-format
@@ -20105,6 +20247,13 @@ msgid "{n} TCP route"
 msgid_plural "{n} TCP routes"
 msgstr[0] "{n} route TCP"
 msgstr[1] "{n} routes TCP"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} TLS request"
+msgid_plural "{n} TLS requests"
+msgstr[0] "{n} requête TLS"
+msgstr[1] "{n} requêtes TLS"
 
 #. Used in the browser
 #, python-brace-format
@@ -20388,6 +20537,13 @@ msgstr[1] "{n} autres objets non représentés individuellement"
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} more request without a logged key exchange"
+msgid_plural "{n} more requests without a logged key exchange"
+msgstr[0] "{n} autre requête sans échange de clés journalisé"
+msgstr[1] "{n} autres requêtes sans échange de clés journalisé"
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} new notification"
 msgid_plural "{n} new notifications"
 msgstr[0] "{n} nouvelle notification"
@@ -20558,6 +20714,13 @@ msgstr[1] ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} request in a TLS profile conflict"
+msgid_plural "{n} requests in a TLS profile conflict"
+msgstr[0] "{n} requête dans un conflit de profils TLS"
+msgstr[1] "{n} requêtes dans un conflit de profils TLS"
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "{n} request returned {code} {lgStatusName}. Click to filter the log list."
 msgid_plural ""
@@ -20568,6 +20731,13 @@ msgstr[0] ""
 msgstr[1] ""
 "{n} requêtes ont renvoyé {code} {lgStatusName}. Cliquez pour filtrer la "
 "liste des journaux."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} request with a key exchange Traefik Manager does not know"
+msgid_plural "{n} requests with a key exchange Traefik Manager does not know"
+msgstr[0] "{n} requête avec un échange de clés que Traefik Manager ne connaît pas"
+msgstr[1] "{n} requêtes avec un échange de clés que Traefik Manager ne connaît pas"
 
 #. Used in the browser
 #, python-brace-format

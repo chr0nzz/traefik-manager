@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 22:04-0500\n"
+"POT-Creation-Date: 2026-12-30 23:13-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2057,7 +2057,9 @@ msgstr ""
 msgid ""
 "Another router on the same host uses another TLS profile, so Traefik uses "
 "the default profile for both."
-msgstr "Другой роутер на том же хосте использует другой профиль TLS, поэтому Traefik применяет к обоим профиль по умолчанию."
+msgstr ""
+"Другой роутер на том же хосте использует другой профиль TLS, поэтому Traefik "
+"применяет к обоим профиль по умолчанию."
 
 msgid ""
 "Any HTTPS git remote: GitHub, GitLab, Gitea, Forgejo, or self-hosted. Use a "
@@ -3733,6 +3735,10 @@ msgstr "Не удалось обновить статическую конфиг
 #, python-format
 msgid "Could not write acme.json: %(error)s"
 msgstr "Не удалось записать acme.json: %(error)s"
+
+#. Used in the browser
+msgid "Counting the access log…"
+msgstr "Подсчёт журнала доступа…"
 
 #. Used in the browser
 msgid ""
@@ -6840,6 +6846,10 @@ msgstr "Ключ скопирован."
 msgid "Key exchange"
 msgstr "Обмен ключами"
 
+#. Used in the browser
+msgid "Key exchange seen in traffic"
+msgstr "Обмен ключами в трафике"
+
 msgid "Key not found"
 msgstr "Ключ не найден"
 
@@ -7930,8 +7940,16 @@ msgid "No TLS"
 msgstr "Без TLS"
 
 #. Used in the browser
+msgid "No TLS on this route."
+msgstr "На этом маршруте нет TLS."
+
+#. Used in the browser
 msgid "No TLS profiles defined."
 msgstr "TLS-профили не определены."
+
+#. Used in the browser
+msgid "No TLS request for this route in this period."
+msgstr "За этот период не было TLS-запросов к этому маршруту."
 
 #. Used in the browser
 msgid "No TLS request in this window."
@@ -8353,6 +8371,10 @@ msgstr "Нет (по умолчанию)"
 #. Used in the browser
 msgid "None (external / custom cert)"
 msgstr "Нет (внешний / свой сертификат)"
+
+#. Used in the browser
+msgid "None of them matches."
+msgstr "Ни одна из них не подходит."
 
 msgctxt "contrast"
 msgid "Normal"
@@ -11473,6 +11495,23 @@ msgstr ""
 "адресное пространство"
 
 #. Used in the browser
+msgid "Seen: classic"
+msgstr "Замечено: классический"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Seen: mixed, {share} post-quantum"
+msgstr "Замечено: смешанный, {share} постквантовый"
+
+#. Used in the browser
+msgid "Seen: post-quantum"
+msgstr "Замечено: постквантовый"
+
+#. Used in the browser
+msgid "Seen: unknown"
+msgstr "Замечено: неизвестно"
+
+#. Used in the browser
 msgid "Select a config file for this middleware"
 msgstr "Выберите файл конфигурации для этого middleware"
 
@@ -11886,6 +11925,11 @@ msgstr "Есть несколько middleware с именем {name}. Выбе�
 #, python-brace-format
 msgid "Several routes are called {name}. Pick one from the list."
 msgstr "Есть несколько маршрутов с именем {name}. Выберите один из списка."
+
+#. Used in the browser
+msgid ""
+"Several routes have this name and provider. The log cannot tell them apart."
+msgstr "Это имя и провайдер есть у нескольких маршрутов. По журналу их не различить."
 
 #. Used in the browser
 msgctxt "column"
@@ -12539,6 +12583,10 @@ msgstr "Защита держится"
 msgid "Switch server"
 msgstr "Сменить сервер"
 
+#. Used in the browser
+msgid "Switched off, so Traefik does not serve it."
+msgstr "Выключен, поэтому Traefik его не обслуживает."
+
 msgid ""
 "Switched on for every provider Traefik is reporting right now. Turn any of "
 "them off if you would rather not see it."
@@ -12580,6 +12628,10 @@ msgstr "Мониторинг системы"
 msgid "TCP / UDP Routers"
 msgstr "Роутеры TCP / UDP"
 
+#. Used in the browser
+msgid "TCP is not in the access log"
+msgstr "TCP нет в журнале доступа"
+
 msgid "TCP middlewares support only ipAllowList and inFlightConn"
 msgstr "TCP middleware поддерживают только ipAllowList и inFlightConn"
 
@@ -12590,6 +12642,10 @@ msgid ""
 msgstr ""
 "У TCP-роутеров, терминирующих TLS, нет тайм-аута рукопожатия, поэтому "
 "неаутентифицированные клиенты могут удерживать соединения открытыми"
+
+#. Used in the browser
+msgid "TCP routes are not in the access log."
+msgstr "TCP-маршрутов нет в журнале доступа."
 
 #. Used in the browser
 msgid "TCP servers transport defaults"
@@ -13182,6 +13238,10 @@ msgstr ""
 "узнать нельзя."
 
 #. Used in the browser
+msgid "The count could not be loaded."
+msgstr "Не удалось загрузить подсчёт."
+
+#. Used in the browser
 msgid ""
 "The crowdsecurity/geoip-enrich parser on the reporting machine fills "
 "source.cn, source.as_name and the coordinates. The LAPI never computes them, "
@@ -13332,6 +13392,10 @@ msgid ""
 msgstr ""
 "Список бэкендов в этом запросе не читается, поэтому ничего не сохранено"
 
+#. Used in the browser
+msgid "The log names more routers than are counted one by one."
+msgstr "В журнале больше роутеров, чем считается по отдельности."
+
 msgid ""
 "The login page silently tries OIDC first (prompt=none) and signs you in with "
 "zero clicks when your provider already has a session. Falls back to the "
@@ -13411,6 +13475,15 @@ msgstr ""
 "бэкенда. Используйте его, когда бэкенд отдаёт сертификат для имени, "
 "отличного от адреса назначения. Добавляет serverName через именованный "
 "serversTransport."
+
+#. Used in the browser
+#, python-brace-format
+msgid "The number covers the whole log, the list only the last {n} line."
+msgid_plural ""
+"The number covers the whole log, the list only the last {n} lines."
+msgstr[0] "Число относится ко всему журналу, а список только к последней {n} строке."
+msgstr[1] "Число относится ко всему журналу, а список только к последним {n} строкам."
+msgstr[2] "Число относится ко всему журналу, а список только к последним {n} строкам."
 
 msgid "The password or two-factor code is incorrect."
 msgstr "Неверный пароль или двухфакторный код."
@@ -13907,7 +13980,9 @@ msgstr ""
 msgid ""
 "These lines carry no {tlscurve}. Either {accesslog_fields} leaves it out, or "
 "Traefik was too old when it wrote them."
-msgstr "В этих строках нет {tlscurve}. Либо его исключает {accesslog_fields}, либо Traefik был слишком старым, когда записывал их."
+msgstr ""
+"В этих строках нет {tlscurve}. Либо его исключает {accesslog_fields}, либо "
+"Traefik был слишком старым, когда записывал их."
 
 #. Used in the browser
 #, python-brace-format
@@ -14483,7 +14558,10 @@ msgid ""
 "Traefik %(version)s is newer than the versions Traefik Manager knows, so it "
 "was not checked whether it accepts %(names)s as a curve preference. If it "
 "does not, everything that uses it stops answering"
-msgstr "Traefik %(version)s новее версий, известных Traefik Manager, поэтому не проверено, принимает ли он %(names)s в предпочтительных кривых. Если нет, всё, что их использует, перестанет отвечать"
+msgstr ""
+"Traefik %(version)s новее версий, известных Traefik Manager, поэтому не "
+"проверено, принимает ли он %(names)s в предпочтительных кривых. Если нет, "
+"всё, что их использует, перестанет отвечать"
 
 msgid ""
 "Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
@@ -14701,7 +14779,9 @@ msgstr "Документация Traefik Manager."
 msgid ""
 "Traefik Manager does not know these key exchanges, so they count as neither: "
 "{names}"
-msgstr "Traefik Manager не знает эти варианты обмена ключами, поэтому они не относятся ни к одним: {names}"
+msgstr ""
+"Traefik Manager не знает эти варианты обмена ключами, поэтому они не "
+"относятся ни к одним: {names}"
 
 #. Used in the browser
 msgid "Traefik Manager installed as app!"
@@ -14888,6 +14968,10 @@ msgstr ""
 "serversTransport."
 
 #. Used in the browser
+msgid "Traefik passes the encryption through. The app behind it decides."
+msgstr "Traefik пропускает шифрование насквозь. Решает приложение за ним."
+
+#. Used in the browser
 msgid ""
 "Traefik picks the key exchanges. Its version is not known, so it is not "
 "known whether it offers post-quantum ones."
@@ -15028,10 +15112,17 @@ msgstr ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "Traefik {version} does not log it"
+msgstr "Traefik {version} не записывает его в журнал"
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "Traefik {version} does not log the key exchange. Traefik 3.7.23, 3.8.3 and "
 "newer do."
-msgstr "Traefik {version} не записывает обмен ключами в журнал. Это делают Traefik 3.7.23, 3.8.3 и новее."
+msgstr ""
+"Traefik {version} не записывает обмен ключами в журнал. Это делают Traefik "
+"3.7.23, 3.8.3 и новее."
 
 #. Used in the browser
 #, python-brace-format
@@ -15205,10 +15296,18 @@ msgstr "Введите ещё раз, чтобы опечатка не лиши�
 msgid "Type the full URL, or leave the masked one unchanged"
 msgstr "Введите полный URL или оставьте скрытый без изменений"
 
+#. Used in the browser
+msgid "UDP has no TLS."
+msgstr "В UDP нет TLS."
+
 msgid "UDP routers don't support rules. Traffic is routed by entry point only."
 msgstr ""
 "UDP-роутеры не поддерживают правила. Трафик маршрутизируется только по точке "
 "входа."
+
+#. Used in the browser
+msgid "UDP, no TLS"
+msgstr "UDP, без TLS"
 
 #. Used in the browser
 msgctxt "status"
@@ -16897,6 +16996,10 @@ msgstr "k8s/{providerLabel}"
 msgid "keep-alive, e.g. 15s"
 msgstr "keep-alive, например 15s"
 
+#. Used in the browser
+msgid "key exchange not recognized"
+msgstr "обмен ключами не распознан"
+
 #, python-format
 msgid "kind must be one of: %(channel_kinds)s"
 msgstr "kind должен быть одним из: %(channel_kinds)s"
@@ -16950,6 +17053,10 @@ msgstr "оставьте пустым, чтобы сохранить текущ�
 
 msgid "leave empty for Traefik's default"
 msgstr "оставьте пустым для значения Traefik по умолчанию"
+
+#. Used in the browser
+msgid "less than 1%"
+msgstr "менее 1 %"
 
 #. Used in the browser
 msgid "link disabled for this route"
@@ -17179,6 +17286,14 @@ msgstr "нет SSH meta"
 #. Used in the browser
 msgid "no ServiceName on these lines"
 msgstr "в этих строках нет ServiceName"
+
+#. Used in the browser
+msgid "no TLS request in this period"
+msgstr "за этот период нет TLS-запросов"
+
+#. Used in the browser
+msgid "no access log was found"
+msgstr "журнал доступа не найден"
 
 #. Used in the browser
 msgid "no access log, the Logs tab has nothing to read"
@@ -17720,6 +17835,10 @@ msgid "plain HTTP entry point"
 msgstr "точка входа с обычным HTTP"
 
 #. Used in the browser
+msgid "plain HTTP, no TLS"
+msgstr "обычный HTTP, без TLS"
+
+#. Used in the browser
 msgctxt "label"
 msgid "plaintext"
 msgstr "без TLS"
@@ -18039,6 +18158,10 @@ msgid "settings"
 msgstr "настройки"
 
 #. Used in the browser
+msgid "several routes have this name"
+msgstr "это имя есть у нескольких маршрутов"
+
+#. Used in the browser
 msgid "share of TLS requests with a post-quantum key exchange"
 msgstr "доля TLS-запросов с постквантовым обменом ключами"
 
@@ -18177,6 +18300,10 @@ msgstr ""
 "POST=1"
 
 #. Used in the browser
+msgid "the access log cannot be read"
+msgstr "журнал доступа не читается"
+
+#. Used in the browser
 msgid "the access log carries no user agent"
 msgstr "журнал доступа не содержит user agent"
 
@@ -18187,6 +18314,10 @@ msgid ""
 msgstr ""
 "журнал доступа пуст, Traefik не обработал ни одного запроса с последней "
 "ротации"
+
+#. Used in the browser
+msgid "the access log is not JSON"
+msgstr "журнал доступа не в формате JSON"
 
 #, python-format
 msgid "the agent answered HTTP %(status)s"
@@ -18217,6 +18348,14 @@ msgstr "не удаётся записать в файл или в папку р
 #, python-brace-format
 msgid "the link override is not an http or https URL. {fix_it_in}"
 msgstr "переопределённая ссылка не является URL http или https. {fix_it_in}"
+
+#. Used in the browser
+msgid "the log lines do not carry it"
+msgstr "в строках журнала его нет"
+
+#. Used in the browser
+msgid "the log names too many routers"
+msgstr "в журнале слишком много роутеров"
 
 msgid "the password is too long"
 msgstr "пароль слишком длинный"
@@ -20080,6 +20219,14 @@ msgstr[2] "{n} TCP-маршрутов"
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} TLS request"
+msgid_plural "{n} TLS requests"
+msgstr[0] "{n} TLS-запрос"
+msgstr[1] "{n} TLS-запроса"
+msgstr[2] "{n} TLS-запросов"
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} TLS request used a classic key exchange. Click to filter to them."
 msgid_plural ""
 "{n} TLS requests used a classic key exchange. Click to filter to them."
@@ -20401,6 +20548,14 @@ msgstr[2] "ещё {n} объектов не показаны по отдельн
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} more request without a logged key exchange"
+msgid_plural "{n} more requests without a logged key exchange"
+msgstr[0] "ещё {n} запрос без записанного обмена ключами"
+msgstr[1] "ещё {n} запроса без записанного обмена ключами"
+msgstr[2] "ещё {n} запросов без записанного обмена ключами"
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} new notification"
 msgid_plural "{n} new notifications"
 msgstr[0] "{n} новое уведомление"
@@ -20586,6 +20741,14 @@ msgstr[2] ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} request in a TLS profile conflict"
+msgid_plural "{n} requests in a TLS profile conflict"
+msgstr[0] "{n} запрос при конфликте профилей TLS"
+msgstr[1] "{n} запроса при конфликте профилей TLS"
+msgstr[2] "{n} запросов при конфликте профилей TLS"
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "{n} request returned {code} {lgStatusName}. Click to filter the log list."
 msgid_plural ""
@@ -20599,6 +20762,14 @@ msgstr[1] ""
 msgstr[2] ""
 "{n} запросов вернули {code} {lgStatusName}. Нажмите, чтобы отфильтровать "
 "список логов."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} request with a key exchange Traefik Manager does not know"
+msgid_plural "{n} requests with a key exchange Traefik Manager does not know"
+msgstr[0] "{n} запрос с обменом ключами, неизвестным Traefik Manager"
+msgstr[1] "{n} запроса с обменом ключами, неизвестным Traefik Manager"
+msgstr[2] "{n} запросов с обменом ключами, неизвестным Traefik Manager"
 
 #. Used in the browser
 #, python-brace-format

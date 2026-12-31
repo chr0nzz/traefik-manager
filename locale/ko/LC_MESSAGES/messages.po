@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 22:04-0500\n"
+"POT-Creation-Date: 2026-12-30 23:13-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1967,7 +1967,9 @@ msgstr ""
 msgid ""
 "Another router on the same host uses another TLS profile, so Traefik uses "
 "the default profile for both."
-msgstr "같은 호스트의 다른 라우터가 다른 TLS 프로필을 사용하므로 Traefik은 둘 다 기본 프로필을 사용합니다."
+msgstr ""
+"같은 호스트의 다른 라우터가 다른 TLS 프로필을 사용하므로 Traefik은 둘 다 기"
+"본 프로필을 사용합니다."
 
 msgid ""
 "Any HTTPS git remote: GitHub, GitLab, Gitea, Forgejo, or self-hosted. Use a "
@@ -3579,6 +3581,10 @@ msgstr "정적 구성을 업데이트하지 못했습니다"
 #, python-format
 msgid "Could not write acme.json: %(error)s"
 msgstr "acme.json에 쓰지 못했습니다: %(error)s"
+
+#. Used in the browser
+msgid "Counting the access log…"
+msgstr "액세스 로그 집계 중…"
 
 #. Used in the browser
 msgid ""
@@ -6584,6 +6590,10 @@ msgstr "키를 복사했습니다."
 msgid "Key exchange"
 msgstr "키 교환"
 
+#. Used in the browser
+msgid "Key exchange seen in traffic"
+msgstr "트래픽에서 확인된 키 교환"
+
 msgid "Key not found"
 msgstr "키를 찾을 수 없습니다"
 
@@ -7658,8 +7668,16 @@ msgid "No TLS"
 msgstr "TLS 없음"
 
 #. Used in the browser
+msgid "No TLS on this route."
+msgstr "이 라우트에는 TLS가 없습니다."
+
+#. Used in the browser
 msgid "No TLS profiles defined."
 msgstr "정의된 TLS 프로필이 없습니다."
+
+#. Used in the browser
+msgid "No TLS request for this route in this period."
+msgstr "이 기간에 이 라우트에 대한 TLS 요청이 없습니다."
 
 #. Used in the browser
 msgid "No TLS request in this window."
@@ -8069,6 +8087,10 @@ msgstr "없음(기본값)"
 #. Used in the browser
 msgid "None (external / custom cert)"
 msgstr "없음(외부 / 사용자 지정 인증서)"
+
+#. Used in the browser
+msgid "None of them matches."
+msgstr "일치하는 항목이 없습니다."
 
 msgctxt "contrast"
 msgid "Normal"
@@ -11098,6 +11120,23 @@ msgstr ""
 "한 번만 관측되었습니다. 대부분 전체 주소 공간을 훑는 기회주의적 스캐너입니다"
 
 #. Used in the browser
+msgid "Seen: classic"
+msgstr "확인됨: 클래식"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Seen: mixed, {share} post-quantum"
+msgstr "확인됨: 혼합, 양자 내성 {share}"
+
+#. Used in the browser
+msgid "Seen: post-quantum"
+msgstr "확인됨: 양자 내성"
+
+#. Used in the browser
+msgid "Seen: unknown"
+msgstr "확인됨: 알 수 없음"
+
+#. Used in the browser
 msgid "Select a config file for this middleware"
 msgstr "이 미들웨어의 구성 파일을 선택하세요"
 
@@ -11506,6 +11545,11 @@ msgstr ""
 msgid "Several routes are called {name}. Pick one from the list."
 msgstr ""
 "{name} 이름을 쓰는 라우트가 여러 개 있습니다. 목록에서 하나를 선택하세요."
+
+#. Used in the browser
+msgid ""
+"Several routes have this name and provider. The log cannot tell them apart."
+msgstr "이 이름과 프로바이더를 가진 라우트가 여러 개입니다. 로그로는 구분할 수 없습니다."
 
 #. Used in the browser
 msgctxt "column"
@@ -12121,6 +12165,10 @@ msgstr "방어 유지됨"
 msgid "Switch server"
 msgstr "서버 전환"
 
+#. Used in the browser
+msgid "Switched off, so Traefik does not serve it."
+msgstr "꺼져 있어 Traefik이 제공하지 않습니다."
+
 msgid ""
 "Switched on for every provider Traefik is reporting right now. Turn any of "
 "them off if you would rather not see it."
@@ -12162,6 +12210,10 @@ msgstr "시스템 모니터링"
 msgid "TCP / UDP Routers"
 msgstr "TCP / UDP 라우터"
 
+#. Used in the browser
+msgid "TCP is not in the access log"
+msgstr "TCP는 액세스 로그에 없음"
+
 msgid "TCP middlewares support only ipAllowList and inFlightConn"
 msgstr "TCP 미들웨어는 ipAllowList와 inFlightConn만 지원합니다"
 
@@ -12172,6 +12224,10 @@ msgid ""
 msgstr ""
 "TLS를 종료하는 TCP 라우터에는 핸드셰이크 시간 제한이 없으므로 인증되지 않은 "
 "클라이언트가 연결을 계속 열어 둘 수 있습니다"
+
+#. Used in the browser
+msgid "TCP routes are not in the access log."
+msgstr "TCP 라우트는 액세스 로그에 없습니다."
 
 #. Used in the browser
 msgid "TCP servers transport defaults"
@@ -12756,6 +12812,10 @@ msgstr ""
 "다."
 
 #. Used in the browser
+msgid "The count could not be loaded."
+msgstr "집계를 불러오지 못했습니다."
+
+#. Used in the browser
 msgid ""
 "The crowdsecurity/geoip-enrich parser on the reporting machine fills "
 "source.cn, source.as_name and the coordinates. The LAPI never computes them, "
@@ -12899,6 +12959,10 @@ msgid ""
 "The list of backends in this request cannot be read, so nothing was saved"
 msgstr "이 요청의 백엔드 목록을 읽을 수 없어 아무것도 저장하지 않았습니다"
 
+#. Used in the browser
+msgid "The log names more routers than are counted one by one."
+msgstr "로그에 개별 집계 한도보다 많은 라우터가 있습니다."
+
 msgid ""
 "The login page silently tries OIDC first (prompt=none) and signs you in with "
 "zero clicks when your provider already has a session. Falls back to the "
@@ -12977,6 +13041,13 @@ msgstr ""
 "Traefik이 SNI로 보내고 백엔드 인증서를 검증할 때 사용하는 이름입니다. 백엔드"
 "가 대상 주소와 다른 이름의 인증서를 제공할 때 사용하세요. 이름이 지정된 "
 "serversTransport를 통해 serverName을 추가합니다."
+
+#. Used in the browser
+#, python-brace-format
+msgid "The number covers the whole log, the list only the last {n} line."
+msgid_plural ""
+"The number covers the whole log, the list only the last {n} lines."
+msgstr[0] "숫자는 전체 로그 기준이고, 목록은 최근 {n}줄만 표시합니다."
 
 msgid "The password or two-factor code is incorrect."
 msgstr "비밀번호 또는 2단계 인증 코드가 올바르지 않습니다."
@@ -13435,7 +13506,9 @@ msgstr ""
 msgid ""
 "These lines carry no {tlscurve}. Either {accesslog_fields} leaves it out, or "
 "Traefik was too old when it wrote them."
-msgstr "이 줄에는 {tlscurve} 값이 없습니다. {accesslog_fields}에서 제외했거나, 기록할 당시 Traefik이 너무 오래된 버전이었습니다."
+msgstr ""
+"이 줄에는 {tlscurve} 값이 없습니다. {accesslog_fields}에서 제외했거나, 기록"
+"할 당시 Traefik이 너무 오래된 버전이었습니다."
 
 #. Used in the browser
 #, python-brace-format
@@ -13979,7 +14052,10 @@ msgid ""
 "Traefik %(version)s is newer than the versions Traefik Manager knows, so it "
 "was not checked whether it accepts %(names)s as a curve preference. If it "
 "does not, everything that uses it stops answering"
-msgstr "Traefik %(version)s은(는) Traefik Manager가 아는 버전보다 새로워 %(names)s을(를) 곡선 우선순위로 허용하는지 확인하지 못했습니다. 허용하지 않으면 이를 사용하는 모든 항목이 응답하지 않습니다"
+msgstr ""
+"Traefik %(version)s은(는) Traefik Manager가 아는 버전보다 새로워 %(names)s을"
+"(를) 곡선 우선순위로 허용하는지 확인하지 못했습니다. 허용하지 않으면 이를 사"
+"용하는 모든 항목이 응답하지 않습니다"
 
 msgid ""
 "Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
@@ -14181,7 +14257,8 @@ msgstr "Traefik Manager 문서입니다."
 msgid ""
 "Traefik Manager does not know these key exchanges, so they count as neither: "
 "{names}"
-msgstr "Traefik Manager가 모르는 키 교환이라 어느 쪽으로도 집계하지 않습니다: {names}"
+msgstr ""
+"Traefik Manager가 모르는 키 교환이라 어느 쪽으로도 집계하지 않습니다: {names}"
 
 #. Used in the browser
 msgid "Traefik Manager installed as app!"
@@ -14365,6 +14442,10 @@ msgstr ""
 "tls를 추가합니다."
 
 #. Used in the browser
+msgid "Traefik passes the encryption through. The app behind it decides."
+msgstr "Traefik은 암호화를 그대로 통과시킵니다. 뒤에 있는 앱이 결정합니다."
+
+#. Used in the browser
 msgid ""
 "Traefik picks the key exchanges. Its version is not known, so it is not "
 "known whether it offers post-quantum ones."
@@ -14499,10 +14580,17 @@ msgstr ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "Traefik {version} does not log it"
+msgstr "Traefik {version}은(는) 기록하지 않음"
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "Traefik {version} does not log the key exchange. Traefik 3.7.23, 3.8.3 and "
 "newer do."
-msgstr "Traefik {version}은(는) 키 교환을 로그에 기록하지 않습니다. Traefik 3.7.23, 3.8.3 이상은 기록합니다."
+msgstr ""
+"Traefik {version}은(는) 키 교환을 로그에 기록하지 않습니다. Traefik 3.7.23, "
+"3.8.3 이상은 기록합니다."
 
 #. Used in the browser
 #, python-brace-format
@@ -14675,10 +14763,18 @@ msgstr "오타로 잠기지 않도록 다시 입력하세요."
 msgid "Type the full URL, or leave the masked one unchanged"
 msgstr "전체 URL을 입력하거나 가려진 URL을 그대로 두세요"
 
+#. Used in the browser
+msgid "UDP has no TLS."
+msgstr "UDP에는 TLS가 없습니다."
+
 msgid "UDP routers don't support rules. Traffic is routed by entry point only."
 msgstr ""
 "UDP 라우터는 규칙을 지원하지 않습니다. 트래픽은 엔트리포인트로만 라우팅됩니"
 "다."
+
+#. Used in the browser
+msgid "UDP, no TLS"
+msgstr "UDP, TLS 없음"
 
 #. Used in the browser
 msgctxt "status"
@@ -16343,6 +16439,10 @@ msgstr "k8s/{providerLabel}"
 msgid "keep-alive, e.g. 15s"
 msgstr "keep-alive, 예: 15s"
 
+#. Used in the browser
+msgid "key exchange not recognized"
+msgstr "키 교환 인식되지 않음"
+
 #, python-format
 msgid "kind must be one of: %(channel_kinds)s"
 msgstr "kind는 다음 중 하나여야 합니다: %(channel_kinds)s"
@@ -16390,6 +16490,10 @@ msgstr "기존 값을 유지하려면 비워 두세요"
 
 msgid "leave empty for Traefik's default"
 msgstr "Traefik 기본값을 사용하려면 비워 두세요"
+
+#. Used in the browser
+msgid "less than 1%"
+msgstr "1% 미만"
 
 #. Used in the browser
 msgid "link disabled for this route"
@@ -16617,6 +16721,14 @@ msgstr "SSH 메타 없음"
 #. Used in the browser
 msgid "no ServiceName on these lines"
 msgstr "이 줄들에 ServiceName 없음"
+
+#. Used in the browser
+msgid "no TLS request in this period"
+msgstr "이 기간에 TLS 요청 없음"
+
+#. Used in the browser
+msgid "no access log was found"
+msgstr "액세스 로그를 찾을 수 없음"
 
 #. Used in the browser
 msgid "no access log, the Logs tab has nothing to read"
@@ -17151,6 +17263,10 @@ msgid "plain HTTP entry point"
 msgstr "일반 HTTP 엔트리포인트"
 
 #. Used in the browser
+msgid "plain HTTP, no TLS"
+msgstr "일반 HTTP, TLS 없음"
+
+#. Used in the browser
 msgctxt "label"
 msgid "plaintext"
 msgstr "평문"
@@ -17466,6 +17582,10 @@ msgid "settings"
 msgstr "설정"
 
 #. Used in the browser
+msgid "several routes have this name"
+msgstr "같은 이름의 라우트가 여러 개"
+
+#. Used in the browser
 msgid "share of TLS requests with a post-quantum key exchange"
 msgstr "양자 내성 키 교환을 사용한 TLS 요청의 비율"
 
@@ -17603,6 +17723,10 @@ msgstr ""
 "POST=1을 설정하세요"
 
 #. Used in the browser
+msgid "the access log cannot be read"
+msgstr "액세스 로그를 읽을 수 없음"
+
+#. Used in the browser
 msgid "the access log carries no user agent"
 msgstr "액세스 로그에 사용자 에이전트가 없습니다"
 
@@ -17613,6 +17737,10 @@ msgid ""
 msgstr ""
 "액세스 로그가 비어 있습니다. 마지막 로테이션 이후 Traefik이 처리한 요청이 없"
 "습니다"
+
+#. Used in the browser
+msgid "the access log is not JSON"
+msgstr "액세스 로그가 JSON이 아님"
 
 #, python-format
 msgid "the agent answered HTTP %(status)s"
@@ -17641,6 +17769,14 @@ msgstr "파일 또는 백업 폴더에 쓸 수 없습니다"
 #, python-brace-format
 msgid "the link override is not an http or https URL. {fix_it_in}"
 msgstr "링크 재정의가 http 또는 https URL이 아닙니다. {fix_it_in}"
+
+#. Used in the browser
+msgid "the log lines do not carry it"
+msgstr "로그 줄에 값이 없음"
+
+#. Used in the browser
+msgid "the log names too many routers"
+msgstr "로그에 라우터가 너무 많음"
 
 msgid "the password is too long"
 msgstr "비밀번호가 너무 깁니다"
@@ -19107,7 +19243,8 @@ msgstr[0] "{name}, {file}에 정의됨, 라우트 {count}개에서 사용: {rout
 #, python-brace-format
 msgid "{name}: {count} of {n} TLS request used a classic key exchange."
 msgid_plural "{name}: {count} of {n} TLS requests used a classic key exchange."
-msgstr[0] "{name}: TLS 요청 {n}개 중 {count}개가 클래식 키 교환을 사용했습니다."
+msgstr[0] ""
+"{name}: TLS 요청 {n}개 중 {count}개가 클래식 키 교환을 사용했습니다."
 
 #. Used in the browser
 #, python-brace-format
@@ -19155,6 +19292,12 @@ msgstr[0] "HTTP 라우터 {n}개: {details}"
 msgid "{n} TCP route"
 msgid_plural "{n} TCP routes"
 msgstr[0] "TCP 라우트 {n}개"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} TLS request"
+msgid_plural "{n} TLS requests"
+msgstr[0] "TLS 요청 {n}개"
 
 #. Used in the browser
 #, python-brace-format
@@ -19388,6 +19531,12 @@ msgstr[0] "개별로 표시되지 않은 객체 {n}개 더"
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} more request without a logged key exchange"
+msgid_plural "{n} more requests without a logged key exchange"
+msgstr[0] "키 교환이 기록되지 않은 요청 {n}개 더 있음"
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} new notification"
 msgid_plural "{n} new notifications"
 msgstr[0] "새 알림 {n}개"
@@ -19511,6 +19660,12 @@ msgstr[0] ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} request in a TLS profile conflict"
+msgid_plural "{n} requests in a TLS profile conflict"
+msgstr[0] "TLS 프로필 충돌 요청 {n}개"
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "{n} request returned {code} {lgStatusName}. Click to filter the log list."
 msgid_plural ""
@@ -19518,6 +19673,12 @@ msgid_plural ""
 msgstr[0] ""
 "{code} {lgStatusName}을(를) 반환한 요청 {n}개. 클릭하여 로그 목록을 필터링하"
 "세요."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} request with a key exchange Traefik Manager does not know"
+msgid_plural "{n} requests with a key exchange Traefik Manager does not know"
+msgstr[0] "Traefik Manager가 모르는 키 교환을 사용한 요청 {n}개"
 
 #. Used in the browser
 #, python-brace-format
