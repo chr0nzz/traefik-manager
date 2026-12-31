@@ -907,6 +907,8 @@ function _lgEmptyVerdict(meta) {
         if (_logCountryFilter) bits.push(t('country {code}', { code: _logCountryFilter }));
         if (meta.q) bits.push(t('search "{query}"', { query: meta.q }));
         prose = tn('0 of the last {fetched} line are {bits}', '0 of the last {fetched} lines are {bits}', meta.fetched, { fetched: _sdNum(meta.fetched), bits: tmList(bits) });
+        const beyond = _lgPqBeyond();
+        if (beyond) prose = beyond;
         actions = _lgFlag({ cls: 'd-blue', ic: 'ph-bold ph-x', n: '', label: t('clear filters'), go: 'clear=all', tip: t('Clear every filter and the search box') })
             ;
         const wider = LG_LINE_STEPS.find(n => n > _currentLogLines);
@@ -1250,6 +1252,15 @@ function _lgPqRank(d) {
     return [...m.values()].sort((a, b) => b.n - a.n || a.key.localeCompare(b.key));
 }
 
+function _lgPqLoadedNote() {
+    return tn('The number covers the whole log, the list only the last {n} line.', 'The number covers the whole log, the list only the last {n} lines.', _allLogLines.length, { n: _sdNum(_allLogLines.length) });
+}
+
+function _lgPqBeyond() {
+    const d = _logFacet.pq && typeof pqLogged === 'function' ? pqLogged(0) : null;
+    return d && Number(_logFacet.pq === 'classic' ? d.classic : d.pq) > 0 ? _lgPqLoadedNote() + ' ' + t('None of them matches.') : '';
+}
+
 function _lgPqLoad() {
     if (typeof pqLogLoad !== 'function') return;
     const before = pqLogged(0);
@@ -1289,7 +1300,8 @@ function _lgPqCard(rows, isJson) {
         ? [_lgFlag({ cls: 'd-warn', ic: 'ph-bold ph-shield-warning', n: share.classic, label: tc('label', 'classic'),
             phrase: b => thn('{n} classic', '{n} classic', share.classic, { n: b }),
             go: _lgSpec({ pq: 'classic' }),
-            tip: tn('{n} TLS request used a classic key exchange. Click to filter to them.', '{n} TLS requests used a classic key exchange. Click to filter to them.', share.classic, { n: _sdNum(share.classic) }) })]
+            tip: tn('{n} TLS request used a classic key exchange. Click to filter to them.', '{n} TLS requests used a classic key exchange. Click to filter to them.', share.classic, { n: _sdNum(share.classic) })
+                + (whole ? ' ' + _lgPqLoadedNote() : '') })]
         : share.other
         ? [_lgFlag({ cls: 'd-warn', ic: 'ph-bold ph-question', n: share.other, label: tc('label', 'not recognized'), go: '', tip: pqOtherTip(whole) })]
         : [_lgOk(t('all post-quantum'))];
@@ -1503,7 +1515,7 @@ function renderLogs() {
     const geoPanel = (geoOn && Object.keys(countryData).length) ? _geoPanelHtml('logGeo', countryData, _logCountryFilter, 'clearLogCountryFilter()') : '';
 
     const emptyTxt = (q || _logCountryFilter || _lgActiveFacets().length)
-        ? t('Nothing matches the active filters. Use the clear button in the panel above.')
+        ? _lgPqBeyond() || t('Nothing matches the active filters. Use the clear button in the panel above.')
         : (fetched ? t('No line in this window could be read as a log entry.') : t('No log lines in the fetched window.'));
     const capNote = shown.length < feed.length
         ? '<p class="lg-note">' + _esc(t('Showing the newest {shown} of {count} lines. Refine the filter to see older ones.', { shown: _sdNum(shown.length), count: _sdNum(feed.length) })) + '</p>'
