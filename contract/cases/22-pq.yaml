@@ -20,6 +20,9 @@ cases:
   - name: count of two lines
     method: GET
     path: /api/logs/pq?lines=2
+  - name: count of a very large number of lines
+    method: GET
+    path: /api/logs/pq?lines=99999999999999999999
   - name: count zero lines
     method: GET
     path: /api/logs/pq?lines=0

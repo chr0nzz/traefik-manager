@@ -143,6 +143,45 @@
     }
   },
   {
+    "name": "count of a very large number of lines",
+    "method": "GET",
+    "path": "/api/logs/pq?lines=99999999999999999999",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "behind": false,
+      "broken": 0,
+      "classic": 0,
+      "curves": [],
+      "from": "2026-01-01T00:00:01Z",
+      "known": false,
+      "lines": 4,
+      "notJson": 0,
+      "ok": true,
+      "other": 0,
+      "plain": 0,
+      "pq": 0,
+      "read": 1395,
+      "reason": "too_old",
+      "rest": {
+        "classic": 0,
+        "other": 0,
+        "pq": 0,
+        "without": 0
+      },
+      "routers": [],
+      "size": 1395,
+      "source": "log",
+      "stopped": "",
+      "to": "2026-01-01T00:00:05Z",
+      "unclear": 4,
+      "version": "3.8.0",
+      "whole": true,
+      "without": 0
+    }
+  },
+  {
     "name": "count zero lines",
     "method": "GET",
     "path": "/api/logs/pq?lines=0",
@@ -150,6 +189,7 @@
     "status": 400,
     "type": "application/json",
     "json": {
+      "code": "invalid_lines",
       "error": "Invalid lines parameter",
       "ok": false
     }
@@ -162,6 +202,7 @@
     "status": 400,
     "type": "application/json",
     "json": {
+      "code": "invalid_lines",
       "error": "Invalid lines parameter",
       "ok": false
     }

@@ -119,7 +119,7 @@ func askedLines(c *gate.Call, lines any) (any, bool) {
 			lines = int64(0)
 		}
 	}
-	return lines, lines == nil || settings.IntCmp(lines, 1) >= 0
+	return lines, settings.IntCmp(lines, 1) >= 0
 }
 
 type place struct {
@@ -149,18 +149,14 @@ func (p *place) exists() bool {
 }
 
 func (a *API) postQuantum(c *gate.Call) (gate.Reply, bool) {
-	lines, valid := askedLines(c, nil)
-	if !valid {
-		return reply(400, map[string]any{"ok": false, "error": c.T().Gettext("Invalid lines parameter")})
-	}
 	s, ok := a.settings()
 	if !ok {
 		return gate.Reply{}, false
 	}
 	last := int64(0)
-	if lines != nil {
-		if last = lineCap(s); settings.IntCmp(lines, last) < 0 {
-			last = lines.(int64)
+	if raw, sent := c.Query("lines"); sent {
+		if last, ok = pqlog.AskedLines(raw, lineCap(s)); !ok {
+			return reply(400, map[string]any{"ok": false, "code": "invalid_lines", "error": c.T().Gettext("Invalid lines parameter")})
 		}
 	}
 	p, ok := a.accessLog(c, s)

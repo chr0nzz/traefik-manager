@@ -60,11 +60,15 @@ func askedLines(w http.ResponseWriter, c *call, limit int) (int, bool) {
 }
 
 func (s *logs) postQuantum(w http.ResponseWriter, c *call) {
-	lines, ok := askedLines(w, c, 0)
-	if !ok {
-		return
+	lines := int64(0)
+	if values, given := c.URL.Query()["lines"]; given {
+		var ok bool
+		if lines, ok = pqlog.AskedLines(values[0], maxLogLines); !ok {
+			fail(w, http.StatusBadRequest, "invalid_lines", nil, "Invalid lines parameter")
+			return
+		}
 	}
-	reply(w, s.counter.Answer(c.Context(), s.cfg.AccessLogPath, int64(lines), func() string { return s.traefik.running(c.Context()) }))
+	reply(w, s.counter.Answer(c.Context(), s.cfg.AccessLogPath, lines, func() string { return s.traefik.running(c.Context()) }))
 }
 
 func (s *logs) read(w http.ResponseWriter, c *call) {

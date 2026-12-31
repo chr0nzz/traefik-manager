@@ -36,6 +36,9 @@ func TestTheAgentCountsItsOwnLog(t *testing.T) {
 		t.Errorf("one line: %v", got)
 	}
 	expect(t, a.ask("GET", "/api/logs/pq?lines=x", "", mainKey), 400, "invalid_lines")
+	if got := count("?lines=99999999999999999999"); got["pq"] != 1.0 {
+		t.Errorf("a very large number: %v", got)
+	}
 	for _, key := range []string{"", "wrong"} {
 		if mine, theirs := a.ask("GET", "/api/logs/pq", "", key), a.ask("GET", "/api/traefik/logs", "", key); mine.Code != theirs.Code || mine.Code == 200 {
 			t.Errorf("key %q: %d, the log answers %d", key, mine.Code, theirs.Code)
