@@ -44,9 +44,9 @@ const ctx = {
 };
 vm.createContext(ctx);
 const head = ["let _pqSupport", "function _pqServer(", "function pqSupport(", "async function pqLoad(", "function _pqNames(", "function pqNotAccepted(", "function tlsCurveIsPq(",
-    "function pqShare(", "function pqClass(", "function _pqDefaultText(", "function pqBadge(", "function _pqNote(", "function _pqField(", "function pqRefresh(", "function _pqTouch(", "function _pqSetSelect(", "async function pqPreset("];
+    "function pqShare(", "function pqShareOf(", "function pqClass(", "function _pqDefaultText(", "function pqBadge(", "function _pqNote(", "function _pqField(", "function pqRefresh(", "function _pqTouch(", "function _pqSetSelect(", "async function pqPreset("];
 for (const h of head) vm.runInContext(grab('core.js', h, h.startsWith('let') ? ';\n' : '\n}\n'), ctx);
-vm.runInContext('this.api = { tlsCurveIsPq, pqShare, pqClass, pqBadge, pqPreset, pqRefresh, pqLoad, pqNotAccepted };', ctx);
+vm.runInContext('this.api = { tlsCurveIsPq, pqShare, pqShareOf, pqClass, pqBadge, pqPreset, pqRefresh, pqLoad, pqNotAccepted };', ctx);
 const pq = ctx.api;
 
 check(pq.pqClass('', []) === 'default', 'no curves is the Traefik default', pq.pqClass('', []));
@@ -58,6 +58,8 @@ check(pq.pqClass('', 'x25519mlkem768') === 'strict', 'lower case names count', '
 
 const share = pq.pqShare([{ tlsCurve: 'X25519MLKEM768' }, { tlsCurve: 'X25519' }, { tlsCurve: '' }, {}, { tlsCurve: 'SecP384r1MLKEM1024' }]);
 check(share.tls === 3 && share.pq === 2 && share.classic === 1 && share.pct === 67, 'share counts only TLS requests', share);
+check(pq.pqShareOf({ pq: 9999, classic: 1 }).pct === 99 && pq.pqShareOf({ pq: 1, classic: 9999 }).pct === 1 && pq.pqShareOf({ pq: 5 }).pct === 100, 'one request is never rounded away', pq.pqShareOf({ pq: 9999, classic: 1 }));
+check(pq.pqShareOf({ pq: 5, other: 1 }).pct === 83, 'an unknown key exchange is not post-quantum', pq.pqShareOf({ pq: 5, other: 1 }));
 check(pq.pqShare([]).pct === null, 'no TLS requests gives no percentage', pq.pqShare([]));
 
 const badge = pq.pqBadge('classic');
@@ -139,46 +141,77 @@ const run = async () => {
     vm.runInContext(grab('dashboard.js', 'function _sdPqSteps('), dctx);
     vm.runInContext(grab('dashboard.js', 'function _sdPqLines('), dctx);
     vm.runInContext('this.lines = _sdPqLines;', dctx);
-    check(dctx.lines() === 5000, 'the card starts at the largest step', dctx.lines());
+    check(dctx.lines() === 0, 'the card starts with the whole log', dctx.lines());
     store.pqLines = 200;
     check(dctx.lines() === 200, 'a saved step is used', dctx.lines());
+    store.pqWhole = true;
+    check(dctx.lines() === 0, 'All wins over an older step', dctx.lines());
+    store.pqWhole = false;
     store.pqLines = 999999;
-    check(dctx.lines() === 5000, 'a saved value that is not a step falls back to the largest', dctx.lines());
+    check(dctx.lines() === 0, 'a saved value that is not a step falls back to the whole log', dctx.lines());
     store.pqLines = '1e3';
-    check(dctx.lines() === 5000, 'a tampered value falls back', dctx.lines());
+    check(dctx.lines() === 0, 'a tampered value falls back', dctx.lines());
 
 {
     const grid = { card: '', querySelector: () => (grid.card ? { remove() { grid.card = ''; } } : null), insertAdjacentHTML(_at, html) { grid.card = html; } };
-    const store = {}, prefs = {};
-    let reply = null;
-    const tls = { tlsCurve: 'X25519MLKEM768' };
-    const reads = (lines, more = {}) => { reply = async () => ({ ok: true, json: async () => ({ lines, ...more }) }); };
+    const store = {}, prefs = {}, asked = [];
+    let reply = null, agent = null;
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const count = (more = {}) => ({ ok: true, known: true, reason: '', source: 'log', whole: true, from: '2027-01-15T08:00:00Z', to: '2027-01-15T09:00:00Z', lines: 10, broken: 0, pq: 0, classic: 0, other: 0, without: 0, routers: [], curves: [], ...more });
+    const say = (s, v) => String(s).replace(/\{(\w+)\}/g, (_m, k) => (v || {})[k]);
+    const sayH = (s, v) => String(s).replace(/\{(\w+)\}/g, (_m, k) => { const x = (v || {})[k]; return x && x.html ? x.html : esc(x); });
     const c = vm.createContext({
-        document: { getElementById: () => grid }, Date, Promise,
-        t: s => s, th: s => s, tc: (_c, s) => s, thc: (_c, s) => s, tn: s => s, tmHtml: s => s, tmDigits: String, _esc: String, _sdNum: String, _sdFlag: () => '', SD_SEP: ' ',
+        document: { getElementById: () => grid }, Date, Promise, Map,
+        t: say, th: sayH, tc: (_c, s) => s, thc: (_c, s) => s, tn: (_o, m, _n, v) => say(m, v), tmHtml: html => ({ html }), tmDigits: String, tmNumber: String, tmDate: d => 'D' + d, tmList: l => l.join(', '),
+        _esc: esc, _sdNum: String, _sdFlag: f => `[${f.n} ${f.label}|${esc(f.tip)}]`, SD_SEP: ' ', tlsCurveIsPq: pq.tlsCurveIsPq,
         tmPref: k => prefs[k], tmSetPref: (k, v) => { prefs[k] = v; }, LG_LINE_STEPS: [100, 1000],
-        tabCacheGet: k => store[k] || null, tabCachePut: (k, v) => { store[k] = JSON.parse(JSON.stringify(v)); },
-        agentFetch: () => reply(), parseLogLine: l => (l === 'tls' ? tls : {}), pqShare: pq.pqShare,
+        tabCacheGet: k => store[k + agent] || null, tabCachePut: (k, v) => { store[k + agent] = JSON.parse(JSON.stringify(v)); },
+        _pqServer: () => agent || '', agentFetch: url => { asked.push(url); return reply(); },
     });
-    const src = readFileSync(join(root, 'static', 'js', 'dashboard.js'), 'utf8');
-    vm.runInContext(src.slice(src.indexOf('const SD_PQ_TTL'), src.indexOf('function _sdGo(')), c);
-    const again = async (next) => { next(); await vm.runInContext('_sdPq.at = 1; _sdPqLoad()', c); return grid.card; };
+    const core = readFileSync(join(root, 'static', 'js', 'core.js'), 'utf8'), src = readFileSync(join(root, 'static', 'js', 'dashboard.js'), 'utf8');
+    vm.runInContext(core.slice(core.indexOf('function pqShare('), core.indexOf('function pqClass(')), c);
+    vm.runInContext(src.slice(src.indexOf('function _sdPqSteps('), src.indexOf('function _sdGo(')), c);
+    const reads = more => { reply = async () => ({ ok: true, json: async () => count(more) }); };
+    const again = async next => { next(); vm.runInContext('_pqLog.forEach(k => { k.at = 1; })', c); await vm.runInContext('_sdPqLoad()', c); return grid.card; };
 
-    check(await again(() => reads(['http'])) === '', 'no card on an install that never had a TLS request', grid.card);
-    check((await again(() => reads(['tls', 'http']))).includes('100%'), 'a TLS request brings the card', grid.card);
-    check((await again(() => reads(['http']))).includes('No TLS request in this window.'), 'the card stays without TLS requests in the lines', grid.card);
-    check(grid.card.includes('pqlines=100') && grid.card.includes('>-<'), 'with the choice of lines and no percentage', grid.card);
-    await again(() => reads(['tls']));
+    check(await again(() => reads({ known: false, reason: 'no_tls' })) === '', 'no card on an install that never had a TLS request', grid.card);
+    check((await again(() => reads({ pq: 3, classic: 1 }))).includes('>75%<') && grid.card.includes('[1 classic|'), 'a count brings the card', grid.card);
+    check(grid.card.includes('since D2027-01-15T08:00:00Z') && grid.card.includes('Rotated files are not counted'), 'the card names its period', grid.card);
+    check(asked.every(u => u === '/api/logs/pq'), 'the whole log is asked for', asked);
+    await vm.runInContext('_sdPqLoad(); _sdPqLoad()', c);
+    check(asked.length === 2, 'a fresh count is not asked for again', asked);
+    for (const [reason, text] of [['no_tls', 'No TLS request in this window.'], ['no_requests', 'No request in the access log yet.'], ['not_json', '<code>accessLog.format: json</code>'], ['too_old', 'Traefik 3.7.16 does not log'],
+        ['no_field', '<code>accessLog.fields</code>'], ['no_path', 'cannot be found'], ['unreadable', 'cannot be read']]) {
+        const card = await again(() => reads({ known: false, reason, version: '3.7.16' }));
+        check(card.includes(text) && card.includes('>-<') && !card.includes('%<'), `${reason} has its reason and no percentage`, card);
+    }
+    check(grid.card.includes('data-sd="pqlines=100"') && grid.card.includes('data-sd="pqlines=all" aria-pressed="true"'), 'with the choice of lines', grid.card);
+    const strange = await again(() => reads({ pq: 1, other: 2, curves: [{ name: '"><img src=x onerror=alert(1)>', n: 2, pq: false, known: false }] }));
+    check(strange.includes('[2 not recognized|') && !strange.includes('<img') && !strange.includes('all post-quantum'), 'an unknown key exchange is named, escaped and not counted as post-quantum', strange);
+    check((await again(() => reads({ pq: 2, source: 'lines', whole: false, lines: 9, broken: 1 }))).includes('last 10 log lines') && grid.card.includes('This agent is older'), 'an older agent shows its lines', grid.card);
+    await again(() => reads({ pq: 1 }));
     for (const [what, fail] of [['an error', () => { reply = async () => ({ ok: false, json: async () => ({ error: 'busy' }) }); }],
         ['an answer that is no JSON', () => { reply = async () => ({ ok: true, json: async () => { throw new Error('x'); } }); }],
         ['a lost connection', () => { reply = async () => { throw new Error('x'); }; }]]) {
         check((await again(fail)).includes('100%'), `the card stays after ${what}`, grid.card);
+        grid.card = '';
         await vm.runInContext('_sdPqPaint()', c);
         check(grid.card.includes('100%'), `and when it is drawn again after ${what}`, grid.card);
     }
-    await again(() => reads(['http']));
-    vm.runInContext("_sdPq = { key: null, at: 0, share: null, lines: 0, busy: false }; _sdPqPaint()", c);
+    await again(() => reads({ known: false, reason: 'no_tls' }));
+    grid.card = '';
+    vm.runInContext('_pqLog.clear(); _sdPqPaint()', c);
     check(grid.card.includes('No TLS request in this window.'), 'the card is there after a reload', grid.card);
+    reads({ classic: 4 });
+    vm.runInContext("_sdPqSetLines('100')", c);
+    await vm.runInContext('_sdPqLoad()', c);
+    check(asked.at(-1) === '/api/logs/pq?lines=100' && prefs.pqLines === 100 && prefs.pqWhole === false && grid.card.includes('>0%<'), 'a picked number counts the last lines', [asked.at(-1), prefs, grid.card]);
+    vm.runInContext("_sdPqSetLines('all')", c);
+    check(prefs.pqWhole === true && prefs.pqLines === 100, 'All is saved next to the number', prefs);
+    agent = 'a1';
+    grid.card = '';
+    vm.runInContext('_sdPqPaint()', c);
+    check(grid.card === '', 'the count of one server is not shown for another', grid.card);
 }
 
     if (fails) process.exit(1);

@@ -67,10 +67,31 @@ Traefik 3.7.23 and 3.8.3+ write the key exchange of each TLS request as `TLSCurv
 
 | Where | Shows |
 |---|---|
-| [Logs](tab-logs.md) | **Post-quantum** card: share of TLS requests with a post-quantum key exchange, the most used key exchange, and the routers that still saw classic ones. Click to filter the log list |
-| [Dashboard](overview.md#stat-panel) | **Post-quantum** card under the stat cards. Pick how many log lines it reads with the same four counts as the [Logs](tab-logs.md#line-count-buttons) tab; it starts at the largest and the choice is saved on the server. Shown once the log has `TLSCurve`. Hide it with **Settings - Interface - Dashboard - Show post-quantum card** |
-| [Route Map](tab-routemap.md#node-details) | Post-quantum share in each node's live stats |
+| [Logs](tab-logs.md) | **Post-quantum** card: share of TLS requests with a post-quantum key exchange, the most used key exchange, and the routers that still saw classic ones. Counts the whole log. While a filter is set it counts the selected lines instead |
+| [Dashboard](overview.md#stat-panel) | **Post-quantum** card under the stat cards. **All** counts the whole log and is where it starts. The four [line counts](tab-logs.md#line-count-buttons) count only the last lines. The choice is saved on the server. Shown once the log has `TLSCurve`. Hide it with **Settings - Interface - Dashboard - Show post-quantum card** |
+| [Route Map](tab-routemap.md#node-details) | Post-quantum share of the selected node, below its live stats |
 
 The share needs `accessLog.format: json` and Traefik 3.7.23 or 3.8.3+. Plain HTTP requests are not counted.
+
+### How it counts
+
+The server counts, not the browser, and keeps no copy: no addresses, paths or headers leave the count, and nothing is written to disk.
+
+| | |
+|---|---|
+| Period | The current log file. The card says since when. Rotated files are not counted, so the count starts again after a rotation or a restart of Traefik Manager |
+| Large logs | The first count reads up to 1 GiB or 3 seconds from the end and says when older lines were left out. After that only new lines are read |
+| Host and agents | Each server counts its own log. Agents before 2.0.0-beta.4 cannot: the last lines are counted and the card says **last N log lines** |
+| Not in the log | TCP routes and TLS passthrough. Clients that were refused in the handshake |
+| Same host, two profiles | Traefik logs such a route as `websecure-conflicted-<name>`. It counts for the real route, marked **conflict** |
+| Names TM does not know | Count as neither post-quantum nor classic and are shown as **not recognized** |
+
+| When there is no share | Do this |
+|---|---|
+| The log is not JSON | Set `accessLog.format: json` in [Static Config](static.md) |
+| Traefik does not log the key exchange | Update to 3.7.23, 3.8.3 or newer |
+| The lines carry no `TLSCurve` | Keep `TLSCurve` in `accessLog.fields`. Right after an update of Traefik, wait for new requests |
+| The log cannot be found or read | Check the path in **Settings - File Paths** and the permissions |
+| No request, or no TLS request | Nothing to do. It is never shown as 0% or 100% |
 
 Traefik documentation: [TLS Algorithms](https://doc.traefik.io/traefik/v3.8/security/tls-algorithms/)

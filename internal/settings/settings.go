@@ -248,7 +248,7 @@ func (s *Store) envLogLineSteps() []any {
 }
 
 var (
-	uiPrefBools      = []string{"showStatCards", "compactStatCards", "showEntrypoints", "showPqCard", "showDocsLink", "showApiLink", "showShortcutsBtn", "showIpDiagBtn", "showTraefikBadge", "showTmBadge", "showRouteIcons", "logsAutoRefresh", "showLangPicker", "navFoldProviders"}
+	uiPrefBools      = []string{"showStatCards", "compactStatCards", "showEntrypoints", "showPqCard", "pqWhole", "showDocsLink", "showApiLink", "showShortcutsBtn", "showIpDiagBtn", "showTraefikBadge", "showTmBadge", "showRouteIcons", "logsAutoRefresh", "showLangPicker", "navFoldProviders"}
 	uiPrefViews      = []string{"routeViewMode", "mwViewMode", "svcViewMode"}
 	uiPrefLines      = []string{"logLines", "pqLines"}
 	staticSections   = []string{"entrypoints", "resolvers", "providers", "api", "log", "observability", "system", "plugins"}

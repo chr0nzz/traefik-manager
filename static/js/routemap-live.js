@@ -133,10 +133,29 @@ const core = {
         const ips = new Map();
         items.forEach(i => { if (i.entry.ip) ips.set(i.entry.ip, (ips.get(i.entry.ip) || 0) + 1); });
         const top = Array.from(ips.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5);
-        const curves = items.map(i => String(i.entry.tlsCurve || '')).filter(Boolean);
-        const tls = curves.length;
-        const pq = curves.filter(c => /mlkem/i.test(c)).length;
-        return { n, err, blk, rej, p50: core.pct(durs, 50), p95: core.pct(durs, 95), top, tls, pq };
+        return { n, err, blk, rej, p50: core.pct(durs, 50), p95: core.pct(durs, 95), top };
+    },
+
+    counted(row, idx) {
+        const entry = { router: String((row && row.router) || ''), ep: String((row && row.entryPoint) || '') };
+        const route = core.resolve(entry, idx);
+        if (route || !entry.ep || !entry.router.startsWith(entry.ep + '-')) return { entry, route };
+        return { entry, route: core.resolve({ router: entry.router.slice(entry.ep.length + 1) }, idx) };
+    },
+
+    postQuantum(data, idx, type, id, groupOf) {
+        if (!data || !Array.isArray(data.routers)) return null;
+        const found = { pq: 0, classic: 0, other: 0, without: 0, conflicted: 0 };
+        if (type === 'client') {
+            Object.keys(found).forEach(k => { found[k] = Number(data[k]) || 0; });
+            return found;
+        }
+        data.routers.forEach(r => {
+            const { entry, route } = core.counted(r, idx);
+            if (!core.hops(entry, route, 'ok', groupOf).includes(type + ':' + id)) return;
+            Object.keys(found).forEach(k => { found[k] += Number(r[k]) || 0; });
+        });
+        return found;
     },
 };
 window.RMLiveCore = core;
@@ -245,6 +264,7 @@ async function poll() {
         const suspects = [...new Set(parsed.filter(e => e.status === 403 || e.status === 429).map(e => e.ip).filter(Boolean))];
         await csLookup(suspects);
         st.idx = core.routeIndex(a.allRoutes());
+        if (typeof pqLogLoad === 'function') pqLogLoad(0).then(() => { if (st.sel) renderPanel(); });
         const fresh = parsed.map(entry => {
             const route = core.resolve(entry, st.idx);
             const cs = entry.ip ? st.cs.get(entry.ip) : null;
@@ -455,6 +475,17 @@ function statusClass(s) {
     return 'rm-s-ok';
 }
 
+function pqTile(type, id) {
+    const data = typeof pqLogged === 'function' ? pqLogged(0) : null;
+    const counts = core.postQuantum(data, st.idx, type, id, groupOf);
+    const share = counts ? pqShareOf(counts) : null;
+    if (!share || !share.tls) return '';
+    const tip = tn('{pq} of {n} TLS request used a post-quantum key exchange', '{pq} of {n} TLS requests used a post-quantum key exchange', share.tls, { pq: share.pq, n: share.tls })
+        + (counts.conflicted ? '. ' + t('Another router on the same host uses another TLS profile, so Traefik uses the default profile for both.') : '');
+    return `<div class="rm-side-k" title="${_esc(pqPeriodTip(data))}">${_esc(t('Access log, {period}', { period: pqPeriod(data) }))}</div>`
+        + `<div class="rm-side-stats"><div title="${_esc(tip)}"><b>${share.pct}%</b><span>${_esc(t('post-quantum'))}</span></div></div>`;
+}
+
 function renderPanel() {
     const body = $('rmNodeDetailBody');
     if (!body || !st.sel) return;
@@ -518,10 +549,10 @@ function renderPanel() {
             + `<div><b>${sum.n ? Math.round((sum.err / sum.n) * 100) : 0}%</b><span>${_esc(t('errors'))}</span></div>`
             + `<div><b>${_esc(fmtMs(sum.p50))}</b><span>p50</span></div>`
             + `<div><b>${_esc(fmtMs(sum.p95))}</b><span>p95</span></div>`
-            + (sum.tls ? `<div title="${_esc(tn('{pq} of {n} TLS request used a post-quantum key exchange', '{pq} of {n} TLS requests used a post-quantum key exchange', sum.tls, { pq: sum.pq, n: sum.tls }))}"><b>${Math.round((sum.pq / sum.tls) * 100)}%</b><span>${_esc(t('post-quantum'))}</span></div>` : '')
             + (sum.blk ? `<div class="rm-side-blk"><b>${sum.blk}</b><span>${_esc(t('blocked'))}</span></div>` : '')
             + (sum.rej ? `<div><b>${sum.rej}</b><span>${_esc(t('stopped'))}</span></div>` : '')
             + `</div>`;
+        live += pqTile(type, id);
         if (sum.top.length && (type === 'client' || type === 'ep' || type === 'mw')) {
             live += `<div class="rm-side-k">${_esc(t('Top clients'))}</div><ul class="rm-side-list">`;
             sum.top.forEach(([ip, n]) => {

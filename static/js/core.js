@@ -2348,14 +2348,75 @@ function tlsCurveIsPq(curve) {
 }
 
 function pqShare(rows) {
-    let tls = 0, pq = 0;
+    let pq = 0, classic = 0;
     (rows || []).forEach(e => {
         const c = e && e.tlsCurve;
         if (!c) return;
-        tls++;
         if (tlsCurveIsPq(c)) pq++;
+        else classic++;
     });
-    return { tls, pq, classic: tls - pq, pct: tls ? Math.round((pq / tls) * 100) : null };
+    return pqShareOf({ pq, classic });
+}
+
+function pqShareOf(counts) {
+    const n = key => Math.max(0, Number(counts && counts[key]) || 0);
+    const pq = n('pq'), classic = n('classic'), other = n('other'), without = n('without');
+    const tls = pq + classic + other;
+    const pct = !tls ? null : pq === tls ? 100 : Math.min(99, Math.max(pq ? 1 : 0, Math.round((pq / tls) * 100)));
+    return { tls, pq, classic, other, without, pct };
+}
+
+const PQ_LOG_TTL = 60000;
+const _pqLog = new Map();
+
+function pqLogged(lines) {
+    const kept = _pqLog.get(_pqServer() + '|' + (lines || 0));
+    return kept ? kept.data : null;
+}
+
+async function pqLogLoad(lines, again) {
+    const key = _pqServer() + '|' + (lines || 0);
+    const kept = _pqLog.get(key) || { at: 0, data: null, wait: null };
+    if (kept.wait) return kept.wait;
+    if (!again && Date.now() - kept.at < PQ_LOG_TTL) return kept.data;
+    _pqLog.set(key, kept);
+    kept.wait = agentFetch('/api/logs/pq' + (lines ? '?lines=' + lines : ''))
+        .then(r => (r.ok ? r.json() : null))
+        .then(d => { if (d && d.ok && Array.isArray(d.routers) && Array.isArray(d.curves)) kept.data = d; })
+        .catch(() => {})
+        .then(() => { kept.at = Date.now(); kept.wait = null; return kept.data; });
+    return kept.wait;
+}
+
+function pqPeriod(d) {
+    const seen = (Number(d.lines) || 0) + (Number(d.broken) || 0);
+    if (d.source === 'lines' || !d.from) return tn('last {n} log line', 'last {n} log lines', seen, { n: tmNumber(seen) });
+    return t('since {date}', { date: tmDate(d.from, { dateStyle: 'medium', timeStyle: 'short' }) });
+}
+
+function pqPeriodTip(d) {
+    const seen = (Number(d.lines) || 0) + (Number(d.broken) || 0);
+    const read = tn('{n} line of the access log was read.', '{n} lines of the access log were read.', seen, { n: tmNumber(seen) });
+    if (d.source === 'lines') return read + ' ' + t('This agent is older and cannot count its whole log.');
+    return d.whole ? read + ' ' + t('Rotated files are not counted.') : read + ' ' + t('Older lines were not read.');
+}
+
+function pqOtherTip(d) {
+    const names = d.curves.filter(c => c && !c.known).map(c => String(c.name));
+    return t('Traefik Manager does not know these key exchanges, so they count as neither: {names}', { names: tmList(names) });
+}
+
+function pqReason(d) {
+    const curve = tmHtml('<code>TLSCurve</code>');
+    switch (d && d.reason) {
+        case 'no_path': return th('The access log cannot be found. Check its path in the settings.');
+        case 'unreadable': return th('The access log cannot be read. Check its permissions.');
+        case 'not_json': return th('Only the JSON access log records the key exchange. Set {accesslog_format_json} in the static config.', { accesslog_format_json: tmHtml('<code>accessLog.format: json</code>') });
+        case 'too_old': return th('Traefik {version} does not log the key exchange. Traefik 3.7.23, 3.8.3 and newer do.', { version: String(d.version || '') });
+        case 'no_field': return th('These lines carry no {tlscurve}. Either {accesslog_fields} leaves it out, or Traefik was too old when it wrote them.', { tlscurve: curve, accesslog_fields: tmHtml('<code>accessLog.fields</code>') });
+        case 'no_requests': return th('No request in the access log yet.');
+    }
+    return th('No TLS request in this window.');
 }
 
 function pqClass(minVersion, curves) {

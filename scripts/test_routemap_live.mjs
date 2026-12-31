@@ -97,9 +97,17 @@ const sum = core.summarize([1, 2, 3, 4, 100].map((d, i) => ({ kind: i === 4 ? 'e
 check(sum.n === 5 && sum.err === 1, 'summary counts', sum);
 check(sum.p50 === 3 && sum.p95 === 100, 'summary percentiles', sum);
 check(sum.top[0][0] === '9.9.9.9' && sum.top[0][1] === 3, 'summary top clients', sum.top);
-check(sum.tls === 0 && sum.pq === 0, 'no TLS curve means no post-quantum share', sum);
-const pqSum = core.summarize(['X25519MLKEM768', 'X25519', 'SecP256r1MLKEM768', ''].map(c => ({ kind: 'ok', entry: { durMs: 1, ip: '1.1.1.1', tlsCurve: c } })));
-check(pqSum.tls === 3 && pqSum.pq === 2, 'post-quantum share counts only TLS requests', pqSum);
+{
+    const idx = core.routeIndex(routes), name = routes[0].name.includes('@') ? routes[0].name : routes[0].name + '@' + (routes[0].provider || 'file');
+    const row = (router, entryPoint, pq, classic, more = {}) => ({ router, entryPoint, pq, classic, other: 0, without: 0, conflicted: 0, ...more });
+    const data = { pq: 9, classic: 5, other: 1, without: 2, routers: [row(name, 'websecure', 3, 1), row('websecure-' + name, 'websecure', 1, 0, { conflicted: 1 }), row('nobody@file', 'websecure', 0, 2), row('<img src=x>', 'web', 5, 2)] };
+    const of = (type, id) => { const c = core.postQuantum(data, idx, type, id, noGroup); return c && [c.pq, c.classic, c.conflicted]; };
+    check(JSON.stringify(of('route', routeKey(routes[0]))) === '[4,1,1]', 'a route counts under both names Traefik gives it', of('route', routeKey(routes[0])));
+    check(JSON.stringify(of('ep', 'websecure')) === '[4,3,1]', 'an entry point counts every router', of('ep', 'websecure'));
+    check(JSON.stringify(of('client', 'internet')) === '[9,5,0]', 'all traffic counts what no router is known for', of('client', 'internet'));
+    check(JSON.stringify(of('svc', 'jellyfin-service')) === '[4,1,1]', 'a service counts its routes', of('svc', 'jellyfin-service'));
+    check(JSON.stringify(of('route', 'none')) === '[0,0,0]' && core.postQuantum(null, idx, 'client', 'x', noGroup) === null, 'nothing counted gives no share');
+}
 check(core.decisionId('42') === 42 && core.decisionId(7) === 7, 'numeric decision ids are kept');
 check(core.decisionId('../x') === null && core.decisionId('1/2') === null && core.decisionId('-3') === null && core.decisionId('1.5') === null && core.decisionId('') === null, 'non numeric decision ids are refused');
 check(core.isCrowdsecMw('crowdsec@file') && core.isCrowdsecMw('my-CrowdSec-bouncer') && !core.isCrowdsecMw('authelia'), 'bouncer detection');
