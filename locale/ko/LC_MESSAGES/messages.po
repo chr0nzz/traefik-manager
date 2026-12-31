@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 20:48-0500\n"
+"POT-Creation-Date: 2026-12-30 22:04-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -419,7 +419,10 @@ msgid ""
 "%(name)s is also defined in %(files)s. These keep the name and then use the "
 "settings from there: %(users)s. If this one is a sign-in and the other is "
 "not, their routes are open to everyone"
-msgstr "%(name)s은(는) %(files)s에도 정의되어 있습니다. 다음 항목은 이름을 유지하고 이후 그곳의 설정을 사용합니다: %(users)s. 이것이 로그인용이고 다른 것이 아니라면 해당 라우트는 모두에게 열립니다"
+msgstr ""
+"%(name)s은(는) %(files)s에도 정의되어 있습니다. 다음 항목은 이름을 유지하고 "
+"이후 그곳의 설정을 사용합니다: %(users)s. 이것이 로그인용이고 다른 것이 아니"
+"라면 해당 라우트는 모두에게 열립니다"
 
 #, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
@@ -1309,6 +1312,11 @@ msgstr "액세스 로그 경로 거부됨: %(refused)s"
 msgid "Access log path: %(problem)s"
 msgstr "액세스 로그 경로: %(problem)s"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Access log, {period}"
+msgstr "액세스 로그, {period}"
+
 msgid "Access logs not loaded"
 msgstr "액세스 로그를 불러오지 않음"
 
@@ -1954,6 +1962,12 @@ msgid "Another change is being saved, so nothing was changed. Try again"
 msgstr ""
 "다른 변경 사항을 저장하는 중이므로 아무것도 변경하지 않았습니다. 다시 시도하"
 "세요"
+
+#. Used in the browser
+msgid ""
+"Another router on the same host uses another TLS profile, so Traefik uses "
+"the default profile for both."
+msgstr "같은 호스트의 다른 라우터가 다른 TLS 프로필을 사용하므로 Traefik은 둘 다 기본 프로필을 사용합니다."
 
 msgid ""
 "Any HTTPS git remote: GitHub, GitLab, Gitea, Forgejo, or self-hosted. Use a "
@@ -7907,7 +7921,9 @@ msgstr "양자 내성 키 교환이 없습니다."
 #. Used in the browser
 #, python-brace-format
 msgid "No post-quantum key exchange. Traefik {version} logs a warning for it."
-msgstr "양자 내성 키 교환이 없습니다. Traefik {version}은(는) 이에 대한 주의 메시지를 로그에 기록합니다."
+msgstr ""
+"양자 내성 키 교환이 없습니다. Traefik {version}은(는) 이에 대한 주의 메시지"
+"를 로그에 기록합니다."
 
 msgid "No provider URL"
 msgstr "프로바이더 URL 없음"
@@ -7923,6 +7939,10 @@ msgstr "구성된 저장소 없음"
 
 msgid "No repository configured on the Host"
 msgstr "호스트에 구성된 저장소 없음"
+
+#. Used in the browser
+msgid "No request in the access log yet."
+msgstr "액세스 로그에 아직 요청이 없습니다."
 
 #. Used in the browser
 msgid "No request took between 100ms and 500ms"
@@ -8368,6 +8388,10 @@ msgid ""
 msgstr ""
 "오래된 .bak 파일은 자동으로 정리됩니다. 0 = 모두 보관. 동적 구성과 정적 구성 "
 "모두에 적용됩니다."
+
+#. Used in the browser
+msgid "Older lines were not read."
+msgstr "더 오래된 줄은 읽지 않았습니다."
 
 #. Used in the browser
 msgid ""
@@ -10357,6 +10381,10 @@ msgctxt "label"
 msgid "Rotated"
 msgstr "교체됨"
 
+#. Used in the browser
+msgid "Rotated files are not counted."
+msgstr "로테이션된 파일은 집계하지 않습니다."
+
 #, python-format
 msgid "Rotation %(yaml_key)s must be a whole number, got %(value)s"
 msgstr "로테이션 %(yaml_key)s 값은 정수여야 합니다. 입력값: %(value)s"
@@ -12161,7 +12189,9 @@ msgstr "TLS"
 #. Used in the browser
 msgid ""
 "TLS 1.3 and post-quantum key exchanges only. Refuses anything without them."
-msgstr "TLS 1.3 및 양자 내성 키 교환만 허용합니다. 이를 지원하지 않는 모든 연결을 거부합니다."
+msgstr ""
+"TLS 1.3 및 양자 내성 키 교환만 허용합니다. 이를 지원하지 않는 모든 연결을 거"
+"부합니다."
 
 #. Used in the browser
 msgid "TLS Challenge"
@@ -12545,14 +12575,27 @@ msgstr ""
 msgid ""
 "The Traefik version of this server is not known, so \"Post-quantum only\" is "
 "not offered. A name Traefik does not accept stops everything that uses it."
-msgstr "이 서버의 Traefik 버전을 알 수 없어 \"양자 내성만\"을(를) 제공하지 않습니다. Traefik이 허용하지 않는 이름은 이를 사용하는 모든 항목을 중단시킵니다."
+msgstr ""
+"이 서버의 Traefik 버전을 알 수 없어 \"양자 내성만\"을(를) 제공하지 않습니다. "
+"Traefik이 허용하지 않는 이름은 이를 사용하는 모든 항목을 중단시킵니다."
 
 #, python-format
 msgid ""
 "The Traefik version of this server is not known, so it was not checked "
 "whether it accepts %(names)s as a curve preference. If it does not, "
 "everything that uses it stops answering"
-msgstr "이 서버의 Traefik 버전을 알 수 없어 %(names)s을(를) 곡선 우선순위로 허용하는지 확인하지 못했습니다. 허용하지 않으면 이를 사용하는 모든 항목이 응답하지 않습니다"
+msgstr ""
+"이 서버의 Traefik 버전을 알 수 없어 %(names)s을(를) 곡선 우선순위로 허용하는"
+"지 확인하지 못했습니다. 허용하지 않으면 이를 사용하는 모든 항목이 응답하지 않"
+"습니다"
+
+#. Used in the browser
+msgid "The access log cannot be found. Check its path in the settings."
+msgstr "액세스 로그를 찾을 수 없습니다. 설정에서 경로를 확인하세요."
+
+#. Used in the browser
+msgid "The access log cannot be read. Check its permissions."
+msgstr "액세스 로그를 읽을 수 없습니다. 권한을 확인하세요."
 
 msgid "The agent API key is incorrect."
 msgstr "에이전트 API 키가 올바르지 않습니다."
@@ -13390,9 +13433,18 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid ""
+"These lines carry no {tlscurve}. Either {accesslog_fields} leaves it out, or "
+"Traefik was too old when it wrote them."
+msgstr "이 줄에는 {tlscurve} 값이 없습니다. {accesslog_fields}에서 제외했거나, 기록할 당시 Traefik이 너무 오래된 버전이었습니다."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
 "These lines carry no {tlscurve}. Traefik writes it from 3.7.23 and from "
 "3.8.3 on."
-msgstr "이 줄에는 {tlscurve} 값이 없습니다. Traefik은 3.7.23부터, 그리고 3.8.3부터 이 값을 기록합니다."
+msgstr ""
+"이 줄에는 {tlscurve} 값이 없습니다. Traefik은 3.7.23부터, 그리고 3.8.3부터 "
+"이 값을 기록합니다."
 
 #. Used in the browser
 #, python-brace-format
@@ -13593,6 +13645,10 @@ msgstr ""
 "이전트를 업데이트하세요"
 
 #. Used in the browser
+msgid "This agent is older and cannot count its whole log."
+msgstr "이 에이전트는 이전 버전이라 전체 로그를 집계할 수 없습니다."
+
+#. Used in the browser
 msgid ""
 "This agent is running an older version that restores static backups to the "
 "wrong path. Update the agent, then restore."
@@ -13638,7 +13694,9 @@ msgstr "이 카드는 0을 임의로 표시하는 대신 읽기 실패를 보고
 msgid ""
 "This chain uses a middleware that is not in the config files. If that one "
 "does the sign-in, these routes lose it: %(routes)s"
-msgstr "이 체인은 구성 파일에 없는 미들웨어를 사용합니다. 해당 미들웨어가 로그인을 처리한다면 다음 라우트에서 로그인이 사라집니다: %(routes)s"
+msgstr ""
+"이 체인은 구성 파일에 없는 미들웨어를 사용합니다. 해당 미들웨어가 로그인을 처"
+"리한다면 다음 라우트에서 로그인이 사라집니다: %(routes)s"
 
 #. Used in the browser
 msgid "This config"
@@ -13901,14 +13959,27 @@ msgid ""
 "Traefik %(version)s does not accept %(names)s as a curve preference, so "
 "nothing was saved. Everything that uses it would stop answering. Of the post-"
 "quantum names it accepts: %(accepted)s"
-msgstr "Traefik %(version)s은(는) %(names)s을(를) 곡선 우선순위로 허용하지 않아 아무것도 저장하지 않았습니다. 이를 사용하는 모든 항목이 응답하지 않게 됩니다. 허용하는 양자 내성 이름: %(accepted)s"
+msgstr ""
+"Traefik %(version)s은(는) %(names)s을(를) 곡선 우선순위로 허용하지 않아 아무"
+"것도 저장하지 않았습니다. 이를 사용하는 모든 항목이 응답하지 않게 됩니다. 허"
+"용하는 양자 내성 이름: %(accepted)s"
 
 #, python-format
 msgid ""
 "Traefik %(version)s does not accept %(names)s as a curve preference, so "
 "nothing was saved. Everything that uses it would stop answering. This "
 "version accepts no post-quantum names"
-msgstr "Traefik %(version)s은(는) %(names)s을(를) 곡선 우선순위로 허용하지 않아 아무것도 저장하지 않았습니다. 이를 사용하는 모든 항목이 응답하지 않게 됩니다. 이 버전은 양자 내성 이름을 허용하지 않습니다"
+msgstr ""
+"Traefik %(version)s은(는) %(names)s을(를) 곡선 우선순위로 허용하지 않아 아무"
+"것도 저장하지 않았습니다. 이를 사용하는 모든 항목이 응답하지 않게 됩니다. 이 "
+"버전은 양자 내성 이름을 허용하지 않습니다"
+
+#, python-format
+msgid ""
+"Traefik %(version)s is newer than the versions Traefik Manager knows, so it "
+"was not checked whether it accepts %(names)s as a curve preference. If it "
+"does not, everything that uses it stops answering"
+msgstr "Traefik %(version)s은(는) Traefik Manager가 아는 버전보다 새로워 %(names)s을(를) 곡선 우선순위로 허용하는지 확인하지 못했습니다. 허용하지 않으면 이를 사용하는 모든 항목이 응답하지 않습니다"
 
 msgid ""
 "Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
@@ -14106,6 +14177,13 @@ msgid "Traefik Manager documentation."
 msgstr "Traefik Manager 문서입니다."
 
 #. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik Manager does not know these key exchanges, so they count as neither: "
+"{names}"
+msgstr "Traefik Manager가 모르는 키 교환이라 어느 쪽으로도 집계하지 않습니다: {names}"
+
+#. Used in the browser
 msgid "Traefik Manager installed as app!"
 msgstr "Traefik Manager가 앱으로 설치되었습니다"
 
@@ -14290,7 +14368,9 @@ msgstr ""
 msgid ""
 "Traefik picks the key exchanges. Its version is not known, so it is not "
 "known whether it offers post-quantum ones."
-msgstr "Traefik이 키 교환을 선택합니다. 버전을 알 수 없어 양자 내성 키 교환을 제안하는지 알 수 없습니다."
+msgstr ""
+"Traefik이 키 교환을 선택합니다. 버전을 알 수 없어 양자 내성 키 교환을 제안하"
+"는지 알 수 없습니다."
 
 msgid "Traefik plugin page"
 msgstr "Traefik 플러그인 페이지"
@@ -14404,35 +14484,52 @@ msgid ""
 "Traefik {version} accepts no post-quantum names here, so \"Post-quantum "
 "only\" is not offered. It already offers post-quantum key exchanges by "
 "default."
-msgstr "Traefik {version}은(는) 여기서 양자 내성 이름을 허용하지 않으므로 \"양자 내성만\"을(를) 제공하지 않습니다. 이미 기본적으로 양자 내성 키 교환을 제안합니다."
+msgstr ""
+"Traefik {version}은(는) 여기서 양자 내성 이름을 허용하지 않으므로 \"양자 내성"
+"만\"을(를) 제공하지 않습니다. 이미 기본적으로 양자 내성 키 교환을 제안합니다."
 
 #. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik {version} does not accept {names} as a curve preference. Everything "
 "that uses it stops answering."
-msgstr "Traefik {version}은(는) {names}을(를) 곡선 우선순위로 허용하지 않습니다. 이를 사용하는 모든 항목이 응답하지 않습니다."
+msgstr ""
+"Traefik {version}은(는) {names}을(를) 곡선 우선순위로 허용하지 않습니다. 이"
+"를 사용하는 모든 항목이 응답하지 않습니다."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} does not log the key exchange. Traefik 3.7.23, 3.8.3 and "
+"newer do."
+msgstr "Traefik {version}은(는) 키 교환을 로그에 기록하지 않습니다. Traefik 3.7.23, 3.8.3 이상은 기록합니다."
 
 #. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik {version} has no post-quantum key exchanges, so the presets are not "
 "offered. A newer Traefik has them."
-msgstr "Traefik {version}에는 양자 내성 키 교환이 없어 프리셋을 제공하지 않습니다. 더 새로운 Traefik에는 있습니다."
+msgstr ""
+"Traefik {version}에는 양자 내성 키 교환이 없어 프리셋을 제공하지 않습니다. "
+"더 새로운 Traefik에는 있습니다."
 
 #. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik {version} picks the key exchanges and offers no post-quantum ones by "
 "default."
-msgstr "Traefik {version}이(가) 키 교환을 선택하며 기본적으로 양자 내성 키 교환을 제안하지 않습니다."
+msgstr ""
+"Traefik {version}이(가) 키 교환을 선택하며 기본적으로 양자 내성 키 교환을 제"
+"안하지 않습니다."
 
 #. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik {version} picks the key exchanges and offers post-quantum ones by "
 "default."
-msgstr "Traefik {version}이(가) 키 교환을 선택하며 기본적으로 양자 내성 키 교환을 제안합니다."
+msgstr ""
+"Traefik {version}이(가) 키 교환을 선택하며 기본적으로 양자 내성 키 교환을 제"
+"안합니다."
 
 #. Used in the browser
 #, python-brace-format
@@ -15728,6 +15825,10 @@ msgstr "복합"
 msgid "configured in traefik.yml"
 msgstr "traefik.yml에서 구성됨"
 
+#. Used in the browser
+msgid "conflict"
+msgstr "충돌"
+
 msgctxt "check failure"
 msgid "connection closed without a response"
 msgstr "응답 없이 연결이 종료됨"
@@ -16260,8 +16361,9 @@ msgstr[0] "최근 {n}줄"
 
 #. Used in the browser
 #, python-brace-format
-msgid "last {n} log lines"
-msgstr "최근 로그 {n}줄"
+msgid "last {n} log line"
+msgid_plural "last {n} log lines"
+msgstr[0] "최근 로그 {n}줄"
 
 #. Used in the browser
 msgctxt "label"
@@ -16844,6 +16946,11 @@ msgid "not logged"
 msgstr "기록되지 않음"
 
 #. Used in the browser
+msgctxt "label"
+msgid "not recognized"
+msgstr "인식되지 않음"
+
+#. Used in the browser
 msgid "not referenced"
 msgstr "참조되지 않음"
 
@@ -17391,6 +17498,11 @@ msgstr "시뮬레이션됨, 적용된 것 없음"
 
 msgid "since must be a non-negative integer"
 msgstr "since는 음수가 아닌 정수여야 합니다"
+
+#. Used in the browser
+#, python-brace-format
+msgid "since {date}"
+msgstr "{date}부터"
 
 #. Used in the browser
 msgctxt "label"
@@ -18993,6 +19105,12 @@ msgstr[0] "{name}, {file}에 정의됨, 라우트 {count}개에서 사용: {rout
 
 #. Used in the browser
 #, python-brace-format
+msgid "{name}: {count} of {n} TLS request used a classic key exchange."
+msgid_plural "{name}: {count} of {n} TLS requests used a classic key exchange."
+msgstr[0] "{name}: TLS 요청 {n}개 중 {count}개가 클래식 키 교환을 사용했습니다."
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "{name}: {count} of {n} request in this window ({pct}%), {failed} failed."
 msgid_plural ""
@@ -19199,6 +19317,12 @@ msgstr[0] "규칙의 호스트 {n}개, 첫 번째 호스트 사용"
 msgid "{n} idle"
 msgid_plural "{n} idle"
 msgstr[0] "유휴 {n}개"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} line of the access log was read."
+msgid_plural "{n} lines of the access log were read."
+msgstr[0] "액세스 로그 {n}줄을 읽었습니다."
 
 #. Used in the browser
 #, python-brace-format

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 20:48-0500\n"
+"POT-Creation-Date: 2026-12-30 22:04-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -437,7 +437,10 @@ msgid ""
 "%(name)s is also defined in %(files)s. These keep the name and then use the "
 "settings from there: %(users)s. If this one is a sign-in and the other is "
 "not, their routes are open to everyone"
-msgstr "%(name)s также определён в %(files)s. Эти элементы сохраняют имя и затем используют настройки оттуда: %(users)s. Если этот отвечает за вход, а другой нет, их маршруты открыты для всех"
+msgstr ""
+"%(name)s также определён в %(files)s. Эти элементы сохраняют имя и затем "
+"используют настройки оттуда: %(users)s. Если этот отвечает за вход, а другой "
+"нет, их маршруты открыты для всех"
 
 #, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
@@ -1381,6 +1384,11 @@ msgstr "Путь к журналу доступа отклонён: %(refused)s"
 msgid "Access log path: %(problem)s"
 msgstr "Путь к журналу доступа: %(problem)s"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Access log, {period}"
+msgstr "Журнал доступа, {period}"
+
 msgid "Access logs not loaded"
 msgstr "Журналы доступа не загружены"
 
@@ -2044,6 +2052,12 @@ msgid "Another change is being saved, so nothing was changed. Try again"
 msgstr ""
 "Сейчас сохраняется другое изменение, поэтому ничего не изменено. Повторите "
 "попытку"
+
+#. Used in the browser
+msgid ""
+"Another router on the same host uses another TLS profile, so Traefik uses "
+"the default profile for both."
+msgstr "Другой роутер на том же хосте использует другой профиль TLS, поэтому Traefik применяет к обоим профиль по умолчанию."
 
 msgid ""
 "Any HTTPS git remote: GitHub, GitLab, Gitea, Forgejo, or self-hosted. Use a "
@@ -8191,7 +8205,9 @@ msgstr "Нет постквантового обмена ключами."
 #. Used in the browser
 #, python-brace-format
 msgid "No post-quantum key exchange. Traefik {version} logs a warning for it."
-msgstr "Нет постквантового обмена ключами. Traefik {version} записывает об этом предупреждение в лог."
+msgstr ""
+"Нет постквантового обмена ключами. Traefik {version} записывает об этом "
+"предупреждение в лог."
 
 msgid "No provider URL"
 msgstr "Нет URL провайдера"
@@ -8207,6 +8223,10 @@ msgstr "Репозиторий не настроен"
 
 msgid "No repository configured on the Host"
 msgstr "На хосте не настроен репозиторий"
+
+#. Used in the browser
+msgid "No request in the access log yet."
+msgstr "В журнале доступа пока нет запросов."
 
 #. Used in the browser
 msgid "No request took between 100ms and 500ms"
@@ -8653,6 +8673,10 @@ msgid ""
 msgstr ""
 "Старые файлы .bak удаляются автоматически. 0 = хранить все. Относится и к "
 "динамической, и к статической конфигурации."
+
+#. Used in the browser
+msgid "Older lines were not read."
+msgstr "Более старые строки не прочитаны."
 
 #. Used in the browser
 msgid ""
@@ -10703,6 +10727,10 @@ msgctxt "label"
 msgid "Rotated"
 msgstr "Сменён"
 
+#. Used in the browser
+msgid "Rotated files are not counted."
+msgstr "Файлы после ротации не учитываются."
+
 #, python-format
 msgid "Rotation %(yaml_key)s must be a whole number, got %(value)s"
 msgstr ""
@@ -12579,7 +12607,9 @@ msgstr "TLS"
 #. Used in the browser
 msgid ""
 "TLS 1.3 and post-quantum key exchanges only. Refuses anything without them."
-msgstr "Только TLS 1.3 и постквантовый обмен ключами. Отклоняет всё, что их не поддерживает."
+msgstr ""
+"Только TLS 1.3 и постквантовый обмен ключами. Отклоняет всё, что их не "
+"поддерживает."
 
 #. Used in the browser
 msgid "TLS Challenge"
@@ -12966,14 +12996,28 @@ msgstr ""
 msgid ""
 "The Traefik version of this server is not known, so \"Post-quantum only\" is "
 "not offered. A name Traefik does not accept stops everything that uses it."
-msgstr "Версия Traefik на этом сервере неизвестна, поэтому вариант «Только постквантовый» недоступен. Имя, которое Traefik не принимает, останавливает всё, что его использует."
+msgstr ""
+"Версия Traefik на этом сервере неизвестна, поэтому вариант «Только "
+"постквантовый» недоступен. Имя, которое Traefik не принимает, останавливает "
+"всё, что его использует."
 
 #, python-format
 msgid ""
 "The Traefik version of this server is not known, so it was not checked "
 "whether it accepts %(names)s as a curve preference. If it does not, "
 "everything that uses it stops answering"
-msgstr "Версия Traefik на этом сервере неизвестна, поэтому не проверено, принимает ли он %(names)s в предпочтительных кривых. Если нет, всё, что их использует, перестанет отвечать"
+msgstr ""
+"Версия Traefik на этом сервере неизвестна, поэтому не проверено, принимает "
+"ли он %(names)s в предпочтительных кривых. Если нет, всё, что их использует, "
+"перестанет отвечать"
+
+#. Used in the browser
+msgid "The access log cannot be found. Check its path in the settings."
+msgstr "Журнал доступа не найден. Проверьте путь к нему в настройках."
+
+#. Used in the browser
+msgid "The access log cannot be read. Check its permissions."
+msgstr "Не удаётся прочитать журнал доступа. Проверьте права доступа."
 
 msgid "The agent API key is incorrect."
 msgstr "Неверный API-ключ агента."
@@ -13861,9 +13905,18 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid ""
+"These lines carry no {tlscurve}. Either {accesslog_fields} leaves it out, or "
+"Traefik was too old when it wrote them."
+msgstr "В этих строках нет {tlscurve}. Либо его исключает {accesslog_fields}, либо Traefik был слишком старым, когда записывал их."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
 "These lines carry no {tlscurve}. Traefik writes it from 3.7.23 and from "
 "3.8.3 on."
-msgstr "В этих строках нет {tlscurve}. Traefik записывает это поле начиная с версий 3.7.23 и 3.8.3."
+msgstr ""
+"В этих строках нет {tlscurve}. Traefik записывает это поле начиная с версий "
+"3.7.23 и 3.8.3."
 
 #. Used in the browser
 #, python-brace-format
@@ -14076,6 +14129,10 @@ msgstr ""
 "агент"
 
 #. Used in the browser
+msgid "This agent is older and cannot count its whole log."
+msgstr "Этот агент более старой версии и не может посчитать весь журнал."
+
+#. Used in the browser
 msgid ""
 "This agent is running an older version that restores static backups to the "
 "wrong path. Update the agent, then restore."
@@ -14126,7 +14183,9 @@ msgstr ""
 msgid ""
 "This chain uses a middleware that is not in the config files. If that one "
 "does the sign-in, these routes lose it: %(routes)s"
-msgstr "Эта цепочка использует middleware, которого нет в файлах конфигурации. Если за вход отвечает он, эти маршруты его лишатся: %(routes)s"
+msgstr ""
+"Эта цепочка использует middleware, которого нет в файлах конфигурации. Если "
+"за вход отвечает он, эти маршруты его лишатся: %(routes)s"
 
 #. Used in the browser
 msgid "This config"
@@ -14404,14 +14463,27 @@ msgid ""
 "Traefik %(version)s does not accept %(names)s as a curve preference, so "
 "nothing was saved. Everything that uses it would stop answering. Of the post-"
 "quantum names it accepts: %(accepted)s"
-msgstr "Traefik %(version)s не принимает %(names)s в предпочтительных кривых, поэтому ничего не сохранено. Всё, что их использует, перестало бы отвечать. Из постквантовых имён он принимает: %(accepted)s"
+msgstr ""
+"Traefik %(version)s не принимает %(names)s в предпочтительных кривых, "
+"поэтому ничего не сохранено. Всё, что их использует, перестало бы отвечать. "
+"Из постквантовых имён он принимает: %(accepted)s"
 
 #, python-format
 msgid ""
 "Traefik %(version)s does not accept %(names)s as a curve preference, so "
 "nothing was saved. Everything that uses it would stop answering. This "
 "version accepts no post-quantum names"
-msgstr "Traefik %(version)s не принимает %(names)s в предпочтительных кривых, поэтому ничего не сохранено. Всё, что их использует, перестало бы отвечать. Эта версия не принимает постквантовых имён"
+msgstr ""
+"Traefik %(version)s не принимает %(names)s в предпочтительных кривых, "
+"поэтому ничего не сохранено. Всё, что их использует, перестало бы отвечать. "
+"Эта версия не принимает постквантовых имён"
+
+#, python-format
+msgid ""
+"Traefik %(version)s is newer than the versions Traefik Manager knows, so it "
+"was not checked whether it accepts %(names)s as a curve preference. If it "
+"does not, everything that uses it stops answering"
+msgstr "Traefik %(version)s новее версий, известных Traefik Manager, поэтому не проверено, принимает ли он %(names)s в предпочтительных кривых. Если нет, всё, что их использует, перестанет отвечать"
 
 msgid ""
 "Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
@@ -14625,6 +14697,13 @@ msgid "Traefik Manager documentation."
 msgstr "Документация Traefik Manager."
 
 #. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik Manager does not know these key exchanges, so they count as neither: "
+"{names}"
+msgstr "Traefik Manager не знает эти варианты обмена ключами, поэтому они не относятся ни к одним: {names}"
+
+#. Used in the browser
 msgid "Traefik Manager installed as app!"
 msgstr "Traefik Manager установлен как приложение"
 
@@ -14812,7 +14891,9 @@ msgstr ""
 msgid ""
 "Traefik picks the key exchanges. Its version is not known, so it is not "
 "known whether it offers post-quantum ones."
-msgstr "Варианты обмена ключами выбирает Traefik. Его версия неизвестна, поэтому неизвестно, предлагает ли он постквантовые."
+msgstr ""
+"Варианты обмена ключами выбирает Traefik. Его версия неизвестна, поэтому "
+"неизвестно, предлагает ли он постквантовые."
 
 msgid "Traefik plugin page"
 msgstr "Страница плагина Traefik"
@@ -14931,35 +15012,53 @@ msgid ""
 "Traefik {version} accepts no post-quantum names here, so \"Post-quantum "
 "only\" is not offered. It already offers post-quantum key exchanges by "
 "default."
-msgstr "Traefik {version} не принимает здесь постквантовых имён, поэтому вариант «Только постквантовый» недоступен. Постквантовый обмен ключами он уже предлагает по умолчанию."
+msgstr ""
+"Traefik {version} не принимает здесь постквантовых имён, поэтому вариант "
+"«Только постквантовый» недоступен. Постквантовый обмен ключами он уже "
+"предлагает по умолчанию."
 
 #. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik {version} does not accept {names} as a curve preference. Everything "
 "that uses it stops answering."
-msgstr "Traefik {version} не принимает {names} в предпочтительных кривых. Всё, что их использует, перестаёт отвечать."
+msgstr ""
+"Traefik {version} не принимает {names} в предпочтительных кривых. Всё, что "
+"их использует, перестаёт отвечать."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} does not log the key exchange. Traefik 3.7.23, 3.8.3 and "
+"newer do."
+msgstr "Traefik {version} не записывает обмен ключами в журнал. Это делают Traefik 3.7.23, 3.8.3 и новее."
 
 #. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik {version} has no post-quantum key exchanges, so the presets are not "
 "offered. A newer Traefik has them."
-msgstr "В Traefik {version} нет постквантового обмена ключами, поэтому готовые варианты недоступны. В более новом Traefik он есть."
+msgstr ""
+"В Traefik {version} нет постквантового обмена ключами, поэтому готовые "
+"варианты недоступны. В более новом Traefik он есть."
 
 #. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik {version} picks the key exchanges and offers no post-quantum ones by "
 "default."
-msgstr "Варианты обмена ключами выбирает Traefik {version} и по умолчанию не предлагает постквантовых."
+msgstr ""
+"Варианты обмена ключами выбирает Traefik {version} и по умолчанию не "
+"предлагает постквантовых."
 
 #. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik {version} picks the key exchanges and offers post-quantum ones by "
 "default."
-msgstr "Варианты обмена ключами выбирает Traefik {version} и по умолчанию предлагает постквантовые."
+msgstr ""
+"Варианты обмена ключами выбирает Traefik {version} и по умолчанию предлагает "
+"постквантовые."
 
 #. Used in the browser
 #, python-brace-format
@@ -16277,6 +16376,10 @@ msgstr "составные"
 msgid "configured in traefik.yml"
 msgstr "задано в traefik.yml"
 
+#. Used in the browser
+msgid "conflict"
+msgstr "конфликт"
+
 msgctxt "check failure"
 msgid "connection closed without a response"
 msgstr "соединение закрыто без ответа"
@@ -16816,8 +16919,11 @@ msgstr[2] "последние {n} строк"
 
 #. Used in the browser
 #, python-brace-format
-msgid "last {n} log lines"
-msgstr "последние {n} строк логов"
+msgid "last {n} log line"
+msgid_plural "last {n} log lines"
+msgstr[0] "последняя {n} строка журнала"
+msgstr[1] "последние {n} строки журнала"
+msgstr[2] "последние {n} строк журнала"
 
 #. Used in the browser
 msgctxt "label"
@@ -17407,6 +17513,11 @@ msgid "not logged"
 msgstr "не записывается"
 
 #. Used in the browser
+msgctxt "label"
+msgid "not recognized"
+msgstr "не распознано"
+
+#. Used in the browser
 msgid "not referenced"
 msgstr "не используется"
 
@@ -17960,6 +18071,11 @@ msgstr "симуляция, ничего не применялось"
 
 msgid "since must be a non-negative integer"
 msgstr "since должен быть неотрицательным целым числом"
+
+#. Used in the browser
+#, python-brace-format
+msgid "since {date}"
+msgstr "с {date}"
 
 #. Used in the browser
 msgctxt "label"
@@ -19888,6 +20004,14 @@ msgstr[2] ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "{name}: {count} of {n} TLS request used a classic key exchange."
+msgid_plural "{name}: {count} of {n} TLS requests used a classic key exchange."
+msgstr[0] "{name}: классический обмен ключами, {count} из {n} TLS-запроса."
+msgstr[1] "{name}: классический обмен ключами, {count} из {n} TLS-запросов."
+msgstr[2] "{name}: классический обмен ключами, {count} из {n} TLS-запросов."
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "{name}: {count} of {n} request in this window ({pct}%), {failed} failed."
 msgid_plural ""
@@ -20179,6 +20303,14 @@ msgid_plural "{n} idle"
 msgstr[0] "простаивает: {n}"
 msgstr[1] "простаивает: {n}"
 msgstr[2] "простаивает: {n}"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} line of the access log was read."
+msgid_plural "{n} lines of the access log were read."
+msgstr[0] "Прочитана {n} строка журнала доступа."
+msgstr[1] "Прочитано {n} строки журнала доступа."
+msgstr[2] "Прочитано {n} строк журнала доступа."
 
 #. Used in the browser
 #, python-brace-format

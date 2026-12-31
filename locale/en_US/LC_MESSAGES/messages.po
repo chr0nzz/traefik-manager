@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 20:48-0500\n"
+"POT-Creation-Date: 2026-12-30 22:04-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United States) <https://hosted.weblate.org/projects/"
@@ -1179,6 +1179,11 @@ msgstr ""
 msgid "Access log path: %(problem)s"
 msgstr ""
 
+#. Used in the browser
+#, python-brace-format
+msgid "Access log, {period}"
+msgstr ""
+
 msgid "Access logs not loaded"
 msgstr ""
 
@@ -1766,6 +1771,12 @@ msgid ""
 msgstr ""
 
 msgid "Another change is being saved, so nothing was changed. Try again"
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Another router on the same host uses another TLS profile, so Traefik uses "
+"the default profile for both."
 msgstr ""
 
 msgid ""
@@ -7444,6 +7455,10 @@ msgid "No repository configured on the Host"
 msgstr ""
 
 #. Used in the browser
+msgid "No request in the access log yet."
+msgstr ""
+
+#. Used in the browser
 msgid "No request took between 100ms and 500ms"
 msgstr ""
 
@@ -7854,6 +7869,10 @@ msgstr ""
 msgid ""
 "Older .bak files are pruned automatically. 0 = keep all. Applies to dynamic "
 "and static config alike."
+msgstr ""
+
+#. Used in the browser
+msgid "Older lines were not read."
 msgstr ""
 
 #. Used in the browser
@@ -9684,6 +9703,10 @@ msgstr ""
 #. Used in the browser
 msgctxt "label"
 msgid "Rotated"
+msgstr ""
+
+#. Used in the browser
+msgid "Rotated files are not counted."
 msgstr ""
 
 #, python-format
@@ -11754,6 +11777,14 @@ msgid ""
 "everything that uses it stops answering"
 msgstr ""
 
+#. Used in the browser
+msgid "The access log cannot be found. Check its path in the settings."
+msgstr ""
+
+#. Used in the browser
+msgid "The access log cannot be read. Check its permissions."
+msgstr ""
+
 msgid "The agent API key is incorrect."
 msgstr ""
 
@@ -12436,6 +12467,13 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid ""
+"These lines carry no {tlscurve}. Either {accesslog_fields} leaves it out, or "
+"Traefik was too old when it wrote them."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
 "These lines carry no {tlscurve}. Traefik writes it from 3.7.23 and from "
 "3.8.3 on."
 msgstr ""
@@ -12585,6 +12623,10 @@ msgstr ""
 msgid ""
 "This agent has one config file, %(file)s, and does not say whether it can "
 "hold others, so nothing was saved. Choose %(file)s, or update the agent"
+msgstr ""
+
+#. Used in the browser
+msgid "This agent is older and cannot count its whole log."
 msgstr ""
 
 #. Used in the browser
@@ -12857,6 +12899,13 @@ msgid ""
 "version accepts no post-quantum names"
 msgstr ""
 
+#, python-format
+msgid ""
+"Traefik %(version)s is newer than the versions Traefik Manager knows, so it "
+"was not checked whether it accepts %(names)s as a curve preference. If it "
+"does not, everything that uses it stops answering"
+msgstr ""
+
 msgid ""
 "Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
 "defaults. Adds cipherSuites via a named serversTransport."
@@ -13005,6 +13054,13 @@ msgid "Traefik Manager could not finish this request right now. Try again"
 msgstr ""
 
 msgid "Traefik Manager documentation."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik Manager does not know these key exchanges, so they count as neither: "
+"{names}"
 msgstr ""
 
 #. Used in the browser
@@ -13272,6 +13328,13 @@ msgstr ""
 msgid ""
 "Traefik {version} does not accept {names} as a curve preference. Everything "
 "that uses it stops answering."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} does not log the key exchange. Traefik 3.7.23, 3.8.3 and "
+"newer do."
 msgstr ""
 
 #. Used in the browser
@@ -14510,6 +14573,10 @@ msgstr ""
 msgid "configured in traefik.yml"
 msgstr ""
 
+#. Used in the browser
+msgid "conflict"
+msgstr ""
+
 msgctxt "check failure"
 msgid "connection closed without a response"
 msgstr ""
@@ -15036,8 +15103,10 @@ msgstr[1] ""
 
 #. Used in the browser
 #, python-brace-format
-msgid "last {n} log lines"
-msgstr ""
+msgid "last {n} log line"
+msgid_plural "last {n} log lines"
+msgstr[0] ""
+msgstr[1] ""
 
 #. Used in the browser
 msgctxt "label"
@@ -15615,6 +15684,11 @@ msgid "not logged"
 msgstr ""
 
 #. Used in the browser
+msgctxt "label"
+msgid "not recognized"
+msgstr ""
+
+#. Used in the browser
 msgid "not referenced"
 msgstr ""
 
@@ -16163,6 +16237,11 @@ msgid "simulated, nothing was enforced"
 msgstr ""
 
 msgid "since must be a non-negative integer"
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "since {date}"
 msgstr ""
 
 #. Used in the browser
@@ -17813,6 +17892,13 @@ msgstr[1] ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "{name}: {count} of {n} TLS request used a classic key exchange."
+msgid_plural "{name}: {count} of {n} TLS requests used a classic key exchange."
+msgstr[0] ""
+msgstr[1] ""
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "{name}: {count} of {n} request in this window ({pct}%), {failed} failed."
 msgid_plural ""
@@ -18045,6 +18131,13 @@ msgstr[1] ""
 #, python-brace-format
 msgid "{n} idle"
 msgid_plural "{n} idle"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} line of the access log was read."
+msgid_plural "{n} lines of the access log were read."
 msgstr[0] ""
 msgstr[1] ""
 

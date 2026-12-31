@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 20:48-0500\n"
+"POT-Creation-Date: 2026-12-30 22:04-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
@@ -421,7 +421,10 @@ msgid ""
 "%(name)s is also defined in %(files)s. These keep the name and then use the "
 "settings from there: %(users)s. If this one is a sign-in and the other is "
 "not, their routes are open to everyone"
-msgstr "%(name)s je definován také v %(files)s. Tyto položky si název ponechají a budou pak používat nastavení odtud: %(users)s. Pokud tento zajišťuje přihlášení a druhý ne, jejich trasy jsou otevřené všem"
+msgstr ""
+"%(name)s je definován také v %(files)s. Tyto položky si název ponechají a "
+"budou pak používat nastavení odtud: %(users)s. Pokud tento zajišťuje "
+"přihlášení a druhý ne, jejich trasy jsou otevřené všem"
 
 #, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
@@ -1352,6 +1355,11 @@ msgstr "Cesta k access logu odmítnuta: %(refused)s"
 msgid "Access log path: %(problem)s"
 msgstr "Cesta k access logu: %(problem)s"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Access log, {period}"
+msgstr "Access log, {period}"
+
 msgid "Access logs not loaded"
 msgstr "Access logy nejsou načteny"
 
@@ -2005,6 +2013,12 @@ msgstr ""
 
 msgid "Another change is being saved, so nothing was changed. Try again"
 msgstr "Právě se ukládá jiná změna, takže se nic nezměnilo. Zkuste to znovu"
+
+#. Used in the browser
+msgid ""
+"Another router on the same host uses another TLS profile, so Traefik uses "
+"the default profile for both."
+msgstr "Jiný router na stejném hostiteli používá jiný TLS profil, proto Traefik pro oba použije výchozí profil."
 
 msgid ""
 "Any HTTPS git remote: GitHub, GitLab, Gitea, Forgejo, or self-hosted. Use a "
@@ -8093,7 +8107,9 @@ msgstr "Žádná postkvantová výměna klíčů."
 #. Used in the browser
 #, python-brace-format
 msgid "No post-quantum key exchange. Traefik {version} logs a warning for it."
-msgstr "Žádná postkvantová výměna klíčů. Traefik {version} kvůli tomu zapisuje varování do logu."
+msgstr ""
+"Žádná postkvantová výměna klíčů. Traefik {version} kvůli tomu zapisuje "
+"varování do logu."
 
 msgid "No provider URL"
 msgstr "Chybí URL poskytovatele"
@@ -8109,6 +8125,10 @@ msgstr "Není nakonfigurován žádný repozitář"
 
 msgid "No repository configured on the Host"
 msgstr "Na hostiteli není nakonfigurován žádný repozitář"
+
+#. Used in the browser
+msgid "No request in the access log yet."
+msgstr "V access logu zatím není žádný požadavek."
 
 #. Used in the browser
 msgid "No request took between 100ms and 500ms"
@@ -8558,6 +8578,10 @@ msgid ""
 msgstr ""
 "Starší soubory .bak se mažou automaticky. 0 = ponechat vše. Platí pro "
 "dynamickou i statickou konfiguraci."
+
+#. Used in the browser
+msgid "Older lines were not read."
+msgstr "Starší řádky se nečetly."
 
 #. Used in the browser
 msgid ""
@@ -10594,6 +10618,10 @@ msgctxt "label"
 msgid "Rotated"
 msgstr "Obměněno"
 
+#. Used in the browser
+msgid "Rotated files are not counted."
+msgstr "Rotované soubory se nepočítají."
+
 #, python-format
 msgid "Rotation %(yaml_key)s must be a whole number, got %(value)s"
 msgstr "Rotace %(yaml_key)s musí být celé číslo, zadáno %(value)s"
@@ -12454,7 +12482,8 @@ msgstr "TLS"
 #. Used in the browser
 msgid ""
 "TLS 1.3 and post-quantum key exchanges only. Refuses anything without them."
-msgstr "Jen TLS 1.3 a postkvantové výměny klíčů. Odmítne vše, co je nepodporuje."
+msgstr ""
+"Jen TLS 1.3 a postkvantové výměny klíčů. Odmítne vše, co je nepodporuje."
 
 #. Used in the browser
 msgid "TLS Challenge"
@@ -12835,14 +12864,27 @@ msgstr ""
 msgid ""
 "The Traefik version of this server is not known, so \"Post-quantum only\" is "
 "not offered. A name Traefik does not accept stops everything that uses it."
-msgstr "Verze Traefiku na tomto serveru není známá, proto se „Jen postkvantová“ nenabízí. Název, který Traefik nepřijímá, vyřadí vše, co ho používá."
+msgstr ""
+"Verze Traefiku na tomto serveru není známá, proto se „Jen postkvantová“ "
+"nenabízí. Název, který Traefik nepřijímá, vyřadí vše, co ho používá."
 
 #, python-format
 msgid ""
 "The Traefik version of this server is not known, so it was not checked "
 "whether it accepts %(names)s as a curve preference. If it does not, "
 "everything that uses it stops answering"
-msgstr "Verze Traefiku na tomto serveru není známá, proto se neověřilo, zda přijímá %(names)s jako preferenci křivek. Pokud ne, vše, co ji používá, přestane odpovídat"
+msgstr ""
+"Verze Traefiku na tomto serveru není známá, proto se neověřilo, zda přijímá "
+"%(names)s jako preferenci křivek. Pokud ne, vše, co ji používá, přestane "
+"odpovídat"
+
+#. Used in the browser
+msgid "The access log cannot be found. Check its path in the settings."
+msgstr "Access log nebyl nalezen. Zkontrolujte jeho cestu v nastavení."
+
+#. Used in the browser
+msgid "The access log cannot be read. Check its permissions."
+msgstr "Access log nelze přečíst. Zkontrolujte jeho oprávnění."
 
 msgid "The agent API key is incorrect."
 msgstr "API klíč agenta je nesprávný."
@@ -13730,9 +13772,18 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid ""
+"These lines carry no {tlscurve}. Either {accesslog_fields} leaves it out, or "
+"Traefik was too old when it wrote them."
+msgstr "Tyto řádky nenesou {tlscurve}. Buď ho vynechává {accesslog_fields}, nebo byl Traefik při jejich zápisu příliš starý."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
 "These lines carry no {tlscurve}. Traefik writes it from 3.7.23 and from "
 "3.8.3 on."
-msgstr "Tyto řádky nenesou {tlscurve}. Traefik ho zapisuje od verze 3.7.23 a od verze 3.8.3."
+msgstr ""
+"Tyto řádky nenesou {tlscurve}. Traefik ho zapisuje od verze 3.7.23 a od "
+"verze 3.8.3."
 
 #. Used in the browser
 #, python-brace-format
@@ -13943,6 +13994,10 @@ msgstr ""
 "další, takže se nic neuložilo. Vyberte %(file)s, nebo aktualizujte agenta"
 
 #. Used in the browser
+msgid "This agent is older and cannot count its whole log."
+msgstr "Tento agent je starší a nedokáže spočítat celý svůj log."
+
+#. Used in the browser
 msgid ""
 "This agent is running an older version that restores static backups to the "
 "wrong path. Update the agent, then restore."
@@ -13990,7 +14045,9 @@ msgstr ""
 msgid ""
 "This chain uses a middleware that is not in the config files. If that one "
 "does the sign-in, these routes lose it: %(routes)s"
-msgstr "Tento řetězec používá middleware, který není v konfiguračních souborech. Pokud přihlášení zajišťuje právě on, tyto trasy o něj přijdou: %(routes)s"
+msgstr ""
+"Tento řetězec používá middleware, který není v konfiguračních souborech. "
+"Pokud přihlášení zajišťuje právě on, tyto trasy o něj přijdou: %(routes)s"
 
 #. Used in the browser
 msgid "This config"
@@ -14263,14 +14320,27 @@ msgid ""
 "Traefik %(version)s does not accept %(names)s as a curve preference, so "
 "nothing was saved. Everything that uses it would stop answering. Of the post-"
 "quantum names it accepts: %(accepted)s"
-msgstr "Traefik %(version)s nepřijímá %(names)s jako preferenci křivek, proto se nic neuložilo. Vše, co ji používá, by přestalo odpovídat. Z postkvantových názvů přijímá: %(accepted)s"
+msgstr ""
+"Traefik %(version)s nepřijímá %(names)s jako preferenci křivek, proto se nic "
+"neuložilo. Vše, co ji používá, by přestalo odpovídat. Z postkvantových názvů "
+"přijímá: %(accepted)s"
 
 #, python-format
 msgid ""
 "Traefik %(version)s does not accept %(names)s as a curve preference, so "
 "nothing was saved. Everything that uses it would stop answering. This "
 "version accepts no post-quantum names"
-msgstr "Traefik %(version)s nepřijímá %(names)s jako preferenci křivek, proto se nic neuložilo. Vše, co ji používá, by přestalo odpovídat. Tato verze nepřijímá žádné postkvantové názvy"
+msgstr ""
+"Traefik %(version)s nepřijímá %(names)s jako preferenci křivek, proto se nic "
+"neuložilo. Vše, co ji používá, by přestalo odpovídat. Tato verze nepřijímá "
+"žádné postkvantové názvy"
+
+#, python-format
+msgid ""
+"Traefik %(version)s is newer than the versions Traefik Manager knows, so it "
+"was not checked whether it accepts %(names)s as a curve preference. If it "
+"does not, everything that uses it stops answering"
+msgstr "Traefik %(version)s je novější než verze, které Traefik Manager zná, proto se neověřilo, zda přijímá %(names)s jako preferenci křivek. Pokud ne, vše, co ji používá, přestane odpovídat"
 
 msgid ""
 "Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
@@ -14479,6 +14549,13 @@ msgid "Traefik Manager documentation."
 msgstr "Dokumentace Traefik Manageru."
 
 #. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik Manager does not know these key exchanges, so they count as neither: "
+"{names}"
+msgstr "Traefik Manager tyto výměny klíčů nezná, proto se nepočítají ani k jedněm: {names}"
+
+#. Used in the browser
 msgid "Traefik Manager installed as app!"
 msgstr "Traefik Manager byl nainstalován jako aplikace."
 
@@ -14666,7 +14743,9 @@ msgstr ""
 msgid ""
 "Traefik picks the key exchanges. Its version is not known, so it is not "
 "known whether it offers post-quantum ones."
-msgstr "Výměny klíčů vybírá Traefik. Jeho verze není známá, proto není známo, zda nabízí postkvantové."
+msgstr ""
+"Výměny klíčů vybírá Traefik. Jeho verze není známá, proto není známo, zda "
+"nabízí postkvantové."
 
 msgid "Traefik plugin page"
 msgstr "Stránka pluginu Traefik"
@@ -14784,35 +14863,53 @@ msgid ""
 "Traefik {version} accepts no post-quantum names here, so \"Post-quantum "
 "only\" is not offered. It already offers post-quantum key exchanges by "
 "default."
-msgstr "Traefik {version} zde nepřijímá žádné postkvantové názvy, proto se „Jen postkvantová“ nenabízí. Postkvantové výměny klíčů už nabízí ve výchozím nastavení."
+msgstr ""
+"Traefik {version} zde nepřijímá žádné postkvantové názvy, proto se „Jen "
+"postkvantová“ nenabízí. Postkvantové výměny klíčů už nabízí ve výchozím "
+"nastavení."
 
 #. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik {version} does not accept {names} as a curve preference. Everything "
 "that uses it stops answering."
-msgstr "Traefik {version} nepřijímá {names} jako preferenci křivek. Vše, co ji používá, přestane odpovídat."
+msgstr ""
+"Traefik {version} nepřijímá {names} jako preferenci křivek. Vše, co ji "
+"používá, přestane odpovídat."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} does not log the key exchange. Traefik 3.7.23, 3.8.3 and "
+"newer do."
+msgstr "Traefik {version} výměnu klíčů nezapisuje do logu. Traefik 3.7.23, 3.8.3 a novější ano."
 
 #. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik {version} has no post-quantum key exchanges, so the presets are not "
 "offered. A newer Traefik has them."
-msgstr "Traefik {version} nemá postkvantové výměny klíčů, proto se předvolby nenabízejí. Novější Traefik je má."
+msgstr ""
+"Traefik {version} nemá postkvantové výměny klíčů, proto se předvolby "
+"nenabízejí. Novější Traefik je má."
 
 #. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik {version} picks the key exchanges and offers no post-quantum ones by "
 "default."
-msgstr "Výměny klíčů vybírá Traefik {version} a ve výchozím nastavení nenabízí žádné postkvantové."
+msgstr ""
+"Výměny klíčů vybírá Traefik {version} a ve výchozím nastavení nenabízí žádné "
+"postkvantové."
 
 #. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik {version} picks the key exchanges and offers post-quantum ones by "
 "default."
-msgstr "Výměny klíčů vybírá Traefik {version} a ve výchozím nastavení nabízí postkvantové."
+msgstr ""
+"Výměny klíčů vybírá Traefik {version} a ve výchozím nastavení nabízí "
+"postkvantové."
 
 #. Used in the browser
 #, python-brace-format
@@ -16117,6 +16214,10 @@ msgstr "složené"
 msgid "configured in traefik.yml"
 msgstr "nakonfigurováno v traefik.yml"
 
+#. Used in the browser
+msgid "conflict"
+msgstr "konflikt"
+
 msgctxt "check failure"
 msgid "connection closed without a response"
 msgstr "spojení zavřeno bez odpovědi"
@@ -16656,8 +16757,11 @@ msgstr[2] "posledních {n} řádků"
 
 #. Used in the browser
 #, python-brace-format
-msgid "last {n} log lines"
-msgstr "posledních {n} řádků logu"
+msgid "last {n} log line"
+msgid_plural "last {n} log lines"
+msgstr[0] "poslední {n} řádek logu"
+msgstr[1] "poslední {n} řádky logu"
+msgstr[2] "posledních {n} řádků logu"
 
 #. Used in the browser
 msgctxt "label"
@@ -17247,6 +17351,11 @@ msgid "not logged"
 msgstr "nezaznamenáno"
 
 #. Used in the browser
+msgctxt "label"
+msgid "not recognized"
+msgstr "nerozpoznáno"
+
+#. Used in the browser
 msgid "not referenced"
 msgstr "bez odkazu"
 
@@ -17801,6 +17910,11 @@ msgstr "simulováno, nic nebylo vynuceno"
 
 msgid "since must be a non-negative integer"
 msgstr "since musí být nezáporné celé číslo"
+
+#. Used in the browser
+#, python-brace-format
+msgid "since {date}"
+msgstr "od {date}"
 
 #. Used in the browser
 msgctxt "label"
@@ -19690,6 +19804,14 @@ msgstr[2] "{name}, definováno v {file}, použito v {count} trasách: {routes}"
 
 #. Used in the browser
 #, python-brace-format
+msgid "{name}: {count} of {n} TLS request used a classic key exchange."
+msgid_plural "{name}: {count} of {n} TLS requests used a classic key exchange."
+msgstr[0] "{name}: {count} z {n} TLS požadavku použilo klasickou výměnu klíčů."
+msgstr[1] "{name}: {count} ze {n} TLS požadavků použilo klasickou výměnu klíčů."
+msgstr[2] "{name}: {count} z {n} TLS požadavků použilo klasickou výměnu klíčů."
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "{name}: {count} of {n} request in this window ({pct}%), {failed} failed."
 msgid_plural ""
@@ -19969,6 +20091,14 @@ msgid_plural "{n} idle"
 msgstr[0] "nečinné: {n}"
 msgstr[1] "nečinné: {n}"
 msgstr[2] "nečinné: {n}"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} line of the access log was read."
+msgid_plural "{n} lines of the access log were read."
+msgstr[0] "Přečten {n} řádek access logu."
+msgstr[1] "Přečteny {n} řádky access logu."
+msgstr[2] "Přečteno {n} řádků access logu."
 
 #. Used in the browser
 #, python-brace-format

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 20:48-0500\n"
+"POT-Creation-Date: 2026-12-30 22:04-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/traefik-manager/"
@@ -423,7 +423,10 @@ msgid ""
 "%(name)s is also defined in %(files)s. These keep the name and then use the "
 "settings from there: %(users)s. If this one is a sign-in and the other is "
 "not, their routes are open to everyone"
-msgstr "%(name)s is ook gedefinieerd in %(files)s. Deze houden de naam en gebruiken dan de instellingen van daar: %(users)s. Als deze een aanmelding is en de andere niet, staan hun routes open voor iedereen"
+msgstr ""
+"%(name)s is ook gedefinieerd in %(files)s. Deze houden de naam en gebruiken "
+"dan de instellingen van daar: %(users)s. Als deze een aanmelding is en de "
+"andere niet, staan hun routes open voor iedereen"
 
 #, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
@@ -1346,6 +1349,11 @@ msgstr "Toegangslogpad geweigerd: %(refused)s"
 msgid "Access log path: %(problem)s"
 msgstr "Pad naar toegangslog: %(problem)s"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Access log, {period}"
+msgstr "Toegangslog, {period}"
+
 msgid "Access logs not loaded"
 msgstr "Toegangslogs niet geladen"
 
@@ -2007,6 +2015,12 @@ msgid "Another change is being saved, so nothing was changed. Try again"
 msgstr ""
 "Er wordt al een andere wijziging opgeslagen, dus er is niets gewijzigd. "
 "Probeer het opnieuw"
+
+#. Used in the browser
+msgid ""
+"Another router on the same host uses another TLS profile, so Traefik uses "
+"the default profile for both."
+msgstr "Een andere router op dezelfde host gebruikt een ander TLS-profiel, dus gebruikt Traefik voor beide het standaardprofiel."
 
 msgid ""
 "Any HTTPS git remote: GitHub, GitLab, Gitea, Forgejo, or self-hosted. Use a "
@@ -8108,7 +8122,9 @@ msgstr "Geen post-kwantum-sleuteluitwisseling."
 #. Used in the browser
 #, python-brace-format
 msgid "No post-quantum key exchange. Traefik {version} logs a warning for it."
-msgstr "Geen post-kwantum-sleuteluitwisseling. Traefik {version} logt daar een waarschuwing voor."
+msgstr ""
+"Geen post-kwantum-sleuteluitwisseling. Traefik {version} logt daar een "
+"waarschuwing voor."
 
 msgid "No provider URL"
 msgstr "Geen provider-URL"
@@ -8124,6 +8140,10 @@ msgstr "Geen repository geconfigureerd"
 
 msgid "No repository configured on the Host"
 msgstr "Geen repository geconfigureerd op de Host"
+
+#. Used in the browser
+msgid "No request in the access log yet."
+msgstr "Nog geen verzoek in het toegangslog."
 
 #. Used in the browser
 msgid "No request took between 100ms and 500ms"
@@ -8577,6 +8597,10 @@ msgid ""
 msgstr ""
 "Oudere .bak-bestanden worden automatisch opgeruimd. 0 = alles bewaren. Geldt "
 "voor zowel dynamische als statische configuratie."
+
+#. Used in the browser
+msgid "Older lines were not read."
+msgstr "Oudere regels zijn niet gelezen."
 
 #. Used in the browser
 msgid ""
@@ -10621,6 +10645,10 @@ msgctxt "label"
 msgid "Rotated"
 msgstr "Geroteerd"
 
+#. Used in the browser
+msgid "Rotated files are not counted."
+msgstr "Geroteerde bestanden tellen niet mee."
+
 #, python-format
 msgid "Rotation %(yaml_key)s must be a whole number, got %(value)s"
 msgstr "Rotatie %(yaml_key)s moet een geheel getal zijn, maar is %(value)s"
@@ -12485,7 +12513,9 @@ msgstr "TLS"
 #. Used in the browser
 msgid ""
 "TLS 1.3 and post-quantum key exchanges only. Refuses anything without them."
-msgstr "Alleen TLS 1.3 en post-kwantum-sleuteluitwisselingen. Weigert alles zonder deze."
+msgstr ""
+"Alleen TLS 1.3 en post-kwantum-sleuteluitwisselingen. Weigert alles zonder "
+"deze."
 
 #. Used in the browser
 msgid "TLS Challenge"
@@ -12873,14 +12903,28 @@ msgstr ""
 msgid ""
 "The Traefik version of this server is not known, so \"Post-quantum only\" is "
 "not offered. A name Traefik does not accept stops everything that uses it."
-msgstr "De Traefik-versie van deze server is niet bekend, dus \"Alleen post-kwantum\" wordt niet aangeboden. Een naam die Traefik niet accepteert, legt alles stil wat hem gebruikt."
+msgstr ""
+"De Traefik-versie van deze server is niet bekend, dus \"Alleen post-"
+"kwantum\" wordt niet aangeboden. Een naam die Traefik niet accepteert, legt "
+"alles stil wat hem gebruikt."
 
 #, python-format
 msgid ""
 "The Traefik version of this server is not known, so it was not checked "
 "whether it accepts %(names)s as a curve preference. If it does not, "
 "everything that uses it stops answering"
-msgstr "De Traefik-versie van deze server is niet bekend, dus is niet gecontroleerd of die %(names)s als curvevoorkeur accepteert. Zo niet, dan reageert alles wat die gebruikt niet meer"
+msgstr ""
+"De Traefik-versie van deze server is niet bekend, dus is niet gecontroleerd "
+"of die %(names)s als curvevoorkeur accepteert. Zo niet, dan reageert alles "
+"wat die gebruikt niet meer"
+
+#. Used in the browser
+msgid "The access log cannot be found. Check its path in the settings."
+msgstr "Het toegangslog is niet gevonden. Controleer het pad in de instellingen."
+
+#. Used in the browser
+msgid "The access log cannot be read. Check its permissions."
+msgstr "Het toegangslog kan niet worden gelezen. Controleer de rechten."
 
 msgid "The agent API key is incorrect."
 msgstr "De API-sleutel van de agent is onjuist."
@@ -13772,9 +13816,18 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid ""
+"These lines carry no {tlscurve}. Either {accesslog_fields} leaves it out, or "
+"Traefik was too old when it wrote them."
+msgstr "Deze regels bevatten geen {tlscurve}. Of {accesslog_fields} laat het weg, of Traefik was te oud toen het ze schreef."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
 "These lines carry no {tlscurve}. Traefik writes it from 3.7.23 and from "
 "3.8.3 on."
-msgstr "Deze regels bevatten geen {tlscurve}. Traefik schrijft dit vanaf 3.7.23 en vanaf 3.8.3."
+msgstr ""
+"Deze regels bevatten geen {tlscurve}. Traefik schrijft dit vanaf 3.7.23 en "
+"vanaf 3.8.3."
 
 #. Used in the browser
 #, python-brace-format
@@ -13984,6 +14037,10 @@ msgstr ""
 "agent bij"
 
 #. Used in the browser
+msgid "This agent is older and cannot count its whole log."
+msgstr "Deze agent is ouder en kan niet zijn hele log tellen."
+
+#. Used in the browser
 msgid ""
 "This agent is running an older version that restores static backups to the "
 "wrong path. Update the agent, then restore."
@@ -14033,7 +14090,9 @@ msgstr ""
 msgid ""
 "This chain uses a middleware that is not in the config files. If that one "
 "does the sign-in, these routes lose it: %(routes)s"
-msgstr "Deze keten gebruikt een middleware die niet in de configuratiebestanden staat. Als die het inloggen regelt, verliezen deze routes dat: %(routes)s"
+msgstr ""
+"Deze keten gebruikt een middleware die niet in de configuratiebestanden "
+"staat. Als die het inloggen regelt, verliezen deze routes dat: %(routes)s"
 
 #. Used in the browser
 msgid "This config"
@@ -14307,14 +14366,27 @@ msgid ""
 "Traefik %(version)s does not accept %(names)s as a curve preference, so "
 "nothing was saved. Everything that uses it would stop answering. Of the post-"
 "quantum names it accepts: %(accepted)s"
-msgstr "Traefik %(version)s accepteert %(names)s niet als curvevoorkeur, dus er is niets opgeslagen. Alles wat die gebruikt, zou niet meer reageren. Van de post-kwantumnamen accepteert het: %(accepted)s"
+msgstr ""
+"Traefik %(version)s accepteert %(names)s niet als curvevoorkeur, dus er is "
+"niets opgeslagen. Alles wat die gebruikt, zou niet meer reageren. Van de "
+"post-kwantumnamen accepteert het: %(accepted)s"
 
 #, python-format
 msgid ""
 "Traefik %(version)s does not accept %(names)s as a curve preference, so "
 "nothing was saved. Everything that uses it would stop answering. This "
 "version accepts no post-quantum names"
-msgstr "Traefik %(version)s accepteert %(names)s niet als curvevoorkeur, dus er is niets opgeslagen. Alles wat die gebruikt, zou niet meer reageren. Deze versie accepteert geen post-kwantumnamen"
+msgstr ""
+"Traefik %(version)s accepteert %(names)s niet als curvevoorkeur, dus er is "
+"niets opgeslagen. Alles wat die gebruikt, zou niet meer reageren. Deze "
+"versie accepteert geen post-kwantumnamen"
+
+#, python-format
+msgid ""
+"Traefik %(version)s is newer than the versions Traefik Manager knows, so it "
+"was not checked whether it accepts %(names)s as a curve preference. If it "
+"does not, everything that uses it stops answering"
+msgstr "Traefik %(version)s is nieuwer dan de versies die Traefik Manager kent, dus is niet gecontroleerd of het %(names)s als curvevoorkeur accepteert. Zo niet, dan reageert alles wat die gebruikt niet meer"
 
 msgid ""
 "Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
@@ -14522,6 +14594,13 @@ msgid "Traefik Manager documentation."
 msgstr "Documentatie van Traefik Manager."
 
 #. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik Manager does not know these key exchanges, so they count as neither: "
+"{names}"
+msgstr "Traefik Manager kent deze sleuteluitwisselingen niet, dus tellen ze bij geen van beide: {names}"
+
+#. Used in the browser
 msgid "Traefik Manager installed as app!"
 msgstr "Traefik Manager als app geïnstalleerd"
 
@@ -14709,7 +14788,9 @@ msgstr ""
 msgid ""
 "Traefik picks the key exchanges. Its version is not known, so it is not "
 "known whether it offers post-quantum ones."
-msgstr "Traefik kiest de sleuteluitwisselingen. De versie is niet bekend, dus het is niet bekend of het post-kwantum-uitwisselingen aanbiedt."
+msgstr ""
+"Traefik kiest de sleuteluitwisselingen. De versie is niet bekend, dus het is "
+"niet bekend of het post-kwantum-uitwisselingen aanbiedt."
 
 msgid "Traefik plugin page"
 msgstr "Plug-inpagina van Traefik"
@@ -14825,35 +14906,53 @@ msgid ""
 "Traefik {version} accepts no post-quantum names here, so \"Post-quantum "
 "only\" is not offered. It already offers post-quantum key exchanges by "
 "default."
-msgstr "Traefik {version} accepteert hier geen post-kwantumnamen, dus \"Alleen post-kwantum\" wordt niet aangeboden. Het biedt standaard al post-kwantum-sleuteluitwisselingen aan."
+msgstr ""
+"Traefik {version} accepteert hier geen post-kwantumnamen, dus \"Alleen post-"
+"kwantum\" wordt niet aangeboden. Het biedt standaard al post-kwantum-"
+"sleuteluitwisselingen aan."
 
 #. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik {version} does not accept {names} as a curve preference. Everything "
 "that uses it stops answering."
-msgstr "Traefik {version} accepteert {names} niet als curvevoorkeur. Alles wat die gebruikt, reageert niet meer."
+msgstr ""
+"Traefik {version} accepteert {names} niet als curvevoorkeur. Alles wat die "
+"gebruikt, reageert niet meer."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} does not log the key exchange. Traefik 3.7.23, 3.8.3 and "
+"newer do."
+msgstr "Traefik {version} logt de sleuteluitwisseling niet. Traefik 3.7.23, 3.8.3 en nieuwer wel."
 
 #. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik {version} has no post-quantum key exchanges, so the presets are not "
 "offered. A newer Traefik has them."
-msgstr "Traefik {version} heeft geen post-kwantum-sleuteluitwisselingen, dus de voorinstellingen worden niet aangeboden. Een nieuwere Traefik heeft ze wel."
+msgstr ""
+"Traefik {version} heeft geen post-kwantum-sleuteluitwisselingen, dus de "
+"voorinstellingen worden niet aangeboden. Een nieuwere Traefik heeft ze wel."
 
 #. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik {version} picks the key exchanges and offers no post-quantum ones by "
 "default."
-msgstr "Traefik {version} kiest de sleuteluitwisselingen en biedt standaard geen post-kwantum-uitwisselingen aan."
+msgstr ""
+"Traefik {version} kiest de sleuteluitwisselingen en biedt standaard geen "
+"post-kwantum-uitwisselingen aan."
 
 #. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik {version} picks the key exchanges and offers post-quantum ones by "
 "default."
-msgstr "Traefik {version} kiest de sleuteluitwisselingen en biedt standaard post-kwantum-uitwisselingen aan."
+msgstr ""
+"Traefik {version} kiest de sleuteluitwisselingen en biedt standaard post-"
+"kwantum-uitwisselingen aan."
 
 #. Used in the browser
 #, python-brace-format
@@ -16175,6 +16274,10 @@ msgstr "samengesteld"
 msgid "configured in traefik.yml"
 msgstr "ingesteld in traefik.yml"
 
+#. Used in the browser
+msgid "conflict"
+msgstr "conflict"
+
 msgctxt "check failure"
 msgid "connection closed without a response"
 msgstr "verbinding gesloten zonder antwoord"
@@ -16713,8 +16816,10 @@ msgstr[1] "laatste {n} regels"
 
 #. Used in the browser
 #, python-brace-format
-msgid "last {n} log lines"
-msgstr "laatste {n} logregels"
+msgid "last {n} log line"
+msgid_plural "last {n} log lines"
+msgstr[0] "laatste {n} logregel"
+msgstr[1] "laatste {n} logregels"
 
 #. Used in the browser
 msgctxt "label"
@@ -17303,6 +17408,11 @@ msgid "not logged"
 msgstr "niet gelogd"
 
 #. Used in the browser
+msgctxt "label"
+msgid "not recognized"
+msgstr "niet herkend"
+
+#. Used in the browser
 msgid "not referenced"
 msgstr "niet gerefereerd"
 
@@ -17856,6 +17966,11 @@ msgstr "gesimuleerd, er is niets afgedwongen"
 
 msgid "since must be a non-negative integer"
 msgstr "since moet een niet-negatief geheel getal zijn"
+
+#. Used in the browser
+#, python-brace-format
+msgid "since {date}"
+msgstr "sinds {date}"
 
 #. Used in the browser
 msgctxt "label"
@@ -19630,6 +19745,13 @@ msgstr[1] ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "{name}: {count} of {n} TLS request used a classic key exchange."
+msgid_plural "{name}: {count} of {n} TLS requests used a classic key exchange."
+msgstr[0] "{name}: {count} van {n} TLS-verzoek gebruikte een klassieke sleuteluitwisseling."
+msgstr[1] "{name}: {count} van {n} TLS-verzoeken gebruikten een klassieke sleuteluitwisseling."
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "{name}: {count} of {n} request in this window ({pct}%), {failed} failed."
 msgid_plural ""
@@ -19879,6 +20001,13 @@ msgid "{n} idle"
 msgid_plural "{n} idle"
 msgstr[0] "{n} inactief"
 msgstr[1] "{n} inactief"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} line of the access log was read."
+msgid_plural "{n} lines of the access log were read."
+msgstr[0] "{n} regel van het toegangslog is gelezen."
+msgstr[1] "{n} regels van het toegangslog zijn gelezen."
 
 #. Used in the browser
 #, python-brace-format

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 20:48-0500\n"
+"POT-Creation-Date: 2026-12-30 22:04-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -371,7 +371,9 @@ msgid ""
 "%(name)s is also defined in %(files)s. These keep the name and then use the "
 "settings from there: %(users)s. If this one is a sign-in and the other is "
 "not, their routes are open to everyone"
-msgstr "%(name)s 也在 %(files)s 中定义。以下各项会保留该名称，之后使用那里的设置：%(users)s。如果这一个用于登录而另一个不是，它们的路由将对所有人开放"
+msgstr ""
+"%(name)s 也在 %(files)s 中定义。以下各项会保留该名称，之后使用那里的设置："
+"%(users)s。如果这一个用于登录而另一个不是，它们的路由将对所有人开放"
 
 #, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
@@ -1220,6 +1222,11 @@ msgstr "访问日志路径被拒绝：%(refused)s"
 msgid "Access log path: %(problem)s"
 msgstr "访问日志路径：%(problem)s"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Access log, {period}"
+msgstr "访问日志，{period}"
+
 msgid "Access logs not loaded"
 msgstr "访问日志未加载"
 
@@ -1839,6 +1846,12 @@ msgstr "按入口点分组的所有路由器概览，以及请求如何到达各
 
 msgid "Another change is being saved, so nothing was changed. Try again"
 msgstr "正在保存另一项更改，因此未更改任何内容。请重试"
+
+#. Used in the browser
+msgid ""
+"Another router on the same host uses another TLS profile, so Traefik uses "
+"the default profile for both."
+msgstr "同一主机上的另一个路由器使用了不同的 TLS 配置文件，因此 Traefik 对两者都使用默认配置文件。"
 
 msgid ""
 "Any HTTPS git remote: GitHub, GitLab, Gitea, Forgejo, or self-hosted. Use a "
@@ -7671,6 +7684,10 @@ msgid "No repository configured on the Host"
 msgstr "主机上未配置仓库"
 
 #. Used in the browser
+msgid "No request in the access log yet."
+msgstr "访问日志中还没有请求。"
+
+#. Used in the browser
 msgid "No request took between 100ms and 500ms"
 msgstr "没有耗时在 100 ms 到 500 ms 之间的请求"
 
@@ -8096,6 +8113,10 @@ msgid ""
 "and static config alike."
 msgstr ""
 "较旧的 .bak 文件会被自动清理。0 = 全部保留。同时适用于动态配置和静态配置。"
+
+#. Used in the browser
+msgid "Older lines were not read."
+msgstr "未读取更早的日志行。"
 
 #. Used in the browser
 msgid ""
@@ -9999,6 +10020,10 @@ msgstr "轮换密钥"
 msgctxt "label"
 msgid "Rotated"
 msgstr "已轮换"
+
+#. Used in the browser
+msgid "Rotated files are not counted."
+msgstr "不统计已轮转的文件。"
 
 #, python-format
 msgid "Rotation %(yaml_key)s must be a whole number, got %(value)s"
@@ -12125,14 +12150,26 @@ msgstr ""
 msgid ""
 "The Traefik version of this server is not known, so \"Post-quantum only\" is "
 "not offered. A name Traefik does not accept stops everything that uses it."
-msgstr "此服务器的 Traefik 版本未知，因此不提供“仅后量子”。Traefik 不接受的名称会使所有使用它的内容停止工作。"
+msgstr ""
+"此服务器的 Traefik 版本未知，因此不提供“仅后量子”。Traefik 不接受的名称会使所"
+"有使用它的内容停止工作。"
 
 #, python-format
 msgid ""
 "The Traefik version of this server is not known, so it was not checked "
 "whether it accepts %(names)s as a curve preference. If it does not, "
 "everything that uses it stops answering"
-msgstr "此服务器的 Traefik 版本未知，因此未检查它是否接受 %(names)s 作为曲线偏好。如果不接受，所有使用它的内容都会停止响应"
+msgstr ""
+"此服务器的 Traefik 版本未知，因此未检查它是否接受 %(names)s 作为曲线偏好。如"
+"果不接受，所有使用它的内容都会停止响应"
+
+#. Used in the browser
+msgid "The access log cannot be found. Check its path in the settings."
+msgstr "找不到访问日志。请在设置中检查其路径。"
+
+#. Used in the browser
+msgid "The access log cannot be read. Check its permissions."
+msgstr "无法读取访问日志。请检查其权限。"
 
 msgid "The agent API key is incorrect."
 msgstr "Agent API 密钥不正确。"
@@ -12875,9 +12912,17 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid ""
+"These lines carry no {tlscurve}. Either {accesslog_fields} leaves it out, or "
+"Traefik was too old when it wrote them."
+msgstr "这些日志行不含 {tlscurve}。可能是 {accesslog_fields} 将其排除，或者写入时 Traefik 版本过旧。"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
 "These lines carry no {tlscurve}. Traefik writes it from 3.7.23 and from "
 "3.8.3 on."
-msgstr "这些日志行不含 {tlscurve}。Traefik 从 3.7.23 起以及从 3.8.3 起才写入该字段。"
+msgstr ""
+"这些日志行不含 {tlscurve}。Traefik 从 3.7.23 起以及从 3.8.3 起才写入该字段。"
 
 #. Used in the browser
 #, python-brace-format
@@ -13049,6 +13094,10 @@ msgstr ""
 "何内容。请选择 %(file)s，或更新 Agent"
 
 #. Used in the browser
+msgid "This agent is older and cannot count its whole log."
+msgstr "此代理版本较旧，无法统计其完整日志。"
+
+#. Used in the browser
 msgid ""
 "This agent is running an older version that restores static backups to the "
 "wrong path. Update the agent, then restore."
@@ -13091,7 +13140,9 @@ msgstr "此卡片报告读取失败，而不是凭空显示零。{decErr}"
 msgid ""
 "This chain uses a middleware that is not in the config files. If that one "
 "does the sign-in, these routes lose it: %(routes)s"
-msgstr "此链使用了不在配置文件中的中间件。如果由该中间件负责登录，以下路由将失去登录保护：%(routes)s"
+msgstr ""
+"此链使用了不在配置文件中的中间件。如果由该中间件负责登录，以下路由将失去登录"
+"保护：%(routes)s"
 
 #. Used in the browser
 msgid "This config"
@@ -13338,14 +13389,25 @@ msgid ""
 "Traefik %(version)s does not accept %(names)s as a curve preference, so "
 "nothing was saved. Everything that uses it would stop answering. Of the post-"
 "quantum names it accepts: %(accepted)s"
-msgstr "Traefik %(version)s 不接受 %(names)s 作为曲线偏好，因此未保存任何内容。所有使用它的内容都会停止响应。它接受的后量子名称：%(accepted)s"
+msgstr ""
+"Traefik %(version)s 不接受 %(names)s 作为曲线偏好，因此未保存任何内容。所有使"
+"用它的内容都会停止响应。它接受的后量子名称：%(accepted)s"
 
 #, python-format
 msgid ""
 "Traefik %(version)s does not accept %(names)s as a curve preference, so "
 "nothing was saved. Everything that uses it would stop answering. This "
 "version accepts no post-quantum names"
-msgstr "Traefik %(version)s 不接受 %(names)s 作为曲线偏好，因此未保存任何内容。所有使用它的内容都会停止响应。此版本不接受任何后量子名称"
+msgstr ""
+"Traefik %(version)s 不接受 %(names)s 作为曲线偏好，因此未保存任何内容。所有使"
+"用它的内容都会停止响应。此版本不接受任何后量子名称"
+
+#, python-format
+msgid ""
+"Traefik %(version)s is newer than the versions Traefik Manager knows, so it "
+"was not checked whether it accepts %(names)s as a curve preference. If it "
+"does not, everything that uses it stops answering"
+msgstr "Traefik %(version)s 比 Traefik Manager 已知的版本更新，因此未检查它是否接受 %(names)s 作为曲线偏好。如果不接受，所有使用它的内容都会停止响应"
 
 msgid ""
 "Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
@@ -13533,6 +13595,13 @@ msgid "Traefik Manager documentation."
 msgstr "Traefik Manager 文档。"
 
 #. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik Manager does not know these key exchanges, so they count as neither: "
+"{names}"
+msgstr "Traefik Manager 不认识这些密钥交换，因此不计入任何一类：{names}"
+
+#. Used in the browser
 msgid "Traefik Manager installed as app!"
 msgstr "Traefik Manager 已安装为应用。"
 
@@ -13701,7 +13770,8 @@ msgstr "Traefik 与后端建立 TLS 连接。通过命名的 serversTransport �
 msgid ""
 "Traefik picks the key exchanges. Its version is not known, so it is not "
 "known whether it offers post-quantum ones."
-msgstr "由 Traefik 选择密钥交换。其版本未知，因此不清楚它是否提供后量子密钥交换。"
+msgstr ""
+"由 Traefik 选择密钥交换。其版本未知，因此不清楚它是否提供后量子密钥交换。"
 
 msgid "Traefik plugin page"
 msgstr "Traefik 插件页面"
@@ -13809,21 +13879,32 @@ msgid ""
 "Traefik {version} accepts no post-quantum names here, so \"Post-quantum "
 "only\" is not offered. It already offers post-quantum key exchanges by "
 "default."
-msgstr "Traefik {version} 在此不接受任何后量子名称，因此不提供“仅后量子”。它已默认提供后量子密钥交换。"
+msgstr ""
+"Traefik {version} 在此不接受任何后量子名称，因此不提供“仅后量子”。它已默认提"
+"供后量子密钥交换。"
 
 #. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik {version} does not accept {names} as a curve preference. Everything "
 "that uses it stops answering."
-msgstr "Traefik {version} 不接受 {names} 作为曲线偏好。所有使用它的内容都会停止响应。"
+msgstr ""
+"Traefik {version} 不接受 {names} 作为曲线偏好。所有使用它的内容都会停止响应。"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} does not log the key exchange. Traefik 3.7.23, 3.8.3 and "
+"newer do."
+msgstr "Traefik {version} 不会在日志中记录密钥交换。Traefik 3.7.23、3.8.3 及更新版本会记录。"
 
 #. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik {version} has no post-quantum key exchanges, so the presets are not "
 "offered. A newer Traefik has them."
-msgstr "Traefik {version} 没有后量子密钥交换，因此不提供预设。较新的 Traefik 提供。"
+msgstr ""
+"Traefik {version} 没有后量子密钥交换，因此不提供预设。较新的 Traefik 提供。"
 
 #. Used in the browser
 #, python-brace-format
@@ -15089,6 +15170,10 @@ msgstr "组合"
 msgid "configured in traefik.yml"
 msgstr "在 traefik.yml 中配置"
 
+#. Used in the browser
+msgid "conflict"
+msgstr "冲突"
+
 msgctxt "check failure"
 msgid "connection closed without a response"
 msgstr "连接已关闭，未收到响应"
@@ -15612,8 +15697,9 @@ msgstr[0] "最近 {n} 行"
 
 #. Used in the browser
 #, python-brace-format
-msgid "last {n} log lines"
-msgstr "最近 {n} 行日志"
+msgid "last {n} log line"
+msgid_plural "last {n} log lines"
+msgstr[0] "最近 {n} 行日志"
 
 #. Used in the browser
 msgctxt "label"
@@ -16189,6 +16275,11 @@ msgid "not logged"
 msgstr "未记录"
 
 #. Used in the browser
+msgctxt "label"
+msgid "not recognized"
+msgstr "无法识别"
+
+#. Used in the browser
 msgid "not referenced"
 msgstr "未被引用"
 
@@ -16735,6 +16826,11 @@ msgstr "模拟，未强制执行任何操作"
 
 msgid "since must be a non-negative integer"
 msgstr "since 必须是非负整数"
+
+#. Used in the browser
+#, python-brace-format
+msgid "since {date}"
+msgstr "自 {date} 起"
 
 #. Used in the browser
 msgctxt "label"
@@ -18302,6 +18398,12 @@ msgstr[0] "{name}，定义于 {file}，被 {count} 个路由使用：{routes}"
 
 #. Used in the browser
 #, python-brace-format
+msgid "{name}: {count} of {n} TLS request used a classic key exchange."
+msgid_plural "{name}: {count} of {n} TLS requests used a classic key exchange."
+msgstr[0] "{name}：{n} 个 TLS 请求中有 {count} 个使用了传统密钥交换。"
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "{name}: {count} of {n} request in this window ({pct}%), {failed} failed."
 msgid_plural ""
@@ -18504,6 +18606,12 @@ msgstr[0] "规则中有 {n} 个主机，使用第一个"
 msgid "{n} idle"
 msgid_plural "{n} idle"
 msgstr[0] "{n} 个空闲"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} line of the access log was read."
+msgid_plural "{n} lines of the access log were read."
+msgstr[0] "已读取 {n} 行访问日志。"
 
 #. Used in the browser
 #, python-brace-format
