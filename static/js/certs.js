@@ -1242,6 +1242,7 @@ function _pqsOwn(id, p, now) {
 function _pqsWay(p, now) {
     if (now.testing || !Array.isArray(now.way)) return _pqsText(`<i class="ph-light ph-spinner-gap animate-spin" aria-hidden="true"></i> ${th('Testing the way like an older device would…')}`);
     const row = w => ({ ok: th('{host}: an older device reaches Traefik Manager.', { host: w.host }), front: th('{host}: an older device gets through. Something in front of Traefik Manager answered, for example a sign-in page.', { host: w.host }),
+        certificate: th('{host}: cannot be tested, because Traefik asks for a client certificate.', { host: w.host }),
         misdirected: th('{host}: Traefik refuses the request (421). The way is closed.', { host: w.host }), refused: th('{host}: an older device is refused. The way is closed.', { host: w.host }) }[w.result] || th('{host}: could not be tested from here.', { host: w.host }));
     const bad = _pqsClosed(now.way), back = bad && _pqsFresh(now) && p.state === 'off' && p.unkeep.offer && !p.unkeep.unsure;
     const list = `<ul class="pqr-list">${now.way.map(w => `<li>${row(w)}</li>`).join('')}</ul>`;

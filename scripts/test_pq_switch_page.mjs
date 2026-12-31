@@ -45,6 +45,8 @@ const run = async () => {
     for (const [label, now] of [['not tested yet', { way: null }], ['421', { way: [{ host: 'tm.test', result: 'misdirected' }] }], ['one of two unknown', { way: [...good, { host: 'b.test', result: 'unknown' }] }], ['nothing tested', { way: [] }]]) {
         check(off(html(plan(), now)) && html(plan(), now).includes('data-pqs-set="lockout"') && live(html(plan(), { ...now, ticks: { lockout: true } }), 'on'), `${label}: the switch needs the confirmation`, html(plan(), now));
     }
+    const certs = html(plan({ unkeep: step() }), { after: { what: 'keep', state: 'done' }, way: [{ host: 'tm.test', result: 'certificate' }] });
+    check(certs.includes('asks for a client certificate') && !certs.includes('Take step 1 back') && off(certs), 'a client certificate: not tested, but not failed either', certs);
     check(live(html(plan(), { way: [{ host: 'tm.test', result: 'front' }] }), 'on'), 'a sign-in page in front lets the device through', '');
     const first = html(plan({ own: own('keep'), keep: step(), kept: [] }));
     check(live(first, 'keep') && off(first) && first.includes('Skip step 1') && first.includes('may lose contact for about 3 minutes') && first.includes('Step 1') && first.includes('wildcard certificate'), 'step 1 comes first and says what happens', first);

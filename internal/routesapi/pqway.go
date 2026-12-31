@@ -19,6 +19,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/chr0nzz/traefik-manager/internal/agentcfg"
@@ -36,6 +37,7 @@ const (
 	wayFront   = "front"
 	wayMoved   = "misdirected"
 	wayNo      = "refused"
+	wayCert    = "certificate"
 	wayUnknown = "unknown"
 
 	wayPath    = "/api/way/"
@@ -104,11 +106,16 @@ func together(n int, do func(i int)) {
 func wayRequest(ctx context.Context, scheme, dial, host, base string) (result string, status int) {
 	ctx, cancel := context.WithTimeout(ctx, wayWait)
 	defer cancel()
+	var asked atomic.Bool
 	tr := &http.Transport{DisableKeepAlives: true, ForceAttemptHTTP2: true, TLSHandshakeTimeout: wayWait,
 		DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
 			return (&net.Dialer{}).DialContext(ctx, network, dial)
 		},
-		TLSClientConfig: &tls.Config{ServerName: host, InsecureSkipVerify: true, MinVersion: tls.VersionTLS12, CurvePreferences: []tls.CurveID{tls.X25519, tls.CurveP256, tls.CurveP384}}}
+		TLSClientConfig: &tls.Config{ServerName: host, InsecureSkipVerify: true, MinVersion: tls.VersionTLS12, CurvePreferences: []tls.CurveID{tls.X25519, tls.CurveP256, tls.CurveP384},
+			GetClientCertificate: func(*tls.CertificateRequestInfo) (*tls.Certificate, error) {
+				asked.Store(true)
+				return &tls.Certificate{}, nil
+			}}}
 	defer tr.CloseIdleConnections()
 	token := randomHex()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, scheme+"://"+host+base+wayPath+token, nil)
@@ -120,6 +127,9 @@ func wayRequest(ctx context.Context, scheme, dial, host, base string) (result st
 	if err != nil {
 		var alert tls.AlertError
 		if errors.As(err, &alert) || strings.Contains(err.Error(), "remote error: tls:") {
+			if asked.Load() {
+				return wayCert, 0
+			}
 			return wayNo, 0
 		}
 		return wayUnknown, 0

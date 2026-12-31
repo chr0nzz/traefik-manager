@@ -64,6 +64,21 @@ func TestTheWayIsTestedWithARealRequest(t *testing.T) {
 	}
 }
 
+func TestAClientCertificateIsNotARefusal(t *testing.T) {
+	for _, version := range []uint16{tls.VersionTLS12, tls.VersionTLS13} {
+		for kind, want := range map[tls.ClientAuthType]string{tls.RequireAnyClientCert: wayCert, tls.VerifyClientCertIfGiven: wayOK, tls.NoClientCert: wayOK} {
+			srv := httptest.NewUnstartedServer(http.HandlerFunc(thisTM))
+			srv.TLS = &tls.Config{ClientAuth: kind, MinVersion: version, MaxVersion: version}
+			srv.StartTLS()
+			got, _ := wayRequest(context.Background(), "https", srv.Listener.Addr().String(), "tm.test", "")
+			srv.Close()
+			if got != want || wayPassed([]wayTest{{Result: got}}) != (want == wayOK) {
+				t.Errorf("%s, %s: %s", tls.VersionName(version), kind, got)
+			}
+		}
+	}
+}
+
 func TestAnOpenAndTestedWayNeedsNoConfirmation(t *testing.T) {
 	status := 200
 	at := tlsServer(t, nil, func(w http.ResponseWriter, r *http.Request) {
