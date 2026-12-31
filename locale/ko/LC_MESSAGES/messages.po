@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-31 14:30-0500\n"
+"POT-Creation-Date: 2026-12-31 15:41-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -11430,8 +11430,21 @@ msgid "Saved, but not checked. Open one of your sites to test it."
 msgstr "저장했지만 확인하지 못했습니다. 사이트 중 하나를 열어 시험해 보세요."
 
 #. Used in the browser
+msgid "Saved, but the way to Traefik Manager could not be tested."
+msgstr "저장했지만 Traefik Manager로 가는 경로를 시험하지 못했습니다."
+
+#. Used in the browser
+msgid "Saved, but the way to Traefik Manager is not open for every device."
+msgstr ""
+"저장했지만 Traefik Manager로 가는 경로가 모든 기기에 열려 있지는 않습니다."
+
+#. Used in the browser
 msgid "Saved. Looking whether Traefik takes the change…"
 msgstr "저장했습니다. Traefik이 변경을 적용하는지 확인 중…"
+
+#. Used in the browser
+msgid "Saved. Testing the way like an older device would…"
+msgstr "저장했습니다. 이전 기기가 하는 방식으로 경로를 시험하는 중…"
 
 #. Used in the browser
 msgid "Saved. The way to Traefik Manager has a profile of its own now."
@@ -14173,6 +14186,10 @@ msgstr "Traefik Manager로 가는 경로"
 #. Used in the browser
 msgid "The way to Traefik Manager cannot be kept open here."
 msgstr "Traefik Manager로 가는 경로를 여기서 열어 둘 수 없습니다."
+
+#. Used in the browser
+msgid "The way to Traefik Manager could not be tested. There was no result."
+msgstr "Traefik Manager로 가는 경로를 시험하지 못했습니다. 결과가 없습니다."
 
 msgid "The way to Traefik Manager is kept open for every device"
 msgstr "Traefik Manager로 가는 경로가 모든 기기에 열려 있음"
@@ -20215,8 +20232,16 @@ msgstr "{host}: Traefik이 클라이언트 인증서를 요구하므로 테스�
 
 #. Used in the browser
 #, python-brace-format
-msgid "{host}: could not be tested from here."
-msgstr "{host}: 여기서는 시험할 수 없었습니다."
+msgid ""
+"{host}: could not be tested, Traefik Manager got no connection to this "
+"address."
+msgstr ""
+"{host}: 시험하지 못했습니다. Traefik Manager가 이 주소에 연결하지 못했습니다."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{host}: could not be tested, the answer was HTTP {status}."
+msgstr "{host}: 시험하지 못했습니다. 응답은 HTTP {status}였습니다."
 
 #. Used in the browser
 #, python-brace-format

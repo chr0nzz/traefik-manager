@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-31 14:30-0500\n"
+"POT-Creation-Date: 2026-12-31 15:41-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -10702,7 +10702,19 @@ msgid "Saved, but not checked. Open one of your sites to test it."
 msgstr ""
 
 #. Used in the browser
+msgid "Saved, but the way to Traefik Manager could not be tested."
+msgstr ""
+
+#. Used in the browser
+msgid "Saved, but the way to Traefik Manager is not open for every device."
+msgstr ""
+
+#. Used in the browser
 msgid "Saved. Looking whether Traefik takes the change…"
+msgstr ""
+
+#. Used in the browser
+msgid "Saved. Testing the way like an older device would…"
 msgstr ""
 
 #. Used in the browser
@@ -13183,6 +13195,10 @@ msgstr ""
 
 #. Used in the browser
 msgid "The way to Traefik Manager cannot be kept open here."
+msgstr ""
+
+#. Used in the browser
+msgid "The way to Traefik Manager could not be tested. There was no result."
 msgstr ""
 
 msgid "The way to Traefik Manager is kept open for every device"
@@ -18904,7 +18920,14 @@ msgstr ""
 
 #. Used in the browser
 #, python-brace-format
-msgid "{host}: could not be tested from here."
+msgid ""
+"{host}: could not be tested, Traefik Manager got no connection to this "
+"address."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "{host}: could not be tested, the answer was HTTP {status}."
 msgstr ""
 
 #. Used in the browser

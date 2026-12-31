@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-31 14:30-0500\n"
+"POT-Creation-Date: 2026-12-31 15:41-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/traefik-manager/"
@@ -11823,8 +11823,23 @@ msgstr ""
 "Gespeichert, aber nicht geprüft. Öffne eine deiner Seiten, um es zu testen."
 
 #. Used in the browser
+msgid "Saved, but the way to Traefik Manager could not be tested."
+msgstr ""
+"Gespeichert, aber der Weg zu Traefik Manager konnte nicht getestet werden."
+
+#. Used in the browser
+msgid "Saved, but the way to Traefik Manager is not open for every device."
+msgstr ""
+"Gespeichert, aber der Weg zu Traefik Manager ist nicht für jedes Gerät offen."
+
+#. Used in the browser
 msgid "Saved. Looking whether Traefik takes the change…"
 msgstr "Gespeichert. Es wird geprüft, ob Traefik die Änderung übernimmt…"
+
+#. Used in the browser
+msgid "Saved. Testing the way like an older device would…"
+msgstr ""
+"Gespeichert. Der Weg wird getestet, wie ein älteres Gerät ihn nutzen würde…"
 
 #. Used in the browser
 msgid "Saved. The way to Traefik Manager has a profile of its own now."
@@ -14701,6 +14716,12 @@ msgstr "Der Weg zu Traefik Manager"
 #. Used in the browser
 msgid "The way to Traefik Manager cannot be kept open here."
 msgstr "Der Weg zu Traefik Manager kann hier nicht offen bleiben."
+
+#. Used in the browser
+msgid "The way to Traefik Manager could not be tested. There was no result."
+msgstr ""
+"Der Weg zu Traefik Manager konnte nicht getestet werden. Es kam kein "
+"Ergebnis."
 
 msgid "The way to Traefik Manager is kept open for every device"
 msgstr "Der Weg zu Traefik Manager bleibt für jedes Gerät offen"
@@ -21030,8 +21051,17 @@ msgstr ""
 
 #. Used in the browser
 #, python-brace-format
-msgid "{host}: could not be tested from here."
-msgstr "{host}: konnte von hier nicht getestet werden."
+msgid ""
+"{host}: could not be tested, Traefik Manager got no connection to this "
+"address."
+msgstr ""
+"{host}: konnte nicht getestet werden, Traefik Manager bekam keine Verbindung "
+"zu dieser Adresse."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{host}: could not be tested, the answer was HTTP {status}."
+msgstr "{host}: konnte nicht getestet werden, die Antwort war HTTP {status}."
 
 #. Used in the browser
 #, python-brace-format
