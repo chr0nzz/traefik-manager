@@ -11,7 +11,7 @@ var (
 	quoted   = regexp.MustCompile("`([^`]*)`|\"([^\"]*)\"")
 )
 
-func hostsOf(rule string) []string {
+func HostsOf(rule string) []string {
 	var out []string
 	for _, call := range hostCall.FindAllStringSubmatch(rule, -1) {
 		if call[1] != "" {

@@ -84,6 +84,7 @@ type rawFile struct {
 	src      *yamlrt.Source
 	refused  *refusal
 	print    string
+	disk     string
 }
 
 type rawDep struct {

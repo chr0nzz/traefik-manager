@@ -32,8 +32,8 @@ type Router struct {
 	Name, Rule, Proto, Provider, Service string
 	EntryPoints                          []string
 	TLS, Passthrough, Unlogged           bool
-	Options                              string
-	conflicted                           bool
+	Options, Problem                     string
+	Conflicted                           bool
 }
 
 type Profile struct {
@@ -111,21 +111,21 @@ type Input struct {
 	Internals    bool
 }
 
-type names struct {
+type Names struct {
 	List []string `json:"list"`
 	All  int      `json:"all"`
 }
 
-func few(list []string) names {
+func Few(list []string) Names {
 	slices.Sort(list)
 	list = slices.Compact(list)
-	return names{List: append([]string{}, list[:min(len(list), shownNames)]...), All: len(list)}
+	return Names{List: append([]string{}, list[:min(len(list), shownNames)]...), All: len(list)}
 }
 
 type Reason struct {
 	Code    string `json:"code"`
 	Text    string `json:"text"`
-	Routers *names `json:"routers,omitempty"`
+	Routers *Names `json:"routers,omitempty"`
 	Stops   bool   `json:"stops"`
 	spec    *i18n.Spec
 }
@@ -137,11 +137,11 @@ type Note struct {
 	spec  *i18n.Spec
 }
 
-type profileRow struct {
+type ProfileRow struct {
 	Name        string `json:"name"`
 	File        string `json:"file"`
 	State       string `json:"state"`
-	Routes      names  `json:"routes"`
+	Routes      Names  `json:"routes"`
 	ClientCerts bool   `json:"clientCerts"`
 	Own         bool   `json:"own"`
 }
@@ -186,10 +186,10 @@ type Result struct {
 	Stray    strayRow      `json:"stray"`
 	Version  versionRow    `json:"version"`
 	Period   periodRow     `json:"period"`
-	Profiles []profileRow  `json:"profiles"`
+	Profiles []ProfileRow  `json:"profiles"`
 	Conflict []conflictRow `json:"conflicts"`
 	Classic  []classicRow  `json:"classic"`
-	Quiet    names         `json:"quiet"`
+	Quiet    Names         `json:"quiet"`
 	Hidden   hiddenRow     `json:"hidden"`
 	Backends []backendRow  `json:"backends"`
 	Clients  clientTable   `json:"clients"`
@@ -221,9 +221,9 @@ type strayRow struct {
 }
 
 type hiddenRow struct {
-	TCP         names `json:"tcp"`
-	Unlogged    names `json:"unlogged"`
-	Passthrough names `json:"passthrough"`
+	TCP         Names `json:"tcp"`
+	Unlogged    Names `json:"unlogged"`
+	Passthrough Names `json:"passthrough"`
 }
 
 type clientTable struct {
@@ -254,7 +254,7 @@ func state(minVersion string, curves []string, s tlsnames.Support) string {
 	return "preferred"
 }
 
-func profileOf(r Router) string {
+func ProfileOf(r Router) string {
 	name, provider, _ := strings.Cut(cmp.Or(r.Options, "default"), "@")
 	if provider == "" || provider == "file" {
 		return name
@@ -270,10 +270,10 @@ func (in Input) conflicts() []conflictRow {
 			continue
 		}
 		for _, ep := range r.EntryPoints {
-			for _, host := range hostsOf(r.Rule) {
+			for _, host := range HostsOf(r.Rule) {
 				at := place{ep, host}
-				found[at] = append(found[at], usedWith{r.Name, profileOf(r)})
-				split[at] = split[at] || r.conflicted
+				found[at] = append(found[at], usedWith{r.Name, ProfileOf(r)})
+				split[at] = split[at] || r.Conflicted
 			}
 		}
 	}
@@ -291,31 +291,31 @@ func (in Input) conflicts() []conflictRow {
 	return out[:min(len(out), shownNames)]
 }
 
-func (in Input) profiles(s tlsnames.Support) []profileRow {
+func (in Input) profiles(s tlsnames.Support) []ProfileRow {
 	used := map[string][]string{}
 	for _, r := range in.Routers {
 		if r.TLS && !r.Passthrough && r.Proto != "udp" {
-			used[profileOf(r)] = append(used[profileOf(r)], r.Name)
+			used[ProfileOf(r)] = append(used[ProfileOf(r)], r.Name)
 		}
 	}
-	out, own := []profileRow{}, map[string]bool{}
+	out, own := []ProfileRow{}, map[string]bool{}
 	for _, p := range in.Profiles {
 		if own[p.Name] {
 			continue
 		}
 		own[p.Name] = true
-		out = append(out, profileRow{Name: p.Name, File: p.File, State: state(p.MinVersion, p.Curves, s), Routes: few(used[p.Name]), ClientCerts: p.ClientCerts, Own: true})
+		out = append(out, ProfileRow{Name: p.Name, File: p.File, State: state(p.MinVersion, p.Curves, s), Routes: Few(used[p.Name]), ClientCerts: p.ClientCerts, Own: true})
 	}
 	for name, routes := range used {
 		if !own[name] {
-			row := profileRow{Name: name, State: "unknown", Routes: few(routes)}
+			row := ProfileRow{Name: name, State: "unknown", Routes: Few(routes)}
 			if name == "default" && in.ConfigKnown {
 				row.State = "default"
 			}
 			out = append(out, row)
 		}
 	}
-	slices.SortFunc(out, func(a, b profileRow) int {
+	slices.SortFunc(out, func(a, b ProfileRow) int {
 		return cmp.Or(cmp.Compare(b2i(b.Name == "default"), b2i(a.Name == "default")), cmp.Compare(a.Name, b.Name))
 	})
 	return out[:min(len(out), 200)]
@@ -328,17 +328,17 @@ func b2i(b bool) int {
 	return 0
 }
 
-func realNames(routers []Router) []Router {
+func RealNames(routers []Router) []Router {
 	out := slices.Clone(routers)
 	for i, r := range out {
 		if len(r.EntryPoints) == 1 {
-			out[i].Name, out[i].conflicted = strings.CutPrefix(r.Name, r.EntryPoints[0]+"-conflicted-")
+			out[i].Name, out[i].Conflicted = strings.CutPrefix(r.Name, r.EntryPoints[0]+"-conflicted-")
 		}
 	}
 	return out
 }
 
-func (in Input) traffic() (classic []classicRow, quiet names, hidden hiddenRow) {
+func (in Input) traffic() (classic []classicRow, quiet Names, hidden hiddenRow) {
 	seen, renamed, taken := map[string]int64{}, map[[2]string]int64{}, map[string]bool{}
 	for _, r := range in.Routers {
 		taken[r.Name] = true
@@ -378,12 +378,12 @@ func (in Input) traffic() (classic []classicRow, quiet names, hidden hiddenRow) 
 			silent = append(silent, r.Name)
 		}
 	}
-	return classic, few(silent), hiddenRow{TCP: few(tcp), Unlogged: few(unlogged), Passthrough: few(passed)}
+	return classic, Few(silent), hiddenRow{TCP: Few(tcp), Unlogged: Few(unlogged), Passthrough: Few(passed)}
 }
 
 func param(k string, v any) i18n.Param { return i18n.Param{Key: k, Value: v} }
 
-func (n names) shown() string {
+func (n Names) shown() string {
 	list := n.List[:min(len(n.List), bothNames)]
 	if n.All > len(list) {
 		return strings.Join(list, ", ") + " (+" + strconv.Itoa(n.All-len(list)) + ")"
@@ -392,10 +392,10 @@ func (n names) shown() string {
 }
 
 func (in Input) reasons(s tlsnames.Support, r *Result) (out []Reason) {
-	stop := func(code string, spec *i18n.Spec, routers *names) {
+	stop := func(code string, spec *i18n.Spec, routers *Names) {
 		out = append(out, Reason{Code: code, spec: spec, Routers: routers, Stops: true})
 	}
-	doubt := func(code string, spec *i18n.Spec, routers *names) {
+	doubt := func(code string, spec *i18n.Spec, routers *Names) {
 		out = append(out, Reason{Code: code, spec: spec, Routers: routers})
 	}
 	c := in.Count
@@ -407,7 +407,7 @@ func (in Input) reasons(s tlsnames.Support, r *Result) (out []Reason) {
 		for _, x := range r.Classic {
 			routers = append(routers, x.Router)
 		}
-		list := few(routers)
+		list := Few(routers)
 		many := "%(num)d requests came without post-quantum encryption. Those clients would be refused"
 		stop("classic", &i18n.Spec{ID: "%(num)d request came without post-quantum encryption. That client would be refused", Plural: &many, N: r.Period.Classic}, &list)
 	}
@@ -422,7 +422,7 @@ func (in Input) reasons(s tlsnames.Support, r *Result) (out []Reason) {
 			hosts = append(hosts, x.Host)
 		}
 		stop("conflict", &i18n.Spec{ID: "Routes on one host use different TLS profiles, so Traefik uses the profile default for all of them: %(hosts)s. Give them the same profile first",
-			Params: []i18n.Param{param("hosts", few(hosts).shown())}}, nil)
+			Params: []i18n.Param{param("hosts", Few(hosts).shown())}}, nil)
 	}
 	if !s.Known {
 		doubt("version", text("The version of Traefik is not known"), nil)
@@ -487,7 +487,7 @@ func (in Input) reasons(s tlsnames.Support, r *Result) (out []Reason) {
 	unseen := append(slices.Clone(r.Hidden.TCP.List), r.Hidden.Unlogged.List...)
 	if all := r.Hidden.TCP.All + r.Hidden.Unlogged.All; all > 0 {
 		many := "%(num)d routes are never in the access log, but would change too"
-		list := few(unseen)
+		list := Few(unseen)
 		list.All = all
 		doubt("hidden", &i18n.Spec{ID: "%(num)d route is never in the access log, but would change too", Plural: &many, N: int64(all)}, &list)
 	}
@@ -500,7 +500,7 @@ func (in Input) rotatedTooSoon() bool {
 	return c.Rotated && c.Whole && err == nil && in.Now.Sub(start) < FewestDays*24*time.Hour
 }
 
-func (in Input) mostUnused(quiet names) bool {
+func (in Input) mostUnused(quiet Names) bool {
 	encrypted := 0
 	for _, r := range in.Routers {
 		if r.TLS && !r.Passthrough && r.Proto == "http" {
@@ -510,7 +510,7 @@ func (in Input) mostUnused(quiet names) bool {
 	return quiet.All*2 > encrypted
 }
 
-func (in Input) unusedEntryPoints() names {
+func (in Input) unusedEntryPoints() Names {
 	seen, used := map[[2]string]bool{}, map[string]int64{}
 	for _, s := range in.Count.Routers {
 		if s.all() > 0 {
@@ -530,7 +530,7 @@ func (in Input) unusedEntryPoints() names {
 			}
 		}
 	}
-	return few(out)
+	return Few(out)
 }
 
 func whyNot(reason string) *i18n.Spec {
@@ -551,10 +551,10 @@ func whyNot(reason string) *i18n.Spec {
 	return text("There is no encrypted request in the access log yet")
 }
 
-func (in Input) refusedCurves(s tlsnames.Support) (refused, unnamed int64, which names) {
+func (in Input) refusedCurves(s tlsnames.Support) (refused, unnamed int64, which Names) {
 	c := in.Count
 	if c == nil {
-		return 0, 0, names{}
+		return 0, 0, Names{}
 	}
 	unnamed = c.PQ - c.Stray.PQ
 	var list []string
@@ -568,7 +568,7 @@ func (in Input) refusedCurves(s tlsnames.Support) (refused, unnamed int64, which
 			refused, list = refused+n, append(list, x.Name)
 		}
 	}
-	return refused, max(0, unnamed), few(list)
+	return refused, max(0, unnamed), Few(list)
 }
 
 func (in Input) period() (p periodRow) {
@@ -632,7 +632,7 @@ func (in Input) notes(r *Result) (out []Note) {
 }
 
 func Check(in Input, t *i18n.Translations) *Result {
-	in.Routers = realNames(in.Routers)
+	in.Routers = RealNames(in.Routers)
 	s := tlsnames.SupportOf(in.Version)
 	r := &Result{OK: true, Version: versionRow{Version: strings.TrimPrefix(in.Version, "v"), Known: s.Known, Default: s.Default, Strict: append([]string{}, s.Strict()...), LogsItem: s.LogsCurve},
 		Profiles: in.profiles(s), Conflict: in.conflicts(), Backends: []backendRow{}, Reasons: []Reason{},

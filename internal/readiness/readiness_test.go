@@ -172,7 +172,7 @@ func TestHostsOfRules(t *testing.T) {
 		"Host(`a.test`)": {"a.test"}, "Host(`A.test`) || Host(`b.test`)": {"a.test", "b.test"}, "Host(`a.test`, `b.test`)": {"a.test", "b.test"}, `Host("a.test") && Path("/x")`: {"a.test"},
 		"!Host(`a.test`) && Host(`b.test`)": {"b.test"}, "HostRegexp(`.*`)": nil, "HostSNI(`a`)": nil, "PathPrefix(`/a`)": nil, "": nil, "Host(`": nil,
 	} {
-		if got := hostsOf(rule); !slices.Equal(got, want) {
+		if got := HostsOf(rule); !slices.Equal(got, want) {
 			t.Errorf("%s: %v", rule, got)
 		}
 	}

@@ -15,31 +15,54 @@ import (
 
 const liveRouters = "/api/traefik/routers"
 
+type readinessData struct {
+	in    readiness.Input
+	ag    *agentcfg.Agent
+	files []*routes.Parsed
+}
+
 func (a *API) readiness(c *gate.Call) (gate.Reply, bool) {
+	d, no, ok := a.readinessData(c, settings.PyStrip(queryArg(c, "server")))
+	if !ok || no != nil {
+		return orReply(no), ok
+	}
+	body, err := json.Marshal(readiness.Check(d.in, c.T()))
+	return gate.Reply{Status: 200, Ctype: "application/json", Body: body}, err == nil
+}
+
+func orReply(r *gate.Reply) gate.Reply {
+	if r == nil {
+		return gate.Reply{}
+	}
+	return *r
+}
+
+func (a *API) readinessData(c *gate.Call, server string) (d *readinessData, no *gate.Reply, ok bool) {
 	s, ok := a.readableSettings()
 	if !ok {
-		return gate.Reply{}, false
+		return nil, nil, false
 	}
-	server := settings.PyStrip(queryArg(c, "server"))
 	raw, unknown, ok := a.tlsAnswer(c, server)
 	if !ok {
-		return gate.Reply{}, false
+		return nil, nil, false
 	}
 	if unknown {
 		msg := c.T().Gettext("Agent not found")
-		return jsonReply(404, map[string]any{"ok": false, "error": msg, "message": msg})
+		r, ok := jsonReply(404, map[string]any{"ok": false, "error": msg, "message": msg})
+		return nil, &r, ok
 	}
-	var ag *agentcfg.Agent
+	d = &readinessData{}
 	if server != "" {
-		if ag, ok = a.agentByID(c, server); !ok || ag == nil {
-			return gate.Reply{}, false
+		if d.ag, ok = a.agentByID(c, server); !ok || d.ag == nil {
+			return nil, nil, false
 		}
 	}
 	files, short, ok := a.readinessFiles(c, raw)
 	if !ok {
-		return gate.Reply{}, false
+		return nil, nil, false
 	}
-	in := readiness.Input{Now: time.Now(), Version: a.traefikVersion(c, ag), ConfigKnown: true}
+	d.files = files
+	in := readiness.Input{Now: time.Now(), Version: a.traefikVersion(c, d.ag), ConfigKnown: true}
 	if a.Now != nil {
 		in.Now = a.Now()
 	}
@@ -50,8 +73,8 @@ func (a *API) readiness(c *gate.Call) (gate.Reply, bool) {
 		in.Profiles = append(in.Profiles, profileOf(row))
 	}
 	budget := routes.NewBudget()
-	in.Routers, in.RoutersKnown = a.liveRoutersOf(c, ag, budget)
-	if text, known := a.staticText(c, s, ag, budget); known {
+	in.Routers, in.RoutersKnown = a.liveRoutersOf(c, d.ag, budget)
+	if text, known := a.staticText(c, s, d.ag, budget); known {
 		notes, read := routes.StaticNotesOf(text)
 		in.StaticKnown = read && strings.TrimSpace(text) != ""
 		in.Filtered, in.Internals = notes.Filtered, notes.Internals
@@ -72,8 +95,8 @@ func (a *API) readiness(c *gate.Call) (gate.Reply, bool) {
 			}
 		}
 	}
-	body, err := json.Marshal(readiness.Check(in, c.T()))
-	return gate.Reply{Status: 200, Ctype: "application/json", Body: body}, err == nil
+	d.in = in
+	return d, nil, true
 }
 
 func (a *API) readinessFiles(c *gate.Call, raw []byte) (files []*routes.Parsed, short func(string) string, ok bool) {
@@ -134,6 +157,9 @@ func routerOf(proto string, m map[string]any) readiness.Router {
 	if tls, has := m["tls"].(map[string]any); has {
 		r.TLS, r.Options = true, word(tls, "options")
 		r.Passthrough = tls["passthrough"] == true
+	}
+	if list, _ := m["error"].([]any); len(list) > 0 {
+		r.Problem, _ = list[0].(string)
 	}
 	if o, has := m["observability"].(map[string]any); has {
 		r.Unlogged = o["accessLogs"] == false

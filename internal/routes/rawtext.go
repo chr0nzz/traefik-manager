@@ -76,7 +76,7 @@ func (r *rawRun) readText(path string) *rawFile {
 	}
 	b := was.Data
 	f.exists = true
-	f.print = digest(b)
+	f.print, f.disk = digest(b), string(b)
 	src, p := yamlrt.ParseSource(string(b), r.hider, r.charge)
 	if p != nil {
 		ref := problemRefusal(name, p)

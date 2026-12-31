@@ -145,7 +145,29 @@ func (a *API) writeAgent(c *gate.Call, st *editState) error {
 	return a.agentClient(st.agent).WriteAll(c.Request().Context(), st.budget, st.writes, c.T())
 }
 
+func (a *API) saveLedger(was, next yamlrt.Map) error {
+	return a.Settings.MergeDicts(yamlrt.Map{{Key: "managed_middlewares", Value: was}}, yamlrt.Map{{Key: "managed_middlewares", Value: next}})
+}
+
 func (a *API) commit(c *gate.Call, st *editState) error {
+	if !st.res.LedgerFirst {
+		return a.commitFiles(c, st)
+	}
+	if err := a.saveLedger(st.ledger, st.res.LedgerAfter); err != nil {
+		return err
+	}
+	st.res.SaveLedger = false
+	err := a.commitFiles(c, st)
+	var partial *agentcfg.PartialError
+	if err != nil && !errors.As(err, &partial) {
+		if back := a.saveLedger(st.res.LedgerAfter, st.ledger); back != nil {
+			c.Error().Printf("The record of the TLS profile could not be put back: %s", back)
+		}
+	}
+	return err
+}
+
+func (a *API) commitFiles(c *gate.Call, st *editState) error {
 	err := st.res.Apply()
 	st.held.replay(c)
 	if err != nil {
@@ -161,8 +183,7 @@ func (a *API) commit(c *gate.Call, st *editState) error {
 		}
 	}
 	if st.res.SaveLedger {
-		if err := a.Settings.MergeDicts(yamlrt.Map{{Key: "managed_middlewares", Value: st.ledger}},
-			yamlrt.Map{{Key: "managed_middlewares", Value: st.res.LedgerAfter}}); err != nil {
+		if err := a.saveLedger(st.ledger, st.res.LedgerAfter); err != nil {
 			return err
 		}
 	}

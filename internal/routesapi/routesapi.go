@@ -48,6 +48,8 @@ func (a *API) Handlers() map[string]gate.Handler {
 		"delete_entry":             editHandler{decide: a.deleteRoute, a: a},
 		"save_entry":               saveHandler{a: a},
 		"api_pq_readiness":         decided{decide: a.readiness},
+		"api_pq_only_get":          editHandler{decide: a.pqShow, a: a},
+		"api_pq_only_save":         entityHandler{editHandler{decide: a.pqSave, a: a}, "Post-quantum only save error", "The TLS profile could not be saved. See the server log for details.", ""},
 		"api_traefik_curves":       decided{decide: a.traefikCurves},
 		"save_middleware":          entityHandler{editHandler{decide: a.saveMiddleware, a: a}, "Middleware save error", "Error saving middleware", ""},
 		"delete_middleware":        entityHandler{editHandler{decide: a.deleteMiddleware, a: a}, "Middleware delete error", "Error deleting middleware", ""},
