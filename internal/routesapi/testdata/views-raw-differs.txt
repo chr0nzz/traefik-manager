@@ -1,3 +1,4 @@
+plain@dir	session	contract	/api/routes/..%2F..%2F..%2Fetc%2Fpasswd::app/raw	refused: Route not found
 plain@dir	session	dir-as-file	/api/routes/dynamic.yml::web/raw
 plain@dir	session	dir-as-file	/api/routes/web/raw
 plain@dir	session	locked-file	/api/routes/app/raw
@@ -48,10 +49,10 @@ plain@dir	session	p-raw-templates-unchanged	/api/routes/tpl/raw
 plain@dir	session	p-raw-templates-unchanged-fp	/api/routes/tpl/raw
 plain@dir	session	p-sh-changed	/api/routes/web/raw	the question names up to ten routes, v1 three
 plain@dir	session	p-target- spaced ::web	/api/routes/%20spaced%20::web/raw
-plain@dir	session	p-target-..%2F..%2Fetc%2Fpasswd::web	/api/routes/..%2F..%2Fetc%2Fpasswd::web/raw	refused: a definition that other routes of the file use changes, so it asks first
-plain@dir	session	p-target-..%2Fmanager.yml::web	/api/routes/..%2Fmanager.yml::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@dir	session	p-target-..%2F..%2Fetc%2Fpasswd::web	/api/routes/..%2F..%2Fetc%2Fpasswd::web/raw	refused: raw_file_unlisted
+plain@dir	session	p-target-..%2Fmanager.yml::web	/api/routes/..%2Fmanager.yml::web/raw	refused: raw_file_unlisted
 plain@dir	session	p-target-..::web	/api/routes/..::web/raw
-plain@dir	session	p-target-a\b::web	/api/routes/a%5Cb::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@dir	session	p-target-a\b::web	/api/routes/a%5Cb::web/raw	refused: raw_file_unlisted
 plain@dir	session	p-target-b.yml::other	/api/routes/b.yml::other/raw
 plain@dir	session	p-target-b.yml::web	/api/routes/b.yml::web/raw
 plain@dir	session	p-target-backups::web	/api/routes/backups::web/raw
@@ -61,9 +62,9 @@ plain@dir	session	p-target-manager::web	/api/routes/manager::web/raw
 plain@dir	session	p-target-newfile.yaml::web	/api/routes/newfile.yaml::web/raw
 plain@dir	session	p-target-newfile::web	/api/routes/newfile::web/raw
 plain@dir	session	p-target-readonly-dir	/api/routes/web/raw
-plain@dir	session	p-target-sub%2Fx::web	/api/routes/sub%2Fx::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@dir	session	p-target-sub%2Fx::web	/api/routes/sub%2Fx::web/raw	refused: raw_file_unlisted
 plain@dir	session	p-target-symlink-in	/api/routes/inner::web/raw
-plain@dir	session	p-target-symlink-out	/api/routes/evil::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@dir	session	p-target-symlink-out	/api/routes/evil::web/raw	refused: raw_file_unlisted
 plain@dir	session	raw-anchors	/api/routes/api/raw
 plain@dir	session	raw-anchors	/api/routes/web/raw
 plain@dir	session	raw-blank-lines	/api/routes/api/raw
@@ -142,11 +143,53 @@ plain@dir	session	raw-proto-str	/api/routes/tpl/raw
 plain@dir	session	raw-svc-forms	/api/routes/at/raw
 plain@dir	session	raw-svc-forms	/api/routes/nul/raw
 plain@dir	session	raw-svc-forms	/api/routes/str/raw
+plain@dir	session	symlink-out	/api/routes/evil::app/raw	refused: Route not found
 plain@multi	german	p-ref-svc-at-german	/api/routes/web/raw
 plain@multi	german	p-ref-tcp-only-german	/api/routes/web/raw
 plain@multi	german	p-ref-tls-default-german	/api/routes/web/raw	refused: a definition that other routes of the file use changes, so it asks first
 plain@multi	german	p-ref-udp-german	/api/routes/web/raw
 plain@multi	german	p-sh-changed-german	/api/routes/web/raw	the question names up to ten routes, v1 three
+plain@multi	session	contract	/api/routes/%2E%2E::app/raw	refused: Route not found
+plain@multi	session	contract	/api/routes/..%2F..%2F..%2Fetc%2Fpasswd::app/raw	refused: Route not found
+plain@multi	session	contract	/api/routes/b::app/raw	refused: Route not found
+plain@multi	session	contract	/api/routes/backups::app/raw	refused: Route not found
+plain@multi	session	contract	/api/routes/manager::app/raw	refused: Route not found
+plain@multi	session	fx-1.0.4	/api/routes/dynamic::db/raw	refused: Route not found
+plain@multi	session	fx-1.0.4	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	fx-1.1.0	/api/routes/dynamic::db/raw	refused: Route not found
+plain@multi	session	fx-1.1.0	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	fx-1.10.3	/api/routes/dynamic::db/raw	refused: Route not found
+plain@multi	session	fx-1.10.3	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	fx-1.11.2	/api/routes/dynamic::db/raw	refused: Route not found
+plain@multi	session	fx-1.11.2	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	fx-1.12.2	/api/routes/dynamic::db/raw	refused: Route not found
+plain@multi	session	fx-1.12.2	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	fx-1.13.5	/api/routes/dynamic::db/raw	refused: Route not found
+plain@multi	session	fx-1.13.5	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	fx-1.14.2	/api/routes/dynamic::db/raw	refused: Route not found
+plain@multi	session	fx-1.14.2	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	fx-1.15.9	/api/routes/dynamic::db/raw	refused: Route not found
+plain@multi	session	fx-1.15.9	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	fx-1.16.3	/api/routes/dynamic::db/raw	refused: Route not found
+plain@multi	session	fx-1.16.3	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	fx-1.17.1	/api/routes/dynamic::db/raw	refused: Route not found
+plain@multi	session	fx-1.17.1	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	fx-1.2.0	/api/routes/dynamic::db/raw	refused: Route not found
+plain@multi	session	fx-1.2.0	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	fx-1.3.2	/api/routes/dynamic::db/raw	refused: Route not found
+plain@multi	session	fx-1.3.2	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	fx-1.4.1	/api/routes/dynamic::db/raw	refused: Route not found
+plain@multi	session	fx-1.4.1	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	fx-1.5.2	/api/routes/dynamic::db/raw	refused: Route not found
+plain@multi	session	fx-1.5.2	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	fx-1.6.1	/api/routes/dynamic::db/raw	refused: Route not found
+plain@multi	session	fx-1.6.1	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	fx-1.7.3	/api/routes/dynamic::db/raw	refused: Route not found
+plain@multi	session	fx-1.7.3	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	fx-1.8.0	/api/routes/dynamic::db/raw	refused: Route not found
+plain@multi	session	fx-1.8.0	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	fx-1.9.1	/api/routes/dynamic::db/raw	refused: Route not found
+plain@multi	session	fx-1.9.1	/api/routes/web/raw	refused: route_file_needed
 plain@multi	session	other-broken-other	/api/routes/web/raw
 plain@multi	session	other-is-dir	/api/routes/b.yml::web/raw
 plain@multi	session	p-body-agent-body	/api/routes/web/raw	refused: agents are edited through the proxy
@@ -191,18 +234,86 @@ plain@multi	session	p-edit-tls-options-list-sh	/api/routes/web/raw
 plain@multi	session	p-edit-tls-str-sh	/api/routes/web/raw
 plain@multi	session	p-edit-trailing-sh	/api/routes/web/raw
 plain@multi	session	p-edit-unicode-sh	/api/routes/web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@multi	session	p-fx-1.0.4-edit	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.0.4-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.0.4-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.1.0-edit	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.1.0-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.1.0-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.10.3-edit	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.10.3-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.10.3-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.11.2-edit	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.11.2-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.11.2-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.12.2-edit	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.12.2-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.12.2-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.13.5-edit	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.13.5-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.13.5-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.14.2-edit	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.14.2-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.14.2-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.15.9-edit	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.15.9-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.15.9-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.16.3-edit	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.16.3-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.16.3-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.17.1-edit	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.17.1-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.17.1-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.2.0-edit	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.2.0-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.2.0-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.3.2-edit	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.3.2-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.3.2-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.4.1-edit	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.4.1-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.4.1-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.5.2-edit	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.5.2-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.5.2-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.6.1-edit	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.6.1-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.6.1-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.7.3-edit	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.7.3-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.7.3-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.8.0-edit	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.8.0-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.8.0-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.9.1-edit	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.9.1-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-fx-1.9.1-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
 plain@multi	session	p-raw-anchors-unchanged	/api/routes/b/raw
 plain@multi	session	p-raw-anchors-unchanged	/api/routes/web/raw
 plain@multi	session	p-raw-anchors-unchanged-fp	/api/routes/b/raw
 plain@multi	session	p-raw-anchors-unchanged-fp	/api/routes/web/raw
 plain@multi	session	p-raw-blank-lines-unchanged	/api/routes/web/raw
 plain@multi	session	p-raw-blank-lines-unchanged-fp	/api/routes/web/raw
+plain@multi	session	p-raw-block-scalars-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-raw-block-scalars-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
 plain@multi	session	p-raw-comments-after-unchanged	/api/routes/web/raw
 plain@multi	session	p-raw-comments-after-unchanged-fp	/api/routes/web/raw
 plain@multi	session	p-raw-comments-elsewhere-unchanged	/api/routes/db/raw
+plain@multi	session	p-raw-comments-elsewhere-unchanged	/api/routes/web/raw	refused: route_file_needed
 plain@multi	session	p-raw-comments-elsewhere-unchanged-fp	/api/routes/db/raw
+plain@multi	session	p-raw-comments-elsewhere-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
 plain@multi	session	p-raw-comments-router-unchanged	/api/routes/web/raw
 plain@multi	session	p-raw-comments-router-unchanged-fp	/api/routes/web/raw
+plain@multi	session	p-raw-deps-local-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-raw-deps-local-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-raw-flow-block-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-raw-flow-block-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-raw-mw-forms-unchanged	/api/routes/b/raw	refused: route_file_needed
+plain@multi	session	p-raw-mw-forms-unchanged-fp	/api/routes/b/raw	refused: route_file_needed
+plain@multi	session	p-raw-null-sections-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-raw-null-sections-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-raw-plugin-mw-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-raw-plugin-mw-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
 plain@multi	session	p-raw-proto-str-unchanged	/api/routes/web/raw
 plain@multi	session	p-raw-proto-str-unchanged-fp	/api/routes/web/raw
 plain@multi	session	p-raw-routers-list-unchanged	/api/routes/web/raw
@@ -211,6 +322,14 @@ plain@multi	session	p-raw-svc-forms-unchanged	/api/routes/at/raw
 plain@multi	session	p-raw-svc-forms-unchanged-fp	/api/routes/at/raw
 plain@multi	session	p-raw-templates-unchanged	/api/routes/tpl/raw
 plain@multi	session	p-raw-templates-unchanged-fp	/api/routes/tpl/raw
+plain@multi	session	p-raw-tls-empty-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-raw-tls-empty-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-raw-tls-forms-unchanged	/api/routes/b/raw	refused: route_file_needed
+plain@multi	session	p-raw-tls-forms-unchanged-fp	/api/routes/b/raw	refused: route_file_needed
+plain@multi	session	p-raw-values-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-raw-values-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-raw-warn-tap-unchanged	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	p-raw-warn-tap-unchanged-fp	/api/routes/web/raw	refused: route_file_needed
 plain@multi	session	p-ref-svc-at	/api/routes/web/raw
 plain@multi	session	p-ref-tcp-only	/api/routes/web/raw
 plain@multi	session	p-ref-tls-default	/api/routes/web/raw	refused: a definition that other routes of the file use changes, so it asks first
@@ -218,25 +337,26 @@ plain@multi	session	p-ref-udp	/api/routes/web/raw
 plain@multi	session	p-sh-apply-falsy	/api/routes/web/raw	the question names up to ten routes, v1 three
 plain@multi	session	p-sh-apply-fp-list	/api/routes/web/raw
 plain@multi	session	p-sh-changed	/api/routes/web/raw	the question names up to ten routes, v1 three
-plain@multi	session	p-target- spaced ::web	/api/routes/%20spaced%20::web/raw	refused: a definition that other routes of the file use changes, so it asks first
-plain@multi	session	p-target-..%2F..%2Fetc%2Fpasswd::web	/api/routes/..%2F..%2Fetc%2Fpasswd::web/raw	refused: a definition that other routes of the file use changes, so it asks first
-plain@multi	session	p-target-..%2Fmanager.yml::web	/api/routes/..%2Fmanager.yml::web/raw	refused: a definition that other routes of the file use changes, so it asks first
-plain@multi	session	p-target-..::web	/api/routes/..::web/raw	refused: a definition that other routes of the file use changes, so it asks first
-plain@multi	session	p-target-a\b::web	/api/routes/a%5Cb::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@multi	session	p-target- spaced ::web	/api/routes/%20spaced%20::web/raw	refused: raw_file_unlisted
+plain@multi	session	p-target-..%2F..%2Fetc%2Fpasswd::web	/api/routes/..%2F..%2Fetc%2Fpasswd::web/raw	refused: raw_file_unlisted
+plain@multi	session	p-target-..%2Fmanager.yml::web	/api/routes/..%2Fmanager.yml::web/raw	refused: raw_file_unlisted
+plain@multi	session	p-target-..::web	/api/routes/..::web/raw	refused: raw_file_unlisted
+plain@multi	session	p-target-a\b::web	/api/routes/a%5Cb::web/raw	refused: raw_file_unlisted
 plain@multi	session	p-target-b.yml::other	/api/routes/b.yml::other/raw
 plain@multi	session	p-target-b.yml::web	/api/routes/b.yml::web/raw
-plain@multi	session	p-target-backups::web	/api/routes/backups::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@multi	session	p-target-backups::web	/api/routes/backups::web/raw	refused: raw_file_unlisted
 plain@multi	session	p-target-dynamic.yml::ghost	/api/routes/dynamic.yml::ghost/raw
-plain@multi	session	p-target-dynamic::web	/api/routes/dynamic::web/raw	refused: a definition that other routes of the file use changes, so it asks first
-plain@multi	session	p-target-manager::web	/api/routes/manager::web/raw	refused: a definition that other routes of the file use changes, so it asks first
-plain@multi	session	p-target-newfile.yaml::web	/api/routes/newfile.yaml::web/raw	refused: a definition that other routes of the file use changes, so it asks first
-plain@multi	session	p-target-newfile::web	/api/routes/newfile::web/raw	refused: a definition that other routes of the file use changes, so it asks first
-plain@multi	session	p-target-sub%2Fx::web	/api/routes/sub%2Fx::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@multi	session	p-target-dynamic::web	/api/routes/dynamic::web/raw	refused: raw_file_unlisted
+plain@multi	session	p-target-manager::web	/api/routes/manager::web/raw	refused: raw_file_unlisted
+plain@multi	session	p-target-newfile.yaml::web	/api/routes/newfile.yaml::web/raw	refused: raw_file_unlisted
+plain@multi	session	p-target-newfile::web	/api/routes/newfile::web/raw	refused: raw_file_unlisted
+plain@multi	session	p-target-sub%2Fx::web	/api/routes/sub%2Fx::web/raw	refused: raw_file_unlisted
 plain@multi	session	raw-anchors	/api/routes/api/raw
 plain@multi	session	raw-anchors	/api/routes/b/raw
 plain@multi	session	raw-anchors	/api/routes/web/raw
 plain@multi	session	raw-blank-lines	/api/routes/api/raw
 plain@multi	session	raw-blank-lines	/api/routes/web/raw
+plain@multi	session	raw-block-scalars	/api/routes/web/raw	refused: route_file_needed
 plain@multi	session	raw-broken	/api/routes/a/raw
 plain@multi	session	raw-broken	/api/routes/api/raw
 plain@multi	session	raw-broken	/api/routes/at/raw
@@ -262,8 +382,10 @@ plain@multi	session	raw-broken	/api/routes/web/raw
 plain@multi	session	raw-comments-after	/api/routes/api/raw
 plain@multi	session	raw-comments-after	/api/routes/web/raw
 plain@multi	session	raw-comments-elsewhere	/api/routes/db/raw
+plain@multi	session	raw-comments-elsewhere	/api/routes/web/raw	refused: route_file_needed
 plain@multi	session	raw-comments-router	/api/routes/web/raw
 plain@multi	session	raw-dep-null	/api/routes/web/raw
+plain@multi	session	raw-deps-local	/api/routes/web/raw	refused: route_file_needed
 plain@multi	session	raw-dup	/api/routes/a/raw
 plain@multi	session	raw-dup	/api/routes/api/raw
 plain@multi	session	raw-dup	/api/routes/at/raw
@@ -286,7 +408,11 @@ plain@multi	session	raw-dup	/api/routes/quoted/raw
 plain@multi	session	raw-dup	/api/routes/str/raw
 plain@multi	session	raw-dup	/api/routes/tpl/raw
 plain@multi	session	raw-dup	/api/routes/web/raw
+plain@multi	session	raw-flow-block	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	raw-mw-forms	/api/routes/b/raw	refused: route_file_needed
 plain@multi	session	raw-mw-forms	/api/routes/e/raw
+plain@multi	session	raw-null-sections	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	raw-plugin-mw	/api/routes/web/raw	refused: route_file_needed
 plain@multi	session	raw-proto-str	/api/routes/a/raw
 plain@multi	session	raw-proto-str	/api/routes/api/raw
 plain@multi	session	raw-proto-str	/api/routes/at/raw
@@ -308,24 +434,32 @@ plain@multi	session	raw-proto-str	/api/routes/nullsvc/raw
 plain@multi	session	raw-proto-str	/api/routes/quoted/raw
 plain@multi	session	raw-proto-str	/api/routes/str/raw
 plain@multi	session	raw-proto-str	/api/routes/tpl/raw
+plain@multi	session	raw-proto-str	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	raw-routers-list	/api/routes/web/raw	refused: route_file_needed
 plain@multi	session	raw-svc-forms	/api/routes/at/raw
 plain@multi	session	raw-svc-forms	/api/routes/nul/raw
 plain@multi	session	raw-svc-forms	/api/routes/str/raw
+plain@multi	session	raw-tls-empty	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	raw-tls-forms	/api/routes/b/raw	refused: route_file_needed
+plain@multi	session	raw-values	/api/routes/web/raw	refused: route_file_needed
+plain@multi	session	raw-warn-tap	/api/routes/web/raw	refused: route_file_needed
+plain@root	session	contract	/api/routes/..%2F..%2F..%2Fetc%2Fpasswd::app/raw	refused: Route not found
+plain@root	session	contract	/api/routes/manager::app/raw	refused: Route not found
 plain@root	session	p-sh-changed	/api/routes/web/raw	the question names up to ten routes, v1 three
 plain@root	session	p-target- spaced ::web	/api/routes/%20spaced%20::web/raw
-plain@root	session	p-target-..%2F..%2Fetc%2Fpasswd::web	/api/routes/..%2F..%2Fetc%2Fpasswd::web/raw	refused: a definition that other routes of the file use changes, so it asks first
-plain@root	session	p-target-..%2Fmanager.yml::web	/api/routes/..%2Fmanager.yml::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@root	session	p-target-..%2F..%2Fetc%2Fpasswd::web	/api/routes/..%2F..%2Fetc%2Fpasswd::web/raw	refused: raw_file_unlisted
+plain@root	session	p-target-..%2Fmanager.yml::web	/api/routes/..%2Fmanager.yml::web/raw	refused: raw_file_unlisted
 plain@root	session	p-target-..::web	/api/routes/..::web/raw
-plain@root	session	p-target-a\b::web	/api/routes/a%5Cb::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@root	session	p-target-a\b::web	/api/routes/a%5Cb::web/raw	refused: raw_file_unlisted
 plain@root	session	p-target-b.yml::other	/api/routes/b.yml::other/raw
 plain@root	session	p-target-b.yml::web	/api/routes/b.yml::web/raw
 plain@root	session	p-target-backups::web	/api/routes/backups::web/raw
 plain@root	session	p-target-dynamic.yml::ghost	/api/routes/dynamic.yml::ghost/raw
 plain@root	session	p-target-dynamic::web	/api/routes/dynamic::web/raw	refused: a definition that other routes of the file use changes, so it asks first
-plain@root	session	p-target-manager::web	/api/routes/manager::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@root	session	p-target-manager::web	/api/routes/manager::web/raw	refused: raw_file_unlisted
 plain@root	session	p-target-newfile.yaml::web	/api/routes/newfile.yaml::web/raw
 plain@root	session	p-target-newfile::web	/api/routes/newfile::web/raw
-plain@root	session	p-target-sub%2Fx::web	/api/routes/sub%2Fx::web/raw	refused: a definition that other routes of the file use changes, so it asks first
+plain@root	session	p-target-sub%2Fx::web	/api/routes/sub%2Fx::web/raw	refused: raw_file_unlisted
 plain@single	session	dir-as-file	/api/routes/dynamic.yml::web/raw
 plain@single	session	dir-as-file	/api/routes/web/raw
 plain@single	session	locked-file	/api/routes/app/raw
@@ -379,6 +513,7 @@ plain@single	session	p-raw-svc-forms-unchanged	/api/routes/at/raw
 plain@single	session	p-raw-svc-forms-unchanged-fp	/api/routes/at/raw
 plain@single	session	p-raw-templates-unchanged	/api/routes/tpl/raw
 plain@single	session	p-raw-templates-unchanged-fp	/api/routes/tpl/raw
+plain@single	session	p-target-b.yml::other	/api/routes/b.yml::other/raw	409 instead of 404
 plain@single	session	p-target-backups-file	/api/routes/web/raw
 plain@single	session	p-target-backups-readonly	/api/routes/web/raw
 plain@single	session	p-target-dynamic.yml::ghost	/api/routes/dynamic.yml::ghost/raw

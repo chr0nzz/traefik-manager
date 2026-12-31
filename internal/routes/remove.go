@@ -111,7 +111,11 @@ func (er *editRun) removeRouter(c cfgEdit, sec, name string, ledger *ledgerMap, 
 		}
 	}
 	c.del(services, []string{sec, "services"}, svc)
-	er.dropOwnedTransport(c, svc, ledger, agentID, "")
+	exclude := ""
+	if sec == "http" {
+		exclude = svc
+	}
+	er.dropOwnedTransport(c, exclude, ledger, agentID, svc+"-transport")
 	if link != "" && link != svc+"-transport" {
 		er.dropOwnedTransport(c, svc, ledger, agentID, link)
 	}
@@ -136,6 +140,29 @@ func equalsText(v any, s string) bool {
 	return ok && x == s
 }
 
+func (er *editRun) usedInRest(cfg *Dict, uses func(*Dict) bool) bool {
+	if er.rest == nil {
+		return false
+	}
+	used := true
+	caught(func() { used = er.rest(func(c *Dict) bool { return c != cfg && uses(c) }) })
+	return used
+}
+
+func (er *editRun) hostRest(target string) func(found func(*Dict) bool) bool {
+	same := func(path string) bool {
+		return path == target || er.r.env.Realpath != nil && er.r.realpath(path) == er.r.realpath(target)
+	}
+	return func(found func(*Dict) bool) bool {
+		return slices.ContainsFunc(er.r.env.Paths, func(path string) bool { return !same(path) && found(er.file(path).data) })
+	}
+}
+
+func linksTransport(cfg *Dict, proto, name, exclude string) bool {
+	services := rawSection(cfg, proto, "services")
+	return slices.ContainsFunc(services.keys(), func(k string) bool { return k != exclude && transportName(services.M[k]) == name })
+}
+
 func (er *editRun) transportInUse(cfg *Dict, name, exclude string) bool {
 	http := orDictGet(cfg, "http")
 	services := orDictGet(http, "services")
@@ -147,6 +174,9 @@ func (er *editRun) transportInUse(cfg *Dict, name, exclude string) bool {
 		if lb, ok := sd.GetOr("loadBalancer", nil).(*Dict); ok && equalsText(lb.GetOr("serversTransport", nil), name) {
 			return true
 		}
+	}
+	if er.usedInRest(cfg, func(c *Dict) bool { return linksTransport(c, "http", name, "") }) {
+		return true
 	}
 	for _, k := range er.disabled.Keys {
 		snap, ok := er.disabled.M[k].(*Dict)
@@ -175,6 +205,9 @@ func (er *editRun) tcpTransportInUse(cfg *Dict, name string) bool {
 		if lb, ok := sd.GetOr("loadBalancer", nil).(*Dict); ok && equalsText(lb.GetOr("serversTransport", nil), name) {
 			return true
 		}
+	}
+	if er.usedInRest(cfg, func(c *Dict) bool { return linksTransport(c, "tcp", name, "") }) {
+		return true
 	}
 	for _, k := range er.disabled.Keys {
 		snap, ok := er.disabled.M[k].(*Dict)
@@ -243,53 +276,82 @@ func (er *editRun) dropOwnedTCPTransport(c cfgEdit, name string, ledger *ledgerM
 	return true
 }
 
-func disabledKey(disabled yamlrt.Map, full, plain, prefix string) string {
-	for _, k := range []string{full, plain, prefix + plain} {
-		if k != "" {
-			if _, ok := disabled.Get(k); ok {
-				return k
-			}
-		}
-	}
-	for _, it := range disabled {
-		if prefix != "" && !strings.HasPrefix(it.Key, prefix) {
-			continue
-		}
-		if disabledRouterName(it.Key) == plain {
-			return it.Key
-		}
-	}
-	return ""
-}
-
 type DeleteInput struct {
 	RouterID   string
 	ConfigFile string
 	AgentID    string
 	Protocol   string
 	Enabled    *bool
+	KnownAgent func(id string) bool
+	clash      bool
+	shown      func(file string) bool
 }
 
 func (in DeleteInput) wants(enabled bool) bool { return in.Enabled == nil || *in.Enabled == enabled }
 
-func (in DeleteInput) disabledKey(disabled yamlrt.Map, plain, prefix string) string {
-	switch {
-	case in.Enabled == nil:
-		return disabledKey(in.named(disabled), prefix+in.RouterID, plain, prefix)
-	case *in.Enabled:
+func (in DeleteInput) prefix() string {
+	if in.AgentID == "" {
 		return ""
 	}
-	first := ""
-	for _, it := range in.named(disabled) {
-		if it.Key == prefix+in.RouterID {
-			return it.Key
+	return "agent_" + in.AgentID + "::"
+}
+
+func (in DeleteInput) foreign() string {
+	if owner, _ := snapshotScope(in.prefix() + in.RouterID); owner != in.AgentID {
+		return owner
+	}
+	return ""
+}
+
+func (in DeleteInput) chosenFile() string {
+	file, _ := splitID(in.RouterID)
+	return orText(in.ConfigFile, file)
+}
+
+func (in DeleteInput) stored(disabled yamlrt.Map, here func(file string) bool) (yamlrt.Map, bool) {
+	exact := in.prefix() + in.RouterID
+	owner := in.foreign()
+	if v, ok := disabled.Get(exact); ok && (owner == "" || in.KnownAgent == nil || !in.KnownAgent(owner)) &&
+		(in.ConfigFile == "" || slices.ContainsFunc(storedFiles(exact, v), here) || in.shown != nil && slices.ContainsFunc(storedFiles(exact, v), in.shown)) {
+		return yamlrt.Map{{Key: exact, Value: v}}, true
+	}
+	if owner != "" || in.clash {
+		return nil, false
+	}
+	_, plain := splitID(in.RouterID)
+	var out yamlrt.Map
+	for _, it := range disabled {
+		agent, id := snapshotScope(it.Key)
+		if agent != in.AgentID || disabledRouterName(id) != plain {
+			continue
 		}
-		own := strings.HasPrefix(it.Key, prefix) && (prefix != "" || !strings.HasPrefix(it.Key, "agent_"))
-		if first == "" && own && disabledRouterName(it.Key[len(prefix):]) == in.RouterID {
-			first = it.Key
+		if here(storedFiles(it.Key, it.Value)[0]) {
+			out = append(out, it)
 		}
 	}
-	return first
+	return out, false
+}
+
+func storedFiles(key string, v any) []string {
+	_, id := snapshotScope(key)
+	file, _ := splitID(id)
+	saved, _ := v.(yamlrt.Map)
+	place, _ := mapGet(saved, "configFile", "").(string)
+	if file == "" {
+		return []string{place}
+	}
+	return []string{file, place}
+}
+
+func (in DeleteInput) disabledKey(disabled yamlrt.Map, here func(file string) bool) string {
+	if in.Enabled != nil && *in.Enabled {
+		return ""
+	}
+	found, exact := in.stored(in.named(disabled), here)
+	if len(found) == 0 || !exact && in.Enabled != nil && strings.Contains(in.RouterID, "::") {
+		return ""
+	}
+	return found[0].Key
 }
 
 func (in DeleteInput) snapshot(disabled yamlrt.Map, prefix string) any {
@@ -317,6 +379,98 @@ func (in DeleteInput) sections(snapshot any) []string {
 		}
 	}
 	return nil
+}
+
+func savedTypes(rows yamlrt.Map) []string {
+	var types []string
+	for _, it := range rows {
+		t := "?"
+		if saved, ok := it.Value.(yamlrt.Map); ok {
+			if text, isText := mapGet(saved, "protocol", "http").(string); isText && text != "" {
+				t = text
+			}
+		}
+		types = append(types, t)
+	}
+	return types
+}
+
+func (er *editRun) deleteUnclear(in DeleteInput, configs []*Dict, plain string, here func(file string) bool) *EditResult {
+	if slices.Contains(protos, in.Protocol) {
+		return nil
+	}
+	found := typesOf(plain, configs...)
+	if in.wants(false) {
+		rows, exact := in.stored(er.env.Disabled, here)
+		if exact || !strings.Contains(in.RouterID, "::") || in.Enabled == nil && len(found) == 0 {
+			found = append(found, savedTypes(rows)...)
+		}
+	}
+	types := slices.DeleteFunc(slices.Clone(protos), func(t string) bool { return !slices.Contains(found, t) })
+	for _, t := range found {
+		if !slices.Contains(types, t) {
+			types = append(types, t)
+		}
+	}
+	if len(types) < 2 {
+		return nil
+	}
+	return er.turnedDown(severalTypes(plain, types, "protocol"))
+}
+
+func (er *editRun) quietly(find func()) {
+	warn := er.r.env.Warn
+	er.r.env.Warn = nil
+	defer func() { er.r.env.Warn = warn }()
+	find()
+}
+
+func (er *editRun) storedIn(file string) []string {
+	if file == "" {
+		return []string{er.configPath()}
+	}
+	var out []string
+	er.quietly(func() { out = er.r.filesNamed(file) })
+	return out
+}
+
+func (er *editRun) deletesFrom(chosen string, search []string) func(file string) bool {
+	return func(file string) bool {
+		return chosen == "" || file == chosen || slices.ContainsFunc(er.storedIn(file), func(a string) bool {
+			return slices.ContainsFunc(search, func(b string) bool { return er.r.realpath(a) == er.r.realpath(b) })
+		})
+	}
+}
+
+func (er *editRun) deleteInSeveral(in DeleteInput, live []string, plain string, here func(file string) bool, place func(file string) string, field string) *EditResult {
+	var places, names []string
+	add := func(at, name string) {
+		if !slices.Contains(places, at) {
+			places, names = append(places, at), append(names, name)
+		}
+	}
+	for _, file := range live {
+		add(place(file), file)
+	}
+	if in.wants(false) {
+		if rows, exact := in.stored(in.named(er.env.Disabled), here); exact || !strings.Contains(in.RouterID, "::") {
+			for _, it := range rows {
+				file := storedFiles(it.Key, it.Value)[0]
+				add(place(file), orText(file, pyBasename(place(file))))
+			}
+		}
+	}
+	if len(places) < 2 {
+		return nil
+	}
+	return er.turnedDown(severalFiles(plain, names, field))
+}
+
+func (in DeleteInput) types() []string {
+	if slices.Contains(protos, in.Protocol) {
+		return []string{in.Protocol}
+	}
+	return protos
 }
 
 func (in DeleteInput) named(disabled yamlrt.Map) yamlrt.Map {
@@ -347,20 +501,46 @@ func (er *editRun) deleteRoute(in DeleteInput) *EditResult {
 	_, plain := splitID(in.RouterID)
 	ledger := &ledgerMap{m: copyMap(env.Ledger)}
 	search := er.r.env.Paths
-	if in.ConfigFile != "" {
-		p := er.r.resolve(in.ConfigFile)
-		if p == "" {
-			p = er.configPath()
+	chosen := in.chosenFile()
+	switch {
+	case in.ConfigFile != "":
+		search = er.r.filesNamed(chosen)
+		if file, _ := splitID(in.RouterID); file != "" {
+			own := er.storedIn(file)
+			search = slices.DeleteFunc(slices.Clone(search), func(a string) bool {
+				return !slices.ContainsFunc(own, func(b string) bool { return er.r.realpath(a) == er.r.realpath(b) })
+			})
+			in.clash = len(search) == 0
 		}
-		search = []string{p}
+	case chosen != "":
+		er.quietly(func() { search = er.r.filesNamed(chosen) })
 	}
-	if !in.wants(true) {
+	here := er.deletesFrom(chosen, er.storedIn(chosen))
+	in.shown = er.shownAs(chosen)
+	if !in.wants(true) || in.foreign() != "" {
 		search = nil
+	}
+	if res := er.deleteUnclear(in, er.readable(search), plain, here); res != nil {
+		return res
+	}
+	place := func(file string) string {
+		if at := er.storedIn(file); len(at) > 0 {
+			return er.r.realpath(at[0])
+		}
+		return file
+	}
+	live := er.holding(search, plain, in.types())
+	if len(live) > 1 {
+		return er.turnedDown(severalFiles(plain, er.r.labels(live), "configFile"))
+	}
+	if res := er.deleteInSeveral(in, er.r.labels(live), plain, here, place, "configFile"); res != nil {
+		return res
 	}
 	sections := in.sections(in.snapshot(env.Disabled, ""))
 	deleted, changed := false, false
 	for _, target := range search {
 		f := er.file(target)
+		er.rest = er.hostRest(target)
 		for _, sec := range sections {
 			if er.removeRouter(hostEdit{er, f}, sec, plain, ledger, in.AgentID, er.localOthers(target)) {
 				changed, deleted = true, true
@@ -374,7 +554,7 @@ func (er *editRun) deleteRoute(in DeleteInput) *EditResult {
 	}
 	res := er.result()
 	if !deleted {
-		if key := in.disabledKey(env.Disabled, plain, ""); key != "" {
+		if key := in.disabledKey(env.Disabled, here); key != "" {
 			res.DisabledAfter = delItem(copyMap(env.Disabled), key)
 			res.SaveDisabled = true
 			deleted = true

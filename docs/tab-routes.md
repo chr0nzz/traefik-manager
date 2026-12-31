@@ -36,6 +36,8 @@ The config file chip appears in the footer only when your routes span more than 
 
 ## Detail panel
 
+Routes with the same name, in several files or as HTTP, TCP and UDP, are separate everywhere: details, dashboard, route map and bulk actions. A link that knows only the name, for example from a service or a CrowdSec alert, opens the route when one fits. When several fit, it opens this list filtered by the name.
+
 **Use a service** lists services from every provider, not just your own config files, the same way
 the middleware picker already does. Your own services come first under `This config`; the rest are
 grouped by provider and marked read only, since Traefik Manager cannot edit them. Picking one writes

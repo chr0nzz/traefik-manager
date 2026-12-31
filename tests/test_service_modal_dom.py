@@ -217,7 +217,7 @@ def test_editing_a_composite_loads_the_real_child_address():
     js = _read('static', 'js', 'services.js')
     m = re.search(r'function _svcChildToRow\(entry\) \{(.*?)\n\}', js, re.S)
     assert m, 'the child loader moved'
-    assert '_allServices.find' in m.group(1), \
+    assert '_allServices)[0]' in m.group(1), \
         'owned children came back with an empty address before'
     assert "address: ''" not in m.group(1)
 

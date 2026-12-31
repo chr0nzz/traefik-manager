@@ -1318,15 +1318,25 @@ window._rhGet  = function(rid) { return (rid && _rhMap[rid]) || null; };
 window._rhByName = function(name) {
     if (!name) return null;
     if (_rhMap[name]) return _rhMap[name];
-    const hit = Object.keys(_rhMap).find(rid => (rid.includes('::') ? rid.slice(rid.indexOf('::') + 2) : rid) === name);
-    return hit ? _rhMap[hit] : null;
+    const hits = Object.keys(_rhMap).filter(rid => !rid.includes(',') && (rid.includes('::') ? rid.slice(rid.indexOf('::') + 2) : rid) === name);
+    return hits.length === 1 ? _rhMap[hits[0]] : null;
+};
+window._rhOf = function(ref) {
+    const app = typeof ref === 'string' ? findRoute(ref) : ref;
+    if (!app || _protoOf(app) !== 'http') return null;
+    if (String(app.liveName || '').endsWith('@file')) return window._rhByName(app.name);
+    const own = _rhMap[routeKey(app)], shared = _rhMap[app.id];
+    const pool = typeof _rmAllRoutes !== 'undefined' && _rmAllRoutes.includes(app) ? _rmAllRoutes : routePool();
+    const alone = findRoutes({ id: app.id, protocol: 'http', enabled: true }, pool).length < 2;
+    if (!alone || !shared) return own || null;
+    return own && (own.at || 0) > (shared.at || 0) ? own : shared;
 };
 
 function _sdApplyHealth(objs) {
     (objs || []).forEach(o => {
         if (o.baseCell === undefined) { o.baseCell = o.cell; o.baseReason = o.reason; }
         o.cell = o.baseCell; o.reason = o.baseReason; o.down = false; o.degraded = false;
-        if (o.status !== 'enabled' || o.baseCell !== 'ok') return;
+        if (o.status !== 'enabled' || o.baseCell !== 'ok' || o.kind === 'stream') return;
         const h = window._rhByName(o.short);
         if (!h) return;
         const sv = h.servers || {};
@@ -1425,7 +1435,7 @@ function _sdApplyRouteCards() {
     if (!_sdApiStatusMap) return;
     const map = _sdApiStatusMap;
     document.querySelectorAll('.route-card').forEach(card => {
-        const routeName = card.dataset.routekey || '';
+        const routeName = card.dataset.protocol + ':' + (card.dataset.routekey || '');
         const statusEl = card.querySelector('.status-dot');
         const entry = map[routeName];
         const apiStatus = entry ? entry.status : null;
@@ -1433,7 +1443,7 @@ function _sdApplyRouteCards() {
         card.dataset.apistatus = apiStatus || 'unknown';
         card.dataset.apibound = (entry && entry.unbound) ? 'unbound' : '';
         if (entry) card.dataset.eps = entry.eps.join('|');
-        const health = window._rhGet(card.dataset.rid) || window._rhGet(routeName);
+        const health = window._rhOf(card.dataset.key);
         card.dataset.health = !health ? '' : health.state === 'down' ? 'unreachable' : health.state;
         if (!statusEl) return;
         if (apiStatus === 'disabled') {
@@ -1509,7 +1519,9 @@ function _sdApplyPayloads(p) {
 
     _sdApiStatusMap = {};
     model.pairs.forEach(pair => {
-        _sdApiStatusMap[pair.obj.short] = {
+        const at = pair.obj.proto + ':' + pair.obj.short;
+        if (_sdApiStatusMap[at] && pair.obj.provider !== 'file') return;
+        _sdApiStatusMap[at] = {
             status: pair.obj.status,
             raw: pair.obj.rawStatus,
             error: pair.obj.errors,

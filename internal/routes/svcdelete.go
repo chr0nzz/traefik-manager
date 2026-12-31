@@ -58,6 +58,9 @@ func (er *editRun) serviceDelete(in ServiceInput) *EditResult {
 			return er.wrong(409, msg)
 		}
 	}
+	er.rest = func(found func(*Dict) bool) bool {
+		return slices.ContainsFunc(s.list, func(f *rawFile) bool { return found(f.data) })
+	}
 	d := &serviceRemoval{s: s, ledger: &ledgerMap{m: copyMap(er.env.Ledger)}, victims: []string{name}}
 	for i := 0; i < len(d.victims); i++ {
 		d.detach(d.victims[i])

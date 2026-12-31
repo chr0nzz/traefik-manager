@@ -618,9 +618,12 @@ function toggleDrawerServerList() {
 }
 
 function _updateServerSwitcherList(agents) {
+    Object.keys(_agentRegistry).forEach(id => delete _agentRegistry[id]);
     agents.forEach(a => _agentRegistry[a.id] = a);
     _agentList = agents;
-    if (_activeAgent && _agentRegistry[_activeAgent.id]) _activeAgent = _agentRegistry[_activeAgent.id];
+    const now = _activeAgent && _agentRegistry[_activeAgent.id];
+    if (_activeAgent && (!now || now.url !== _activeAgent.url)) switchServer(now ? now.id : null);
+    if (now) _activeAgent = now;
     _renderServerSwitcherList(true);
 }
 
@@ -638,6 +641,7 @@ function _warnIfAgentUnreachable(agent) {
 function switchServer(agentId) {
     const agent = agentId ? (_agentRegistry[agentId] || null) : null;
     if (agent) _warnIfAgentUnreachable(agent);
+    if ((agent ? String(agent.id) : '') !== _serverNow() || agent && agent.url !== _activeAgent.url) _leaveServer();
     _activeAgent = agent;
     _currentVersion = null;
     if (typeof _clearEpVersion === 'function') _clearEpVersion();
@@ -690,7 +694,7 @@ function switchServer(agentId) {
     loadOverviewStats();
     if (typeof updateTmVersionBadge === 'function') updateTmVersionBadge();
     const sm = document.getElementById('settingsModal');
-    if (sm && sm.style.display !== 'none' && typeof _loadAboutAgentInfo === 'function') _loadAboutAgentInfo();
+    if (sm && sm.style.display !== 'none' && typeof _loadAboutAgentInfo === 'function') { _updateSettingsSidebarForAgent(!!agent); _loadAboutAgentInfo(); }
 }
 
 

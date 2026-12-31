@@ -93,7 +93,7 @@ Each case is in `testdata/views-*-differs.txt` with its reason. The test checks 
 | Rule | |
 |---|---|
 | Lock | `config:local` or `config:agent:<agent_id>` edit lock and an edit slot, like toggle and delete |
-| Order | v1 order: backup of the target file (also when the answer is a 400 or 409 after that point), the old file of a move (no backup), `managed_middlewares` ledger, `disabled_routes`, then the config file. One backup per save |
+| Order | v1 order: backup of the target file (none for a refusal, v1 makes one), the old file of a move (no backup), `managed_middlewares` ledger, `disabled_routes`, then the config file. One backup per save |
 | Logs | Warnings v1 logs after its backup (clone and move lookups) come after `Backup created` |
 | Composite | `children` in `backendsJsonHttp`: weighted, mirroring, failover (two backends), `loadBalancer`; `<route>-backend-N` children, cycle checks, `svc::` ledger rows (raw `agent_id` in the key, like v1) |
 | Clone | `cloneOf`/`cloneOfFile` on create: TLS domains from the source route, a disabled snapshot, another file or the first file that has it |
@@ -225,6 +225,22 @@ Comments, anchors, aliases, tags and templates: see `internal/routes/README.md`.
 | Agent with one config file | When the agent says `single: true`, the edit goes into its file. An agent that does not say it: see Agent files | `TestSingleFileAgentKeepsItsRoutesUnderAnotherName` |
 | Templates in comments of an agent file | Shown again like values | `TestAgentEditKeepsTemplatesInComments`, `TestAgentTextMatchesV1` |
 | File that changes between the read and the write, agent and Host | Compared before the write: 409, try again | `TestAgentFileChangedDuringAnEditIsNotOverwritten`, `TestAHostFileChangedBetweenReadAndWrite` |
+| Edit, rename or move beside a route of another type with the same name | Only the edited route changes. v1 deletes the other one, or gives the edited one its service | `samename_test.go`, `views-save-differs.txt` ("a route of another type stays as it is", "the service comes from the route of the same type") |
+| Edit of a route that is live and also saved as disabled, move of a disabled route onto another one | 409, nothing written | `TestADisabledRouteDoesNotReplaceAnother`, `views-save-differs.txt` (`set-disabled-web-edit`, `tdis-multi-cf-b`) |
+| Move, or a type change by an older app, onto a service another route uses | 409, nothing written | `TestAMoveDoesNotOverwriteAService`, `TestAnOldClientThatChangesTheTypeDoesNotTakeAService`, `views-save-differs.txt` (`dis-*-t1-*`), `views-agentedit-differs.txt` (`rnd-*-move`) |
+| Delete without a type while the name has several, live or disabled | 409 `route_type_needed`, nothing deleted | `TestADeleteWithoutTheTypeIsNotGuessed`, `TestADisabledRouteOfAnotherTypeCountsToo`, `views-toggle-differs.txt` |
+| The file the route is in | `originalConfigFile` on an edit, `configFile` on every other call. Another file in the ID, or no such route there: 404 (raw save on the Host: 409 `raw_file_unlisted`) | `TestTheSentFileIsTheFileOfTheRoute`, `tests/test_route_page_actions.py` |
+| Edit with a bare ID and no `originalConfigFile` | One match in all files is the origin, several: 409 `route_file_needed`, none: 404. `configFile` is only the target. v1 looks in the target and overwrites or creates there | `TestEveryActionPicksOneLiveRoute` ("bare name ..."), `views-save-differs.txt` |
+| Disabled route whose file is gone, one file left | The list names that file, and every action takes it for the stored key. Switched on with it, the route goes into that file. An edit that keeps name and file keeps the ID | `tests/test_route_page_actions.py` ("a route of an older file") |
+| Move into a file that has another route with that name and type, live or disabled | 409, nothing written, no backup | `TestAMoveOntoAnotherRouteIsRefused`, `TestAMoveOntoADisabledRouteIsRefused`, `views-save-differs.txt` (`x-*-cross-hdr`) |
+| Switching off a route when a disabled route of the same type has its id | 409, both stay | `TestSwitchingOffDoesNotReplaceASavedRoute`, `views-toggle-differs.txt` |
+| Edit of a route its file no longer has | Saved as before, nothing is cleaned up by the old name | `TestAnEditOfARouteThatIsGoneCleansNothing` |
+| Which file an ID means | One locator for every route action (`internal/routes/place.go`). Never another file | `placetable_test.go` here, in `internal/agentrole` and in `internal/agentsapi` |
+| Disabled route in a delete | Only in the chosen file and on the chosen server | `TestADeleteStaysInTheChosenFile`, `TestADeleteStaysOnTheChosenServer`, `TestEveryStoredRouteCanBeRemoved` |
+| Two config files with one name in different folders | A route switched off there keeps the full path as `configFile` | `TestARouteOfTwoFoldersGoesBackToItsFile` |
+| Disabled route with an unknown type | Counts as another type in a delete without a type. `enabled=false` deletes it | `TestAStoredRouteWithAnUnknownTypeCounts` |
+| Transport or headers middleware that a service or route in any file still uses | Stays | `samenamekeeps_test.go` |
+| Backend edit of a disabled route on an agent, or beside a disabled route with the same name | Saved. v1 answers 200 and keeps the old backend | `TestABackendEditIsSaved`, `views-agentedit-differs.txt` ("the edit of a disabled route is saved") |
 | Move between two names of one file | The route stays | `views-save-differs.txt` |
 | Save that fails on an agent | Its rows in `manager.yml` are put back | `views-save-differs.txt` |
 | Notifications file that cannot be set aside | A bind-mounted file is copied aside and history goes on; when no copy can be made the file is kept and writes are refused | `TestBindMountedNotificationsAreCopiedAside`, `TestFailedMoveAsideKeepsFileAndNoPlaceholder` (`internal/notify`) |

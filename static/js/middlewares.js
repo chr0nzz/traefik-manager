@@ -47,6 +47,7 @@ function openMwModal() {
 }
 
 function _openMwPanel() {
+    _openedHere('middleware');
     _syncMw38();
     document.getElementById('mwModal').classList.add('open');
     document.getElementById('mwBackdrop').classList.add('open');
@@ -493,6 +494,7 @@ function onMwConfigFileChange(sel) {
 
 async function saveMwAjax(event) {
     event.preventDefault();
+    if (!_stillHere('middleware')) return;
     const _mwCfWrap = document.getElementById('mwConfigFileSelectWrap');
     const _mwCfSel  = document.getElementById('mwConfigFileSelect');
     if (_mwCfWrap && _mwCfWrap.style.display !== 'none' && _mwCfSel && !_mwCfSel.value
@@ -553,6 +555,7 @@ async function deleteMw(name, configFile, proto) {
 }
 
 async function _sendMwDelete(name, configFile, force, proto) {
+    const server = _serverNow();
     const data = new FormData();
     data.append('csrf_token', document.querySelector('meta[name="csrf-token"]')?.content || '');
     if (configFile) data.append('configFile', configFile);
@@ -562,6 +565,7 @@ async function _sendMwDelete(name, configFile, force, proto) {
     try {
         const res = await fetch('/delete-middleware/' + encodeURIComponent(name), { method:'POST', headers:{'X-Requested-With':'fetch'}, body: data });
         const json = await res.json().catch(() => null);
+        if (res.status === 409 && !_sameServer(server)) return;
         if (res.status === 409 && json && (json.inUseBy || []).length) {
             const routes = json.inUseBy;
             const list = a => a.length > 5 ? t('{items} and {count} more', { items: a.slice(0, 5).join(', '), count: a.length - 5 }) : tmList(a);
@@ -580,13 +584,13 @@ async function _sendMwDelete(name, configFile, force, proto) {
             }
             if (json.warning) msg += ' ' + json.warning;
             if (await _confirm(msg, t('Middleware In Use'), ext.length ? t('Delete anyway') : t('Remove and delete'), _confirmWordFor(name))) {
-                await _sendMwDelete(name, configFile, true, proto);
+                if (_sameServer(server)) await _sendMwDelete(name, configFile, true, proto);
             }
             return;
         }
         if (res.status === 409 && json && json.needsConfirm && !force) {
             if (await _confirm(json.message + ' ' + t('Delete it anyway?'), t('Delete Middleware'), t('Delete anyway'), _confirmWordFor(name))) {
-                await _sendMwDelete(name, configFile, true, proto);
+                if (_sameServer(server)) await _sendMwDelete(name, configFile, true, proto);
             }
             return;
         }
@@ -661,7 +665,7 @@ function _tmMwUsage(mw) {
     const pool = window._lastRenderedApps || (typeof APP_DATA !== 'undefined' ? APP_DATA : []) || [];
     const bare = String(mw.name).split('@')[0];
     const hit = x => String(x).split('@')[0] === bare;
-    return pool.filter(a => (a.middlewares || []).some(hit) || (a.entrypointMiddlewares || []).some(hit)).length
+    return pool.filter(a => _protoOf(a) === _protoOf(mw) && ((a.middlewares || []).some(hit) || (a.entrypointMiddlewares || []).some(hit))).length
         + _tmMwLiveUsers(mw).length;
 }
 
@@ -669,7 +673,7 @@ function _tmMwChained(mw) {
     const bare = String(mw.name).split('@')[0];
     const esc = bare.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const re = new RegExp('(^|[\\s\\[,\'"])' + esc + '(@[\\w.-]+)?([\\s\\],\'"]|$)', 'm');
-    return (_allMiddlewares || []).some(o => o.name !== mw.name && re.test(o.yaml || ''));
+    return (_allMiddlewares || []).some(o => o.name !== mw.name && _protoOf(o) === _protoOf(mw) && re.test(o.yaml || ''));
 }
 
 function _tmMwCard(mw, showCf) {
@@ -878,36 +882,34 @@ function closeMwDetail() {
     document.body.style.overflow = '';
 }
 
-function _mwOpenRoute(id) {
-    const pool = window._lastRenderedApps || [];
-    const a = pool.find(x => String(x.id) === id);
-    if (!a) return;
+function _mwOpenRoute(key) {
     closeMwDetail();
-    openRouteDetail(a.name, (a.protocol || 'http').toLowerCase(), a);
+    openRoute(key);
 }
 
-function _mwOpenSibling(name) {
-    const sib = (_allMiddlewares || []).find(m => m.name === name);
-    if (!sib) return;
-    const fakeBtn = document.createElement('button');
-    fakeBtn.setAttribute('data-mw', JSON.stringify(sib));
-    openMwDetail(fakeBtn);
-}
-
-function _openMwByName(name) {
-    const bare = String(name).split('@')[0];
-    const hit = (_allMiddlewares || []).find(m => String(m.name).split('@')[0] === bare);
-    if (!hit) return;
-    const fakeBtn = document.createElement('button');
-    fakeBtn.setAttribute('data-mw', JSON.stringify(hit));
-    openMwDetail(fakeBtn);
+function _openMwByName(name, protocol, configFile) {
+    const bare  = String(name).split('@')[0];
+    const found = findItems({ name, protocol, configFile }, _allMiddlewares);
+    if (found.length === 1) {
+        const fakeBtn = document.createElement('button');
+        fakeBtn.setAttribute('data-mw', JSON.stringify(found[0]));
+        openMwDetail(fakeBtn);
+    } else if (found.length) {
+        closeOtherPanels('');
+        switchTab('middlewares');
+        document.getElementById('searchMw').value = bare.toLowerCase();
+        filterMw('all');
+        showToast(t('Several middlewares are called {name}. Pick one from the list.', { name: bare }), 'info', false);
+    } else {
+        showToast(t('Middleware {name} is not in this list', { name: bare }), 'error');
+    }
 }
 
 function _mwRoutesUsing(mw) {
     const pool = window._lastRenderedApps || (typeof APP_DATA !== 'undefined' ? APP_DATA : []) || [];
     const bare = String(mw.name).split('@')[0];
     const hit = x => String(x).split('@')[0] === bare;
-    return pool.filter(a => (a.middlewares || []).some(hit) || (a.entrypointMiddlewares || []).some(hit))
+    return pool.filter(a => _protoOf(a) === _protoOf(mw) && ((a.middlewares || []).some(hit) || (a.entrypointMiddlewares || []).some(hit)))
         .map(a => ({ a, viaEp: !(a.middlewares || []).some(hit) }));
 }
 
@@ -915,7 +917,7 @@ function _mwChainsUsing(mw) {
     const bare = String(mw.name).split('@')[0];
     const esc = bare.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const re = new RegExp('(^|[\\s\\[,\'"])' + esc + '(@[\\w.-]+)?([\\s\\],\'"]|$)', 'm');
-    return (_allMiddlewares || []).filter(o => o.name !== mw.name && re.test(o.yaml || ''));
+    return (_allMiddlewares || []).filter(o => o.name !== mw.name && _protoOf(o) === _protoOf(mw) && re.test(o.yaml || ''));
 }
 
 function renderMwDetailPanel(mw) {
@@ -943,11 +945,11 @@ function renderMwDetailPanel(mw) {
     } else {
         usedHtml += '<div class="flex flex-wrap gap-1.5">'
             + routes.map(({ a, viaEp }) =>
-                `<button type="button" class="route-deep-chip" onclick="_mwOpenRoute(${_jsArg(String(a.id))})" title="${viaEp ? th('Attached via entry point') : th('Open route')}"><i class="ph-bold ${viaEp ? 'ph-arrows-in' : 'ph-arrows-split'}"></i>${_esc(a.name)}</button>`).join('')
+                `<button type="button" class="route-deep-chip" onclick="_mwOpenRoute(${_jsArg(routeKey(a))})" title="${viaEp ? th('Attached via entry point') : th('Open route')}"><i class="ph-bold ${viaEp ? 'ph-arrows-in' : 'ph-arrows-split'}"></i>${_esc(a.name)}</button>`).join('')
             + external.map(r =>
                 `<span class="route-deep-chip" style="cursor:default" title="${th('Managed by {provider} - read only', { provider: r.split('@').pop() })}"><i class="ph-bold ph-cube"></i>${_esc(r)}</span>`).join('')
             + chains.map(c =>
-                `<button type="button" class="route-deep-chip" onclick="_mwOpenSibling(${_jsArg(c.name)})" title="${th('Referenced by this middleware')}"><i class="ph-bold ph-stack"></i>${_esc(c.name.split('@')[0])}</button>`).join('')
+                `<button type="button" class="route-deep-chip" onclick="_openMwByName(${_jsArg(c.name)},${_jsArg(_protoOf(c))},${_jsArg(c.configFile || '')})" title="${th('Referenced by this middleware')}"><i class="ph-bold ph-stack"></i>${_esc(c.name.split('@')[0])}</button>`).join('')
             + '</div>';
     }
     usedHtml = renderDetailBlock(t('Used by'), 'ph-stack', usedHtml);
@@ -984,6 +986,7 @@ async function refreshPluginsTab() {
     if (!tabCacheHydrate('plugins', _pluginsHydrate)) {
         container.innerHTML = `<div class="text-center py-16" style="color:var(--muted)"><i class="ph-light ph-spinner-gap text-4xl block mb-3 animate-spin opacity-40"></i><p>${th('Loading plugins…')}</p></div>`;
     }
+    const server = _serverNow();
     try {
         const availP = _activeAgent
             ? agentFetch('/api/static/status').then(r => r.json()).then(d => ({ available: d.configured === true })).catch(() => ({ available: false }))
@@ -992,6 +995,7 @@ async function refreshPluginsTab() {
             agentFetch('/api/traefik/plugins'),
             availP,
         ]);
+        if (server !== _serverNow()) return;
         if (!pluginsRes.ok) {
             const why = await _errText(pluginsRes, t('Could not load plugin data'));
             container.innerHTML = `<div class="text-center py-16 rounded-xl" style="color:var(--muted);border:1px solid var(--border)"><i class="ph-light ph-cloud-slash text-5xl block mb-3 opacity-30"></i><p>${_esc(why)}</p></div>`;
@@ -1155,6 +1159,7 @@ function openPluginForm(idx = -1) {
 }
 
 function _openPluginPanel() {
+    _openedHere('plugin');
     document.getElementById('pluginForm').classList.add('open');
     document.getElementById('pluginFormBackdrop').classList.add('open');
     if (!setDetailDockOpen(true)) document.body.style.overflow = 'hidden';
@@ -1169,6 +1174,7 @@ function closePluginForm() {
 }
 
 async function savePlugin() {
+    if (!_stillHere('plugin')) return;
     if (_pluginEditName) {
         const name       = document.getElementById('pluginFormName').value.trim();
         const moduleName = document.getElementById('pluginFormModule').value.trim();
@@ -1226,6 +1232,7 @@ function _pluginMwFileChoice() {
 }
 
 async function _pluginSectionWrite(body) {
+    const server = _serverNow();
     if (_activeAgent) {
         let cur = null;
         try {
@@ -1239,6 +1246,7 @@ async function _pluginSectionWrite(body) {
         if (!cur || cur.content === undefined) { showToast(t('Cannot read the agent static config'), 'error'); return null; }
         body.current_raw = cur.content;
     }
+    if (!_sameServer(server)) return null;
     const r1 = await fetch('/api/static/section', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ..._csrfHeaders() },
@@ -1247,6 +1255,7 @@ async function _pluginSectionWrite(body) {
     if (!r1.ok) { showToast(await _errText(r1, t('Could not update the static config')), 'error'); return null; }
     const d1 = await r1.json();
     if (!d1.ok) { showToast(d1.error || d1.message || t('Could not update the static config'), 'error'); return null; }
+    if (!_sameServer(server)) return null;
     const r2 = _activeAgent
         ? await agentFetch('/api/static', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: d1.raw }) })
         : await fetch('/api/static/config', { method: 'POST', headers: { 'Content-Type': 'application/json', ..._csrfHeaders() }, body: JSON.stringify({ content: d1.raw }) });
@@ -1290,9 +1299,9 @@ function _tmPluginUsage(name) {
     return _pluginMwsUsing(name).length;
 }
 
-function _pluginOpenMw(name) {
+function _pluginOpenMw(name, configFile) {
     if (typeof closePluginDetail === 'function') closePluginDetail();
-    _mwOpenSibling(name);
+    _openMwByName(name, 'http', configFile);
 }
 
 
@@ -1407,7 +1416,7 @@ function openPluginDetail(idx) {
     const usedSection = `
         ${renderDetailBlock(t('Used by'), 'ph-stack', mws.length
             ? '<div class="flex flex-wrap gap-1.5">' + mws.map(m =>
-                `<button type="button" class="route-deep-chip" onclick="_pluginOpenMw(${_jsArg(m.name)})" title="${th('Open middleware')}"><i class="ph-bold ph-stack"></i>${_esc(m.name.split('@')[0])}</button>`).join('') + '</div>'
+                `<button type="button" class="route-deep-chip" onclick="_pluginOpenMw(${_jsArg(m.name)},${_jsArg(m.configFile || '')})" title="${th('Open middleware')}"><i class="ph-bold ph-stack"></i>${_esc(m.name.split('@')[0])}</button>`).join('') + '</div>'
             : `<span class="text-xs" style="color:var(--yellow)">${th('No middleware references this plugin')}</span>`)}`;
 
     document.getElementById('pluginDetailBody').innerHTML = `

@@ -3,6 +3,12 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def finder_prelude():
+    with open(os.path.join(ROOT, 'static', 'js', 'core.js'), encoding='utf-8') as fh:
+        src = fh.read()
+    return src[src.index('function _serverNow('):src.index('function showRoutesNamed(')]
+
+
 def i18n_prelude():
     with open(os.path.join(ROOT, 'static', 'js', 'i18n.js'), encoding='utf-8') as fh:
         src = fh.read()

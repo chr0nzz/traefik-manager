@@ -25,6 +25,7 @@ type RawEnv struct {
 	Ctx       context.Context
 	Paths     []string
 	ActiveDir string
+	File      string
 	OwnState  func(string) bool
 	Realpath  func(string) string
 	BackupDir string
@@ -40,6 +41,7 @@ type RawEnv struct {
 	Store     func(string) bool
 	Open      func(path string) (*fileio.Place, error)
 	Put       func(p *fileio.Place, data []byte) error
+	Protocol  string
 
 	EntryPoints func() (points []EntryPoint, known bool)
 	Live        func(proto string, names []string) []string
@@ -51,7 +53,7 @@ type RawEnv struct {
 }
 
 type foundTarget struct {
-	path  string
+	files []string
 	asked bool
 }
 
@@ -708,6 +710,13 @@ func (r *rawRun) realpath(p string) string {
 	return r.env.Realpath(p)
 }
 
+func (r *rawRun) resolveQuietly(name string) string {
+	warn := r.env.Warn
+	r.env.Warn = nil
+	defer func() { r.env.Warn = warn }()
+	return r.resolve(name)
+}
+
 func (r *rawRun) resolve(cf string) string {
 	s := settings.PyStrip(cf)
 	for _, p := range r.env.Paths {
@@ -793,17 +802,13 @@ func routersHave(block *Dict, rname string) bool {
 func (r *rawRun) view(routeID string) *RawReply {
 	env := r.env
 	rname, cf := splitRouteID(routeID)
-	scan := env.Paths
-	if t := r.listed(cf); t != "" {
-		scan = []string{t}
-	}
-	for _, p := range scan {
+	for _, p := range r.oneFile(cf, rname) {
 		f := r.load(p)
 		if f.raises {
 			stop("load raises")
 		}
 		r.notAStore(f)
-		for _, proto := range rawProtos {
+		for _, proto := range r.typesHere() {
 			block := protoBlock(f.data, proto)
 			if !routersHave(block, rname) {
 				continue

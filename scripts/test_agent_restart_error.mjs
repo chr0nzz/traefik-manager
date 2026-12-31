@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import vm from 'node:vm';
+import { serverPrelude } from './i18n_test_prelude.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = readFileSync(join(root, 'static', 'js', 'static-config.js'), 'utf8');
@@ -36,6 +37,7 @@ function makeContext({ agent = { id: 'a1' }, restartError = '', statusOk = true 
         },
     };
     vm.createContext(ctx);
+    vm.runInContext(serverPrelude(), ctx);
     for (const head of ['async function _agentRestartError(', 'async function _waitForReconnect(', 'async function triggerTraefikRestart(']) {
         vm.runInContext(grab(head), ctx);
     }
@@ -89,6 +91,7 @@ function noticeContext(agent, reply) {
         agentFetch: async () => ({ ok: true, json: async () => reply }),
     };
     vm.createContext(ctx);
+    vm.runInContext(serverPrelude(), ctx);
     for (const head of ['function _scNotice(', 'function _renderDockerProxyNotice(', 'async function _loadStaticFromDisk(']) {
         vm.runInContext(grab(head), ctx);
     }

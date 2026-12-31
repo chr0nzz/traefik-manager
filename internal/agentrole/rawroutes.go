@@ -28,13 +28,13 @@ type raw struct{ *App }
 
 func newRaw(a *App) rawArea { return &raw{a} }
 
-func (s *raw) env(c *call, paths []string) *routes.RawEnv {
+func (s *raw) env(c *call, paths []string, protocol string) *routes.RawEnv {
 	dir := ""
 	if folder, _ := s.configFolder(); folder {
 		dir = s.cfg.ConfigPath
 	}
 	return &routes.RawEnv{
-		Ctx: c.Context(), Paths: paths, ActiveDir: dir, Realpath: pypath.Realpath,
+		Ctx: c.Context(), Paths: paths, Protocol: protocol, ActiveDir: dir, Realpath: pypath.Realpath,
 		OwnState: func(path string) bool {
 			real := pypath.Realpath(path)
 			return s.ownFile(real) || !yamlFile(strings.ToLower(real))
@@ -126,13 +126,13 @@ func failWith(w http.ResponseWriter, status int, code string, params map[string]
 	fail(w, status, code, params, text)
 }
 
-func (s *raw) view(c *call, paths []string, id string) *routes.RawReply {
-	first := routes.RawGet(s.env(c, paths), id)
-	if first.Outcome != routes.RawRefused || strings.Contains(id, "::") {
+func (s *raw) view(c *call, paths []string, id, protocol string) *routes.RawReply {
+	first := routes.RawGet(s.env(c, paths, protocol), id)
+	if first.Outcome != routes.RawRefused || first.Code == routes.FileNeeded || strings.Contains(id, "::") {
 		return first
 	}
 	for _, path := range paths {
-		if r := routes.RawGet(s.env(c, paths), filepath.Base(path)+"::"+id); r.Outcome == routes.RawShown {
+		if r := routes.RawGet(s.env(c, paths, protocol), filepath.Base(path)+"::"+id); r.Outcome == routes.RawShown {
 			return r
 		}
 	}
@@ -149,7 +149,7 @@ func (s *raw) read(w http.ResponseWriter, c *call) {
 			noRoute(w)
 			return
 		}
-		answerRaw(w, s.view(c, paths, c.Arg))
+		answerRaw(w, s.view(c, paths, c.Arg, c.URL.Query().Get("protocol")))
 	})
 }
 
@@ -159,6 +159,7 @@ func (s *raw) save(w http.ResponseWriter, c *call) {
 		ApplyShared  bool              `json:"applyShared"`
 		ApplyRename  bool              `json:"applyRename"`
 		Fingerprints map[string]string `json:"fingerprints"`
+		Protocol     any               `json:"protocol"`
 	}
 	if err := readJSON(c, &body); err != nil || strings.TrimSpace(body.Content) == "" {
 		fail(w, http.StatusBadRequest, "invalid_body", nil, "invalid request body")
@@ -170,6 +171,7 @@ func (s *raw) save(w http.ResponseWriter, c *call) {
 		prints = append(prints, yamlrt.Item{Key: file, Value: print})
 	}
 	in.Fingerprints = prints
+	in.Protocol, _ = body.Protocol.(string)
 	if s.commit(w, c, in) {
 		s.git.changed("route raw save")
 	}
@@ -191,9 +193,9 @@ func (s *raw) commitLocked(w http.ResponseWriter, c *call, in routes.RawSaveInpu
 		failWith(w, http.StatusConflict, "raw_file_unlisted", params, agenterrors.Render("raw_file_unlisted", params, i18n.Null))
 		return false
 	}
-	res := routes.RawSave(s.env(c, paths), c.Arg, in)
-	if file := s.elsewhere(c, paths, res.Reply); file != "" {
-		res = routes.RawSave(s.env(c, paths), file+"::"+c.Arg, in)
+	res := routes.RawSave(s.env(c, paths, ""), c.Arg, in)
+	if file := s.elsewhere(c, paths, res.Reply, in.Protocol); file != "" {
+		res = routes.RawSave(s.env(c, paths, ""), file+"::"+c.Arg, in)
 	}
 	r := res.Commit()
 	switch r.Code {
@@ -206,11 +208,11 @@ func (s *raw) commitLocked(w http.ResponseWriter, c *call, in routes.RawSaveInpu
 	return r.Outcome == routes.RawSaved
 }
 
-func (s *raw) elsewhere(c *call, paths []string, r *routes.RawReply) string {
+func (s *raw) elsewhere(c *call, paths []string, r *routes.RawReply, protocol string) string {
 	if r == nil || r.Outcome != routes.RawRefused || r.Params["file"] == nil || strings.Contains(c.Arg, "::") {
 		return ""
 	}
-	shown := s.view(c, paths, c.Arg)
+	shown := s.view(c, paths, c.Arg, protocol)
 	if file, _ := shown.Body["configFile"].(string); shown.Outcome == routes.RawShown && file != r.Params["file"] {
 		return file
 	}

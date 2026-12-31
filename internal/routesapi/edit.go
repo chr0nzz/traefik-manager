@@ -311,7 +311,13 @@ func (a *API) toggle(c *gate.Call) (*editState, bool) {
 	if agentID != "" {
 		scope = "config:agent:" + agentID
 	}
+	protocol, _ := d.Get("protocol", "").(string)
+	file, isText := d.Get("configFile", "").(string)
+	if !isText && settings.Truthy(d.Get("configFile", "")) {
+		return nil, c.RefuseField("configFile")
+	}
 	return a.lockedEdit(c, editInput{agentID: agentID, scope: scope, action: "route toggle"}, func(s yamlrt.Map, env *routes.EditEnv, ag *agentcfg.Agent, held *heldLog) (*editState, bool) {
+		env.Raw.Protocol, env.Raw.File = routes.RouteType(protocol), settings.PyStrip(file)
 		if ag != nil {
 			r, err := routes.AgentToggle(env, a.agentLoad(c, ag, env.Raw.Budget), agentID, id, enable)
 			if !planned(c, err) {
@@ -378,7 +384,11 @@ func (a *API) deleteRoute(c *gate.Call) (*editState, bool) {
 		scope = "config:agent:" + agentID
 	}
 	in := routes.DeleteInput{RouterID: id, ConfigFile: configFile, AgentID: agentID,
-		Protocol: strings.ToLower(settings.PyStrip(form.Get("protocol"))), Enabled: namedState(form.Get("enabled"))}
+		Protocol: strings.ToLower(settings.PyStrip(form.Get("protocol"))), Enabled: namedState(form.Get("enabled")),
+		KnownAgent: func(id string) bool {
+			st, missing := a.agentMissing(c, id)
+			return !missing || st.reply.Status != 404
+		}}
 	return a.lockedEdit(c, editInput{agentID: agentID, scope: scope, action: "route delete"}, func(s yamlrt.Map, env *routes.EditEnv, ag *agentcfg.Agent, held *heldLog) (*editState, bool) {
 		if ag != nil {
 			r, err := routes.AgentDelete(env, a.agentLoad(c, ag, env.Raw.Budget), agentID, in)

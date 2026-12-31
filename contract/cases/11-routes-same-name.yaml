@@ -1,0 +1,82 @@
+v2_only: every edit names one of several routes with the same id
+cases:
+  - name: make-tcp-twin
+    method: POST
+    path: /save
+    headers: {X-Requested-With: fetch}
+    form: {serviceName: app, protocol: tcp, configFile: dynamic.yml, tcpRule: "HostSNI(`*`)", backendsJsonTcp: '{"servers": [{"host": "10.0.0.40", "port": "5432"}]}'}
+    status: 200
+    files: [config/dynamic.yml]
+  - name: switch-off-needs-the-type
+    method: POST
+    path: /api/routes/app/toggle
+    json: {enable: false}
+    status: 409
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: switch-off-by-type
+    method: POST
+    path: /api/routes/app/toggle
+    as: apikey
+    json: {enable: false, protocol: tcp}
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: switch-on-by-type
+    method: POST
+    path: /api/routes/app/toggle
+    json: {enable: true, protocol: tcp}
+    status: 200
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: switch-off-a-type-that-is-not-there
+    method: POST
+    path: /api/routes/app/toggle
+    json: {enable: false, protocol: udp}
+    status: 404
+    files: [config/dynamic.yml, config/manager.yml]
+  - name: raw-without-the-type-shows-the-first
+    method: GET
+    path: /api/routes/app/raw
+    status: 200
+  - name: raw-by-type
+    method: GET
+    path: /api/routes/app/raw?protocol=tcp
+    status: 200
+  - name: raw-save-needs-the-type
+    method: POST
+    path: /api/routes/app/raw
+    json: {content: "tcp:\n  routers:\n    other:\n      rule: HostSNI(`*`)\n      service: app-service\n"}
+    status: 409
+    files: [config/dynamic.yml]
+  - name: raw-save-by-type
+    method: POST
+    path: /api/routes/app/raw
+    json: {protocol: tcp, content: "tcp:\n  routers:\n    app:\n      rule: HostSNI(`db.example.com`)\n      service: app-service\n"}
+    status: 200
+    files: [config/dynamic.yml]
+  - name: raw-save-by-type-anon
+    method: POST
+    path: /api/routes/app/raw
+    as: anon
+    json: {protocol: tcp, content: x}
+    status: 403
+    files: [config/dynamic.yml]
+  - name: edit-needs-the-type
+    method: POST
+    path: /save
+    headers: {X-Requested-With: fetch}
+    form: {serviceName: app, isEdit: "true", originalId: app, protocol: udp, configFile: dynamic.yml, udpEntryPoint: dns, backendsJsonUdp: '{"servers": [{"host": "10.0.0.41", "port": "53"}]}'}
+    status: 409
+    files: [config/dynamic.yml]
+  - name: rename-by-type
+    method: POST
+    path: /save
+    headers: {X-Requested-With: fetch}
+    form: {serviceName: database, isEdit: "true", originalId: app, originalProtocol: tcp, protocol: tcp, configFile: dynamic.yml, tcpRule: "HostSNI(`*`)", backendsJsonTcp: '{"servers": [{"host": "10.0.0.42", "port": "5432"}]}'}
+    status: 200
+    files: [config/dynamic.yml]
+  - name: change-of-type
+    method: POST
+    path: /save
+    headers: {X-Requested-With: fetch}
+    form: {serviceName: database, isEdit: "true", originalId: database, originalProtocol: tcp, protocol: udp, configFile: dynamic.yml, udpEntryPoint: dns, backendsJsonUdp: '{"servers": [{"host": "10.0.0.43", "port": "53"}]}'}
+    status: 200
+    files: [config/dynamic.yml]

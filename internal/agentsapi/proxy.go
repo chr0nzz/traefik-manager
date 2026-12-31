@@ -185,6 +185,22 @@ func (r proxyRoute) Serve(c *gate.Call) gate.Reply {
 	if method != http.MethodGet {
 		ctx = context.WithoutCancel(ctx)
 	}
+	if r := a.atFile(ctx, c, st, method); r != nil {
+		a.Limits.GiveBack(slot)
+		return *r
+	}
+	named := st.routeType(c, method)
+	if _, raw := st.target.RawRoute(); raw && method == http.MethodPost {
+		if r := a.guardSave(ctx, c, st, named); r != nil {
+			return *r
+		}
+	}
+	if method == http.MethodPost && st.target.ConfigFiles() {
+		if r := a.guardFile(ctx, c, st); r != nil {
+			a.Limits.GiveBack(slot)
+			return *r
+		}
+	}
 	req := st.agent.Request(method, "", st.raw)
 	req.URL, req.MaxBody = st.target.URL, maxProxyAnswer
 	if method != http.MethodGet {
@@ -205,6 +221,12 @@ func (r proxyRoute) Serve(c *gate.Call) gate.Reply {
 	if resp.Status < 200 || resp.Status > 599 {
 		a.Limits.GiveBack(slot)
 		return answer(502, map[string]any{"ok": false, "error": tr(c, "the agent answered HTTP %(status)s", p("status", int64(resp.Status)))})
+	}
+	if r := a.guardRead(ctx, c, st, method, resp); r != nil {
+		return *r
+	}
+	if named != "" && method == http.MethodGet && otherRoute(resp, named) {
+		return typeUnsupported(c, st)
 	}
 	a.countRestart(c, method, scope, slot, certs, resp)
 	if a.AutoPush != nil && resp.Status < 400 && method != http.MethodGet && method != http.MethodPatch && pushes(st.path) {

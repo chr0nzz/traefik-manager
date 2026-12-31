@@ -106,12 +106,16 @@ func (e *RawEnv) fresh() *RawEnv {
 	return &env
 }
 
-func (r *rawRun) listed(cf string) string {
-	if cf == "" {
-		return ""
+func (r *rawRun) listed(cf string) []string {
+	asked, clash := r.askedFile(cf)
+	if clash {
+		panic(refusal{status: 409, code: "raw_file_unlisted", params: map[string]any{"file": pyBasename(settings.PyStrip(cf))}})
 	}
-	if r.env.found.path != "" {
-		return r.env.found.path
+	if cf = asked; cf == "" {
+		return r.env.Paths
+	}
+	if r.env.found.asked && len(r.env.found.files) > 0 {
+		return r.env.found.files
 	}
 	s := settings.PyStrip(cf)
 	for path, ref := range r.env.refusals {
@@ -119,16 +123,13 @@ func (r *rawRun) listed(cf string) string {
 			panic(ref)
 		}
 	}
-	if r.env.found.asked {
-		return ""
+	if !r.env.found.asked {
+		r.env.found.files, r.env.found.asked = r.filesNamed(cf), true
 	}
-	r.env.found.asked = true
-	path := r.resolve(cf)
-	if path != "" && !containsStr(r.env.Paths, path) {
-		panic(refusal{status: 409, code: "raw_file_unlisted", params: map[string]any{"file": pyBasename(path)}})
+	if len(r.env.found.files) == 0 {
+		panic(refusal{status: 409, code: "raw_file_unlisted", params: map[string]any{"file": pyBasename(s)}})
 	}
-	r.env.found.path = path
-	return path
+	return r.env.found.files
 }
 
 func (r *rawRun) notAStore(f *rawFile) {
@@ -161,6 +162,7 @@ func (e *RawEnv) attempt(plain, text func(r *rawRun)) *RawReply {
 func RawGet(env *RawEnv, routeID string) (reply *RawReply) {
 	env = env.forEditor()
 	env.found = &foundTarget{}
+	env.Protocol = RouteType(env.Protocol)
 	if ref := env.attempt(func(r *rawRun) { reply = r.view(routeID) }, func(r *rawRun) { reply = r.getText(routeID) }); ref != nil {
 		if ref.Code == "raw_file_unlisted" {
 			return env.notFound(map[string]any{"error": env.T.Gettext("Route not found")})
@@ -173,6 +175,10 @@ func RawGet(env *RawEnv, routeID string) (reply *RawReply) {
 func RawSave(env *RawEnv, routeID string, in RawSaveInput) *RawSaveResult {
 	env = env.forEditor()
 	env.found = &foundTarget{}
+	env.Protocol = RouteType(in.Protocol)
+	if in.File != "" {
+		env.File = in.File
+	}
 	if len(in.Content) > MaxFileBytes {
 		return &RawSaveResult{Reply: env.refused(refusal{status: 409, code: "raw_text_large"})}
 	}

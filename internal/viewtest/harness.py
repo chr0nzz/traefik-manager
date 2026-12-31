@@ -290,6 +290,11 @@ def tag_session(c):
             c[k] = tags.tag(c[k])
 
 
+def v2_reads_the_agent_files_before_a_switch(c):
+    return (c["path"].endswith("/toggle") and "::" in c["path"] and "agent_id" in str(c.get("body")) and c["status"] == 200
+            and c.get("sent") == [] and not c.get("differs"))
+
+
 def mark(cases, folder, name, draft=False):
     def listed(kind):
         f = folder / f"{name}-{kind}.txt"

@@ -21,8 +21,8 @@ func TestSwitchingOffKeepsTheSavedCopyOfAnotherProtocol(t *testing.T) {
 	}{
 		{"tcp", "protocol: tcp, ", 409, []string{"app was not switched off", "disabled TCP route", "this HTTP route"}},
 		{"udp", "protocol: udp, ", 409, []string{"disabled UDP route", "this HTTP route"}},
-		{"same protocol", "protocol: http, ", 200, nil},
-		{"no protocol means http", "", 200, nil},
+		{"same protocol", "protocol: http, ", 409, []string{"app was not switched off", "disabled HTTP route", "this HTTP route"}},
+		{"no protocol means http", "", 409, []string{"disabled HTTP route", "this HTTP route"}},
 	} {
 		check := func(side string, w *httptest.ResponseRecorder, changed bool, manager string) {
 			t.Helper()

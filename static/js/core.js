@@ -196,6 +196,8 @@ const MODAL_CLOSERS = {
     logDetailPanel:    'closeLogDetail',
     tlsOptDetailPanel: 'closeTlsOptDetail',
     mwTplPanel:        'closeTemplatesPanel',
+    serviceModal:      'closeServiceModal',
+    pluginForm:        'closePluginForm',
 };
 
 function closeOtherPanels(keepId) {
@@ -330,6 +332,124 @@ function placeStatCards() {
     const bar = active.querySelector('.filter-bar');
     if (bar) bar.insertAdjacentElement('afterend', ov);
     else active.insertAdjacentElement('afterbegin', ov);
+}
+
+function _serverNow() {
+    return typeof _activeAgent !== 'undefined' && _activeAgent ? String(_activeAgent.id) : '';
+}
+
+function _sameServer(server) {
+    if (String(server) === _serverNow()) return true;
+    showToast(t('The server changed, reload the list and select again'), 'error');
+    return false;
+}
+
+const _openedOn = {};
+
+function _openedHere(what) {
+    _openedOn[what] = _serverNow();
+}
+
+function _stillHere(what) {
+    return _sameServer(_openedOn[what] === undefined ? _serverNow() : _openedOn[what]);
+}
+
+function _leaveServer() {
+    _bulkSelected.clear();
+    updateBulkBar();
+    ['customConfirm', 'tmConfirm'].forEach(ask => {
+        if (document.getElementById(ask + 'Overlay')?.style.display === 'flex') document.getElementById(ask + 'Cancel')?.onclick?.();
+    });
+    const agentsOpen = document.getElementById('mpanel-agents')?.classList.contains('active');
+    closeOtherPanels(agentsOpen ? 'settingsModal' : '');
+    _closeRouteMenu();
+    _currentDetailApp = null;
+    ['sm-backups-list', 'sm-static-backups-list', 'sm-cert-backups-list', 'gitCommitsList', 'activeAgentKeysList'].forEach(id => {
+        const list = document.getElementById(id);
+        if (list) list.innerHTML = '';
+    });
+    try { _forgetStatic(); } catch (e) {}
+}
+
+function _protoOf(item) {
+    return String(item.protocol || item._proto || item.type || 'http').toLowerCase();
+}
+
+function routeKey(route) {
+    return [_serverNow(), _protoOf(route), route.enabled === false ? 'off' : 'on', route.configFile || '', route.id === undefined ? route.name : route.id, route.twin || '']
+        .map(v => encodeURIComponent(String(v))).join(',');
+}
+
+function tagRoutes(routes) {
+    const seen = new Map();
+    (routes || []).forEach(route => {
+        delete route.twin;
+        const key = routeKey(route), n = seen.get(key) || 0;
+        seen.set(key, n + 1);
+        if (n) route.twin = n + 1;
+    });
+    return routes;
+}
+
+function routePool() {
+    return window._lastRenderedApps || (typeof APP_DATA !== 'undefined' ? APP_DATA : []) || [];
+}
+
+function findItems(ref, pool) {
+    const wanted = String(ref.name === undefined ? '' : ref.name);
+    const [bare, provider] = [wanted.split('@')[0], wanted.split('@')[1] || ref.provider || ''];
+    return (pool || []).filter(x => {
+        const name = String(x.name || '');
+        if (ref.id !== undefined && String(x.id) !== String(ref.id)) return false;
+        if (ref.name !== undefined && name !== wanted && (name.split('@')[0] !== bare
+            || provider && (name.split('@')[1] || x.provider || 'file') !== provider)) return false;
+        if (ref.protocol && _protoOf(x) !== String(ref.protocol).toLowerCase()) return false;
+        if (ref.configFile && (x.configFile || '') !== ref.configFile) return false;
+        return ref.enabled === undefined || (x.enabled !== false) === ref.enabled;
+    });
+}
+
+function findRoutes(ref, pool = routePool()) {
+    if (typeof ref !== 'string') return findItems(ref, pool);
+    const same = pool.filter(x => routeKey(x) === ref);
+    if (same.length) return same;
+    const place = key => key.split(',').filter((_, i) => i !== 2).join(',');
+    return pool.filter(x => place(routeKey(x)) === place(ref));
+}
+
+function findRoute(ref, pool = routePool()) {
+    const found = findRoutes(ref, pool);
+    return found.length === 1 ? found[0] : null;
+}
+
+function showRoutesNamed(name) {
+    const bare = String(name).split('@')[0];
+    closeOtherPanels('');
+    switchTab('services');
+    clearRouteApiFilters();
+    currentRouteDomainFilter = '';
+    const label = document.getElementById('dd-route-domain-label');
+    if (label) label.textContent = t('All Domains');
+    document.getElementById('dd-route-domain-btn')?.classList.remove('active');
+    document.getElementById('searchRoutes').value = bare;
+    filterRouteStatus('all');
+    filterProto('all');
+}
+
+function openRoute(ref, pool = routePool()) {
+    const found = findRoutes(ref, pool);
+    if (found.length === 1) {
+        openRouteDetail(found[0].name, _protoOf(found[0]), found[0]);
+        return true;
+    }
+    const name = found.length ? found[0].name : typeof ref === 'string' ? decodeURIComponent(ref.split(',')[4] || '').split('::').pop() : String(ref.name || ref.id || '');
+    if (found.length) {
+        showRoutesNamed(name);
+        showToast(t('Several routes are called {name}. Pick one from the list.', { name: String(name).split('@')[0] }), 'info', false);
+    } else {
+        showToast(t('Route {name} is not in this list', { name: String(name).split('@')[0] }), 'error');
+    }
+    return false;
 }
 
 function switchTab(tab) {

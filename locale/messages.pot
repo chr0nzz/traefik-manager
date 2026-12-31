@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-28 08:19-0500\n"
+"POT-Creation-Date: 2026-12-30 13:39-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -360,6 +360,13 @@ msgstr ""
 
 #, python-format
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(name)s is the name of more than one route here (%(types)s), so nothing "
+"was changed. Update the app you are using, or send %(field)s to choose "
+"one."
 msgstr ""
 
 #, python-format
@@ -1594,6 +1601,7 @@ msgctxt "filter"
 msgid "All"
 msgstr ""
 
+#. Used in the browser
 msgid "All Domains"
 msgstr ""
 
@@ -6745,6 +6753,11 @@ msgid "Middleware templates - reusable YAML you can start a middleware from"
 msgstr ""
 
 #. Used in the browser
+#, python-brace-format
+msgid "Middleware {name} is not in this list"
+msgstr ""
+
+#. Used in the browser
 msgid "Middlewares"
 msgstr ""
 
@@ -9799,6 +9812,11 @@ msgid "Route to Traefik Manager itself"
 msgstr ""
 
 #. Used in the browser
+#, python-brace-format
+msgid "Route {name} is not in this list"
+msgstr ""
+
+#. Used in the browser
 msgid "Router"
 msgstr ""
 
@@ -10706,6 +10724,16 @@ msgstr ""
 
 #. Used in the browser
 msgid "Setup docs"
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several middlewares are called {name}. Pick one from the list."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several routes are called {name}. Pick one from the list."
 msgstr ""
 
 #. Used in the browser
@@ -12539,6 +12567,12 @@ msgstr ""
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
 "environment variables."
+msgstr ""
+
+#, python-format
+msgid ""
+"This agent cannot tell apart routes that share the name %(name)s, so "
+"nothing was changed. Update the agent first."
 msgstr ""
 
 #, python-format

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-28 08:19-0500\n"
+"POT-Creation-Date: 2026-12-30 13:39-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
@@ -436,6 +436,15 @@ msgstr ""
 #, python-format
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr "%(name)s stále používá %(users)s. Nejprve smažte tato middleware"
+
+#, python-format
+msgid ""
+"%(name)s is the name of more than one route here (%(types)s), so nothing was "
+"changed. Update the app you are using, or send %(field)s to choose one."
+msgstr ""
+"%(name)s je zde název více než jedné trasy (%(types)s), takže se nic "
+"nezměnilo. Aktualizujte aplikaci, kterou používáte, nebo odešlete %(field)s "
+"a vyberte tak jednu z nich."
 
 #, python-format
 msgid ""
@@ -1807,6 +1816,7 @@ msgctxt "filter"
 msgid "All"
 msgstr "Vše"
 
+#. Used in the browser
 msgid "All Domains"
 msgstr "Všechny domény"
 
@@ -7340,6 +7350,11 @@ msgstr ""
 "vytvořit"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Middleware {name} is not in this list"
+msgstr "Middleware {name} není v tomto seznamu"
+
+#. Used in the browser
 msgid "Middlewares"
 msgstr "Middleware"
 
@@ -10705,6 +10720,11 @@ msgid "Route to Traefik Manager itself"
 msgstr "Trasa na samotný Traefik Manager"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Route {name} is not in this list"
+msgstr "Trasa {name} není v tomto seznamu"
+
+#. Used in the browser
 msgid "Router"
 msgstr "Router"
 
@@ -11684,6 +11704,16 @@ msgstr "Nastavení už bylo dokončeno"
 #. Used in the browser
 msgid "Setup docs"
 msgstr "Dokumentace k nastavení"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several middlewares are called {name}. Pick one from the list."
+msgstr "Název {name} má více middleware. Vyberte jedno ze seznamu."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several routes are called {name}. Pick one from the list."
+msgstr "Název {name} má více tras. Vyberte jednu ze seznamu."
 
 #. Used in the browser
 msgctxt "column"
@@ -13864,6 +13894,14 @@ msgid ""
 msgstr ""
 "Tento agent může také odesílat samostatně pomocí vlastních proměnných "
 "prostředí %(git_backup)s."
+
+#, python-format
+msgid ""
+"This agent cannot tell apart routes that share the name %(name)s, so nothing "
+"was changed. Update the agent first."
+msgstr ""
+"Tento agent nedokáže rozlišit trasy se stejným názvem %(name)s, takže se nic "
+"nezměnilo. Nejprve aktualizujte agenta."
 
 #, python-format
 msgid ""

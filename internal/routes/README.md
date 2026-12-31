@@ -45,6 +45,7 @@ Every edit (`EditEnv.attempt`) runs its planner up to twice. Nothing is written 
 | Outcome | |
 |---|---|
 | Switching a route on whose name is live in the same protocol, in any config file (`liveTwin`) | 409, names the file, nothing written. A file that cannot be read, on the Host or named by the agent: 409 `raw_name_unchecked`, also for a new route or a new name. A file with broken YAML is skipped: Traefik does not load it either |
+| Several routes with one ID, no type sent (`routetype.go`) | 409 `route_type_needed`, nothing written. An edit whose `protocol` is one of them takes that one. A raw save with the route under the first of them takes the first |
 | Not safe | 409 with `code`, `params` (file, line, name) and the text as `message` and `error`. Codes: `internal/agenterrors/raw.json`, `disabled_copy_odd`, `agent_one_file` |
 | Section or entry of another type than Traefik wants | 409 `raw_section_form` with its line |
 | Odd request body | `BadInput` (`badinput.go`): 400 with what is wrong, nothing written |

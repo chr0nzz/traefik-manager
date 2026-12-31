@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-28 08:19-0500\n"
+"POT-Creation-Date: 2026-12-30 13:39-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/"
@@ -438,6 +438,14 @@ msgstr "%(name)s está definido em vários arquivos: %(files)s. Escolha um deles
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr ""
 "%(name)s ainda é usado por %(users)s. Exclua esses middlewares primeiro"
+
+#, python-format
+msgid ""
+"%(name)s is the name of more than one route here (%(types)s), so nothing was "
+"changed. Update the app you are using, or send %(field)s to choose one."
+msgstr ""
+"%(name)s é o nome de mais de uma rota aqui (%(types)s), então nada foi "
+"alterado. Atualize o app que você usa ou envie %(field)s para escolher uma."
 
 #, python-format
 msgid ""
@@ -1794,6 +1802,7 @@ msgctxt "filter"
 msgid "All"
 msgstr "Todos"
 
+#. Used in the browser
 msgid "All Domains"
 msgstr "Todos os domínios"
 
@@ -7333,6 +7342,11 @@ msgid "Middleware templates - reusable YAML you can start a middleware from"
 msgstr "Templates de middleware - YAML reutilizável para começar um middleware"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Middleware {name} is not in this list"
+msgstr "O middleware {name} não está nesta lista"
+
+#. Used in the browser
 msgid "Middlewares"
 msgstr "Middlewares"
 
@@ -10700,6 +10714,11 @@ msgid "Route to Traefik Manager itself"
 msgstr "Rota para o próprio Traefik Manager"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Route {name} is not in this list"
+msgstr "A rota {name} não está nesta lista"
+
+#. Used in the browser
 msgid "Router"
 msgstr "Router"
 
@@ -11685,6 +11704,16 @@ msgstr "Configuração já concluída"
 #. Used in the browser
 msgid "Setup docs"
 msgstr "Docs de configuração"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several middlewares are called {name}. Pick one from the list."
+msgstr "Vários middlewares se chamam {name}. Escolha um na lista."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several routes are called {name}. Pick one from the list."
+msgstr "Várias rotas se chamam {name}. Escolha uma na lista."
 
 #. Used in the browser
 msgctxt "column"
@@ -13854,6 +13883,14 @@ msgid ""
 msgstr ""
 "Este agente também pode fazer push por conta própria usando as próprias "
 "variáveis de ambiente %(git_backup)s."
+
+#, python-format
+msgid ""
+"This agent cannot tell apart routes that share the name %(name)s, so nothing "
+"was changed. Update the agent first."
+msgstr ""
+"Este agente não consegue diferenciar rotas que compartilham o nome %(name)s, "
+"então nada foi alterado. Atualize o agente primeiro."
 
 #, python-format
 msgid ""

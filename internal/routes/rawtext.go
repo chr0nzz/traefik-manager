@@ -193,7 +193,7 @@ func (r *rawRun) entry(f *rawFile, dep rawDep) (*yamlrt.Section, *yamlrt.Entry) 
 }
 
 func (r *rawRun) routeProto(data *Dict, rname string) string {
-	for _, proto := range rawProtos {
+	for _, proto := range r.typesHere() {
 		if rawSection(data, proto, "routers").Has(rname) {
 			return proto
 		}
@@ -210,11 +210,7 @@ func (r *rawRun) whereIs(f *rawFile, dep rawDep) {
 
 func (r *rawRun) getText(routeID string) *RawReply {
 	rname, cf := splitRouteID(routeID)
-	scan := r.env.Paths
-	if t := r.listed(cf); t != "" {
-		scan = []string{t}
-	}
-	for _, p := range scan {
+	for _, p := range r.oneFile(cf, rname) {
 		f := r.load(p)
 		if f.refused != nil {
 			panic(*f.refused)
@@ -516,9 +512,18 @@ func (r *rawRun) saveText(routeID string, in RawSaveInput) (*RawReply, func() *R
 	if !foreign && (src.Root == nil || src.Root.Kind != yaml.MappingNode) {
 		return r.invalid("Expected a YAML mapping"), nil
 	}
-	target := r.listed(cf)
+	files, target := r.listed(cf), ""
+	sent := NewDict()
+	if !foreign && r.env.Protocol == "" {
+		caught(func() { sent = r.values(src.Root) })
+	}
+	named := r.env.Protocol != ""
+	r.pickType(files, rname, sent)
+	if files = r.oneFile(cf, rname); (cf != "" || r.env.File != "") && len(files) == 1 {
+		target = files[0]
+	}
 	if target == "" {
-		for _, p := range r.env.Paths {
+		for _, p := range files {
 			f := r.load(p)
 			if f.refused != nil {
 				panic(*f.refused)
@@ -540,6 +545,9 @@ func (r *rawRun) saveText(routeID string, in RawSaveInput) (*RawReply, func() *R
 		return r.notAMap(target), nil
 	}
 	r.notAStore(f)
+	if named && r.routeProto(f.data, rname) == "" {
+		return r.env.notFound(map[string]any{"ok": false, "error": r.env.T.Gettext("Route not found")}), nil
+	}
 	if foreign {
 		with, again := yamlrt.ParseSourceWith(r.userAnchors(f, in.Content), in.Content, r.hider, r.charge)
 		if again != nil {

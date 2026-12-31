@@ -15,6 +15,8 @@ import (
 )
 
 type RawSaveInput struct {
+	File         string
+	Protocol     string
 	Content      string
 	ApplyRename  bool
 	ApplyShared  bool
@@ -478,14 +480,19 @@ func rawSave(r *rawRun, routeID string, in RawSaveInput) (*RawReply, func() *Raw
 	if !ok {
 		return r.invalid("Expected a YAML mapping"), nil
 	}
-	target := r.listed(cf)
+	files, target := r.listed(cf), ""
+	named := env.Protocol != ""
+	r.pickType(files, rname, newData)
+	if files = r.oneFile(cf, rname); (cf != "" || r.env.File != "") && len(files) == 1 {
+		target = files[0]
+	}
 	if target == "" {
-		for _, path := range env.Paths {
+		for _, path := range files {
 			f := r.load(path)
 			if f.raises {
 				stop("load raises")
 			}
-			for _, proto := range rawProtos {
+			for _, proto := range r.typesHere() {
 				if routersHave(protoBlock(f.data, proto), rname) {
 					target = path
 					break
@@ -507,6 +514,9 @@ func rawSave(r *rawRun, routeID string, in RawSaveInput) (*RawReply, func() *Raw
 		return r.notAMap(target), nil
 	}
 	r.notAStore(f)
+	if named && r.routeProto(f.data, rname) == "" {
+		return env.notFound(map[string]any{"ok": false, "error": env.T.Gettext("Route not found")}), nil
+	}
 	if u.doc != nil {
 		onlyRouteSections(newData, u.doc.Root, u.value)
 	}
@@ -925,7 +935,7 @@ func (r *rawRun) edit(f *rawFile, rname string, newData *Dict, u *userText, else
 	}
 	e := newEditDoc(f)
 	root := e.root()
-	for _, proto := range rawProtos {
+	for _, proto := range r.typesHere() {
 		block := protoBlock(e.data, proto)
 		if block == nil {
 			continue

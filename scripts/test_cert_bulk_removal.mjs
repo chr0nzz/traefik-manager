@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import vm from 'node:vm';
-import { i18nPrelude } from './i18n_test_prelude.mjs';
+import { finderPrelude, i18nPrelude } from './i18n_test_prelude.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -312,20 +312,20 @@ console.log('route delete only offers a certificate nothing else uses');
     ctx._lastRenderedApps = [{ id: 'app@file', tls: true, rule: 'Host(`app.example.com`)' }];
     ctx.agentFetch = async () => ({ ok: true, json: async () => ({ certs: [{ resolver: 'le', main: 'app.example.com', sans: [], source: '/acme.json' }] }) });
     log.usage = { unused_known: true, certs: [{ resolver: 'le', main: 'app.example.com', source: '/acme.json', unused: false }] };
-    const inUse = await vm.runInContext("_certsForRoutes(['app@file'])", ctx);
+    const inUse = await vm.runInContext("_certsForRoutes([{ id: 'app@file', tls: true, rule: 'Host(`app.example.com`)' }])", ctx);
     check('a certificate another router still serves is not offered', inUse.length === 0, JSON.stringify(inUse));
     check('the usage question leaves the deleted route out',
           log.urls.some(u => u.startsWith('/api/certs/usage?') && u.includes('exclude=app%40file')), JSON.stringify(log.urls));
     log.usage = { unused_known: true, certs: [{ resolver: 'le', main: 'app.example.com', source: '/acme.json', unused: true }] };
-    const free = await vm.runInContext("_certsForRoutes(['app@file'])", ctx);
+    const free = await vm.runInContext("_certsForRoutes([{ id: 'app@file', tls: true, rule: 'Host(`app.example.com`)' }])", ctx);
     check('a certificate nothing else uses is offered', free.length === 1 && free[0].main === 'app.example.com', JSON.stringify(free));
     check('the offer remembers which server it was made for', free.length === 1 && free[0].server === '');
     log.usage = { unused_known: false, certs: [{ resolver: 'le', main: 'app.example.com', source: '/acme.json', unused: true }] };
-    const unknown = await vm.runInContext("_certsForRoutes(['app@file'])", ctx);
+    const unknown = await vm.runInContext("_certsForRoutes([{ id: 'app@file', tls: true, rule: 'Host(`app.example.com`)' }])", ctx);
     check('nothing is offered when the server cannot tell', unknown.length === 0);
     log.manage = { available: false };
     log.usage = { unused_known: true, certs: [{ resolver: 'le', main: 'app.example.com', source: '/acme.json', unused: true }] };
-    const readOnly = await vm.runInContext("_certsForRoutes(['app@file'])", ctx);
+    const readOnly = await vm.runInContext("_certsForRoutes([{ id: 'app@file', tls: true, rule: 'Host(`app.example.com`)' }])", ctx);
     check('nothing is offered on a read-only mount', readOnly.length === 0);
     check('nothing was ever removed', log.posted === null);
 }

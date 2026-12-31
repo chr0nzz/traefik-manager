@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Traefik Manager API
-  version: 2.0.0-beta.2
+  version: 2.0.0-beta.3
   description: |
     REST API powering the Traefik Manager web UI and official mobile app.
 
@@ -501,6 +501,7 @@ components:
         ok: { type: boolean, example: false }
         error: { type: string }
         code: { type: string, description: "Machine-readable reason, when the route has one (for example confirm_required, agent_key_required). Every route can answer bad_request (400), too_large (413) and try_again (503); routes that ask an agent also agent_unreachable (502)." }
+        params: { type: object, description: "Values in the text of `code`, for example file, line, name or types." }
         confirm: { $ref: "#/components/schemas/ConfirmInfo" }
         message: { type: string, description: "Older routes use message instead of error." }
         success: { type: boolean, description: "Older routes use success instead of ok." }
@@ -1465,6 +1466,8 @@ paths:
               required: [enable]
               properties:
                 enable: { type: boolean }
+                protocol: { type: string, enum: [http, tcp, udp], description: The type of the route. Needed when several routes have this ID }
+                configFile: { type: string, description: "The file the route is in, as `configFile` in the route list. Needed when several files have this ID" }
                 agent_id: { type: string, description: "Agent id. Omit for the Host." }
       responses:
         "400": { $ref: "#/components/responses/BadRequest" }
@@ -1478,7 +1481,7 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409":
-          description: Not switched. Off - a disabled route with the same id and another protocol is saved. On - a live route already has the name. Or a config file cannot be edited or read
+          description: Not switched. Off - a disabled route with the same id is saved. On - a live route already has the name. Or a config file cannot be edited or read
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -1568,6 +1571,8 @@ paths:
                 configFile: { type: string, description: "Target config file basename (multi-config only)" }
                 isEdit: { type: boolean }
                 originalId: { type: string }
+                originalProtocol: { type: string, enum: [http, tcp, udp], description: The type the edited route has now. Needed when several routes have this ID }
+                originalConfigFile: { type: string, description: "The file the edited route is in now, as `configFile` in the route list. `configFile` is the file to save it in. Send both on every edit. 404 when the route is not there or `originalId` names another file. Without it an `originalId` with no file must match one route, or the answer is 409 `route_file_needed` or 404" }
                 cloneOf: { type: string, description: "ID of the route a new one is cloned from. Copies TLS settings the form does not show. Ignored on an edit." }
                 cloneOfFile: { type: string, description: "Config file of the cloneOf route, used when its ID has no file:: prefix." }
       responses:
@@ -1579,7 +1584,7 @@ paths:
             application/json:
               schema: { type: object, properties: {message: {type: string}, ok: {type: boolean}} }
         "404": { $ref: "#/components/responses/NotFound" }
-        "409": { description: Another route of the same protocol already uses that name, or a config file cannot be edited safely. `code` and `params` name the file, the line and the reason, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
+        "409": { description: Another route of the same protocol already uses that name; several routes have this ID and the type or the file is needed; on a move another route uses a service with that name, or a config file cannot be edited safely. `code` and `params` name the file, the line and the reason, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "400": { $ref: "#/components/responses/BadRequest" }
         "403": { $ref: "#/components/responses/Forbidden" }
 
@@ -1598,8 +1603,8 @@ paths:
             schema:
               type: object
               properties:
-                configFile: { type: string }
-                protocol: { type: string, enum: [http, tcp, udp], description: "Only delete a route of this protocol. Send it when a live and a disabled route share the id" }
+                configFile: { type: string, description: "Without it the file in route_id counts. Only this file and its disabled routes are looked at" }
+                protocol: { type: string, enum: [http, tcp, udp], description: "The type of the route. Needed when several routes have this ID" }
                 enabled: { type: boolean, description: "`true` deletes only the live route, `false` only the saved copy of a disabled route" }
                 agent_id: { type: string, description: "Agent id. Omit for the Host." }
       responses:
@@ -1614,6 +1619,7 @@ paths:
               schema: { type: object, properties: {message: {type: string}, ok: {type: boolean}} }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: "Several routes have this ID: the type (`code` route_type_needed) or the file (`code` route_file_needed) is needed, or the file cannot be read. Nothing is deleted", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
   /save-middleware:
     post:
       tags: [Routes & Middlewares]
@@ -3728,6 +3734,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: "`configs` with another file than the only one the agent has: `code` `single_config_file`, nothing is sent. Other answers come from the agent", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "502": { $ref: "#/components/responses/BadGateway" }
     put:
       tags: [Agents]
@@ -4825,6 +4832,8 @@ paths:
         expanded.
       parameters:
         - { name: route_id, in: path, required: true, schema: { type: string }, description: "Router name, or file.yml::router on a multi-file install" }
+        - { name: protocol, in: query, schema: { type: string, enum: [http, tcp, udp] }, description: "The type of the route. Without it, the first of http, tcp, udp with this ID" }
+        - { name: configFile, in: query, schema: { type: string }, description: "The file the route is in, as `configFile` in the route list. Needed when several files have this ID" }
       responses:
         "503": { $ref: "#/components/responses/Unavailable" }
         "401": { $ref: '#/components/responses/Unauthorized' }
@@ -4887,6 +4896,8 @@ paths:
               required: [content]
               properties:
                 content: { type: string }
+                protocol: { type: string, enum: [http, tcp, udp], description: The type of the route. Needed when several routes have this ID }
+                configFile: { type: string, description: "The file the route is in, as `configFile` in the route list. Needed when several files have this ID" }
                 applyShared:
                   type: boolean
                   description: Write changed definitions that live in other files. Without it such a change answers 409.

@@ -23,12 +23,12 @@ cases:
     json: {enable: false}
     status: 409
     files: [config/dynamic.yml, config/manager.yml]
-  - name: delete-disabled-keeps-live-twin
+  - name: delete-without-a-type-is-refused
     method: POST
     path: /delete/app
     headers: {X-Requested-With: fetch}
     form: {configFile: dynamic.yml}
-    status: 200
+    status: 409
     files: [config/dynamic.yml, config/manager.yml]
   - name: delete-disabled-by-protocol
     method: POST

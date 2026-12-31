@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-28 08:19-0500\n"
+"POT-Creation-Date: 2026-12-30 13:39-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -384,6 +384,14 @@ msgstr "%(name)s 定义在多个文件中：%(files)s。请选择其中一个"
 #, python-format
 msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr "%(name)s 仍被 %(users)s 使用。先删除这些中间件"
+
+#, python-format
+msgid ""
+"%(name)s is the name of more than one route here (%(types)s), so nothing was "
+"changed. Update the app you are using, or send %(field)s to choose one."
+msgstr ""
+"此处有多个路由名为 %(name)s（%(types)s），因此未做任何更改。请更新您使用的应"
+"用，或发送 %(field)s 以选择其中一个。"
 
 #, python-format
 msgid ""
@@ -1658,6 +1666,7 @@ msgctxt "filter"
 msgid "All"
 msgstr "全部"
 
+#. Used in the browser
 msgid "All Domains"
 msgstr "所有域名"
 
@@ -6926,6 +6935,11 @@ msgid "Middleware templates - reusable YAML you can start a middleware from"
 msgstr "中间件模板：可作为中间件起点的可复用 YAML"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Middleware {name} is not in this list"
+msgstr "中间件 {name} 不在此列表中"
+
+#. Used in the browser
 msgid "Middlewares"
 msgstr "中间件"
 
@@ -10092,6 +10106,11 @@ msgid "Route to Traefik Manager itself"
 msgstr "指向 Traefik Manager 自身的路由"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Route {name} is not in this list"
+msgstr "路由 {name} 不在此列表中"
+
+#. Used in the browser
 msgid "Router"
 msgstr "路由器"
 
@@ -11041,6 +11060,16 @@ msgstr "设置已完成"
 #. Used in the browser
 msgid "Setup docs"
 msgstr "设置文档"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several middlewares are called {name}. Pick one from the list."
+msgstr "有多个中间件名为 {name}。请从列表中选择一个。"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several routes are called {name}. Pick one from the list."
+msgstr "有多个路由名为 {name}。请从列表中选择一个。"
 
 #. Used in the browser
 msgctxt "column"
@@ -12970,6 +12999,13 @@ msgid ""
 "This agent can also push independently using its own %(git_backup)s "
 "environment variables."
 msgstr "此 Agent 也可以使用自己的 %(git_backup)s 环境变量独立推送。"
+
+#, python-format
+msgid ""
+"This agent cannot tell apart routes that share the name %(name)s, so nothing "
+"was changed. Update the agent first."
+msgstr ""
+"此 Agent 无法区分同名为 %(name)s 的路由，因此未做任何更改。请先更新 Agent。"
 
 #, python-format
 msgid ""

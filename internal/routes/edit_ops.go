@@ -74,6 +74,28 @@ func dictEmpty(v any) bool {
 func Toggle(env *EditEnv, routeID string, enable bool) (*EditResult, error) {
 	return env.attempt(func(er *editRun) *EditResult {
 		if enable {
+			_, name := splitID(routeID)
+			key, told := er.storedKey("", routeID, storedPlace{shown: er.shownAs(er.r.env.File), there: func(file, name string) ([]*Dict, *EditResult) {
+				files := er.r.filesThere(file)
+				configs := make([]*Dict, len(files))
+				for i, path := range files {
+					configs[i] = er.file(path).data
+				}
+				if len(files) == 0 {
+					return nil, er.noRoute(name)
+				}
+				return configs, nil
+			}, clash: func(own string) bool {
+				_, clash := er.r.askedFile(own)
+				return clash
+			}})
+			if told != nil {
+				return told
+			}
+			routeID = key
+			if res := er.switchedOn(routeID, name, func() []*Dict { return er.readable(er.r.env.Paths) }); res != nil {
+				return res
+			}
 			return er.enable(routeID)
 		}
 		return er.disable(routeID)
@@ -87,9 +109,6 @@ func (er *editRun) disabledTwin(key, name, proto string) string {
 		return ""
 	}
 	kept := mapGet(saved, "protocol", "http")
-	if kept == proto {
-		return ""
-	}
 	return er.msg("%(name)s was not switched off: a disabled %(kept)s route with the same id is saved, and this %(live)s route would replace it. Delete or rename the disabled one first",
 		p("name", name), p("kept", strings.ToUpper(settings.PyStr(kept))), p("live", strings.ToUpper(proto)))
 }
@@ -97,9 +116,13 @@ func (er *editRun) disabledTwin(key, name, proto string) string {
 func (er *editRun) disable(routeID string) *EditResult {
 	cfPrefix, rname := splitID(routeID)
 	search := er.r.env.Paths
-	if cfPrefix != "" {
-		if p := er.r.resolve(cfPrefix); p != "" {
-			search = []string{p}
+	file, clash := er.r.askedFile(cfPrefix)
+	if clash {
+		return er.noRoute(rname)
+	}
+	if file != "" {
+		if search = er.r.filesThere(file); len(search) == 0 {
+			return er.offAlready("", routeID, rname, er.keptIn(er.r.env.File))
 		}
 	}
 	var (
@@ -107,9 +130,16 @@ func (er *editRun) disable(routeID string) *EditResult {
 		target *rawFile
 		router removed
 	)
+	types, res := er.switchedOff(routeID, rname, er.readable(search), search, er.keptIn(er.r.env.File))
+	if res != nil {
+		return res
+	}
+	if live := er.holding(search, rname, types); len(live) > 1 {
+		return er.turnedDown(severalFiles(rname, er.r.labels(live), "configFile"))
+	}
 	for _, p := range search {
 		f := er.file(p)
-		for _, prot := range protos {
+		for _, prot := range types {
 			routers := getDict(getDict(f.data, prot), "routers")
 			if routers.Has(rname) {
 				proto, target = prot, f
@@ -123,6 +153,9 @@ func (er *editRun) disable(routeID string) *EditResult {
 	}
 	if proto == "" {
 		er.hiddenIn()
+		if er.r.env.File != "" {
+			return er.offAlready("", routeID, rname, er.keptIn(er.r.env.File))
+		}
 		return er.result()
 	}
 	if msg := er.disabledTwin(routeID, rname, proto); msg != "" {
@@ -192,16 +225,16 @@ func (er *editRun) disable(routeID string) *EditResult {
 	routerSnap := snapshotValue(rd, target.tmpl)
 	cf := ""
 	if er.multi() {
-		cf = pyBasename(target.path)
+		cf = er.r.label(target.path)
 	}
 	svcCF := cf
 	if svcPath != "" && er.multi() {
-		svcCF = pyBasename(svcPath)
+		svcCF = er.r.label(svcPath)
 	}
 	snap := yamlrt.Map{{Key: "protocol", Value: proto}, {Key: "router", Value: routerSnap}, {Key: "service", Value: svcSnap},
 		{Key: "configFile", Value: cf}, {Key: "serviceConfigFile", Value: svcCF}}
 	er.save(target)
-	res := er.result()
+	res = er.result()
 	res.DisabledAfter = setItem(copyMap(er.env.Disabled), routeID, withSource(snap, routerText, serviceText))
 	res.SaveDisabled = true
 	return res
@@ -394,7 +427,12 @@ func (er *editRun) enable(routeID string) *EditResult {
 	if res := er.liveTwin(rname, proto, texts, hidden); res != nil {
 		return res
 	}
-	targetPath := er.resolveOrFallback(cf)
+	targetPath := ""
+	if place, isText := cf.(string); isText && er.r.env.File != "" && er.shownAs(er.r.env.File)(place) {
+		targetPath = er.r.env.Paths[0]
+	} else {
+		targetPath = er.resolveOrFallback(cf)
+	}
 	target := er.file(targetPath)
 	e := er.editor(target)
 	block, bn := setdefaultMap(e, target.data, e.root(), proto, proto)

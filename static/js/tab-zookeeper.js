@@ -108,6 +108,7 @@ async function openZookeeperRouteDetail(idx) {
 
     const appData = {
         id:           (r.name || '').split('@')[0],
+        liveName:           r.name || '',
         name:         (r.name || '').split('@')[0],
         rule:         r.rule || '',
         service_name: (r.service || '').split('@')[0],

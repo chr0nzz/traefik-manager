@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-28 08:19-0500\n"
+"POT-Creation-Date: 2026-12-30 13:39-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -427,6 +427,15 @@ msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr ""
 "%(name)s همچنان توسط %(users)s استفاده می‌شود. ابتدا آن میان‌افزارها را حذف "
 "کنید"
+
+#, python-format
+msgid ""
+"%(name)s is the name of more than one route here (%(types)s), so nothing was "
+"changed. Update the app you are using, or send %(field)s to choose one."
+msgstr ""
+"اینجا %(name)s نام بیش از یک مسیر است (%(types)s)، بنابراین چیزی تغییر نکرد. "
+"برنامه‌ای را که استفاده می‌کنید به‌روزرسانی کنید، یا برای انتخاب یکی %(field)s "
+"را ارسال کنید."
 
 #, python-format
 msgid ""
@@ -1788,6 +1797,7 @@ msgctxt "filter"
 msgid "All"
 msgstr "همه"
 
+#. Used in the browser
 msgid "All Domains"
 msgstr "همه دامنه‌ها"
 
@@ -7264,6 +7274,11 @@ msgstr ""
 "شروع کنید"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Middleware {name} is not in this list"
+msgstr "میان‌افزار {name} در این فهرست نیست"
+
+#. Used in the browser
 msgid "Middlewares"
 msgstr "میان‌افزارها"
 
@@ -10591,6 +10606,11 @@ msgid "Route to Traefik Manager itself"
 msgstr "مسیر به خود Traefik Manager"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Route {name} is not in this list"
+msgstr "مسیر {name} در این فهرست نیست"
+
+#. Used in the browser
 msgid "Router"
 msgstr "روتر"
 
@@ -11574,6 +11594,16 @@ msgstr "راه‌اندازی قبلاً کامل شده است"
 #. Used in the browser
 msgid "Setup docs"
 msgstr "مستندات راه‌اندازی"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several middlewares are called {name}. Pick one from the list."
+msgstr "چند میان‌افزار با نام {name} وجود دارد. یکی را از فهرست انتخاب کنید."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several routes are called {name}. Pick one from the list."
+msgstr "چند مسیر با نام {name} وجود دارد. یکی را از فهرست انتخاب کنید."
 
 #. Used in the browser
 msgctxt "column"
@@ -13706,6 +13736,14 @@ msgid ""
 msgstr ""
 "این ایجنت می‌تواند با متغیرهای محیطی %(git_backup)s خودش نیز به‌طور مستقل push "
 "کند."
+
+#, python-format
+msgid ""
+"This agent cannot tell apart routes that share the name %(name)s, so nothing "
+"was changed. Update the agent first."
+msgstr ""
+"این ایجنت نمی‌تواند مسیرهایی را که نام مشترک %(name)s دارند از هم تشخیص دهد، "
+"بنابراین چیزی تغییر نکرد. ابتدا ایجنت را به‌روزرسانی کنید."
 
 #, python-format
 msgid ""

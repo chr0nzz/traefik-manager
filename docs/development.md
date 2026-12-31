@@ -140,6 +140,10 @@ make docs-dev       # this site, live
 node scripts/markup/check.mjs   # every value the page code puts into HTML is escaped, every link checked (needs make i18n-tools)
 ```
 
+### Route actions of the page
+
+`tests/test_route_page_actions.py` starts the Host and an agent, loads the real page code (`scripts/press_routes.mjs`), presses the buttons of every route and checks that only that route changed. `TM_PAGE_AGENTS=/path/agent-1.17.2,/path/agent-1.15.0` adds agents of older releases.
+
 ### HTTP contract
 
 The same requests against version 1 and version 2, and every answer checked against `static/openapi.yaml`:

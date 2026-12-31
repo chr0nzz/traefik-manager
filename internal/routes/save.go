@@ -129,9 +129,32 @@ type saveRun struct {
 	movedTrack *tracked
 	tracks     map[*rawFile]*tracked
 	rawAgentID string
+	origin     string
+	changing   bool
+	unlisted   bool
+	originPath string
+	from       string
+	sentOrigin string
+	notMine    bool
+	snapped    bool
+	gone       bool
+	reuse      bool
+	service    string
+	ownKey     string
+	kept       []keptPart
+	read       *agentSet
+	last       *agentSet
+	left       string
 }
 
-func (s *saveRun) agentAll() *agentSet { return s.er.mustLoad(s.in.Agent.Load) }
+func (s *saveRun) agentAll() *agentSet {
+	if all := s.read; all != nil {
+		s.read = nil
+		return all
+	}
+	s.last = s.er.mustLoad(s.in.Agent.Load)
+	return s.last
+}
 
 func (s *saveRun) agentSource(name string) *Dict {
 	f := s.agentAll().files[name]
@@ -208,11 +231,18 @@ func (s *saveRun) resolvePy(name string) string {
 	return s.er.r.resolve(name)
 }
 
-func (s *saveRun) resolveQuietly(name string) string {
-	warn := s.er.r.env.Warn
-	s.er.r.env.Warn = nil
-	defer func() { s.er.r.env.Warn = warn }()
+func (s *saveRun) fromPath(name string) string {
+	if s.originPath != "" {
+		return s.originPath
+	}
 	return s.resolvePy(name)
+}
+
+func (s *saveRun) resolveQuietly(name string) string {
+	if name == "" {
+		return s.er.configPath()
+	}
+	return s.er.r.resolveQuietly(name)
 }
 
 func (s *saveRun) moveOut(a saveArgs, plainID, origCF, serviceRef, serviceName string, hdrPresent bool) *EditResult {
@@ -229,7 +259,7 @@ func (s *saveRun) moveOut(a saveArgs, plainID, origCF, serviceRef, serviceName s
 		t = s.trackFile(old)
 		cfg = old.data
 	} else {
-		oldPath = s.resolvePy(origCF)
+		oldPath = s.fromPath(origCF)
 	}
 	if oldPath != "" {
 		old = s.sourceFile(oldPath)
@@ -239,7 +269,14 @@ func (s *saveRun) moveOut(a saveArgs, plainID, origCF, serviceRef, serviceName s
 		t = s.trackFile(old)
 		cfg = old.data
 	}
-	for _, sec := range protos {
+	s.movedOld, s.movedTrack = old, t
+	if s.gone {
+		return nil
+	}
+	if s.changing {
+		s.takeOut(a, cfg, plainID)
+	}
+	for _, sec := range s.origins() {
 		block := pget(cfg, sec)
 		oldRouters := pget(block, "routers")
 		var oldRouter *Dict
@@ -250,47 +287,25 @@ func (s *saveRun) moveOut(a saveArgs, plainID, origCF, serviceRef, serviceName s
 		if oldRouters.Has(plainID) {
 			del(oldRouters, plainID)
 		}
+		if oldSvc != "" && serviceRef != "" && !er.sharedMw(cfg, oldSvc, plainID, nil, true) {
+			s.left = oldSvc
+		}
 		if oldSvc != "" && block.Has("services") && serviceRef == "" {
 			services := pget(block, "services")
-			if services.Has(oldSvc) && !er.sharedMw(cfg, oldSvc, plainID, nil, oldSvc != serviceName) {
+			if services.Has(oldSvc) && !er.sharedMw(cfg, oldSvc, plainID, nil, oldSvc != serviceName) &&
+				(sec == a.protocol && oldSvc == serviceName || !s.neededElsewhere(a, cfg, sec, oldSvc)) {
 				del(services, oldSvc)
 			}
 		}
 	}
 	tpName := plainID + "-transport"
-	httpSec := pget(cfg, "http")
-	tps := pget(httpSec, "serversTransports")
-	if key := s.ledgerKey("tp::" + tpName); tps.Has(tpName) && s.ledger.has(key) {
-		del(tps, tpName)
-		if tps.Len() == 0 {
-			del(httpSec, "serversTransports")
-		}
-		s.ledger.pop(key)
-		s.ledgerChg = true
+	s.dropMovedTransport(a, cfg, "http", s.ledgerKey("tp::"+tpName), tpName)
+	s.dropMovedTransport(a, cfg, "tcp", s.ledgerKey("tcptp::"+tpName), tpName)
+	if hdrPresent {
+		s.dropHeaders(a, cfg, plainID+"-headers")
 	}
-	tcpSec := pget(cfg, "tcp")
-	tcpTps := pget(tcpSec, "serversTransports")
-	if key := s.ledgerKey("tcptp::" + tpName); tcpTps.Has(tpName) && s.ledger.has(key) {
-		del(tcpTps, tpName)
-		if tcpTps.Len() == 0 {
-			del(tcpSec, "serversTransports")
-		}
-		s.ledger.pop(key)
-		s.ledgerChg = true
-	}
-	hdrName := plainID + "-headers"
-	if key := s.ledgerKey(hdrName); hdrPresent && s.ledger.has(key) {
-		mws := pget(httpSec, "middlewares")
-		popKey(mws, hdrName)
-		if mws.Len() == 0 && httpSec.Has("middlewares") {
-			del(httpSec, "middlewares")
-		}
-		s.ledger.pop(key)
-		s.ledgerChg = true
-	}
-	s.movedOld, s.movedTrack = old, t
 	if old != nil {
-		for _, sec := range protos {
+		for _, sec := range s.origins() {
 			er.carry(old, []string{sec, "routers", plainID}, s.target, []string{a.protocol, "routers", a.svcName})
 		}
 	}
@@ -310,13 +325,7 @@ func (s *saveRun) marked(res *EditResult) *EditResult {
 }
 
 func (s *saveRun) fail(status int, msg string) *EditResult {
-	res := s.er.result()
-	res.Status = status
-	res.Body = map[string]any{"ok": false, "message": msg}
-	if s.backup != "" {
-		res.backups = []string{s.backup}
-	}
-	return s.marked(res)
+	return s.marked(s.er.refused(status, msg))
 }
 
 func Save(env *EditEnv, in SaveInput) (*EditResult, error) {
@@ -469,6 +478,17 @@ func (s *saveRun) run() *EditResult {
 	if refPosted && serviceRef == "" {
 		return s.fail(400, er.msg("Select a service to reference, or switch the backend to Manual."))
 	}
+	s.sentOrigin = settings.PyStrip(f.get("originalConfigFile", ""))
+	if file, name := splitID(originalID); settings.PyStrip(file) == "" {
+		originalID = name
+	}
+	if isEdit && originalID != "" && !strings.Contains(originalID, "::") {
+		id, res := s.bareOrigin(originalID, s.sentOrigin, protocol)
+		if res != nil {
+			return res
+		}
+		originalID = id
+	}
 	oldDKey := originalID
 	if s.agentID != "" {
 		oldDKey = "agent_" + s.agentID + "::" + originalID
@@ -479,11 +499,17 @@ func (s *saveRun) run() *EditResult {
 			snapshot = deepCopyDict(v)
 		}
 	}
+	picked := saveArgs{isEdit: isEdit, originalID: originalID, protocol: protocol, targetPath: targetPath, cfgFilename: cfgFilename,
+		oldDKey: oldDKey, snapshot: snapshot, sentFile: configFileRaw}
+	if res := s.pickOrigin(&picked); res != nil {
+		return res
+	}
+	snapshot, targetPath, cfgFilename = picked.snapshot, picked.targetPath, picked.cfgFilename
 	compName := settings.PyStrip(f.get("originalName", ""))
 	if compName == "" {
 		compName = svcName
 	}
-	existingComposite := s.resolvesToComposite(compName) || (snapshot != nil && compositeType(snapshot.GetOr("service", nil)) != "")
+	existingComposite := !s.changing && s.resolvesToComposite(compName) || !s.changing && (snapshot != nil && compositeType(snapshot.GetOr("service", nil)) != "")
 	index := map[string]int64{"http": 0, "tcp": 1, "udp": 2}[protocol]
 	if targetIP == "" && !hasBackends && serviceRef == "" && !existingComposite {
 		return s.fail(400, er.msg("A backend host is required for %(protocol)s routes. Send targetIp (repeated per protocol, index %(index)s) or %(field)s.",
@@ -522,7 +548,7 @@ func (s *saveRun) run() *EditResult {
 	return s.route(saveArgs{protocol: protocol, svcName: svcName, subdomain: subdomain, domain: domain, middlewaresIn: middlewaresIn,
 		isEdit: isEdit, originalID: originalID, httpRule: httpRule, scheme: scheme, passHost: passHost, httpEPs: httpEPs,
 		targetIP: targetIP, targetPort: targetPort, noTLS: noTLS, certResolver: certResolver, targetPath: targetPath,
-		cfgFilename: cfgFilename, serviceRef: serviceRef, refPosted: refPosted, oldDKey: oldDKey, snapshot: snapshot,
+		cfgFilename: cfgFilename, serviceRef: serviceRef, refPosted: refPosted, oldDKey: oldDKey, snapshot: snapshot, sentFile: configFileRaw,
 		tcpRule: settings.PyStrip(f.get("tcpRule", "")), tcpEPs: tcpEPs, useTLS: f.get("useTls", "") == "true",
 		passthrough: f.get("tlsPassthrough", "") == "true", mwsTCP: mwsTCP, tcpCertResolver: tcpCert})
 }
@@ -530,7 +556,7 @@ func (s *saveRun) run() *EditResult {
 type saveArgs struct {
 	protocol, svcName, subdomain, domain, middlewaresIn, originalID, httpRule, scheme string
 	targetIP, targetPort, certResolver, targetPath, cfgFilename, serviceRef           string
-	oldDKey, tcpRule, tcpCertResolver                                                 string
+	oldDKey, tcpRule, tcpCertResolver, sentFile                                       string
 	snapshot                                                                          *Dict
 	isEdit, passHost, noTLS, refPosted, useTLS, passthrough                           bool
 	httpEPs, tcpEPs                                                                   []any
@@ -580,7 +606,10 @@ func (s *saveRun) routeNameTaken(name, protocol, skip string) bool {
 	er := s.er
 	var configs []any
 	if s.agentID != "" {
-		all := s.agentAll()
+		all := s.last
+		if all == nil || !s.reuse {
+			all = s.agentAll()
+		}
 		s.unseen = all.unseen
 		for _, k := range all.names {
 			configs = append(configs, all.files[k].data)
@@ -694,6 +723,9 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 		all := s.agentAll()
 		agentReal = all.realName
 		a.cfgFilename = agentReal(a.cfgFilename)
+		if slices.Contains(all.unseen, a.cfgFilename) {
+			return er.nameUnchecked(a.cfgFilename, routerName)
+		}
 		file = all.target(a.cfgFilename)
 		if msg := er.agentProblem(file); msg != "" {
 			return s.fail(409, msg)
@@ -721,24 +753,41 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 	}
 
 	s.target = file
+	er.rest = func(found func(*Dict) bool) bool { return s.anywhere(a, found) }
 	plainID, origCF := a.originalID, a.cfgFilename
 	if before, after, found := strings.Cut(a.originalID, "::"); found {
-		origCF, plainID = agentReal(before), after
+		origCF, plainID = before, after
+		if s.agentID != "" {
+			origCF = s.agentFrom(before)
+		}
+	} else if s.from != "" {
+		if origCF = s.from; s.agentID == "" {
+			origCF = er.r.label(s.from)
+		}
 	}
 	if s.agentID == "" && origCF != a.cfgFilename {
-		if old := s.resolveQuietly(origCF); old != "" && er.r.realpath(old) == er.r.realpath(a.targetPath) {
+		if old := orText(s.originPath, s.resolveQuietly(origCF)); old != "" && er.r.realpath(old) == er.r.realpath(a.targetPath) {
 			origCF = a.cfgFilename
 		}
 	}
 	skip := ""
-	if a.isEdit {
+	if a.isEdit && (a.snapshot != nil || s.origin == "") {
 		skip = a.oldDKey
 	}
 	renaming := !(a.isEdit && plainID != "") || plainID != routerName
-	if renaming && s.routeNameTaken(routerName, a.protocol, skip) {
+	moving := a.isEdit && plainID != "" && origCF != a.cfgFilename
+	newID := s.newID(a, routerName)
+	inTheWay := s.origin != "" && a.snapshot != nil && (slices.Contains(typesOf(plainID, config), s.origin) ||
+		newID != a.oldDKey && er.disabled.Has(newID)) ||
+		moving && !s.unlisted && (slices.Contains(typesOf(routerName, config), a.protocol) || newID != a.oldDKey && er.savedType(newID) == a.protocol)
+	if inTheWay {
+		return er.refused(409, er.msg("A route named %(name)s already exists", p("name", routerName)))
+	}
+	s.reuse = s.gone && !renaming && !s.changing
+	if (renaming || s.changing || s.gone) && s.routeNameTaken(routerName, a.protocol, skip) {
 		return s.fail(409, er.msg("A route named %(name)s already exists", p("name", routerName)))
 	}
-	if renaming && len(s.unseen) > 0 {
+	if (renaming || s.changing || s.gone) && len(s.unseen) > 0 {
 		return er.nameUnchecked(s.unseen[0], routerName)
 	}
 	var seeded *seedInfo
@@ -761,7 +810,6 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 			}
 		}
 	}
-	moving := a.isEdit && plainID != "" && origCF != a.cfgFilename
 	var prevDomains []any
 	var prevDomainNodes *Dict
 	prevTCP := tcpPrev{tls: NewDict()}
@@ -772,7 +820,7 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 			prevSrc = NewDict()
 			if s.agentID != "" {
 				prevSrc = s.agentSource(origCF)
-			} else if pp := s.resolvePy(origCF); pp != "" {
+			} else if pp := s.fromPath(origCF); pp != "" {
 				prevSrc = s.sourceFile(pp).data
 			}
 		}
@@ -789,7 +837,7 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 			prevDomainNodes = tlsv
 		}
 		prevTCP.tls = asDict(pgetAny(tcpRouter, "tls"))
-		for _, sec := range protos {
+		for _, sec := range s.origins() {
 			router, ok := pget(pget(prevSrc, sec), "routers").GetOr(plainID, nil).(*Dict)
 			if !ok {
 				continue
@@ -800,6 +848,20 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 			}
 			break
 		}
+	}
+	taken := func(service string) *EditResult {
+		if !moving && (s.origin == "" || s.origin == a.protocol) || s.changing || !s.serviceTaken(a, seeded, prevSrc, service, plainID) {
+			return nil
+		}
+		return er.refused(409, er.msg("A service named '%(name)s' already exists", p("name", service)))
+	}
+	if seeded != nil && serviceRef == "" && asDict(a.snapshot.GetOr("service", nil)).Len() > 0 {
+		if res := taken(serviceName); res != nil {
+			return res
+		}
+	}
+	if s.changing {
+		serviceName = s.freeService(a, a.protocol, serviceName, a.svcName)
 	}
 	if clone := settings.PyStrip(f.get("cloneOf", "")); clone != "" && !a.isEdit {
 		tlsv := s.cloneSourceTLS(clone, a.protocol, file, config, a.cfgFilename, settings.PyStrip(f.get("cloneOfFile", "")))
@@ -815,8 +877,8 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 		}
 	}
 	detach := f.get("detachServiceRef", "") == "true"
-	if serviceRef == "" && a.isEdit && plainID != "" {
-		for _, sec := range protos {
+	if serviceRef == "" && a.isEdit && plainID != "" && !s.changing {
+		for _, sec := range s.origins() {
 			router, ok := pget(pget(prevSrc, sec), "routers").GetOr(plainID, nil).(*Dict)
 			if !ok {
 				continue
@@ -829,9 +891,11 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 			}
 			if prevRef != "" && prevRef != plainID+"-service" {
 				inSvcs := orDictGet(pget(prevSrc, sec), "services").Has(svcKey(prevRef))
+				er.within, er.server = sec, &s.agentID
 				if !inSvcs || er.sharedMw(prevSrc, prevRef, plainID, nil, false) {
 					serviceRef = prevRef
 				}
+				er.within, er.server = "", nil
 			}
 			break
 		}
@@ -853,15 +917,22 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 			}
 		}
 		serviceName = serviceRef
+	} else if seeded == nil {
+		if res := taken(serviceName); res != nil {
+			return res
+		}
 	}
 	if moving {
 		if res := s.moveOut(a, plainID, origCF, serviceRef, serviceName, hdrPresent); res != nil {
 			return res
 		}
 	}
-	if a.isEdit && plainID != "" {
+	if s.changing && !moving {
+		s.takeOut(a, config, plainID)
+	}
+	if a.isEdit && plainID != "" && !s.changing && !s.gone && (!moving || !renaming && s.origin == a.protocol || s.unlisted || a.snapshot != nil || s.origin == "") {
 		others := s.others(a)
-		for _, sec := range protos {
+		for _, sec := range s.origins() {
 			block := pget(config, sec)
 			oldRouters := pget(block, "routers")
 			var oldRouter *Dict
@@ -887,19 +958,11 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 			}
 		}
 		if hdrPresent && plainID != routerName {
-			rnName := plainID + "-headers"
-			if rnKey := s.ledgerKey(rnName); s.ledger.has(rnKey) {
-				mws := pget(pget(config, "http"), "middlewares")
-				popKey(mws, rnName)
-				if mws.Len() == 0 && config.Has("http") && pget(config, "http").Has("middlewares") {
-					del(pget(config, "http"), "middlewares")
-				}
-				s.ledger.pop(rnKey)
-				s.ledgerChg = true
-			}
+			s.dropHeaders(a, config, plainID+"-headers")
 		}
 	}
 
+	s.service = serviceName
 	switch a.protocol {
 	case "tcp":
 		if res := s.tcpRoute(a, config, routerName, serviceName, serviceRef, prevTCP); res != nil {
@@ -999,7 +1062,7 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 					s.ledger.set(hdrKey, yamlrt.Map{{Key: "kind", Value: "route-headers"}, {Key: "route", Value: routerName}})
 					s.ledgerChg = true
 				}
-			} else if s.ledger.has(hdrKey) {
+			} else if s.ledger.has(hdrKey) && !s.keepsHeaders(a, hdrName) {
 				sec := pget(pget(config, "http"), "middlewares")
 				popKey(sec, hdrName)
 				if sec.Len() == 0 && httpBlock.Has("middlewares") {
@@ -1161,7 +1224,7 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 						s.ledger.set(tpKey, yamlrt.Map{{Key: "kind", Value: "route-transport"}, {Key: "route", Value: routerName}})
 						s.ledgerChg = true
 					}
-				} else if existingTPs.Has(tpName) {
+				} else if existingTPs.Has(tpName) && !s.keepsTransport(a, "http", tpName) {
 					del(existingTPs, tpName)
 					if existingTPs.Len() == 0 && httpBlock.Has("serversTransports") {
 						del(httpBlock, "serversTransports")
@@ -1202,7 +1265,7 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 				}
 				mergeComposite(services, serviceName, cmp)
 				prefixes := []string{routerName}
-				if a.isEdit && plainID != "" && plainID != routerName {
+				if a.isEdit && plainID != "" && plainID != routerName && !s.gone && (!moving || s.unlisted) {
 					prefixes = append(prefixes, plainID)
 				}
 				for _, prefix := range prefixes {
@@ -1232,6 +1295,7 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 			}
 		}
 	}
+	s.dropReplaced(config)
 	var disabledAfter yamlrt.Map
 	if seeded != nil {
 		cf := ""
@@ -1241,7 +1305,7 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 		} else {
 			tmpl = file.tmpl
 			if er.multi() {
-				cf = pyBasename(a.targetPath)
+				cf = er.r.label(a.targetPath)
 			}
 		}
 		updated := s.takeDisabled(config, a.snapshot, seeded, a.protocol, routerName, serviceName, cf, s.others(a), tmpl)
@@ -1249,13 +1313,7 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 		if _, ok := disabledAfter.Get(a.oldDKey); ok {
 			disabledAfter = delItem(disabledAfter, a.oldDKey)
 		}
-		newRid := routerName
-		if s.agentID != "" || strings.Contains(a.originalID, "::") {
-			newRid = a.cfgFilename + "::" + routerName
-		}
-		if s.agentID != "" {
-			newRid = "agent_" + s.agentID + "::" + newRid
-		}
+		newRid := s.newID(a, routerName)
 		if old, ok := mapGet(er.env.Disabled, a.oldDKey, nil).(yamlrt.Map); ok {
 			now := routeNames(newRid, updated)
 			now["router"] = routerName
@@ -1323,12 +1381,8 @@ func (s *saveRun) cloneSourceTLS(routeID, proto string, target *rawFile, targetC
 	if s.agentID != "" {
 		key = "agent_" + s.agentID + "::" + routeID
 	}
-	if snap, ok := er.disabled.GetOr(key, nil).(*Dict); ok {
-		var router any
-		if equalsAny(snap.GetOr("protocol", "http"), proto) {
-			router = snap.GetOr("router", nil)
-		}
-		return asDict(asDict(router).GetOr("tls", nil))
+	if snap, ok := er.disabled.GetOr(key, nil).(*Dict); ok && equalsAny(snap.GetOr("protocol", "http"), proto) {
+		return asDict(asDict(snap.GetOr("router", nil)).GetOr("tls", nil))
 	}
 	routersOf := func(cfg *Dict) *Dict {
 		return asDict(asDict(cfg.GetOr(proto, nil)).GetOr("routers", nil))

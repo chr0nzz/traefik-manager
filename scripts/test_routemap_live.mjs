@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { i18nPrelude } from './i18n_test_prelude.mjs';
+import { finderPrelude, i18nPrelude } from './i18n_test_prelude.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -34,8 +34,11 @@ function check(ok, label, got) {
     console.error('FAIL ' + label + (got === undefined ? '' : ': ' + JSON.stringify(got)));
 }
 
+const parts = slice(mapSrc, 'function rmPartId(', 'const _rmEps = r =>', 'routemap.js');
+const finder = finderPrelude() + parts;
+const routeKey = new Function('window', finder + 'return routeKey;')({});
 const window = {};
-new Function('window', i18nPrelude() + liveSrc)(window);
+new Function('window', i18nPrelude() + finder + liveSrc)(window);
 const core = window.RMLiveCore;
 check(!!core, 'core is exported');
 
@@ -50,6 +53,13 @@ check(core.resolve({ router: 'jellyfin' }, idx) === routes[0], 'bare router name
 check(core.resolve({ router: 'whoami@docker' }, idx) === routes[2], 'docker router resolves');
 check(core.resolve({ router: 'nope@file' }, idx) === null, 'unknown router is not matched');
 check(core.resolve({ router: '' }, idx) === null, 'empty router is not matched');
+{
+    const twin = (protocol, configFile, more) => ({ id: configFile + '::web', name: 'web', protocol, configFile, ...more });
+    const mixed = core.routeIndex([twin('tcp', 'a.yml'), twin('http', 'a.yml'), twin('udp', 'b.yml'), twin('http', 'c.yml', { enabled: false })]);
+    check(core.resolve({ router: 'web@file' }, mixed)?.protocol === 'http', 'a request belongs to the HTTP route of that name');
+    const two = core.routeIndex([twin('http', 'a.yml'), twin('http', 'b.yml')]);
+    check(core.resolve({ router: 'web@file' }, two) === null, 'a request that fits two routes belongs to none');
+}
 
 const e = (o) => Object.assign({ status: 200, origin: 200, serviceUrl: 'http://x', ep: 'websecure', ip: '1.2.3.4' }, o);
 check(core.classify(e({ status: 403, origin: 0, serviceUrl: '' }), routes[0], true) === 'blocked', '403 from a banned address is blocked');
@@ -61,9 +71,9 @@ check(core.classify(e({}), null, false) === 'unmatched', 'no router is unmatched
 check(core.classify(e({ status: 429, origin: null, serviceUrl: '' }), routes[0], true) === 'blocked', '429 captcha from a banned address is blocked');
 
 const noGroup = () => '';
-check(JSON.stringify(core.hops(e({}), routes[0], 'ok', noGroup)) === JSON.stringify(['client:internet', 'ep:websecure', 'route:jellyfin', 'mw:crowdsec', 'svc:jellyfin-service']), 'ok request travels to the service', core.hops(e({}), routes[0], 'ok', noGroup));
-check(JSON.stringify(core.hops(e({}), routes[0], 'blocked', noGroup)) === JSON.stringify(['client:internet', 'ep:websecure', 'route:jellyfin', 'mw:crowdsec']), 'blocked request stops at the bouncer');
-check(JSON.stringify(core.hops(e({}), routes[1], 'rejected', noGroup)) === JSON.stringify(['client:internet', 'ep:websecure', 'route:grafana', 'mw:authelia']), 'rejected request stops at the middleware');
+check(JSON.stringify(core.hops(e({}), routes[0], 'ok', noGroup)) === JSON.stringify(['client:internet', 'ep:websecure', 'route:' + routeKey(routes[0]), 'mw:crowdsec', 'svc:jellyfin-service']), 'ok request travels to the service', core.hops(e({}), routes[0], 'ok', noGroup));
+check(JSON.stringify(core.hops(e({}), routes[0], 'blocked', noGroup)) === JSON.stringify(['client:internet', 'ep:websecure', 'route:' + routeKey(routes[0]), 'mw:crowdsec']), 'blocked request stops at the bouncer');
+check(JSON.stringify(core.hops(e({}), routes[1], 'rejected', noGroup)) === JSON.stringify(['client:internet', 'ep:websecure', 'route:' + routeKey(routes[1]), 'mw:authelia']), 'rejected request stops at the middleware');
 check(JSON.stringify(core.hops(e({ ep: 'web' }), routes[2], 'ok', () => 'docker')) === JSON.stringify(['client:internet', 'ep:web', 'group:docker', 'svc:whoami']), 'grouped route goes through the group node');
 check(JSON.stringify(core.hops(e({ ep: 'web' }), null, 'unmatched', noGroup)) === JSON.stringify(['client:internet', 'ep:web']), 'unmatched request stops at the entrypoint');
 check(core.epOf(e({ ep: 'other' }), routes[0]) === 'websecure', 'an entrypoint the route does not use falls back to the route');
@@ -104,6 +114,8 @@ const nodeHtml = new Function(`${i18nPrelude()}
     const _rmAllEps = { ['${'w'}eb']: { address: ':80' } };
     const _rmRouteHealth = () => 'up';
     const _rmSvcHealth = () => '';
+    const window = {};
+    ${finder}
     ${nodeCode}
     return _rmNodeHtml;`)();
 const rendered = [
@@ -137,7 +149,7 @@ const sandbox = {
     CSS: { escape: (s) => s },
 };
 const run = new Function('window', 'document', 'localStorage', 'setInterval', 'agentFetch', 'CSS', 'setTimeout', 'clearTimeout',
-    `${i18nPrelude()}${escSrc}${lgHelpers}${parseSrc}
+    `${i18nPrelude()}${escSrc}${lgHelpers}${parseSrc}${finder}
      const _lgTime = (e) => Date.parse(e.date);
      const requestAnimationFrame = () => 0;
      ${liveSrc}
@@ -146,7 +158,7 @@ const w = run(sandbox.window, sandbox.document, sandbox.localStorage, sandbox.se
 check(typeof tickFn === 'function', 'live loop is scheduled');
 tickFn();
 await new Promise((r) => setTimeout(r, 20));
-check(w.rmLive.select('route', HOSTILE) === true, 'route node opens the side panel');
+check(w.rmLive.select('route', routeKey(hostileRoute)) === true, 'route node opens the side panel');
 check(els.rmNodeDetailPanel.classList.contains('open'), 'the slide-in panel is opened');
 check(!els.rmNodeDetailTitle.textContent.includes('<') || !els.rmNodeDetailTitle.innerHTML, 'title is set as text');
 const panel = els.rmNodeDetailBody.innerHTML;

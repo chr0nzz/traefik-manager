@@ -457,7 +457,7 @@ Two tests read v1's code and have no place any more: every writer has the lock d
 |---|---|
 | Go | 176 |
 | Go, part stays | 50 |
-| Stays | 84 |
+| Stays | 85 |
 | Obsolete | 8 |
 | All | 318 |
 
@@ -745,6 +745,8 @@ Two tests read v1's code and have no place any more: every writer has the lock d
 | `test_setup_needs_a_readable_config.py` | Go | - |
 | `test_setup_probe_auth.py` | Go | - |
 | `test_check_latest.py` | Stays | - |
+| `test_route_page_actions.py` | Stays | All |
+| `test_same_name_routes.py` | Stays | The page names the type of a route with a shared name |
 | `test_setup_program.py` | Stays | - |
 | `test_setup_reset_window.py` | Go | - |
 | `test_setup_wizard_channel.py` | Go | - |

@@ -727,6 +727,8 @@ problems = [p for p in harness.mark(cases, HERE, "views-toggle", "--draft" in sy
             if not (p.endswith("500 not listed") and re.search(r", '(mp-)?(ag-post-|ag-get-list-)", p))]
 for c in cases:
     c["sent_any_order"] = False
+    if harness.v2_reads_the_agent_files_before_a_switch(c):
+        c["sent_posts"] = True
 if problems:
     shutil.rmtree(TMP, ignore_errors=True)
     sys.exit("\n".join(problems[:20]))

@@ -138,7 +138,12 @@ func okAnswer(w http.ResponseWriter) {
 
 func TestProxiedWritesTakeTheEditLock(t *testing.T) {
 	calls := make(chan string, 10)
-	r := newRig(t, echoAgent(t, func(w http.ResponseWriter, req *http.Request) { calls <- req.Method + " " + req.URL.Path; okAnswer(w) }))
+	r := newRig(t, echoAgent(t, func(w http.ResponseWriter, req *http.Request) {
+		if req.Method != http.MethodGet {
+			calls <- req.Method + " " + req.URL.Path
+		}
+		okAnswer(w)
+	}))
 	for _, path := range []string{"configs", "routes/x/raw", "restore/a.yml", "backup/git/restore/x", "Configs", "tls-options"} {
 		unlock, ok := fileio.StrictEditLock(r.api.Settings.Path, "config:agent:a1")
 		if !ok {
@@ -155,7 +160,6 @@ func TestProxiedWritesTakeTheEditLock(t *testing.T) {
 		if w := r.do("GET", "/api/agents/proxy/a1/configs", ""); w.Code != 200 {
 			t.Errorf("a read waited for the lock: %d", w.Code)
 		}
-		<-calls
 		if w := r.do("POST", "/api/agents/proxy/a1/crowdsec/decisions", `{}`); w.Code != 200 {
 			t.Errorf("a write that changes no config waited: %d", w.Code)
 		}
@@ -175,7 +179,11 @@ func TestTheEditLockIsHeldWhileTheAgentWrites(t *testing.T) {
 	var r *rig
 	free := make(chan bool, 1)
 	var helper sync.WaitGroup
-	r = newRig(t, echoAgent(t, func(w http.ResponseWriter, _ *http.Request) {
+	r = newRig(t, echoAgent(t, func(w http.ResponseWriter, req *http.Request) {
+		if req.Method == http.MethodGet {
+			okAnswer(w)
+			return
+		}
 		got := make(chan struct{})
 		helper.Add(1)
 		go func() {
@@ -225,6 +233,10 @@ func TestThePushStartsAfterTheLockIsFree(t *testing.T) {
 func TestBodyLimitOfTheProxy(t *testing.T) {
 	got := make(chan int, 1)
 	r := newRig(t, echoAgent(t, func(w http.ResponseWriter, req *http.Request) {
+		if req.Method == http.MethodGet {
+			okAnswer(w)
+			return
+		}
 		b, _ := io.ReadAll(req.Body)
 		got <- len(b)
 		okAnswer(w)

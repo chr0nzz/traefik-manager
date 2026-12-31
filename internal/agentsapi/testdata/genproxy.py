@@ -124,4 +124,13 @@ px("padded-key", "GET", "probe", tree=store(record(1, api_key=seal(" k "))))
 px("base-path", "GET", "probe", tree=store(record(1, url="https://h.test/tma/")), url="https://h.test/tma/api/probe")
 case("bad-store", "GET", P + "probe", tree=[{"path": "agents.yml", "file": "x\n"}])
 case("form-token", "POST", P + "probe", f"csrf_token={CSRF}&a=1", ctype="application/x-www-form-urlencoded", caller="session-nocsrf", script={f"POST {AG}/api/probe": ok({"ok": True})})
+
+
+def v2_reads_the_agent_files_before_a_write(c):
+    return c["method"] == "POST" and any(r["method"] == "POST" and r["url"].lower() == AG + "/api/configs" for r in c.get("sent") or [])
+
+
+for c in common.cases:
+    if v2_reads_the_agent_files_before_a_write(c):
+        c["sent_posts"] = True
 finish("proxy.json.gz")

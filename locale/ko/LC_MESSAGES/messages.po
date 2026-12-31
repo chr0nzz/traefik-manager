@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-28 08:19-0500\n"
+"POT-Creation-Date: 2026-12-30 13:39-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -439,6 +439,15 @@ msgid "%(name)s is still used by %(users)s. Delete those middlewares first"
 msgstr ""
 "%(name)s 항목을 아직 %(users)s에서 사용 중입니다. 해당 미들웨어를 먼저 삭제하"
 "세요"
+
+#, python-format
+msgid ""
+"%(name)s is the name of more than one route here (%(types)s), so nothing was "
+"changed. Update the app you are using, or send %(field)s to choose one."
+msgstr ""
+"여기에 %(name)s 이름을 쓰는 라우트가 둘 이상 있어(%(types)s) 아무것도 변경하"
+"지 않았습니다. 사용 중인 앱을 업데이트하거나 %(field)s 필드를 보내 하나를 선"
+"택하세요."
 
 #, python-format
 msgid ""
@@ -1762,6 +1771,7 @@ msgctxt "filter"
 msgid "All"
 msgstr "전체"
 
+#. Used in the browser
 msgid "All Domains"
 msgstr "모든 도메인"
 
@@ -7163,6 +7173,11 @@ msgid "Middleware templates - reusable YAML you can start a middleware from"
 msgstr "미들웨어 템플릿 - 미들웨어를 시작할 때 쓸 수 있는 재사용 YAML"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Middleware {name} is not in this list"
+msgstr "{name} 미들웨어가 이 목록에 없습니다"
+
+#. Used in the browser
 msgid "Middlewares"
 msgstr "미들웨어"
 
@@ -10450,6 +10465,11 @@ msgid "Route to Traefik Manager itself"
 msgstr "Traefik Manager 자체로 가는 라우트"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Route {name} is not in this list"
+msgstr "{name} 라우트가 이 목록에 없습니다"
+
+#. Used in the browser
 msgid "Router"
 msgstr "라우터"
 
@@ -11427,6 +11447,18 @@ msgstr "설정이 이미 완료되었습니다"
 #. Used in the browser
 msgid "Setup docs"
 msgstr "설정 문서"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several middlewares are called {name}. Pick one from the list."
+msgstr ""
+"{name} 이름을 쓰는 미들웨어가 여러 개 있습니다. 목록에서 하나를 선택하세요."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Several routes are called {name}. Pick one from the list."
+msgstr ""
+"{name} 이름을 쓰는 라우트가 여러 개 있습니다. 목록에서 하나를 선택하세요."
 
 #. Used in the browser
 msgctxt "column"
@@ -13512,6 +13544,14 @@ msgid ""
 msgstr ""
 "이 에이전트는 자체 %(git_backup)s 환경 변수를 사용해 독립적으로 푸시할 수도 "
 "있습니다."
+
+#, python-format
+msgid ""
+"This agent cannot tell apart routes that share the name %(name)s, so nothing "
+"was changed. Update the agent first."
+msgstr ""
+"이 에이전트는 %(name)s 이름을 함께 쓰는 라우트를 구분할 수 없어 아무것도 변경"
+"하지 않았습니다. 먼저 에이전트를 업데이트하세요."
 
 #, python-format
 msgid ""

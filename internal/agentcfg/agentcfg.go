@@ -139,6 +139,8 @@ func parseListing(raw []byte, budget *routes.Budget) (l Listing, ok bool) {
 	return l, true
 }
 
+func Listed(raw []byte, budget *routes.Budget) (Listing, bool) { return parseListing(raw, budget) }
+
 func Texts(raw []byte, budget *routes.Budget) ([][2]string, bool) {
 	l, ok := parseListing(raw, budget)
 	return l.Files, ok
