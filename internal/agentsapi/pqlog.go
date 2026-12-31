@@ -19,17 +19,9 @@ import (
 )
 
 const (
-	mostOldLines    = 50000
-	oldCountsAtOnce = 2
-	oldCountKept    = 10 * time.Second
-	oldCountWait    = 20 * time.Second
-	logsAtOnce      = 3
-	smallLog        = 1 << 20
-)
-
-var (
-	oldCountSlots = make(chan struct{}, oldCountsAtOnce)
-	logSlots      = make(chan struct{}, logsAtOnce)
+	mostOldLines = 50000
+	oldCountKept = 10 * time.Second
+	oldCountWait = 20 * time.Second
 )
 
 type oldCounts struct {
@@ -56,29 +48,6 @@ func (o *oldCounts) of(agent string) *oldCount {
 	return o.agents[agent]
 }
 
-func take(ctx context.Context, slot chan struct{}) bool {
-	select {
-	case slot <- struct{}{}:
-		return true
-	case <-ctx.Done():
-		return false
-	}
-}
-
-func (st *proxied) logTurn(ctx context.Context, c *gate.Call, method string) (release func(), ok bool) {
-	if method != http.MethodGet || !st.target.AccessLog() {
-		return func() {}, true
-	}
-	wait, stop := context.WithTimeout(ctx, oldCountWait)
-	defer stop()
-	if !take(wait, logSlots) {
-		return nil, false
-	}
-	release = sync.OnceFunc(func() { <-logSlots })
-	c.OnDone(release)
-	return release, true
-}
-
 func (a *API) countForOldAgent(ctx context.Context, c *gate.Call, st *proxied, method string, resp *reach.Response) *gate.Reply {
 	if method != http.MethodGet || resp.Status != http.StatusNotFound || !st.target.PostQuantumLog() {
 		return nil
@@ -91,21 +60,15 @@ func (a *API) countForOldAgent(ctx context.Context, c *gate.Call, st *proxied, m
 			return &r
 		}
 	}
-	busy := routesapi.Busy(c, context.DeadlineExceeded)
-	wait, stop := context.WithTimeout(ctx, oldCountWait)
-	defer stop()
 	kept := a.old.of(st.agent.ID)
-	if !take(wait, kept.turn) {
+	if !take(ctx, kept.turn, oldCountWait) {
+		busy := routesapi.Busy(c, context.DeadlineExceeded)
 		return &busy
 	}
 	defer func() { <-kept.turn }()
 	asked := st.agent.URL + "|" + strconv.FormatInt(lines, 10)
 	if kept.report == nil || kept.asked != asked || time.Since(kept.at) > oldCountKept {
-		if !take(wait, oldCountSlots) {
-			return &busy
-		}
 		report, no := a.readOldLog(ctx, c, st, lines)
-		<-oldCountSlots
 		if no != nil || report == nil {
 			return no
 		}
@@ -116,7 +79,11 @@ func (a *API) countForOldAgent(ctx context.Context, c *gate.Call, st *proxied, m
 }
 
 func (a *API) readOldLog(ctx context.Context, c *gate.Call, st *proxied, lines int64) (*pqlog.Report, *gate.Reply) {
-	shown, no := a.askAgent(ctx, c, st, "/api/traefik/logs", url.Values{"lines": {strconv.FormatInt(lines, 10)}}.Encode())
+	shown, no := a.askAgentWith(ctx, c, st, "/api/traefik/logs", url.Values{"lines": {strconv.FormatInt(lines, 10)}}.Encode(), func(req *reach.Request) (*reach.Response, error) {
+		resp, release, err := a.logs.send(ctx, a.Reach, st.agent.ID, req)
+		c.OnDone(release)
+		return resp, err
+	})
 	if no != nil || shown.Status != http.StatusOK {
 		return nil, no
 	}

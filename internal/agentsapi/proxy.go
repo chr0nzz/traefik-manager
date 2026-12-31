@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"reflect"
@@ -222,13 +223,17 @@ func (r proxyRoute) Serve(c *gate.Call) gate.Reply {
 	if !st.json {
 		delete(req.Header, "Content-Type")
 	}
-	release, free := st.logTurn(ctx, c, method)
-	if !free {
-		return routesapi.Busy(c, context.DeadlineExceeded)
+	send := a.Reach.Send
+	if method == http.MethodGet && st.target.AccessLog() {
+		send = func(ctx context.Context, req *reach.Request) (*reach.Response, error) {
+			resp, release, err := a.logs.send(ctx, a.Reach, st.agent.ID, req)
+			c.OnDone(release)
+			return resp, err
+		}
 	}
-	resp, err := a.Reach.Send(ctx, req)
-	if err != nil || len(resp.Body) < smallLog {
-		release()
+	resp, err := send(ctx, req)
+	if errors.Is(err, reach.ErrBusy) {
+		return routesapi.Busy(c, err)
 	}
 	if err != nil {
 		a.Limits.GiveBack(slot)

@@ -1,6 +1,7 @@
 package agentsapi
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -10,6 +11,9 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/chr0nzz/traefik-manager/internal/agentstore"
+	"github.com/chr0nzz/traefik-manager/internal/yamlrt"
 )
 
 func TestTheCountOfAnOldAgentUsesItsLastLines(t *testing.T) {
@@ -139,7 +143,66 @@ func TestLargeLogsOfAgentsPassAFewAtATime(t *testing.T) {
 		})
 	}
 	all.Wait()
-	if most.Load() > logsAtOnce || len(logSlots) != 0 {
-		t.Errorf("%d at once, %d slots still taken", most.Load(), len(logSlots))
+	own := r.api.logs.of("a1")
+	if most.Load() > logsPerAgent || len(largeSlots)+len(own.large)+len(own.calls) != 0 {
+		t.Errorf("%d at once, slots still taken: %d %d %d", most.Load(), len(largeSlots), len(own.large), len(own.calls))
+	}
+}
+
+func TestAHangingAgentHoldsUpOnlyItself(t *testing.T) {
+	end := make(chan struct{})
+	hanging := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case <-end:
+		case <-r.Context().Done():
+		}
+	}))
+	stalling := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"lines": ["`))
+		w.(http.Flusher).Flush()
+		select {
+		case <-end:
+		case <-r.Context().Done():
+		}
+	}))
+	large := `{"lines": ["` + strings.Repeat("a", 2<<20) + `"]}`
+	healthy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path == "/api/logs/pq" {
+			w.WriteHeader(404)
+			w.Write([]byte(`{}`))
+			return
+		}
+		w.Write([]byte(large))
+	}))
+	r := newRig(t, hanging.URL)
+	agents, _ := r.api.Agents.Load()
+	for id, url := range map[string]string{"a2": healthy.URL, "a3": stalling.URL} {
+		agents = append(agents, agentstore.New(yamlrt.Map{{Key: "id", Value: id}, {Key: "name", Value: id}, {Key: "url", Value: url}, {Key: "api_key", Value: agentKey}}))
+	}
+	if err := r.api.Agents.Save(agents); err != nil {
+		t.Fatal(err)
+	}
+	var all sync.WaitGroup
+	for i := range 12 {
+		all.Go(func() {
+			req := r.request("GET", fmt.Sprintf("/api/agents/proxy/%s/%s", []string{"a1", "a3"}[i%2], []string{"traefik/logs", "logs/pq"}[i/6]), "", "")
+			ctx, stop := context.WithTimeout(req.Context(), 3*time.Second)
+			defer stop()
+			r.gate.ServeHTTP(httptest.NewRecorder(), req.WithContext(ctx))
+		})
+	}
+	time.Sleep(300 * time.Millisecond)
+	for _, path := range []string{"traefik/logs", "logs/pq"} {
+		at := time.Now()
+		if w := r.do("GET", "/api/agents/proxy/a2/"+path, ""); w.Code != 200 || time.Since(at) > time.Second {
+			t.Errorf("%s of a healthy agent: %d after %s", path, w.Code, time.Since(at))
+		}
+	}
+	close(end)
+	all.Wait()
+	for _, s := range []*httptest.Server{hanging, stalling, healthy} {
+		s.Close()
 	}
 }

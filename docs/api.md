@@ -736,7 +736,7 @@ Tail Traefik access logs. Requires an access log path, from `ACCESS_LOG_PATH` or
 |---|---|---|
 | `lines` | `100` | Largest `log_line_steps` value, at least `1000`, at most `50000` |
 
-`lines` must be a positive whole number, otherwise the request answers `400`. A larger value is lowered to the max. Line data stops at 20 MB; older lines past it are left out. Logs of agents pass through three at a time, a further request waits up to 20 seconds and then answers `503`.
+`lines` must be a positive whole number, otherwise the request answers `400`. A larger value is lowered to the max. Line data stops at 20 MB; older lines past it are left out. Of one agent three requests run at a time, a further one waits up to 20 seconds and then answers `503`. Large answers (over 1 MB) pass two at a time per agent and four in all.
 
 ```json
 { "lines": ["..."] }

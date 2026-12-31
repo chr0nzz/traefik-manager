@@ -33,7 +33,12 @@ type Request struct {
 	Total    time.Duration
 	Files    TLSFiles
 	MaxBody  int64
+	Large    func() bool
 }
+
+const smallBody = 1 << 20
+
+var ErrBusy = errors.New("no room for a large answer")
 
 type Sender interface {
 	Send(ctx context.Context, r *Request) (*Response, error)
@@ -219,6 +224,21 @@ func (g *HTTPGetter) open(ctx context.Context, r *Request, read func(resp *Respo
 		URL: withoutLogin(req.URL), Header: resp.Header}, body)
 }
 
+func (r *Request) readAll(body io.Reader, limit int64) ([]byte, error) {
+	if r.Large == nil || limit <= smallBody {
+		return io.ReadAll(io.LimitReader(body, limit))
+	}
+	b, err := io.ReadAll(io.LimitReader(body, smallBody))
+	if err != nil || len(b) < smallBody {
+		return b, err
+	}
+	if !r.Large() {
+		return nil, ErrBusy
+	}
+	rest, err := io.ReadAll(io.LimitReader(body, limit-smallBody))
+	return append(b, rest...), err
+}
+
 func (g *HTTPGetter) Send(ctx context.Context, r *Request) (*Response, error) {
 	limit := r.MaxBody
 	if limit <= 0 {
@@ -230,7 +250,7 @@ func (g *HTTPGetter) Send(ctx context.Context, r *Request) (*Response, error) {
 		if r.NoBody {
 			return nil
 		}
-		b, err := io.ReadAll(io.LimitReader(body, limit+1))
+		b, err := r.readAll(body, limit+1)
 		if err != nil {
 			return err
 		}
