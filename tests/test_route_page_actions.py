@@ -455,3 +455,70 @@ def test_a_link_that_fits_several_routes_opens_the_list(tmp_path, agent_program,
         assert out['chips'] == 2 and (out['opened']['protocol'], out['opened']['configFile']) == ('http', 'a.yml')
     finally:
         world.close()
+
+
+SWITCHES = ['bulk on', 'bulk off', 'bulk delete', 'bulk delete, asked', 'route form', 'raw editor', 'raw editor that loads', 'route delete',
+            'middleware form', 'middleware delete', 'service form', 'service delete', 'TLS profile form', 'TLS profile delete',
+            'plugin form', 'plugin removal', 'static config', 'static section', 'ban', 'unban']
+
+
+@pytest.fixture(scope='module')
+def two_servers(tmp_path_factory, agent_program):
+    world = open_world(tmp_path_factory.mktemp('two'), 'file', ONE, {}, agent=agent_program, agent_kind='file')
+    own = world.tmp / 'own' / 'own0.yml'
+    own.write_text(json.dumps(ONE['a.yml']))
+    yield world, own
+    world.close()
+
+
+@pytest.mark.parametrize('how', ['page', 'action'])
+@pytest.mark.parametrize('what', SWITCHES)
+def test_what_was_opened_on_an_agent_changes_nothing_on_the_host(two_servers, what, how):
+    world, own = two_servers
+    world.reset()
+    own.write_text(json.dumps(ONE['a.yml']))
+    was, there = own.read_text(), world.now()
+    out = world.ask('switch', [{'name': 'web', 'protocol': 'http'}], what=what, how=how)
+    late = [c for c in out['sent'] if c['method'] != 'GET' and not (what in ('middleware delete', 'service delete', 'TLS profile delete') and c.get('status') == 409)
+            and c['path'] != '/api/static/section']
+    assert late == [] and out['now']['server'] == '', out
+    assert own.read_text() == was and world.now() == there
+    if how == 'action':
+        assert 'The server changed, reload the list and select again' in out['said'] or what in ('raw editor', 'bulk delete, asked') and out['said'], out
+    else:
+        assert not any(out['now']['open'].values()) and out['now'].get('raw') != 'flex' and out['now']['text'] == '', out
+    if what in ('bulk on', 'bulk off', 'bulk delete') and how == 'page':
+        assert out['now']['left'] == {'size': 0, 'bar': 'none', 'server': ''}
+
+
+def test_an_open_question_is_answered_with_no(two_servers):
+    assert two_servers[0].ask('turn', what='question')['now']['answer'] == {'ok': False, 'checked': False}
+
+
+@pytest.mark.parametrize('what', ['late list', 'late map'])
+def test_a_list_that_arrives_late_is_not_shown_on_another_server(two_servers, what):
+    world, own = two_servers
+    was = own.read_text()
+    own.write_text(json.dumps(file_with('http:mine')))
+    try:
+        assert 'solo' not in world.ask('turn', what=what)['now']['shown']
+    finally:
+        own.write_text(was)
+
+
+@pytest.mark.parametrize('names, server, size', [([], '', 0), ([['a2', 'other']], '', 0), ([['a1', 'renamed']], 'a1', 1)], ids=['removed', 'replaced', 'renamed'])
+def test_the_selection_goes_with_its_agent(two_servers, names, server, size):
+    assert two_servers[0].ask('turn', what='agents', names=names)['now'] == {'server': server, 'size': size}
+
+
+def test_the_map_tip_shows_plain_names(two_servers):
+    names = two_servers[0].ask('turn', what='tooltip')['now']['names']
+    assert names['svc:tcp:web-tcp'] == 'web-tcp' and names['svc:web-http'] == 'web-http' and names['ep:web'] == 'web'
+
+
+@pytest.mark.parametrize('proto, checks, shown', [
+    ('HTTP', {'b.yml::web': {'state': 'up'}}, True), ('HTTP', {'web': {'state': 'up'}}, True), ('TCP', {'b.yml::web': {'state': 'up'}}, False),
+    ('HTTP', {'b.yml::web': {'state': 'up'}, 'c.yml::web': {'state': 'up'}}, False)])
+def test_a_file_provider_route_shows_its_backend_check(two_servers, proto, checks, shown):
+    routes = [{'name': 'web@file', '_proto': proto, 'service': 'web@file', 'rule': 'Host(`x`)'}]
+    assert ('backend reachable' in two_servers[0].ask('turn', what='file provider', routes=routes, checks=checks)['now']['html']) is shown
