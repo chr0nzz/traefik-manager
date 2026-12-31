@@ -24,6 +24,7 @@ import (
 	"github.com/chr0nzz/traefik-manager/internal/readiness"
 	"github.com/chr0nzz/traefik-manager/internal/routes"
 	"github.com/chr0nzz/traefik-manager/internal/settings"
+	"github.com/chr0nzz/traefik-manager/internal/version"
 	"github.com/chr0nzz/traefik-manager/internal/yamlrt"
 )
 
@@ -77,7 +78,7 @@ func wayRequest(ctx context.Context, scheme, dial, host, base string) (result st
 	if err != nil {
 		return wayUnknown, 0
 	}
-	req.Header.Set("User-Agent", "traefik-manager way test")
+	req.Header.Set("User-Agent", version.UserAgent())
 	resp, err := tr.RoundTrip(req)
 	if err != nil {
 		var alert tls.AlertError

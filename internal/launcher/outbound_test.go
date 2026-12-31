@@ -35,7 +35,7 @@ func TestRequestsAreOnlyBuiltWhereTheyNameTheProgram(t *testing.T) {
 		}
 	}
 	slices.Sort(found)
-	if want := []string{"command/health.go", "dockerhost/conn.go", "notify/providers.go", "reach/reach.go", "reach/send.go"}; !slices.Equal(found, want) {
+	if want := []string{"command/health.go", "dockerhost/conn.go", "notify/providers.go", "reach/reach.go", "reach/send.go", "routesapi/pqway.go"}; !slices.Equal(found, want) {
 		t.Errorf("requests are built in %v, want %v: a new place has to name the program", found, want)
 	}
 }
