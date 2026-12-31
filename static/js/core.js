@@ -2308,16 +2308,39 @@ function _hasTransportTls(parts) {
     return minor > 8 || (minor === 8 && patch >= 2) || (minor === 7 && patch >= 22);
 }
 
-const _TP_PQ_CURVES = ['X25519MLKEM768', 'x25519mlkem768', 'SecP256r1MLKEM768', 'secp256r1mlkem768',
-    'SecP384r1MLKEM1024', 'secp384r1mlkem1024', 'MLKEM1024', 'mlkem1024'];
+let _pqSupport = null;
 
-const PQ_HYBRIDS = ['X25519MLKEM768', 'SecP256r1MLKEM768', 'SecP384r1MLKEM1024'];
+function _pqServer() {
+    return (typeof _activeAgent !== 'undefined' && _activeAgent) ? String(_activeAgent.id) : '';
+}
 
-function pqSupported(parts) {
-    if (!parts) return false;
-    const [major, minor, patch] = parts;
-    if (major !== 3) return major > 3;
-    return minor > 8 || (minor === 8 && patch >= 1);
+function pqSupport() {
+    return _pqSupport && _pqSupport.server === _pqServer() ? _pqSupport : null;
+}
+
+async function pqLoad() {
+    const server = _pqServer();
+    const data = await fetch('/api/traefik/curves' + (server ? '?server=' + encodeURIComponent(server) : ''))
+        .then(r => (r.ok ? r.json() : null)).catch(() => null);
+    if (server !== _pqServer()) return;
+    const known = !!(data && data.known && Array.isArray(data.accepted) && Array.isArray(data.strict));
+    _pqSupport = { ...(known ? data : { version: '', accepted: [], strict: [], classic: [] }), known, server };
+    pqRefreshAll();
+}
+
+function _pqNames(curves) {
+    return (Array.isArray(curves) ? curves : String(curves || '').split(/[\s,]+/)).map(String).filter(Boolean);
+}
+
+function pqNotAccepted(curves) {
+    const s = pqSupport();
+    if (!s || !s.known) return [];
+    const ok = new Set([...s.classic, ...s.accepted, ...s.accepted.map(c => c.toLowerCase())]);
+    return _pqNames(curves).filter(c => !ok.has(c) && !(s.newer && !tlsCurveIsPq(c)));
+}
+
+function saveWarnings(json) {
+    (json && Array.isArray(json.warnings) ? json.warnings : []).forEach(w => showToast(String(w), 'warning'));
 }
 
 function tlsCurveIsPq(curve) {
@@ -2336,22 +2359,45 @@ function pqShare(rows) {
 }
 
 function pqClass(minVersion, curves) {
-    const list = (Array.isArray(curves) ? curves : String(curves || '').split(/[\s,]+/)).map(String).filter(Boolean);
+    const list = _pqNames(curves);
     if (!list.length) return 'default';
-    const pq = list.filter(c => _TP_PQ_CURVES.includes(c)).length;
+    if (pqNotAccepted(list).length) return 'refused';
+    const pq = list.filter(tlsCurveIsPq).length;
     if (pq === list.length) return 'strict';
     return pq ? 'preferred' : 'classic';
 }
 
-function pqBadge(cls, extra) {
+function _pqDefaultText(s, version) {
+    if (!s || !s.known) return t('Traefik picks the key exchanges. Its version is not known, so it is not known whether it offers post-quantum ones.');
+    return s.default
+        ? t('Traefik {version} picks the key exchanges and offers post-quantum ones by default.', { version })
+        : t('Traefik {version} picks the key exchanges and offers no post-quantum ones by default.', { version });
+}
+
+function pqBadge(cls, extra, curves) {
+    const s = pqSupport();
+    const version = s && s.known ? String(s.version).replace(/^v/, '') : '';
     const def = {
         strict:    ['ph-shield-check', t('Post-quantum only'), t('Only TLS 1.3 with a post-quantum key exchange. Clients or backends without it are refused.')],
         preferred: ['ph-shield-plus', t('Post-quantum preferred'), t('Post-quantum key exchange first, classic curves still accepted.')],
-        classic:   ['ph-shield-warning', t('Classic only'), t('No post-quantum key exchange. Traefik 3.8.1+ logs a warning for it.')],
-        default:   ['ph-shield', t('Traefik default'), t('Traefik picks the key exchanges. Traefik 3.8.1+ offers post-quantum ones by default.')],
+        classic:   ['ph-shield-warning', t('Classic only'), s && s.known && s.warns
+            ? t('No post-quantum key exchange. Traefik {version} logs a warning for it.', { version }) : t('No post-quantum key exchange.')],
+        default:   ['ph-shield', t('Traefik default'), _pqDefaultText(s, version)],
+        refused:   ['ph-warning', t('Not accepted'), t('Traefik {version} does not accept {names} as a curve preference. Everything that uses it stops answering.',
+            { version, names: tmList(pqNotAccepted(curves)) })],
     }[cls] || null;
     if (!def) return '';
     return `<span class="${extra ? extra + ' pq-tone pq-tone-' + cls : 'tm-pq tm-pq-' + cls}" title="${_esc(def[2])}"><i class="ph-bold ${def[0]}"></i>${_esc(def[1])}</span>`;
+}
+
+function _pqNote(s) {
+    if (!s) return '';
+    if (!s.known) return t('The Traefik version of this server is not known, so "Post-quantum only" is not offered. A name Traefik does not accept stops everything that uses it.');
+    const version = String(s.version).replace(/^v/, '');
+    if (s.strict.length) return t('Post-quantum names Traefik {version} accepts: {names}', { version, names: tmList(s.accepted) });
+    return s.default
+        ? t('Traefik {version} accepts no post-quantum names here, so "Post-quantum only" is not offered. It already offers post-quantum key exchanges by default.', { version })
+        : t('Traefik {version} has no post-quantum key exchanges, so the presets are not offered. A newer Traefik has them.', { version });
 }
 
 function _pqField(bar, key) {
@@ -2365,14 +2411,20 @@ function pqRefresh(bar) {
         bar.dataset.pqReady = '1';
         bar.innerHTML = `<span class="pq-bar-badge"></span>`
             + `<span class="pq-bar-btns"><button type="button" class="btn-secondary text-xs" onclick="pqPreset(this,'compatible')" title="${th('Remove curvePreferences so Traefik uses its defaults, which include post-quantum key exchanges. Every client still connects.')}"><i class="ph-bold ph-shield-plus"></i> ${th('Post-quantum (compatible)')}</button>`
-            + `<button type="button" class="btn-secondary text-xs" onclick="pqPreset(this,'strict')" title="${th('TLS 1.3 and post-quantum key exchanges only. Clears the Traefik warning but refuses anything without them.')}"><i class="ph-bold ph-shield-check"></i> ${th('Post-quantum only')}</button></span>`;
+            + `<button type="button" class="btn-secondary text-xs" onclick="pqPreset(this,'strict')" title="${th('TLS 1.3 and post-quantum key exchanges only. Refuses anything without them.')}"><i class="ph-bold ph-shield-check"></i> ${th('Post-quantum only')}</button></span>`
+            + '<p class="pq-bar-note"></p>';
     }
     const min = _pqField(bar, 'pqMin');
     const curves = _pqField(bar, 'pqCurves');
     const badge = bar.querySelector('.pq-bar-badge');
-    if (badge) badge.innerHTML = pqBadge(pqClass(min ? min.value : '', curves ? curves.value : ''), 'btn-secondary text-xs');
+    if (badge) badge.innerHTML = pqBadge(pqClass(min ? min.value : '', curves ? curves.value : ''), 'btn-secondary text-xs', curves ? curves.value : '');
     const off = !curves || curves.disabled;
-    bar.querySelectorAll('button').forEach(b => { b.disabled = off; });
+    const s = pqSupport();
+    bar.querySelectorAll('button').forEach((b, i) => {
+        b.disabled = off || (i === 0 ? !!(s && s.known && !s.default) : !(s && s.known && s.strict.length));
+    });
+    const note = bar.querySelector('.pq-bar-note');
+    if (note) note.textContent = _pqNote(s);
 }
 
 function pqRefreshAll(root) {
@@ -2398,6 +2450,8 @@ async function pqPreset(btn, kind) {
     const curves = _pqField(bar, 'pqCurves');
     if (!curves || curves.disabled) return;
     if (kind === 'strict') {
+        const s = pqSupport();
+        if (!s || !s.known || !s.strict.length) return;
         const msg = bar.dataset.pqWho === 'clients'
             ? t('Clients without TLS 1.3 or a post-quantum key exchange can no longer connect to routes using this profile. Older browsers and devices may be locked out.')
             : t('Backends without TLS 1.3 or a post-quantum key exchange are refused, so their routes stop working.');
@@ -2405,7 +2459,7 @@ async function pqPreset(btn, kind) {
         _pqSetSelect(_pqField(bar, 'pqMin'), 'VersionTLS13');
         const max = _pqField(bar, 'pqMax');
         if (max && max.value && max.value !== 'VersionTLS13') _pqSetSelect(max, '');
-        curves.value = PQ_HYBRIDS.join('\n');
+        curves.value = s.strict.join('\n');
     } else {
         curves.value = '';
     }
@@ -2427,8 +2481,8 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 }
 
 function _tpTlsStrict(minVersion, curves) {
-    const list = String(curves || '').split(/[\s,]+/).filter(Boolean);
-    return minVersion === 'VersionTLS13' || (list.length > 0 && list.every(c => _TP_PQ_CURVES.includes(c)));
+    const list = _pqNames(curves);
+    return minVersion === 'VersionTLS13' || (list.length > 0 && list.every(tlsCurveIsPq));
 }
 
 function _gate38(el, open) {

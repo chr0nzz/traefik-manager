@@ -666,6 +666,7 @@ async function _applyRoute38(app) {
     gate(false);
     _gateRouteTpTls(null);
     if (tcpTp) _gateTcpTransport(null, values);
+    if (typeof pqLoad === 'function') pqLoad();
     const parts = await _traefikVersionParts();
     if (seq === _route38Seq) {
         gate(_atLeast38(parts));
@@ -1129,7 +1130,7 @@ async function saveRouteAjax(event) {
         if (!res.ok) { showToast(await _errText(res, t('Error saving route')), 'error'); return; }
         const json = await res.json();
         showToast(json.message || json.error || t('Error saving route'), json.ok ? 'success' : 'error');
-        if (json.ok) { closeModal(); refreshRoutes(); fetchNotifications(); if (typeof window.rmInvalidateData === 'function') window.rmInvalidateData(); setTimeout(fetchNotifications, 8000); }
+        if (json.ok) { saveWarnings(json); closeModal(); refreshRoutes(); fetchNotifications(); if (typeof window.rmInvalidateData === 'function') window.rmInvalidateData(); setTimeout(fetchNotifications, 8000); }
     } catch(e) {
         showToast(_netErrText(e, t('Error saving route')), 'error');
     } finally {

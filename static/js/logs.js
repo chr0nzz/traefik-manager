@@ -1245,7 +1245,7 @@ function _lgPqCard(rows, isJson) {
             : !isJson
                 ? th('Only the JSON access log records the key exchange. Set {accesslog_format_json} in the static config.', { accesslog_format_json: tmHtml(`<code>accessLog.format: json</code>`) })
                 : withTls
-                    ? th('These lines carry no {tlscurve}. Traefik writes it from 3.8.3 on.', { tlscurve: tmHtml(`<code>TLSCurve</code>`) })
+                    ? th('These lines carry no {tlscurve}. Traefik writes it from 3.7.23 and from 3.8.3 on.', { tlscurve: tmHtml(`<code>TLSCurve</code>`) })
                     : th('No TLS request in this window.');
         return _lgCard({
             key: 'pq', cls: 'lg-blind', accent: 'var(--purple)', ic: 'ph-fill ph-shield-check', title: t('Post-quantum'),

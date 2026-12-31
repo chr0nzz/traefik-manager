@@ -550,6 +550,7 @@ async function refreshTlsOptionsTab() {
             return;
         }
         _tlsOptions = await res.json();
+        await pqLoad();
         renderTlsOptions(_tlsOptions);
     } catch(e) {
         el.innerHTML = `<div class="text-center py-16" style="color:var(--muted)"><i class="ph-bold ph-warning text-3xl block mb-2"></i><p>${_esc(_netErrText(e, t('Failed to load TLS profiles')))}</p></div>`;
@@ -599,7 +600,7 @@ function _tmTlsOptCard(o, i) {
             </div>${rail}
         </div>
         ${vals ? `<div class="tm-vals">${vals}</div>` : ''}
-        <div class="tm-pq-row">${pqBadge(pqClass(o.minVersion, o.curvePreferences))}</div>
+        <div class="tm-pq-row">${pqBadge(pqClass(o.minVersion, o.curvePreferences), '', o.curvePreferences)}</div>
         <div class="tm-foot"><span class="tm-meta">${_esc(_tmTlsOptUsage(o))}</span>${_tlsCfChip(o.configFile || o.configFilePath)}</div>
     </div>`;
 }
@@ -647,7 +648,7 @@ function openTlsOptDetail(o) {
         o.configFile && [t('Config File'), _dText(o.configFile, 'd-off'), true],
         o.minVersion && [t('Min Version'), _dText(o.minVersion), true],
         o.maxVersion && [t('Max Version'), _dText(o.maxVersion), true],
-        [t('Key exchange'), pqBadge(pqClass(o.minVersion, o.curvePreferences)), true],
+        [t('Key exchange'), pqBadge(pqClass(o.minVersion, o.curvePreferences), '', o.curvePreferences), true],
         o.sniStrict && [t('SNI Strict'), _dBool(true), true],
         o.cipherSuites?.length && [t('Cipher Suites'), _dList(o.cipherSuites, 'd-on'), true],
         o.curvePreferences?.length && [t('Curve Preferences'), _dList(o.curvePreferences, 'd-on'), true],
@@ -727,9 +728,8 @@ function openTlsOptionModal(opt) {
     document.getElementById('tlsOptConfigFile').value = isEdit ? (opt.configFile || '') : '';
     const pqBar = document.getElementById('tlsOptPqBar');
     if (pqBar) {
-        pqBar.style.display = 'none';
         pqRefresh(pqBar);
-        _traefikVersionParts().then(parts => { if (pqSupported(parts)) pqBar.style.display = ''; });
+        pqLoad();
     }
     modal.classList.add('open');
     document.getElementById('tlsOptionsBackdrop').classList.add('open');
@@ -792,6 +792,7 @@ async function saveTlsOption(force) {
         if (json.ok) {
             closeTlsOptionModal();
             showToast(t('TLS profile saved'));
+            saveWarnings(json);
             refreshTlsOptionsTab();
             _dropTlsOptionsCache();
             _populateTlsOptionsSelect();

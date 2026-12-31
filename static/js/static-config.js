@@ -720,6 +720,7 @@ async function saveRouteYaml() {
             const body = await res.clone().json();
             if (body.ok) {
                 closeRouteYamlEditor();
+                saveWarnings(body);
                 refreshRoutes();
                 fetchNotifications();
             } else {
@@ -1737,6 +1738,7 @@ async function _sfSyncTpTls(serversTransport, tcpServersTransport, coreData) {
     _sfFillTpTls('sfTcpSt', (tcpServersTransport && typeof tcpServersTransport === 'object') ? tcpServersTransport.tls : null);
     _setStaticToggle('strictHttpSt', (coreData || {}).strictHTTPServersTransport === true);
     _sfGateTpTls(false);
+    pqLoad();
     const parts = await _traefikVersionParts();
     if (seq === _sfTpTlsSeq) _sfGateTpTls(_hasTransportTls(parts));
 }

@@ -1567,12 +1567,15 @@ html.tm-nav-collapsed .drawer-srv-head:hover .drawer-srv-mark { color: var(--tex
 .tm-pq-strict, .pq-tone-strict { --pq-c: var(--green); }
 .tm-pq-preferred, .pq-tone-preferred { --pq-c: var(--accent); }
 .tm-pq-classic, .pq-tone-classic { --pq-c: var(--yellow, #d4a017); }
+.tm-pq-refused, .pq-tone-refused { --pq-c: var(--red); }
 .tm-pq-default, .pq-tone-default { --pq-c: var(--muted); }
 .tm-pq-row { margin-top: 9px; }
 .pq-bar .pq-tone.btn-secondary { cursor: default; border-color: color-mix(in srgb, var(--pq-c) 30%, transparent); background: color-mix(in srgb, var(--pq-c) 12%, transparent); color: var(--pq-c); }
 .sig-root #logGrid > [data-card="pq"] { grid-column: 1 / -1; }
 .pq-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .pq-bar-btns { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.pq-bar-note { flex-basis: 100%; margin: 0; font-size: 11px; color: var(--muted); }
+.pq-bar-note:empty { display: none; }
 .pq-bar button:disabled { opacity: .5; cursor: not-allowed; }
 .tm-foot { display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; font-size: 11px; margin-top: 9px; padding-top: 7px; border-top: 1px solid var(--border); min-width: 0; }
 .tm-meta { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
