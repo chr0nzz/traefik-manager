@@ -187,6 +187,7 @@ components:
       properties:
         ok: { type: boolean, example: true }
         reauth_required: { type: boolean }
+        warnings: { type: array, items: { type: string }, description: "Things to check, for example curve names that could not be checked." }
 
     SuccessResponse:
       type: object
@@ -1093,6 +1094,36 @@ paths:
         "502": { $ref: "#/components/responses/BadGateway" }
         "401": { $ref: "#/components/responses/Unauthorized" }
 
+  /api/traefik/curves:
+    get:
+      tags: [Traefik]
+      summary: Accepted curve names
+      description: What the Traefik of a server accepts in curvePreferences, from its version.
+      parameters:
+        - { name: server, in: query, schema: { type: string }, description: Agent id. Omit it for the Host. }
+      responses:
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "200":
+          description: Accepted names
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  known: { type: boolean, description: False when the version of Traefik is not known. The lists are then empty. }
+                  version: { type: string, example: "3.8.3" }
+                  accepted: { type: array, items: { type: string }, description: Post-quantum names. The lower case spelling works too. }
+                  strict: { type: array, items: { type: string }, description: Names the preset for post-quantum only writes. }
+                  classic: { type: array, items: { type: string }, description: Other names, accepted by every version. }
+                  default: { type: boolean, description: Offers post-quantum without curvePreferences. }
+                  warns: { type: boolean, description: Logs a warning for profiles that are not post-quantum only. }
+                  logsCurve: { type: boolean, description: Writes TLSCurve to the JSON access log. }
+                  newer: { type: boolean, description: Newer than the last version TM knows. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "502": { $ref: "#/components/responses/BadGateway" }
+
   /api/traefik/version:
     get:
       tags: [Traefik]
@@ -1585,7 +1616,7 @@ paths:
           description: Success
           content:
             application/json:
-              schema: { type: object, properties: {message: {type: string}, ok: {type: boolean}} }
+              schema: { type: object, properties: {message: {type: string}, ok: {type: boolean}, warnings: {type: array, items: {type: string}}} }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: Another route of the same protocol already uses that name; several routes have this ID and the type or the file is needed; on a move another route uses a service with that name, or a config file cannot be edited safely. `code` and `params` name the file, the line and the reason, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "400": { $ref: "#/components/responses/BadRequest" }
@@ -2539,6 +2570,7 @@ paths:
                 type: object
                 properties:
                   ok: { type: boolean }
+                  warnings: { type: array, items: { type: string }, description: Things to check, for example curve names that could not be checked. }
         "403": { $ref: "#/components/responses/Forbidden" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -3063,7 +3095,7 @@ paths:
         "413": { $ref: "#/components/responses/TooLarge" }
         "503": { $ref: "#/components/responses/Unavailable" }
         "200":
-          description: Saved. `warnings` is present when an HTTP/3 entrypoint and a `/udp` entrypoint share a UDP port, which Traefik will not start with.
+          description: Saved. `warnings` is present when an HTTP/3 entrypoint and a `/udp` entrypoint share a UDP port, which Traefik will not start with, or when new curve names could not be checked because the version of Traefik is not known.
           content:
             application/json:
               schema:
@@ -4971,7 +5003,7 @@ paths:
                           properties:
                             count: { type: integer }
                             routes: { type: array, items: { type: string } }
-        "200": { description: Saved, content: {application/json: {schema: {type: object, properties: {ok: {type: boolean}}}}} }
+        "200": { description: Saved, content: {application/json: {schema: {type: object, properties: {ok: {type: boolean}, warnings: {type: array, items: {type: string}}}}}} }
         "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/mw/templates:

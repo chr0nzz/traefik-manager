@@ -22,12 +22,12 @@ Click **Add TLS Profile** and fill in:
 | Max TLS Version | Default, or an upper bound. |
 | SNI Strict | Reject connections with no or mismatched SNI. Requires non-wildcard certificates. |
 | Cipher Suites | One cipher per line. Leave empty to use Traefik defaults. Only applies to TLS 1.0-1.2 (TLS 1.3 ciphers are not configurable). |
-| Curve Preferences | Key exchange names, one per line (e.g. `X25519MLKEM768`, `X25519`, `CurveP256`). Leave empty for Traefik defaults. On Traefik 3.8.1+ the [post-quantum presets](post-quantum.md#presets) fill it in one click. |
+| Curve Preferences | Key exchange names, one per line (e.g. `X25519MLKEM768`, `X25519`, `CurveP256`). Leave empty for Traefik defaults. The [post-quantum presets](post-quantum.md#presets) fill it in one click. |
 | ALPN Protocols | One per line. Leave empty for Traefik's default `h2, http/1.1, acme-tls/1`; if you set them, keep `acme-tls/1` when using ACME TLS challenges. |
 | Client Auth Type | Enables mTLS. Options: `NoClientCert`, `RequestClientCert`, `RequireAnyClientCert`, `VerifyClientCertIfGiven`, `RequireAndVerifyClientCert`. |
 | CA Files | Paths to CA certificate files inside the container, one per line. Shown once a client auth type is selected. |
 
-TLS versions, cipher suites, curves and the client auth type are checked on save. An unknown name, or a minimum above the maximum, is refused.
+TLS versions, cipher suites, curves and the client auth type are checked on save. An unknown name, a curve the server's Traefik version [does not accept](post-quantum.md#names-traefik-does-not-accept), or a minimum above the maximum, is refused.
 
 Editing a profile changes only what you change in the form. Settings the form does not show, such as `disableSessionTickets`, stay in the file. A `clientAuth` block with `caFiles` and no type shows no client auth type and stays as it is; choose `NoClientCert` to remove it.
 

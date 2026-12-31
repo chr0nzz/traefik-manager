@@ -126,6 +126,8 @@ These rules hold for every request that changes a dynamic or static config file,
 |---|---|
 | Comments, anchors, templates | Kept. In a file with anchors, merge keys, tags or comments at the edited entry, only the lines that change are written |
 | `409` | The edit is not safe, or something it needs is not there. `message` or `error` says why, mostly with file and line, and often with a `code` and `params`. Nothing is written |
+| `400` with `curve_not_accepted` or `curve_none_accepted` | A name was added to `curvePreferences` that this server's Traefik does not accept. `params` has `names`, `version` and `accepted`. Nothing is written |
+| `200` with `warnings` | Saved, with something to check: a list of texts. For example the Traefik version is not known, so new names in `curvePreferences` were not checked |
 | `409` with `raw_file_changed` | The file changed on disk during the edit. Send it again |
 | `503` | Another change is being saved. Nothing is written, send it again |
 | `agent_id` or `server` | Both name the agent of an edit, in the body or the URL. Two different names: `400`. An unknown one: `404`, the Host is never changed instead. Raw saves and `POST /api/static/config` only edit the Host and answer `400` |
@@ -597,6 +599,37 @@ Ping the Traefik API and return latency.
 ```
 
 Returns `503` with `{ "ok": false, "latency_ms": null }` when the ping fails.
+
+---
+
+### `GET /api/traefik/curves`
+
+What the Traefik of a server accepts in `curvePreferences`. The table is in [Post-quantum TLS](post-quantum.md#traefik-versions).
+
+| Query param | Description |
+|---|---|
+| `server` | Agent id. Omit it for the Host |
+
+```json
+{ "ok": true, "known": true, "version": "3.7.16",
+  "accepted": ["X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024"],
+  "strict": ["X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024"],
+  "classic": ["X25519", "x25519", "CurveP256", "secp256r1"],
+  "default": true, "warns": false, "logsCurve": false, "newer": false }
+```
+
+| Field | Description |
+|---|---|
+| `known` | `false` when Traefik cannot be reached or its version is not a release. The lists are then empty and saves are not refused |
+| `accepted` | Post-quantum names. The lower case spelling works too |
+| `strict` | The names the preset **Post-quantum only** writes |
+| `classic` | Other names, accepted by every version |
+| `default` | Offers post-quantum without `curvePreferences` |
+| `warns` | Logs a warning for profiles that are not post-quantum only |
+| `logsCurve` | Writes `TLSCurve` to the JSON access log |
+| `newer` | Newer than the last version TM knows. Names TM does not know are not refused |
+
+`404` for an unknown agent, `502` when the agent address cannot be used.
 
 ---
 
@@ -1619,7 +1652,7 @@ Only the Host's file is saved here: requests with `server` or `agent_id` return 
 
 A plugin that is removed while middlewares still use it returns `409` with `inUseBy`. A renamed plugin is renamed in the middlewares too.
 
-When the saved config has an HTTP/3 entrypoint and a `/udp` entrypoint on the same UDP port and address, which Traefik will not start with, the file is still written and the response lists the clashes: `{ "ok": true, "warnings": ["..."] }`.
+When the saved config has an HTTP/3 entrypoint and a `/udp` entrypoint on the same UDP port and address, which Traefik will not start with, the file is still written and the response lists the clashes: `{ "ok": true, "warnings": ["..."] }`. A name in `curvePreferences` is checked as described in [Edits of config files](#edits-of-config-files).
 
 ---
 
