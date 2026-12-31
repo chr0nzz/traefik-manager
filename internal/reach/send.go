@@ -208,7 +208,15 @@ func (g *HTTPGetter) open(ctx context.Context, r *Request, read func(resp *Respo
 	if r.FullName {
 		ctx = WithFullName(ctx)
 	}
-	resp, err := client.Do(g.viaProxy(req.WithContext(ctx)))
+	req = g.viaProxy(req.WithContext(ctx))
+	resp, err := client.Do(req)
+	if err == nil && resp.StatusCode == http.StatusMisdirectedRequest {
+		fresh := client
+		if !r.custom() {
+			fresh = g.clientFor(r.Insecure, r.Open, true, r.FullName, idle)
+		}
+		resp, err = onceMore(client, fresh, req, resp)
+	}
 	if err != nil {
 		return err
 	}
@@ -222,6 +230,21 @@ func (g *HTTPGetter) open(ctx context.Context, r *Request, read func(resp *Respo
 	reason := strings.TrimSpace(strings.TrimPrefix(resp.Status, strconv.Itoa(resp.StatusCode)))
 	return read(&Response{Status: resp.StatusCode, Reason: reason, Location: resp.Header.Get("Location"),
 		URL: withoutLogin(req.URL), Header: resp.Header}, body)
+}
+
+func onceMore(kept, fresh *http.Client, req *http.Request, refused *http.Response) (*http.Response, error) {
+	refused.Body.Close()
+	kept.CloseIdleConnections()
+	again := req.Clone(req.Context())
+	if req.GetBody != nil {
+		body, err := req.GetBody()
+		if err != nil {
+			return nil, err
+		}
+		again.Body = body
+	}
+	again.Close = true
+	return fresh.Do(again)
 }
 
 func (r *Request) readAll(body io.Reader, limit int64) ([]byte, error) {
