@@ -773,7 +773,10 @@ Counts the key exchanges in the access log. Same access and same log file as [`G
 | `other` | TLS requests with a key exchange TM does not know |
 | `without` | TLS requests without one: written by an older Traefik, a dropped field, or TLS 1.2 without a key exchange group |
 | `plain`, `notJson`, `unclear`, `broken` | Requests without TLS, lines that are not JSON, JSON lines without the TLS fields, lines nobody can read |
-| `from`, `to` | Time of the first and last request read, or `null` |
+| `from`, `to` | Time of the first and last request with a key exchange, without days that have only one. When there is none, of any request. Or `null` |
+| `older`, `later` | Lines without a key exchange before and after the first one that has it. Requests to no route and without TLS are left out |
+| `stray` | Requests that matched no route: no `RouterName`, status 404 or 421. They are part of the other numbers |
+| `days` | The newest 90 days with requests to a route that have a key exchange, in UTC. `first` and `last` are `null` on days with only stray requests |
 | `whole` | The file was read from its start |
 | `stopped` | `size` or `time`: the limit that kept older lines out. Else empty |
 | `behind` | More new lines than one call reads. The next call goes on |
@@ -812,21 +815,27 @@ Says whether a server could accept only post-quantum encryption without locking 
   "hidden": { "tcp": { "list": [], "all": 0 }, "unlogged": { "list": [], "all": 0 }, "passthrough": { "list": [], "all": 0 } },
   "backends": [ { "name": "nas", "kind": "http", "file": "a.yml", "state": "classic" } ],
   "clients": { "checked": "2026-12-30", "list": [ { "name": "curl", "since": "...", "source": "..." } ] },
-  "limits": { "days": 7, "requests": 1000, "perRoute": 20 } }
+  "notes": [ { "code": "older", "text": "...", "since": "..." } ],
+  "stray": { "requests": 12, "classic": 9 },
+  "limits": { "days": 7, "requests": 200, "perRoute": 20 } }
 ```
 
 | Field | Description |
 |---|---|
-| `result` | `ready`, `not_ready` or `cannot_tell`. Treat every other value as `cannot_tell` |
+| `result` | `ready`, `unused_routes` (nothing speaks against it, but the routes in `quiet` were hardly used), `not_ready` or `cannot_tell`. Treat every other value as `cannot_tell` |
 | `reasons` | Why it is not ready. `stops`: something is known to break, else something is not known. `text` is in the language of the caller |
 | `state` | `strict`, `preferred`, `classic`, `default`, `refused` (this Traefik does not accept it) or `unknown` (not in the config files) |
+| `notes` | What the result does not cover. `static`: the static config is not known. `part`: older parts of the log were not read. `older`: older lines have no key exchange. `strict`: routes that are post-quantum only already. They do not change the result |
+| `period` | `days` counts different days with at least 2 encrypted requests to routes, `from` and `to` are the first and last of them |
+| `stray` | Requests that matched no route |
 | `quiet` | Encrypted routes with fewer than `limits.perRoute` requests in the log |
 | Lists of names | At most 50 names, `all` is the real number |
 
 | `code` | Result |
 |---|---|
-| `traefik_old`, `classic`, `conflict` | `not_ready` |
-| `version`, `routers`, `config`, `count`, `count_<reason of GET /api/logs/pq>`, `old_agent`, `filtered`, `short`, `stale`, `few`, `without`, `other`, `quiet`, `hidden` | `cannot_tell` |
+| `traefik_old`, `classic`, `curve`, `conflict` | `not_ready` |
+| `quiet`, when it is the only one | `unused_routes` |
+| `version`, `routers`, `no_routes`, `no_names`, `config`, `count`, `count_<reason of GET /api/logs/pq>`, `old_agent`, `filtered`, `behind`, `broken`, `unclear`, `short`, `stale`, `few`, `without`, `other`, `hidden` | `cannot_tell` |
 
 `404` for an unknown agent, `502` for one that does not answer.
 

@@ -38,7 +38,7 @@ Every place that sets curve preferences has two buttons:
 | Preset | Writes | Effect |
 |---|---|---|
 | Post-quantum (compatible) | Removes `curvePreferences` | Traefik uses its defaults, which include post-quantum key exchanges. Every client and backend still connects. This is what Traefik recommends |
-| Post-quantum only | `minVersion: VersionTLS13` and the hybrids this Traefik accepts: `X25519MLKEM768`, from 3.7.7 also `SecP256r1MLKEM768` and `SecP384r1MLKEM1024`. A maximum below TLS 1.3 is removed | Clears the Traefik post-quantum warning. Clients or backends without TLS 1.3 or a post-quantum key exchange are refused. Asks for confirmation |
+| Post-quantum only | `minVersion: VersionTLS13` and every post-quantum name this Traefik accepts: `X25519MLKEM768`, from 3.7.7 also `SecP256r1MLKEM768` and `SecP384r1MLKEM1024`, from 3.7.21 and 3.8.1 also `MLKEM1024`. A maximum below TLS 1.3 is removed | Clears the Traefik post-quantum warning. Clients or backends without TLS 1.3 or a post-quantum key exchange are refused. Asks for confirmation |
 
 | Where | Applies to |
 |---|---|
@@ -127,8 +127,9 @@ There is one block per server, for the Host and for every agent. Press **Check**
 
 | Result | Meaning |
 |---|---|
-| Ready | At least 7 days, at least 1,000 encrypted requests, the newest at most two days old, every one post-quantum, and at least 20 on every encrypted route |
-| Not ready | Something is known to break: requests without post-quantum encryption, two TLS profiles on one host, or a Traefik that is too old. The routes are named |
+| Ready | Encrypted requests to your routes on at least 7 different days, at least 200 in all, the newest at most two days old, every one post-quantum, and at least 20 on every encrypted route |
+| Nothing speaks against it, except | The same, but some routes had fewer than 20 requests. They are named. Open them once with every device you use there |
+| Not ready | Something is known to break: requests without post-quantum encryption, two TLS profiles on one host, a post-quantum method this Traefik would refuse, or a Traefik that is too old. The routes are named |
 | Cannot tell | Nothing bad was found, but not enough is known. The reasons are listed |
 
 **Ready is no guarantee.** Clients that were refused are not in the access log. Neither is a device that connects once a month, or one you buy next week. TVs, old phones and monitoring services are the usual surprises.
@@ -143,8 +144,18 @@ There is one block per server, for the Host and for every agent. Press **Check**
 | Connections to your backends | The servers transports. The check is about visitors, these stay as they are |
 | Which apps and devices can do it | A list with the date of the last look |
 
+| How it judges | |
+|---|---|
+| Days | Only days with at least 2 encrypted requests in the last 60 days count, in UTC. Wrong dates and dates in the future add nothing |
+| Older lines without a key exchange | From before `accessLog.format: json` or before an update of Traefik. They are not judged, the result says since when it judges |
+| Such lines later on, broken lines, lines that do not say whether the request was encrypted | **Cannot tell**, with their number |
+| TLS 1.2 with an RSA key exchange | Counts as without post-quantum encryption, although Traefik writes no `TLSCurve` |
+| Requests that matched no route (404 or 421) | Shown on their own, mostly bots. They do not decide |
+| Large logs | When older parts were not read, the result says so and is only about the part since the date shown |
+
 | Good to know | |
 |---|---|
+| Static config not known to TM | The result says so. A filter there can keep requests out of the log |
 | The log is not JSON, or Traefik does not write `TLSCurve` | Always **Cannot tell**, see [How it counts](#how-it-counts) |
 | `accessLog.filters` in the static config | **Cannot tell**, requests are missing from the log. Filters set on Traefik's command line are not seen by TM |
 | Agents before 2.0.0-beta.4 | Never **Ready**, they send only their last lines |
