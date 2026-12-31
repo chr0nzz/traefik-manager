@@ -163,6 +163,7 @@
       },
       "result": "cannot_tell",
       "signIn": "",
+      "silent": [],
       "state": "off",
       "undone": false,
       "unkeep": {
@@ -316,6 +317,7 @@
       },
       "result": "cannot_tell",
       "signIn": "",
+      "silent": [],
       "state": "off",
       "undone": false,
       "unkeep": {
@@ -471,6 +473,17 @@
     "type": "application/json",
     "json": {
       "message": "Agent not found",
+      "ok": false
+    }
+  },
+  {
+    "name": "the small answer needs a token",
+    "method": "GET",
+    "path": "/api/way/0123",
+    "as": "anon",
+    "status": 404,
+    "type": "application/json",
+    "json": {
       "ok": false
     }
   }
