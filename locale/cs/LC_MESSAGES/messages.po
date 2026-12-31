@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 23:13-0500\n"
+"POT-Creation-Date: 2026-12-31 00:19-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
@@ -575,11 +575,52 @@ msgstr[1] "%(num)d minuty"
 msgstr[2] "%(num)d minut"
 
 #, python-format
+msgid ""
+"%(num)d request came without post-quantum encryption. That client would be "
+"refused"
+msgid_plural ""
+"%(num)d requests came without post-quantum encryption. Those clients would "
+"be refused"
+msgstr[0] "%(num)d požadavek přišel bez postkvantového šifrování. Tento klient by byl odmítnut"
+msgstr[1] "%(num)d požadavky přišly bez postkvantového šifrování. Tito klienti by byli odmítnuti"
+msgstr[2] "%(num)d požadavků přišlo bez postkvantového šifrování. Tito klienti by byli odmítnuti"
+
+#, python-format
+msgid "%(num)d request has no key exchange in the log"
+msgid_plural "%(num)d requests have no key exchange in the log"
+msgstr[0] "%(num)d požadavek nemá v logu výměnu klíčů"
+msgstr[1] "%(num)d požadavky nemají v logu výměnu klíčů"
+msgstr[2] "%(num)d požadavků nemá v logu výměnu klíčů"
+
+#, python-format
+msgid "%(num)d request used a key exchange Traefik Manager does not know"
+msgid_plural ""
+"%(num)d requests used a key exchange Traefik Manager does not know"
+msgstr[0] "%(num)d požadavek použil výměnu klíčů, kterou Traefik Manager nezná"
+msgstr[1] "%(num)d požadavky použily výměnu klíčů, kterou Traefik Manager nezná"
+msgstr[2] "%(num)d požadavků použilo výměnu klíčů, kterou Traefik Manager nezná"
+
+#, python-format
 msgid "%(num)d route backend is degraded: %(names)s"
 msgid_plural "%(num)d route backends are degraded: %(names)s"
 msgstr[0] "%(num)d trasa má omezený backend: %(names)s"
 msgstr[1] "%(num)d trasy mají omezený backend: %(names)s"
 msgstr[2] "%(num)d tras má omezený backend: %(names)s"
+
+#, python-format
+msgid "%(num)d route had almost no requests, so nobody knows who uses it"
+msgid_plural ""
+"%(num)d routes had almost no requests, so nobody knows who uses them"
+msgstr[0] "%(num)d trasa neměla téměř žádné požadavky, takže nikdo neví, kdo ji používá"
+msgstr[1] "%(num)d trasy neměly téměř žádné požadavky, takže nikdo neví, kdo je používá"
+msgstr[2] "%(num)d tras nemělo téměř žádné požadavky, takže nikdo neví, kdo je používá"
+
+#, python-format
+msgid "%(num)d route is never in the access log, but would change too"
+msgid_plural "%(num)d routes are never in the access log, but would change too"
+msgstr[0] "%(num)d trasa není nikdy v access logu, ale změnila by se také"
+msgstr[1] "%(num)d trasy nejsou nikdy v access logu, ale změnily by se také"
+msgstr[2] "%(num)d tras není nikdy v access logu, ale změnily by se také"
 
 #, python-format
 msgid "%(num)d route is reachable again: %(names)s"
@@ -982,8 +1023,14 @@ msgstr "1.2.3.4 nebo 1.2.3.0/24"
 msgid "15 minutes"
 msgstr "15 minut"
 
+msgid "22.24, 24.22, 26.10 and newer"
+msgstr "22.24, 24.22, 26.10 a novější"
+
 msgid "24 hours"
 msgstr "24 hodin"
+
+msgid "25.0.5, 27 and newer"
+msgstr "25.0.5, 27 a novější"
 
 #. Used in the browser
 msgid "2FA disabled"
@@ -1949,6 +1996,9 @@ msgid ""
 msgstr ""
 "Povoluje trvale %(average)s req/s a navíc %(burst)s požadavků za %(period)s."
 
+msgid "Alpine 3.22 works, Debian and Ubuntu do not"
+msgstr "Alpine 3.22 funguje, Debian a Ubuntu ne"
+
 msgid ""
 "Already protected by an external provider such as Authelia, Authentik or a "
 "forward-auth middleware?"
@@ -2074,10 +2124,17 @@ msgstr "Použít"
 msgid "Apply & Save"
 msgstr "Použít a uložit"
 
+msgid "Apps on Android, also the Traefik Manager app"
+msgstr "Aplikace na Androidu, také aplikace Traefik Manager"
+
 #. Used in the browser
 msgctxt "label"
 msgid "As logged"
 msgstr "Podle logu"
+
+#. Used in the browser
+msgid "Asks for client certificates."
+msgstr "Vyžaduje klientské certifikáty."
 
 msgid ""
 "Assign a route to a group with the pencil on its card. A group disappears "
@@ -2657,6 +2714,9 @@ msgstr "Bufferování musí být celý počet řádků, zadáno %(buffer)s"
 msgid "Build backends"
 msgstr "Sestavit backendy"
 
+msgid "Built with Go 1.24 and newer"
+msgstr "Sestavené v Go 1.24 a novějším"
+
 msgid "Built-in authentication"
 msgstr "Vestavěné ověřování"
 
@@ -2760,6 +2820,10 @@ msgstr "Nelze přečíst konfigurační adresář"
 
 msgid "Cannot read the config file"
 msgstr "Nelze přečíst konfigurační soubor"
+
+#. Used in the browser
+msgid "Cannot tell"
+msgstr "Nelze říci"
 
 #, python-format
 msgid "Cannot write to '%(config_file)s'"
@@ -2956,6 +3020,14 @@ msgid "Chat ID"
 msgstr "Chat ID"
 
 #. Used in the browser
+msgid "Check"
+msgstr "Zkontrolovat"
+
+#. Used in the browser
+msgid "Check again"
+msgstr "Zkontrolovat znovu"
+
+#. Used in the browser
 msgid "Check for new Traefik versions"
 msgstr "Kontrolovat nové verze Traefiku"
 
@@ -2979,9 +3051,18 @@ msgstr ""
 msgid "Check the LAPI URL and the bouncer key in Settings"
 msgstr "Zkontrolujte URL LAPI a klíč bounceru v Nastavení"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Checked on {date}. This list is not complete."
+msgstr "Zkontrolováno {date}. Tento seznam není úplný."
+
 msgctxt "label"
 msgid "Checking"
 msgstr "Kontrola"
+
+#. Used in the browser
+msgid "Checking…"
+msgstr "Kontroluje se…"
 
 #. Used in the browser
 msgctxt "label"
@@ -2992,6 +3073,12 @@ msgstr "Kontrola…"
 msgctxt "tooltip"
 msgid "Checking…"
 msgstr "Kontrola…"
+
+#. Used in the browser
+msgid ""
+"Checks who would be locked out if a server accepted only post-quantum "
+"encryption. The check changes nothing."
+msgstr "Zkontroluje, kdo by zůstal venku, kdyby server přijímal jen postkvantové šifrování. Kontrola nic nemění."
 
 msgid "Choose a domain, or write a rule"
 msgstr "Vyberte doménu, nebo napište pravidlo"
@@ -3005,6 +3092,9 @@ msgstr "Vyberte load balancer, weighted, mirroring nebo failover"
 
 msgid "Choose your views"
 msgstr "Vyberte zobrazení"
+
+msgid "Chrome and Edge"
+msgstr "Chrome a Edge"
 
 #. Used in the browser
 msgid "Cipher Suites"
@@ -3457,6 +3547,10 @@ msgstr ""
 "Časový limit připojení vypršel: API URL nemusí být z kontejneru dostupná"
 
 #. Used in the browser
+msgid "Connections to your backends"
+msgstr "Připojení k vašim backendům"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Container"
 msgstr "Kontejner"
@@ -3682,6 +3776,12 @@ msgstr "Statickou konfiguraci se nepodařilo aktualizovat"
 #, python-format
 msgid "Could not write acme.json: %(error)s"
 msgstr "Nelze zapsat acme.json: %(error)s"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Counted: {n} encrypted requests since {date}, {share} of them post-quantum."
+msgstr "Započítáno: {n} šifrovaných požadavků od {date}, z toho {share} postkvantových."
 
 #. Used in the browser
 msgid "Counting the access log…"
@@ -5236,6 +5336,15 @@ msgstr ""
 "kategorií, závažnosti, souhrnu a doby klidu nastavených na něm."
 
 #. Used in the browser
+#, python-brace-format
+msgid "Every encrypted request of {n} day used post-quantum encryption."
+msgid_plural ""
+"Every encrypted request of {n} days used post-quantum encryption."
+msgstr[0] "Každý šifrovaný požadavek za {n} den použil postkvantové šifrování."
+msgstr[1] "Každý šifrovaný požadavek za {n} dny použil postkvantové šifrování."
+msgstr[2] "Každý šifrovaný požadavek za {n} dní použil postkvantové šifrování."
+
+#. Used in the browser
 msgid "Every file provider route is managed here"
 msgstr "Všechny trasy poskytovatele file se spravují zde"
 
@@ -5576,6 +5685,14 @@ msgid "Fetching live data…"
 msgstr "Načítání živých dat…"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Fewer than {n} request in the log"
+msgid_plural "Fewer than {n} requests in the log"
+msgstr[0] "Méně než {n} požadavek v logu"
+msgstr[1] "Méně než {n} požadavky v logu"
+msgstr[2] "Méně než {n} požadavků v logu"
+
+#. Used in the browser
 msgctxt "label"
 msgid "File"
 msgstr "Soubor"
@@ -5719,6 +5836,9 @@ msgstr "Dokončení"
 msgctxt "button"
 msgid "Finish setup"
 msgstr "Dokončit nastavení"
+
+msgid "Firefox"
+msgstr "Firefox"
 
 msgid "Fit to screen"
 msgstr "Přizpůsobit obrazovce"
@@ -6318,6 +6438,10 @@ msgid "Hostname"
 msgstr "Název hostitele"
 
 #. Used in the browser
+msgid "Hosts with two TLS profiles"
+msgstr "Hostitelé se dvěma TLS profily"
+
+#. Used in the browser
 msgid "Hourly"
 msgstr "Každou hodinu"
 
@@ -6699,6 +6823,18 @@ msgid "It adopts an existing install"
 msgstr "Převezme existující instalaci"
 
 #. Used in the browser
+msgid "It already offers it to every client by default."
+msgstr "Už ho ve výchozím nastavení nabízí každému klientovi."
+
+#. Used in the browser
+msgid "It does not offer it to clients."
+msgstr "Klientům ho nenabízí."
+
+#. Used in the browser
+msgid "It does not write the key exchange to the access log."
+msgstr "Výměnu klíčů do access logu nezapisuje."
+
+#. Used in the browser
 #, python-brace-format
 msgid "It is also removed from {names}, and any left empty are deleted too."
 msgstr ""
@@ -6712,6 +6848,10 @@ msgstr "Odebere se také z {names}, a pokud tam nic nezůstane, smaže se."
 
 msgid "It will not be shown again."
 msgstr "Znovu se už nezobrazí."
+
+#. Used in the browser
+msgid "It writes the key exchange to the access log."
+msgstr "Výměnu klíčů zapisuje do access logu."
 
 #. Used in the browser
 msgid "Jump to the decisions view filtered to this source"
@@ -6759,10 +6899,6 @@ msgstr "Klíč zkopírován."
 #. Used in the browser
 msgid "Key exchange"
 msgstr "Výměna klíčů"
-
-#. Used in the browser
-msgid "Key exchange seen in traffic"
-msgstr "Výměna klíčů v provozu"
 
 msgid "Key not found"
 msgstr "Klíč nenalezen"
@@ -6860,6 +6996,11 @@ msgstr "Poslední push: {span} · {last_push}"
 #. Used in the browser
 msgid "Last seen"
 msgstr "Naposledy viděno"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Last seen {date}."
+msgstr "Naposledy {date}."
 
 #. Used in the browser
 #, python-brace-format
@@ -7491,6 +7632,9 @@ msgctxt "group"
 msgid "Monitoring"
 msgstr "Monitorování"
 
+msgid "Monitoring services"
+msgstr "Monitorovací služby"
+
 #. Used in the browser
 msgctxt "tooltip"
 msgid "More"
@@ -7886,6 +8030,9 @@ msgstr "Nenalezeny žádné trasy ZooKeeper"
 msgid "No access log format matched this line"
 msgstr "Tomuto řádku neodpovídá žádný formát access logu"
 
+msgid "No access log was found, so nobody knows which clients connect"
+msgstr "Access log nebyl nalezen, takže nikdo neví, kteří klienti se připojují"
+
 #. Used in the browser
 msgid ""
 "No active decision for this source right now. The ban has probably expired"
@@ -8258,6 +8405,10 @@ msgctxt "option"
 msgid "NoClientCert"
 msgstr "NoClientCert"
 
+#. Used in the browser
+msgid "Nobody can say yet who would be locked out:"
+msgstr "Zatím nikdo nedokáže říci, kdo by zůstal venku:"
+
 msgctxt "button"
 msgid "None"
 msgstr "Žádná"
@@ -8323,9 +8474,20 @@ msgstr "Nestaženo"
 msgid "Not found"
 msgstr "Nenalezeno"
 
+#. Used in the browser
+msgid "Not in the config files"
+msgstr "Není v konfiguračních souborech"
+
 #, python-format
 msgid "Not installed with %(tm)s? %(it_adopts_an)s."
 msgstr "Není nainstalováno přes %(tm)s? %(it_adopts_an)s."
+
+#. Used in the browser
+msgid "Not known yet either:"
+msgstr "Také zatím není známo:"
+
+msgid "Not known. Expect them to be refused"
+msgstr "Není známo. Počítejte s tím, že budou odmítnuty"
 
 #. Used in the browser
 msgid "Not permitted to read alerts"
@@ -8338,6 +8500,10 @@ msgstr "Push neproběhl: %(reasons)s"
 #. Used in the browser
 msgid "Not reachable yet - check the URL, the port and any firewall."
 msgstr "Zatím nedostupné: zkontrolujte URL, port a případný firewall."
+
+#. Used in the browser
+msgid "Not ready"
+msgstr "Nepřipraveno"
 
 #. Used in the browser
 msgid "Not referenced by any route"
@@ -8356,6 +8522,13 @@ msgstr ""
 #. Used in the browser
 msgid "Not served, the route is disabled"
 msgstr "Neobsluhováno, trasa je vypnutá"
+
+#. Used in the browser
+msgid "Not written to the access log"
+msgstr "Nezapisuje se do access logu"
+
+msgid "Not yet. Planned for January 2027 on Android 12 and newer"
+msgstr "Zatím ne. Plánováno na leden 2027 pro Android 12 a novější"
 
 #. Used in the browser
 #, python-brace-format
@@ -8703,6 +8876,9 @@ msgstr ""
 "Jen TLS 1.3 s postkvantovou výměnou klíčů. Klienti nebo backendy bez ní jsou "
 "odmítnuti."
 
+msgid "Only after it is switched on by hand"
+msgstr "Až po ručním zapnutí"
+
 #. Used in the browser
 msgid "Only change this while migrating rules written for Traefik v2."
 msgstr "Měňte pouze při migraci pravidel napsaných pro Traefik v2."
@@ -8798,6 +8974,12 @@ msgstr ""
 "Zapněte jen tehdy, pokud má mít každý účet u vašeho poskytovatele plný "
 "administrátorský přístup."
 
+#. Used in the browser
+msgid ""
+"Only visitors are checked here. The connections from Traefik to your apps "
+"have settings of their own and stay as they are."
+msgstr "Kontrolují se jen návštěvníci. Připojení z Traefiku k vašim aplikacím mají vlastní nastavení a zůstávají, jak jsou."
+
 msgid ""
 "Only weighted, mirroring, failover and highestRandomWeight services can be "
 "managed here"
@@ -8856,6 +9038,10 @@ msgstr "Pro změnu accessLog.format otevřete kartu Statická konfigurace"
 #. Used in the browser
 msgid "Open the Static Config tab to change the accessLog block"
 msgstr "Pro změnu bloku accessLog otevřete kartu Statická konfigurace"
+
+#. Used in the browser
+msgid "Open the check in the TLS Options tab"
+msgstr "Otevřít kontrolu na kartě Možnosti TLS"
 
 #. Used in the browser
 msgid ""
@@ -9517,6 +9703,9 @@ msgstr "Název profilu je povinný"
 msgid "Profile not found"
 msgstr "Profil nenalezen"
 
+msgid "Programs written in Go"
+msgstr "Programy napsané v Go"
+
 #. Used in the browser
 #, python-brace-format
 msgid "Prometheus metrics {metrics}"
@@ -9856,6 +10045,10 @@ msgstr "Připraveno"
 #, python-brace-format
 msgid "Ready - {date}"
 msgstr "Připraveno: {date}"
+
+#. Used in the browser
+msgid "Ready for post-quantum only?"
+msgstr "Připraveno na pouze postkvantové?"
 
 #, python-format
 msgid "Realm %(optional)s"
@@ -10951,6 +11144,12 @@ msgstr ""
 msgid "Routes grouped by category with app icons and per-card editing"
 msgstr "Trasy seskupené podle kategorií s ikonami aplikací a úpravami na kartě"
 
+#, python-format
+msgid ""
+"Routes on one host use different TLS profiles, so Traefik uses the profile "
+"default for all of them: %(hosts)s. Give them the same profile first"
+msgstr "Trasy na jednom hostiteli používají různé TLS profily, proto Traefik pro všechny použije profil default: %(hosts)s. Nejprve jim nastavte stejný profil"
+
 #. Used in the browser
 msgid "Routes sourced from an HTTP endpoint will appear here"
 msgstr "Zde se zobrazí trasy z HTTP endpointu"
@@ -10970,6 +11169,14 @@ msgstr "Zde se zobrazí trasy uložené v ZooKeeperu"
 #. Used in the browser
 msgid "Routes stored in etcd will appear here"
 msgstr "Zde se zobrazí trasy uložené v etcd"
+
+#. Used in the browser
+msgid "Routes the check cannot see"
+msgstr "Trasy, které kontrola nevidí"
+
+#. Used in the browser
+msgid "Routes with clients that would be locked out"
+msgstr "Trasy s klienty, kteří by zůstali venku"
 
 msgid "Routes, middlewares, services"
 msgstr "Trasy, middleware, služby"
@@ -11086,6 +11293,9 @@ msgstr "SSL přesměrování (vynutit HTTPS)"
 
 msgid "STATIC_CONFIG_PATH not configured"
 msgstr "STATIC_CONFIG_PATH není nastaveno"
+
+msgid "Safari and apps on iPhone, iPad and Mac"
+msgstr "Safari a aplikace na iPhonu, iPadu a Macu"
 
 #. Used in the browser
 #, python-brace-format
@@ -11375,21 +11585,21 @@ msgstr ""
 "adresní prostor"
 
 #. Used in the browser
-msgid "Seen: classic"
-msgstr "Zjištěno: klasická"
+msgid "Seen in traffic: no post-quantum"
+msgstr "Zjištěno v provozu: nic postkvantového"
+
+#. Used in the browser
+msgid "Seen in traffic: post-quantum"
+msgstr "Zjištěno v provozu: postkvantové"
+
+#. Used in the browser
+msgid "Seen in traffic: unknown"
+msgstr "Zjištěno v provozu: neznámé"
 
 #. Used in the browser
 #, python-brace-format
-msgid "Seen: mixed, {share} post-quantum"
-msgstr "Zjištěno: smíšená, {share} postkvantová"
-
-#. Used in the browser
-msgid "Seen: post-quantum"
-msgstr "Zjištěno: postkvantová"
-
-#. Used in the browser
-msgid "Seen: unknown"
-msgstr "Zjištěno: neznámá"
+msgid "Seen in traffic: {share} post-quantum"
+msgstr "Zjištěno v provozu: {share} postkvantové"
 
 #. Used in the browser
 msgid "Select a config file for this middleware"
@@ -12160,6 +12370,10 @@ msgid "Socket peer"
 msgstr "Protější strana socketu"
 
 #. Used in the browser
+msgid "Something has to change first:"
+msgstr "Nejprve se musí něco změnit:"
+
+#. Used in the browser
 msgid "Source"
 msgstr "Zdroj"
 
@@ -12523,6 +12737,10 @@ msgid "TCP routes are not in the access log."
 msgstr "TCP trasy nejsou v access logu."
 
 #. Used in the browser
+msgid "TCP routes, never in the access log"
+msgstr "TCP trasy, nikdy v access logu"
+
+#. Used in the browser
 msgid "TCP servers transport defaults"
 msgstr "Výchozí nastavení TCP servers transport"
 
@@ -12604,6 +12822,10 @@ msgid "TLS profile saved"
 msgstr "Profil TLS uložen"
 
 #. Used in the browser
+msgid "TLS profiles and their routes"
+msgstr "TLS profily a jejich trasy"
+
+#. Used in the browser
 #, python-brace-format
 msgid "TLS resolver {certResolver}"
 msgstr "TLS resolver {certResolver}"
@@ -12651,6 +12873,9 @@ msgstr "TLS, bez certResolver"
 #. Used in the browser
 msgid "TLSVersion is present on these lines."
 msgstr "Na těchto řádcích je TLSVersion."
+
+msgid "TVs, media players and streaming sticks"
+msgstr "Televize, přehrávače médií a streamovací zařízení"
 
 msgctxt "button"
 msgid "Tab"
@@ -12938,9 +13163,28 @@ msgstr ""
 msgid "The access log cannot be found. Check its path in the settings."
 msgstr "Access log nebyl nalezen. Zkontrolujte jeho cestu v nastavení."
 
+msgid "The access log cannot be read, so nobody knows which clients connect"
+msgstr "Access log nelze přečíst, takže nikdo neví, kteří klienti se připojují"
+
 #. Used in the browser
 msgid "The access log cannot be read. Check its permissions."
 msgstr "Access log nelze přečíst. Zkontrolujte jeho oprávnění."
+
+msgid "The access log could not be counted"
+msgstr "Access log se nepodařilo spočítat"
+
+#, python-format
+msgid ""
+"The access log covers less than %(days)s days. Devices that connect rarely "
+"are not in it yet"
+msgstr "Access log pokrývá méně než %(days)s dní. Zařízení, která se připojují zřídka, v něm ještě nejsou"
+
+msgid "The access log does not contain the key exchange"
+msgstr "Access log neobsahuje výměnu klíčů"
+
+msgid ""
+"The access log is not JSON. Only then does Traefik write the key exchange"
+msgstr "Access log není ve formátu JSON. Jen tehdy Traefik výměnu klíčů zapisuje"
 
 msgid "The agent API key is incorrect."
 msgstr "API klíč agenta je nesprávný."
@@ -13043,6 +13287,10 @@ msgstr ""
 msgid "The branch to commit to, and the account the token belongs to."
 msgstr "Větev, do které se má commitovat, a účet, kterému token patří."
 
+#. Used in the browser
+msgid "The check failed"
+msgstr "Kontrola se nezdařila"
+
 msgid ""
 "The classic \"behind Cloudflare\" case. Hardcoded and refreshed on release - "
 "no runtime fetch."
@@ -13103,6 +13351,9 @@ msgid ""
 msgstr ""
 "Formát common zapisuje celé milisekundy, takže časování pod milisekundu "
 "nelze zjistit."
+
+msgid "The config files cannot be read"
+msgstr "Konfigurační soubory nelze přečíst"
 
 #. Used in the browser
 msgid "The count could not be loaded."
@@ -13253,6 +13504,9 @@ msgstr "Klíč se předává přes prostředí, takže se neobjeví ve výstupu 
 #, python-format
 msgid "The key still works, it could not be deleted: %(detail)s"
 msgstr "Klíč stále funguje, nepodařilo se ho smazat: %(detail)s"
+
+msgid "The last request in the access log is more than two days old"
+msgstr "Poslední požadavek v access logu je starší než dva dny"
 
 msgid ""
 "The list of backends in this request cannot be read, so nothing was saved"
@@ -13711,6 +13965,9 @@ msgstr ""
 "bod používá %(name)s. Trasy takového vstupního bodu bez tohoto middleware "
 "přestanou fungovat"
 
+msgid "The static config filters the access log, so some requests are missing"
+msgstr "Statická konfigurace filtruje access log, takže některé požadavky chybí"
+
 msgid ""
 "The static config of the agent changed or could not be read again, so "
 "nothing was saved"
@@ -13721,6 +13978,10 @@ msgstr ""
 #, python-format
 msgid "The value of %(field)s is not valid"
 msgstr "Hodnota %(field)s není platná"
+
+#. Used in the browser
+msgid "The version of Traefik is not known"
+msgstr "Verze Traefiku není známá"
 
 #. Used in the browser
 #, python-brace-format
@@ -13766,6 +14027,16 @@ msgstr ""
 "Meta klíč {user_agent} zapisují HTTP scénáře. SSH buckety jako "
 "{crowdsecurity_ssh_bf} nesdílejí žádný z HTTP klíčů, takže tato karta "
 "zůstává stranou, místo aby vykreslovala prázdný seznam."
+
+#, python-format
+msgid "There are fewer than %(requests)s requests, too few to judge"
+msgstr "Je tu méně než %(requests)s požadavků, příliš málo na posouzení"
+
+msgid "There is no encrypted request in the access log yet"
+msgstr "V access logu zatím není žádný šifrovaný požadavek"
+
+msgid "There is no request in the access log yet"
+msgstr "V access logu zatím není žádný požadavek"
 
 #. Used in the browser
 msgid ""
@@ -14033,6 +14304,11 @@ msgstr ""
 "kontejneru, pokud s ním Traefik sdílí síť Docker, nebo místo toho nastavte "
 "na kontejneru label %(label)s."
 
+msgid ""
+"This Traefik does not write the key exchange to the access log. Traefik "
+"3.7.23, 3.8.3 and newer do"
+msgstr "Tento Traefik výměnu klíčů do access logu nezapisuje. Traefik 3.7.23, 3.8.3 a novější ano"
+
 #. Used in the browser
 msgid "This Traefik version needs a maximum TLS version too"
 msgstr "Tato verze Traefiku potřebuje i maximální verzi TLS"
@@ -14071,6 +14347,9 @@ msgstr ""
 #. Used in the browser
 msgid "This agent is older and cannot count its whole log."
 msgstr "Tento agent je starší a nedokáže spočítat celý svůj log."
+
+msgid "This agent is older and only sends the last lines of its log"
+msgstr "Tento agent je starší a posílá jen poslední řádky svého logu"
 
 #. Used in the browser
 msgid ""
@@ -14389,6 +14668,12 @@ msgstr "Trasování {otlp}"
 msgctxt "notification category"
 msgid "Traefik"
 msgstr "Traefik"
+
+#, python-format
+msgid ""
+"Traefik %(version)s cannot require post-quantum encryption. Update to "
+"3.7.23, 3.8.3 or newer"
+msgstr "Traefik %(version)s nedokáže vyžadovat postkvantové šifrování. Aktualizujte na 3.7.23, 3.8.3 nebo novější"
 
 #, python-format
 msgid ""
@@ -14742,6 +15027,9 @@ msgstr "Přehled a API Traefiku"
 msgid "Traefik default"
 msgstr "Výchozí v Traefiku"
 
+msgid "Traefik did not say which routes it serves"
+msgstr "Traefik nesdělil, které trasy obsluhuje"
+
 msgid ""
 "Traefik discovers routes from providers other than your dynamic config file "
 "- Docker labels, a Kubernetes CRD, a KV store. Turn on a provider to get a "
@@ -14818,6 +15106,12 @@ msgid ""
 msgstr ""
 "Traefik otevře k backendu TLS spojení. Přidá tls přes pojmenovaný "
 "serversTransport."
+
+#. Used in the browser
+msgid ""
+"Traefik passes the encryption through, the app behind it decides. Nothing "
+"changes for them"
+msgstr "Traefik šifrování jen předává, rozhoduje aplikace za ním. Pro ně se nic nemění"
 
 #. Used in the browser
 msgid "Traefik passes the encryption through. The app behind it decides."
@@ -14921,6 +15215,11 @@ msgstr ""
 "Použijte, když se IP adresy samotné proxy mění. Nelze kombinovat s pevnou "
 "hloubkou."
 
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik then uses the profile {name} for all of them."
+msgstr "Traefik pak pro všechny použije profil {name}."
+
 #, python-format
 msgid "Traefik unavailable at %(url)s: %(detail)s"
 msgstr "Traefik není dostupný na %(url)s: %(detail)s"
@@ -14951,6 +15250,16 @@ msgstr ""
 "Traefik {version} zde nepřijímá žádné postkvantové názvy, proto se „Jen "
 "postkvantová“ nenabízí. Postkvantové výměny klíčů už nabízí ve výchozím "
 "nastavení."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik {version} can require post-quantum encryption."
+msgstr "Traefik {version} dokáže vyžadovat postkvantové šifrování."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik {version} cannot require post-quantum encryption."
+msgstr "Traefik {version} nedokáže vyžadovat postkvantové šifrování."
 
 #. Used in the browser
 #, python-brace-format
@@ -15466,6 +15775,12 @@ msgstr "Verze"
 msgid "Version 1"
 msgstr "Verze 1"
 
+msgid "Version 131 and newer work"
+msgstr "Verze 131 a novější fungují"
+
+msgid "Version 132 on the desktop, 145 on Android and newer work"
+msgstr "Verze 132 na počítači, 145 na Androidu a novější fungují"
+
 msgid "Version 2"
 msgstr "Verze 2"
 
@@ -15586,6 +15901,10 @@ msgstr "Weighted"
 msgid "Welcome to Traefik Manager"
 msgstr "Vítejte v Traefik Manager"
 
+#. Used in the browser
+msgid "What this does not prove:"
+msgstr "Co to nedokazuje:"
+
 #, python-format
 msgid ""
 "What this instance sees for your own request right now. Use it to check "
@@ -15633,6 +15952,10 @@ msgstr ""
 "obvykle %(http_traefik_8080)s - název služby, ne %(localhost)s. Vyžaduje "
 "%(api)s ve statické konfiguraci."
 
+#. Used in the browser
+msgid "Which apps and devices can do it"
+msgstr "Které aplikace a zařízení to umí"
+
 msgid "Which events raise a desktop notification."
 msgstr "Které události vyvolají oznámení na ploše."
 
@@ -15656,6 +15979,10 @@ msgstr ""
 "Traefik Manager už stojí poskytovatel forward-auth, můžete vestavěné "
 "přihlášení nechat vypnuté a banner potvrdit."
 
+#. Used in the browser
+msgid "Who would be locked out by post-quantum only?"
+msgstr "Kdo by při pouze postkvantovém šifrování zůstal venku?"
+
 #, python-format
 msgid ""
 "Whole numbers from 1 to 50000, all different, sorted on save. The "
@@ -15663,6 +15990,15 @@ msgid ""
 msgstr ""
 "Celá čísla od 1 do 50000, všechna různá, při uložení se seřadí. Počáteční "
 "hodnoty nastavuje proměnná prostředí %(log_line_steps)s."
+
+msgid "Windows programs that use the encryption of Windows"
+msgstr "Programy pro Windows, které používají šifrování Windows"
+
+msgid "With OpenSSL 3.5 and newer"
+msgstr "S OpenSSL 3.5 a novějším"
+
+msgid "With OpenSSL 3.5: Debian 13, Ubuntu 26.04, Alpine 3.22 and newer"
+msgstr "S OpenSSL 3.5: Debian 13, Ubuntu 26.04, Alpine 3.22 a novější"
 
 #. Used in the browser
 #, python-brace-format
@@ -15818,6 +16154,13 @@ msgid ""
 msgstr ""
 "router typu catch-all může dostat libovolný certifikát, takže nic není "
 "označeno jako nepoužité"
+
+#. Used in the browser
+msgid ""
+"a client that was refused is not in the log, and neither is a device that "
+"connects rarely. A TV, an old phone or a monitoring service can still be "
+"locked out."
+msgstr "Odmítnutý klient v logu není, a zařízení, které se připojuje zřídka, také ne. Televize, starý telefon nebo monitorovací služba mohou přesto zůstat venku."
 
 msgid "a config file could not be read, so nothing is called unused"
 msgstr ""
@@ -16023,6 +16366,14 @@ msgid_plural "and %(num)d more"
 msgstr[0] "a %(num)d další"
 msgstr[1] "a %(num)d další"
 msgstr[2] "a %(num)d dalších"
+
+#. Used in the browser
+#, python-brace-format
+msgid "and {n} more"
+msgid_plural "and {n} more"
+msgstr[0] "a {n} další"
+msgstr[1] "a {n} další"
+msgstr[2] "a {n} dalších"
 
 #. Used in the browser
 msgid "another entry point"
@@ -16644,6 +16995,10 @@ msgid "failover service, health lives on its children"
 msgstr "služba typu failover, stav nesou její podřízené služby"
 
 #. Used in the browser
+msgid "few requests so far"
+msgstr "zatím málo požadavků"
+
+#. Used in the browser
 msgid "file off"
 msgstr "file vypnut"
 
@@ -16735,6 +17090,9 @@ msgstr "GeoIP DB hostitele"
 #. Used in the browser
 msgid "http provider"
 msgstr "http poskytovatel"
+
+msgid "iOS, iPadOS and macOS 26 and newer work"
+msgstr "iOS, iPadOS a macOS 26 a novější fungují"
 
 msgid "id is required"
 msgstr "id je povinné"
@@ -18432,6 +18790,10 @@ msgid "usage stats on"
 msgstr "statistiky použití zapnuty"
 
 #. Used in the browser
+msgid "used by no route"
+msgstr "nepoužívá ho žádná trasa"
+
+#. Used in the browser
 msgid "used by routers that list no entrypoints"
 msgstr "používají routery bez vstupních bodů"
 
@@ -18717,6 +19079,14 @@ msgstr[2] ""
 #, python-brace-format
 msgid "{b} ok"
 msgstr "{b} ok"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{classic} of {n} request without post-quantum encryption"
+msgid_plural "{classic} of {n} requests without post-quantum encryption"
+msgstr[0] "{classic} z {n} požadavku bez postkvantového šifrování"
+msgstr[1] "{classic} ze {n} požadavků bez postkvantového šifrování"
+msgstr[2] "{classic} z {n} požadavků bez postkvantového šifrování"
 
 #. Used in the browser
 #, python-brace-format

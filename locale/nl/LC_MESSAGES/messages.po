@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 23:13-0500\n"
+"POT-Creation-Date: 2026-12-31 00:19-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/traefik-manager/"
@@ -574,10 +574,46 @@ msgstr[0] "%(num)d minuut"
 msgstr[1] "%(num)d minuten"
 
 #, python-format
+msgid ""
+"%(num)d request came without post-quantum encryption. That client would be "
+"refused"
+msgid_plural ""
+"%(num)d requests came without post-quantum encryption. Those clients would "
+"be refused"
+msgstr[0] "%(num)d verzoek kwam zonder post-kwantumversleuteling. Die client zou worden geweigerd"
+msgstr[1] "%(num)d verzoeken kwamen zonder post-kwantumversleuteling. Die clients zouden worden geweigerd"
+
+#, python-format
+msgid "%(num)d request has no key exchange in the log"
+msgid_plural "%(num)d requests have no key exchange in the log"
+msgstr[0] "%(num)d verzoek heeft geen sleuteluitwisseling in het log"
+msgstr[1] "%(num)d verzoeken hebben geen sleuteluitwisseling in het log"
+
+#, python-format
+msgid "%(num)d request used a key exchange Traefik Manager does not know"
+msgid_plural ""
+"%(num)d requests used a key exchange Traefik Manager does not know"
+msgstr[0] "%(num)d verzoek gebruikte een sleuteluitwisseling die Traefik Manager niet kent"
+msgstr[1] "%(num)d verzoeken gebruikten een sleuteluitwisseling die Traefik Manager niet kent"
+
+#, python-format
 msgid "%(num)d route backend is degraded: %(names)s"
 msgid_plural "%(num)d route backends are degraded: %(names)s"
 msgstr[0] "Backend van %(num)d route is gedegradeerd: %(names)s"
 msgstr[1] "Backends van %(num)d routes zijn gedegradeerd: %(names)s"
+
+#, python-format
+msgid "%(num)d route had almost no requests, so nobody knows who uses it"
+msgid_plural ""
+"%(num)d routes had almost no requests, so nobody knows who uses them"
+msgstr[0] "%(num)d route had bijna geen verzoeken, dus niemand weet wie die gebruikt"
+msgstr[1] "%(num)d routes hadden bijna geen verzoeken, dus niemand weet wie ze gebruikt"
+
+#, python-format
+msgid "%(num)d route is never in the access log, but would change too"
+msgid_plural "%(num)d routes are never in the access log, but would change too"
+msgstr[0] "%(num)d route staat nooit in het toegangslog, maar zou ook veranderen"
+msgstr[1] "%(num)d routes staan nooit in het toegangslog, maar zouden ook veranderen"
 
 #, python-format
 msgid "%(num)d route is reachable again: %(names)s"
@@ -965,8 +1001,14 @@ msgstr "1.2.3.4 of 1.2.3.0/24"
 msgid "15 minutes"
 msgstr "15 minuten"
 
+msgid "22.24, 24.22, 26.10 and newer"
+msgstr "22.24, 24.22, 26.10 en nieuwer"
+
 msgid "24 hours"
 msgstr "24 uur"
+
+msgid "25.0.5, 27 and newer"
+msgstr "25.0.5, 27 en nieuwer"
 
 #. Used in the browser
 msgid "2FA disabled"
@@ -1952,6 +1994,9 @@ msgstr ""
 "Staat continu %(average)s req/s toe, met een %(burst)s aan extra verzoeken "
 "binnen de %(period)s."
 
+msgid "Alpine 3.22 works, Debian and Ubuntu do not"
+msgstr "Alpine 3.22 kan het, Debian en Ubuntu niet"
+
 msgid ""
 "Already protected by an external provider such as Authelia, Authentik or a "
 "forward-auth middleware?"
@@ -2076,10 +2121,17 @@ msgstr "Toepassen"
 msgid "Apply & Save"
 msgstr "Toepassen en opslaan"
 
+msgid "Apps on Android, also the Traefik Manager app"
+msgstr "Apps op Android, ook de Traefik Manager-app"
+
 #. Used in the browser
 msgctxt "label"
 msgid "As logged"
 msgstr "Zoals gelogd"
+
+#. Used in the browser
+msgid "Asks for client certificates."
+msgstr "Vraagt om clientcertificaten."
 
 msgid ""
 "Assign a route to a group with the pencil on its card. A group disappears "
@@ -2658,6 +2710,9 @@ msgstr "Buffering moet een geheel aantal regels zijn, ontvangen: %(buffer)s"
 msgid "Build backends"
 msgstr "Backends bouwen"
 
+msgid "Built with Go 1.24 and newer"
+msgstr "Gebouwd met Go 1.24 en nieuwer"
+
 msgid "Built-in authentication"
 msgstr "Ingebouwde authenticatie"
 
@@ -2762,6 +2817,10 @@ msgstr "Kan de configuratiemap niet lezen"
 
 msgid "Cannot read the config file"
 msgstr "Kan het configuratiebestand niet lezen"
+
+#. Used in the browser
+msgid "Cannot tell"
+msgstr "Niet te zeggen"
 
 #, python-format
 msgid "Cannot write to '%(config_file)s'"
@@ -2957,6 +3016,14 @@ msgid "Chat ID"
 msgstr "Chat-ID"
 
 #. Used in the browser
+msgid "Check"
+msgstr "Controleren"
+
+#. Used in the browser
+msgid "Check again"
+msgstr "Opnieuw controleren"
+
+#. Used in the browser
 msgid "Check for new Traefik versions"
 msgstr "Controleren op nieuwe Traefik-versies"
 
@@ -2981,9 +3048,18 @@ msgstr ""
 msgid "Check the LAPI URL and the bouncer key in Settings"
 msgstr "Controleer de LAPI-URL en de bouncersleutel in Instellingen"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Checked on {date}. This list is not complete."
+msgstr "Gecontroleerd op {date}. Deze lijst is niet volledig."
+
 msgctxt "label"
 msgid "Checking"
 msgstr "Controleren"
+
+#. Used in the browser
+msgid "Checking…"
+msgstr "Bezig met controleren…"
 
 #. Used in the browser
 msgctxt "label"
@@ -2994,6 +3070,12 @@ msgstr "Controleren…"
 msgctxt "tooltip"
 msgid "Checking…"
 msgstr "Controleren…"
+
+#. Used in the browser
+msgid ""
+"Checks who would be locked out if a server accepted only post-quantum "
+"encryption. The check changes nothing."
+msgstr "Controleert wie er zou worden buitengesloten als een server alleen post-kwantumversleuteling accepteert. De controle verandert niets."
 
 msgid "Choose a domain, or write a rule"
 msgstr "Kies een domein of schrijf een regel"
@@ -3007,6 +3089,9 @@ msgstr "Kies load balancer, weighted, mirroring of failover"
 
 msgid "Choose your views"
 msgstr "Kies je weergaven"
+
+msgid "Chrome and Edge"
+msgstr "Chrome en Edge"
 
 #. Used in the browser
 msgid "Cipher Suites"
@@ -3458,6 +3543,10 @@ msgstr ""
 "de container"
 
 #. Used in the browser
+msgid "Connections to your backends"
+msgstr "Verbindingen met je backends"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Container"
 msgstr "Container"
@@ -3685,6 +3774,12 @@ msgstr "Statische configuratie bijwerken mislukt"
 #, python-format
 msgid "Could not write acme.json: %(error)s"
 msgstr "Kan acme.json niet schrijven: %(error)s"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Counted: {n} encrypted requests since {date}, {share} of them post-quantum."
+msgstr "Geteld: {n} versleutelde verzoeken sinds {date}, waarvan {share} post-kwantum."
 
 #. Used in the browser
 msgid "Counting the access log…"
@@ -5234,6 +5329,14 @@ msgstr ""
 "zijn ingesteld."
 
 #. Used in the browser
+#, python-brace-format
+msgid "Every encrypted request of {n} day used post-quantum encryption."
+msgid_plural ""
+"Every encrypted request of {n} days used post-quantum encryption."
+msgstr[0] "Elk versleuteld verzoek van {n} dag gebruikte post-kwantumversleuteling."
+msgstr[1] "Elk versleuteld verzoek van {n} dagen gebruikte post-kwantumversleuteling."
+
+#. Used in the browser
 msgid "Every file provider route is managed here"
 msgstr "Elke route van de bestandsprovider wordt hier beheerd"
 
@@ -5576,6 +5679,13 @@ msgid "Fetching live data…"
 msgstr "Live gegevens ophalen…"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Fewer than {n} request in the log"
+msgid_plural "Fewer than {n} requests in the log"
+msgstr[0] "Minder dan {n} verzoek in het log"
+msgstr[1] "Minder dan {n} verzoeken in het log"
+
+#. Used in the browser
 msgctxt "label"
 msgid "File"
 msgstr "Bestand"
@@ -5714,6 +5824,9 @@ msgstr "Afronden"
 msgctxt "button"
 msgid "Finish setup"
 msgstr "Instellen afronden"
+
+msgid "Firefox"
+msgstr "Firefox"
 
 msgid "Fit to screen"
 msgstr "Aanpassen aan scherm"
@@ -6316,6 +6429,10 @@ msgid "Hostname"
 msgstr "Hostnaam"
 
 #. Used in the browser
+msgid "Hosts with two TLS profiles"
+msgstr "Hosts met twee TLS-profielen"
+
+#. Used in the browser
 msgid "Hourly"
 msgstr "Elk uur"
 
@@ -6700,6 +6817,18 @@ msgid "It adopts an existing install"
 msgstr "Het neemt een bestaande installatie over"
 
 #. Used in the browser
+msgid "It already offers it to every client by default."
+msgstr "Het biedt dit standaard al aan elke client aan."
+
+#. Used in the browser
+msgid "It does not offer it to clients."
+msgstr "Het biedt dit niet aan clients aan."
+
+#. Used in the browser
+msgid "It does not write the key exchange to the access log."
+msgstr "Het schrijft de sleuteluitwisseling niet naar het toegangslog."
+
+#. Used in the browser
 #, python-brace-format
 msgid "It is also removed from {names}, and any left empty are deleted too."
 msgstr ""
@@ -6716,6 +6845,10 @@ msgstr ""
 
 msgid "It will not be shown again."
 msgstr "Deze wordt niet opnieuw getoond."
+
+#. Used in the browser
+msgid "It writes the key exchange to the access log."
+msgstr "Het schrijft de sleuteluitwisseling naar het toegangslog."
 
 #. Used in the browser
 msgid "Jump to the decisions view filtered to this source"
@@ -6763,10 +6896,6 @@ msgstr "Sleutel gekopieerd."
 #. Used in the browser
 msgid "Key exchange"
 msgstr "Sleuteluitwisseling"
-
-#. Used in the browser
-msgid "Key exchange seen in traffic"
-msgstr "Sleuteluitwisseling gezien in het verkeer"
 
 msgid "Key not found"
 msgstr "Sleutel niet gevonden"
@@ -6866,6 +6995,11 @@ msgstr "Laatste push: {span} · {last_push}"
 #. Used in the browser
 msgid "Last seen"
 msgstr "Laatst gezien"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Last seen {date}."
+msgstr "Laatst gezien op {date}."
 
 #. Used in the browser
 #, python-brace-format
@@ -7499,6 +7633,9 @@ msgctxt "group"
 msgid "Monitoring"
 msgstr "Monitoring"
 
+msgid "Monitoring services"
+msgstr "Monitoringdiensten"
+
 #. Used in the browser
 msgctxt "tooltip"
 msgid "More"
@@ -7902,6 +8039,9 @@ msgstr "Geen ZooKeeper-routes gevonden"
 msgid "No access log format matched this line"
 msgstr "Geen toegangslogformaat herkende deze regel"
 
+msgid "No access log was found, so nobody knows which clients connect"
+msgstr "Er is geen toegangslog gevonden, dus niemand weet welke clients verbinding maken"
+
 #. Used in the browser
 msgid ""
 "No active decision for this source right now. The ban has probably expired"
@@ -8274,6 +8414,10 @@ msgctxt "option"
 msgid "NoClientCert"
 msgstr "NoClientCert"
 
+#. Used in the browser
+msgid "Nobody can say yet who would be locked out:"
+msgstr "Niemand kan nog zeggen wie er zou worden buitengesloten:"
+
 msgctxt "button"
 msgid "None"
 msgstr "Geen"
@@ -8339,9 +8483,20 @@ msgstr "Niet gedownload"
 msgid "Not found"
 msgstr "Niet gevonden"
 
+#. Used in the browser
+msgid "Not in the config files"
+msgstr "Niet in de configuratiebestanden"
+
 #, python-format
 msgid "Not installed with %(tm)s? %(it_adopts_an)s."
 msgstr "Niet geïnstalleerd met %(tm)s? %(it_adopts_an)s."
+
+#. Used in the browser
+msgid "Not known yet either:"
+msgstr "Ook nog niet bekend:"
+
+msgid "Not known. Expect them to be refused"
+msgstr "Niet bekend. Ga ervan uit dat ze worden geweigerd"
 
 #. Used in the browser
 msgid "Not permitted to read alerts"
@@ -8355,6 +8510,10 @@ msgstr "Niet gepusht: %(reasons)s"
 msgid "Not reachable yet - check the URL, the port and any firewall."
 msgstr ""
 "Nog niet bereikbaar - controleer de URL, de poort en een eventuele firewall."
+
+#. Used in the browser
+msgid "Not ready"
+msgstr "Niet klaar"
 
 #. Used in the browser
 msgid "Not referenced by any route"
@@ -8373,6 +8532,13 @@ msgstr ""
 #. Used in the browser
 msgid "Not served, the route is disabled"
 msgstr "Niet geserveerd, de route is uitgeschakeld"
+
+#. Used in the browser
+msgid "Not written to the access log"
+msgstr "Niet naar het toegangslog geschreven"
+
+msgid "Not yet. Planned for January 2027 on Android 12 and newer"
+msgstr "Nog niet. Gepland voor januari 2027 op Android 12 en nieuwer"
 
 #. Used in the browser
 #, python-brace-format
@@ -8723,6 +8889,9 @@ msgstr ""
 "Alleen TLS 1.3 met een post-kwantum-sleuteluitwisseling. Clients of backends "
 "zonder dit worden geweigerd."
 
+msgid "Only after it is switched on by hand"
+msgstr "Pas nadat het met de hand is ingeschakeld"
+
 #. Used in the browser
 msgid "Only change this while migrating rules written for Traefik v2."
 msgstr ""
@@ -8821,6 +8990,12 @@ msgstr ""
 "Zet dit alleen aan als elk account bij je provider volledige "
 "beheerderstoegang mag hebben."
 
+#. Used in the browser
+msgid ""
+"Only visitors are checked here. The connections from Traefik to your apps "
+"have settings of their own and stay as they are."
+msgstr "Hier worden alleen bezoekers gecontroleerd. De verbindingen van Traefik met je apps hebben eigen instellingen en blijven zoals ze zijn."
+
 msgid ""
 "Only weighted, mirroring, failover and highestRandomWeight services can be "
 "managed here"
@@ -8881,6 +9056,10 @@ msgstr ""
 msgid "Open the Static Config tab to change the accessLog block"
 msgstr ""
 "Open het tabblad Statische configuratie om het accessLog-blok te wijzigen"
+
+#. Used in the browser
+msgid "Open the check in the TLS Options tab"
+msgstr "De controle openen op het tabblad TLS-opties"
 
 #. Used in the browser
 msgid ""
@@ -9550,6 +9729,9 @@ msgstr "Profielnaam is verplicht"
 msgid "Profile not found"
 msgstr "Profiel niet gevonden"
 
+msgid "Programs written in Go"
+msgstr "Programma's geschreven in Go"
+
 #. Used in the browser
 #, python-brace-format
 msgid "Prometheus metrics {metrics}"
@@ -9893,6 +10075,10 @@ msgstr "Klaar"
 #, python-brace-format
 msgid "Ready - {date}"
 msgstr "Klaar - {date}"
+
+#. Used in the browser
+msgid "Ready for post-quantum only?"
+msgstr "Klaar voor alleen post-kwantum?"
 
 #, python-format
 msgid "Realm %(optional)s"
@@ -10981,6 +11167,12 @@ msgstr ""
 msgid "Routes grouped by category with app icons and per-card editing"
 msgstr "Routes gegroepeerd per categorie, met app-iconen en bewerken per kaart"
 
+#, python-format
+msgid ""
+"Routes on one host use different TLS profiles, so Traefik uses the profile "
+"default for all of them: %(hosts)s. Give them the same profile first"
+msgstr "Routes op één host gebruiken verschillende TLS-profielen, dus gebruikt Traefik voor allemaal het profiel default: %(hosts)s. Geef ze eerst hetzelfde profiel"
+
 #. Used in the browser
 msgid "Routes sourced from an HTTP endpoint will appear here"
 msgstr "Routes uit een HTTP-endpoint verschijnen hier"
@@ -11000,6 +11192,14 @@ msgstr "Routes opgeslagen in ZooKeeper verschijnen hier"
 #. Used in the browser
 msgid "Routes stored in etcd will appear here"
 msgstr "Routes opgeslagen in etcd verschijnen hier"
+
+#. Used in the browser
+msgid "Routes the check cannot see"
+msgstr "Routes die de controle niet kan zien"
+
+#. Used in the browser
+msgid "Routes with clients that would be locked out"
+msgstr "Routes met clients die zouden worden buitengesloten"
 
 msgid "Routes, middlewares, services"
 msgstr "Routes, middlewares, services"
@@ -11118,6 +11318,9 @@ msgstr "SSL-omleiding (HTTPS afdwingen)"
 
 msgid "STATIC_CONFIG_PATH not configured"
 msgstr "STATIC_CONFIG_PATH niet geconfigureerd"
+
+msgid "Safari and apps on iPhone, iPad and Mac"
+msgstr "Safari en apps op iPhone, iPad en Mac"
 
 #. Used in the browser
 #, python-brace-format
@@ -11409,21 +11612,21 @@ msgstr ""
 "adresruimte aflopen"
 
 #. Used in the browser
-msgid "Seen: classic"
-msgstr "Gezien: klassiek"
+msgid "Seen in traffic: no post-quantum"
+msgstr "Gezien in het verkeer: geen post-kwantum"
+
+#. Used in the browser
+msgid "Seen in traffic: post-quantum"
+msgstr "Gezien in het verkeer: post-kwantum"
+
+#. Used in the browser
+msgid "Seen in traffic: unknown"
+msgstr "Gezien in het verkeer: onbekend"
 
 #. Used in the browser
 #, python-brace-format
-msgid "Seen: mixed, {share} post-quantum"
-msgstr "Gezien: gemengd, {share} post-kwantum"
-
-#. Used in the browser
-msgid "Seen: post-quantum"
-msgstr "Gezien: post-kwantum"
-
-#. Used in the browser
-msgid "Seen: unknown"
-msgstr "Gezien: onbekend"
+msgid "Seen in traffic: {share} post-quantum"
+msgstr "Gezien in het verkeer: {share} post-kwantum"
 
 #. Used in the browser
 msgid "Select a config file for this middleware"
@@ -11841,7 +12044,9 @@ msgstr "Meerdere routes heten {name}. Kies er een uit de lijst."
 #. Used in the browser
 msgid ""
 "Several routes have this name and provider. The log cannot tell them apart."
-msgstr "Meerdere routes hebben deze naam en provider. Het log kan ze niet onderscheiden."
+msgstr ""
+"Meerdere routes hebben deze naam en provider. Het log kan ze niet "
+"onderscheiden."
 
 #. Used in the browser
 msgctxt "column"
@@ -12183,6 +12388,10 @@ msgstr "Socket-proxy"
 #. Used in the browser
 msgid "Socket peer"
 msgstr "Socketpeer"
+
+#. Used in the browser
+msgid "Something has to change first:"
+msgstr "Eerst moet er iets veranderen:"
 
 #. Used in the browser
 msgid "Source"
@@ -12554,6 +12763,10 @@ msgid "TCP routes are not in the access log."
 msgstr "TCP-routes staan niet in het toegangslog."
 
 #. Used in the browser
+msgid "TCP routes, never in the access log"
+msgstr "TCP-routes, nooit in het toegangslog"
+
+#. Used in the browser
 msgid "TCP servers transport defaults"
 msgstr "Standaardwaarden voor TCP-serverstransport"
 
@@ -12636,6 +12849,10 @@ msgid "TLS profile saved"
 msgstr "TLS-profiel opgeslagen"
 
 #. Used in the browser
+msgid "TLS profiles and their routes"
+msgstr "TLS-profielen en hun routes"
+
+#. Used in the browser
 #, python-brace-format
 msgid "TLS resolver {certResolver}"
 msgstr "TLS-resolver {certResolver}"
@@ -12683,6 +12900,9 @@ msgstr "TLS, geen certResolver"
 #. Used in the browser
 msgid "TLSVersion is present on these lines."
 msgstr "TLSVersion staat op deze regels."
+
+msgid "TVs, media players and streaming sticks"
+msgstr "Tv's, mediaspelers en streamingsticks"
 
 msgctxt "button"
 msgid "Tab"
@@ -12979,9 +13199,28 @@ msgid "The access log cannot be found. Check its path in the settings."
 msgstr ""
 "Het toegangslog is niet gevonden. Controleer het pad in de instellingen."
 
+msgid "The access log cannot be read, so nobody knows which clients connect"
+msgstr "Het toegangslog kan niet worden gelezen, dus niemand weet welke clients verbinding maken"
+
 #. Used in the browser
 msgid "The access log cannot be read. Check its permissions."
 msgstr "Het toegangslog kan niet worden gelezen. Controleer de rechten."
+
+msgid "The access log could not be counted"
+msgstr "Het toegangslog kon niet worden geteld"
+
+#, python-format
+msgid ""
+"The access log covers less than %(days)s days. Devices that connect rarely "
+"are not in it yet"
+msgstr "Het toegangslog beslaat minder dan %(days)s dagen. Apparaten die zelden verbinding maken, staan er nog niet in"
+
+msgid "The access log does not contain the key exchange"
+msgstr "Het toegangslog bevat de sleuteluitwisseling niet"
+
+msgid ""
+"The access log is not JSON. Only then does Traefik write the key exchange"
+msgstr "Het toegangslog is geen JSON. Alleen dan schrijft Traefik de sleuteluitwisseling"
 
 msgid "The agent API key is incorrect."
 msgstr "De API-sleutel van de agent is onjuist."
@@ -13086,6 +13325,10 @@ msgstr ""
 msgid "The branch to commit to, and the account the token belongs to."
 msgstr "De branch om naar te committen, en het account waarvan het token is."
 
+#. Used in the browser
+msgid "The check failed"
+msgstr "De controle is mislukt"
+
 msgid ""
 "The classic \"behind Cloudflare\" case. Hardcoded and refreshed on release - "
 "no runtime fetch."
@@ -13146,6 +13389,9 @@ msgid ""
 msgstr ""
 "Het common-logformaat schrijft hele milliseconden, dus timing onder de "
 "milliseconde is niet te achterhalen."
+
+msgid "The config files cannot be read"
+msgstr "De configuratiebestanden kunnen niet worden gelezen"
 
 #. Used in the browser
 msgid "The count could not be loaded."
@@ -13303,6 +13549,9 @@ msgstr ""
 msgid "The key still works, it could not be deleted: %(detail)s"
 msgstr "De sleutel werkt nog, deze kon niet worden verwijderd: %(detail)s"
 
+msgid "The last request in the access log is more than two days old"
+msgstr "Het laatste verzoek in het toegangslog is meer dan twee dagen oud"
+
 msgid ""
 "The list of backends in this request cannot be read, so nothing was saved"
 msgstr ""
@@ -13401,8 +13650,12 @@ msgstr ""
 msgid "The number covers the whole log, the list only the last {n} line."
 msgid_plural ""
 "The number covers the whole log, the list only the last {n} lines."
-msgstr[0] "Het aantal geldt voor het hele log, de lijst alleen voor de laatste {n} regel."
-msgstr[1] "Het aantal geldt voor het hele log, de lijst alleen voor de laatste {n} regels."
+msgstr[0] ""
+"Het aantal geldt voor het hele log, de lijst alleen voor de laatste {n} "
+"regel."
+msgstr[1] ""
+"Het aantal geldt voor het hele log, de lijst alleen voor de laatste {n} "
+"regels."
 
 msgid "The password or two-factor code is incorrect."
 msgstr "Het wachtwoord of de tweefactorcode is onjuist."
@@ -13757,6 +14010,9 @@ msgstr ""
 "een entrypoint %(name)s gebruikt. Routes van zo’n entrypoint werken niet "
 "meer zonder deze middleware"
 
+msgid "The static config filters the access log, so some requests are missing"
+msgstr "De statische configuratie filtert het toegangslog, dus er ontbreken verzoeken"
+
 msgid ""
 "The static config of the agent changed or could not be read again, so "
 "nothing was saved"
@@ -13767,6 +14023,10 @@ msgstr ""
 #, python-format
 msgid "The value of %(field)s is not valid"
 msgstr "De waarde van %(field)s is ongeldig"
+
+#. Used in the browser
+msgid "The version of Traefik is not known"
+msgstr "De Traefik-versie is niet bekend"
 
 #. Used in the browser
 #, python-brace-format
@@ -13807,6 +14067,16 @@ msgstr ""
 "De meta-sleutel {user_agent} wordt door HTTP-scenario’s geschreven. SSH-"
 "buckets zoals {crowdsecurity_ssh_bf} delen geen van de HTTP-sleutels, dus "
 "blijft deze kaart uit beeld in plaats van een lege lijst te tonen."
+
+#, python-format
+msgid "There are fewer than %(requests)s requests, too few to judge"
+msgstr "Er zijn minder dan %(requests)s verzoeken, te weinig om te oordelen"
+
+msgid "There is no encrypted request in the access log yet"
+msgstr "Er staat nog geen versleuteld verzoek in het toegangslog"
+
+msgid "There is no request in the access log yet"
+msgstr "Er staat nog geen verzoek in het toegangslog"
 
 #. Used in the browser
 msgid ""
@@ -14075,6 +14345,11 @@ msgstr ""
 "containernaam als Traefik er een Docker-netwerk mee deelt, of stel in plaats "
 "daarvan het label %(label)s in op de container."
 
+msgid ""
+"This Traefik does not write the key exchange to the access log. Traefik "
+"3.7.23, 3.8.3 and newer do"
+msgstr "Deze Traefik schrijft de sleuteluitwisseling niet naar het toegangslog. Traefik 3.7.23, 3.8.3 en nieuwer wel"
+
 #. Used in the browser
 msgid "This Traefik version needs a maximum TLS version too"
 msgstr "Deze Traefik-versie heeft ook een maximale TLS-versie nodig"
@@ -14114,6 +14389,9 @@ msgstr ""
 #. Used in the browser
 msgid "This agent is older and cannot count its whole log."
 msgstr "Deze agent is ouder en kan niet zijn hele log tellen."
+
+msgid "This agent is older and only sends the last lines of its log"
+msgstr "Deze agent is ouder en stuurt alleen de laatste regels van zijn log"
 
 #. Used in the browser
 msgid ""
@@ -14435,6 +14713,12 @@ msgstr "Tracing {otlp}"
 msgctxt "notification category"
 msgid "Traefik"
 msgstr "Traefik"
+
+#, python-format
+msgid ""
+"Traefik %(version)s cannot require post-quantum encryption. Update to "
+"3.7.23, 3.8.3 or newer"
+msgstr "Traefik %(version)s kan geen post-kwantumversleuteling eisen. Werk bij naar 3.7.23, 3.8.3 of nieuwer"
 
 #, python-format
 msgid ""
@@ -14785,6 +15069,9 @@ msgstr "Traefik-dashboard en API"
 msgid "Traefik default"
 msgstr "Standaard van Traefik"
 
+msgid "Traefik did not say which routes it serves"
+msgstr "Traefik meldde niet welke routes het bedient"
+
 msgid ""
 "Traefik discovers routes from providers other than your dynamic config file "
 "- Docker labels, a Kubernetes CRD, a KV store. Turn on a provider to get a "
@@ -14863,6 +15150,12 @@ msgid ""
 msgstr ""
 "Traefik opent een TLS-verbinding met de backend. Voegt tls toe via een "
 "benoemde serversTransport."
+
+#. Used in the browser
+msgid ""
+"Traefik passes the encryption through, the app behind it decides. Nothing "
+"changes for them"
+msgstr "Traefik geeft de versleuteling door, de app erachter bepaalt. Voor deze routes verandert niets"
 
 #. Used in the browser
 msgid "Traefik passes the encryption through. The app behind it decides."
@@ -14963,6 +15256,11 @@ msgstr ""
 "volgende IP. Gebruik dit als de eigen IP’s van de proxy wisselen. Niet te "
 "combineren met een vaste diepte."
 
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik then uses the profile {name} for all of them."
+msgstr "Traefik gebruikt dan voor allemaal het profiel {name}."
+
 #, python-format
 msgid "Traefik unavailable at %(url)s: %(detail)s"
 msgstr "Traefik niet beschikbaar op %(url)s: %(detail)s"
@@ -14994,6 +15292,16 @@ msgstr ""
 "Traefik {version} accepteert hier geen post-kwantumnamen, dus \"Alleen post-"
 "kwantum\" wordt niet aangeboden. Het biedt standaard al post-kwantum-"
 "sleuteluitwisselingen aan."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik {version} can require post-quantum encryption."
+msgstr "Traefik {version} kan post-kwantumversleuteling eisen."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik {version} cannot require post-quantum encryption."
+msgstr "Traefik {version} kan geen post-kwantumversleuteling eisen."
 
 #. Used in the browser
 #, python-brace-format
@@ -15515,6 +15823,12 @@ msgstr "Versie"
 msgid "Version 1"
 msgstr "Versie 1"
 
+msgid "Version 131 and newer work"
+msgstr "Versie 131 en nieuwer werken"
+
+msgid "Version 132 on the desktop, 145 on Android and newer work"
+msgstr "Versie 132 op de desktop, 145 op Android en nieuwer werken"
+
 msgid "Version 2"
 msgstr "Versie 2"
 
@@ -15636,6 +15950,10 @@ msgstr "Weighted"
 msgid "Welcome to Traefik Manager"
 msgstr "Welkom bij Traefik Manager"
 
+#. Used in the browser
+msgid "What this does not prove:"
+msgstr "Wat dit niet bewijst:"
+
 #, python-format
 msgid ""
 "What this instance sees for your own request right now. Use it to check "
@@ -15684,6 +16002,10 @@ msgstr ""
 "dat meestal %(http_traefik_8080)s - de servicenaam, niet %(localhost)s. "
 "Vereist %(api)s in je statische config."
 
+#. Used in the browser
+msgid "Which apps and devices can do it"
+msgstr "Welke apps en apparaten het kunnen"
+
 msgid "Which events raise a desktop notification."
 msgstr "Welke gebeurtenissen een bureaubladmelding geven."
 
@@ -15707,6 +16029,10 @@ msgstr ""
 "forward-auth-provider voor Traefik Manager staat, kun je de ingebouwde login "
 "uit laten en de banner bevestigen."
 
+#. Used in the browser
+msgid "Who would be locked out by post-quantum only?"
+msgstr "Wie zou er bij alleen post-kwantum worden buitengesloten?"
+
 #, python-format
 msgid ""
 "Whole numbers from 1 to 50000, all different, sorted on save. The "
@@ -15715,6 +16041,15 @@ msgstr ""
 "Gehele getallen van 1 tot en met 50000, allemaal verschillend, bij het "
 "opslaan gesorteerd. De omgevingsvariabele %(log_line_steps)s bepaalt de "
 "beginwaarden."
+
+msgid "Windows programs that use the encryption of Windows"
+msgstr "Windows-programma's die de versleuteling van Windows gebruiken"
+
+msgid "With OpenSSL 3.5 and newer"
+msgstr "Met OpenSSL 3.5 en nieuwer"
+
+msgid "With OpenSSL 3.5: Debian 13, Ubuntu 26.04, Alpine 3.22 and newer"
+msgstr "Met OpenSSL 3.5: Debian 13, Ubuntu 26.04, Alpine 3.22 en nieuwer"
 
 #. Used in the browser
 #, python-brace-format
@@ -15880,6 +16215,13 @@ msgid ""
 msgstr ""
 "een catch-all-router kan elk certificaat krijgen, dus niets wordt als "
 "ongebruikt aangemerkt"
+
+#. Used in the browser
+msgid ""
+"a client that was refused is not in the log, and neither is a device that "
+"connects rarely. A TV, an old phone or a monitoring service can still be "
+"locked out."
+msgstr "Een client die is geweigerd staat niet in het log, en een apparaat dat zelden verbinding maakt ook niet. Een tv, een oude telefoon of een monitoringdienst kan nog steeds worden buitengesloten."
 
 msgid "a config file could not be read, so nothing is called unused"
 msgstr ""
@@ -16085,6 +16427,13 @@ msgid "and %(num)d more"
 msgid_plural "and %(num)d more"
 msgstr[0] "en nog %(num)d"
 msgstr[1] "en nog %(num)d"
+
+#. Used in the browser
+#, python-brace-format
+msgid "and {n} more"
+msgid_plural "and {n} more"
+msgstr[0] "en nog {n}"
+msgstr[1] "en nog {n}"
 
 #. Used in the browser
 msgid "another entry point"
@@ -16703,6 +17052,10 @@ msgid "failover service, health lives on its children"
 msgstr "failover-service, de gezondheid hangt af van de onderliggende services"
 
 #. Used in the browser
+msgid "few requests so far"
+msgstr "tot nu toe weinig verzoeken"
+
+#. Used in the browser
 msgid "file off"
 msgstr "file uit"
 
@@ -16796,6 +17149,9 @@ msgstr "GeoIP-DB van de host"
 #. Used in the browser
 msgid "http provider"
 msgstr "http-provider"
+
+msgid "iOS, iPadOS and macOS 26 and newer work"
+msgstr "iOS, iPadOS en macOS 26 en nieuwer werken"
 
 msgid "id is required"
 msgstr "id is verplicht"
@@ -18498,6 +18854,10 @@ msgid "usage stats on"
 msgstr "gebruiksstatistieken aan"
 
 #. Used in the browser
+msgid "used by no route"
+msgstr "door geen enkele route gebruikt"
+
+#. Used in the browser
 msgid "used by routers that list no entrypoints"
 msgstr "gebruikt door routers zonder entrypoints"
 
@@ -18771,6 +19131,13 @@ msgstr[1] ""
 #, python-brace-format
 msgid "{b} ok"
 msgstr "{b} ok"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{classic} of {n} request without post-quantum encryption"
+msgid_plural "{classic} of {n} requests without post-quantum encryption"
+msgstr[0] "{classic} van {n} verzoek zonder post-kwantumversleuteling"
+msgstr[1] "{classic} van {n} verzoeken zonder post-kwantumversleuteling"
 
 #. Used in the browser
 #, python-brace-format
@@ -20415,8 +20782,10 @@ msgstr[1] ""
 #, python-brace-format
 msgid "{n} request with a key exchange Traefik Manager does not know"
 msgid_plural "{n} requests with a key exchange Traefik Manager does not know"
-msgstr[0] "{n} verzoek met een sleuteluitwisseling die Traefik Manager niet kent"
-msgstr[1] "{n} verzoeken met een sleuteluitwisseling die Traefik Manager niet kent"
+msgstr[0] ""
+"{n} verzoek met een sleuteluitwisseling die Traefik Manager niet kent"
+msgstr[1] ""
+"{n} verzoeken met een sleuteluitwisseling die Traefik Manager niet kent"
 
 #. Used in the browser
 #, python-brace-format
