@@ -2,6 +2,10 @@ import vm from 'node:vm';
 import { createInterface } from 'node:readline';
 
 const base = process.argv[2];
+if (!base) {
+    console.error('usage: node scripts/press_routes.mjs <address of a running Traefik Manager>\nIt reads one JSON question per line, tests/test_route_page_actions.py asks them.');
+    process.exit(2);
+}
 const jar = new Map();
 const sent = [];
 
