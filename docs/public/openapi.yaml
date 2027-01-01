@@ -2693,7 +2693,7 @@ paths:
     get:
       tags: [TLS Options]
       summary: State of post-quantum only
-      description: Says whether one server refuses devices without post-quantum encryption, and which sites stay open. Changes nothing.
+      description: Says whether one server refuses devices without post-quantum encryption, and which sites accept older devices. Changes nothing.
       parameters:
         - { name: server, in: query, schema: { type: string }, description: Agent id. Omit it for the Host. }
         - { name: hostname, in: query, schema: { type: string }, description: Name under which you open Traefik Manager. The host of the request is always used. }
@@ -2715,12 +2715,12 @@ paths:
                   left: { type: integer, description: Seconds until Traefik Manager goes back by itself. }
                   more: { type: boolean, description: The longer time was used already. }
                   late: { type: boolean, description: "The time is over, and Traefik Manager could not go back yet." }
-                  wait: { type: boolean, description: "The sites that stay open are ready, nothing is strict yet." }
+                  wait: { type: boolean, description: "The sites that accept older devices are ready, nothing is post-quantum only yet." }
                   went: { type: string, enum: ["", auto, changed] }
                   undo: { type: boolean, description: "Not finished, Traefik Manager goes back by itself." }
                   profile: { type: string, description: The TLS profile for older devices. }
                   defined: { type: boolean, description: The profile exists already. }
-                  reopened: { type: boolean, description: "With `wait`: all sites are open until the next step, or until Traefik Manager goes back by itself." }
+                  reopened: { type: boolean, description: "With `wait`: all sites accept older devices until the next step, or until Traefik Manager goes back by itself." }
                   strict: { type: integer }
                   open: { type: integer }
                   rows:
@@ -2789,7 +2789,7 @@ paths:
     post:
       tags: [TLS Options]
       summary: One step of post-quantum only
-      description: "`look` shows the change, `prepare` gives the sites that stay open their TLS profile, `on` tests them and switches all others, `confirm` keeps it. Without `confirm` Traefik Manager goes back after 60 seconds. `409` with a `code` when it is not possible or not confirmed: nothing was changed then."
+      description: "`look` shows the change, `prepare` gives the sites that accept older devices their TLS profile, `on` tests them and switches all others, `confirm` keeps it. Without `confirm` Traefik Manager goes back after 60 seconds. `409` with a `code` when it is not possible or not confirmed: nothing was changed then."
       requestBody:
         required: true
         content:
@@ -2800,12 +2800,12 @@ paths:
               properties:
                 server: { type: string, description: Agent id. Empty for the Host. }
                 do: { type: string, enum: [look, prepare, "on", confirm, more, back, "off", unkeep] }
-                open: { type: array, items: { type: string }, description: "Sites that stay open, ids from `rows`" }
+                open: { type: array, items: { type: string }, description: "Sites that accept older devices, ids from `rows`" }
                 port: { type: string }
                 hostname: { type: string }
                 seen: { type: string, description: "From `look`, for `prepare` and `on`" }
                 mark: { type: string, description: "For `confirm` when `prove` is true" }
-                lockout: { type: boolean, description: "Traefik Manager cannot be kept open, and that is accepted." }
+                lockout: { type: boolean, description: "Older devices cannot reach Traefik Manager, and that is accepted." }
                 anyway: { type: boolean, description: Do not test the sites first. }
                 tmStrict: { type: boolean, description: "Traefik Manager refuses older devices too. `on` then needs `mark`." }
                 force: { type: boolean, description: Turn off although the profile was not written by Traefik Manager. }
@@ -2819,7 +2819,7 @@ paths:
                 properties:
                   ok: { type: boolean }
                   did: { type: string }
-                  next: { type: boolean, description: Other sites still have to become strict. }
+                  next: { type: boolean, description: Other sites still have to become post-quantum only. }
                   changed: { type: boolean, description: "Somebody changed the files, so not everything could go back." }
                   file: { type: string }
                   folder: { type: string }
@@ -2828,12 +2828,12 @@ paths:
                   open: { type: array, items: { type: string } }
                   "on": { type: boolean }
                   tick: { type: boolean, description: "`lockout` is needed." }
-                  opens: { type: array, items: { type: string }, description: Names of the sites that open. }
-                  closes: { type: array, items: { type: string }, description: Names of the sites that become strict. }
+                  opens: { type: array, items: { type: string }, description: Names of the sites that will accept older devices. }
+                  closes: { type: array, items: { type: string }, description: Names of the sites that become post-quantum only. }
                   merged: { type: array, items: { type: string }, description: "Routes that move from `tm-compatible` to `profile`." }
                   profile: { type: string }
                   instead: { type: string, description: "Why `profile` is not `compatible`." }
-                  reopens: { type: boolean, description: All sites are open between `prepare` and `on`. }
+                  reopens: { type: boolean, description: All sites accept older devices between `prepare` and `on`. }
                   moved: { type: boolean, description: The TLS profile of Traefik Manager changed. }
                   seen: { type: string }
                   changes: { type: array, items: { type: object, properties: { file: { type: string }, lines: { type: array, items: { type: object, properties: { kind: { type: string, enum: ["+", "-", " ", gap] }, text: { type: string } } } } } } }
