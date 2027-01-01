@@ -273,7 +273,9 @@ let _detailDockWanted = false;
 function syncDetailDock() {
     const active = _detailDockActive();
     document.documentElement.classList.toggle('tm-detail-open', _detailDockWanted && active);
-    document.getElementById('pqPanel')?.setAttribute('aria-modal', String(!active));
+    const panel = document.getElementById('pqPanel');
+    if (active) panel?.removeAttribute('aria-modal');
+    else panel?.setAttribute('aria-modal', 'true');
     return active;
 }
 

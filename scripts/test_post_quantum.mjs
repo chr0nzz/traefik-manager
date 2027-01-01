@@ -180,15 +180,15 @@ const run = async () => {
     const again = async next => { next(); vm.runInContext('_pqLog.forEach(k => { k.at = 1; })', c); await vm.runInContext('_sdPqLoad()', c); return grid.card; };
 
     check(await again(() => reads({ known: false, reason: 'no_tls' })) === '', 'no card on an install that never had a TLS request', grid.card);
-    check((await again(() => reads({ pq: 3, classic: 1 }))).includes('>75%<') && grid.card.includes('[1 classic|'), 'a count brings the card', grid.card);
+    check((await again(() => reads({ pq: 3, classic: 1 }))).includes('>75%<') && grid.card.includes('[1 without post-quantum|'), 'a count brings the card', grid.card);
     check(grid.card.includes('since D2027-01-15T08:00:00Z') && grid.card.includes('Rotated files are not counted'), 'the card names its period', grid.card);
     check(asked.every(u => u === '/api/logs/pq'), 'the whole log is asked for', asked);
     await vm.runInContext('_sdPqLoad(); _sdPqLoad()', c);
     check(asked.length === 2, 'a fresh count is not asked for again', asked);
     strictNow = true;
-    check((await again(() => reads({ pq: 3, classic: 0 }))).includes('Refused clients are not in the log'), 'a server that takes only post-quantum says what its numbers leave out', grid.card);
+    check((await again(() => reads({ pq: 3, classic: 0 }))).includes('Refused devices are not in the log'), 'a server that takes only post-quantum says what its numbers leave out', grid.card);
     strictNow = false;
-    check(!(await again(() => reads({ pq: 3, classic: 1 }))).includes('Refused clients'), 'and only then', grid.card);
+    check(!(await again(() => reads({ pq: 3, classic: 1 }))).includes('Refused devices'), 'and only then', grid.card);
     for (const [reason, text] of [['no_tls', 'No TLS request in this window.'], ['no_requests', 'No request in the access log yet.'], ['not_json', '<code>accessLog.format: json</code>'], ['too_old', 'Traefik 3.7.16 does not log'],
         ['no_field', '<code>accessLog.fields</code>'], ['no_path', 'cannot be found'], ['unreadable', 'cannot be read']]) {
         const card = await again(() => reads({ known: false, reason, version: '3.7.16' }));

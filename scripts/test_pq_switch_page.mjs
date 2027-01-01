@@ -13,12 +13,12 @@ const shape = () => { const set = new Set(); return { add: x => set.add(x), remo
 const nodes = new Map(), heard = {};
 const node = id => { if (!nodes.has(id)) nodes.set(id, { id, innerHTML: '', textContent: '', dataset: {}, classList: shape(), focus() { c.document.activeElement = this; }, contains: () => false, querySelector: () => null, querySelectorAll: () => [], setAttribute(k, v) { this[k] = v; } }); return nodes.get(id); };
 const calls = [], timers = new Map();
-let wide = false, dock = false, tabNow = 'tls', toasts = [], answers = [], redraws = 0, lost = false, comeBack = () => {}, server = '', clock = 1e6, tick = 0;
+let fresh = 0, wide = false, dock = false, tabNow = 'tls', toasts = [], answers = [], redraws = 0, lost = false, comeBack = () => {}, server = '', clock = 1e6, tick = 0;
 const c = vm.createContext({
     Map, Set, Number, String, Array, Object, Math, Promise, JSON, URLSearchParams, setTimeout, Date: { now: () => clock }, setInterval: fn => { timers.set(++tick, fn); return tick; }, clearInterval: id => timers.delete(id),
     window: { TM_LOCALE: 'de' }, location: { hostname: 'tm.test', port: '' },
-    document: { activeElement: null, getElementById: id => (['pqTick', 'pqTitle', 'pqLeft', 'pqSaid', 'pqChecks', 'pqCardLeft'].includes(id) && !panel().includes(`id="${id}"`) ? null : node(id)), querySelector: q => (q === '#pqPanel .pqw-body' ? { set innerHTML(x) { node('pqPanel').innerHTML = x; } } : null), querySelectorAll: () => [], addEventListener: (k, fn) => { (heard[k] ||= []).push(fn); } },
-    _agentList: [{ id: 'a1', name: '<b>edge</b>' }], _tlsSrv: () => server, switchTab() {}, closeOtherPanels: () => {}, _initDetailPanelSizers() {}, _detailDockActive: () => wide, setDetailDockOpen: on => { dock = on; }, get _activeTab() { return tabNow; }, _csrfHeaders: () => ({ 'X-CSRF-Token': 'tok' }),
+    document: { activeElement: null, getElementById: id => (['pqTick', 'pqTitle', 'pqLeft', 'pqSaid', 'pqChecks', 'pqCardLeft', 'pqLeftSaid'].includes(id) && !panel().includes(`id="${id}"`) ? null : node(id)), querySelector: q => (q === '#pqPanel .pqw-body' ? { set innerHTML(x) { node('pqPanel').innerHTML = x; } } : null), querySelectorAll: () => [], addEventListener: (k, fn) => { (heard[k] ||= []).push(fn); } },
+    _agentList: [{ id: 'a1', name: '<b>edge</b>' }], _tlsSrv: () => server, switchTab() {}, refreshRoutes: async () => { fresh++; }, closeOtherPanels: () => {}, _initDetailPanelSizers() {}, _detailDockActive: () => wide, setDetailDockOpen: on => { dock = on; }, get _activeTab() { return tabNow; }, _csrfHeaders: () => ({ 'X-CSRF-Token': 'tok' }),
     t: (s, v) => fill(s, v, String), th: (s, v) => fill(s, v, esc), tc: (_c, s) => s, thc: (_c, s) => s, tn: (a, b, n, v) => fill(n === 1 ? a : b, v, String), thn: (a, b, n, v) => fill(n === 1 ? a : b, v, esc), tmHtml: html => ({ html }),
     localStorage: { setItem() {} }, _tmWayMinutes: () => 'about 3 minutes', _tmWayAgain: () => (lost ? new Promise(done => { comeBack = done; }) : Promise.resolve()),
     tmNumber: String, tmDate: String, pctText: (a, b) => Math.round(100 * a / b) + '%', _esc: esc, refreshTlsOptionsTab: async () => { redraws++; }, _errText: async r => r.text, _netErrText: (_e, s) => s, showToast: x => toasts.push(x),
@@ -83,7 +83,7 @@ const run = async () => {
     calls.length = 0;
     const going = act('run');
     await settle();
-    check(calls.length === 2 && calls[0].sent.do === 'prepare' && calls[0].sent.seen === 'abc' && calls[1].url === '/api/way/' + '0'.repeat(32) && panel().includes('back in contact'), 'nothing becomes strict while this page has no contact', calls.map(y => y.url));
+    check(calls.length === 2 && calls[0].sent.do === 'prepare' && calls[0].sent.seen === 'abc' && calls[1].url === '/api/way/' + '0'.repeat(32) && panel().includes('Wait for this page to reconnect'), 'nothing becomes strict while this page has no contact', calls.map(y => y.url));
     x.pqClose();
     check(node('pqPanel').classList.contains('open'), 'it cannot be closed by accident while it works', '');
     lost = false;
@@ -148,7 +148,7 @@ const run = async () => {
     answers = [{ ok: true, next: true }, {}, { code: 'test_failed', ok: false, failed: [{ name: 'zebra', host: 'z.test', text: 'Refused <421>' }] }];
     await act('run');
     check(panel().includes('Nothing is post-quantum only yet') && panel().includes('Refused &lt;421&gt;') && panel().includes('data-pq="anyway"') && panel().includes('data-pq="one"'), 'a site that fails is named before', panel());
-    answers = [{ code: 'changed_since', ok: false, message: 'Changed' }];
+    answers = [{ code: 'changed_since', ok: false, message: 'Changed' }, { code: 'changed_since', ok: false, message: 'Changed' }];
     calls.length = 0;
     await act('anyway');
     check(calls[0].sent.anyway === true && calls[0].sent.do === 'on' && panel().includes('Changed') && panel().includes('Look again'), 'go on anyway, and a refusal', panel());
@@ -193,6 +193,35 @@ const run = async () => {
     act('start');
     check(!panel().includes('data-pq-row="tm"') && panel().includes('Because &lt;i&gt;'), 'not offered: the reason', panel());
     x.pqClose();
+
+    x._pq.card = card({ rows: [row('zebra', { keep: true, listed: true }), row('ox')], counted: { ...card().counted, filling: true } });
+    answers = [card({ rows: [row('zebra', { keep: true, listed: true }), row('ox', { keep: true, listed: true }), row('may', { listed: true, maySignIn: true })], counted: { ...card().counted, filling: true } }), card({ rows: [row('zebra', { keep: true, listed: true }), row('ox', { listed: true })] })];
+    act('start');
+    check(panel().includes('still being read') && !panel().includes('>ox<'), 'right after a start: it says it is still counting', panel());
+    const zebra = { dataset: { pqRow: '0' }, classList: shape(), setAttribute() {} };
+    heard.click.forEach(f => f({ target: { closest: q => (q === '[data-pq-row]' ? zebra : null) } }));
+    await settle();
+    check(panel().includes('>ox<') && panel().includes('May be your sign-in page') && !panel().includes('still being read') && x._pq.draft[0].keep === false && x._pq.draft[1].keep === false, 'the list fills itself, a switch somebody moved stays', x._pq.draft);
+    x.pqClose();
+    x._pq.card = card({ tm: { state: 'none', strict: false, can: false } });
+    act('start');
+    answers = [look()];
+    await act('two');
+    check(!panel().includes('Traefik Manager, zebra'), 'not used through this Traefik: not counted', panel());
+    x.pqClose();
+    answers = [card({ state: 'on', left: 30 })];
+    await x._pqLoad();
+    answers = [{ ok: true, mark: 'x' }, { ok: true, after: { errors: [] } }];
+    x._pqAnswer();
+    await settle();
+    check(!node('pqLeftSaid').textContent, 'said only now and then', node('pqLeftSaid').textContent);
+    clock += 20000;
+    timers.forEach(f => f());
+    check(node('pqLeftSaid').textContent.startsWith('10 seconds left'), 'a screen reader hears the time', node('pqLeftSaid').textContent);
+    answers = [{ ok: true, tmStays: true }, card({ state: 'on' })];
+    const routesBefore = redraws;
+    await act('back');
+    check(x._pq.said.text.includes('Traefik Manager now accepts older devices') && redraws > routesBefore && fresh > 0 && !x._pqCardHtml().includes('certificate or connection error'), 'what stays is said, the numbers are loaded again, no advice twice', x._pq.said);
 
     wide = true;
     x._pq.card = card();
