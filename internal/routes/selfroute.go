@@ -138,12 +138,21 @@ func (er *editRun) keepOpen(path string, in SelfRoute, router *Dict, whole bool,
 		before = in.Was
 	}
 	tls := asDict(asDict(routers.M[before]).GetOr("tls", nil))
-	if ref := (svcRef{in: tls, key: "options"}); ref.names(OpenProfile) {
-		asDict(router.GetOr("tls", nil)).Set("options", OpenProfile)
+	if open := openOf(tls); open != "" {
+		asDict(router.GetOr("tls", nil)).Set("options", open)
 	}
 	if section, isMap := old.Display.GetOr("tls", nil).(*Dict); whole && isMap && section.Len() > 0 {
 		put(data, "tls", copyOf(section))
 	}
+}
+
+func openOf(tls *Dict) string {
+	for _, name := range []string{SharedProfile, OpenProfile} {
+		if (svcRef{in: tls, key: "options"}).names(name) {
+			return name
+		}
+	}
+	return ""
 }
 
 func selfService(in SelfRoute) *Dict {

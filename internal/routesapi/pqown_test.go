@@ -106,7 +106,7 @@ func TestJudgingTheWay(t *testing.T) {
 func TestOtherRoutesThatLeadHere(t *testing.T) {
 	way := wayOf([]readiness.Router{route("tm@file", "Host(`tm.test`)", ""), route("two@file", "Host(`two.test`)", ""), route("three@docker", "Host(`three.test`)", "")})
 	own, also := findOwn(way, []string{"tm.test"}, []string{"tm.test", "two.test", "three.test"})
-	if own.State != routes.WayKeep || len(also) != 2 || also[0].Names[0] != "two" || also[1].State != routes.WayBlocked || also[1].Label != "traefik.http.routers.three.tls.options=tm-compatible@file" {
+	if own.State != routes.WayKeep || len(also) != 2 || also[0].Names[0] != "two" || also[1].State != routes.WayBlocked || also[1].Label != "traefik.http.routers.three.tls.options=compatible@file" {
 		t.Errorf("%+v %+v", own, also)
 	}
 	own, also = findOwn(way, nil, []string{"three.test", "tm.test"})

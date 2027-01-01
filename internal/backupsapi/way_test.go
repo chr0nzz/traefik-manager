@@ -13,9 +13,9 @@ func TestARestoredBackupSaysWhatHappenedToTheWay(t *testing.T) {
 	const open = "http: {routers: {tm: {rule: \"Host(`tm.test`)\", service: s, tls: {}}}}\n"
 	const strict = "tls: {options: {default: {minVersion: VersionTLS13, curvePreferences: [X25519MLKEM768]}}}\n"
 	for name, tc := range map[string]struct{ now, back, says string }{
-		"from before the way was kept": {kept, open, "no longer keep the way"},
+		"from before the way was kept": {kept, open, "may no longer reach Traefik Manager"},
 		"from the strict time":         {open, open + strict, "Older devices are refused now"},
-		"profile gone":                 {kept, strings.Split(kept, "tls: {options: {tm")[0], "no longer keep the way"},
+		"profile gone":                 {kept, strings.Split(kept, "tls: {options: {tm")[0], "may no longer reach Traefik Manager"},
 		"a name this version refuses":  {open, open + strings.Replace(strict, "default", "other", 1), "does not accept X25519MLKEM768"},
 		"the same":                     {kept, kept, ""},
 		"no way is kept here":          {kept, "http: {}\ntls: {}\n", ""},

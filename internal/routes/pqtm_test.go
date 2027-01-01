@@ -159,7 +159,7 @@ func TestTraefikManagerOpensWhenItsProfileIsGone(t *testing.T) {
 	env, paths, in := pqTmEnv(t)
 	pqRun(t, env, in(PQPrepare, true, "tm"))
 	pqRun(t, env, in(PQStrict, true))
-	os.WriteFile(paths[1], []byte(regexp.MustCompile(`(?m)^ +tm-compatible:.*\n( {6,}.*\n)*`).ReplaceAllString(readAll(paths[1:]), "")[len("b.yml\n"):]), 0o644)
+	os.WriteFile(paths[0], []byte(regexp.MustCompile(`(?m)^ +compatible:.*\n( {6,}.*\n)*`).ReplaceAllString(readAll(paths[:1]), "")[len("a.yml\n"):]), 0o644)
 	plan := pqRun(t, env, pqIn(PQBack, paths, nil))
 	if now := flat(paths); !plan.Changed || strings.Contains(now, "VersionTLS13") || NoteOf(env.Ledger, "").Went != WentChanged {
 		t.Errorf("%+v\n%s", plan, now)

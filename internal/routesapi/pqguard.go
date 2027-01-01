@@ -38,6 +38,7 @@ func (a *API) keptWay(c *gate.Call, ledger yamlrt.Map, agentID string) (live rou
 	}
 	routers, known := a.liveRoutersOf(c, ag, routes.NewBudget())
 	live.Kept, live.Routers, live.Unread = routes.WayRoutes(ledger, agentID), routers, !known
+	live.Sites = routes.NoteOf(ledger, agentID).Sites
 	live.AtRoot = agentID == "" && c.BasePath() == ""
 	live.Points = pointsOf(a.liveEntryPoints(c, ag))
 	return live, hosts

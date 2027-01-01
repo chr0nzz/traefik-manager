@@ -41,6 +41,9 @@ func GuardWay(ctx context.Context, t *i18n.Translations, before, after [][2]stri
 			hosts = sortedSet(append(slices.Clone(hosts), r.reach.Hosts...))
 		}
 	}
+	if why := was.keepSites(NewWay(WayTexts(ctx, after), live, was), live.Sites); why != nil {
+		return &WayGuard{Refused: why}
+	}
 	var places []wayPlace
 	var leads []wayRoute
 	for _, h := range hosts {
@@ -77,8 +80,11 @@ func GuardWay(ctx context.Context, t *i18n.Translations, before, after [][2]stri
 		}
 	}
 	if there && slices.ContainsFunc(leads, func(r wayRoute) bool { return r.options == OpenProfile }) && !was.sameProfile(now, OpenProfile) {
-		out.Refused = saying("The TLS profile %(name)s keeps the way to Traefik Manager open for every device. It cannot be changed, renamed or removed while it does. If you no longer need it, first use %(off)s, then %(unkeep)s", p("name", OpenProfile),
-			p("off", &i18n.Spec{ID: "Turn off"}), p("unkeep", &i18n.Spec{ID: "Remove the profiles"}))
+		out.Refused = wayProfile(OpenProfile)
+		return out
+	}
+	if there && slices.ContainsFunc(leads, func(r wayRoute) bool { return r.options == SharedProfile }) && !was.stays(now, SharedProfile) {
+		out.Refused = wayProfile(SharedProfile)
 		return out
 	}
 	then := now.judgeAll(places)
@@ -89,6 +95,35 @@ func GuardWay(ctx context.Context, t *i18n.Translations, before, after [][2]stri
 		out.Refused = out.closing(was, then)
 	}
 	return out
+}
+
+func wayProfile(name string) *i18n.Spec {
+	return saying("The TLS profile %(name)s lets older devices reach Traefik Manager. It cannot be changed that way, renamed or removed while it does. If you no longer need it, first use %(off)s, then %(unkeep)s", p("name", name),
+		p("off", &i18n.Spec{ID: "Turn off"}), p("unkeep", &i18n.Spec{ID: "Remove the profiles"}))
+}
+
+func (w *WayFiles) stays(now *WayFiles, profile string) bool {
+	was, list := w.profiles[profile], now.profiles[profile]
+	if len(was) != 1 {
+		return true
+	}
+	return len(list) == 1 && now.open(profile) == nil && tlsRank[shownText(field(list[0], "minVersion"))] <= tlsRank[""] && (field(list[0], "clientAuth") == nil || field(was[0], "clientAuth") != nil)
+}
+
+func (w *WayFiles) keepSites(now *WayFiles, sites []string) *i18n.Spec {
+	if !w.strictDefault() || !now.strictDefault() {
+		return nil
+	}
+	for _, r := range w.named(sites) {
+		if r.options == defaultProfile || w.open(r.options) != nil || w.stays(now, r.options) {
+			continue
+		}
+		moved := now.find(r.proto, r.name)
+		if moved != nil && (moved.options == r.options || (r.options == SharedProfile || r.options == OpenProfile) && len(now.profiles[r.options]) == 0) {
+			return saying("The TLS profile %(name)s lets older devices reach sites you chose, for example %(route)s. It cannot refuse them, be renamed or be removed while it is needed. First press Change in TLS Options and make those sites post-quantum only", p("name", r.options), p("route", r.shown()))
+		}
+	}
+	return nil
 }
 
 func (w *WayFiles) named(names []string) (out []wayRoute) {
@@ -240,7 +275,7 @@ func (g *WayGuard) fix(ctx context.Context, t *i18n.Translations, was, now *WayF
 
 func (g *WayGuard) Notes(t *i18n.Translations) (out []string) {
 	if g.unread {
-		out = append(out, i18n.Render(saying("Traefik did not say which routes it serves, so it is not certain that the way to Traefik Manager stays open. Look at Post-quantum only in TLS Options"), t))
+		out = append(out, i18n.Render(saying("Traefik did not say which routes it serves, so it is not certain that older devices still reach Traefik Manager. Look at Post-quantum only in TLS Options"), t))
 	}
 	if len(g.added) == 0 {
 		return out
@@ -342,7 +377,7 @@ func WayAfterRestore(ctx context.Context, t *i18n.Translations, before, after []
 		out = append(out, g.Notes(t)...)
 	}
 	if g != nil && g.Refused != nil {
-		out = append(out, i18n.Render(saying("The restored files no longer keep the way to Traefik Manager open for every device. Look at Post-quantum only in TLS Options"), t))
+		out = append(out, i18n.Render(saying("After the restore older devices may no longer reach Traefik Manager. Look at Post-quantum only in TLS Options"), t))
 	}
 	if NewWay(WayTexts(ctx, after), live, nil).strictDefault() && !NewWay(WayTexts(ctx, before), live, nil).strictDefault() {
 		out = append(out, i18n.Render(saying("The restored files switch this server to post-quantum only. Older devices are refused now"), t))

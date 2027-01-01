@@ -94,13 +94,13 @@ func TestEveryStepOnAnAgent(t *testing.T) {
 		t.Fatalf("the write failed: %d %s", code, raw)
 	}
 	f.refuse, f.silent = "", "b.yml"
-	if code, _, raw := h.step("prepare", open, append([]any{"seen", look.Seen}, server...)...); code != 500 || !strings.Contains(f.files["a.yml"], "tm-compatible") {
+	if code, _, raw := h.step("prepare", open, append([]any{"seen", look.Seen}, server...)...); code != 500 || !strings.Contains(f.files["a.yml"], "compatible") {
 		t.Fatalf("the write arrived, its answer did not: %d %s", code, raw)
 	}
 	f.silent = ""
 	h.must("prepare", open, server...)
 	f.tr.kept()
-	f.tr.profile("n@file", "tm-compatible@file")
+	f.tr.profile("n@file", "compatible@file")
 	prepared := f.files["b.yml"]
 	h.must("on", open, server...)
 	if !strings.Contains(f.files["b.yml"], "VersionTLS13") || !strings.Contains(f.files["b.yml"], "sniStrict: true  # keep") {

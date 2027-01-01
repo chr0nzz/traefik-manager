@@ -812,7 +812,7 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 	}
 	var prevDomains []any
 	var prevDomainNodes *Dict
-	keptOpen := false
+	keptOpen := ""
 	prevTCP := tcpPrev{tls: NewDict()}
 	serviceRef := a.serviceRef
 	prevSrc := config
@@ -841,7 +841,9 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 		if a.snapshot != nil {
 			before = asDict(asDict(a.snapshot.GetOr("router", nil)).GetOr("tls", nil))
 		}
-		keptOpen = !f.has("tlsOptionsProfile") && svcRef{in: before, key: "options"}.names(OpenProfile)
+		if !f.has("tlsOptionsProfile") {
+			keptOpen = openOf(before)
+		}
 		prevTCP.tls = asDict(pgetAny(tcpRouter, "tls"))
 		for _, sec := range s.origins() {
 			router, ok := pget(pget(prevSrc, sec), "routers").GetOr(plainID, nil).(*Dict)
@@ -1129,8 +1131,8 @@ func (s *saveRun) route(a saveArgs) *EditResult {
 			}
 			if prof := settings.PyStrip(f.get("tlsOptionsProfile", "")); prof != "" {
 				tlsEntry.Set("options", prof)
-			} else if keptOpen {
-				tlsEntry.Set("options", OpenProfile)
+			} else if keptOpen != "" {
+				tlsEntry.Set("options", keptOpen)
 			}
 			r.Set("tls", tlsEntry)
 		}

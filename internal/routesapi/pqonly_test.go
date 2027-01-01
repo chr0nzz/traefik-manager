@@ -120,7 +120,9 @@ type pqAnswer struct {
 	Left, Strict                                                  int
 	More, Wait, Late, Offer, Next, On, Tick, Prove, Here          bool
 	Reopened, Reopens, Moved                                      bool
-	Opens, Closes                                                 []string
+	Opens, Closes, Merged                                         []string
+	Profile, Instead                                              string
+	Undo, Defined                                                 bool
 	Open                                                          any
 	Rows                                                          []pqRow
 	Tm                                                            struct {
@@ -190,7 +192,7 @@ func (tr *pqTraefik) profile(name, profile string) {
 	}
 }
 
-func (tr *pqTraefik) kept() { tr.profile("tm@file", "tm-compatible@file") }
+func (tr *pqTraefik) kept() { tr.profile("tm@file", "compatible@file") }
 
 const pqHomeFile = `# mine
 http:
@@ -234,7 +236,7 @@ func TestTheCardAndEveryStep(t *testing.T) {
 			t.Errorf("%s: %s, %+v", id, got, r)
 		}
 	}
-	if r := card.row("box@docker"); r.Label != "traefik.http.routers.box.tls.options=tm-compatible@file" {
+	if r := card.row("box@docker"); card.Defined || r.Label != "traefik.http.routers.box.tls.options=compatible@file" {
 		t.Errorf("%+v", r)
 	}
 	open := []any{"zebra@file", "lax@file"}
@@ -249,11 +251,11 @@ func TestTheCardAndEveryStep(t *testing.T) {
 		t.Errorf("%+v", got)
 	}
 	prepared := h.files()
-	if strings.Count(prepared[0], "options: tm-compatible") != 2 || strings.Contains(prepared[0], "VersionTLS13") || !strings.Contains(prepared[0], "options: mine") {
+	if strings.Count(prepared[0], "options: compatible") != 2 || strings.Contains(prepared[0], "VersionTLS13") || !strings.Contains(prepared[0], "options: mine") {
 		t.Fatalf("%s", prepared[0])
 	}
 	tr.kept()
-	tr.profile("zebra@file", "tm-compatible@file")
+	tr.profile("zebra@file", "compatible@file")
 	if _, card, raw = h.pq("GET", "", nil); !card.Wait || card.State != "off" || card.row("zebra@file").State != "open" {
 		t.Errorf("the card offers to go on: %s", raw)
 	}
@@ -288,7 +290,7 @@ func TestTheCardAndEveryStep(t *testing.T) {
 		t.Errorf("and came back:\n%s", h.files()[0])
 	}
 	h.must("off", nil)
-	if strings.Contains(h.files()[0], "VersionTLS13") || strings.Count(h.files()[0], "options: tm-compatible") != 2 {
+	if strings.Contains(h.files()[0], "VersionTLS13") || strings.Count(h.files()[0], "options: compatible") != 2 {
 		t.Errorf("%s", h.files()[0])
 	}
 	h.must("unkeep", nil)
@@ -309,7 +311,7 @@ func TestASiteThatFailsIsNamedBefore(t *testing.T) {
 	}), ":")[1]
 	h.must("prepare", []any{"zebra@file"})
 	tr.kept()
-	tr.profile("zebra@file", "tm-compatible@file")
+	tr.profile("zebra@file", "compatible@file")
 	_, look, _ := h.step("look", []any{"zebra@file"})
 	before := h.files()
 	code, got, raw := h.step("on", []any{"zebra@file"}, "seen", look.Seen)
@@ -388,8 +390,8 @@ func TestWithoutProofItIsNotOffered(t *testing.T) {
 	if code, got, raw := h.step("look", nil, "hostname", "tm.test"); code != 409 || got.Code != "no_proof" {
 		t.Errorf("%d %s", code, raw)
 	}
-	tr.routers["http"][0] = liveRouter("tm@docker", "Host(`tm.test`)", "tm-compatible@file")
-	os.WriteFile(h.cfg, []byte(strings.Replace(pqHomeFile, "  options:\n", "  options:\n    tm-compatible: {}\n", 1)), 0o644)
+	tr.routers["http"][0] = liveRouter("tm@docker", "Host(`tm.test`)", "compatible@file")
+	os.WriteFile(h.cfg, []byte(strings.Replace(pqHomeFile, "  options:\n", "  options:\n    compatible: {}\n", 1)), 0o644)
 	if _, card, raw := h.pq("GET", "?hostname=tm.test", nil); !card.Offer || card.Prove {
 		t.Errorf("with the label: %s", raw)
 	}

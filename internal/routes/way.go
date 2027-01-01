@@ -1,7 +1,9 @@
 package routes
 
 import (
+	"cmp"
 	"context"
+	"github.com/chr0nzz/traefik-manager/internal/yamlrt"
 	"slices"
 	"strings"
 
@@ -32,6 +34,7 @@ type Way struct {
 
 type WayLive struct {
 	Kept    []string
+	Sites   []string
 	Unread  bool
 	AtRoot  bool
 	Routers []readiness.Router
@@ -55,6 +58,8 @@ type WayFiles struct {
 	support  tlsnames.Support
 	lost     string
 	sites    bool
+	name     string
+	made     []string
 	held     map[string][]string
 }
 
@@ -161,6 +166,39 @@ func (w *WayFiles) find(proto, name string) *wayRoute {
 	return &w.routes[i]
 }
 
+func (w *WayFiles) Name() string { return cmp.Or(w.name, SharedProfile) }
+
+func (w *WayFiles) HasOpen() bool { return len(w.profiles[w.Name()]) == 1 }
+
+func (w *WayFiles) Choose(before *Dict, ledger yamlrt.Map, agentID string) {
+	row, list := pqRow(ledger, agentID), w.profiles[SharedProfile]
+	for _, name := range []string{OpenProfile, SharedProfile} {
+		if own := w.profiles[name]; len(own) == 1 && dictPrint(own[0]) == rowText(row, madeKey(name)) {
+			w.made = append(w.made, name)
+		}
+	}
+	read := w.Proven()
+	known := slices.ContainsFunc(read, func(file string) bool { return slices.Contains(w.held[file], SharedProfile) })
+	stuck := slices.Contains(w.Others(), OpenProfile) || slices.ContainsFunc(w.points, func(e EntryPoint) bool { return e.TLS && ownName(e.Options, "") == OpenProfile })
+	switch {
+	case stuck && len(w.profiles[OpenProfile]) == 1 && w.open(OpenProfile) == nil:
+		w.name = OpenProfile
+	case len(list) == 0 && !slices.ContainsFunc(w.routes, func(r wayRoute) bool { return r.options == SharedProfile }):
+	case len(list) == 1 && known && (slices.Contains(w.made, SharedProfile) && w.open(SharedProfile) == nil || fitsOpen(list[0], before) == nil):
+	default:
+		w.name = OpenProfile
+	}
+}
+
+func (w *WayFiles) Others() (out []string) {
+	for _, r := range w.routes {
+		if r.file == "" && r.options != defaultProfile {
+			out = append(out, r.options)
+		}
+	}
+	return sortedSet(out)
+}
+
 func (r wayRoute) shown() string { return r.name + "@" + r.provider }
 
 func (r wayRoute) on(p EntryPoint) (options string, yes bool) {
@@ -227,7 +265,7 @@ func (w *WayFiles) At(host string, point EntryPoint) (out Way) {
 		case !r.reach.Plain():
 			return block(saying("%(name)s has no fixed host name and can also answer for %(host)s. With a profile for only one of them, Traefik would refuse requests", name, at))
 		case r.proto == "tcp":
-			return block(saying("%(name)s is a TCP route, which cannot be kept open here", name))
+			return block(saying("%(name)s is a TCP route, which cannot get a TLS profile for older devices here", name))
 		case r.down:
 			return block(saying("Traefik reports an error on %(name)s", name))
 		}
@@ -290,7 +328,12 @@ func (w *WayFiles) Judge(hosts []string) Way {
 	if now.State != WayBlocked {
 		return now
 	}
-	kept, names, why, label := w.keeping(now.Routes, OpenProfile, func(wayRoute) bool { return true })
+	kept, names, why, label := w.keeping(now.Routes, w.Name(), func(wayRoute) bool { return true })
+	if why == nil && w.Name() != OpenProfile {
+		if same, _, _, _ := w.keeping(now.Routes, OpenProfile, func(wayRoute) bool { return true }); len(w.profiles[OpenProfile]) == 1 && w.open(OpenProfile) == nil && same.judge(hosts).State == WayOpen {
+			kept = same
+		}
+	}
 	if why == nil && len(names) > 0 {
 		if then := kept.judge(hosts); then.State == WayOpen {
 			now.State, now.Names, now.Why = WayKeep, names, nil
@@ -311,7 +354,7 @@ func (w *WayFiles) Judge(hosts []string) Way {
 func (w *WayFiles) keeping(shown []string, profile string, may func(wayRoute) bool) (kept *WayFiles, names []string, why *i18n.Spec, label string) {
 	copied := *w
 	kept = &copied
-	kept.routes, kept.profiles = slices.Clone(w.routes), map[string][]*Dict{OpenProfile: {NewDict()}}
+	kept.routes, kept.profiles = slices.Clone(w.routes), map[string][]*Dict{profile: {NewDict()}}
 	for name, list := range w.profiles {
 		kept.profiles[name] = list
 	}
@@ -325,7 +368,7 @@ func (w *WayFiles) keeping(shown []string, profile string, may func(wayRoute) bo
 			continue
 		case r.provider != ownFiles:
 			if r.provider == "docker" || r.provider == "swarm" {
-				label = "traefik.http.routers." + r.name + ".tls.options=" + OpenProfile + "@" + ownFiles
+				label = "traefik.http.routers." + r.name + ".tls.options=" + w.Name() + "@" + ownFiles
 			}
 			why = saying("%(name)s does not come from a config file, so Traefik Manager cannot give it a TLS profile of its own", name)
 		case r.file == "" || slices.ContainsFunc(kept.routes[:i], func(o wayRoute) bool { return o.file != "" && o.proto == r.proto && o.name == r.name }):

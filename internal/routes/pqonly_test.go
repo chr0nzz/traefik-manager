@@ -92,12 +92,12 @@ func TestEveryStepAndBack(t *testing.T) {
 		t.Fatalf("looking: %+v", look)
 	}
 	res, _, _ := PQOnly(env, pqIn(PQPrepare, paths, choice))
-	if len(res.writes) != 2 || res.writes[0].path != paths[1] || !strings.Contains(string(res.writes[0].data), "tm-compatible:") {
+	if len(res.writes) != 2 || res.writes[0].path != paths[1] || !strings.Contains(string(res.writes[0].data), "compatible:") {
 		t.Fatalf("the profile comes first, in the file of the route of TM: %+v", res)
 	}
 	ready := pqRun(t, env, pqIn(PQPrepare, paths, choice))
 	prepared := readAll(paths)
-	if ready.Print() != look.Print() || strings.Count(prepared, "options: tm-compatible") != 2 || strings.Contains(prepared, "VersionTLS13") || !NoteOf(env.Ledger, "").Wait {
+	if ready.Print() != look.Print() || strings.Count(prepared, "options: compatible") != 2 || strings.Contains(prepared, "VersionTLS13") || !NoteOf(env.Ledger, "").Wait {
 		t.Fatalf("%s", prepared)
 	}
 	half := env.Ledger
@@ -151,8 +151,8 @@ func TestEveryStepAndBack(t *testing.T) {
 }
 
 func TestAProfileOfTheUserComesBack(t *testing.T) {
-	const text = "http: {routers: {tm: {rule: r, service: s, tls: {options: tm-compatible}}, film: {rule: f, service: s, tls: {options: lax, certResolver: le}}}}\n" +
-		"tls: {options: {default: {minVersion: VersionTLS13, curvePreferences: [X25519MLKEM768]}, lax: {minVersion: VersionTLS12}, tm-compatible: {minVersion: VersionTLS12}}}\n"
+	const text = "http: {routers: {tm: {rule: r, service: s, tls: {options: compatible}}, film: {rule: f, service: s, tls: {options: lax, certResolver: le}}}}\n" +
+		"tls: {options: {default: {minVersion: VersionTLS13, curvePreferences: [X25519MLKEM768]}, lax: {minVersion: VersionTLS12}, compatible: {minVersion: VersionTLS12}}}\n"
 	env, paths := pqTestEnv(t, text)
 	out := func(in *PQOnlyInput) { in.TmAll, in.Close = []string{"tm@file"}, []string{"film"} }
 	back := func(in *PQOnlyInput) { in.TmAll, in.Open = []string{"tm@file"}, []string{"film"} }
@@ -174,7 +174,7 @@ func TestAProfileOfTheUserComesBack(t *testing.T) {
 	pqRun(t, env, pqIn(PQConfirm, paths, nil))
 	os.WriteFile(paths[0], []byte(strings.Replace(readAll(paths)[len("a.yml\n"):], "lax: {minVersion: VersionTLS12}, ", "", 1)), 0o644)
 	pqRun(t, env, pqIn(PQPrepare, paths, back))
-	if now := readAll(paths); strings.Count(now, "options: tm-compatible") != 2 {
+	if now := readAll(paths); strings.Count(now, "options: compatible") != 2 {
 		t.Errorf("the old profile is gone: %s", now)
 	}
 }
@@ -195,7 +195,7 @@ func TestGoingBackLeavesWhatSomebodyChanged(t *testing.T) {
 		}, true, "options: lax"},
 		"the site was deleted": {func(s string) string { return strings.Replace(s, ", film: {rule: f, service: s, tls: {}}", "", 1) }, true, "tm:"},
 	} {
-		env, paths := pqTestEnv(t, "http: {routers: {tm: {rule: r, service: s, tls: {options: tm-compatible}}, film: {rule: f, service: s, tls: {options: tm-compatible}}}}\ntls:\n  options:\n    lax: {}\n    tm-compatible: {minVersion: VersionTLS12}\n    default:\n      sniStrict: true\n")
+		env, paths := pqTestEnv(t, "http: {routers: {tm: {rule: r, service: s, tls: {options: compatible}}, film: {rule: f, service: s, tls: {options: compatible}}}}\ntls:\n  options:\n    lax: {}\n    compatible: {minVersion: VersionTLS12}\n    default:\n      sniStrict: true\n")
 		pqRun(t, env, pqIn(PQStrict, paths, func(in *PQOnlyInput) { in.Close = []string{"film"} }))
 		raw, _ := os.ReadFile(paths[0])
 		edited := tc.edit(string(raw))
@@ -232,11 +232,11 @@ func TestStoppedInTheMiddle(t *testing.T) {
 	res, _, _ := PQOnly(env, pqIn(PQPrepare, paths, choice))
 	env.Ledger = res.LedgerAfter
 	os.WriteFile(res.writes[0].path, res.writes[0].data, 0o644)
-	if text := readAll(paths); strings.Count(text, "tm-compatible:") != 1 || !NoteOf(env.Ledger, "").Wait {
+	if text := readAll(paths); strings.Count(text, "compatible:") != 1 || !NoteOf(env.Ledger, "").Wait {
 		t.Fatalf("%s", text)
 	}
 	pqRun(t, env, pqIn(PQPrepare, paths, choice))
-	if text := readAll(paths); strings.Count(text, "options: tm-compatible") != 3 || strings.Count(text, "tm-compatible:") != 1 {
+	if text := readAll(paths); strings.Count(text, "options: compatible") != 3 || strings.Count(text, "compatible:") != 1 {
 		t.Errorf("a second try finishes it:\n%s", text)
 	}
 	prepared := readAll(paths)
@@ -256,16 +256,20 @@ func TestStoppedInTheMiddle(t *testing.T) {
 }
 
 func TestOnlyFilesTraefikReads(t *testing.T) {
-	env, paths := pqTestEnv(t, pqDefaultFile, pqRouteFile, "tls: {options: {tm-compatible: {}}}\n")
+	env, paths := pqTestEnv(t, pqDefaultFile, pqRouteFile, "tls: {options: {compatible: {}}}\n")
 	choice := func(in *PQOnlyInput) { in.Tm = []string{"tm"} }
-	for name, read := range map[string][]string{"none": nil, "not the one with default": paths[1:], "not the one with the open profile": paths[:2]} {
+	for name, read := range map[string][]string{"none": nil, "not the one with default": paths[1:]} {
 		if got := pqCode(t, env, pqIn(PQPrepare, read, choice)); got != PQNoFile {
 			t.Errorf("%s: %v", name, got)
 		}
 	}
+	beside := pqRun(t, env, pqIn(PQPrepare, paths[:2], choice))
+	if text := readAll(paths); beside.Profile != OpenProfile || beside.Instead == nil || !strings.Contains(text, "options: tm-compatible") || !strings.Contains(text, "options: {compatible: {}}") {
+		t.Errorf("a profile Traefik may not read is left alone: %s", text)
+	}
 	env, paths = pqTestEnv(t, pqRouteFile, pqRouteFile2)
 	plan := pqRun(t, env, pqIn(PQPrepare, paths[1:], func(in *PQOnlyInput) { in.Open = []string{"tm2"} }))
-	if text := readAll(paths); plan.File != "b.yml" || !strings.Contains(text[strings.Index(text, "b.yml"):], "tm-compatible:") {
+	if text := readAll(paths); plan.File != "b.yml" || !strings.Contains(text[strings.Index(text, "b.yml"):], "compatible:") {
 		t.Errorf("%s: %s", plan.File, text)
 	}
 }
@@ -289,11 +293,7 @@ func TestKeysInAnotherCase(t *testing.T) {
 }
 
 func TestWithoutTheNote(t *testing.T) {
-	env, paths := pqTestEnv(t, pqDefaultFile, pqRouteFile)
-	choice := func(in *PQOnlyInput) { in.Tm = []string{"tm"} }
-	pqRun(t, env, pqIn(PQPrepare, paths, choice))
-	pqRun(t, env, pqIn(PQStrict, paths, choice))
-	env.Ledger = yamlrt.Map{}
+	env, paths := pqTestEnv(t, "tls: {options: {default: {sniStrict: true, minVersion: VersionTLS13, curvePreferences: [X25519MLKEM768]}}}\n", "http: {routers: {tm: {rule: r, service: s, tls: {options: tm-compatible}}}}\ntls: {options: {tm-compatible: {sniStrict: true}}}\n")
 	for _, do := range []string{PQOff, PQUnkeep} {
 		if got := pqCode(t, env, pqIn(do, paths, nil)); got != PQNeedsForm {
 			t.Errorf("%s does not ask: %v", do, got)
@@ -311,7 +311,7 @@ func TestTheOpenProfileMadeLateIsStillOpen(t *testing.T) {
 	pqRun(t, env, pqIn(PQConfirm, paths, nil))
 	pqRun(t, env, pqIn(PQPrepare, paths, func(in *PQOnlyInput) { in.Open = []string{"tm"} }))
 	text := readAll(paths)
-	open := text[strings.Index(text, "tm-compatible:"):]
+	open := text[strings.Index(text, "compatible:"):]
 	if strings.Contains(open, "MLKEM") || !strings.Contains(open, "VersionTLS12") || !strings.Contains(open, "RequireAnyClientCert") {
 		t.Errorf("%s", text)
 	}
@@ -327,7 +327,7 @@ func TestARefusedChangeCarriesNoWrites(t *testing.T) {
 }
 
 func TestOldNotesAreUnderstood(t *testing.T) {
-	const strict = "http: {routers: {tm: {rule: r, service: s, tls: {options: tm-compatible}}}}\ntls: {options: {tm-compatible: {minVersion: VersionTLS12}, default: {minVersion: VersionTLS13, curvePreferences: [X25519MLKEM768], sniStrict: true}}}\n"
+	const strict = "http: {routers: {tm: {rule: r, service: s, tls: {options: compatible}}}}\ntls: {options: {compatible: {minVersion: VersionTLS12}, default: {minVersion: VersionTLS13, curvePreferences: [X25519MLKEM768], sniStrict: true}}}\n"
 	base := yamlrt.Map{{Key: "kind", Value: PQOnlyKind}, {Key: "file", Value: "a.yml"}, {Key: "made", Value: false}, {Key: "names", Value: []any{"X25519MLKEM768"}}, {Key: "minVersion", Value: ""}, {Key: "curvePreferences", Value: []any{}}, {Key: "keep", Value: []any{"tm"}}, {Key: "keepPrint", Value: "x"}}
 	for name, row := range map[string]yamlrt.Map{
 		"9b60a46": base,
@@ -341,7 +341,7 @@ func TestOldNotesAreUnderstood(t *testing.T) {
 			t.Errorf("%s: %v %+v", name, err, plan)
 		}
 		pqRun(t, env, pqIn(PQOff, paths, nil))
-		if text := readAll(paths); strings.Contains(text, "VersionTLS13") || !strings.Contains(text, "options: tm-compatible") {
+		if text := readAll(paths); strings.Contains(text, "VersionTLS13") || !strings.Contains(text, "options: compatible") {
 			t.Errorf("%s, turned off: %s", name, text)
 		}
 	}

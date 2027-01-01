@@ -148,7 +148,7 @@ func TestRoutesThatLeadHereAreFoundByAsking(t *testing.T) {
 		t.Fatalf("a second address of Traefik Manager is no site: %s", raw)
 	}
 	h.must("prepare", nil)
-	if strings.Count(h.files()[0], "options: tm-compatible") != 2 {
+	if strings.Count(h.files()[0], "options: compatible") != 2 {
 		t.Errorf("both stay open: %s", h.files()[0])
 	}
 }

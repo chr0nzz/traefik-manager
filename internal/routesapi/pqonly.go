@@ -79,10 +79,12 @@ func (a *API) pqSetting(c *gate.Call, ask pqAsk) (p *pqSetting, no *gate.Reply, 
 	p.note = routes.NoteOf(p.ledger, ask.server)
 	p.points = a.liveEntryPoints(c, d.ag)
 	p.way = routes.NewWay(d.files, routes.WayLive{Routers: d.in.Routers, Points: pointsOf(p.points), Support: p.support}, nil)
+	before := routes.DefaultBefore(d.files, p.ledger, ask.server)
+	p.way.Choose(before, p.ledger, ask.server)
 	services := a.servicesHere(c, d.ag)
 	used := a.ownHosts(c, s, d.ag, ask)
 	p.own, p.also = findOwn(p.way, used, a.leadingHere(c, d, used, services))
-	own, before := p.hosts(routes.WayKeep, routes.WayOpen, routes.WayBlocked), routes.DefaultBefore(d.files, p.ledger, ask.server)
+	own := p.hosts(routes.WayKeep, routes.WayOpen, routes.WayBlocked)
 	p.sites = p.way.Sites(own, before)
 	p.signs = a.signInSites(c, p, services)
 	for _, h := range cleanHosts(c.HostName(), ask.hostname) {
@@ -91,7 +93,7 @@ func (a *API) pqSetting(c *gate.Call, ask pqAsk) (p *pqSetting, no *gate.Reply, 
 	holds := slices.ContainsFunc(d.in.Profiles, func(x readiness.Profile) bool { return x.Name == "default" })
 	p.whyCode, p.why = a.pqRefusal(c, d, p.support, holds)
 	if p.why == nil && p.needsProof() && !p.provable() {
-		p.whyCode, p.why = "no_proof", why("Traefik Manager cannot keep its own address open here, and the access log does not show which encryption a browser uses. So nobody could confirm the switch safely")
+		p.whyCode, p.why = "no_proof", why("Traefik Manager cannot let older devices reach its own address here, and the access log does not show which encryption a browser uses. So nobody could confirm the switch safely")
 	}
 	p.shutTM(own, before)
 	return p, nil, true
@@ -373,9 +375,9 @@ func (a *API) pqSave(c *gate.Call) (*editState, bool) {
 	case ask.do == routes.PQStrict && p.needsTick() && !ask.lockout:
 		return refuse("needs_lockout", why("It is not certain that you can still reach Traefik Manager afterwards. Confirm that you know the way back"))
 	case ask.do == routes.PQStrict && p.closesTM(ask) && a.markedCurve(c, ask, 0) != "pq":
-		return refuse("not_proven", why("This browser did not show that it can do post-quantum encryption, so it could not open Traefik Manager any more. Nothing is strict yet"))
+		return refuse("not_proven", why("This browser did not show that it can do post-quantum encryption, so it could not open Traefik Manager any more. Nothing is post-quantum only yet"))
 	case ask.do == routes.PQStrict && p.closesTM(ask) && !linkTakes(c, p):
-		return refuse("link", why("Traefik Manager could not reach this agent with post-quantum encryption, so it would lose it. Nothing is strict yet"))
+		return refuse("link", why("Traefik Manager could not reach this agent with post-quantum encryption, so it would lose it. Nothing is post-quantum only yet"))
 	case ask.do == routes.PQStrict && !ask.anyway:
 		if failed := a.testAll(c, ask, p, pick.stay); len(failed) > 0 {
 			return refuse("test_failed", why("The test did not work for every site"), "failed", failed)
@@ -398,7 +400,7 @@ func (a *API) pqInput(ask pqAsk, p *pqSetting, pick pqPick) routes.PQOnlyInput {
 	}
 	in.Until = now + wait + writeMargin
 	if p.way != nil {
-		in.Read = p.way.Proven()
+		in.Read, in.Others = p.way.Proven(), p.way.Others()
 		in.Tm, in.TmAll = p.tm(routes.WayKeep, routes.WayOpen)
 		if in.Strict = ask.tm && p.own.State != routes.WayBlocked; in.Strict {
 			in.Tm, in.Shut = nil, sorted(p.tmShut)
@@ -466,7 +468,7 @@ func (a *API) pqEdit(c *gate.Call, ask pqAsk, p *pqSetting, pick pqPick) (*editS
 	_, st, ok := a.pqRun(c, ask, p, pick, func(plan *routes.PQOnlyPlan) (string, *i18n.Spec) {
 		switch ask.do {
 		case routes.PQPrepare:
-			return "success", why("The sites that stay open have their TLS profile")
+			return "success", why("The sites that accept older devices have their TLS profile")
 		case routes.PQStrict:
 			return "warning", why("Post-quantum only is on and waits for your answer")
 		case routes.PQConfirm:
@@ -476,7 +478,7 @@ func (a *API) pqEdit(c *gate.Call, ask pqAsk, p *pqSetting, pick pqPick) (*editS
 		case routes.PQOff:
 			return "warning", why("Post-quantum only was turned off")
 		case routes.PQUnkeep:
-			return "success", why("The TLS profile tm-compatible was removed from your routes")
+			return "success", why("The TLS profile for older devices was removed from your routes")
 		}
 		return "warning", backNote(ask, plan)
 	})
@@ -532,7 +534,11 @@ func (a *API) pqPreview(c *gate.Call, ask pqAsk, p *pqSetting, pick pqPick) (*ed
 		changes = append(changes, map[string]any{"file": f.File, "lines": routes.LineDiff(f.Before, f.After, diffLines)})
 	}
 	opens, closes := p.changes(pick, ask.tm, plan.Now != routes.PQOff)
-	raw, err := json.Marshal(map[string]any{"ok": true, "strict": len(pick.strict), "open": list(pick.stay), "next": plan.Next, "on": plan.Now != routes.PQOff, "opens": opens, "closes": closes, "reopens": plan.Now != routes.PQOff && plan.State == routes.PQOff, "tick": p.needsTick() && plan.Next, "seen": plan.Print(),
+	instead := ""
+	if plan.Instead != nil {
+		instead = i18n.Render(plan.Instead, c.T())
+	}
+	raw, err := json.Marshal(map[string]any{"ok": true, "strict": len(pick.strict), "open": list(pick.stay), "next": plan.Next, "on": plan.Now != routes.PQOff, "opens": opens, "closes": closes, "merged": list(plan.Merged), "profile": plan.Profile, "instead": instead, "reopens": plan.Now != routes.PQOff && plan.State == routes.PQOff, "tick": p.needsTick() && plan.Next, "seen": plan.Print(),
 		"file": plan.File, "folder": a.folderOf(plan, p), "made": plan.Made, "changes": changes, "idle": idleSeconds(p.points, nil), "here": p.here && plan.Moved})
 	st.reply = gate.Reply{Status: 200, Ctype: "application/json", Body: raw}
 	return st, err == nil
@@ -587,7 +593,7 @@ func (a *API) pqCard(c *gate.Call, ask pqAsk, p *pqSetting, plan *routes.PQOnlyP
 	if p.note.Until > 0 && !p.note.Wait {
 		left = max(1, p.note.Until-writeMargin-a.now().Unix())
 	}
-	body := map[string]any{"ok": true, "state": plan.State, "left": left, "more": p.note.More, "wait": p.note.Wait, "went": p.note.Went, "reopened": p.note.Reopened && p.note.Wait, "late": p.note.Until > 0 && a.now().Unix() > p.note.Until+lateAfter,
+	body := map[string]any{"ok": true, "state": plan.State, "left": left, "more": p.note.More, "wait": p.note.Wait, "went": p.note.Went, "reopened": p.note.Reopened && p.note.Wait, "undo": p.note.Undo && p.note.Wait, "profile": p.way.Name(), "defined": p.way.HasOpen(), "late": p.note.Until > 0 && a.now().Unix() > p.note.Until+lateAfter,
 		"strict": len(rows) - open, "open": open, "rows": rows, "tm": p.tmShown(plan.State, t), "here": p.here, "prove": p.needsProof(), "offer": len(reasons) == 0, "reasons": reasons,
 		"names": list(p.support.Strict()), "link": a.pqLink(c, p), "errors": pqErrors(p.data.in.Routers), "counted": a.pqCounted(c, ask.server, p), "idle": idleSeconds(p.points, p.own.Points), "profiles": p.note.Chosen || p.own.State == routes.WayOpen}
 	raw, err := json.Marshal(body)

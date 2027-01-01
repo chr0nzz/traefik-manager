@@ -17,11 +17,18 @@ const pqNoted = `managed_middlewares:
   "pq::default": {kind: post-quantum-only, keep: [tm], hosts: [tm.test], strict: true, file: dynamic.yml, made: true, names: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, MLKEM1024], minVersion: "", curvePreferences: [], sites: [films, music, photos, wishes, news, calls], old: {}}
 `
 
-func familyGate(t *testing.T) (*entityGate, *pqTraefik) {
+func familyGate(t *testing.T) (*entityGate, *pqTraefik) { t.Helper(); return familyOf(t, true) }
+
+func familyOf(t *testing.T, one bool) (*entityGate, *pqTraefik) {
 	t.Helper()
+	all := map[string]string{"films": "compatible", "music": "compatible", "photos": "compatible", "wishes": "compatible", "news": "tm-compatible", "calls": "tm-compatible", "door": "", "shop": ""}
+	tm := "tm-compatible"
+	if one {
+		all["news"], all["calls"], tm = "compatible", "compatible", "compatible"
+	}
 	text := "http:\n  routers:\n    tm: {rule: \"Host(`tm.test`)\", entryPoints: [websecure], service: s, tls: {options: tm-compatible}}\n"
-	live := []any{liveRouter("tm@file", "Host(`tm.test`)", "tm-compatible@file")}
-	for name, profile := range map[string]string{"films": "compatible", "music": "compatible", "photos": "compatible", "wishes": "compatible", "news": "tm-compatible", "calls": "tm-compatible", "door": "", "shop": ""} {
+	live := []any{liveRouter("tm@file", "Host(`tm.test`)", tm+"@file")}
+	for name, profile := range all {
 		options, lived := "", ""
 		if profile != "" {
 			options, lived = "options: "+profile, profile+"@file"
@@ -30,6 +37,9 @@ func familyGate(t *testing.T) (*entityGate, *pqTraefik) {
 		live = append(live, liveRouter(name+"@file", "Host(`"+name+".test`)", lived))
 	}
 	text += "tls:\n  options:\n    compatible: {minVersion: VersionTLS12}\n    tm-compatible: {minVersion: VersionTLS12}\n    default:\n      minVersion: VersionTLS13\n      curvePreferences:\n        - X25519MLKEM768\n        - SecP256r1MLKEM768\n        - SecP384r1MLKEM1024\n        - MLKEM1024\n"
+	if one {
+		text = strings.Replace(strings.ReplaceAll(text, "options: tm-compatible", "options: compatible"), "    tm-compatible: {minVersion: VersionTLS12}\n", "", 1)
+	}
 	h, tr := pqGate(t, text, "http: {}\n")
 	raw, _ := os.ReadFile(h.settings)
 	os.WriteFile(h.settings, append(raw, []byte(pqNoted+"oidc_enabled: true\noidc_provider_url: https://door.test\n")...), 0o600)
@@ -89,7 +99,7 @@ func TestTheListShowsWhatIsInPlace(t *testing.T) {
 		t.Errorf("%s", raw)
 	}
 	h.must("prepare", list2any(open))
-	tr.profile("shop@file", "tm-compatible@file")
+	tr.profile("shop@file", "compatible@file")
 	if _, card, raw = h.pq("GET", "", nil); !slices.Equal(card.kept(), []string{"calls@file", "films@file", "music@file", "news@file", "photos@file", "shop@file", "wishes@file"}) {
 		t.Errorf("saved with an opened site, opened again: %v\n%s", card.kept(), raw)
 	}
@@ -166,7 +176,7 @@ func TestTraefikManagerCanBeStrict(t *testing.T) {
 		}
 	}
 	h.must("back", nil)
-	tr.kept()
+	tr.profile("tm@file", "compatible@file")
 	if _, card, raw = h.pq("GET", "?hostname=tm.test", nil); squeezed(h.files()[0]) != squeezed(before[0]) || card.State != "on" || card.Tm.Strict || card.Left != 0 {
 		t.Fatalf("as before: %s\n%s", raw, h.files()[0])
 	}
@@ -177,7 +187,7 @@ func TestTraefikManagerCanBeStrict(t *testing.T) {
 	if _, card, raw = h.pq("GET", "?hostname=tm.test", nil); card.Left != 0 || !card.Tm.Strict || !card.Tm.Can || card.Tm.State != "keep" {
 		t.Errorf("%s", raw)
 	}
-	if w := h.saveTLS(map[string]any{"name": "tm-compatible", "originalName": "tm-compatible", "configFile": "dynamic.yml", "minVersion": "VersionTLS13"}); w.Code != 200 {
+	if w := h.saveTLS(map[string]any{"name": "compatible", "originalName": "compatible", "configFile": "dynamic.yml", "minVersion": "VersionTLS12", "sniStrict": true}); w.Code != 200 {
 		t.Errorf("the guard rests: %d %s", w.Code, w.Body)
 	}
 }
@@ -226,5 +236,48 @@ func TestARouteOpenedByHandCountsAsOpen(t *testing.T) {
 	h.must("off", nil)
 	if _, card, raw = h.pq("GET", "", nil); !card.row("shop@file").Keep {
 		t.Errorf("after it was turned off: %s", raw)
+	}
+}
+
+func TestTheUpdateChangesNothingAndTheNextSaveLeavesOneProfile(t *testing.T) {
+	h, tr := familyOf(t, false)
+	before, notes := h.files(), h.manager()
+	_, card, raw := h.pq("GET", "?hostname=tm.test", nil)
+	if card.State != "on" || len(card.kept()) != 6 || h.files() != before || h.manager() != notes {
+		t.Fatalf("%s", raw)
+	}
+	open := list2any(card.kept())
+	_, look, raw := h.step("look", open, "hostname", "tm.test")
+	if strings.Join(look.Merged, " ") != "calls news tm" || look.Profile != "compatible" || look.Instead != "" || !look.Next || !look.Here || len(look.Opens)+len(look.Closes) != 0 {
+		t.Fatalf("%s", raw)
+	}
+	move := func(profile string) {
+		for _, name := range []string{"calls", "news", "tm"} {
+			tr.profile(name+"@file", profile+"@file")
+		}
+	}
+	h.must("prepare", open, "hostname", "tm.test")
+	move("compatible")
+	if _, card, raw = h.pq("GET", "?hostname=tm.test", nil); card.State != "on" || !card.Undo || card.Left != 0 || len(card.kept()) != 6 {
+		t.Errorf("%s", raw)
+	}
+	h.must("on", open, "hostname", "tm.test")
+	if _, card, raw = h.pq("GET", "?hostname=tm.test", nil); card.Left == 0 || card.Undo {
+		t.Errorf("%s", raw)
+	}
+	h.must("back", nil)
+	move("tm-compatible")
+	if squeezed(h.files()[0]) != squeezed(before[0]) {
+		t.Errorf("no answer, as before:\n%s", h.files()[0])
+	}
+	h.must("prepare", open, "hostname", "tm.test")
+	move("compatible")
+	h.must("on", open, "hostname", "tm.test")
+	h.must("confirm", nil, "hostname", "tm.test")
+	if text := h.files()[0]; strings.Contains(text, "options: tm-compatible") || strings.Count(text, "options: compatible") != 7 {
+		t.Errorf("%s", text)
+	}
+	if w := h.saveTLS(map[string]any{"name": "mine", "originalName": "compatible", "configFile": "dynamic.yml", "minVersion": "VersionTLS12"}); w.Code != 409 || !strings.Contains(w.Body.String(), "compatible") {
+		t.Errorf("the profile in use is renamed: %d %s", w.Code, w.Body)
 	}
 }

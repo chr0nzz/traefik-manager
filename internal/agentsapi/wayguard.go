@@ -83,7 +83,7 @@ func restores(st *proxied) bool {
 }
 
 func unread(c *gate.Call) string {
-	return i18n.Render(&i18n.Spec{ID: "The files of this agent could not be read, so it is not certain that the way to Traefik Manager stays open. Look at Post-quantum only in TLS Options"}, c.T())
+	return i18n.Render(&i18n.Spec{ID: "The files of this agent could not be read, so it is not certain that older devices still reach Traefik Manager. Look at Post-quantum only in TLS Options"}, c.T())
 }
 
 func (a *API) guardWritten(ctx context.Context, c *gate.Call, st *proxied, way *keptWay, resp *reach.Response) *gate.Reply {
