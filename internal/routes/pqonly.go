@@ -18,6 +18,7 @@ const (
 	PQOnlyKind    = "post-quantum-only"
 	OpenProfile   = "tm-compatible"
 	SharedProfile = "compatible"
+	tmOpened      = "tmOpened"
 	strictVersion = "VersionTLS13"
 
 	PQLook    = "look"
@@ -79,6 +80,7 @@ type PQOnlyPlan struct {
 	Unsure  bool
 	Changed bool
 	Moved   bool
+	TmOpen  bool
 	Merged  []string
 	Profile string
 	Instead *i18n.Spec
@@ -96,6 +98,7 @@ type PQNote struct {
 	Until      int64
 	More, Wait bool
 	Undo       bool
+	TmOpen     bool
 	Tm, Prove  bool
 	Reopened   bool
 	Went       string
@@ -110,7 +113,7 @@ func NoteOf(ledger yamlrt.Map, agentID string) (n PQNote) {
 	n.More, n.Wait = rowTrue(row, "more"), rowTrue(row, "wait")
 	n.Went, n.Sites = rowText(row, "went"), profileTexts(asPlainList(row, "sites"))
 	_, n.Chosen = row.Get("sites")
-	n.Undo = rowMap(row, "undo") != nil
+	n.Undo, n.TmOpen = rowMap(row, "undo") != nil, rowTrue(row, tmOpened)
 	n.Tm, n.Reopened = rowTrue(row, "tm"), rowMap(row, "before") != nil
 	n.Prove = n.Tm && n.Until > 0 && !n.Wait && rowTrue(rowMap(row, "step"), "default")
 	return n
@@ -254,6 +257,7 @@ type pqEdit struct {
 	row  yamlrt.Map
 	base yamlrt.Map
 	mine bool
+	was  *Dict
 	home *rawFile
 	def  *Dict
 }
@@ -464,7 +468,7 @@ func (e *pqEdit) change() *EditResult {
 	if holdsMark(e.def) {
 		return e.no(PQNotSafe, er.msg(pqByHand, p("file", e.plan.File)))
 	}
-	before, row := e.openCopy(), yamlrt.Map(e.noted())
+	before, row := e.openBefore(), yamlrt.Map(e.noted())
 	row, res := e.shut(row)
 	if res != nil {
 		return res
@@ -483,7 +487,7 @@ func (e *pqEdit) change() *EditResult {
 	}
 	e.plan.Made, e.plan.Next = e.home == nil, e.plan.State == PQOff || len(e.in.Close) > 0 || len(e.plan.Merged) > 0 || rowMap(row, "undo") != nil && rowTrue(row, "wait")
 	if !e.plan.Next {
-		row = rowWithout(row, "undo")
+		row = rowWithout(row, "undo", tmOpened)
 	}
 	e.plan.print = []any{e.in.TmAll, e.in.Open, e.in.Close, e.in.Names, e.plan.File, dictPrint(before), e.plan.State, e.in.Strict, e.plan.Profile}
 	row = rowWith(row, map[string]any{"sites": anyList(sortedSet(slices.Clone(e.in.Open)))})
@@ -512,7 +516,13 @@ func (e *pqEdit) change() *EditResult {
 }
 
 func (e *pqEdit) shut(row yamlrt.Map) (yamlrt.Map, *EditResult) {
+	if !rowTrue(row, "wait") {
+		row = rowWithout(row, tmOpened)
+	}
 	if !e.in.Strict {
+		if rowTrue(row, "tm") && len(e.in.Tm) > 0 && e.plan.State == PQOn {
+			row = rowWith(row, map[string]any{tmOpened: true})
+		}
 		return rowWithout(row, "tm", "tmNew"), nil
 	}
 	if !rowTrue(row, "tm") {
@@ -571,7 +581,7 @@ func (e *pqEdit) give(row yamlrt.Map, before *Dict) (beside *rawFile, _ yamlrt.M
 		if beside == nil && e.read(k.file) {
 			beside = k.file
 		}
-		if k.profile() == OpenProfile && e.plan.Profile != OpenProfile {
+		if k.profile() == OpenProfile && e.plan.Profile != OpenProfile && e.ownOpen() {
 			continue
 		}
 		if !e.isOpen(k.profile()) {
@@ -600,7 +610,7 @@ func (e *pqEdit) give(row yamlrt.Map, before *Dict) (beside *rawFile, _ yamlrt.M
 	}
 	if len(moving) > 0 || slices.ContainsFunc(routes, func(k keptRoute) bool { return wants(k) == open }) {
 		switch {
-		case len(at) > 1 || len(at) == 1 && !e.isOpen(open):
+		case len(at) > 1 || len(at) == 1 && (!e.isOpen(open) || open == OpenProfile && !e.ownOpen()):
 			return nil, nil, e.no(PQOwnRoute, er.msg("There is a TLS profile named %(name)s already. Rename or delete it first", p("name", open)))
 		case len(at) == 1 && !e.read(at[0]), len(at) == 0 && beside == nil:
 			return nil, nil, e.no(PQNoFile, er.msg("Traefik Manager found no config file that Traefik surely reads. A profile in a file that is not read would stop the routes that use it"))
@@ -656,11 +666,23 @@ func (e *pqEdit) ours(profile string) bool {
 	return len(at) == 1 && dictPrint(asDict(sectionOf(at[0].data, "tls", "options").M[profile])) == rowText(e.row, madeKey(profile))
 }
 
+func (e *pqEdit) ownOpen() bool {
+	at := e.s.holding(OpenProfile, "tls", "options")
+	return len(at) == 1 && (e.ours(OpenProfile) || fitsOpen(asDict(sectionOf(at[0].data, "tls", "options").M[OpenProfile]), e.openBefore()) == nil)
+}
+
+func (e *pqEdit) openBefore() *Dict {
+	if e.was == nil {
+		e.was = e.openCopy()
+	}
+	return e.was
+}
+
 func (e *pqEdit) openName(before *Dict) (string, *i18n.Spec) {
 	at := e.s.holding(SharedProfile, "tls", "options")
 	name := p("name", SharedProfile)
 	switch {
-	case (slices.Contains(e.in.Others, OpenProfile) || len(e.s.profilePoints(OpenProfile)) > 0) && e.isOpen(OpenProfile):
+	case (slices.Contains(e.in.Others, OpenProfile) || len(e.s.profilePoints(OpenProfile)) > 0) && e.isOpen(OpenProfile) && e.ownOpen():
 		return OpenProfile, saying("A label or an entry point uses the TLS profile %(name)s, which Traefik Manager cannot change there", p("name", OpenProfile))
 	case len(at) == 0 && (slices.Contains(e.in.Others, SharedProfile) || e.used(SharedProfile)):
 		return OpenProfile, saying("Routes use the TLS profile %(name)s, but Traefik Manager does not see the file it is in", name)
@@ -695,16 +717,18 @@ func fitsOpen(d, before *Dict) *i18n.Spec {
 		return saying("Traefik Manager cannot see what the TLS profile %(profile)s allows", p("profile", SharedProfile))
 	case field(d, "clientAuth") != nil:
 		return saying("The TLS profile %(name)s asks for a client certificate", name)
-	case strictCurves(profileTexts(field(d, "curvePreferences"))), lowest > tlsRank[""]:
+	case strictCurves(profileTexts(field(d, "curvePreferences"))), lowest > max(tlsRank[""], tlsRank[shownText(field(before, "minVersion"))]):
 		return saying("The TLS profile %(name)s refuses older devices", name)
-	case lowest < min(tlsRank[""], tlsRank[shownText(field(before, "minVersion"))]), rest(d) != rest(before):
+	case lowest < tlsRank[shownText(field(before, "minVersion"))]:
+		return saying("The TLS profile %(name)s accepts older TLS versions than your profile default did", name)
+	case rest(d) != rest(before):
 		return saying("The TLS profile %(name)s has other settings than your profile default had", name)
 	}
 	return nil
 }
 
 func (e *pqEdit) moving() (out []keptRoute) {
-	if e.plan.Profile == OpenProfile || !e.isOpen(OpenProfile) {
+	if e.plan.Profile == OpenProfile || !e.isOpen(OpenProfile) || !e.ownOpen() {
 		return nil
 	}
 	for _, f := range e.s.list {
@@ -743,7 +767,7 @@ func (e *pqEdit) harden(row yamlrt.Map, target *rawFile) (yamlrt.Map, *EditResul
 		e.s.changed(k.file)
 		popKey(k.tls, "options")
 		closed = setItem(closed, name, was)
-		if was != OpenProfile && !slices.Contains(profileTexts(asPlainList(row, "gave")), name) {
+		if (was != OpenProfile || !e.ownOpen()) && !slices.Contains(profileTexts(asPlainList(row, "gave")), name) {
 			old = setItem(old, name, was)
 		}
 	}
@@ -780,7 +804,7 @@ func (e *pqEdit) answer() *EditResult {
 	}
 	if e.in.Do == PQConfirm {
 		e.drop(OpenProfile)
-		return e.done(rowWithout(e.row, rowStep...), true)
+		return e.done(rowWithout(rowWithout(e.row, rowStep...), tmOpened), true)
 	}
 	if rowTrue(e.row, "more") {
 		return e.er.result()
@@ -850,6 +874,7 @@ func (e *pqEdit) back() *EditResult {
 			e.plan.Changed = true
 		}
 	}
+	e.plan.TmOpen = rowTrue(e.row, tmOpened)
 	more := map[string]any{"old": old}
 	if step != nil {
 		more["sites"] = asPlainList(step, "sites")
@@ -1058,7 +1083,7 @@ func (e *pqEdit) off() *EditResult {
 	if e.plan.State != PQOff {
 		e.reopen()
 	}
-	row := rowWithout(rowWithout(rowWithout(e.row, rowStrict...), rowStep...), "wait", "went")
+	row := rowWithout(rowWithout(rowWithout(e.row, rowStrict...), rowStep...), "wait", "went", tmOpened)
 	if rowTrue(e.row, "tmNew") {
 		row = rowWithout(row, "tm")
 	}
@@ -1094,13 +1119,13 @@ func (e *pqEdit) soften() (made bool) {
 func (e *pqEdit) unkeep() *EditResult {
 	var routes []keptRoute
 	noted := append(profileTexts(asPlainList(e.row, "keep")), profileTexts(asPlainList(e.row, "sites"))...)
-	gave := profileTexts(asPlainList(e.row, "gave"))
+	gave, own := profileTexts(asPlainList(e.row, "gave")), e.ownOpen()
 	for _, f := range e.s.list {
 		for _, ref := range tlsRefs(f.data) {
 			if ref.names(SharedProfile) && slices.Contains(gave, ref.owner) && sectionOf(f.data, "http", "routers").Has(ref.owner) {
 				routes = append(routes, keptRoute{f, ref.owner, ref.in})
 			}
-			if ref.names(OpenProfile) && sectionOf(f.data, "http", "routers").Has(ref.owner) {
+			if ref.names(OpenProfile) && own && sectionOf(f.data, "http", "routers").Has(ref.owner) {
 				if !slices.Contains(noted, ref.owner) {
 					e.plan.Unsure = true
 				}
@@ -1109,6 +1134,9 @@ func (e *pqEdit) unkeep() *EditResult {
 		}
 	}
 	at := e.s.holding(OpenProfile, "tls", "options")
+	if !own {
+		at = nil
+	}
 	if len(routes) == 0 && len(at) == 0 && len(noted) == 0 {
 		return e.er.result()
 	}
@@ -1129,7 +1157,7 @@ func (e *pqEdit) unkeep() *EditResult {
 		e.dropEmpty(at[0], OpenProfile)
 	}
 	e.drop(SharedProfile)
-	row := rowWithout(e.row, "keep", "keepPrint", "hosts", "sites", "old", "wait", "went", "at", "tm", "tmNew", "gave", "openPrint")
+	row := rowWithout(e.row, "keep", "keepPrint", "hosts", "sites", "old", "wait", "went", "at", "tm", "tmNew", "gave", "openPrint", tmOpened)
 	if !strictRow(row) {
 		row = nil
 	}

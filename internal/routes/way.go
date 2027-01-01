@@ -173,7 +173,7 @@ func (w *WayFiles) HasOpen() bool { return len(w.profiles[w.Name()]) == 1 }
 func (w *WayFiles) Choose(before *Dict, ledger yamlrt.Map, agentID string) {
 	row, list := pqRow(ledger, agentID), w.profiles[SharedProfile]
 	for _, name := range []string{OpenProfile, SharedProfile} {
-		if own := w.profiles[name]; len(own) == 1 && dictPrint(own[0]) == rowText(row, madeKey(name)) {
+		if own := w.profiles[name]; len(own) == 1 && (dictPrint(own[0]) == rowText(row, madeKey(name)) || name == OpenProfile && fitsOpen(own[0], before) == nil) {
 			w.made = append(w.made, name)
 		}
 	}
@@ -181,7 +181,7 @@ func (w *WayFiles) Choose(before *Dict, ledger yamlrt.Map, agentID string) {
 	known := slices.ContainsFunc(read, func(file string) bool { return slices.Contains(w.held[file], SharedProfile) })
 	stuck := slices.Contains(w.Others(), OpenProfile) || slices.ContainsFunc(w.points, func(e EntryPoint) bool { return e.TLS && ownName(e.Options, "") == OpenProfile })
 	switch {
-	case stuck && len(w.profiles[OpenProfile]) == 1 && w.open(OpenProfile) == nil:
+	case stuck && slices.Contains(w.made, OpenProfile) && w.open(OpenProfile) == nil:
 		w.name = OpenProfile
 	case len(list) == 0 && !slices.ContainsFunc(w.routes, func(r wayRoute) bool { return r.options == SharedProfile }):
 	case len(list) == 1 && known && (slices.Contains(w.made, SharedProfile) && w.open(SharedProfile) == nil || fitsOpen(list[0], before) == nil):
@@ -330,7 +330,7 @@ func (w *WayFiles) Judge(hosts []string) Way {
 	}
 	kept, names, why, label := w.keeping(now.Routes, w.Name(), func(wayRoute) bool { return true })
 	if why == nil && w.Name() != OpenProfile {
-		if same, _, _, _ := w.keeping(now.Routes, OpenProfile, func(wayRoute) bool { return true }); len(w.profiles[OpenProfile]) == 1 && w.open(OpenProfile) == nil && same.judge(hosts).State == WayOpen {
+		if same, _, _, _ := w.keeping(now.Routes, OpenProfile, func(wayRoute) bool { return true }); slices.Contains(w.made, OpenProfile) && w.open(OpenProfile) == nil && same.judge(hosts).State == WayOpen {
 			kept = same
 		}
 	}

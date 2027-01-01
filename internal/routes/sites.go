@@ -124,7 +124,7 @@ func (w *WayFiles) site(g []wayRoute, hosts []string, before *Dict) Site {
 		s.CanOpen = true
 	case way.State == WayOpen:
 		s.State = SiteOpen
-		own := slices.DeleteFunc(slices.Clone(profiles), func(n string) bool { return n == OpenProfile || slices.Contains(w.made, n) })
+		own := slices.DeleteFunc(slices.Clone(profiles), func(n string) bool { return slices.Contains(w.made, n) })
 		s.CanClose = writes && !slices.ContainsFunc(own, func(n string) bool { return !w.versionsOnly(n, before) })
 		if !s.CanClose {
 			s.Profile = append(own, profiles[0])[0]

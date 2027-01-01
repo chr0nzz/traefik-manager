@@ -107,7 +107,7 @@ func (w *WayFiles) stays(now *WayFiles, profile string) bool {
 	if len(was) != 1 {
 		return true
 	}
-	return len(list) == 1 && now.open(profile) == nil && tlsRank[shownText(field(list[0], "minVersion"))] <= tlsRank[""] && (field(list[0], "clientAuth") == nil || field(was[0], "clientAuth") != nil)
+	return len(list) == 1 && now.open(profile) == nil && tlsRank[shownText(field(list[0], "minVersion"))] <= max(tlsRank[""], tlsRank[shownText(field(was[0], "minVersion"))]) && (field(list[0], "clientAuth") == nil || field(was[0], "clientAuth") != nil)
 }
 
 func (w *WayFiles) keepSites(now *WayFiles, sites []string) *i18n.Spec {
